@@ -1,0 +1,20 @@
+{
+ "stack": "prod",
+ "off": "r4-prod-off",
+ "today": "r4-prod-A",
+ "ring": {
+  "r4-prod-A": {
+   "cores": 410,
+   "annulus": 4150,
+   "darkened_half": 0.04120481927710844,
+   "median_change_over_body": -3.3988382597271993e-07
+  },
+  "r4-prod-A2": {
+   "cores": 410,
+   "annulus": 4150,
+   "darkened_half": 0.04578313253012048,
+   "median_change_over_body": 0.0014793622540310025
+  }
+ },
+ "ground": null
+}

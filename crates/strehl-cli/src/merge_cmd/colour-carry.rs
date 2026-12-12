@@ -198,7 +198,11 @@ pub(super) fn activate_if_requested(
         }
         Setting::Unset => return Ok(None),
     };
-    if ca_refine::preview_active() {
+    // Not in the lateral-colour preview, except where it measures the full
+    // colour the master is built from (lane gate-windows: windows-first).
+    if ca_refine::preview_active()
+        && ca_refine::preview_measure()? == ca_refine::PreviewMeasure::Mosaic
+    {
         return Ok(None);
     }
     ensure!(

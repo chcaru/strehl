@@ -69,9 +69,23 @@ pub(crate) enum Step {
     GlintCells,
     /// The glint layer's add of a frame, on the thread that folds it.
     GlintAdd,
+    /// Lane gate-windows: member 1 of a refused group kept as decoded, for
+    /// the restoration's member-1 plan (a decoder thread).
+    MemberKeep,
+    /// The member-1 plan's device submission (the fold thread).
+    MemberSubmit,
+    /// The member-1 plan's read-back and record (the pool).
+    MemberRecord,
+    /// The member-1 plan measured on the CPU (a preparing thread).
+    MemberCpu,
+    /// Within the group checks under windows-first: the windows estimator
+    /// (`pixel_shift_windows::measure`) and the witness run again at its
+    /// offsets (`witness_without_ptc` and the measurement's finish).
+    WindowsMeasure,
+    WitnessRerun,
 }
 
-const STEPS: usize = 31;
+const STEPS: usize = 37;
 const NAMES: [&str; STEPS] = [
     "fold thread waiting for decodes",
     "upload (stage)",
@@ -104,6 +118,12 @@ const NAMES: [&str; STEPS] = [
     "hl: ratio fit",
     "glint layer: frame weights (prep)",
     "glint layer: add (fold thread)",
+    "member-1 plan: member 1 kept (decoder)",
+    "member-1 plan: submit (fold thread)",
+    "member-1 plan: read + record (pool)",
+    "member-1 plan: CPU gather + energies (prep)",
+    "    of which windows estimator",
+    "    of which witness at windows' offsets",
 ];
 
 static ON: AtomicBool = AtomicBool::new(false);

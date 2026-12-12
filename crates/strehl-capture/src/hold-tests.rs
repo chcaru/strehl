@@ -3776,3 +3776,75 @@ fn two_sweeps_at_once_put_a_hold_back_once() {
         assert_eq!(log.matches("release arg=").count(), 1, "{log}");
     }
 }
+
+/// Rig, candidate 3 (MEASURED): the Heating hold stood by a desktop that
+/// was then closed (the host showing it unknown); a stand from the next
+/// desktop was accepted and ran nothing, so a search or a capture would
+/// have run unheld. A stand, or a capture's start, over a lost standing hold
+/// now puts the hold on through a desktop that is there; the lost one ends
+/// `desktop_lost` with its notice, and admission does not count it as on.
+#[test]
+fn a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for how in ["stand", "capture"] {
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+            ]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("desktop one", || holds.desktop_connected("Heating"));
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        wait_for("unknown", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+        });
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+        wait_for("desktop two", || holds.desktop_connected("Heating"));
+        let on_by_two = || {
+            holds.public()["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| {
+                    a["name"] == "Heating" && a["state"] == "held" && a["desktop"] == "desktop-two"
+                })
+        };
+        if how == "stand" {
+            holds.stand(&["Heating".into()]).unwrap();
+            wait_for("put on by desktop two", on_by_two);
+            holds.release_standing().unwrap();
+        } else {
+            assert_eq!(holds.admit_start(None, false), None);
+            let plan = Plan {
+                start: 500,
+                end: 501,
+                ..Plan::default()
+            };
+            let mut log = Journal::create(
+                &rig.dir.path().join("j"),
+                &plan,
+                &plan.positions().unwrap(),
+                "plan",
+                json!({}),
+                json!({}),
+            )
+            .unwrap();
+            let begun = holds.begin(None, &mut log).unwrap();
+            assert!(begun.refused.is_none(), "{begun:?}");
+            assert!(on_by_two(), "{}", holds.public()["active"]);
+            holds.end(&mut log).unwrap();
+        }
+        alive2.store(false, Ordering::SeqCst);
+        d2.join().unwrap();
+    }
+}

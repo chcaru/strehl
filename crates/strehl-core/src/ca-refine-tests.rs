@@ -222,6 +222,30 @@ fn the_mosaic_path_recovers_a_planted_shift_and_reads_zero_without_one() {
     );
 }
 
+/// The diagnostic report sees what the measurement sees: its tiles with a
+/// red shift are the fit's measured tiles, and their shifts carry the plant.
+#[test]
+fn the_report_lists_the_tiles_the_fit_measures() {
+    let (w, h) = (1536, 1280);
+    let tex = Texture::new(7, false);
+    let m = mosaic(w, h, &tex, (0.3, -0.2), (-0.25, 0.15));
+    let fit = measure_mosaic(w, h, &m).unwrap();
+    let rep = measure_mosaic_report(w, h, &m);
+    let red: Vec<(f64, f64)> = rep.tiles.iter().filter_map(|t| t.red).collect();
+    assert_eq!(red.len(), fit.red.measured);
+    assert!(
+        rep.tiles
+            .iter()
+            .all(|t| t.passed == (t.green_mean >= rep.threshold))
+    );
+    let mean = red.iter().fold((0.0, 0.0), |a, d| (a.0 + d.0, a.1 + d.1));
+    let n = red.len() as f64;
+    assert!(
+        (mean.0 / n - 0.3).abs() < 0.05 && (mean.1 / n + 0.2).abs() < 0.05,
+        "{mean:?}"
+    );
+}
+
 /// The FFT with its twiddle factors and window from tables (round-3
 /// performance work) against the form that evaluated them per butterfly and
 /// per sample: the same bits for forward and inverse transforms and for the

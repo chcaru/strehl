@@ -3292,6 +3292,9 @@ impl Holds {
                 !Self::any_active_but_standing(&inner) && !inner.standing_applying,
                 "A hold from an earlier capture or test is still applied; release it first"
             );
+            // Rig (candidate 3): a lost standing hold is not taken over.
+            let names: Vec<String> = inner.active.iter().map(|a| a.entry.name.clone()).collect();
+            Self::supersede_lost(&mut inner, &names);
             inner.active.retain(|a| {
                 a.phase == Phase::Failing || a.retrying || (a.standing && a.phase == Phase::Held)
             });
@@ -3652,7 +3655,7 @@ impl Holds {
         let a = inner
             .active
             .iter_mut()
-            .find(|a| a.standing && a.phase == Phase::Held && a.entry.name == name)?;
+            .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)?;
         a.standing = false;
         a.run = run;
         Some((a.held_at, a.settle_until, a.outcome))
@@ -3711,6 +3714,8 @@ impl Holds {
                     a.entry.name
                 );
             }
+            let names: Vec<String> = list.iter().map(|h| h.name.clone()).collect();
+            Self::supersede_lost(&mut inner, &names);
             // Held already (standing): not applied twice.
             let list: Vec<HoldEntry> = list
                 .into_iter()
@@ -3740,6 +3745,29 @@ impl Holds {
             bail!("Could not start applying the holds");
         }
         Ok(())
+    }
+    /// Rig (candidate 3): a standing hold whose desktop was lost is not
+    /// "held already": nothing here knows whether it is on. It ends as
+    /// `desktop_lost` (unsettled, with its notice), and the hold asked for
+    /// now is put on over it, by the rule for a hold over an unsettled one
+    /// (MEASURED: a stand over it was accepted and ran nothing, the heater
+    /// on, the host showing "unknown").
+    fn supersede_lost(inner: &mut Inner, names: &[String]) {
+        let lost: Vec<(HoldEntry, Option<String>)> = inner
+            .active
+            .iter_mut()
+            .filter(|a| {
+                a.standing && a.lost && a.phase == Phase::Held && names.contains(&a.entry.name)
+            })
+            .map(|a| {
+                a.phase = Phase::Released;
+                a.ended = Some(Ended::DesktopLost);
+                (a.entry.clone(), a.desktop.clone())
+            })
+            .collect();
+        for (entry, desktop) in lost {
+            Self::note_unknown(inner, &entry, desktop);
+        }
     }
     /// A hold applied again: its reminder to put it back goes.
     fn forget_reminder(&self, name: &str) {
@@ -4699,7 +4727,9 @@ impl Holds {
                     let left = inner
                         .active
                         .iter()
-                        .find(|a| a.standing && a.phase == Phase::Held && a.entry.name == h.name)
+                        .find(|a| {
+                            a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == h.name
+                        })
                         .map(|a| a.cap_at.saturating_duration_since(Instant::now()));
                     let cap = left
                         .unwrap_or_else(|| Duration::from_secs(u64::from(h.max_minutes) * 60));
@@ -4754,17 +4784,20 @@ impl Holds {
             // earlier start that never applied its holds (stopped in its
             // warm-up) do not admit this one.
             let ticks = inner.next.at.is_some_and(|t| t.elapsed() <= TICKS_FRESH);
-            let taken: Vec<HoldEntry> =
-                list.into_iter()
-                    .filter(|(h, on)| {
-                        *on && h.when.applies(shutter_s)
-                            && h.on_fail == OnFail::Stop
-                            && !inner.active.iter().any(|a| {
-                                a.standing && a.phase == Phase::Held && a.entry.name == h.name
-                            })
-                    })
-                    .map(|(h, _)| h)
-                    .collect();
+            let taken: Vec<HoldEntry> = list
+                .into_iter()
+                .filter(|(h, on)| {
+                    *on && h.when.applies(shutter_s)
+                        && h.on_fail == OnFail::Stop
+                        && !inner.active.iter().any(|a| {
+                            a.standing
+                                && !a.lost
+                                && a.phase == Phase::Held
+                                && a.entry.name == h.name
+                        })
+                })
+                .map(|(h, _)| h)
+                .collect();
             for h in &taken {
                 if inner.release_pending(&h.name) {
                     return refuse(

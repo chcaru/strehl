@@ -1,0 +1,3 @@
+b6: matrix (round 3) [[1.4869999885559082, -0.32100000977516174, -0.17599999904632568], [-0.17900000512599945, 1.6299999952316284, -0.4490000009536743], [-0.028999999165534973, -0.3840000033378601, 1.3899999856948853]]
+  C:/strehl-scratch/impl/gate-windows/out/b6-A5/master.tiff (camera colour): tiles 300 | R   -11.0 ppm [-16, -6], t (+0.020, +0.051) px, kept 253, rms 0.111 | B   +18.3 ppm [+15, +22], t (+0.007, +0.008) px, kept 270, rms 0.074
+  C:/strehl-scratch/impl/gate-windows/out/b6-C5/master.tiff (camera colour): tiles 300 | R    -2.9 ppm [-4, +13], t (-0.015, +0.040) px, kept 240, rms 0.171 | B    +0.0 ppm [-5, +5], t (+0.008, +0.027) px, kept 268, rms 0.104

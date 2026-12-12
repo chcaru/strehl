@@ -1,0 +1,9 @@
+stack prod: engine cutoff 0.464, target 0.70 px, blend 1.07; physical cutoff 0.420
+CONTROL today re-made: designed rise x4.77 against the log x4.84
+CONTROL today truncated kernel, signal gain by band 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5: x1.28/x1.57/x2.23/x3.48 against the log x1.29/x1.58/x2.25/x3.53
+response   MTF 0.1/0.2/0.3 (true system)  rise 0.30-0.50 design/white-noise plane  lobe %  fwhm
+identity   0.626 0.319 0.117   x1.00   white: design x1.00 plane x1.00   0.24   2.74
+today      0.744 0.457 0.220   x4.77   white: design x5.01 plane x4.98   0.63   2.31
+g 0.72     0.769 0.532 0.279   x3.67   white: design x2.32 plane x2.31   2.12   2.20
+g 0.77     0.755 0.509 0.256   x2.92   white: design x1.81 plane x1.81   1.84   2.26
+g 0.86     0.731 0.471 0.219   x1.95   white: design x1.17 plane x1.17   1.24   2.35

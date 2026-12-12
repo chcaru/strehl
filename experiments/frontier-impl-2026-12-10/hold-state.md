@@ -730,3 +730,63 @@ Each record's lock and the read after the lock let only one of them put it back.
 - `cargo test --locked -p strehl-capture`: 242 passed, and 242 with `--no-default-features`.
 - `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
 - clippy `-D warnings` on capture (both feature sets) and `cargo fmt --check`: exit 0.
+
+## Rig, candidate 3: a stand over a lost standing hold ran nothing (2026-12-12)
+
+What the rig saw on `impl/integration` 91344ff1d:
+
+1. Desktop B stood the Heating hold, then B was closed. Its helper put the heater back (Heat 21), and the
+   host showed the hold `unknown`, `desktop_lost`.
+2. A new desktop C sent `hold_stand`. It was accepted and ran nothing: the heater stayed at Heat 21 and the
+   host still read "unknown".
+3. Retry answered "no failed release". Only a Dismiss let the stand take.
+
+### Cause
+
+- `stand()` leaves out names that already have a Held record ("not applied twice"), and a lost standing hold
+  is still Held.
+- The capture's start would have done the same: `adopt()` takes over any standing Held record. So would
+  `admit_start`, which counted it as on.
+
+### Behaviour now
+
+- `stand()` and `begin()` first end a lost standing hold of the names asked for as `desktop_lost`. It becomes
+  unsettled and its notice is shown: "the desktop that applied it was lost, so its state is unknown".
+- Then they put the hold on through a desktop that is there, by the rule for a hold over an unsettled one:
+  - its release puts back what it found;
+  - a lost desktop still holding it puts back after it;
+  - a `check`, or the host's no-token restore, settles it.
+
+  On the rig that is Heat 21 on release, which the hold found.
+- `adopt()` and `admit_start` never count a lost standing hold as on.
+- If the lost desktop comes back under the same id still holding the hold and is the one asked, its agent
+  refuses ("still held on this desktop from before"). The hold then fails loudly by its `on_fail`, and
+  admission stops a "do not start" capture. It is never accepted and silent.
+
+### Other paths checked (by reading)
+
+These were checked for a hold "accepted" with nothing run because a record counts as Held:
+
+| Path | What it does with a lost record |
+| --- | --- |
+| `test()` | refuses while any hold is applied ("test between captures") |
+| `release_standing`, capture end | ask the lost desktop, then give "unknown" (`note_unknown`) |
+| a stand during a capture | refused ("A capture's holds are applied") |
+| the desktop's `hold` with a record still held | refused (R4) |
+| "Measure this hold" | goes through `stand()` |
+
+### Evidence (MEASURED)
+
+- `a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on` (stand, capture).
+  - It was committed first, as 7f1e9ca22, and fails on 91344ff1d: the stand never reaches desktop two.
+  - It passes on e546d1c92.
+- `rule.py` gains `stand-over-lost` and `capture-over-lost`, both as real processes. A is killed; its helper
+  puts back `running`; B asks for the hold. It must go on through B, and the end must be `running`.
+- **The whole rule on e546d1c92:** 12 scenarios, each with a `check` and without: 24 of 24 pass, exit 0.
+  - stand-over-lost and capture-over-lost end `running`; without a check the notice stays until it is settled.
+  - The earlier 20 are unchanged.
+  - The two new cases were not run on 91344ff1d. Their failing first is the unit test's.
+- **Checks.**
+  - `cargo test --locked -p strehl-capture`: 243 passed, and 243 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1823 passed, 58 ignored.
+  - clippy `-D warnings` (capture both ways, ui) and `cargo fmt --check`: exit 0.

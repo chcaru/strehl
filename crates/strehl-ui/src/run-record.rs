@@ -314,13 +314,21 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
     if let Some(restore) = &p.optical_restore {
         checks.push(StackCheck {
             title: "Optical restoration",
-            fact: match &p.restore_tiles {
-                Some(tiles) => format!("{} \u{b7} {}", restore.fact(), tiles.fact()),
-                None => restore.fact(),
+            fact: {
+                let line = match &p.restore_tiles {
+                    Some(tiles) => format!("{} \u{b7} {}", restore.fact(), tiles.fact()),
+                    None => restore.fact(),
+                };
+                match &p.restore_check {
+                    Some(words) => format!("{line} \u{b7} {words}"),
+                    None => line,
+                }
             },
             // Whether the stack measured its own cutoff is a fact: a
-            // stand-in fit or no restoration is marked for a look.
+            // stand-in fit, no restoration or a flagged cutoff check is
+            // marked for a look.
             mark: Some(match restore {
+                _ if p.restore_check.is_some() => w::Mark::Look,
                 crate::pipeline::OpticalRestore::Measured { .. }
                 | crate::pipeline::OpticalRestore::Given { .. } => w::Mark::Fine,
                 _ => w::Mark::Look,

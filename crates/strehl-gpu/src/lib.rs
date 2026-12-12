@@ -113,6 +113,7 @@ enum Kernel {
     GlCells,
     GlAccum,
     GlVar,
+    TileMax,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -647,6 +648,10 @@ pub struct GpuFold {
     next_slot: usize,
     /// One persistently mapped upload buffer per frame slot.
     upload: Vec<UploadSlot>,
+    /// Lane gate-windows: the persistently mapped upload buffer of member 1
+    /// for the member-1 plan ([`GpuFold::member_plan_submit`]), made on
+    /// first use, one frame of the current size.
+    member_upload: Option<UploadSlot>,
     /// Bumped whenever the raw buffer is reallocated, evicting staged frames.
     raw_generation: u64,
     xf: wgpu::Buffer,
@@ -1727,6 +1732,7 @@ impl GpuFold {
             luma_pool: Default::default(),
             next_slot: 0,
             upload: Vec::new(),
+            member_upload: None,
             raw_generation: 0,
             xf,
             red,
@@ -2536,8 +2542,10 @@ impl GpuFold {
             mapped_at_creation: false,
         });
         self.raw_samples = samples;
-        // Frames staged in the old buffer are gone.
+        // Frames staged in the old buffer are gone; so is member 1's upload
+        // buffer, sized for the old frames.
         self.raw_generation += 1;
+        self.member_upload = None;
         self.upload = (0..2)
             .map(|_| UploadSlot {
                 buffer: self.device.create_buffer(&wgpu::BufferDescriptor {
@@ -2828,6 +2836,24 @@ impl GpuFold {
         dst: &[u32],
         green_only: bool,
     ) {
+        let group = frame.group.filter(|_| !green_only);
+        self.record_gather_as(rec, frame, base, pulls, sites, dst, group, green_only);
+    }
+
+    /// [`Self::record_gather`] with the group to assemble from given:
+    /// `None` demosaics the frame at raw sample `base` alone (`mhc`).
+    #[allow(clippy::too_many_arguments)]
+    fn record_gather_as(
+        &self,
+        rec: &mut Recorder,
+        frame: &Staged,
+        base: u32,
+        pulls: usize,
+        sites: &[usize],
+        dst: &[u32],
+        group: Option<GroupParams>,
+        green_only: bool,
+    ) {
         let (gw, gh) = self.full.expect("preparation layout");
         let (fw, fh) = (2 * gw, 2 * gh);
         let [rx, ry, lw, lh] = self.rect;
@@ -2856,7 +2882,7 @@ impl GpuFold {
         }
         self.record_channels(
             rec,
-            frame.group.filter(|_| !green_only),
+            group,
             raw_base,
             frame.stride,
             black,
@@ -3958,6 +3984,145 @@ impl GpuFold {
             );
         }
         (e, 2 * cells)
+    }
+
+    /// Lane gate-windows (`STREHL_PIXEL_SHIFT_OFFSETS=windows-first`): the
+    /// optical restoration's plan measured from a staged frame's member 1
+    /// alone, as decoded, demosaiced and gathered as a frame without a group
+    /// is (`mhc`, then its four sites through the slot's pulls), never
+    /// assembled, rebuilt or highlight-fused. `member1` is member 1's
+    /// samples when the staged frame's are not them (a refused group,
+    /// rebuilt or folded from its members on the host): it is uploaded into
+    /// the probe's slot, which the frame's own probe, submitted after this,
+    /// then overwrites; `None` reads the staged frame. Submitted on its own,
+    /// before the fold of the frame regathers the planes. Reads back, in order: the depth energies of its green luma as
+    /// [`Self::enable_depth`] reads them (band 0's cells, then band 1's),
+    /// then per `tile x tile` tile of level 0 (`(w / tile) x (h / tile)`,
+    /// row-major) the largest sample of the four planes over the tile
+    /// widened by `margin` each way, clipped to the plane. Needs the
+    /// device's depth energies.
+    pub fn member_plan_submit(
+        &mut self,
+        frame: &Staged,
+        member1: Option<&[u16]>,
+        tile: usize,
+        margin: usize,
+    ) -> Result<PendingLuma, String> {
+        self.check_staged(frame)?;
+        if member1.is_some_and(|m| m.len() != frame.len) {
+            return Err("the member-1 plan: member 1 is not the staged frame's size".into());
+        }
+        let plan = self
+            .depth
+            .ok_or("the member-1 plan needs the device's depth energies")?;
+        if !frame.warped {
+            return Err("the member-1 plan is only measured for a warped frame".into());
+        }
+        let l = &self.layout;
+        let s0 = l.sizes[0];
+        let n0 = s0.pixels();
+        if tile == 0 || l.planes < 4 {
+            return Err("the member-1 plan: no tile size or fewer than four planes".into());
+        }
+        let (tx, ty) = (s0.width / tile, s0.height / tile);
+        let cells = 2 * (plan.cells.0 * plan.cells.1) as usize;
+        // After `record_depth`'s scratch and cells.
+        let tiles_at = 3 * n0 + cells;
+        if (tiles_at + tx * ty) as u64 > l.rgb_len {
+            return Err("the member-1 plan: no room in the full-resolution buffer".into());
+        }
+        let base = match member1 {
+            Some(m) => {
+                let at = self.raw_base(PROBE_SLOT);
+                // As `stage` uploads a frame: through a persistently mapped
+                // upload buffer filled in parallel chunks, its tail
+                // zero-padded, then one device copy. Nothing of the
+                // frame's size is copied on this thread.
+                let per = (self.raw_samples * 2) as usize;
+                let device = &self.device;
+                let up = self.member_upload.get_or_insert_with(|| UploadSlot {
+                    buffer: device.create_buffer(&wgpu::BufferDescriptor {
+                        label: Some("member-plan-upload"),
+                        size: per as u64,
+                        usage: wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
+                        mapped_at_creation: true,
+                    }),
+                    copy: None,
+                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                });
+                upload_frames(
+                    &self.device,
+                    &self.queue,
+                    up,
+                    per,
+                    &[bytemuck::cast_slice(m)],
+                    &self.raw,
+                    u64::from(at) * 2,
+                )?;
+                at
+            }
+            None => self.raw_base(frame.slot),
+        };
+        let sites = [0usize, 1, 2, 3];
+        let dst: Vec<u32> = sites.iter().map(|&c| l.plane_lv[c][0]).collect();
+        let luma_keep = l.luma_keep;
+        let mut rec = Recorder { calls: Vec::new() };
+        self.record_gather_as(&mut rec, frame, base, frame.slot, &sites, &dst, None, false);
+        let l = &self.layout;
+        rec.push(
+            Kernel::Luma,
+            Params {
+                a: [l.plane_lv[1][0], l.plane_lv[2][0], luma_keep, n0 as u32],
+                ..Default::default()
+            },
+            n0,
+        );
+        rec.push(
+            Kernel::TileMax,
+            Params {
+                a: [dst[0], dst[1], dst[2], dst[3]],
+                b: [
+                    s0.width as u32,
+                    s0.height as u32,
+                    tile as u32,
+                    margin as u32,
+                ],
+                c: [tx as u32, ty as u32, tiles_at as u32, 0],
+                ..Default::default()
+            },
+            tx * ty,
+        );
+        let (at, n) = self.record_depth(&mut rec, plan, luma_keep);
+        debug_assert_eq!(at as usize + n, tiles_at);
+        let total = n + tx * ty;
+        let bytes = total as u64 * 4;
+        let pooled = {
+            let mut pool = self.luma_pool.lock().unwrap_or_else(|e| e.into_inner());
+            match pool.iter().position(|b| b.size() >= bytes) {
+                Some(i) => Some(pool.swap_remove(i)),
+                None => {
+                    pool.pop();
+                    None
+                }
+            }
+        };
+        let readback = pooled.unwrap_or_else(|| {
+            self.device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("member-plan-readback"),
+                size: bytes,
+                usage: wgpu::BufferUsages::MAP_READ | wgpu::BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        });
+        let index = self.submit_with(rec, |encoder, fold| {
+            encoder.copy_buffer_to_buffer(&fold.rgbw, u64::from(at) * 4, &readback, 0, bytes);
+        });
+        readback.slice(..).map_async(wgpu::MapMode::Read, |_| ());
+        Ok(PendingLuma {
+            readback,
+            index,
+            n: total,
+        })
     }
 
     /// Wait for one frame's kept luma (not for later work) and read it.

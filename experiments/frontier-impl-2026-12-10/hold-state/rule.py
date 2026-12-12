@@ -73,7 +73,32 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if name.startswith('night3'):
+        if name in ('stand-over-lost', 'capture-over-lost'):
+            # Rig, candidate 3: A's standing hold, A closed (killed: its helper
+            # puts the heater back), the host showing it unknown; B then asks
+            # for the hold. It must go on through B, and come off to running.
+            h.command({'op': 'hold_stand', 'names': []})
+            h.until('standing', lambda s: (heating(s) or {}).get('state') == 'held', 60)
+            a.kill(); a.wait()
+            h.until('unknown', lambda s: (heating(s) or {}).get('state') == 'unknown', 60)
+            steps.append(('A closed, host unknown', read(st)))
+            b = c8a.start_agent(bins, h, folder)
+            h.until('B', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
+            on_by_b = lambda s: read(st) == 'held' and any(
+                x['name'] == 'Heating' and x['state'] == 'held' and x.get('desktop') and not x.get('desktop_lost')
+                for x in s['holds']['active'])
+            if name == 'stand-over-lost':
+                h.command({'op': 'hold_stand', 'names': []})
+                h.until('put on through B', on_by_b, 60)
+                steps.append(('stood through B', read(st), notices(h.state())))
+                h.command({'op': 'hold_release_standing'})
+            else:
+                h.plan_and_start(400)
+                h.until('capture held through B', lambda s: s['completed'] >= 3 and on_by_b(s), 120)
+                steps.append(('capture held through B', read(st), notices(h.state())))
+                h.command({'op': 'stop'})
+                h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        elif name.startswith('night3'):
             # Rig night 3: a stack through A; A closed mid-stack (killed: its
             # watchdog puts it back); the notice dismissed from B; one
             # ordinary stack through B; the host restarts; then the next
@@ -164,7 +189,7 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        if not name.startswith('night3'):
+        if not name.startswith('night3') and not name.endswith('-over-lost'):
             h.command({'op': 'stop'})
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
@@ -200,7 +225,7 @@ def scenario(bins, out, name, checked):
 
 
 ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
-       'two-pcs-kill', 'two-pcs-kill-normal']
+       'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost']
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()

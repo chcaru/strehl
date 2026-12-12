@@ -1,0 +1,14 @@
+f-prod exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env  store_in None choices_in None
+f-prod-cpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in None choices_in None
+f-bf exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b capture-unchanged True wow False env  store_in None choices_in None
+f-bf-cpu exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in None choices_in None
+f-sc exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 capture-unchanged True wow False env  store_in None choices_in None
+f-sc-cpu exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in None choices_in None
+f-prod-off exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture-unchanged True wow False env STREHL_RESTORE_STORED_WHEN_SHORT=off store_in None choices_in None
+f-bf-off exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b capture-unchanged True wow False env STREHL_RESTORE_STORED_WHEN_SHORT=off store_in None choices_in None
+f-sc-off exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 capture-unchanged True wow False env STREHL_RESTORE_STORED_WHEN_SHORT=off store_in None choices_in None
+f-b7-before exit 0 master 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\wt\restore-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in None
+f-b7-off exit 0 master 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b capture-unchanged True wow False env STREHL_RESTORE_STORED_WHEN_SHORT=off store_in C:\strehl-scratch\impl\wt\restore-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in None
+f-b7-on exit 0 master a13e6bafb960a2cdd70e85aa7167d75675a843fe39306221ab26eadc2ab79c61 capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\wt\restore-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in None
+f-b7-fresh exit 0 master 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b capture-unchanged True wow False env  store_in None choices_in None
+f-b7-on-log exit 0 master a13e6bafb960a2cdd70e85aa7167d75675a843fe39306221ab26eadc2ab79c61 capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\wt\restore-gear\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in None

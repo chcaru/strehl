@@ -1,0 +1,3 @@
+C:/strehl-scratch/impl/gate-windows/out/b6-A5/master.tiff: tiles 300 | R   -30.5 ppm [-44, -16], t (+0.075, +0.106) px, kept 245, rms 0.271 | B   +39.8 ppm [+30, +48], t (+0.001, +0.033) px, kept 260, rms 0.165
+  control, red magnified +300 ppm: R  +269.7 ppm (was   -30.5)
+C:/strehl-scratch/impl/gate-windows/out/b6-C5/master.tiff: tiles 300 | R   -44.8 ppm [-61, -18], t (+0.059, +0.100) px, kept 218, rms 0.472 | B    +3.9 ppm [-9, +15], t (+0.015, +0.079) px, kept 231, rms 0.226

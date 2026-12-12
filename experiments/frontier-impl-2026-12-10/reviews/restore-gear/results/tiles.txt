@@ -1,0 +1,106 @@
+== 0. control: numpy port against the lane's own rows (joint green; own R, G, B)
+b5-A    port joint 0.572 (rms 0.0239) own 0.612 0.472 0.544 | lane joint 0.572 (rms 0.0239) own 0.612 0.472 0.544
+b6-A    port joint 0.480 (rms 0.0177) own 0.452 0.436 0.456 | lane joint 0.480 (rms 0.0177) own 0.452 0.436 0.456
+b1-A    port joint 0.512 (rms 0.0248) own 0.520 0.440 0.476 | lane joint 0.512 (rms 0.0248) own 0.520 0.440 0.476
+prod-A  port joint 0.464 (rms 0.0042) own 0.424 0.436 0.544 | lane joint 0.464 (rms 0.0042) own 0.424 0.436 0.544
+g-A     port joint 0.452 (rms 0.0099) own 0.412 0.432 0.444 | lane joint 0.452 (rms 0.0099) own 0.412 0.432 0.444
+held-A  port joint 0.436 (rms 0.0209) own 0.400 0.404 0.520 | lane joint 0.436 (rms 0.0209) own 0.400 0.404 0.520
+dn2-A   port joint 0.440 (rms 0.0311) own 0.400 0.404 0.544 | lane joint 0.440 (rms 0.0311) own 0.400 0.404 0.544
+b7-A    port joint 0.472 (rms 0.0087) own 0.420 0.448 0.580 | lane joint 0.472 (rms 0.0087) own 0.420 0.448 0.580
+bf-A    port joint 0.632 (rms 0.0003) own 0.568 0.600 0.708 | lane joint 0.632 (rms 0.0003) own 0.568 0.600 0.708
+largest difference 0.0000
+
+== 1. per stack: tiles, power shares in the fit band, effective tile count, own fits R G B
+prod-A  n  33  n_eff 20.35  top shares 0.10 0.09 0.07 0.05  joint 0.464  own R/G/B 0.424/0.436/0.544  R/G 0.97 (diffraction 0.89)
+b1-A    n   8  n_eff  3.12  top shares 0.53 0.14 0.08 0.08  joint 0.512  own R/G/B 0.520/0.440/0.476  R/G 1.18 (diffraction 0.89)
+        places (3072,512) (2816,256) (3840,1408) (3584,1024) (3712,1280) (4096,2048) (3968,1664) (4096,1920)
+b5-A    n   8  n_eff  4.50  top shares 0.35 0.24 0.16 0.08  joint 0.572  own R/G/B 0.612/0.472/0.544  R/G 1.30 (diffraction 0.89)
+        places (3072,512) (2816,256) (2944,384) (3840,1408) (3712,1280) (4096,2048) (3968,1664) (4096,1920)
+b6-A    n   8  n_eff  3.74  top shares 0.44 0.22 0.10 0.07  joint 0.480  own R/G/B 0.452/0.436/0.456  R/G 1.04 (diffraction 0.89)
+        places (3072,512) (2816,256) (3840,1408) (3712,1280) (3968,1664) (3584,1024) (4096,2048) (4096,1920)
+b5-C    n   7  n_eff  3.22  top shares 0.48 0.25 0.09 0.07  joint 0.484  own R/G/B 0.432/0.448/0.548  R/G 0.96 (diffraction 0.89)
+        places (3072,512) (2816,256) (3840,1408) (3712,1280) (3968,1664) (4096,2048) (4096,1920)
+b6-C    n   7  n_eff  3.42  top shares 0.46 0.24 0.10 0.08  joint 0.508  own R/G/B 0.468/0.452/0.552  R/G 1.04 (diffraction 0.89)
+        places (3072,512) (2816,256) (3840,1408) (3712,1280) (3968,1664) (4096,2048) (4096,1920)
+g-A     n  13  n_eff  8.77  top shares 0.22 0.15 0.11 0.08  joint 0.452  own R/G/B 0.412/0.432/0.444  R/G 0.95 (diffraction 0.89)
+b2-A    n   1  n_eff  1.00  top shares 1.00  joint 0.484  own R/G/B 0.456/0.440/0.496  R/G 1.04 (diffraction 0.89)
+        places (3840,1408)
+b3-A    n   1  n_eff  1.00  top shares 1.00  joint 0.492  own R/G/B 0.448/0.468/0.460  R/G 0.96 (diffraction 0.89)
+        places (3840,1408)
+b4-A    n   1  n_eff  1.00  top shares 1.00  joint 0.488  own R/G/B 0.448/0.452/0.504  R/G 0.99 (diffraction 0.89)
+        places (3840,1408)
+b7-A    n   1  n_eff  1.00  top shares 1.00  joint 0.472  own R/G/B 0.420/0.448/0.580  R/G 0.94 (diffraction 0.89)
+        places (3840,1408)
+b7-C    n   2  n_eff  1.60  top shares 0.75 0.25  joint 0.472  own R/G/B 0.432/0.452/0.580  R/G 0.96 (diffraction 0.89)
+        places (3840,1408) (4096,2048)
+held-A  n  65  n_eff 54.43  top shares 0.03 0.03 0.03 0.03  joint 0.436  own R/G/B 0.400/0.404/0.520  R/G 0.99 (diffraction 0.89)
+furn-A  n  64  n_eff 53.72  top shares 0.03 0.03 0.03 0.03  joint 0.436  own R/G/B 0.400/0.400/0.520  R/G 1.00 (diffraction 0.89)
+dn1-A   n  19  n_eff 17.39  top shares 0.08 0.08 0.08 0.08  joint 0.436  own R/G/B 0.400/0.408/0.544  R/G 0.98 (diffraction 0.89)
+dn2-A   n  17  n_eff 16.12  top shares 0.08 0.08 0.07 0.07  joint 0.440  own R/G/B 0.400/0.404/0.544  R/G 0.99 (diffraction 0.89)
+dn3-A   n  22  n_eff 19.85  top shares 0.07 0.07 0.07 0.06  joint 0.444  own R/G/B 0.400/0.404/0.556  R/G 0.99 (diffraction 0.89)
+dn4-A   n  20  n_eff 16.33  top shares 0.13 0.07 0.07 0.06  joint 0.448  own R/G/B 0.400/0.404/0.552  R/G 0.99 (diffraction 0.89)
+bf-A    n  53  n_eff 19.18  top shares 0.11 0.08 0.08 0.07  joint 0.632  own R/G/B 0.568/0.600/0.708  R/G 0.95 (diffraction 0.89)
+
+== 2. B1, B5, B6 (today): single tile and leave-one-tile-out fits (joint green, green own)
+b5-A all: joint 0.572, green own 0.472, red own 0.612, blue own 0.544
+   tile ( 3072,  512) share 0.35 depth   6.7 fr | alone joint 0.584 G 0.480 R 0.668 | without it joint 0.528 G 0.460
+   tile ( 2816,  256) share 0.24 depth   5.8 fr | alone joint 0.524 G 0.440 R 0.556 | without it joint 0.576 G 0.480
+   tile ( 2944,  384) share 0.16 depth   6.1 fr | alone joint 0.472 G 0.440 R 0.480 | without it joint 0.576 G 0.480
+   tile ( 3840, 1408) share 0.08 depth  17.8 fr | alone joint 0.564 G 0.472 R 0.608 | without it joint 0.572 G 0.468
+   tile ( 3712, 1280) share 0.06 depth  16.2 fr | alone joint 0.464 G 0.416 R 0.432 | without it joint 0.572 G 0.472
+   tile ( 4096, 2048) share 0.04 depth  18.8 fr | alone joint 0.488 G 0.444 R 0.448 | without it joint 0.572 G 0.468
+   tile ( 3968, 1664) share 0.04 depth  18.4 fr | alone joint 0.584 G 0.508 R 0.564 | without it joint 0.568 G 0.468
+   tile ( 4096, 1920) share 0.03 depth  16.0 fr | alone joint 0.480 G 0.472 R 0.424 | without it joint 0.568 G 0.468
+b6-A all: joint 0.480, green own 0.436, red own 0.452, blue own 0.456
+   tile ( 3072,  512) share 0.44 depth   7.0 fr | alone joint 0.464 G 0.424 R 0.436 | without it joint 0.508 G 0.448
+   tile ( 2816,  256) share 0.22 depth   5.8 fr | alone joint 0.464 G 0.432 R 0.448 | without it joint 0.484 G 0.432
+   tile ( 3840, 1408) share 0.10 depth  17.9 fr | alone joint 0.552 G 0.456 R 0.564 | without it joint 0.472 G 0.432
+   tile ( 3712, 1280) share 0.07 depth  18.1 fr | alone joint 0.460 G 0.420 R 0.484 | without it joint 0.480 G 0.436
+   tile ( 3968, 1664) share 0.05 depth  18.9 fr | alone joint 0.556 G 0.452 R 0.524 | without it joint 0.476 G 0.432
+   tile ( 3584, 1024) share 0.05 depth  18.0 fr | alone joint 0.444 G 0.412 R 0.416 | without it joint 0.484 G 0.436
+   tile ( 4096, 2048) share 0.04 depth  19.1 fr | alone joint 0.492 G 0.452 R 0.504 | without it joint 0.480 G 0.432
+   tile ( 4096, 1920) share 0.02 depth  16.3 fr | alone joint 0.496 G 0.468 R 0.488 | without it joint 0.480 G 0.436
+b1-A all: joint 0.512, green own 0.440, red own 0.520, blue own 0.476
+   tile ( 3072,  512) share 0.53 depth   9.3 fr | alone joint 0.536 G 0.452 R 0.564 | without it joint 0.504 G 0.440
+   tile ( 2816,  256) share 0.14 depth   6.6 fr | alone joint 0.448 G 0.400 R 0.480 | without it joint 0.536 G 0.460
+   tile ( 3840, 1408) share 0.08 depth  18.1 fr | alone joint 0.536 G 0.468 R 0.528 | without it joint 0.512 G 0.436
+   tile ( 3584, 1024) share 0.08 depth  17.8 fr | alone joint 0.460 G 0.428 R 0.428 | without it joint 0.512 G 0.440
+   tile ( 3712, 1280) share 0.05 depth  17.6 fr | alone joint 0.496 G 0.440 R 0.456 | without it joint 0.512 G 0.440
+   tile ( 4096, 2048) share 0.04 depth  19.5 fr | alone joint 0.488 G 0.472 R 0.448 | without it joint 0.516 G 0.440
+   tile ( 3968, 1664) share 0.04 depth  19.0 fr | alone joint 0.560 G 0.464 R 0.528 | without it joint 0.508 G 0.440
+   tile ( 4096, 1920) share 0.03 depth  16.1 fr | alone joint 0.572 G 0.472 R 0.596 | without it joint 0.512 G 0.440
+
+== 3. the null: random 8 of the product stack's tiles (40 draws, seed 20261211)
+product all: joint 0.464 green own 0.436; draws: n_eff median 5.18 [min 3.32]; joint 16-84 % 0.452-0.488; green own 16-84 % 0.433-0.448
+lowest quarter by n_eff (n_eff <= 4.77): joint range 0.452-0.492, green own 0.428-0.468
+all draws: joint min 0.444 max 0.496; relative half 16-84 range 3.9 %
+
+== 5. blend ratio per tile against depth extent, per stack (green, 0.10-0.20 cycles/px)
+prod-A  step 20 n  33  depth frames median  14.5 units median    290  ratio median 1.350  share of tiles over 120 units 0.97
+b1-A    step  9 n   8  depth frames median  17.7 units median    159  ratio median 1.366  share of tiles over 120 units 0.75
+b5-A    step  9 n   8  depth frames median  16.1 units median    145  ratio median 1.313  share of tiles over 120 units 0.62
+b6-A    step  9 n   8  depth frames median  17.9 units median    162  ratio median 1.348  share of tiles over 120 units 0.75
+g-A     step 20 n  13  depth frames median   9.6 units median    191  ratio median 1.471  share of tiles over 120 units 0.92
+held-A  step 20 n  65  depth frames median   5.0 units median    101  ratio median 1.044  share of tiles over 120 units 0.14
+furn-A  step 20 n  64  depth frames median   5.0 units median    101  ratio median 1.038  share of tiles over 120 units 0.14
+dn1-A   step  4 n  19  depth frames median  23.7 units median     95  ratio median 1.040  share of tiles over 120 units 0.00
+dn2-A   step  4 n  17  depth frames median  22.7 units median     91  ratio median 1.030  share of tiles over 120 units 0.00
+dn3-A   step  4 n  22  depth frames median  19.7 units median     79  ratio median 1.027  share of tiles over 120 units 0.00
+dn4-A   step  4 n  20  depth frames median  19.8 units median     79  ratio median 1.016  share of tiles over 120 units 0.00
+bf-A    step  8 n  53  depth frames median   2.3 units median     18  ratio median 0.989  share of tiles over 120 units 0.02
+ld-A    step  6 n 130  depth frames median  11.4 units median     69  ratio median 1.077  share of tiles over 120 units 0.21
+sc-A    step  7 n  37  depth frames median  18.1 units median    126  ratio median 1.089  share of tiles over 120 units 0.59
+pooled (lane's 15 stacks and both arms as far as present): 745 tiles
+  units    0-  40 n 136 ratio median 0.994; steps present [np.int64(4), np.int64(6), np.int64(8)]
+  units   40-  80 n 191 ratio median 1.040; steps present [np.int64(4), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(20)]
+  units   80- 120 n 193 ratio median 1.036; steps present [np.int64(4), np.int64(6), np.int64(7), np.int64(9), np.int64(20)]
+  units  120- 200 n 143 ratio median 1.405; steps present [np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(20)]
+  units  200- 400 n  72 ratio median 1.329; steps present [np.int64(6), np.int64(7), np.int64(20)]
+  units  400-5000 n  10 ratio median 1.654; steps present [np.int64(20)]
+  frames   0-  4 n 112 ratio median 1.002; steps present [np.int64(6), np.int64(8), np.int64(20)]
+  frames   4-  8 n 183 ratio median 1.029; steps present [np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(20)]
+  frames   8- 12 n 147 ratio median 1.058; steps present [np.int64(4), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(20)]
+  frames  12- 20 n 170 ratio median 1.250; steps present [np.int64(4), np.int64(6), np.int64(7), np.int64(8), np.int64(9), np.int64(20)]
+  frames  20- 40 n 132 ratio median 1.145; steps present [np.int64(4), np.int64(6), np.int64(7), np.int64(20)]
+  frames  40-400 n   1 ratio median 1.181; steps present [np.int64(7)]
+  ratio by step (all tiles): step 4: n 78 median 1.028, units median 88, step 6: n 246 median 1.082, units median 66, step 7: n 58 median 1.135, units median 126, step 8: n 95 median 0.998, units median 20, step 9: n 45 median 1.357, units median 153, step 20: n 223 median 1.116, units median 118

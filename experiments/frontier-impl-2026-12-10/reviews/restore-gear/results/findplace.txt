@@ -1,0 +1,3 @@
+origin y 4691 x 8213: 768 darkened outline pixels; subject share 0.72
+origin y 5936 x 5470: 642 darkened outline pixels; subject share 0.65
+origin y 4045 x 8102: 524 darkened outline pixels; subject share 0.95

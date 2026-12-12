@@ -1,0 +1,67 @@
+{
+ "A": "out/bf-A/master.tiff",
+ "B": "out/bf-C/master.tiff",
+ "size": 384,
+ "origins_xy": [
+  [
+   6208,
+   1984
+  ],
+  [
+   4864,
+   2560
+  ]
+ ],
+ "gain": 0.0886220708489418,
+ "transform": "each channel x gain (A's green 99.5th pct over the places to 0.9), clip, sRGB curve, 8 bit; no resampling",
+ "shifts": [
+  {
+   "place": 0,
+   "arm": "A",
+   "red_vs_green_px": [
+    0.05999999865889549,
+    -0.07999999821186066
+   ],
+   "blue_vs_green_px": [
+    0.14000000059604645,
+    -0.10000000149011612
+   ]
+  },
+  {
+   "place": 0,
+   "arm": "B",
+   "red_vs_green_px": [
+    0.05999999865889549,
+    -0.07999999821186066
+   ],
+   "blue_vs_green_px": [
+    0.14000000059604645,
+    -0.07999999821186066
+   ]
+  },
+  {
+   "place": 1,
+   "arm": "A",
+   "red_vs_green_px": [
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "blue_vs_green_px": [
+    0.019999999552965164,
+    -0.10000000149011612
+   ]
+  },
+  {
+   "place": 1,
+   "arm": "B",
+   "red_vs_green_px": [
+    0.019999999552965164,
+    0.019999999552965164
+   ],
+   "blue_vs_green_px": [
+    -0.0,
+    -0.07999999821186066
+   ]
+  }
+ ]
+}

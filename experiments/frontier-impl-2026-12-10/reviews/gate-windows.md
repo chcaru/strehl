@@ -322,3 +322,77 @@ restored as shipped.
 - The camera matrix inverted from a least-squares fit per stack: rows plausible and the same within 0.02 across
   stacks, but not the engine's own matrix.
 - Today's uncorrected assembled planes in one-shot-heavy stacks, about 1 px: derived, not inspected.
+
+## Third pass (lane head 4390a91f4, round 5: the plan from member 1)
+
+The binary was the lane's, read only: `C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe`, SHA-256
+`a9383abcee054a43...`, the record's final build. Four renders: the green scarab and the butterfly, today and
+round 5, plan log on. All four are byte-identical to the lane's: `7b7dcaf4`, `964ea7c6`, `3b5c42fe`, `128a5203`.
+Masters were deleted after measuring. Outputs are in `reviews/gate-windows/round5/`.
+
+### Verdict: yes, fit for the rule 51 timing as the candidate default, after one small fix
+
+The fix: the member-1 upload copies the whole frame on the fold's thread (question 3). Everything below holds
+without further change.
+
+### 1. Is the member-1 plan sound?
+
+**Gate-independent: VERIFIED by construction.** Member 1 is the same file and placement whatever the gate decides,
+and green is untouched by the refinement. The lane's forced all-assembled and all-one-shot runs give the same seven
+tiles. I did not re-run those.
+
+**No worse a basis than today's mixed planes, with one caveat.** Member 1 is one Malvar shot. It is a little
+noisier and a little less detailed than the fold's luma, so its confidence runs a few cells lower: B5's marginal
+tile reads 122 against today's 128. That flips decisions only where today sits at zero margin.
+
+The swapped tiles on the large stacks were measured on the finished masters (`round5/ring-*.txt`: ring power of
+round 5 over today on the 60 most detailed and the 60 flattest tiles):
+
+| Stack | Restoration's own system measurement, today -> round 5 | Detailed tiles, green power, rings 0.05-0.50 | Flat tiles, green | At native pixels |
+| --- | --- | --- | --- | --- |
+| Butterfly (69 tiles swapped) | cutoff 0.632 -> 0.620, lift x1.19-1.24 -> x1.19-1.24 | 1.002 / 1.002 / 1.002 / 1.001 | 1.01 / 1.01 / 0.99 / 0.99 | identical (`round5/crops-bf-0.png`) |
+| Scarab (sigma 0.70 -> 0.53) | system MTF at 0.2 0.32 -> 0.68 (blend transfer 0.50 -> 1.09); lift x1.79 / 1.74 / 1.42 -> x1.10 / 1.19 / 1.26 | 0.901 / 0.965 / 0.987 / 0.996 | 0.89 / 0.94 / 0.98 / 0.99 | near identical; round 5 marginally softer in the coarse band (`round5/crops-sc-0.png`) |
+
+- **The scarab's smaller target is not a stronger restoration.** With 21 usable tiles instead of 37, the
+  restoration measures the system as twice as sharp at 0.2 cycles/px, so it lifts less. The finished master loses
+  about 5 % of coarse-band amplitude and as much noise. To the eye it is a wash.
+- **Fragility of the restoration.** On this glossy, near-clipped subject (163 to 179 of 200 tiles refused), the
+  restoration's system fit moves by a factor of two with the tile choice. That is the restoration's fragility, not
+  the plan's, and the same tile sensitivity exists in today's arm.
+- **Not re-measured here:** the ladder (sigma 0.59 -> 0.55) and the product (four verdicts).
+
+### 2. B5 and B6: is "not restored" honest?
+
+Yes, it is the more honest decision. Today restores them on the least evidence its own rule allows:
+- 8 usable tiles, the eighth at exactly 128 of 256 confident cells;
+- on B5, a system fit from those 8 tiles (green cutoff 0.572) that disagrees with the 33-tile fit of round 2 (0.488);
+- restore-bright's evidence measure: 11.1-11.4 against 12.
+
+A real lift is lost all the same. Round 3 restored them at +2 / +6 / +12 % detail amplitude over today, and round 5
+reads 0.93 / 0.84 / 0.83. That is visibly softer at native pixels, but quieter.
+
+**I would ship round 5** for such a stack: one render, an honest and assembly-independent decision. Round 3 bought
+its restoration with today's coin-flip plan and a second render. The way to restore such stacks honestly is the
+restoration's own item, not P4's: when a stack cannot measure its system, use the stored per-gear fit. That store
+exists, but is consulted only when a fit fails, not when tiles are short.
+
+### 3. The one device submission per frame and rule 51
+
+- **The device work.** Malvar, four site gathers, luma, tile maxima, blurs and cell energies of member 1. It goes
+  into the same queue before each frame's fold, so it adds device time per frame on the GPU fold's critical path.
+  It is per-pixel work on the device where the fold already runs, which is the form rule 51 allows. It is
+  proportional to a frame and must show in the timing.
+- **One defect.** For a refused group, `GpuFold::member_plan_submit` (`strehl-gpu/src/lib.rs`, near line 4031)
+  builds the upload with `bytemuck::cast_slice(m).to_vec()` and a resize: a ~120 MB host copy on the thread that
+  feeds the device, per refused frame (B5: 7 of 32). That is a serial per-frame CPU stage, which rule 51 excludes.
+  It is avoidable: write the cast slice directly, padding only an odd last sample. Fix it before the timing, or
+  the timing measures a known waste.
+- The rest is off the critical path: the CPU fold's extra member-1 gather runs on the preparing threads, and the
+  decoder's park is a clone on the decoder thread.
+
+### 4. Still open
+
+- The rule 51 timing itself.
+- Not journaling the windows estimator, so every render of a capture measures it again.
+- The witness rerun at unchanged integer offsets (490 of 514 groups), which the lane proposes to skip. That
+  changes the gate and needs its own review.

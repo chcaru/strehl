@@ -661,7 +661,7 @@ pub(crate) fn follow_status(
         plural(progress.checked, "plane", "planes")
     );
     // The words of the in-flight feed (capture-flight.rs): how retakes went
-    // and how many planes the stack folds to one shot.
+    // and how many planes the check refused.
     if tally.retaken() > 0 {
         detail.push_str(&format!(
             " · {} retaken, {} then passed",
@@ -669,8 +669,8 @@ pub(crate) fn follow_status(
             tally.retake_passed
         ));
     }
-    if tally.single_shot() > 0 {
-        detail.push_str(&format!(" · {} stacked from one shot", tally.single_shot()));
+    if let Some(words) = tally.refused_words() {
+        detail.push_str(&format!(" · {words}"));
     }
     if tally.incomplete > 0 {
         detail.push_str(&format!(" · {} incomplete", tally.incomplete));

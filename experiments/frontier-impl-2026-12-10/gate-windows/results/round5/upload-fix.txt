@@ -1,0 +1,11 @@
+# Round 5 upload fix: renders with the fixed build (6a8664c7...), render.py; F = windows-first (GPU, STREHL_MEMBER_PLAN_CHECK=1), Fcpu = CPU fold, Foff = off.
+b5-F exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-F exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+prod-F exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60
+b5-Fcpu exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-Fcpu exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+prod-Fcpu exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60
+prod-Foff exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+prod-Foffcpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+b5-Foff exit 0 master 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce
+plans (this render's plan) equal round 5's C6 lines in plan-lines.txt: b5, g, prod, GPU and CPU fold: True; device check: b5 32, g 20, prod 52 frames, 0 differ

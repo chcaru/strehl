@@ -330,9 +330,23 @@ impl Tally {
             self.incomplete,
         ]
     }
-    /// Planes the stack folds to one shot as things stand.
+    /// Planes the check refused and that were not (or no longer) taken
+    /// again: the default assembly will not take them. Not all of them end
+    /// as one shot: the render rebuilds a refused group from where its shots
+    /// landed (survey N11) wherever it can place its members, which the check
+    /// does not measure (it marks only a slip `rebuilt`). On the rig's case g
+    /// of 2026-12-11 the check refused 20 planes and the render rebuilt 9.
     pub fn single_shot(&self) -> usize {
         self.retake_failed + self.not_retaken
+    }
+
+    /// The checks' words for [`Self::single_shot`], or `None` for none:
+    /// what the check knows (refused) and what the render will do with them,
+    /// not a count of one-shot planes it cannot know.
+    pub fn refused_words(&self) -> Option<String> {
+        let n = self.single_shot();
+        (n > 0)
+            .then(|| format!("{n} refused, rebuilt where the shots can be placed, else one shot"))
     }
     /// Planes taken again at least once.
     pub fn retaken(&self) -> usize {
@@ -1000,6 +1014,35 @@ fn last_error(log: &Path) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The rig's case g (2026-12-11): the check refused planes as
+    /// "offsets unmeasurable" and asked for no retake; the render then
+    /// rebuilt 9 of 20 from where their shots landed. The checks' words say
+    /// what the check knows, refused, not "stacked from one shot", and a
+    /// slip the check marks `rebuilt` is not among them.
+    #[test]
+    fn refused_planes_are_not_called_one_shot() {
+        let mut r = JournalReader::default();
+        r.feed(concat!(
+            r#"{"plane":1,"group_id":"g1","tier":"base","verdict":"demote","reason":"offsets unmeasurable (too little scene structure)","retake":false}"#,
+            "\n",
+            r#"{"plane":2,"group_id":"g2","tier":"base","verdict":"demote","reason":"offsets unmeasurable (too little scene structure)","retake":false}"#,
+            "\n",
+            r#"{"plane":3,"group_id":"g3","tier":"base","verdict":"demote","rebuilt":true,"retake":false}"#,
+            "\n",
+            r#"{"plane":4,"group_id":"g4","tier":"base","verdict":"pass"}"#,
+            "\n",
+        ).as_bytes());
+        let t = &r.progress.tally;
+        assert_eq!(t.single_shot(), 2);
+        let words = t.refused_words().unwrap();
+        assert_eq!(
+            words,
+            "2 refused, rebuilt where the shots can be placed, else one shot"
+        );
+        assert!(!words.contains("stacked from one shot"));
+        assert_eq!(Tally::default().refused_words(), None);
+    }
 
     /// Plan X3/X5: a highlight group's line is kept apart (never a retake,
     /// never the plane); base lines' pinned counts make the offer: planes

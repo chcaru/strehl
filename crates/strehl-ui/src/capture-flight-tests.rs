@@ -347,7 +347,7 @@ fn the_health_column_reads_transfer_checks_disk_and_rig() {
     assert!((lines[0].fraction.unwrap() - 266.0 / 268.0).abs() < 1e-6);
     assert_eq!(
         lines[1].text,
-        "61 planes checked · 53 passed first time · 4 retaken (3 then passed) · 1 being retaken · 4 stacked from one shot"
+        "61 planes checked · 53 passed first time · 4 retaken (3 then passed) · 1 being retaken · 4 refused, rebuilt where the shots can be placed, else one shot"
     );
     assert_eq!(lines[1].mark, Mark::Warn);
     assert!(lines[2].text.ends_with("355 GB free"));

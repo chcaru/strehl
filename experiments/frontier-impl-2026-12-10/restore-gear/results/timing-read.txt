@@ -1,0 +1,37 @@
+product-gpu-A-warm   wall   38.0 s  restored True   restore()   1.9 s  traced phases  1.90 s  master 8a3fde3a
+product-gpu-B-warm   wall   38.1 s  restored True   restore()   1.9 s  traced phases  1.92 s  master 8a3fde3a
+product-gpu-A-0      wall   19.6 s  restored True   restore()   2.0 s  traced phases  2.01 s  master 8a3fde3a
+product-gpu-B-0      wall   19.7 s  restored True   restore()   1.9 s  traced phases  1.90 s  master 8a3fde3a
+product-gpu-B-1      wall   19.4 s  restored True   restore()   2.0 s  traced phases  1.96 s  master 8a3fde3a
+product-gpu-A-1      wall   19.2 s  restored True   restore()   1.9 s  traced phases  1.90 s  master 8a3fde3a
+product-gpu-A-2      wall   19.2 s  restored True   restore()   1.9 s  traced phases  1.91 s  master 8a3fde3a
+product-gpu-B-2      wall   19.3 s  restored True   restore()   1.9 s  traced phases  1.92 s  master 8a3fde3a
+product-cpu-A-warm   wall   89.4 s  restored True   restore()   2.2 s  traced phases  2.22 s  master 8a3fde3a
+product-cpu-B-warm   wall   90.3 s  restored True   restore()   2.1 s  traced phases  2.12 s  master 8a3fde3a
+product-cpu-A-0      wall   67.3 s  restored True   restore()   2.4 s  traced phases  2.39 s  master 8a3fde3a
+product-cpu-B-0      wall   66.4 s  restored True   restore()   2.1 s  traced phases  2.14 s  master 8a3fde3a
+product-cpu-B-1      wall   67.1 s  restored True   restore()   2.3 s  traced phases  2.32 s  master 8a3fde3a
+product-cpu-A-1      wall   67.3 s  restored True   restore()   2.2 s  traced phases  2.25 s  master 8a3fde3a
+product-cpu-A-2      wall   67.1 s  restored True   restore()   2.2 s  traced phases  2.25 s  master 8a3fde3a
+product-cpu-B-2      wall   67.4 s  restored True   restore()   2.1 s  traced phases  2.12 s  master 8a3fde3a
+b7-gpu-A-warm        wall   14.9 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-gpu-B-warm        wall   17.0 s  restored True   restore()   2.0 s  traced phases  2.02 s  master a13e6baf
+b7-gpu-A-0           wall    9.4 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-gpu-B-0           wall   11.7 s  restored True   restore()   1.9 s  traced phases  1.92 s  master a13e6baf
+b7-gpu-B-1           wall   11.4 s  restored True   restore()   2.0 s  traced phases  2.00 s  master a13e6baf
+b7-gpu-A-1           wall   11.1 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-gpu-A-2           wall    9.2 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-gpu-B-2           wall   11.4 s  restored True   restore()   1.9 s  traced phases  1.95 s  master a13e6baf
+b7-cpu-A-warm        wall   32.9 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-cpu-B-warm        wall   35.7 s  restored True   restore()   2.7 s  traced phases  2.66 s  master a13e6baf
+b7-cpu-A-0           wall   30.3 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-cpu-B-0           wall   32.2 s  restored True   restore()   2.8 s  traced phases  2.83 s  master a13e6baf
+b7-cpu-B-1           wall   32.2 s  restored True   restore()   2.7 s  traced phases  2.72 s  master a13e6baf
+b7-cpu-A-1           wall   29.7 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-cpu-A-2           wall   30.2 s  restored False  restore()     - s  traced phases  0.02 s  master 03505c09
+b7-cpu-B-2           wall   32.1 s  restored True   restore()   2.8 s  traced phases  2.81 s  master a13e6baf
+
+product gpu: A 19.3 s [19.2-19.6], B 19.5 s [19.3-19.7]; B - A +0.1 s (medians +0.1); restore() A 1.93 s, B 1.93 s
+product cpu: A 67.2 s [67.1-67.3], B 67.0 s [66.4-67.4]; B - A -0.3 s (medians -0.2); restore() A 2.27 s, B 2.17 s
+b7      gpu: A 9.9 s [9.2-11.1], B 11.5 s [11.4-11.7]; B - A +1.6 s (medians +2.0); restore() A -, B 1.93 s
+b7      cpu: A 30.1 s [29.7-30.3], B 32.2 s [32.1-32.2]; B - A +2.1 s (medians +2.0); restore() A -, B 2.77 s

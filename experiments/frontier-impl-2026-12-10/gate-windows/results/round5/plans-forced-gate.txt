@@ -1,0 +1,16 @@
+== b5
+  A (today):           NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at l
+  C (member-1 plan):   NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at l
+  A:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  C:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  same tile, frames and verdict: 7 (of them 0 with the two frames in the other order); only in A 0, only in C 0, other frames 0, other verdict 0
+  confident cells of planned tiles (of 256; a tile needs 128): A min 135, C min 135
+  tiles 1-4 cells short of half: A - | C -
+== b5
+  A (today):           NOT APPLIED -- on by default, but optical restoration: 7 usable in-focus tiles (7 planned, 0 missing a reference frame, 0 near clipping); at l
+  C (member-1 plan):   no restoration line
+  A:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  C:   7 tiles,   0 near clipping,   7 usable (limit 8, margin -1)
+  same tile, frames and verdict: 7 (of them 0 with the two frames in the other order); only in A 0, only in C 0, other frames 0, other verdict 0
+  confident cells of planned tiles (of 256; a tile needs 128): A min 135, C min 135
+  tiles 1-4 cells short of half: A - | C -

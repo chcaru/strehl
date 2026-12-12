@@ -1895,3 +1895,30 @@ fn gl_var(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups)
     }
     rgbw[p.a.w + c] = s * 0.015625;
 }
+// Lane gate-windows (windows-first): the member-1 plan's near-clip maxima
+// (`GpuFold::member_plan_submit`). One tile per invocation: the largest
+// sample of four level-0 planes (work) over the tile's core widened by the
+// margin each way, clipped to the plane.
+// a = (planes 0-3), b = (w, h, tile, margin), c = (tiles x, tiles y, dst in rgbw, 0).
+@compute @workgroup_size(256)
+fn tile_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let t = gid(id, nwg);
+    let tx = p.c.x;
+    if (t >= tx * p.c.y) { return; }
+    let w = p.b.x; let h = p.b.y; let s = p.b.z; let m = p.b.w;
+    let x0 = (t % tx) * s; let y0 = (t / tx) * s;
+    let xa = select(x0 - m, 0u, x0 < m);
+    let ya = select(y0 - m, 0u, y0 < m);
+    let xb = min(x0 + s + m, w);
+    let yb = min(y0 + s + m, h);
+    var best: f32 = -3.0e38;
+    for (var k = 0u; k < 4u; k = k + 1u) {
+        let base = p.a[k];
+        for (var y = ya; y < yb; y = y + 1u) {
+            for (var x = xa; x < xb; x = x + 1u) {
+                best = max(best, work[base + y * w + x]);
+            }
+        }
+    }
+    rgbw[p.c.z + t] = best;
+}
