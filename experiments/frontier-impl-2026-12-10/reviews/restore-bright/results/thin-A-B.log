@@ -1,0 +1,12 @@
+== hair rows kept 62 of 96
+  B6         fwhm 10.35 px  amp 0.0266  integral 0.3106  edge 0.175/px  under -0.010 (p10 -0.040)  moment 4.22
+  B7-rb      fwhm 10.26 px  amp 0.0271  integral 0.3223  edge 0.169/px  under -0.017 (p10 -0.044)  moment 4.25  | fwhm ratio 0.974 [0.942, 1.001] amp 1.061 integral 1.046 edge 0.946
+== spine rows kept 49 of 54
+  B6         fwhm 6.08 px  amp 0.0054  integral 0.0358  edge 0.309/px  under 0.000 (p10 -0.021)  moment 2.45
+  B7-rb      fwhm 6.12 px  amp 0.0056  integral 0.0367  edge 0.278/px  under 0.001 (p10 -0.017)  moment 2.52  | fwhm ratio 1.005 [0.983, 1.041] amp 1.004 integral 1.024 edge 0.883
+== fringe1 rows kept 50 of 50
+  B6         fwhm 4.54 px  amp 0.0215  integral 0.1086  edge 0.328/px  under 0.007 (p10 0.002)  moment 1.82
+  B7-rb      fwhm 4.38 px  amp 0.0221  integral 0.1086  edge 0.335/px  under 0.008 (p10 0.003)  moment 1.76  | fwhm ratio 0.965 [0.950, 0.981] amp 1.014 integral 0.986 edge 1.031
+== fringe2 rows kept 42 of 42
+  B6         fwhm 3.78 px  amp 0.0132  integral 0.0558  edge 0.388/px  under 0.008 (p10 0.001)  moment 1.57
+  B7-rb      fwhm 3.99 px  amp 0.0126  integral 0.0509  edge 0.369/px  under 0.005 (p10 -0.005)  moment 1.63  | fwhm ratio 1.039 [1.013, 1.076] amp 0.890 integral 0.924 edge 0.950

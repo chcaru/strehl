@@ -1,0 +1,40 @@
+{
+ "stacks": {
+  "b5": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/b5-A-e2e/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/b5-B-e2e/master.tiff"
+  },
+  "g": {
+   "A": "C:/strehl-scratch/impl/gate-windows/out/g-A-e2e/master.tiff",
+   "B": "C:/strehl-scratch/impl/gate-windows/out/g-B-e2e/master.tiff"
+  }
+ },
+ "places": [
+  {
+   "y": 2544,
+   "x": 7456,
+   "score": 14595.561687111855,
+   "tag": "b5",
+   "n": 1,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-r3\\place-1-b5.png"
+  },
+  {
+   "y": 3888,
+   "x": 8080,
+   "score": 14432.618225097656,
+   "tag": "b5",
+   "n": 2,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-r3\\place-2-b5.png"
+  },
+  {
+   "y": 4160,
+   "x": 8144,
+   "score": 33364.045543670654,
+   "tag": "g",
+   "n": 3,
+   "png": "C:\\strehl-scratch\\impl\\wt\\gate-windows\\experiments\\frontier-impl-2026-12-10\\gate-windows\\crops-r3\\place-3-g.png"
+  }
+ ],
+ "crop_px": 400,
+ "note": "round 3: the same places as round 2 (places 1 and 2 of round 1, and case g best window); A today, B windows-first with round 3 fixes, as shipped"
+}

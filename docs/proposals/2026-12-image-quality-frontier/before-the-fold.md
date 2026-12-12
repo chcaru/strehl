@@ -294,6 +294,13 @@ Controls first. The numbered controls are the lane's (8.5).
 | A6 | Off | master bytes equal to the build without the feature, GPU and CPU fold |
 | A7 | Rule 51: wall time and `STREHL_FOLD_TRACE` on the 99-plane butterfly and on a stack where every plane is corrected by over 1 %, GPU and CPU fold, host load recorded | fold time unchanged within run-to-run spread; first solve at most +1 % (the block means); a journalled stack +0 |
 
+**Correction to control A1 (2026-12-11, lane `matched-fusion`,
+[matched-fusion.md](../../../experiments/frontier-impl-2026-12-10/matched-fusion.md), "Conclusion",
+correction 6).** A1 cannot pass with `wander` as specified: its sigma-8 trend keeps the slow part of an
+AR(1) series by design. Run A1 with `flat` (2 % rms removed to at most 0.05 % rms), and for `wander`
+plant a series already detrended by step 5's line. P1 itself works on both folds behind
+`STREHL_PLANE_LEVEL`, off byte-identical (VERIFIED by the review).
+
 How these can be fooled (lane): a ratio of two masters hides anything the two share, so A1 and A3 need
 the constant-light reference of A2 and the crops. Cell means of 16 px hide nothing at the footprint's
 scale (64 px and up) but say nothing about fine detail, which A5 covers. A3's first reference was a

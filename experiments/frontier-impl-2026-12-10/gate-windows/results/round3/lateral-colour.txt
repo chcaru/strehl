@@ -1,0 +1,44 @@
+Lane gate-windows, round 3: lateral-colour measurements behind item 1 (each line as the tool printed it,
+trimmed of translations; ppm of the radius; 95 % bootstrap interval in brackets).
+
+1. One group, raw (no profile, no fold), three images, the review's estimator (scripts/lateral-master.py), camera
+   colour. gw-assembly-ca-probe <out> <the group's four RAWs>, B5 = stack-1796952361956-8919, plane p = frames
+   4(p-1)+1 .. 4p.
+probe/b5-p17/assembled.tiff: R  -424.6 ppm [-481, -352] | B  +152.9 ppm [+129, +178]
+probe/b5-p17/malvar.tiff:    R   -16.2 ppm [-22, -10]   | B   +14.7 ppm [+10, +20]
+probe/b5-p17/bilinear.tiff:  R  -384.2 ppm [-504, -284] | B  +192.7 ppm [+161, +217]
+probe/b5-p13/assembled.tiff: R  -440.3 ppm [-503, -374] | B  +150.6 ppm [+127, +173]
+probe/b5-p13/malvar.tiff:    R   -15.2 ppm [-20, -10]   | B   +19.8 ppm [+14, +25]
+probe/b5-p13/bilinear.tiff:  R  -497.7 ppm [-601, -391] | B  +157.8 ppm [+130, +185]
+probe/b5-p24/assembled.tiff: R  -419.0 ppm [-481, -351] | B  +155.9 ppm [+139, +177]
+probe/b5-p24/malvar.tiff:    R   -21.5 ppm [-29, -14]   | B   +21.3 ppm [+16, +27]
+probe/b5-p24/bilinear.tiff:  R  -490.7 ppm [-605, -368] | B  +154.3 ppm [+131, +177]
+   The engine's ca_refine::measure on the same images (the probe's own print): assembled red -360.4 / -148.1 / -353.8
+   ppm (50-58 tiles, rms 1.1-1.6 px); Malvar red -1.0 / -0.9 / -1.0 ppm (668-672 tiles, rms 0.017-0.020 px);
+   own-site bilinear red -337.8 / -254.7 / -429.4 ppm.
+
+2. The same windows-first preview (B5, restoration off; the carried colour dumped by STREHL_CA_PREVIEW_DUMP), the
+   review's estimator, in camera colour and after the camera matrix fitted from that render's master
+   ([[1.487, -0.325, -0.169], [-0.162, 1.619, -0.447], [-0.024, -0.383, 1.384]]):
+   camera colour:  R  +69.9 ppm [+28, +117] | B  -56.7 ppm [-72, -43]   (control +300 ppm red: +372.6)
+   output colour:  R -120.6 ppm [-200, -54] | B -108.4 ppm [-142, -78]  (control +300 ppm red: +195.0)
+
+3. B5 windows-first, restoration off, a forced red refinement (STREHL_REUSE_CA_FROM with a written log; blue and the
+   translations as the band preview measured), the master's red:
+   red scale -100 ppm: output -41.4 [-62, -22], camera +6.5 [-1, +16]
+   red scale   +5 ppm: output -74.1 [-97, -48], camera -2.0 [-8, +8]   (the band preview's own fit)
+   red scale +100 ppm: output -102.3 [-129, -75], camera -13.9 [-18, -4]
+
+4. Preview variants, restoration off (refinement on), the master's red / blue. Output colour (review's) | camera colour.
+   B5   today -38.1 / +51.0 | -19.7 / +20.7 ; band -74.1 / +3.3 | -2.0 / -2.3 ; rgb -64.1 / +36.1 | -2.4 / +10.2 ;
+        mosaic (plain windows-first preview) -79.7 / +8.4 | - ; member-1 (round 2, restored, the review) -106.6 / +93.1
+   B6   today -37.7 | -15.7 (red) ; band -50.0 | +2.2 ; rgb -95.7 | -26.7
+   g    today -38.7 / +38.8 | -16.7 / +17.8 ; band -84.0 / +3.0 | -5.7 / -0.1
+   prod today -21.3 | +2.2 (red) ; band -39.8 | +2.6 ; rgb -29.1 | +1.7
+   bfly today -6.0 / +3.2 | -2.9 / +3.2 ; band -6.9 / +4.4 | -4.1 / +4.2 ; rgb -7.2 / -0.6 | -3.8 / +0.8
+   ld   today -59.9 / -25.1 | -46.1 / -20.8 ; band -51.6 / -25.6 | -40.1 / -21.6 ; rgb -54.2 / -36.6 | -41.7 / -29.6
+
+5. The preview's own measurement of planted red displacements (gw-ca-probe plant; round 2, kept for the record): the
+   engine's measurement reads about half of a planted shift on real previews and all of it on a synthetic mosaic;
+   the review shows the same plant on a finished master read at gain 1.0, so this is the plant's property on
+   aliased previews, not shown to be the fit's.

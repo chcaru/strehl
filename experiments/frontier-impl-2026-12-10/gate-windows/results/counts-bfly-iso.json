@@ -1,0 +1,105 @@
+{
+ "tag": "bfly-iso",
+ "groups": 99,
+ "fates": {
+  "witness": {
+   "assembled": 64,
+   "rebuilt": 35,
+   "one shot": 0
+  },
+  "windows": {
+   "assembled": 63,
+   "rebuilt": 36,
+   "one shot": 0
+  }
+ },
+ "transitions": {
+  "assembled -> assembled": 63,
+  "rebuilt -> rebuilt": 35,
+  "assembled -> rebuilt": 1
+ },
+ "refusal_classes": {
+  "witness": {
+   "offsets": 4,
+   "witness tiles disagree locally by": 31
+  },
+  "windows": {
+   "offsets": 3,
+   "witness tiles disagree locally by": 33
+  }
+ },
+ "windows_placed": 75,
+ "k": 1.057571187381492,
+ "k_se": 0.008696165797089964,
+ "k_used": 1.057571187381492,
+ "k_values": 116,
+ "residual_both_assemble": {
+  "n": 50,
+  "median": 0.019458499471511237,
+  "p90": 0.032450724429285885,
+  "max": 0.06252541644111688
+ },
+ "residual_changed_now_assembled": null,
+ "changed": [
+  {
+   "frame": 55,
+   "plane": 56,
+   "witness": {
+    "verdict": "assembled",
+    "reason": null,
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.024335289653518968,
+      -0.05513860224223948
+     ],
+     [
+      -0.0009210304174070448,
+      -0.012461944656222095
+     ],
+     [
+      -0.026101687691221412,
+      0.0308667584931317
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "rebuilt",
+    "reason": "witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+    "placed": true,
+    "positions": [
+     [
+      0.02588944195894447,
+      -1.0458219420301926
+     ],
+     [
+      0.9861864730032062,
+      -1.0145770864507457
+     ],
+     [
+      0.9565964372398794,
+      0.006097654108539372
+     ]
+    ],
+    "max_sigma": 0.0074089467014212835,
+    "max_spread": 0.030007923642759855,
+    "local_px": 0.5172973871231079
+   },
+   "residual_after_assembly": 0.03811186423212085,
+   "largest_pair_difference": 0.0865861707561052
+  }
+ ]
+}

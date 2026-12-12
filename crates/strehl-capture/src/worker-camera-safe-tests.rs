@@ -1012,3 +1012,48 @@ fn a_camera_opened_by_reconnect_is_cut_after_a_death() {
         "the camera Reconnect opened is cut at the start"
     );
 }
+
+/// The rig, 2026-12-11: after a start that found the plug on by hand, the
+/// line stayed after the plug was switched off at the plug. The state
+/// follows the plug: the line goes when the plug reads off, when managed
+/// power is switched off, and when the host itself powers the camera.
+#[test]
+fn the_by_hand_line_follows_the_plug() {
+    let by_hand = |s: &Snapshot| s.message == crate::worker::PLUG_ON_BY_HAND;
+    // A run that leaves managed power on and the record released.
+    let setup = |dir: &std::path::Path, plugs: &Plugs| {
+        let run = host_run(dir, plugs);
+        run.bench.run(Action::PowerPlan(true));
+        run.bench.worker.clean_stop();
+        drop(run);
+        plugs.rig.set(Outlet::Camera, true).unwrap();
+        let run = host_run(dir, plugs);
+        assert!(by_hand(&run.bench.worker.snapshot()));
+        run
+    };
+    // The plug switched off at the plug.
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = setup(dir.path(), &plugs);
+    plugs.rig.set(Outlet::Camera, false).unwrap();
+    run.bench.until("the line cleared", |s| !by_hand(s));
+    drop(run);
+    // Managed power switched off.
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = setup(dir.path(), &plugs);
+    let s = run.bench.run(Action::PowerPlan(false));
+    assert!(!by_hand(&s), "{}", s.message);
+    thread::sleep(Duration::from_millis(400));
+    assert!(!by_hand(&run.bench.worker.snapshot()));
+    drop(run);
+    // The host powers the camera (Power on: off first, then on).
+    let dir = tempfile::tempdir().unwrap();
+    let plugs = Plugs::start();
+    let run = setup(dir.path(), &plugs);
+    let s = run.bench.run(Action::Power {
+        device: Outlet::Camera,
+        on: true,
+    });
+    assert!(!by_hand(&s), "{}", s.message);
+}

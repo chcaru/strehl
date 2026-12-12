@@ -1,0 +1,6 @@
+bfly-iso groups 99 witness {'assembled': 64, 'rebuilt': 35, 'one shot': 0} windows {'assembled': 63, 'rebuilt': 36, 'one shot': 0} placed 75
+  transitions {'assembled -> assembled': 63, 'rebuilt -> rebuilt': 35, 'assembled -> rebuilt': 1}
+  refusals witness {'offsets': 4, 'witness tiles disagree locally by': 31}
+  refusals windows {'offsets': 3, 'witness tiles disagree locally by': 33}
+  k 1.058 +- 0.009 (116 values; used 1.058); residual both {'n': 50, 'median': 0.019458499471511237, 'p90': 0.032450724429285885, 'max': 0.06252541644111688}; changed->assembled None
+  plane 56 frame 55: assembled () -> rebuilt (witness tiles disagree locally by 0.52 px at p99 (limit 0.51) residual 0.038 pairdiff 0.087 sigma 0.0074 spread 0.03 local 0.517

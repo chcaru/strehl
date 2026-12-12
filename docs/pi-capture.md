@@ -175,8 +175,34 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   `hold` died with it (its record notes the program; on Windows the job killed
   what it started, on Unix nothing is left in its process group): then it
   releases at once.
-- `release` can be run with an empty token: the process died before `hold`
-  printed its line. A script should then put back a safe default.
+- `release` can be run with an empty token. That happens when the process died
+  before `hold` printed its line, or when "Release now" runs it from a desktop
+  that did not apply the hold. A script should then put back a safe default.
+- **Writing a hold program that stays safe.** Strehl may run `release` more
+  than once, with no token, or long after `hold`. Two holds can also be on the
+  same appliance at once: a desktop that was lost, and the one that applied the
+  hold again after it. Strehl takes holds off in the reverse order they went
+  on, each `release` getting its own `hold`'s token. A program is safe when:
+  - its `release` with a token puts back exactly what the token says `hold`
+    found, and nothing else, so running it twice does no harm;
+  - its `release` with an empty token puts back the appliance's normal setting
+    and does not do nothing: Strehl cannot tell "nothing to do" from "put
+    back";
+  - its `hold` writes into the token what it found, even when that is another
+    hold's quiet state (the last `release` then puts back what the first
+    `hold` found);
+  - it has a `check` (exit 0 held, 1 released). Only then can "Release now"
+    read released rather than "release run, not confirmed".
+
+  The simplest safe program ignores the token. Its `release` always sets the
+  normal setting (a fixed restore), and no order of releases can leave the
+  appliance quiet. Use the token only when the normal setting changes, for
+  example a thermostat on a schedule. Let the appliance end the hold by itself
+  too (a timed hold), as above. When Strehl cannot know the appliance is back
+  as it was, it says so after the last hold ends, in a notice that it "may now
+  be as that earlier hold left it" or "may not be as it was". That happens when
+  a hold was applied over one whose desktop was lost and never reported back.
+  Check the appliance, then dismiss the notice.
 - On the Pi the watchdog runs as the service's user with its own private
   `/tmp`: keep any state a script needs in its token or under
   `/var/lib/strehl-capture`, not in `/tmp`.
@@ -216,7 +242,17 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   (`["powershell.exe", "-NoProfile", "-File", "release.ps1"]`).
 - A hold run by a desktop: the desktop releases it by itself when its host no
   longer asks for it: the host restarted, its state stopped showing the hold
-  for 10 s, or it could not be reached for 30 s. The host marks the stack when
+  for 10 s, or it could not be reached for 30 s. While the host shows the same
+  hold applied by another desktop, it waits, and releases only after that hold
+  has ended, unless it cannot reach the host for 30 s. A desktop that hung or
+  slept releases nothing until it has read the host's state again. The host
+  keeps the desktop holds it has applied in `holds-desktop.json` in its state
+  folder, so after a restart it still asks those desktops to report them put
+  back. A notice that a hold's state is unknown (its desktop was lost, or the
+  host restarted) does not stop the hold being applied again; only a release
+  that failed does, and Retry runs it. Dismiss an unknown-state notice once
+  you have checked the appliance. A desktop hold with a `check` settles such a
+  notice by itself at its next release. The host marks the stack when
   that desktop has not called for 15 s. With two desktops whose files define
   the same hold, the one connected longest runs it; the other does nothing.
 - Deadlines in hold records are kept on a clock that counts from boot

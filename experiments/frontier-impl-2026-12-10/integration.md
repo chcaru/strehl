@@ -945,3 +945,92 @@ Merged 04a9dd9ae and e75a0adfb, no conflicts; `git diff --stat a25d194d0..e75a0a
 configuration exit 0 with no warning, the Linux cross-build exit 0 with no warning: `strehl-capture-headless`
 `9521f8a7...`, `strehl-sony-ptp` `fa00af42...` (unchanged), in
 `target/wsl-cross/aarch64-unknown-linux-gnu/release/` of this worktree.
+
+### The rig re-test's two fixes and the hold reviewer's fix
+
+Merged df5e64da4 (`impl/camera-safe` b6bf79b5d: 7264bca04, the plug-on-by-hand line clears when the plug reads
+off), 40620e83e (`impl/hold-state` faa993d55: Release now and Dismiss for a hold whose desktop was lost) and
+9f312011b (`impl/review-day2` 7cee34836: a6453a463, a desktop that wakes does not undo another's hold, and the
+review). No conflicts (camera-safe touched `worker.rs`, hold-state `hold.rs` and the desktop). Outside
+`strehl-capture` and `strehl-ui` only `docs/desktop-control.md` and `scripts/strehl-control.py` changed, so no
+render (the engine did not change). MEASURED at 9f312011b:
+
+| Check | Result |
+| --- | --- |
+| host tests, default features | 214 passed (camera-safe alone 212, hold-state alone 213: the union) |
+| host tests, `--no-default-features` | first run 213 passed, 1 failed: `hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.05 s" against its 4 s wall-clock limit: the load-sensitive test named before); alone three runs passed (11-12 s); the whole suite twice more: **214 passed** each |
+| desktop tests | 1817 passed |
+| clippy host (both) and desktop; fmt both | clean |
+| the Pi configuration; the Linux cross-build | exit 0, no warning each |
+| Pi binaries (`target/wsl-cross/aarch64-unknown-linux-gnu/release/`) | `strehl-capture-headless` `e899e438...`, `strehl-sony-ptp` `fa00af42...` (unchanged) |
+
+## Day 2, closing: what lands on main (2026-12-11)
+
+**Merged today, by round.**
+- Morning (the rig's two failures, d3 and d2): `impl/hold-state` 8f697ba89 (7786a6ac9); `impl/camera-safe`
+  29246395d (625fc01b4, the `hold.rs` conflict settled as above), then 13d818396 (f87ba127e) and b383f1604
+  (04a9dd9ae); the reviews `impl/review-camera` c93b80307 and d0878d38d (36fbde28a, e75a0adfb).
+- Afternoon (the rig's re-test of 696f7c774): `impl/camera-safe` b6bf79b5d (df5e64da4), `impl/hold-state`
+  faa993d55 (40620e83e), `impl/review-day2` 7cee34836 with the reviewer's fix a6453a463 (9f312011b); record 9b60eddc4.
+- Closing (records only, no code): `origin/main` 3436cc2e6; `impl/rig-day2` 636daf3ab (it also edits three of its
+  own `rig-night/` scripts); `impl/hold-picture` 7e7716094; `impl/step-gap` 20077dd99; `impl/review-day2`
+  f57e2cab0 (its last review text); and, by path from lanes still open (not merged: `impl/restore-bright`,
+  `impl/gate-windows`, `impl/matched-fusion`, `impl/hold-state` after faa993d55), the records
+  `restore-bright.md` and `restore-bright/`, `reviews/restore-bright.md` and `reviews/restore-bright/`,
+  `reviews/gate-windows.md`, `reviews/matched-fusion.md` and `reviews/matched-fusion/` (ce79cf662).
+  `impl/review-camera` had nothing new.
+
+**The checks at 9b60eddc4 (code 9f312011b)**, the build installed on the owner's PC and Pi: host tests 214 in both
+configurations (the `--no-default-features` run once failed the known wall-clock test
+`the_desktop_releases_a_hold_its_host_no_longer_asks_for` at 4.05 s against 4 s, passed alone three times and on
+two full reruns), desktop 1817, clippy and fmt clean on both crates, the Pi configuration and the Linux
+cross-build without warnings (`strehl-capture-headless` `e899e438...`, `strehl-sony-ptp` `fa00af42...`). The
+engine did not change from the round-3 head (master `8a3fde3a...` on the GPU fold at 625fc01b4).
+
+**The rig's result** ([rig-day2.md](rig-day2.md), "Build 9b60eddc4 (code 9f312011b), re-test"): every step passed:
+a connect and a four-shot group; the plug-on-by-hand line cleared when the plug read off; a desktop killed
+with a hold standing, then **Release now** and **Dismiss** on the lost hold; a 5-plane stack with both holds
+applied, settled and released. The build stays installed.
+
+**Confirmations for main (MEASURED on the commit after this section's parent):** `git diff --stat
+9b60eddc4..HEAD -- crates tools scripts` is empty: the installed build's code is this head's code; `origin/main`
+(3436cc2e6) is an ancestor of the head; every merged Markdown file (14) ends with exactly one newline; 451 files
+came in after 9b60eddc4, 14.5 MB in all, one over 1 MB (`hold-picture/crops/overview.png`, 1.18 MB).
+
+## Day 2, evening: the candidate for the next install (2026-12-11)
+
+Not for main until the rig has checked it. Merged on 8eb96da28: `origin/main` b488b85cd (48fe6bc65, records only),
+`impl/hold-state` e775511f2 (02dbb41ad: the lane's tail after faa993d55, a woken desktop no longer undoes a
+takeover, also across a host restart; "release run", not "released", without a check; holds come off in reverse
+order, or the owner is told), `impl/review-day2` 5e3abb4fe (54c350457, the sixth reading), `impl/capture-fixes`
+58de44949 (1c2ec60e9: error correction stopped only by a checker silent for 60 s; base groups checked first;
+`Holds::admit_start` at Start, retake, pass and schedule) and `impl/review-capture` 9cbc5cd98 (5b61589a1).
+
+**No textual conflict.** Both lanes edit `hold.rs` and `hold-tests.rs`, in different hunks. Where they meet
+(DERIVED, read on the merged file): `admit_start` refuses a hold when any alert names it, which is the same
+test `begin` applies through `Inner::release_pending`, so hold-state's new alerts (state unknown after a
+restart, "may not be as it was" for a hold stacked over an unsettled one) refuse the same start in both places,
+with the same words. `admit_start` skips a hold standing and held, which is the same predicate as `begin`'s
+`adopt`, so a lost standing hold still held is taken over in both. An unsettled hold (hold-state's new
+record) refuses nothing in `begin` (a later hold goes on and is marked stacked), so `admit_start` needs no
+change. In `end`, capture-fixes' reset of the kept ticks and hold-state's release order sit in separate
+statements. Nothing was edited.
+
+**Tests: the union is present.** Names after `#[test]` (`testnames.py`): strehl-capture 227 (base b488b85cd 207;
+hold-state adds 6 and lacks camera-safe's `the_by_hand_line_follows_the_plug`, which it was not based on;
+capture-fixes adds 14), strehl-ui 1885, strehl-cli 809, none missing from the union.
+
+Outside `strehl-capture`, `strehl-ui`, scripts and docs only `strehl-cli/src/follow-cmd.rs` changed (the
+checker's order, with its tests), so one render on the GPU fold. MEASURED at 5b61589a1:
+
+| Check | Result |
+| --- | --- |
+| host tests, default / `--no-default-features` | **234 / 234** passed (alone: hold-state 219, capture-fixes 228; union 214 + 6 + 14) |
+| desktop tests | **1820** passed (alone 1818 and 1819 on 1817) |
+| CLI `follow_cmd::order_tests` | 2 passed |
+| clippy host (both) and desktop; fmt both | clean |
+| the Pi configuration; the Linux cross-build | exit 0, no warning each |
+| Pi binaries (`target/wsl-cross/aarch64-unknown-linux-gnu/release/`) | `strehl-capture-headless` `543d1130...`, `strehl-sony-ptp` `fa00af42...` (unchanged) |
+| render, product stack, GPU fold, release `strehl-r9.exe` `1eb0df69...` | master `8a3fde3a...`, capture listing unchanged |
+
+The build output stays in this worktree's `target` for the rig lane.

@@ -1,0 +1,35 @@
+fifo  scale 0.8: stays on through 6 planes; worst base check awaited 0.0 s
+base  scale 0.8: stays on through 6 planes; worst base check awaited 0.0 s
+fifo  scale 0.9: stays on through 6 planes; worst base check awaited 15.4 s
+base  scale 0.9: stays on through 6 planes; worst base check awaited 15.4 s
+fifo  scale 1.0: stays on through 6 planes; worst base check awaited 22.7 s
+base  scale 1.0: stays on through 6 planes; worst base check awaited 15.4 s
+fifo  scale 1.05: stays on through 6 planes; worst base check awaited 22.7 s
+base  scale 1.05: stays on through 6 planes; worst base check awaited 15.4 s
+fifo  scale 1.1: stays on through 6 planes; worst base check awaited 22.7 s
+base  scale 1.1: stays on through 6 planes; worst base check awaited 15.4 s
+fifo  scale 0.8: OFF at plane 54 (read 650.7 s): its check 45.4 s late, the last new check seen 15.4 s before, though the checker was working
+base  scale 0.8: stays on through 100 planes; worst base check awaited 15.4 s
+fifo  scale 0.9: OFF at plane 27 (read 355.7 s): more than 60 s behind
+base  scale 0.9: stays on through 100 planes; worst base check awaited 15.4 s
+fifo  scale 1.0: OFF at plane 10 (read 151.5 s): its check 45.4 s late, the last new check seen 15.4 s before, though the checker was working
+base  scale 1.0: stays on through 100 planes; worst base check awaited 15.4 s
+fifo  scale 1.05: OFF at plane 13 (read 196.9 s): more than 60 s behind
+base  scale 1.05: OFF at plane 94 (read 1081.8 s): its check 22.7 s late, the last new check seen 22.7 s before, though the checker was working
+fifo  scale 1.1: OFF at plane 8 (read 128.8 s): its check 45.4 s late, the last new check seen 15.4 s before, though the checker was working
+base  scale 1.1: OFF at plane 20 (read 242.3 s): its check 22.7 s late, the last new check seen 15.4 s before, though the checker was working
+--- with the 60 s filter on the asks removed (host-rule-sim-nofilter.py, a one-line edit):
+base  scale 1.0: stays on through 100 planes; worst base check awaited 15.4 s
+base  scale 1.05: stays on through 100 planes; worst base check awaited 22.7 s
+base  scale 1.1: OFF at plane 20 (read 242.3 s): its check 22.7 s late, the last new check seen 15.4 s before, though the checker was working
+--- reaction checks:
+scale 0.6 fifo : reacting-group checks over 60 s: 0/50, worst 7.0 s
+scale 0.6 base : reacting-group checks over 60 s: 0/50, worst 7.0 s
+scale 0.7 fifo : reacting-group checks over 60 s: 0/50, worst 7.9 s
+scale 0.7 base : reacting-group checks over 60 s: 0/50, worst 7.9 s
+scale 0.8 fifo : reacting-group checks over 60 s: 12/50, worst 75.5 s
+scale 0.8 base : reacting-group checks over 60 s: 34/50, worst 169.2 s
+scale 0.9 fifo : reacting-group checks over 60 s: 38/50, worst 224.4 s
+scale 0.9 base : reacting-group checks over 60 s: 46/50, worst 468.7 s
+scale 1.0 fifo : reacting-group checks over 60 s: 43/50, worst 373.6 s
+scale 1.0 base : reacting-group checks over 60 s: 48/50, worst 716.3 s

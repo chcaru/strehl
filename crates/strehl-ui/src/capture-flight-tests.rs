@@ -362,6 +362,34 @@ fn the_health_column_reads_transfer_checks_disk_and_rig() {
     assert_eq!((mark, word), (Mark::Warn, "Worth a look"));
 }
 
+/// Lane capture-fixes: error correction went off during the capture (the
+/// host's `retakes.off`): the checks line says so first, with the plane and
+/// why, and needs a look; without it the line is as before, and a host
+/// without the field reads as before.
+#[test]
+fn the_checks_line_says_when_error_correction_went_off() {
+    let mut state = capturing();
+    let before = health(&snapshot(state.clone()), None, true)[1].clone();
+    state["retakes"] = json!({"max":2,"limit":5,"accepted":true,"queued":[],"run":"stack-1",
+        "followup":null,"off":null});
+    assert_eq!(health(&snapshot(state.clone()), None, true)[1], before);
+    state["retakes"]["off"] = json!({"plane":2,"reason":"no check from the PC within 15 s"});
+    let s = snapshot(state);
+    let line = &health(&s, None, true)[1];
+    assert_eq!(line.mark, Mark::Warn);
+    assert_eq!(
+        line.text,
+        format!(
+            "Error correction off since plane 2: no check from the PC within 15 s; bad groups are no longer retaken · {}",
+            before.text
+        )
+    );
+    let p = journal();
+    let line = &health(&s, Some(&p), true)[1];
+    assert!(line.text.starts_with("Error correction off since plane 2"));
+    assert_eq!(line.mark, Mark::Warn);
+}
+
 /// The headline counts planes once and RAWs with their retakes; it never
 /// says "X of Y RAWs" (the owner saw 1,040 of 844).
 #[test]

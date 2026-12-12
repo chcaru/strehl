@@ -1,0 +1,79 @@
+jobs 60 {'H': 20, 'F': 20, 'D': 20}
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:119: RuntimeWarning: overflow encountered in scalar multiply
+  amp = src_amp * target_amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:129: RuntimeWarning: overflow encountered in scalar multiply
+  error = 1.0 - cross_correlation_max * cross_correlation_max.conj() / amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:119: RuntimeWarning: overflow encountered in scalar multiply
+  amp = src_amp * target_amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:129: RuntimeWarning: overflow encountered in scalar multiply
+  error = 1.0 - cross_correlation_max * cross_correlation_max.conj() / amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:119: RuntimeWarning: overflow encountered in scalar multiply
+  amp = src_amp * target_amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:129: RuntimeWarning: overflow encountered in scalar multiply
+  error = 1.0 - cross_correlation_max * cross_correlation_max.conj() / amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:119: RuntimeWarning: overflow encountered in scalar multiply
+  amp = src_amp * target_amp
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\skimage\registration\_phase_cross_correlation.py:129: RuntimeWarning: overflow encountered in scalar multiply
+  error = 1.0 - cross_correlation_max * cross_correlation_max.conj() / amp
+1/60 group 1 ok 41.9 s (elapsed 43 s)
+2/60 group 2 ok 42.1 s (elapsed 43 s)
+3/60 group 0 ok 42.2 s (elapsed 43 s)
+4/60 group 3 ok 42.4 s (elapsed 43 s)
+5/60 group 4 ok 42.0 s (elapsed 85 s)
+6/60 group 7 ok 43.0 s (elapsed 86 s)
+7/60 group 6 ok 43.8 s (elapsed 87 s)
+8/60 group 5 ok 45.0 s (elapsed 88 s)
+9/60 group 8 ok 54.6 s (elapsed 139 s)
+10/60 group 10 ok 53.0 s (elapsed 140 s)
+11/60 group 9 ok 53.6 s (elapsed 140 s)
+12/60 group 11 ok 57.7 s (elapsed 146 s)
+13/60 group 12 ok 49.8 s (elapsed 189 s)
+14/60 group 14 ok 49.5 s (elapsed 190 s)
+15/60 group 13 ok 49.6 s (elapsed 190 s)
+16/60 group 15 ok 47.1 s (elapsed 193 s)
+17/60 group 16 ok 33.0 s (elapsed 222 s)
+18/60 group 17 ok 33.4 s (elapsed 223 s)
+19/60 group 18 ok 33.4 s (elapsed 223 s)
+20/60 group 19 ok 36.4 s (elapsed 230 s)
+21/60 group 0 ok 35.9 s (elapsed 258 s)
+22/60 group 1 ok 36.9 s (elapsed 260 s)
+23/60 group 2 ok 37.0 s (elapsed 260 s)
+24/60 group 3 ok 45.1 s (elapsed 275 s)
+25/60 group 4 ok 42.9 s (elapsed 301 s)
+26/60 group 5 ok 44.0 s (elapsed 304 s)
+27/60 group 6 ok 44.9 s (elapsed 305 s)
+28/60 group 7 ok 40.4 s (elapsed 315 s)
+29/60 group 8 ok 35.3 s (elapsed 337 s)
+30/60 group 9 ok 33.8 s (elapsed 338 s)
+31/60 group 10 ok 34.2 s (elapsed 340 s)
+32/60 group 11 ok 45.5 s (elapsed 361 s)
+33/60 group 12 ok 45.8 s (elapsed 383 s)
+34/60 group 13 ok 45.1 s (elapsed 383 s)
+35/60 group 14 ok 44.4 s (elapsed 384 s)
+36/60 group 15 ok 36.6 s (elapsed 398 s)
+37/60 group 16 ok 41.9 s (elapsed 425 s)
+38/60 group 17 ok 41.5 s (elapsed 425 s)
+39/60 group 18 ok 41.0 s (elapsed 425 s)
+40/60 group 19 ok 43.1 s (elapsed 441 s)
+41/60 group 25 ok 34.1 s (elapsed 459 s)
+42/60 group 30 ok 34.6 s (elapsed 460 s)
+43/60 group 35 ok 34.5 s (elapsed 460 s)
+44/60 group 2 ok 46.1 s (elapsed 487 s)
+45/60 group 7 ok 50.9 s (elapsed 510 s)
+46/60 group 12 ok 51.0 s (elapsed 511 s)
+47/60 group 17 ok 51.5 s (elapsed 511 s)
+48/60 group 22 ok 46.6 s (elapsed 534 s)
+49/60 group 27 ok 35.2 s (elapsed 545 s)
+50/60 group 32 ok 35.2 s (elapsed 546 s)
+51/60 group 37 ok 34.6 s (elapsed 546 s)
+52/60 group 4 ok 29.3 s (elapsed 563 s)
+53/60 group 9 ok 35.8 s (elapsed 581 s)
+54/60 group 14 ok 36.3 s (elapsed 582 s)
+55/60 group 19 ok 36.8 s (elapsed 583 s)
+56/60 group 24 ok 39.7 s (elapsed 603 s)
+57/60 group 29 ok 33.9 s (elapsed 615 s)
+58/60 group 34 ok 33.3 s (elapsed 616 s)
+59/60 group 1 ok 33.3 s (elapsed 616 s)
+60/60 group 6 ok 26.0 s (elapsed 629 s)
+ff-done
+exit 0

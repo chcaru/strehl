@@ -618,6 +618,18 @@ pub(crate) fn read(text: &str) -> CaptureRecord {
                     ),
                 );
             }
+            // Lane capture-fixes: a plane whose check did not come in time
+            // at the end of the capture keeps its group, unchecked then.
+            "check_unanswered" => {
+                push(
+                    Weight::Look,
+                    plane_by(d),
+                    format!(
+                        "Not checked in time: {}",
+                        d["reason"].as_str().unwrap_or("no reason given")
+                    ),
+                );
+            }
             // Fix round 2 of 2026-12-09: the host leaves out a subject
             // outline drawn for another framing (it stays on the host until
             // a new plan); the render finds the subject itself instead.

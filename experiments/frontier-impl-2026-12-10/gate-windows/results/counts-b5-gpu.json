@@ -1,0 +1,1373 @@
+{
+ "tag": "b5-gpu",
+ "groups": 32,
+ "fates": {
+  "witness": {
+   "assembled": 4,
+   "rebuilt": 18,
+   "one shot": 10
+  },
+  "windows": {
+   "assembled": 25,
+   "rebuilt": 7,
+   "one shot": 0
+  }
+ },
+ "transitions": {
+  "one shot -> rebuilt": 1,
+  "one shot -> assembled": 9,
+  "rebuilt -> assembled": 12,
+  "assembled -> assembled": 4,
+  "rebuilt -> rebuilt": 6
+ },
+ "refusal_classes": {
+  "witness": {
+   "witness tiles disagree locally by": 1,
+   "offsets": 8,
+   "offsets unmeasurable": 16,
+   "witness pairs misregistered by": 3
+  },
+  "windows": {
+   "offsets": 5,
+   "witness tiles disagree locally by": 2
+  }
+ },
+ "windows_placed": 31,
+ "k": 1.3697151417216114,
+ "k_se": 0.016644163128211,
+ "k_values": 14,
+ "residual_both_assemble": {
+  "n": 4,
+  "median": 0.013815171825369532,
+  "p90": 0.015051975921628005,
+  "max": 0.01520628480347783
+ },
+ "residual_changed_now_assembled": {
+  "n": 21,
+  "median": 0.014502662620493689,
+  "p90": 0.02411506317123538,
+  "max": 0.03149829765313095
+ },
+ "changed": [
+  {
+   "frame": 0,
+   "plane": 1,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "witness tiles disagree locally by 0.70 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.02317973448056689,
+      -0.10927747195003518
+     ],
+     [
+      -0.1551239249110469,
+      0.13783020685992256
+     ],
+     [
+      -0.2833285792403402,
+      0.5394726570987998
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "rebuilt",
+    "reason": "offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+    "placed": true,
+    "positions": [
+     [
+      -0.04588248054127033,
+      -1.164141600619259
+     ],
+     [
+      0.8483947462979972,
+      -0.9203913065938104
+     ],
+     [
+      0.7571546995751508,
+      0.6210039215221611
+     ]
+    ],
+    "max_sigma": 0.002168236347655361,
+    "max_spread": 0.008048580334717288,
+    "local_px": null
+   },
+   "residual_after_assembly": null,
+   "largest_pair_difference": null
+  },
+  {
+   "frame": 1,
+   "plane": 2,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      -1
+     ]
+    ],
+    "residual": [
+     [
+      -0.030717097006156522,
+      0.03311247460208043
+     ],
+     [
+      0.07216356713375142,
+      -0.4830903310234756
+     ],
+     [
+      0.07808068399976324,
+      0.2957246265221667
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.04409502230934654,
+      -1.031727788098862
+     ],
+     [
+      1.0282186573553576,
+      -1.590880253715871
+     ],
+     [
+      1.117892688136315,
+      -0.7079975870008771
+     ]
+    ],
+    "max_sigma": 0.003684125637598039,
+    "max_spread": 0.015965486726548617,
+    "local_px": 0.3485155403614044
+   },
+   "residual_after_assembly": 0.019213198694987922,
+   "largest_pair_difference": 0.446739092578892
+  },
+  {
+   "frame": 2,
+   "plane": 3,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.07329597204011819,
+      -0.11734168113833128
+     ],
+     [
+      -0.037042864107517705,
+      -0.00959413674919598
+     ],
+     [
+      -0.03296215392729181,
+      -0.2554833925210846
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.05919434807400067,
+      -1.167147470802437
+     ],
+     [
+      0.9563912874541831,
+      -1.0509421068274423
+     ],
+     [
+      0.9445787134829119,
+      -0.34367240531580695
+     ]
+    ],
+    "max_sigma": 0.005643394160657036,
+    "max_spread": 0.014770588716091201,
+    "local_px": 0.20362839102745056
+   },
+   "residual_after_assembly": 0.014502662620493689,
+   "largest_pair_difference": 0.21047041644294703
+  },
+  {
+   "frame": 3,
+   "plane": 4,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.11622162663520684,
+      0.10796256355846745
+     ],
+     [
+      -0.15715078811339883,
+      0.2455035228804448
+     ],
+     [
+      -0.23209431013217163,
+      0.18569495741753622
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.1229316954329373,
+      -0.9077454483429257
+     ],
+     [
+      0.8669325182616754,
+      -0.7392831750763653
+     ],
+     [
+      0.7769654255724739,
+      0.20961320370305223
+     ]
+    ],
+    "max_sigma": 0.002970727377428335,
+    "max_spread": 0.01228786256125663,
+    "local_px": 0.21954675018787384
+   },
+   "residual_after_assembly": 0.003353994053460378,
+   "largest_pair_difference": 0.2927118335401569
+  },
+  {
+   "frame": 4,
+   "plane": 5,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.02350414760588853,
+      -0.0826706706852398
+     ],
+     [
+      -0.03871472921102134,
+      0.08732524847347513
+     ],
+     [
+      -0.07388047180650886,
+      0.05020338878387909
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.01721254574540555,
+      -1.1225396221799948
+     ],
+     [
+      0.9854915896831035,
+      -0.9740756729823414
+     ],
+     [
+      0.9413577386648403,
+      0.03719987596770485
+     ]
+    ],
+    "max_sigma": 0.0042930875240007205,
+    "max_spread": 0.013372849944743763,
+    "local_px": 0.2111394852399826
+   },
+   "residual_after_assembly": 0.01112701109986609,
+   "largest_pair_difference": 0.1768351181912369
+  },
+  {
+   "frame": 5,
+   "plane": 6,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.01646317172488085,
+      0.08726570032045905
+     ],
+     [
+      -0.04079302142968976,
+      0.10560683891205577
+     ],
+     [
+      -0.06425771637810686,
+      -0.0143814837098126
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.024373517476323766,
+      -0.9297270786788788
+     ],
+     [
+      0.9731873216676185,
+      -0.9156324578960529
+     ],
+     [
+      0.939490570692143,
+      -0.027950108592513012
+     ]
+    ],
+    "max_sigma": 0.004128992272302221,
+    "max_spread": 0.009831313537534562,
+    "local_px": 0.1857711225748062
+   },
+   "residual_after_assembly": 0.011257822305508985,
+   "largest_pair_difference": 0.10465929356397843
+  },
+  {
+   "frame": 7,
+   "plane": 8,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.09826676127813647,
+      0.03449325695968856
+     ],
+     [
+      -0.22439574677179233,
+      0.17033922466290832
+     ],
+     [
+      -0.27449061088749915,
+      0.043725195906088504
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.09836309905947363,
+      -0.968057860529381
+     ],
+     [
+      0.7905420155995083,
+      -0.8378873053322368
+     ],
+     [
+      0.7356240997552286,
+      0.07993929119307096
+     ]
+    ],
+    "max_sigma": 0.002220727315820428,
+    "max_spread": 0.012130999433696471,
+    "local_px": 0.21885667741298676
+   },
+   "residual_after_assembly": 0.00866682213874936,
+   "largest_pair_difference": 0.264864442690143
+  },
+  {
+   "frame": 8,
+   "plane": 9,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.07842833060274161,
+      0.21555412799664922
+     ],
+     [
+      0.009945731502102855,
+      0.1570227233767386
+     ],
+     [
+      0.09741143515328293,
+      -0.16157427975984667
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.07667735483305214,
+      -0.9268185333627011
+     ],
+     [
+      1.0210962417780691,
+      -1.0106357189973967
+     ],
+     [
+      1.092200210347052,
+      -0.26617275902583426
+     ]
+    ],
+    "max_sigma": 0.0021281919856050604,
+    "max_spread": 0.008350228915339064,
+    "local_px": 0.262478768825531
+   },
+   "residual_after_assembly": 0.017457042277341527,
+   "largest_pair_difference": 0.3397090659943199
+  },
+  {
+   "frame": 9,
+   "plane": 10,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.004113874425005555,
+      0.036520275809739114
+     ],
+     [
+      -0.07433424648991581,
+      0.003147297753305649
+     ],
+     [
+      -0.09664858416692534,
+      -0.20221346546815414
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.009779223736488731,
+      -1.086981774431857
+     ],
+     [
+      0.9295752174548824,
+      -1.0783300438316283
+     ],
+     [
+      0.8982805791836536,
+      -0.20010217014778658
+     ]
+    ],
+    "max_sigma": 0.0027961508509779438,
+    "max_spread": 0.010734622558580837,
+    "local_px": 0.18643763661384583
+   },
+   "residual_after_assembly": 0.013085601407917044,
+   "largest_pair_difference": 0.1457711348862029
+  },
+  {
+   "frame": 10,
+   "plane": 11,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.17215602740191163,
+      0.08481242296305659
+     ],
+     [
+      0.19656248327145728,
+      0.1291996114339628
+     ],
+     [
+      0.23501072314555874,
+      0.517012632757137
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.18584109603605048,
+      -0.9331874193260532
+     ],
+     [
+      1.2417002006340525,
+      -0.8590621899294422
+     ],
+     [
+      1.201481722286517,
+      0.2381300159404921
+     ]
+    ],
+    "max_sigma": 0.0019337925851555383,
+    "max_spread": 0.007340244723617544,
+    "local_px": 0.22495877742767334
+   },
+   "residual_after_assembly": 0.01866764855982139,
+   "largest_pair_difference": 0.27979001643022555
+  },
+  {
+   "frame": 11,
+   "plane": 12,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.05993467666118038,
+      -0.04463556111759002
+     ],
+     [
+      -0.21728794540438115,
+      0.2757652097457967
+     ],
+     [
+      -0.12188674228523631,
+      0.4868788743659302
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.07136762926890311,
+      -1.121105860897814
+     ],
+     [
+      0.8163005988819038,
+      -1.0769631581664783
+     ],
+     [
+      0.9184146902032251,
+      0.07279849016726912
+     ]
+    ],
+    "max_sigma": 0.003352214868083885,
+    "max_spread": 0.01444958365368336,
+    "local_px": 0.24488656222820282
+   },
+   "residual_after_assembly": 0.008401929040184606,
+   "largest_pair_difference": 0.19917027309843596
+  },
+  {
+   "frame": 12,
+   "plane": 13,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+    "offsets": [
+     [
+      0,
+      0
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.05092882721545935,
+      -0.4815011600832634
+     ],
+     [
+      -0.19130046100036308,
+      -0.43695551027193624
+     ],
+     [
+      -0.1581301859728984,
+      0.024942978712242058
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.09992814748012672,
+      -0.5520742228024912
+     ],
+     [
+      0.7771236546905954,
+      -0.534669195662385
+     ],
+     [
+      0.8592953753428495,
+      -0.0176247329603883
+     ]
+    ],
+    "max_sigma": 0.0058205175942130614,
+    "max_spread": 0.019268186225902387,
+    "local_px": 0.3778948485851288
+   },
+   "residual_after_assembly": 0.02411506317123538,
+   "largest_pair_difference": 0.5159521516225789
+  },
+  {
+   "frame": 14,
+   "plane": 15,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.08409416491580417,
+      0.28261937711823093
+     ],
+     [
+      -0.1101583456947282,
+      -0.5021472103536209
+     ],
+     [
+      -0.17134729668807092,
+      0.4425816712353839
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.07701905881558155,
+      -0.7080680254668065
+     ],
+     [
+      0.8427311574930751,
+      -0.607087475358934
+     ],
+     [
+      0.8604211302488329,
+      0.4980895843048291
+     ]
+    ],
+    "max_sigma": 0.0034833507983705898,
+    "max_spread": 0.006308139513044773,
+    "local_px": 0.3055092394351959
+   },
+   "residual_after_assembly": 0.02058576658380442,
+   "largest_pair_difference": 0.4232183134545151
+  },
+  {
+   "frame": 16,
+   "plane": 17,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "residual": [
+     [
+      0.02337446600611225,
+      0.19126461460558078
+     ],
+     [
+      -0.0782874827526322,
+      -0.010630700889088816
+     ],
+     [
+      -0.07331786894449395,
+      -0.27180812862506304
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.03848945122522886,
+      -0.7423700414242295
+     ],
+     [
+      0.9257390404889873,
+      -0.111791587309755
+     ],
+     [
+      0.9159851241057956,
+      0.6114258887805332
+     ]
+    ],
+    "max_sigma": 0.005934404517757479,
+    "max_spread": 0.024133990793124876,
+    "local_px": 0.3561960756778717
+   },
+   "residual_after_assembly": 0.030018752304748784,
+   "largest_pair_difference": 0.39755293896727406
+  },
+  {
+   "frame": 18,
+   "plane": 19,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.053991497291805426,
+      0.19140693538493297
+     ],
+     [
+      0.07093657746635515,
+      0.18709402144665463
+     ],
+     [
+      0.08604397588758916,
+      0.22063316438414962
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.045377924835567574,
+      -0.9014846525022173
+     ],
+     [
+      1.0985028119832037,
+      -0.8049505305331897
+     ],
+     [
+      1.1167787342871254,
+      0.27542994174556384
+     ]
+    ],
+    "max_sigma": 0.0018314804872992254,
+    "max_spread": 0.006969272918261844,
+    "local_px": 0.21185210347175598
+   },
+   "residual_after_assembly": 0.01470748075906869,
+   "largest_pair_difference": 0.21851109699025026
+  },
+  {
+   "frame": 19,
+   "plane": 20,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.07448652725474411,
+      0.16413429131116603
+     ],
+     [
+      -0.06210349013799272,
+      0.32110684141405293
+     ],
+     [
+      -0.12347018788119893,
+      0.28699056264896033
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.07598390713144736,
+      -0.8934296626383775
+     ],
+     [
+      0.9664835869392282,
+      -0.8411448444495091
+     ],
+     [
+      0.910306810323,
+      0.06562215172215426
+     ]
+    ],
+    "max_sigma": 0.0033935014563725896,
+    "max_spread": 0.011000043795618293,
+    "local_px": 0.19109834730625153
+   },
+   "residual_after_assembly": 0.010562511284477489,
+   "largest_pair_difference": 0.16235242649689882
+  },
+  {
+   "frame": 22,
+   "plane": 23,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.12211838915045999,
+      0.032143775299432534
+     ],
+     [
+      -0.17441819552813742,
+      0.2953269099106544
+     ],
+     [
+      -0.03318853798570918,
+      0.3365543872126039
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.1286285821553418,
+      -1.1728303040829886
+     ],
+     [
+      0.8518339542212553,
+      -0.9549238227071359
+     ],
+     [
+      0.997391062438164,
+      0.23685060698475574
+     ]
+    ],
+    "max_sigma": 0.0033681914011600865,
+    "max_spread": 0.014952527752055226,
+    "local_px": 0.3590165376663208
+   },
+   "residual_after_assembly": 0.008103679149818426,
+   "largest_pair_difference": 0.4286250106057398
+  },
+  {
+   "frame": 23,
+   "plane": 24,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.1864523333957591,
+      0.10166160613931219
+     ],
+     [
+      -0.19534298473859968,
+      0.021442537233429065
+     ],
+     [
+      -0.14274144538403485,
+      -0.29960809628736257
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.15212265826209262,
+      -0.8174385818323445
+     ],
+     [
+      0.8534258253096695,
+      -0.8772927722637219
+     ],
+     [
+      0.846814591601633,
+      -0.3804716369722519
+     ]
+    ],
+    "max_sigma": 0.006661115176165525,
+    "max_spread": 0.012438739878334857,
+    "local_px": 0.420819491147995
+   },
+   "residual_after_assembly": 0.03149829765313095,
+   "largest_pair_difference": 0.5630340581332803
+  },
+  {
+   "frame": 24,
+   "plane": 25,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "witness pairs misregistered by 0.203 photosite after residual compensation",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      0.12000500218269923,
+      0.02204484327318908
+     ],
+     [
+      0.23841704629833657,
+      -0.1505685952457154
+     ],
+     [
+      0.3178840689547089,
+      -0.354622922492935
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      0.12254983106243647,
+      -0.9687495235800478
+     ],
+     [
+      1.2557964361038854,
+      -1.1882361083685362
+     ],
+     [
+      1.329238205966864,
+      -0.3892856443914236
+     ]
+    ],
+    "max_sigma": 0.0028037125587527722,
+    "max_spread": 0.007900114317616625,
+    "local_px": 0.37986910343170166
+   },
+   "residual_after_assembly": 0.016953704359746188,
+   "largest_pair_difference": 0.4685837312879238
+  },
+  {
+   "frame": 25,
+   "plane": 26,
+   "witness": {
+    "verdict": "one shot",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.0563732453895473,
+      0.051924240656313396
+     ],
+     [
+      -0.1426851822719923,
+      0.033197928602600436
+     ],
+     [
+      -0.23157624601478644,
+      0.06335878272056383
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.045050833234579125,
+      -0.8696909873721196
+     ],
+     [
+      0.9116650617313121,
+      -0.849424330507634
+     ],
+     [
+      0.810966979894707,
+      0.18220272959353417
+     ]
+    ],
+    "max_sigma": 0.003830001435406942,
+    "max_spread": 0.011265807443946877,
+    "local_px": 0.20366427302360535
+   },
+   "residual_after_assembly": 0.005313138179731428,
+   "largest_pair_difference": 0.17457403461571008
+  },
+  {
+   "frame": 26,
+   "plane": 27,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets unmeasurable (too little scene structure)",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      -1
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.02041583690244902,
+      0.2197394646580755
+     ],
+     [
+      -0.11620526607518367,
+      -0.060904664009404
+     ],
+     [
+      -0.09687074454487675,
+      -0.2695138722518476
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.019256625247323224,
+      -0.8535550618850266
+     ],
+     [
+      0.8946548957863535,
+      -1.0700145999895092
+     ],
+     [
+      0.9198426912184732,
+      -0.4079167346029362
+     ]
+    ],
+    "max_sigma": 0.003556496815095551,
+    "max_spread": 0.009299553664833385,
+    "local_px": 0.447010338306427
+   },
+   "residual_after_assembly": 0.024066078914826327,
+   "largest_pair_difference": 0.5576968329061336
+  },
+  {
+   "frame": 27,
+   "plane": 28,
+   "witness": {
+    "verdict": "rebuilt",
+    "reason": "offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+    "offsets": [
+     [
+      0,
+      -1
+     ],
+     [
+      1,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ],
+    "residual": [
+     [
+      -0.06444395147235751,
+      0.23168395293981273
+     ],
+     [
+      -0.08358505235718686,
+      -0.528340123069135
+     ],
+     [
+      -0.24703145918836286,
+      0.3323616413875102
+     ]
+    ]
+   },
+   "windows": {
+    "verdict": "assembled",
+    "reason": null,
+    "placed": true,
+    "positions": [
+     [
+      -0.06026999427263736,
+      -0.79617711356101
+     ],
+     [
+      0.8951564085262744,
+      -0.6343854231753328
+     ],
+     [
+      0.77684415572764,
+      0.3333864343354812
+     ]
+    ],
+    "max_sigma": 0.0038732531455513137,
+    "max_spread": 0.015298231616379415,
+    "local_px": 0.3089312016963959
+   },
+   "residual_after_assembly": 0.006243571435927489,
+   "largest_pair_difference": 0.3803500985405288
+  }
+ ]
+}
