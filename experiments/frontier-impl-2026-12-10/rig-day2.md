@@ -416,3 +416,15 @@ checker kept up and error correction stayed on.
      releases until a desktop starts again (its start-up sweep). The thermostat has no timed hold of its own, and
      the owner's script cannot set one. So in that one case the heating stays Off until the PC is back and a desktop
      opens. ARGUED.
+
+**The proof with the owner's own settings** (MEASURED; headless desktop on `%LOCALAPPDATA%\Strehl\capture.json`,
+started the normal way with `start_capture`):
+
+- Start 15:45:39, a 5-plane stack 56300..56380 at step 20, 1 s. It waited out the camera's warm-up.
+- **Heating applied 15:59:12** (heater Off, found Heat), **settled 16:01:24** (120 s), frames, **released 16:02:38**
+  at the end ("capture_end").
+- **Thermostat read Heat, target 21 C at 16:02:46**, furnace running. No `error_correction_off`. Camera off after.
+- Stack `D:\StrehlCaptures\stack-1797032739292-5298` (moved to `caps\day2` later).
+- The desktop's hold list shows the one entry: "Heating, command on this desktop · settle 120 s · at most 90 min ·
+  if it fails: do not start". The host lists it with the warning "Heating is run by a desktop: if none is
+  connected at the start, it fails (the stack will not start)".
