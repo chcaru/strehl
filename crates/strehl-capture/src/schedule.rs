@@ -113,7 +113,13 @@ pub struct Store {
     settings: Settings,
     pub error: Option<String>,
     pending_result: Option<(Stage, String)>,
+    /// Lane capture-fixes: the armed job, due, is waiting for its holds'
+    /// admission (memory only: a restart finds it missed).
+    admission_waiting: bool,
 }
+/// Lane capture-fixes (the root's ruling, 2026-12-11): how long a due
+/// scheduled stack asks its holds again before it fails.
+const ADMISSION_WAIT_S: u64 = 120;
 pub fn now() -> u64 {
     (crate::journal::now_ms() / 1000) as u64
 }
@@ -141,6 +147,7 @@ impl Store {
             settings,
             error: None,
             pending_result: None,
+            admission_waiting: false,
         };
         if let Some(job) = store.job() {
             match job.stage {
@@ -194,6 +201,7 @@ impl Store {
             "Cancel the existing schedule first"
         );
         ensure!(start_at > now, "Choose a future local date and time");
+        self.admission_waiting = false;
         let job = Job {
             id,
             start_at,
@@ -213,6 +221,13 @@ impl Store {
             "That schedule is no longer waiting"
         );
         self.finish(Stage::Cancelled, "Schedule cancelled before start")
+    }
+    /// Lane capture-fixes: the armed job's message (what it waits for).
+    fn note(&mut self, message: &str) -> Result<()> {
+        let mut settings = self.settings.clone();
+        let job = settings.job.as_mut().context("No scheduled stack")?;
+        job.message = message.to_owned();
+        self.save(settings)
     }
     fn finish(&mut self, stage: Stage, message: &str) -> Result<()> {
         let mut settings = self.settings.clone();
@@ -268,20 +283,31 @@ fn tick(session: &Session, now: u64) -> Result<()> {
         else {
             return Ok(());
         };
+        let job = job.clone();
         let s = session.worker.snapshot();
+        // Lane capture-fixes: a stack that waited for its holds' admission
+        // starts within that wait, not within the minute.
+        let waited = store.admission_waiting;
         if s.command_pending
             || s.phase.active()
             || s.failure.is_some()
             || s.exposure_uncertain
-            || now - job.start_at > 60
+            || (now - job.start_at > 60 && !waited)
         {
+            store.admission_waiting = false;
             store.finish(Stage::Missed,"Start time passed or the camera was busy or needed recovery at the scheduled time.")?;
             controls.revision += 1;
             return Ok(());
         }
+        let late = now - job.start_at;
         let recipe = job.recipe.clone();
         // Lane capture-fixes: a stack its holds would refuse after the
-        // warm-ups fails now, before the camera is woken or the light lit.
+        // warm-ups is refused before the camera is woken or the light lit.
+        // The root's ruling (2026-12-11): a schedule asks again for up to
+        // `ADMISSION_WAIT_S` (a desktop restarting, a heartbeat missed),
+        // touching nothing meanwhile, the wait said in the job's message,
+        // then fails with the reason, where the phone page and the desktop
+        // show the job.
         let longest = crate::hold::longest_shutter(
             std::iter::once(Some(recipe.shutter)).chain(
                 recipe
@@ -295,10 +321,31 @@ fn tick(session: &Session, now: u64) -> Result<()> {
         if let Some(holds) = session.worker.holds()
             && let Some(why) = holds.admit_start(longest, true)
         {
-            store.finish(Stage::Failed, &why)?;
+            let why = why.trim_end_matches("; the capture did not start");
+            if late < ADMISSION_WAIT_S {
+                store.admission_waiting = true;
+                let note = format!(
+                    "Waiting up to {} min for the holds: {why}",
+                    ADMISSION_WAIT_S / 60
+                );
+                if job.message != note {
+                    store.note(&note)?;
+                    controls.revision += 1;
+                }
+                return Ok(());
+            }
+            store.admission_waiting = false;
+            store.finish(
+                Stage::Failed,
+                &format!(
+                    "Not started after waiting {} min for the holds · {why}",
+                    ADMISSION_WAIT_S / 60
+                ),
+            )?;
             controls.revision += 1;
             return Ok(());
         }
+        store.admission_waiting = false;
         let (tx, rx) = mpsc::channel();
         store.finish(Stage::Running, "Starting the saved stack")?;
         controls.revision += 1;
@@ -414,24 +461,18 @@ mod tests {
         assert_eq!(manifest["planned_raws"], 8);
         assert!(!session.state()["start_set"].as_bool().unwrap());
     }
-    /// Lane capture-fixes, defect 2: a scheduled stack whose desktop hold
-    /// (`stop` if it fails) has no desktop connected fails when it is due,
-    /// with the reason, before the camera is woken: no run folder.
-    #[test]
-    fn a_scheduled_stack_its_desktop_hold_cannot_take_fails_at_once() {
-        let tmp = tempfile::tempdir().unwrap();
+    /// A session with a desktop-run `stop` hold and a stack armed for 110.
+    fn held_schedule(tmp: &tempfile::TempDir) -> (Session, Arc<crate::hold::Holds>, PathBuf) {
         let settings = tmp.path().join("holds.json");
         std::fs::write(
             &settings,
-            r#"{"watchdog":"timer","holds":[{"name":"Heating","route":"command","on":"desktop"}]}"#,
+            r#"{"watchdog":"timer","holds":[{"name":"Heating","route":"command","on":"desktop","timeout_s":1}]}"#,
         )
         .unwrap();
         let worker = Arc::new(Worker::new(PathBuf::new(), true));
-        worker.attach_holds(crate::hold::Holds::start(crate::hold::HoldsConfig::host(
-            settings,
-            tmp.path(),
-            None,
-        )));
+        let holds =
+            crate::hold::Holds::start(crate::hold::HoldsConfig::host(settings, tmp.path(), None));
+        worker.attach_holds(holds.clone());
         let path = tmp.path().join("settings/schedule.json");
         let root = tmp.path().join("runs");
         let mut store = Store::open(path.clone(), 5, 100).unwrap();
@@ -442,18 +483,64 @@ mod tests {
             true,
         );
         session.schedule = Some(Mutex::new(Store::open(path, 5, 109).unwrap()));
-        tick(&session, 110).unwrap();
+        (session, holds, root)
+    }
+    /// Lane capture-fixes, defect 2, and the root's ruling on the review: a
+    /// scheduled stack whose desktop hold (`stop` if it fails) has no desktop
+    /// connected when it is due asks again for two minutes, nothing touched
+    /// (no run folder, the camera not woken), the wait said in the job's
+    /// message; then it fails with the reason, where the phone page and the
+    /// desktop show the job.
+    #[test]
+    fn a_scheduled_stack_waits_two_minutes_for_its_desktop_then_fails() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (session, _holds, root) = held_schedule(&tmp);
+        for now in [110, 150, 175, 229] {
+            tick(&session, now).unwrap();
+            let job = session.state()["schedule"]["job"].clone();
+            assert_eq!(job["stage"], "armed", "at {now}: {job}");
+            assert_eq!(
+                job["message"],
+                "Waiting up to 2 min for the holds: Heating: no desktop that runs this hold is connected"
+            );
+            assert!(!root.exists(), "no run folder");
+            assert!(!session.worker.snapshot().connected, "the camera untouched");
+        }
+        tick(&session, 230).unwrap();
         let job = session.state()["schedule"]["job"].clone();
         assert_eq!(job["stage"], "failed", "{job}");
         assert_eq!(
             job["message"],
-            "Heating: no desktop that runs this hold is connected; the capture did not start"
+            "Not started after waiting 2 min for the holds · Heating: no desktop that runs this hold is connected"
         );
         assert!(!root.exists(), "no run folder");
-        assert!(
-            !session.worker.snapshot().connected,
-            "the camera was not woken"
-        );
+        assert!(!session.worker.snapshot().connected, "the camera untouched");
+    }
+    /// The same, the desktop back 90 s after the due time (a restart): the
+    /// stack starts then, past the minute a due stack otherwise has. (This
+    /// test's desktop never answers the hold itself, which then fails after
+    /// its 17 s, so the stack stops: what is shown is that it started.)
+    #[test]
+    fn a_scheduled_stack_starts_when_its_desktop_returns_within_the_wait() {
+        let tmp = tempfile::tempdir().unwrap();
+        let (session, holds, root) = held_schedule(&tmp);
+        tick(&session, 110).unwrap();
+        assert_eq!(session.state()["schedule"]["job"]["stage"], "armed");
+        holds
+            .desktop_seen("desktop-back", vec!["Heating".into()])
+            .unwrap();
+        let session = Arc::new(session);
+        let ticking = {
+            let session = session.clone();
+            thread::spawn(move || tick(&session, 200).unwrap())
+        };
+        let end = std::time::Instant::now() + Duration::from_secs(10);
+        while session.state()["schedule"]["job"]["stage"] != "running" {
+            assert!(std::time::Instant::now() < end, "it did not start");
+            thread::sleep(Duration::from_millis(10));
+        }
+        ticking.join().unwrap();
+        assert_eq!(std::fs::read_dir(&root).unwrap().count(), 1, "one run");
     }
     /// Review 2026-12-07 section 5: the program settings kept in the file
     /// are checked when the store opens, as a command's are. A rule the
