@@ -1,0 +1,37 @@
+== 1. own cutoff; blend as measured against blend 1
+prod-A  cutoff 0.464 blend R/G/B 1.1500,1.0679,1.0671 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.44/1.88/3.78; sigma 0.70; rise x4.80 (over budget, widest target)
+   blend 1:                           gain 0.2/0.3/0.4 1.54/2.00/4.03; sigma 0.70; rise x5.47 (over budget, widest target)
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.44/1.88/3.82; sigma 0.70; rise x4.84 (over budget, widest target)
+b1-A    cutoff 0.512 blend R/G/B 1.0126,1.0966,1.0654 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.27/1.46/1.95; sigma 0.70; rise x2.44 (over budget, widest target)
+   blend 1:                           gain 0.2/0.3/0.4 1.40/1.60/2.14; sigma 0.70; rise x2.93 (over budget, widest target)
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.27/1.46/1.95; sigma 0.70; rise x2.44 (over budget, widest target)
+b5-A    cutoff 0.572 blend R/G/B 1.0420,1.0801,1.0676 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.23/1.32/1.41; sigma 0.66; rise x1.62
+   blend 1:                           gain 0.2/0.3/0.4 1.30/1.36/1.40; sigma 0.68; rise x1.62
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.23/1.32/1.44; sigma 0.66; rise x1.66
+b6-A    cutoff 0.480 blend R/G/B 1.0235,1.0987,1.0835 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.35/1.69/2.84; sigma 0.70; rise x3.57 (over budget, widest target)
+   blend 1:                           gain 0.2/0.3/0.4 1.49/1.85/3.12; sigma 0.70; rise x4.31 (over budget, widest target)
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.36/1.69/3.12; sigma 0.70; rise x4.10 (over budget, widest target)
+g-A     cutoff 0.452 blend R/G/B 1.0519,1.0973,1.0544 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.44/1.89/1.65; sigma 0.70; rise x2.30 (over budget, widest target)
+   blend 1:                           gain 0.2/0.3/0.4 1.58/2.07/1.81; sigma 0.70; rise x2.77 (over budget, widest target)
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.44/1.89/1.65; sigma 0.70; rise x2.30 (over budget, widest target)
+held-A  cutoff 0.436 blend R/G/B 1.0241,1.0011,0.9911 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.65/2.42/4.63; sigma 0.70; rise x9.52 (over budget, widest target)
+   blend 1:                           gain 0.2/0.3/0.4 1.65/2.42/4.63; sigma 0.70; rise x9.54 (over budget, widest target)
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.65/2.42/4.63; sigma 0.70; rise x9.52 (over budget, widest target)
+bf-A    cutoff 0.632 blend R/G/B 0.9722,0.9726,0.9426 (flat at its 0.2 value)
+   as measured (0.2 value held flat): gain 0.2/0.3/0.4 1.27/1.28/1.27; sigma 0.67; rise x1.62
+   blend 1:                           gain 0.2/0.3/0.4 1.25/1.27/1.28; sigma 0.66; rise x1.66
+   engine design on all tiles:        gain 0.2/0.3/0.4 1.27/1.29/1.28; sigma 0.67; rise x1.65
+
+== 2. B5 windows-first spectra (b5-C): the ceiling's arms and the recommendation
+D, lane gear pins                        gain 0.2/0.3/0.4 1.42/1.83/3.71; sigma 0.70; rise x5.47 (over budget, widest target)
+cl, lane 15 % low                        gain 0.2/0.3/0.4 1.73/3.17/0.00; sigma 0.70; rise x13.94 (over budget, widest target)
+G, green own-fit gear value, blend 1     gain 0.2/0.3/0.4 1.65/2.42/4.80; sigma 0.70; rise x10.05 (over budget, widest target)
+Gb, green own-fit gear value, D blend    gain 0.2/0.3/0.4 1.54/2.25/4.80; sigma 0.70; rise x8.78 (over budget, widest target)
+physical 0.43 (DERIVED), blend 1         gain 0.2/0.3/0.4 1.69/2.55/3.56; sigma 0.70; rise x11.09 (over budget, widest target)
+physical 0.41 (DERIVED), blend 1         gain 0.2/0.3/0.4 1.79/3.04/0.51; sigma 0.70; rise x14.16 (over budget, widest target)

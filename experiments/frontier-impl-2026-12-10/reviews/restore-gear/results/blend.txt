@@ -1,0 +1,86 @@
+C:\strehl-scratch\impl\wt\review-gear\experiments\frontier-impl-2026-12-10\reviews\restore-gear\blend.py:88: RuntimeWarning: invalid value encountered in scalar divide
+  share = float((COUNT[m] * (snr > 2)).sum() / COUNT[m].sum())
+== 1. control: ported blend_transfer (green, at 0.2) against the lane's own rows
+largest difference over 30 probes: 2.84e-13
+
+== 2. green blend at 0.2: all tiles (engine), shallow (< 120 units) pooled, tile-weighted, and per tile
+stack      n   shal |    all   shal  tilew  tw-sh | per-tile ratio 0.1-0.2 median: shallow / deep (n)
+prod-A    33      1 |  1.068  1.002  1.150  1.002 | 1.029 / 1.364 (1 / 32)
+b1-A       8      2 |  1.097  0.949  1.099  0.974 | 0.981 / 1.421 (2 / 6)
+b5-A       8      3 |  1.080  0.956  1.113  0.957 | 0.974 / 1.441 (3 / 5)
+b6-A       8      2 |  1.099  0.976  1.108  0.983 | 0.986 / 1.416 (2 / 6)
+b5-C       7      2 |  1.103  0.985  1.082  0.983 | 0.987 / 1.465 (2 / 5)
+b6-C       7      2 |  1.102  0.991  1.075  0.991 | 0.998 / 1.400 (2 / 5)
+g-A       13      1 |  1.097  0.626  1.150  0.626 | 1.647 / 1.418 (1 / 12)
+b7-C       2      0 |  0.913    nan  0.840    nan | - / 1.470 (0 / 2)
+held-A    65     56 |  1.001  0.988  1.087  0.999 | 1.036 / 1.188 (56 / 9)
+furn-A    64     55 |  0.999  0.985  1.090  0.997 | 1.036 / 1.177 (55 / 9)
+dn1-A     19     19 |  0.975  0.975  0.977  0.977 | 1.040 / - (19 / 0)
+dn2-A     17     17 |  0.984  0.984  0.985  0.985 | 1.030 / - (17 / 0)
+dn3-A     22     22 |  0.982  0.982  0.982  0.982 | 1.027 / - (22 / 0)
+dn4-A     20     20 |  0.975  0.975  0.978  0.978 | 1.016 / - (20 / 0)
+bf-A      53     52 |  0.973  0.972  0.980  0.982 | 0.988 / 1.400 (52 / 1)
+ld-A     130    103 |  0.918  0.885  1.150  1.022 | 1.040 / 1.666 (103 / 27)
+sc-A      37     15 |  0.501  0.401  1.099  1.009 | 1.021 / 1.182 (15 / 22)
+sc-C      21     10 |  1.088  1.080  1.087  1.099 | 1.138 / 1.498 (10 / 11)
+
+== 3. a check against a stored green cutoff fc_s (no fit of the stack's own needed)
+   per stack and fc_s: share of bins in [fc_s, 0.47) with reference S/N > 2; pooled S/N there; green own fit; cube-root cutoff
+b5-C    n   7 green own 0.448
+    fc_s 0.469: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.444; own/stored 0.955
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above 0.03; cube-root 0.432; own/stored 1.025
+    fc_s 0.399: S/N>2 share above 0.00, pooled S/N above 0.33; cube-root 0.422; own/stored 1.123
+    fc_s 0.371: S/N>2 share above 0.28, pooled S/N above 2.12; cube-root 0.412; own/stored 1.208
+    fc_s 0.540: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.489; own/stored 0.830
+    reference S/N per bin 0.33-0.48: 21.4 18.5 12.2 10.0 7.0 4.8 2.8 1.3 0.5 0.2 0.0 0.0 0.0 0.0 0.0
+b6-C    n   7 green own 0.452
+    fc_s 0.477: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.456; own/stored 0.948
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above 0.05; cube-root 0.433; own/stored 1.034
+    fc_s 0.405: S/N>2 share above 0.00, pooled S/N above 0.29; cube-root 0.424; own/stored 1.116
+    fc_s 0.371: S/N>2 share above 0.28, pooled S/N above 1.68; cube-root 0.414; own/stored 1.218
+    reference S/N per bin 0.33-0.48: 20.5 16.7 12.0 8.8 6.1 4.0 2.3 1.1 0.5 0.2 0.1 0.0 0.1 0.0 0.1
+b7-C    n   2 green own 0.452
+    fc_s 0.477: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.447; own/stored 0.948
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above 0.03; cube-root 0.438; own/stored 1.034
+    fc_s 0.405: S/N>2 share above 0.13, pooled S/N above 1.03; cube-root 0.436; own/stored 1.116
+    fc_s 0.371: S/N>2 share above 0.37, pooled S/N above 5.33; cube-root 0.432; own/stored 1.218
+    reference S/N per bin 0.33-0.48: 19.5 17.9 17.2 15.1 13.0 9.8 6.1 3.4 1.7 0.6 0.2 0.1 -0.0 -0.0 -0.0
+b2-C    n   1 green own 0.444
+    fc_s 0.477: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.436; own/stored 0.931
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above -0.08; cube-root 0.434; own/stored 1.016
+    fc_s 0.405: S/N>2 share above 0.00, pooled S/N above 0.57; cube-root 0.429; own/stored 1.096
+    fc_s 0.371: S/N>2 share above 0.28, pooled S/N above 2.97; cube-root 0.433; own/stored 1.197
+    reference S/N per bin 0.33-0.48: 10.6 9.0 7.4 5.5 5.2 4.4 2.9 1.7 0.8 0.3 -0.1 -0.1 -0.1 -0.0 -0.1
+b5-A    n   8 green own 0.472
+    fc_s 0.572: S/N>2 share above nan, pooled S/N above 0.00; cube-root 1.323; own/stored 0.825
+    fc_s 0.469: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.489; own/stored 1.006
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above 0.25; cube-root 0.447; own/stored 1.080
+    fc_s 0.399: S/N>2 share above 0.00, pooled S/N above 0.35; cube-root 0.423; own/stored 1.183
+    reference S/N per bin 0.33-0.48: 7.0 5.6 3.8 2.6 1.7 1.1 0.7 0.6 0.4 0.5 0.3 0.2 0.3 0.3 0.2
+prod-A  n  33 green own 0.436
+    fc_s 0.464: S/N>2 share above 0.00, pooled S/N above -0.07; cube-root 0.433; own/stored 0.940
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above -0.06; cube-root 0.431; own/stored 0.998
+    fc_s 0.394: S/N>2 share above 0.00, pooled S/N above 0.37; cube-root 0.421; own/stored 1.107
+    fc_s 0.371: S/N>2 share above 0.18, pooled S/N above 1.37; cube-root 0.413; own/stored 1.175
+    reference S/N per bin 0.33-0.48: 14.2 12.5 10.1 7.8 5.3 3.3 1.8 0.8 0.3 0.1 -0.0 -0.0 -0.1 -0.1 -0.1
+g-A     n  13 green own 0.432
+    fc_s 0.452: S/N>2 share above 0.00, pooled S/N above -0.04; cube-root 0.425; own/stored 0.956
+    fc_s 0.437: S/N>2 share above 0.00, pooled S/N above -0.04; cube-root 0.425; own/stored 0.989
+    fc_s 0.384: S/N>2 share above 0.00, pooled S/N above 0.04; cube-root 0.411; own/stored 1.125
+    fc_s 0.371: S/N>2 share above 0.00, pooled S/N above 0.11; cube-root 0.407; own/stored 1.164
+    reference S/N per bin 0.33-0.48: 3.9 3.2 2.1 1.3 0.8 0.3 0.2 0.0 0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0
+held-A  n  65 green own 0.404
+    fc_s 0.436: S/N>2 share above 0.00, pooled S/N above 0.00; cube-root 0.418; own/stored 0.927
+    fc_s 0.404: S/N>2 share above 0.00, pooled S/N above 0.04; cube-root 0.414; own/stored 1.000
+    fc_s 0.371: S/N>2 share above 0.09, pooled S/N above 0.72; cube-root 0.416; own/stored 1.089
+    fc_s 0.343: S/N>2 share above 0.27, pooled S/N above 3.66; cube-root 0.395; own/stored 1.178
+    reference S/N per bin 0.33-0.48: 14.3 10.9 7.9 5.5 3.1 1.5 0.6 0.2 0.1 0.0 0.0 0.0 0.0 -0.0 0.0
+dn2-A   n  17 green own 0.404
+    fc_s 0.440: S/N>2 share above 0.00, pooled S/N above 0.02; cube-root 0.424; own/stored 0.918
+    fc_s 0.404: S/N>2 share above 0.00, pooled S/N above 0.08; cube-root 0.416; own/stored 1.000
+    fc_s 0.343: S/N>2 share above 0.35, pooled S/N above 5.24; cube-root 0.399; own/stored 1.178
+    reference S/N per bin 0.33-0.48: 20.8 16.1 11.7 8.1 4.9 2.3 0.9 0.3 0.1 0.0 0.0 0.0 0.0 0.0 0.0
+bf-A    n  53 green own 0.600
+    fc_s 0.600: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.582; own/stored 1.000
+    fc_s 0.510: S/N>2 share above nan, pooled S/N above 0.00; cube-root 0.560; own/stored 1.176
+    reference S/N per bin 0.33-0.48: 16.2 13.8 12.2 11.1 9.2 8.2 6.8 5.7 4.9 4.0 3.5 2.9 2.4 1.8 1.5

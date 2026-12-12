@@ -1,0 +1,313 @@
+# Review: lane restore-gear, rounds 1 and 2 (measurement only)
+
+Reviewer's worktree `C:\strehl-scratch\impl\wt\review-gear`, branch `impl/review-gear`, at the lane's head
+4ccbe2036 (code 974ab3c59). Record under review: `restore-gear.md` and `restore-gear/`. Scripts, results and
+pictures of this review: [restore-gear/](restore-gear/). Nothing of the lane's code was changed.
+
+## Verdict
+
+**Do not build the recommendation as stated. Build a narrower piece now, and measure before any store.**
+
+- Build now, behind default-off switches: (1) the stored cutoff is consulted when tiles are short (the order
+  of `ensure!` and `choose_cutoffs`); (2) the blend transfer set to 1, with the shallow-tile measurement
+  logged only; (3) the warning "green's own fit against the stored value, outside 0.90 to 1.10", with the
+  one-sided physical check of section 7 beside it.
+- Do not build a store of the joint fit, which the lane's ceiling used (0.469 to 0.477). It reads 9 to 16 %
+  above the sweep's DERIVED cutoff at this focus (0.41 to 0.43), and one channel's contaminated spectrum
+  moves it 18 %. Do not store green's own fit while its grid stops at 0.400: at focus 59 800 every stack's
+  green and red fits sit on that floor.
+- The ceiling looks good because its cutoff is high. The recommendation's own estimator (green's own fit,
+  0.437) with its own blend transfer (1) designs 1.32 times D's gain at 0.3 cycles/px and a noise rise of
+  x10.1 against D's x5.5. Rendered here (arm G), it sits between D and the plant the lane called harmful.
+  The physical cutoff asks for more again (x11 to x14). So R1 cannot be accepted apart from R3's target.
+- Measure first: a second subject at this gear and focus; the flat-target sweep at 56 360 and 59 800; the
+  grid floor lowered (the specification's step 9, first arm); R3's target on the kept product stack.
+
+## What was run
+
+- Build: `cargo build --release --locked -p strehl-cli --bin strehl` in this worktree
+  (`restore-gear/cargo.sh`; `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only), exit 0, "Compiling
+  strehl-cli" seen, `strehl 0.1.0-alpha.6 (4ccbe2036f81)`, SHA-256 `d192d0f0f240382d...`
+  (`results/build-release.log`). The lane's offline tool: `cargo build --release --locked -p strehl-core
+  --example restore-gear-probe`, exit 0, "Compiling strehl-core" (`results/build-probe.log`).
+- Renders (`restore-gear/renders.sh` through `render.py`, a copy of the lane's renderer with this review's
+  scratch and lock name): the desktop's defaults, GPU fold, below-normal priority, the GPU lock taken and
+  released per render, the quiet flag honoured (absent throughout), `Wow.exe` not running at any start.
+  **Isolation:** every render gets a fresh `STREHL_CACHE_DIR` under
+  `C:\strehl-scratch\impl\review-gear\out\<tag>\cache`; the warp map, the journal and the store of fits are
+  that render's own, and the cache is deleted after. The product's shared store in the default cache was
+  never read or written. `STREHL_WARPMAP` was not set: it names a pre-solved map and refuses to solve, so
+  each arm solved its own map in its own fresh cache instead. Every capture's listing (names, sizes,
+  modification times) was unchanged after every render (`results/renders.txt`).
+- **Control, VERIFIED:** the four arms the lane also rendered give its masters byte for byte: today
+  `5b975253`, restoration off `22ce54cb`, windows-first `ddec7534`, D `864e2332`, cutoff 15 % low `7fa14d21`.
+- Offline (`restore-gear/tiles.py`, `blend.py`, `estimators.py`, `red.py`, `designs.py`, on the lane's
+  probes, unpacked to scratch): numpy ports of `fit_cutoff`, `fit_cutoff_joint` and `blend_transfer`.
+  **Control, VERIFIED:** the ports reproduce the lane's `own` rows exactly (cutoffs: largest difference 0;
+  blend transfer: 2.8e-13 over 30 probes). The design numbers use the lane's tool, whose own control
+  reproduces the engine (`prod-A`: cutoff 0.464, rise 4.84136651989...).
+- No timings. Scratch: `C:\strehl-scratch\impl\review-gear` (deleted after, except what is cited here).
+
+## 1. "A property of the gear": independent evidence, or one scene repeated?
+
+**One scene repeated.** VERIFIED from the captures' manifests and `captures.json`
+(`restore-gear/scan_caps.py`, `results/scan.txt`) and the probes' tile places (`results/tiles.txt`, section 1):
+
+- Near 56 360 every stack is the same specimen in the same placement: the product stack (2026-12-10 03:48),
+  B1 to B7 (15:52 to 17:34 the same day, one slab 56 220 to 56 500) and g (2026-12-11 10:41). B1, B5 and
+  B6 measure seven or eight of the **same** tile places. B2, B3, B4 and B7 each measure one tile, and it
+  is **the same place**, (3840, 1408), in all four. The lane's "even 1-tile fits land within 3 %" is one
+  patch of one subject measured four times.
+- Near 59 800: dn1 to dn4 are four chunks of **one** through-focus stack (59 524 to 60 124, step 4, 11:41
+  to 12:00); held and furnace are two identical plans three minutes apart (12:41, 12:43). One hour, one
+  set-up.
+- There is **no pair of different subjects at the same gear and focus** in any capture folder. The only
+  other f/8 subject probed is the butterfly, at focus 22 657 (green's own fit 0.600). Three f/8 stacks at
+  62 500 to 62 900 (2026-12-09) exist, subject unrecorded, not probed.
+- Worse for the near-59 800 family: green's own fit reads 0.400 to 0.408 and red's 0.400 on all six stacks
+  (`results/estimators.txt`). The grid starts at 0.400. That family's "agreement" in the estimator the
+  lane recommends storing is the grid floor, not a measurement. MEASURED.
+
+What is shown: the fit repeats on one subject at one place (precision on that scene). What is not shown:
+that it is independent of the subject. The fit's model is a power-law object times diffraction; a subject
+whose spectrum is not a power law (regular scales, glints that under-fill the pupil) moves it, and nothing
+here can say by how much. **Capture that would settle it:** at f/8 and focus 56 360 (within 200 units), two
+or three subjects of different texture (the scarab; a matte, finely textured subject; a flat print), two
+stacks each with at least 16 usable tiles and a power-effective count (below) of at least 8, plus R2's
+flat-target sweep at the same focus for accuracy.
+
+## 2. B5's fit, 18 % high on eight tiles
+
+**It is a contaminated reference spectrum, not too few tiles.** MEASURED (`results/tiles.txt` section 2,
+`results/red.txt`):
+
+- Per channel B5 reads red 0.612, green 0.472, blue 0.544 (red over green 1.30; diffraction gives 0.89).
+  The joint fit (one aperture for three channels) is pulled to 0.572 by red and blue.
+- B5's reference spectra carry a flat, positive correlated floor at 0.40 to 0.48 cycles/px in all three
+  channels (signal-to-noise 0.2 to 0.9 on its largest tile), where B6's same tile reads zero or below. No
+  lens passes signal there at f/8. Even the model-free cube-root zero reads 0.504 on B5 (0.424 to 0.453 on
+  the others).
+- The same capture under windows-first, on seven of the same eight places, reads joint 0.484 and green
+  0.448. So the error belongs to how today's reference frames were assembled (gate-windows records that
+  most of B5's preview planes are one-shot or rebuilt; correlated aliasing is the ARGUED mechanism), not to
+  the tile count.
+- The lane's null cannot see this. It resamples tiles of one measurement, so it holds neither the repeat
+  noise of a tile nor processing that contaminates a whole stack. The repeat null is in the data: B1, B5, B6
+  on the same places read joint 0.512 / 0.572 / 0.480 (sd 9 %) and green 0.440 / 0.472 / 0.436 (sd 4.4 %),
+  against the lane's 3 % at eight tiles. DERIVED.
+- Tile count also overstates evidence. The fit pools power, and one tile carries 35 to 53 % of the fit
+  band's power on B1, B5 and B6: their power-effective tile counts are 3.1 to 4.5, not 8 (the product's
+  random 8-tile draws: median 5.2). MEASURED.
+
+What it says: evidence should be counted as power-effective tiles **and** gated by the spectrum's own
+consistency (no correlated power where optics pass none; the channels' cutoffs in wavelength order).
+
+## 3. The blend transfer
+
+**What it is.** What the fold's mixing of frames costs at focus: the merged half-stack's transfer over a
+single in-focus frame's. The engine measures `sqrt(S_merge / S_ref)`, where `S_ref` is the cross-power of
+the two frames nearest the tile's median focus (`blend_transfer`, core `optical-restore.rs:566`, clipped to
+0.3 to 1.15, held non-increasing).
+
+**The lane's account holds within stacks.** If a tile is deeper than one frame's depth of field, the two
+reference frames are soft over part of it and the merge is not, so the ratio exceeds 1 for a reason that
+has nothing to do with the fold. The lane showed it pooled across stacks, where depth is confounded with
+the stack. Split within each stack (`results/blend.txt` section 2, per-tile ratio at 0.10 to 0.20, shallow
+under 120 units / deep): B5 0.97 / 1.44, B6 0.99 / 1.42, B1 0.98 / 1.42, held 1.04 / 1.18, ladder 1.04 /
+1.67, green scarab 1.02 / 1.18, butterfly 0.99 / 1.40. Twelve of the 13 tile lists with both classes
+(both arms counted) read higher on deep tiles; g's one shallow tile reads 1.65. MEASURED.
+
+**Focus units order it better than frames**, which supports a depth-of-field reading: the dense chunks
+(step 4) have tiles 20 to 24 frames deep that read 1.02 to 1.04 (79 to 95 units). MEASURED
+(`results/tiles.txt`, section 5).
+
+**120 units is this lens's number.** It is the depth of field at f/8, this magnification and this
+converter, in Sony's focus units. Another lens, aperture or focus position moves it. The generic quantity is
+the tile's depth extent over the depth of field, both in focus units. The engine already measures the
+second: the width of the cells' through-focus contrast peak in the depth guide. ARGUED.
+
+**"Shallow tiles or 1": take 1.** A shallow-only measurement fails exactly where the cliff is: B7 has no
+shallow tile, the product one of 33, g one of 13 (it reads 0.63), B5 three of eight. Tile weighting alone
+does not remove the depth bias (0.08 to 0.16 above the shallow value on the near-56 360 stacks). Power
+pooling fails even on shallow tiles when one bright tile dominates (green scarab 0.40, ladder 0.89). Shallow
+and tile-weighted, the estimate reads 0.96 to 1.02 on every stack but the scarab's windows-first arm (1.10).
+So the measurement adds nothing that 1 does not give, and needs tiles the thin stacks lack. MEASURED.
+
+**Does today's default under-lift deep subjects? Yes, by 6 to 10 % in gain, bounded by the 1.15 clip.** On
+the near-56 360 stacks that pass the tile limit the engine's blend transfer reads 1.07 to 1.10. With 1 in its
+place the design's green gain at 0.3 cycles/px rises: product 1.88 to 2.00, B1 1.46 to 1.60, B6 1.69 to
+1.85, g 1.89 to 2.07; none on the near-59 800 stacks or the butterfly, whose tiles are shallow. DERIVED
+(`results/designs.txt`, the lane's tool). Every one of those designs is already over the noise budget at
+the widest target (rise x2.3 to x4.8; x2.8 to x5.5 with 1), so the bias is real but not one to fix alone
+before R3.
+
+## 4. The ceiling's detail figures: real detail?
+
+`restore-gear/measure.py` on B5, every arm over round 5's unrestored render (`rv-b5-C`), 256 px tiles, the
+lane's classes (66 textured, 219 smooth, 114 ground), rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50
+(`results/measure.txt`, `measure.json`).
+
+**Controls first, VERIFIED.** White noise of known sigma on the smooth tiles reads 2.880 / 4.993 / 6.970 /
+8.356 against 2.893 / 4.993 / 6.947 / 8.351 predicted. A 0.8 px Gaussian reads 0.912 / 0.625 / 0.363 / 0.144
+(textured) against the Gaussian's 0.881 / 0.603 / 0.321 / 0.102 at the ring centres (ring averaging, as
+expected).
+
+**The fooling control: a blind lift passes as "detail".** An unsharp mask that knows nothing of the optics,
+`1 + k (1 - G(1.0 px))`, reads on the textured tiles:
+
+| Over round 5 | Textured rings 1 / 2 / 3 / 4 | Smooth | Outline: 1 px outside, 1st pc / 2 px inside, 99th pc | Glint peak, median |
+| --- | --- | --- | --- | --- |
+| Blind lift, k 0.40 | 1.055 / 1.210 / 1.319 / 1.382 | 1.07 to 1.39 | not measured | not measured |
+| Blind lift, k 0.60 | 1.083 / 1.315 / 1.479 / 1.574 | 1.10 to 1.58 | not measured | not measured |
+| D (lane's gear pins) | 1.089 / 1.278 / 1.464 / 1.453 | 1.000 | -0.082 / +0.278 | x1.30 |
+| Gb (green 0.437, D's blend) | 1.109 / 1.365 / 1.741 / 1.856 | 1.000 | -0.112 / +0.372 | x1.39 |
+| G (green 0.437, blend 1: the recommendation) | 1.163 / 1.455 / 1.876 / 2.025 | 1.000 | -0.133 / +0.454 | x1.50 |
+| cl (lane's 15 % low) | 1.155 / 1.558 / 2.432 / 2.259 | 1.000 | -0.179 / +0.604 | x1.65 |
+
+- The textured-tile ratio is the filter's gain on whatever is there. A blind mask with k 0.6 matches D ring
+  for ring; the measure keeps rising as the cutoff falls (D, Gb, G, cl), so it has no optimum and cannot say
+  which lift is right. That needs the true transfer (the sweep). MEASURED (the numbers); ARGUED (the
+  reading).
+- The smooth tiles read 1.000 in every engine arm because the noise gate withholds the lift there, not
+  because the lift adds no noise. A blind lift raises them; a gated one would not. So "flat tiles unchanged"
+  says the gate works, not that the textured areas stay clean. The lane's pair instrument is the right one
+  for noise on texture, and it already says detail over noise is unchanged (1.00 / 1.03 / 1.02): no
+  information is recovered, as for any linear filter. MEASURED.
+- **Overshoot and ringing grow with the lift.** Inside the outline (2 px) the 99th percentile of the change is
+  +0.28 of the local level under D, +0.45 under G, +0.60 under cl. Outside (1 px) the 1st percentile is -0.08,
+  -0.13, -0.18. At glints the median peak rises x1.30, x1.50, x1.65 over round 5, and the 10th percentile at
+  3 px turns negative (+0.018 unrestored; -0.014 D; -0.020 G and cl): a darker halo. The ground tiles move
+  1.00 to 1.04 in every arm. MEASURED.
+- **Is 1.22 real detail?** It is a gain of 1.22 in band amplitude (over today's render) applied by a design
+  whose cutoff sits 9 to 16 % above the DERIVED physical one. It is real contrast in the picture and no new
+  information; whether it is the right amount is not measured. In native crops
+  (`pictures/b5-place1-today-r5-D-G-cl.png`) D is crisper than round 5 with no visible artefact at this
+  size; G shows visibly more fine grain and speckle on the scale texture, close to the lane's plant (E).
+  ARGUED (inspection).
+
+## 5. How good a stored value must be
+
+- **The lane judged its tolerance around a biased centre.** D's cutoff (joint, 0.469 to 0.477) is 9 to 16 %
+  above the cutoff the specification DERIVES at this focus from the print sweep (0.41 to 0.43,
+  `restoration.md`, "A second subject"). The "15 % low" plant (0.399 to 0.405) is 1 to 7 % **below the
+  physical value**, closer to it than D. What the lane measured as the harm of a wrong value is mostly the
+  harm of an accurate cutoff under today's target. ARGUED from MEASURED and DERIVED.
+- **Sensitivity** (B5 under windows-first, the lane's tool; `results/designs.txt` section 2): green gain at
+  0.3 cycles/px is 1.75 at 0.477, 1.83 at 0.469, 2.42 at 0.437, 2.55 at 0.43, 3.04 at 0.41, 3.17 at 0.399;
+  designed rise x4.9 to x14. About 3 to 5 % of gain per 1 % of cutoff near 0.44. Spectra from one, two or
+  seven tiles give the same gain at 0.3 to 2 % under the same pins (8 % at 0.4). DERIVED.
+- **So the precision needed is 2 to 3 %** for 10 % of gain at 0.3 cycles/px; the asymmetry matters (low
+  over-lifts, high under-lifts). The repeat spread of one estimator on one scene is 4.4 % (green) to 9 %
+  (joint) per eight-tile stack; pooling three or more admitted stacks reaches about 2.5 %. Accuracy is a
+  separate question that only the sweep answers.
+- **Bin width.** The shift between the two families is estimator-dependent: joint 0.477 against 0.438 (8 %),
+  cube-root 0.435 against 0.415 (5 %; its window is anchored on a floor-bound fit near 59 800), green
+  floor-limited. That is 1.4 to 2.6 % per 1 000 units if linear, on one subject. A key in raw focus units
+  is this lens's encoding. Store `r = N_eff / N` against focus position as the specification does,
+  interpolate between rows, and refuse to extrapolate more than about 500 units past the nearest row.
+  ARGUED.
+- **Admission rule** for a stack's fit to enter or refine the store: green's estimator interior to its grid
+  by two steps (lower the floor first); no correlated reference power where the stored or fitted cutoff
+  passes none; channels in wavelength order within their repeat noise; power-effective tiles at least 8;
+  cube-root zero and fit within 5 %; within 10 % of the stored value, else recorded as disputed and not
+  pooled. Pool by median of admitted stacks, not by tile counts (repeat noise is not tile noise). ARGUED.
+
+## 6. Restored on one or two tiles (3.2 s), and on none
+
+- **One or two tiles:** the cutoff and blend transfer are pinned, so the tile's spectra set only the object
+  model (`log_a`, `alpha`), the noise per bin for `choose_sigma`, and the Wiener factor. Every such design is
+  over budget, the target is forced to the widest (0.70 px), and the gain at 0.2 to 0.3 is set by target
+  over system MTF. B7 (two tiles), B2 (one) and B5 (seven) under the same pins give green gain 1.72 to 1.75 at
+  0.3 and 3.0 to 3.25 at 0.4; the fitted `alpha` swings from 0.38 to 1.53 with no visible effect. DERIVED
+  (the lane's tool on `b7-C`, `b2-C`, `b7-A`, `b5-C`). So with the target pinned, one tile is enough; once R3
+  lets the budget choose a target, one tile's noise and signal decide that choice, and that is untested.
+- The single tile is always the same place on these stacks (3840, 1408), the least clipped one; its
+  spectrum stands for the subject only by luck. The noise gate reads the injected noise model, not tiles.
+- **None:** the knob's range is 1 to 8, so zero usable tiles always refuses; and with no tiles
+  `ChannelModel::new_with_gather` has no signal bins and fails ("could not be modelled"). A store-backed
+  design with no tiles would need the noise spectrum from the injected model and an object exponent from
+  elsewhere: a new design, not measured by the lane. VERIFIED (code).
+
+## 7. A check that notices a wrong stored value
+
+- **The engine half-notices today.** The log prints the given cutoff beside the stack's own joint fit, and
+  the over-budget line ("designed rise x13.94 -- even the widest target exceeds the budget, so it is used")
+  fires for the plant. It says the same for today's B6 (x4.10) and the product stack (x4.84), so it cannot
+  tell. VERIFIED (logs).
+- **Check A, the one to build: green's own fit over the stored green cutoff, flag outside 0.90 to 1.10.**
+  Failing input: B5 under windows-first with the lane's plant 0.399: 0.448 / 0.399 = **1.12, flagged**; the
+  same plant on B6, B7 (two tiles) and B2 (one tile) reads 1.12, 1.12, 1.10, so it works on thin stacks.
+  Passing inputs: the gear value 0.437 reads 1.02 to 1.03. On the joint fit instead, today's B5 would raise a
+  false alarm (0.572 / 0.469 = 1.22). MEASURED (`results/blend.txt` section 3).
+- **Check B, physical and one-sided (the harmful direction): correlated signal past the stored cutoff.**
+  Diffraction passes nothing above the true cutoff, so reference signal-to-noise over 2 in bins between the
+  stored cutoff and 0.47 says the stored value is too low. A plant 15 % under the green gear value (0.371):
+  pooled S/N 2.1 on B5 (28 % of bins over 2), 1.7 on B6, 5.3 on B7, 3.0 on B2, 1.4 on the product: flagged;
+  at 0.437, 0.05 or less. Flag when the pooled signal-to-noise exceeds 1. Blind where a stack has little
+  fine signal (g: 0.11) and to the lane's milder plant (0.399: 0.33). MEASURED. It needs no fit, so it also
+  guards a store filled from a biased estimator.
+
+## 8. The recommendation, item by item
+
+| Item | Evidence now | Needs |
+| --- | --- | --- |
+| The store is read only when a fit fails; the tile limit comes first | VERIFIED (code, the lane's and here) | nothing |
+| Bypass the tile limit when a stored cutoff exists | Supported in mechanism: one or two tiles design the same gains as seven under the same pins (DERIVED) | a store worth reading (below); R3 before the default |
+| Store green's own fit per gear and narrow focus bin | Not supported: one subject; floor-bound at 59 800; precision only | second subject; the sweep; floor lowered; admission rule (section 5) |
+| The stored value comes from ordinary stacks | Precision yes on one scene (repeat sd 4.4 % green); accuracy no (joint 9 to 15 % above the DERIVED cutoff) | the sweep |
+| Blend transfer: shallow tiles, tile-weighted, or 1 | 1 supported; shallow-only fails on thin stacks | nothing for 1 |
+| Warn at 10 % between own and stored | Supported if on green's own fit (Check A), not the joint fit | add Check B |
+| The ceiling (D) as the aim | D's look rests on a cutoff 9 to 16 % above the physical one; G and the physical cutoff give x10 to x14 | R3's target first |
+
+## What the lane got wrong or overstated
+
+1. "Six stacks near 59 800 agree within 2.7 %" and "nine near 56 360 within about 7 %" are repeats of one
+   scene, one of them a stack cut into four; on green's own fit the 59 800 family sits on the grid floor.
+2. "Even 1-tile fits land within 3 %": four measurements of the same tile place.
+3. "B5's eight-tile fit (18 % high)" read as tile-count noise; it is a contaminated reference (red at 1.30
+   times green, a correlated floor above any f/8 cutoff) that the same capture under windows-first lacks.
+4. The tolerance ("within 2 to 3 % low") and "15 % low visibly harms" are judged around D's joint-fit value,
+   itself 9 to 16 % above the DERIVED physical cutoff. The plant is closer to the physical value than D.
+5. The recommendation stores green's own fit, but the ceiling was rendered with joint-fit pins; the
+   recommended arm (G) was not rendered. It lifts 1.32 times D at 0.3 cycles/px.
+6. "At round 3's noise": D's ring-3 noise power is 0.449 against round 3's 0.394 (+14 %); its detail over
+   noise equals round 3's and round 5's (the lane says so too). See section 4.
+7. "The cutoff shifts 8 % over 3 400 units": joint fit only; the cube-root estimator says 5 %.
+8. "Nothing in the engine notices": the over-budget line fires, but it fires on today's stacks as well.
+
+## Pictures
+
+Native 400 px crops, one display transform per picture (panel A's green 99.5th percentile to white, sRGB
+curve), letters only; origins in the JSON beside each. A today, B round 5 (windows-first, unrestored), C the
+lane's D, D the recommendation as stated (G), E the lane's cutoff 15 % low.
+
+- `restore-gear/pictures/b5-place1-today-r5-D-G-cl.png` (x 7456, y 2544, the lane's place 1).
+- `restore-gear/pictures/b5-outline-today-r5-D-G-cl.png` (x 8213, y 4691: the window where G darkens the
+  band outside the subject's outline most, `restore-gear/findplace.py`, `results/findplace.txt`). The edge
+  there meets an out-of-focus part of the specimen, not the black ground; the halos are faint at this size.
+- What I see (ARGUED): in the first picture panel C (arm D) is crisper than B with no new artefact; panels
+  D (arm G) and E carry visibly more fine speckle on the scale texture. That is the picture the recommendation as stated would
+  make under today's target.
+
+## Labels
+
+| Claim | Label |
+| --- | --- |
+| Lane masters reproduced byte for byte; ports reproduce the lane's fits | VERIFIED |
+| Both families are one scene each; no two subjects share a gear and focus | VERIFIED (manifests, tile places) |
+| Green and red fits at the grid floor near 59 800 | MEASURED |
+| B5: red 1.30 x green, correlated floor at 0.40-0.48; windows-first same capture 0.484 | MEASURED |
+| Repeat spread on the same places 4.4 % (green) to 9 % (joint) | DERIVED |
+| Power-effective tiles 3.1 to 4.5 on B1, B5, B6 | MEASURED |
+| Blend ratio deep over shallow within 12 of 13 tile lists | MEASURED |
+| Depth-of-field reading of the 120 unit break | ARGUED |
+| Shallow-only blend fails on thin stacks; shallow tile-weighted reads 0.96 to 1.02 but one arm | MEASURED |
+| Today's default under-lifts F1 stacks 6 to 10 % in gain at 0.3 | DERIVED |
+| D's cutoff 9 to 16 % above the DERIVED physical cutoff | DERIVED (specification's value) |
+| Gain sensitivity to the cutoff; one tile designs as seven under pins | DERIVED |
+| Check A flags the plant at 1.10 to 1.12; Check B flags a 15 % plant under the green value | MEASURED |
+| Section 4 controls (noise plant, blur) | VERIFIED |
+| A blind unsharp mask reads as D on the detail measure; the measure has no optimum | MEASURED / ARGUED |
+| Overshoot, undershoot and glint halos grow D < G < cl; ground and smooth tiles unchanged | MEASURED |
+| G visibly grainier than D in native crops | ARGUED (inspection) |
+| Verdict | ARGUED |
