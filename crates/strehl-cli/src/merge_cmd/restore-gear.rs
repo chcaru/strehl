@@ -229,9 +229,11 @@ pub(super) fn screen(
     if at_grid_end(joint) {
         reasons.push(format!("the joint fit ({joint:.3}) sits at its grid's end"));
     }
-    if at_grid_end(own[1]) {
+    // Green's own fit only at the ceiling (no roll-off measured): near the
+    // floor it can be interior (round 5; the joint fit covers the floor).
+    if own[1] >= GRID.1 - 2.0 * GRID.2 - 1e-9 {
         reasons.push(format!(
-            "green's own fit ({:.3}) sits at its grid's end",
+            "green's own fit ({:.3}) sits at its grid's ceiling",
             own[1]
         ));
     }
@@ -526,5 +528,17 @@ mod tests {
             floored(vec![0.50, 0.97, 1.07], BLEND_FLOOR),
             vec![0.95, 0.97, 1.07]
         );
+    }
+
+    /// Round 5, from the offline screen of every probe: near focus 59 800
+    /// green's own fit reads 0.400 to 0.408 on six rich stacks, and the
+    /// review verified these are interior (unchanged with the grid's floor at
+    /// 0.30). A green fit near the floor with an interior joint fit must not
+    /// be rejected; one at the ceiling (no roll-off) still is.
+    #[test]
+    fn green_near_the_floor_with_an_interior_joint_fit_is_kept() {
+        let held = screen(0.436, [0.400, 0.404, 0.520], 54.4, Some(0.0));
+        assert!(held.pass, "{held:?}");
+        assert!(!screen(0.700, [0.800, 0.900, 0.900], 30.0, Some(0.0)).pass);
     }
 }
