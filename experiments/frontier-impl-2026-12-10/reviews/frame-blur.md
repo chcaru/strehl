@@ -315,3 +315,136 @@ hand: a phone's vibration logger on the stand plate during all blocks names a mo
 folders (no space of their own), masters (about 0.7 GB each). Deleted at the end, one `Remove-Item -LiteralPath` per
 folder. Every process this review started ended; two of its own render batches were stopped by it (a failed
 `STREHL_WARPMAP` attempt, and the builder before receipts were added) with their queue tickets removed.
+
+## Second pass: rounds 3 and 4 (lane head 2309d1915, merged)
+
+No new frames were measured in this pass: it reads the lane's records, its result files, the thermostat log
+`C:\strehl-scratch\impl\rig-night3\s\thermostat.jsonl` (read only), `rig-day2.md` and the hold code, and reuses this
+review's out-of-sample flags ([oos.txt](frame-blur/results/oos.txt)).
+
+### Verdict of this pass
+
+| Round 3 / 4 claim | Verdict |
+| --- | --- |
+| Survey shaken, n1 still, n2 shaken from its first frame | Stands. n1's stillness rests on its own groups plus one inference (below). |
+| Strength decorrelates within 1.5 s; CPU load does not move W | Stands. |
+| Beetle: shaken up to 11 min after a run, still from about 16; "no settle under about 16 min is shown enough" | Stands only as "one still window, four shaken". It is not a decay curve, and the furnace times in it are partly inferred. |
+| Scarab back within about 0.01 in 1 to 2 min, ten times faster than the beetle | Does not stand. W is blind to the isotropic part; by rig-day2's own B2 measure the scarab took 18 to 28 min to come back within 2 %. |
+| Stack median W under 0.95 against a reference at matching focus | Stands, with the lane's own limits (focus gap, shaken reference). |
+| Reference-free share: 0.34 to 0.50 shaken against at most 0.028 still | Stands as a whole-stack figure on my eight stacks too (at most 0.065). It does not stand as an 8-plane window: two of my stacks reach 0.125 and 0.219. |
+| Design (a), holds standing between stacks | Within the 90 min cap by the code, but it moves the cap's release into a later stack. It also holds the house while no capture runs, which is new behaviour and the owner's call. |
+| Design (b), wait for measured stillness | Rests on something unshown: whether live view sees this vibration. Its stillness limits are guesses. |
+
+### 1. The furnace timeline
+
+- **What the record is.** The thermostat log holds the thermostat's own reads: `state` (1 running, 0 idle),
+  `target_c` and `indoor_c`, each at one instant. In the beetle window the reads are 04:01:50, 04:03:23 and 04:03:55
+  (running); 04:14:40 (idle, target 15) and 04:14:56 (idle, target 21); then one read at each stack's end, just after
+  its release (04:24:58, 04:36:01, 04:42:26 and 04:53:32, all running). There was no read during any hold or any
+  stack. MEASURED.
+- **So the stops are inferred, not read.** "Stopped" means the hold set the target to 15 (04:05:24, 04:25:14 and so
+  on). The 22 to 30 s, 17 s and 15 s "calls" are the gaps between a release and the next hold. They are not
+  measured burner or blower times. Whether the burner stopped at once, or the blower ran on for minutes after it, is
+  not in the records. "2 to 11 min after the stop" means "after the target dropped". UNVERIFIED as furnace times.
+- **Decay or coincidence.** There are five windows: survey shaken, n1 still, then n2, n3 and n4 shaken. One is still.
+  It is also the only one whose release found the thermostat idle (04:14:56, target back to 21, state 0). If one
+  window in five were still by chance, it would fall on that one with a probability of 1 in 5. The data support
+  "shaken after every recorded call, still once when there was none". They do not support a time constant: there is
+  no observation between 10.8 and 15.6 min, and none after 19.4. DERIVED / ARGUED.
+- **What else follows the same clock.** The hold's own set-point changes (21 to 15 to 21), the release itself, the
+  blower and its run-on, warm air from the vents onto the stage, and ducts ticking as they warm. None of these can
+  be told apart from the burner with these reads. Monotonic clocks are excluded by the order shaken, still, shaken:
+  the camera's age, the lamp's age (both on since about 04:05) and a steady cooling of the house. The indoor reading
+  is not monotonic (21.5, 21, 21, 20.5, 21, 20.5) and is too coarse to test. ARGUED.
+- **Is n1 still by a check outside its own groups?** Not absolutely: no still reference of this scene exists.
+  Against n1, the survey (W median 0.88, 36 of 37 frames losing y) and n2's first planes (0.82 to 0.95, losing y)
+  lose y by about the same amount. A shaken n1 would have them "losing x" (round 3's inverted-reference control), so
+  n1 is the least shaken of the night. Under the lane's own finding that the strength wanders within 1.5 s, a shaken
+  n1 would show member-to-member spread, and it shows none (in-group 0.982 to 1.014; flags 0). n1 could only be
+  shaken by a vibration that stayed equal from member to member. ARGUED from MEASURED.
+
+### 2. The reference-free share, out of sample
+
+The lane's rule, unchanged, on the eight stacks this review used (counts from [oos.txt](frame-blur/results/oos.txt),
+base frames; DERIVED):
+
+| Stack | Members flagged / share | Groups with a flag | Largest 8-plane share |
+| --- | --- | --- | --- |
+| stillD, dense-f8-long 1, B3, B1 | 0 | 0 | 0 |
+| dense-f8 1 | 2 of 124, 0.016 | 2 of 31 | 0.062 |
+| B6 (glints) | 2 of 128, 0.016 | 2 of 32 | 0.062 |
+| day 2 g stack (base) | 4 of 80, 0.050 | 3 of 20 | **0.125** (planes 0 to 7) |
+| night 2 N-stack (furnace running) | 12 of 184, 0.065 | 8 of 46 | **0.219** (planes 8 to 15) |
+| Beetle n2 to n4 (lane) | 0.34 to 0.50 | 29 of 32, 33 of 33, 26 of 33 | 0.44 to 0.56 |
+
+- **As a whole-stack share the gap holds:** 0.34 to 0.50 against at most 0.065 here and 0.028 in the lane's set.
+- **As a window it does not:** a running verdict that speaks after 8 planes would have called the g stack (truth
+  unknown, axes 135, 135, x and 45) and the N-stack "shaken". The binomial in round 4 assumes members are flagged
+  independently. They are not: N-stack planes 8 and 14 had three flags each, the g stack's plane 6 two. Its
+  false-alarm figures (0.007) are too low. Count groups, not members.
+- **Day 2's furnace stacks.** The furnace stack reads 0.025 (two members in its first group); the N-stack 0.065. Both
+  were shaken in other directions and nearly alike in every member, which this statistic cannot see. A low share
+  means "not shown shaken", never "still".
+- **Where a report may speak:** at the end of the stack, over 16 planes or more, when at least half the groups have
+  a flagged member. That is 0.79 to 1.00 of the groups on the beetle, at most 8 of 46 (0.17) anywhere else. The threshold
+  rests on one shaken subject; it should be read as "clearly shaken", not as a calibrated detector.
+
+### 3. The scarab's quick return
+
+- **Same measure, a different and better reference.** W, but against the series' own still frames: single 1 s
+  frames at the same position before the release, compared with single 1 s frames after it. For the beetle it is
+  four-shot members against n1, the stillest stack of the night, at matching focus. The scarab's reference is the
+  cleaner of the two.
+- **The figure hides the tail.** In `decay.txt` the medians are within 0.01 of still from 1 to 2 min. But most frames
+  stay below the still floor for half an hour (a1: 7 of 9 at 7 to 10 min, 9 of 30 at 20 to 30; a2: 11 of 15 at 15 to
+  20 min, 24 of 30 at 20 to 30; the last under the floor at 29.4 and 29.8 min).
+- **rig-day2's own measure** (B2 kept, which sees isotropic loss as well): within 5 % from 2 min, within 2 % only
+  after 18 to 28 min (two runs).
+- **So the honest comparison:** the scarab's loss after a stop is shallow (a few per cent) and lasts 20 to 30 min.
+  The beetle's is deep (W 0.88 to 0.91) for at least 11 min, and gone by 16 min once. That is "the beetle responds
+  more strongly", not "the scarab settles ten times faster". MEASURED (the counts) / ARGUED (the reading).
+
+### 4. The two designs
+
+- **(a) Standing holds.** By the code, the hold's deadline is written once, when its record is created
+  (`hold-desktop.rs`, `deadline` passed to `Lease::create_applying`; `hold.rs` `Lease::create_with`). An adopted
+  standing hold keeps it, so (a) cannot hold the house past 90 min (+4 min grace) from the first apply. ARGUED from
+  the code read; not tested. Two things the design does not yet cover:
+  - **The cap moves into a stack.** A stack that adopts a hold with 10 min of its cap left has the hold released
+    mid-stack: the furnace call the design exists to prevent. Before adopting, compare the cap's remaining time
+    with the stack's expected time plus a margin. If it is short, say so and release and re-apply (a fresh settle).
+  - **Held with no capture running.** Today the house is released at every capture's end. With (a), after the
+    owner's last stack the heating stays at 15 until the Capture step is left or for up to 90 min. That is inside
+    the agreed cap, but it is a new behaviour, so ask the owner before making it the default.
+  - Its benefit on night 3 ("n2 to n4 probably still") rests on the one-still-window inference above. The 6.4 min
+    of settles saved is DERIVED and does not depend on the cause.
+- **(b) Waiting for measured stillness.** Not supported yet. Whether live view sees this vibration is the open
+  question (the slide study found live view reads vertical motion about twice the RAWs). The limits (0.15 px rms,
+  0.25 px within 1 s) are guesses. Reusing the warm-up's `max_wait_min` (20 min) ties two meanings to one setting.
+  With (a), every wait also spends the hold's cap.
+
+### 5. A report-only verdict built now
+
+- **Statistic:** at the end of a stack, the share of base four-shot groups with at least one member flagged by rule
+  2 (unchanged), over at least 16 planes, with the axis most often lost.
+- **Threshold:** half the groups (shaken beetle stacks 0.79 to 1.00; everything else at most 0.17). Nothing below
+  it: no line. Never during the stack and never over an 8-plane window.
+- **Words:** "Something shook the set-up during this stack: in 29 of 32 groups one frame lost detail along y against
+  the others. The picture will be softer along y. Re-shoot when the house is quiet." The numbers and the axis come
+  from the stack.
+- **It must not claim:** that a stack without the line was still (it is blind to shaking equal in every frame:
+  day 2's furnace stack, night 2's running furnace); what shook it (the furnace is not shown); how much detail was
+  lost (only the absolute check against a reference at matching focus can say); that a retake or leaving frames out
+  would help (section 4 of the first pass); or anything about a single frame.
+
+### Labels (second pass)
+
+| Claim | Label |
+| --- | --- |
+| The thermostat log has no read during any hold or stack; stops and call lengths are inferred | MEASURED |
+| One still window among five, the only one with no call before it; 1 in 5 by chance | DERIVED / ARGUED |
+| n1 the least shaken; shaken only if equally in every member | ARGUED from MEASURED |
+| Scarab frames under the still floor for 30 min; B2 within 2 % after 18 to 28 min | MEASURED (lane and rig-day2 files) |
+| Whole-stack share holds out of sample (at most 0.065); 8-plane window fails (0.125, 0.219) | DERIVED (from measured flags) |
+| The hold's deadline is set once at apply; (a) can release mid-stack | ARGUED (code read) |
+| (b) rests on live view seeing the vibration | UNVERIFIED |
