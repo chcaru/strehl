@@ -1419,3 +1419,86 @@ and the warp-map sidecars.
      follower to journal the windows is the follow-up.
 7. **Records:** the milestone ledger's row, the README of the frontier round, the engineering ledger's rule 51 note
    with the timings above, and `docs/ARCHITECTURE.md`'s description of the gate.
+
+### Answers to the fourth review (01ce1c27d, merged)
+
+Builds: stock = `strehl 0.1.0-alpha.6 (96d61f36876a)` (the head with b3c5ba764's build keys and 96d61f368's temporary
+names). Results: `results/round5/pass4-answers.txt`.
+
+**1. The review's stale picture is closed (MEASURED).** Case g (day 2). `varP` is stock with the plan's confidence
+threshold raised from 5 to 9, the review's variant. `varW` is stock with every windows position moved by +0.001
+photosite in x: an estimator change with no version bump.
+
+| Render | Cache | Master |
+| --- | --- | --- |
+| stock | fresh (writes all three caches) | `433ac528` |
+| varP | **stock's cache** | **`0fcceea8`** |
+| varP | fresh | `0fcceea8` (the review's cold variant) |
+| stock again | its own cache | `433ac528` |
+| stock | fresh | `433ac528` |
+| varW | **stock's cache** | **`1e7b3558`**; the journal's windows records missed: "12 reused, 4 measured and kept", then "28 reused, 16 measured and kept" (the witness records were reused, the windows records measured again) |
+| varW | fresh | `1e7b3558` |
+
+Each variant on stock's cache gives its own cold master, not stock's. The review's run at 4e3a77f19 gave `433ac528`
+there, before the build was in the keys.
+
+A trap on the way, recorded because it touched the main checkout. My first variant script (PowerShell) edited files
+by a relative path through .NET, which resolves against the process's directory: the main checkout, not the
+worktree. Two consequences:
+- The first `varW` build was stock code. Its two renders are not used, and both gave `433ac528`: a variant that
+  did not vary.
+- The two stray edits in the main checkout were undone at once with `git checkout -- <two files>`, so the main
+  checkout is as it was.
+
+The variants were then made by absolute path in the worktree.
+
+**What "the binary" is.** The build identity is the SHA-256 of `std::env::current_exe()`, read once per process at the
+first cache access. Every way the engine runs is a process of its own:
+- as `strehl.exe`;
+- from the desktop: `strehl-ui/src/engine.rs` starts either the configured `strehl.exe` or the desktop's own
+  executable with `--engine-worker`, which calls `strehl_cli::run_from` in that child process.
+
+The desktop's in-process calls into `strehl_cli` (survey, stillness traces, the session spec, `four_shot_planes`)
+never touch these caches. So the hashed file is the one whose code is running. In the bundled case that is the
+desktop executable, so any change to it, the engine included, misses: conservative. Two limits:
+- A test binary that renders keys on itself, which is right.
+- One case is ARGUED, not tested. If the executable file were replaced on disk while a process ran and before its
+  first cache access, the process would hash the new file. Windows refuses to overwrite a running executable, and
+  the desktop installs by replacing files when no render runs.
+
+**2. Two writers of one store (96d61f368).** Each write of the kept plan and the kept refinement goes through its own
+temporary file, `<store>.<process id>-<count>.tmp`, beside the store, renamed over it, and removed if the write fails.
+Test `each_store_write_has_its_own_temporary_file`. The journal's appended lines stay as the review found them: a
+fused line is skipped and measured again, never misread.
+
+**3. Device loss (MEASURED; `STREHL_GPU_LOSE_AT`, `STREHL_GPU_LOST` at its default `retry`).** The hook destroys the
+process's shared device, the one the group checks and the witness at the windows' offsets run on. Cold caches.
+Masters, and every group's verdict, reason, witness summary and member positions, against the CPU path
+(`STREHL_GROUP_CHECK_DEVICE=off`):
+
+| Stack | Loss | What it hit | Master | Verdicts and witnesses |
+| --- | --- | --- | --- | --- |
+| g | before the first fold (`=0`) | before any check; the pass ran again on a fresh device | `433ac528` | equal |
+| g | a fold's frame 8 (also `=3`) | 0.9 s into the pass, before a witness finished; the pass ran again | `433ac528` | equal |
+| g | the main fold's frame 14 | **during the witnesses**: "group check : the witness at the windows' offsets, and every later check, on the CPU (GPU device lost ...)"; the pass then ran again | `433ac528` | equal |
+| B5 | `=0` | as g | `ddec7534` | equal |
+| B5 | the first fold's frame 3 (the preview) | the pass ran again | `ddec7534` | equal |
+| B5 | the main fold's frame 12 | **during the group checks**: "group check : on the CPU (group check wait: WrongSubmissionIndex ...)", 23 measured on the device and the rest on the CPU | `ddec7534` | equal |
+
+The hook does reach the witness: a loss during it falls back to the CPU for every later check, and the picture and
+every verdict equal the CPU path's.
+
+**4. Off measures, on every render, what it could keep (a separate item; not built).** Off runs its lateral-colour
+preview pass and its in-fold depth measurement again on every render of a capture. From the warm timing above
+(MEASURED, the root's traces), off's preview fold alone costs:
+- 2.0 s on the product stack's GPU fold;
+- 4.5 s on its CPU fold;
+- 1.7 s on g's GPU fold;
+- 2.5 s on g's CPU fold.
+
+Its decodes and its measurement come on top. Windows-first's whole warm saving against off (3.4, 3.3, 4.0 and 4.2 s)
+bounds what off could save, and on g part of it is the rebuilds windows-first avoids. Off's refinement depends only on
+the same inputs as windows-first's: the binary, its arguments and settings, the RAWs and the alignment. Kept under the
+same key, a later render of off would install the identical refinement and skip the preview, bytes unchanged.
+Today's restoration plan (its depth measurement and near-clip test) is a function of off's own fold and could be kept
+under the same key with the refinement folded in. Not this lane's work.
