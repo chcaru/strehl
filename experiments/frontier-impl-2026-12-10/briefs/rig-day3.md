@@ -17,6 +17,11 @@ names at dispatch which parts run and which build is installed.
    keeps 0.69 to 0.79 of the still one's fine detail. Leaving frames out or retaking single frames
    would gain nothing, since every frame is soft. The records cannot name the cause, and cannot
    tell the stand from the pinned specimen. Only the rig can.
+   The leading candidate is the furnace (`frame-blur.md`, rounds 3 and 4, not yet reviewed): the
+   beetle's calibration survey was shaken 5 to 8 minutes after a furnace run, the first stack was
+   still at 16 to 19 minutes, and each later stack began 2 to 11 minutes after a short call. The
+   scarab of day 2 was back to still within 1 to 2 minutes. The root's guess (ARGUED): moving air
+   rocks a large pinned specimen long after the burner stops.
 
 ## Part 0: safety (in force for the whole session)
 
@@ -64,7 +69,14 @@ The instrument is the reviewer's absolute measure (`impl/review-blur`, the scrip
 still reference of the same scene. The references are block A of this session and night 3's still
 stack (`stack-1797077710177-12054`, the plane nearest the focus used), if the beetle has not been
 touched. Lane frame-blur's in-group detector is a second column only: it cannot see a smear that
-all members share. Score each block as soon as it is captured, before the next one.
+all members share. Its share of flagged members per block is a third column (round 4: 0.34 to 0.50
+on shaken stacks, at most 0.028 on still ones). Score each block as soon as it is captured, before
+the next one.
+
+Before and after every block, run the lane's live-view recorder for 20 seconds
+(`frame-blur/scripts/stillness_recorder.py live --url <host> --key-file <file> --seconds 20
+--save <dir>` on `impl/frame-blur`; it has only run against a mock host, so check its first reading
+by eye). The question it answers: can live view tell still from shaken before a RAW is shot?
 
 Set-up: the beetle as on night 3 (its calibration of that night is saved at
 `C:\strehl-scratch\impl\rig-night3\lens-memory-after-calibration.json`; focus 62 739, f/8, ISO 100,
@@ -80,7 +92,10 @@ otherwise. If the owner has changed the subject, use what is on the stage and sa
   review would drop this block. It stays because it costs three minutes, the logs for part of
   night 3's window are lost, and lanes work on this PC during every rig session.
 - **A2, baseline again**, straight after B.
-- **C, furnace.** Running, then the first minutes after it stops, as on day 2.
+- **C, furnace: the decay series.** This is the block that matters most. Let the furnace run as on
+  day 2, then hold it off and shoot short blocks of 8 groups every two minutes for 20 minutes,
+  the beetle and the rigid surface in turn. The result is two curves against minutes since the
+  burner stopped. Note when the fan stops, if it can be told.
 - **D, lamp and stage warm.** Baseline after the lamp has been on for the whole session.
 - **E, baseline at the end**, at whatever age the camera then has.
 
