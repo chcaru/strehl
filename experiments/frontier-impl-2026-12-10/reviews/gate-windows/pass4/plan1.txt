@@ -1,0 +1,25 @@
+# gate-windows caches: warm must equal cold. WF = windows-first.
+g-cold-WF | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c1-a | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c1-b | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c1-off | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 |
+g-cold-off | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh |
+g-c1-c | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c1-fixoff | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_FIX_CA=off
+g-cold-fixoff | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_FIX_CA=off
+g-c1-prepass | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_DEPTH_PASS=prepass
+g-cold-prepass | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_DEPTH_PASS=prepass
+!rm -rf C:/strehl-scratch/impl/review-gate6/caches/c1/member-plans
+g-c1-noplan | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+!rm -rf C:/strehl-scratch/impl/review-gate6/caches/c1/ca-refinements
+g-c1-noref | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+!find C:/strehl-scratch/impl/review-gate6/caches/c1 -name "*.windows.jsonl" -print -delete
+g-c1-nowin | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-verify | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+g-cpuwit | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+# two captures with one folder name, one RAW changed in the second
+b7A-cold | C:/strehl-scratch/impl/review-gate6/capA/stack-1796952883206-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+b7A-c4 | C:/strehl-scratch/impl/review-gate6/capA/stack-1796952883206-8919 | c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+b7B-c4 | C:/strehl-scratch/impl/review-gate6/capB/stack-1796952883206-8919 | c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+b7B-cold | C:/strehl-scratch/impl/review-gate6/capB/stack-1796952883206-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+b7A-c4-again | C:/strehl-scratch/impl/review-gate6/capA/stack-1796952883206-8919 | c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first

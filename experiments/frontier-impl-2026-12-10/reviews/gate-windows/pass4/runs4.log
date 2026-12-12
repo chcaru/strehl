@@ -1,0 +1,6 @@
+g-c8-stock1 | cache c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 42 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c8-var1 | cache c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 44 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-var-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 462 s | exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-c8-stock2 | cache c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 10 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c8-var2 | cache c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 10 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b7-verify2 | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1 | 23 s | exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034

@@ -396,3 +396,83 @@ exists, but is consulted only when a fit fails, not when tiles are short.
 - Not journaling the windows estimator, so every render of a capture measures it again.
 - The witness rerun at unchanged integer offsets (490 of 514 groups), which the lane proposes to skip. That
   changes the gate and needs its own review.
+
+## Fourth pass (lane head 4e3a77f19, the cuts: witness on the device, three caches)
+
+Lane head merged into `impl/review-gate` and built release (`strehl.exe` SHA-256 `1f76d887...`, "Compiling strehl-cli"
+seen). Every render below is the green scarab of day 2 (`stack-1797014497191-1156`) unless named, in the lane's
+render settings (`render.py`), windows-first unless "off", each with its own `STREHL_CACHE_DIR` under my scratch.
+Masters were hashed (SHA-256 of the linear master) and deleted. Commands and logs: `reviews/gate-windows/pass4/`.
+The cold windows-first master is `433ac528...`; cold off is `327e359d...`.
+
+### Verdict: not yet. One stale picture, from a build change; the fix is a line in the plan key
+
+### 1. The caches, and the first case that differs
+
+| Cache | Key | Write |
+| --- | --- | --- |
+| Windows journal (`groups/<stack>.windows.jsonl`) | the four files' SHA-256, the noise, the window settings and residual, `GROUP_CHECK_VERSION`, `WINDOWS_JOURNAL_VERSION` | appended line |
+| Refinement store (`ca-refinements/<key>.json`) | the running exe's SHA-256, args (outputs masked), every `STREHL_*` but six report switches, every RAW's SHA-256, every warp | tmp + rename |
+| Member-1 plan (`member-plans/<key>.bin`) | `PLAN_STORE_VERSION`, domain, resampler, tile constants, the refinement's value, `STREHL_FRAME_PARITY`, per frame its SHA-256, adjusted warp and profile | tmp + rename |
+
+MEASURED, warm against cold master, byte for byte:
+
+| Case | Warm | Cold | Equal |
+| --- | --- | --- | --- |
+| Same cache, three warm renders | `433ac528` x3 | `433ac528` | yes |
+| One RAW of a group replaced, same folder name at two paths, one cache (B7 copies) | A `65991461`, B `128a965c`, A again `65991461` | A `65991461`, B `128a965c` | yes |
+| `STREHL_FIX_CA=off` on a warm cache | `4cb881ee` | `4cb881ee` | yes |
+| `STREHL_DEPTH_PASS=prepass` on a warm cache (plan read) | `6c26cc4c` | `6c26cc4c` | yes |
+| Plan store deleted; then refinements; then the windows journal | `433ac528` x3 | | yes |
+| Render killed at 8, 25 and 45 s (mid-fold, after the fold), then two warm | `433ac528` x2 | | yes; no torn lines, no tmp left |
+| **Build change: a variant build (plan confidence 5 -> 9) on the cache stock wrote** | **`433ac528`** (13 tiles, stock's plan) | **`0fcceea8`** (12 tiles) | **no** |
+
+**The first case that differs is the build change.** The plan key has no build identity. The variant's
+refinement missed (the exe is in that key), so it ran the preview, measured the same refinement, and so computed
+the stock plan's key: `member-plans/f85a95ba3b3d5131` was read ("member 1 is not measured again"). The second
+variant render read it again (`433ac528`). The desktop and a CLI built from another branch share one cache, so this
+is reachable. A fixed version constant cannot be relied on to be bumped.
+
+**Fix before default:** key the plan on the refinement key (or add the exe's SHA-256 and the `STREHL_*` set the
+same way). The plan key also omits every other switch; I found none that changes the plan
+(prepass, `FIX_CA` equal), but the omission is the same hole. The windows journal and the group journal carry no
+build identity either; they follow the group journal's old convention (bump the version). DERIVED: a build
+that changes the windows estimator without a bump serves stale offsets. Adding the exe's hash to `id` closes it, at
+the cost of one cold measurement per install.
+
+### 2. Two renders at once
+
+MEASURED: two CPU-fold renders started 1 s apart on one empty cache, then two on the warm cache: all four
+`433ac528`, and a warm render after `433ac528`. The windows journal took 40 lines for 20 records (both wrote), none
+torn. ARGUED: `writeln!` on an unbuffered file is two writes, so an interleave can fuse two records into one
+unparseable line; that line is skipped and measured again, never misread. A half-written record is never valid
+JSON. The two stores share one tmp name per key (`<key>.tmp`), so concurrent writers can rename each other's
+half-written tmp; the reader refuses a short file (length checks, JSON parse), and both write the same bytes. Use
+a unique tmp name anyway.
+
+### 3. The witness on the device
+
+VERIFIED under `STREHL_GROUP_CHECK_VERIFY=1` (an assert, CPU against device bit for bit) on fresh caches, all eight
+stacks (B5, B6, B7, the product, the butterfly, `stack-1796555766941`, the green scarab and day 2): every render passed; from the
+counters, 487 witnesses at the windows' offsets plus every group check compared equal. Device off
+(`STREHL_GROUP_CHECK_DEVICE=off`, the path a device failure takes for the rest of the process) gives
+`433ac528`, the device's master. A real device loss cannot be injected (no hook for the witness): UNVERIFIED.
+
+### 4. Across the switch
+
+No. MEASURED: off on a cache holding all three windows-first caches gives off's cold master `327e359d` and runs its
+preview; windows-first after it gives `433ac528`. The refinement and plan keys are `None` outside windows-first,
+and the windows journal is read only by the windows estimator.
+
+### 5. Why windows-first is faster warm
+
+Off repeats, on every render, the preview (four folds over every fifth frame for the refinement) and the depth
+measurement in the fold; windows-first reads the refinement and the member-1 plan. Off skips nothing it could
+under its own design, but the refinement store's key does not depend on the gate; off could read it unchanged.
+Not this lane's work.
+
+### 6. Still open
+
+- The plan key (above), the shared tmp name, and the journals' build identity.
+- A device-loss injection for the witness.
+- Run discipline: a duplicate runner of mine raced one B7 render (`runs2.log`, "already exists"); rerun clean.
