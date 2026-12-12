@@ -203,14 +203,17 @@ pub fn measure_windows(
     }
     c.parities = pixel_shift::covers_all_parities(&c.offsets);
     let (measured, _) = time(Step::WitnessRerun, || {
+        // On the device when the group checks run there, bit for bit.
         let w = c.parities.then(|| {
-            pixel_shift::witness_without_ptc(
-                &m,
-                &c.offsets,
-                &c.gains,
-                |s| noise.variance(strehl_core::CfaPlane::G1, s),
-                CHECK_TILE,
-            )
+            device_witness(&m, &c.offsets, &c.gains, noise).unwrap_or_else(|| {
+                pixel_shift::witness_without_ptc(
+                    &m,
+                    &c.offsets,
+                    &c.gains,
+                    |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                    CHECK_TILE,
+                )
+            })
         });
         finish_measurement(frames, c, w)
     });

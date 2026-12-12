@@ -920,6 +920,55 @@ pub fn group_check(
     group_check_with_control(members, search, step, tile, noise, 0)
 }
 
+/// The witness alone of `members` at given `offsets` and `gains`, on the
+/// device, bit for bit as `pixel_shift::witness_without_ptc` with `noise`'s
+/// variance and tiles of `tile`: for a group whose positions were measured
+/// elsewhere (lane gate-windows: the witness at the windows' offsets). The
+/// same kernels as [`group_check`]'s witness. `Err` when there is no device,
+/// the group does not fit it, the offsets miss a parity, or [`self_test`]
+/// has failed on it.
+pub fn witness_at(
+    members: &[MemberView<'_>; 4],
+    offsets: &[(isize, isize); 4],
+    gains: &[f64; 4],
+    search: isize,
+    step: usize,
+    tile: usize,
+    noise: &PlaneNoise,
+) -> Result<Witness, String> {
+    self_test()?;
+    witness_at_unchecked(members, offsets, gains, search, step, tile, noise)
+}
+
+fn witness_at_unchecked(
+    members: &[MemberView<'_>; 4],
+    offsets: &[(isize, isize); 4],
+    gains: &[f64; 4],
+    search: isize,
+    step: usize,
+    tile: usize,
+    noise: &PlaneNoise,
+) -> Result<Witness, String> {
+    if !pixel_shift::covers_all_parities(offsets) {
+        return Err("group check: the offsets miss a parity".into());
+    }
+    let plan = ReferencePlan::new(&members[0], search);
+    let device = context::shared()?.device;
+    let scope = device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let measured = (|| {
+        let mut s = Session::begin(members, &plan, step, tile, 0)?;
+        let rows = s.witness(offsets, gains, noise)?;
+        let (w, h) = (members[0].active[2], members[0].active[3]);
+        Ok(pixel_shift::witness_from_tile_rows(
+            rows, offsets, w, h, tile,
+        ))
+    })();
+    if let Some(e) = pollster::block_on(scope.pop()) {
+        return Err(format!("group check: {e}"));
+    }
+    measured
+}
+
 /// Whether the device's group check equals the CPU's, bit for bit, on
 /// synthetic groups (a planted one, one with clipping and exposure gains,
 /// one whose offsets miss a parity): once per process; the verdict is
@@ -940,6 +989,26 @@ fn run_self_test() -> Result<(), String> {
             return Err(format!(
                 "group check self-test: the device's measurement of synthetic group {k} differs from the CPU's"
             ));
+        }
+        // The witness alone at offsets and gains given from elsewhere
+        // ([`witness_at`]): the fits' offsets, gains moved off the fits'.
+        let (offsets, gains) = offsets_and_gains(&cpu.fits);
+        if pixel_shift::covers_all_parities(&offsets) {
+            let gains = gains.map(|g| g * 1.003);
+            let cpu_w =
+                pixel_shift::witness_without_ptc(&m, &offsets, &gains, |s| noise.variance(s), 16);
+            let dev_w = witness_at_unchecked(&m, &offsets, &gains, 2, 2, 16, &noise)?;
+            let bits = |w: Witness| {
+                check_bits(&DeviceGroupCheck {
+                    fits: cpu.fits,
+                    witness: Some(w),
+                })
+            };
+            if bits(cpu_w) != bits(dev_w) {
+                return Err(format!(
+                    "group check self-test: the device's witness at given offsets of synthetic group {k} differs from the CPU's"
+                ));
+            }
         }
     }
     Ok(())

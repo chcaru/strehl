@@ -1663,24 +1663,9 @@ fn device_check(
     m: &[MemberView<'_>; 4],
     noise: &strehl_core::noise::NoiseModel,
 ) -> Option<(GroupCheck, Option<pixel_shift::Witness>)> {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    static FAILED: AtomicBool = AtomicBool::new(false);
-    static SETTINGS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
-    let &(use_device, verify) = SETTINGS.get_or_init(|| {
-        let fold_off =
-            std::env::var(crate::merge_cmd::GPU_FOLD_ENV).is_ok_and(|v| v.trim() == "off");
-        let device =
-            match group_check_device_from(std::env::var(GROUP_CHECK_DEVICE_ENV).ok().as_deref()) {
-                Ok(d) => d && !fold_off,
-                Err(e) => {
-                    eprintln!("group check    : {e}; measuring on the CPU");
-                    false
-                }
-            };
-        let verify = std::env::var(GROUP_CHECK_VERIFY_ENV).is_ok_and(|v| v.trim() == "1");
-        (device, verify)
-    });
-    if !use_device || FAILED.load(Ordering::Relaxed) {
+    use std::sync::atomic::Ordering;
+    let (use_device, verify) = device_settings();
+    if !use_device || DEVICE_FAILED.load(Ordering::Relaxed) {
         return None;
     }
     let plane = noise.plane(strehl_core::CfaPlane::G1);
@@ -1716,12 +1701,111 @@ fn device_check(
             Some((check_from_fits(d.fits), d.witness))
         }
         Err(e) => {
-            if !FAILED.swap(true, Ordering::Relaxed) {
+            if !DEVICE_FAILED.swap(true, Ordering::Relaxed) {
                 eprintln!("group check    : on the CPU ({e})");
             }
             None
         }
     }
+}
+
+/// A device failure in a group check: said once, and the process stays on
+/// the CPU for every later check.
+#[cfg(feature = "gpu")]
+static DEVICE_FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether group checks may use the device, and whether each is verified
+/// on the CPU ([`GROUP_CHECK_DEVICE_ENV`], [`GROUP_CHECK_VERIFY_ENV`]): read
+/// once per process.
+#[cfg(feature = "gpu")]
+fn device_settings() -> (bool, bool) {
+    static SETTINGS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
+    *SETTINGS.get_or_init(|| {
+        let fold_off =
+            std::env::var(crate::merge_cmd::GPU_FOLD_ENV).is_ok_and(|v| v.trim() == "off");
+        let device =
+            match group_check_device_from(std::env::var(GROUP_CHECK_DEVICE_ENV).ok().as_deref()) {
+                Ok(d) => d && !fold_off,
+                Err(e) => {
+                    eprintln!("group check    : {e}; measuring on the CPU");
+                    false
+                }
+            };
+        let verify = std::env::var(GROUP_CHECK_VERIFY_ENV).is_ok_and(|v| v.trim() == "1");
+        (device, verify)
+    })
+}
+
+/// Lane gate-windows: the witness of `m` at `offsets` and `gains` measured
+/// elsewhere (the windows'), on the device when group checks may use it
+/// ([`strehl_gpu::group_check::witness_at`], bit for bit), else `None` for
+/// the CPU. Verified on the CPU under [`GROUP_CHECK_VERIFY_ENV`].
+#[cfg(feature = "gpu")]
+pub(crate) fn device_witness(
+    m: &[MemberView<'_>; 4],
+    offsets: &[(isize, isize); 4],
+    gains: &[f64; 4],
+    noise: &strehl_core::noise::NoiseModel,
+) -> Option<pixel_shift::Witness> {
+    use std::sync::atomic::Ordering;
+    let (use_device, verify) = device_settings();
+    if !use_device || DEVICE_FAILED.load(Ordering::Relaxed) {
+        return None;
+    }
+    let plane = noise.plane(strehl_core::CfaPlane::G1);
+    match strehl_gpu::group_check::witness_at(
+        m,
+        offsets,
+        gains,
+        CHECK_SEARCH,
+        CHECK_STEP,
+        CHECK_TILE,
+        plane,
+    ) {
+        Ok(w) => {
+            if verify {
+                let cpu = pixel_shift::witness_without_ptc(
+                    m,
+                    offsets,
+                    gains,
+                    |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                    CHECK_TILE,
+                );
+                let fits = group_fits(m);
+                let bits = |w: pixel_shift::Witness| {
+                    strehl_gpu::group_check::check_bits(
+                        &strehl_gpu::group_check::DeviceGroupCheck {
+                            fits,
+                            witness: Some(w),
+                        },
+                    )
+                };
+                assert!(
+                    bits(cpu) == bits(w.clone()),
+                    "{GROUP_CHECK_VERIFY_ENV}: the device's witness at the windows' offsets \
+                     differs from the CPU's"
+                );
+                GROUP_CHECK_VERIFIED.fetch_add(1, Ordering::Relaxed);
+            }
+            Some(w)
+        }
+        Err(e) => {
+            if !DEVICE_FAILED.swap(true, Ordering::Relaxed) {
+                eprintln!("group check    : on the CPU ({e})");
+            }
+            None
+        }
+    }
+}
+
+#[cfg(not(feature = "gpu"))]
+pub(crate) fn device_witness(
+    _m: &[MemberView<'_>; 4],
+    _offsets: &[(isize, isize); 4],
+    _gains: &[f64; 4],
+    _noise: &strehl_core::noise::NoiseModel,
+) -> Option<pixel_shift::Witness> {
+    None
 }
 
 #[cfg(not(feature = "gpu"))]
