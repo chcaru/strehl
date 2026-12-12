@@ -593,3 +593,35 @@ own fresh cache. Then n2 rendered under the default from a copy of each cache, w
    default, the verdict must travel with the capture into the library record, without writing inside the capture
    folder.
 4. **Verdict: fit to merge behind its switch, yes.** Fix the stale line before any default.
+
+## Fifth pass: round 8 (lane head 40ad3a92d, merged; a reading, nothing run)
+
+The rule. `stack_record` lists the `(plane, group)` pairs it counted. `RecordTracker` keeps each plane's last base
+line in journal order. A record stands only if no plane line follows it and its pairs equal those last groups; the
+last record that stands wins.
+
+- **Every reader is covered.** The desktop's Checks summary (`Progress::smear_words` through the tracker),
+  `strehl stack`'s row (`merge_cmd` through `recorded_words`, the same tracker) and therefore the report rebuilt for
+  a reopened capture (it shows the render's row) all share one rule. My stale case (a later session without the
+  switch adds a plane line) now retires the record everywhere. The four named tests exist (`a_retake_after...`,
+  `a_capture_extended_after...`, `a_later_session_with_the_switch_off...`, `of_two_records...`). Records written by
+  round 7, which have no `planes` list, never stand. ARGUED (code read).
+- **Recount against none.** With no standing record, the desktop recounts from the plane lines and may still speak,
+  while a render shows nothing. The owner could see "Moved while shooting" in Checks at the end of the capture and
+  not find it in the picture's checks. The difference only ever errs toward saying nothing, and a missing line
+  claims no stillness. It is acceptable behind the switch; before a default, use one rule in both places (the
+  desktop should also show nothing once a record has been retired).
+- **One fresh record that never stands.** When a plane's last group never completes, the checker writes an
+  `incomplete` line for it. `finals` then holds that group, while the record lists the last complete group, so the
+  checker's own record never stands. The result is silence in the render and a recount on the desktop. The fault is
+  safe in direction, but the rule should count the same groups as `used`.
+- **What the listed groups cannot see.**
+  - A plane deleted from the capture after the record: the journal still holds its lines, so the record stands and
+    counts one plane too many.
+  - A capture moved or copied to another path: its journal is a different file, so there is no record.
+  - A journal cleared and checked again: no record until the new session ends. Truncated at the tail: the record is
+    lost, so silence.
+  - A journal rewritten in another order, with the same groups last: the record stands, correctly.
+  Only the deletion case can make the record speak for a capture that changed. Thin deletion is not built today.
+- **Verdict: merge behind the switch, yes.** Before any default: one rule for the desktop and the render, `finals`
+  taken from the groups the stack uses, and the record checked against the capture's current planes.
