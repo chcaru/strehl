@@ -1191,6 +1191,14 @@ pub fn follow_lock_path(journal: &Path) -> PathBuf {
     journal.with_extension("lock")
 }
 
+/// Lane gate-windows: whether this process opened its binary at the
+/// engine's start (the windows-first caches' key is read through that
+/// handle); for the test that the engine does so first.
+#[doc(hidden)]
+pub fn build_identity_pinned() -> bool {
+    pixel_shift_cmd::build_identity_pinned()
+}
+
 /// Run the same command-line engine used by the standalone executable.
 ///
 /// Arguments include the program name, as with `std::env::args_os()`.
@@ -1201,14 +1209,6 @@ pub fn follow_lock_path(journal: &Path) -> PathBuf {
 /// a GUI runtime. The CLI resolves command-line overrides into the process
 /// environment before constructing the worker pool. The desktop invokes this
 /// only in its isolated `--engine-worker` child process.
-/// Lane gate-windows: whether this process opened its binary at the
-/// engine's start (the windows-first caches' key is read through that
-/// handle); for the test that the engine does so first.
-#[doc(hidden)]
-pub fn build_identity_pinned() -> bool {
-    pixel_shift_cmd::build_identity_pinned()
-}
-
 pub unsafe fn run_from<I, T>(args: I) -> Result<()>
 where
     I: IntoIterator<Item = T>,

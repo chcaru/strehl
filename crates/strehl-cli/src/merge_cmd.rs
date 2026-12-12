@@ -6083,10 +6083,7 @@ impl RawPyramidSource<'_> {
                 // Lane gate-windows: member 1 as decoded, for the
                 // restoration's member-1 plan, before a refused group's
                 // rebuild or fold below replaces it.
-                if member_plan::enabled()
-                    && !member_plan::stored()
-                    && groups.is_demoted(index)
-                {
+                if member_plan::enabled() && !member_plan::stored() && groups.is_demoted(index) {
                     fold_trace::time(fold_trace::Step::MemberKeep, || {
                         member_plan::park(index, frame.data.clone())
                     });
@@ -8966,9 +8963,7 @@ fn load_frame_impl_observed(
                     }
                     // Lane gate-windows: the restoration's member-1 plan of
                     // a frame the fold gathers whole.
-                    if member_plan::active()
-                        && scratch.columns.is_none()
-                        && scratch.bands.is_none()
+                    if member_plan::active() && scratch.columns.is_none() && scratch.bands.is_none()
                     {
                         member_plan::measure_cpu(
                             index,
@@ -10389,12 +10384,18 @@ mod ca_refine {
     pub(super) fn preview_measure() -> Result<PreviewMeasure> {
         let windows_first = crate::pixel_shift_cmd::OffsetsMode::from_env()?
             == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst;
-        match std::env::var(PREVIEW_MEASURE_ENV).ok().as_deref().map(str::trim) {
+        match std::env::var(PREVIEW_MEASURE_ENV)
+            .ok()
+            .as_deref()
+            .map(str::trim)
+        {
             None | Some("") if windows_first => Ok(PreviewMeasure::Band),
             None | Some("") | Some("mosaic") => Ok(PreviewMeasure::Mosaic),
             Some("rgb") => Ok(PreviewMeasure::Rgb),
             Some("band") => Ok(PreviewMeasure::Band),
-            Some(other) => anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band"),
+            Some(other) => {
+                anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band")
+            }
         }
     }
 

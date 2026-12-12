@@ -625,8 +625,15 @@ pub(super) struct Stored {
     tw: usize,
     th: usize,
     tile_max: Vec<f32>,
-    map: Option<(usize, usize, usize, Vec<f32>, Vec<f32>)>,
+    map: Option<DepthMap>,
 }
+
+/// The depth map kept with a plan: its grid (cell, width, height), the
+/// focus plane per cell and its confidence.
+pub(super) type DepthMap = (usize, usize, usize, Vec<f32>, Vec<f32>);
+
+/// [`DepthMap`] borrowed, for writing.
+type DepthMapRef<'a> = (usize, usize, usize, &'a [f32], &'a [f32]);
 
 /// This render's key and, after a hit, its stored plan.
 static STORE: Mutex<Option<(String, Option<Stored>)>> = Mutex::new(None);
@@ -731,7 +738,7 @@ pub(super) fn take_stored() -> Option<Stored> {
 impl Stored {
     /// Install the stored plan as [`super::depth_guide`]'s analysis of a
     /// measurement would: the tiles, the maxima, and the depth map.
-    pub(super) fn install(self) -> Option<(usize, usize, usize, Vec<f32>, Vec<f32>)> {
+    pub(super) fn install(self) -> Option<DepthMap> {
         optical_restore::install_tiles(self.w, &self.tiles);
         optical_restore::fix_plan(self.tw, self.th, self.tile_max);
         self.map
@@ -774,7 +781,7 @@ fn encode(
     tw: usize,
     th: usize,
     tile_max: &[f32],
-    map: Option<(usize, usize, usize, &[f32], &[f32])>,
+    map: Option<DepthMapRef<'_>>,
 ) -> Vec<u8> {
     let header = serde_json::json!({
         "w": w,
@@ -819,8 +826,10 @@ fn decode(bytes: &[u8]) -> Option<Stored> {
     let mut floats = |n: usize| -> Option<Vec<f32>> {
         let v = bytes
             .get(at..at + 4 * n)?
-            .chunks_exact(4)
-            .map(|c| f32::from_bits(u32::from_le_bytes(c.try_into().expect("4 bytes"))))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|c| f32::from_bits(u32::from_le_bytes(*c)))
             .collect();
         at += 4 * n;
         Some(v)

@@ -1140,9 +1140,12 @@ pub(super) fn fix_plan(tw: usize, th: usize, max: Vec<f32>) {
     });
 }
 
+/// A planned tile: its corner and its two reference frames.
+pub(super) type PlannedTile = (usize, usize, [usize; 2]);
+
 /// The planned tiles (`plan_tiles`'s choice) and the plane width, to keep
 /// with the member-1 plan (lane gate-windows).
-pub(super) fn planned_tiles() -> Option<(usize, Vec<(usize, usize, [usize; 2])>)> {
+pub(super) fn planned_tiles() -> Option<(usize, Vec<PlannedTile>)> {
     state().as_ref().map(|st| {
         (
             st.width,
