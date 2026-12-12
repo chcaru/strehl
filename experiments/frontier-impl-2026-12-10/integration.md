@@ -1172,7 +1172,7 @@ Not for main until the rig has checked it. On 91344ff1d (candidate 3):
 | Check | Result |
 | --- | --- |
 | strehl-core | 1117 passed |
-| strehl-cli `--lib --bins --tests` (GPU lock) | lib 633 passed, 13 failed (the base line's private-corpus set, the same names as `final-lists/tests-cli.txt`), 30 ignored; the test targets 8 passed (`byte-freeze` 5, `build-identity-at-start` 1, `windows-first-default` 1, 1 other); doc 1 failed as in the base line |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib 633 passed, 13 failed (the base line's private-corpus set, the same names as `final-lists/tests-cli.txt`), 30 ignored; the test targets 7 passed (`build-identity-at-start` 1, `byte-freeze` 5, `windows-first-default` 1); doc 1 failed as in the base line |
 | strehl-gpu (GPU lock) | 7 passed, 29 ignored. `--ignored`: 27 passed, 2 failed in `group-check-faults` (`idle_slots_are_released_and_rebuilt`, `released_slots_are_rebuilt_with_the_same_result`). That is the known race on the shared idle-release setting; with `--test-threads=1` all 3 passed. All 36 pass |
 | host, default / `--no-default-features` | 242 / 242 |
 | desktop | 1823 |
