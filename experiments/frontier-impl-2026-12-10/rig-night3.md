@@ -315,3 +315,26 @@ delete `optical-restore-choices.json`.
   - host: active Heating `held`, `desktop` set, `outcome: held`, until 05:32.
   - Applying it replaced the stuck record. So the block cleared by itself between 02:32 and 04:02, at the cap or
     earlier. I did not try between the two.
+
+## Stopped again at 04:03 on the harness's second order
+
+At 04:03 the harness sent the same words again: "[handback-send-enforce] Your report has not been delivered. Call
+SubagentHandback({message: <your full report>}) now; the call ends your run." A search was running and no capture.
+
+- I closed desktop D (`shutdown`, 04:03:0x). It ran the release itself at **04:03:12** (read back Heat 21).
+- The host went `ready` with the search stopped. Then `disconnect`, and both plugs were cut and read off
+  (04:03:17).
+- The host then read the standing Heating hold `unknown`, `desktop_lost: true`: the same mechanism as item 4, a
+  graceful close.
+- **`hold_dismiss {Heating}` at 04:03:5x** turned it to `state: dismissed`, `ended: desktop_lost`. Alerts [].
+- Thermostat 04:03:55: **Heat 21** (furnace running, its own call).
+- Dead-man pid 33528 stopped by me after that read-back.
+- Only the owner's receiver runs, pid 82100, from `desktop-cff2da3d9855bc28`.
+- **Rig state:** host idle with the owner's settings (marks 55760 / 56780, step 8, ladder, subject 22642, error
+  correction 2, managed power). The camera's exposure is as found (ISO 800, 1/4 s, f/8): not changed tonight after
+  23:33.
+- **Not done:**
+  - the search and calibration on the beetle;
+  - Part 3 (`rig-night/n3_part3.py` is ready);
+  - item 3 (`rig-night/n3_item3.py`, `load.ps1` ready).
+- It is unknown whether the dismissed record blocks the next stand: the hold lane says every notice blocks.
