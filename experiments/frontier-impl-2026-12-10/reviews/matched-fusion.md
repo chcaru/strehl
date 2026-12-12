@@ -295,3 +295,203 @@ All with `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables debug info, NA
 
 Renders used a copy of the lane's `render.py` with this review's paths and a `--nolock` option for CPU-fold
 runs; wall times are not timings (other lanes were rendering).
+
+## Second pass: the repaired harness and F-A (commit 4bf5cc5f9)
+
+The lane's head 4bf5cc5f9 was merged into `impl/review-fusion` (a fast-forward); nothing of the lane's
+worktree was touched. Scripts of this pass: `matched-fusion/r2-*.py`; results: `matched-fusion/results/r2-*`.
+
+### Verdict
+
+- **The repaired harness is sound with limits.** It now scores as fold.md asks, is calibrated in the
+  protocol's bands, and its three controls land. I reproduced the lane's tables exactly (VERIFIED: my rerun of
+  `plant2.py score` on my own regeneration and fold of `flat`, `rough` and `mixed-flat` prints the same
+  figures to three decimals). Its limit is the question of how far its calibration describes a real stack
+  (question 4).
+- **The oracle's 0.70 is a fair ceiling for this plant's flat, equal-noise rows.** It does not contradict the
+  Python's "about half": they measure different things.
+- **F-A's failure is mostly the method of source A, not only this implementation.** A second, independent
+  energy-read estimator (mine, in Python) fails the same rows, and both succeed only where the gate forbids
+  them to act. Depth-known and variance-aware matched filters still reach 0.60 to 0.64.
+- **The 0.85 bar is principled in form and was not moved to let F-A pass.** But it asks for a gain too small
+  to see.
+- **The real butterfly's e/u of about 70 is not shown to be non-noise.** On defocused planes it is 1.2 to
+  1.8, so the noise unit holds. The gate opens on about half of the real coefficients. What the in-focus
+  excess is remains open, and the mean is the wrong statistic to decide it.
+- **P1** is off byte-identical on the CPU fold, and the GPU and CPU folds agree with it on (VERIFIED).
+- **For the owner:** matched fusion is not worth more engine work now. It is worth one more try later, only in
+  its depth-guided form (F-B), after F1's depth product and the planes' variance scales exist. A measurement
+  must first show that a real subject has enough noise-limited fine detail. On the plant the ideal is about
+  a third less error in the finest band.
+
+### 1. The oracle's 0.70, and "about half"
+
+The oracle is `sum H Y / sum H^2` with the true transfer, by FFT on periodic planes (VERIFIED by reading
+`plant2.py`). For a flat surface and planes of equal noise it is the minimum-variance unbiased linear
+estimate. With the per-ring gain of the score, no estimate built from these planes does materially better
+(DERIVED). It ignores two things a better arm could use: each plane's own Catmull-Rom transfer and
+placement error, and unequal variances. On the mixed row the variance-aware oracle (item 2: each plane's
+true transfer, softened single shots included, weighted by `1/v`) reads **0.280 / 0.444 / 0.635**, against
+the plain oracle's 0.381 / 0.643 / 0.892 (MEASURED, `r2-analyse.py`). So 0.70 is a ceiling only for the rows
+it was measured on.
+
+The two numbers measure different things. I folded a second realisation of each row (the same scene and
+depth, its own noise, placements and phases) and measured noise at matched transfer as the Python did.
+MEASURED on the flat butterfly row, arm over A0, B1 / B2 / B3:
+
+| Arm | Error against the scene | Noise at matched transfer |
+| --- | --- | --- |
+| Oracle | 0.403 / 0.584 / 0.701 | 0.446 / 0.569 / **0.641** |
+| F-A | 0.961 / 0.883 / 0.953 | 1.026 / 0.999 / 0.806 |
+
+Where noise dominates a ring, the error after the best gain saturates at the signal's power, so halving the
+noise lowers the error by less. The ideal estimator removes about a third of the election's B3 noise power on
+this plant (0.64), not half. The Python's figures (0.48 to 0.52) came from tiles chosen as the best case and
+from split scores that the first review showed favour averaging (fold.md F2, Evidence), so they are the more
+favourable reading. Both are right for their own
+quantity. For the owner the error against the scene is the one that counts: **about 30 % less error in the
+finest band, for a perfect estimator, on bright single-surface texture at the butterfly's noise.** It is about
+1.9 dB of B3 noise power.
+
+Is the plant close enough to real stacks for the bound to mean something? It is calibrated to the butterfly's
+per-plane noise over signal on its best tiles. It has placement error, flux wander, resampling, unequal
+planes and the measured width law. It has no member mismatch, glints, second layers or occlusion. Its
+in-focus lifted planes are far quieter, relative to the modelled noise, than the engine reads on the real
+butterfly (question 4). So the bound describes regions of a subject at the butterfly's tile SNR. Whether those
+regions are most of a real subject or a minority is not known (ARGUED).
+
+### 2. The method's failure or the implementation's
+
+I separated the two with two further arms on the same plant. One is a **known-depth oracle** for the rough
+surface: per frequency bin, the local transfer from the planted depth. The other is **an independent source A**
+written in Python on the full-resolution green, outside the engine's geometry: per 0.025 cycles/photosite bin
+above 0.25, pooled bin energy less its measured noise, admitted above 1.5 times it, amplitude weights, and
+`1/v` where the variances are given. Error over A0 in B3 (MEASURED, `results/r2-analyse.txt`):
+
+| Row | Ceiling (oracle; depth-known on rough; variance-aware on mixed) | F-A | F-A, gate off | Python source A |
+| --- | --- | --- | --- | --- |
+| butterfly, flat | 0.701 | 0.953 | 0.953 | 1.080 |
+| butterfly, rough | **0.599** (depth known) | 1.336 | 1.336 | 1.297 |
+| unequal planes | **0.635** (variance-aware); 0.892 without | 3.107 | 3.107 | 2.276; **1.234** with `1/v` |
+| dim | 0.667 | 1.091 | 1.091 | 1.292 |
+| bright, flat | 0.604 | 1.000 (gate closed) | 1.395 | **0.631** |
+| bright, rough | **0.223** (depth known) | 1.000 (gate closed) | 2.061 | 1.452 |
+
+- **Rough surface:** the method with the depth known gains (0.60). Both energy-read estimators lose
+  (1.34, 1.30). That is source A's limit, because its pooled energy mixes depths. It is not just a bug in
+  F-A. The fix is a depth (F-B with F1), not a narrower pool (DERIVED from two implementations).
+- **Unequal planes:** the 3.1 is not missing variance weights alone. The plain oracle, also without them,
+  reads 0.89. F-A reads a noisier plane's extra noise as signal: `s = (e - u) / u` with the nominal `u`
+  (VERIFIED by reading `pyramid-matched-fine.rs`). Variance scales halve the harm in the Python estimator
+  (2.28 to 1.23) but leave it worse than the election. Item 2 is necessary and not sufficient.
+- **Butterfly and dim rows:** neither energy-read estimator beats the election. At one plane's B3 SNR of
+  about 3, energy weights are too noisy to be matched weights. F-A does remove noise (0.81 at matched
+  transfer), but its error does not fall in step, so it adds error of its own.
+- **Bright rows:** energy-read weights work on a flat bright surface (Python 0.63 against the oracle's 0.60).
+  F-A with the gate off does not (1.40), so there F-A's implementation is at fault. On the bright rough
+  surface energy-read weights fail again (1.45), and a known depth reaches 0.22.
+- **The design conflict:** rule 0 sends the estimate to coefficients where the election is noise-limited,
+  which is where energy-read weights are least reliable. It keeps the election where they would work, on
+  bright flat texture. On this plant the gain that exists is reachable with a depth and variances, not
+  from energies (ARGUED from the table: two implementations, one plant, one seed).
+
+What a correct implementation could reach on this plant: 0.60 to 0.70 of the election's B3 error, given an
+accurate per-pixel depth and the planes' variances. How close F-B gets depends on the depth product's
+accuracy, which nobody has measured.
+
+### 3. The re-derived bar (0.85)
+
+The bar is `1 - (1 - oracle) / 2`: half the ideal estimator's gain. Tying a bar to a known-right arm is
+principled. fold.md's 0.70 sat exactly on the oracle and was unmeetable by any real estimator. The factor
+of a half is a choice, not a derivation. The bar was not moved to let something pass: F-A fails it (0.95)
+and A8 fails it. What it buys if met: B3 error 0.85 is about 15 % less B3 noise power at the butterfly's
+SNR (DERIVED from `e / s = 1 / (1 + SNR)` with A0's 8.35e-2), under 1 dB. That is likely below what the
+owner can see. I would keep the bar as a floor for "the arm works", and judge "worth shipping" by
+criterion 12's crops.
+
+### 4. The real butterfly's e/u of about 70
+
+`mean e/u` is the mean, over every frame and coefficient of a level, of the pooled lifted energy over the
+modelled noise (VERIFIED by reading). It is a mean of ratios over the whole frame, so high-contrast scales
+and glints (1.2 to 1.5 % of the butterfly's frame) dominate it. I rendered four-group windows of the
+butterfly with `STREHL_FUSION=matched`, CPU fold, restoration off. MEASURED (`results/r2-eu-probes.txt`):
+
+| Window (frames) | Groups | Mean e/u, level 0 / 1 | F-A share, level 0 |
+| --- | --- | --- | --- |
+| 0-3 (stack end) | 4 assembled | **1.25 / 1.29** | 0.45 |
+| 95-98 (stack end) | 2 assembled, 2 rebuilt | **1.76 / 1.36** | 0.54 |
+| 40-43 | 4 assembled, none rebuilt | 207 / 126 | 0.53 |
+| 44-47 | 3 assembled, 1 rebuilt | 205 / 133 | 0.56 |
+| 48-51 | 2 assembled, 2 rebuilt | 193 / 130 | 0.51 |
+| 52-55 | 2 assembled, 2 rebuilt | 159 / 118 | 0.50 |
+| 56-59 | 2 assembled, 2 rebuilt | 107 / 85 | 0.54 |
+
+The plant's own figures, for one in-focus plane folded alone (MEASURED, `results/r2-plant-one-plane-eu.txt`):
+**12.7 / 4.5** at the butterfly's noise and 1100 / 323 at a hundredth of it.
+
+- On defocused planes the ratio is 1.2 to 1.8. The noise unit is right within a factor of two, and there is
+  no excess energy on planes that hold no detail. So it is not a wrong noise model and not mismatch present
+  everywhere.
+- In focus, real windows read 8 to 16 times the plant's single focused plane, although they average four
+  planes and include the black ground. The excess is tied to in-focus content.
+- It does not come from rebuilt groups: a window of four normally assembled groups reads the highest, 207.
+  The exact assembly changed it by under 0.5 % where it applied (193.0 to 192.6, 204.6 to 205.3, 158.9 to
+  158.2), but it applied to only one group of four in three windows, and to none in two. Member mismatch is
+  therefore neither shown nor excluded.
+- Candidates, not separated: real fine detail stronger than the 48-tile calibration says; glints and edges
+  dominating a mean; mismatch that grows with in-focus contrast (UNVERIFIED).
+- **The gate does open on real stacks**: on about half the coefficients in every window and on the full
+  butterfly (the lane's 0.43 to 0.53). So "no noise-limit gate will ever open" is refuted. Whether it opens on
+  noise-limited detail or on dark ground is not known.
+
+What would decide it: log percentiles of `P` and `e/u` by region (ground, body, scales, glints) instead of a
+mean, and repeat on a stack where every group is assembled exactly. This is cheap; it should come before any
+further estimator work.
+
+### 5. P1
+
+VERIFIED with my build of 4bf5cc5f9 (binary SHA-256 `2aef2c19...`) on the product stack:
+
+| Render | Fold | Master |
+| --- | --- | --- |
+| off | CPU (`STREHL_GPU_FOLD=off`) | `8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78`, the protocol's |
+| `STREHL_PLANE_LEVEL=wander` | CPU | `db3c3ba1f9f787bab591dbca8d10432849b2aff3f851ef73c142711b01526c10` |
+| `STREHL_PLANE_LEVEL=wander` | GPU (log: "gpu fold : ON"; GPU lock taken through the queue) | `db3c3ba1...`, identical |
+
+Both match the lane's. Both logs print the same P1 banner (wander 0.144 % rms, largest step 0.510 %). I did
+not re-run A1 or the placebo. The lane's point that A1's 0.05 % bar cannot be met by `wander` as specified is
+ARGUED from the specification, and I agree with the reasoning: a sigma-8 trend keeps the slow part of an AR(1)
+series by design.
+
+### 6. Other points
+
+- 0b: the lane's recommendation to stop using it as a gate agrees with my first pass. On the repaired plant
+  it fails F-A, which the truth puts at 0.93 (the lane's table, reproduced).
+- Criterion 10 restated: the wording is right in kind (fixed target, one shared restoration fit); it is not
+  run.
+- My Python source A uses narrow bins and a simple peak. It is a second opinion on the source, not a
+  candidate design.
+
+### What the lane must do before more estimator work
+
+1. Measure the real lifted planes properly: percentiles of `P` by region, glints masked, exact assembly
+   throughout. If in-focus texture sits at `P` far above 120, matched fusion has little to act on in a real
+   subject.
+2. Do not tune F-A further: on this plant no energy-read estimate beats the election where the gate lets it
+   act.
+3. If (1) shows enough noise-limited detail: F1's depth product and item 2's variance scales, then F-B, judged
+   on this harness against the depth-known and variance-aware oracles added here.
+
+### Commands of the second pass
+
+Same environment as the first pass; disk kept under 3 GB of scratch, everything deleted at the end.
+
+| Command | Result |
+| --- | --- |
+| `cargo build --locked --release -p strehl-cli --bin strehl` at 4bf5cc5f9 | exit 0, 8 m 40 s |
+| `cargo test --release --locked -p strehl-core --lib plant_fold --no-run`, then `-- --ignored --nocapture` with `PLANT2_DIR`, `PLANT2_VARIANTS` | exit 0, every variant folded |
+| `python -I r2-gen.py <lane dir> <plant dir> flat flat2 rough rough2 mixed-flat mixed-flat2 noise-flat bright-flat dim-flat` and `bright-rough` | calibration prints 8.08e-4 / 1.01e-2 / 0.330, as the lane's |
+| `python -I plant2.py score <plant dir> flat rough mixed-flat` (the lane's) | the lane's figures, identical |
+| `python -I r2-analyse.py <lane dir> <plant dir> r2-analyse.json flat,rough,mixed-flat,bright-flat,bright-rough,dim-flat` | `results/r2-analyse.txt`, `.json` |
+| One-plane folds (plane 20 of `flat` and `bright-flat`) | `results/r2-plant-one-plane-eu.txt` |
+| `r2-runs.py`, `r2-runs-eu.py` (renders), `r2-eu-summary.py` | `results/r2-renders.txt`, `results/r2-eu-probes.txt`; every capture listing unchanged; only `p1-wander-gpu` took the GPU lock |
