@@ -314,3 +314,70 @@ back on mid-stack.
 The lane can be merged. The dismiss-kill stack-marking gap is recorded here for a later change. It is
 rare (a hung desktop, dismissed, then killed during the next capture), and it costs picture honesty,
 not the house's safety.
+
+## Seventh reading: rig night 3, fix 65028dcc8
+
+The fix is merged here as 2ebbb88a5. My addition is bf758514f, and **it needs a third reader**. The
+rule with a no-restart case added is [hold-state/rule-review.py](hold-state/rule-review.py).
+
+### 1. Is the cause right?
+
+Yes. Every notice made `release_pending` and `admit_start` refuse, including the unknown-state ones.
+
+Why the ordinary stack passed and the search two hours later did not:
+
+- Dismiss cleared item 4's notice but left its unsettled record.
+- Item 5's hold went on over that record.
+- Item 5's own end raised the "may now be as that earlier hold left it" notice. That came after the
+  rig read `alerts []` at 00:18 and before 02:31.
+- That notice refused the 02:31 hold.
+
+A restart is not needed. My no-restart variant (`night3n`) fails on 64f78fd68 the same way as `night3`,
+with and without `check`, for the right reason: "its earlier release has not succeeded yet". MEASURED,
+4 of 4.
+
+### 2. Held twice, or a new hold over an unknown state, without telling the owner?
+
+The owner is still told at the end, in the stacked notice.
+
+But the dismiss-then-kill gap is now wider. It no longer needs a Dismiss: any lost desktop that is
+killed during the next capture undoes the hold under it, and the stack is unmarked. Measured:
+
+- `restart-kill` used to end `running` and now ends `held`, with a notice (pass by the rule).
+
+Fix bf758514f: a capture whose hold went on, or was taken over, above an unsettled one is marked from
+its first shot (`over_unsettled`) and is not called shot held. The test fails without it (exit 101).
+
+### 3. Does every notice have one action that clears it?
+
+Yes:
+
+| Notice | Action |
+| --- | --- |
+| Unknown, stacked, restart | Dismiss (desktop and phone page) |
+| Unknown, with a desktop connected that runs the hold | Release now |
+| Failed release | Retry |
+| Start-up sweep failure | Retry (sweeps again) |
+
+The refused standing record now leaves the list. By reading the code, and `rule.py`'s final states.
+
+### 4. Is the thirteenth case the rig's sequence?
+
+Mostly. It adds a host restart that the rig never had. `night3n` covers the rig's sequence without it.
+
+Whole rule, current script, 65028dcc8 build: **16 of 16 pass** (MEASURED).
+
+### 5. Does capture-fixes' admission at Start let anything through?
+
+It no longer refuses a start over an unknown state. That is right: the owner is told, and with
+bf758514f the stack is marked. It still refuses failed releases, an ask hold not ticked, and no
+desktop connected.
+
+### Checks with bf758514f
+
+- 236 host tests pass, in both feature sets.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable together with bf758514f.
