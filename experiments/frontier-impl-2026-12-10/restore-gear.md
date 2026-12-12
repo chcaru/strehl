@@ -802,3 +802,220 @@ Each choice cites round 2 (sections R1 to R5) or the round 3 evidence test (`scr
 | n_eff >= 8 keeps left-out errors within 4.2 % | MEASURED (24 arms, one gear) |
 | The design note's choices | ARGUED, each citing its figure |
 | No second subject in the kept captures | VERIFIED (manifests) |
+
+## R4. Round 4: three switches, and measurements with them
+
+The review of rounds 1 and 2 (`reviews/restore-gear.md`, branch `impl/review-gear` at f947f422d, merged
+here as a9ccc63ff) says: measure first; do not build the recommendation as stated. The root accepted it:
+items 1 to 3 of the design note are withdrawn; items 4 (as "blend 1"), 5 and 6 stand. This round builds
+three default-off switches, measures with them, and writes the rig request. No store was built and no
+default changed.
+
+### Where I disagree with the review
+
+On the verdict, nowhere: the families are one scene each, B5's 18 % is a contaminated reference, the
+ceiling's joint-fit pins sit high, and a blind unsharp mask scores on round 2's detail measure as D did.
+Three refinements, each measured below or in round 2:
+
+1. **The grid floor bound red, not green, near 59 800.** With the floor lowered (item 4) green's own fit
+   moves by at most 0.006 (0.400-0.408 to 0.394-0.410); red moves from 0.400 to 0.362-0.386. So the
+   near-59 800 agreement of green's own fit is not the floor. It is still one scene. MEASURED
+   (`results/round4/floor.txt`).
+2. **"9 to 16 % above the physical cutoff" is the joint fit.** Green's own fit reads 1 to 11 % above the
+   DERIVED physical cutoff near 56 360 and 0 to 4 % near 59 800 (item 4). The DERIVED value is itself
+   the closest-focus joint fit divided by its over-read there, so "the plant is nearer the physics than
+   D" rests on a derivation; only the sweep settles it. ARGUED from MEASURED and DERIVED.
+3. **The headline "more detail than round 3" in round 2** reported a band gain; round 2's own
+   detail-over-noise was 1.00 to 1.03, and I said so there. I accept that the headline overstated it.
+   This round reports detail against a blind mask matched in noise (item 5).
+
+### The three switches (each its own commit, failing test first, off byte-identical)
+
+| Switch | Commit | Values, default | What it does |
+| --- | --- | --- | --- |
+| `STREHL_RESTORE_STORED_WHEN_SHORT` | aeeb7a766 | `on`, `off` (default) | A stack with 1 to 7 usable tiles is restored on the nearest stored cutoff of its gear (`cutoffs::nearest`, today's 16 000-unit window) instead of not at all. The blend transfer and the spectra come from the usable tiles (or the blend from switch 2). Its own fit is neither used nor stored. No stored fit, or no usable tile: not restored, and the log says why in plain words. |
+| `STREHL_RESTORE_BLEND` | fc8b98a5f | `one`, `measured` (default) | The blend transfer is 1 at every frequency. The measured one is logged, unused: green's pooled value at 0.2 and 0.3, the median of the tiles' own ratios, and the shallower and deeper halves by depth extent. `STREHL_RESTORE_BLEND_PIN` keeps precedence. |
+| `STREHL_RESTORE_CUTOFF_CHECK` | 0f7cb037a | `on`, `off` (default) | Check A: when the cutoff used is stored or given, green's own fit over it, flagged outside 0.90-1.10. Check B (the review's section 7, one-sided): green's pooled reference signal-to-noise from the cutoff used to 0.47 cycles/px, flagged over 1 (the cutoff looks too low). Log line `cutoff check`, and `check=` on the desktop's report: the Stack station's Checks line for the optical restoration appends a flagged check in words and is marked for a look. |
+
+- Files: `crates/strehl-cli/src/merge_cmd/restore-gear.rs` (new: the rules, the checks, their tests),
+  `optical-restore.rs` (`choose_cutoffs_short`; the tile limit through `gear_rules::short_rule`; the
+  blend and check wiring), `crates/strehl-ui/src/pipeline.rs` (`restore_check`), `run-record.rs` (the
+  Checks line), `scripts/check-defaults.py` (three declarations).
+- Report wording, switch 1: "cutoffs R/G/B ...: STORED fit of <capture> (focus ..., this stack ...; N
+  tiles, relative residual ...), because only N usable in-focus tiles, fewer than the 8 this stack needs
+  to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT=on; its own fit, green ..., is neither
+  used nor stored)"; with no stored fit: "optical restoration: only N usable in-focus tiles, ..., and no
+  stored fit can stand in: <why>", written unrestored when defaulted. The desktop's existing stored-fit
+  line reads "Restored with a stored lens cutoff (...): this stack could not measure its own"; the event
+  adds `why=too-few-tiles`.
+- Failing tests first (logs kept in `results/round4/logs/`): `test-fail1.log` (switch 1: `short_rule`,
+  `choose_cutoffs_short`, four FAILED), `test-fail2.log` (switch 2: `blend_for`, one FAILED),
+  `test-fail3.log` (switch 3: `cutoff_check`, two FAILED); then `cargo test --locked -p strehl-cli --lib
+  -- optical_restore`: 26, 28 and 30 passed at the three commits, exit 0, "Compiling strehl-cli".
+  Desktop: `cargo test --locked -p strehl-ui --bins -- cutoff_check specular_subject` 3 passed; `--
+  run_record region_provenance` 13 passed, 1 ignored. VERIFIED.
+- Clippy on `strehl-cli` (`--lib --tests -D warnings`): exit 101 on earlier lints in other files; none
+  in the changed files (the one this round introduced, the old `choose_cutoffs` unused in the library,
+  was fixed in 0f7cb037a). `cargo fmt --check`: no diff in the changed files of either crate. VERIFIED.
+- The merge commit a9ccc63ff carries git's own message without the session lines; it was not rewritten.
+
+### Item 4. The grid floor lowered (an offline arm)
+
+`scripts/floor.py` on round 2's probes: the review's numpy ports of the engine's fits (VERIFIED there),
+with the floor as a parameter. **Control:** the `today` arm equals round 2's `own` rows on all 15 stacks
+(joint and every channel). Arms: `low` (floor 0.15, today's window), `low+snr` (floor 0.15, the window
+ending at the last bin with reference signal-to-noise at least 2: R1 step 7 in full). The `low` grid is
+offset 0.002 from today's, so differences of 0.002 are the grid. DERIVED physical cutoff: R1's 0.41-0.43
+at 56 300 and 0.38-0.40 at 62 700, linear between (`results/round4/floor.txt`).
+
+| Stacks | DERIVED physical green (red) | Green own: today / low / low+snr | Red own: today / low / low+snr | Joint, low+snr |
+| --- | --- | --- | --- | --- |
+| near 59 800: held, furnace, dense 1-4 | 0.392-0.415 (0.350-0.370) | 0.400-0.408 / 0.402-0.410 / 0.394-0.406 | 0.400 (floor) / 0.378-0.386 / 0.362-0.370 | 0.426-0.434 |
+| near 56 360: product, g, B1, B6 | 0.409-0.430 (0.365-0.383) | 0.432-0.440 / 0.434-0.438 / 0.438-0.450 | 0.412-0.520 / 0.414-0.522 / 0.430-0.486 | 0.466-0.514 |
+| B5 today (contaminated) | as above | 0.472 / 0.470 / 0.442 | 0.612 / 0.614 / 0.578 | 0.494 |
+| B5, B6, B7 windows-first | as above | 0.446-0.454 for all three arms | 0.418-0.468 | 0.478-0.494 |
+
+- Near 59 800, off the floor, green reads 0.394 to 0.410: 0.95 to 1.04 of the DERIVED physical cutoff.
+  Red reads 0.362 to 0.370 with R1 step 7's window: inside its DERIVED 0.350-0.370. Off the floor the
+  channels follow the wavelength order (red / green 0.90-0.93 against 0.89 for diffraction). MEASURED
+  (fits) against DERIVED (physics).
+- Near 56 360 green reads 0.434 to 0.454: 1.01 to 1.11 of the DERIVED value; the joint fit 1.08 to 1.25.
+- Step 7's window helps B5's contaminated today arm most (joint 0.572 to 0.494, green 0.472 to 0.442):
+  the correlated floor above 0.40 is where its reference signal-to-noise falls under 2. MEASURED.
+- So, on this lens: green's own fit with R1 step 7 tracks the DERIVED cutoff to about 5 % at both focus
+  positions, the joint fit does not. Whether either is the physical cutoff needs the sweep (item 6).
+
+### Item 5. The switches on real stacks
+
+Build: `cargo build --release --locked -p strehl-cli --bin strehl` at 0f7cb037a, exit 0, "Compiling
+strehl-cli", `strehl 0.1.0-alpha.6 (0f7cb037a927)` (a clean tree), `strehl.exe` SHA-256
+`bbadcc80244b124e...`. Renders: `scripts/round4.sh` through `render.py` (as before: fresh cache per
+render, GPU lock, below-normal priority, the quiet flag absent throughout, `Wow.exe` not running at any
+start); measures `scripts/measure4.py`, tables `scripts/table4.py` (`results/round4/tables.txt`). 36
+renders, every exit 0, every capture listing unchanged (`results/round4/renders.txt`). No timings.
+
+**Off is today (VERIFIED, all three switches unset):** product `8a3fde3a` on the GPU and the CPU fold,
+butterfly `3b5c42fe`, scarab `7b7dcaf4`, ladder `cb15f642`, g `327e359d`, B1 `90d97929`, B5 `5b975253`,
+B6 `4fda7045`; under windows-first round 5's masters: B5 `ddec7534`, B6 `bb75ee66`, B7 `65991461`, g
+`433ac528`, and B2 `9bca974d` (round 2's). Restoration off: product `83d39399` (the specification's), B5
+`22ce54cb`, B6 `c1c660e7` (the review's and lane pair's).
+
+**The check on real renders (the failing inputs).** B5 under windows-first with switches 1 to 3 and a
+planted green cutoff: 0.399 (the lane's plant) reads "A: green's own fit 0.448 is 1.12 x the given
+cutoff 0.399: OUTSIDE 0.90-1.10; B: ... pooled 0.33: at most 1", `check=own-fit-1.12-of-cutoff-used`;
+0.371 (15 % under the green gear value) reads A 1.21 and B 2.12, both flagged. With the product's stored
+0.464 the checks read 0.97 and 0.04 (B5) and 0.97 and 0.03 (B6): not flagged. MEASURED
+(`results/round4/check-lines.txt`). Check B is blind when the cutoff used is near 0.47 (one bin): it
+guards the harmful direction only, as the review says.
+
+**Switch 2 alone on stacks that pass the tile limit today** (today's path; same capture, so the
+textured-tile ratio is the filter's change on signal and noise together; the ring is R3's reading 2
+against the same capture's unrestored render, today's value being the bound):
+
+| Stack | Ring: today, switch 2 | Textured tiles over today, rings 1 to 4 | Smooth / ground tiles, ring 3 | Ground level, banding |
+| --- | --- | --- | --- | --- |
+| Product (head, 2 s) | 4.1 %, **4.6 %** | 1.058 / 1.053 / 1.055 / 1.057 | 1.000 / 1.004 | unchanged |
+| g (1 s) | 2.9 %, **5.4 %** | 1.066 / 1.080 / 1.092 / 1.106 | 1.000 / 1.053 | unchanged |
+| B1 (1 s) | 2.5 %, **3.2 %** | 1.049 / 1.069 / 1.076 / 1.089 | 1.000 / 1.033 | unchanged |
+| B5 | 1.8 %, **2.6 %** | 1.043 / 1.031 / 1.017 / 1.001 | 1.000 / 1.002 | unchanged |
+| B6 | 7.1 %, **7.5 %** | 1.048 / 1.081 / 1.083 / 1.034 | 1.000 / 1.034 | unchanged |
+| Green scarab (f/5.6) | 19.3 %, 6.4 % | 0.987 / 1.000 / 0.999 / 0.999 | 0.941 / 0.909 | unchanged |
+| Ladder scarab (f/5.6) | 27.9 %, 27.2 % | 0.991 / 0.997 / 0.996 / 1.001 | 0.970 / 0.969 | unchanged |
+| Butterfly (f/8) | 0.2 %, 0.2 % | 0.999 / 1.000 / 1.000 / 1.000 | 0.996 / 0.994 | unchanged |
+
+- On the deep f/8 scarab stacks switch 2 lifts 4 to 11 % more, as the review derived (6 to 10 % in
+  gain), and every one of them **crosses today's ring bound** (by 0.4 to 2.5 points of the annulus). On
+  the green scarab it does the opposite: its 0.50 transfer had the engine over-lift, and with 1 the ring
+  falls from 19.3 to 6.4 % and the smooth and ground tiles lose 6 to 9 % of their ring-3 amplitude. The
+  butterfly does not move. MEASURED.
+- On B5 and B6 as a pair (the replicate, round 5's tiles), switch 2 over today: detail 1.04 / 1.07 /
+  1.05 at noise power 1.10 / 1.15 / 1.17 in rings 1 to 3 (from `pair-b5b6.json`), so detail over noise
+  0.95 / 0.93 / 0.90: on these stacks it adds more noise than detail on texture. MEASURED. Switch 2
+  alone is not an improvement under today's target; it removes a bias and needs R3's target.
+
+**Switches 1 and 2 together under windows-first** (with the product stack's own stored fit 0.464, the
+only record in a scratch store; same capture against round 5's unrestored render):
+
+| Stack (usable tiles) | Ring: round 5, switches 1+2 | Textured over the reference, rings 1 to 4 | Smooth, ground | Ground level |
+| --- | --- | --- | --- | --- |
+| B5 (7) | (unrestored), 0.4 % | over today 1.033 / 1.128 / 1.247 / 1.121 | 1.000 | unchanged |
+| B6 (7) | (unrestored), 3.4 % | over today 1.086 / 1.128 / 1.154 / 1.043 | 1.000 | unchanged |
+| B7, 3.2 s (2) | (unrestored), 0.2 % | over round 5 1.174 / 1.408 / 1.686 / 1.993 | 1.000 | unchanged |
+| B2, 3.2 s (1) | (unrestored), 0.4 % | over round 5 1.184 / 1.402 / 1.653 / 2.093 | 1.000 | unchanged |
+| g (13: switch 1 not used) | (unrestored), 0.2 % | over round 5 1.047 / 1.052 / 1.056 / 1.064 | 1.000 | unchanged |
+
+- Every ring reading stays under today's on the same stacks (B5 1.8 %, B6 7.1 %, g 2.9 %). The 3.2 s
+  stacks restore on 1 and 2 tiles. MEASURED.
+- **Against a blind mask matched in noise** (B5 and B6 as a pair; `1 + k (1 - G(1 px))` on round 5's
+  planes with k set so that its ring-3 noise power on textured tiles equals the arm's): switches 1+2
+  give detail 1.135 / 1.345 / 1.619 / 2.379 over round 5 at noise 1.205 / 1.274 / 1.378 / 1.576; the
+  matched mask (k 0.212) gives 1.029 / 1.109 / 1.167 / 1.198. **Detail over the matched mask: 1.10 /
+  1.21 / 1.39 / 1.99.** MEASURED.
+  - How it can be fooled: the restoration's noise gate keeps the lift off noise-like places inside
+    textured tiles and a plain mask has no gate, so part or all of the margin may be the gate, not the
+    optics model; a gated blind mask is the next control. And cross-power counts a deterministic halo
+    both captures share as detail. ARGUED.
+  - Today's default against the same mask cannot be read this way: its planes differ from round 5's
+    (today's gate leaves 2 to 3.6 times the noise), so a mask of round 5's planes matched to today's
+    noise is not like for like (the row is in `tables.txt` for completeness).
+- **Pictures** (400 px, letters only, one transform per picture; origins in the JSON beside each):
+  `pictures/r4-b5-place1-today-r5-s12.png` (x 7456, y 2544: A today, B round 5, C switches 1+2) and
+  `pictures/r4-b7-place1-r5-s12.png` (same origin on B7: A round 5 unrestored, B switches 1+2). What I
+  see (ARGUED): C is crisper than B in the scale texture, close to A, with no new artefact at this size;
+  on B7, B is visibly crisper than A.
+- What this does not show: that 0.464 is right (it is the joint fit, 1.08 to 1.13 of the DERIVED
+  physical cutoff; item 4), and every design here is over the noise budget at the widest target (B5
+  x6.91, B6 x6.81 designed), so the target, not the store, sets the lift. That is R3's.
+
+### Item 6. The rig request
+
+**For the owner, in three lines:**
+
+1. Lay a flat matte sheet (plain paper or a printed fine noise pattern, no gloss) on the stage, square
+   to the lens, once at each of two heights the rig shows; the rig sweeps focus through it at f/8 and
+   f/11 by itself (about 30 minutes).
+2. Put two other specimens on the stage in turn, one matte and finely textured, one flat print, where
+   the rig shows; it takes two 32-plane stacks of each at f/8 by itself (about 35 minutes).
+3. Optional, if R3 is to be checked on a known edge: a razor blade laid flat with its edge across the
+   view, one 5-minute sweep.
+
+**For the rig lane, unattended once a target is placed** (house asleep, heater held as the owner's
+standing hold, lamp warm-up as the calibration asks, camera off at the end and on any failure):
+
+| Run | Target and placement | Gear | Plan | Exposure | Duration | What it decides |
+| --- | --- | --- | --- | --- | --- | --- |
+| S1 | Flat matte sheet, square to the lens, height set so that it is in focus near 56 360 (the rig finds focus by a coarse sweep, then centres the plan on the best plane) | the scarab stacks' body, lens, converter; four-shot | 30 planes, step 6, centred on best focus (about 56 270 to 56 450) | ISO 100; 1/2 s at f/8, 1 s at f/11 (the print sweeps' pair) | two sweeps, about 12 minutes | The lens's measured transfer and cutoff at 56 360 (R1 rows, R2's table, R4's zones), model-free: the cube-root zero and the ring of least through-focus width. Says whether green's own fit (0.434-0.454 here) or the DERIVED 0.41-0.43 is right, and so how far D and the review's arm G sit from the physics. Check B's threshold on a target with nothing past the cutoff. |
+| S2 | The same sheet, moved so it is in focus near 59 800 | as S1 | 30 planes, step 6, about 59 710 to 59 890 | as S1 | about 12 minutes plus the move | The same at 59 800, and so the focus slope of the cutoff between the two positions (the store's focus key: bin or interpolate, and over what span). |
+| S3 | Second subject: a matte, finely textured specimen (not glossy, no hard glints), its in-focus span set to cover 56 220 to 56 500 | as S1, f/8 | two stacks back to back, 32 planes, step 9 (as B5 and B6) | ISO 100, 1 s, no ladder | about 9 minutes each, 18 in all | Whether green's own fit at this gear and focus is the same on a different subject within the repeat noise (4.4 % per eight-tile stack, the review). If yes, a store per gear is admissible under the review's admission rule; if no, there is no store to build. Each stack needs at least 16 usable tiles and 8 power-effective ones. |
+| S4 | Third subject: a flat print (fine text or a noise pattern) at the same span | as S3 | as S3 | as S3 | 18 minutes | As S3, on a subject whose spectrum is close to the power-law object model, and a second check of S1's flat-target value at an ordinary stack's settings. |
+| S5 (optional) | A razor blade edge-on, flat, in focus near 56 360 | as S1, f/8 | 30 planes, step 6 | ISO 100, 1/2 s | about 6 minutes | The system's edge spread at the product stack's lens state, measured: R3's "true model" (today a closest-focus table scaled to 0.42) and its ring bound on a known edge, not on glints of unknown profile. |
+
+- Total about 1 h 20 min of rig time plus the owner's four placements. The disk need is small (S1, S2
+  and S5 at 30 planes; S3 and S4 at 32).
+- After it: run R1 step 3 (the row's two estimators) on S1 and S2, R2's table and R4's zones on the same
+  sweeps, and this lane's probe (`STREHL_RESTORE_GEAR_PROBE`) with the lowered floor on S3 and S4
+  against S1. Only then can a store be designed again.
+
+### Commits of round 4
+
+- a9ccc63ff: the review merged (git's message).
+- aeeb7a766: switch 1, `STREHL_RESTORE_STORED_WHEN_SHORT`.
+- fc8b98a5f: switch 2, `STREHL_RESTORE_BLEND`.
+- 0f7cb037a: switch 3, `STREHL_RESTORE_CUTOFF_CHECK`, with the desktop's Checks line.
+- The record of this round, `scripts/floor.py`, `round4.sh`, `measure4.py`, `table4.py`,
+  `results/round4/` and the pictures (record).
+
+### Labels (round 4)
+
+| Claim | Label |
+| --- | --- |
+| Three switches built behind default-off switches, tests seen failing first, then passing | VERIFIED |
+| Off byte-identical on 13 masters, GPU and CPU fold on the product stack | VERIFIED |
+| The check flags the plants (A 1.12 and 1.21; B 2.12 at 0.371) and passes the stored 0.464 | MEASURED |
+| Off the grid floor, green near 59 800 reads 0.394-0.410, red 0.362-0.370 with step 7's window | MEASURED (offline, verified ports) |
+| Green's own fit 0.95-1.04 (59 800) and 1.01-1.11 (56 360) of the DERIVED physical cutoff | MEASURED against DERIVED |
+| Switch 2 alone lifts the deep f/8 stacks 4-11 % and crosses today's ring bound on each; eases the green scarab | MEASURED |
+| Switch 2 alone on B5/B6: detail over noise 0.95 / 0.93 / 0.90 of today's | MEASURED |
+| Switches 1+2 restore B5, B6, B7, B2 within today's ring; flat tiles and ground unchanged | MEASURED |
+| Switches 1+2 beat a blind mask matched in noise (1.10 / 1.21 / 1.39) | MEASURED; the gate may explain it (ARGUED) |
+| The rig request and what each run decides | ARGUED |

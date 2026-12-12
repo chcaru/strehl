@@ -1,0 +1,64 @@
+Control: the `today` arm against round 2's own rows (joint green; own R / G / B).
+== F2 near 59 800
+held-A  focus 59814 tiles  65  physical green 0.394-0.414 (red 0.351-0.369)  control EQUAL
+   today    joint 0.436 | own R 0.400 G 0.404 B 0.520 | G cube-root 0.414 | G over physical 0.98-1.03
+   low      joint 0.438 | own R 0.382 G 0.406 B 0.518 | G cube-root 0.414 | G over physical 0.98-1.03
+   low+snr  joint 0.426 | own R 0.366 G 0.398 B 0.426 | G cube-root 0.414 | G over physical 0.96-1.01
+furn-A  focus 59814 tiles  64  physical green 0.394-0.414 (red 0.351-0.369)  control EQUAL
+   today    joint 0.436 | own R 0.400 G 0.400 B 0.520 | G cube-root 0.412 | G over physical 0.97-1.02
+   low      joint 0.434 | own R 0.378 G 0.402 B 0.522 | G cube-root 0.412 | G over physical 0.97-1.02
+   low+snr  joint 0.426 | own R 0.362 G 0.394 B 0.422 | G cube-root 0.413 | G over physical 0.95-1.00
+dn1-A   focus 59598 tiles  19  physical green 0.395-0.415 (red 0.352-0.370)  control EQUAL
+   today    joint 0.436 | own R 0.400 G 0.408 B 0.544 | G cube-root 0.417 | G over physical 0.98-1.03
+   low      joint 0.438 | own R 0.378 G 0.410 B 0.546 | G cube-root 0.417 | G over physical 0.99-1.04
+   low+snr  joint 0.426 | own R 0.366 G 0.406 B 0.462 | G cube-root 0.418 | G over physical 0.98-1.03
+dn2-A   focus 59750 tiles  17  physical green 0.394-0.414 (red 0.351-0.369)  control EQUAL
+   today    joint 0.440 | own R 0.400 G 0.404 B 0.544 | G cube-root 0.416 | G over physical 0.98-1.03
+   low      joint 0.442 | own R 0.382 G 0.402 B 0.542 | G cube-root 0.416 | G over physical 0.97-1.02
+   low+snr  joint 0.430 | own R 0.366 G 0.402 B 0.450 | G cube-root 0.416 | G over physical 0.97-1.02
+dn3-A   focus 59902 tiles  22  physical green 0.393-0.413 (red 0.351-0.368)  control EQUAL
+   today    joint 0.444 | own R 0.400 G 0.404 B 0.556 | G cube-root 0.416 | G over physical 0.98-1.03
+   low      joint 0.446 | own R 0.382 G 0.406 B 0.558 | G cube-root 0.416 | G over physical 0.98-1.03
+   low+snr  joint 0.434 | own R 0.370 G 0.402 B 0.474 | G cube-root 0.416 | G over physical 0.97-1.02
+dn4-A   focus 60052 tiles  20  physical green 0.392-0.412 (red 0.350-0.368)  control EQUAL
+   today    joint 0.448 | own R 0.400 G 0.404 B 0.552 | G cube-root 0.412 | G over physical 0.98-1.03
+   low      joint 0.446 | own R 0.386 G 0.406 B 0.550 | G cube-root 0.412 | G over physical 0.98-1.03
+   low+snr  joint 0.430 | own R 0.366 G 0.398 B 0.462 | G cube-root 0.412 | G over physical 0.97-1.01
+== F1 near 56 360
+prod-A  focus 56270 tiles  33  physical green 0.410-0.430 (red 0.366-0.383)  control EQUAL
+   today    joint 0.464 | own R 0.424 G 0.436 B 0.544 | G cube-root 0.431 | G over physical 1.01-1.06
+   low      joint 0.466 | own R 0.426 G 0.438 B 0.546 | G cube-root 0.431 | G over physical 1.02-1.07
+   low+snr  joint 0.486 | own R 0.450 G 0.438 B 0.494 | G cube-root 0.431 | G over physical 1.02-1.07
+g-A     focus 56490 tiles  13  physical green 0.409-0.429 (red 0.365-0.383)  control EQUAL
+   today    joint 0.452 | own R 0.412 G 0.432 B 0.444 | G cube-root 0.424 | G over physical 1.01-1.06
+   low      joint 0.454 | own R 0.414 G 0.434 B 0.446 | G cube-root 0.425 | G over physical 1.01-1.06
+   low+snr  joint 0.466 | own R 0.430 G 0.438 B 0.454 | G cube-root 0.425 | G over physical 1.02-1.07
+b1-A    focus 56360 tiles   8  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.512 | own R 0.520 G 0.440 B 0.476 | G cube-root 0.434 | G over physical 1.02-1.07
+   low      joint 0.514 | own R 0.522 G 0.438 B 0.478 | G cube-root 0.434 | G over physical 1.02-1.07
+   low+snr  joint 0.514 | own R 0.486 G 0.442 B 0.482 | G cube-root 0.434 | G over physical 1.03-1.08
+b6-A    focus 56360 tiles   8  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.480 | own R 0.452 G 0.436 B 0.456 | G cube-root 0.426 | G over physical 1.01-1.06
+   low      joint 0.482 | own R 0.450 G 0.434 B 0.458 | G cube-root 0.426 | G over physical 1.01-1.06
+   low+snr  joint 0.514 | own R 0.458 G 0.450 B 0.518 | G cube-root 0.426 | G over physical 1.05-1.10
+b5-A    focus 56360 tiles   8  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.572 | own R 0.612 G 0.472 B 0.544 | G cube-root 0.504 | G over physical 1.10-1.15
+   low      joint 0.570 | own R 0.614 G 0.470 B 0.542 | G cube-root 0.504 | G over physical 1.09-1.15
+   low+snr  joint 0.494 | own R 0.578 G 0.442 B 0.498 | G cube-root 0.457 | G over physical 1.03-1.08
+b5-C    focus 56360 tiles   7  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.484 | own R 0.432 G 0.448 B 0.548 | G cube-root 0.435 | G over physical 1.04-1.09
+   low      joint 0.486 | own R 0.434 G 0.446 B 0.550 | G cube-root 0.434 | G over physical 1.04-1.09
+   low+snr  joint 0.478 | own R 0.418 G 0.446 B 0.526 | G cube-root 0.434 | G over physical 1.04-1.09
+b6-C    focus 56360 tiles   7  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.508 | own R 0.468 G 0.452 B 0.552 | G cube-root 0.441 | G over physical 1.05-1.10
+   low      joint 0.506 | own R 0.462 G 0.450 B 0.554 | G cube-root 0.441 | G over physical 1.05-1.10
+   low+snr  joint 0.494 | own R 0.438 G 0.450 B 0.526 | G cube-root 0.441 | G over physical 1.05-1.10
+b7-C    focus 56360 tiles   2  physical green 0.410-0.430 (red 0.365-0.383)  control EQUAL
+   today    joint 0.472 | own R 0.432 G 0.452 B 0.580 | G cube-root 0.442 | G over physical 1.05-1.10
+   low      joint 0.470 | own R 0.430 G 0.450 B 0.578 | G cube-root 0.442 | G over physical 1.05-1.10
+   low+snr  joint 0.478 | own R 0.438 G 0.454 B 0.546 | G cube-root 0.442 | G over physical 1.06-1.11
+== butterfly, focus 22 657
+bf-A    focus 22657 tiles  53  physical green 0.410-0.430 (red 0.366-0.383)  control EQUAL
+   today    joint 0.632 | own R 0.568 G 0.600 B 0.708 | G cube-root 0.582 | G over physical 1.40-1.46
+   low      joint 0.630 | own R 0.566 G 0.602 B 0.710 | G cube-root 0.582 | G over physical 1.40-1.47
+   low+snr  joint 0.618 | own R 0.562 G 0.590 B 0.650 | G cube-root 0.577 | G over physical 1.37-1.44

@@ -1,0 +1,31 @@
+warning: function `choose_cutoffs` is never used
+    --> crates\strehl-cli\src\merge_cmd\optical-restore.rs:2995:4
+     |
+2995 | fn choose_cutoffs(
+     |    ^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `strehl-cli` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s
+     Running unittests src\main.rs (target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 14 tests
+test run_record::tests::the_four_shot_row_of_a_render_log ... ignored, reads a render log named by P4C_LOG
+test region_provenance::tests::develop_reports_only_what_acts_here ... ok
+test run_record::tests::both_tiers_of_the_stillness_line_are_read ... ok
+test run_record::tests::a_tier_left_out_or_malformed_is_absent_not_zero ... ok
+test region_provenance::tests::every_row_says_its_scope_and_the_stack_wide_ones_say_so ... ok
+test run_record::tests::figures_are_read_from_the_summary_and_absent_when_not_reported ... ok
+test region_provenance::tests::the_depth_row_reads_the_cells_under_the_region ... ok
+test region_provenance::tests::the_highlight_row_names_each_leading_plane ... ok
+test run_record::tests::the_four_shot_line_is_read_or_left_alone ... ok
+test run_record::tests::the_tally_counts_marked_rows_only ... ok
+test run_record::tests::a_record_round_trips_and_an_older_one_reads_with_defaults ... ok
+test run_record::tests::the_four_shot_row_counts_every_group_the_render_did ... ok
+test region_provenance::tests::the_report_keeps_a_whole_account_over_a_partial_one ... ok
+test region_provenance::tests::pixels_are_counted_inside_the_region_only ... ok
+
+test result: ok. 13 passed; 0 failed; 1 ignored; 0 measured; 1859 filtered out; finished in 0.01s
+
+exit 0

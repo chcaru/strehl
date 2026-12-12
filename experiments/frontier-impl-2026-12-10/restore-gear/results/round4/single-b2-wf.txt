@@ -1,0 +1,10 @@
+r2-b2-C: ring over r2-b2-C: {"cores": 116, "annulus": 1037, "darkened_half": 0.0, "median_change_over_body": 0.0}
+r4-b2-C12: ring over r2-b2-C: {"cores": 116, "annulus": 1037, "darkened_half": 0.003857280617164899, "median_change_over_body": 0.0022140243090689182}
+== r4-b2-C12 over r2-b2-C
+  textured  n   66  1.184 [1.101, 1.230]  1.402 [1.252, 1.509]  1.653 [1.388, 1.842]  2.093 [1.359, 2.468]
+  smooth    n  218  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  dark      n  218  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  ground    n  115  1.000 [1.000, 1.000]  1.000 [1.000, 1.001]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+r2-b2-C      ground mean 0.00142 sd 0.002821 p99.9 0.01735 row banding 0.001214 below zero 0.0003
+r2-b2-C      ground mean 0.00142 sd 0.002821 p99.9 0.01735 row banding 0.001214 below zero 0.0003
+r4-b2-C12    ground mean 0.00142 sd 0.002822 p99.9 0.01735 row banding 0.001214 below zero 0.0003
