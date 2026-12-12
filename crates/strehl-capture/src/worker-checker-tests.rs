@@ -34,8 +34,15 @@ fn rig_checker(took: &[f64], dies_after: Option<usize>) -> SlowChecker {
         relay: 0.5,
         dies_after,
         taken: Vec::new(),
+        base_first: None,
     }
 }
+
+/// Which of the rig's groups are base groups (plane 4's retake, the twelfth,
+/// is one too: the list repeats).
+const RIG_BASE: [bool; 11] = [
+    true, false, false, true, true, false, false, true, true, false, false,
+];
 
 struct Replay {
     camera: PcSim,
@@ -198,6 +205,55 @@ fn a_checker_that_stops_is_still_given_up_on() {
         "{}",
         s.message
     );
+}
+
+/// The root's ruling of 2026-12-11: the checker takes base groups first. The
+/// rig's stack and load again: error correction stays on and plane 4 is
+/// retaken; the highlight groups' checks come after, so the host waits for
+/// the reactions' checks at the end, says so with its bound, and gives up
+/// on any not in within 60 s, which is recorded and retakes nothing.
+#[test]
+fn base_groups_first_on_the_rig_keep_retakes_and_let_reactions_wait() {
+    let mut checker = rig_checker(&RIG_TOOK, None);
+    checker.base_first = Some(RIG_BASE.to_vec());
+    let replay = Replay::run(checker);
+    assert!(replay.named("error_correction_off").is_empty());
+    assert_eq!(replay.camera.tries(4), 2, "plane 4 was retaken");
+    for e in replay.named("check_awaited") {
+        let d = &e["data"];
+        println!(
+            "check_awaited {} for {}: waited {:.1}",
+            d["group"],
+            d["for"],
+            d["waited_s"].as_f64().unwrap() / UNIT.as_secs_f64()
+        );
+    }
+    let reactions = replay.named("highlight_reaction");
+    for e in &reactions {
+        println!("highlight_reaction {}", e["data"]);
+    }
+    // A reaction given up is recorded with why; none takes a group.
+    assert!(
+        reactions
+            .iter()
+            .all(|e| e["data"]["shorter"].is_null() && e["data"]["reason"].is_string()),
+        "{reactions:?}"
+    );
+    let slow: Vec<&String> = replay
+        .messages
+        .iter()
+        .filter(|m| m.contains("the PC is checking slowly"))
+        .collect();
+    println!("{slow:?}");
+    assert!(
+        slow.iter()
+            .any(|m| m.starts_with("Checking the last highlight groups")),
+        "{:?}",
+        replay.messages
+    );
+    let s = replay.shared.lock().unwrap().clone();
+    assert_eq!(s.phase, Phase::Complete);
+    assert_eq!(s.error_correction_off, None);
 }
 
 /// The control: a prompt checker (0.1 s a group). Nothing is awaited past

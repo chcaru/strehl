@@ -2903,6 +2903,22 @@ fn capture_program(
                 return Ok(false);
             }
             if reacting && !waiting {
+                // Lane capture-fixes: the highlight groups' checks come after
+                // the base groups' (the checker's order since 2026-12-11); a
+                // wait for them past 15 s is said, with the most it can last.
+                let (patience, behind) = verdict_waits();
+                if let Some(oldest) = r.reacting.iter().map(|a| a.since.elapsed()).max()
+                    && oldest >= patience
+                {
+                    let left = behind.saturating_sub(oldest).as_secs().max(1);
+                    let n = r.reacting.len();
+                    update(s, |v| {
+                        v.message = format!(
+                            "Checking the last highlight groups on the PC… · the PC is checking slowly: \
+                             {n} to come, waiting at most {left} s more"
+                        )
+                    });
+                }
                 if !checkpoint(c, s, control, Phase::Capturing)? {
                     return Ok(false);
                 }

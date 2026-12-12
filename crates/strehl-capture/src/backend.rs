@@ -958,6 +958,12 @@ pub(crate) mod sim {
         pub dies_after: Option<usize>,
         /// When each group was taken.
         pub taken: Vec<Instant>,
+        /// The checker takes base groups first (`strehl follow` since the
+        /// root's ruling of 2026-12-11): whenever it is free, every base
+        /// group whose RAWs are on the PC, else the oldest other one.
+        /// `base[i]`: group `i` is a base group (the list repeats). `None`:
+        /// in the order taken.
+        pub base_first: Option<Vec<bool>>,
     }
 
     impl SlowChecker {
@@ -993,6 +999,9 @@ pub(crate) mod sim {
         /// When group `index`'s verdict reaches the receiver; `None` if
         /// the checker never checks it.
         pub fn ready(&self, index: usize) -> Option<Instant> {
+            if let Some(base) = &self.base_first {
+                return self.ready_base_first(index, base);
+            }
             if self.dies_after.is_some_and(|k| index >= k) {
                 return None;
             }
@@ -1003,6 +1012,49 @@ pub(crate) mod sim {
                 end = Some(start + self.units(self.took[j % self.took.len()]));
             }
             end.map(|e| e + self.units(self.relay))
+        }
+        /// [`SlowChecker::ready`] with base groups first, the checker's
+        /// passes replayed over the groups taken so far (a group taken later
+        /// has its RAWs on the PC later, so it cannot change a check that
+        /// ended before now). `dies_after`: that many checks, then none.
+        fn ready_base_first(&self, index: usize, base: &[bool]) -> Option<Instant> {
+            let first = *self.taken.first()?;
+            let unit = self.unit.as_secs_f64();
+            let durable: Vec<f64> = self
+                .taken
+                .iter()
+                .map(|t| t.duration_since(first).as_secs_f64() / unit + self.durable)
+                .collect();
+            let is_base = |i: usize| base[i % base.len()];
+            let mut done = vec![None::<f64>; durable.len()];
+            let (mut t, mut checks) = (0.0f64, 0usize);
+            while done[index].is_none() {
+                let fresh: Vec<usize> = (0..durable.len())
+                    .filter(|&i| done[i].is_none() && durable[i] <= t)
+                    .collect();
+                if fresh.is_empty() {
+                    t = (0..durable.len())
+                        .filter(|&i| done[i].is_none())
+                        .map(|i| durable[i])
+                        .fold(f64::INFINITY, f64::min);
+                    continue;
+                }
+                let bases: Vec<usize> = fresh.iter().copied().filter(|&i| is_base(i)).collect();
+                let pass = if bases.is_empty() {
+                    vec![fresh[0]]
+                } else {
+                    bases
+                };
+                for i in pass {
+                    if self.dies_after.is_some_and(|k| checks >= k) {
+                        return None;
+                    }
+                    t += self.took[i % self.took.len()];
+                    done[i] = Some(t);
+                    checks += 1;
+                }
+            }
+            done[index].map(|d| first + self.units(d + self.relay))
         }
     }
 
