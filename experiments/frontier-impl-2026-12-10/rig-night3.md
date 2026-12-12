@@ -298,3 +298,20 @@ render in the desktop, to keep the owner's library clean.
 The renders also wrote the product's usual cache entries (warp maps, `optical-restore-choices.json` with records for
 the three stacks) under `%LOCALAPPDATA%\strehl\warpmaps`. A rollback would restore the store from the backup and
 delete `optical-restore-choices.json`.
+
+### At the cap, 04:01 (MEASURED)
+
+- **04:01:49**, 30 s after `until_unix_ms`, the host still listed the same failed standing record (unchanged JSON).
+  It also listed alerts [], reminders [] and `standing` null. The thermostat read Heat 21 (furnace running, its own
+  call). The hold program had run nothing since 00:17:42.
+- **The cap ran nothing and the appliance was untouched.**
+- 04:01:57: dead-man re-armed, pid 33528, stale 360 s, deadline 07:00.
+- 04:02:16: connected (the lens stood at 19478, where the 02:31 search had left it). 04:02:2x: desktop D launched
+  (pid 68900). Its holds view listed `held` ["Heating released"], alerts [] and notices []. **No notice was listed
+  anywhere**, so the hold lane's way out (dismiss the earlier notice) had nothing to act on, and nothing was
+  dismissed.
+- **04:02:2x: `search_whole_travel` again. This time the stand took:**
+  - hold program `check` 04:02:30, then `hold` 04:02:34, found Heat 21 and read back **Heat 15**;
+  - host: active Heating `held`, `desktop` set, `outcome: held`, until 05:32.
+  - Applying it replaced the stuck record. So the block cleared by itself between 02:32 and 04:02, at the cap or
+    earlier. I did not try between the two.
