@@ -407,6 +407,156 @@ fn values(
     }
 }
 
+/// Bump when the preview, the refinement's measurement or what is kept of
+/// it changes.
+const REFINEMENT_STORE_VERSION: u32 = 1;
+
+/// Variables that name where a render writes or how much it says, never what
+/// it computes: left out of the refinement's key so one capture's renders
+/// share it.
+const KEY_FREE_ENV: [&str; 6] = [
+    "STREHL_CACHE_DIR",
+    "STREHL_HIGHLIGHT_REPORT",
+    "STREHL_UI_PROGRESS",
+    "STREHL_FOLD_TRACE",
+    "STREHL_RESTORE_PLAN_LOG",
+    "STREHL_MEMBER_PLAN_CHECK",
+];
+
+/// Flags whose value is an output path: left out of the key.
+const KEY_FREE_FLAGS: [&str; 4] = [
+    "--out",
+    "--linear-master",
+    "--sensor-master",
+    "--election-map",
+];
+
+/// Lane gate-windows, rule 51: the key of a windows-first render's
+/// lateral-colour refinement. The refinement is what the preview pass
+/// measures from the capture's files under this binary, its arguments and
+/// its environment, through the alignment: the SHA-256 of the running
+/// binary, the arguments (output paths left out), every `STREHL_*` variable
+/// but [`KEY_FREE_ENV`], every RAW file's archive SHA-256 and every frame's
+/// placement. `None` (nothing kept or read) outside windows-first, or when a
+/// RAW file is not an archive.
+pub(super) fn refinement_key(
+    raws: &[std::path::PathBuf],
+    map: Option<&strehl_core::warpmap::WarpMap>,
+) -> Option<String> {
+    use crate::pixel_shift_cmd::OffsetsMode;
+    if OffsetsMode::from_env().ok()? != OffsetsMode::WindowsFirst {
+        return None;
+    }
+    use sha2::Digest;
+    let mut h = sha2::Sha256::new();
+    h.update(format!("v{REFINEMENT_STORE_VERSION}\n"));
+    let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
+    h.update(sha2::Sha256::digest(&exe));
+    let mut skip = false;
+    for a in std::env::args().skip(1) {
+        if skip {
+            skip = false;
+            continue;
+        }
+        if KEY_FREE_FLAGS.contains(&a.as_str()) {
+            skip = true;
+            h.update(format!("{a} <path>\n"));
+            continue;
+        }
+        h.update(format!("arg {a}\n"));
+    }
+    let mut env: Vec<(String, String)> = std::env::vars()
+        .filter(|(k, _)| k.starts_with("STREHL_") && !KEY_FREE_ENV.contains(&k.as_str()))
+        .collect();
+    env.sort();
+    for (k, v) in env {
+        h.update(format!("env {k}={v}\n"));
+    }
+    for p in raws {
+        h.update(format!("raw {}\n", strehl_raw::archive_sha256(p)?));
+    }
+    match map {
+        Some(m) => {
+            for i in 0.. {
+                match m.warp(i) {
+                    Ok(w) => h.update(format!("warp {i} {w:?}\n")),
+                    Err(_) => break,
+                }
+            }
+        }
+        None => h.update("no alignment\n"),
+    }
+    Some(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
+}
+
+fn refinement_path(key: &str) -> std::path::PathBuf {
+    crate::align_cmd::cache_root()
+        .join("ca-refinements")
+        .join(format!("{key}.json"))
+}
+
+/// The refinement kept under `key`: `Some(None)` when that render applied
+/// none, `None` when nothing (readable) is kept.
+pub(super) fn kept_refinement(key: &str) -> Option<Option<strehl_core::optics::CaRefinement>> {
+    let v: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(refinement_path(key)).ok()?).ok()?;
+    refinement_from_json(&v)
+}
+
+/// [`refinement_json`] read back.
+fn refinement_from_json(
+    v: &serde_json::Value,
+) -> Option<Option<strehl_core::optics::CaRefinement>> {
+    (v["v"].as_u64()? == u64::from(REFINEMENT_STORE_VERSION)).then_some(())?;
+    let f = |x: &serde_json::Value| -> Option<f64> {
+        Some(f64::from_bits(u64::from_str_radix(x.as_str()?, 16).ok()?))
+    };
+    let ch = |c: &serde_json::Value| -> Option<strehl_core::optics::ChannelRefinement> {
+        Some(strehl_core::optics::ChannelRefinement {
+            scale: f(&c[0])?,
+            translation: (f(&c[1])?, f(&c[2])?),
+        })
+    };
+    match &v["r"] {
+        serde_json::Value::Null => Some(None),
+        r => Some(Some(strehl_core::optics::CaRefinement {
+            red: ch(&r["red"])?,
+            blue: ch(&r["blue"])?,
+        })),
+    }
+}
+
+/// A refinement as kept: every float as its bits.
+fn refinement_json(r: Option<strehl_core::optics::CaRefinement>) -> serde_json::Value {
+    let b = |x: f64| format!("{:016x}", x.to_bits());
+    let ch = |c: strehl_core::optics::ChannelRefinement| {
+        serde_json::json!([b(c.scale), b(c.translation.0), b(c.translation.1)])
+    };
+    serde_json::json!({
+        "v": REFINEMENT_STORE_VERSION,
+        "r": r.map(|r| serde_json::json!({"red": ch(r.red), "blue": ch(r.blue)})),
+    })
+}
+
+/// Keep the refinement this render decided under `key` (every float as its
+/// bits); a failure to write costs only the next render its preview.
+pub(super) fn keep_refinement(key: &str, r: Option<strehl_core::optics::CaRefinement>) {
+    let v = refinement_json(r);
+    let path = refinement_path(key);
+    let tmp = path.with_extension("tmp");
+    let written = path
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&tmp, v.to_string()))
+        .and_then(|()| std::fs::rename(&tmp, &path));
+    if let Err(e) = written {
+        eprintln!(
+            "CA refinement   : could not keep the refinement in {}: {e}",
+            path.display()
+        );
+    }
+}
+
 /// Bump when the member-1 measurement, the depth analysis, the tile choice
 /// or what the plan keeps changes: a stored plan of another version is not
 /// read.
@@ -490,6 +640,10 @@ pub(super) fn prepare_store(
     }
     let key: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
     let stored = read_store(&store_path(&key));
+    if let Some(st) = &stored {
+        // No preview predicted the crops when the refinement was kept too.
+        optical_restore::predict_plan(&st.tiles);
+    }
     if stored.is_some() {
         eprintln!(
             "optical restore : the member-1 plan of this capture is kept from an earlier render \
@@ -646,6 +800,34 @@ fn decode(bytes: &[u8]) -> Option<Stored> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A kept refinement reads back to the bit, and "none applied" reads
+    /// back as none, not as nothing kept.
+    #[test]
+    fn a_kept_refinement_reads_back_to_the_bit() {
+        use strehl_core::optics::{CaRefinement, ChannelRefinement};
+        let r = CaRefinement {
+            red: ChannelRefinement {
+                scale: 3.612408527216064e-5,
+                translation: (-0.010761570904704776, -0.0),
+            },
+            blue: ChannelRefinement {
+                scale: -1.884330444488154e-5,
+                translation: (-0.13978279300572607, 0.0904909337365955),
+            },
+        };
+        let text = refinement_json(Some(r)).to_string();
+        let back = refinement_from_json(&serde_json::from_str(&text).unwrap());
+        assert_eq!(back, Some(Some(r)));
+        assert_eq!(
+            back.unwrap().unwrap().red.translation.1.to_bits(),
+            (-0.0f64).to_bits()
+        );
+        assert_eq!(refinement_from_json(&refinement_json(None)), Some(None));
+        let mut v = refinement_json(Some(r));
+        v["v"] = serde_json::json!(REFINEMENT_STORE_VERSION + 1);
+        assert_eq!(refinement_from_json(&v), None);
+    }
 
     /// A kept plan reads back as written, every float's bits included (NaN
     /// for a frame not measured); a truncated or foreign file is not read.

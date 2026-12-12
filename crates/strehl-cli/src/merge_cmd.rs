@@ -10463,14 +10463,33 @@ mod ca_refine {
         // and wrote a map nothing read.
         let paths = match crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)? {
             Some(g) => only_frame(g.planes),
-            None => raws,
+            None => raws.clone(),
         };
         // Align first, with progress, so a fresh stack's alignment is visible
         // in the desktop; both passes below then load it from the cache.
-        {
+        let aligned = {
             let progress = crate::ui_progress::Progress::new(paths.len());
             progress.stage("alignment");
-            alignment_for_observed(&opts.dir, &paths, opts.resampler, progress.observer())?;
+            alignment_for_observed(&opts.dir, &paths, opts.resampler, progress.observer())?
+        };
+        // Lane gate-windows, rule 51: under windows-first the refinement an
+        // earlier render of this capture measured, under the same binary,
+        // arguments, environment, files and alignment, is kept; with it the
+        // preview pass is not run again.
+        let key = super::member_plan::refinement_key(&raws, aligned.as_ref().map(|(m, _)| m));
+        drop(aligned);
+        if let Some(r) = key.as_deref().and_then(super::member_plan::kept_refinement) {
+            eprintln!(
+                "CA refinement   : KEPT from an earlier windows-first render of this capture; no \
+                 preview pass"
+            );
+            if let Some(r) = &r {
+                eprintln!("{}", exact_line(r));
+            }
+            strehl_core::optics::set_ca_refinement(r);
+            let out = run_pyramid_final(opts);
+            strehl_core::optics::set_ca_refinement(None);
+            return out;
         }
         begin_preview_of(frames, paths.len());
         // Lateral colour by component: the preview gathers red's and blue's
@@ -10482,6 +10501,9 @@ mod ca_refine {
         let measured = end_preview();
         preview.context("lateral-CA refinement preview pass")?;
         install(measured);
+        if let Some(k) = &key {
+            super::member_plan::keep_refinement(k, strehl_core::optics::ca_refinement());
+        }
         let out = run_pyramid_final(opts);
         strehl_core::optics::set_ca_refinement(None);
         out

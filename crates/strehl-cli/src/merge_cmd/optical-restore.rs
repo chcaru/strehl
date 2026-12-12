@@ -1461,6 +1461,28 @@ pub(super) fn clear_prediction() {
     PREDICTION.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
 
+/// Lane gate-windows, rule 51: with no preview pass (its refinement kept
+/// from an earlier render) but a member-1 plan kept, the crops to capture
+/// are known exactly: each planned tile at its two reference frames (the
+/// earlier of them as the tile's focus, so both lie in the capture window).
+/// Nothing is installed when a preview predicted, or capture is off.
+/// Returns how many tiles.
+pub(super) fn predict_plan(tiles: &[(usize, usize, [usize; 2])]) -> usize {
+    if !capture_enabled().unwrap_or(false) {
+        return 0;
+    }
+    let mut p = PREDICTION.lock().unwrap_or_else(|e| e.into_inner());
+    if !p.is_empty() {
+        return 0;
+    }
+    p.extend(
+        tiles
+            .iter()
+            .map(|&(x0, y0, [a, b])| ((x0, y0), a.min(b) as f32)),
+    );
+    p.len()
+}
+
 /// Keep the preview's candidate tiles and their focus (frame units of the
 /// whole stack): every tile [`plan_tiles`] could choose from this depth
 /// map. Returns how many.
