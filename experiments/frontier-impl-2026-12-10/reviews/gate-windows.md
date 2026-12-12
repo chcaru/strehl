@@ -1,0 +1,222 @@
+# Review of lane gate-windows (windows-first offsets for the default four-shot gate)
+
+Reviewer: independent; I reviewed P4's prototype and exact assembly, not this lane. Branch `impl/gate-windows`, head
+7cac02e59; my worktree `C:\strehl-scratch\impl\wt\review-gate` (branch `impl/review-gate`). Brief:
+`briefs/gate-windows.md`; record: `gate-windows.md`. I changed no code.
+
+Every render used the lane's own binary, read only:
+`C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe`, SHA-256 `f7ad3ababda211f3...`, the record's
+round-2 build; `strehl 0.1.0-alpha.6 (925a1d3ced1f-dirty)`. Renders went through the GPU queue (tickets
+`...-review-gate.txt`) with the lane's `render.py` pointed at my scratch, each with a fresh private cache, exit 0.
+The product pair had to be rendered twice, because a duplicated queue instance overwrote the first logs; same
+bytes (`renders.txt`).
+
+Every master the lane cites that I re-rendered came out with the same bytes:
+- B5 and B6, isolated (restoration and refinement off) and end to end, both arms;
+- the product stack, both arms;
+- the butterfly and the ladder, today's arm.
+
+Scripts and outputs are in `reviews/gate-windows/`. Scratch `C:\strehl-scratch\impl\review-gate\` is deleted at
+the end.
+
+## Verdict: REWORK of the two downstream fixes; the gate change itself is sound
+
+1. **The gate** (`STREHL_PIXEL_SHIFT_OFFSETS=windows-first`): ACCEPT.
+   - Its counts reproduce.
+   - The groups it newly assembles look right at native pixels: no doubled edges, no colour error.
+   - With the restoration and the refinement out of the way it halves the noise on 1 s stacks and keeps more
+     detail that repeats between captures (question 1).
+2. **Fix 1, the refinement's member-1 preview: REWORK.** Its fit is tighter on its own preview, but in the
+   finished master it leaves more lateral colour than today on every stack I measured: red 63-74 ppm further
+   from zero on B5, the butterfly and the ladder; blue +14 to +48 ppm. On the product stack, where the lane says
+   today's fit failed, today's master has the smallest residual of all (question 3).
+3. **Fix 2, the restoration on B5: REWORK.** It rests on restore-bright's first replan rule, which is being
+   withdrawn. As it would ship today, windows-first loses the restoration on **both** 1 s stacks (B5 and B6:
+   7 tiles of 8), not only on B5. The finished picture is then quieter but visibly softer than today: detail
+   amplitude 0.93 / 0.84 / 0.83 / 0.69 of today's (question 7).
+
+**Default after a timing? Not yet.** Two things must come first:
+- the refinement must measure the kind of plane the master is made of;
+- the restoration's go/no-go must stop depending on the assembly.
+
+With both done, the gate is a strong default for 1 s stacks.
+
+## Defects, in order of weight
+
+| # | Defect | Case | Evidence |
+| --- | --- | --- | --- |
+| 1 | The member-1 preview measures one-shot planes, but under windows-first the master is mostly assembled planes, whose red sits about 70 ppm differently with the same profile. The fix therefore under-corrects the master. | Butterfly: only one group changes fate, yet its master changes by 5.4 % rms/level (median tile), and red residual goes from -9 to -74 ppm. Ladder: -126 to -189. B5: -33 to -107. | `lateral-masters.txt`: master-level estimator, control +300 ppm read at gain 1.00 (A) and 0.85 (B) |
+| 2 | Fix 2 depends on the withdrawn replan, and B6 is lost too | B5 and B6 under windows-first, as shipped today: 7 tiles, NOT APPLIED | `renders.txt`, the logs of `B5-B-ship` and `B6-B-ship` |
+| 3 | The record's claim that "today's product correction rests on a failure" is not borne out in the master | Product: today's master residual red -0.8, blue +7.8 ppm; the fixed arm +9.6, +37.9 | `lateral-masters.txt` |
+| 4 | The planted refinement test's "gain of a half" is a property of the plant (resampling red's sparse lattice on aliased previews), not shown to be the fit's | The same kind of plant on the finished master reads 1.00 (A) and 0.85 (B) | `lateral_master.py` control |
+| 5 | The record attributes the coarse-ring loss to the target; that is half the cause | See question 4 | `rep-s70.txt` |
+
+## Questions
+
+### 1. Is the gain real signal?
+
+The lane's replicate reproduced from my own renders to the last digit (`rep-iso.txt`). B5 and B6 are two captures
+of one plan; lit-texture tiles; B over A; rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px:
+
+| Case | Noise power | Detail amplitude sqrt(C_B / C_A) | Detail over noise |
+| --- | --- | --- | --- |
+| Restoration and refinement off, both arms | 0.535 / 0.523 / 0.484 / 0.535 | 1.019 / 1.042 / 1.085 / 1.138 | 1.98 / 2.01 / 2.33 / 1.85 |
+| Restored in both: the lane's end-to-end arms (B restored only through the withdrawn replan) | 0.503 / 0.497 / 0.415 / 0.475 | 0.976 / 0.983 / 1.021 / 1.084 | 1.97 / 2.06 / 2.10 / 1.83 |
+| As above, A's B5 at B's restoration target (0.70 px) | 0.492 / 0.424 / 0.349 / 0.474 | 0.985 / 1.004 / 1.064 / 1.141 | 2.01 / 2.37 / 2.72 / 2.19 |
+| **As it would ship today** (A restored, B not) | 0.456 / 0.369 / 0.261 / 0.370 | **0.931 / 0.838 / 0.825 / 0.693** | 1.96 / 2.16 / 2.64 / 1.74 |
+
+- **The flat-ROI control is read first.** Smooth tiles: noise 0.445-0.679 in every case; detail amplitude 1.005
+  and 0.959 where any shared detail exists.
+- **The instrument's controls.** White noise added to one capture reads as predicted and leaves the cross power
+  at 1.00. A [1 2 1] blur reads 0.862 / 0.469 / 0.183 / 0.033 against its squared transfer 0.783 / 0.424 / 0.135
+  / 0.013. So the instrument compresses a softening towards 1: a loss of detail in B would be under-read.
+- **"Detail over noise" is one quantity**, the ratio of the arms' per-tile C/N. It does not change under any
+  filter common to signal and noise, so it is a signal-to-noise ratio at matched transfer. It is not two fooled
+  numbers. It can be fooled in two directions:
+  - C counts anything the pipeline makes the same way twice, such as a demosaic's borrowing of green into red.
+    That favours A.
+  - N counts what differs between the captures. The captures register to each other at 0.38-0.39 px rms in both
+    arms, so that term is about equal.
+- **The finest ring** has almost no shared detail in A (C/N 0.09 to 0.15). Its amplitude ratio (1.08 to 1.14) is
+  a ratio of small numbers. I would not quote it as "fine detail +8 %".
+- **Within-capture independent halves** were not built: the stack exposes no such halves. The two-capture replicate
+  is the stronger form, with independent noise and independent sampling phase.
+
+So with restoration off, or with both arms restored at one target, B halves the noise and keeps as much detail that
+repeats, or more. MEASURED. As shipped today, B is quieter and softer, because it is not restored.
+
+### 2. The groups that change fate, at native pixels
+
+One-group renders (`STREHL_FRAME_PARITY=k-k`, restoration and refinement off), A against B, three places each
+(the most detailed windows on the mean of both, chosen before looking), native 384 px, one display transform:
+
+| Frame | Today | Windows-first | What is seen | Red against green at the three places, A / B (px) |
+| --- | --- | --- | --- | --- |
+| 23 (worst residual, 0.031) | rebuilt | assembled | the same scale rows; B slightly cleaner; no doubled edge or fringe | (0.06, -0.26) / (0, 0); (0.06, -0.08) / (0, 0.20); (0.14, -0.02) / (0.06, 0.14) |
+| 16 (0.030; one shot today) | one shot | assembled | A grainy, B smooth; no doubling | A red 0.36-0.46 px off in y; B 0.00-0.18 |
+| 12 (a member near half a photosite; assembled at about 0.45 with first-order compensation) | one shot (the witness's slip) | assembled | no visible error | A 0.08-0.28; B 0.00-0.10 |
+
+`crops/f23-0.png`, `f16-2.png`, `f12-0.png`. Assembling these groups is right. The risk the lane names for groups
+near half a photosite (first-order compensation at a residual of about 0.45, a known approximation) shows nothing
+at native pixels on frame 12. The record's own measure against N11 reads 0.93 to 1.04. ARGUED small.
+
+### 3. The refinement fix: right, or only tighter?
+
+The independent reference is the **lateral colour left in the finished master**. Per 256 px tile, red's and blue's
+Sobel-magnitude shift against green's; one radial scale and a translation over the frame (`lateral_master.py`).
+Control: red magnified by a known +300 ppm in the master reads +299 on today's B5, +298 on the product and +253 on
+windows-first's B5 (gain 0.85 on assembled content). I report ppm; 100 ppm is 0.25 px at 2500 px from the centre.
+
+| Stack | Fit applied, A -> B (ppm, its own preview) | Residual red, A -> B | Residual blue, A -> B |
+| --- | --- | --- | --- |
+| B5, restoration and refinement off | - | +2 -> -73 | -34 -> -21 |
+| B5 | +429 -> +453 | -33 -> -107 | +45 -> +93 |
+| B6 | | -31 -> -88 | +40 -> +94 |
+| Butterfly | +307 -> +365 | -9 -> -74 | +26 -> +40 |
+| Ladder | +316 -> +375 | -126 -> -189 | -45 -> -39 |
+| Product | +113 (scattered) -> +451 | -0.8 -> +9.6 | +7.8 -> +37.9 |
+
+Reading:
+- **With the profile alone, one-shot planes are right and assembled planes are not.** B5 isolated: A (mostly one
+  shot) reads +2 ppm, B (mostly assembled) -73. The profile was measured on single shots.
+- **A preview made of assembled planes corrects them.** On the butterfly, whose today's preview is mostly
+  assembled, the master reads -9.
+- **A member-1 preview does not.** It is a fit for one-shot planes, applied to a master of assembled planes. Wherever
+  B's master is mostly assembled it lands 63-74 ppm further out in red: butterfly -74, ladder -189, B5 -107.
+- On the butterfly and the ladder the master moves one-for-one with the applied fit (+58 and +59 ppm of fit give -65
+  and -63 in the master). On the product it does not (+338 of fit, +10 in the master). That part is unexplained,
+  and it is the refinement owner's to run down.
+
+So the fix is tighter but not right for the planes it corrects. Today's product master, built on the "failed" fit,
+has the least lateral colour of any stack measured.
+
+The "recovers half a planted shift" remark means this for today's default and for this arm: it does not show that
+either correction is half of what it should be. The lane's plant resamples red's sparse sites on an aliased
+preview, which is not a pure translation of the scene. The same plant applied to the finished master is recovered
+at gain 1.0. What matters is the master's residual above.
+
+The cure is to measure the refinement on the kind of plane the master is made of: robustly on assembled previews.
+The lane showed the plain assembled preview scatters (red from one member, green from two), so the fit needs a
+measure that tolerates that. A member-1 preview is not the cure. Also worth running down for the engine's owner:
+why assembled planes sit about 70 ppm differently from single shots under the same profile.
+
+Visible? At the subject's most detailed places on the butterfly, no (`crops/bfly-0.png`). At 0.2-0.5 px toward the
+frame's edges it can fringe on hard edges. Not inspected there.
+
+### 4. The coarse-detail loss of about 2 %
+
+Restored in both, A over B in the first two rings: 0.976 and 0.983. With A's B5 restored to B's 0.70 px target
+(`STREHL_OPTICAL_RESTORE_SIGMA=0.70`) they read 0.985 and 1.004. The target explains the second ring and about 40 %
+of the first.
+
+The rest is the restoration's own measurement, made separately for each arm, the same mechanism as the p4b
+review's finding B1:
+- B6's B arm fits a sharper system (green cutoff 0.516 against A's 0.480), so it designs less lift at coarse
+  scales: signal amplitude at 0.1-0.2 cycles/px x1.12 against x1.23;
+- its noise gate opens less (mean weight 0.016 against 0.018).
+
+With the restoration off the first ring is +1.9 %. So the gate causes no coarse loss. MEASURED (the target);
+DERIVED from the logs (the rest).
+
+### 5. Stacks where nothing should change
+
+| Stack | Fates | Masters differ (rms of B - A over level, median / max tile) | Visible |
+| --- | --- | --- | --- |
+| Butterfly | 1 group changes | 5.4 % / 23 % (the darkest tiles, a 0.2 px luma shift) | not at the subject's detailed places (`crops/bfly-0.png`) |
+| Ladder | 2 change | 1.7 % / 12 % | not inspected beyond the numbers |
+
+Almost all of this change is the refinement's (defect 1), not the gate's.
+
+### 6. The planted control's looser case
+
+"No rule" is right for the picture. The move changes member 3's samples in the ninth by 0.27-0.28 sigma, where
+there is no detail to double, and p4b's guard judges and passes it. What the case shows is that windows-first no
+longer checks the whole frame's consistency. A cheap, non-gating answer: record the windows' disagreement with the
+whole-frame fit in the group report, so a wrong member or swapped frame would be visible. It should not be a
+fallback.
+
+### 7. Restore-bright's replan, and the honest end-to-end cases
+
+Fix 2 depends on exactly the part that is changing: the tile-count floor of the first replan.
+
+| Case | B5 and B6 | Result (table above) |
+| --- | --- | --- |
+| Restoration off in both | true with `STREHL_OPTICAL_RESTORE=off`, or under restore-bright round 2 if the replan is on (both arms' masses 11.1-11.4 are under 12, so both refused) | noise 0.48-0.54, detail +2 to +14 % |
+| Restored in both | true only with the withdrawn replan, or by a fixed target given to both | noise 0.42-0.50, detail 0.98-1.08 (0.99-1.14 at a common target) |
+| As it would ship today | A restored at 8 tiles, B refused at 7, on **B5 and B6** | noise 0.26-0.46, **detail 0.93 / 0.84 / 0.83 / 0.69**: B visibly softer (`crops/b5-ship-0.png`: A's bead rims crisper, B smoother) |
+
+**Can windows-first be the default while a one-cell difference decides the restoration?** No. The assembly changes
+the depth map's confidence at the margin (the 63-of-128 cell, and B6's eighth tile), and that flips the restoration
+on or off for the whole master.
+
+The smallest sound cure is to take the restoration's plan, and its system fit, from data the gate does not change:
+- plan the in-focus tiles from a depth map measured on member-1 planes, or on the preview the refinement already
+  folds;
+- fit the cutoff there too.
+
+The gate then changes the planes but not whether or how hard they are restored. Moving the threshold is not a cure;
+restore-bright's confident-mass rule only moves where the cliff is. I did not check the masses 11.1-11.4 and 11.22
+or the thinning curve: no time, and they need restore-bright's build.
+
+### 8. The pictures
+
+Same places, native pixels, one transform, A = witness and B = windows-first: VERIFIED. Rendering the lane's
+place-1 (iso and end to end) and place-4 from my masters with its transform matches its PNGs pixel for pixel,
+except the drawn letters (rows 14-42, columns 9-34). The owner's end-to-end set shows B restored through the
+withdrawn replan, which is not what would ship. An as-shipped pair is `crops/b5-ship-0.png`.
+
+## Evidence labels
+
+| Claim | Label |
+| --- | --- |
+| Counts and fates; off identical | VERIFIED (bytes) |
+| Noise halved, detail kept, on 1 s stacks (restoration off or matched) | VERIFIED (replicate reproduced; matched-target run added) |
+| Groups that change fate are assembled correctly | VERIFIED at native pixels on three frames |
+| Refinement fix better than today | REFUTED at the master: more residual lateral colour on four stacks |
+| B5 restored again by the replan | VERIFIED under a rule being withdrawn; as shipped, B5 **and B6** go unrestored |
+| Coarse loss from the target | half; the rest is the restoration's per-arm fit (DERIVED) |
+| Looser planted case harmless | VERIFIED as argued by the lane (0.28 sigma, the guard passes) |
+| Pictures as stated | VERIFIED pixel for pixel |
+
+Not done: within-capture independent halves; the masses and the thinning curve; why assembled planes sit about 70
+ppm differently in red under the profile; edge-of-frame fringe inspection.

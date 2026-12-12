@@ -1,0 +1,6 @@
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 kind: pair arms: STREHL_OPTICAL_RESTORE=off exe: C:/strehl-scratch/impl/review-restore/bin/strehl.exe start: 2026-12-11 12:15:45
+frames          : 15 from C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919  (first decode 0.02 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+frames          : 15 from C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919  (first decode 0.03 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+exit 0 wall 11.6 s
