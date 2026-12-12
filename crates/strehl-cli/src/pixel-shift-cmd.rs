@@ -1925,7 +1925,10 @@ pub(crate) fn device_witness(
         }
         Err(e) => {
             if !DEVICE_FAILED.swap(true, Ordering::Relaxed) {
-                eprintln!("group check    : on the CPU ({e})");
+                eprintln!(
+                    "group check    : the witness at the windows' offsets, and every later check, \
+                     on the CPU ({e})"
+                );
             }
             None
         }

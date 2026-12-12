@@ -554,6 +554,31 @@ fn refinement_from_json(
     }
 }
 
+/// A temporary file beside `path` that no other write uses: this process's
+/// id and a count, so two renders (or two writes in one) keeping the same
+/// key never rename each other's half-written file.
+fn temp_beside(path: &std::path::Path) -> std::path::PathBuf {
+    static COUNT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = COUNT.fetch_add(1, Ordering::Relaxed);
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(format!(".{}-{n}.tmp", std::process::id()));
+    path.with_file_name(name)
+}
+
+/// Write `bytes` to `path` whole or not at all: into [`temp_beside`], then
+/// renamed over it.
+fn write_through_temp(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = temp_beside(path);
+    let written = std::fs::write(&tmp, bytes).and_then(|()| std::fs::rename(&tmp, path));
+    if written.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    written
+}
+
 /// A refinement as kept: every float as its bits.
 fn refinement_json(r: Option<strehl_core::optics::CaRefinement>) -> serde_json::Value {
     let b = |x: f64| format!("{:016x}", x.to_bits());
@@ -571,12 +596,7 @@ fn refinement_json(r: Option<strehl_core::optics::CaRefinement>) -> serde_json::
 pub(super) fn keep_refinement(key: &str, r: Option<strehl_core::optics::CaRefinement>) {
     let v = refinement_json(r);
     let path = refinement_path(key);
-    let tmp = path.with_extension("tmp");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&tmp, v.to_string()))
-        .and_then(|()| std::fs::rename(&tmp, &path));
+    let written = write_through_temp(&path, v.to_string().as_bytes());
     if let Err(e) = written {
         eprintln!(
             "CA refinement   : could not keep the refinement in {}: {e}",
@@ -736,12 +756,7 @@ pub(super) fn keep(
     };
     let bytes = encode(w, &tiles, tw, th, tile_max, map);
     let path = store_path(&key);
-    let tmp = path.with_extension("tmp");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&tmp, &bytes))
-        .and_then(|()| std::fs::rename(&tmp, &path));
+    let written = write_through_temp(&path, &bytes);
     if let Err(e) = written {
         eprintln!(
             "optical restore : could not keep the member-1 plan in {}: {e}",
@@ -844,6 +859,29 @@ fn decode(bytes: &[u8]) -> Option<Stored> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lane gate-windows: every write of a store goes through its own
+    /// temporary file (two writers of one key never share one), beside the
+    /// store, and leaves only the store.
+    #[test]
+    fn each_store_write_has_its_own_temporary_file() {
+        let dir = std::env::temp_dir().join(format!("gw-temp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let path = dir.join("member-plans").join("k.bin");
+        let (a, b) = (temp_beside(&path), temp_beside(&path));
+        assert_ne!(a, b);
+        assert_eq!(a.parent(), path.parent());
+        assert!(a.to_string_lossy().ends_with(".tmp"));
+        write_through_temp(&path, b"one").unwrap();
+        write_through_temp(&path, b"two").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"two");
+        let left: Vec<_> = std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .map(|e| e.unwrap().file_name())
+            .collect();
+        assert_eq!(left, vec![std::ffi::OsString::from("k.bin")]);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     /// Lane gate-windows, rule 51: the kept member-1 plan's key moves with
     /// every input it stands for: a frame's member 1 (a retaken RAW), its
