@@ -3860,7 +3860,7 @@ fn a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on() {
 #[test]
 fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
     use std::sync::atomic::{AtomicBool, Ordering};
-    for how in ["stand", "capture"] {
+    for how in ["stand", "capture", "retakes"] {
         for after_s in [0u64, 1, 3] {
             let rig = rig_with(|_| {
                 vec![
@@ -3913,7 +3913,12 @@ fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
                     json!({}),
                 )
                 .unwrap();
-                let begun = holds.begin(None, &mut log).unwrap();
+                // A retake pass applies the holds again through the same path.
+                let begun = if how == "retakes" {
+                    holds.begin_followup(None, &mut log).unwrap()
+                } else {
+                    holds.begin(None, &mut log).unwrap()
+                };
                 assert!(begun.refused.is_none(), "{after_s} s: {begun:?}");
                 assert!(on_by_two(), "{after_s} s: {}", holds.public()["active"]);
                 let text = journal_text(&log);
@@ -4016,4 +4021,23 @@ fn a_silent_holder_marks_the_stack_from_its_last_contact() {
     let from = v["data"]["from_plane"].as_u64().unwrap();
     assert!(from <= 4, "marked only from plane {from}: {line}");
     holds.end(&mut log).unwrap();
+}
+
+/// Tenth reading (MEASURED in the rule's window cases): release-standing
+/// asked while standing holds are still being applied released nothing and
+/// left the hold being applied on. It is refused now.
+#[test]
+fn release_standing_while_holds_are_applied_is_refused() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    std::fs::write(rig.state("heating.slow-hold"), "1").unwrap();
+    let holds = Holds::start(rig.config());
+    holds.stand(&["Heating".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    let refused = holds.release_standing();
+    assert!(refused.is_err(), "accepted while applying");
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    holds.release_standing().unwrap();
+    wait_for("released", || rig.read("heating") == "released");
 }
