@@ -1289,6 +1289,9 @@ pub(super) fn finish_tap() -> Result<()> {
     };
     // Lane gate-windows, round 5: under windows-first the plan is member
     // 1's; the fold's own energies (kept for the glint layer) plan nothing.
+    if let Some(s) = member_plan::take_stored() {
+        return finish_stored(s, t.started);
+    }
     if let Some(m) = member {
         return finish_member(m, t.started);
     }
@@ -1337,6 +1340,13 @@ fn finish_member(m: member_plan::Measured, started: Instant) -> Result<()> {
         }
     })?;
     plan_restoration(&a.fits, &a.depths, &m.placed, m.w, m.h, m.cw)?;
+    // Kept for a later render of the capture (rule 51).
+    member_plan::keep(
+        m.tw,
+        m.th,
+        &m.tile_max,
+        (m.cw, m.ch, placed, &a.depths[0], &a.conf0),
+    );
     optical_restore::fix_plan(m.tw, m.th, m.tile_max);
     if map_requested()? {
         *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {
@@ -1353,6 +1363,30 @@ fn finish_member(m: member_plan::Measured, started: Instant) -> Result<()> {
          since the fold began; lane gate-windows, windows-first)",
         m.cw,
         m.ch,
+        started.elapsed().as_secs_f64()
+    );
+    Ok(())
+}
+
+/// [`finish_tap`] on a member-1 plan kept from an earlier render of the
+/// capture (`member_plan::prepare_store`): what [`finish_member`] would
+/// install, read instead of measured.
+fn finish_stored(s: member_plan::Stored, started: Instant) -> Result<()> {
+    let map = s.install();
+    if map_requested()?
+        && let Some((cw, ch, placed, depth, contrast)) = map
+    {
+        *LAST_MAP.lock().unwrap_or_else(|e| e.into_inner()) = Some(MeasuredMap {
+            cw,
+            ch,
+            depth,
+            contrast,
+            placed,
+        });
+    }
+    eprintln!(
+        "depth map       : the member-1 plan kept from an earlier render of this capture ({:.1} s \
+         since the fold began; lane gate-windows, windows-first)",
         started.elapsed().as_secs_f64()
     );
     Ok(())

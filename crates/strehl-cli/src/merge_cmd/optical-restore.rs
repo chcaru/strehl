@@ -1131,6 +1131,35 @@ pub(super) fn fix_plan(tw: usize, th: usize, max: Vec<f32>) {
     });
 }
 
+/// The planned tiles (`plan_tiles`'s choice) and the plane width, to keep
+/// with the member-1 plan (lane gate-windows).
+pub(super) fn planned_tiles() -> Option<(usize, Vec<(usize, usize, [usize; 2])>)> {
+    state().as_ref().map(|st| {
+        (
+            st.width,
+            st.tiles.iter().map(|t| (t.x0, t.y0, t.frames)).collect(),
+        )
+    })
+}
+
+/// Install tiles a member-1 plan kept from an earlier render chose, as
+/// `plan_tiles` would have.
+pub(super) fn install_tiles(w: usize, tiles: &[(usize, usize, [usize; 2])]) {
+    let mut guard = state();
+    let Some(st) = guard.as_mut() else { return };
+    st.width = w;
+    st.tiles = tiles
+        .iter()
+        .map(|&(x0, y0, frames)| Tile {
+            x0,
+            y0,
+            frames,
+            reference: [None, None],
+            refused_hot: false,
+        })
+        .collect();
+}
+
 /// Whether this render's plan is member 1's.
 fn plan_fixed() -> bool {
     fixed().is_some()

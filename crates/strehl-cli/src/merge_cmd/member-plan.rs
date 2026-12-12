@@ -57,6 +57,7 @@ impl Drop for Enabled {
         ENABLED.store(false, Ordering::Relaxed);
         *parked() = None;
         *tap() = None;
+        *store_lock() = None;
     }
 }
 
@@ -131,7 +132,7 @@ fn tap() -> std::sync::MutexGuard<'static, Option<Measured>> {
 /// Start measuring (with the depth guide's tap, `depth_guide::begin_tap`):
 /// `w x h` analysis plane, `cw x ch` cells.
 pub(super) fn begin(frames: usize, w: usize, h: usize, cw: usize, ch: usize) {
-    if !enabled() {
+    if !enabled() || stored() {
         return;
     }
     let cells = cw * ch;
@@ -406,9 +407,270 @@ fn values(
     }
 }
 
+/// Bump when the member-1 measurement, the depth analysis, the tile choice
+/// or what the plan keeps changes: a stored plan of another version is not
+/// read.
+const PLAN_STORE_VERSION: u32 = 1;
+
+/// Lane gate-windows, rule 51: the member-1 plan of a capture, kept so a
+/// later render of it reads the plan instead of measuring member 1 again.
+/// The plan is a pure function of every frame's member 1 (its archive's
+/// SHA-256), its placement (the alignment, through `STREHL_REFINE_FRAMES`),
+/// its channels' lateral-colour transforms (the profile and this render's
+/// refinement), the analysis domain and the resampler, and the code
+/// ([`PLAN_STORE_VERSION`]); the key is the SHA-256 of all of them. What is
+/// kept is everything the measurement hands on: the tiles and their
+/// reference frames, the tile maxima, and the depth map.
+pub(super) struct Stored {
+    w: usize,
+    tiles: Vec<(usize, usize, [usize; 2])>,
+    tw: usize,
+    th: usize,
+    tile_max: Vec<f32>,
+    map: Option<(usize, usize, usize, Vec<f32>, Vec<f32>)>,
+}
+
+/// This render's key and, after a hit, its stored plan.
+static STORE: Mutex<Option<(String, Option<Stored>)>> = Mutex::new(None);
+
+fn store_lock() -> std::sync::MutexGuard<'static, Option<(String, Option<Stored>)>> {
+    STORE.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+fn store_path(key: &str) -> std::path::PathBuf {
+    crate::align_cmd::cache_root()
+        .join("member-plans")
+        .join(format!("{key}.bin"))
+}
+
+/// Before the render's fold (once the alignment and the refinement are
+/// set): this render's key, and the stored plan when one is kept. No key
+/// (nothing kept or read) when a frame is not an archive or
+/// `STREHL_SELF_FLAT` is set.
+pub(super) fn prepare_store(
+    paths: &[std::path::PathBuf],
+    domain: PyramidDomain,
+    warps: Option<&strehl_core::warpmap::WarpMap>,
+) {
+    *store_lock() = None;
+    if !enabled()
+        || super::ca_refine::preview_active()
+        || std::env::var_os(super::self_flat::ENV).is_some()
+    {
+        return;
+    }
+    let Some(map) = warps else { return };
+    use sha2::Digest;
+    let mut h = sha2::Sha256::new();
+    h.update(format!(
+        "v{PLAN_STORE_VERSION} {domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}\n",
+        map.resampler(),
+        super::depth_guide::RECORD_CELL,
+        super::depth_guide::record_sigmas(),
+        strehl_core::optics::ca_refinement(),
+        std::env::var("STREHL_FRAME_PARITY").unwrap_or_default(),
+    ));
+    for (i, p) in paths.iter().enumerate() {
+        let Some(sha) = strehl_raw::archive_sha256(p) else {
+            return;
+        };
+        let ident = strehl_raw::identity_cached(p);
+        let profile =
+            strehl_core::optics::profile_for_capture_env(ident.model.as_deref(), ident.lens_type3)
+                .ok()
+                .flatten();
+        let placed = match map.warp(i) {
+            Ok(strehl_core::warpmap::FrameWarp::Placed(t)) => {
+                format!("{:?}", super::frame_refine::adjust(i, *t))
+            }
+            Ok(_) => "refused".to_string(),
+            Err(_) => return,
+        };
+        h.update(format!("{i} {sha} {placed} {profile:?}\n"));
+    }
+    let key: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    let stored = read_store(&store_path(&key));
+    if stored.is_some() {
+        eprintln!(
+            "optical restore : the member-1 plan of this capture is kept from an earlier render \
+             (member-plans/{}); member 1 is not measured again",
+            &key[..16]
+        );
+    }
+    *store_lock() = Some((key, stored));
+}
+
+/// Whether this render's plan is read from the store.
+pub(super) fn stored() -> bool {
+    store_lock().as_ref().is_some_and(|(_, s)| s.is_some())
+}
+
+/// The stored plan, once (`depth_guide::finish_tap`).
+pub(super) fn take_stored() -> Option<Stored> {
+    store_lock().as_mut().and_then(|(_, s)| s.take())
+}
+
+impl Stored {
+    /// Install the stored plan as [`super::depth_guide`]'s analysis of a
+    /// measurement would: the tiles, the maxima, and the depth map.
+    pub(super) fn install(self) -> Option<(usize, usize, usize, Vec<f32>, Vec<f32>)> {
+        optical_restore::install_tiles(self.w, &self.tiles);
+        optical_restore::fix_plan(self.tw, self.th, self.tile_max);
+        self.map
+    }
+}
+
+/// Keep this render's plan under its key (after the analysis of a
+/// measurement): a failure to write costs only the next render the
+/// measurement.
+pub(super) fn keep(
+    tw: usize,
+    th: usize,
+    tile_max: &[f32],
+    map: (usize, usize, usize, &[f32], &[f32]),
+) {
+    let map = Some(map);
+    let Some(key) = store_lock().as_ref().map(|(k, _)| k.clone()) else {
+        return;
+    };
+    let Some((w, tiles)) = optical_restore::planned_tiles() else {
+        return;
+    };
+    let bytes = encode(w, &tiles, tw, th, tile_max, map);
+    let path = store_path(&key);
+    let tmp = path.with_extension("tmp");
+    let written = path
+        .parent()
+        .map_or(Ok(()), std::fs::create_dir_all)
+        .and_then(|()| std::fs::write(&tmp, &bytes))
+        .and_then(|()| std::fs::rename(&tmp, &path));
+    if let Err(e) = written {
+        eprintln!(
+            "optical restore : could not keep the member-1 plan in {}: {e}",
+            path.display()
+        );
+    }
+}
+
+/// A plan as [`keep`] writes it: `GWMP`, the version, a JSON header's
+/// length and the header, then the tile maxima and the depth map's two
+/// planes as little-endian f32 bits.
+fn encode(
+    w: usize,
+    tiles: &[(usize, usize, [usize; 2])],
+    tw: usize,
+    th: usize,
+    tile_max: &[f32],
+    map: Option<(usize, usize, usize, &[f32], &[f32])>,
+) -> Vec<u8> {
+    let header = serde_json::json!({
+        "w": w,
+        "tiles": tiles.iter().map(|t| [t.0, t.1, t.2[0], t.2[1]]).collect::<Vec<_>>(),
+        "tw": tw,
+        "th": th,
+        "max": tile_max.len(),
+        "map": map.map(|(cw, ch, placed, _, _)| [cw, ch, placed]),
+    })
+    .to_string();
+    let mut bytes = Vec::with_capacity(16 + header.len() + 4 * tile_max.len());
+    bytes.extend_from_slice(b"GWMP");
+    bytes.extend_from_slice(&PLAN_STORE_VERSION.to_le_bytes());
+    bytes.extend_from_slice(&(header.len() as u32).to_le_bytes());
+    bytes.extend_from_slice(header.as_bytes());
+    let mut floats = |v: &[f32]| {
+        for x in v {
+            bytes.extend_from_slice(&x.to_bits().to_le_bytes());
+        }
+    };
+    floats(tile_max);
+    if let Some((_, _, _, depth, contrast)) = map {
+        floats(depth);
+        floats(contrast);
+    }
+    bytes
+}
+
+fn read_store(path: &std::path::Path) -> Option<Stored> {
+    decode(&std::fs::read(path).ok()?)
+}
+
+fn decode(bytes: &[u8]) -> Option<Stored> {
+    (bytes.get(..4)? == b"GWMP").then_some(())?;
+    let word = |at: usize| -> Option<u32> {
+        Some(u32::from_le_bytes(bytes.get(at..at + 4)?.try_into().ok()?))
+    };
+    (word(4)? == PLAN_STORE_VERSION).then_some(())?;
+    let len = word(8)? as usize;
+    let h: serde_json::Value = serde_json::from_slice(bytes.get(12..12 + len)?).ok()?;
+    let mut at = 12 + len;
+    let mut floats = |n: usize| -> Option<Vec<f32>> {
+        let v = bytes
+            .get(at..at + 4 * n)?
+            .chunks_exact(4)
+            .map(|c| f32::from_bits(u32::from_le_bytes(c.try_into().expect("4 bytes"))))
+            .collect();
+        at += 4 * n;
+        Some(v)
+    };
+    let tiles: Vec<(usize, usize, [usize; 2])> = h["tiles"]
+        .as_array()?
+        .iter()
+        .map(|t| {
+            let t = t.as_array()?;
+            let u = |k: usize| t.get(k)?.as_u64().map(|v| v as usize);
+            Some((u(0)?, u(1)?, [u(2)?, u(3)?]))
+        })
+        .collect::<Option<_>>()?;
+    let tile_max = floats(h["max"].as_u64()? as usize)?;
+    let map = match &h["map"] {
+        serde_json::Value::Null => None,
+        m => {
+            let u = |k: usize| m.get(k)?.as_u64().map(|v| v as usize);
+            let (cw, ch, placed) = (u(0)?, u(1)?, u(2)?);
+            let depth = floats(cw * ch)?;
+            let contrast = floats(cw * ch)?;
+            Some((cw, ch, placed, depth, contrast))
+        }
+    };
+    (at == bytes.len()).then_some(())?;
+    Some(Stored {
+        w: h["w"].as_u64()? as usize,
+        tiles,
+        tw: h["tw"].as_u64()? as usize,
+        th: h["th"].as_u64()? as usize,
+        tile_max,
+        map,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A kept plan reads back as written, every float's bits included (NaN
+    /// for a frame not measured); a truncated or foreign file is not read.
+    #[test]
+    fn a_kept_plan_reads_back_as_written() {
+        let tiles = vec![(128, 256, [3, 4]), (384, 256, [5, 4])];
+        let max = vec![0.5, f32::NAN, -0.0, 1e-30, 7.25, 3.0];
+        let (depth, contrast) = (
+            vec![1.5f32, 2.5, f32::NAN, 0.0],
+            vec![0.0f32, 6.0, 50.0, 1.0],
+        );
+        let bytes = encode(4752, &tiles, 3, 1, &max, Some((2, 2, 9, &depth, &contrast)));
+        let s = decode(&bytes).expect("readable");
+        assert_eq!((s.w, s.tw, s.th), (4752, 3, 1));
+        assert_eq!(s.tiles, tiles);
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&s.tile_max), bits(&max));
+        let (cw, ch, placed, d, c) = s.map.expect("map");
+        assert_eq!((cw, ch, placed), (2, 2, 9));
+        assert_eq!((bits(&d), bits(&c)), (bits(&depth), bits(&contrast)));
+        assert!(decode(&bytes[..bytes.len() - 1]).is_none());
+        let mut other = bytes.clone();
+        other[4] ^= 1;
+        assert!(decode(&other).is_none());
+    }
 
     /// The CPU's tile maxima read each tile's crop on all four planes, and
     /// only it: a sample just outside the margin is not counted, one just

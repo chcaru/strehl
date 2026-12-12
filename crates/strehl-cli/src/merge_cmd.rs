@@ -6083,7 +6083,10 @@ impl RawPyramidSource<'_> {
                 // Lane gate-windows: member 1 as decoded, for the
                 // restoration's member-1 plan, before a refused group's
                 // rebuild or fold below replaces it.
-                if member_plan::enabled() && groups.is_demoted(index) {
+                if member_plan::enabled()
+                    && !member_plan::stored()
+                    && groups.is_demoted(index)
+                {
                     fold_trace::time(fold_trace::Step::MemberKeep, || {
                         member_plan::park(index, frame.data.clone())
                     });
@@ -11103,6 +11106,9 @@ fn run_pyramid_prepared_with_sensor(
     {
         optical_restore::abandon(&format!("its depth measurement failed: {why}"));
     }
+    // Lane gate-windows: the member-1 plan kept from an earlier render of
+    // this capture, if any (rule 51).
+    member_plan::prepare_store(paths, domain, warps);
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
     let tap = match depth_guide::begin_tap(
