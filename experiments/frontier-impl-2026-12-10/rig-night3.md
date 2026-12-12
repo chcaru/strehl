@@ -243,3 +243,58 @@ The same at 02:31:50 (`day2.read`'s `held`) and at 02:34:32 (`holds` from `/api/
   release-standing accept and do nothing, and Retry refuses.
 - **Not touched by hand; the host not restarted**, so the cap's behaviour is seen. What the host does at 04:01 is
   recorded below.
+
+## Candidate 2 installed and the owner's restoration store seeded (02:35 to 02:40, PC only)
+
+The root's addition (owner's yes): `impl/integration` at 9796d168d (code 2c9605a6a), candidate 1 plus gate-windows
+(off) and restore-gear (default on). The Pi host is unchanged (543d1130). `git diff --stat 64f78fd68 9796d168d --
+crates/strehl-raw-codec crates/strehl-capture crates/strehl-raw` is empty, so the receiver's archive tool stays.
+
+- **My dead-man was stopped first** (pid 62948, 02:34; it was mine) for the PC-only work. A new one is armed for
+  07:00 before any capture.
+- **Install** (VERIFIED):
+  - `%LOCALAPPDATA%\Programs\Strehl` backed up to `Strehl-backup-20261212-pre-c2` (`desktop-9aa36e84bcc66aed`); the
+    earlier backups are kept.
+  - The receiver was stopped; the package was copied from `C:\strehl-scratch\impl\integration\c2\package\` and the
+    hashes match. The install reads **`desktop-cff2da3d9855bc28`**, and `strehl-cli --version` gives
+    `strehl 0.1.0-alpha.6 (desktop-cff2da3d9855bc28)`.
+  - The receiver was started again from the install: pid 82100, `/api/status` ok.
+- **Store backup:** `%LOCALAPPDATA%\strehl\warpmaps\optical-cutoffs.json` (2439 bytes, written 2026-12-11 14:08,
+  SHA-256 `3395aaa30fdd…`) is in `C:\strehl-scratch\impl\rig\night3\store-backup\`. No
+  `optical-restore-choices.json` existed before; the renders below created it.
+- **Renders:**
+  - Script: [rig-night/seed.py](rig-night/seed.py), lane restore-gear's `render.py` with the private cache replaced
+    by the product's default cache. It uses the installed `strehl-cli`, the desktop's render environment and
+    arguments (`stack --merge pyramid --srgb --linear-master`), and the GPU lock. Outputs go to
+    `C:\strehl-scratch\impl\rig-night3\seed\<tag>`, and the masters are deleted after hashing.
+  - One at a time, Wow.exe not running, no other render running. The capture listings were unchanged.
+  - The desktop was not used, so the owner's library gained nothing.
+
+| Render | Capture | Exit | Master | Store record written |
+| --- | --- | --- | --- | --- |
+| seed 1 (02:36) | product `C:\strehl-scratch\frontier\caps\stack-1796903300319-8919` | 0 | `8a3fde3a…` (restore-gear's) | focus **56 270**, green **0.464**, 33 tiles, `screen` {version 1, **pass: true**, effective tiles 20.35, red/green 0.972, signal past cutoff -0.074} |
+| seed 2 (02:37) | held `C:\strehl-scratch\impl\rig\caps\day2\stack-1797021511920-643` | 0 | `ef2a9e2b…` | focus **59 814**, green **0.436**, 65 tiles, `screen` {version 1, **pass: true**, effective tiles 54.43, red/green 0.990, signal past cutoff 0.004} |
+| proof (02:38) | B7 `C:\strehl-scratch\impl\rig\caps\stack-1796952883206-8919` | 0 | `a13e6baf…` (round 5's sP-b7-A) | none of its own (short) |
+
+The store now holds 7 fits: the owner's five, unchanged, and the two screened.
+
+**B7 was restored on the stored fit** (MEASURED, `seed\proof-b7\log.txt` line 923):
+
+> cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles,
+> relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff
+> -0.07), because only 1 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff
+> (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used nor stored); blend transfer 1;
+> taken afresh from the store …
+
+The progress line was `event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270
+focus=56360 fitted=0.472 why=too-few-tiles tiles=1 planned=7 hot=6 glints=carried`. It has no `check=` token
+(`STREHL_RESTORE_CUTOFF_CHECK` off), so the desktop adds no lens-value warning.
+
+**The Checks line** is DERIVED, not seen. It is the desktop's `RestoreState::fact()` (`strehl-ui/src/pipeline.rs`
+around line 250) applied to that progress line: "Restored with a stored lens cutoff (0.464 cycles/px from
+stack-1796903300319-8919, focus 56270; this stack 56360): this stack could not measure its own". I did not open the
+render in the desktop, to keep the owner's library clean.
+
+The renders also wrote the product's usual cache entries (warp maps, `optical-restore-choices.json` with records for
+the three stacks) under `%LOCALAPPDATA%\strehl\warpmaps`. A rollback would restore the store from the backup and
+delete `optical-restore-choices.json`.
