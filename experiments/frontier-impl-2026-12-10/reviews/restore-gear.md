@@ -286,7 +286,8 @@ lane's D, D the recommendation as stated (G), E the lane's cutoff 15 % low.
   band outside the subject's outline most, `restore-gear/findplace.py`, `results/findplace.txt`). The edge
   there meets an out-of-focus part of the specimen, not the black ground; the halos are faint at this size.
 - What I see (ARGUED): in the first picture panel C (arm D) is crisper than B with no new artefact; panels
-  D (arm G) and E carry visibly more fine speckle on the scale texture. That is the picture the recommendation as stated would
+  D (arm G) and E carry visibly more fine speckle on the scale texture. That is the picture the
+  recommendation as stated would
   make under today's target.
 
 ## Labels
@@ -311,3 +312,188 @@ lane's D, D the recommendation as stated (G), E the lane's cutoff 15 % low.
 | Overshoot, undershoot and glint halos grow D < G < cl; ground and smooth tiles unchanged | MEASURED |
 | G visibly grainier than D in native crops | ARGUED (inspection) |
 | Verdict | ARGUED |
+
+## Second pass: round 4 (lane head 3c64f6734)
+
+The lane's head merged into this branch (no conflict). Build `cargo build --release --locked -p strehl-cli
+--bin strehl`, exit 0, "Compiling strehl-cli", `strehl 0.1.0-alpha.6` at the merge
+(`results/pass2/build-release2.log`). Renders `restore-gear/renders2.sh` through the same renderer and
+isolation as the first pass: a fresh `STREHL_CACHE_DIR` per render, a store only as a copy into that cache
+(`STORE_IN`), the GPU lock per render, the quiet flag absent, `Wow.exe` not running at any start, every
+capture listing unchanged (`results/pass2/renders.txt`). No timings.
+
+### Verdict of the second pass
+
+**Switches 1 and 2 on short stacks: yes as an A/B for the owner, with the stored value pinned and named;
+not yet as a candidate default.** In the way: switch 2 acts on every stack, not only short ones; the value a
+short stack takes depends on what the shared store holds at that moment (shown below: a factor of 3.7 in
+designed noise rise on one stack); check A false-alarms whenever the stack's own fit sits on its grid
+ceiling, which is exactly when today's stored path runs. Each is small to fix; the rule 51 timing after
+that should find almost nothing to time (one store read, no per-frame work).
+
+### The lane's two refinements
+
+- **The floor held red, not green: the lane is right and my first pass was wrong.** Refitted with the
+  grid from 0.30 (`restore-gear/floorcheck.py`, `results/pass2/floorcheck.txt`): green is unchanged on all
+  six near-59 800 stacks (0.400 to 0.408), red moves from 0.400 to 0.376-0.388. Green's fits there were
+  interior values that happen to lie within two steps of the floor. The family is still one scene.
+  VERIFIED.
+- **"9 to 16 %" belongs to the joint fit.** Agreed; it was stated of D's joint-fit pins. Green's own fit
+  is 1 to 11 % above the DERIVED value near 56 360, and the DERIVED value is itself a derivation. Agreed.
+
+### 1. The three switches' code
+
+Read in full (`git diff 4ccbe2036 3c64f6734`; `restore-gear.rs`, `optical-restore.rs`, the desktop's
+`pipeline.rs` and `run-record.rs`). VERIFIED (reading):
+
+- **Switch 1** (`short_rule`, `choose_cutoffs_short`) is what was asked: 1 to 7 usable tiles take the
+  nearest stored fit through the unchanged `stand_in` (same camera, `LensType3`, f-number, model, never the
+  stack's own capture); no stored fit or no tile: not restored, said in words; the short stack's own fit is
+  neither used nor stored. Two things it keeps from today that matter: the **16 000 unit focus window**
+  (my first pass asked for 500 to 1 000), and the store's **newest-on-a-tie** choice. Spectra and blend
+  still come from the tiles.
+- **Switch 2** sets every channel's transfer to 1, with `STREHL_RESTORE_BLEND_PIN` first. It also turns on
+  the planner's per-tile record (`probing`, `optical-restore.rs:1284`) and an extra per-tile radial sum for
+  its log line: work, no pixel. Its log splits tiles at the stack's median depth in frames, so on the
+  product stack the "shallower half" is 288 units deep and reads 1.308; the split should be against a
+  depth of field, or the words "shallower half" dropped.
+- **Switch 3** is as asked: A on green's own fit over the green cutoff used (not applied to a measured
+  cutoff), B the count-weighted reference signal-to-noise from the cutoff used to 0.47, over 1 flagged. A
+  small inconsistency: with the gather in the model (`STREHL_OPTICAL_RESTORE_GATHER`, off) A reads the
+  gather-divided fit and B the undivided spectrum. Neither changes a pixel (below).
+- **Bytes, VERIFIED:** off, today's product stack `8a3fde3a`, B5 today `5b975253`, B5 and B7 under
+  windows-first `ddec7534`, `65991461`: all the lane's. On, B5 and B7 under windows-first with switches 1,
+  2 and 3 and a store holding only the product stack's fit: `0be77f7a` and `58876af3`, the lane's
+  `r4-b5-C12` and `r4-b7-C12`. Switch 3 alone on the green scarab under windows-first: `964ea7c6`, the
+  lane's round 2 master without it.
+
+### 2. Blend 1 alone: why the deep stacks cross the bound and the scarab falls
+
+Both are the same correction seen from two sides. The measured transfer on the deep f/8 stacks reads 1.07
+to 1.10 because deep tiles' reference frames are soft (first pass, section 3): the model thinks the system
+sharper than it is and lifts less. On the green scarab it reads 0.50 because one glint tile holds half the
+pooled power: the model thinks the system half as sharp and lifts about twice. Setting 1 raises the first
+and lowers the second. The ring bound is today's own value, so any extra lift crosses it by construction;
+crossing it says the lift grew, not that 1 is wrong. ARGUED from MEASURED.
+
+**Is 1 right?** Where the measurement's premise holds (shallow tiles, tile-weighted) it reads 0.96 to 1.02
+(first pass). On the deep f/8 stacks the truth is near 0.95 to 0.99, **below** 1, not between the measured
+1.07-1.10 and 1: so 1 still under-lifts them slightly. On the scarab the truth is near 1.0 (shallow,
+tile-weighted 1.009), far above 0.50. So 1 is the better value everywhere measured. DERIVED.
+
+**Fit to offer alone? No.** On passing stacks it adds more noise than detail on B5 and B6 (detail over
+noise 0.90 to 0.95, the lane's pair) because every such design is already over its budget at the widest
+target: removing a bias that acted as a safety margin. That belongs with R3's target. The scarab's gain
+can be had without touching the deep stacks: hold the measured transfer at no less than about 0.95 (today
+it may fall to 0.3). On the deep stacks it is then today's; on the scarab it removes the over-lift. That
+reduces lift only, so it is the safe direction. Not rendered. ARGUED.
+
+### 3. Short stacks on the stored 0.464 with blend 1: what it is, and the blind mask
+
+- **The honest description is close to the root's**, with one change: *short stacks restored on another
+  stack's joint fit, about as strongly as today's restoration treats stacks that pass; no better founded in
+  the cutoff (the same estimator, 8 to 13 % above the DERIVED value), better founded in the blend.* Designed
+  rise x6.8 to x6.9 on B5 and B6, over budget at the widest target like today's passing stacks. MEASURED
+  (logs).
+- **The blind mask: the margin is the noise gate, not the optics model.** Any filter that is the same at
+  every place multiplies a band's detail and its noise amplitude alike, so detail over the square root of
+  noise power stays at 1. The lane's matched mask does exactly that at ring 3 (1.167 / sqrt 1.378 = 0.99).
+  Switches 1+2 read 1.619 / sqrt 1.378 = 1.38 at ring 3 (1.03 / 1.19 / 1.38 / 1.90 by ring). A gain in that
+  ratio can only come from something that varies from place to place: the noise gate, which withholds the
+  lift where the injected noise model says signal is weak, or a halo both captures share counted as
+  detail. Today's restoration has the same gate, so the 1.10 to 1.39 over the mask is the gate's credit and
+  would come with any gated lift. DERIVED from the lane's MEASURED figures.
+- **The pictures, native pixels.** The lane's `r4-b5-place1-today-r5-s12.png`: C is crisper than B and
+  close to A, no new artefact. `r4-b7-place1-r5-s12.png`: B is plainly crisper than A. Both places are flat
+  scale texture, chosen before looking at harms. The worst places, searched for by rule
+  (`restore-gear/findglint.py`, `findplace.py`, `results/pass2/worst.txt`): beside glints the arm darkens
+  0.21 to 0.24 % of the 3-8 px annulus below half of round 5 (today's B5: 0.23 %), at most 22 samples in any
+  400 px window. Along the outline the worst windows are the lamellae against the dark ground on B5
+  (x 5463, y 5936) and the head's edge on B7 (x 8210, y 4691): `pictures/p2-b5-worst-today-r5-s12.png` (A
+  today, B round 5, C switches 1+2) and `pictures/p2-b7-worst-r5-s12.png` (A round 5, B switches 1+2). At
+  the B5 lamellae C has a thin dark rim on each edge and none of today's red and cyan fringes; on B7 the
+  sparkle is crisper with darker gaps between grains. **It is an honest candidate to show**, with those two
+  places as its worst. ARGUED (inspection).
+
+### 4. A render that depends on the store's content at that moment
+
+**Not acceptable for a candidate default.** Shown on the stacks of this record, with the store today's own
+renders of B5 and B6 leave behind (lane Part 1: B5 0.572, contaminated; B6 0.480). A stack never takes its
+own fit, so under switches 1+2 (`results/pass2/check-lines.txt`):
+
+| Short stack | Store holds | Stored value taken | Designed rise | Check A |
+| --- | --- | --- | --- | --- |
+| B5, windows-first | product only (the lane's arm) | 0.464 | x6.9 (lane) | 0.97 |
+| B5, windows-first | B5 and B6 | B6's 0.480 | x5.39 | 0.93 |
+| B6, windows-first | product only | 0.464 | x6.8 (lane) | 0.97 |
+| B6, windows-first | B5 and B6 | **B5's 0.572** | **x1.85** | **0.79, flagged** |
+
+The same capture is restored three to four times more strongly or gently according to which stacks were
+rendered before it, and a fresh install restores it not at all. Today this happens only when a fit fails;
+switch 1 makes it the rule for every short stack. Before a default: record the value used (cutoff, source
+capture, focus) with the stack and reuse it on every later render of it; admit a fit to the store only if
+check A and B pass on it at write time (B5's 0.572 would not be written); and narrow the focus window.
+MEASURED (the table); ARGUED (the remedy).
+
+### 5. The cutoff check: false alarms, and the Checks line
+
+- **Check A false-alarms when the stack's own fit sits on its grid ceiling.** The green scarab under
+  windows-first, switch 3 alone: "A: green's own fit 0.900 is 1.17 x the stored cutoff 0.768: OUTSIDE"
+  (VERIFIED, render `rv2-sc-Cchk`, the master unchanged). Offline on every probe with the cutoff each render
+  used (`restore-gear/checks13.py`, `results/pass2/checks13.txt`): the same flag on the ladder today and
+  windows-first (0.900 / 0.768). These are f/5.6 stacks, restored on a seed because their fit failed: the
+  one case where the stored path runs today, and where green's own fit means nothing. Among the lane's 13
+  masters, today's ladder raises it (offline); the scarab's windows-first arm (rendered here) does too; no
+  stack raises B. The lane ran
+  check 3 on 5 stacks and 2 plants only, so it did not see this. Fix: A is not applicable when green's own
+  fit is within two steps of its grid floor or ceiling, and says so.
+- **The Checks line is not plain enough.** "this stack's own reading is 0.79 x the lens cutoff used" does
+  not say of what, or which way it errs. Suggested: "the stored lens sharpness is 21 % above what this stack
+  shows: restored more gently than it could be" (under 0.90), and "... 12 % below what this stack shows:
+  may be over-sharpened; look at edges and glints" (over 1.10); for B: "fine detail beyond what the lens
+  value allows: the value looks too low; may be over-sharpened". The engine's line ("check that the lens,
+  converter, aperture and focus are as recorded") is good and should reach the desktop too. ARGUED.
+
+### 6. The rig request
+
+- **Right in kind, a little more than the least, and missing one control.** S1 and S2 (the flat sheet in
+  focus near 56 360 and 59 800, f/8 and f/11) are what settle the physical cutoff and its focus slope; S3 (a
+  second subject, two stacks) is what tests "a gear property". Both are needed.
+- **One height with a longer sweep cannot serve.** The sheet is sharp at one lens position for one
+  height; a longer sweep only adds defocused planes of the same lens state. A second lens state needs a
+  second height. A tilted sheet would give many focus positions in one placement but ties each to a place
+  in the field, so focus and field (R4's zones) could not be told apart. ARGUED.
+- **S4 is mostly redundant.** If S1's sheet is the printed noise pattern and S1 runs as a plan-kind
+  four-shot stack, S1's own planes are an ordinary stack of a flat print at this gear: render it through
+  the probe as S4 would be. Saves about 18 minutes.
+- **Add a scarab stack in the same session as S3** (one 32-plane stack, about 9 minutes, the B5 settings).
+  Without it, a difference between S3 and the scarab is subject or session, and cannot be told apart.
+- S5 (the razor) is optional, as the lane says; it is R3's, not R1's.
+
+### 7. Switches 1 and 2 on short stacks only
+
+- **As an A/B for the owner: yes**, with the stored value pinned and named in the comparison (0.464, the
+  product stack's joint fit), the three pictures above, and the plain statement of section 3.
+- **As a candidate default for a rule 51 timing: not yet.** In the way, in order: switch 2 scoped to the
+  short path (today it changes every stack's lift, which section 2 does not support alone); the value used
+  recorded with the stack and the store's admission guarded (section 4); check A exempt at the grid's
+  ends and its Checks words plain (section 5). After those, rule 51's timing is a formality for this pair
+  (one small file read per render; no per-frame or per-site work), but it is still owed.
+- The scarab's fix (section 2, a floor on the measured transfer) is a separate, smaller candidate that
+  reduces lift only.
+
+### Labels (second pass)
+
+| Claim | Label |
+| --- | --- |
+| The switches' code does what was asked; nothing else changes a pixel | VERIFIED (reading, bytes) |
+| Off and on masters equal the lane's (six renders) | VERIFIED |
+| Green near 59 800 not held by the floor; red was | VERIFIED (refit) |
+| Blend 1 crosses today's ring because the bound is today's lift; 1 is nearer the truth everywhere measured | ARGUED from MEASURED |
+| Blend 1 alone not fit to offer; a floor near 0.95 would take the scarab's gain alone | ARGUED |
+| The margin over the blind mask is the noise gate's (an even filter keeps detail over noise at 1) | DERIVED |
+| Switches 1+2 worst places: thin dark rims at lamellae, 0.2 % of glint annuli darkened | MEASURED / ARGUED (inspection) |
+| One short stack restored at x1.85 to x6.9 by store content | MEASURED |
+| Check A false alarm at the grid ceiling (scarab windows-first; ladder) | VERIFIED / DERIVED |
+| One height cannot serve; S4 redundant with S1; a same-session scarab control needed | ARGUED |
+| Pair 1+2: A/B yes, candidate default not yet | ARGUED |
