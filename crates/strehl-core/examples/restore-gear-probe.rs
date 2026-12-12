@@ -353,6 +353,27 @@ fn main() {
             let (mass, spread) = summary(&all);
             println!("{}", row("gear", all.len(), mass, spread, &m, d.as_ref()));
         }
+        // Round 3: the stack's own tiles resampled with replacement, `draws`
+        // times; each draw's green own fit and joint fit (an evidence measure
+        // the stack can compute alone).
+        "boot" => {
+            let p = load(&args[1]);
+            let draws: usize = args[2].parse().unwrap();
+            let mut rng = Rng(args[3].parse().unwrap());
+            let all: Vec<&TileRec> = p.tiles.iter().collect();
+            let n = all.len();
+            for _ in 0..draws {
+                let sub: Vec<&TileRec> = (0..n)
+                    .map(|_| all[(rng.next() % n as u64) as usize])
+                    .collect();
+                let m = measure(&sub, given);
+                println!(
+                    "{}",
+                    serde_json::json!({"tag": "boot", "tiles": n, "joint_g": m.joint.0,
+                        "joint_rms": m.joint.1, "own_g": m.own_fit[1]})
+                );
+            }
+        }
         other => panic!("unknown mode {other}"),
     }
 }
