@@ -574,3 +574,231 @@ green 99.5th percentile to white, sRGB curve; letters only):
 | 3.2 s level with 1 s under one rule | MEASURED |
 | R3's experiment can run on kept data | VERIFIED (files exist); not run |
 | Recommendation | ARGUED |
+
+## R3. Round 3: R3's settling experiment, and a design note for the rule
+
+The root's ruling on round 2: no product code; an independent review of round 2 runs in parallel. Part A
+runs the specification's settling experiment (restoration.md R3 step 1) on kept data; part B is the
+design note for the rule, to be built after the review. Evidence:
+[restore-gear/results/round3/](restore-gear/results/round3/).
+
+### Part A. The settling experiment
+
+**Renders** (`scripts/round3.sh`, the final build of round 2, `strehl.exe` `751b5bcd...`, every exit 0,
+capture listings unchanged, `results/round3/renders.txt`): the product stack default with
+`STREHL_OPTICAL_RESTORE_DUMP` `8a3fde3a` and with the restoration off `83d39399`; E1 default with the
+dump `d53c9a0f` and off `05a4ebb2`; round 2's B5 arms again: windows-first unrestored `ddec7534`, gear
+pins `864e2332`, cutoff 15 % low `7fa14d21`. The first three equal the specification's masters and the
+last three round 2's: the dump changes no pixel, and today's engine renders E1 as 3fa3a84c3 did.
+VERIFIED.
+
+**Script** `scripts/r3_settle.py`. It imports the optics lane's `design` and `score`
+(`optics/target_e1.py`) and re-makes the engine's design from each render's dump and log. Responses:
+today's (the engine's model and Gaussian, re-made) and the aperture family `MTF_diff(f / fc)^g` at g
+0.72, 0.77 and 0.86 on the true model (the print sweeps' f/8 table x photosite x blend). E1: physical
+cutoff 0.39, the table as measured, blend 0.89 (as the lane). Product stack: cutoff 0.42 (the
+specification's DERIVED 0.41 to 0.43), the closest-focus table scaled in frequency by 0.42 / 0.39, blend
+1.0 (round 2: the fold's own transfer reads 1.02 to 1.04 on shallow tiles). Each response is turned into
+a spatial kernel truncated at radius 32 and applied to the unrestored master's green as a plain linear
+filter (no carry, no gate); for the ring, also with glints capped at 4 x the local body (the carry).
+
+**Controls first** (`results/round3/prod-design.txt`, `e1-design.txt`):
+
+| Control | Product stack | E1 |
+| --- | --- | --- |
+| Today's design re-made: designed rise against the log | x4.77 against x4.84 | x5.51 against x5.57 |
+| Today's truncated kernel: signal gain by band 0.1-0.2 / 0.2-0.3 / 0.3-0.4 / 0.4-0.5 against the engine's kernel | 1.28 / 1.57 / 2.23 / 3.48 against 1.29 / 1.58 / 2.25 / 3.53 (pass, 3 % bar) | 1.61 / 2.11 / 3.10 / 0.52 against 1.49 / 1.97 / 2.90 / 0.54 (**fails the 3 % bar**: 7 to 8 % strong) |
+| A white-noise plane through each response returns its white-noise rise | equal to 1 % | equal to 1 % |
+| Identity | 1.00 | 1.00 |
+
+- On E1 the plain truncation lifts 7 to 8 % more than the engine's fitted kernel in 0.1 to 0.4
+  cycles/px, so E1's "today" readings below run a little hotter than the engine's own filter. The E1
+  design table itself reproduces the specification's (g 0.72: MTF 0.749 / 0.491 / 0.208, rise x2.11,
+  lobe 2.66 %, against 0.75 / 0.49 / 0.21, x2.11, 2.7 %). MEASURED.
+
+**Readings.** Reading 1 on ground tiles (256 px, level under 8 % of the 99th percentile; E1 has no
+ground, as the specification says). Reading 2 on the annulus 3 to 8 px outside glint cores (green at
+least 16 x the local body): the share of samples darkened below half the unrestored. Reading 3 on the
+top tenth of textured tiles: amplitude against today's response, 0.15-0.30 / 0.30-0.38 cycles/px.
+`results/round3/*-readings.json`, `engine-*.json`.
+
+| Response | 1. Ground noise power, 0.30 to fc / fc to 0.50 (no glints; with glints) | 2. Ring, capped as the carry (uncapped) | 3. Given up against today |
+| --- | --- | --- | --- |
+| Product: today (Python) | x7.48 / x1.17; x7.59 / x1.23 | 9.6 % (17.8 %) | 1 / 1 |
+| Product: g 0.72 | x4.76 / 0; x4.72 / 0 | 8.7 % (13.5 %) | 1.17 / 1.21 |
+| Product: g 0.77 | x3.75 / 0; x3.72 / 0 | 7.3 % (11.7 %) | 1.12 / 1.09 |
+| Product: g 0.86 | x2.46 / 0; x2.43 / 0 | 4.8 % (8.8 %) | 1.03 / 0.90 |
+| Product: the engine's default render | x1.007 / x1.002; x1.12 / x1.02 | 4.1 % (gate and carry) | |
+| E1: today (Python) | no ground | 8.1 % (12.7 %) | 1 / 1 |
+| E1: g 0.72 | | **12.4 %** (23.8 %) | 1.02 / 0.68 |
+| E1: g 0.77 | | **10.7 %** (21.3 %) | 0.98 / 0.60 |
+| E1: g 0.86 | | 8.2 % (17.2 %) | 0.93 / 0.49 |
+| E1: the engine's default render | | 2.5 % | |
+
+Designed figures on the true system (`*-design.txt`): product today MTF 0.744 / 0.457 / 0.220 at a
+designed rise x4.77; g 0.86 0.731 / 0.471 / 0.219 at x1.95; g 0.77 0.755 / 0.509 / 0.256 at x2.92. E1
+today 0.783 / 0.477 / 0.210 at x5.51; g 0.86 0.708 / 0.428 / 0.156 at x1.05; g 0.77 0.734 / 0.467 /
+0.188 at x1.64. MEASURED (on the masters) / DERIVED (designs on the tables).
+
+**What it decides.**
+
+- **The target: B at close focus.** The specification admits A (sharpness kept, g 0.77 at Safe) only if
+  the ring beside real glints is no worse than today's. On E1, whose glints stand 40 to 50 times the
+  body, g 0.77 and g 0.72 darken 10.7 and 12.4 % of the annulus against today's 8.1 %; g 0.86 darkens
+  8.2 %. So A fails there and B (g about 0.86) is what the experiment admits: 0.90 / 0.90 / 0.74 of
+  today's MTF at 0.1 / 0.2 / 0.3, a designed rise x1.05 against x5.51, and it gives up half of today's
+  0.30-0.38 band. At focus 56 300 (the product stack) every g passes the ring condition and g 0.86
+  matches today's MTF at 0.3 (0.219 against 0.220) at x1.95 against x4.77. So g 0.86 is safe at both; A
+  at 56 300 is the owner's choice on the crops. MEASURED (readings); ARGUED (the reading of the
+  specification's rule).
+- **The overshoot threshold.** On this measure: no response may darken a larger share of the annulus
+  than today's, capped as the carry (8 to 10 %). In the point spread that is a negative lobe of about
+  1.2 to 1.4 % (g 0.86: 1.24 % product, 1.39 % E1), near the specification's B bound of 1.5 %. DERIVED.
+- **The leak.** Today's response keeps noise past the physical cutoff (x1.17 to x1.23 on ground, because
+  its cutoff 0.464 is above 0.42); the aperture family removes it by construction. In the engine's
+  picture the noise gate already holds the ground: x1.007 below and x1.002 past the cutoff on clean
+  ground, x1.12 and x1.02 on ground tiles with a glint. So the leak the specification asked about is not
+  visible on this stack's ground. MEASURED.
+- **R1's warning ("lower cutoffs under today's target double the noise") on round 2's pinned renders.**
+  It holds in the design and on texture, not on flat ground. B5's designed green rise: x1.66 with its
+  own cutoff 0.572, x5.47 at the gear's 0.469, x13.94 at 15 % below it (logs). On textured tiles, noise
+  power over round 5 rings 1 to 3: x1.15 / x1.17 / x1.21 at the gear value, x1.24 / x1.42 / x2.47 at 15
+  % low (round 2). On ground tiles: x1.000 and x1.025 (the noise gate). MEASURED.
+- **Does the experiment's measure see the darkened halos at minus 15 %?** Yes. Reading 2 on the engine
+  renders, B5 against its unrestored render: 0.15 % of the annulus darkened below half at the gear
+  value, 3.9 % at 15 % low (26 times). Reading 1 barely moves (x1.025). So the ring reading is the one
+  that notices a wrong cutoff. MEASURED.
+- **Pictures** (reading 4, 400 px, one transform per picture, letters only; origin rule fixed before
+  looking: the textured tile with the most glint-core samples, centred): `pictures/r3-prod.png` (x 6072,
+  y 952) and `r3-e1.png` (x 5816, y 3000), each A today, B g 0.72, C g 0.77, D g 0.86, plain Python
+  responses on the unrestored master; `-lifted` copies at x8 for the grain. Not yet shown to the owner.
+
+**What the razor edge on the rig would add.** A known straight step at the stack's own lens state: the
+system's edge spread measured, not modelled (the product stack's cutoff and lens table here are DERIVED
+by scaling the closest-focus row), and each response's overshoot and ringing on a known edge rather than
+on glints whose own profile is unknown. It would turn the "true model" into a measurement at 56 300 and
+give the ring bound a ground truth. ARGUED.
+
+**Not settled.** The engine's square-root domain, carry and gate on the new responses (Python applies
+them plainly); red and blue; one f/8 stack at each focus; the E1 kernel control misses its bar by 4 to 5
+%.
+
+### Part B. A design note for the rule (to be built after the review)
+
+Each choice cites round 2 (sections R1 to R5) or the round 3 evidence test (`scripts/evidence.py`,
+`results/round3/evidence.txt`).
+
+1. **What is stored.** Per stack: green's own cutoff fit, not the joint fit, with its evidence and its
+   bootstrap spread. Green's own fit is the tighter one: across the family at 56 360 it spans 0.432 to
+   0.472 against 0.452 to 0.572 for the joint fit, and its left-out errors are smaller (B5 +8.3 %
+   against +23.4 %). Red and blue follow by wavelength, as today. Not stored: the blend transfer (a
+   property of the tiles, R3) and the spectra (they move the design by 0.2 to 0.5 %, R1).
+   - **Key**, read generically from what a capture records: the RAW's camera model, `LensType3` (lens
+     with converter; the lens name for display only), the f-number, and the four-shot group size from
+     the manifest; the system model (with or without the gather) and an estimator version. Nothing of
+     any one set-up.
+   - **Focus.** Interpolation, not a bin: the cutoff falls 8 % over 3 400 units (0.477 at 56 360, 0.438
+     at 59 800). A value at focus z is the evidence-weighted local linear fit of stored records within 2
+     000 units, used only when records lie within 500 units on at least one side (extrapolation at most
+     500 units, about 1.2 % at that slope). Elsewhere there is no stored value. Today's 16 000-unit
+     window would lend one family's value to the other.
+2. **Admission.** The measure is the effective number of tiles of the reference's green power in the fit
+   band (0.20 to 0.45 cycles/px): n_eff = (sum p)^2 / sum p^2, which reads 1 when one tile holds all the
+   power. Tile count is not it: the three 8-tile stacks read n_eff 3.1 to 4.5 and the scarab's tile set
+   is dominated by one tile. On round 2's 24 stack arms, green-own left-out errors are within 4.2 %
+   wherever n_eff >= 8 (product 20, g 8.8, the close family 16 to 54) and up to 8.3 % below it. The
+   stack's own bootstrap spread predicts too little (left-out error over bootstrap SD: median 1.7, 90th
+   percentile 4.9), partly because the fit's grid step (0.004) quantises it. **Admit a fit when n_eff >=
+   8**; weight it by n_eff when pooling. MEASURED (the figures); ARGUED (the threshold: one gear, two
+   focus families).
+3. **Use.**
+   - Thin evidence (n_eff < 8): the stored value at the stack's focus. None stored: not restored (item
+     7).
+   - Strong evidence (n_eff >= 8): the evidence-weighted mean of the stack's own fit and the stored
+     value, unless they disagree (item 5), and then the stack's own (glints may under-fill the pupil;
+     the subject can matter).
+   - The eight-tile limit is replaced per quantity: the **cutoff** by n_eff (own or stored, as above);
+     the **blend transfer** by its own rule (item 4); the **spectra** need one usable tile (they barely
+     move the design). B7 and B2 designed on 1 and 2 tiles in round 2 with flat tiles and the ground
+     unchanged.
+4. **The blend transfer.**
+   - **Shallow, for any lens:** a tile whose confident cells' focus spread (10th to 90th percentile) is
+     under the finest band's coherent through-focus width the depth guide already measures on the same
+     stack (in frames). On this lens the break sits near 120 focus units (R3), about 0.6 waves of
+     defocus at f/8 by the specification's defocus scale (DERIVED): the threshold in widths is to be set
+     on round 2's probes with that width recorded, before the build.
+   - **Estimator:** the median over shallow tiles of each tile's own ratio sqrt(S_out / S_ref), per
+     frequency bin, then today's smoothing and monotone envelope; each tile weighs one, never its power
+     (on the scarab one tile carries half the power and sets 0.50; the tile median at 8 tiles spreads
+     0.10 where the pooled ratio spreads 0.33, DERIVED in round 2).
+   - **Fallback:** no shallow tile, a transfer of 1.0 (shallow tiles read 1.02 to 1.04 on every stack,
+     so 1.0 errs by 2 to 4 % towards more lift).
+   - **What it changes in shipped stacks that pass today's limit** (so it sits behind the switch):
+     stacks whose pooled transfer reads over 1 because their tiles are deep (product 1.07) get about 3
+     to 4 % more lift; the standing green scarab, whose 0.50 comes from one bright tile, gets markedly
+     less (the designed gain at 0.3 falls from x1.73 to about x1.24 in round 2's swap; its target 0.70
+     to 0.53); the butterfly barely moves (0.97 to 0.99). DERIVED from round 2's swaps and per-tile
+     ratios.
+5. **Noticing a wrong stored value.** Whenever the stack has n_eff >= 2, compare its own green fit with
+   the stored value. Trip when they differ by more than max(10 %, 2 s), s = 3.3 % x sqrt(8 / n_eff)
+   (item 1's null at 8 tiles, scaled; conservative for green's own fit). Then the stack's own fit is
+   used and the store's record is marked disputed, not overwritten. Failing input: the planted 15 % low
+   on B5. In green-own terms the gear reads about 0.440, so the planted value is 0.374; B5's own green
+   fit on its 7 member-1 tiles is 0.448 at n_eff 3.2: 20 % against a threshold of 10.4 %, so it trips. A
+   10 % error would not, at that evidence. Told to the owner: "Sharpening: this stack's lens reading
+   differs from the saved one by 20 %; this stack's own reading was used. Check that the lens, converter
+   and aperture are as recorded." A second guard after the render: reading 2's ring share against the
+   unrestored (3.9 % at 15 % low against 0.15 % at the gear value, part A). ARGUED (thresholds); the
+   inputs are MEASURED.
+6. **Reproducibility.** The value a render used (cutoff, its source records and their hashes, the blend
+   transfer's source, the estimator version) is written beside the output in the render's own record,
+   the sidecar that already travels with the stack's output, and also keyed in a journal under the cache
+   root like the highlight-plan journal. A re-render of the same capture with the same recipe reads the
+   value from the output's record first, then the journal; the shared store is read only when neither
+   exists, or when the user asks to measure again. So a cleared cache, or other stacks rendered in
+   between, cannot change a re-render. The store itself is append-only per capture (a later fit of the
+   same capture replaces its own record only). ARGUED (the plan journal lives under the cache root,
+   `highlight-plan-journal.rs:172`, so the cache alone would not survive a clear).
+7. **The first stack of a gear, and what is said.**
+   - Strong evidence, nothing stored: restored on its own fit; the fit is stored. Report: "Sharpening
+     measured the lens on this stack (33 sharp areas). Saved for later stacks with this lens, converter
+     and aperture near this focus." Checks line: "Sharpening: measured here, saved".
+   - Thin evidence, nothing stored: not restored. Report: "Sharpening was skipped: this stack has too
+     little in sharp focus to measure the lens, and no earlier stack with this lens and aperture near
+     this focus has been measured. A stack of this set-up with more of the subject in focus will measure
+     it." Checks line: "Sharpening: skipped, lens not yet measured here".
+   - Thin evidence, stored: "Sharpening used the lens value saved from 6 earlier stacks (this stack has
+     too little in focus to measure it)". Checks line: "Sharpening: saved lens value".
+   - Disagreement: item 5's sentence. Checks line: "Sharpening: lens reading differs from saved, own
+     used".
+8. **A second subject.** None exists. `scripts/gear_census.py` read every kept capture's manifest (653):
+   every capture at f/8 with this lens whose median focus lies within 3 400 units of 56 360 is of the
+   green scarab (the frontier and rig sessions of 2026-12-10 and 11; `results/round3/gear-census.txt`);
+   the owner's library has none in that range. **Capture request** (a later rig session; the owner's
+   choice of specimen): one matte, textured specimen without hard glints, a different shape from the
+   scarab, placed so that its in-focus span lies at the same focus positions; the same body, lens and
+   converter, f/8, four-shot, 1 s at ISO 100; two stacks back to back at focus 56 220 to 56 500, step 9
+   (32 planes, as B5 and B6), and one at 59 524 to 60 124, step 20; and, for accuracy rather than
+   repeatability, R2's flat-target ladder at the same two focus positions. It tests "a gear property"
+   across subjects (the same cutoff within the null) and the focus slope.
+
+### Checks (round 3)
+
+- `restore-gear-probe` gained a `boot` mode (resampling a probe's tiles with replacement): `cargo build
+  --release --locked -p strehl-core --example restore-gear-probe`, exit 0, "Compiling" seen; `rustfmt
+  --check` clean. No engine file changed in this round.
+
+### Labels (round 3)
+
+| Claim | Label |
+| --- | --- |
+| The six renders equal the specification's and round 2's masters | VERIFIED |
+| Controls: product pass; E1 kernel control 7 to 8 % strong (fails 3 %) | MEASURED |
+| E1: g 0.72 and 0.77 ring worse than today's, g 0.86 level; product: every g at or under today's | MEASURED |
+| The experiment admits B at close focus; A at 56 300 is the owner's choice | ARGUED from MEASURED |
+| The engine's gate holds the ground (x1.007 / x1.002) | MEASURED |
+| R1's warning holds in the design and on texture, not on flat ground | MEASURED |
+| The ring reading sees the planted 15 % (3.9 % against 0.15 %) | MEASURED |
+| n_eff >= 8 keeps left-out errors within 4.2 % | MEASURED (24 arms, one gear) |
+| The design note's choices | ARGUED, each citing its figure |
+| No second subject in the kept captures | VERIFIED (manifests) |

@@ -1,0 +1,15 @@
+{
+ "origin_x": 5816,
+ "origin_y": 3000,
+ "px": 400,
+ "white": 3.112168312072754,
+ "lift": 1.0,
+ "panels": {
+  "A": "today",
+  "B": "g 0.72",
+  "C": "g 0.77",
+  "D": "g 0.86"
+ },
+ "master": "r3-e1-off",
+ "note": "each panel: the response applied to the unrestored master, linear, per channel, no carry, no gate"
+}
