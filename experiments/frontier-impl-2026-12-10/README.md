@@ -79,7 +79,7 @@ not installed.
 | `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
 | `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | faa993d55 with the reviewer's a6453a463 | reviewed ACCEPT WITH FIXES (76ed45c4a), then a fourth and a fifth reading; rig-proven; on main, installed. Later commits (to dc890abb4) and one open case are not merged or installed: on a takeover, the first desktop's restore token is never run (`reviews/hold-state.md`, "Still open") |
 | `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged |
-| `gate-windows` | Windows-first offsets for the default four-shot gate | ed89edf5c (round 3) | review of round 2: the gate ACCEPT, the two downstream fixes REWORK; round 3 with its reviewer; code not merged. **[Final verdict: waiting for the root's message]** |
+| `gate-windows` | Windows-first offsets for the default four-shot gate | ed89edf5c (round 3) | round 3 ACCEPTED (`reviews/gate-windows.md`, "Second pass"); behind its switch, off byte-identical; not a default yet (one render, rule 51, the owner); code not merged, record on main |
 | `rig-day2` | Rig recovery, the final build, the rest of the acceptance, the settle curves, the owner's hold | 21c166ed2 (records on main from 636daf3ab and this branch) | done: every case of the acceptance run; d2 and d3 failed, were fixed in `camera-safe` and `hold-state`, and passed on re-test |
 | `hold-picture` | What a heating hold is worth in a finished picture | 7e7716094 | done; NOT independently reviewed |
 | `step-gap` | Whether a coarser step leaves thin structures soft between planes | 20077dd99 | done; NOT independently reviewed |
@@ -87,7 +87,7 @@ not installed.
 | `review-camera` | Review of `camera-safe` | d0878d38d | three passes (`reviews/camera-safe.md`) |
 | `review-day2` | Review of `hold-state` | f57e2cab0 | five readings (`reviews/hold-state.md`); fix a6453a463 on main |
 | `review-restore` | Review of `restore-bright`, round 1 | ae68dee7b | ACCEPT WITH FIXES |
-| `review-gate` | Review of `gate-windows`, round 2 | d317dd7b8 | the gate ACCEPT; the two downstream fixes REWORK |
+| `review-gate` | Review of `gate-windows`, rounds 2 and 3 | 14776554e | round 2: the gate ACCEPT, the two downstream fixes REWORK; round 3: ACCEPT, default after a rule 51 timing with one change first |
 | `review-fusion` | Review of `matched-fusion`, two passes | f2209cb9d | the first harness not fit; the repaired harness sound with limits; F-A fails; matched fusion not worth engine work now |
 
 Details, from the records:
@@ -128,8 +128,9 @@ Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Eac
 
 1. **The heater is held during every capture.** The owner's words, relayed by the root: "definitely hold
    heater during every capture". Built as the standing hold above (`rig-day2.md`).
-2. **The owner prefers the render that uses all four shots** (relayed by the root; no record holds the
-   owner's words).
+2. **The owner prefers the render that uses all four shots**: he preferred the windows-first side in
+   the A/B crops of 2026-12-11 (relayed by the root; no record holds the owner's words; the crops are in
+   `gate-windows/`).
 3. **The code is on main and the build stays installed.** The root landed it (8eb96da28) and left the
    build installed under the owner's standing permission, after the rig re-test passed.
 
@@ -137,10 +138,24 @@ Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Eac
 
 Each with its evidence label and source.
 
-1. **The default four-shot gate.** Windows-first offsets halve the noise power on 1 s stacks (0.48 to
-   0.54 of today's with the restoration off on both arms) and keep as much repeating detail. VERIFIED by
-   its review (`reviews/gate-windows.md`, question 1). Not a default until its review closes and a rule
-   51 timing is run. Today's witness reads 1.28 to 1.32 times too high and refuses good groups.
+1. **The default four-shot gate.** Windows-first (the default gate reading the windows estimator) is
+   sound and accepted, behind its switch, off byte-identical. On 1 s stacks, end to end with the
+   restoration on: detail 1.020 / 1.059 / 1.124 of today's in the first three rings and noise power 0.39
+   to 0.57. The restoration's tiles and decision equal today's on eight stacks. Lateral colour judged in
+   camera colour is better on the 1 s stacks (B5 red 0.04 / 0.09 px at mid-field / corner down to 0.01
+   / 0.03) and within 0.03 px elsewhere; in output colour it is a wash (worst, case g's red 0.22 px
+   worse at the corner with blue 0.15 px better). MEASURED by the lane, VERIFIED by its review
+   (`gate-windows.md`, round 3; `reviews/gate-windows.md`, "Second pass"). Not a default yet: (1) it
+   borrows today's restoration plan by running today's whole path first, about a second render, and the
+   lane is making it one render; (2) a rule 51 timing is owed; (3) then the owner's word. Today's witness
+   reads 1.28 to 1.32 times too high and refuses good groups.
+   - **A finding, and its own open point:** today's lateral-colour refinement measures on single-shot
+     demosaiced planes, which already copy green, so it has been cancelling most of the shipped profile's
+     correction (red -465 ppm; the net applied correction about -36 ppm on B5). Harmless for those planes;
+     the few truly assembled planes of such stacks are left nearly uncorrected, about 1 px at mid-field
+     (MEASURED by the lane and the reviewer, agreeing with the profile; the 1 px DERIVED, not
+     inspected). The reviewer's earlier lateral-colour objection is withdrawn: it was measured in output
+     colour, which mixes channels.
 2. **The longer exposure.** At equal capture time the 3.2 s arm has level detail only with the restoration
    off on both arms (1.01 to 1.04 over both pairs). The restoration is refused on 3.2 s scarab stacks for
    lack of unclipped evidence: mass 4.5 against a threshold of 12 (`restore-bright.md`, round 2, not
