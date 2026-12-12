@@ -1466,15 +1466,18 @@ fn the_desktop_releases_a_hold_its_host_no_longer_asks_for() {
     }
 }
 
-/// Third reading of a6453a463: a desktop whose hold another desktop now
-/// applies drops its record without running its release, also when the
-/// host restarted meanwhile (the hold taken over under the new boot).
-/// Before, the restart was noticed first and the old release ran, undoing
-/// the other desktop's hold mid-capture.
+/// Fifth reading of hold-state: a desktop whose hold another desktop now
+/// applies keeps its record and runs nothing while that hold is on, also
+/// when the host restarted meanwhile (third reading of a6453a463: the
+/// restart was noticed first and the old release undid the other desktop's
+/// hold mid-capture). When the other hold has ended (its release put back
+/// what it found: held), this desktop puts back what it found, with its own
+/// token: the appliance is as it was before either (before, the record was
+/// dropped and the appliance left held). The fixture honours tokens.
 #[test]
-fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
+fn a_desktop_puts_its_hold_back_after_the_desktop_that_took_it_over() {
     use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
-    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
     for restarted in [false, true] {
         let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
         let mut config = rig.config();
@@ -1483,6 +1486,8 @@ fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
         let desk = rig.dir.path().join("desktop");
         std::fs::create_dir_all(&desk).unwrap();
         let st = desk.join("fan");
+        std::fs::write(&st, "running").unwrap();
+        std::fs::write(desk.join("fan.honour-tokens"), "").unwrap();
         let fx = fixture();
         let file = DesktopFile {
             watchdog: Some(WatchdogMode::Timer),
@@ -1495,7 +1500,8 @@ fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
             }],
         };
         std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
-        let taken = Arc::new(AtomicBool::new(false));
+        // 0: as read; 1: another desktop holds Fan; 2: its hold has ended.
+        let other = Arc::new(AtomicU8::new(0));
         let mut ac = AgentConfig::in_folder(&desk);
         ac.heartbeat = Duration::from_millis(100);
         ac.unwanted_after = Duration::from_secs(3);
@@ -1503,15 +1509,15 @@ fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
         let agent = Arc::new(Agent::start(ac, desktop_poster(&holds)));
         let stop = Arc::new(AtomicBool::new(false));
         let feeder = {
-            let (h, a, stop, taken) = (holds.clone(), agent.clone(), stop.clone(), taken.clone());
+            let (h, a, stop, other) = (holds.clone(), agent.clone(), stop.clone(), other.clone());
             thread::spawn(move || {
                 while !stop.load(Ordering::Relaxed) {
                     let mut state = json!({"capabilities":{"holds":true},"holds":h.public()});
-                    if taken.load(Ordering::SeqCst) {
-                        // Another desktop applies it now, for this host or
-                        // for the host after a restart.
+                    let phase = other.load(Ordering::SeqCst);
+                    if phase > 0 {
+                        let word = if phase == 1 { "held" } else { "released" };
                         state["holds"]["active"] =
-                            json!([{"name":"Fan","desktop":"another-desktop","state":"held"}]);
+                            json!([{"name":"Fan","desktop":"another-desktop","state":word}]);
                         if restarted {
                             state["holds"]["boot"] = json!("another-boot");
                         }
@@ -1539,14 +1545,105 @@ fn a_desktop_does_not_undo_a_hold_another_desktop_took_over() {
         let begun = holds.begin(None, &mut log).unwrap();
         assert!(begun.refused.is_none(), "{begun:?}");
         assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
-        taken.store(true, Ordering::SeqCst);
-        wait_for("the record dropped", || agent.status()["held"] == json!([]));
-        thread::sleep(Duration::from_millis(500));
+        other.store(1, Ordering::SeqCst);
+        thread::sleep(Duration::from_millis(1500));
         assert_eq!(
             std::fs::read_to_string(&st).unwrap(),
             "held",
             "restarted {restarted}: the other desktop's hold was undone"
         );
+        assert_ne!(
+            agent.status()["held"],
+            json!([]),
+            "restarted {restarted}: the record that knows the state before was dropped"
+        );
+        // The other hold ends: its release puts back what it found (held).
+        other.store(2, Ordering::SeqCst);
+        wait_for("put back as before", || {
+            std::fs::read_to_string(&st).unwrap_or_default() == "running"
+        });
+        assert_eq!(agent.status()["held"], json!([]));
+        stop.store(true, Ordering::Relaxed);
+        feeder.join().unwrap();
+    }
+}
+
+/// Fifth reading of hold-state: a desktop hold applied over an appliance
+/// its `check` already reads held (another hold on it) puts back what it
+/// found, held, and that release is done, not failed: no retries that would
+/// put the earlier hold's state back again after that hold's own release.
+/// Control: applied over a running appliance, it puts back running. The
+/// fixture honours tokens.
+#[test]
+fn a_hold_applied_over_a_held_appliance_releases_to_held_without_failing() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for before in ["running", "held"] {
+        let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+        let holds = Holds::start(rig.config());
+        let desk = rig.dir.path().join("desktop");
+        std::fs::create_dir_all(&desk).unwrap();
+        let st = desk.join("fan");
+        std::fs::write(&st, before).unwrap();
+        std::fs::write(desk.join("fan.honour-tokens"), "").unwrap();
+        let fx = fixture();
+        let arg = |what: &str| vec![fx.clone(), what.into(), st.to_string_lossy().into()];
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Fan".into(),
+                hold: arg("hold"),
+                release: arg("release"),
+                check: arg("check"),
+                timeout_s: 10,
+            }],
+        };
+        std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        let mut ac = AgentConfig::in_folder(&desk);
+        ac.heartbeat = Duration::from_millis(100);
+        let agent = Arc::new(Agent::start(ac, desktop_poster(&holds)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let feeder = {
+            let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+            thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    let state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                    a.observe(&state, "", "");
+                    thread::sleep(Duration::from_millis(30));
+                }
+            })
+        };
+        wait_for("the desktop", || holds.desktop_connected("Fan"));
+        let plan = Plan {
+            start: 500,
+            end: 501,
+            ..Plan::default()
+        };
+        let mut log = Journal::create(
+            &rig.dir.path().join("j"),
+            &plan,
+            &plan.positions().unwrap(),
+            "plan",
+            json!({}),
+            json!({}),
+        )
+        .unwrap();
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{begun:?}");
+        holds.end(&mut log).unwrap();
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), before, "{before}");
+        // Ended, not failing: nothing retried, no notice.
+        let failing = holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == "Fan" && a["state"] != "released");
+        assert!(!failing, "{before}: {}", holds.public()["active"]);
+        assert!(
+            holds.public()["alerts"].as_array().unwrap().is_empty(),
+            "{before}"
+        );
+        assert_eq!(agent.status()["held"], json!([]), "{before}");
         stop.store(true, Ordering::Relaxed);
         feeder.join().unwrap();
     }
@@ -2624,6 +2721,260 @@ fn a_lost_standing_hold_is_released_or_dismissed_from_a_desktop() {
     }
 }
 
+/// Fifth reading: a desktop that answers the host's requests as `id`,
+/// releasing with `answer`'s detail (`None`: put back in order).
+fn answering_desktop(
+    holds: &Arc<Holds>,
+    id: &'static str,
+    detail: Option<&'static str>,
+    alive: Arc<std::sync::atomic::AtomicBool>,
+) -> thread::JoinHandle<()> {
+    let h = holds.clone();
+    thread::spawn(move || {
+        while alive.load(std::sync::atomic::Ordering::SeqCst) {
+            let _ = h.desktop_seen(id, vec!["Heating".into()]);
+            for r in h.public()["desktop_requests"]
+                .as_array()
+                .cloned()
+                .unwrap_or_default()
+            {
+                if r["desktop"] == id {
+                    let outcome = if r["action"] == "hold" {
+                        "held"
+                    } else {
+                        "released"
+                    };
+                    let _ = h.desktop_reply(
+                        id,
+                        r["id"].as_u64().unwrap(),
+                        outcome,
+                        detail.map(str::to_owned),
+                    );
+                }
+            }
+            thread::sleep(Duration::from_millis(20));
+        }
+    })
+}
+
+fn heating_notices(holds: &Holds) -> Vec<String> {
+    holds.public()["alerts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|a| a["name"] == "Heating")
+        .map(|a| a["message"].as_str().unwrap_or_default().to_owned())
+        .collect()
+}
+
+/// Fifth reading of hold-state: a hold applied over an unsettled one (its
+/// desktop lost, its notice dismissed) tells the owner at its end that the
+/// appliance may not be as it was: each release puts back what its own
+/// hold found. The notice clears when the earlier desktop reports it put
+/// the appliance back in order; it stays, reworded, when that desktop
+/// reports it was put back at a time it cannot place (its watchdog); it
+/// goes when dismissed, and the next hold tells nothing. Control: with no
+/// unsettled hold, no notice.
+#[test]
+fn a_hold_over_an_unsettled_one_tells_the_owner_at_its_end() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for case in ["control", "in order", "watchdog"] {
+        let rig = rig_with(|_| {
+            vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let mut d1 = Some(fake_desktop(
+            &holds,
+            "desktop-one",
+            "Heating",
+            alive.clone(),
+        ));
+        wait_for("the desktop", || holds.desktop_connected("Heating"));
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        if case == "control" {
+            holds.release_standing().unwrap();
+            wait_for("released", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+            });
+        } else {
+            // Desktop one is lost with the hold on; its notice dismissed.
+            alive.store(false, Ordering::SeqCst);
+            d1.take().unwrap().join().unwrap();
+            wait_for("unknown", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+            });
+            holds.dismiss("Heating");
+            assert!(heating_notices(&holds).is_empty());
+        }
+        // Desktop two applies it again, and releases it.
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+        if case == "control" {
+            alive.store(false, Ordering::SeqCst);
+            d1.take().unwrap().join().unwrap();
+        }
+        thread::sleep(Duration::from_millis(400));
+        let stand_and_release = || {
+            holds.stand(&["Heating".into()]).unwrap();
+            wait_for("held again", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            });
+            holds.release_standing().unwrap();
+            wait_for("released again", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+            });
+            thread::sleep(Duration::from_millis(600));
+        };
+        stand_and_release();
+        let told = |words: &str| heating_notices(&holds).iter().any(|m| m.contains(words));
+        if case == "control" {
+            assert!(
+                heating_notices(&holds).is_empty(),
+                "{:?}",
+                heating_notices(&holds)
+            );
+        } else {
+            assert!(
+                told("may now be as that earlier hold left it"),
+                "{case}: {:?}",
+                heating_notices(&holds)
+            );
+            // Desktop one comes back under its id.
+            let alive1 = Arc::new(AtomicBool::new(true));
+            let detail = if case == "in order" {
+                None
+            } else {
+                Some("watchdog")
+            };
+            let back = answering_desktop(&holds, "desktop-one", detail, alive1.clone());
+            if case == "in order" {
+                wait_for("the notice cleared", || heating_notices(&holds).is_empty());
+            } else {
+                wait_for("the notice reworded", || told("may not be as it was"));
+                thread::sleep(Duration::from_millis(600));
+                assert!(
+                    told("may not be as it was"),
+                    "{:?}",
+                    heating_notices(&holds)
+                );
+                holds.dismiss("Heating");
+                assert!(heating_notices(&holds).is_empty());
+                // Settled: the next hold tells nothing.
+                stand_and_release();
+                assert!(
+                    heating_notices(&holds).is_empty(),
+                    "{:?}",
+                    heating_notices(&holds)
+                );
+            }
+            alive1.store(false, Ordering::SeqCst);
+            back.join().unwrap();
+        }
+        alive2.store(false, Ordering::SeqCst);
+        d2.join().unwrap();
+    }
+}
+
+/// Fifth reading of hold-state: a desktop hold applied when this host
+/// stopped is still known when it starts again (`holds-desktop.json`): it
+/// reads unknown, and a hold applied over it tells the owner at its end,
+/// also when the state folder did not exist yet (MEASURED in the process
+/// run "restart-kill": the file was never written). Control: a hold
+/// released before the stop leaves nothing.
+#[test]
+fn a_restarted_host_still_knows_a_desktop_hold_it_had_applied() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for held_at_stop in [false, true] {
+        let rig = rig_with(|_| {
+            vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+        });
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        // A state folder not made yet (as a host with only desktop holds).
+        config.state = rig.dir.path().join("state").join("holds-state.json");
+        let holds = Holds::start(config);
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("the desktop", || holds.desktop_connected("Heating"));
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        if !held_at_stop {
+            holds.release_standing().unwrap();
+            wait_for("released", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+            });
+        }
+        thread::sleep(Duration::from_millis(600));
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        // The host stops (no release asked) and starts again.
+        drop(holds);
+        thread::sleep(Duration::from_millis(400));
+        let mut config = rig.config();
+        config.desktop_fresh = Duration::from_millis(300);
+        // A state folder not made yet (as a host with only desktop holds).
+        config.state = rig.dir.path().join("state").join("holds-state.json");
+        let holds = Holds::start(config);
+        let unknown = heating_notices(&holds);
+        assert_eq!(unknown.len(), usize::from(held_at_stop), "{unknown:?}");
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+        wait_for("desktop two", || holds.desktop_connected("Heating"));
+        if held_at_stop {
+            // Its notice refuses a capture's hold (nothing is run), and a
+            // refused hold is not one applied over the earlier hold.
+            let plan = Plan {
+                start: 500,
+                end: 501,
+                ..Plan::default()
+            };
+            let mut log = Journal::create(
+                &rig.dir.path().join("j"),
+                &plan,
+                &plan.positions().unwrap(),
+                "plan",
+                json!({}),
+                json!({}),
+            )
+            .unwrap();
+            let _ = holds.begin(None, &mut log).unwrap();
+            holds.end(&mut log).unwrap();
+            thread::sleep(Duration::from_millis(600));
+            assert!(
+                !heating_notices(&holds)
+                    .iter()
+                    .any(|m| m.contains("may now be as that earlier hold left it")),
+                "{:?}",
+                heating_notices(&holds)
+            );
+            holds.dismiss("Heating");
+        }
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held again", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        holds.release_standing().unwrap();
+        wait_for("released again", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+        });
+        thread::sleep(Duration::from_millis(600));
+        let told = heating_notices(&holds)
+            .iter()
+            .any(|m| m.contains("may now be as that earlier hold left it"));
+        assert_eq!(told, held_at_stop, "{:?}", heating_notices(&holds));
+        alive2.store(false, Ordering::SeqCst);
+        d2.join().unwrap();
+    }
+}
+
 /// Review of hold-state (fourth reading): "Release now" through a desktop
 /// reads released only when that desktop's `check` reads the appliance
 /// released after its release program ran; without a check it reads
@@ -2742,4 +3093,61 @@ fn dismissing_a_lost_hold_during_a_capture_keeps_it_the_captures() {
             holds.public()
         );
     }
+}
+
+/// Fifth reading of hold-state: a capture applied over a dismissed hold
+/// (its desktop lost) tells the owner at its end, although the capture's
+/// end takes its holds out of `active` at once (MEASURED on the first form
+/// of this fix, which looked only in `active`: no notice, and the process
+/// run "dismiss-kill" left the appliance held, untold).
+#[test]
+fn a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+    });
+    let mut config = rig.config();
+    config.desktop_fresh = Duration::from_millis(300);
+    let holds = Holds::start(config);
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("the desktop", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    wait_for("unknown", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+    });
+    holds.dismiss("Heating");
+    let alive2 = Arc::new(AtomicBool::new(true));
+    let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+    wait_for("desktop two", || holds.desktop_connected("Heating"));
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert!(heating_notices(&holds).is_empty(), "nothing while it runs");
+    holds.end(&mut log).unwrap();
+    wait_for("the notice", || {
+        heating_notices(&holds)
+            .iter()
+            .any(|m| m.contains("may now be as that earlier hold left it"))
+    });
+    alive2.store(false, Ordering::SeqCst);
+    d2.join().unwrap();
 }

@@ -1,0 +1,159 @@
+"""Fifth reading of hold-state: the rule for holds, as real processes on the demo host.
+
+After every hold on an appliance has ended, by whatever mix of desktops, takeovers, hangs, kills
+and restarts, the appliance is back in the state it had before the first of them applied, or the
+owner is told plainly that it may not be.
+
+The fixture honours tokens here (`<state>.honour-tokens`): `hold` keeps `was=<state it found>` in
+its token and `release` puts back the state its token names; with no token it changes nothing.
+The appliance starts `running`. Desktops A and B are two `hold-desktop-agent` instances on one
+folder; "hang" suspends a process, "kill" terminates it (its watchdog then puts back its hold).
+
+    python -I rule.py --bin <target/debug> --out <scratch> [--only <scenario>...]
+
+Each scenario runs twice: the desktop's hold with a `check` and without one.
+
+Prints one JSON line per scenario; exit 1 if any breaks the rule.
+"""
+import argparse, ctypes, importlib.util, json, os, subprocess, sys, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+spec = importlib.util.spec_from_file_location('c8a', os.path.join(HERE, '..', 'c8a', 'e2e-holds.py'))
+c8a = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(c8a)
+read = c8a.read
+ntdll = ctypes.WinDLL('ntdll')
+k32 = ctypes.WinDLL('kernel32')
+k32.OpenProcess.restype = ctypes.c_void_p
+
+# Words a notice must carry to count as telling the owner the appliance may not be as it was.
+TOLD = ('may now be as that earlier hold left it', 'may not be as it was')
+
+
+def suspend(p, on):
+    h = k32.OpenProcess(0x0800, False, p.pid)
+    (ntdll.NtSuspendProcess if on else ntdll.NtResumeProcess)(ctypes.c_void_p(h))
+    k32.CloseHandle(ctypes.c_void_p(h))
+
+
+def heating(s):
+    return next((a for a in reversed(s['holds']['active']) if a['name'] == 'Heating'), None)
+
+
+def notices(s):
+    return [a['message'] for a in s['holds']['alerts'] if a['name'] == 'Heating']
+
+
+def settled(s):
+    """No hold on Heating is applied or being applied as far as the host knows."""
+    busy = [a for a in s['holds']['active'] if a['name'] == 'Heating' and a['state'] in ('held', 'releasing')]
+    asked = [r for r in s['holds'].get('desktop_requests', []) if r['name'] == 'Heating' and r['action'] == 'hold']
+    return not busy and not asked and s['phase'] != 'capturing'
+
+
+def scenario(bins, out, name, checked):
+    out = os.path.join(out, name + ('' if checked else '-no-check'))
+    h = c8a.Host(bins, os.path.join(out, 'host'),
+                 [dict(name='Heating', route='command', on='desktop', on_fail='continue', max_minutes=30)], 'helper')
+    folder, st = c8a.desktop_folder(bins, out, 'desktop', hold='Heating')
+    if not checked:
+        with open(os.path.join(folder, 'holds.json')) as f:
+            file = json.load(f)
+        for e in file['holds']:
+            e['check'] = []
+        with open(os.path.join(folder, 'holds.json'), 'w') as f:
+            json.dump(file, f)
+    with open(st, 'w') as f:
+        f.write('running')
+    open(st + '.honour-tokens', 'w').close()
+    h.start()
+    a = c8a.start_agent(bins, h, folder)
+    b = None
+    steps = []
+    try:
+        h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
+        if name == 'plain':
+            h.plan_and_start(400)
+            h.until('capture held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
+            steps.append(('capture held through A', read(st)))
+        else:
+            h.command({'op': 'hold_stand', 'names': []})
+            h.until('standing', lambda s: (heating(s) or {}).get('state') == 'held', 60)
+            steps.append(('A applied, standing', read(st)))
+            suspend(a, True)
+            if name.startswith('restart'):
+                time.sleep(2)
+                h.kill(); time.sleep(1); h.start()
+                steps.append(('host restarted while A hung', read(st), notices(h.state())))
+            b = c8a.start_agent(bins, h, folder)
+            h.until('B', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
+            if name.startswith('dismiss') or name == 'release-now':
+                h.until('unknown', lambda s: (heating(s) or {}).get('state') == 'unknown', 60)
+                if name == 'release-now':
+                    h.command({'op': 'hold_release_lost', 'name': 'Heating'})
+                    time.sleep(8)
+                    s = h.state()
+                    steps.append(('Release now through B (no token)', read(st), (heating(s) or {}).get('state'),
+                                  notices(s)))
+                else:
+                    h.command({'op': 'hold_dismiss', 'name': 'Heating'})
+                    steps.append(('dismissed', read(st), (heating(h.state()) or {}).get('state')))
+            h.plan_and_start(400)
+            s = h.until('capture held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
+            steps.append(('capture running', read(st), (heating(s) or {}).get('state'),
+                          'by B' if (heating(s) or {}).get('desktop') not in (None,) else ''))
+            if name.endswith('kill'):
+                suspend(a, False); a.kill(); a.wait()
+                steps.append(('A killed mid-capture', read(st)))
+            else:
+                suspend(a, False)
+                steps.append(('A woke mid-capture', read(st)))
+            time.sleep(20)
+            steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
+        h.command({'op': 'stop'})
+        h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        h.until('every hold ended', settled, 120)
+        time.sleep(60)  # past a woken desktop's release after another's, its confirmation, retries
+        s = h.state()
+        final, told = read(st), [m for m in notices(s) if any(t in m for t in TOLD)]
+        ok = final == 'running' or bool(told)
+        log = [l.split(' ', 1)[1] for l in read(st + '.log').splitlines()]
+        records = sorted(os.listdir(os.path.join(folder, 'holds'))) if os.path.isdir(os.path.join(folder, 'holds')) else []
+        return dict(scenario=name, check=checked, passed=ok, final=final, told=told, notices=notices(s), steps=steps,
+                    fixture_log=log, records_left=records)
+    finally:
+        for p in (a, b):
+            if p is not None:
+                try:
+                    suspend(p, False)
+                except Exception:
+                    pass
+                if p.poll() is None:
+                    p.kill(); p.wait()
+        if h.proc.poll() is None:
+            h.kill()
+        # The agents' watchdog helpers outlive them while records remain.
+        subprocess.run(['powershell', '-NoProfile', '-Command',
+                        "Get-CimInstance Win32_Process -Filter \"Name='hold-desktop-agent.exe'\" | "
+                        f"Where-Object {{ $_.CommandLine -like '*{folder}*' }} | "
+                        "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], capture_output=True)
+
+
+ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill']
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--bin', required=True)
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--only', nargs='*')
+    args = ap.parse_args()
+    failed = False
+    for name in args.only or ALL:
+        for checked in (False, True):
+            try:
+                r = scenario(os.path.abspath(args.bin), os.path.abspath(args.out), name, checked)
+            except Exception as e:
+                r = dict(scenario=name, check=checked, passed=False, error=str(e))
+            failed |= not r['passed']
+            print(json.dumps(r), flush=True)
+    sys.exit(1 if failed else 0)

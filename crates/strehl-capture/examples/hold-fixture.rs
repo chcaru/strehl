@@ -14,7 +14,10 @@
 //! `hold started`, sleeps that long, then holds), `<state>.fail-release`
 //! holding a count (release
 //! exits 4 while it is above zero, counting down; `always` never stops),
-//! `<state>.check-lies` (check always reads released).
+//! `<state>.check-lies` (check always reads released),
+//! `<state>.honour-tokens` (release writes the state named by its token's
+//! `was=`, as a program that puts back what it found; with no token it
+//! changes nothing).
 use std::{
     io::Write,
     path::{Path, PathBuf},
@@ -86,7 +89,16 @@ fn main() {
             }
             let token = args.last().cloned().unwrap_or_default();
             let env = std::env::var("STREHL_HOLD_TOKEN").unwrap_or_default();
-            std::fs::write(&state, "released").unwrap();
+            if beside(&state, ".honour-tokens").exists() {
+                // A "put back what I found" program: the state its hold
+                // found, from the token; with no token, nothing to put back.
+                match token.split_once("was=") {
+                    Some((_, was)) => std::fs::write(&state, was.trim()).unwrap(),
+                    None => log(&state, "release without a token: nothing put back"),
+                }
+            } else {
+                std::fs::write(&state, "released").unwrap();
+            }
             log(&state, &format!("release arg=[{token}] env=[{env}]"));
         }
         "check" => {

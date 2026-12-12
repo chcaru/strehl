@@ -307,7 +307,8 @@ found the same failure when the host had also restarted (fix 9fd29ca44).
 A desktop that wakes releases nothing until it has read the host's state again. It counts as woken when its
 loop stalled for 10 s or more (hung, or the PC slept). If it reaches the host, it acts on what that state shows:
 
-- a hold applied by another desktop is dropped without its release being run;
+- a hold applied by another desktop is dropped without its release being run (superseded by the fifth
+  reading below: the record is kept, and its release runs after that hold has ended);
 - a hold the host still lists as its own (held, releasing or unknown) is kept;
 - a hold no longer listed is released after `unwanted_after` (10 s).
 
@@ -353,3 +354,125 @@ All three read it "Heating: release run, not confirmed".
   - clippy `-D warnings` (both capture feature sets, ui), `cargo fmt --check` and `node --check`: exit 0.
 - **Not run.** The restart case at process level (a hung instance, a second instance and a host restart at
   once); it is covered at agent level only.
+
+## Fifth reading: holds come off in reverse order (2026-12-11)
+
+The fifth reading (review f57e2cab0) found the case that matters for a house:
+
+1. Desktop A applied the hold; it hung.
+2. Desktop B applied the same hold while A's was still on, so B's token recorded `was=held`.
+3. A, seeing the hold taken over, dropped its record, and with it the only token that knew the state from
+   before (`was=running`).
+4. A program that puts back what it found would leave the heater off after Stop, while the host shows it
+   released.
+
+The fixture had ignored tokens, so no test caught it.
+
+### The rule, and its test
+
+After every hold on an appliance has ended, by whatever mix of desktops, takeovers, hangs, kills and
+restarts, one of two things is true. Either the appliance is in the state it had before the first of those
+holds applied, or the owner is told plainly that it may not be.
+
+The test is `hold-state/rule.py`, run as real processes on the demo host:
+
+- The fixture honours tokens (`<state>.honour-tokens`): `release` puts back the `was=` its token names, and
+  with no token it changes nothing.
+- The appliance starts `running`.
+- A and B are two agents on one folder. Hang means process suspend; kill means TerminateProcess, after
+  which A's watchdog puts back its hold.
+- Each scenario runs with the desktop's `check` and without one.
+
+The scenarios:
+
+| Scenario | What happens |
+| --- | --- |
+| plain | One capture through A. |
+| release-now | A stands and hangs; Release now through B (no token); a capture; A wakes; Stop. |
+| dismiss | A stands and hangs; Dismiss; a capture through B; A wakes mid-capture; Stop. |
+| dismiss-kill | As dismiss, but A is killed mid-capture: its watchdog puts back `running` under B's hold. |
+| restart | A stands and hangs; the host restarts; a capture through B; A wakes; Stop. |
+| restart-kill | As restart, but A is killed mid-capture. |
+
+A scenario passes when the appliance reads `running` 60 s after every hold has ended, or a notice for it
+says it "may now be as that earlier hold left it" or "may not be as it was".
+
+### How it is kept
+
+- **Desktop** (`hold-desktop.rs`).
+  - A desktop whose hold the host shows applied by another desktop keeps its record, and runs nothing. This
+    includes another desktop's `hold` still being asked for (the review's smaller point).
+  - It puts its hold back with its own token once that other hold has ended.
+  - A host request to release it meanwhile is answered "failed: another desktop holds it now".
+  - With the host unreachable for 30 s it still releases, the house before the picture.
+  - A release with its own token at a time no other desktop held the hold is remembered. A later
+    confirmation request is answered "released" (in order) rather than "watchdog".
+  - A hold applied while `check` already reads held (another hold on it) keeps no `check` in its record.
+    Its release puts back held, which is right, and is then done rather than failed. Retried, it would put
+    the earlier hold's state back again after that hold's own release.
+- **Host** (`hold.rs`).
+  - It keeps a list of unsettled desktop holds: ones whose own desktop has not reported them put back. A
+    hold is unsettled when its desktop was lost, it was dismissed, or Release now ran without a check.
+  - It asks that desktop, by its id, until it answers.
+  - A hold applied over an unsettled one is remembered by id. When it has ended, the owner gets a notice
+    that the appliance may now be as the earlier hold left it, with Release now and Dismiss.
+  - The notice clears when the earlier desktop reports it put the appliance back in order. If that desktop
+    reports it was put back at a time the host cannot place (its watchdog), the notice is reworded "may not
+    be as it was" and stays. Dismissing a "may not be" notice settles it.
+  - A checked Release now settles the hold.
+  - The applied and unsettled desktop holds are written to `holds-desktop.json` beside the network's order.
+    The folder is made if missing. A restarted host reads them back: they show unknown, and a hold applied
+    over them is treated as above.
+
+### What a hold program must do to be safe
+
+This also goes in `docs/pi-capture.md` § Optional holds, "Writing a hold program that stays safe".
+
+- `release` with a token puts back exactly what the token says `hold` found, and nothing else, so running
+  it twice is harmless.
+- `release` with an empty token puts back the normal setting. It must not do nothing: Strehl cannot tell
+  "nothing to do" from "put back".
+- `hold` writes into its token what it found, even another hold's quiet state.
+- Give it a `check` (0 held, 1 released).
+
+The simplest safe program ignores the token and always restores the normal setting (a fixed restore). No
+order of releases can leave that one quiet. A timed hold in the appliance itself stays the backstop.
+
+### Evidence
+
+- **Failing first (MEASURED).** `rule.py` ran with binaries built from 1784a0fd1 plus the fixture change only.
+  9 of 12 broke the rule: the appliance was left `held` and nobody was told. Those were release-now without
+  a check, and dismiss, dismiss-kill, restart and restart-kill both ways. Plain passed both ways, and so did
+  release-now with a check: there the Release now failed its check, so the capture kept A's own hold.
+- **Unit tests.** Each failed first (MEASURED), against the code before the fix or with the part disabled:
+  - `a_desktop_puts_its_hold_back_after_the_desktop_that_took_it_over`, with and without a restart:
+    "the record that knows the state before was dropped";
+  - `a_hold_over_an_unsettled_one_tells_the_owner_at_its_end`: control, in order and watchdog;
+  - `a_restarted_host_still_knows_a_desktop_hold_it_had_applied`: the folder made, and a control;
+  - `a_hold_applied_over_a_held_appliance_releases_to_held_without_failing`: without it, `failing`,
+    "`check` still reads held after `release`";
+  - `a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end`, against the first form of this fix (it
+    looked for the hold in `active`, which the capture's end empties): no notice.
+- **Process runs found two defects in that first form (MEASURED).**
+  - dismiss-kill gave no notice; this is the test above.
+  - restart-kill gave no notice: `holds-desktop.json` was never written, because the state folder did not
+    exist. `a_restarted_host_still_knows...` now uses a folder not yet made.
+  - A capture whose hold a restart's notice refused got "applied over" wording. Only applied holds count now,
+    and the restart test checks a refused capture.
+- **The rule on the final code (MEASURED).** `rule.py`: 12 of 12 pass, exit 0.
+  - The appliance is back to `running` in 10.
+  - In dismiss-kill, with and without a check, the appliance is left `held` and the notice says it "may now
+    be as that earlier hold left it". A was killed under B's hold, its watchdog put back `running`, and B's
+    release then put back what it found.
+  - In restart-kill the restart's unknown notice refused B's hold, so nothing was stacked.
+- **Neighbours (MEASURED, final binaries).** `plain.py`, `e2e-d3.py` and `reviews/hold-state/fight.py` exit 0.
+  In fight, A's release with `was=running` ran after B's at Stop.
+- **Checks.**
+  - `cargo test --locked -p strehl-capture`: 219 passed, and 219 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1818 passed, 58 ignored.
+  - clippy `-D warnings` on capture (both feature sets) and `cargo fmt --check`: exit 0.
+- **Not covered.**
+  - A desktop's lease reaches its deadline while another desktop's hold is on: its watchdog then puts back
+    out of order. The host tells the owner when that desktop next answers "watchdog", or by the notice that
+    stays.
+  - Two desktops on different PCs with no `check`: the earlier desktop's id is the only link.
