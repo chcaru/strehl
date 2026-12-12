@@ -1,0 +1,6 @@
+B5     A: restored, target sigma 0.66 px     | B: restored, target sigma 0.70 px     | tiles   8 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 8 tiles, 0 near clipping, restored; tiles (4096,2048)f18-19 (3968,1664)f16-17 (38
+B6     A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles   8 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 8 tiles, 0 near clipping, restored; tiles (4096,2048)f18-19 (3968,1664)f16-17 (38
+g      A: restored, target sigma 0.70 px     | B: restored, target sigma 0.70 px     | tiles  13 | A plan == today's in B == B's: True
+       B planning pass: today's plan (windows-first takes it): 13 tiles, 0 near clipping, restored; tiles (4096,2048)f9-8 (4096,2176)f13-14 (396

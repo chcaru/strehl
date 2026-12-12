@@ -1,0 +1,18 @@
+b5-wit-dbg exit 0 master 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce
+b5-win-dbg exit 0 master bb72763cefaa3c8453892e79da4b496da83ac4edee32b22683d04088994333a8
+g-wit-dbg exit 0 master 327e359df2cf4df144bc0c4f9e538f0cdab99f0f7452c7ceda4b2f96eea5f7e3
+g-win-dbg exit 0 master f7daed8783bed93aefee20b43f46dedfa73a26c066266be41ef72a95f131372f
+b5-win-replan exit 0 master 405547183d70546be946ce173fc96e88123f841e309aa74379d73d72bec3437e
+b5-win-fix exit 0 master dd0411d1e0ae3bbcf374bdda20595aec7a31cf9e4b38577f4534ef89daffd852
+g-win-fix exit 0 master 9da51bff38166fa2da17b2688da60083bcd8d8f1e90a9767848628ef63cc170c
+prod-win-fix exit 0 master d8b21fc8c4dce885302a1a724c2535fa1708f95c3bdeb8ac2e00e9957b5df932
+prod-off-gpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+b6-wit-gpu exit 0 master 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4
+b6-win-fix exit 0 master e71466b095fdaf4ef3969b95c1d96d7bd43228e3ee4c4cc61785a7817e778951
+b5-win-fix-cpu exit 0 master dd0411d1e0ae3bbcf374bdda20595aec7a31cf9e4b38577f4534ef89daffd852
+prod-off-cpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+bfly-off-gpu exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b
+bfly-off-cpu exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b
+scarab-off-gpu exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2
+scarab-off-cpu exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2
+binaries: strehl-gw2.exe 5ea3b113cfc2c5d6 (queue 7: debug arms, before the preview fix), strehl-gw3.exe f7ad3ababda211f3 (queue 8: the fix), gw-ca-probe.exe 59d361d6ac2d5583

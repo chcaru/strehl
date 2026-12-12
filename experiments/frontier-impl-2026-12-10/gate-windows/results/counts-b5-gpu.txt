@@ -1,0 +1,27 @@
+b5-gpu groups 32 witness {'assembled': 4, 'rebuilt': 18, 'one shot': 10} windows {'assembled': 25, 'rebuilt': 7, 'one shot': 0} placed 31
+  transitions {'one shot -> rebuilt': 1, 'one shot -> assembled': 9, 'rebuilt -> assembled': 12, 'assembled -> assembled': 4, 'rebuilt -> rebuilt': 6}
+  refusals witness {'witness tiles disagree locally by': 1, 'offsets': 8, 'offsets unmeasurable': 16, 'witness pairs misregistered by': 3}
+  refusals windows {'offsets': 5, 'witness tiles disagree locally by': 2}
+  k 1.370 +- 0.017 (14 values); residual both {'n': 4, 'median': 0.013815171825369532, 'p90': 0.015051975921628005, 'max': 0.01520628480347783}; changed->assembled {'n': 21, 'median': 0.014502662620493689, 'p90': 0.02411506317123538, 'max': 0.03149829765313095}
+  plane 1 frame 0: one shot (witness tiles disagree locally by 0.70 px at p99 (limit 0.51) -> rebuilt (offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA) residual None pairdiff None sigma 0.0022 spread 0.008 local None
+  plane 2 frame 1: one shot (offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CF) -> assembled () residual 0.019 pairdiff 0.447 sigma 0.0037 spread 0.016 local 0.349
+  plane 3 frame 2: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.015 pairdiff 0.21 sigma 0.0056 spread 0.015 local 0.204
+  plane 4 frame 3: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.003 pairdiff 0.293 sigma 0.003 spread 0.012 local 0.22
+  plane 5 frame 4: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.011 pairdiff 0.177 sigma 0.0043 spread 0.013 local 0.211
+  plane 6 frame 5: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.011 pairdiff 0.105 sigma 0.0041 spread 0.01 local 0.186
+  plane 8 frame 7: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.009 pairdiff 0.265 sigma 0.0022 spread 0.012 local 0.219
+  plane 9 frame 8: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.017 pairdiff 0.34 sigma 0.0021 spread 0.008 local 0.262
+  plane 10 frame 9: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.013 pairdiff 0.146 sigma 0.0028 spread 0.011 local 0.186
+  plane 11 frame 10: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.019 pairdiff 0.28 sigma 0.0019 spread 0.007 local 0.225
+  plane 12 frame 11: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.008 pairdiff 0.199 sigma 0.0034 spread 0.014 local 0.245
+  plane 13 frame 12: rebuilt (offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA p) -> assembled () residual 0.024 pairdiff 0.516 sigma 0.0058 spread 0.019 local 0.378
+  plane 15 frame 14: rebuilt (offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA ) -> assembled () residual 0.021 pairdiff 0.423 sigma 0.0035 spread 0.006 local 0.306
+  plane 17 frame 16: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.03 pairdiff 0.398 sigma 0.0059 spread 0.024 local 0.356
+  plane 19 frame 18: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.015 pairdiff 0.219 sigma 0.0018 spread 0.007 local 0.212
+  plane 20 frame 19: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.011 pairdiff 0.162 sigma 0.0034 spread 0.011 local 0.191
+  plane 23 frame 22: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.008 pairdiff 0.429 sigma 0.0034 spread 0.015 local 0.359
+  plane 24 frame 23: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.031 pairdiff 0.563 sigma 0.0067 spread 0.012 local 0.421
+  plane 25 frame 24: rebuilt (witness pairs misregistered by 0.203 photosite after residua) -> assembled () residual 0.017 pairdiff 0.469 sigma 0.0028 spread 0.008 local 0.38
+  plane 26 frame 25: one shot (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.005 pairdiff 0.175 sigma 0.0038 spread 0.011 local 0.204
+  plane 27 frame 26: rebuilt (offsets unmeasurable (too little scene structure)) -> assembled () residual 0.024 pairdiff 0.558 sigma 0.0036 spread 0.009 local 0.447
+  plane 28 frame 27: rebuilt (offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA ) -> assembled () residual 0.006 pairdiff 0.38 sigma 0.0039 spread 0.015 local 0.309
