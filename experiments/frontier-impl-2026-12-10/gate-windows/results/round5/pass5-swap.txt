@@ -1,0 +1,17 @@
+first exe   b746ceda8afc729829bae9c58ab52875984644cbbf92c1f607d1efac2a84e31d strehl-p.exe
+second exe  4af4756766616aacc52fc868994c1351d1850955e4f0191bd1c6fd38844ec041 strehl-m.exe
+first render  exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 (swapped at 1.5 s)
+cache windows records carry build(s): ['b746ceda8afc729829bae9c58ab52875984644cbbf92c1f607d1efac2a84e31d']
+second render exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+--- first render, cache lines:
+    CA refinement   : PREVIEW pass over every 5th of 168 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+    CA refinement   : the preview measured on its full-resolution colour (Band, STREHL_CA_PREVIEW_MEASURE)
+    group journal   : 0 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\gate-windows\swap\parent\cache\groups\stack-1797014497191-1156-6c6f2864baca03fe.jsonl); 12 m
+    CA refinement   : measured red t (+0.065, -0.224) px, scale +34.0 ppm (121 of 121 tiles, rms 1.105 px)
+    group journal   : 0 measurements reused, 44 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\gate-windows\swap\parent\cache\groups\stack-1797014497191-1156-6c6f2864baca03fe.jsonl); 40 m
+--- second render, cache lines:
+    CA refinement   : PREVIEW pass over every 5th of 168 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+    CA refinement   : the preview measured on its full-resolution colour (Band, STREHL_CA_PREVIEW_MEASURE)
+    group journal   : 12 measurements reused, 4 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\gate-windows\swap\parent\cache\groups\stack-1797014497191-1156-6c6f2864baca03fe.jsonl)
+    CA refinement   : measured red t (+0.065, -0.224) px, scale +34.0 ppm (121 of 121 tiles, rms 1.105 px)
+    group journal   : 28 measurements reused, 16 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\gate-windows\swap\parent\cache\groups\stack-1797014497191-1156-6c6f2864baca03fe.jsonl)

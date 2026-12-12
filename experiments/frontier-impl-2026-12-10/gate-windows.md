@@ -1533,7 +1533,23 @@ identity was hashed at the first cache access, not at the start.
     - the engine opens its binary at start (fails without the call: exit 101, VERIFIED);
     - `a_handle_opened_before_a_swap_hashes_the_file_it_opened`: rename and replace a file; the handle reads the first
       content and a path read the new.
-  - The reviewer's end-to-end case, run on this commit's build, is recorded with the flip (section 3).
+  - **The reviewer's case end to end** (VERIFIED, `scripts/swap.py`, `results/round5/pass5-swap.txt`):
+    - Setup: build `39273e8e5105` (`b746ceda...`) rendered case g under windows-first into a fresh cache. 1.5 s in,
+      the running file was renamed away and the merge build `ead6b5f953e6` (`4af47567...`) was copied to its path.
+    - The cache's windows records carry `b746ceda...`, the code that ran, not the build copied in. Before the fix they
+      carried the copied build's hash.
+    - The copied build, rendered next on that cache, did not take the first's caches. It ran the preview again
+      ("PREVIEW pass", no "KEPT") and measured the windows again. It reused only the witness records, which are not
+      build-keyed.
+    - Both masters are `433ac528`.
+    - The two builds make the same picture, so this run shows the keys, not a picture change.
+    - The lint commit after it (2d96e68da) changes no code that runs.
+
+**Lint (2d96e68da).** Clippy found one problem in 25ad59334: `run_from`'s `# Safety` doc had come apart from the
+function, because `build_identity_pinned` was inserted between them. The commit fixes that, and the lane's other own
+clippy and rustfmt findings (type names, `as_chunks`, hand-formatted hunks). What `clippy -D warnings` and
+`fmt --check` still report on `strehl-cli` belongs to other work; I checked it with `git blame` line by line.
+`strehl-gpu` is clean.
 
 ### 2. Candidate 3 merged (ead6b5f95: `impl/integration` at 91344ff1d)
 
