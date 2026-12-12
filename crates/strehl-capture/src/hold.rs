@@ -1289,6 +1289,33 @@ const NOT_ENGAGED: &str = "the host had not powered or connected the camera";
 /// record only when its host was answerable for the camera (it had powered
 /// or connected it and not powered it off) and otherwise removes it (the
 /// root's ruling, second review). The watchdog's passes undo it either way.
+/// Ninth reading of hold-state: held while a hold is put on in this records
+/// folder (its record written and `hold` run) and while a sweep undoes a
+/// record in it, so an older record never comes off around a newer hold
+/// being put on over it. Not a `.lock` file: the sweep removes stale ones.
+pub(crate) fn apply_mutex(dir: &Path) -> Option<File> {
+    let f = OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(dir.join("apply.mutex"))
+        .ok()?;
+    f.lock().ok()?;
+    Some(f)
+}
+/// A record of `name` newer than `at` is on disk in `dir` (read now).
+fn newer_on_disk(dir: &Path, name: &str, at: u64, this: &Path) -> bool {
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .any(|e| {
+            let q = e.path();
+            q != this
+                && q.extension().is_some_and(|x| x == "json")
+                && read_record(&q).is_ok_and(|r| r.name == name && r.created_unix_ms > at)
+        })
+}
 fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Swept> {
     let mut done = Vec::new();
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -1374,7 +1401,14 @@ fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Sw
             });
             continue;
         }
+        // Ninth reading: no newer hold of this name is being put on while
+        // this one comes off, and none went on since the listing.
+        let apply = apply_mutex(dir);
+        if newer_on_disk(dir, &record.name, record.created_unix_ms, path) {
+            continue;
+        }
         let result = undo_with(&record, switch);
+        drop(apply);
         if result.is_ok() {
             let _ = std::fs::remove_file(path);
             if owner_gone {

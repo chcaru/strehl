@@ -3606,3 +3606,173 @@ fn an_idle_restore_never_releases_a_hold_this_desktop_has_on() {
     agent.handle("Fan", "restore", 30);
     assert_eq!(std::fs::read_to_string(&st).unwrap(), "running");
 }
+
+/// Ninth reading of hold-state: the no-token restore after a stacked hold
+/// is skipped while the next hold of that name is on; it is not lost: that
+/// hold, put on over the same unsettled one, runs it when it ends, and the
+/// hold is then settled (nothing left held after the last capture).
+#[test]
+fn a_skipped_idle_restore_runs_when_the_next_hold_ends() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":30})]
+    });
+    let mut config = rig.config();
+    config.desktop_fresh = Duration::from_millis(300);
+    let holds = Holds::start(config);
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    wait_for("unknown", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "unknown")
+    });
+    holds.dismiss("Heating");
+    let alive2 = Arc::new(AtomicBool::new(true));
+    let d2 = fake_desktop_restoring(&holds, "desktop-two", "Heating", alive2.clone(), "released");
+    wait_for("desktop two", || holds.desktop_connected("Heating"));
+    // The first hold over it ends and the next goes on before the host's
+    // next tick: the restore is skipped.
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held over", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    holds.release_standing().unwrap();
+    wait_for("released", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+    });
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held again", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    thread::sleep(Duration::from_millis(600));
+    assert!(
+        !holds.inner.lock().unwrap().unsettled.is_empty(),
+        "settled while the next hold was on"
+    );
+    // The last hold ends: the restore runs, and the hold is settled.
+    holds.release_standing().unwrap();
+    wait_for("settled", || {
+        holds.inner.lock().unwrap().unsettled.is_empty() && heating_notices(&holds).is_empty()
+    });
+    alive2.store(false, Ordering::SeqCst);
+    d2.join().unwrap();
+}
+
+/// Ninth reading of hold-state: a sweep does not undo an older record of a
+/// hold while a newer one of it is being put on in the same folder (the
+/// apply mutex), and checks for a newer record when it undoes, not only at
+/// its listing.
+#[test]
+fn a_sweep_waits_for_a_hold_being_put_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let records = dir.path().join("records");
+    std::fs::create_dir_all(&records).unwrap();
+    let st = dir.path().join("heating");
+    std::fs::write(&st, "running").unwrap();
+    std::fs::write(dir.path().join("heating.honour-tokens"), "").unwrap();
+    let fx = fixture();
+    let command = || Undo::Command {
+        release: vec![fx.clone(), "release".into(), st.to_string_lossy().into()],
+        check: vec![],
+        timeout_s: 10,
+    };
+    let hold = |lease: &mut Lease| {
+        assert!(
+            lease
+                .run_hold(
+                    &[fx.clone(), "hold".into(), st.to_string_lossy().into()],
+                    Duration::from_secs(10),
+                )
+                .ok()
+        );
+    };
+    let mut first =
+        Lease::create(&records, "Heating", command(), Duration::from_secs(3600)).unwrap();
+    hold(&mut first);
+    drop(first);
+    // A newer hold is being put on: the apply mutex is held meanwhile.
+    let apply = apply_mutex(&records).unwrap();
+    let sweeper = {
+        let records = records.clone();
+        thread::spawn(move || sweep(&records))
+    };
+    thread::sleep(Duration::from_millis(300));
+    assert!(
+        !sweeper.is_finished(),
+        "the sweep waits for the hold being put on"
+    );
+    thread::sleep(Duration::from_millis(20));
+    let mut second =
+        Lease::create(&records, "Heating", command(), Duration::from_secs(3600)).unwrap();
+    hold(&mut second);
+    drop(apply);
+    let swept = sweeper.join().unwrap();
+    assert!(swept.iter().all(|s| s.name != "Heating"), "{swept:?}");
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
+    // In order: the second comes off, then the first.
+    undo(&second.record).unwrap();
+    second.remove();
+    assert!(
+        sweep(&records)
+            .iter()
+            .any(|s| s.name == "Heating" && s.released)
+    );
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "running");
+}
+
+/// Ninth reading of hold-state, the review's open race: the helper's sweep
+/// and a desktop's sweep after its own release take the same record at
+/// once. The record's lock and the apply mutex let one of them put it
+/// back, once; the appliance ends as the first hold found it.
+#[test]
+fn two_sweeps_at_once_put_a_hold_back_once() {
+    for _ in 0..5 {
+        let dir = tempfile::tempdir().unwrap();
+        let records = dir.path().join("records");
+        std::fs::create_dir_all(&records).unwrap();
+        let st = dir.path().join("heating");
+        std::fs::write(&st, "running").unwrap();
+        std::fs::write(dir.path().join("heating.honour-tokens"), "").unwrap();
+        let fx = fixture();
+        let mut first = Lease::create(
+            &records,
+            "Heating",
+            Undo::Command {
+                release: vec![fx.clone(), "release".into(), st.to_string_lossy().into()],
+                check: vec![],
+                timeout_s: 10,
+            },
+            Duration::from_secs(3600),
+        )
+        .unwrap();
+        assert!(
+            first
+                .run_hold(
+                    &[fx.clone(), "hold".into(), st.to_string_lossy().into()],
+                    Duration::from_secs(10)
+                )
+                .ok()
+        );
+        drop(first);
+        let sweeps: Vec<_> = (0..2)
+            .map(|_| {
+                let records = records.clone();
+                thread::spawn(move || sweep(&records))
+            })
+            .collect();
+        let released: usize = sweeps
+            .into_iter()
+            .map(|t| t.join().unwrap().iter().filter(|s| s.released).count())
+            .sum();
+        assert_eq!(released, 1);
+        assert_eq!(std::fs::read_to_string(&st).unwrap(), "running");
+        let log = std::fs::read_to_string(dir.path().join("heating.log")).unwrap();
+        assert_eq!(log.matches("release arg=").count(), 1, "{log}");
+    }
+}
