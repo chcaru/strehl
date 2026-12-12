@@ -2561,6 +2561,8 @@ fn fake_desktop_restoring(
                     let (outcome, detail) = if r["action"] == "hold" {
                         holding = true;
                         ("held", None)
+                    } else if r["action"] == "confirm" {
+                        (if holding { "held" } else { "released" }, None)
                     } else if r["action"] == "restore" || r["action"] == "restore_idle" {
                         // Runs its release program whatever it holds.
                         holding = false;
@@ -3847,4 +3849,161 @@ fn a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on() {
         alive2.store(false, Ordering::SeqCst);
         d2.join().unwrap();
     }
+}
+
+/// Tenth reading of hold-state (MEASURED by the review on 4599ecd6e): a
+/// stand, or a capture's start, 0, 1 or 3 s after a standing hold's desktop
+/// died (before the host's 15 s notices it) was taken as held already: the
+/// stand ran nothing, the capture adopted the dead hold and shot unheld,
+/// unmarked. A standing hold is now confirmed by its holder first; with no
+/// answer in time it is lost and the hold goes on through a desktop there.
+#[test]
+fn a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for how in ["stand", "capture"] {
+        for after_s in [0u64, 1, 3] {
+            let rig = rig_with(|_| {
+                vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"})]
+            });
+            // The host's own time to notice a silent desktop (15 s).
+            let holds = Holds::start(rig.config());
+            let alive = Arc::new(AtomicBool::new(true));
+            let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+            wait_for("desktop one", || holds.desktop_connected("Heating"));
+            holds.stand(&["Heating".into()]).unwrap();
+            wait_for("held", || {
+                standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            });
+            let alive2 = Arc::new(AtomicBool::new(true));
+            let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+            thread::sleep(Duration::from_millis(300));
+            // Desktop one dies.
+            alive.store(false, Ordering::SeqCst);
+            d1.join().unwrap();
+            thread::sleep(Duration::from_secs(after_s));
+            let on_by_two = || {
+                holds.public()["active"].as_array().unwrap().iter().any(|a| {
+                    a["name"] == "Heating" && a["state"] == "held" && a["desktop"] == "desktop-two"
+                })
+            };
+            if how == "stand" {
+                holds.stand(&["Heating".into()]).unwrap();
+                wait_for("put on by desktop two", on_by_two);
+                holds.release_standing().unwrap();
+            } else {
+                let plan = Plan {
+                    start: 500,
+                    end: 501,
+                    ..Plan::default()
+                };
+                let mut log = Journal::create(
+                    &rig.dir.path().join("j"),
+                    &plan,
+                    &plan.positions().unwrap(),
+                    "plan",
+                    json!({}),
+                    json!({}),
+                )
+                .unwrap();
+                let begun = holds.begin(None, &mut log).unwrap();
+                assert!(begun.refused.is_none(), "{after_s} s: {begun:?}");
+                assert!(on_by_two(), "{after_s} s: {}", holds.public()["active"]);
+                let text = journal_text(&log);
+                assert!(!text.contains("\"adopted\":true"), "{after_s} s: {text}");
+                holds.end(&mut log).unwrap();
+            }
+            alive2.store(false, Ordering::SeqCst);
+            d2.join().unwrap();
+        }
+    }
+}
+
+/// Tenth reading: a standing hold its living holder confirms is taken over
+/// (not applied twice), and the confirmation costs about one read of the
+/// host's state.
+#[test]
+fn a_confirmed_standing_hold_is_taken_over_quickly() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"})]
+    });
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let t = Instant::now();
+    let begun = holds.begin(None, &mut log).unwrap();
+    let took = t.elapsed();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert!(journal_text(&log).contains("\"adopted\":true"));
+    assert!(took < Duration::from_secs(1), "{took:?}");
+    holds.end(&mut log).unwrap();
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+}
+
+/// Tenth reading: a capture's desktop hold whose desktop goes silent is
+/// marked from the first shot after that desktop's last contact, not from
+/// when the host noticed (its `desktop_fresh` later): the shots between are
+/// not called held.
+#[test]
+fn a_silent_holder_marks_the_stack_from_its_last_contact() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| vec![json!({"name":"Heating","route":"command","on":"desktop"})]);
+    let mut config = rig.config();
+    config.desktop_fresh = Duration::from_millis(1000);
+    let holds = Holds::start(config);
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    let plan = Plan {
+        start: 500,
+        end: 520,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    for plane in 1..=12 {
+        if plane == 4 {
+            alive.store(false, Ordering::SeqCst);
+        }
+        thread::sleep(Duration::from_millis(250));
+        holds.journal_marks(plane, &mut log).unwrap();
+    }
+    d1.join().unwrap();
+    let text = journal_text(&log);
+    let line = text
+        .lines()
+        .find(|l| l.contains("hold_marked"))
+        .unwrap_or_else(|| panic!("no mark: {text}"));
+    let v: Value = serde_json::from_str(line).unwrap();
+    let from = v["data"]["from_plane"].as_u64().unwrap();
+    assert!(from <= 4, "marked only from plane {from}: {line}");
+    holds.end(&mut log).unwrap();
 }
