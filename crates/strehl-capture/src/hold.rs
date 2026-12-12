@@ -2126,7 +2126,12 @@ impl Inner {
         self.active
             .iter()
             .any(|a| a.entry.name == name && (a.phase == Phase::Failing || a.retrying))
-            || self.alerts.iter().any(|a| a.name == name)
+            // Rig night 3 (MEASURED): a notice that the state is unknown (a
+            // desktop lost, a restart, a hold applied over one) is not a
+            // release that failed. It blocked the next hold as "its earlier
+            // release has not succeeded yet", which Retry could not clear.
+            // A hold applied over it is told at its end instead.
+            || self.alerts.iter().any(|a| a.name == name && !a.unknown)
     }
 }
 /// The capture host's holds: settings, the sequence's steps, release with
@@ -2849,6 +2854,15 @@ impl Holds {
                 match r.outcome.as_str() {
                     "released" | "unknown" if r.detail.as_deref() == Some("watchdog") => {
                         Ok(Freed::Watchdog)
+                    }
+                    "released" if r.detail.as_deref() == Some("checked") => {
+                        // Its `check` read the appliance released after the
+                        // release: nothing is held, whatever an earlier
+                        // desktop left (rig night 3: such a stack left the
+                        // earlier lost hold unsettled, and a restart then
+                        // showed it unknown).
+                        self.settle(&entry.name);
+                        Ok(Freed::Here)
                     }
                     "released" | "unknown" => Ok(Freed::Here),
                     _ => Err(r
@@ -3685,7 +3699,13 @@ impl Holds {
             inner.active.push(Active {
                 id,
                 cap_at: Instant::now() + cap,
-                cap_unix_ms: held_at + cap.as_millis() as u64,
+                // Rig night 3: a hold refused before anything ran has no cap
+                // to show ("until 04:01" read as a hold still on).
+                cap_unix_ms: if applied {
+                    held_at + cap.as_millis() as u64
+                } else {
+                    0
+                },
                 entry: entry.clone(),
                 lease,
                 phase: if failed && !applied {
@@ -3729,7 +3749,15 @@ impl Holds {
             });
         }
         // Released standing holds leave the list once released; failing
-        // ones stay for their retries and alerts.
+        // ones stay for their retries and alerts. One refused before
+        // anything ran leaves now (rig night 3: it stayed listed to its cap).
+        self.inner.lock().unwrap().active.retain(|a| {
+            !(a.standing
+                && a.phase == Phase::Released
+                && a.outcome == "failed"
+                && a.lease.is_none()
+                && a.desktop.is_none())
+        });
         Ok(())
     }
 
@@ -4275,7 +4303,8 @@ impl Holds {
                 // With a detail ("watchdog") or "unknown": put back at a
                 // time it cannot place. "failed" (another desktop holds it
                 // now): asked again.
-                let in_order = r.outcome == "released" && r.detail.is_none();
+                let in_order = r.outcome == "released"
+                    && matches!(r.detail.as_deref(), None | Some("checked"));
                 if !in_order && !matches!(r.outcome.as_str(), "released" | "unknown") {
                     return;
                 }
@@ -4308,6 +4337,15 @@ impl Holds {
                 }
             });
         }
+    }
+    /// The appliance of `name` is known released (a check read it): no
+    /// earlier hold of it is unsettled, and no notice says its state is
+    /// unknown.
+    fn settle(&self, name: &str) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.unsettled.retain(|u| u.name != name);
+        inner.alerts.retain(|al| !(al.unknown && al.name == name));
+        inner.over.retain(|(_, e)| e.name != name);
     }
     /// Fifth reading of hold-state: fills in the hold an unsettled record
     /// (or its notice) is for, tells the owner when a hold applied over an
@@ -4600,7 +4638,7 @@ impl Holds {
                     .map(|(h, _)| h)
                     .collect();
             for h in &taken {
-                if inner.alerts.iter().any(|a| a.name == h.name) {
+                if inner.release_pending(&h.name) {
                     return refuse(
                         &h.name,
                         "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry",

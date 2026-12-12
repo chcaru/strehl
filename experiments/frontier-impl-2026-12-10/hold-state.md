@@ -476,3 +476,68 @@ order of releases can leave that one quiet. A timed hold in the appliance itself
     out of order. The host tells the owner when that desktop next answers "watchdog", or by the notice that
     stays.
   - Two desktops on different PCs with no `check`: the earlier desktop's id is the only link.
+
+## Rig night 3: a standing hold refused after a lost desktop and a restart (2026-12-12)
+
+What the rig saw on `impl/integration` 64f78fd68 (lane rig-night3's record):
+
+1. A stack's desktop hold, and the desktop closed mid-stack. The closing desktop put the heater back itself.
+2. The lost-desktop notice was dismissed, and one ordinary stack passed.
+3. Later the next step's standing Heating hold was refused at once, "its earlier release has not succeeded yet".
+4. Its program never ran. Retry answered "no failed release", and the refused record stayed listed to its cap.
+
+### Cause (MEASURED at unit level and as processes)
+
+- The lost desktop's hold stayed unsettled (fifth reading) after the Dismiss.
+- The ordinary stack's hold was applied over it. At its end that hold raised a notice that the appliance "may
+  now be as that earlier hold left it", and `holds-desktop.json` kept the unsettled hold.
+- A host restart then showed it again as "this host restarted while a desktop held it".
+- Every notice for a hold made `release_pending` true, and `Holds::admit_start` used the same test. So a notice
+  that the state is unknown refused the next hold with the words for a failed release.
+- Retry only runs failed releases, and there was none. Dismiss did clear the notice, but the refused standing
+  record (never applied) stayed listed with a cap.
+- The ordinary stack passed because the Dismiss had just cleared the lost-desktop notice.
+- With a `check`, nothing was settled either: the host could not tell that the ordinary stack's release had been
+  read back released.
+
+### Fix
+
+- Only a release that truly has not succeeded refuses a hold: a failing release, or a failed-release alert,
+  which Retry runs.
+- A notice that the state is unknown does not refuse. A hold applied over it is told at its end, as before.
+- A desktop's release whose `check` read the appliance back answers `released`, `checked`. The host then
+  settles the name: no unsettled hold, no unknown-state notice.
+- A standing hold refused before anything ran shows no cap, and release-standing clears it.
+
+### `admit_start` and the cap
+
+- `admit_start` (lane capture-fixes) refused on the same test, so a start with "do not start if it fails" was
+  refused. It now uses `release_pending`.
+- At the cap, nothing is run: the refused record was never applied, and only applied holds are capped. The
+  appliance stays as the hold program last left it. The record stays listed until the next capture's start
+  drops it, or until release-standing now.
+
+### The owner's way out on 64f78fd68 (MEASURED at unit level on that code)
+
+1. Dismiss the Heating notice on the phone or the desktop, after checking the thermostat is at its normal
+   setting. The next start applies the hold.
+2. When that stack ends it raises "may now be as that earlier hold left it". Dismiss that once more.
+3. After that the hold applies normally. The refused line in the hold list is harmless and goes at the next
+   start.
+
+### Evidence (MEASURED)
+
+- `rule.py` night3, as processes: a stack through A, A killed mid-stack, Dismiss from B, an ordinary stack
+  through B, a host restart, then a standing hold.
+  - On 64f78fd68, with and without a check, it was refused: "its earlier release has not succeeded yet".
+  - On the fix both pass. The standing hold applied and the appliance came back `running`.
+  - With a check nothing is left to show. Without one, it ends with the notice that the appliance may not be
+    as it was.
+- Unit tests, each failing first on 64f78fd68:
+  - `a_hold_after_a_lost_desktop_and_a_restart_is_applied_not_refused`, with and without `checked`: the
+    capture was refused;
+  - `a_refused_standing_hold_is_cleared_and_a_failed_release_still_refuses`: the refused record showed a cap.
+- `a_restarted_host_still_knows...` now checks the refused-hold guard with no desktop connected; it fails
+  with the guard removed.
+- `cargo test --locked -p strehl-capture`: 236 passed, and 236 with `--no-default-features`. clippy
+  `-D warnings` on both and `cargo fmt --check`: exit 0.

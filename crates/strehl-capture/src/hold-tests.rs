@@ -3044,12 +3044,11 @@ fn a_restarted_host_still_knows_a_desktop_hold_it_had_applied() {
         let holds = Holds::start(config);
         let unknown = heating_notices(&holds);
         assert_eq!(unknown.len(), usize::from(held_at_stop), "{unknown:?}");
-        let alive2 = Arc::new(AtomicBool::new(true));
-        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
-        wait_for("desktop two", || holds.desktop_connected("Heating"));
         if held_at_stop {
-            // Its notice refuses a capture's hold (nothing is run), and a
-            // refused hold is not one applied over the earlier hold.
+            // A capture's hold refused before anything ran (no desktop that
+            // runs it is connected yet) is not one applied over the earlier
+            // hold (MEASURED in the process run "restart-kill": a refused
+            // hold was told it had been applied over it).
             let plan = Plan {
                 start: 500,
                 end: 501,
@@ -3076,6 +3075,9 @@ fn a_restarted_host_still_knows_a_desktop_hold_it_had_applied() {
             );
             holds.dismiss("Heating");
         }
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
+        wait_for("desktop two", || holds.desktop_connected("Heating"));
         holds.stand(&["Heating".into()]).unwrap();
         wait_for("held again", || {
             standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
@@ -3269,4 +3271,159 @@ fn a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end() {
     });
     alive2.store(false, Ordering::SeqCst);
     d2.join().unwrap();
+}
+
+/// Rig night 3 (MEASURED on 64f78fd68): a capture's desktop hold whose
+/// desktop was closed mid-stack, its notice dismissed, one ordinary stack,
+/// the host restarted; then a standing hold was refused at once, "its
+/// earlier release has not succeeded yet", which Retry ("no failed
+/// release") and release-standing could not clear. A notice that the state
+/// is unknown is not a failed release: the hold now applies (and a hold over
+/// an unsettled one is told at its end). With a `check` on the desktop, the
+/// ordinary stack's release read back released settles the earlier hold:
+/// nothing is left to show after the restart.
+#[test]
+fn a_hold_after_a_lost_desktop_and_a_restart_is_applied_not_refused() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    for detail in [None, Some("checked")] {
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+            ]
+        });
+        let cfg = || {
+            let mut c = rig.config();
+            c.desktop_fresh = Duration::from_millis(300);
+            c.state = rig.dir.path().join("state").join("holds-state.json");
+            c
+        };
+        let journal = |n: &str| {
+            let plan = Plan {
+                start: 500,
+                end: 501,
+                ..Plan::default()
+            };
+            Journal::create(
+                &rig.dir.path().join(n),
+                &plan,
+                &plan.positions().unwrap(),
+                "plan",
+                json!({}),
+                json!({}),
+            )
+            .unwrap()
+        };
+        let holds = Holds::start(cfg());
+        // A stack through desktop one, closed mid-stack.
+        let alive = Arc::new(AtomicBool::new(true));
+        let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+        wait_for("desktop one", || holds.desktop_connected("Heating"));
+        let mut log = journal("j4");
+        assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+        alive.store(false, Ordering::SeqCst);
+        d1.join().unwrap();
+        thread::sleep(Duration::from_millis(800));
+        holds.end(&mut log).unwrap();
+        wait_for("unknown", || !heating_notices(&holds).is_empty());
+        // The desktop started again (another id); the notice dismissed; one
+        // ordinary stack.
+        let alive2 = Arc::new(AtomicBool::new(true));
+        let d2 = answering_desktop(&holds, "desktop-two", detail, alive2.clone());
+        wait_for("desktop two", || holds.desktop_connected("Heating"));
+        holds.dismiss("Heating");
+        let mut log = journal("j5");
+        assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+        holds.end(&mut log).unwrap();
+        thread::sleep(Duration::from_millis(600));
+        if detail.is_some() {
+            assert!(
+                heating_notices(&holds).is_empty(),
+                "{:?}",
+                heating_notices(&holds)
+            );
+        }
+        alive2.store(false, Ordering::SeqCst);
+        d2.join().unwrap();
+        // The host restarts.
+        drop(holds);
+        thread::sleep(Duration::from_millis(400));
+        let holds = Holds::start(cfg());
+        if detail.is_some() {
+            assert!(
+                heating_notices(&holds).is_empty(),
+                "{:?}",
+                heating_notices(&holds)
+            );
+        }
+        let alive3 = Arc::new(AtomicBool::new(true));
+        let d3 = answering_desktop(&holds, "desktop-three", detail, alive3.clone());
+        wait_for("desktop three", || holds.desktop_connected("Heating"));
+        // The next step's standing hold, and a capture's admission.
+        assert_eq!(holds.admit_start(None, false), None);
+        holds.stand(&["Heating".into()]).unwrap();
+        wait_for("held", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+        });
+        let a = standing(&holds, "Heating").unwrap();
+        assert_eq!(a["outcome"], "held", "{detail:?}: {a}");
+        holds.release_standing().unwrap();
+        wait_for("released", || {
+            standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+        });
+        alive3.store(false, Ordering::SeqCst);
+        d3.join().unwrap();
+    }
+}
+
+/// Rig night 3: a standing hold refused before anything ran shows no cap,
+/// and release-standing clears it (it stayed listed "until 04:01"). A
+/// release that truly failed still refuses the next hold, and Retry runs
+/// it.
+#[test]
+fn a_refused_standing_hold_is_cleared_and_a_failed_release_still_refuses() {
+    let rig = rig_with(|d| vec![command_entry("Heating", &d.join("heating"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    std::fs::write(rig.state("heating.fail-release"), "always").unwrap();
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    holds.release_standing().unwrap();
+    wait_for("its release failed", || {
+        !holds.public()["alerts"].as_array().unwrap().is_empty()
+    });
+    // A true failure refuses the next hold, without running anything.
+    holds.stand(&["Heating".into()]).unwrap();
+    thread::sleep(Duration::from_millis(400));
+    let refused = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["standing"] == true && a["outcome"] == "failed")
+        .cloned()
+        .unwrap();
+    assert_eq!(refused["until_unix_ms"], Value::Null, "{refused}");
+    // Retry runs the release; then the refused record is cleared.
+    std::fs::remove_file(rig.state("heating.fail-release")).unwrap();
+    holds.retry("Heating").unwrap();
+    wait_for("the alert cleared", || {
+        holds.public()["alerts"].as_array().unwrap().is_empty()
+    });
+    assert_eq!(rig.read("heating"), "released");
+    holds.release_standing().unwrap();
+    assert!(
+        !holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["outcome"] == "failed"),
+        "{}",
+        holds.public()["active"]
+    );
+    // And the hold applies again.
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held again", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    holds.release_standing().unwrap();
 }

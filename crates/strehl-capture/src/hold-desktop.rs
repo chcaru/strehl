@@ -681,11 +681,15 @@ fn handle(
                 h.lease.remove();
                 return ("released".into(), Some("watchdog".into()));
             }
+            // Rig night 3: "checked" when its `check` read the appliance
+            // released after the release (the host then knows it is back).
+            let checked =
+                matches!(&h.lease.record.undo, Undo::Command { check, .. } if !check.is_empty());
             match undo(&h.lease.record) {
                 Ok(()) => {
                     h.lease.remove();
                     note_in_order(shared, name);
-                    ("released".into(), None)
+                    ("released".into(), checked.then(|| "checked".to_owned()))
                 }
                 Err(why) => {
                     shared.held.lock().unwrap().insert(name.to_owned(), h);

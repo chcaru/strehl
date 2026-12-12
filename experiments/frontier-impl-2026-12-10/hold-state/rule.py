@@ -72,7 +72,46 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if name == 'plain':
+        if name == 'night3':
+            # Rig night 3: a stack through A; A closed mid-stack (killed: its
+            # watchdog puts it back); the notice dismissed from B; one
+            # ordinary stack through B; the host restarts; then the next
+            # step's standing hold must apply, not be refused.
+            h.plan_and_start(400)
+            h.until('capture held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
+            a.kill(); a.wait()
+            h.until('unknown', lambda s: (heating(s) or {}).get('state') == 'unknown', 60)
+            b = c8a.start_agent(bins, h, folder)
+            h.until('B', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
+            h.command({'op': 'stop'})
+            h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+            h.command({'op': 'hold_dismiss', 'name': 'Heating'})
+            steps.append(('A closed mid-stack, dismissed', read(st), notices(h.state())))
+            # The second stack: connected already, so plan and start only.
+            s = h.until('ready', lambda s: s['phase'] in ('ready', 'stopped') and not s['busy'])
+            here = s['position']
+            h.command({'op': 'mark', 'start': True})
+            h.command({'op': 'focus', 'target': here + 399})
+            h.until('moved', lambda s: s['position'] == here + 399 and not s['busy'], 60)
+            h.command({'op': 'mark', 'start': False})
+            h.command({'op': 'start'})
+            h.until('second stack held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
+            h.command({'op': 'stop'})
+            h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+            h.until('released', settled, 60)
+            steps.append(('ordinary stack through B', read(st), notices(h.state())))
+            h.kill(); time.sleep(1); h.start()
+            h.until('B again', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
+            steps.append(('host restarted', read(st), notices(h.state())))
+            h.command({'op': 'hold_stand', 'names': []})
+            s = h.until('stood', lambda s: (heating(s) or {}).get('outcome') in ('held', 'failed')
+                        and (heating(s) or {}).get('state') != 'releasing', 60)
+            stood = heating(s)
+            steps.append(('standing hold', read(st), stood.get('outcome'), stood.get('failure')))
+            h.command({'op': 'hold_release_standing'})
+            if stood.get('outcome') != 'held':
+                raise RuntimeError('the standing hold was refused: ' + str(stood.get('failure')))
+        elif name == 'plain':
             h.plan_and_start(400)
             h.until('capture held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
             steps.append(('capture held through A', read(st)))
@@ -110,8 +149,9 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        h.command({'op': 'stop'})
-        h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        if name != 'night3':
+            h.command({'op': 'stop'})
+            h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
         time.sleep(60)  # past a woken desktop's release after another's, its confirmation, retries
         s = h.state()
@@ -139,7 +179,7 @@ def scenario(bins, out, name, checked):
                         "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], capture_output=True)
 
 
-ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill']
+ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3']
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
