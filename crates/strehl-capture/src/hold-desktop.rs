@@ -456,10 +456,22 @@ fn note_wanted(shared: &Shared, state: &Value) {
 /// Whether the host's state shows `name` applied by a desktop other than
 /// this one, or its `hold` being asked of one (fifth reading: a restart let
 /// an old release race the other desktop's `hold` while it was asked).
+///
+/// Tenth reading: only a hold put on over this one counts: one listed after
+/// this desktop's own entry (the host lists holds in the order they went on),
+/// or any when this desktop's entry is gone (it was superseded). One beneath
+/// it (an older desktop's, lost) waits for this one; blocking on it held both
+/// (MEASURED: a stand over a dead desktop's hold could not be released). The
+/// host's order, not clocks: a desktop's clock may differ from the host's.
 fn held_elsewhere(state: &Value, id: &str, name: &str) -> bool {
     let holds = &state["holds"];
-    holds["active"].as_array().into_iter().flatten().any(|a| {
-        a["name"] == name
+    let active: Vec<&Value> = holds["active"].as_array().into_iter().flatten().collect();
+    let mine = active
+        .iter()
+        .rposition(|a| a["name"] == name && a["desktop"].as_str() == Some(id));
+    active.iter().enumerate().any(|(i, a)| {
+        mine.is_none_or(|m| i > m)
+            && a["name"] == name
             && a["desktop"].as_str().is_some_and(|d| d != id)
             && matches!(
                 a["state"].as_str(),
