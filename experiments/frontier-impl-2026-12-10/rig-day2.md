@@ -497,3 +497,25 @@ and reads what is held.
 - The applying itself stays after the warm-ups, so a hold lasts no longer than it must. Only the "is anyone there to
   apply it" check moves forward.
 - A desktop that disconnects during the warm-up would still fail at the apply, as now. That is correct, and rare.
+
+## A timed hold on the thermostat: not available (16:2x)
+
+The owner's thermostat script runs a `capabilities` pass. It is read-only and printed here only as names and
+permissions, no values. The thermostat's HomeKit service exposes **only**:
+- `HEATING_COOLING_TARGET`: modes Off, Heat and Cool;
+- `TEMPERATURE_TARGET`: 10 to 32 C;
+- `TEMPERATURE_UNITS`;
+- current temperature and state;
+- a name.
+
+There is no hold duration, timer, schedule or temporary-hold characteristic, and the script has commands only for
+read, capabilities and the three modes. **So the apply cannot set a hold that expires by itself, and nothing was
+changed.** A PC crash or power loss during a capture leaves the heater off until Strehl (a desktop) starts again
+and its start-up sweep restores it. Any timed hold the thermostat may offer through its maker's own app or cloud is
+not reachable through this local pairing (UNVERIFIED, not looked at).
+
+**Final state (16:2x):**
+- Camera plug off, lamp plug off. Thermostat Heat, target 21 C.
+- Host e899e438 with the owner's settings and the Heating hold file. Desktop and receiver
+  `desktop-1ad57166b2e10e96`, receiver pid 68692, the only Strehl process; no session desktop of mine is running.
+- The dead-man (pid 76624) runs the end state at 18:00.
