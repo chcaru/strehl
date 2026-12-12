@@ -1358,8 +1358,10 @@ cache root, `STREHL_CACHE_DIR`, else `%LOCALAPPDATA%\strehl\warpmaps` (`align_cm
 - **Two screen thresholds are fitted to that one subject:** red over green at 1.10 (clean 0.94-1.04,
   contaminated 1.18 and 1.30), and effective tiles at 8 (g passes at 8.8, by 0.8). The grid-end and
   signal-past-cutoff rules and the 1 000 unit focus window are earned.
-- **Who can seed:** only rich f/8 plan stacks (about 13 or more usable tiles of even power) within 1 000
-  focus units; no f/5.6 stack can seed (its fit runs to the ceiling). A gear with no seed is never
+- **Who can seed:** shown only for rich f/8 plan stacks (about 13 or more usable tiles of even power)
+  within 1 000 focus units. f/5.6 has not been tested against the screen: the two f/5.6 stacks measured
+  (scarab, ladder) fit at the ceiling and fail it, but the owner's store holds f/5.6 fits at 0.852 and
+  0.876, inside the grid (corrected after the review's fourth read). A gear with no seed is never
   restored when short: it is written unrestored, as today, and the log says why. Each magnification the
   owner uses needs its own rich stack first.
 - **The record lives in the engine cache:** a cache clear resets every short stack's value (the log says
