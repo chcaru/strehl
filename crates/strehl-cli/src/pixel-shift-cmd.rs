@@ -1714,33 +1714,53 @@ pub const WINDOWS_JOURNAL_VERSION: u32 = 2;
 /// process. The windows-first caches (the journal's windows records, the
 /// kept member-1 plan and the kept refinement) are keyed on it, so a new
 /// build measures afresh: a cache must never hand a later build what an
-/// earlier build measured. `None` (nothing kept or read) when the binary
-/// cannot be read.
+/// earlier build measured. Read through the handle [`build_identity_at_start`]
+/// opened, so it is the code this process runs even if the file was replaced
+/// on disk meanwhile; by path when no handle was opened (a library caller).
+/// `None` (nothing kept or read) when the binary cannot be read.
 pub(crate) fn build_identity() -> Option<&'static str> {
-    use sha2::Digest;
     BUILD_ID
-        .get_or_init(|| {
-            let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
-            Some(hex(&sha2::Sha256::digest(&exe)))
+        .get_or_init(|| match EXE_AT_START.get() {
+            Some(file) => hash_file(file.as_ref()?),
+            None => hash_file(&std::fs::File::open(std::env::current_exe().ok()?).ok()?),
         })
         .as_deref()
 }
 
 static BUILD_ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+static EXE_AT_START: std::sync::OnceLock<Option<std::fs::File>> = std::sync::OnceLock::new();
 
-/// At the engine's start (`run_from`, which the CLI and the desktop's
-/// `--engine-worker` both enter): under windows-first, read the build
-/// identity now, while the running file is the code that runs. Elsewhere
-/// nothing (no cache reads it).
-pub(crate) fn build_identity_at_start() {
-    if OffsetsMode::from_env().is_ok_and(|m| m == OffsetsMode::WindowsFirst) {
-        let _ = build_identity();
+/// The SHA-256 of an open file's content from its start.
+fn hash_file(mut file: &std::fs::File) -> Option<String> {
+    use sha2::Digest;
+    use std::io::{Read, Seek};
+    file.seek(std::io::SeekFrom::Start(0)).ok()?;
+    let mut hasher = sha2::Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        let n = file.read(&mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
     }
+    Some(hex(&hasher.finalize()))
 }
 
-/// Whether the build identity has been read in this process.
-pub(crate) fn build_identity_read() -> bool {
-    BUILD_ID.get().is_some()
+/// At the engine's start (`run_from`, which the CLI and the desktop's
+/// `--engine-worker` both enter), before anything else: open the running
+/// binary and keep the handle (review, fifth pass). An executable renamed
+/// away while it runs and replaced by another build at its path (an in-place
+/// updater) is still this handle's file, so [`build_identity`], read when a
+/// cache first needs it, hashes the code that runs. Opening costs no read;
+/// the hash is paid only by a render that keys a cache.
+pub(crate) fn build_identity_at_start() {
+    EXE_AT_START.get_or_init(|| std::fs::File::open(std::env::current_exe().ok()?).ok());
+}
+
+/// Whether this process opened its binary at the engine's start.
+pub(crate) fn build_identity_pinned() -> bool {
+    EXE_AT_START.get().is_some_and(Option::is_some)
 }
 
 /// The windows record's identity beside its journal key: the estimator's
@@ -3596,6 +3616,31 @@ pub(crate) mod tests {
     /// estimator settings or another build each find nothing, so the group
     /// is measured again; the record itself survives a new process (read
     /// back from the file).
+    /// Review, fifth pass: a binary renamed away while it runs and replaced
+    /// at its path by another build. The handle opened before the swap still
+    /// reads the first file, so the identity is the running code's; a read by
+    /// path (the code before this fix) gives the new file's.
+    #[test]
+    fn a_handle_opened_before_a_swap_hashes_the_file_it_opened() {
+        use sha2::Digest;
+        let dir = std::env::temp_dir().join(format!("gw-swap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("strehl.exe");
+        std::fs::write(&exe, b"the build that runs").unwrap();
+        let handle = std::fs::File::open(&exe).unwrap();
+        std::fs::rename(&exe, dir.join("old.exe")).unwrap();
+        std::fs::write(&exe, b"the build copied in").unwrap();
+        let running = hex(&sha2::Sha256::digest(b"the build that runs"));
+        let copied = hex(&sha2::Sha256::digest(b"the build copied in"));
+        assert_eq!(hash_file(&handle).as_deref(), Some(running.as_str()));
+        // Twice: the read starts from the file's start each time.
+        assert_eq!(hash_file(&handle).as_deref(), Some(running.as_str()));
+        let by_path = std::fs::File::open(&exe).unwrap();
+        assert_eq!(hash_file(&by_path).as_deref(), Some(copied.as_str()));
+        drop((handle, by_path));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
     #[test]
     fn a_windows_record_is_read_only_under_its_own_key_and_identity() {
         let dir = std::env::temp_dir().join(format!(

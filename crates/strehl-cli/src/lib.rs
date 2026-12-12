@@ -1201,12 +1201,12 @@ pub fn follow_lock_path(journal: &Path) -> PathBuf {
 /// a GUI runtime. The CLI resolves command-line overrides into the process
 /// environment before constructing the worker pool. The desktop invokes this
 /// only in its isolated `--engine-worker` child process.
-/// Lane gate-windows: whether this process has read its build identity
-/// (the windows-first caches' key); for the test that the engine reads it at
-/// its start.
+/// Lane gate-windows: whether this process opened its binary at the
+/// engine's start (the windows-first caches' key is read through that
+/// handle); for the test that the engine does so first.
 #[doc(hidden)]
-pub fn build_identity_read() -> bool {
-    pixel_shift_cmd::build_identity_read()
+pub fn build_identity_pinned() -> bool {
+    pixel_shift_cmd::build_identity_pinned()
 }
 
 pub unsafe fn run_from<I, T>(args: I) -> Result<()>
@@ -1214,11 +1214,11 @@ where
     I: IntoIterator<Item = T>,
     T: Into<std::ffi::OsString> + Clone,
 {
-    // Lane gate-windows (review, fifth pass): the build identity the
-    // windows-first caches are keyed on is read now, at the engine's start,
-    // so it is the hash of the code this process runs even if the file is
-    // replaced on disk while it runs (rename and copy, as an in-place update
-    // can). Only under windows-first: elsewhere nothing reads it.
+    // Lane gate-windows (review, fifth pass): the running binary is opened
+    // first, and the build identity the windows-first caches are keyed on is
+    // later hashed through that handle, so it is the code this process runs
+    // even if the file is replaced on disk while it runs (renamed away and a
+    // new build copied in, as an in-place update can).
     pixel_shift_cmd::build_identity_at_start();
     // `rawler` logs a WARN per frame when its lens database has no entry for
     // the reported mount/ID. That is true and irrelevant here — nothing in this
