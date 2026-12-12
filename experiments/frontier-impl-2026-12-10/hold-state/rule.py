@@ -45,6 +45,18 @@ def notices(s):
     return [a['message'] for a in s['holds']['alerts'] if a['name'] == 'Heating']
 
 
+def release_standing(h):
+    """Release-standing, again while the host is still applying (it refuses then)."""
+    end = time.time() + 60
+    while True:
+        try:
+            return h.command({'op': 'hold_release_standing'})
+        except RuntimeError as e:
+            if 'being applied' not in str(e) or time.time() > end:
+                raise
+            time.sleep(0.5)
+
+
 def settled(s):
     """No hold on Heating is applied or being applied as far as the host knows."""
     busy = [a for a in s['holds']['active'] if a['name'] == 'Heating' and a['state'] in ('held', 'releasing')]
@@ -73,7 +85,67 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if name in ('stand-over-lost', 'capture-over-lost'):
+        if '-window-' in name:
+            # Tenth reading (the review's case): A's standing hold; B already
+            # connected; A killed; N s later (before the host's 15 s) B is
+            # asked for the hold. It must go on through B, not be taken as on.
+            after = int(name.rsplit('-', 1)[1])
+            b = c8a.start_agent(bins, h, folder)
+            h.until('B', lambda s: sum(1 for x in s['holds']['entries'] if x.get('desktop_connected')) >= 1, 60)
+            h.command({'op': 'hold_stand', 'names': []})
+            h.until('standing', lambda s: (heating(s) or {}).get('state') == 'held', 60)
+            if name.startswith('capture'):
+                h.command({'op': 'connect'})
+                s = h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'])
+                here = s['position']
+                h.command({'op': 'mark', 'start': True})
+                h.command({'op': 'focus', 'target': here + 399})
+                h.until('moved', lambda s: s['position'] == here + 399 and not s['busy'], 60)
+                h.command({'op': 'mark', 'start': False})
+            back = name.startswith('back')
+            if back:
+                suspend(a, True)  # lost, but alive: it comes back
+            else:
+                a.kill(); a.wait()
+            t = time.time()
+            time.sleep(after)
+            # The newest Heating record held, its desktop not lost, and the
+            # host no longer applying (release-standing is refused meanwhile).
+            on_by_b = lambda s: read(st) == 'held' and (heating(s) or {}).get('state') == 'held' \
+                and not (heating(s) or {}).get('desktop_lost') and (heating(s) or {}).get('outcome') == 'held'
+            if name.startswith('release'):
+                # Release-standing inside the window: the heater must come back
+                # (A's helper, or the release), and nothing may be left that
+                # refuses the next hold.
+                release_standing(h)
+                h.until('released', lambda s: (heating(s) or {}).get('state') in ('released', 'unknown', 'dismissed', None), 90)
+                time.sleep(20)
+                steps.append(('released in the window', round(time.time() - t, 1), read(st), notices(h.state())))
+                h.command({'op': 'hold_stand', 'names': []})
+                h.until('next stand takes', lambda s: read(st + '.log').count('hold was=') >= 2 and read(st) == 'held', 90)
+                steps.append(('the next stand took', read(st)))
+                release_standing(h)
+            elif back:
+                # B asks for the hold in the window; then A comes back.
+                h.command({'op': 'hold_stand', 'names': []})
+                h.until('put on through B', lambda s: read(st + '.log').count('hold was=') >= 2, 60)
+                suspend(a, False)
+                time.sleep(15)
+                steps.append(('A back, B holds', read(st), notices(h.state())))
+                release_standing(h)
+            elif name.startswith('stand'):
+                h.command({'op': 'hold_stand', 'names': []})
+                s = h.until('put on again', lambda s: read(st + '.log').count('hold was=') >= 2 and on_by_b(s), 60)
+                steps.append(('stood again', round(time.time() - t, 1), read(st)))
+                release_standing(h)
+            else:
+                h.command({'op': 'start'})
+                s = h.until('capture held again', lambda s: s['completed'] >= 2
+                            and read(st + '.log').count('hold was=') >= 2 and read(st) == 'held', 120)
+                steps.append(('capture put it on again', round(time.time() - t, 1), read(st)))
+                h.command({'op': 'stop'})
+                h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        elif name in ('stand-over-lost', 'capture-over-lost'):
             # Rig, candidate 3: A's standing hold, A closed (killed: its helper
             # puts the heater back), the host showing it unknown; B then asks
             # for the hold. It must go on through B, and come off to running.
@@ -91,7 +163,7 @@ def scenario(bins, out, name, checked):
                 h.command({'op': 'hold_stand', 'names': []})
                 h.until('put on through B', on_by_b, 60)
                 steps.append(('stood through B', read(st), notices(h.state())))
-                h.command({'op': 'hold_release_standing'})
+                release_standing(h)
             else:
                 h.plan_and_start(400)
                 h.until('capture held through B', lambda s: s['completed'] >= 3 and on_by_b(s), 120)
@@ -135,7 +207,7 @@ def scenario(bins, out, name, checked):
                         and (heating(s) or {}).get('state') != 'releasing', 60)
             stood = heating(s)
             steps.append(('standing hold', read(st), stood.get('outcome'), stood.get('failure')))
-            h.command({'op': 'hold_release_standing'})
+            release_standing(h)
             if stood.get('outcome') != 'held':
                 raise RuntimeError('the standing hold was refused: ' + str(stood.get('failure')))
         elif name == 'plain':
@@ -189,7 +261,7 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        if not name.startswith('night3') and not name.endswith('-over-lost'):
+        if not name.startswith('night3') and not name.endswith('-over-lost') and '-window-' not in name:
             h.command({'op': 'stop'})
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
@@ -225,7 +297,12 @@ def scenario(bins, out, name, checked):
 
 
 ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
-       'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost']
+       'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost',
+       *[f'{what}-window-{n}' for what in ('stand', 'capture', 'release', 'back') for n in (0, 1, 3, 10)]]
+# Cases that act inside the host's 15 s before it notices a lost desktop run
+# with the desktop's `check` only (the no-check variant changes only the
+# notice at the end, which the cases above cover).
+WINDOW_CHECK_ONLY = True
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
@@ -235,7 +312,7 @@ if __name__ == '__main__':
     args = ap.parse_args()
     failed = False
     for name in args.only or ALL:
-        for checked in (False, True):
+        for checked in ((True,) if WINDOW_CHECK_ONLY and '-window-' in name else (False, True)):
             try:
                 r = scenario(os.path.abspath(args.bin), os.path.abspath(args.out), name, checked)
             except Exception as e:

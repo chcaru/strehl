@@ -790,3 +790,98 @@ These were checked for a hold "accepted" with nothing run because a record count
   - `cargo test --locked -p strehl-capture`: 243 passed, and 243 with `--no-default-features`.
   - `cargo test --locked -p strehl-ui`: 1823 passed, 58 ignored.
   - clippy `-D warnings` (capture both ways, ui) and `cargo fmt --check`: exit 0.
+
+## Tenth reading: a hold counts as on only on evidence fresh at that moment (2026-12-12)
+
+Three defects came from one shape: the host took a hold record's state for the appliance's state. The last
+was the review's window. A stand, or a capture's start, came 0 to 3 s after a standing hold's desktop died,
+before the host's 15 s had noticed. The stand ran nothing, and the capture adopted the dead hold and shot
+planes 1 to 46 unheld and unmarked.
+
+### The evidence rule
+
+A hold counts as on, so that work is skipped or a capture admitted on it, only on fresh evidence. Either its
+holder confirms it within 3 s, or a read-back of the appliance (`check`) reads held. With neither, the hold
+is lost. It ends `desktop_lost`, unsettled and with its notice, and is put on again over it (4599ecd6e's
+path). The silent desktop is no longer taken as connected until it calls again.
+
+### Where it applies now
+
+| Where | What it does now |
+| --- | --- |
+| `stand` (a standing hold of the same name) | Confirmed before it is skipped. A capture's or test's held hold is still not applied twice. |
+| `begin`, also for retakes and passes after the stack | Each standing hold is confirmed before it is taken over. |
+| `admit_start` | No longer counts a standing hold as on. It is admitted like any other, and `begin` confirms it. |
+
+How a hold is confirmed:
+
+- **A desktop hold:** the desktop answers `confirm`, which runs its `check` when its record has one.
+- **A host `command` with a `check`:** the check reads held.
+- **Other routes:** the host's own record.
+
+Other places checked:
+
+| Place | What happens |
+| --- | --- |
+| A stand during a capture | Refused ("A capture's holds are applied"). |
+| Release-standing while standing holds are still being applied | Was accepted and released nothing, so the hold being applied stayed on (MEASURED in the rule). Now refused. |
+| A desktop whose hold went on over an older desktop's lost hold | Refused its own release, "another desktop holds it now", so neither came off (MEASURED in the rule). It now counts only holds listed after its own entry in the host's list, the order they went on. Clocks are not used. |
+
+### A holder that goes silent during a capture
+
+- The host notices after `desktop_fresh` (15 s).
+- It marks the stack `desktop_lost` from the first shot after that desktop's last contact, no longer from
+  when it noticed.
+- The owner reads, in the run's events: "Heating its desktop was lost: the stack is not held from plane N".
+  The stack's summary says not shot held.
+- The capture goes on, marked, as for a cap or a release by hand. `on_fail` governs only whether a stack
+  starts.
+
+### Wording
+
+The desktop's refusal for a hold it still holds names the action that clears it:
+
+- Retry, when its release is failing;
+- Dismiss, when it was kept after the host lost this desktop.
+
+### Cost
+
+| Holder | Added to a stand or a capture start |
+| --- | --- |
+| Alive | About one read of the host's state by the desktop. The example agent reads every 0.5 s; under 1 s measured in `a_confirmed_standing_hold_is_taken_over_quickly`. |
+| Dead | The 3 s wait, then the hold is put on through another desktop. MEASURED in the rule: the hold was on again 3.5 s after the kill for a stand asked at once, and 4.2 s for a capture start. |
+
+Both are small against a settle of 120 s.
+
+### Rule cases inside the 15 s
+
+These act 0, 1, 3 and 10 s after the loss, with the desktop's `check`:
+
+- a stand;
+- a capture start;
+- release-standing;
+- the lost desktop coming back (suspended, then resumed while the other desktop holds).
+
+A retake pass is covered at unit level (`begin_followup`, in the window test).
+
+### Evidence, and what was stopped (MEASURED)
+
+- **Failing first.** Each test below failed on the code before its fix, which was committed separately after
+  it:
+  - `a_stand_or_a_capture_just_after_the_holder_died_puts_the_hold_on` (stand, capture, retakes, at 0, 1 and
+    3 s after the death);
+  - `a_silent_holder_marks_the_stack_from_its_last_contact`;
+  - `release_standing_while_holds_are_applied_is_refused`;
+  - `a_hold_over_an_older_lost_one_is_released`.
+
+  `a_confirmed_standing_hold_is_taken_over_quickly` is the control: a living holder is taken over in under 1 s.
+- **The rule on 50b3e82c7**, the code before the release-order fix (968995072):
+  - stand-window and back-window at 0, 1, 3 and 10 s ended `held`. That is the release-order defect above.
+  - capture-window and release-window at 0, 1, 3 and 10 s passed: the hold was on again 4.2 s after the kill
+    for a capture asked at once, and 3.5 s for a stand.
+- **On 968995072:** the hold tests (82) pass.
+- **Stopped.** The whole rule on 968995072 was stopped by the harness for low memory on this PC, after its
+  first 20 of 44 runs (all passing). The window and over-lost cases on this code are not run.
+- **The host and desktop suites.** Their last complete runs are 247 and 247, and 1823, on 30da1ce84. The
+  run on 968995072 was stopped for the same reason.
+- **Not restarted,** as the harness requires.
