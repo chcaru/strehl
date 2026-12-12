@@ -1119,3 +1119,108 @@ No switch changed, so `timing.py` is unchanged.
 - 75a49f134: the member-1 plan, the device kernel, the check, the removal of the planning pass.
 - this record, `scripts/plans5.py`, `scripts/camfixed.py`, `scripts/crops3.py`, `timing.py`, `results/round5/`,
   `crops-r5/`.
+
+## Round 5, rule 51: where windows-first's seconds went, and the cuts
+
+The root timed round 5 on an idle PC (`timing-root-2026-12-11.log`; build `3ef3d7d317b0`). The figures are means of
+three alternating repeats with each arm's cache warm, as a second render of a capture finds it:
+
+| Stack, fold | Off (A) | Windows-first (B) | Added |
+| --- | --- | --- | --- |
+| Product, GPU | 19.4 s | 25.5 s | +31 % |
+| Product, CPU | 66.8 s | 86.6 s | +30 % |
+| Case g, GPU | 14.5 s | 16.3 s | +12 % |
+| Case g, CPU | 32.4 s | 40.8 s | +26 % |
+
+My earlier "about 0.9 of today" came from single cold-cache renders under load. It was wrong for a warm cache, and the
+warm cache is where the arm cost most.
+
+### Where the seconds went (MEASURED, the root's fold traces; `scripts/trace-diff.py`, `results/round5/timing-root-trace.txt`)
+
+All seconds below are B minus A: the preview pass, then the render pass.
+
+**Product stack, GPU fold (+6.1 s wall).**
+- In A every group's measurement comes from the group journal, so A spends 0 s on group checks. B measured every group
+  again on every render. The windows' measurement was cached per process only, never journaled. That cost 80.6 s of
+  decoder-thread CPU in the render pass (45 groups) and 7.0 s in the preview pass (7 groups):
+  - the windows estimator: 52.8 s + 3.2 s;
+  - the witness run again at the windows' offsets: 27.8 s + 3.9 s.
+- The 16 decoder threads are the bottleneck of a GPU fold: in A the fold already waits 3.7 s for decodes. B's extra
+  CPU on those threads became +3.3 s of waiting in the render pass and +0.6 s in the preview. The fold passes
+  lengthened by 4.6 s and 1.1 s.
+- The member-1 plan costs little on this fold: 0.28 s of submissions on the fold thread, 0.11 s of records on the
+  pool, 0.77 s of member-1 copies on the decoders, and some device work inside the fold's own waits (about 0.9 s,
+  fold submit and probe collect).
+
+**Product stack, CPU fold (+19.8 s).** The CPU fold is bound by its preparing threads:
+- the member-1 plan's CPU gather: 20.7 s of CPU, a full one-shot gather a frame;
+- group checks: 13.8 s in the render pass and 3.5 s in the preview.
+
+The fold passes lengthened by 14.2 s and 3.3 s.
+
+**Case g, GPU fold (+1.8 s).** Group checks of 19.9 s and 3.9 s, mostly absorbed by idle decoders (A's decoders idle
+12.0 s); the folds lengthened by 0.4 s and 0.9 s.
+
+**Case g, CPU fold (+8.4 s).** Member-1 gather 7.5 s, group checks 5.3 s and 1.6 s; the folds lengthened by 5.2 s and
+2.2 s.
+
+### What is irreducible, and the cuts (one commit each; bytes kept)
+
+| Piece | Irreducible? | Cut |
+| --- | --- | --- |
+| The windows estimator | On a capture's first render, yes: it is the arm's measurement | **Cut 2 (3e6f19e17):** journaled per group beside the witness's measurement (exact bits; key: the files, the noise model, the estimator's settings and the residual mode). A later render reads it and measures nothing |
+| The witness run again at the windows' offsets | Needed: the gate's local-tile test reads it at the positions the fold assembles at; its pair shifts are replaced by the windows' | **Cut 1 (38676d043):** on the device when the group checks run there (`group_check::witness_at`, the same kernels, bit for bit; self-test and a new test), from about 0.6 s to about 0.1 s a group. **Cut 2** journals it with the estimator |
+| The member-1 plan (device submissions; on the CPU fold a full gather a frame) | On a capture's first render, yes | **Cut 3 (640ada4b9):** the plan kept per capture in the render cache under the SHA-256 of everything it is a function of (each frame's member-1 archive hash, placement and lateral-colour transforms including this render's refinement, the domain, the resampler and the code version). Kept: tiles, frames, tile maxima and depth map, about 2.5 MB. A later render installs it and measures nothing |
+| Members 2-4 decoded where today folds one shot | Yes: the assembly needs them (and N11's rebuild, which needs them too, is no longer run for those groups) | none |
+| The preview with colour carry and the full-colour refinement measurement | Yes, while the refinement measures the colour the master is built from (round 3's review) | none |
+
+Nothing is computed both in a planning step and in the fold any more; the planning pass went in round 5. Per member,
+nothing is repeated that a group could do once: the estimator registers each member once over its windows.
+
+**Journalled?** Before the cuts, today's witness measurements were journalled per group, but windows-first's were
+not, so every render paid for them. Now the windows' measurement is journalled and the member-1 plan is kept, so a
+later render of the same capture costs nothing extra for either.
+
+### Bytes (VERIFIED, `results/round5/cuts-renders.txt`)
+
+Windows-first masters equal round 5's on all eight stacks: cold cache, warm cache and CPU fold on the warm cache;
+CPU fold on a cold cache on B5, g and the product stack. Every warm render read the kept plan and the journal (0
+groups measured).
+
+| Stack | Round 5 master | Cold (GPU) | Warm (GPU) | Warm (CPU) |
+| --- | --- | --- | --- | --- |
+| Case g | `433ac528...` | = | = | = (cold CPU =) |
+| B7 | `65991461...` | = | = | = |
+| B5 | `ddec7534...` | = | = | = (cold CPU =) |
+| B6 | `bb75ee66...` | = | = | = |
+| Product | `dbbd6f27...` | = | = | = (cold CPU =) |
+| Butterfly | `128a5203...` | = | = | = |
+| Ladder | `19c3ea3d...` | = | = | = |
+| Green scarab | `964ea7c6...` | = | = | = |
+
+Off: product `8a3fde3a...` (GPU and CPU), B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+Tests:
+- `cargo test -p strehl-gpu --test group-check --test self-test -- --ignored`: 6 passed, under the GPU lock (new:
+  `the_device_witness_at_given_offsets_is_the_cpus`).
+- `cargo test -p strehl-cli --lib -- member_plan optical_restore depth_guide pixel_shift`: 70 passed, 7 ignored, exit
+  0 (new: `a_journaled_windows_record_reads_back_bit_for_bit`, `a_kept_plan_reads_back_as_written`).
+- Clippy on `strehl-gpu` clean. `rustfmt --check` clean on every changed module file; `merge_cmd.rs` edited by hand.
+
+### What remains, and the expected overhead (DERIVED from the traces; a re-timing is owed)
+
+- **A later render (warm cache, what the root's timing measured):** the group checks, the witness rerun and the
+  member-1 plan are gone. What remains is the preview's colour carry and its one full-colour measurement, and
+  members 2-4 decoded for groups that change fate. Expected within a few per cent of off on both folds; every warm
+  render above measured no group and no member 1; B5's pair took 20 s cold and 13 s warm (orientation only).
+- **A capture's first render (cold cache):** the windows estimator (52.8 s of decoder CPU on the product stack,
+  1.2 s a group) and the member-1 measurement (the device's, or on the CPU fold a gather a frame). The witness rerun
+  is on the device. On the GPU fold expect about a third of the old +6.1 s left, from the estimator. On the CPU fold
+  most of the old +19.8 s remains: the gather and the estimator are the arm's first-render work.
+
+A re-timing is worth running now. `timing.py` has a `--cold` mode for the first render, because the warm run alone
+would hide what remains. Commands:
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe>`: warm caches, about 40
+  minutes;
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe> --cold --out
+  C:/strehl-scratch/impl/gate-windows/timing-cold`: fresh caches, about 40 minutes.
