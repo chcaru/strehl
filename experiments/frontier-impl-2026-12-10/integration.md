@@ -1209,3 +1209,58 @@ the default column is its "after", the `witness` column its "before".
 - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c4\strehl-raw-archive.exe` `aab57bf8...`, the same
   bytes as candidates 2 and 3.
 - The Pi payload is unchanged: `C:\strehl-scratch\impl\integration\c3\pi\` (not touched).
+
+## Candidate 5 (2026-12-12, afternoon): the frame-blur report behind its switch
+
+Not for main until the rig has checked it. On 5959d2f99 (candidate 4): `impl/frame-blur` 40ad3a92d (9088350b9;
+the lane branched from candidate 3) and `impl/review-blur` 4acb6d9f5 (dfbdd19c0, the fifth pass: merge behind
+the switch). `STREHL_FOLLOW_SMEAR` is off by default. Neither merge conflicted. The diff reaches `strehl-cli`
+and `strehl-ui` only, so no core or GPU suite.
+
+**Where it meets the other lanes** (DERIVED, read on the merged files; nothing edited):
+- **The follower** (`follow-cmd.rs`): `check_plane` takes one more argument and measures base groups only.
+  The stack's line is written after the loop, which with capture-fixes' base-first passes ends only once
+  every group is checked.
+- **The desktop's Checks:** gate-windows' "refused" words go into the follower's detail line. Frame-blur's
+  words are appended to the summary of a finished follow (`activity.rs`), so both show. In
+  `capture-follow.rs` the smear words live on `Progress` and the refused words on `Tally`.
+- **The render's report:** the "moved" line is printed after the stillness line in `merge_cmd.rs`, and the
+  summary row is added in `pipeline.rs`. Neither touches restore-gear's cutoff check line.
+- **Tests:** one name of the lane's base is gone. It is `pixel-shift-offsets.rs::the_switch_parses_and_defaults_to_witness`,
+  which candidate 4's flip (47650b6d8) replaced with `..._defaults_to_windows_first`. Every other name of
+  both sides is present (strehl-cli 858, strehl-ui 1893).
+
+**Checks** (MEASURED at dfbdd19c0, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib **648** passed (candidate 4 633, plus the lane's 15), 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| desktop | **1828** (candidate 4 1823, plus 5) |
+| host, default / `--no-default-features` | 242 / 242; no hold test timed out |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, nothing to compile |
+| Pi binaries | `strehl-capture-headless` `2636d0d3...`, `strehl-sony-ptp` `fa00af42...`: unchanged; the Pi payload is still `c3\pi\` |
+
+**Off is nothing** (MEASURED with the packaged engine below; `render-gear5.py` and the lane's `r5_replay.py`,
+copied to the scratch folder as `replay.py`; isolated caches, the GPU lock, every capture listing unchanged):
+- **The four default masters**, switch unset, GPU fold: product `dbbd6f27`, butterfly `128a5203`, scarab
+  `964ea7c6`, B7 seeded `58876af3`. All equal candidate 4's.
+- **Beetle stack n2** (`C:\strehl-scratch\impl\rig\caps\night3\stack-1797078314399-12054`) replayed through
+  `strehl follow` with the switch unset, by candidate 4's engine and by this one. The plane journals (32 lines
+  each) are equal line by line once `seconds`, `align_seconds` and `survey_seconds` are masked, with no `smear`
+  field. The other 35 files the checker wrote in its cache are identical in name, size and SHA-256. The
+  outputs differ only in the scratch path and the timings.
+- **Switch on** (`STREHL_FOLLOW_SMEAR=on`), the same stack: 32 groups measured, and the line is
+  "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely
+  reduced." That is the lane's count.
+
+**The desktop payload**, kept for the rig lane: `C:\strehl-scratch\impl\integration\c5\package\`, from
+`scripts/package-desktop.ps1` at dfbdd19c0 with this worktree's `target`. The source snapshot equals the head's
+`crates`. The receipt is `desktop-package.json`.
+- Build `desktop-2293450d9d4ed076`. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-2293450d9d4ed076)`.
+- `Strehl.exe` `18ee44fe28190eb31e4303382ba8bd310f23b74130512a8181826793b8c0646c`.
+- `strehl-cli.exe` `48f5f34092be80e97203123774aa54763bdd1b902f9f0b1d0b10687b89c0f99f`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c5\strehl-raw-archive.exe` `aab57bf8...`, unchanged.
+- `c3` and `c4` are kept as they were.
