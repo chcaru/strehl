@@ -1337,3 +1337,61 @@ ships and the one the replays above use. ARGUED from MEASURED.
 | Falls behind on one core below about 1.9 s a plane (round 5: 4.9 s) | DERIVED |
 
 Round 6 scratch (binaries, replay caches, logs) was deleted at the end.
+
+## Round 7: the review's two fixes, and the verdict kept with the capture
+
+The review's third pass (`impl/review-blur` at f6282134c, merged): fit to merge behind its switch after two small
+fixes. Code `15d0f39ef` and `13675fc0b` (a lint); results `frame-blur/results/r7/`.
+
+### The three changes
+
+1. **An unknown switch value no longer stops the checker.** The tree's engine switches fail on an unknown value; the
+   checker must not, because it also drives error correction. `follow_smear::switch` (and `enabled_or_warn`, which
+   the checker now uses) turns an unknown value into "off" and words said once in the checker's log:
+   `moved           : STREHL_FOLLOW_SMEAR="1" is neither on nor off: the smear check is off for this capture; every
+   other check runs as usual`. Measured: `strehl follow` on B7 with `STREHL_FOLLOW_SMEAR=1` ran all 15 planes, exit
+   0, no `smear` field, the line said once (`results/r7/e2e.txt`; round 6's build exited 1 before its first plane).
+   Test: `an_unknown_switch_value_is_said_once_and_treated_as_off`.
+2. **The final group decides on the desktop.** A plane's latest base line now sets its entry: flagged or not when it
+   carries a verdict, removed when it does not ("no witness", one shot, incomplete), so a superseded group's flag is
+   never kept. Test: `a_final_group_without_a_verdict_replaces_an_earlier_flag` (16 planes, 8 flagged, speaks; plane
+   1's retake without a verdict leaves 15 judged, silent).
+3. **The verdict is kept with the capture.** Where: the capture's check record that already exists, the capture
+   checker's plane journal in the engine cache (`<cache>/follow/<run>-<hash>.jsonl`, keyed by the capture folder;
+   the desktop's checker and its closing render share that cache). No new file. At the end of a session with the
+   switch on, the checker writes one line `{"stack_smear": {"judged", "flagged", "min_planes", "words"}}` (`words`
+   null when it does not speak); it has no `plane` or `group_id`, so older desktops and checkers pass over it (their
+   readers skip lines without `plane`, and resume keys lines by `group_id`). Read back, never recomputed:
+   - the desktop's Checks summary shows the recorded words (the latest session's), falling back to the plane lines
+     when no session recorded one;
+   - `strehl stack` reads the record for its capture folder and prints `moved           : <words>` in its log; the
+     desktop's render log parser keeps it as a summary line ("Moved while shooting") and the render's Checks gain a
+     row "Moved while shooting · 29 of 32 planes have a frame smeared along one direction. Fine detail is likely
+     reduced." (mark: look). That row is in the record kept with the render (`run-record.rs`), which the desktop shows
+     when the capture's render is opened later, also after a restart.
+   - A capture checked before this change or with the switch off has no record: no line, no row.
+   Measured end to end (`r7_e2e.py`, CPU renders, no GPU lock): n2 checked with the switch on, then rendered with the
+   same cache: the record holds 29 of 32 and the words, and the render's log carries the line; n1 the same way: the
+   record says 32 judged, 0 flagged, words null, and the render says nothing; n2 rendered with a fresh cache (no
+   record): nothing. Every capture listing unchanged; every exit 0. Tests:
+   `the_verdict_is_recorded_once_and_read_back` (strehl-cli), `the_checkers_recorded_verdict_is_shown` (strehl-ui),
+   `the_moved_row_comes_from_the_render_log_and_is_absent_without_it` (strehl-ui).
+
+**Limits.** The record lives in the engine cache, not the capture folder (the checker never writes inside a
+capture): a capture copied to another PC, or a cache cleared, loses it, and the row then simply does not appear. A
+render run on an isolated copy of a capture (a different path) does not find the record. The line is not in the
+in-flight feed or the library card.
+
+### Checks (MEASURED)
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-cli --lib -- follow_smear` | 11 passed, 1 ignored (the timing), exit 0, "Compiling strehl-cli" |
+| `cargo test --locked -p strehl-ui` | 1 828 passed, 58 ignored, exit 0 |
+| `cargo test --locked -p strehl-capture` / `--no-default-features` | 242 passed each, exit 0 |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` | exit 101 on the base's own lints only (37 lines, 8 in the lib, as before); none in the lane's files after `13675fc0b` |
+| `rustfmt --check` on the touched files | clean (the snippets added to `merge_cmd.rs`, `pipeline.rs` and `run-record.rs` add no new difference to those files' existing drift) |
+| Build cited | `cargo build --release --locked -p strehl-cli --bin strehl` at `13675fc0b`, exit 0, `strehl 0.1.0-alpha.6 (13675fc0b831)` |
+
+Round 7 scratch was deleted at the end.
