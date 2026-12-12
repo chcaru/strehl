@@ -1,0 +1,6 @@
+n1	C:\strehl-scratch\impl\rig\caps\night3\stack-1797077710177-12054
+n2	C:\strehl-scratch\impl\rig\caps\night3\stack-1797078314399-12054
+n3	C:\strehl-scratch\impl\rig\caps\night3\stack-1797078967033-12054
+n4	C:\strehl-scratch\impl\rig\caps\night3\stack-1797079348439-12054
+held	C:\strehl-scratch\impl\rig\caps\day2\stack-1797021511920-643
+furn	C:\strehl-scratch\impl\rig\caps\day2\stack-1797021674712-643

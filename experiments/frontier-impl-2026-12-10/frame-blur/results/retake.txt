@@ -1,0 +1,22 @@
+stack    groups  smeared      p | today: retakes / left smeared | cap 2 a group: retakes / left  | stop at 3 of 5: stopped at
+n1           32        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+n2           32       29   0.09 |   2.0 (  8 RAWs) /  28.8       |  55.3 ( 221 RAWs) /  23.8      | plane 3 of 32
+n3           32       32   0.00 |   2.0 (  8 RAWs) /  32.0       |  64.0 ( 256 RAWs) /  32.0      | plane 3 of 32
+n4           32       25   0.22 |   2.0 (  8 RAWs) /  24.6       |  44.5 ( 178 RAWs) /  15.3      | plane 5 of 32
+held         20        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+furn         20        1   0.95 |   1.0 (  4 RAWs) /   0.1       |   1.1 (   4 RAWs) /   0.0      | -
+dense        38        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+nstack2      46        3   0.93 |   2.0 (  8 RAWs) /   1.1       |   3.2 (  13 RAWs) /   0.0      | -
+product      52        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+B5           32        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+stack    groups  smeared      p | today: retakes / left smeared | cap 2 a group: retakes / left  | stop at 3 of 5: stopped at
+n1           32        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+n2           32        4   0.88 |   2.0 (  8 RAWs) /   2.2       |   4.5 (  18 RAWs) /   0.1      | -
+n3           32       21   0.34 |   2.0 (  8 RAWs) /  20.3       |  34.8 ( 139 RAWs) /   9.0      | plane 4 of 32
+n4           32        5   0.84 |   2.0 (  8 RAWs) /   3.3       |   5.8 (  23 RAWs) /   0.1      | -
+held         20        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+furn         20        1   0.95 |   1.0 (  4 RAWs) /   0.1       |   1.1 (   4 RAWs) /   0.0      | -
+dense        38        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+nstack2      46        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+product      52        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -
+B5           32        0   1.00 |   0.0 (  0 RAWs) /   0.0       |   0.0 (   0 RAWs) /   0.0      | -

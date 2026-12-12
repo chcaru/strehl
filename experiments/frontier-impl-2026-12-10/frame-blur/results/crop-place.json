@@ -1,0 +1,75 @@
+{
+ "ref": "base-n1",
+ "tile": [
+  4096,
+  7168
+ ],
+ "centre": [
+  4352,
+  7424
+ ],
+ "size": 384,
+ "scale": 0.074602410197258,
+ "panels": [
+  {
+   "letter": "A",
+   "spec": "base-n1",
+   "origin_yx": [
+    4160,
+    7232
+   ],
+   "shift_yx": [
+    0,
+    0
+   ]
+  },
+  {
+   "letter": "B",
+   "spec": "base-n3",
+   "origin_yx": [
+    4164,
+    7230
+   ],
+   "shift_yx": [
+    -4,
+    2
+   ]
+  },
+  {
+   "letter": "C",
+   "spec": "arm-n3-m94",
+   "origin_yx": [
+    4164,
+    7230
+   ],
+   "shift_yx": [
+    -4,
+    2
+   ]
+  },
+  {
+   "letter": "D",
+   "spec": "base-n3@usm=0.913",
+   "origin_yx": [
+    4164,
+    7230
+   ],
+   "shift_yx": [
+    -4,
+    2
+   ]
+  },
+  {
+   "letter": "E",
+   "spec": "arm-n3-z",
+   "origin_yx": [
+    4163,
+    7229
+   ],
+   "shift_yx": [
+    -3,
+    3
+   ]
+  }
+ ]
+}

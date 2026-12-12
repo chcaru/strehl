@@ -1,0 +1,509 @@
+# Lane frame-blur (2026-12-12): frames smeared by vibration, found and dealt with
+
+A measurement round. No product code changed and no product behaviour built. Brief:
+[briefs/frame-blur.md](briefs/frame-blur.md). Scripts, result files and the crop are in
+[frame-blur/](frame-blur/). Worktree `C:\strehl-scratch\impl\wt\frame-blur`, branch `impl/frame-blur`, started
+at `91344ff1d`, with `impl/review-gear` (327727684) and `impl/rig-day2` merged in (`0acad6d47`; neither merge
+touches `crates/`: `git diff --stat 91344ff1d 0acad6d47 -- crates` is empty).
+
+## The answer
+
+- **A detector that needs no reference picture works on the members of a group.** Per member, on 16 in-focus
+  tiles of one green lattice, the detail in four directions against the group's sharpest member. A member is
+  smeared when its weakest direction is under 0.94 of the sharpest member's and that direction is under 0.96 of
+  its own strongest (a loss along one axis). It catches every frame the reviewer's measure called smeared but two
+  (68 of 70) and every deep one (21 of 21), a planted smear of 1 photosite every time (24 of 24) and one of half a
+  photosite a third of the time. It raised no false alarm on 604 frames never used to set it (the dense stack, the
+  kept product stack and its highlight frames, the glinting scarab, defocused flats). MEASURED.
+- **It is fooled by a vibration that smears every member alike.** On day 2, frames taken while the furnace ran
+  lost three quarters of their detail along x and the in-group test passed some of them; on night 2 the furnace's
+  running phase raised no flag at all. A second, absolute check is needed for that case. MEASURED.
+- **Leaving the smeared frames out brings little back.** The vibrating beetle stacks keep 0.63 to 0.68 of the
+  clean stack's detail along y relative to x (B2), 0.41 to 0.45 in B3. Leaving the flagged members out (each group
+  rebuilt from its sharper members by the product's own path) lifts that by 14 to 36 % of the loss; random members
+  left out in the same numbers move it by -16 to +23 %. So the detector's choice is worth about 5 to 11 points of
+  balance over a random choice, at 1.1 to 2.2 times the noise power. Dropping whole planes does less (3 to 14 %).
+  The smear is everywhere in those stacks: even the unflagged frames are softer along y than the still stack's.
+  MEASURED.
+- **The records do not support the furnace as the cause.** The beetle's smear is along y, in a third to a half
+  of all frames, at a flat rate for 26 minutes after furnace calls of 15 to 30 s. Everything the furnace was
+  recorded doing on this stand looks different: while it runs, every frame smears, along x and 135 degrees;
+  within two minutes of a stop the frames are back within 5 %, with a few single dips. ARGUED from MEASURED. What
+  did shake the beetle is not established.
+- **Build first:** the measure in the capture's group check, reporting only (a line in the report and the
+  journal; no retake, no frame left out), plus the hold's state read during a capture. The rig must show the
+  cause before any retake or settle rule is built.
+
+## Inputs and identities
+
+- **Build.** `cargo build --release --locked -p strehl-cli -p strehl-raw-codec --bin strehl --bin
+  strehl-raw-archive` in the worktree at `0acad6d47`, NASM on the path, exit 0, 36 crates **Compiling**
+  (strehl-cli, strehl-raw-codec among them). `strehl 0.1.0-alpha.6 (0acad6d476e5)`, not dirty. Copied to scratch:
+  `strehl.exe` SHA-256 `68c44a09...`, `strehl-raw-archive.exe` `8d027414...`. VERIFIED.
+- **The reviewer's measure, reused unchanged.** [frame-blur/scripts/fb_measure.py](frame-blur/scripts/fb_measure.py)
+  imports `reviews/restore-gear/frames.py` and calls its `green_plane`, `tiles`, `fine_tiles` and `frame_map`. On
+  n2's frame 29 its values equal the reviewer's `frames2.jsonl.gz` exactly (relative difference 0 in all four
+  arrays; `results/check-reuse.txt`). My restatement of `member_blur.py` reproduces the reviewer's table: n1 0.00
+  / 0.00, n2 0.15 / 0.03, n3 0.23 / 0.11, n4 0.23 / 0.05 under 0.90 / 0.80, on 108 / 120 / 116 / 108 frames.
+  VERIFIED.
+- **Frames measured** (each archive restored by the build's `strehl-raw-archive` into scratch, read with rawpy,
+  `raw_image_visible` copied inside the context, deleted; below-normal priority):
+
+| Set | Folder (read only) | Frames | Truth from the records |
+| --- | --- | --- | --- |
+| n1 to n4, beetle, f/8, 1 / 3.2 / 1 / 3.2 s | `impl\rig\caps\night3\stack-17970{77710177,78314399,78967033,79348439}-12054` | 128 / 128 / 132 / 132 | n1 still; n2 to n4 smeared (the reviewer) |
+| held, furnace (day 2) | `impl\rig\caps\day2\stack-1797021511920-643`, `-1797021674712-643` | 80 / 80 | held settled 30 min; furnace running throughout |
+| dense, run 2 (day 2) | `day2\stack-1797018380337-643` | 152 | held 23 to 32 min after the furnace's last run |
+| settle series a1, a2 (day 2) | 236 single frames at 59 824 (`D2-a1-settle`, `D2-a2-settle`) | 236 | furnace released and held at known times |
+| night 2 probes, 1 s arm | `N-control` (30 groups), `N-furnace` (30 groups) | 240 | control held; furnace H1 held, R running, H2 held |
+| night 2 stack 2 | `stack-1796984585152-8919` | 184 | held to plane 25, furnace running from about plane 26 |
+| product (kept) | `frontier\caps\stack-1796903300319-8919` | 208 + 104 highlight | unknown |
+| scarab B5, glinting | `stack-1796952361956-8919` | 128 | unknown |
+| flats and darks (no focus) | `stack-1796950370542/414529/443361-8919`, `frontier\caps\stack-1796905771911-8919` | 12 + 12 | nothing in focus |
+
+  Kept in the repository: `results/rows-slim.jsonl.gz` (every frame's four-sector tile powers, clipped shares,
+  identity and time, and the full-resolution ring 2 where measured: enough to rerun `fb_detect.detector` on
+  any group) and
+  `results/members-*.jsonl.gz` (every member's scores under the detector and the reviewer's measure).
+  Night 2's probes and the settle series were measured at half resolution only (`FB_HALF=1`: the detector's
+  measure; the full-resolution rings were skipped to save time). Dense run 2 only, not all four runs: time.
+
+- **Captures read only.** Every file of the six capture folders rendered from (names, sizes, modification
+  times) was the same after the lane as before (`snap.py`, `cmp` equal). Every render's own listing check:
+  unchanged. VERIFIED.
+
+## 1. The detector
+
+### The measure (fixed before any vibrating stack was read)
+
+Per group (the four members of one exposure group; at the same focus, so focus cancels):
+
+- One green site lattice of each member (half resolution, black subtracted), the reviewer's grid of 256 px tiles
+  (160 a frame).
+- Per tile and member, power in 0.15 to 0.45 cycles per lattice pixel over the tile's mean squared (exposure
+  cancels), in four 45-degree sectors of the frequency plane: detail along x, along 45 degrees, along y, along
+  135 degrees.
+- Witness tiles: no clipped site in any member; at least 4 times the group's 20th-percentile tile; the 16
+  strongest. Fewer than 4: no verdict.
+- q[m, k] = median over witness tiles of member m's power in sector k over the group's largest in that tile and
+  sector. Score s = sqrt(min over k of q). Anisotropy a = sqrt(min q / max q). The lost axis is the k of the
+  minimum.
+- **Rule 1 (a priori):** smeared if s < 0.94. **Rule 2 (after night 2, below):** smeared if s < 0.94 and a < 0.96.
+  Both thresholds are the smallest value on the calibration set (n1 and held, 208 frames, the two stacks the
+  records call still), floored to 0.01. So both rules raise no flag there by construction.
+- A cheaper witness choice (tiles ranked on member 1 alone) gives the same verdict on every one of 1 928 members
+  (largest score difference 0.25 on one settle pseudo-group, none crossing the threshold). MEASURED.
+
+### Controls first
+
+| Control | What must happen | Result |
+| --- | --- | --- |
+| Dark frames (lamp off, 12) | no verdict | no witness tiles, no verdict. MEASURED |
+| Defocused field, nothing in focus, ISO 100 / 1600 / 6400 (12) | no flag | s 0.974 to 0.989, no flag. MEASURED |
+| Highlight frames (the product's 26 highlight groups, 104) | no flag | none, both rules. MEASURED |
+| Glinting subject (scarab B5, 128) | no flag on a still stack | rule 1: 7 flags, isotropic; rule 2: none. MEASURED |
+| Planted smear along y (below) | caught, lost axis y | caught from 1 photosite, axis y every time. MEASURED |
+| An input that fools it | named and run | equal smear in all members (below). MEASURED |
+
+### Planted smears
+
+On 24 clean frames (16 groups of n1, 8 of held; one member a group, members 1 to 4 in turn), every colour
+lattice of the mosaic is convolved along y with a box (or a sine vibration's arcsine profile) of known length in
+photosites. The noise the blur removed is put back with its own spectrum: white noise shaped by
+sqrt(1 - |K(fy)|^2) and scaled to the A7CR ISO 100 model (0.404 DN/e, 1.78 DN^2). The reviewer's `green_plane`
+then reads the planted mosaic (rawpy replaced by a stand-in serving it), so the measure runs the same code path.
+Planted members replace their real selves in their groups ([fb_plants.py](frame-blur/scripts/fb_plants.py),
+`results/plants.txt`).
+
+| Plant along y | Length (photosites) | Caught (rule 1 / rule 2) | Median s | Reviewer's measure, median | Lost axis y | Unplanted member flagged |
+| --- | --- | --- | --- | --- | --- | --- |
+| box | 0.5 | 8 / 8 of 24 | 0.946 | 0.974 | 24 | 0 |
+| box | 1 | 24 / 24 | 0.907 | 0.963 | 24 | 0 |
+| box | 1.5 | 24 / 24 | 0.870 | 0.955 | 24 | 0 |
+| box | 2 | 24 / 24 | 0.830 | 0.943 | 24 | 0 |
+| box | 3 | 24 / 24 | 0.757 | 0.929 | 24 | 0 |
+| box | 4 | 24 / 24 | 0.690 | 0.918 | 24 | 0 |
+| sine (arcsine), peak to peak | 1 / 2 / 3 | 24 / 24 each | 0.890 / 0.794 / 0.704 | 0.959 / 0.934 / 0.919 | 24 each | 0 |
+
+- The first version of the plant added white noise of variance (1 - sum k^2): it added noise where a smear
+  along y removes none (fy = 0), which raised the planted member's x detail above its group's. Then 2 or 3 of 24
+  groups also flagged an unplanted member, along x. That was the plant, not the detector
+  (`results/plants-first-noise.txt`). The shaped noise is the version above.
+- **What the plant cannot show.** It is a convolution of the sampled mosaic, not motion of the image before the
+  pixel aperture; its paths are straight lines along y, not the two-dimensional paths a stand can trace; its
+  noise is the model's, not the sensor's. So it shows the detector reacts to its own kind of smear and at what
+  length, not that a real 1 px vibration reads like a 1 px box. The scores of the beetle's flagged frames (median
+  0.88 to 0.91) sit where the plant puts 1 to 1.5 px boxes; that is a comparison, not a calibration. ARGUED.
+
+### Judged where the truth is known
+
+Rule 2 (`results/score.txt` has both rules). "Reviewer < 0.90" is the reviewer's member measure (isotropic, full
+resolution ring 2). Members the reviewer puts at 0.95 or more and this rule flags are counted in the last
+column; on the beetle they are real milder smears along y, not false alarms (below).
+
+| Set | Frames | Flagged | Reviewer < 0.90 caught | Reviewer < 0.80 caught | Flagged with reviewer >= 0.95 | Lost axis |
+| --- | --- | --- | --- | --- | --- | --- |
+| n1 (calibration) | 128 | 0 | - | - | 0 / 108 | - |
+| held (calibration) | 80 | 0 | - | - | 0 / 80 | - |
+| n2 | 128 | 48 (0.38) | 17 / 18 | 3 / 3 | 18 / 87 | y 47, 135 1 |
+| n3 | 132 | 66 (0.50) | 27 / 27 | 13 / 13 | 22 / 72 | y 63, 135 3 |
+| n4 | 132 | 45 (0.34) | 24 / 25 | 5 / 5 | 7 / 67 | y 45 |
+| furnace (day 2) | 80 | 2 | - | - | 1 / 79 | x 1, 45 1 |
+| dense | 152 | 0 | - | - | 0 / 148 | - |
+| product, base / highlight | 208 / 104 | 0 / 0 | - | - | 0 / 180 | - |
+| scarab B5 | 128 | 0 | - | - | 0 / 124 | - |
+| flats | 12 | 0 | - | - | - | - |
+| night 2 control (held) | 100 | 0 | - | - | - | - |
+| night 2 control, probes 15-19 (someone moving) | 20 | 1 | - | - | - | y |
+| night 2 furnace H1 (held) / R (running) / H2 (after) | 40 / 20 / 60 | 1 / 0 / 5 | - | - | - | mixed |
+| night 2 stack 2 | 184 | 3 | 0 / 1 | - | 3 / 174 | y 2, x 1 |
+
+- **Catch rate:** 68 of 70 frames the reviewer called smeared (0.97), all 21 deep ones. Rule 1: 69 / 70.
+- **The flags the reviewer does not share are smears.** Against the still stack's frames at the same plane (the
+  four stacks share their 32 focus positions), each beetle frame's y-over-x detail is 1.000 for n1 (quartiles
+  0.996 to 1.004), 0.88 to 0.92 for flagged frames and 0.96 to 0.98 for unflagged ones (`fb_abs.py`,
+  `results/abs.txt`). The reviewer's isotropic ring reads a planted 1 px box at 0.963 and a 4 px box at 0.918;
+  this measure reads them at 0.907 and 0.690. MEASURED.
+- **False alarms:** 0 on the 604 frames never used for either rule (dense, product both tiers, B5, flats), so
+  under 5 per thousand at 95 % (3 / 604). On night 2, after rule 2 was formed there: 1 of 140 held frames (7 per
+  thousand). MEASURED.
+- **Rule 1's false alarms, and why rule 2 exists.** Rule 1 flagged 5 of 100 night 2 control frames, 6 of 40 H1
+  frames, 7 of B5's and 3 of the product's. On night 2 the reference (a still median of H1) shows why: in those
+  groups one member reads 4 to 14 % above the reference in every direction alike, so its partners fall under
+  0.94 against it with no direction lost (`results/series.txt`, H2 p16 to p28). Rule 2 asks for the loss to be
+  along an axis. The rule was changed after seeing night 2; dense, product, B5 and the flats were read only after.
+- **Smallest smear caught:** a 1-photosite box, 24 of 24 (half a photosite: 8 of 24). MEASURED on plants.
+- **Work per frame:** member 1: its whole green lattice (15.1 M sites) and one 256 x 256 FFT per tile (160) to
+  rank the witness tiles; each other member: 16 tiles (1.05 M sites) and 16 FFTs. About 210 FFTs of 256 x 256 a
+  group. DERIVED. No timing was taken; the gradient energy of a tile would rank the witness tiles more cheaply.
+
+### What fools it
+
+- **Every member smeared alike.** The test compares members with each other. Day 2's settle series a1, in the
+  furnace's last two minutes of running: every frame keeps 0.23 to 0.24 of the still frames' detail along x
+  (reference, not detector); grouped in fours, three of seven frames read 0.95 to 0.99 and pass. Night 2's R
+  phase (furnace running, rig lane: 0.935 kept): no flag in 20 frames. Day 2's furnace stack: a uniform 4 % loss
+  (lane hold-picture), one flag, at the furnace's start. MEASURED.
+- **One member sharper than the reference in every direction** (rule 1 only; above).
+- **Smears under about a photosite.**
+- Not shown: aliasing that differs between the four pixel-shift members on a finely periodic subject; a smear
+  along the 45-degree sectors' edges (22.5 degrees) is read at reduced depth by construction.
+
+## 2. What a smeared frame does to the picture
+
+### Through the assembly and the fold (code, ARGUED)
+
+- **The gate does not see it.** `pixel_shift_cmd::judge` checks where each member lies (block-luma registration,
+  witness pairs, structure, margins). A smear symmetric about the member's position does not move it, so the
+  group passes and is assembled by `strehl_core::pixel_shift::assemble`.
+- **The assembly spreads it.** At each site red and blue come from one member each and green is the mean of two
+  (pixel-shift.rs, `assemble`). A smeared member supplies one colour at every site, so its blur reaches every
+  channel over a quarter to a half of the sites, in a two-photosite pattern.
+- **The fold keeps it.** The fold elects, per pixel, the plane whose focus measure is highest under the noise
+  gate. A group with a member smeared along y is softer along y than its neighbours only by that member's share,
+  so it is still elected where it is the best focus, and the neighbour planes of a vibrating stack are smeared too.
+- **The restoration amplifies the imbalance.** Its fit reads the stack's own blur. n3's green cutoff fitted 0.412
+  cycles/px against n1's 0.468 (`out/base-*/log.txt`), so it sharpened n3 harder, in every direction: n3's detail
+  along x ends 9 to 23 % above n1's while its detail along y ends 30 to 45 % below. MEASURED (logs and the table
+  below).
+
+### Arms
+
+No switch was added. Each arm's input is a folder of hard links to the capture's archives, with records copied
+and the chosen members or planes left out ([prep_drop.py](frame-blur/scripts/prep_drop.py)); rendered by
+[render.py](frame-blur/scripts/render.py), the reviewer's environment (the desktop's default four-shot settings, a
+fresh private `STREHL_CACHE_DIR` per render, where the warp map, group journal and cutoff store land:
+`align_cmd::sidecar_path` uses `cache_root()`), GPU queue and lock, below-normal priority.
+
+- A member left out makes its group incomplete; the default `STREHL_PIXEL_SHIFT_ASSEMBLY=refused` then rebuilds it
+  from the remaining members where they were measured (N11). That is the product's own path for a missing member.
+- The engine refuses a stack with no complete four-shot group, so where every group lost a member the group whose
+  left-out members were least smeared is kept whole (n3: plane 31; placebo n3: plane 20). Superseded (retaken)
+  groups' events are removed from the arm's journal so that the engine cannot fall back to them.
+- **Identity:** the prep path with nothing left out renders n3's master byte for byte (`3160f0d9...`). VERIFIED.
+- The first n3-m94 and n1-z renders failed at once (exit 1: "no complete four-shot group is recorded"); the
+  rule above was then added and both were rendered again. Every arm's hash is in `results/renders.txt`; its drop
+  list in `results/arms/`.
+- **Base masters** equal the reviewer's n1-A to n4-A (`f1d03264`, `e064fab2`, `3160f0d9`, `aadeafed`) and lane
+  hold-picture's H and F (`ef2a9e2b`, `2b26fc4a`). VERIFIED.
+
+| Arm | What is left out |
+| --- | --- |
+| m94 | members flagged by rule 1, at least two kept per group (the two highest scores) |
+| m85 | the same at s < 0.85 (deep smears only) |
+| p | planes whose group has two or more flagged members |
+| z | placebo for m94: the same number of members per group, chosen at random (seed 7; n1: n3's counts, seed 11) |
+| measured | nothing left out; every group assembled by N11 (`STREHL_PIXEL_SHIFT_ASSEMBLY=measured`), to test whether N11's robustness weights alone help |
+
+### The picture measure, with its controls
+
+[fb_picture.py](frame-blur/scripts/fb_picture.py): the green channel of each linear master, the reviewer's grid
+of 512 px tiles, power over mean squared (exposure cancels) in B2 (0.15 to 0.25 cycles/px) and B3 (0.25 to 0.35),
+in a 45-degree sector around the y axis (detail along y) and around the x axis. Tile classes set once on n1:
+subject tiles, the top quarter by B2 (35 textured tiles), the bottom tenth (13 flat tiles).
+
+- **Dy, Dx:** the arm over n1, y and x sectors, textured tiles (amplitude). Fooled upward by sharpening and noise.
+- **A:** the arm's y-over-x power over n1's, textured tiles (amplitude). An isotropic filter leaves it alone.
+- **N:** flat-tile power over the base master's: the noise change.
+- **The blind mask:** the base master plus a (base - Gaussian(1 px)), with a set by bisection so that its flat-tile
+  B2 power equals the arm's N.
+
+Controls, on n1 itself (`results/picture-controls.json`), run first:
+
+| Control | Dy B2 | Dx B2 | A B2 | A B3 | A on flat tiles |
+| --- | --- | --- | --- | --- | --- |
+| [1 2 1]/4 blur along y | 0.715 | 0.983 | 0.729 | 0.454 | 0.704 |
+| Mask, a = 1 | 1.490 | 1.500 | 0.993 | 1.000 | 0.996 |
+
+So A falls with a planted y blur and does not move under sharpening, and Dy rises under sharpening alone. On the
+arms, A on flat tiles stays 0.93 to 1.02: the rebuilt groups' noise is up to 7 % anisotropic, which bounds how far
+A can be trusted. MEASURED.
+
+### Results (`results/picture.txt`)
+
+| Stack | Arm | Dy B2 / B3 | Dx B2 / B3 | A B2 / B3 | N B2 | Share of A's loss recovered B2 / B3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| n3 (1 s) | base | 0.703 / 0.548 | 1.092 / 1.232 | 0.637 / 0.442 | 1.00 | - |
+| | m94 (55 members out) | 0.810 / 0.552 | 1.055 / 0.869 | 0.767 / 0.639 | 2.20 | 0.36 / 0.35 |
+| | m85 (24 out) | 0.704 / 0.560 | 0.994 / 0.956 | 0.727 / 0.599 | 1.64 | 0.25 / 0.28 |
+| | p (24 planes out) | 0.460 / 0.308 | 0.672 / 0.583 | 0.682 / 0.521 | 1.51 | 0.12 / 0.14 |
+| | z placebo (55 out) | 0.766 / 0.568 | 1.082 / 0.982 | 0.715 / 0.570 | 2.05 | 0.21 / 0.23 |
+| | measured | 0.696 / 0.545 | 1.082 / 1.217 | 0.639 / 0.443 | 0.98 | 0.01 / 0.00 |
+| n2 (3.2 s) | base | 0.635 / 0.401 | 0.996 / 0.970 | 0.633 / 0.413 | 1.00 | - |
+| | m94 (46 out) | 0.789 / 0.680 | 1.157 / 1.313 | 0.684 / 0.519 | 1.37 | 0.14 / 0.18 |
+| | p (17 planes out) | 0.644 / 0.471 | 1.010 / 1.028 | 0.645 / 0.474 | 0.96 | 0.03 / 0.10 |
+| | z placebo (46 out) | 0.578 / 0.372 | 1.004 / 0.939 | 0.575 / 0.389 | 1.51 | -0.16 / -0.04 |
+| | measured | 0.602 / 0.360 | 0.972 / 0.917 | 0.617 / 0.394 | 0.98 | -0.04 / -0.03 |
+| n4 (3.2 s) | base | 0.647 / 0.405 | 0.956 / 0.901 | 0.680 / 0.445 | 1.00 | - |
+| | m94 (41 out) | 0.727 / 0.498 | 1.007 / 0.960 | 0.726 / 0.522 | 1.14 | 0.14 / 0.14 |
+| | p (16 planes out) | 0.696 / 0.485 | 1.005 / 1.009 | 0.694 / 0.478 | 1.01 | 0.04 / 0.06 |
+| n1 (still) | z (55 out, n3's counts) | 1.100 / 1.036 | 1.108 / 1.064 | 0.989 / 0.962 | 1.62 | - |
+| | measured | 0.980 / 0.974 | 0.987 / 0.983 | 0.993 / 0.994 | 0.99 | - |
+| furnace (day 2; reference held) | base | 0.950 / 0.901 | 0.960 / 0.924 | 0.987 / 0.977 | 1.00 | - |
+| | m94 (2 out) | 0.948 / 0.897 | 0.953 / 0.920 | 0.987 / 0.981 | 1.04 | 0.07 / 0.14 |
+
+- **The loss.** In the finished picture the vibrating stacks keep 0.63 to 0.68 of n1's y-over-x balance in B2 and
+  0.41 to 0.45 in B3, while their x detail is 0.96 to 1.09 of n1's in B2. MEASURED. (The reviewer's 0.69 to 0.79
+  is an isotropic ring, which mixes the kept x detail with the lost y detail.)
+- **What comes back.** m94 recovers 0.14 to 0.36 of A's loss. Its paired placebo recovers -0.16 to +0.23. The
+  detector's choice over a random one: +0.05 / +0.07 (n3) and +0.11 / +0.13 (n2) in A. Positive in all four
+  pairs, but the placebos' spread (0.39) is larger than the effect. MEASURED; that the choice helps is ARGUED.
+- **Against the blind mask.** The mask matched to m94's noise lifts n3's Dy by as much as m94 (Dy recovered:
+  mask 1.01 / 0.88 against m94 0.36 / 0.01) without touching A. So in y detail per noise, leaving frames out
+  does not beat sharpening; it only restores some of the balance between y and x. MEASURED.
+- **Planes left out** cost x detail (n3 Dx 0.67) and recover little. **N11 for every group** recovers nothing,
+  so the placebo's gain on n3 is not N11's robustness weights. MEASURED. Why random drops help n3 and hurt n2 is
+  not established.
+- **Day 2's furnace stack.** Its loss is small and nearly isotropic (Dy 0.950, Dx 0.960 in B2): the furnace's
+  first 2.5 minutes cost every member alike. Leaving out its two flagged members changes nothing beyond the null.
+  MEASURED.
+
+**Picture** ([frame-blur/crops/n3-y-detail.png](frame-blur/crops/n3-y-detail.png)): five native 384 x 384 crops
+of the beetle's scales. A n1 (still), B n3 as rendered today, C n3 with its 55 flagged members left out (m94), D
+B plus the blind mask matched to C's noise (a = 0.913), E n3 with 55 random members left out (z). Place by rule
+on n1 only, before any arm was looked at: the subject tile with the most B2 detail along y (tile origin y 4096,
+x 7168); crop origin in n1 (y 4160, x 7232); the others moved by their integer shift against n1 (n3 and its arms
+(-4, +2), z (-3, +3); `results/crop-place.json`). One display transform: linear RGB over n1's 99.9th-percentile
+luma in the crop (0.0746), clipped, the sRGB curve. In my viewing, B's scale edges are soft along y and A's are
+not; C is a little firmer than B; D is crisper than C and noisier. ARGUED (my viewing).
+
+## 3. Capture side: a design (not built)
+
+**Where.** `strehl follow`'s `check_plane` (crates/strehl-cli/src/follow-cmd.rs, around lines 183 to 259) holds the
+four decoded frames of each group while the capture runs and already sets `retake`. The measure runs there, after
+`measure_journaled`, on the same `Frame`s: member 1's green lattice ranks the witness tiles, the others are read
+only there. Fields added to the plane's line and to the group journal (additive):
+`smear: {score: [4], anisotropy: [4], axis: [4], tiles: n, verdict: "sharp" | "smeared" | "no witness"}`.
+
+**What a verdict does.**
+
+- *sharp* and *no witness*: nothing.
+- *smeared* with the worst member at or above 0.85: reported only. (Leaving such members out recovers little and
+  costs noise, section 2.)
+- *smeared* with a member under 0.85: the existing retake of that group, with the reason in words ("member 3
+  smeared along y, 0.82 of the group's sharpest"). The retake replaces a group that would spoil the stack; no
+  frame is shot only to be thrown away.
+- **When the vibration lasts.** A retake smeared again may be retaken once more (a cap of 2 per group). Of the
+  attempts, the plane keeps the complete group whose worst member is least smeared (today the stack takes the
+  plane's last complete group, `tier_groups`; this changes that choice and is the architect's call). If 3 of the
+  last 5 groups are smeared, retakes for smear stop for the rest of the stack: the stand is shaking, not the
+  group. The stack goes on.
+- **What the owner is told.** Per plane in the flight list: "retaken: a frame smeared along y". At the end: "2
+  groups retaken for smear; 1 plane keeps a frame smeared along y". On the stop rule, at once: "The stand is
+  shaking: 3 of the last 5 groups had a frame smeared along y. Retakes stopped; the picture will be softer
+  along y." The words name the axis, never the house's equipment.
+
+**What it would have cost** (DERIVED from the recorded verdicts, rule 2 with a retake limit of 0.85; the chance
+that a retake comes back clean taken as the stack's share of clean groups, as the smears are not clustered in
+time, section 4; `results/retake.txt`):
+
+| Stack | Groups | Smeared under 0.85 | Today (2 retakes a stack): RAWs / left smeared | 2 a group: RAWs / left | Stop rule |
+| --- | --- | --- | --- | --- | --- |
+| n1, held, dense, product, B5 | 32 / 20 / 38 / 52 / 32 | 0 | 0 | 0 | - |
+| n2 | 32 | 4 | 8 / 2.2 | 18 / 0.1 | - |
+| n3 | 32 | 21 | 8 / 20.3 | 139 / 9.0 | fires at plane 4 |
+| n4 | 32 | 5 | 8 / 3.3 | 23 / 0.1 | - |
+| furnace (day 2) | 20 | 1 | 4 / 0.1 | 4 / 0.0 | - |
+
+With the retake limit at the flag threshold (0.94) instead, 25 to 32 of 32 groups are smeared in n2 to n4, a
+retake comes back clean 0 to 22 % of the time, and the stop rule fires at plane 3 to 5: retakes cannot repair a
+stand that shakes all the time.
+
+**Feasibility.** Not shown on the demo host: no host or desktop was started in this lane. The measure's work is
+counted above (about 210 FFTs of 256 x 256 a group, on frames already decoded); the cheaper witness choice gives
+the same verdicts. UNVERIFIED in the product.
+
+**The absolute check the in-group test lacks** (for a vibration that smears every member). The beetle's four
+stacks show that a frame's y-over-x detail against another capture of the same subject and plane is a clean
+measure (n1 against itself: 0.996 to 1.004). In a capture, the calibration's survey run covers the same positions;
+each group's balance against the survey's frame nearest in focus would flag a group smeared throughout. Not built
+or tested here.
+
+## 4. The cause
+
+**What the beetle's smear looks like** (`fb_cause.py`, `results/cause.txt`; member times from each group's
+`capture_intent` plus the member's `seconds`):
+
+| Stack | Frames from / to | Flagged (rule 1) | Per 2 min after the settle | After a flagged member / after an unflagged one |
+| --- | --- | --- | --- | --- |
+| n1 | 04:21:00 to 04:24:46 | 0.00 | 0 / 65, 0 / 63 | - / 0.00 |
+| n2 | 04:27:29 to 04:35:51 | 0.38 | 11/29, 13/30, 8/31, 14/30, 2/8 | 0.31 / 0.41 |
+| n3 | 04:38:19 to 04:42:15 | 0.50 | 33/64, 32/67 | 0.45 / 0.55 |
+| n4 | 04:44:44 to 04:53:24 | 0.35 | 9/29, 10/30, 13/30, 11/30, 3/13 | 0.33 / 0.36 |
+
+- Along y in 155 of 159 flags (rule 2). Any member index (n3, rule 1: members 1 to 4 flagged 19, 12, 14, 21 of
+  33). Not clustered:
+  a flagged member is not more likely after a flagged one, so each event is shorter than the spacing of the
+  members (about 3.7 s at 1 s, 6 s at 3.2 s). The rate does not fall through any stack, nor from 04:27 to 04:53.
+  It switched on between 04:24:46 and 04:27:29 and stayed. MEASURED.
+
+**The furnace and the holds** (events, `rig-night3/s/p3-234.log`, the thermostat log): n1's hold released at
+04:24:52 and the thermostat read "running" at 04:24:58; n2's hold (Heat 15, read back) applied 04:25:14 to 04:25:22.
+The calls between stacks lasted 22 to 30 s (n1 to n2), 17 s (n2 to n3) and 15 s (n3 to n4). Nobody read the
+thermostat during a hold. MEASURED.
+
+**What the furnace was recorded doing on this stand** (all MEASURED here unless marked):
+
+- Day 2's settle series (single frames at one position against the still frames before the release;
+  `fb_series.py`, `results/series.txt`): while it runs, every frame loses detail, along x and 135 degrees, not y
+  (a1's last two minutes: 0.23 to 0.24 kept along x, 0.50 along y; a2: 0.64 to 0.74 along 135 degrees). The frame
+  at the release: along x. Within 1.5 to 2 min of the stop, frames read 0.95 or more; then single dips (flagged
+  by rule 1 in their pseudo-groups of four: a1 3 of 90 frames, at 2.1, 6.1 and 7.8 min, the last along y at
+  0.79; a2 1 of 91).
+- Day 2's furnace stack: two smeared members, both in its first group, 5 s after the furnace started (along x and
+  45 degrees); otherwise every member alike.
+- Night 2: while it ran (R), no flag and no loss in this band. After it stopped (H2, 15 min): rule 2 flags 5 of 60
+  frames, against 1 of 40 before (H1) and 0 of 100 in the control. Its stack 2, held then running from about
+  plane 26: 1 flag before, 2 after (rule 2).
+- Night 2's control, probes 15 to 19 (heater off, furnace idle; "someone moving in the house", rig-night.md): the
+  only control flags under rule 1 along y (2), one under rule 2.
+
+**Verdict.** The beetle's smear (along y, a third to a half of all frames, flat for 26 minutes after calls of 15
+to 30 s) matches nothing the furnace was recorded doing on this stand (along x and 135 degrees while running,
+back within 5 % two minutes after a stop, a few single dips later). The records do not support the furnace as the
+cause. ARGUED from MEASURED. They do not exclude it: the furnace's state during the holds was never read; whether
+a 15 to 30 s call starts a full cycle (ignition, blower, run-on) is not known; and the beetle sits on another
+pedestal at another focus than day 2's subject, so the same shaking could move it another way (UNVERIFIED).
+Camera warmth alone does not fit: day 2's held stack (camera on 70 min) and night 2's control (24 to 54 min) are
+still. A disturbance in the house that started about 04:25 fits the records as well as the furnace does (night
+2's one such window gave y flags). UNVERIFIED.
+
+**Keeping a furnace off between stacks that follow each other** (code, VERIFIED by reading; not built, lane
+hold-state's). Today every capture releases its holds at its end (`hold.rs`, `release_where(Ended::CaptureEnd,
+...)`), and the next capture applies them again and waits its settle. No setting lets a hold linger: a hold has
+`settle_s`, `max_minutes` (its cap), `when`, `on_fail` and `enabled`. Standing holds (`Holds::stand`) exist for a
+calibration or a measure; the next capture adopts them and then releases them at its end. A hold that lingers
+would need a new field, for example "keep for N minutes after a capture": at a capture's end the hold stays as a
+standing hold for N minutes under its cap; a capture started within them adopts it with its settle already
+served.
+
+**A settle that ends on measured stillness.** The capture's camera warm-up already ends on a measured rate with a
+longest wait (`program.warm_up`, mode `rate`). A hold's settle could end the same way, on the live-view stillness
+check (crates/strehl-ui/src/capture-stillness.rs: movement within a second) staying under a limit for a while,
+with today's 120 s as the shortest and a longest wait. Whether live view sees this smear at all is UNVERIFIED: the
+slide study found live view reads vertical motion about twice what the RAWs show (capture-fixes-2026-11-25), and
+the beetle's events are short and intermittent.
+
+## 5. Recommendation
+
+1. **Build first:** the measure in `check_plane`, reporting only: the `smear` fields in the plane's line and the
+   group journal, and one line in the report ("12 of 32 groups had a frame smeared along y"). No retake, no frame
+   left out, no default changed. It is cheap, it raised no false alarm on 604 unseen frames, and it would have
+   told the owner on the night that three of four stacks were shaken.
+2. **Read the hold's thermostat state during a capture** (every 20 s while a heating hold stands), so that the
+   next disturbed stack can be laid against it.
+3. **Then decide** retakes (limit 0.85, 2 a group, the stop rule) and the absolute check, once the rig has shown
+   the cause.
+
+**The gain to expect.** Leaving smeared frames out after the fact: a seventh to a third of the y-over-x balance
+lost on a shaken stack, at more noise, no more y detail per noise than a blind mask. Retakes of deep smears: on n2
+and n4, 4 to 5 groups made clean for 18 to 23 extra RAWs; on n3, not repairable. The real gain is a still stand:
+the still stack keeps 1.5 to 2.4 times the y detail (B2 to B3) of a shaken one. DERIVED from the table in
+section 2.
+
+**Rig request (for the root to pass on):**
+> Shoot the beetle at f/8, 1 s, four stacks back to back twice: once with the heating hold kept on from the first
+> stack to the last, once released between stacks as on night 3; read the thermostat every 10 s throughout and
+> record live-view stillness during each settle. Keep everything else as night 3.
+
+## Acceptance lines of the brief
+
+| Line | Result |
+| --- | --- |
+| 1. Detector without a reference; measure stated | pass |
+| 1. Judged on the beetle, day 2 held / furnace, the dense stack, the standing stacks (product, scarab) | pass (dense run 2 of 4 only; the butterfly in the owner's library not read) |
+| 1. Planted smears of known length; what the plant cannot show | pass |
+| 1. Threshold, catch share, false alarms per thousand, smallest smear, work per frame | pass (work counted, not timed) |
+| 1. Controls first: nothing in focus, glinty subject, highlight frame; an input that fools it | pass |
+| 2. A smeared frame through assembly and fold | pass (by code, ARGUED) |
+| 2. Render with flagged frames / groups left out, against the clean stack; furnace against held | pass (no switch needed: filtered input folders) |
+| 2. Flat-ROI control first; detail against a blind mask matched in noise | pass |
+| 3. Capture-side design with feasibility on the demo host | design pass; demo host not run (allowed by the root's message) |
+| 4. Cause against the records; hold lingering; settle on stillness | pass (cause not established) |
+| 5. Recommendation and rig request | pass |
+| Native crops <= 400 px, one transform, lettered, origins | pass |
+| No switch set: masters byte-identical to the base | pass (no engine change; base masters equal the reviewer's) |
+
+## What this could not show
+
+- **The cause.** The records argue against the furnace; they do not name what shook the beetle.
+- **That the detector's threshold transfers.** It was set on two still stacks of two subjects; rule 2 was
+  formed after night 2's data. Out-of-sample evidence is 604 frames of four further captures.
+- **That a real smear of 1 px reads like the plant's.** Lengths are the plant's.
+- **Equal smear in every member** is invisible to it; the absolute check is a design only.
+- **The placebo spread** (0.39 in A's recovered share) is larger than the detector's advantage over it; two
+  placebos only. More placebo draws per stack would settle whether the choice helps.
+- **Why random drops helped n3** (0.21) and hurt n2 (-0.16).
+- **Anything on the demo host or the product's code path**: the cost is counted, not run.
+- **Night 2's furnace loss** (the rig lane's 0.935 kept in R) does not show in this measure's band or tiles;
+  focus creep over the series moves the reference (H2 members read up to 1.14 of H1).
+- **CPU fold**: not rendered; no engine code changed.
+
+## Labels
+
+| Claim | Label |
+| --- | --- |
+| Reuse of the reviewer's measure exact; their member table reproduced | VERIFIED |
+| Base masters equal the reviewer's and hold-picture's; prep identity equals n3 | VERIFIED |
+| Catch 68 / 70 and 21 / 21; no false alarm on 604 unseen frames; 1 px box caught | MEASURED |
+| Rule 1's false alarms are isotropic (one member above the rest) | MEASURED |
+| Fooled by equal smear in all members (settle a1, night 2 R) | MEASURED |
+| Work per frame (FFT and site counts) | DERIVED |
+| Shaken stacks keep 0.63 to 0.68 (B2) and 0.41 to 0.45 (B3) of the y-over-x balance | MEASURED |
+| Leaving flagged members out recovers 0.14 to 0.36; placebo -0.16 to +0.23; mask beats it on Dy | MEASURED |
+| The detector's choice beats random | ARGUED |
+| A smeared member passes the gate and reaches every channel; restoration widens the imbalance | ARGUED (code) / MEASURED (cutoffs, Dx) |
+| Retake counts | DERIVED |
+| Beetle smear along y, unclustered, flat for 26 min | MEASURED |
+| Furnace on this stand: x / 135 degrees while running, back within 5 % in 2 min | MEASURED |
+| The furnace is not supported as the cause | ARGUED from MEASURED |
+| No setting lets a hold linger | VERIFIED (code) |
+| Live view would see this smear | UNVERIFIED |
+| Crops: B softer along y than A | ARGUED (my viewing) |
+
+## Scratch and processes
+
+Scratch `C:\strehl-scratch\impl\frame-blur\` held the binaries, restored-RAW temporaries, per-frame rows (about
+15 MB), hard-link input folders (no space of their own) and masters (at most about 13 GB at once). Every master
+was deleted after its measure; the scratch subfolders were deleted at the end, one `Remove-Item -LiteralPath`
+each. Every process I started ended; none was stopped that I did not start. No timings were taken.

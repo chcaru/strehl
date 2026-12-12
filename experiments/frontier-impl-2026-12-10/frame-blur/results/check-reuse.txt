@@ -1,0 +1,8 @@
+frame-000029.ARW.straw s_mid shape (160,) max rel diff 0.00e+00
+frame-000029.ARW.straw s_hi shape (160,) max rel diff 0.00e+00
+frame-000029.ARW.straw dir shape (160,) max rel diff 0.00e+00
+frame-000029.ARW.straw fine shape (160, 3) max rel diff 0.00e+00
+frame-000029.ARW.straw plant L=0 sec equal
+frame-000029.ARW.straw plant L=0 secf equal
+frame-000029.ARW.straw plant L=0 fine equal
+frame-000029.ARW.straw plant L=0 clip equal
