@@ -1,0 +1,2 @@
+held, switch off: plane journal 20 / 20 lines; equal with the timing fields masked: True; any smear or stack_smear field: False
+other cache files (name, size, SHA-256): 22 / 22, identical: True

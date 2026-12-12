@@ -1395,3 +1395,47 @@ in-flight feed or the library card.
 | Build cited | `cargo build --release --locked -p strehl-cli --bin strehl` at `13675fc0b`, exit 0, `strehl 0.1.0-alpha.6 (13675fc0b831)` |
 
 Round 7 scratch was deleted at the end.
+
+## Round 8: a stored verdict stands only for the journal it summarised
+
+The review's fourth pass (`impl/review-blur` at 99a9921cf, merged): fit to merge, one defect: the `stack_smear` line
+could outlive the journal it summarised (a later session without the switch, a retake, an extended capture). Code
+`52ff72525`; results `frame-blur/results/r8/`.
+
+**The rule chosen: the record is validated by every reader; a session never retires it by writing.** The line now
+carries what it covered (`"planes": [[plane, group_id], ...]`, each plane's group as the stack uses it). A record
+stands only if (a) no line naming a plane follows it in the journal and (b) its planes and groups are exactly the
+journal's final base groups at the point it was written. Of several records, the last that stands wins; when none
+stands, the desktop falls back to the plane lines and the render prints nothing. One implementation,
+`follow_smear::RecordTracker`, serves the checker's reader, the render's (`recorded_words`) and the desktop's
+(`Progress::smear_record`). Why this one: a session that ends with the switch off, or is stopped before its end,
+writes nothing, and any plane line it added retires the record by (a); a session that adds no line leaves the journal
+exactly as summarised, so the record is still true. Writing a retiring line instead would need every way a session
+can end (a kill, a crash, a timeout) to write it, which cannot be guaranteed. ARGUED.
+
+**Tests** (strehl-cli; each fails on 34cd5a2c3, whose reader took the last record as written: shown by replaying the
+same journals through that rule, `results/r8/old-reader.txt`):
+
+| Test | 34cd5a2c3 reads | Now |
+| --- | --- | --- |
+| `a_retake_after_the_record_retires_it` | the stale "29 of 32" | none |
+| `a_capture_extended_after_the_record_retires_it` | the stale "29 of 32" | none |
+| `a_later_session_with_the_switch_off_retires_it_and_one_that_adds_nothing_does_not` | the stale "29 of 32" after a late highlight group | none; and the record stands when the session added nothing |
+| `of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored` | "17 of 32" from a record that counted a superseded group | "16 of 32" from the record that covers the final groups |
+
+The desktop's test became `the_checkers_recorded_verdict_is_shown_while_it_stands` (a retake after the record: the
+plane lines decide, 31 of 32; a record that does not cover the final groups: ignored); round 7's
+`the_verdict_is_recorded_once_and_read_back` was updated to records that carry what they cover.
+
+**Off is nothing** (MEASURED, `results/r8/off8.txt`): day 2's held stack checked with the switch off by round 7's
+build and by this one: the plane journal equal line by line with the timing fields masked, no `smear` or
+`stack_smear` field, the 22 other cache files identical by SHA-256; rendered by this build on the GPU fold with a
+fresh cache: master `ef2a9e2ba774348f...`, the base's byte for byte. Capture unchanged.
+
+**Checks** (MEASURED): lane tests 15 passed, 1 ignored (the timing); desktop 1 828 passed, 58 ignored; host 242
+passed with default features; with `--no-default-features` the first run had one failure,
+`hold::tests::a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end` ("Timeout waiting for the notice", in a
+crate this lane does not touch, with other lanes' builds running), which passed alone three times and in a full
+rerun (242 passed): a timing flake, reported here for the hold lane. Clippy: strehl-ui exit 0; strehl-cli's base lints
+only, none in the lane's files. rustfmt clean on the touched files. Build cited: `strehl 0.1.0-alpha.6
+(52ff725255be)`.
