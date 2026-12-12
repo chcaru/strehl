@@ -1,0 +1,70 @@
+Control: the `today` arm against the engine's own rows (joint green; own R / G / B)
+  prod-A  EQUAL
+  g-A     EQUAL
+  held-A  EQUAL
+  furn-A  EQUAL
+  dn1-A   EQUAL
+  dn2-A   EQUAL
+  dn3-A   EQUAL
+  dn4-A   EQUAL
+  n1-A    EQUAL
+  n3-A    EQUAL
+  n2-A    EQUAL
+  n4-A    EQUAL
+  n1-C    EQUAL
+  n3-C    EQUAL
+  n2-C    EQUAL
+  n4-C    EQUAL
+
+Trend through the eight scarab stacks (value = a + b (focus - 60000)); residual sd; value at 62 739
+  today    joint a 0.4392  slope -0.005 per 1000 units (-3.9 % per 3 400)  sd 0.0061  at 62 739: 0.425
+  today    G     a 0.4024  slope -0.009 per 1000 units (-7.1 % per 3 400)  sd 0.0022  at 62 739: 0.379
+  today    R     a 0.3990  slope -0.005 per 1000 units (-4.4 % per 3 400)  sd 0.0032  at 62 739: 0.385
+  low      joint a 0.4398  slope -0.006 per 1000 units (-4.2 % per 3 400)  sd 0.0058  at 62 739: 0.425
+  low      G     a 0.4038  slope -0.009 per 1000 units (-7.2 % per 3 400)  sd 0.0028  at 62 739: 0.379
+  low      R     a 0.3795  slope -0.011 per 1000 units (-9.4 % per 3 400)  sd 0.0049  at 62 739: 0.349
+  low+snr  joint a 0.4263  slope -0.014 per 1000 units (-10.3 % per 3 400)  sd 0.0065  at 62 739: 0.389
+  low+snr  G     a 0.3980  slope -0.011 per 1000 units (-8.9 % per 3 400)  sd 0.0033  at 62 739: 0.368
+  low+snr  R     a 0.3622  slope -0.021 per 1000 units (-18.0 % per 3 400)  sd 0.0060  at 62 739: 0.304
+
+DERIVED physical cutoff at 62 739 (restoration.md R1, held at its 62 700 value): green 0.380-0.400, red 0.339-0.357
+
+stack  exp   focus  tiles | arm       joint      R      G      B |    G/phys G/trend J/trend |
+n1-A   1 s   62738    135 | today     0.468  0.400  0.420  0.720 | 1.05-1.11   1.109   1.100 |
+n1-A   1 s   62738    135 | low       0.466  0.398  0.422  0.722 | 1.05-1.11   1.112   1.097 |
+n1-A   1 s   62738    135 | low+snr   0.402  0.390  0.406  0.654 | 1.01-1.07   1.104   1.034 |
+       screen (today arm): n_eff 106.4, red/green 0.95, past -: PASS
+n3-A   1 s   62738    113 | today     0.504  0.532  0.412  0.752 | 1.03-1.08   1.088   1.185 |
+n3-A   1 s   62738    113 | low       0.506  0.530  0.410  0.750 | 1.02-1.08   1.081   1.192 |
+n3-A   1 s   62738    113 | low+snr   0.406  0.406  0.394  0.562 | 0.98-1.04   1.071   1.044 |
+       screen (today arm): n_eff 82.7, red/green 1.29, past -: fail: red/green 1.29
+n2-A   3.2 s 62738    115 | today     0.464  0.400  0.408  0.728 | 1.02-1.07   1.078   1.091 |
+n2-A   3.2 s 62738    115 | low       0.462  0.398  0.410  0.730 | 1.02-1.08   1.081   1.088 |
+n2-A   3.2 s 62738    115 | low+snr   0.406  0.386  0.394  0.594 | 0.98-1.04   1.071   1.044 |
+       screen (today arm): n_eff 84.9, red/green 0.98, past 0.00: PASS
+n4-A   3.2 s 62738     99 | today     0.472  0.412  0.404  0.756 | 1.01-1.06   1.067   1.110 |
+n4-A   3.2 s 62738     99 | low       0.470  0.410  0.406  0.758 | 1.01-1.07   1.070   1.107 |
+n4-A   3.2 s 62738     99 | low+snr   0.406  0.394  0.394  0.602 | 0.98-1.04   1.071   1.044 |
+       screen (today arm): n_eff 67.1, red/green 1.02, past -: PASS
+n1-C   1 s   62738    106 | today     0.464  0.400  0.420  0.716 | 1.05-1.11   1.109   1.091 |
+n1-C   1 s   62738    106 | low       0.462  0.390  0.422  0.718 | 1.05-1.11   1.112   1.088 |
+n1-C   1 s   62738    106 | low+snr   0.402  0.386  0.406  0.570 | 1.01-1.07   1.104   1.034 |
+       screen (today arm): n_eff 84.7, red/green 0.95, past -0.01: PASS
+n3-C   1 s   62738    120 | today     0.552  0.540  0.408  0.812 | 1.02-1.07   1.078   1.298 |
+n3-C   1 s   62738    120 | low       0.554  0.538  0.410  0.810 | 1.02-1.08   1.081   1.305 |
+n3-C   1 s   62738    120 | low+snr   0.422  0.310  0.398  0.530 | 0.99-1.05   1.082   1.086 |
+       screen (today arm): n_eff 87.7, red/green 1.32, past -: fail: red/green 1.32
+n2-C   3.2 s 62738     96 | today     0.464  0.400  0.408  0.724 | 1.02-1.07   1.078   1.091 |
+n2-C   3.2 s 62738     96 | low       0.462  0.402  0.410  0.722 | 1.02-1.08   1.081   1.088 |
+n2-C   3.2 s 62738     96 | low+snr   0.402  0.374  0.394  0.594 | 0.98-1.04   1.071   1.034 |
+       screen (today arm): n_eff 72.3, red/green 0.98, past 0.00: PASS
+n4-C   3.2 s 62738     62 | today     0.480  0.428  0.408  0.772 | 1.02-1.07   1.078   1.129 |
+n4-C   3.2 s 62738     62 | low       0.478  0.430  0.406  0.770 | 1.01-1.07   1.070   1.126 |
+n4-C   3.2 s 62738     62 | low+snr   0.406  0.390  0.394  0.614 | 0.98-1.04   1.071   1.044 |
+       screen (today arm): n_eff 45.5, red/green 1.05, past -: PASS
+
+Repeatability (the same plan and shutter, a repeat of the capture): relative difference, today / low+snr
+  n1 vs n3 (A): today joint 0.468/0.504 (+7.7 %); today G 0.420/0.412 (-1.9 %); today R 0.400/0.532 (+33.0 %); low+snr joint 0.402/0.406 (+1.0 %); low+snr G 0.406/0.394 (-3.0 %); low+snr R 0.390/0.406 (+4.1 %)
+  n2 vs n4 (A): today joint 0.464/0.472 (+1.7 %); today G 0.408/0.404 (-1.0 %); today R 0.400/0.412 (+3.0 %); low+snr joint 0.406/0.406 (+0.0 %); low+snr G 0.394/0.394 (+0.0 %); low+snr R 0.386/0.394 (+2.1 %)
+  n1 vs n3 (C): today joint 0.464/0.552 (+19.0 %); today G 0.420/0.408 (-2.9 %); today R 0.400/0.540 (+35.0 %); low+snr joint 0.402/0.422 (+5.0 %); low+snr G 0.406/0.398 (-2.0 %); low+snr R 0.386/0.310 (-19.7 %)
+  n2 vs n4 (C): today joint 0.464/0.480 (+3.4 %); today G 0.408/0.408 (+0.0 %); today R 0.400/0.428 (+7.0 %); low+snr joint 0.402/0.406 (+1.0 %); low+snr G 0.394/0.394 (+0.0 %); low+snr R 0.374/0.390 (+4.3 %)

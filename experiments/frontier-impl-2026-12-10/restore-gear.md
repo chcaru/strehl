@@ -1564,3 +1564,194 @@ build's verdict UNVERIFIED until the render.
 - 7d219d0ec: the short path's blend log line.
 - This record, `scripts/flip.sh`, `scripts/locked.py` (the byte-freeze suite under the GPU lock) and
   `results/flip/`.
+
+## R9. A second subject: the harlequin beetle (rig night 3)
+
+Rig night 3 (`impl/rig-day2:experiments/frontier-impl-2026-12-10/rig-night3.md`) captured Acrocinus longimanus,
+the middle of one elytron (matte, finely haired, no glints): four f/8, ISO 100, four-shot stacks of 32 planes at
+step 9 over focus 62 599 to 62 878 (median 62 739), heater held. n1 `stack-1797077710177-12054` 1 s, n2
+`stack-1797078314399-12054` 3.2 s, n3 `stack-1797078967033-12054` 1 s, n4 `stack-1797079348439-12054` 3.2 s
+(`C:\strehl-scratch\impl\rig\caps\night3\`, read only). The focus is 6 379 units from the scarab's 56 360 and
+2 925 beyond its nearest stacks (59 814): a second subject at the same gear and aperture, not at the same focus.
+
+Build `strehl 0.1.0-alpha.6 (883a319ed9b8)`, release, `strehl.exe` SHA-256 `591017cb6854c7d6...` (the head; code
+as 7d219d0ec). Renders: `scripts/night3.sh` through `render.py` (fresh cache per render, GPU lock per render,
+below-normal priority, quiet flag absent, `Wow.exe` not running at any start; every capture listing unchanged).
+Arm 1: each stack under today's gate (A) and windows-first (C), product defaults (short-stack rule on), a copy of the
+owner's store as installed (SHA-256 `e5fb8436...`: his five unscreened fits and the two screened seeds, product 56 270
+and held 59 814), the gear probe and the cutoff check (neither changes a pixel). Arm 2: the same with the restoration
+off. Fits: `scripts/beetle_fits.py` (`results/night3/fits.txt`, `fits.json`; probes `results/night3/probes/`, the
+engine's own rows `own.jsonl`); report lines `results/night3/lines.txt`. No timings.
+
+### 1. The restoration on a second subject
+
+Control first: the ports' `today` arm equals the engine's own rows on all 16 probes (8 scarab, 8 beetle). VERIFIED.
+
+| Stack | Shutter | Usable tiles A / C | Joint A / C | Own R / G / B (A) | Green own, low+snr (A) | Effective tiles A / C | Screen A / C |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| n1 | 1 s | 135 / 106 | 0.468 / 0.464 | 0.400 / 0.420 / 0.720 | 0.406 | 106.4 / 84.7 | pass / pass |
+| n3 | 1 s | 113 / 120 | 0.504 / 0.552 | 0.532 / 0.412 / 0.752 | 0.394 | 82.7 / 87.7 | fail: red/green 1.29 / 1.32 |
+| n2 | 3.2 s | 115 / 96 | 0.464 / 0.464 | 0.400 / 0.408 / 0.728 | 0.394 | 84.9 / 72.3 | pass / pass |
+| n4 | 3.2 s | 99 / 62 | 0.472 / 0.480 | 0.412 / 0.404 / 0.756 | 0.394 | 67.1 / 45.5 | pass / pass |
+
+- **Against the physics.** The DERIVED physical green cutoff at 62 739 is 0.380 to 0.400 (restoration.md R1, its
+  62 700 value). Green's own fit reads 0.404 to 0.420: 1.01 to 1.11 of it (both gates); with the floor lowered and
+  R1 step 7's window, 0.394 to 0.406: 0.98 to 1.07. The scarab read 1.01 to 1.11 near 56 360 and 0.95 to 1.04 near
+  59 800 (R4 item 4). MEASURED against DERIVED.
+- **Against the scarab family's trend** (a straight line in focus through its eight rich stacks, residual sd 0.002 to
+  0.007, extrapolated 2 925 units past its nearest cluster): green's own fit is predicted 0.379 (today and low arms;
+  the today arm's scarab values near 59 800 sit on the grid floor) and 0.368 (low+snr). The beetle reads 1.07 to 1.11
+  and 1.07 to 1.10 of those. The scarab's fitted slope (-7 to -9 % per 3 400 units for green) is steeper than the
+  DERIVED physics' (about -4 % from 59 800 to 62 700), so the straight line under-predicts here; the DERIVED value,
+  not the line, is the better yardstick at this focus. MEASURED (fits), DERIVED (trend, physics).
+- **Repeatability on one subject.** Green's own fit: n1 against n3 -1.9 % (A) and -2.9 % (C); n2 against n4 -1.0 %
+  and 0.0 %; low+snr -3.0 / -2.0 % and 0 / 0 %. The joint fit: +7.7 % (A) and +19.0 % (C) on the 1 s pair, +1.7 and
+  +3.4 % on the 3.2 s pair, because of n3's red. MEASURED.
+- **The joint fit is pulled up by blue.** Blue's own fit reads 0.716 to 0.812 against 0.47 for diffraction from
+  green's; the joint fit (0.464 to 0.480 where it fits) is 1.16 to 1.24 of the DERIVED physics and 1.09 to 1.13 of the
+  joint trend (0.425). The scarab's joint fits sat 1.08 to 1.25 of the DERIVED value near 56 360. MEASURED.
+- **What it supports:** green's own fit tracks the DERIVED physical cutoff on a second subject as it did on the first,
+  and repeats within 3 % on this one. **What it cannot:** whether a stored value transfers across subjects at one
+  focus (none of the beetle's stacks is within 1 000 units of a scarab stack), nor whether the straight-line focus
+  dependence holds; and it is one place on one specimen. ARGUED.
+
+### 2. What the installed default does with them
+
+No seed lies within 1 000 units of 62 739 (the owner's screened seeds are at 56 270 and 59 814), but none is needed:
+every beetle stack has 62 to 135 usable tiles and is restored on its own measurement.
+
+- n1, n2, n4 (both gates): the joint fit, cutoffs R/G/B 0.414-0.428 / 0.464-0.480 / 0.534-0.552, relative residual
+  0.024 to 0.038, then **stored** with the screen passed ("stored for stacks that cannot measure it ...; screened:
+  106.4 effective tiles, red 0.95 x green ..."). Cutoff check: A not applicable (own fit); B no bin or pooled 0.00
+  to -0.01, at most 1.
+- n3 (both gates): the joint fit's residual is 0.069 / 0.075, over 0.05, so **green's own fit** is used, 0.412 (A) /
+  0.408 (C) ("one aperture does not fit the three reference channels ... joint green 0.504; per channel
+  0.532/0.412/0.752; not stored").
+- **As a seed:** if the owner renders n1, n2 or n4, his store gains a screened fit of 0.464 to 0.480 at focus 62 738
+  for this gear. That is the joint fit, 1.10 to 1.18 of the same stacks' green own fit and 1.16 to 1.24 of the
+  DERIVED physics; a short stack restored on it would read check A at about 0.84 to 0.91, mostly outside its band. The
+  scarab's product seed (0.464) sits at 1.05 to 1.07 of its green own fit. So it would pass the screen and seed, but
+  as a cutoff it is about 10 % higher than the product's seed is on its own subject: a usable seed by today's rules,
+  not a good one. ARGUED from MEASURED.
+
+### 4. The four-shot gate on this subject
+
+| Stack | Today's gate: assembled / rebuilt / one-shot | Windows-first: assembled / rebuilt / one-shot |
+| --- | --- | --- |
+| n1 1 s | 30 / 2 / 0 | 30 / 2 / 0 |
+| n3 1 s | 32 / 0 / 0 | 32 / 0 / 0 |
+| n2 3.2 s | 31 / 1 / 0 | 31 / 1 / 0 |
+| n4 3.2 s | 28 / 4 / 0 | 29 / 3 / 0 |
+
+Every rebuilt group was refused for "offsets do not cover the four CFA parities" (a shot slipped by a whole photosite)
+and rebuilt from measured positions. No group falls back to one shot under either gate, against 7 to 10 of 32 on the
+scarab's 1 s stacks under today's gate (pair.md). Under windows-first every group is placed from its own windows.
+MEASURED (`four-shot groups` lines). What the picture gains is in item 3's table (C over A).
+
+### 3. The exposure pair on a second subject
+
+`scripts/beetle_pair.py` (lane pair's `masters.py`, unchanged but for its scratch path; `results/night3/pair.txt`,
+`pair.json`; tiles `results/night3/tiles/`, chosen once on the four default renders under today's gate before any
+ratio was read: 604 subject tiles, of which 201 dark, 201 smooth (the flat-ROI class) and 61 lit texture are kept).
+Geometry against n1-A: affine rms 0.02 to 0.10 px, 150 of 150 points; exposure scales 0.99 to 1.01 (1 s) and 3.08 to
+3.20 (3.2 s). Masters: `results/night3/renders.txt`.
+
+**Controls, first** (all on today's 1 s pair):
+- Noise plant on smooth tiles reads 1.037 / 1.185 / 1.489 / 1.804 against 1.037 / 1.181 / 1.497 / 1.799 expected;
+  cross power unmoved (1.000 / 1.000 / 1.009 / 1.069). On texture 1.013 / 1.029 / 1.099 / 1.636 against 1.014 /
+  1.035 / 1.093 / 1.646. The blur plant's cross power falls 0.896 / 0.505 / 0.188 / 0.038 (the scarab's instrument
+  read 0.867 / 0.465 / 0.180 / 0.034). MEASURED.
+- **The flat-ROI control:** on smooth tiles the restoration leaves detail at 1.000 / 1.008 / 1.003 and noise at 1.025
+  / 1.015 / 0.995 (1 s, rings 1 to 3): its gate is closed there. At 3.2 s it opens a little: 1.036 / 1.062 / 1.056,
+  noise 1.06 to 1.08. MEASURED.
+- **The null fails in rings 1 and 2.** Arm (n1, n2) against arm (n3, n4), each one 1 s and one 3.2 s capture, should
+  read 1: it reads noise 0.50 to 0.55 in rings 1 and 2 on dark tiles, 0.89 in ring 3, and 1.01 to 1.11 on smooth
+  tiles; detail 0.93 to 0.99 on texture. Something other than noise differs between n1 and n2 more than between n3 and
+  n4, at low frequencies. The depth maps show a steady focus creep of 5 to 7 lens units per stack (0.5 to 0.7 of a
+  plane; sharp depth 136 units), and the members' stillness is 0.11 to 0.19 px rms in all four: neither explains it.
+  So arm-level noise in rings 1 and 2 is not read below; ring 3 carries about 10 % either way. MEASURED; cause
+  UNVERIFIED.
+
+**Noise, 3.2 s over 1 s** (noise power, dark tiles, rings 1 to 3; matched tone):
+
+| Measure | Today's gate (A) | Windows-first (C) | A, restoration off | C, restoration off |
+| --- | --- | --- | --- | --- |
+| Arm level (n2, n4) over (n1, n3) | 0.54 / 0.41 / 0.36 | 0.49 / 0.41 / 0.35 | 0.45 / 0.38 / 0.32 | 0.45 / 0.39 / 0.32 |
+| Pair 1-2 alone (n2 over n1, against n3 and n4) | 0.36 / 0.37 / 0.36 | 0.39 / 0.37 / 0.35 | 0.45 / 0.38 / 0.31 | 0.45 / 0.38 / 0.28 |
+| Pair 3-4 alone (n4 over n3, against n1 and n2) | 0.52 / 0.61 / 0.35 | 0.62 / 0.65 / 0.34 | 0.52 / 0.60 / 0.37 | 0.57 / 0.60 / 0.38 |
+| Smooth tiles, arm level | 0.71 / 0.60 / 0.59 | 0.73 / 0.60 / 0.59 | 0.70 / 0.54 / 0.51 | 0.71 / 0.55 / 0.51 |
+
+- In ring 3 both pairs agree: 0.28 to 0.38 on dark tiles (0.34 to 0.38 as installed), against 0.31 for the light alone (1 / 3.2) and the scarab
+  pair's 0.32 to 0.36 (restore-bright.md section 4). Unlike the scarab, no 1 s group here falls back to one shot,
+  so none of the advantage comes from fallbacks. MEASURED.
+
+**Detail, 3.2 s over 1 s** (amplitude, textured tiles, rings 1 to 3; 95 % intervals in `pair.txt`):
+
+| Measure | A (as installed) | C | A, off | C, off |
+| --- | --- | --- | --- | --- |
+| Arm level | 0.976 / 0.870 / 0.782 | 0.974 / 0.863 / 0.761 | 0.976 / 0.901 / 0.839 | 0.976 / 0.902 / 0.840 |
+| Pair 1-2 alone | 0.961 / 0.817 / 0.751 | 0.953 / 0.804 / 0.732 | 0.943 / 0.794 / 0.687 | 0.944 / 0.795 / 0.688 |
+| Pair 3-4 alone | 0.981 / 0.912 / 0.795 | 0.983 / 0.911 / 0.776 | **1.011 / 1.019 / 1.028** | **1.009 / 1.018 / 1.028** |
+| Flat control (smooth tiles), arm level | 1.10 / 1.21 / 1.10 | 1.11 / 1.21 / 1.09 | 1.07 / 1.12 / 1.01 | 1.07 / 1.13 / 1.01 |
+
+- **The pair is not repeatable for detail on this subject.** With the restoration off, pair 3-4 reads the 3.2 s
+  capture equal to the 1 s (1.01 to 1.03, as the scarab's B7 did: 1.02 to 1.03), and pair 1-2 reads it 0.69 to 0.79
+  in rings 2 and 3. The arm level averages the two. Whatever separates n1 from n2 is what the null sees. So this
+  subject cannot say whether 3.2 s loses detail; pair 3-4 says it does not. MEASURED.
+- **The restoration's decision and target in each:** every stack is restored on its own measurement, target Gaussian
+  sigma 0.70 px; n1, n2, n4 on the joint fit (green 0.464 to 0.480), n3 on green's own fit (0.412 / 0.408). The lower
+  cutoff gives n3 more gain, so with the restoration on, pair 3-4 drops from 1.02 / 1.03 to 0.91 / 0.80: the 1 s
+  stack is lifted more because its cutoff is 13 % lower, not because it has more detail. MEASURED (the ratio) and
+  ARGUED (the cause, from the designs in `lines.txt`).
+- **At equal noise** (the 3.2 s arm through a blind unsharp mask until its ring-3 noise on texture equals the 1 s
+  arm's): detail 1.12 / 1.41 / 1.57 (A), 1.12 / 1.41 / 1.56 (C), 1.14 / 1.59 / 1.89 (A off); pairs alone 1.08 to
+  1.12 / 1.33 to 1.48 / 1.38 to 1.71. At the 1 s arm's noise on texture, the 3.2 s arm carries 1.3 to 1.9 times its
+  detail in rings 2 and 3. Caveat: matched on texture, the masked 3.2 s arm is noisier on flat tiles (1.7 to 2.8
+  times in rings 2 and 3), so "equal noise" holds where it was matched. MEASURED.
+- **Clipping:** none. Every render reports 0.0000 % of sites clipped; 0 to 3 planned tiles near clipping (the 0.8
+  test) at 3.2 s; samples over 4 x the local body level 0.18 / 0.37 / 0.37 % (R/G/B) at 3.2 s against 0.13 to 0.15 /
+  0.31 to 0.35 / 0.22 to 0.26 % at 1 s. MEASURED.
+- **The restoration against a plain mask** (each arm restored over the same captures unrestored, against the
+  unrestored arm masked to the restored arm's ring-3 noise on texture): 1 s arm 1.065 / 1.041 / 1.109 (A) and 1.066 /
+  1.042 / 1.115 (C): the restoration adds 4 to 11 % more detail than a plain sharpen at the same noise. 3.2 s arm
+  1.043 / 0.947 / 0.949 (A), 1.046 / 0.956 / 0.956 (C): in rings 2 and 3, 5 % less than a plain sharpen. Ring 4 (1.6
+  to 1.9) lies past the cutoff, where neither carries signal, and is not a finding. How it can be fooled: the
+  restoration's noise gate keeps its lift off noise-like places, so part of the 1 s margin may be the gate. MEASURED.
+
+**Against the scarab pair** (restore-bright.md section 4, pair.md): there the 3.2 s arm was refused the restoration
+on clipped glints and read 0.89 to 0.91 of the 1 s arm's detail, and 1.02 to 1.03 with the restoration off on both;
+its noise 0.33 to 0.36. Here, on a matte subject without glints, both arms are restored; the noise ratio is the same
+(0.28 to 0.38 in ring 3); the detail ratio is 0.78 to 0.87 as installed but not repeatable between the two pairs, and
+pair 3-4 with the restoration off reproduces the scarab's 1.02 to 1.03.
+
+### 4. The gate: what the picture gains
+
+Windows-first over today (`pair.txt`, rings 1 to 3): with the restoration off, detail 1.000 / 1.000 / 1.000 on
+texture and noise 0.996 to 1.009 on every class, at both exposures: the gate changes nothing measurable on this
+subject, as the group counts above say. With the restoration on, the 3.2 s arm reads 0.997 / 0.991 / 0.980 (n4-C's
+cutoff 0.480 against n4-A's 0.472) and the 1 s arm's texture noise 1.12 / 1.03 / 1.00. MEASURED. So the second picture
+is the installed default against the restoration off.
+
+### 5. Pictures for the owner
+
+Native pixels, 400 px, one display transform per picture, letters only, origins and shifts in the JSON beside each
+(`scripts/crops_pair.py`: each capture placed by its fitted affine field to whole pixels, no resampling, and divided
+by its exposure scale so every panel is in the 1 s render's units):
+
+- `pictures/n3-1s-vs-3s.png` (x 5560, y 2744 on n1-A): A n1 at 1 s, B n2 at 3.2 s, C n4 at 3.2 s, all as installed
+  (today's gate, restored). What I see (ARGUED): A is crisper in the hair edges than B and C, and B and C are cleaner
+  in the dark ground between the hairs.
+- `pictures/n3-default-vs-off.png` (same origin): A n1 as installed (restored), B n1 with the restoration off. What I
+  see (ARGUED): A is crisper in the hairs and the fine debris, with no ring or halo at this size.
+
+### Two things the figures raise
+
+- **Blue's own fit (0.72 to 0.81) is not a measured cutoff.** Blue's pooled reference signal-to-noise is 0.09 to 0.24
+  in 0.40-0.47 cycles/px and 0.02 to 0.12 past 0.47, and its spectrum has no cube-root zero: the fit runs up a noise
+  floor. A joint fit of red and green alone reads 0.436 to 0.456 on n1, n2 and n4 (1.04 to 1.12 of green's own,
+  1.09 to 1.20 of the DERIVED physics) against 0.464 to 0.480 with blue (`results/night3/channels.txt`). MEASURED.
+- **n3's red is not a few tiles or a different plan.** On the 102 tiles n1 and n3 share, red's own fit reads 0.536
+  on n3 and 0.400 on n1; without n3's five strongest red tiles it still reads 1.24 to 1.28 x green. n3's reference
+  signal-to-noise is about half n1's in every channel (0.20-0.30 cycles/px: red 1.17 against 2.43, green 5.6 against
+  12.0), so its red fit runs into the noise. Why n3's reference pairs are noisier is UNVERIFIED: its stillness (0.13
+  px rms) is like n1's; the rig retook one of its groups.

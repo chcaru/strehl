@@ -726,3 +726,156 @@ still the rig's question. ARGUED from MEASURED.
 | ARCHITECTURE's f/5.6 sentence is stronger than the evidence | ARGUED (the owner's store file) |
 | Rule 51: added time within the restoration's own, to about a second on the GPU fold | MEASURED / ARGUED (CPU) |
 | Seeding fit to do, under the four conditions; the held stack's seed sound | ARGUED |
+
+## Fifth pass: the beetle (rig night 3; lane head 93719e4ee, its R9)
+
+The lane's head merged. Captures `C:\strehl-scratch\impl\rig\caps\night3\` read only: n1
+`stack-1797077710177-12054` (1 s), n2 `stack-1797078314399-12054` (3.2 s), n3 `stack-1797078967033-12054`
+(1 s), n4 `stack-1797079348439-12054` (3.2 s). Records: each folder's `events.jsonl`, the rig lane's
+`rig-night3.md` (branch `impl/rig-day2`) and its thermostat log `C:\strehl-scratch\impl\rig-night3\s\
+thermostat.jsonl`, read only.
+
+**What was run.** Every RAW of the four stacks (520 frames, retakes included), restored one at a time by
+the project's own `strehl-raw-archive restore` (built here, `cargo build --release --locked -p
+strehl-raw-codec --bin strehl-raw-archive`, exit 0) into a private temporary folder outside the captures,
+read with rawpy (`raw_image_visible` copied inside the context), measured and deleted
+(`restore-gear/frames.py`, below-normal priority, CPU only). Per frame: the full-resolution green (red and
+blue sites filled from their four green neighbours) in 512 px tiles, ring power 0.05-0.15 / 0.15-0.25 /
+0.25-0.35 cycles/px over the tile's mean squared; one green site parity at half resolution for low bands,
+direction and drift (`results/beetle/frames2.jsonl.gz`). Then the four stacks rendered under the default
+(`restore-gear/renders5.sh`; fresh private cache each, GPU lock, quiet flag absent, `Wow.exe` not running,
+started 07:5x, outside the rig's window): masters equal the lane's n1-A to n4-A (`f1d03264`, `e064fab2`,
+`3160f0d9`, `aadeafed`). VERIFIED. No timings.
+
+### Verdict of this pass
+
+**n2 is not the odd stack: n1 is.** n2's frames are as sharp as n4's, and its master equals n4's. n1 is the
+only still stack of the four. In n2, n3 and n4, 15 to 23 % of the frames are blurred during their own
+exposure, one member at a time, along the image's y axis only. n1 has none. The pattern fits a disturbance
+that the hold's 120 s settle did not outlast: each of n2, n3 and n4 began within about three minutes of a
+furnace run that the previous stack's release let start; before n1 the last read showing the furnace
+running was 04:03:55, and the reads at 04:14:40 and 04:14:56 were idle.
+That cause is ARGUED; the blur is MEASURED. Nothing in the product saw the blur. Consequences: the beetle's
+"detail does not repeat" is n1 against three disturbed stacks; the 3.2 s question rests on n3 against n4
+alone; the fits' repeatability partly measures motion.
+
+### 1. Why n2 looks soft
+
+- **Single frames, at each tile's best plane** (78 tiles in focus inside all four stacks;
+  `restore-gear/beetle_fine.py`, `results/beetle/beetle-fine.txt`): n2 over n4, rings 1 / 2 / 3: 0.99 /
+  0.99 / 0.99. n2 over n1: 0.94 / 0.77 / 0.60; n4 over n1: 0.95 / 0.79 / 0.61; n1 over n3 (both 1 s):
+  1.03 / 1.10 / 1.08. MEASURED. The 3.2 s frames carry less noise power, which lowers their ratio against 1
+  s in ring 3, so n2 and n4 against n1 overstate the loss; n2 against n4 has no such bias.
+- **The masters agree** (`restore-gear/master_rings.py`, textured subject tiles): n2 over n4 1.00 / 1.02 /
+  1.04; n1 over n3 1.04 / 1.17 / 1.19 (same exposure). At the lane's picture origin (x 5560, y 2744) n2
+  over n4 reads 0.97 / 0.94 / 1.02: n2 is a little softer there, not overall (`place_rings.py`). MEASURED.
+- **Blur inside a frame.** For each group, each member's ring 2 on the tiles in focus at that plane, over
+  the group's sharpest member (`member_blur.py`, `results/beetle/member-blur.txt`):
+
+| Stack | Frames | Under 0.90 | Under 0.80 | By third of the stack's time (share under 0.90) |
+| --- | --- | --- | --- | --- |
+| n1, 1 s | 108 | 0.00 | 0.00 | 0.00 / 0.00 / 0.00 |
+| n2, 3.2 s | 120 | 0.15 | 0.03 | 0.20 / 0.22 / 0.05 |
+| n3, 1 s | 116 | 0.23 | 0.11 | 0.25 / 0.23 / 0.22 |
+| n4, 3.2 s | 108 | 0.23 | 0.05 | 0.17 / 0.31 / 0.22 |
+
+  Any member can be the soft one (n4 plane 16: member 1). The focus sweep through each stack is a smooth
+  curve in n1 and jagged in the other three (`beetle-fine.txt`). MEASURED.
+- **One axis.** On the worst groups the soft member keeps its x-axis detail (0.98 to 1.03 of the sharp
+  member) and loses y-axis detail (0.58 to 0.82) and diagonal detail (`member_dir.py`,
+  `results/beetle/member-dir.txt`; n2 planes 8, 14, 21; n3 planes 6, 25; n4 planes 16, 24); n1's members
+  move by at most 0.07. So the image moved along y during those exposures. At 1 s (n3) the loss is as
+  deep as at 3.2 s, so the motion is fast compared with a second: a vibration or a bounce, not a slow
+  drift. MEASURED (direction) / ARGUED (kind).
+- **Not a focus offset, not the fold.** Focus readback equals the request on every plane of every stack;
+  each tile's best plane differs by at most one plane between stacks; no stack lacks in-focus planes
+  (`beetle-frames.txt`). The fold does not separate n2 from n4 (masters equal). MEASURED.
+- **The timeline** (`events.jsonl`; thermostat log). Each hold applied Heat 15 and settled 127 to 128 s
+  later; the first group came 10 to 19 s after the settle. The thermostat was read only at each stack's
+  end, just after its release: equipment running at 04:24:58 (before n2's hold, 04:25:14), 04:36:01 (before
+  n3's, 04:36:07) and 04:42:26 (before n4's, 04:42:28). Before n1 the hold had stood from 04:05:24 to
+  04:14:50 and the reads at 04:14:40 and 04:14:56 were idle; n1's hold came at 04:18:48. Whether the furnace
+  kept running inside a hold is not known (nobody read it). Session 1 of the rig measured the furnace's
+  disturbance lasting more than 11 to 14 minutes after it stopped ("120 s is not a recommendation",
+  `rig-session2.md`). So: releasing the hold between back-to-back stacks let the furnace start each time,
+  and 120 s did not outlast what followed. ARGUED from MEASURED. Camera power age (606 to 2 244 s) and lamp
+  time rise steadily through the four and do not separate n1 from n3.
+- **Did the product notice?** Error correction (witness tiles, placement disagreement between members)
+  retook one group in n3 and one in n4, none in n2; the four-shot gate assembled 31 of 32 groups in n2. Both
+  test where a member lies, not whether it is sharp, so a member blurred along y passes. The report says
+  nothing. It could notice: the witness tiles already read each member; a member's ring-2 amplitude against
+  the group's sharpest on in-focus witness tiles, with the y-against-x split, flags every soft member in the
+  table above (0.58 to 0.82 against 0.98 or more when still). A retake at 0.85 would have taken a few per cent
+  of n2's groups and over a tenth of n3's (retakes are capped at 2 per stack today). The cheaper fix is
+  upstream:
+  do not release the heating hold between stacks of one session. ARGUED.
+- **Picture:** `restore-gear/pictures/p5-n2-plane8-members.png` (n2, plane 8, the four RAW frames of one
+  group, full-resolution green, native 400 px at x 7736, y 3640; A to D the members; one display transform).
+  C and D are softer than A along y; the fine-band amplitude against A is x 0.98 / 0.99 and y 0.69 / 0.75.
+
+### 2. n3's red
+
+The same cause, at its worst. n3 has the most blurred frames (23 % under 0.90, 11 % under 0.80, members as
+low as 0.58 along y). The reference for the fits is the cross-power of two adjacent planes; members blurred
+differently in the two make them less alike, which lowers the reference signal-to-noise (the lane measured
+n3's at half n1's in every channel). Red, the weakest channel on this subject, then fits into its noise
+floor: red over green 1.29 to 1.32. n1, the still stack, reads 0.95. ARGUED from MEASURED. The screen refused
+n3's fit, as it should.
+
+### 3. The exposure pair, with n2 understood
+
+- **The noise ratio stands:** ring 3, 0.28 to 0.38 of 1 s on dark tiles in both pairs, against 0.31 from the
+  light alone. Noise comes from the light and the sensor, not from motion.
+- **The detail comparison rests on n3 against n4 alone:** both disturbed, about equally (23 % of frames
+  under 0.90 each); with the restoration off, n4 over n3 reads 1.01 to 1.03 (the lane). Pair n1/n2 compares a
+  still stack with a disturbed one and is not a measure of exposure. The lane's failed null (rings 1 and 2)
+  is the same fact: arm (n1, n2) holds the one still stack. So "0.28 to 0.38 of the noise at equal detail"
+  is supported by one disturbed pair on one subject (and by the scarab's B7 and B2 at 1.02 to 1.03).
+- **How often a 3.2 s stack goes soft:** on this evidence not more often than a 1 s stack. The blurred share
+  is 15 and 23 % at 3.2 s and 23 % at 1 s (n3), 0 % at 1 s (n1); the depth of the blur is no greater at 3.2
+  s. What decided it was the disturbance, not the shutter. A 3.2 s exposure does spend longer per frame
+  open to a disturbance, so in a disturbed session it should lose more frames; this data cannot show that
+  difference. ARGUED from MEASURED.
+
+### 4. The fits
+
+- **Green's own fit tracks the physics here, and more directly than the lane says.** 62 739 is the print
+  sweep's own focus (62 600 to 62 774); the 0.38 to 0.40 there (most likely 0.39 to 0.40) is the sweep's
+  reading with the review's plant correction, not a value scaled from another focus. Green's own fit reads
+  0.404 to 0.420: 1.01 to 1.08 of 0.39 to 0.40. The still stack reads the highest (n1 0.420; n2 to n4 0.404
+  to 0.412), so motion lowers the fit by 2 to 4 % and the "repeats within 3 %" partly measures motion.
+  MEASURED against the sweep. What it does not show: a stored value carried from one subject to another at
+  one focus (the scarab has no stack within 2 900 units).
+- **Blue:** its own fit (0.72 to 0.81) runs up a noise floor (signal-to-noise 0.09 to 0.24 past 0.40) and
+  lifts the joint fit 2 to 10 % above the red-and-green joint (0.436 to 0.456). Dropping blue from the joint
+  fit is supported on this subject. It is a change to shipped behaviour: every stack that passes today
+  would take a cutoff a few per cent lower (up to about 10 %), which by the first pass's sensitivity (3 to 5 %
+  of gain per 1 %) is roughly 5 to 40 % more gain at 0.3 cycles/px under a target already over its noise
+  budget. It belongs with R3's target, not alone.
+  ARGUED from MEASURED.
+
+### 5. The seeds 0.464 to 0.480 at 62 738
+
+They are joint fits 16 to 26 % above the sweep's value at this focus (the 56 360 seed sits 8 to 13 % above
+its DERIVED value). A short stack there would be restored more gently than the physics allows: the safe
+direction, and the same estimator today's passing stacks use for themselves. Good enough by today's rules;
+no change to the screen now. A rule refusing joint fits far above green's own (for example over 1.10 times:
+the beetle seeds read 1.11 to 1.17, product 1.06, held 1.08, g 1.05) would be a threshold fitted to seven
+stacks and would leave short beetle stacks unrestored, which is also safe. Record the joint-over-green ratio
+in the screen so the choice can be made later on more subjects. ARGUED.
+
+### Labels (fifth pass)
+
+| Claim | Label |
+| --- | --- |
+| Masters reproduce the lane's n1-A to n4-A | VERIFIED |
+| n2's frames and master equal n4's; n1 is sharper than all three | MEASURED |
+| 15 to 23 % of n2-n4's frames blurred during their exposure, none of n1's | MEASURED |
+| The blur is along y only, as deep at 1 s as at 3.2 s | MEASURED / ARGUED (vibration) |
+| No focus offset; the fold not the cause | MEASURED |
+| Furnace runs before n2-n4's holds, not before n1's; a 120 s settle too short | MEASURED (reads) / ARGUED (cause) |
+| The product did not notice; a per-member sharpness check could | VERIFIED (events) / ARGUED |
+| n3's red comes from its blurred references | ARGUED from MEASURED |
+| Noise ratio stands; detail rests on n3/n4; 3.2 s not shown to go soft more often | ARGUED from MEASURED |
+| Green's own fit 1.01 to 1.08 of the sweep's value at its own focus; motion lowers it | MEASURED |
+| Blue to be dropped only with R3; beetle seeds acceptable, gentle | ARGUED |

@@ -1,0 +1,150 @@
+== 1. timelines
+n1 1 s    created 04:15:10; camera on 606 s; hold 04:18:48, settled 04:20:55 (+127 s), first group 04:21:05, last 04:24:46, released 04:24:52; shutter code 655370; focus readback - request: [0]; retakes []
+n2 3.2 s  created 04:25:14; camera on 1210 s; hold 04:25:14, settled 04:27:22 (+128 s), first group 04:27:41, last 04:35:51, released 04:35:57; shutter code 2097162; focus readback - request: [0]; retakes []
+n3 1 s    created 04:36:07; camera on 1862 s; hold 04:36:07, settled 04:38:14 (+127 s), first group 04:38:24, last 04:42:15, released 04:42:21; shutter code 655370; focus readback - request: [0]; retakes [(1, 'witness tiles disagree locally by 0.56 px at p99 (limit 0.51')]
+n4 3.2 s  created 04:42:28; camera on 2244 s; hold 04:42:28, settled 04:44:36 (+128 s), first group 04:44:55, last 04:53:24, released 04:53:30; shutter code 2097162; focus readback - request: [0]; retakes [(6, 'witness tiles disagree locally by 0.61 px at p99 (limit 0.51')]
+
+== 2. best focus per tile (s_mid peak over planes, first members, retaken groups replaced)
+n1 1 s    planes 32 tiles 160: peak s_mid median 9.065e+07, s_hi median 9.685e+06; peak plane median 0.0 [10-90 % 0-16]; tiles peaking at the first or last plane 0.55
+n2 3.2 s  planes 32 tiles 160: peak s_mid median 8.66e+07, s_hi median 7.987e+06; peak plane median 0.0 [10-90 % 0-15]; tiles peaking at the first or last plane 0.55
+n3 1 s    planes 32 tiles 160: peak s_mid median 8.883e+07, s_hi median 8.523e+06; peak plane median 2.0 [10-90 % 0-18]; tiles peaking at the first or last plane 0.45
+n4 3.2 s  planes 32 tiles 160: peak s_mid median 9.303e+07, s_hi median 8.707e+06; peak plane median 0.0 [10-90 % 0-15]; tiles peaking at the first or last plane 0.54
+   tile by tile, peak s_mid ratio (sqrt, amplitude) median [quartiles]; peak plane difference median
+   n2 3.2 s / n4 3.2 s: mid 0.978 [0.926, 0.997]; hi 0.968 [0.898, 0.994]; plane +0.0
+   n2 3.2 s / n1 1 s: mid 0.982 [0.972, 1.002]; hi 0.901 [0.807, 0.919]; plane +0.0
+   n4 3.2 s / n3 1 s: mid 1.004 [0.993, 1.052]; hi 0.971 [0.941, 1.032]; plane +0.0
+   n1 1 s / n3 1 s: mid 1.006 [0.970, 1.017]; hi 1.054 [1.028, 1.075]; plane +0.0
+
+== 3. per plane (first members): sweep profile, time since settle, direction, drift, member spread
+-- n1 1 s
+   plane  0 focus 62599 t+  10 s  profile 1.000  members s_mid 5.95e+07 5.95e+07 5.89e+07 5.93e+07  dir 0.08 0.08 0.08 0.08  drift +0.00 -0.00  in-group max 0.94
+   plane  1 focus 62608 t+  17 s  profile 0.883  members s_mid 5.71e+07 5.59e+07 5.63e+07 5.67e+07  dir 0.08 0.08 0.08 0.08  drift -0.00 -0.11  in-group max 0.60
+   plane  2 focus 62617 t+  24 s  profile 0.810  members s_mid 5.64e+07 5.68e+07 5.65e+07 5.63e+07  dir 0.08 0.08 0.08 0.08  drift -0.06 -0.09  in-group max 0.71
+   plane  3 focus 62626 t+  32 s  profile 0.804  members s_mid 5.83e+07 5.86e+07 5.83e+07 5.8e+07  dir 0.08 0.08 0.08 0.08  drift +0.02 -0.03  in-group max 0.68
+   plane  4 focus 62635 t+  39 s  profile 0.783  members s_mid 5.78e+07 5.77e+07 5.76e+07 5.79e+07  dir 0.08 0.08 0.08 0.08  drift +0.10 -0.10  in-group max 0.59
+   plane  5 focus 62644 t+  46 s  profile 0.764  members s_mid 5.68e+07 5.7e+07 5.72e+07 5.66e+07  dir 0.08 0.08 0.08 0.08  drift +0.05 -0.06  in-group max 0.52
+   plane  6 focus 62653 t+  53 s  profile 0.743  members s_mid 5.53e+07 5.57e+07 5.56e+07 5.55e+07  dir 0.08 0.08 0.08 0.08  drift -0.10 -0.03  in-group max 1.05
+   plane  7 focus 62662 t+  60 s  profile 0.736  members s_mid 5.66e+07 5.71e+07 5.7e+07 5.7e+07  dir 0.08 0.08 0.08 0.08  drift -0.01 -0.15  in-group max 0.62
+   plane  8 focus 62671 t+  67 s  profile 0.713  members s_mid 5.7e+07 5.72e+07 5.74e+07 5.73e+07  dir 0.08 0.08 0.08 0.08  drift -0.05 -0.12  in-group max 0.66
+   plane  9 focus 62680 t+  74 s  profile 0.680  members s_mid 5.17e+07 5.23e+07 5.24e+07 5.22e+07  dir 0.08 0.08 0.08 0.08  drift -0.04 -0.16  in-group max 0.52
+   plane 10 focus 62689 t+  81 s  profile 0.678  members s_mid 4.81e+07 4.8e+07 4.8e+07 4.82e+07  dir 0.08 0.08 0.08 0.08  drift -0.12 -0.11  in-group max 0.56
+   plane 11 focus 62698 t+  89 s  profile 0.634  members s_mid 4.34e+07 4.35e+07 4.37e+07 4.34e+07  dir 0.09 0.09 0.09 0.09  drift -0.15 -0.06  in-group max 0.69
+   plane 12 focus 62707 t+  96 s  profile 0.604  members s_mid 3.95e+07 4e+07 3.99e+07 3.96e+07  dir 0.09 0.09 0.09 0.09  drift -0.14 -0.38  in-group max 0.86
+   plane 13 focus 62716 t+ 103 s  profile 0.575  members s_mid 3.65e+07 3.68e+07 3.68e+07 3.66e+07  dir 0.09 0.09 0.09 0.09  drift -0.35 -0.59  in-group max 0.50
+   plane 14 focus 62725 t+ 110 s  profile 0.549  members s_mid 3.34e+07 3.38e+07 3.34e+07 3.37e+07  dir 0.09 0.09 0.09 0.09  drift -0.24 -0.78  in-group max 0.47
+   plane 15 focus 62734 t+ 117 s  profile 0.527  members s_mid 3.13e+07 3.15e+07 3.15e+07 3.16e+07  dir 0.09 0.09 0.09 0.09  drift -0.23 -0.91  in-group max 0.45
+   plane 16 focus 62743 t+ 124 s  profile 0.507  members s_mid 2.83e+07 2.84e+07 2.81e+07 2.82e+07  dir 0.09 0.10 0.10 0.10  drift -0.27 -0.90  in-group max 0.46
+   plane 17 focus 62752 t+ 131 s  profile 0.478  members s_mid 2.52e+07 2.55e+07 2.55e+07 2.53e+07  dir 0.10 0.10 0.10 0.10  drift -0.18 -1.06  in-group max 0.56
+   plane 18 focus 62761 t+ 139 s  profile 0.448  members s_mid 2.27e+07 2.28e+07 2.28e+07 2.28e+07  dir 0.10 0.10 0.10 0.10  drift +0.11 -1.28  in-group max 0.53
+   plane 19 focus 62770 t+ 146 s  profile 0.421  members s_mid 2.03e+07 2.05e+07 2.04e+07 2.03e+07  dir 0.10 0.10 0.10 0.10  drift -0.07 -1.87  in-group max 0.90
+   plane 20 focus 62779 t+ 153 s  profile 0.401  members s_mid 1.8e+07 1.79e+07 1.81e+07 1.81e+07  dir 0.10 0.10 0.10 0.10  drift +0.12 -2.03  in-group max 0.53
+   plane 21 focus 62788 t+ 160 s  profile 0.387  members s_mid 1.6e+07 1.58e+07 1.6e+07 1.59e+07  dir 0.10 0.10 0.10 0.11  drift +0.12 -2.10  in-group max 0.48
+   plane 22 focus 62797 t+ 167 s  profile 0.362  members s_mid 1.4e+07 1.41e+07 1.41e+07 1.39e+07  dir 0.11 0.11 0.11 0.11  drift +0.55 -1.79  in-group max 0.49
+   plane 23 focus 62806 t+ 174 s  profile 0.340  members s_mid 1.23e+07 1.25e+07 1.24e+07 1.23e+07  dir 0.11 0.11 0.10 0.11  drift +2.12 -0.75  in-group max 0.51
+   plane 24 focus 62815 t+ 181 s  profile 0.315  members s_mid 1.08e+07 1.08e+07 1.09e+07 1.08e+07  dir 0.11 0.12 0.11 0.11  drift +1.93 -0.69  in-group max 0.64
+   plane 25 focus 62824 t+ 189 s  profile 0.291  members s_mid 9.59e+06 9.75e+06 9.69e+06 9.7e+06  dir 0.11 0.11 0.11 0.12  drift +2.31 -0.99  in-group max 0.46
+   plane 26 focus 62833 t+ 196 s  profile 0.264  members s_mid 8.45e+06 8.54e+06 8.42e+06 8.43e+06  dir 0.12 0.12 0.12 0.13  drift +2.62 -0.82  in-group max 0.48
+   plane 27 focus 62842 t+ 203 s  profile 0.251  members s_mid 7.41e+06 7.51e+06 7.54e+06 7.5e+06  dir 0.12 0.12 0.12 0.12  drift +2.77 -0.99  in-group max 0.51
+   plane 28 focus 62851 t+ 210 s  profile 0.232  members s_mid 6.36e+06 6.35e+06 6.42e+06 6.33e+06  dir 0.12 0.13 0.13 0.13  drift +2.72 -1.12  in-group max 0.48
+   plane 29 focus 62860 t+ 217 s  profile 0.209  members s_mid 5.48e+06 5.49e+06 5.48e+06 5.49e+06  dir 0.13 0.14 0.13 0.13  drift +2.82 -1.39  in-group max 0.91
+   plane 30 focus 62869 t+ 224 s  profile 0.195  members s_mid 4.92e+06 4.94e+06 4.91e+06 4.99e+06  dir 0.14 0.13 0.14 0.13  drift +2.87 -1.52  in-group max 0.40
+   plane 31 focus 62878 t+ 232 s  profile 0.174  members s_mid 4.53e+06 4.6e+06 4.58e+06 4.59e+06  dir 0.14 0.14 0.13 0.14  drift +2.80 -1.51  in-group max 0.41
+-- n2 3.2 s
+   plane  0 focus 62599 t+  19 s  profile 1.000  members s_mid 5.5e+07 5.37e+07 5.72e+07 5.6e+07  dir 0.08 0.08 0.08 0.08  drift -0.00 -0.00  in-group max 0.68
+   plane  1 focus 62608 t+  35 s  profile 0.882  members s_mid 5.47e+07 5.51e+07 5.44e+07 5.36e+07  dir 0.08 0.08 0.08 0.08  drift -0.02 +0.08  in-group max 0.63
+   plane  2 focus 62617 t+  50 s  profile 0.823  members s_mid 5.51e+07 5.51e+07 5.4e+07 5.54e+07  dir 0.08 0.08 0.08 0.08  drift -0.02 +0.12  in-group max 0.51
+   plane  3 focus 62626 t+  66 s  profile 0.809  members s_mid 5.4e+07 5.39e+07 5.31e+07 5.44e+07  dir 0.08 0.08 0.08 0.08  drift -0.10 +0.21  in-group max 0.60
+   plane  4 focus 62635 t+  82 s  profile 0.773  members s_mid 5.58e+07 5.67e+07 5.53e+07 5.7e+07  dir 0.08 0.08 0.08 0.08  drift -0.07 +0.23  in-group max 0.39
+   plane  5 focus 62644 t+  98 s  profile 0.767  members s_mid 5.4e+07 5.39e+07 5.47e+07 5.3e+07  dir 0.08 0.08 0.08 0.08  drift -0.15 +0.53  in-group max 1.00
+   plane  6 focus 62653 t+ 114 s  profile 0.741  members s_mid 5.32e+07 5.23e+07 5.41e+07 5.2e+07  dir 0.08 0.08 0.08 0.08  drift -0.28 +0.44  in-group max 0.65
+   plane  7 focus 62662 t+ 129 s  profile 0.730  members s_mid 5.36e+07 5.38e+07 5.42e+07 5.5e+07  dir 0.08 0.08 0.08 0.08  drift -0.16 +0.41  in-group max 0.40
+   plane  8 focus 62671 t+ 145 s  profile 0.709  members s_mid 5.61e+07 5.46e+07 5.36e+07 5.45e+07  dir 0.08 0.08 0.08 0.08  drift -0.33 +0.75  in-group max 0.65
+   plane  9 focus 62680 t+ 161 s  profile 0.664  members s_mid 5.1e+07 5.2e+07 5.3e+07 5.26e+07  dir 0.09 0.09 0.08 0.08  drift -0.34 +0.48  in-group max 0.48
+   plane 10 focus 62689 t+ 177 s  profile 0.637  members s_mid 4.77e+07 4.95e+07 4.98e+07 5.02e+07  dir 0.09 0.08 0.08 0.08  drift -0.64 +0.29  in-group max 0.53
+   plane 11 focus 62698 t+ 193 s  profile 0.635  members s_mid 4.43e+07 4.41e+07 4.35e+07 4.33e+07  dir 0.08 0.09 0.09 0.09  drift -0.66 +0.20  in-group max 0.89
+   plane 12 focus 62707 t+ 209 s  profile 0.584  members s_mid 3.84e+07 3.99e+07 3.98e+07 3.98e+07  dir 0.09 0.09 0.08 0.08  drift -0.66 -0.03  in-group max 0.32
+   plane 13 focus 62716 t+ 224 s  profile 0.544  members s_mid 3.57e+07 3.65e+07 3.72e+07 3.64e+07  dir 0.09 0.09 0.09 0.09  drift -0.78 +0.00  in-group max 0.96
+   plane 14 focus 62725 t+ 240 s  profile 0.530  members s_mid 3.35e+07 3.38e+07 3.23e+07 3.36e+07  dir 0.09 0.09 0.10 0.09  drift -0.56 -0.28  in-group max 0.49
+   plane 15 focus 62734 t+ 256 s  profile 0.518  members s_mid 3.18e+07 3.09e+07 3.24e+07 3.15e+07  dir 0.09 0.09 0.09 0.09  drift -0.51 -0.46  in-group max 0.25
+   plane 16 focus 62743 t+ 272 s  profile 0.483  members s_mid 2.87e+07 2.92e+07 2.92e+07 2.86e+07  dir 0.09 0.09 0.09 0.09  drift -0.41 -0.15  in-group max 0.54
+   plane 17 focus 62752 t+ 288 s  profile 0.465  members s_mid 2.63e+07 2.68e+07 2.62e+07 2.63e+07  dir 0.09 0.09 0.09 0.09  drift -0.88 -0.85  in-group max 0.42
+   plane 18 focus 62761 t+ 304 s  profile 0.457  members s_mid 2.38e+07 2.43e+07 2.38e+07 2.37e+07  dir 0.09 0.09 0.09 0.09  drift -0.84 -1.06  in-group max 0.43
+   plane 19 focus 62770 t+ 319 s  profile 0.424  members s_mid 2.15e+07 2.16e+07 2.16e+07 2.16e+07  dir 0.09 0.09 0.09 0.09  drift -0.72 -1.13  in-group max 0.50
+   plane 20 focus 62779 t+ 335 s  profile 0.400  members s_mid 1.91e+07 1.94e+07 1.96e+07 1.9e+07  dir 0.10 0.09 0.09 0.10  drift -0.55 -1.44  in-group max 0.30
+   plane 21 focus 62788 t+ 351 s  profile 0.374  members s_mid 1.7e+07 1.73e+07 1.72e+07 1.67e+07  dir 0.10 0.09 0.10 0.10  drift -0.99 -1.54  in-group max 0.48
+   plane 22 focus 62797 t+ 367 s  profile 0.348  members s_mid 1.5e+07 1.5e+07 1.49e+07 1.5e+07  dir 0.10 0.10 0.10 0.10  drift -1.01 -1.72  in-group max 0.98
+   plane 23 focus 62806 t+ 383 s  profile 0.331  members s_mid 1.32e+07 1.35e+07 1.33e+07 1.32e+07  dir 0.10 0.10 0.10 0.10  drift -0.65 -2.05  in-group max 0.48
+   plane 24 focus 62815 t+ 398 s  profile 0.317  members s_mid 1.17e+07 1.16e+07 1.17e+07 1.19e+07  dir 0.10 0.10 0.11 0.10  drift +1.84 +0.16  in-group max 0.43
+   plane 25 focus 62824 t+ 414 s  profile 0.291  members s_mid 1.01e+07 1.02e+07 1.02e+07 1.03e+07  dir 0.10 0.11 0.10 0.10  drift -0.62 -2.20  in-group max 0.56
+   plane 26 focus 62833 t+ 430 s  profile 0.271  members s_mid 8.95e+06 8.66e+06 8.71e+06 8.87e+06  dir 0.10 0.11 0.11 0.10  drift +2.03 -0.16  in-group max 0.39
+   plane 27 focus 62842 t+ 446 s  profile 0.238  members s_mid 7.92e+06 8.08e+06 8.17e+06 8.06e+06  dir 0.11 0.11 0.11 0.11  drift +2.03 -0.10  in-group max 0.51
+   plane 28 focus 62851 t+ 462 s  profile 0.229  members s_mid 6.94e+06 6.96e+06 7.13e+06 6.94e+06  dir 0.11 0.11 0.11 0.11  drift +1.74 -0.51  in-group max 0.37
+   plane 29 focus 62860 t+ 477 s  profile 0.213  members s_mid 5.93e+06 5.93e+06 5.98e+06 6.04e+06  dir 0.11 0.11 0.12 0.11  drift +1.95 -0.66  in-group max 0.48
+   plane 30 focus 62869 t+ 493 s  profile 0.200  members s_mid 5.2e+06 5.27e+06 5.29e+06 5.34e+06  dir 0.11 0.11 0.11 0.11  drift +1.94 -0.76  in-group max 0.43
+   plane 31 focus 62878 t+ 509 s  profile 0.188  members s_mid 4.75e+06 4.77e+06 4.8e+06 4.74e+06  dir 0.11 0.12 0.11 0.11  drift +2.11 -0.92  in-group max 0.43
+-- n3 1 s
+   plane  0 focus 62599 t+  10 s  profile 0.965  members s_mid 5.29e+07 5.54e+07 5.6e+07 5.78e+07  dir 0.09 0.08 0.08 0.08  drift +0.00 -0.00  in-group max 0.75
+   plane  1 focus 62608 t+  34 s  profile 0.890  members s_mid 5.48e+07 5.78e+07 5.56e+07 5.85e+07  dir 0.09 0.08 0.08 0.08  drift +0.06 +0.05  in-group max 0.64
+   plane  2 focus 62617 t+  24 s  profile 0.843  members s_mid 5.52e+07 5.71e+07 5.63e+07 5.46e+07  dir 0.08 0.08 0.08 0.08  drift -0.04 +0.01  in-group max 0.84
+   plane  3 focus 62626 t+  42 s  profile 0.783  members s_mid 5.63e+07 5.42e+07 5.81e+07 5.41e+07  dir 0.08 0.09 0.08 0.09  drift +0.00 +0.02  in-group max 0.56
+   plane  4 focus 62635 t+  49 s  profile 0.787  members s_mid 5.56e+07 5.44e+07 5.61e+07 5.32e+07  dir 0.08 0.08 0.08 0.08  drift -0.09 +0.06  in-group max 0.75
+   plane  5 focus 62644 t+  56 s  profile 0.760  members s_mid 5.63e+07 5.55e+07 5.26e+07 5.45e+07  dir 0.08 0.08 0.09 0.08  drift -0.08 +0.16  in-group max 0.52
+   plane  6 focus 62653 t+  63 s  profile 0.762  members s_mid 5.46e+07 5.01e+07 5.27e+07 5.37e+07  dir 0.08 0.09 0.08 0.08  drift -0.11 -0.04  in-group max 0.70
+   plane  7 focus 62662 t+  70 s  profile 0.757  members s_mid 5.41e+07 5.18e+07 5.35e+07 5.45e+07  dir 0.08 0.08 0.08 0.08  drift -0.02 -0.05  in-group max 0.63
+   plane  8 focus 62671 t+  77 s  profile 0.714  members s_mid 5.35e+07 5.57e+07 5.62e+07 5.69e+07  dir 0.09 0.08 0.08 0.08  drift -0.07 -0.05  in-group max 0.72
+   plane  9 focus 62680 t+  84 s  profile 0.687  members s_mid 5.41e+07 5.67e+07 5.6e+07 5.55e+07  dir 0.09 0.08 0.08 0.09  drift -0.05 -0.07  in-group max 0.77
+   plane 10 focus 62689 t+  91 s  profile 0.673  members s_mid 5.11e+07 5.22e+07 5.07e+07 5.29e+07  dir 0.09 0.09 0.09 0.08  drift -0.05 -0.13  in-group max 0.60
+   plane 11 focus 62698 t+  99 s  profile 0.677  members s_mid 4.8e+07 4.83e+07 4.79e+07 4.65e+07  dir 0.08 0.08 0.08 0.09  drift +0.05 -0.32  in-group max 0.71
+   plane 12 focus 62707 t+ 106 s  profile 0.643  members s_mid 4.24e+07 4.2e+07 4.08e+07 4.18e+07  dir 0.08 0.09 0.09 0.09  drift -0.00 -0.33  in-group max 0.55
+   plane 13 focus 62716 t+ 113 s  profile 0.593  members s_mid 3.82e+07 3.81e+07 3.79e+07 3.64e+07  dir 0.09 0.09 0.09 0.10  drift -0.15 -0.53  in-group max 0.63
+   plane 14 focus 62725 t+ 120 s  profile 0.587  members s_mid 3.54e+07 3.63e+07 3.6e+07 3.44e+07  dir 0.09 0.09 0.09 0.10  drift -0.03 -0.81  in-group max 0.44
+   plane 15 focus 62734 t+ 127 s  profile 0.564  members s_mid 3.31e+07 3.35e+07 3.39e+07 3.34e+07  dir 0.10 0.09 0.09 0.09  drift -0.12 -0.84  in-group max 0.54
+   plane 16 focus 62743 t+ 134 s  profile 0.531  members s_mid 3.05e+07 3.14e+07 3.03e+07 3.02e+07  dir 0.10 0.09 0.10 0.09  drift -0.11 -0.87  in-group max 0.55
+   plane 17 focus 62752 t+ 141 s  profile 0.495  members s_mid 2.75e+07 2.86e+07 2.73e+07 2.83e+07  dir 0.10 0.09 0.10 0.09  drift +0.08 -1.30  in-group max 0.50
+   plane 18 focus 62761 t+ 149 s  profile 0.496  members s_mid 2.6e+07 2.62e+07 2.43e+07 2.55e+07  dir 0.10 0.10 0.11 0.10  drift -0.24 -1.66  in-group max 0.52
+   plane 19 focus 62770 t+ 156 s  profile 0.464  members s_mid 2.3e+07 2.35e+07 2.28e+07 2.32e+07  dir 0.10 0.10 0.11 0.10  drift -0.12 -1.97  in-group max 0.54
+   plane 20 focus 62779 t+ 163 s  profile 0.403  members s_mid 1.94e+07 2.05e+07 2.07e+07 2.07e+07  dir 0.11 0.11 0.11 0.10  drift -0.09 -2.07  in-group max 0.47
+   plane 21 focus 62788 t+ 170 s  profile 0.403  members s_mid 1.8e+07 1.81e+07 1.85e+07 1.87e+07  dir 0.11 0.10 0.10 0.10  drift +0.14 -2.19  in-group max 0.54
+   plane 22 focus 62797 t+ 177 s  profile 0.381  members s_mid 1.59e+07 1.61e+07 1.63e+07 1.57e+07  dir 0.11 0.11 0.11 0.11  drift +0.32 -2.33  in-group max 0.51
+   plane 23 focus 62806 t+ 184 s  profile 0.358  members s_mid 1.43e+07 1.44e+07 1.46e+07 1.41e+07  dir 0.11 0.11 0.10 0.11  drift -0.16 -2.64  in-group max 0.49
+   plane 24 focus 62815 t+ 191 s  profile 0.338  members s_mid 1.22e+07 1.26e+07 1.27e+07 1.24e+07  dir 0.11 0.11 0.11 0.11  drift +2.16 -1.03  in-group max 0.39
+   plane 25 focus 62824 t+ 198 s  profile 0.320  members s_mid 1.09e+07 1.1e+07 1.04e+07 1.03e+07  dir 0.11 0.11 0.13 0.12  drift +2.37 -1.12  in-group max 0.90
+   plane 26 focus 62833 t+ 206 s  profile 0.283  members s_mid 9.35e+06 9.11e+06 9.33e+06 9.1e+06  dir 0.12 0.12 0.12 0.12  drift +0.24 -3.15  in-group max 0.42
+   plane 27 focus 62842 t+ 213 s  profile 0.255  members s_mid 8.21e+06 8.46e+06 8.42e+06 7.74e+06  dir 0.12 0.12 0.13 0.14  drift +2.80 -0.99  in-group max 0.46
+   plane 28 focus 62851 t+ 220 s  profile 0.247  members s_mid 7.43e+06 7.6e+06 7.5e+06 7.29e+06  dir 0.13 0.12 0.13 0.13  drift +2.94 -1.04  in-group max 0.53
+   plane 29 focus 62860 t+ 227 s  profile 0.230  members s_mid 6.39e+06 6.6e+06 6.6e+06 6.09e+06  dir 0.13 0.13 0.13 0.14  drift +0.12 -4.02  in-group max 0.56
+   plane 30 focus 62869 t+ 234 s  profile 0.218  members s_mid 5.58e+06 5.58e+06 5.36e+06 5.54e+06  dir 0.13 0.13 0.14 0.13  drift +3.14 -1.77  in-group max 0.32
+   plane 31 focus 62878 t+ 241 s  profile 0.193  members s_mid 4.7e+06 4.72e+06 4.71e+06 4.7e+06  dir 0.15 0.14 0.14 0.15  drift +3.22 -1.43  in-group max 0.39
+-- n4 3.2 s
+   plane  0 focus 62599 t+  19 s  profile 1.000  members s_mid 5.57e+07 5.63e+07 5.63e+07 5.52e+07  dir 0.08 0.08 0.08 0.08  drift +0.00 +0.00  in-group max 0.67
+   plane  1 focus 62608 t+  35 s  profile 0.873  members s_mid 5.6e+07 5.47e+07 5.67e+07 5.76e+07  dir 0.08 0.08 0.08 0.08  drift -0.02 +0.00  in-group max 0.31
+   plane  2 focus 62617 t+  50 s  profile 0.805  members s_mid 5.65e+07 5.73e+07 5.59e+07 5.61e+07  dir 0.08 0.08 0.08 0.08  drift -0.09 -0.02  in-group max 0.84
+   plane  3 focus 62626 t+  66 s  profile 0.757  members s_mid 5.55e+07 5.57e+07 5.57e+07 5.59e+07  dir 0.08 0.08 0.08 0.08  drift +0.01 +0.07  in-group max 0.73
+   plane  4 focus 62635 t+  82 s  profile 0.750  members s_mid 5.52e+07 5.51e+07 5.58e+07 5.64e+07  dir 0.08 0.07 0.07 0.07  drift -0.03 +0.22  in-group max 0.79
+   plane  5 focus 62644 t+  98 s  profile 0.707  members s_mid 5.45e+07 5.7e+07 5.77e+07 5.68e+07  dir 0.08 0.08 0.07 0.08  drift -0.14 +0.40  in-group max 0.86
+   plane  6 focus 62653 t+ 148 s  profile 0.709  members s_mid 5.42e+07 5.55e+07 5.43e+07 5.53e+07  dir 0.08 0.08 0.08 0.08  drift -0.06 +0.40  in-group max 0.74
+   plane  7 focus 62662 t+ 130 s  profile 0.702  members s_mid 5.29e+07 5.48e+07 5.25e+07 5.14e+07  dir 0.08 0.08 0.08 0.08  drift -0.07 +0.29  in-group max 0.65
+   plane  8 focus 62671 t+ 164 s  profile 0.689  members s_mid 5.32e+07 5.29e+07 5.37e+07 5.28e+07  dir 0.08 0.08 0.08 0.08  drift -0.00 +0.15  in-group max 0.45
+   plane  9 focus 62680 t+ 180 s  profile 0.668  members s_mid 5.77e+07 5.68e+07 5.54e+07 5.71e+07  dir 0.08 0.08 0.09 0.08  drift -0.17 +0.42  in-group max 0.57
+   plane 10 focus 62689 t+ 196 s  profile 0.654  members s_mid 5.48e+07 5.5e+07 5.5e+07 5.54e+07  dir 0.08 0.08 0.08 0.08  drift -0.36 +0.46  in-group max 1.04
+   plane 11 focus 62698 t+ 212 s  profile 0.647  members s_mid 4.97e+07 4.92e+07 4.99e+07 4.92e+07  dir 0.08 0.08 0.08 0.08  drift -0.24 +0.22  in-group max 0.75
+   plane 12 focus 62707 t+ 228 s  profile 0.590  members s_mid 4.27e+07 4.38e+07 4.35e+07 4.39e+07  dir 0.08 0.08 0.08 0.08  drift -0.34 +0.12  in-group max 1.02
+   plane 13 focus 62716 t+ 243 s  profile 0.564  members s_mid 3.82e+07 3.95e+07 3.98e+07 3.83e+07  dir 0.09 0.08 0.08 0.08  drift -0.36 +0.06  in-group max 0.91
+   plane 14 focus 62725 t+ 259 s  profile 0.538  members s_mid 3.59e+07 3.63e+07 3.63e+07 3.56e+07  dir 0.09 0.08 0.08 0.08  drift -0.29 -0.14  in-group max 0.42
+   plane 15 focus 62734 t+ 275 s  profile 0.518  members s_mid 3.42e+07 3.42e+07 3.48e+07 3.33e+07  dir 0.09 0.09 0.08 0.09  drift -0.42 -0.12  in-group max 0.44
+   plane 16 focus 62743 t+ 291 s  profile 0.468  members s_mid 3.04e+07 3.21e+07 3.1e+07 3.22e+07  dir 0.09 0.08 0.09 0.08  drift -0.54 -0.38  in-group max 0.79
+   plane 17 focus 62752 t+ 307 s  profile 0.459  members s_mid 2.86e+07 2.89e+07 2.94e+07 2.89e+07  dir 0.09 0.09 0.08 0.09  drift -0.77 -0.87  in-group max 0.39
+   plane 18 focus 62761 t+ 322 s  profile 0.425  members s_mid 2.58e+07 2.67e+07 2.64e+07 2.66e+07  dir 0.09 0.09 0.09 0.09  drift -0.74 -1.09  in-group max 0.94
+   plane 19 focus 62770 t+ 338 s  profile 0.415  members s_mid 2.39e+07 2.35e+07 2.46e+07 2.39e+07  dir 0.09 0.10 0.09 0.09  drift -0.47 -1.14  in-group max 0.51
+   plane 20 focus 62779 t+ 354 s  profile 0.401  members s_mid 2.18e+07 2.18e+07 2.18e+07 2.2e+07  dir 0.09 0.09 0.09 0.09  drift -0.01 -1.45  in-group max 0.44
+   plane 21 focus 62788 t+ 370 s  profile 0.376  members s_mid 1.93e+07 1.94e+07 1.96e+07 1.98e+07  dir 0.09 0.09 0.09 0.09  drift -0.48 -1.64  in-group max 0.47
+   plane 22 focus 62797 t+ 386 s  profile 0.342  members s_mid 1.69e+07 1.74e+07 1.74e+07 1.73e+07  dir 0.10 0.09 0.09 0.09  drift -0.11 -1.31  in-group max 0.52
+   plane 23 focus 62806 t+ 401 s  profile 0.326  members s_mid 1.52e+07 1.54e+07 1.53e+07 1.53e+07  dir 0.10 0.10 0.10 0.10  drift -0.48 -1.79  in-group max 0.95
+   plane 24 focus 62815 t+ 417 s  profile 0.307  members s_mid 1.34e+07 1.36e+07 1.34e+07 1.28e+07  dir 0.10 0.10 0.10 0.11  drift -0.40 -1.91  in-group max 0.49
+   plane 25 focus 62824 t+ 433 s  profile 0.285  members s_mid 1.17e+07 1.17e+07 1.16e+07 1.18e+07  dir 0.10 0.10 0.11 0.10  drift -0.15 -2.09  in-group max 0.39
+   plane 26 focus 62833 t+ 449 s  profile 0.268  members s_mid 9.66e+06 9.89e+06 9.71e+06 9.58e+06  dir 0.11 0.10 0.11 0.11  drift -0.06 -2.25  in-group max 0.39
+   plane 27 focus 62842 t+ 465 s  profile 0.243  members s_mid 8.48e+06 8.8e+06 8.95e+06 8.65e+06  dir 0.12 0.11 0.11 0.11  drift +0.03 -2.32  in-group max 0.94
+   plane 28 focus 62851 t+ 481 s  profile 0.232  members s_mid 7.87e+06 8.2e+06 8.14e+06 7.97e+06  dir 0.11 0.11 0.11 0.11  drift +2.33 -0.37  in-group max 0.31
+   plane 29 focus 62860 t+ 496 s  profile 0.214  members s_mid 6.99e+06 6.93e+06 7.21e+06 7.18e+06  dir 0.11 0.11 0.11 0.11  drift -0.69 -3.12  in-group max 0.51
+   plane 30 focus 62869 t+ 512 s  profile 0.216  members s_mid 6.2e+06 6.2e+06 6.23e+06 6.2e+06  dir 0.11 0.11 0.11 0.11  drift -0.13 -3.12  in-group max 0.40
+   plane 31 focus 62878 t+ 528 s  profile 0.198  members s_mid 5.32e+06 5.33e+06 5.39e+06 5.35e+06  dir 0.11 0.11 0.11 0.11  drift +2.60 -0.84  in-group max 0.45

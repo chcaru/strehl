@@ -1,0 +1,8 @@
+mc-n1-5.png | A x 1.00 diag 1.00 y 1.00 | B x 1.01 diag 0.93 y 0.97 | C x 1.01 diag 0.98 y 1.00 | D x 1.00 diag 0.96 y 1.00
+mc-n2-14.png | A x 1.00 diag 1.00 y 1.00 | B x 1.00 diag 1.01 y 1.01 | C x 1.00 diag 0.78 y 0.70 | D x 1.00 diag 1.00 y 1.01
+mc-n2-21.png | A x 1.00 diag 1.00 y 1.00 | B x 1.01 diag 1.03 y 1.08 | C x 1.01 diag 0.98 y 1.05 | D x 0.99 diag 0.89 y 0.82
+mc-n3-25.png | A x 1.00 diag 1.00 y 1.00 | B x 1.02 diag 0.87 y 0.85 | C x 0.98 diag 0.63 y 0.61 | D x 0.99 diag 0.62 y 0.59
+mc-n3-6.png | A x 1.00 diag 1.00 y 1.00 | B x 0.98 diag 0.59 y 0.58 | C x 1.01 diag 0.80 y 0.73 | D x 1.02 diag 0.91 y 0.86
+mc-n4-16.png | A x 1.00 diag 1.00 y 1.00 | B x 1.03 diag 1.39 y 1.59 | C x 0.99 diag 1.03 y 1.03 | D x 1.02 diag 1.51 y 1.80
+mc-n4-24.png | A x 1.00 diag 1.00 y 1.00 | B x 1.02 diag 1.07 y 1.13 | C x 1.00 diag 0.99 y 0.98 | D x 1.02 diag 0.88 y 0.81
+p5-n2-plane8-members.png | A x 1.00 diag 1.00 y 1.00 | B x 0.98 diag 0.92 y 0.88 | C x 0.98 diag 0.83 y 0.69 | D x 0.99 diag 0.87 y 0.75
