@@ -1223,3 +1223,117 @@ the lane's round 1 found the cheap ranking gives the same verdicts. ARGUED; not 
 
 Round 5 scratch (`C:\strehl-scratch\impl\frame-blur\`: the two binaries, replay caches, logs) was deleted at the end.
 The worktree's `target` folder is left for the root.
+
+## Round 6: the measure's cost cut, same flags; the three members; compatibility
+
+Code `340f87a05` (the cut and the tests) and `3299aa3cb` (a lint in a test); results `frame-blur/results/r6/`.
+
+### 1. Where round 5's time went, and the cut
+
+`where_the_time_goes` (an ignored test, release build, one core, the PC at 30 to 35 % CPU from another lane;
+`results/r6/bench.txt`), per 256 x 256 tile:
+
+| Part | Round 5 | Round 6 |
+| --- | --- | --- |
+| Reading the lattice | 0.051 ms | |
+| Mean and window | 0.008 ms | |
+| Row transforms (256) | 0.362 ms | |
+| Column transforms (256, read 256 samples apart) | **6.308 ms** | |
+| Sector sums over every cell | 0.072 ms | |
+| Allocation | 0.007 ms | |
+| Whole tile | 6.817 ms | **0.382 ms** |
+| The clip test (witness candidates only) | 0.029 ms | 0.029 ms |
+
+So 93 % was the column pass: each column transform read and wrote samples 2 KiB apart in a 1 MiB buffer, missing
+the cache on every butterfly. Not the tile preparation, not allocation, not threads. MEASURED.
+
+**The cut** (`follow-smear.rs`, `sectors`): the windowed tile is real, so its spectrum is Hermitian and every
+sector (an angle modulo 180 degrees and a radius) holds each frequency with its mirror. Two rows go through one
+complex transform and are separated; only the 129 columns `0..=T/2` are transformed, each gathered contiguous; only
+their cells inside the band are read (the inner columns counted twice); twiddles are tabled once per stage and
+contiguous, so the butterflies vectorise; the buffers live per thread and are reused. The selection of witness tiles,
+the rule and the thresholds are unchanged. A test holds every tile's four sums to the plain full transform's within
+1e-9 relative (`the_fast_spectrum_equals_the_plain_one`). The registration and focus figures of `check_plane` were
+not reused: they are 64 px block sums and witness pairs, not the 256 px band power the witness tiles are chosen by,
+and reusing them would change the flags.
+
+**Per plane, one core** (the replay of n3, RAYON_NUM_THREADS=1, the PC at 7 to 8 % before the run): the measure
+**85 ms median, 88 ms p90**, against 1 707 ms in round 5: under the 200 ms target. On the checker's default workers
+it is 11 ms of wall time a plane (round 5: 72 to 173 ms). The work left is 208 tile spectra a group (160 to rank member
+1's tiles, 16 for each other member) at 0.38 ms each: ranking on all 160 is what keeps the flags identical; a cheaper
+ranking would cut it to about 64 tiles but was not used because the flags must not change. MEASURED.
+
+**The flags did not change** (`results/r6/flags6.txt`): the fourteen stacks replayed again through the checker with
+this build give the same verdicts (n2 29 of 32, n3 32 of 32, n4 25 of 32 speak; the eleven others silent), the same
+witness tile counts, and the same flag on 1 812 of 1 812 members; every score and anisotropy equal to the four
+decimals the journal keeps. Every capture folder unchanged. MEASURED.
+
+### 2. The three members where Rust and the lane's Python rule differ
+
+n3 plane 11 `frame-000046` (Python score 0.9394, Rust 0.9409), n3 plane 14 `frame-000059` (0.9387, 0.9413) and the
+day 2 furnace stack's plane 1 `frame-000002` (0.9366, 0.9411). All three sit within 0.0034 of the 0.94 threshold;
+the two scores differ by 0.0015 to 0.0045. The cause is the input, not the rule: Python read rawpy's visible area
+(9 564 x 6 376 sites from the corner, black 512 per channel), the product reads its decoder's active area (9 504 sites
+wide, `sensor_width`), so the 256 px grid falls on other pixels, and the witness ranking (on member 1 alone in Rust,
+on the group's median in Python's `s`; Python's `s1`, member 1 alone, gives the same three scores as its `s`, so the
+ranking is not it) sees slightly different tiles. Neither is more right: they are the same rule on two windows of the
+same frame, and a member 0.002 from the threshold is a coin toss either way. The product's reading is the one that
+ships and the one the replays above use. ARGUED from MEASURED.
+
+### 3. The check's time per plane, off and on (n3 replayed, default workers as the desktop runs the checker)
+
+| Run | PC load before / after | Check, median per plane | p90 | The measure in it |
+| --- | --- | --- | --- | --- |
+| Off | 7 to 14 % / 10 to 12 % | 0.344 s | 0.375 s | - |
+| On, round 5's build | 10 to 13 % / 5 to 8 % | 0.349 s | 0.379 s | 72 ms |
+| On, this build | 6 to 10 % / 8 to 9 % | 0.285 s | 0.316 s | 11 ms |
+| Again, reversed order: on, this build / on, round 5's / off | 7 to 10 % / 5 to 36 % / 13 to 34 % | 0.291 / 0.434 / 0.289 s | 0.320 / 0.468 / 0.317 s | 11 / 96 / - ms |
+| On, this build, one core | 7 to 8 % / 28 to 30 % | 1.888 s | 1.919 s | 85 ms |
+| On, round 5's build, one core (round 5) | 3 to 6 % | 4.944 s | | 1 707 ms |
+
+- With this build the check with the measure on is within the run-to-run spread of the check with it off (0.285 to
+  0.291 against 0.289 to 0.344 s). MEASURED. The first run read the capture from a cold file cache, which is the
+  likely reason for its slower "off". An "off, one core" run was made but its load rose to 98 to 100 % from
+  another lane's job and its figure (3.9 s) is not used.
+- **When the checker falls behind** (it checks one plane at a time; a plane waits when its check takes longer than the
+  next plane's arrival): with its workers free, at under about 0.3 to 0.45 s a plane in every case, far below any
+  capture (5.7 s a plane at short exposures). The case that matters is a busy PC, where the checker at below-normal
+  priority may get one core: then it falls behind at a capture faster than about 4.9 s a plane with round 5's measure
+  on (so at 5.7 s it had under a second to spare), and about 1.9 s with this build. DERIVED from the medians above.
+
+### 4. The journal line, both ways
+
+- **An older desktop or checker reading a journal with the new fields.** Both parse each line as JSON and read named
+  fields; an unknown field is ignored, and the follower's resume keeps whole lines by group. The test
+  `a_journal_with_or_without_the_smear_field_counts_the_same` (strehl-ui) shows the same lines with and without
+  `smear` and `smear_seconds` give the same tally, retake list, feed, plane records and attention count.
+- **A newer desktop or checker reading a journal without them** (written by an older checker or with the switch
+  off): the same desktop test shows no verdict (`smear_words` is `None`); the checker's test
+  `a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judged_planes` (strehl-cli) shows an old
+  journal gives no line, a journal resumed with the switch on counts only the planes that carry a verdict (here 8 of
+  16), and an unknown later field changes nothing.
+
+### Checks (MEASURED)
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-cli --lib -- follow_smear` | 9 passed, 1 ignored (the timing), exit 0, "Compiling strehl-cli" |
+| `cargo test --locked -p strehl-ui` | 1 825 passed, 58 ignored, exit 0 |
+| `cargo test --locked -p strehl-capture` / `--no-default-features` | 242 passed each, exit 0 |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` | exit 101 on the base's 37 lints elsewhere; none in `follow-smear.rs`, its tests or `follow-cmd.rs` (one in the test's plain reference, fixed in `3299aa3cb`) |
+| `rustfmt --check` on the touched files | clean |
+| Build cited | `cargo build --release --locked -p strehl-cli --bin strehl` at `340f87a05`, exit 0, "Compiling strehl-cli", `strehl 0.1.0-alpha.6 (340f87a05491)` |
+
+### Labels (round 6)
+
+| Claim | Label |
+| --- | --- |
+| 93 % of round 5's tile time was the strided column pass | MEASURED |
+| The measure now 85 ms of one core a plane (round 5: 1 707), 11 ms on the default workers | MEASURED |
+| Same flags on all 1 812 members of fourteen stacks; same verdicts | MEASURED |
+| The three differing members are the two decoders' windows at the threshold | ARGUED from MEASURED |
+| The check with the measure on is within the off run's spread | MEASURED |
+| Falls behind on one core below about 1.9 s a plane (round 5: 4.9 s) | DERIVED |
+
+Round 6 scratch (binaries, replay caches, logs) was deleted at the end.
