@@ -91,10 +91,10 @@ pub(crate) struct Progress {
     /// one direction. Only planes the checker judged; empty with the switch
     /// off.
     pub smear: BTreeMap<u64, bool>,
-    /// The verdict the checker recorded at the end of its session (its
-    /// `stack_smear` line): `Some(words)`, `Some(None)` when it judged and
-    /// did not speak, `None` when no session recorded one.
-    pub smear_recorded: Option<Option<String>>,
+    /// The verdicts the checker recorded at the end of its sessions (its
+    /// `stack_smear` lines), and which one still stands for the journal as
+    /// read (`strehl_cli::follow_smear::RecordTracker`).
+    pub smear_record: strehl_cli::follow_smear::RecordTracker,
 }
 
 impl Progress {
@@ -103,9 +103,10 @@ impl Progress {
     /// rule, `strehl_cli::follow_smear::stack_words`); `None` otherwise,
     /// which never means the stack was still.
     pub fn smear_words(&self) -> Option<String> {
-        // The checker's own record wins: it counted the groups the stack uses.
-        if let Some(recorded) = &self.smear_recorded {
-            return recorded.clone();
+        // The checker's own record wins while it stands: it counted the
+        // groups the stack uses, and nothing has been checked since.
+        if let Some(recorded) = self.smear_record.words() {
+            return recorded;
         }
         let flagged = self.smear.values().filter(|&&f| f).count();
         strehl_cli::follow_smear::stack_words(self.smear.len(), flagged)
@@ -479,10 +480,10 @@ impl JournalReader {
         let p = &mut self.progress;
         let mut retakes_changed = false;
         for v in lines {
-            // Lane frame-blur: the checker's verdict for the stack, once at
-            // the end of a session (the latest one stands).
-            if let Some(r) = v.get(strehl_cli::follow_smear::STACK_KEY) {
-                p.smear_recorded = Some(r["words"].as_str().map(str::to_owned));
+            // Lane frame-blur: every line goes past the record tracker (a
+            // plane line after a record retires it); a record line is no
+            // plane.
+            if p.smear_record.take(v) {
                 continue;
             }
             let Some(plane) = v["plane"].as_u64() else {
@@ -1190,29 +1191,47 @@ mod tests {
         assert!(!progress(&inc.join("\n")).smear.contains_key(&2));
     }
 
-    /// Round 7: the checker's recorded verdict is what the desktop shows,
-    /// spoken or not; a journal without it falls back to the plane lines.
+    /// Round 7 and 8: the checker's recorded verdict is what the desktop
+    /// shows, spoken or not, while it stands; a journal without one, or with
+    /// one retired by a later plane line, falls back to the plane lines.
     #[test]
-    fn the_checkers_recorded_verdict_is_shown() {
-        let planes: Vec<String> = (1..=32)
-            .map(|p| {
-                json!({"plane": p, "group_id": format!("g{p}"), "tier": "base", "members": 4,
-                    "verdict": "pass", "smear": {"flagged": true}})
+    fn the_checkers_recorded_verdict_is_shown_while_it_stands() {
+        let line = |p: u64, group: &str, flagged: bool| {
+            json!({"plane": p, "group_id": group, "tier": "base", "members": 4,
+                "verdict": "pass", "smear": {"flagged": flagged}})
+            .to_string()
+        };
+        let planes: Vec<String> = (1..=32).map(|p| line(p, &format!("g{p}"), true)).collect();
+        let covered: Vec<Value> = (1..=32u64).map(|p| json!([p, format!("g{p}")])).collect();
+        let record = |words: Value| {
+            json!({"stack_smear": {"judged": 32, "flagged": 32, "words": words, "planes": covered}})
                 .to_string()
-            })
-            .collect();
-        let words = "Moved while shooting: 32 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.";
+        };
+        let recorded = "recorded words";
         let mut spoke = planes.clone();
-        spoke.push(
-            json!({"stack_smear": {"judged": 32, "flagged": 32, "words": words}}).to_string(),
-        );
+        spoke.push(record(json!(recorded)));
         let p = progress(&spoke.join("\n"));
-        assert_eq!(p.smear_words().as_deref(), Some(words));
+        assert_eq!(p.smear_words().as_deref(), Some(recorded));
         assert_eq!(p.tally.planes, 32, "the verdict line is not a plane");
         let mut silent = planes.clone();
-        silent
-            .push(json!({"stack_smear": {"judged": 32, "flagged": 0, "words": null}}).to_string());
+        silent.push(record(Value::Null));
         assert_eq!(progress(&silent.join("\n")).smear_words(), None);
+        // Retired by a retake after it: the plane lines decide (31 of 32).
+        spoke.push(line(5, "g5-retake", false));
+        assert_eq!(
+            progress(&spoke.join("\n")).smear_words().as_deref(),
+            Some(
+                "Moved while shooting: 31 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
+            )
+        );
+        // A record that does not cover the final groups is ignored.
+        let mut stale = planes.clone();
+        stale.push(line(9, "g9-retake", true));
+        stale.push(record(json!(recorded)));
+        assert_ne!(
+            progress(&stale.join("\n")).smear_words().as_deref(),
+            Some(recorded)
+        );
     }
 
     /// Compatibility, both ways: the field is additive. A desktop that does

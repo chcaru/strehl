@@ -555,34 +555,108 @@ pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<Stri
 /// The key of the verdict's line in the checker's journal.
 pub const STACK_KEY: &str = "stack_smear";
 
-/// The verdict as the checker keeps it, once, at the end of its session, in
-/// the capture's check record (its plane journal in the engine cache): the
-/// counts, and the words or `null` when it does not speak. A line without
-/// `plane` or `group_id`, so readers that do not know it pass over it.
+/// The verdict as the checker keeps it, once, at the end of a session with
+/// the switch on, in the capture's check record (its plane journal in the
+/// engine cache): the counts, the words or `null` when it does not speak,
+/// and what it covered: each plane's group as the stack uses it. A line
+/// without `plane` or `group_id`, so readers that do not know it pass over
+/// it. It stands only for the journal it summarised ([`RecordTracker`]).
 pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
-    let (judged, flagged) = stack_counts(lines);
+    let lines: Vec<&Value> = lines.into_iter().collect();
+    let (judged, flagged) = stack_counts(lines.iter().copied());
+    let planes: Vec<Value> = lines
+        .iter()
+        .filter_map(|v| {
+            Some(json!([
+                v["plane"].as_u64()?,
+                v["group_id"].as_str().unwrap_or("")
+            ]))
+        })
+        .collect();
     json!({STACK_KEY: {
         "judged": judged,
         "flagged": flagged,
         "min_planes": MIN_PLANES,
         "words": stack_words(judged, flagged),
+        "planes": planes,
     }})
 }
 
-/// The words of the last verdict a journal's text records, if it spoke.
+/// Which recorded verdict, if any, still stands for a journal read line by
+/// line. A record stands only while the journal is as it summarised it: no
+/// line naming a plane after it (a retake, a plane added by extending or
+/// resuming the capture, a later session with the switch off), and every
+/// plane's final base group the one it counted. A session that does not
+/// write a record therefore retires the older one by the lines it adds; one
+/// that adds none leaves the journal, and so the record, as they were. Of
+/// several records, the last that stands wins.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct RecordTracker {
+    /// Each plane's latest base group in the journal so far.
+    finals: std::collections::BTreeMap<u64, String>,
+    /// Lines naming a plane read so far.
+    plane_lines: usize,
+    /// Each record read: its words, the plane lines before it, and whether
+    /// it covered exactly the final groups at that point.
+    records: Vec<(Option<String>, usize, bool)>,
+}
+
+impl RecordTracker {
+    /// Takes the journal's next line; `true` when it was a record line.
+    pub fn take(&mut self, v: &Value) -> bool {
+        if let Some(r) = v.get(STACK_KEY) {
+            let covered: Option<std::collections::BTreeMap<u64, String>> =
+                r["planes"].as_array().map(|a| {
+                    a.iter()
+                        .filter_map(|e| Some((e[0].as_u64()?, e[1].as_str()?.to_owned())))
+                        .collect()
+                });
+            let matches = covered.is_some_and(|c| c == self.finals);
+            self.records.push((
+                r["words"].as_str().map(str::to_owned),
+                self.plane_lines,
+                matches,
+            ));
+            return true;
+        }
+        if let Some(plane) = v["plane"].as_u64() {
+            self.plane_lines += 1;
+            if v["tier"].as_str().is_none_or(|t| t == "base") {
+                self.finals
+                    .insert(plane, v["group_id"].as_str().unwrap_or("").to_owned());
+            }
+        }
+        false
+    }
+    /// `Some(words)` from the last record that stands (`Some(None)`: it
+    /// judged and did not speak); `None` when none stands.
+    pub fn words(&self) -> Option<Option<String>> {
+        self.records
+            .iter()
+            .rev()
+            .find(|(_, at, matches)| *matches && *at == self.plane_lines)
+            .map(|(w, _, _)| w.clone())
+    }
+}
+
+/// The words of the verdict a journal's text records, if one stands and it
+/// spoke.
 pub fn recorded_words_in(journal: &str) -> Option<String> {
-    journal
+    let mut t = RecordTracker::default();
+    for v in journal
         .lines()
-        .rev()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .find(|v| v.get(STACK_KEY).is_some())
-        .and_then(|v| v[STACK_KEY]["words"].as_str().map(str::to_owned))
+    {
+        t.take(&v);
+    }
+    t.words().flatten()
 }
 
 /// The words the capture checker recorded for the capture `run` under the
 /// engine cache `cache_root`, if it measured the stack and spoke. Read, never
-/// recomputed; `None` when the record or the verdict is absent (a capture
-/// before this change, or checked with the switch off).
+/// recomputed; `None` when no record stands (a capture before this change,
+/// checked with the switch off, or changed since its record) or it did not
+/// speak.
 pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Option<String> {
     let journal = crate::follow_cmd::journal_in(cache_root, run).ok()?;
     recorded_words_in(&std::fs::read_to_string(journal).ok()?)

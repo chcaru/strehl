@@ -423,9 +423,10 @@ fn the_verdict_is_recorded_once_and_read_back() {
             "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
         )
     );
-    // A later session that judged and did not speak stands.
+    // A later session over the same journal that judged and did not speak
+    // stands (it covers the same final groups).
     let quiet: Vec<Value> = (0..32)
-        .map(|p| json!({"plane": p, "members": 4, "smear": {"flagged": false}}))
+        .map(|p| json!({"plane": p, "group_id": format!("g{p}"), "members": 4, "smear": {"flagged": false}}))
         .collect();
     journal.push(stack_record(&quiet).to_string());
     assert_eq!(recorded_words_in(&journal.join("\n")), None);
@@ -434,4 +435,84 @@ fn the_verdict_is_recorded_once_and_read_back() {
         .map(|p| json!({"plane": p, "members": 4, "verdict": "pass"}).to_string())
         .collect();
     assert_eq!(recorded_words_in(&off.join("\n")), None);
+}
+
+/// Round 8: a stored verdict stands only for the journal it summarised.
+fn plane(p: u64, group: &str, flagged: Option<bool>) -> String {
+    let mut v =
+        json!({"plane": p, "group_id": group, "tier": "base", "members": 4, "verdict": "pass"});
+    if let Some(f) = flagged {
+        v["smear"] = json!({"flagged": f});
+    }
+    v.to_string()
+}
+
+fn shaken_journal() -> (Vec<String>, String) {
+    let lines: Vec<String> = (0..32)
+        .map(|p| plane(p, &format!("g{p}"), Some(p >= 3)))
+        .collect();
+    let used: Vec<Value> = lines
+        .iter()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let words = stack_words(32, 29).unwrap();
+    let mut journal = lines;
+    journal.push(stack_record(&used).to_string());
+    (journal, words)
+}
+
+#[test]
+fn a_retake_after_the_record_retires_it() {
+    let (mut j, words) = shaken_journal();
+    assert_eq!(recorded_words_in(&j.join("\n")), Some(words));
+    // Plane 5 taken again later (a session with the switch off: no verdict).
+    j.push(plane(5, "g5-retake", None));
+    assert_eq!(recorded_words_in(&j.join("\n")), None);
+}
+
+#[test]
+fn a_capture_extended_after_the_record_retires_it() {
+    let (mut j, _) = shaken_journal();
+    j.push(plane(32, "g32", Some(false)));
+    assert_eq!(recorded_words_in(&j.join("\n")), None);
+}
+
+#[test]
+fn a_later_session_with_the_switch_off_retires_it_and_one_that_adds_nothing_does_not() {
+    let (mut j, words) = shaken_journal();
+    // Resumed with the switch off and nothing new to check: the journal is
+    // what the record summarised, so it stands.
+    assert_eq!(recorded_words_in(&j.join("\n")), Some(words));
+    // Resumed with the switch off and a highlight group checked late: any
+    // line naming a plane retires it.
+    j.push(
+        json!({"plane": 7, "group_id": "h7", "tier": "highlight", "members": 4, "verdict": "pass"})
+            .to_string(),
+    );
+    assert_eq!(recorded_words_in(&j.join("\n")), None);
+}
+
+#[test]
+fn of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored() {
+    let (mut j, _) = shaken_journal();
+    // A second session re-checks planes 0 to 15 as unflagged and records:
+    // the second record stands.
+    let mut used: Vec<Value> = (0..32)
+        .map(|p| serde_json::from_str(&plane(p, &format!("g{p}"), Some(p >= 3))).unwrap())
+        .collect();
+    for p in 0..16u64 {
+        let line = plane(p, &format!("g{p}-again"), Some(false));
+        used[p as usize] = serde_json::from_str(&line).unwrap();
+        j.push(line);
+    }
+    j.push(stack_record(&used).to_string());
+    let second = stack_words(32, 16);
+    assert_eq!(recorded_words_in(&j.join("\n")), second);
+    // A record that does not cover the final groups (it counted plane 3's
+    // first group, superseded above) is ignored; the one before it, with no
+    // plane line between, still stands.
+    let mut stale = used.clone();
+    stale[3] = serde_json::from_str(&plane(3, "g3", Some(true))).unwrap();
+    j.push(stack_record(&stale).to_string());
+    assert_eq!(recorded_words_in(&j.join("\n")), second);
 }
