@@ -1,0 +1,25 @@
+{"unix_ms": 1797012977916, "local": "2026-12-11 10:16:17", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797012977982, "local": "2026-12-11 10:16:17", "event": "plug-direct", "role": "light", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013003420, "local": "2026-12-11 10:16:43", "event": "plug-direct", "role": "camera", "op": "off", "output": false, "watts": 0.0}
+{"unix_ms": 1797013013225, "local": "2026-12-11 10:16:53", "event": "plug-direct", "role": "light", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013013304, "local": "2026-12-11 10:16:53", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013013802, "local": "2026-12-11 10:16:53", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013013897, "local": "2026-12-11 10:16:53", "event": "plug-direct", "role": "light", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013260017, "local": "2026-12-11 10:21:00", "event": "plug-direct", "role": "camera", "op": "off", "output": false, "watts": 0.0}
+{"unix_ms": 1797013277587, "local": "2026-12-11 10:21:17", "event": "moved-back", "folder": "D:\\StrehlCaptures\\stack-1796995132082-21293", "note": "the host recovers its journal of the killed run into this folder"}
+{"unix_ms": 1797013282523, "local": "2026-12-11 10:21:22", "event": "camera", "on": true, "note": "connect after putting the run back"}
+{"unix_ms": 1797013299613, "local": "2026-12-11 10:21:39", "event": "camera", "on": false}
+{"unix_ms": 1797013299735, "local": "2026-12-11 10:21:39", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013476118, "local": "2026-12-11 10:24:36", "event": "camera", "on": true, "note": "part 1.4: through the host"}
+{"unix_ms": 1797013508274, "local": "2026-12-11 10:25:08", "event": "camera", "on": false}
+{"unix_ms": 1797013508384, "local": "2026-12-11 10:25:08", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797013543199, "local": "2026-12-11 10:25:43", "event": "camera", "on": true, "note": "block A"}
+{"unix_ms": 1797013550814, "local": "2026-12-11 10:25:50", "event": "lamp", "on": true, "note": "block A; lamp lit"}
+{"unix_ms": 1797014814530, "local": "2026-12-11 10:46:54", "event": "camera", "on": true, "note": "block B"}
+{"unix_ms": 1797014822658, "local": "2026-12-11 10:47:02", "event": "lamp", "on": true, "note": "block B: for f and the warm lamp check"}
+{"unix_ms": 1797016127407, "local": "2026-12-11 11:08:47", "event": "moved", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\stack-1796995132082-21293", "note": "killed run of 2026-12-11 night back to the caps folder (the host journal moved on)"}
+{"unix_ms": 1797016530215, "local": "2026-12-11 11:15:30", "event": "plug-direct", "role": "camera", "op": "off", "output": false, "watts": 0.0}
+{"unix_ms": 1797016693714, "local": "2026-12-11 11:18:13", "event": "camera", "on": false, "note": "end of part 2"}
+{"unix_ms": 1797016693716, "local": "2026-12-11 11:18:13", "event": "lamp", "on": false}
+{"unix_ms": 1797016693863, "local": "2026-12-11 11:18:13", "event": "plug-direct", "role": "camera", "op": "read", "output": false, "watts": 0.0}
+{"unix_ms": 1797016693964, "local": "2026-12-11 11:18:13", "event": "plug-direct", "role": "light", "op": "read", "output": false, "watts": 0.0}

@@ -1,0 +1,2 @@
+525:pixel shift     : frame 8 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.06, -1.00) field 0.00 w 0.98, m3 (+1.07, -1.06) field 0.00 w 1.00, m4 not placed; green variance 0.747 of a sample (1.49 x an assembled plane), red 0.812, blue 0.812; 0.0000 % of sites clipped
+1210:four-shot groups: 20 groups: 0 assembled from four shots, 9 rebuilt from measured positions (7 from 3 shots, 2 from 2 shots), 11 folded as one shot; refused: 19 offsets unmeasurable, 1 offsets do not cover the four CFA parities

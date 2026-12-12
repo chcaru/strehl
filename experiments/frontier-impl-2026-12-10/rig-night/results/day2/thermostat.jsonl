@@ -1,0 +1,9 @@
+{"unix_ms": 1797012920218, "local": "10:15:20", "note": "day2 as found", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797012977810, "local": "10:16:17", "note": "day2 read", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797013015262, "local": "10:16:55", "note": "deadman2 final", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797014844729, "local": "10:47:24", "note": "before measure", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797015423168, "local": "10:57:03", "note": "f released, mid", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797015543763, "local": "10:59:03", "note": "f released, late", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797016043265, "local": "11:07:23", "note": "after measure", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797016296186, "local": "11:11:36", "note": "d3 check", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797016697231, "local": "11:18:17", "note": "end of part 2", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
