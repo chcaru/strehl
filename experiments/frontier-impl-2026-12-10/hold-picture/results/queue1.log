@@ -1,0 +1,23 @@
+== H 13:13:47
+H exit 0 master ef2a9e2ba774348f6783551b3d3c3ba4fc3210d0c727a145d545eb0de0cf97e0
+exit 0 H 13:15:31
+== F 13:15:31
+F exit 0 master 2b26fc4ac908a42de057c9b9ad319db138085f8a026343b67027857b84f76b1a
+exit 0 F 13:18:23
+== H-odd 13:18:23
+H-odd attempt 0 exit 1 - retrying once
+H-odd exit 1 master None
+exit 1 H-odd 13:20:53
+== H-even 13:20:53
+H-even attempt 0 exit 1 - retrying once
+H-even exit 1 master None
+exit 1 H-even 13:23:23
+== F-odd 13:23:23
+F-odd attempt 0 exit 1 - retrying once
+F-odd exit 1 master None
+exit 1 F-odd 13:25:24
+== F-even 13:25:24
+F-even attempt 0 exit 1 - retrying once
+F-even exit 1 master None
+exit 1 F-even 13:31:24
+queue-done H F H-odd H-even F-odd F-even
