@@ -448,3 +448,114 @@ base frames; DERIVED):
 | Whole-stack share holds out of sample (at most 0.065); 8-plane window fails (0.125, 0.219) | DERIVED (from measured flags) |
 | The hold's deadline is set once at apply; (a) can release mid-stack | ARGUED (code read) |
 | (b) rests on live view seeing the vibration | UNVERIFIED |
+
+## Third pass: the built report (lane head 8e8ddf48a, code 466f6049a to 3299aa3cb, merged)
+
+**What was run.** `cargo build --release --locked -p strehl-cli --bin strehl` at `8e8ddf48a`, no local change under
+`crates`, exit 0, "Compiling strehl-cli"; `strehl 0.1.0-alpha.6 (8e8ddf48a8ce)`, SHA-256 `c9512afd...`.
+`cargo test --locked -p strehl-cli --lib -- follow_smear`: 9 passed, 1 ignored, exit 0, "Compiling strehl-cli"
+([unit-tests.txt](frame-blur/results/third/unit-tests.txt)). The lane's `r5_replay.py`, unchanged, with this build:
+n4 and the day 2 g stack with the switch on, the g stack with it off; a fresh private cache each, capture listings
+unchanged ([replays-on.txt](frame-blur/results/third/replays-on.txt),
+[replays-off.txt](frame-blur/results/third/replays-off.txt)); the journals compared with the lane's round 5 journals
+([rb_cut_compare.py](frame-blur/rb_cut_compare.py)). The quiet flag was absent throughout. No timings.
+
+### 1. The code against the specification
+
+| Item | Code | Verdict |
+| --- | --- | --- |
+| Statistic | Share of planes whose four-shot group has a flagged member (`stack_line`, `stack_words`) | Matches |
+| Member rule | Score under 0.94 and anisotropy under 0.96, four 45-degree sectors, 0.15 to 0.45 cycles per lattice px, 16 witness tiles ranked on member 1 | Matches the lane's rule 2 (its cheap ranking) |
+| Thresholds | `2 * flagged >= judged`, `judged >= 16` | Matches (at least half, at least 16) |
+| Judged plane | Base tier, four decoded members, a witness verdict ("no witness" planes are not counted) | Matches. Rebuilt groups are counted (their four frames were shot); one-shot planes, highlight and sentinel groups are not |
+| Retaken planes | CLI: the line of the group the stack uses (the plane's last complete group) | Matches: the final frames |
+| | Desktop: the last base line read for the plane that carries a flag | Differs in one case: when the final group has "no witness", the desktop keeps the superseded group's flag and the CLI does not count the plane. Rare; the two can disagree by a plane |
+
+**Speaking on fewer planes:** no path. **Staying silent wrongly**, by code reading:
+- The desktop shows the line only when its checker reaches `Finished`. A checker stopped by "A newer capture
+  started", "Turned off" or "No new RAWs for 10 minutes" says nothing, even with every plane judged.
+- **An invalid switch value stops the checker.** `STREHL_FOLLOW_SMEAR=1` made `strehl follow` exit 1 before its first
+  plane ([invalid-switch.txt](frame-blur/results/third/invalid-switch.txt)). The checker also drives error correction,
+  so a typo turns retakes off for that capture. MEASURED. The desktop passes the variable on only when it was itself
+  started with it, so this cannot happen by default.
+- The words count judged planes: "29 of 32 planes" means 32 judged, which can be fewer than the stack's planes.
+
+### 2. Off is nothing; on changes nothing else
+
+- **Off, by code reading:** the switch is read once (`enabled()`); the tables are built only on the first
+  measurement; `check_plane` adds nothing when the switch is false. **MEASURED on the g stack:** the journals with the
+  switch off and on have 42 lines each; with the timing fields and the `smear` fields removed, no line differs. The
+  off journal carries no `smear` field. Every other cache file (group journal, edge journal, surveys) has the same name
+  and SHA-256 in both runs.
+- **On:** the smear is computed after the group's verdict and its retake decision and feeds neither. On g, every
+  verdict, reason and retake field is equal on and off (above). The measure took 11 to 12 ms of wall time a plane
+  on the default workers (median, `smear_seconds`). MEASURED. The pace of a capture is not touched: the checker runs
+  beside it.
+
+### 3. The cut
+
+- **Same flags, by this review's own replay:** n4 132 of 132 members and the g stack 88 of 88 carry the same flag as
+  the lane's round 5 journals (the plain transform, its own build). The scores and anisotropies are equal to the
+  journal's four decimals, the planes judged and flagged are equal (n4 33 / 26 over all lines, 25 of 32 on the planes
+  used; g 22 / 3), and n4 speaks with the same line. MEASURED.
+- **The transform, by reading:** the two rows packed as one complex row are separated correctly
+  ((Z[k] + conj Z[-k]) / 2 and (Z[k] - conj Z[-k]) / 2i). Columns 1 to 127 are weighted 2 and columns 0 and 128 are
+  weighted 1, which is right because the sector map is symmetric under negation. The one place where the mirror
+  mapping is ambiguous, the Nyquist row and column, lies outside the band (radius 0.5 is more than 0.45).
+- **Tile edges and odd sizes:** the transform always works on 256 x 256 tiles, so an odd lattice size only changes
+  the grid. The grid keeps every tile inside the lattice (`x + 2T < w`). The equality test covers one square lattice
+  whose stride equals its width; the replays cover the decoder's real active window. VERIFIED (replay and reading).
+
+### 4. The words, where and when
+
+- **The claim.** "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is
+  likely reduced." It names no cause and gives no advice. A silent desktop says nothing at all, and the CLI's "nothing
+  to report ... a smear alike in every frame is not seen" claims no stillness. "Moved" is shown only where the beetle
+  reached the threshold. On another subject, fine periodic structure that the four pixel-shift positions render
+  differently could read as "moved" (the lane's ARGUED case). That is the claim's weak point; it is not a reason to
+  hold it back behind a switch.
+- **Where:** only in the desktop's Checks activity, appended to its finished summary after " · ". It is not in the
+  in-flight feed, the capture's report, the library or the rendered picture's record.
+- **When:** a few seconds after the capture's last plane is checked, so while the specimen is still on the stage.
+- **Later:** not there. Followers start only for the capture in progress or a follow-up retake, so opening the
+  capture later or restarting the desktop shows nothing. The per-plane flags stay in the checker's journal in the
+  cache. ARGUED (code read).
+
+### 5. Resumed, out of order, two checkers
+
+- **Two checkers on one journal:** impossible; `strehl follow` takes an operating-system lock on the run's journal
+  and a second one fails.
+- **Resumed:** lines are kept by group id. A resume with the switch on counts only the planes whose line carries a
+  verdict (the lane's mixed-journal test). The CLI prints the line only when the resumed session has the switch on,
+  while the desktop reads the flags from the journal whatever the session.
+- **Out of order:** the CLI picks each plane's group by key and is unaffected. The desktop takes the last line per
+  plane, which is the final group in normal arrival order. A superseded group checked after its retake (for example a
+  late receipt) would win there. Low risk; not shown on disk.
+
+### 6. Verdict
+
+**Fit to merge behind its switch: yes.** Two small changes are worth making first, neither blocking. An unknown
+value should leave the checker running (warn and treat it as off). The desktop should drop a plane's flag when the
+plane's latest base line carries no verdict.
+
+**Before it could be on by default, a rig night must show:**
+- on a stand held still (heating held well before and throughout, the house quiet), three stacks of 16 planes or
+  more, on the beetle at its own focus and on one other subject, all silent;
+- on one stack started just after a furnace call, the line speaking, with the shake confirmed by the absolute check
+  against a still stack at matching focus;
+- the checker keeping up with the fastest capture while the PC is busy (rule 51).
+
+The owner must also see the line where it lasts: with the capture, not only in a session's activity list.
+
+### Labels (third pass)
+
+| Claim | Label |
+| --- | --- |
+| Statistic, thresholds and floor as specified; judged planes as specified | VERIFIED (code read) |
+| Desktop and CLI can differ when a final group has no witness | ARGUED (code read) |
+| An invalid switch value stops the checker before its first plane | MEASURED |
+| Off: journal equal outside timings, no smear field, other cache files equal; on: verdicts and retakes unchanged | MEASURED (g stack) |
+| The cut gives the same flags and scores (n4 132 / 132, g 88 / 88) | MEASURED |
+| The transform's pairing, weights and band edges are right | VERIFIED (reading, with the replay) |
+| The line appears only in the session's Checks summary, seconds after the last plane, not when reopened | ARGUED (code read) |
+| Fit to merge behind the switch | ARGUED |
