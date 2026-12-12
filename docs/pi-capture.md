@@ -252,7 +252,14 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   host restarted) does not stop the hold being applied again; only a release
   that failed does, and Retry runs it. Dismiss an unknown-state notice once
   you have checked the appliance. A desktop hold with a `check` settles such a
-  notice by itself at its next release. The host marks the stack when
+  notice by itself at its next release. Records on one PC come off newest
+  first: a watchdog or a desktop started again leaves an older record of a
+  hold while a newer one of the same hold is on, and puts it back after it.
+  When the last hold over an unsettled one ends, a desktop that runs the hold
+  runs its `release` once more with an empty token (so its normal setting
+  matters); if nothing can confirm the appliance is back, the phone page
+  shows it at the top ("An appliance may not be as it was") and the desktop's
+  Capture page lists it with Dismiss. The host marks the stack when
   that desktop has not called for 15 s. With two desktops whose files define
   the same hold, the one connected longest runs it; the other does nothing.
 - Deadlines in hold records are kept on a clock that counts from boot

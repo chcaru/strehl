@@ -2,7 +2,8 @@
 
 After every hold on an appliance has ended, by whatever mix of desktops, takeovers, hangs, kills
 and restarts, the appliance is back in the state it had before the first of them applied, or the
-owner is told plainly that it may not be.
+owner is told plainly that it may not be. Since the eighth reading it must be back wherever a process
+that can put it back is alive; only `two-pcs-kill` may end told instead.
 
 The fixture honours tokens here (`<state>.honour-tokens`): `hold` keeps `was=<state it found>` in
 its token and `release` puts back the state its token names; with no token it changes nothing.
@@ -72,7 +73,7 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if name == 'night3':
+        if name.startswith('night3'):
             # Rig night 3: a stack through A; A closed mid-stack (killed: its
             # watchdog puts it back); the notice dismissed from B; one
             # ordinary stack through B; the host restarts; then the next
@@ -100,7 +101,8 @@ def scenario(bins, out, name, checked):
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
             h.until('released', settled, 60)
             steps.append(('ordinary stack through B', read(st), notices(h.state())))
-            h.kill(); time.sleep(1); h.start()
+            if name == 'night3':
+                h.kill(); time.sleep(1); h.start()
             h.until('B again', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
             steps.append(('host restarted', read(st), notices(h.state())))
             h.command({'op': 'hold_stand', 'names': []})
@@ -124,9 +126,22 @@ def scenario(bins, out, name, checked):
                 time.sleep(2)
                 h.kill(); time.sleep(1); h.start()
                 steps.append(('host restarted while A hung', read(st), notices(h.state())))
-            b = c8a.start_agent(bins, h, folder)
+            if name.startswith('two-pcs'):
+                # B on another PC: its own records folder (and helper), the
+                # same appliance.
+                b_folder, _ = c8a.desktop_folder(bins, out, 'desktop-b', hold='Heating')
+                with open(os.path.join(folder, 'holds.json')) as f:
+                    same = f.read()
+                with open(os.path.join(b_folder, 'holds.json'), 'w') as f:
+                    f.write(same)
+                if name.endswith('normal'):
+                    with open(st + '.normal', 'w') as f:
+                        f.write('running')
+                b = c8a.start_agent(bins, h, b_folder)
+            else:
+                b = c8a.start_agent(bins, h, folder)
             h.until('B', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']), 60)
-            if name.startswith('dismiss') or name == 'release-now':
+            if name.startswith('dismiss') or name.startswith('two-pcs') or name == 'release-now':
                 h.until('unknown', lambda s: (heating(s) or {}).get('state') == 'unknown', 60)
                 if name == 'release-now':
                     h.command({'op': 'hold_release_lost', 'name': 'Heating'})
@@ -141,7 +156,7 @@ def scenario(bins, out, name, checked):
             s = h.until('capture held', lambda s: s['completed'] >= 3 and read(st) == 'held', 90)
             steps.append(('capture running', read(st), (heating(s) or {}).get('state'),
                           'by B' if (heating(s) or {}).get('desktop') not in (None,) else ''))
-            if name.endswith('kill'):
+            if name.endswith('kill') or name.startswith('two-pcs'):
                 suspend(a, False); a.kill(); a.wait()
                 steps.append(('A killed mid-capture', read(st)))
             else:
@@ -149,14 +164,19 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        if name != 'night3':
+        if not name.startswith('night3'):
             h.command({'op': 'stop'})
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
         time.sleep(60)  # past a woken desktop's release after another's, its confirmation, retries
         s = h.state()
         final, told = read(st), [m for m in notices(s) if any(t in m for t in TOLD)]
-        ok = final == 'running' or bool(told)
+        # Eighth reading: where a process that can put the appliance back is
+        # alive, it must be back. Only in two-pcs-kill can nothing put back
+        # the state from before (the first hold's token was spent under the
+        # second, which found it held, and the program puts nothing back with
+        # no token): there the owner must be told.
+        ok = final == 'running' or (name == 'two-pcs-kill' and bool(told))
         log = [l.split(' ', 1)[1] for l in read(st + '.log').splitlines()]
         records = sorted(os.listdir(os.path.join(folder, 'holds'))) if os.path.isdir(os.path.join(folder, 'holds')) else []
         return dict(scenario=name, check=checked, passed=ok, final=final, told=told, notices=notices(s), steps=steps,
@@ -175,11 +195,12 @@ def scenario(bins, out, name, checked):
         # The agents' watchdog helpers outlive them while records remain.
         subprocess.run(['powershell', '-NoProfile', '-Command',
                         "Get-CimInstance Win32_Process -Filter \"Name='hold-desktop-agent.exe'\" | "
-                        f"Where-Object {{ $_.CommandLine -like '*{folder}*' }} | "
+                        f"Where-Object {{ $_.CommandLine -like '*{out}*' }} | "
                         "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], capture_output=True)
 
 
-ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3']
+ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
+       'two-pcs-kill', 'two-pcs-kill-normal']
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()

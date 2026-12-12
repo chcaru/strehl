@@ -1296,6 +1296,14 @@ fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Sw
     };
     let mut paths: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
     paths.sort();
+    // Eighth reading of hold-state: holds come off in the reverse order they
+    // went on, each putting back what it found. Newest first; a record with
+    // a newer one of its name still on disk (another hold put on over it,
+    // still on, or not yet put back) waits for it (MEASURED: a killed
+    // desktop's helper put the heater back under the next desktop's hold,
+    // whose release then left it off).
+    let created = |p: &Path| read_record(p).map(|r| (r.name, r.created_unix_ms)).ok();
+    paths.sort_by_key(|p| std::cmp::Reverse(created(p).map_or(0, |(_, c)| c)));
     for path in &paths {
         if path.extension().is_none_or(|e| e != "json") {
             continue;
@@ -1303,6 +1311,16 @@ fn sweep_impl(dir: &Path, switch: Option<&PlugSwitch>, at_start: bool) -> Vec<Sw
         let Some(id) = path.file_stem().and_then(|s| s.to_str()) else {
             continue;
         };
+        if let Some((name, at)) = created(path)
+            && paths.iter().any(|q| {
+                q != path
+                    && q.extension().is_some_and(|e| e == "json")
+                    && q.exists()
+                    && created(q).is_some_and(|(n, c)| n == name && c > at)
+            })
+        {
+            continue;
+        }
         let lock_path = dir.join(format!("{id}.lock"));
         let Ok(lock) = OpenOptions::new()
             .create(true)
@@ -4374,7 +4392,7 @@ impl Holds {
     /// Fifth reading of hold-state: fills in the hold an unsettled record
     /// (or its notice) is for, tells the owner when a hold applied over an
     /// unsettled one has ended, and keeps `holds-desktop.json`.
-    fn settle_unsettled(&self) {
+    fn settle_unsettled(self: &Arc<Self>) {
         let mut inner = self.inner.lock().unwrap();
         let missing = inner.unsettled.iter().any(|u| u.entry.is_none())
             || inner
@@ -4413,6 +4431,7 @@ impl Holds {
                 inner.over.push((id, entry));
             }
         }
+        let mut restore = Vec::new();
         for entry in ended {
             if inner
                 .unsettled
@@ -4420,6 +4439,7 @@ impl Holds {
                 .any(|u| u.name == entry.name && u.stacked)
             {
                 inner.notice_stacked(&entry, stacked_message(&entry.name));
+                restore.push(entry);
             }
         }
         let mut now: Vec<Value> = inner
@@ -4451,6 +4471,38 @@ impl Holds {
             if written.is_ok() {
                 inner.persisted = Some(now);
             }
+        }
+        drop(inner);
+        // Eighth reading: the last hold over an unsettled one has ended and
+        // nothing said the appliance is back. A desktop that runs the hold
+        // runs its release with no token, which a hold program must answer
+        // by putting back its normal setting ("Release now", unasked). Read
+        // back released: settled, the notice goes. Otherwise the notice
+        // stays, saying what was run.
+        for entry in restore {
+            if self.desktop_for(&entry.name).is_none() {
+                continue;
+            }
+            self.in_background("capture-hold-restore-stacked", move |h| {
+                let Some(d) = h.desktop_for(&entry.name) else {
+                    return;
+                };
+                let (r, _) = h.desktop_call(&entry, "restore", Some(&d));
+                if r.outcome == "released" {
+                    h.settle(&entry.name);
+                    return;
+                }
+                let mut inner = h.inner.lock().unwrap();
+                if inner.alerts.iter().any(|al| al.stacked && al.name == entry.name) {
+                    let ran = if r.outcome == "release_run" {
+                        "A desktop ran its release again with no token, to put back its normal setting; nothing could read it back."
+                    } else {
+                        "A desktop could not run its release again with no token."
+                    };
+                    let message = format!("{} {ran}", stacked_message(&entry.name));
+                    inner.notice_stacked(&entry, message);
+                }
+            });
         }
     }
     /// "Test": applies the hold and releases it straight away, between
