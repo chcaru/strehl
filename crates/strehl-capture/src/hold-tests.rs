@@ -3788,7 +3788,9 @@ fn a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on() {
     use std::sync::atomic::{AtomicBool, Ordering};
     for how in ["stand", "capture"] {
         let rig = rig_with(|_| {
-            vec![json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"})]
+            vec![
+                json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+            ]
         });
         let mut config = rig.config();
         config.desktop_fresh = Duration::from_millis(300);
@@ -3809,9 +3811,13 @@ fn a_stand_or_a_capture_over_a_lost_standing_hold_puts_the_hold_on() {
         let d2 = fake_desktop(&holds, "desktop-two", "Heating", alive2.clone());
         wait_for("desktop two", || holds.desktop_connected("Heating"));
         let on_by_two = || {
-            holds.public()["active"].as_array().unwrap().iter().any(|a| {
-                a["name"] == "Heating" && a["state"] == "held" && a["desktop"] == "desktop-two"
-            })
+            holds.public()["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| {
+                    a["name"] == "Heating" && a["state"] == "held" && a["desktop"] == "desktop-two"
+                })
         };
         if how == "stand" {
             holds.stand(&["Heating".into()]).unwrap();
