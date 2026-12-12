@@ -1,0 +1,4 @@
+c-b5-plant exit 0 master 29c900be5b560124d13707f80d67dd0563add42c2266b9ef3ade3e25db28c5cb capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_STORED_WHEN_SHORT=on STREHL_RESTORE_CUTOFF_CHECK=on STREHL_OPTICAL_RESTORE_CUTOFF=0.3557,0.3990,0.4590 store_in None choices_in None
+c-sc-wf exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_RESTORE_CUTOFF_CHECK=on store_in None choices_in None
+c-ld exit 0 master cb15f642fd2a9a1b87fc4d8b9ba1594871b68b94c1b54c08055e676ce4d55016 capture-unchanged True wow False env STREHL_RESTORE_CUTOFF_CHECK=on store_in None choices_in None
+c-held-plant exit 0 master 681c6dc7b72f9bc09c35ce04d4d32673d929044a8163bb07f0be11b783dd73e5 capture-unchanged True wow False env STREHL_RESTORE_CUTOFF_CHECK=on STREHL_OPTICAL_RESTORE_CUTOFF=0.3210,0.3600,0.4142 store_in None choices_in None

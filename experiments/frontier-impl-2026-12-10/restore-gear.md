@@ -1287,3 +1287,90 @@ lamp warm-up as the calibration asks, camera off at the end and on any failure):
 | The floor arm: the scarab's ring 19.3 to 6.4 %, the product unchanged | MEASURED / VERIFIED |
 | The added work for rule 51 | DERIVED (code); the timing not run |
 | The rig request | ARGUED |
+
+## R6. Round 6: before the timing
+
+The reviewer's third pass (`reviews/restore-gear.md`, "Third pass", `impl/review-gear` at 02bca410b,
+merged here): `STREHL_RESTORE_STORED_WHEN_SHORT` is fit for the rule 51 timing and then for the owner as
+a candidate default. Two small things first, each its own commit; then the binary and the caveats.
+
+### 1. Check A exempt at the grid's ceiling only (commit 5b14031b0)
+
+Round 5 exempted check A within two steps of either grid end; near focus 59 800 green's own fit
+(0.400-0.408) is interior, so A never applied to that family. A now stands aside only at the ceiling.
+Test first, seen failing (`results/round6/logs/keep-r6-fail.log`: a stored 0.360 under an interior 0.404
+must be flagged), then `cargo test --locked -p strehl-cli --lib -- optical_restore` 38 passed; clippy
+nothing in the changed files; fmt clean. Renders with the switch and the check
+(`results/round6/check-lines.txt`; every exit 0, capture listings unchanged):
+
+| Case | What the check says | Master |
+| --- | --- | --- |
+| B5 under windows-first, the planted 0.399 | A: 0.448 is 1.12 x the given 0.399, OUTSIDE; `check=own-fit-1.12-of-cutoff-used` | `29c900be` (round 5's plant) |
+| Held stack near 59 800, a planted 0.360 | A: 0.404 is 1.12 x, OUTSIDE (A applies again); B 1.40, OVER 1 | `681c6dc7` |
+| Green scarab under windows-first | A not applicable: green's own fit 0.900 sits at its grid's ceiling; `check=ok` | `964ea7c6` (unchanged) |
+| Ladder, today | A not applicable, the same; `check=ok` | `cb15f642` (unchanged) |
+
+- VERIFIED. The check changes no pixel (the scarab and the ladder masters are today's).
+- What it still cannot see: on that family a stored value 15 % under the joint fit (0.371) reads 0.404 /
+  0.371 = 1.09, inside A's band, and B reads 0.72 (the review): a value low by up to about 10 % against
+  green's own fit passes both. DERIVED.
+
+### 2. Which render paths see the store and the record (from the code; no change made)
+
+The store (`optical-cutoffs.json`) and the record (`optical-restore-choices.json`) live in the engine's
+cache root, `STREHL_CACHE_DIR`, else `%LOCALAPPDATA%\strehl\warpmaps` (`align_cmd.rs:2410`).
+
+| Path | Cache it uses | Sees the store and the record | The switch reaches it |
+| --- | --- | --- | --- |
+| CLI `strehl stack` (merge) | `STREHL_CACHE_DIR`, else the default root | yes | from its environment |
+| Desktop render (`jobs.rs` `render_command`: `strehl stack`) | `STREHL_CACHE_DIR` set to the default root (`jobs.rs:707-726`) | yes, the shared one | **only as the engine's default**: the desktop removes every inherited `STREHL_*` variable (`remove_experimental_overrides`, `jobs.rs:1143`) and passes only its own settings |
+| Desktop develop and export (`development-job.rs`, `strehl_edit`) | none: they work in process on the render's linear master | not needed: they inherit the restoration the render applied | not applicable |
+| Capture-time stacking (`capture-follow.rs` `strehl follow`) | the default root (`capture-follow.rs:811`) | yes, the shared one | as the desktop render: overrides removed |
+| `strehl session stack` (`session-cmd.rs:271`; the desktop's opt-in session worker, `jobs-session.rs`) | its own `<out-dir>/cache` | no: an empty store, so a short stack is not restored | from its environment |
+
+- So the path the owner's photographs take (the desktop render, then develop and export of its master)
+  sees the shared store and record. What it cannot do is turn the switch on: the desktop strips
+  `STREHL_*`. The candidate therefore reaches the owner's photographs only when it becomes the engine's
+  default (the root's step after the timing), or through a desktop setting; a setting is more than a few
+  lines (a field in `RenderSettings`, its environment mapping and its tests), so it is not made here.
+  VERIFIED (code).
+- `strehl session` renders take a value afresh from an empty store, as the review found; the session
+  worker is opt-in and not the owner's default path. Pointing it at the shared root would change where
+  its warp map and journal live, so it is left.
+
+### 3. The binary and the timing
+
+- Binary: `C:\strehl-scratch\impl\wt\restore-gear\target\release\strehl.exe`, built at the final head
+  (`cargo build --release --locked -p strehl-cli --bin strehl`, exit 0, "Compiling strehl-cli"); `strehl
+  --version` prints the head's hash. The worktree's `target` is left for the root.
+- `timing.py` still matches the switches: arm B sets `STREHL_RESTORE_STORED_WHEN_SHORT=on` and nothing
+  else; the store it copies in (`results/round5/store-product-screened.json`) carries screen version 1,
+  the version the build reads. The command (about 35 minutes, quiet machine; not run):
+
+      python experiments/frontier-impl-2026-12-10/restore-gear/scripts/timing.py C:/strehl-scratch/impl/wt/restore-gear/target/release/strehl.exe --store experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json
+
+### 4. The caveats to state with the candidate (as the review lists them)
+
+- **The stored value is the joint fit, 5 to 13 % above the DERIVED physical cutoff** at this focus, as
+  today's passing stacks' own values are; the flat-target sweep (S1) says which is right.
+- **One subject, one lens:** every figure is the green scarab with the 100 mm macro and the 2x
+  converter.
+- **Two screen thresholds are fitted to that one subject:** red over green at 1.10 (clean 0.94-1.04,
+  contaminated 1.18 and 1.30), and effective tiles at 8 (g passes at 8.8, by 0.8). The grid-end and
+  signal-past-cutoff rules and the 1 000 unit focus window are earned.
+- **Who can seed:** only rich f/8 plan stacks (about 13 or more usable tiles of even power) within 1 000
+  focus units; no f/5.6 stack can seed (its fit runs to the ceiling). A gear with no seed is never
+  restored when short: it is written unrestored, as today, and the log says why. Each magnification the
+  owner uses needs its own rich stack first.
+- **The record lives in the engine cache:** a cache clear resets every short stack's value (the log says
+  the value was taken afresh); `strehl session` renders use their own cache and are not restored when
+  short; a recorded value is not retired when a better one exists (a version in the record is needed
+  later).
+- With the switch on, a measured fit that fails the screen is not stored, so a later stack whose own fit
+  fails finds fewer records on today's stand-in path than today (the seeds still stand): the safe
+  direction.
+
+### Commits of round 6
+
+- 02bca410b: the third pass merged (fast-forward). 5b14031b0: check A at the ceiling only (code). This
+  record, `results/round6/` (record).
