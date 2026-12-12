@@ -1153,3 +1153,59 @@ strehl-ui 1888, none missing from the union.
 **Deleted:** candidate 2's payload (`c2\package`, `c2\strehl-raw-archive.exe`; the PC install keeps its own
 rollback) and the release `strehl-r9.exe`. Candidate 1 had no separate payload folder. Its Pi binaries were
 replaced in `target` by candidate 2's and now candidate 3's, and the Pi keeps its own pre-deploy backups.
+
+## Candidate 4 (2026-12-12, midday): windows-first the default four-shot gate
+
+Not for main until the rig has checked it. On 91344ff1d (candidate 3):
+- `impl/gate-windows` 6d62bff77 (86ef3ab75): the flip 47650b6d8 plus one commit to the lane's timing script.
+  The lane had merged 91344ff1d, so a fast-forward was possible. I merged with `--no-ff`, as for every lane
+  here; it was clean.
+- `impl/review-gate` 88481bf50 (634ac8023): the sixth pass, fit to install.
+- 6672aff47: the one correction the review asked for in `scripts/check-defaults.py`. Windows-first's note now
+  says "On by default since the owner's yes of 2026-12-12" instead of "Owner's yes required before this default
+  merges". Nothing else in that script changed.
+
+`git diff 6d62bff77 634ac8023 -- crates scripts docs` is empty: the merged code is the lane's tip.
+
+**Checks** (MEASURED at 6672aff47, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| strehl-core | 1117 passed |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib 633 passed, 13 failed (the base line's private-corpus set, the same names as `final-lists/tests-cli.txt`), 30 ignored; the test targets 8 passed (`byte-freeze` 5, `build-identity-at-start` 1, `windows-first-default` 1, 1 other); doc 1 failed as in the base line |
+| strehl-gpu (GPU lock) | 7 passed, 29 ignored. `--ignored`: 27 passed, 2 failed in `group-check-faults` (`idle_slots_are_released_and_rebuilt`, `released_slots_are_rebuilt_with_the_same_result`). That is the known race on the shared idle-release setting; with `--test-threads=1` all 3 passed. All 36 pass |
+| host, default / `--no-default-features` | 242 / 242 |
+| desktop | 1823 |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, nothing to compile |
+| Pi binaries | `strehl-capture-headless` **`2636d0d3...`** and `strehl-sony-ptp` `fa00af42...`, unchanged from candidate 3. The Pi payload is still `c3\pi\` |
+
+**Masters**:
+- Engine: the packaged `strehl-cli.exe` below.
+- Script: `render-gear4.py`, the lane restore-gear's `render.py` writing under `C:\strehl-scratch\impl\integration\c4\out`.
+- Fresh private cache per render, never the owner's. For B7, a copy of
+  `restore-gear/results/round5/store-product-screened.json` was put in the cache.
+- GPU lock per render, below-normal priority, quiet flag honoured, every capture listing unchanged.
+- 12:14 to 13:07.
+
+| Stack | Default (windows-first, nothing set), GPU / CPU fold | `STREHL_PIXEL_SHIFT_OFFSETS=witness`, GPU / CPU fold |
+| --- | --- | --- |
+| product | `dbbd6f27` / `dbbd6f27` | `8a3fde3a` / `8a3fde3a` |
+| butterfly | `128a5203` / `128a5203` | `3b5c42fe` / `3b5c42fe` |
+| scarab | `964ea7c6` / `964ea7c6` | `7b7dcaf4` / `7b7dcaf4` |
+| B7, seeded store | `58876af3` / `58876af3` | `a13e6baf` / `a13e6baf` |
+
+Every hash is the lane's re-baselined table ([gate-windows.md](gate-windows.md), "The re-baselined masters"):
+the default column is its "after", the `witness` column its "before".
+
+**The desktop payload**, kept for the rig lane: `C:\strehl-scratch\impl\integration\c4\package\`, from
+`scripts/package-desktop.ps1` at 6672aff47 with this worktree's `target`. The source snapshot equals the head's
+`crates`. The receipt is `desktop-package.json`.
+- Build `desktop-abc8fc3650c6e625`. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-abc8fc3650c6e625)`.
+- `Strehl.exe` `a654944188622a720ff033b0c45f09400074c48a60c5d5112f04adba90cbbcc2`.
+- `strehl-cli.exe` `9c25caf65bf2df208fbe38e0d71ba06c198cf541783c91497e90fd3bcd0be6c1`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c4\strehl-raw-archive.exe` `aab57bf8...`, the same
+  bytes as candidates 2 and 3.
+- The Pi payload is unchanged: `C:\strehl-scratch\impl\integration\c3\pi\` (not touched).
