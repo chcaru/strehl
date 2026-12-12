@@ -787,6 +787,15 @@ pub const PIXEL_SHIFT_ENV: &str = "STREHL_PIXEL_SHIFT";
 /// Whether this render assembles four-shot groups from measured channels
 /// (`STREHL_PIXEL_SHIFT=remosaic` or `remosaic-ungated`): the stacks on which
 /// colour carry and optical restoration are on by default.
+/// Windows-first in force for this render (lane gate-windows): the mode
+/// ([`OffsetsMode::WindowsFirst`], the default) on a render that assembles
+/// four-shot groups. Everything windows-first adds outside the gate (the
+/// member-1 plan, the kept refinement, the preview's band measurement) asks
+/// this, so a single-shot render is as before whatever the switch.
+pub fn windows_first_in_force() -> Result<bool> {
+    Ok(assembly_requested() && OffsetsMode::from_env()? == OffsetsMode::WindowsFirst)
+}
+
 pub fn assembly_requested() -> bool {
     matches!(
         std::env::var(PIXEL_SHIFT_ENV)

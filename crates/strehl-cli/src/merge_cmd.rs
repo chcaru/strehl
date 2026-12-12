@@ -10370,7 +10370,8 @@ mod ca_refine {
     /// (`ca_refine::measure`), or limited to the band where lateral colour
     /// shows as a fringe (`band`: `ca_refine::measure_band`, 1 and 8 px).
     /// `STREHL_CA_PREVIEW_MEASURE=mosaic|rgb|band` (an experiment knob)
-    /// chooses; unset, windows-first takes `band` and every other render
+    /// chooses; unset, windows-first (the default, on a four-shot render:
+    /// `windows_first_in_force`) takes `band` and every other render
     /// `mosaic`.
     pub(super) const PREVIEW_MEASURE_ENV: &str = "STREHL_CA_PREVIEW_MEASURE";
 
@@ -10382,8 +10383,7 @@ mod ca_refine {
     }
 
     pub(super) fn preview_measure() -> Result<PreviewMeasure> {
-        let windows_first = crate::pixel_shift_cmd::OffsetsMode::from_env()?
-            == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst;
+        let windows_first = crate::pixel_shift_cmd::windows_first_in_force()?;
         match std::env::var(PREVIEW_MEASURE_ENV)
             .ok()
             .as_deref()

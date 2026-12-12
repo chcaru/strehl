@@ -3,7 +3,10 @@
 //! group's own structure ([`strehl_core::pixel_shift_windows`]) before the
 //! gate refuses it.
 //!
-//! `witness` (unset, empty; the default) changes nothing. `windows`: a group
+//! `windows-first` (unset, empty; the default since the owner's yes, lane
+//! gate-windows) measures every group from its own windows first (see
+//! [`OffsetsMode::WindowsFirst`]); `witness` is the explicit way back to the
+//! witness measurement alone, as before. `windows`: a group
 //! whose measurement failed ("offsets unmeasurable", or offsets that do not
 //! cover the four CFA parities with no member measured off zero, which is
 //! the sensor's fixed pattern read as the scene) is measured from ten
@@ -29,28 +32,31 @@ pub const OFFSETS_ENV: &str = "STREHL_PIXEL_SHIFT_OFFSETS";
 /// Where a group's member offsets come from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OffsetsMode {
-    /// The witness measurement alone (the default).
-    #[default]
+    /// The witness measurement alone (`witness`; the default until lane
+    /// gate-windows' flip).
     Witness,
     /// The witness, and the group's own windows where the witness failed.
     Windows,
-    /// Lane gate-windows (an arm, off): every group measured from its own
-    /// windows first; with every member placed, the gate judges those
+    /// Lane gate-windows (the default: unset or empty): every group
+    /// measured from its own windows first; with every member placed, the gate judges those
     /// positions (integer offsets, residuals, gains) and its pair test reads
     /// the windows' pair differences instead of the witness's (whose scale
     /// reads 1.28 to 1.32 times the truth on real groups). The witness's
     /// local-tile test and every other test stand. A group the windows
-    /// cannot place keeps the witness's measurement, as today.
+    /// cannot place keeps the witness's measurement, as before.
+    #[default]
     WindowsFirst,
 }
 
 impl OffsetsMode {
-    /// Unset, empty or `witness`: [`OffsetsMode::Witness`]; `windows`.
+    /// Unset, empty or `windows-first`: [`OffsetsMode::WindowsFirst`] (the
+    /// default); `witness` (the off value): [`OffsetsMode::Witness`];
+    /// `windows`.
     pub fn parse(value: Option<&str>) -> Result<Self> {
         match value.map(str::trim) {
-            None | Some("") | Some("witness") => Ok(Self::Witness),
+            None | Some("") | Some("windows-first") => Ok(Self::WindowsFirst),
+            Some("witness") => Ok(Self::Witness),
             Some("windows") => Ok(Self::Windows),
-            Some("windows-first") => Ok(Self::WindowsFirst),
             Some(other) => {
                 anyhow::bail!(
                     "{OFFSETS_ENV}: expected witness, windows or windows-first, got {other:?}"
@@ -61,7 +67,7 @@ impl OffsetsMode {
 
     pub fn from_env() -> Result<Self> {
         match std::env::var(OFFSETS_ENV) {
-            Err(std::env::VarError::NotPresent) => Ok(Self::Witness),
+            Err(std::env::VarError::NotPresent) => Ok(Self::WindowsFirst),
             Err(e) => Err(e).context(OFFSETS_ENV),
             Ok(v) => Self::parse(Some(&v)),
         }
@@ -440,9 +446,17 @@ mod tests {
     }
 
     #[test]
-    fn the_switch_parses_and_defaults_to_witness() {
-        assert_eq!(OffsetsMode::parse(None).unwrap(), OffsetsMode::Witness);
-        for v in ["", " ", "witness", " witness "] {
+    fn the_switch_parses_and_defaults_to_windows_first() {
+        assert_eq!(OffsetsMode::parse(None).unwrap(), OffsetsMode::WindowsFirst);
+        assert_eq!(OffsetsMode::default(), OffsetsMode::WindowsFirst);
+        for v in ["", " ", "windows-first", " windows-first "] {
+            assert_eq!(
+                OffsetsMode::parse(Some(v)).unwrap(),
+                OffsetsMode::WindowsFirst
+            );
+        }
+        // The off value: the witness alone, as before the flip.
+        for v in ["witness", " witness "] {
             assert_eq!(OffsetsMode::parse(Some(v)).unwrap(), OffsetsMode::Witness);
         }
         assert_eq!(

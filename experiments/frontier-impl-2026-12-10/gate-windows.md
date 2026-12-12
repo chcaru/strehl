@@ -1594,3 +1594,64 @@ cell holds one hash across all of its renders.
 
 B7: with the seeded store, windows-first has 2 usable tiles (5 hot) and off has 1 (6 hot). Both take the same stored
 fit.
+
+### 3. The flip (this commit; nobody merges it until the owner says yes)
+
+**What changes.**
+- **The engine default.** `STREHL_PIXEL_SHIFT_OFFSETS` unset or empty means `windows-first`, and `witness` is the off
+  value: the gate of before (`pixel-shift-offsets.rs` `OffsetsMode::parse`/`from_env`; `#[default]` moves to
+  `WindowsFirst`). `windows` is unchanged.
+- **Four-shot renders only: `pixel_shift_cmd::windows_first_in_force()`.** It reports the mode on a render that
+  assembles four-shot groups (`STREHL_PIXEL_SHIFT=remosaic`). The three things windows-first adds outside the gate now
+  ask it:
+  - the member-1 plan;
+  - the kept refinement;
+  - the preview's `band` measurement.
+
+  Before the flip they asked the mode alone. The difference was harmless while windows-first was an arm. As the
+  default, a single-shot render would have kept a lateral-colour refinement between renders, and with an explicit
+  `STREHL_CARRY_RGB=on` its preview would have measured `band`. The gate itself reads the mode only inside four-shot
+  assembly.
+- **`scripts/check-defaults.py`.** `STREHL_PIXEL_SHIFT_OFFSETS` is declared as `quality` with default `windows-first`.
+  It was undeclared before. `STREHL_CA_PREVIEW_MEASURE`'s stated default follows.
+- **`docs/ARCHITECTURE.md`.** The paragraph "Each four-shot group is measured from its own windows first".
+- **Tests.** `the_switch_parses_and_defaults_to_windows_first` replaces `..._defaults_to_witness`. It checks unset,
+  empty and `windows-first` against `witness`, and `OffsetsMode::default()`. New, in its own process:
+  `tests/windows-first-default.rs`, the default and its four-shot scope. It covers ten combinations of
+  `STREHL_PIXEL_SHIFT` and the switch; only `remosaic`/`remosaic-ungated` with the switch unset, empty or
+  `windows-first` is in force. No other test read the old default: before the commit, the lib tests at this tree
+  gave 633 passed, the same 13 private-corpus failures and 30 ignored, as at the parent.
+- **Known flake, not this lane's.** `strehl-gpu`'s ignored `group-check-faults` tests share the global idle-release
+  setting. Run in parallel, one test's 60 s setting can override another's 300 ms: at the parent, 1 or 2 of the 3
+  failed in parallel, and all 3 passed with `--test-threads=1`.
+
+**The re-baselined masters.** These are the defaults after the flip: step 2's windows-first masters, MEASURED on the
+parent's code with the value set (GPU and CPU fold, cold and warm cache, `results/round5/pass5-merge-sweep.txt`).
+| Stack | Before the flip (now `witness`) | The default after it |
+| --- | --- | --- |
+| Product | `8a3fde3a` | `dbbd6f27` |
+| Butterfly | `3b5c42fe` | `128a5203` |
+| Green scarab | `7b7dcaf4` | `964ea7c6` |
+| Ladder | `cb15f642` | `19c3ea3d` |
+| Case g | `327e359d` | `433ac528` |
+| B7, empty store / seeded | `03505c09` / `a13e6baf` | `65991461` / `58876af3` |
+| B5, empty store / seeded | `5b975253` / `5b975253` | `ddec7534` / `0be77f7a` |
+| B6, empty store / seeded | `4fda7045` / `4fda7045` | `bb75ee66` / `08dde7c0` |
+
+**Byte freezes.** The registry (`crates/strehl-cli/tests/byte-freezes.tsv`) has no four-shot row, so nothing there is
+re-baselined. `tests/byte-freeze.rs` still runs in the test counts below. Its corpora are single-shot, which the flip
+does not touch.
+
+**Not yet checked when this was committed (UNVERIFIED here; to report from this commit's own build).** I expect:
+- the switch unset to give the right-hand column;
+- `witness` to give the left-hand column (step 2's off masters: product, butterfly, scarab and seeded B7 on both
+  folds; seeded B5 and B6 on the GPU).
+
+The commit has to come before the build so that the build's stamp is this commit. So these results go to the root
+with the hand-back.
+
+**Still open, as before.**
+- The owner's yes.
+- The follower journaling the windows: a capture's first render still pays the windows estimator.
+- On the CPU fold the first render is 11 to 18 % slower (the root's timing). The review put this question to the
+  owner.

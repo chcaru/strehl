@@ -64,8 +64,7 @@ impl Drop for Enabled {
 /// Switch the member-1 plan on for this render: under windows-first, when
 /// the render would restore. Off, nothing here runs and nothing is kept.
 pub(super) fn enable_if_requested(opts: &MergeOptions) -> Result<Option<Enabled>> {
-    use crate::pixel_shift_cmd::OffsetsMode;
-    if OffsetsMode::from_env()? != OffsetsMode::WindowsFirst
+    if !crate::pixel_shift_cmd::windows_first_in_force()?
         || !optical_restore::would_activate(opts, false)
     {
         return Ok(None);
@@ -437,14 +436,14 @@ const KEY_FREE_FLAGS: [&str; 4] = [
 /// its environment, through the alignment: the SHA-256 of the running
 /// binary, the arguments (output paths left out), every `STREHL_*` variable
 /// but [`KEY_FREE_ENV`], every RAW file's archive SHA-256 and every frame's
-/// placement. `None` (nothing kept or read) outside windows-first, or when a
+/// placement. `None` (nothing kept or read) outside windows-first (or on a
+/// single-shot render, [`crate::pixel_shift_cmd::windows_first_in_force`]), or when a
 /// RAW file is not an archive.
 pub(super) fn refinement_key(
     raws: &[std::path::PathBuf],
     map: Option<&strehl_core::warpmap::WarpMap>,
 ) -> Option<String> {
-    use crate::pixel_shift_cmd::OffsetsMode;
-    if OffsetsMode::from_env().ok()? != OffsetsMode::WindowsFirst {
+    if !crate::pixel_shift_cmd::windows_first_in_force().ok()? {
         return None;
     }
     let build = crate::pixel_shift_cmd::build_identity()?;
