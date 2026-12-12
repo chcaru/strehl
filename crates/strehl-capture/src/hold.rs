@@ -3408,6 +3408,30 @@ impl Holds {
                 begun.names.push(entry.name.clone());
             }
         }
+        if begun.refused.is_none() {
+            // Review of hold-state (rig night 3): a hold put on over one never
+            // confirmed put back (its desktop lost) can be undone under the
+            // capture at any moment by that desktop's own watchdog, with no
+            // sign here (MEASURED: dismiss-kill, a stack shot partly unheld,
+            // unmarked). Since an unknown state no longer refuses the next
+            // hold, every such capture is marked from its first shot.
+            let over: Vec<String> = {
+                let inner = self.inner.lock().unwrap();
+                begun
+                    .names
+                    .iter()
+                    .filter(|n| inner.over.iter().any(|(_, e)| e.name == **n))
+                    .cloned()
+                    .collect()
+            };
+            for name in over {
+                log.record(
+                    "hold_marked",
+                    json!({"name": name, "from_plane": 1, "reason": "over_unsettled"}),
+                )?;
+                self.inner.lock().unwrap().marked.push(name);
+            }
+        }
         if begun.refused.is_some() {
             self.end(log)?;
             begun.settle = Duration::ZERO;

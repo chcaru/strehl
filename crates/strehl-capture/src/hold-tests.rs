@@ -3269,6 +3269,12 @@ fn a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end() {
             .iter()
             .any(|m| m.contains("may now be as that earlier hold left it"))
     });
+    // Review of hold-state (rig night 3): the earlier desktop's watchdog can
+    // undo the appliance under this capture at any time, so the stack is
+    // marked from its first shot and not called shot held.
+    let text = journal_text(&log);
+    assert!(text.contains("\"reason\":\"over_unsettled\""), "{text}");
+    assert!(text.contains("\"held\":false"), "{text}");
     alive2.store(false, Ordering::SeqCst);
     d2.join().unwrap();
 }
