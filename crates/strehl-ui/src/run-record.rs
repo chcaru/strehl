@@ -320,7 +320,7 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
                     None => restore.fact(),
                 };
                 match &p.restore_check {
-                    Some(words) => format!("{line} \u{b7} lens cutoff check: {words}"),
+                    Some(words) => format!("{line} \u{b7} {words}"),
                     None => line,
                 }
             },

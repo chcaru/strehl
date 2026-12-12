@@ -272,24 +272,48 @@ fn restore_check_words(token: Option<&str>) -> Option<String> {
     if token == "ok" {
         return None;
     }
-    let words: Vec<String> = token
-        .split(',')
-        .map(|part| {
-            if let Some(r) = part
-                .strip_prefix("own-fit-")
-                .and_then(|v| v.strip_suffix("-of-cutoff-used"))
-            {
-                format!("this stack's own reading is {r} x the lens cutoff used")
-            } else if let Some(v) = part.strip_prefix("signal-past-cutoff-") {
-                format!(
-                    "detail past the lens cutoff used (signal-to-noise {v}), so it looks too low"
-                )
+    // One plain line: what was found, then what to do.
+    let mut found: Vec<String> = Vec::new();
+    let mut sharp = false;
+    for part in token.split(',') {
+        if let Some(r) = part
+            .strip_prefix("own-fit-")
+            .and_then(|v| v.strip_suffix("-of-cutoff-used"))
+            .and_then(|v| v.parse::<f64>().ok())
+            .filter(|r| r.is_finite() && *r > 0.0)
+        {
+            if r > 1.0 {
+                sharp = true;
+                found.push(format!(
+                    "the saved value is {:.0} % below what this stack shows, so it may be over-sharpened",
+                    100.0 * (1.0 - 1.0 / r)
+                ));
             } else {
-                part.chars().take(60).collect()
+                found.push(format!(
+                    "the saved value is {:.0} % above what this stack shows, so it was restored more \
+                     gently than it could be",
+                    100.0 * (1.0 / r - 1.0)
+                ));
             }
-        })
-        .collect();
-    Some(words.join("; "))
+        } else if part.starts_with("signal-past-cutoff-") {
+            sharp = true;
+            found.push(
+                "this stack shows fine detail beyond what that value allows, so it looks too low"
+                    .into(),
+            );
+        } else {
+            found.push(part.chars().take(60).collect());
+        }
+    }
+    Some(format!(
+        "Lens value: {}. {}heck that the lens, converter, aperture and focus are as recorded.",
+        found.join("; "),
+        if sharp {
+            "Look at edges and glints, and c"
+        } else {
+            "C"
+        }
+    ))
 }
 
 /// The tiles the restoration measured its response on, and what it did
@@ -2262,8 +2286,22 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
         assert_eq!(
             progress.restore_check.as_deref(),
             Some(
-                "this stack's own reading is 1.12 x the lens cutoff used; detail past the lens cutoff \
-                 used (signal-to-noise 2.10), so it looks too low"
+                "Lens value: the saved value is 11 % below what this stack shows, so it may be \
+                 over-sharpened; this stack shows fine detail beyond what that value allows, so it looks \
+                 too low. Look at edges and glints, and check that the lens, converter, aperture and \
+                 focus are as recorded."
+            )
+        );
+        progress.ingest(
+            "STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.572 from=s from_focus=56360 \
+             focus=56360 tiles=7 planned=7 hot=0 glints=carried check=own-fit-0.79-of-cutoff-used\n",
+        );
+        assert_eq!(
+            progress.restore_check.as_deref(),
+            Some(
+                "Lens value: the saved value is 27 % above what this stack shows, so it was restored more \
+                 gently than it could be. Check that the lens, converter, aperture and focus are as \
+                 recorded."
             )
         );
         progress.ingest(

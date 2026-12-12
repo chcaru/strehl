@@ -241,6 +241,9 @@ pub(super) struct Check {
     /// is not the stack's own fit.
     pub own_over_used: Option<f64>,
     pub a_flagged: bool,
+    /// A does not apply: green's own fit sits at its grid's end (round 5:
+    /// the green scarab under windows-first read 0.900, 1.17 x its seed).
+    pub a_exempt: bool,
     /// B: green's pooled reference signal-to-noise from the cutoff used to
     /// [`PAST_CUTOFF_TO`] (count-weighted); `None` with no bin there.
     pub past_snr: Option<f64>,
@@ -284,7 +287,8 @@ pub(super) fn cutoff_check(
     noise: &[f64],
     count: &[f64],
 ) -> Check {
-    let own_over_used = (!own_used && used > 0.0).then(|| own / used);
+    let a_exempt = !own_used && at_grid_end(own);
+    let own_over_used = (!own_used && !a_exempt && used > 0.0).then(|| own / used);
     let a_flagged =
         own_over_used.is_some_and(|r| !(OWN_OVER_USED.0..=OWN_OVER_USED.1).contains(&r));
     let (mut s, mut n) = (0.0f64, 0.0f64);
@@ -298,6 +302,7 @@ pub(super) fn cutoff_check(
     Check {
         own_over_used,
         a_flagged,
+        a_exempt,
         past_snr,
         b_flagged: past_snr.is_some_and(|v| v > PAST_CUTOFF_SNR),
     }
@@ -308,6 +313,10 @@ pub(super) fn cutoff_check(
 /// `own` and the fit's grid floor `floor`.
 pub(super) fn check_words(check: &Check, own: f64, used: f64, source: &str, floor: f64) -> String {
     let a = match check.own_over_used {
+        None if check.a_exempt => format!(
+            "A: not applicable (green's own fit {own:.3} sits at its grid's end, so it measures no \
+             cutoff)"
+        ),
         None => format!("A: not applicable (the cutoff used, {used:.3}, is this stack's own fit)"),
         Some(r) => format!(
             "A: green's own fit {own:.3}{} is {r:.2} x the {source} cutoff {used:.3}: {}",
@@ -453,5 +462,25 @@ mod tests {
         assert!(at_grid_end(0.408) && at_grid_end(0.892) && !at_grid_end(0.436));
         assert!((effective_tiles(&[1.0, 1.0, 1.0, 1.0]) - 4.0).abs() < 1e-12);
         assert!((effective_tiles(&[10.0, 0.0, -1.0]) - 1.0).abs() < 1e-12);
+    }
+
+    /// Round 5: green's own fit at the grid's ceiling (the green scarab under
+    /// windows-first, 0.900 against its seed 0.768) or floor measures no
+    /// cutoff, so check A does not apply and raises nothing.
+    #[test]
+    fn check_a_does_not_apply_when_greens_own_fit_sits_at_the_grid_end() {
+        let c = core::centres();
+        let zero = vec![0.0; c.len()];
+        let one = vec![1.0; c.len()];
+        for own in [0.900, 0.400] {
+            let k = cutoff_check(own, 0.768, false, &c, &zero, &one, &one);
+            assert!(
+                !k.a_flagged && k.a_exempt && k.own_over_used.is_none(),
+                "{own}: {k:?}"
+            );
+            assert_eq!(k.token(), "ok");
+        }
+        let k = cutoff_check(0.448, 0.399, false, &c, &zero, &one, &one);
+        assert!(k.a_flagged && !k.a_exempt, "{k:?}");
     }
 }
