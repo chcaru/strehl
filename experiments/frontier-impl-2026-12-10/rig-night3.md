@@ -395,3 +395,25 @@ Every end message was "Complete · 32 planes / 128 RAWs on PC; metadata saved".
 **Tonight's hold notices, for the record:** item 4's "unknown" (dismissed 00:00); the 02:31 refused record (ran to its
 cap, then replaced at 04:02); 04:03's "unknown" (dismissed); 04:14's "stacked" alert (dismissed 04:15). None of the
 owner's own notices were touched.
+
+### Tidy-up after the hand-back (about 05:00)
+
+- **The survey run was moved off D:.** It was `D:\StrehlCaptures\stack-1797077356007-12054`, a survey that started
+  04:09:16 tonight from this lane's calibration. It held 80 RAWs at 61 501..63 076, its manifest, events, result and
+  transfer receipts.
+  - Moved whole with `Move-Item` to `C:\strehl-scratch\impl\rig\caps\night3\survey\stack-1797077356007-12054` (84
+    files). Nothing was deleted.
+  - The owner's library (`%LOCALAPPDATA%\Strehl\projects.json`) never listed it: 0 matches. There is no entry to
+    remove.
+- **What the calibration changed in the owner's settings, and what I did about it.**
+  - On the host: the calibration set marks 61 501 / 63 100 and step 19. My Part 3 driver then set marks, step 9, no
+    ladder, no outline, ISO 100 and 1 s / 3.2 s. All of it was put back at 04:54: the owner's marks, step, ladder,
+    outline, error correction and managed power, and the camera at ISO 800, 1/4 s, f/8. Read back equal.
+  - On the PC: the only owner file changed tonight was `%LOCALAPPDATA%\Strehl\capture-lens-memory.json`. The
+    calibration added:
+    - a sharp-depth entry (bin 62 000, width 136.3, offset -10.9);
+    - `kept_survey` pointing at the moved survey;
+    - new lamp on/off times.
+  - That file was put back from its 23:21 backup (byte-equal). The calibration's version is kept as
+    `C:\strehl-scratch\impl\rig-night3\lens-memory-after-calibration.json`.
+  - `capture.json` and `holds.json` were unchanged.
