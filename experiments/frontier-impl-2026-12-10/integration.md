@@ -963,3 +963,36 @@ render (the engine did not change). MEASURED at 9f312011b:
 | clippy host (both) and desktop; fmt both | clean |
 | the Pi configuration; the Linux cross-build | exit 0, no warning each |
 | Pi binaries (`target/wsl-cross/aarch64-unknown-linux-gnu/release/`) | `strehl-capture-headless` `e899e438...`, `strehl-sony-ptp` `fa00af42...` (unchanged) |
+
+## Day 2, closing: what lands on main (2026-12-11)
+
+**Merged today, by round.**
+- Morning (the rig's two failures, d3 and d2): `impl/hold-state` 8f697ba89 (7786a6ac9); `impl/camera-safe`
+  29246395d (625fc01b4, the `hold.rs` conflict settled as above), then 13d818396 (f87ba127e) and b383f1604
+  (04a9dd9ae); the reviews `impl/review-camera` c93b80307 and d0878d38d (36fbde28a, e75a0adfb).
+- Afternoon (the rig's re-test of 696f7c774): `impl/camera-safe` b6bf79b5d (df5e64da4), `impl/hold-state`
+  faa993d55 (40620e83e), `impl/review-day2` 7cee34836 with the reviewer's fix a6453a463 (9f312011b); record 9b60eddc4.
+- Closing (records only, no code): `origin/main` 3436cc2e6; `impl/rig-day2` 636daf3ab (it also edits three of its
+  own `rig-night/` scripts); `impl/hold-picture` 7e7716094; `impl/step-gap` 20077dd99; `impl/review-day2`
+  f57e2cab0 (its last review text); and, by path from lanes still open (not merged: `impl/restore-bright`,
+  `impl/gate-windows`, `impl/matched-fusion`, `impl/hold-state` after faa993d55), the records
+  `restore-bright.md` and `restore-bright/`, `reviews/restore-bright.md` and `reviews/restore-bright/`,
+  `reviews/gate-windows.md`, `reviews/matched-fusion.md` and `reviews/matched-fusion/` (ce79cf662).
+  `impl/review-camera` had nothing new.
+
+**The checks at 9b60eddc4 (code 9f312011b)**, the build installed on the owner's PC and Pi: host tests 214 in both
+configurations (the `--no-default-features` run once failed the known wall-clock test
+`the_desktop_releases_a_hold_its_host_no_longer_asks_for` at 4.05 s against 4 s, passed alone three times and on
+two full reruns), desktop 1817, clippy and fmt clean on both crates, the Pi configuration and the Linux
+cross-build without warnings (`strehl-capture-headless` `e899e438...`, `strehl-sony-ptp` `fa00af42...`). The
+engine did not change from the round-3 head (master `8a3fde3a...` on the GPU fold at 625fc01b4).
+
+**The rig's result** ([rig-day2.md](rig-day2.md), "Build 9b60eddc4 (code 9f312011b), re-test"): every step passed:
+a connect and a four-shot group; the plug-on-by-hand line cleared when the plug read off; a desktop killed
+with a hold standing, then **Release now** and **Dismiss** on the lost hold; a 5-plane stack with both holds
+applied, settled and released. The build stays installed.
+
+**Confirmations for main (MEASURED on the commit after this section's parent):** `git diff --stat
+9b60eddc4..HEAD -- crates tools scripts` is empty: the installed build's code is this head's code; `origin/main`
+(3436cc2e6) is an ancestor of the head; every merged Markdown file (14) ends with exactly one newline; 451 files
+came in after 9b60eddc4, 14.5 MB in all, one over 1 MB (`hold-picture/crops/overview.png`, 1.18 MB).
