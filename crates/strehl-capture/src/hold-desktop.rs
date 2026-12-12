@@ -526,6 +526,9 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
                 if present && why != UNREACHABLE {
                     note_in_order(shared, &name);
                 }
+                // Eighth reading: an earlier hold below this one comes off
+                // now, after it.
+                let _ = sweep(&shared.config.records);
                 shared
                     .released
                     .lock()
@@ -603,6 +606,9 @@ fn handle(
             // done, not failed: retried, it would put that state back again
             // after the earlier hold's own release. Its record keeps no
             // `check`, for every release of it, the watchdog's too.
+            // Ninth reading: no sweep in this folder undoes an older record
+            // of this hold while this one is put on (until it is in `held`).
+            let _apply = super::apply_mutex(&shared.config.records);
             let found_held = !cmd.check.is_empty()
                 && reading(&run_program(&cmd.check, None, Some(""), timeout)) == Reading::Held;
             let mut lease = match Lease::create_applying(
@@ -681,17 +687,47 @@ fn handle(
                 h.lease.remove();
                 return ("released".into(), Some("watchdog".into()));
             }
+            // Rig night 3: "checked" when its `check` read the appliance
+            // released after the release (the host then knows it is back).
+            let checked =
+                matches!(&h.lease.record.undo, Undo::Command { check, .. } if !check.is_empty());
             match undo(&h.lease.record) {
                 Ok(()) => {
                     h.lease.remove();
                     note_in_order(shared, name);
-                    ("released".into(), None)
+                    // Eighth reading: an earlier hold of this name that this
+                    // one was put on over, whose owner is gone, comes off
+                    // now, after this one (the sweep takes newest first). It
+                    // put back what the first hold found: the host may
+                    // settle the name as with a check.
+                    let below = sweep(&shared.config.records)
+                        .iter()
+                        .any(|s| s.name == name && s.released);
+                    (
+                        "released".into(),
+                        (checked || below).then(|| "checked".to_owned()),
+                    )
                 }
                 Err(why) => {
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
                     failed(why)
                 }
             }
+        }
+        // Review of hold-state (eighth reading): the host's own no-token
+        // restore after the last hold over an unsettled one. It asks only
+        // for an appliance nobody holds: if this desktop holds the hold now
+        // (the next capture applied it meanwhile), nothing is run; "restore"
+        // would release that capture's hold.
+        "restore_idle" => {
+            // Ninth reading: after any `hold` of it being put on here has
+            // finished (it holds the folder's apply mutex until it is in
+            // `held`), so this cannot run beside it.
+            let _apply = super::apply_mutex(&shared.config.records);
+            if shared.held.lock().unwrap().contains_key(name) {
+                return failed(format!("this desktop holds {name} now; nothing was run"));
+            }
+            handle(shared, name, "restore", max_minutes, boot)
         }
         // Lane hold-state (rig re-test): run the release program whatever
         // this desktop holds: with its own record's token when it holds the

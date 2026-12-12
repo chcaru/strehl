@@ -290,6 +290,10 @@ impl HoldsRun {
                     "by_hand" => "released by hand",
                     "failed" => "not applied",
                     "desktop_lost" => "its desktop was lost",
+                    // Hold state (rig night 3): put on over an earlier hold
+                    // whose desktop was lost; that desktop's helper could put
+                    // the appliance back under it.
+                    "over_unsettled" => "put on over an earlier hold not confirmed put back",
                     _ => "released",
                 };
                 self.marks.push((name.clone(), plane, reason));

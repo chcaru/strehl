@@ -196,7 +196,18 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
 
   The simplest safe program ignores the token. Its `release` always sets the
   normal setting (a fixed restore), and no order of releases can leave the
-  appliance quiet. Use the token only when the normal setting changes, for
+  appliance quiet. Two limits to know:
+  - *When no process is alive to run a release* (the PC is off or asleep, or
+    its watchdog helper was killed), nothing puts the appliance back: it stays
+    quiet until Strehl starts again on that PC (a desktop's start sweeps the
+    hold records, newest first) or until the appliance ends the hold itself.
+    That is why a hold whose loss would matter should be a timed hold in the
+    appliance too. The host still shows the hold's state as unknown.
+  - *A fixed restore sets your fixed setting, not what was there before.* If
+    the appliance was on another setting when the hold went on (a schedule, or
+    a change by hand), the release puts back the fixed one, and once a `check`
+    reads that as released Strehl says nothing about the difference. Make the
+    fixed setting one that is always right to return to, or use the token. Use the token only when the normal setting changes, for
   example a thermostat on a schedule. Let the appliance end the hold by itself
   too (a timed hold), as above. When Strehl cannot know the appliance is back
   as it was, it says so after the last hold ends, in a notice that it "may now
@@ -248,7 +259,18 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   slept releases nothing until it has read the host's state again. The host
   keeps the desktop holds it has applied in `holds-desktop.json` in its state
   folder, so after a restart it still asks those desktops to report them put
-  back. The host marks the stack when
+  back. A notice that a hold's state is unknown (its desktop was lost, or the
+  host restarted) does not stop the hold being applied again; only a release
+  that failed does, and Retry runs it. Dismiss an unknown-state notice once
+  you have checked the appliance. A desktop hold with a `check` settles such a
+  notice by itself at its next release. Records on one PC come off newest
+  first: a watchdog or a desktop started again leaves an older record of a
+  hold while a newer one of the same hold is on, and puts it back after it.
+  When the last hold over an unsettled one ends, a desktop that runs the hold
+  runs its `release` once more with an empty token (so its normal setting
+  matters); if nothing can confirm the appliance is back, the phone page
+  shows it at the top ("An appliance may not be as it was") and the desktop's
+  Capture page lists it with Dismiss. The host marks the stack when
   that desktop has not called for 15 s. With two desktops whose files define
   the same hold, the one connected longest runs it; the other does nothing.
 - Deadlines in hold records are kept on a clock that counts from boot

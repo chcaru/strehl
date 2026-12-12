@@ -17,7 +17,8 @@
 //! `<state>.check-lies` (check always reads released),
 //! `<state>.honour-tokens` (release writes the state named by its token's
 //! `was=`, as a program that puts back what it found; with no token it
-//! changes nothing).
+//! changes nothing, or with `<state>.normal` beside it writes that file's
+//! state, the normal setting).
 use std::{
     io::Write,
     path::{Path, PathBuf},
@@ -94,7 +95,15 @@ fn main() {
                 // found, from the token; with no token, nothing to put back.
                 match token.split_once("was=") {
                     Some((_, was)) => std::fs::write(&state, was.trim()).unwrap(),
-                    None => log(&state, "release without a token: nothing put back"),
+                    // `<state>.normal`: a program that puts back its normal
+                    // setting when it has no token (as holds are asked to).
+                    None => match std::fs::read_to_string(beside(&state, ".normal")) {
+                        Ok(normal) => {
+                            std::fs::write(&state, normal.trim()).unwrap();
+                            log(&state, "release without a token: normal setting put back");
+                        }
+                        Err(_) => log(&state, "release without a token: nothing put back"),
+                    },
                 }
             } else {
                 std::fs::write(&state, "released").unwrap();

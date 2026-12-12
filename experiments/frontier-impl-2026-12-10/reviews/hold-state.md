@@ -314,3 +314,142 @@ back on mid-stack.
 The lane can be merged. The dismiss-kill stack-marking gap is recorded here for a later change. It is
 rare (a hung desktop, dismissed, then killed during the next capture), and it costs picture honesty,
 not the house's safety.
+
+## Seventh reading: rig night 3, fix 65028dcc8
+
+The fix is merged here as 2ebbb88a5. My addition is bf758514f, and **it needs a third reader**. The
+rule with a no-restart case added is [hold-state/rule-review.py](hold-state/rule-review.py).
+
+### 1. Is the cause right?
+
+Yes. Every notice made `release_pending` and `admit_start` refuse, including the unknown-state ones.
+
+Why the ordinary stack passed and the search two hours later did not:
+
+- Dismiss cleared item 4's notice but left its unsettled record.
+- Item 5's hold went on over that record.
+- Item 5's own end raised the "may now be as that earlier hold left it" notice. That came after the
+  rig read `alerts []` at 00:18 and before 02:31.
+- That notice refused the 02:31 hold.
+
+A restart is not needed. My no-restart variant (`night3n`) fails on 64f78fd68 the same way as `night3`,
+with and without `check`, for the right reason: "its earlier release has not succeeded yet". MEASURED,
+4 of 4.
+
+### 2. Held twice, or a new hold over an unknown state, without telling the owner?
+
+The owner is still told at the end, in the stacked notice.
+
+But the dismiss-then-kill gap is now wider. It no longer needs a Dismiss: any lost desktop that is
+killed during the next capture undoes the hold under it, and the stack is unmarked. Measured:
+
+- `restart-kill` used to end `running` and now ends `held`, with a notice (pass by the rule).
+
+Fix bf758514f: a capture whose hold went on, or was taken over, above an unsettled one is marked from
+its first shot (`over_unsettled`) and is not called shot held. The test fails without it (exit 101).
+
+### 3. Does every notice have one action that clears it?
+
+Yes:
+
+| Notice | Action |
+| --- | --- |
+| Unknown, stacked, restart | Dismiss (desktop and phone page) |
+| Unknown, with a desktop connected that runs the hold | Release now |
+| Failed release | Retry |
+| Start-up sweep failure | Retry (sweeps again) |
+
+The refused standing record now leaves the list. By reading the code, and `rule.py`'s final states.
+
+### 4. Is the thirteenth case the rig's sequence?
+
+Mostly. It adds a host restart that the rig never had. `night3n` covers the rig's sequence without it.
+
+Whole rule, current script, 65028dcc8 build: **16 of 16 pass** (MEASURED).
+
+### 5. Does capture-fixes' admission at Start let anything through?
+
+It no longer refuses a start over an unknown state. That is right: the owner is told, and with
+bf758514f the stack is marked. It still refuses failed releases, an ask hold not ticked, and no
+desktop connected.
+
+### Checks with bf758514f
+
+- 236 host tests pass, in both feature sets.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable together with bf758514f.
+
+## Eighth reading: holds come off newest first (041f7dfc5)
+
+The fix is merged here as a280f14b5. My addition is f26eb505f, and **it needs a third reader**.
+
+### 4. The rule, run by me (MEASURED)
+
+| Build | Result |
+| --- | --- |
+| 041f7dfc5, current script | **20 of 20 pass** |
+| 65028dcc8, same script | 6 fail |
+
+On 65028dcc8 the six failures are `dismiss-kill`, `restart-kill` and `two-pcs-kill-normal`, each with and
+without `check`. All six end with the heater `held`, which is the stated reason.
+
+`two-pcs-kill` passes on both builds by being told. That is the accepted remaining case.
+
+### 1. The sweep
+
+On one PC, an older record waits while a newer one of its name is on disk. Two sweeps are serialised by
+the record's lock. A second release can only happen on the deadline path, and a restore is safe to run
+twice.
+
+**Defect, fixed in f26eb505f.** After the last hold over an unsettled one ends, the host asks a
+desktop for a no-token `restore`.
+
+- If that desktop has meanwhile applied the same hold for the next capture, `restore` releases it. The
+  capture then runs on as held, unmarked.
+- This is shown at agent level. The test's control: `restore` takes the appliance back to `running`
+  while the hold is on.
+- Fix: the host skips the restore while a hold of that name is on again, and asks `restore_idle`. A
+  desktop holding the hold runs nothing for it. The appliance stays held.
+
+**Still open, ARGUED.** If the watchdog helper is in the middle of an older record's release when B
+replies "released", the next capture's `hold` can run before that release ends. The window is the
+release program's run time.
+
+### 2. When none of the three happens
+
+Three cases:
+
+- **Both desktops dead on one PC, with no helper running** (PC shut down, or the helper killed, for
+  example by an install). The heater stays off until Strehl is started again, or until the
+  appliance's own timed hold ends. The phone page shows the notice at the top.
+- **B's release fails.** The older record waits behind it, and a failed-release alert tells the owner.
+- **B is hung.** Nothing happens until B's own deadline, `max_minutes` + 4 min.
+
+### 3. The no-token release across PCs
+
+- **A fixed-restore program** (the owner's, Heat 21 °C) can put the appliance in a state that was not
+  the owner's, for example Off, or a schedule's setback. If its `check` then reads released, the notice
+  clears, so the owner is not told. The docs call that state the "normal setting". It is acceptable
+  if the owner knows it.
+- **A "what it found" program** run with no token does nothing, and the notice stays and says so.
+  That is right.
+
+### 5. Is the remaining case stated plainly?
+
+Yes:
+
+- at the top of the phone page, with Dismiss;
+- in the Capture page's holds rows on the desktop;
+- in `docs/pi-capture.md`.
+
+### Checks with f26eb505f
+
+- 239 host tests pass in both configurations.
+- clippy and fmt are clean.
+
+### Verdict
+
+Mergeable with f26eb505f.

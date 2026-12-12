@@ -476,3 +476,257 @@ order of releases can leave that one quiet. A timed hold in the appliance itself
     out of order. The host tells the owner when that desktop next answers "watchdog", or by the notice that
     stays.
   - Two desktops on different PCs with no `check`: the earlier desktop's id is the only link.
+
+## Rig night 3: a standing hold refused after a lost desktop and a restart (2026-12-12)
+
+What the rig saw on `impl/integration` 64f78fd68 (lane rig-night3's record):
+
+1. A stack's desktop hold, and the desktop closed mid-stack. The closing desktop put the heater back itself.
+2. The lost-desktop notice was dismissed, and one ordinary stack passed.
+3. Later the next step's standing Heating hold was refused at once, "its earlier release has not succeeded yet".
+4. Its program never ran. Retry answered "no failed release", and the refused record stayed listed to its cap.
+
+### Cause (MEASURED at unit level and as processes)
+
+- The lost desktop's hold stayed unsettled (fifth reading) after the Dismiss.
+- The ordinary stack's hold was applied over it. At its end that hold raised a notice that the appliance "may
+  now be as that earlier hold left it", and `holds-desktop.json` kept the unsettled hold.
+- A host restart then showed it again as "this host restarted while a desktop held it".
+- Every notice for a hold made `release_pending` true, and `Holds::admit_start` used the same test. So a notice
+  that the state is unknown refused the next hold with the words for a failed release.
+- Retry only runs failed releases, and there was none. Dismiss did clear the notice, but the refused standing
+  record (never applied) stayed listed with a cap.
+- The ordinary stack passed because the Dismiss had just cleared the lost-desktop notice.
+- With a `check`, nothing was settled either: the host could not tell that the ordinary stack's release had been
+  read back released.
+
+### Fix
+
+- Only a release that truly has not succeeded refuses a hold: a failing release, or a failed-release alert,
+  which Retry runs.
+- A notice that the state is unknown does not refuse. A hold applied over it is told at its end, as before.
+- A desktop's release whose `check` read the appliance back answers `released`, `checked`. The host then
+  settles the name: no unsettled hold, no unknown-state notice.
+- A standing hold refused before anything ran shows no cap, and release-standing clears it.
+
+### `admit_start` and the cap
+
+- `admit_start` (lane capture-fixes) refused on the same test, so a start with "do not start if it fails" was
+  refused. It now uses `release_pending`.
+- At the cap, nothing is run: the refused record was never applied, and only applied holds are capped. The
+  appliance stays as the hold program last left it. The record stays listed until the next capture's start
+  drops it, or until release-standing now.
+
+### The owner's way out on 64f78fd68 (MEASURED at unit level on that code)
+
+1. Dismiss the Heating notice on the phone or the desktop, after checking the thermostat is at its normal
+   setting. The next start applies the hold.
+2. When that stack ends it raises "may now be as that earlier hold left it". Dismiss that once more.
+3. After that the hold applies normally. The refused line in the hold list is harmless and goes at the next
+   start.
+
+### Evidence (MEASURED)
+
+- `rule.py` night3, as processes: a stack through A, A killed mid-stack, Dismiss from B, an ordinary stack
+  through B, a host restart, then a standing hold.
+  - On 64f78fd68, with and without a check, it was refused: "its earlier release has not succeeded yet".
+  - On the fix both pass. The standing hold applied and the appliance came back `running`.
+  - With a check nothing is left to show. Without one, it ends with the notice that the appliance may not be
+    as it was.
+- Unit tests, each failing first on 64f78fd68:
+  - `a_hold_after_a_lost_desktop_and_a_restart_is_applied_not_refused`, with and without `checked`: the
+    capture was refused;
+  - `a_refused_standing_hold_is_cleared_and_a_failed_release_still_refuses`: the refused record showed a cap.
+- `a_restarted_host_still_knows...` now checks the refused-hold guard with no desktop connected; it fails
+  with the guard removed.
+- `cargo test --locked -p strehl-capture`: 236 passed, and 236 with `--no-default-features`. clippy
+  `-D warnings` on both and `cargo fmt --check`: exit 0.
+
+### The whole rule rerun with the current `rule.py` (MEASURED, 2026-12-12)
+
+The suite run quoted above for the fix used a copy of `rule.py` loaded before night3's second start was fixed.
+Both runs below use the committed script. The binaries are debug builds of `strehl-capture-headless` and the
+`hold-fixture` and `hold-desktop-agent` examples, built from this tree. They run in parallel on the demo host;
+the scratch is deleted afterwards.
+
+**On 65028dcc8, all thirteen cases, each with a `check` and without:**
+
+```
+python -I experiments/frontier-impl-2026-12-10/hold-state/rule.py --bin <target of 65028dcc8>/debug --out <scratch>
+```
+
+| Scenario | Check | Result | Appliance at the end | Told |
+| --- | --- | --- | --- | --- |
+| plain | no | pass | running | |
+| plain | yes | pass | running | |
+| release-now | no | pass | running | |
+| release-now | yes | pass | running | |
+| dismiss | no | pass | running | |
+| dismiss | yes | pass | running | |
+| dismiss-kill | no | pass | held | "Heating was applied while an earlier hold on it had not been confirmed put back …" |
+| dismiss-kill | yes | pass | held | the same |
+| restart | no | pass | running | |
+| restart | yes | pass | running | |
+| restart-kill | no | pass | held | the same |
+| restart-kill | yes | pass | held | the same |
+| night3 | no | pass | running | the same (no check, so nothing settles it) |
+| night3 | yes | pass | running | |
+
+Exit 0. In restart-kill the hold is no longer refused by the restart's notice (the night-3 fix), so B's hold
+now goes on over the unsettled one, and the owner is told at its end.
+
+**On 64f78fd68, the thirteenth alone:** the same command with `--only night3` and binaries built from this tree
+with `hold.rs` and `hold-desktop.rs` taken from 64f78fd68.
+
+| Scenario | Check | Result | Error |
+| --- | --- | --- | --- |
+| night3 | no | FAIL | the standing hold was refused: its earlier release has not succeeded yet; Retry it, or release it by hand and Retry |
+| night3 | yes | FAIL | the same |
+
+Exit 1.
+
+## Eighth reading: the heater comes back by itself (2026-12-12)
+
+### bf758514f, read as a critic
+
+- **When the mark is set.** At the end of `begin`, for each hold of the capture whose id is in `inner.over`.
+  That list holds every hold put on over an unsettled one (`mark_over_last`), including a standing hold the
+  capture took over.
+  - Refused holds are not in it. Neither is a hold put on by the same desktop that made the earlier hold
+    unsettled, since that desktop answers for itself.
+  - I found no case where a capture over an unconfirmed state goes unmarked.
+- **When it marks too much** (the safe side):
+  - A capture begun within one tick (200 ms) of an earlier over-hold's end, before the list drops that
+    entry.
+  - Since this reading, on one PC the earlier desktop's helper no longer puts the appliance back under the
+    capture, so there the mark is conservative.
+- **Where the owner sees it.**
+  - The journal has `hold_marked` from plane 1, and the stack's `holds` event says `held: false`.
+  - The desktop's run events list it. It fell through to "released" there; it now reads "Heating put on over
+    an earlier hold not confirmed put back: the stack is not held from plane 1" (`run-events.rs`, with a
+    test).
+  - The phone page shows no per-stack mark; it shows the end notice.
+
+### The widened gap: the exact sequence (restart-kill; dismiss-kill is the same without the restart)
+
+1. Desktop A applies the standing Heating hold; its token says `was=running`.
+2. A hangs (suspended), and the host restarts. In dismiss-kill, the owner dismisses the lost-desktop notice
+   instead.
+3. Desktop B connects. B is a second desktop on the same PC, so it uses the same records folder and the same
+   watchdog helper.
+4. A capture applies Heating through B. B's hold finds the appliance held, so its token says `was=held`.
+5. A is killed mid-capture. A's watchdog helper, a separate process that stays alive, sees A's owner gone and
+   puts back A's token (`running`) under B's hold.
+6. At Stop, B's release puts back what it found: held. The heater is left off.
+
+### What brings the appliance back now (MEASURED)
+
+**One PC (one records folder): holds come off newest first.**
+
+- In `sweep_impl`, a record whose owner is gone waits while a newer record of the same hold is on disk.
+- B's agent sweeps its folder right after its own release. A's record then comes off: `running`.
+- B answers `released`, `checked`, so the host settles the hold and there is no notice.
+- Bound:
+  - in the same call as B's release;
+  - otherwise at the next helper pass, at most 5 s;
+  - or at the start of any desktop on that folder.
+
+**Different PCs.**
+
+- A's helper cannot see B's record, so it still puts A's state back under B.
+- When the last hold over an unsettled one ends, the host asks a desktop that runs the hold to run its
+  `release` once more with an empty token. A program that puts back its normal setting then, as the docs
+  require, brings the appliance back.
+- With a `check` the hold is then settled and the notice goes. Without one the notice stays and says what was
+  run.
+- Bound: within a host tick (200 ms) of that hold's end, plus the release program's own time.
+
+### What remains
+
+- **Nothing alive can put it back.** On two PCs, with a program that does nothing without a token
+  (`two-pcs-kill`):
+  - A's token was spent under B's hold, B's token says `held`, and the run with no token changes nothing.
+  - The heater stays as B left it until someone acts. No record remains, so no cap applies.
+  - The owner is told:
+    - at the top of the phone page ("AN APPLIANCE MAY NOT BE AS IT WAS", with Dismiss);
+    - on the desktop's Capture page at its next start (the lost rows, with Release now and Dismiss);
+    - after a host restart (`holds-desktop.json`).
+- **A PC turned off with records left.** The records stay held until a desktop is started on that folder. It
+  sweeps them at start, newest first: after a restart every owner is gone, and the deadline is not needed.
+- The thermostat's own timed hold stays the backstop.
+
+### Evidence (MEASURED)
+
+- **Failing first.** `the_sweep_puts_holds_back_newest_first` and
+  `after_a_stacked_hold_a_desktop_runs_the_release_again` both fail with `hold.rs` and `hold-desktop.rs` from
+  8bbc45830.
+- **The rule on 8bbc45830** (65028dcc8 with bf758514f), the kill cases with today's stricter rule: back
+  wherever a runner is alive.
+  - dismiss-kill, restart-kill and two-pcs-kill-normal fail, with and without a check: left `held`, told.
+  - two-pcs-kill passes, being told: nothing can put it back.
+- **The whole rule on this change:** `rule.py --bin <this build>/debug --out <scratch>`, all 10 scenarios
+  twice. 20 of 20 pass, exit 0.
+
+  | Scenario | No check | Check |
+  | --- | --- | --- |
+  | plain, release-now, dismiss, restart | running | running |
+  | dismiss-kill, restart-kill | running | running |
+  | night3, night3n | running, told | running |
+  | two-pcs-kill | held, told | held, told |
+  | two-pcs-kill-normal | running, told | running |
+
+- **Checks.**
+  - `cargo test --locked -p strehl-capture`: 238 passed, and 238 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
+  - clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+
+## Ninth reading: the stacked restore and the open race (2026-12-12)
+
+### f26eb505f, read as a critic
+
+- **Can `restore_idle` be skipped when it should run?** The host skips it while a hold of the same name is on.
+  That hold was put on over the same unsettled one, so it is in `over`, and its end runs the restore again.
+  New test `a_skipped_idle_restore_runs_when_the_next_hold_ends` (MEASURED):
+  - with the next hold on, the hold stays unsettled;
+  - when that hold ends, the restore runs and the hold is settled.
+
+  The skip is lost only when the owner dismisses the notice meanwhile, which settles the hold by the owner's
+  choice.
+- **A defect in the reasoning: a hold being put on is not yet held.** The agent's `restore_idle` looked at
+  `held`, and a `hold` still running is not in it. A restore could therefore run beside a `hold` being put on
+  and undo it.
+  - Fixed: a folder-wide apply mutex (`apply.mutex` in the records folder). It is held while a hold is put
+    on, until the hold is in `held`, by `restore_idle`, and by every sweep's undo.
+  - The sweep now also checks for a newer record at the moment it undoes, not only at its listing.
+  - The same mutex closes a second race: a helper listing the folder just before a newer hold's record was
+    written, then undoing the older record while that hold went on.
+  - Test `a_sweep_waits_for_a_hold_being_put_on`: with the mutex removed it fails (MEASURED). The sweep
+    undid the older record around the new hold.
+
+### The open race, tested
+
+The reviewer's open race: the helper is mid-release when B replies, so two sweeps take the same record.
+Each record's lock and the read after the lock let only one of them put it back.
+
+- Test `two_sweeps_at_once_put_a_hold_back_once`: five repeats, one release, the appliance `running`
+  (MEASURED).
+- If B's sweep loses, B answers without `checked`. The host then runs the no-token restore. Its notice may
+  show, but the appliance is already back.
+
+### Two residuals, now in the docs for people who write hold programs
+
+`docs/pi-capture.md`, "Writing a hold program that stays safe".
+
+- **No process alive to run a release** (the PC off or asleep, or the helper killed). The appliance stays
+  quiet until Strehl starts again on that PC, whose desktop sweeps the records newest first, or until the
+  appliance's own timer ends the hold. The host shows the state as unknown.
+- **A fixed-state program sets its fixed state, not what was there before.** Once a `check` reads that as
+  released, Strehl says nothing about the difference.
+
+### Runs (MEASURED, this tree after the merge of 08575bfe9)
+
+- `rule.py --bin <this build> --out <scratch>`: 20 of 20 pass, exit 0. The final states are as in the eighth
+  reading's table: two-pcs-kill ends held and told; every other case ends running.
+- `cargo test --locked -p strehl-capture`: 242 passed, and 242 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
+- clippy `-D warnings` on capture (both feature sets) and `cargo fmt --check`: exit 0.

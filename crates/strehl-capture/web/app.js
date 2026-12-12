@@ -101,6 +101,9 @@ function correctionOff(s){const off=s.retakes?.off;return off&&!s.message.includ
 // C8: holds (names only; their programs never reach this page).
 function renderHolds(s){
  const h=s.holds,section=$('holds'),entries=h?.entries||[];
+ // Eighth reading of hold-state: an appliance a hold may have left quiet is shown at the top of the page, not only in this section.
+ const warn=(h?.alerts||[]).filter(a=>a.stacked);$('hold-warning').hidden=!warn.length;
+ $('hold-warning-list').replaceChildren(...warn.map(a=>{const row=document.createElement('div');row.className='jogs';row.append(holdText(a.message),holdButton('Dismiss',{op:'hold_dismiss',name:a.name},!(online&&!sending)));return row;}));
  section.hidden=!h||!s.capabilities?.holds||(!entries.length&&!(h.alerts||[]).length&&!(h.reminders||[]).length&&!h.watchdog_warning&&!(h.active||[]).some(a=>a.state==='unknown'));
  if(section.hidden)return;
  const idle=online&&!sending&&!['capturing','scanning','paused'].includes(s.phase),live=online&&!sending,rows=[],names=entries.map(e=>e.name);

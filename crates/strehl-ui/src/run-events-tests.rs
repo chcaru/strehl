@@ -191,3 +191,22 @@ fn a_plane_not_checked_in_time_is_said_on_its_plane() {
     }));
     assert_ne!(record.error_correction, Some(false));
 }
+
+/// Hold state (rig night 3): a stack marked because its hold went on over
+/// an earlier one not confirmed put back says so, not "released".
+#[test]
+fn a_hold_put_on_over_an_unsettled_one_is_worded() {
+    let lines = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","on":"desktop","held_at_unix_ms":1500,"outcome":"held","on_fail":"stop"}}"#,
+        r#"{"event":"hold_marked","unix_ms":1501,"data":{"name":"Heating","from_plane":1,"reason":"over_unsettled"}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&lines));
+    let texts: Vec<&str> = record.events.iter().map(|e| e.text.as_str()).collect();
+    assert!(
+        texts.iter().any(|t| t.contains(
+            "Heating put on over an earlier hold not confirmed put back: the stack is not held from plane 1"
+        )),
+        "{texts:?}"
+    );
+}
