@@ -1511,3 +1511,70 @@ One render failed: the scarab's off render stopped decoding `frame-000813.ARW.st
 damaged"). The file is unchanged since 2026-12-02, and the same file decoded in the scarab's five other renders of this
 sweep, the rerun included. The rerun gave the right master. UNVERIFIED: a transient read under load on D:, which is 98 % full; it is not
 this lane's code, which never writes the capture.
+
+## Fifth review (41591919c, merged): the build identity at start, candidate 3, the flip
+
+The review's verdict was: fit for a default after one line, plus the owner's yes. The one line: when the exe was
+replaced while a render ran (the running file renamed away, another build copied in), the picture was stale. The build
+identity was hashed at the first cache access, not at the start.
+
+### 1. The identity at start (25ad59334, then 445220b45)
+
+- **25ad59334** made `run_from` call `build_identity()` first, under windows-first. Both the CLI and the desktop's
+  `--engine-worker` enter `run_from`: `strehl-ui/src/engine.rs` `run_worker()` calls `strehl_cli::run_from`.
+  - Its test (`tests/build-identity-at-start.rs`, its own process) failed without the call (exit 101) and passed with
+    it. VERIFIED.
+- **445220b45** took the review's other suggestion, which closes the window entirely. `run_from` opens the running
+  binary first and keeps the handle; `build_identity()` hashes through that handle when a cache first needs it.
+  - A file renamed away and replaced is still the handle's file, so no window is left.
+  - No hash at start. Once windows-first is the default, 25ad59334 would have hashed 32 to 63 MB in every engine
+    process, including the desktop's develop and export calls. Now only a render that keys a cache pays.
+  - Tests:
+    - the engine opens its binary at start (fails without the call: exit 101, VERIFIED);
+    - `a_handle_opened_before_a_swap_hashes_the_file_it_opened`: rename and replace a file; the handle reads the first
+      content and a path read the new.
+  - The reviewer's end-to-end case, run on this commit's build, is recorded with the flip (section 3).
+
+### 2. Candidate 3 merged (ead6b5f95: `impl/integration` at 91344ff1d)
+
+**No textual conflicts.** `optical-restore.rs` auto-merged: restore-gear's probe, blend and stored-when-short paths
+sit beside this lane's member-1 plan, plan prediction and hot-tile refusal. I settled three questions by reading the
+code; none needed an edit:
+
+- **The kept refinement and the cutoff store.** The kept CA refinement does not depend on the stored cutoffs. The
+  restoration never runs in the lateral-colour preview (`activate_if_requested` returns `None` there), so the
+  refinement key need not carry `optical-cutoffs.json`.
+- **The kept plan and the cutoff.** The kept member-1 plan is the tile plan only. The cutoff is chosen after it, from
+  the usable tiles, and the store is read live on every render.
+- **The short rule's count.** Under windows-first, the usable count that the short rule reads comes after member 1's
+  hot refusal. The eight-tile rule read the same count.
+
+**Masters (VERIFIED, `results/round5/pass5-merge-sweep.txt`, build `ead6b5f953e6`).** The sweep ran 54 renders through
+`render.py`. I added two arm words for it: `CACHE=` (a kept cache: cold, then warm) and `STORE_IN=` (a seeded store).
+
+| Stack | Off (the default), GPU and CPU | Windows-first, empty store: GPU and CPU, cold and warm | Windows-first, seeded store: the same four |
+| --- | --- | --- | --- |
+| Product | `8a3fde3a` = candidate | `dbbd6f27` = round 5 | |
+| Butterfly | `3b5c42fe` = candidate | `128a5203` = round 5 | |
+| Green scarab | `7b7dcaf4` = candidate | `964ea7c6` = round 5 | |
+| Ladder | | `19c3ea3d` = round 5 | |
+| Case g | | `433ac528` = round 5 | |
+| B7 | seeded `a13e6baf` = candidate | `65991461` = round 5 | **`58876af3`** |
+| B5 | seeded `5b975253` (GPU) | `ddec7534` = round 5 | **`0be77f7a`** |
+| B6 | seeded `4fda7045` (GPU) | `bb75ee66` = round 5 | **`08dde7c0`** |
+
+The seeded store is `restore-gear/results/round5/store-product-screened.json`, the product stack's screened fit. Each
+cell holds one hash across all of its renders.
+
+**B5 and B6 under the combination.**
+- Windows-first leaves each with 7 usable in-focus tiles: member 1's plan has 7, none near clipping. Off measures 8.
+- With an empty store, no stored fit can stand in. They are written unrestored, as in round 5 (`ddec7534`,
+  `bb75ee66`), and the report says why.
+- With the seeded store, both are restored on the product's stored fit (G 0.464 cycles/px, focus 56270 against their
+  56360), with a blend transfer of 1: `0be77f7a` and `08dde7c0`, cold equal to warm on both folds.
+- Off measures its own 8 tiles, so the store changes nothing off.
+- So the 8-tile edge no longer leaves them unrestored once the lens set-up has a stored fit. They are restored the way
+  the owner chose for short stacks.
+
+B7: with the seeded store, windows-first has 2 usable tiles (5 hot) and off has 1 (6 hot). Both take the same stored
+fit.

@@ -1,0 +1,56 @@
+# Fifth review, step 2: render.py at the merge with candidate 3, build strehl 0.1.0-alpha.6 (ead6b5f953e6). Fresh cache = cold; CACHE=<name> kept, so the second render with a name is warm. STORE_IN = the seeded store (restore-gear/results/round5/store-product-screened.json) copied in when the cache is new. Masters deleted after hashing. Wow.exe and quiet flag checked; GPU lock.
+m-prod-off exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 cold  
+m-prod-off-cpu exit 0 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 cold STREHL_GPU_FOLD=off 
+m-bfly-off exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b cold  
+m-bfly-off-cpu exit 0 master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b cold STREHL_GPU_FOLD=off 
+m-sc-off exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 cold  
+m-sc-off-cpu exit 0 master 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 cold STREHL_GPU_FOLD=off 
+m-b7s-off exit 0 master a13e6bafb960a2cdd70e85aa7167d75675a843fe39306221ab26eadc2ab79c61 cold  
+m-b7s-off-cpu exit 0 master a13e6bafb960a2cdd70e85aa7167d75675a843fe39306221ab26eadc2ab79c61 cold STREHL_GPU_FOLD=off 
+m-g-wf-gcold exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-g-wf-gwarm exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-g-wf-ccold exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-g-wf-cwarm exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b7-wf-gcold exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b7-wf-gwarm exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b7-wf-ccold exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b7-wf-cwarm exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b5-wf-gcold exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b5-wf-gwarm exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b5-wf-ccold exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b5-wf-cwarm exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b6-wf-gcold exit 0 master bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b6-wf-gwarm exit 0 master bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b6-wf-ccold exit 0 master bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b6-wf-cwarm exit 0 master bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-prod-wf-gcold exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-prod-wf-gwarm exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-prod-wf-ccold exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-prod-wf-cwarm exit 0 master dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-bfly-wf-gcold exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-bfly-wf-gwarm exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-bfly-wf-ccold exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-bfly-wf-cwarm exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-ld-wf-gcold exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-ld-wf-gwarm exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-ld-wf-ccold exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-ld-wf-cwarm exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-sc-wf-gcold exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-sc-wf-gwarm exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-sc-wf-ccold exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-sc-wf-cwarm exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b5s-wf-gcold exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b5s-wf-gwarm exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b5s-wf-ccold exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b5s-wf-cwarm exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b6s-wf-gcold exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b6s-wf-gwarm exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b6s-wf-ccold exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b6s-wf-cwarm exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b7s-wf-gcold exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b7s-wf-gwarm exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first 
+m-b7s-wf-ccold exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf cold STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b7s-wf-cwarm exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf warm STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_FOLD=off 
+m-b5s-off exit 0 master 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce cold  
+m-b6s-off exit 0 master 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 cold  
+sweep done
