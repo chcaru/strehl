@@ -6,73 +6,91 @@ to be built by delegation: the root session is architect and manager, lanes are 
 steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side items, the four-shot work),
 then a review with the owner. Section 12 of the plan records what the owner granted.
 
-## State of the machine and the rig at 05:50 on 2026-12-11
+## State of the machine and the rig at the end of 2026-12-11 (day 2)
 
-Read this first. The on-rig acceptance session stopped at 05:38 and the rig is not as found.
+Read this first. Source: [rig-day2.md](rig-day2.md), "The owner's standing heating hold" to the end.
 
-- **Camera:** on and faulted. An acceptance line killed the capture host while a hold was applied; the
-  kill fell during a RAW download, and since then every connect fails with "USB write failed: -7".
-  The host cannot cut the camera's power while the camera is in that state. A direct cut of the
-  camera's plug was refused by the permission system and was not done by any other route. It needs
-  its power switched off and on (or unplugging for ten seconds).
-- **Pi host:** still the new build (deployed for the session; binaries 3033698822f0 / cdafa90821cc,
-  watchdog timer installed). Its rollback refuses while the camera is connected. Once the camera is
-  off: `deploy-pi.py 10.0.0.178 rollback --latest` with the usual SSH options; the backup is
-  `/root/strehl-before-deploy-1796992742` on the Pi.
-- **Desktop and receiver:** rolled back to `desktop-83f6ca522ea01536`, receiver running alone, as the
-  owner had it. So the pair is an old desktop with a new host, which was never run on the rig: take no
-  capture until the host is rolled back.
-- **Host settings lost at its restart, to restore once the camera is back:** marks 55760 and 56780,
-  step 8, error correction on (at most 2), managed power on, subject reference 22642. The sequence
-  number was 151 and restarted from 0.
-- **As found:** thermostat Heat 21 °C, lamp off, no holds on the Pi.
-- **Unchanged at 07:38 on 2026-12-11.** The rig and the machine stay as above and wait for the
-  owner's answer.
-- **Nothing new is installed.** Acceptance did not pass: see `rig-night.md` and `rig-session2.md` on
-  `impl/rig-night`. The build that was tried is `desktop-cf60f1419c3aadf9` from 80907831b.
+- **Rig, as found** (read back at 16:2x): camera plug off, lamp plug off, thermostat Heat, target
+  21 °C. Host settings as the owner's: marks 55760 and 56780, step 8, error correction on (at most 2),
+  managed power on, subject 22642.
+- **Installed:** host `strehl-capture-headless` e899e438 (bridge `strehl-sony-ptp` fa00af42), desktop and
+  receiver `desktop-1ad57166b2e10e96`. Their code is main's at 8eb96da28 (`integration.md`, "Day 2,
+  closing"). The rig re-test of this build passed every step.
+- **Managed power now survives a host restart** (MEASURED after the deploy and after a kill). With it
+  on, a host that dies has the camera and the lamp cut: by the restarted host in about 6 s, or by the
+  watchdog timer in about 19 s ([camera-safe.md](camera-safe.md), "On the real rig").
+- **The owner's standing heating hold** (desktop side): during a capture it keeps the heater on Heat with
+  a target of 15 °C; it settles 120 s, is capped at 90 minutes, and its release sets Heat 21 °C. If it
+  fails, Start is refused. Files: `%LOCALAPPDATA%\Strehl\holds.json` with its programs in
+  `%LOCALAPPDATA%\Strehl\hold-programs\` on the PC, and `/etc/strehl-capture/holds.json` on the Pi.
+  It needs a desktop open: with none, a capture is refused, but only after the camera's warm-up.
+- **Rollbacks kept:** host `deploy-pi.py 10.0.0.178 rollback --latest` (back to 9521f8a7; older
+  backups named in `rig-day2.md`); desktop `desktop-rollback.ps1 -Backup Strehl-backup-20261211-pre-9b60`
+  (or `-pre-fixed`, `-pre-acceptance`). **Before any rollback, remove both `holds.json` files**: the
+  owner's hold needs this build.
+- **The camera fault of day 1:** "USB write failed: -7" after a host kill. It was cleared by a power
+  cycle before the morning (the plug read off at 10:15). The same fault came back on day 2 with the
+  camera idle, so a download in flight is not its cause. Since `camera-safe` the host cuts the camera's
+  power when it dies, and "Shut down camera" cuts a camera that does not answer.
+- **Captures kept on C:** about 221 GB, the round's and the implementation's test captures, none of them
+  library stacks: `C:\strehl-scratch\frontier\caps` (53 GB) and `C:\strehl-scratch\impl\rig\caps` (168
+  GB, of which `day2\` is 63 GB). MEASURED at 16:27 (apparent size). The owner may keep or delete them.
 
 ## Lanes
 
-Final state, 2026-12-11. Each lane's record is `<lane>.md` in this folder and its review is
-`reviews/<lane>.md`; both were copied here from `impl/integration` at 5f2e63495.
+Each lane's record is `<lane>.md` in this folder and its review is `reviews/<lane>.md`. The day-1 lanes
+were copied here from `impl/integration` at 5f2e63495; the day-2 lanes and the integration's day-2
+rounds are on main at 8eb96da28.
 
-**Where the code is.** The code stays off main until the owner's review. Main holds the documents and
-these records. The code is on origin as the branch `frontier-impl-2026-12-10` (the integration). The
-reasons: the on-rig acceptance is unfinished, the desktop's per-frame growth is unexplained, and the
-owner asked to stop for review after step 2. Nothing new is installed on the PC. The Pi still runs the
-new host only because its rollback refuses while the camera is connected (section above). Links from
-these records into code that exists only on the code branch do not resolve on main; that is expected.
+**Where the code is.** On main. The day-1 code stayed off main until the rig passed; the rig re-test of
+2026-12-11 passed every step, and the root landed the code on main (8eb96da28) and left that build
+installed under the owner's standing permission. Code of lanes still open (`restore-bright`,
+`gate-windows`, `matched-fusion`, and `hold-state` after faa993d55) is on their branches, not on main and
+not installed.
 
 | Lane | Item | Head | State |
 | --- | --- | --- | --- |
-| `d1` | D1 black holes in saturated lights | 7dfa11d6c | reviewed ACCEPT; merged in round 2 |
-| `c6` | C6 storage admission | dc364b155 | reviewed, reworked by the reviewer, that rework re-reviewed (`rr-lanes`); merged |
-| `c5` | C5 lamp steadiness, lamp history, rung rule | f2a031db1 | reviewed ACCEPT WITH FIXES; merged in round 1 |
-| `c8a` | C8 holds: the core | bd50bd33b | reworked, second review ACCEPT WITH FIXES; merged in round 1 |
-| `p6` | P6 the filled blue rows | 1a0dc6162 | reviewed ACCEPT WITH FIXES; merged in round 1 |
+| `d1` | D1 black holes in saturated lights | 7dfa11d6c | reviewed ACCEPT; on main, installed |
+| `c6` | C6 storage admission | dc364b155 | reviewed, reworked by the reviewer, that rework re-reviewed (`rr-lanes`); on main, installed |
+| `c5` | C5 lamp steadiness, lamp history, rung rule | f2a031db1 | reviewed ACCEPT WITH FIXES; on main, installed |
+| `c8a` | C8 holds: the core | bd50bd33b | reworked, second review ACCEPT WITH FIXES; on main, installed |
+| `p6` | P6 the filled blue rows | 1a0dc6162 | reviewed ACCEPT WITH FIXES; on main, installed |
 | `c3c2` | C3 stillness from RAWs; C2 the measured step | e9dc36a33 | reworked, second review ACCEPT WITH FIXES; merged inside `c1`; its capture request fixed in `rr-lanes` |
-| `c1` | C1 the exposure rule behind `plan.exposure` | c460a7740 | reviewed, reworked twice, re-checked (`rr-lanes`); merged |
-| `g1` | A run is read or removed only by its caller | d0444b072 | reviewed ACCEPT WITH FIXES; merged in round 2 |
-| `x1` | X1 a lost graphics device; the one-plane hang (h1) | 1bff45d3c | two reviews ACCEPT WITH FIXES; merged in round 3 |
+| `c1` | C1 the exposure rule behind `plan.exposure` | c460a7740 | reviewed, reworked twice, re-checked (`rr-lanes`); on main, installed, off by default |
+| `g1` | A run is read or removed only by its caller | d0444b072 | reviewed ACCEPT WITH FIXES; on main, installed |
+| `x1` | X1 a lost graphics device; the one-plane hang (h1) | 1bff45d3c | two reviews ACCEPT WITH FIXES; on main, installed |
 | `p4-proto` | P4 step 8: the prototype's failure (Python) | cf69738f7 | reviewed; merged inside `p4b` |
 | `p4a` | P4 steps 1, 2, 6: group report, offsets, the rebuilt red | 396df021d | estimator reworked, second review ACCEPT WITH FIXES; merged inside `p4b` |
-| `p4b` | P4 steps 3 to 5: the exact assembly | 7d72cc605 | bars 1 to 6 reviewed, guard re-checked; merged in round 3; the frame-keyed state closed at this head |
-| `c8b` | C8 steps 6 to 8 and what the reviews left | 2787e6e41 | reviewed twice; merged in round 3; continued in `c8c` |
-| `c8c` | C8 step 6: no unsettled baseline, held first; the trace's record name; a stale reminder | f37f66222 | merged; reviewed inside `rr-final` (no review file of its own) |
-| `ctl` | Control operations for the new buttons, and an audit of the lanes' controls | 85a0acbd5 | merged; reviewed inside `rr-final` (no review file of its own) |
-| `p4c` | Three group counts that disagreed in the desktop | 3c23a275b | merged; reviewed inside `rr-final` (no review file of its own) |
-| `rr-integ` | Independent review of the integration's own code | abdaaba94 | ACCEPT WITH FIXES; merged in round 3 |
-| `rr-lanes` | Independent review of reviewer-written reworks (c6, c1); the probe's capture path | 86eb3f406 | ACCEPT WITH FIXES; merged in round 3 |
-| `linux` | First Linux build and tests of the host on the Pi; deploy and watchdog | 9c3b6fc84 | reviewed ACCEPT WITH FIXES; merged in round 3 |
-| `rr-final` | Final review of the late changes (p4b, p4c, c8c, ctl merges; the member offsets) | b70d8e2ec | ACCEPT WITH FIXES; fixes 9ace379d4, ae710d75a, 51fdee482 merged; see below |
+| `p4b` | P4 steps 3 to 5: the exact assembly | 7d72cc605 | bars 1 to 6 reviewed, guard re-checked; on main, installed, off by default |
+| `c8b` | C8 steps 6 to 8 and what the reviews left | 2787e6e41 | reviewed twice; continued in `c8c`; on main, installed |
+| `c8c` | C8 step 6: no unsettled baseline, held first; the trace's record name; a stale reminder | f37f66222 | reviewed inside `rr-final` (no review file of its own); on main, installed |
+| `ctl` | Control operations for the new buttons, and an audit of the lanes' controls | 85a0acbd5 | reviewed inside `rr-final` (no review file of its own); on main, installed |
+| `p4c` | Three group counts that disagreed in the desktop | 3c23a275b | reviewed inside `rr-final` (no review file of its own); on main, installed |
+| `rr-integ` | Independent review of the integration's own code | abdaaba94 | ACCEPT WITH FIXES |
+| `rr-lanes` | Independent review of reviewer-written reworks (c6, c1); the probe's capture path | 86eb3f406 | ACCEPT WITH FIXES |
+| `linux` | First Linux build and tests of the host on the Pi; deploy and watchdog | 9c3b6fc84 | reviewed ACCEPT WITH FIXES; on main, deployed |
+| `rr-final` | Final review of the late changes (p4b, p4c, c8c, ctl merges; the member offsets) | b70d8e2ec | ACCEPT WITH FIXES; fixes 9ace379d4, ae710d75a, 51fdee482 on main |
 | `accept` | Default pixels, rule 51 timings, the desktop | 14e42d1e5 | part A PASS at 80907831b; part B done; see below |
 | `pair` | The rendered equal-time pair (1 s at step 9 against 3.2 s at step 20) | 07ddeaac2 | done; NOT independently reviewed; one subject only |
-| `rig` | Day sessions of 2026-12-10 | 8208094be | done; merged in round 1 |
-| `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done, rig restored 02:29; session 2 stopped at 05:38 (`rig-session2.md`); see below |
-| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | this branch | done |
-| `integrate` | One branch for every reviewed lane | bb14d439c (code at 5f2e63495) | every reviewed lane merged; closing checks below |
+| `rig` | Day sessions of 2026-12-10 | 8208094be | done |
+| `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done; session 2 stopped at 05:38 at d2 (`rig-session2.md`); the rest of the acceptance ran on day 2 in `rig-day2` |
+| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` | done |
+| `integrate` | One branch for every reviewed lane | 8eb96da28 (day 2; code at 9f312011b) | day 1 closed at bb14d439c; day 2 below |
+| `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
+| `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | faa993d55 with the reviewer's a6453a463 | reviewed ACCEPT WITH FIXES (76ed45c4a), then a fourth and a fifth reading; rig-proven; on main, installed. Later commits (to dc890abb4) and one open case are not merged or installed: on a takeover, the first desktop's restore token is never run (`reviews/hold-state.md`, "Still open") |
+| `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged |
+| `gate-windows` | Windows-first offsets for the default four-shot gate | ed89edf5c (round 3) | review of round 2: the gate ACCEPT, the two downstream fixes REWORK; round 3 with its reviewer; code not merged. **[Final verdict: waiting for the root's message]** |
+| `rig-day2` | Rig recovery, the final build, the rest of the acceptance, the settle curves, the owner's hold | 21c166ed2 (records on main from 636daf3ab and this branch) | done: every case of the acceptance run; d2 and d3 failed, were fixed in `camera-safe` and `hold-state`, and passed on re-test |
+| `hold-picture` | What a heating hold is worth in a finished picture | 7e7716094 | done; NOT independently reviewed |
+| `step-gap` | Whether a coarser step leaves thin structures soft between planes | 20077dd99 | done; NOT independently reviewed |
+| `matched-fusion` | Plan steps 3 and 4, first round: P1, F1, F2 on green | b9d756e5c | two review passes (`reviews/matched-fusion.md`); closing; code not merged. **[Final verdict: waiting for the root's message]** |
+| `review-camera` | Review of `camera-safe` | d0878d38d | three passes (`reviews/camera-safe.md`) |
+| `review-day2` | Review of `hold-state` | f57e2cab0 | five readings (`reviews/hold-state.md`); fix a6453a463 on main |
+| `review-restore` | Review of `restore-bright`, round 1 | ae68dee7b | ACCEPT WITH FIXES |
+| `review-gate` | Review of `gate-windows`, round 2 | d317dd7b8 | the gate ACCEPT; the two downstream fixes REWORK |
+| `review-fusion` | Review of `matched-fusion`, two passes | f2209cb9d | the first harness not fit; the repaired harness sound with limits; F-A fails; matched fusion not worth engine work now |
 
-Details of the late lanes, from their records:
+Details, from the records:
 
 - **`rr-final`** (`reviews/final.md`). The master is `8a3fde3a...` on the GPU fold, the CPU fold
   and after a forced device loss. On the demo host, a hold removed from the list while it is applied
@@ -88,19 +106,16 @@ Details of the late lanes, from their records:
   area, the new per-frame polls, the strip's second layout); the next step is a sampling profiler. For
   information: the exact assembly costs 2.3 times the render pass and stays off.
 - **`rig-night`** (`rig-night.md`, `rig-session2.md`). Session 2 passed a1, a2, b1, b2, b3, c1, c4 and
-  d1. d2 failed: the holds were released in 5 s and 8 s, but the host kill fell during a RAW download
-  and left the camera faulted (the kill was the root's test design). e was partial: the calibration
-  failed four times on the scarab; the sweep's code is unchanged from the installed build and the subject
-  is deeper than the sweep, so it is ARGUED not to be a regression (the old build was not run on it).
-  Not run: c2, c3, d3, d4, f, g, g2.
-- **`integrate`** (`integration.md`, "Closing"). Head bb14d439c; the code is at 5f2e63495 and the
-  commit after it adds only the closing record. Since 80907831b only the capture host and the desktop
-  changed (VERIFIED by the diff stat), so the closing checks are scoped to them: host tests 184 passed
-  with default features and 184 without (181 at 80907831b; three more from the final review's fixes and
-  tests); desktop tests 1813 passed (1811 before); clippy and fmt clean on both; the Pi configuration and
-  the Linux cross-build exit 0 with no warning; the product stack's master `8a3fde3a...` on the GPU fold
-  at this head. The full check set (CLI 606 passed plus the base line's 13 private-corpus failures; core,
-  raw, edit and gpu at the base line) ran at 80907831b, and the engine has not changed since. MEASURED.
+  d1; d2 failed (the camera faulted after the host kill); e was partial; the rest was not run that night.
+- **`rig-day2`** (`rig-day2.md`). e, c3, g, f, c2, g2 and d4 passed; d3 and d2 failed and passed on the
+  re-tests of the fixed builds (696f7c774, then 9b60eddc4). Also measured: a dense stack (151 planes at
+  step 4), two settle curves after a furnace run, a held and a furnace-running stack for `hold-picture`.
+- **`integrate`** (`integration.md`). Day 1 closed at bb14d439c: host tests 184 (both configurations),
+  desktop 1813, the product stack's master `8a3fde3a...`; the full check set (CLI 606 passed plus the base
+  line's 13 private-corpus failures) ran at 80907831b. Day 2 at 9b60eddc4 (code 9f312011b), the installed
+  build: host tests 214 in both configurations (one known wall-clock test failed once at 4.05 s against
+  4 s and passed on reruns), desktop 1817, clippy and fmt clean, the Pi and Linux builds without warnings;
+  the engine unchanged (master `8a3fde3a...` at 625fc01b4). MEASURED.
 - **`pair`** (`pair.md`). Not independently reviewed. One subject; a second is owed. Control (c) was not
   run: the quarter-shutter RAWs no longer exist.
 
@@ -109,74 +124,83 @@ Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Eac
 
 ## For the owner at the review after step 2
 
-Decisions that are the owner's, collected from the lanes and reviews:
+### Decided on 2026-12-11
 
-1. **C1 cannot lengthen an exposure at base ISO.** Today's calibration already takes the full
-   exposure, and the rule's candidates are capped at 1.02 times it. As built it only shortens the
-   shutter when the stand is measurably moving. Either let it expose for the body and leave the lights
-   to the highlight groups, or restate C1 as a stillness guard. Plan section 14.1.
-2. **The furnace.** It costs 5 to 10 % of the detail while it runs (0.935 ± 0.004 at 1 s at night,
-   about 0.90 at 3.2 s by day), as much in a short exposure, and the stand had not recovered 14 minutes
-   after it stopped. A heating hold is worth having; its settle wait should come from this evidence.
-3. **The exact assembly (P4)** is off. It cuts noise to 0.4 to 0.86 times and removes false colour
-   detail, but with restoration on the picture measures slightly softer, because the restoration gates
-   on one frame's modelled noise. It cannot be a default before that restoration item is done.
-4. **The default gate's scale (P4):** today's witness reads 1.28 to 1.32 times too high, by a factor
-   that depends on content, and refuses good groups for that alone. The default is unchanged.
-5. **D1 beyond holes:** besides filling the holes, the fix changes pixels on the rims of saturated glints
-   (175 on the product stack, 3,619 on the butterfly) by at most one eight-bit code, which is not
-   visible. (Corrected: "up to 83 codes" was on the 16-bit scale, 0.32 of an eight-bit code.) It is the
-   specified formula. Crops are in `accept.md`.
-6. **The ground key and dim violet glints (D1):** the remaining black pits inside a wing are the
-   ground key's own doing. A key by connection to the ground is a new item, not built.
-7. **The lamp check in every calibration (C5):** built, off by default; it adds twenty frames.
-8. **Plug holds made in the UI** can address any plug of that model on the network, for up to 24 h.
-9. **Error correction is off for a capture with no desktop open**, and the phone page does not say
-   so. Not fixed.
-10. **Five test processes** left by a review (`strehl-capture-headless.exe`, from
-    `C:\strehl-scratch\impl\wt\c8a\target`): see item 21.
-11. **The measured step and the longer exposure as defaults.** The rendered pair at equal capture time
-    (one subject): the 3.2 s arm carries 0.32 to 0.36 of the 1 s arm's noise power as shipped; its
-    detail is 0.89 to 0.91 as shipped and 1.01 to 1.04 with the restoration off on both arms, over
-    both pairs (1.02 to 1.03 on the primary pair); no
-    softness between the coarse planes (far over near at least 0.98). MEASURED (`pair.md`). Plan
-    section 10 still asks for P4's gate work and a rendered pair before C1's default; a second subject
-    is owed. Plan section 14.2.
-12. **The restoration was refused on every 3.2 s render of the pair** ("near clipping": too few planned
-    tiles clear of clipping), which is the whole of the shipped detail deficit. MEASURED on the pair.
-    That it is refused on full exposures in general is ARGUED.
-13. **A host that dies during a RAW download leaves the camera faulted**, and the new host cannot
-    recover it ("USB write failed: -7"). MEASURED once (`rig-session2.md`, d2). Proposal: at start, if
-    the camera does not answer and a managed plug is configured, cycle the plug's power. Generic and
-    optional; the owner's decision.
-14. **The desktop dying during "Measure this hold"** leaves the hold applied until its cap (90 minutes
-    by default) or the next capture that takes it over. ARGUED from the code (`reviews/final.md`).
+1. **The heater is held during every capture.** The owner's words, relayed by the root: "definitely hold
+   heater during every capture". Built as the standing hold above (`rig-day2.md`).
+2. **The owner prefers the render that uses all four shots** (relayed by the root; no record holds the
+   owner's words).
+3. **The code is on main and the build stays installed.** The root landed it (8eb96da28) and left the
+   build installed under the owner's standing permission, after the rig re-test passed.
 
-Open points that are not decisions:
+### Open
 
-15. The stillness probe's text never says when the engine refused a member, so its drift and worst-member
-    words can rest on a refused member (`reviews/final.md`, VERIFIED by reading).
-16. `demoted_noise::folded` is still a process-wide map keyed by frame index, behind a switch that is
-    off by default (`integration.md`).
-17. "Measure this hold": session 1 re-read with the final build gives a false "worse" on the control's
-    short arm, in the layout with the disturbed window (MEASURED, `rig-session2.md`).
-18. The unexplained shake at 01:09 to 01:13 on 2026-12-11 in session 1, with the furnace off
-    (MEASURED; cause UNVERIFIED, `rig-night.md`).
-19. The desktop's update stage grew by about 0.15 ms a frame, cause not found (MEASURED, `accept.md`):
+Each with its evidence label and source.
+
+1. **The default four-shot gate.** Windows-first offsets halve the noise power on 1 s stacks (0.48 to
+   0.54 of today's with the restoration off on both arms) and keep as much repeating detail. VERIFIED by
+   its review (`reviews/gate-windows.md`, question 1). Not a default until its review closes and a rule
+   51 timing is run. Today's witness reads 1.28 to 1.32 times too high and refuses good groups.
+2. **The longer exposure.** At equal capture time the 3.2 s arm has level detail only with the restoration
+   off on both arms (1.01 to 1.04 over both pairs). The restoration is refused on 3.2 s scarab stacks for
+   lack of unclipped evidence: mass 4.5 against a threshold of 12 (`restore-bright.md`, round 2, not
+   reviewed). The pair's "a third of the noise" was mostly the 1 s arm's groups folded as one shot: once
+   every group is assembled the 3.2 s arm carries 0.72 to 0.77 of the noise power, about the light's 0.7
+   (`pair.md`, "The exact assembly"; MEASURED). C1 as built cannot lengthen at base ISO (plan section
+   14.1). A second subject is owed.
+3. **The restoration's decision is fragile on the scarab.** Every 1 s render ran on exactly 8 tiles, the
+   minimum, and the evidence mass of those stacks is 11.1 to 11.4, just under the proposed 12
+   (`restore-bright.md`; MEASURED).
+4. **The step.** Step 20 keeps thin structures within 3.4 % at the worst phase; the 5 % line is crossed
+   between step 20 and step 40; the measured-step rule is about twice as careful as 5 % needs (DERIVED)
+   (`step-gap.md`; not independently reviewed).
+5. **The furnace.** In its first two minutes it costs 5 to 12 % of mid-band detail; in its steady phase a
+   1 s frame keeps only 0.12 to 0.18 of it. After it stops the detail is back within 5 % in 2 to 5 minutes
+   and within 2 % in 18 to 28 (two runs, one position; cause not established). A stack in its first two
+   and a half minutes kept 96 % of mid-band and 91 % of the finest detail (`rig-day2.md` part 3,
+   `hold-picture.md`; MEASURED). The hold's settle of 120 s covers the 5 % level only.
+6. **Error correction goes off when the desktop's checker is late on a loaded PC**: once, by 1 to 2 s
+   against the host's 15 s limit, with highlight groups queued ahead of a base group (`rig-day2.md`, step
+   8; the load as the cause UNVERIFIED). Error correction is also off for a capture with no desktop open.
+7. **Start with the desktop closed is refused only after the camera's warm-up** and the lamp, though the
+   host knows at Start that no desktop runs the hold (`rig-day2.md`; MEASURED; VERIFIED in code).
+8. **A PC crash during a capture leaves the heater at the hold's 15 °C** until Strehl is started again:
+   the thermostat offers no timed hold (`rig-day2.md`; ARGUED; the thermostat's service read MEASURED).
+9. **Matched fusion: not now.** The ideal estimator removes about a third of the finest band's error, not
+   half; the buildable arm (F-A) fails on the repaired harness; one more try later, depth-guided, after
+   F1 (`reviews/matched-fusion.md`, second pass; MEASURED on a plant).
+10. **The desktop's update stage grew by about 0.15 ms a frame**, cause not found (MEASURED, `accept.md`):
     rule 51 asks for the owner's acceptance or a profiler round.
-20. The rest of the on-rig acceptance (c2, c3, d3, d4, e, f, g, g2) and the install wait for the owner.
-21. Five leftover demo-host processes from the c8a review (IDs 82716, 82684, 76932, 69404, 31332) wait
-    for the owner's word; two use about two thirds of a processor each (MEASURED, `accept.md`).
-22. X1's stated limits (`reviews/x1.md`, ARGUED): the heartbeat counts only CPU work, so a healthy
-    render slowed by a slow disk can be wrongly called stalled; and it cannot see a hang that keeps
-    spinning.
+11. **The exact assembly (P4)** is off: it cuts noise but measures softer after the restoration, which
+    gates on one frame's modelled noise.
+12. **C1** cannot lengthen an exposure at base ISO (plan section 14.1).
+13. **D1 beyond holes:** pixels on glint rims change by at most one eight-bit code, not visible
+    (`accept.md`).
+14. **The ground key and dim violet glints (D1):** a key by connection to the ground is a new item.
+15. **The lamp check in every calibration (C5):** built, off by default; it adds twenty frames.
+16. **Plug holds made in the UI** can address any plug of that model on the network, for up to 24 h.
+17. **The captures kept on C:** about 221 GB (top section), to keep or delete.
+18. **Five leftover demo-host processes** from the c8a review (IDs 82716, 82684, 76932, 69404, 31332) wait
+    for the owner's word; two used about two thirds of a processor each on day 1 (`accept.md`).
 
-Earlier open points: an extension tube fools a probe record's "same conditions" test; a host restart
-loses error correction, managed power, the plan step and the subject; capture is about 40 % slower per
-plane when the PC is fully loaded (one observation); what is proven only on Windows, only against the
-demo host or only on kept frames is listed in `integration.md`; the owner's `capture-lens-memory.json`
-had its lamp times rewritten by test instances at 16:38 and 18:04 on 2026-12-10 and corrected by the
-root at 18:33.
+Smaller open points: the stillness probe's text never says when the engine refused a member
+(`reviews/final.md`); `demoted_noise::folded` is still a process-wide map, behind a default-off switch;
+"Measure this hold" gives a false "worse" on the control's short arm in session 1's re-read
+(`rig-session2.md`); the unexplained shake at 01:09 to 01:13 on 2026-12-11 (`rig-night.md`); X1's stated
+limits (the heartbeat counts only CPU work, so a healthy render slowed by a slow disk can be wrongly
+called stalled, and it cannot see a hang that keeps spinning; `reviews/x1.md`); on a hold takeover the
+first desktop's restore token is never run (`reviews/hold-state.md`; the owner's script releases to Heat
+21 °C whatever the token, ARGUED from `rig-day2.md`); an extension tube fools a probe record's "same
+conditions" test; capture is about 40 % slower per plane when the PC is fully loaded (one observation);
+the owner's `capture-lens-memory.json` had its lamp times rewritten by test instances on 2026-12-10 and
+corrected by the root.
+
+Closed on day 2, from the day-1 list: the rest of the on-rig acceptance (run, with d2 and d3 fixed and
+re-tested); the host that left a faulted camera on (`camera-safe`); the desktop dying with a hold applied
+(its watchdog releases in 7 to 12 s, MEASURED three times, and a lost hold can be released or dismissed);
+managed power lost at a host restart (now kept; whether error correction, the plan step and the subject
+survive was not re-checked); "the install waits for the owner" (installed). The furnace and the rendered
+pair are carried forward in items 2 and 5.
 
 ## The contract for every lane
 
