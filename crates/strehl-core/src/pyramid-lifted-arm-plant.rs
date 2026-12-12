@@ -473,14 +473,46 @@ fn plant_fold() {
             gain: true,
         })
     };
-    let arms: [Arm<'_>; 6] = [
+    // `-v`: the true plane variances; `-z`: the true depth (gate, check and gain off: the analytic
+    // source with the true transfer's centre). Selected by `PLANT2_ARMS` (default: the first six).
+    let truth_arm = fa(&|c| {
+        c.gate = false;
+        c.check = false;
+        c.gain = false;
+    });
+    let truth_all = fa(&|c| {
+        c.gate = false;
+        c.check = false;
+        c.gain = false;
+        c.all_slots = true;
+    });
+    let all_arms: [Arm<'_>; 11] = [
+        ("fa-zall", None, truth_all),
+        (
+            "fa-all",
+            None,
+            fa(&|c| {
+                c.gate = false;
+                c.all_slots = true;
+            }),
+        ),
         ("a0", None, None),
         ("mean", a8(0.05), None),
         ("a8", a8(1.0), None),
         ("fa", None, fa(&|_| {})),
         ("fa-gateoff", None, fa(&|c| c.gate = false)),
         ("fa-nocheck", None, fa(&|c| c.check = false)),
+        ("fa-v", None, fa(&|_| {})),
+        ("fa-z", None, truth_arm),
+        ("fa-vz", None, truth_arm),
     ];
+    let wanted = std::env::var("PLANT2_ARMS")
+        .unwrap_or_else(|_| "a0,mean,a8,fa,fa-gateoff,fa-nocheck".to_string());
+    let arms: Vec<Arm<'_>> = all_arms
+        .iter()
+        .copied()
+        .filter(|a| wanted.split(',').any(|w| w == a.0))
+        .collect();
     let n = 512usize;
     let (w, h) = (n / 2, n / 2);
     for v in variants.split(',') {
@@ -507,6 +539,22 @@ fn plant_fold() {
                 .map(|b| f32::from_le_bytes(*b))
                 .collect();
             let count = all.len() / (n * n);
+            let read_list = |name: String| -> Vec<f32> {
+                std::fs::read_to_string(vd.join(name))
+                    .map(|t| t.lines().map(|l| l.trim().parse().unwrap()).collect())
+                    .unwrap_or_else(|_| vec![1.0; count])
+            };
+            let ks = read_list(format!("ks-s{r}.txt"));
+            let mix = read_list(format!("mix-s{r}.txt"));
+            let depth_map: Vec<f32> = std::fs::read(vd.join("depth.f32"))
+                .map(|b| {
+                    b.as_chunks::<4>()
+                        .0
+                        .iter()
+                        .map(|c| f32::from_le_bytes(*c))
+                        .collect()
+                })
+                .unwrap_or_default();
             let frames: Vec<Vec<Vec<f32>>> = (0..count)
                 .map(|j| {
                     let img = &all[j * n * n..(j + 1) * n * n];
@@ -528,7 +576,29 @@ fn plant_fold() {
                 let sizes = m.sizes().to_vec();
                 let var = vec![var_luma; sizes[0].pixels()];
                 let mut fws = FrameWorkspace::new(&sizes, 12);
-                for f in &frames {
+                let (tv, tz) = (
+                    name.ends_with('v') && name.contains("-v"),
+                    name.ends_with('z') || name.ends_with("zall"),
+                );
+                if tz {
+                    assert_eq!(depth_map.len(), n * n, "{v}: no depth.f32");
+                    m.matched.as_mut().unwrap().set_truth_depth(Some(
+                        super::matched_fine::TruthDepth {
+                            map: depth_map.clone(),
+                            n,
+                            focus: 0.0,
+                            // The lifted levels' coherent widths: the plant's law at 0.31 and 0.41 cycles/px.
+                            widths: vec![2.28, 2.38, 2.6],
+                        },
+                    ));
+                }
+                for (j, f) in frames.iter().enumerate() {
+                    if let Some(mf) = m.matched.as_mut() {
+                        if tv || name == "fa-vz" {
+                            mf.set_truth_variance(mix[j]);
+                        }
+                        mf.set_truth_focus(ks[j]);
+                    }
                     let refs: Vec<&[f32]> = f.iter().map(|v| v.as_slice()).collect();
                     let luma: Vec<f32> =
                         f[1].iter().zip(&f[2]).map(|(a, b)| 0.5 * (a + b)).collect();

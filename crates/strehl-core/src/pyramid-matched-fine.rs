@@ -207,6 +207,9 @@ pub struct MatchedFine {
     pub check: bool,
     /// 2: a box of radius 4 (81 samples), 1: radius 2 (25), 0: the 5-tap binomial (the control).
     pub pool: usize,
+    /// `STREHL_FUSION_BANDS=all`: every slot of the fine levels, `LL` included (fold.md's A9 scope),
+    /// not only the lifted ones.
+    pub all_slots: bool,
     /// A frame's weight is zero unless its pooled energy exceeds `admit` times the noise expectation.
     pub admit: f32,
 }
@@ -221,6 +224,7 @@ impl Default for MatchedFine {
             gate_p: (30.0, 120.0),
             check: true,
             pool: 2,
+            all_slots: false,
             admit: 1.5,
         }
     }
@@ -295,6 +299,7 @@ pub(super) fn matched_fine_from(
     };
     match var(BANDS_ENV).as_deref().map(str::trim) {
         None | Some("" | "fine") => {}
+        Some("all") => c.all_slots = true,
         Some(o) => return Err(format!("{BANDS_ENV}={o:?}: only fine (stage 1) is built")),
     }
     Ok(Some(c))
@@ -329,9 +334,67 @@ pub(super) struct MatchedSums {
     eu: Vec<(f64, u64)>,
     w: Vec<f32>,
     scratch: Vec<f32>,
+    /// Planted-truth hooks (the plant only; `None` and 1 in the engine): this frame's variance scale against
+    /// the nominal noise, and the true depth.
+    truth_v: f32,
+    truth_depth: Option<TruthDepth>,
+    /// `STREHL_FUSION_EU_DUMP` (diagnostic): this merge's number and its frames so far.
+    id: usize,
+    frames: usize,
+}
+
+/// The true depth of a planted stack: plane index at every photosite of an `n x n` grid, the frame's own
+/// focus position, and the coherent width (planes) of each lifted level.
+#[derive(Debug, Clone)]
+pub(super) struct TruthDepth {
+    pub map: Vec<f32>,
+    pub n: usize,
+    pub focus: f32,
+    pub widths: Vec<f32>,
+}
+
+/// `STREHL_FUSION_EU_DUMP=<file>`: per merge, frame and level, the distribution of the pooled energy over
+/// its noise unit (`e / u`): mean, 10th, 50th and 90th percentiles over every 7th coefficient, and the median
+/// over the darkest tenth (by the modelled variance). Diagnostic only; nothing here reaches a pixel.
+pub const EU_DUMP_ENV: &str = "STREHL_FUSION_EU_DUMP";
+
+fn eu_dump() -> Option<&'static std::sync::Mutex<std::fs::File>> {
+    static FILE: std::sync::OnceLock<Option<std::sync::Mutex<std::fs::File>>> =
+        std::sync::OnceLock::new();
+    FILE.get_or_init(|| {
+        std::env::var(EU_DUMP_ENV).ok().map(|p| {
+            std::sync::Mutex::new(
+                std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&p)
+                    .unwrap_or_else(|e| panic!("{EU_DUMP_ENV}: {p}: {e}")),
+            )
+        })
+    })
+    .as_ref()
 }
 
 impl MatchedSums {
+    /// The plant's hooks: this frame's variance scale (1 for the nominal noise).
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn set_truth_variance(&mut self, v: f32) {
+        self.truth_v = v;
+    }
+
+    /// The plant's hooks: the true depth, and the next frame's focus position.
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn set_truth_depth(&mut self, d: Option<TruthDepth>) {
+        self.truth_depth = d;
+    }
+
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn set_truth_focus(&mut self, k: f32) {
+        if let Some(d) = self.truth_depth.as_mut() {
+            d.focus = k;
+        }
+    }
+
     pub fn new(cfg: MatchedFine, sizes: &[LevelSize]) -> Self {
         let levels = cfg.levels.min(sizes.len().saturating_sub(1));
         let cfg = MatchedFine { levels, ..cfg };
@@ -340,7 +403,7 @@ impl MatchedSums {
         Self {
             cfg,
             num: (0..levels)
-                .flat_map(|k| (0..LIFTED_SLOTS.len()).map(move |_| k))
+                .flat_map(|k| (0..Self::slot_list(cfg.all_slots).len()).map(move |_| k))
                 .map(per)
                 .collect(),
             s2: (0..levels).map(per).collect(),
@@ -351,7 +414,26 @@ impl MatchedSums {
             eu: vec![(0.0, 0); levels],
             w: vec![0.0; n0],
             scratch: vec![0.0; n0 + sizes[0].width],
+            truth_v: 1.0,
+            truth_depth: None,
+            id: {
+                static NEXT: std::sync::atomic::AtomicUsize =
+                    std::sync::atomic::AtomicUsize::new(0);
+                NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            },
+            frames: 0,
         }
+    }
+
+    /// The slots this arm folds: the nine lifted ones, or all twelve.
+    pub fn slot_list(all: bool) -> &'static [usize] {
+        const ALL: [usize; 12] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        if all { &ALL } else { &LIFTED_SLOTS }
+    }
+
+    /// Whether the arm folds slot `c`.
+    pub fn folds_slot(&self, c: usize) -> bool {
+        Self::slot_list(self.cfg.all_slots).contains(&c)
     }
 
     pub fn acts_on(&self, k: usize) -> bool {
@@ -377,50 +459,108 @@ impl MatchedSums {
         let beta = self.band[k];
         let q = self.cfg.q;
         let admit = self.cfg.admit;
+        let vs = self.truth_v;
         let eu: f64 = self.e[..px]
             .par_iter()
             .zip(vv[..px].par_iter())
-            .map(|(&e, &v)| f64::from(e / (2.0 * beta * v.max(0.0)).max(unit_min)))
+            .map(|(&e, &v)| f64::from(e / (2.0 * beta * v.max(0.0) * vs).max(unit_min)))
             .sum();
         self.eu[k].0 += eu;
         self.eu[k].1 += px as u64;
+        if k == 0 {
+            self.frames += 1;
+        }
+        if let Some(f) = eu_dump() {
+            let mut sample: Vec<(f32, f32)> = (0..px)
+                .step_by(7)
+                .map(|i| {
+                    (
+                        self.e[i] / (2.0 * beta * vv[i].max(0.0) * vs).max(unit_min),
+                        vv[i],
+                    )
+                })
+                .collect();
+            let n = sample.len();
+            let mut r: Vec<f32> = sample.iter().map(|x| x.0).collect();
+            r.sort_by(f32::total_cmp);
+            let pct = |q: f64| r[((n as f64 - 1.0) * q) as usize];
+            sample.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let mut dark: Vec<f32> = sample[..(n / 10).max(1)].iter().map(|x| x.0).collect();
+            dark.sort_by(f32::total_cmp);
+            use std::io::Write as _;
+            let _ = writeln!(
+                f.lock().unwrap(),
+                "merge {} frame {} level {} mean {:.4} p10 {:.4} p50 {:.4} p90 {:.4} dark_p50 {:.4}",
+                self.id,
+                self.frames - 1,
+                k,
+                eu / px as f64,
+                pct(0.1),
+                pct(0.5),
+                pct(0.9),
+                dark[dark.len() / 2]
+            );
+        }
+        let w_level = sz.width;
+        let shift = k;
+        let depth = self.truth_depth.clone();
         let e = &self.e[..px];
+        // `w` is the weight in the sums of squares; the numerator's weight is `w / sqrt(v)` (energy) or
+        // `t / v` (true depth): the best linear estimate with planes of unequal noise (fold.md F2 item 2).
         self.w[..px]
             .par_iter_mut()
+            .enumerate()
             .zip(e.par_iter())
             .zip(vv[..px].par_iter())
-            .for_each(|((w, &e), &v)| {
-                let u = (2.0 * beta * v.max(0.0)).max(unit_min);
-                *w = if e > admit * u {
-                    ((e - u) / u).powf(q)
+            .for_each(|(((i, w), &e), &v)| {
+                if let Some(d) = &depth {
+                    let (x, y) = (i % w_level, i / w_level);
+                    let (px_, py_) = ((2 * x) << shift, (2 * y) << shift);
+                    let z = d.map[py_.min(d.n - 1) * d.n + px_.min(d.n - 1)];
+                    let s = d.widths[k];
+                    let dz = d.focus - z;
+                    *w = (-dz * dz / (2.0 * s * s)).exp();
                 } else {
-                    0.0
-                };
+                    let u = (2.0 * beta * v.max(0.0) * vs).max(unit_min);
+                    *w = if e > admit * u {
+                        ((e - u) / u).powf(q)
+                    } else {
+                        0.0
+                    };
+                }
             });
         let w = &self.w[..px];
+        let known = depth.is_some();
+        // Energy weights: w = sqrt(P) h / sqrt(v); depth weights: w = t.
+        let (sq, nw) = if known {
+            (1.0 / vs, 1.0 / vs)
+        } else {
+            (1.0, 1.0 / vs.sqrt())
+        };
         self.s2[k]
             .par_iter_mut()
             .zip(w)
-            .for_each(|(s, w)| *s += w * w);
+            .for_each(|(s, w)| *s += (w * w) * sq);
         self.wmax[k]
             .par_iter_mut()
             .zip(w)
-            .for_each(|(m, w)| *m = m.max(*w));
+            .for_each(|(m, w)| *m = m.max(*w * vs.sqrt()));
         self.s4[k]
             .par_iter_mut()
             .zip(w)
             .for_each(|(s, w)| *s += (w * w) * (w * w));
-        let first = k * LIFTED_SLOTS.len();
-        self.num[first..first + LIFTED_SLOTS.len()]
+        let slots = Self::slot_list(self.cfg.all_slots);
+        let first = k * slots.len();
+        self.num[first..first + slots.len()]
             .par_iter_mut()
-            .zip(LIFTED_SLOTS.par_iter())
+            .zip(slots.par_iter())
             .for_each(|(num, &slot)| {
                 let lv = pyramids[slot].level(k);
                 num[..px]
                     .par_iter_mut()
                     .zip(w.par_iter())
                     .zip(lv.par_iter())
-                    .for_each(|((n, w), l)| *n += w * l);
+                    .for_each(|((n, w), l)| *n += (w * nw) * l);
             });
     }
 
@@ -493,21 +633,26 @@ impl MatchedSums {
     /// Replace level `k` of lifted slot `slot` (`out`: the election's resolved coefficients) by
     /// `m g M + (1 - m) out`.
     pub fn resolve(&self, k: usize, slot: usize, out: &mut [f32]) -> Resolved {
-        let j = LIFTED_SLOTS
+        let j = Self::slot_list(self.cfg.all_slots)
             .iter()
             .position(|&s| s == slot)
             .expect("a lifted slot");
-        let (num, s2) = (&self.num[k * LIFTED_SLOTS.len() + j], &self.s2[k]);
+        let (num, s2) = (
+            &self.num[k * Self::slot_list(self.cfg.all_slots).len() + j],
+            &self.s2[k],
+        );
         let median_neff = self.median_neff(k);
         let share = self.share(k, median_neff);
         let est: Vec<f32> = (0..out.len())
             .into_par_iter()
             .map(|i| {
                 let p = share[i].1;
-                if s2[i] > 0.0 {
-                    p.sqrt() * num[i] / s2[i]
-                } else {
+                if s2[i] <= 0.0 {
                     0.0
+                } else if self.truth_depth.is_some() {
+                    num[i] / s2[i]
+                } else {
+                    p.sqrt() * num[i] / s2[i]
                 }
             })
             .collect();

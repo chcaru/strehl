@@ -5082,7 +5082,7 @@ impl BandMerge {
                     // F-A: the lifted slots' fine levels from the matched sums, under the gate.
                     if let Some(mf) = self.matched.as_ref()
                         && mf.acts_on(k)
-                        && lifted_arm::LiftedArm::index(c).is_some()
+                        && mf.folds_slot(c)
                     {
                         let r = mf.resolve(k, c, out);
                         eprintln!(

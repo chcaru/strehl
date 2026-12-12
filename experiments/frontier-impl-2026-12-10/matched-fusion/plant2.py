@@ -169,6 +169,8 @@ VARIANTS = {
     'dim-flat': (3.16, 'flat', True, None, 1.0, 1),
     'mixed-flat': (1.0, 'flat', True, 'mix', 1.0, 1),
     'ideal-flat': (1.0, 'flat', False, None, 1.0, 1),
+    # almost no noise, no realism: the bias of an arm alone
+    'clean-flat': (0.01, 'flat', False, None, 1.0, 1),
     'dense-flat': (1.0, 'flat', True, None, 0.25, 4),
     # no scene: the noise unit's control (the fold's mean e / u must read about 1 at every level)
     'noise-flat': (1.0, 'flat', True, None, 1.0, 1),
@@ -195,10 +197,13 @@ def gen(d, name):
     out.mkdir(parents=True, exist_ok=True)
     truth = (MEAN + np.fft.ifft2(Fs).real).astype(np.float32)
     truth.tofile(out / 'truth.f32')
+    (np.full((N, N), D_FLAT) if np.isscalar(depth) else depth).astype(np.float32).tofile(out / 'depth.f32')
     for r in range(subs):
         sel = [j for j in range(total) if j % subs == r]
         stack = np.stack([planes[j] for j in sel])
         stack.tofile(out / ('planes-s%d.f32' % r))
+        (out / ('ks-s%d.txt' % r)).write_text(''.join('%r\n' % ks[j] for j in sel))
+        (out / ('mix-s%d.txt' % r)).write_text(''.join('%r\n' % (1.0 if mixv is None else float(mixv[j])) for j in sel))
     meta = {'name': name, 'g': g, 'fc': fc, 'sigma': float(sigma), 'var_luma': float(sigma ** 2 / 2), 'ks': ks,
             'subs': subs, 'depth': dep, 'real': real, 'mix': None if mixv is None else mixv.tolist(), 'n': N}
     (out / 'meta.json').write_text(json.dumps(meta))

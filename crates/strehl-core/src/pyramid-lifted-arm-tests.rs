@@ -247,13 +247,23 @@ fn the_matched_switches_read_their_values_and_refuse_others() {
     ]))
     .unwrap()
     .unwrap();
-    assert!(!c.gate && c.gate_p == (10.0, 40.0) && c.pool == 0);
+    assert!(!c.gate && c.gate_p == (10.0, 40.0) && c.pool == 0 && !c.all_slots);
+    let all = matched_fine_from(&env(&[
+        ("STREHL_FUSION", "matched"),
+        ("STREHL_FUSION_BANDS", "all"),
+    ]))
+    .unwrap()
+    .unwrap();
+    assert!(all.all_slots);
     for bad in [
         &[
             ("STREHL_FUSION", "matched"),
             ("STREHL_FUSION_GATE_P", "40,10"),
         ][..],
-        &[("STREHL_FUSION", "matched"), ("STREHL_FUSION_BANDS", "all")][..],
+        &[
+            ("STREHL_FUSION", "matched"),
+            ("STREHL_FUSION_BANDS", "fine+dark"),
+        ][..],
         &[("STREHL_FUSION", "matched"), ("STREHL_FUSION_POOL", "3")][..],
     ] {
         let owned: Vec<(String, String)> = bad
