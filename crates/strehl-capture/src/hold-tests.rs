@@ -4050,3 +4050,82 @@ fn release_standing_while_holds_are_applied_is_refused() {
     holds.release_standing().unwrap();
     wait_for("released", || rig.read("heating") == "released");
 }
+
+/// Tenth reading (MEASURED in the rule's window cases): a desktop whose hold
+/// went on over an older desktop's lost hold (listed `unknown` before it)
+/// refused its own release, "another desktop holds it now", so neither came
+/// off. Only a hold listed after this desktop's own counts as on over it.
+#[test]
+fn a_hold_over_an_older_lost_one_is_released() {
+    use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop"})]);
+    let holds = Holds::start(rig.config());
+    let desk = rig.dir.path().join("desktop");
+    std::fs::create_dir_all(&desk).unwrap();
+    let st = desk.join("fan");
+    let fx = fixture();
+    let arg = |what: &str| vec![fx.clone(), what.into(), st.to_string_lossy().into()];
+    let file = DesktopFile {
+        watchdog: Some(WatchdogMode::Timer),
+        holds: vec![DesktopCommand {
+            name: "Fan".into(),
+            hold: arg("hold"),
+            release: arg("release"),
+            check: vec![],
+            timeout_s: 10,
+        }],
+    };
+    std::fs::write(desk.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+    let mut ac = AgentConfig::in_folder(&desk);
+    ac.heartbeat = Duration::from_millis(100);
+    let agent = Arc::new(Agent::start(ac, desktop_poster(&holds)));
+    let stop = Arc::new(AtomicBool::new(false));
+    let feeder = {
+        let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+        thread::spawn(move || {
+            while !stop.load(Ordering::Relaxed) {
+                let mut state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                // An older desktop's lost hold, listed first.
+                let mut active =
+                    vec![json!({"name":"Fan","desktop":"older-desktop","state":"unknown"})];
+                active.extend(
+                    state["holds"]["active"]
+                        .as_array()
+                        .cloned()
+                        .unwrap_or_default(),
+                );
+                state["holds"]["active"] = json!(active);
+                a.observe(&state, "", "");
+                thread::sleep(Duration::from_millis(30));
+            }
+        })
+    };
+    wait_for("the desktop", || holds.desktop_connected("Fan"));
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "held");
+    thread::sleep(Duration::from_millis(500));
+    holds.end(&mut log).unwrap();
+    assert_eq!(std::fs::read_to_string(&st).unwrap(), "released");
+    assert!(
+        holds.public()["alerts"].as_array().unwrap().is_empty(),
+        "{}",
+        holds.public()["alerts"]
+    );
+    stop.store(true, Ordering::Relaxed);
+    feeder.join().unwrap();
+}
