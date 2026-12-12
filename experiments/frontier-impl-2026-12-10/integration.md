@@ -996,3 +996,41 @@ applied, settled and released. The build stays installed.
 9b60eddc4..HEAD -- crates tools scripts` is empty: the installed build's code is this head's code; `origin/main`
 (3436cc2e6) is an ancestor of the head; every merged Markdown file (14) ends with exactly one newline; 451 files
 came in after 9b60eddc4, 14.5 MB in all, one over 1 MB (`hold-picture/crops/overview.png`, 1.18 MB).
+
+## Day 2, evening: the candidate for the next install (2026-12-11)
+
+Not for main until the rig has checked it. Merged on 8eb96da28: `origin/main` b488b85cd (48fe6bc65, records only),
+`impl/hold-state` e775511f2 (02dbb41ad: the lane's tail after faa993d55, a woken desktop no longer undoes a
+takeover, also across a host restart; "release run", not "released", without a check; holds come off in reverse
+order, or the owner is told), `impl/review-day2` 5e3abb4fe (54c350457, the sixth reading), `impl/capture-fixes`
+58de44949 (1c2ec60e9: error correction stopped only by a checker silent for 60 s; base groups checked first;
+`Holds::admit_start` at Start, retake, pass and schedule) and `impl/review-capture` 9cbc5cd98 (5b61589a1).
+
+**No textual conflict.** Both lanes edit `hold.rs` and `hold-tests.rs`, in different hunks. Where they meet
+(DERIVED, read on the merged file): `admit_start` refuses a hold when any alert names it, which is the same
+test `begin` applies through `Inner::release_pending`, so hold-state's new alerts (state unknown after a
+restart, "may not be as it was" for a hold stacked over an unsettled one) refuse the same start in both places,
+with the same words. `admit_start` skips a hold standing and held, which is the same predicate as `begin`'s
+`adopt`, so a lost standing hold still held is taken over in both. An unsettled hold (hold-state's new
+record) refuses nothing in `begin` (a later hold goes on and is marked stacked), so `admit_start` needs no
+change. In `end`, capture-fixes' reset of the kept ticks and hold-state's release order sit in separate
+statements. Nothing was edited.
+
+**Tests: the union is present.** Names after `#[test]` (`testnames.py`): strehl-capture 227 (base b488b85cd 207;
+hold-state adds 6 and lacks camera-safe's `the_by_hand_line_follows_the_plug`, which it was not based on;
+capture-fixes adds 14), strehl-ui 1885, strehl-cli 809, none missing from the union.
+
+Outside `strehl-capture`, `strehl-ui`, scripts and docs only `strehl-cli/src/follow-cmd.rs` changed (the
+checker's order, with its tests), so one render on the GPU fold. MEASURED at 5b61589a1:
+
+| Check | Result |
+| --- | --- |
+| host tests, default / `--no-default-features` | **234 / 234** passed (alone: hold-state 219, capture-fixes 228; union 214 + 6 + 14) |
+| desktop tests | **1820** passed (alone 1818 and 1819 on 1817) |
+| CLI `follow_cmd::order_tests` | 2 passed |
+| clippy host (both) and desktop; fmt both | clean |
+| the Pi configuration; the Linux cross-build | exit 0, no warning each |
+| Pi binaries (`target/wsl-cross/aarch64-unknown-linux-gnu/release/`) | `strehl-capture-headless` `543d1130...`, `strehl-sony-ptp` `fa00af42...` (unchanged) |
+| render, product stack, GPU fold, release `strehl-r9.exe` `1eb0df69...` | master `8a3fde3a...`, capture listing unchanged |
+
+The build output stays in this worktree's `target` for the rig lane.
