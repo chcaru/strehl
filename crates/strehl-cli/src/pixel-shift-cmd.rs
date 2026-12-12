@@ -1019,6 +1019,40 @@ fn measurement_from_json(v: &Value) -> Option<GroupMeasurement> {
     })
 }
 
+/// The journal's windows records in `path` of this code's versions (a torn
+/// or foreign line is skipped), by key and identity.
+fn load_windows(path: &Path) -> HashMap<(JournalKey, String), offsets::WindowRemeasure> {
+    let mut windows = HashMap::new();
+    if let Ok(text) = std::fs::read_to_string(path) {
+        for line in text.lines() {
+            let Ok(r) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+                || r["wv"].as_u64() != Some(u64::from(WINDOWS_JOURNAL_VERSION))
+            {
+                continue;
+            }
+            let (Some(shas), Some(noise), Some(id), Some(w)) = (
+                r["sha256"].as_array().and_then(|a| {
+                    a.iter()
+                        .map(|s| s.as_str().map(str::to_string))
+                        .collect::<Option<Vec<String>>>()?
+                        .try_into()
+                        .ok()
+                }),
+                r["noise"].as_str(),
+                r["id"].as_str(),
+                offsets::remeasure_from_json(&r["w"]),
+            ) else {
+                continue;
+            };
+            windows.insert(((shas, noise.to_string()), id.to_string()), w);
+        }
+    }
+    windows
+}
+
 impl GroupJournal {
     /// The journal of the capture folder `dir`, with its readable records
     /// of this code version (a torn or foreign line is skipped), or `None`
@@ -1093,34 +1127,7 @@ impl GroupJournal {
             }
         }
         let windows_path = path.with_extension("windows.jsonl");
-        let mut windows = HashMap::new();
-        if let Ok(text) = std::fs::read_to_string(&windows_path) {
-            for line in text.lines() {
-                let Ok(r) = serde_json::from_str::<Value>(line) else {
-                    continue;
-                };
-                if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
-                    || r["wv"].as_u64() != Some(u64::from(WINDOWS_JOURNAL_VERSION))
-                {
-                    continue;
-                }
-                let (Some(shas), Some(noise), Some(id), Some(w)) = (
-                    r["sha256"].as_array().and_then(|a| {
-                        a.iter()
-                            .map(|s| s.as_str().map(str::to_string))
-                            .collect::<Option<Vec<String>>>()?
-                            .try_into()
-                            .ok()
-                    }),
-                    r["noise"].as_str(),
-                    r["id"].as_str(),
-                    offsets::remeasure_from_json(&r["w"]),
-                ) else {
-                    continue;
-                };
-                windows.insert(((shas, noise.to_string()), id.to_string()), w);
-            }
-        }
+        let windows = load_windows(&windows_path);
         Ok(Some(Self {
             path,
             records: std::sync::Mutex::new(records),
@@ -1701,7 +1708,30 @@ pub const GROUP_CHECK_VERSION: u32 = 4;
 
 /// The version of the journal's windows records (lane gate-windows): bump
 /// when `offsets::measure_windows` or what it keeps changes.
-pub const WINDOWS_JOURNAL_VERSION: u32 = 1;
+pub const WINDOWS_JOURNAL_VERSION: u32 = 2;
+
+/// Lane gate-windows, rule 51: the SHA-256 of the running binary, once per
+/// process. The windows-first caches (the journal's windows records, the
+/// kept member-1 plan and the kept refinement) are keyed on it, so a new
+/// build measures afresh: a cache must never hand a later build what an
+/// earlier build measured. `None` (nothing kept or read) when the binary
+/// cannot be read.
+pub(crate) fn build_identity() -> Option<&'static str> {
+    use sha2::Digest;
+    static ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+    ID.get_or_init(|| {
+        let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
+        Some(hex(&sha2::Sha256::digest(&exe)))
+    })
+    .as_deref()
+}
+
+/// The windows record's identity beside its journal key: the estimator's
+/// settings, the residual mode and the build ([`build_identity`]). A record
+/// of another identity is not read.
+pub(crate) fn windows_record_id(settings: &str, residual: ResidualMode, build: &str) -> String {
+    format!("{settings} {residual:?} build {build}")
+}
 
 /// Run `f` on a rayon pool of one thread kept by the calling thread, so its
 /// parallel loops run in turn there rather than on the shared pool.
@@ -3372,9 +3402,20 @@ impl StackGroups {
         let residual = self.residual;
         // The journal's record of these files, model, settings and mode:
         // what measuring would make, bit for bit.
-        let id = format!("{:?} {residual:?}", offsets::window_settings(noise));
-        let journal = self.journal.as_ref().zip(journal_key);
-        let kept = journal.and_then(|(j, k)| j.get_windows(k, &id));
+        let id = build_identity().map(|b| {
+            windows_record_id(
+                &format!("{:?}", offsets::window_settings(noise)),
+                residual,
+                b,
+            )
+        });
+        let journal = self
+            .journal
+            .as_ref()
+            .zip(journal_key)
+            .zip(id.as_deref())
+            .map(|((j, k), id)| (j, k, id));
+        let kept = journal.and_then(|(j, k, id)| j.get_windows(k, id));
         let w = match kept {
             Some(w) => w,
             None => {
@@ -3383,8 +3424,8 @@ impl StackGroups {
                     crate::merge_cmd::fold_trace::Step::GroupCheck,
                     || if serial { on_one_thread(run) } else { run() },
                 );
-                if let Some((j, k)) = journal {
-                    j.append_windows(k.clone(), &id, index, &w);
+                if let Some((j, k, id)) = journal {
+                    j.append_windows(k.clone(), id, index, &w);
                 }
                 w
             }
@@ -3528,6 +3569,88 @@ impl StackGroups {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// Lane gate-windows, rule 51: a journaled windows record is read back
+    /// only under its own key and identity. A changed RAW member (its
+    /// archive SHA-256), another noise model, another residual mode, other
+    /// estimator settings or another build each find nothing, so the group
+    /// is measured again; the record itself survives a new process (read
+    /// back from the file).
+    #[test]
+    fn a_windows_record_is_read_only_under_its_own_key_and_identity() {
+        let dir = std::env::temp_dir().join(format!(
+            "gw-windows-journal-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let member = windows_test_member();
+        let w = offsets::WindowRemeasure {
+            placement: strehl_core::pixel_shift_windows::Placement {
+                members: [member, member, member],
+                windows: vec![[10, 20]],
+                level_dn: 300.0,
+                fits: Vec::new(),
+            },
+            witness_reason: String::new(),
+            used: false,
+            replacement: None,
+        };
+        let journal = GroupJournal {
+            path: dir.join("j.jsonl"),
+            records: Default::default(),
+            fields_path: dir.join("j.fields.jsonl"),
+            fields: Default::default(),
+            windows_path: dir.join("j.windows.jsonl"),
+            windows: Default::default(),
+            written: Default::default(),
+            used: Default::default(),
+        };
+        let shas = || ["a".to_string(), "b".into(), "c".into(), "d".into()];
+        let key: JournalKey = (shas(), "noise-1".into());
+        let id = windows_record_id("settings-1", ResidualMode::Compensate, "build-1");
+        journal.append_windows(key.clone(), &id, 3, &w);
+        assert!(journal.get_windows(&key, &id).is_some());
+        // Read back from the file, as a later process does.
+        let loaded = load_windows(&journal.windows_path);
+        assert!(loaded.contains_key(&(key.clone(), id.clone())));
+        // Each input change misses.
+        let mut changed = shas();
+        changed[2] = "c-retaken".into();
+        assert!(
+            journal
+                .get_windows(&(changed, "noise-1".into()), &id)
+                .is_none()
+        );
+        assert!(
+            journal
+                .get_windows(&(shas(), "noise-2".into()), &id)
+                .is_none()
+        );
+        for other in [
+            windows_record_id("settings-1", ResidualMode::Negate, "build-1"),
+            windows_record_id("settings-2", ResidualMode::Compensate, "build-1"),
+            windows_record_id("settings-1", ResidualMode::Compensate, "build-2"),
+        ] {
+            assert!(journal.get_windows(&key, &other).is_none(), "{other}");
+            assert!(!loaded.contains_key(&(key.clone(), other)));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn windows_test_member() -> strehl_core::pixel_shift_windows::MemberPosition {
+        strehl_core::pixel_shift_windows::MemberPosition {
+            position: [0.5, -1.0],
+            spread: [0.01, 0.02],
+            binned: [0.5, -1.0],
+            gain: 1.0,
+            accepted: true,
+            reason: None,
+            sigma: [0.002, 0.002],
+            windows_used: 10,
+        }
+    }
 
     /// Lane p4c: each pass says each group's demotion and rebuild once, even
     /// when an earlier pass of the process (the lateral-colour preview) said

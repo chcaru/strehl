@@ -447,13 +447,43 @@ pub(super) fn refinement_key(
     if OffsetsMode::from_env().ok()? != OffsetsMode::WindowsFirst {
         return None;
     }
+    let build = crate::pixel_shift_cmd::build_identity()?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let env: Vec<(String, String)> = std::env::vars().collect();
+    let raws: Vec<String> = raws
+        .iter()
+        .map(|p| strehl_raw::archive_sha256(p))
+        .collect::<Option<_>>()?;
+    let warps: Option<Vec<String>> = map.map(|m| {
+        (0..)
+            .map_while(|i| m.warp(i).ok().map(|w| format!("{w:?}")))
+            .collect()
+    });
+    Some(refinement_key_of(
+        build,
+        &args,
+        &env,
+        &raws,
+        warps.as_deref(),
+    ))
+}
+
+/// [`refinement_key`] of its inputs: the build, the arguments (the values
+/// of [`KEY_FREE_FLAGS`] left out), the `STREHL_*` variables but
+/// [`KEY_FREE_ENV`] (in name order; other variables left out), the RAW
+/// archives' SHA-256 and each frame's placement (`None`: no alignment).
+fn refinement_key_of(
+    build: &str,
+    args: &[String],
+    env: &[(String, String)],
+    raws: &[String],
+    warps: Option<&[String]>,
+) -> String {
     use sha2::Digest;
     let mut h = sha2::Sha256::new();
-    h.update(format!("v{REFINEMENT_STORE_VERSION}\n"));
-    let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
-    h.update(sha2::Sha256::digest(&exe));
+    h.update(format!("v{REFINEMENT_STORE_VERSION} build {build}\n"));
     let mut skip = false;
-    for a in std::env::args().skip(1) {
+    for a in args {
         if skip {
             skip = false;
             continue;
@@ -465,28 +495,26 @@ pub(super) fn refinement_key(
         }
         h.update(format!("arg {a}\n"));
     }
-    let mut env: Vec<(String, String)> = std::env::vars()
+    let mut env: Vec<&(String, String)> = env
+        .iter()
         .filter(|(k, _)| k.starts_with("STREHL_") && !KEY_FREE_ENV.contains(&k.as_str()))
         .collect();
     env.sort();
     for (k, v) in env {
         h.update(format!("env {k}={v}\n"));
     }
-    for p in raws {
-        h.update(format!("raw {}\n", strehl_raw::archive_sha256(p)?));
+    for r in raws {
+        h.update(format!("raw {r}\n"));
     }
-    match map {
-        Some(m) => {
-            for i in 0.. {
-                match m.warp(i) {
-                    Ok(w) => h.update(format!("warp {i} {w:?}\n")),
-                    Err(_) => break,
-                }
+    match warps {
+        Some(ws) => {
+            for (i, w) in ws.iter().enumerate() {
+                h.update(format!("warp {i} {w}\n"));
             }
         }
         None => h.update("no alignment\n"),
     }
-    Some(h.finalize().iter().map(|b| format!("{b:02x}")).collect())
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn refinement_path(key: &str) -> std::path::PathBuf {
@@ -610,16 +638,18 @@ pub(super) fn prepare_store(
         return;
     }
     let Some(map) = warps else { return };
-    use sha2::Digest;
-    let mut h = sha2::Sha256::new();
-    h.update(format!(
-        "v{PLAN_STORE_VERSION} {domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}\n",
+    let Some(build) = crate::pixel_shift_cmd::build_identity() else {
+        return;
+    };
+    let head = format!(
+        "{domain:?} {:?} {TILE} {MARGIN} {} {:?} {:?} {}",
         map.resampler(),
         super::depth_guide::RECORD_CELL,
         super::depth_guide::record_sigmas(),
         strehl_core::optics::ca_refinement(),
         std::env::var("STREHL_FRAME_PARITY").unwrap_or_default(),
-    ));
+    );
+    let mut frames = Vec::with_capacity(paths.len());
     for (i, p) in paths.iter().enumerate() {
         let Some(sha) = strehl_raw::archive_sha256(p) else {
             return;
@@ -636,9 +666,9 @@ pub(super) fn prepare_store(
             Ok(_) => "refused".to_string(),
             Err(_) => return,
         };
-        h.update(format!("{i} {sha} {placed} {profile:?}\n"));
+        frames.push(format!("{sha} {placed} {profile:?}"));
     }
-    let key: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    let key = plan_key(build, &head, &frames);
     let stored = read_store(&store_path(&key));
     if let Some(st) = &stored {
         // No preview predicted the crops when the refinement was kept too.
@@ -652,6 +682,20 @@ pub(super) fn prepare_store(
         );
     }
     *store_lock() = Some((key, stored));
+}
+
+/// The member-1 plan's key: the SHA-256 of the store's version, the
+/// build, the render-wide inputs (`head`: domain, resampler, tile, cell,
+/// blurs, refinement, frame parity) and each frame's (its member-1
+/// archive's SHA-256, its placement, its lateral-colour profile).
+fn plan_key(build: &str, head: &str, frames: &[String]) -> String {
+    use sha2::Digest;
+    let mut h = sha2::Sha256::new();
+    h.update(format!("v{PLAN_STORE_VERSION} build {build}\n{head}\n"));
+    for (i, f) in frames.iter().enumerate() {
+        h.update(format!("{i} {f}\n"));
+    }
+    h.finalize().iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// Whether this render's plan is read from the store.
@@ -800,6 +844,95 @@ fn decode(bytes: &[u8]) -> Option<Stored> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lane gate-windows, rule 51: the kept member-1 plan's key moves with
+    /// every input it stands for: a frame's member 1 (a retaken RAW), its
+    /// placement (another alignment), the render-wide inputs (here this
+    /// render's refinement) and the build; and only with them.
+    #[test]
+    fn the_member_plan_key_moves_with_each_input() {
+        let frames = vec![
+            "sha-0 Similarity { a: 1 } None".to_string(),
+            "sha-1 Similarity { a: 1.0001 } None".to_string(),
+        ];
+        let head = "domain resampler 64 4 8 refinement Some(r1) ";
+        let key = plan_key("build-1", head, &frames);
+        assert_eq!(key, plan_key("build-1", head, &frames));
+        let mut retaken = frames.clone();
+        retaken[1] = "sha-1-retaken Similarity { a: 1.0001 } None".into();
+        let mut moved = frames.clone();
+        moved[0] = "sha-0 Similarity { a: 1.00001 } None".into();
+        for other in [
+            plan_key("build-1", head, &retaken),
+            plan_key("build-1", head, &moved),
+            plan_key(
+                "build-1",
+                "domain resampler 64 4 8 refinement Some(r2) ",
+                &frames,
+            ),
+            plan_key("build-2", head, &frames),
+            plan_key("build-1", head, &frames[..1]),
+        ] {
+            assert_ne!(other, key);
+        }
+    }
+
+    /// Lane gate-windows, rule 51: the kept refinement's key moves with a
+    /// retaken RAW, a changed `STREHL_*` setting, an added argument, another
+    /// alignment and another build; it does not move with an output path,
+    /// the cache's own location, or a variable outside `STREHL_*`.
+    #[test]
+    fn the_refinement_key_moves_with_each_input_and_not_with_paths() {
+        let s = |v: &[&str]| v.iter().map(|x| x.to_string()).collect::<Vec<String>>();
+        let env = |v: &[(&str, &str)]| {
+            v.iter()
+                .map(|(k, x)| (k.to_string(), x.to_string()))
+                .collect::<Vec<_>>()
+        };
+        let args = s(&["stack", "D:/cap", "--merge", "pyramid", "--out", "a.tiff"]);
+        let base_env = env(&[
+            ("STREHL_PIXEL_SHIFT", "remosaic"),
+            ("STREHL_CACHE_DIR", "C:/c1"),
+            ("PATH", "x"),
+        ]);
+        let raws = s(&["r0", "r1", "r2", "r3"]);
+        let warps = s(&["Placed(t0)", "Placed(t1)"]);
+        let key = refinement_key_of("b1", &args, &base_env, &raws, Some(&warps));
+        // Paths and variables that do not feed it: the same key.
+        let other_out = s(&["stack", "D:/cap", "--merge", "pyramid", "--out", "b.tiff"]);
+        let other_cache = env(&[
+            ("STREHL_PIXEL_SHIFT", "remosaic"),
+            ("STREHL_CACHE_DIR", "C:/c2"),
+            ("PATH", "y"),
+        ]);
+        assert_eq!(
+            refinement_key_of("b1", &other_out, &base_env, &raws, Some(&warps)),
+            key
+        );
+        assert_eq!(
+            refinement_key_of("b1", &args, &other_cache, &raws, Some(&warps)),
+            key
+        );
+        // Each input that feeds it: another key.
+        let retaken = s(&["r0", "r1", "r2-retaken", "r3"]);
+        let setting = env(&[
+            ("STREHL_PIXEL_SHIFT", "remosaic"),
+            ("STREHL_CACHE_DIR", "C:/c1"),
+            ("STREHL_REFINE_CA", "on"),
+        ]);
+        let more_args = s(&["stack", "D:/cap", "--merge", "pyramid", "--limit", "8"]);
+        let moved = s(&["Placed(t0)", "Placed(t1b)"]);
+        for other in [
+            refinement_key_of("b1", &args, &base_env, &retaken, Some(&warps)),
+            refinement_key_of("b1", &args, &setting, &raws, Some(&warps)),
+            refinement_key_of("b1", &more_args, &base_env, &raws, Some(&warps)),
+            refinement_key_of("b1", &args, &base_env, &raws, Some(&moved)),
+            refinement_key_of("b1", &args, &base_env, &raws, None),
+            refinement_key_of("b2", &args, &base_env, &raws, Some(&warps)),
+        ] {
+            assert_ne!(other, key);
+        }
+    }
 
     /// A kept refinement reads back to the bit, and "none applied" reads
     /// back as none, not as nothing kept.
