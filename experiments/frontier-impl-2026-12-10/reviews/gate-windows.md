@@ -476,3 +476,86 @@ Not this lane's work.
 - The plan key (above), the shared tmp name, and the journals' build identity.
 - A device-loss injection for the witness.
 - Run discipline: a duplicate runner of mine raced one B7 render (`runs2.log`, "already exists"); rerun clean.
+
+## Fifth pass (lane head 0fc5bb920: build-keyed caches, unique temporary files, device loss)
+
+Lane head merged and built at below-normal priority: stock `f22d85d7...` (Compiling strehl-cli seen). I also built
+three variants, each from one edit made in the worktree and undone afterwards:
+- `varP`: the plan's confidence 5 -> 9, my variant from the fourth pass;
+- `varW`: the witness's `LOCAL_MIN_SITES` 64 -> 16;
+- `varR`: +50 ppm on the applied refinement scale.
+
+Hashes are in `pass5/builds.txt`. Case g (day 2) and B5, the lane's `render.py` settings, windows-first, a separate
+cache directory for each case, masters hashed and deleted. Logs and scripts: `reviews/gate-windows/pass5/`.
+
+### Verdict: yes, fit for a default, once the build identity is read at process start (one line) and the owner accepts the CPU fold's first-render cost
+
+### 1. Variants on the stock build's cache (MEASURED)
+
+| Build | On stock's cache | Cold | Equal |
+| --- | --- | --- | --- |
+| varP (plan confidence 9) | `0fcceea8` | `0fcceea8` | yes (was `433ac528`, stale, at 4e3a77f19) |
+| varR (refinement +50 ppm) | `c00de538`; the preview ran again, nothing kept was read | `c00de538` | yes |
+| varW (witness min sites 16), device off, g and B5 | `433ac528`, `ddec7534` | `433ac528`, `ddec7534` | yes, but varW did not change the picture, so it proves nothing |
+
+The witness's own measurements live in the old group journal. That journal is versioned, not keyed on the build.
+`measurement_bits_are_pinned_to_the_check_version` and its device twin guard it: they fail when the witness's
+numbers move without a version bump. That guard stays a convention, not a key.
+
+### 2. The binary's hash as the key
+
+- **Update in place (MEASURED):** stock at `inplace/strehl.exe` rendered into one cache, then varP was copied over
+  that same path. varP gave `0fcceea8`, its own cold master. Hashing the file's content does not depend on the
+  path.
+- **The file replaced while a render runs: stale (MEASURED).** I started stock from `inplace2/strehl.exe`. After
+  1.5 s I renamed the running file away (Windows allows this) and copied varP to the same path. The process went on
+  running stock's code. It wrote `433ac528`, keyed on varP's hash, because `build_identity` first reads the file at
+  the first cache access, many seconds in. varP then rendered warm on that cache and read stock's plan:
+  `433ac528` against its cold `0fcceea8`. The lane had ARGUED this case unreachable. A plain copy or a cargo build
+  onto a running exe fails; a rename-then-copy updater does not.
+- **Fix:** call `build_identity()` as the first statement of the engine's entry (`run_from`, both the CLI and
+  `--engine-worker`). That shrinks the window to the ~50 ms the hash takes. To close it entirely, read the
+  identity through a handle opened at start, or compile a per-build ID into the binary.
+- **Cost (DERIVED):** one read and SHA-256 per process: `strehl.exe` 32 MB, about 35 ms; the desktop's `Strehl.exe`
+  63 MB, about 50 ms (Python `hashlib` proxy, warm file cache). At 4e3a77f19 the refinement key already read and
+  hashed the exe once per windows-first render, so the root's timings include it. Off never calls it.
+
+### 3. Device loss (MEASURED, read and rerun)
+
+The hook (`STREHL_GPU_LOSE_AT=N`) destroys the shared device when the fold has folded frame N. The witness runs
+alongside the fold on the decoder threads. So the check the loss hits depends on timing. It is not targeted at the
+witness, but the log names what it hit.
+
+| Run | What it hit (log) | Master |
+| --- | --- | --- |
+| g, `=14` | "group check : on the CPU (group check wait: WrongSubmissionIndex)": a group check | `433ac528` |
+| B5, `=12` | "the witness at the windows' offsets, and every later check, on the CPU": the witness | `ddec7534` |
+
+Between my runs and the lane's, both a group check and the windows' witness were hit on each stack.
+
+The fallback is compared, not assumed. The masters equal the device-off renders (`STREHL_GROUP_CHECK_DEVICE=off`).
+Every per-group verdict, reason and position line of the log also equals the device-off render's (unique lines; the
+lost pass prints its lines twice). The only difference was the highlight journal's reuse count. The lane's comparison
+files were deleted with its scratch, so I reran rather than read them.
+
+### 4. The rule 51 account
+
+Each remaining first-render cost is the arm's own work, on a permitted thread:
+- the windows estimator, on decoder threads;
+- the witness at the windows' offsets, on the device or the decoders;
+- the member-1 gather, on the preparing threads, or on the device on the GPU fold;
+- the preview's colour carry, needed by round 3's review;
+- the extra groups assembled.
+
+Nothing listed is serial on the thread that feeds the device. The member-1 upload copy I found in pass 3 is fixed.
+
+**For the owner:** "Making windows-first the default makes a capture's first render on the CPU fold 11 to 18 %
+slower (case g 45 to 50 s, the product stack 90 to 106 s), because it measures every group's own position and
+plans the sharpening from one shot; on the GPU fold the first render is 4 % slower to 15 % faster, and every later
+render is faster than today on both folds. Do you accept that?"
+
+### 5. Still open
+
+- The identity read at start (above).
+- The follower journaling the windows, which would take the estimator off the first render.
+- A device-loss hook aimed at the witness itself, if a deterministic hit is wanted.
