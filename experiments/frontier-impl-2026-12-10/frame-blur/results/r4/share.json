@@ -1,0 +1,335 @@
+[
+ {
+  "stack": "n1",
+  "kind": "still (beetle)",
+  "groups": 32,
+  "members": 128,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "n2",
+  "kind": "shaken (beetle)",
+  "groups": 32,
+  "members": 128,
+  "flagged": 48,
+  "share": 0.375,
+  "max_window": 0.46875
+ },
+ {
+  "stack": "n3",
+  "kind": "shaken (beetle)",
+  "groups": 32,
+  "members": 132,
+  "flagged": 66,
+  "share": 0.5,
+  "max_window": 0.5625
+ },
+ {
+  "stack": "n4",
+  "kind": "shaken (beetle)",
+  "groups": 32,
+  "members": 132,
+  "flagged": 45,
+  "share": 0.3409090909090909,
+  "max_window": 0.4375
+ },
+ {
+  "stack": "held",
+  "kind": "still",
+  "groups": 20,
+  "members": 80,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "furn",
+  "kind": "furnace running",
+  "groups": 20,
+  "members": 80,
+  "flagged": 2,
+  "share": 0.025,
+  "max_window": 0.0625
+ },
+ {
+  "stack": "dense",
+  "kind": "still",
+  "groups": 38,
+  "members": 152,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "nstack2",
+  "kind": "held, furnace from plane 26",
+  "groups": 46,
+  "members": 184,
+  "flagged": 3,
+  "share": 0.016304347826086956,
+  "max_window": 0.0625
+ },
+ {
+  "stack": "product",
+  "kind": "still",
+  "groups": 52,
+  "members": 208,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B5",
+  "kind": "still",
+  "groups": 32,
+  "members": 128,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "slide1",
+  "kind": "slide",
+  "groups": 6,
+  "members": 96,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "slide2",
+  "kind": "slide",
+  "groups": 5,
+  "members": 40,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "n3a-2b",
+  "kind": "out of focus",
+  "groups": 6,
+  "members": 24,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "n3a-4",
+  "kind": "out of focus",
+  "groups": 36,
+  "members": 144,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "n3a-5",
+  "kind": "out of focus",
+  "groups": 6,
+  "members": 24,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "weevil",
+  "kind": "library sample",
+  "groups": 16,
+  "members": 64,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "scarab-old",
+  "kind": "library sample",
+  "groups": 16,
+  "members": 68,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "butterfly",
+  "kind": "library sample",
+  "groups": 16,
+  "members": 64,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "gscarab",
+  "kind": "library sample",
+  "groups": 16,
+  "members": 68,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B1",
+  "kind": "still",
+  "groups": 32,
+  "members": 128,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B2",
+  "kind": "still",
+  "groups": 15,
+  "members": 60,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B3",
+  "kind": "still",
+  "groups": 21,
+  "members": 84,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B4",
+  "kind": "still",
+  "groups": 21,
+  "members": 84,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "B6",
+  "kind": "still",
+  "groups": 32,
+  "members": 128,
+  "flagged": 2,
+  "share": 0.015625,
+  "max_window": 0.0625
+ },
+ {
+  "stack": "B7",
+  "kind": "still",
+  "groups": 15,
+  "members": 60,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "nstack1",
+  "kind": "furnace running",
+  "groups": 46,
+  "members": 184,
+  "flagged": 12,
+  "share": 0.06521739130434782,
+  "max_window": 0.21875
+ },
+ {
+  "stack": "lib 1794689780304-11226",
+  "kind": "library sample",
+  "groups": 9,
+  "members": 36,
+  "flagged": 1,
+  "share": 0.027777777777777776,
+  "max_window": 0.03125
+ },
+ {
+  "stack": "lib 1794786793543-11226",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "lib 1795476520452-8651",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 1,
+  "share": 0.020833333333333332,
+  "max_window": 0.03125
+ },
+ {
+  "stack": "lib 1795478933629-8651",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 1,
+  "share": 0.020833333333333332,
+  "max_window": 0.03125
+ },
+ {
+  "stack": "lib 1795860804269-14989",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "lib 1795947971615-23060",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 1,
+  "share": 0.020833333333333332,
+  "max_window": 0.03125
+ },
+ {
+  "stack": "lib 1796516720085-650",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "lib 1796555766941-2293",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "lib 1796590004308-2293",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 1,
+  "share": 0.020833333333333332,
+  "max_window": 0.03125
+ },
+ {
+  "stack": "lib 1796648455445-2293",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 0,
+  "share": 0.0,
+  "max_window": 0.0
+ },
+ {
+  "stack": "lib 1796815577662-6379",
+  "kind": "library sample",
+  "groups": 12,
+  "members": 48,
+  "flagged": 1,
+  "share": 0.020833333333333332,
+  "max_window": 0.03125
+ }
+]

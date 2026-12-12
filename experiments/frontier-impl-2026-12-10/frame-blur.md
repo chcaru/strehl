@@ -886,3 +886,190 @@ at matching focus. MEASURED (W) / UNVERIFIED (which moved).
 
 Round 3 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries, per-frame rows, two masters) was
 deleted at the end. The owner's library was only read. No timings.
+
+## Round 4: the decay, a verdict without a reference, a live-view stillness recorder, two designs
+
+Scripts and paper only. Scripts `frame-blur/scripts/r4_*.py` and `stillness_recorder.py`; results
+`frame-blur/results/r4/`.
+
+**A correction first.** Night 3's first-half stacks (N3-2b, N3-4, N3-5, round 2's "0 of 480") had the beetle out of
+focus: their witness tiles stand only 6 times over the tile floor (in-focus stacks: 74 to 694). Their verdicts
+mean nothing; that figure is withdrawn. The subject was the beetle all night (rig-night3.md: "a different specimen
+is on the stage, not the scarab"). Day 2 and night 2 had the scarab.
+
+### 1. The decay curve
+
+Furnace stops from every thermostat log on disk (`rig\caps\night-2026-12-11-thermostat.jsonl`,
+`rig-day2\s\thermostat.jsonl`, `rig-night3\s\thermostat.jsonl` and `series.jsonl`, 936 reads; a stop is placed
+between the last "running" read and the next idle read or hold). W is round 3's absolute measure against a still
+reference at the same focus; where there is none, the in-group share of flagged members (rule 2). The scarab series
+are `r4_decay.py` (`results/r4/decay.txt`).
+
+| Subject, capture | Time | Minutes since the furnace last stopped | Measure | Reads |
+| --- | --- | --- | --- | --- |
+| Beetle, survey (0.6 s single) | 04:10:45-04:12:07 | 5.3 to 8.2 (run of at least 2 min, read 04:01:50 to 04:03:55; held 04:05:24) | W against n1 | 0.88 median (0.43 to 0.97), lost along y |
+| Beetle, n1 (1 s) | 04:21:00-04:24:46 | 15.6 to 19.4 | in-group share; W of its members against member 1 | 0.000; 0.990 |
+| Beetle, n2 (3.2 s) | 04:27:41-04:35:51 | 2.3 to 10.5 after a call of 22 to 30 s | W against n1 | 0.909 (p10 0.854) |
+| Beetle, n3 (1 s) | 04:38:19-04:42:15 | 2.1 to 6.0 after a call of 17 s | W against n1 | 0.885 (p10 0.772) |
+| Beetle, n4 (3.2 s) | 04:44:44-04:53:24 | 2.1 to 10.8 after a call of 15 s | W against n1 | 0.912 (p10 0.864) |
+| Beetle, N3-2b / N3-4 / N3-5 | 23:49 / 23:52-23:58 / 00:16:43-00:17:31 | at least 28 / at least 31 / 10.4 to 11.2 | none: out of focus | - |
+| Scarab, day 2 dense run 2 | 11:46-11:51 | 22 to 33 | in-group share | 0.000 |
+| Scarab, day 2 a1 (1 s singles) | 12:03:15-12:38 | running 5 min, then 0 to 30 | W against its own still frames | running 0.926 (down to 0.40); 0-1 min 0.959; from 1 min 0.984 to 0.991 |
+| Scarab, day 2 held stack | 12:38:31-12:41:02 | 30 to 33 | W against dense | 0.984 |
+| Scarab, day 2 furnace stack | 12:41:14-12:43:44 | running | W against dense | 0.983 |
+| Scarab, day 2 a2 | 13:08:13-13:43 | running 5 min, then 0 to 30 | W against its own still frames | running 0.860; 0-1 min 0.982; from 1 min 0.979 to 0.993 |
+| Scarab, night 2 control probes | 00:54-01:24 | more than 60 (no run in the log since 23:54) | W against probes 0-9 | 0.986 |
+| Scarab, night 2 probes H1 / R / H2 | 01:24-01:54 | more than 90 / running / 0 to 15 | W against the control | 0.982 / 0.985 / 0.980 to 0.984 per bin |
+| Scarab, night 2 N-stack | 01:56-02:01 | running | W against N-stack-2 | 0.980 |
+
+- **What settle would have been enough.** Scarab: about a minute (W back within 0.01 of its still frames from the
+  first or second minute after the stop in both day 2 series; at 56 500 on night 2 not even the running furnace
+  moved W). Today's 120 s settle was enough for it. Beetle: more than 8 minutes after a run of minutes (the survey)
+  and not more than 15.6 (n1); after the short calls, more than 10.8 minutes (n4's last frame is shaken). No settle
+  under about 16 minutes is shown enough for the beetle. MEASURED (W) / ARGUED (that the stops caused it).
+- **Does the scarab decay faster?** Yes on these records, by about a factor of ten: within 1 to 2 minutes against
+  more than 8 to 11. The comparison is across subjects, positions, magnifications and furnace runs; whether the
+  burner stopped at each hold (Heat 15) within seconds is not recorded. ARGUED from MEASURED. It fits the root's
+  guess (a large pinned specimen rocking in moving air for many minutes) and does not prove it.
+
+### 2. A whole-stack verdict without a reference
+
+`r4_share.py` (`results/r4/share.txt`): the in-group detector of round 1 (rule 2, unchanged) on every base
+four-shot group at hand, the share of members flagged per stack and the largest share in any eight consecutive
+planes. Twelve groups of each library four-shot stack were measured for it (read only;
+`results/r4/rows-r4lib-slim.jsonl.gz`).
+
+| Stacks | Kind | Share flagged | Largest 8-plane share |
+| --- | --- | --- | --- |
+| n2 / n3 / n4 | shaken (beetle) | 0.375 / 0.500 / 0.341 | 0.469 / 0.562 / 0.438 |
+| n1 | still (beetle) | 0.000 | 0.000 |
+| held, dense, product, B1 to B5, B7 | still (scarab) | 0.000 each | 0.000 |
+| B6 | still (scarab, glints) | 0.016 | 0.062 |
+| N-stack-2 | held, furnace from plane 26 | 0.016 | 0.062 |
+| day 2 furnace stack | furnace running | 0.025 | 0.062 |
+| N-stack | furnace running | 0.065 | 0.219 |
+| 11 library stacks, 9 to 12 groups each; 4 library stacks, 16 planes each | unknown | 0.000 to 0.028 | 0.000 to 0.031 |
+| slides | still | 0.000 | 0.000 |
+
+- **A verdict:** "shaken" when the share is 0.10 or more over at least eight planes. It separates the three shaken
+  stacks (0.34 to 0.50) from every still or presumed still stack (at most 0.028), and it survives a shaken survey and
+  a focus gap because it needs neither. The review's out-of-sample rate (up to 12 per thousand members) puts a still
+  stack's share near 0.012. MEASURED.
+- **What it cannot see:** a vibration that is the same in every member. It reads the vibration's change from
+  member to member. A 3.2 s exposure averages more of it: n2 and n4 (3.2 s) read 0.34 to 0.38 against n3's 0.50 at
+  1 s. A steady vibration reads nothing: night 2's running furnace R gave 0 of 20; day 2's a1 in the furnace's last
+  minutes was shaken in every frame alike. So it says "shaken" when it fires and "not shown shaken" when it does not.
+  The two library stacks round 3 found differing from their partners read 0.000 here: the reference-free share cannot
+  say whether they were shaken steadily, re-framed, or neither.
+- **How many planes it needs** (binomial; still 0.012 a member, shaken 0.15 a member, the low end of the review's
+  absolute counts): 4 planes: 3 flags, false alarm 0.001, miss 0.56; 8 planes: 3 flags, false alarm 0.007, miss
+  0.12; 16 planes: 4 flags, false alarm 0.007, miss 0.009. At the beetle's rate (0.30 or more), 8 planes miss 0.001.
+  So 8 planes to speak about a stack shaken like n2 to n4, 16 for a milder one. DERIVED.
+
+### 3. A stillness recorder for live view (for the rig lane)
+
+[frame-blur/scripts/stillness_recorder.py](frame-blur/scripts/stillness_recorder.py). The 2026-11-25 sway study's
+estimator lives in the product (`crates/strehl-ui/src/capture-stillness.rs`: the whole frame registered with a gain
+and an offset, frames whose quarters disagree left out, movement over spans of 0.2 to 8 s, drift apart, live pixels
+to sensor pixels by `sensor_px_per_live_px`); its own scripts are no longer on disk. The recorder follows it in
+Python and adds the direction and a spectrum.
+
+**How to run it** (the rig lane; the host's URL and a file holding the pairing key are its own):
+
+```
+python stillness_recorder.py live --url http://<host>:<port> --key-file <key file> --seconds 20 \
+    --save <folder> --out <result.json>
+```
+
+- It refuses while the host is busy or not editable. It sets the camera's largest magnifier at the frame's centre
+  (or `--ratio`, `--x`, `--y`), waits until the state reports it, records live frames for the given seconds, and
+  puts the magnifier back. `--observe-only` records without touching the magnifier. It never powers, holds, focuses
+  or shoots.
+- It prints one line, for example "MOVING: 1.00 px rms along 93 deg (90 = sensor y), 0.01 across; x 0.05 / y 1.00
+  rms; peak 6.0 Hz; moves ... px over 0.2 ... 8.0 s; drift ... px a minute", and writes the full result (rms and
+  peak-to-peak along x and y, direction, rms along and across it, movement over each span, drift, the spectrum along
+  the direction up to half the frame rate). `--save` keeps the frames as `still-<seconds>.jpg` with `still.json`, the
+  layout the product's ignored test `stillness_on_the_rigs_frames` reads (`STREHL_RIG_STILL`), so the product's own
+  estimator can judge the same frames.
+- `python stillness_recorder.py frames <folder>` judges saved frames again.
+- Suggested use in the rig protocol: 20 s before and after each block, and before each stack.
+
+**Tested without a camera** (`r4_recorder_test.py`, `results/r4/recorder-test.txt`), MEASURED:
+
+| Synthetic live view (a real n1 frame, 9.3x scale, JPEG 85, flicker +-5 %, 15 frames a second, 20 s) | Read |
+| --- | --- |
+| Still | 0.00 px rms; "still" |
+| Vibration along 93 degrees, 9 Hz, wandering amplitude, rms 1.00 RAW px | 1.00 px along 93 degrees; "moving"; peak at 6.0 Hz (9 Hz folded by the 15 Hz frame rate) |
+| The same at rms 0.30 px | 0.29 px along 94 degrees; "moving" |
+| Drift 1 px a minute with 0.05 px jitter | drift 0.94 px a minute; 0.05 px rms; "still" |
+| The live path against a loopback mock of the host's API (state, magnify, preview), the 1.00 px vibration | exit 0; 0.89 px along 93 degrees; it sent magnify 93 and then magnify 10, the magnifier ended where it was |
+
+The first version used phase correlation's parabola alone for the sub-pixel shift and read 0.30 px as 0.22 and 1 px a
+minute as 0.46; it now refines by Gauss-Newton (with a gain and an offset), which fixed both.
+
+**What cannot be tested without the camera:**
+
+- whether live view shows the beetle's vibration at all, and at what scale against the RAWs (the slide study: live
+  view read vertical motion about twice the frozen RAWs, cause not established);
+- the real frame rate, the latency of the host's preview, and what a vibration faster than half the frame rate looks
+  like (it folds: the synthetic 9 Hz read as 6 Hz);
+- the smoothing inside each live frame's own exposure, which lowers what live view can see of a fast vibration;
+- the camera's magnifier near the frame's edges (it clamps the centre) and the real JPEG quality;
+- the "still" limits (0.15 px rms, 0.25 px within 1 s), which are this script's guesses from the slide's RAWs.
+
+### 4. Two behaviours, on paper
+
+**(a) A hold not released between stacks that follow each other.**
+
+- *Today* (code): every capture releases its holds at its end (`hold.rs`, `release_where(Ended::CaptureEnd)`); the
+  next capture applies them again and waits the hold's `settle_s` (120 s for the owner's Heating). Standing holds
+  exist (`Holds::stand`, for a calibration or a measure): a capture adopts one with its settle already served, and
+  `release_standing` releases them when the Capture step is left. Each hold has a cap (`max_minutes`, 90 for
+  Heating) that releases it whatever happens.
+- *Change:* at a capture's end its holds become standing holds instead of being released. They are released by the
+  existing ways: leaving the Capture step, the existing Release button (the path by hand), or the hold's own cap. A
+  stack started meanwhile adopts them, settle served. No new setting: the cap already bounds how long a hold may
+  stand. Generic: it applies to any hold of any kind (command, outlet, ask). The notice while standing: "Heating is
+  still held (since 04:18, 25 of 90 min). Release it when you are done."
+- *Night 3:* the hold would have stood from 04:18:48 to about 04:54, 36 minutes, under its 90 minute cap; the three
+  calls between stacks (22 to 30 s, 17 s, 15 s) would not have happened; n2 to n4 would each have started about 127 s
+  sooner (6.4 min in all). If the furnace's aftermath shook the beetle, n2 to n4 would have run 23 to 48 minutes
+  after the last run, later than n1 was: probably still. ARGUED. Cost: the house held at Heat 15 for 36 minutes
+  (day 2: the room fell 1 to 1.5 C in 25 to 55 min of holding).
+
+**(b) Wait until the scene is measured still, with a cap and a notice, instead of a fixed settle.**
+
+- *Today* (code): the hold's settle is a fixed `settle_s`; the camera's warm-up waits on a law of the camera's
+  power-on time until its predicted drift is under 0.2 px a minute, at most 20 minutes (`program.warm_up`, mode
+  `rate`, `max_wait_min`), with the notice "Warming the camera · drift under 0.2 px/min · about N min"; the live-view
+  stillness check (`capture-stillness.rs`) runs only when the owner asks, in the desktop.
+- *Change:* after the fixed settle (now the shortest wait), the capture runs the stillness check on live view, at the
+  magnifier, every 20 s, and starts the first exposure when two checks in a row read still. The longest wait is the
+  warm-up's existing `max_wait_min`, reused: no new setting. The notice: "Waiting for the picture to keep still:
+  0.6 px within a second (limit 0.25), 3 of 20 min." At the cap: "The picture did not keep still within 20 min;
+  starting anyway. Expect it softer along y." By hand: a "Start now" button on the notice skips it. The
+  calibration waits the same way before its survey. It costs no shutter: live view only.
+- *Night 3, if live view sees this vibration* (UNVERIFIED: the first thing the rig must show): the survey would have
+  waited from 04:09 until still, somewhere between 04:13 and 04:21 (up to about 8 minutes). n2 to n4, after their
+  short calls, were shaken for at least 11 minutes; each would have waited to its cap or until still: 30 to 60
+  minutes more in all, or "starting anyway" three times. With (a) in place they would not have had the calls, and the
+  wait would likely have passed at once. If live view does not see it, (b) waits for nothing and (a) alone remains.
+
+**What to build first:** (a), with the reference-free verdict per stack in the report (section 2). Then (b) once the
+rig shows that live view reads the beetle's shaking.
+
+### Labels (round 4)
+
+| Claim | Label |
+| --- | --- |
+| Night 3's first-half verdicts mean nothing (out of focus) | MEASURED (witness strength 6) |
+| Scarab back to its still range within 1 to 2 min of a stop; beetle shaken 5 to 11 min after, still at 15.6 to 19.4 | MEASURED |
+| The scarab decays about ten times faster; the furnace's aftermath shakes the beetle | ARGUED |
+| Reference-free share separates 3 shaken (0.34 to 0.50) from all still stacks (at most 0.028) | MEASURED |
+| 8 planes enough at the beetle's rate, 16 for a milder one | DERIVED |
+| The recorder reads planted motion within 0.01 px and 1 degree; its live path works against a mock | MEASURED |
+| Live view shows the beetle's vibration | UNVERIFIED |
+| (a) would have spared the three calls and 6.4 min of settles on night 3 | DERIVED / ARGUED (that n2 to n4 would be still) |
+
+Round 4 scratch (`C:\strehl-scratch\impl\frame-blur\`: restored-RAW temporaries, synthetic live view, rows) was
+deleted at the end. Only the owner's library was read. No timings.

@@ -1,0 +1,8 @@
+still  planted rms 0.00 along -       | read: STILL: 0.00 px rms along 32 deg (90 = sensor y), 0.00 across; x 0.00 / y 0.00 rms; peak 5.4 Hz; moves 0.00 / 0.00 / 0.00 / 0.00 / 0.00 / 0.00 px over 0.2 / 0.5 / 1.0 / 2.0 / 4.0 / 8.0 s; drift 0.00 / 0.00 px a minute; 300 of 300 frames, 15.0 a second
+vib1   planted rms 1.00 along 93 deg  | read: MOVING: 1.00 px rms along 93 deg (90 = sensor y), 0.01 across; x 0.05 / y 1.00 rms; peak 6.0 Hz; moves 1.24 / 1.18 / 0.36 / 0.59 / 0.77 / 0.44 px over 0.2 / 0.5 / 1.0 / 2.0 / 4.0 / 8.0 s; drift 0.01 / -0.04 px a minute; 300 of 300 frames, 15.0 a second
+vib03  planted rms 0.30 along 93 deg  | read: MOVING: 0.29 px rms along 94 deg (90 = sensor y), 0.01 across; x 0.02 / y 0.29 rms; peak 6.0 Hz; moves 0.37 / 0.35 / 0.10 / 0.17 / 0.22 / 0.09 px over 0.2 / 0.5 / 1.0 / 2.0 / 4.0 / 8.0 s; drift -0.01 / -0.01 px a minute; 300 of 300 frames, 15.0 a second
+drift  planted rms 0.12 along 180 deg | read: STILL: 0.05 px rms along 150 deg (90 = sensor y), 0.04 across; x 0.05 / y 0.05 rms; peak 1.1 Hz; moves 0.09 / 0.10 / 0.10 / 0.09 / 0.09 / 0.10 px over 0.2 / 0.5 / 1.0 / 2.0 / 4.0 / 8.0 s; drift 0.94 / -0.04 px a minute; 300 of 300 frames, 15.0 a second
+live path: exit 0; MOVING: 0.89 px rms along 93 deg (90 = sensor y), 0.01 across; x 0.05 / y 0.89 rms; peak 6.1 Hz; moves 1.42 / 1.12 / 1.33 / 1.49 / 1.54 / 1.08 px over 0.2 / 0.5 / 1.0 / 2.0 / 4.0 / 8.0 s; drift 0.01 / -0.14 px a minute; 150 of 150 frames, 15.0 a second 
+commands the recorder sent: [{'op': 'magnify', 'ratio': 93, 'x': 320, 'y': 240}, {'op': 'magnify', 'ratio': 10, 'x': 320, 'y': 240}]
+magnifier at the end: 10 (was 10)
+exit 0
