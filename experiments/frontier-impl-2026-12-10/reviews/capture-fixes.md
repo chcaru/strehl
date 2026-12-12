@@ -147,3 +147,47 @@ additions are the in-memory list of groups taken and the set of checks seen.
 | strehl-ui tests `the_checks_line capture_command_tests` | exit 0, 8 passed (the full desktop suite not run) |
 
 Environment: `CARGO_BUILD_JOBS=4`, `CARGO_INCREMENTAL=0`, line-table debug info, `--locked`, never `-q`.
+
+## Second read: the rework at 58de44949 (diff from 7631f5559)
+
+Read: `hold.rs`, `worker.rs`, `schedule.rs` and the new tests. Ran at 58de44949: `cargo test --locked -p
+strehl-capture`, exit 0, 228 passed; `--no-default-features`, exit 0, 228 passed. The eight checker tests pass,
+including the lane's versions of my two cases (`five_percent_more_load_...`, `ten_percent_more_load_...`).
+
+**Verdict: agree; mergeable.** No breaking case found. The points below are what the rig must settle, not defects.
+
+- **Ticks (fddc88572).** Right: `end` clears the kept time, so a start stopped in its warm-up gives its ticks back
+  to the ten minutes and the page no longer shows ticks a new Start would refuse.
+- **Late retakes during the capture.** A late check is now awaited as long as the PC is seen checking, so there is
+  no bound on how late a retake can come: about 21 s in the lane's load model with base groups first, but minutes
+  with an older desktop (checks in the order taken: 377 s at plane 14) or a load above the base checks' capacity.
+  The retake goes to the plane's recorded target with the retakes' usual approach, so the rail lands at the right
+  focus position; what grows is the time since the first group, so the stand's slow drift between them (about
+  1 px in 4 min on this rig) is larger. Alignment fits each frame, so the plane is usable; whether a retake many
+  minutes late is still worth taking is for the rig to show.
+- **No pile-up without end.** Each retake uses one of the plane's tries (`max_retakes`, at most 5), so the work is
+  finite. At the end each check is awaited at most 60 s after its group, then the plane is recorded as not checked
+  in time (`check_unanswered`, and "N planes were not checked in time" in the end message), and the end message
+  says how many checks are still to come. A group already 60 s old at the end is recorded at once. The worst end:
+  a last plane retaken to its limit, about 60 s a try (finding 3); said, with the count, not the total.
+- **A dead checker, plane by plane.** The capture goes on taking planes without waiting; each read asks the owed
+  checks and, once one is 15 s late, up to 8 other groups once a second. No retake can come from a dead checker, so
+  the 60 s (68 and 83 s measured by the lane) only delay the switch-off and the owner's notice; no exposure is
+  added or wasted. A checker that resumes within 60 s keeps error correction on.
+- **No exposures spent on dropped frames.** A retake is taken only on a verdict that asks for one, and the stack
+  uses a plane's latest group, so the retake is the frame used. A retake whose check never comes (error correction
+  off, or unanswered at the end) is kept as the plane's group, not dropped. A late highlight reaction (bounded at
+  60 s) gives up without a group. The camera shoots electronically, so a retake costs no shutter wear anyway.
+- **The schedule's two minutes.** While it waits, the job stays `armed` (Cancel still offered) with the message
+  "Waiting up to 2 min for the holds: …", shown on the phone page's schedule line and the desktop's schedule panel;
+  nothing touches the camera, the light or a folder (the lane's test, which passes). After two minutes it fails with
+  "Not started after waiting 2 min for the holds · …" in the same places. A host restart during the wait finds the
+  job missed (the wait is in memory), which the job says.
+- **No load, a prompt checker.** The same requests and timing: `late` returns before any extra read, `end` clearing
+  the kept ticks changes nothing without holds, and the schedule's admission passes at once. One text changes: the
+  end-of-stack wait now reads "Checking the last planes on the PC… · 1 check to come"; nothing in the desktop or
+  the phone page matches that text (searched).
+
+**What the rig must prove (added):** a retake taken a minute or more late lands in the finished stack without a
+seam; a long stack while the PC renders keeps error correction on and its end message's counts are right; the
+schedule's wait and failure read well on the phone in the morning.
