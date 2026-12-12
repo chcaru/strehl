@@ -1,0 +1,38 @@
+{
+ "tag": "witness",
+ "arms": [
+  [
+   "STREHL_PIXEL_SHIFT_OFFSETS",
+   "witness"
+  ]
+ ],
+ "exit": 0,
+ "wall_s": 42.0,
+ "master": "8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78",
+ "peak_working_set_mb": 22970,
+ "peak_private_mb": 41393,
+ "capture_unchanged": true,
+ "files": [
+  "evidence.strehl",
+  "highlight-report.jsonl",
+  "live.strehl",
+  "log.txt",
+  "master.tiff",
+  "mem.csv",
+  "result.depth.json",
+  "result.depth.tif",
+  "result.four-shot-groups.json",
+  "result.tiff"
+ ],
+ "cache_files": [
+  "edges\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl",
+  "gpu\\selftest2-0eb9df3ff5500b5f-5f402c188c43473a.ok",
+  "gpu\\wgpu_pipeline_cache_vulkan_4318_11141-5f402c188c43473a",
+  "groups\\stack-1796903300319-8919-1c1e5e47160fefe4.fields.jsonl",
+  "groups\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl",
+  "highlight-plans\\stack-1796903300319-8919-1c1e5e47160fefe4.jsonl",
+  "optical-cutoffs.json",
+  "stack-1796903300319-8919-39dfd1e69a20e2cd.warpmap.txt",
+  "stack-1796903300319-8919-b56dd47b2767f435.warpmap.txt"
+ ]
+}

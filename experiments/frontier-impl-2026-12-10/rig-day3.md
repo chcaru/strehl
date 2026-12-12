@@ -163,3 +163,55 @@ stack under PC load.
   (`Strehl.exe` `e0b88469beea…`, `strehl-cli.exe` `111123877996…`).
 - **Rollbacks:** Pi `/root/strehl-before-deploy-1797103943` (543d1130); PC `Strehl-backup-20261212-pre-c3`
   (`desktop-cff2da3d9855bc28`) and the earlier backups.
+
+## Candidate 5 installed on the PC (15:52 to 15:56; no rig action)
+
+Owner's yes about 11:40: the four-shot fix as the default, accepting first renders 11 to 18 % slower on the CPU
+fallback. Payload `C:\strehl-scratch\impl\integration\c5\package\` (integration head ea02c5bf1). The Pi was not
+touched: its host 2636d0d309ab is already candidate 5's. No camera, plug, lamp or thermostat action.
+
+**Before (15:52):**
+- Only the owner's receiver ran: pid 58096, `--capture-receiver --config …\StrehlCaptureReceiver\receiver.json`,
+  bind 0.0.0.0:8789, folder `D:\StrehlCaptures`. No Strehl window, render or export.
+- Installed `desktop-5f7425b3e16f974a`: `Strehl.exe` `e0b88469beea0a1b…`, `strehl-cli.exe` `1111238779969007…`.
+- The payload matched its manifest, `desktop-package.json`: 9 files, sizes and SHA-256, 0 mismatches. Candidate 5
+  changes nothing in `strehl-raw-codec` or `strehl-capture` against candidate 3, so the receiver's archive tool stays.
+
+**Install:**
+- Rollback copy `%LOCALAPPDATA%\Programs\Strehl-backup-20261212-pre-c5` (`desktop-5f7425b3e16f974a`).
+- Receiver stopped by its script, `source` removed, the files copied. The installed files match the manifest (0
+  mismatches).
+- The install reads **`desktop-2293450d9d4ed076`**: `Strehl.exe` `18ee44fe2819…`, `strehl-cli.exe` `48f5f34092be…`.
+  `strehl-cli --version` gives `strehl 0.1.0-alpha.6 (desktop-2293450d9d4ed076)`.
+- Receiver started by its script with the same config: **pid 19672**, listening 0.0.0.0:8789, `/api/status` ok, folder
+  `D:\StrehlCaptures`.
+- **The Pi host's side was not shown fresh.** Its state (read only) carries the storage report of its last transfer
+  (12:08): `mode: host-pc`, folder `D:\StrehlCaptures`, "RAW verified and saved on PC". The host contacts the
+  receiver only at a connect or a capture, both excluded here, so its reaching the new receiver is UNVERIFIED until
+  the next connect.
+
+**Smoke** ([rig-night/smoke_c5.py](rig-night/smoke_c5.py)):
+- The installed CLI, the desktop's render environment, a fresh scratch cache per render (deleted after), GPU fold, the
+  GPU lock, below-normal priority, one at a time. Memory sampled every 0.5 s with psutil (`rss`, `private`).
+- Stack: the product stack `C:\strehl-scratch\frontier\caps\stack-1796903300319-8919`. Capture listing unchanged.
+  Results in [rig-night/results/c5/](rig-night/results/c5/).
+
+| Arm | Master | Expected | Wall | Peak working set | Peak private bytes |
+| --- | --- | --- | --- | --- | --- |
+| default (no switch) | `dbbd6f276db5…` | `dbbd6f27` (candidate 4/5's default): **equal** | 50.6 s | **23.8 GB** | **42.1 GB** |
+| `STREHL_PIXEL_SHIFT_OFFSETS=witness` | `8a3fde3a14b0…` | `8a3fde3a` (the old master): **equal** | 42.0 s | 23.0 GB | 41.4 GB |
+
+- The log names the default as "windows-first … (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)".
+- **`STREHL_FOLLOW_SMEAR` unset: nothing new.** No "smear" line in the default render's log, and both arms wrote the
+  same output files (`evidence.strehl`, `highlight-report.jsonl`, `live.strehl`, `log.txt`, master, `mem.csv`,
+  `result.depth.json` / `.tif`, `result.four-shot-groups.json`, result).
+- **Odd:** a GPU-fold render of this 52-frame stack peaks at about **42 GB private bytes** (24 GB working set) on both
+  arms. The default arm costs about 0.7 GB more than the witness arm, and its wall time was 8.6 s longer on this one
+  pair (not a timing: one run each, other lanes may have been working).
+
+**After (15:56):**
+- Byte-equal to the 15:52 copies: `capture.json`, `holds.json`, `capture-lens-memory.json`, the restoration store
+  `optical-cutoffs.json`, `optical-restore-choices.json`, and `receiver.json`.
+- The GPU lock was released. Only the owner's receiver runs (pid 19672).
+- My scratch `C:\strehl-scratch\impl\rig-c5` was deleted: `out\default`, `out\witness`, `out`, `before` (which held
+  copies of the owner's files), `s`, then the folder, one `Remove-Item -LiteralPath` each.
