@@ -2209,6 +2209,10 @@ pub(super) fn restore(
     // in 0.10-0.20 cycles/px and its depth extent, for the log only.
     let one = gear_rules::blend_one()?;
     let mut blend_tiles: Vec<(f64, f64, f32)> = Vec::new();
+    // Round 5 (`gear_rules::STORED_WHEN_SHORT_ENV`): each usable tile's green
+    // reference power in the fit band, for the screen's effective tiles.
+    let candidate = gear_rules::stored_when_short()?;
+    let mut fit_powers: Vec<f64> = Vec::new();
     // Lane gate-windows, round 5: on member 1's plan the near-clip verdicts
     // are member 1's (`refuse_hot_tiles`), not these planes'.
     let member = plan_fixed();
@@ -2314,10 +2318,17 @@ pub(super) fn restore(
                         .map_or(f32::NAN, |m| m.focus[2] - m.focus[0]);
                     (band(&o.signal), band(&r.signal), extent)
                 });
-                (own, reference, chroma_terms, record, blend_tile)
+                let fit_power = candidate.then(|| {
+                    let r = refs[1].radial_terms(&reference[1]);
+                    r.signal[20..45].iter().sum::<f64>() / 25.0
+                });
+                (own, reference, chroma_terms, record, blend_tile, fit_power)
             })
             .collect();
-        for (own, reference, chroma_terms, record, blend_tile) in terms {
+        for (own, reference, chroma_terms, record, blend_tile, fit_power) in terms {
+            if let Some(p) = fit_power {
+                fit_powers.push(p);
+            }
             if let Some(b) = blend_tile {
                 blend_tiles.push(b);
             }
@@ -2356,7 +2367,7 @@ pub(super) fn restore(
     }
     // Lane restore-gear, round 4 (`gear_rules::STORED_WHEN_SHORT_ENV`, off by
     // default): a short stack may take a stored cutoff instead of nothing.
-    let short = match gear_rules::short_rule(used, min_tiles, gear_rules::stored_when_short()?) {
+    let short = match gear_rules::short_rule(used, min_tiles, candidate) {
         gear_rules::ShortRule::Measure => None,
         gear_rules::ShortRule::UseStored => Some(used),
         gear_rules::ShortRule::Refuse => anyhow::bail!(
@@ -2430,6 +2441,19 @@ pub(super) fn restore(
         cutoffs::model_name(gather.is_some()),
         &cutoffs::store_path(),
         short,
+        candidate.then(|| {
+            let (_, sr) = &spectra[1];
+            let past = gear_rules::cutoff_check(
+                fits[1].0, joint, true, &centres, &sr.signal, &sr.noise, &sr.count,
+            )
+            .past_snr;
+            gear_rules::screen(
+                joint,
+                [fits[0].0, fits[1].0, fits[2].0],
+                gear_rules::effective_tiles(&fit_powers),
+                past,
+            )
+        }),
     )?;
     // Lane restore-gear, round 4 (`gear_rules::CUTOFF_CHECK_ENV`): checks on
     // the cutoff used; the log and the desktop's report only.
@@ -3005,7 +3029,7 @@ fn choose_cutoffs(
     model: &str,
     store: &Path,
 ) -> Result<Choice> {
-    choose_cutoffs_short(fitted, given, source, model, store, None)
+    choose_cutoffs_short(fitted, given, source, model, store, None, None)
 }
 
 /// [`choose_cutoffs`], and with `short` the number of usable tiles of a stack
@@ -3019,6 +3043,7 @@ fn choose_cutoffs_short(
     model: &str,
     store: &Path,
     short: Option<usize>,
+    screen: Option<cutoffs::Screen>,
 ) -> Result<Choice> {
     let Fitted {
         green: joint,
@@ -3044,13 +3069,18 @@ fn choose_cutoffs_short(
              cutoff ({}=on; its own fit, green {joint:.3}, is neither used nor stored)",
             gear_rules::STORED_WHEN_SHORT_ENV
         );
-        return match stand_in(source, model, store) {
+        return match stand_in_screened(source, model, store) {
             Ok((fit, focus)) => Ok(Choice {
                 cutoffs: from_green(fit.green),
                 source: format!(
                     "STORED fit of {} (focus {:.0}, this stack {focus:.0}; {} tiles, relative residual \
-                     {:.4}; {}), because {why}",
-                    fit.capture, fit.focus, fit.tiles, fit.residual, fit.origin
+                     {:.4}; {}; screened: {}), because {why}; blend transfer 1",
+                    fit.capture,
+                    fit.focus,
+                    fit.tiles,
+                    fit.residual,
+                    fit.origin,
+                    fit.screen.as_ref().map_or(String::new(), screen_words)
                 ),
                 event: format!(
                     "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
@@ -3064,7 +3094,21 @@ fn choose_cutoffs_short(
         };
     }
     if joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT {
-        let stored = store_fit(source, model, joint, joint_rms, tiles, store);
+        let stored = match screen {
+            None => store_fit(source, model, joint, joint_rms, tiles, store, None),
+            Some(s) if s.pass => {
+                let words = screen_words(&s);
+                format!(
+                    "{}; screened: {words}",
+                    store_fit(source, model, joint, joint_rms, tiles, store, Some(s))
+                )
+            }
+            Some(s) => format!(
+                "not stored: it fails the screen ({}; {})",
+                s.reasons.join("; "),
+                screen_words(&s)
+            ),
+        };
         return Ok(Choice {
             cutoffs: from_green(joint),
             source: format!(
@@ -3138,6 +3182,7 @@ fn store_fit(
     residual: f64,
     tiles: usize,
     path: &Path,
+    screen: Option<cutoffs::Screen>,
 ) -> String {
     let Some(source) = source else {
         return "not stored (no capture recorded)".into();
@@ -3161,6 +3206,7 @@ fn store_fit(
         recorded_unix_ms: std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_millis() as u64),
+        screen,
     };
     match cutoffs::record(path, fit) {
         Ok(()) => format!(
@@ -3169,6 +3215,56 @@ fn store_fit(
         ),
         Err(e) => format!("NOT stored: {e:#}"),
     }
+}
+
+/// A screen's numbers, for the log.
+fn screen_words(s: &cutoffs::Screen) -> String {
+    format!(
+        "{:.1} effective tiles, red {:.2} x green, green signal past the cutoff {}",
+        s.effective_tiles,
+        s.red_over_green,
+        s.signal_past_cutoff
+            .map_or("-".into(), |v| format!("{v:.2}"))
+    )
+}
+
+/// [`stand_in`] for the candidate (`gear_rules::STORED_WHEN_SHORT_ENV`): only
+/// screened, passing records within `gear_rules::FOCUS_WINDOW` focus units
+/// ([`cutoffs::nearest_screened`]); never a seed.
+fn stand_in_screened(
+    source: Option<&Source>,
+    model: &str,
+    path: &Path,
+) -> std::result::Result<(cutoffs::Fit, f64), String> {
+    let source = source.ok_or("no capture recorded for this render")?;
+    let gear = source.gear(model)?;
+    let focus = source
+        .focus
+        .ok_or("the capture manifest records no focus positions")?;
+    let stored = cutoffs::load(path).unwrap_or_else(|e| {
+        eprintln!("optical restore : the stored cutoff fits are unreadable ({e:#}); none is used");
+        Vec::new()
+    });
+    let total = stored.len();
+    cutoffs::nearest_screened(
+        &stored,
+        &gear,
+        focus,
+        &source.name,
+        gear_rules::FOCUS_WINDOW,
+    )
+    .map(|f| (f.clone(), focus))
+    .ok_or_else(|| {
+        format!(
+            "none of {total} stored fits is a screened fit for {} / lens {} / f/{:.1} ({}) within {:.0} \
+             focus units of {focus:.0}",
+            gear.camera,
+            gear.lens_type3,
+            gear.f_number,
+            gear.model,
+            gear_rules::FOCUS_WINDOW
+        )
+    })
 }
 
 /// The stored fit to stand in for this stack's cutoff, with this stack's
@@ -3818,43 +3914,113 @@ mod tests {
             tiles: 3,
         };
         // Not short: its own joint fit, as today.
-        let own = choose_cutoffs_short(fitted, None, Some(&weevil()), "diffraction", &path, None)
-            .unwrap();
+        let own = choose_cutoffs_short(
+            fitted,
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+            None,
+            None,
+        )
+        .unwrap();
         assert!(own.event.starts_with("state=measured"), "{}", own.event);
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
-        // Short: the nearest stored fit of the same gear (a seed at 31 239),
-        // and the log says why.
-        let short = Fitted {
+        // Short: seeds do not stand in on the candidate's path; a screened,
+        // passing record near this focus does, and the log says why.
+        let short = || Fitted {
             green: 0.45,
             residual: 0.01,
             per_channel: [0.42, 0.45, 0.52],
             tiles: 3,
         };
-        let c = choose_cutoffs_short(short, None, Some(&weevil()), "diffraction", &path, Some(3))
-            .unwrap();
+        let none = choose_cutoffs_short(
+            short(),
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+            Some(3),
+            None,
+        )
+        .err()
+        .expect("the seeds are not screened")
+        .to_string();
+        assert!(none.contains("no stored fit"), "{none}");
+        let mut good = weevil();
+        good.name = "stack-good".into();
+        good.focus = Some(25_400.0);
+        let pass = gear_rules::screen(0.452, [0.412, 0.432, 0.444], 8.8, Some(0.05));
+        let _ = store_fit(
+            Some(&good),
+            "diffraction",
+            0.452,
+            0.004,
+            13,
+            &path,
+            Some(pass),
+        );
+        let c = choose_cutoffs_short(
+            short(),
+            None,
+            Some(&weevil()),
+            "diffraction",
+            &path,
+            Some(3),
+            None,
+        )
+        .unwrap();
         assert!(
-            c.event.starts_with("state=stored cutoff=0.776"),
+            c.event.starts_with("state=stored cutoff=0.452"),
             "{}",
             c.event
         );
         assert!(c.source.contains("only 3 usable"), "{}", c.source);
-        assert!(
-            cutoffs::load(&path).unwrap().is_empty(),
+        assert_eq!(
+            cutoffs::load(&path).unwrap().len(),
+            1,
             "a short stack stores nothing"
         );
+        // A measured fit that fails the screen is not stored.
+        let fail = gear_rules::screen(0.572, [0.612, 0.472, 0.544], 4.5, Some(0.2));
+        let mut b5 = weevil();
+        b5.name = "stack-b5".into();
+        let m = choose_cutoffs_short(
+            Fitted {
+                green: 0.572,
+                residual: 0.02,
+                per_channel: [0.612, 0.472, 0.544],
+                tiles: 8,
+            },
+            None,
+            Some(&b5),
+            "diffraction",
+            &path,
+            None,
+            Some(fail),
+        )
+        .unwrap();
+        assert!(
+            m.source.contains("not stored: it fails the screen"),
+            "{}",
+            m.source
+        );
+        assert_eq!(cutoffs::load(&path).unwrap().len(), 1);
         // Short and no stored fit for the gear: an error that says both.
         let mut far = weevil();
         far.f_number = Some(11.0);
-        let short = Fitted {
-            green: 0.45,
-            residual: 0.01,
-            per_channel: [0.42, 0.45, 0.52],
-            tiles: 3,
-        };
-        let err = choose_cutoffs_short(short, None, Some(&far), "diffraction", &path, Some(3))
-            .err()
-            .expect("no stored fit for f/11")
-            .to_string();
+        let err = choose_cutoffs_short(
+            short(),
+            None,
+            Some(&far),
+            "diffraction",
+            &path,
+            Some(3),
+            None,
+        )
+        .err()
+        .expect("no stored fit for f/11")
+        .to_string();
         assert!(err.contains("only 3 usable"), "{err}");
         assert!(err.contains("no stored fit"), "{err}");
     }

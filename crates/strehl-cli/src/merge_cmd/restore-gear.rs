@@ -154,6 +154,81 @@ pub(super) fn blend_words(at02: f64, at03: f64, tiles: &[(f64, f64, f32)]) -> St
     words
 }
 
+/// The fit grid's ends (core `fit_cutoff`, `fit_cutoff_joint`): a value
+/// within two steps of either is not a measurement of the cutoff.
+pub(super) const GRID: (f64, f64, f64) = (0.40, 0.90, 0.004);
+/// Screen: red's own fit over green's at most this (diffraction gives 0.89;
+/// clean stacks read 0.95 to 1.04; B5 today 1.30, B1 1.18).
+pub(super) const RED_OVER_GREEN_MAX: f64 = 1.10;
+/// Screen: effective tiles by power at least this (round 3: green's
+/// left-out errors within 4.2 % from 8 up; the 8-tile stacks read 3.1-4.5).
+pub(super) const MIN_EFFECTIVE_TILES: f64 = 8.0;
+/// The candidate's focus window, units (the cutoff moves 1.4 to 2.6 % per
+/// 1 000 units on this lens; today's window is 16 000).
+pub(super) const FOCUS_WINDOW: f64 = 1_000.0;
+
+/// Whether `v` sits within two grid steps of the fit grid's floor or ceiling.
+pub(super) fn at_grid_end(v: f64) -> bool {
+    let (floor, ceiling, step) = GRID;
+    v <= floor + 2.0 * step + 1e-9 || v >= ceiling - 2.0 * step - 1e-9
+}
+
+/// `(sum p)^2 / sum p^2` over tile powers `p` (negatives as 0).
+pub(super) fn effective_tiles(powers: &[f64]) -> f64 {
+    let (s, s2) = powers
+        .iter()
+        .map(|p| p.max(0.0))
+        .fold((0.0, 0.0), |(s, s2), p| (s + p, s2 + p * p));
+    if s2 > 0.0 { s * s / s2 } else { 0.0 }
+}
+
+/// The screen a fit must pass to be stored and read by the candidate:
+/// `joint` the joint green fit, `own` each channel's own fit, `n_eff` the
+/// effective tiles, `past` green's pooled reference signal-to-noise from
+/// `joint` to 0.47 cycles/px.
+pub(super) fn screen(
+    joint: f64,
+    own: [f64; 3],
+    n_eff: f64,
+    past: Option<f64>,
+) -> super::cutoffs::Screen {
+    let mut reasons = Vec::new();
+    if at_grid_end(joint) {
+        reasons.push(format!("the joint fit ({joint:.3}) sits at its grid's end"));
+    }
+    if at_grid_end(own[1]) {
+        reasons.push(format!(
+            "green's own fit ({:.3}) sits at its grid's end",
+            own[1]
+        ));
+    }
+    let rog = own[0] / own[1];
+    if rog > RED_OVER_GREEN_MAX {
+        reasons.push(format!(
+            "red's own fit is {rog:.2} x green's (diffraction gives 0.89; over {RED_OVER_GREEN_MAX:.2})"
+        ));
+    }
+    if n_eff < MIN_EFFECTIVE_TILES {
+        reasons.push(format!(
+            "{n_eff:.1} effective tiles by power (fewer than {MIN_EFFECTIVE_TILES:.0})"
+        ));
+    }
+    if past.is_some_and(|v| v > PAST_CUTOFF_SNR) {
+        reasons.push(format!(
+            "green signal past the fitted cutoff (signal-to-noise {:.2}, over {PAST_CUTOFF_SNR:.0})",
+            past.unwrap_or(f64::NAN)
+        ));
+    }
+    super::cutoffs::Screen {
+        version: super::cutoffs::SCREEN_VERSION,
+        pass: reasons.is_empty(),
+        effective_tiles: n_eff,
+        red_over_green: own[0] / own[1],
+        signal_past_cutoff: past,
+        reasons,
+    }
+}
+
 /// [`CUTOFF_CHECK_ENV`].
 pub(super) fn cutoff_check_on() -> Result<bool> {
     on_off(CUTOFF_CHECK_ENV)
@@ -359,5 +434,24 @@ mod tests {
         assert!(blend_is_one(false, true));
         assert!(blend_is_one(true, false));
         assert!(blend_is_one(true, true));
+    }
+
+    /// Round 5's screen on the round's stacks: the product stack passes; B5
+    /// today (red 1.30 x green, 4.5 effective tiles) fails on both; a green
+    /// fit at the ceiling, a joint fit at the floor and signal past the cutoff
+    /// each fail alone.
+    #[test]
+    fn the_screen_keeps_the_product_stack_and_refuses_b5s_contaminated_fit() {
+        let prod = screen(0.464, [0.424, 0.436, 0.544], 20.4, Some(0.05));
+        assert!(prod.pass, "{prod:?}");
+        let b5 = screen(0.572, [0.612, 0.472, 0.544], 4.5, Some(0.2));
+        assert!(!b5.pass);
+        assert_eq!(b5.reasons.len(), 2, "{b5:?}");
+        assert!(!screen(0.700, [0.800, 0.900, 0.900], 30.0, Some(0.0)).pass);
+        assert!(!screen(0.404, [0.400, 0.420, 0.480], 30.0, Some(0.0)).pass);
+        assert!(!screen(0.464, [0.424, 0.436, 0.544], 20.4, Some(2.1)).pass);
+        assert!(at_grid_end(0.408) && at_grid_end(0.892) && !at_grid_end(0.436));
+        assert!((effective_tiles(&[1.0, 1.0, 1.0, 1.0]) - 4.0).abs() < 1e-12);
+        assert!((effective_tiles(&[10.0, 0.0, -1.0]) - 1.0).abs() < 1e-12);
     }
 }
