@@ -10,7 +10,9 @@ What it runs (AGENTS.md "Shipping performance", rule 51):
   STREHL_FOLD_TRACE=1, so the log carries each pass's fold trace, including the member-1 plan's own steps ("member-1
   plan: member 1 kept (decoder)", "submit (fold thread)", "read + record (pool)", "CPU gather + energies (prep)");
 - GPU fold (STREHL_GPU_FOLD=auto) and CPU fold (STREHL_GPU_FOLD=off);
-- the same build with the arm off (A) and on (B), alternating A B A B ... within each (stack, fold) block, after
+- the same build with the arm off (A: STREHL_PIXEL_SHIFT_OFFSETS=witness, set explicitly) and on (B: the switch
+  unset, which is windows-first since the flip 47650b6d8; on a build before the flip, unset is off and B equals A),
+  alternating A B A B ... within each (stack, fold) block, after
   one untimed warm-up render per arm that fills that arm's own cache (warp map, group journal, and under the arm the
   windows' journal records and the kept member-1 plan), as the desktop's cache is warm on a second render;
 - or, with `--cold`, every render with a fresh cache and no warm-up: each render is a capture's first, as the
@@ -57,7 +59,13 @@ STACKS = {
     'g': 'C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156',
 }
 FOLDS = {'gpu': 'auto', 'cpu': 'off'}
-ARMS = {'A': {}, 'B': {'STREHL_PIXEL_SHIFT_OFFSETS': 'windows-first'}}
+# Since the flip (47650b6d8) unset is windows-first: A sets the off value, B leaves the switch unset (every
+# STREHL_* of the caller is removed in env_for).
+ARMS = {'A': {'STREHL_PIXEL_SHIFT_OFFSETS': 'witness'}, 'B': {}}
+
+
+def arm_words(arm):
+    return ' '.join('%s=%s' % kv for kv in ARMS[arm].items()) or 'STREHL_PIXEL_SHIFT_OFFSETS unset (the default)'
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -219,10 +227,11 @@ def main():
     root.mkdir(parents=True, exist_ok=True)
     jl = open(root / 'timing.jsonl', 'a', encoding='utf-8')
     jl.write(json.dumps({'start': time.strftime('%Y-%m-%d %H:%M:%S'), 'exe': a.exe, 'exe_sha256': sha(a.exe),
-                         'cpus': psutil.cpu_count(), 'repeats': a.repeats, 'cold': a.cold}) + '\n')
+                         'cpus': psutil.cpu_count(), 'repeats': a.repeats, 'cold': a.cold,
+                         'arms': {k: arm_words(k) for k in ARMS}}) + '\n')
     take_lock()
-    print('timing: %s caches -- %s' % (
-        'COLD' if a.cold else 'WARM',
+    print('timing: %s caches; arm A: %s; arm B: %s -- %s' % (
+        'COLD' if a.cold else 'WARM', arm_words('A'), arm_words('B'),
         'every render with a fresh cache, no warm-up (a capture\'s first render)' if a.cold else
         'one warm-up render per arm fills its cache; every timed render reads it (a later render)'), flush=True)
     baseline = last_input()
