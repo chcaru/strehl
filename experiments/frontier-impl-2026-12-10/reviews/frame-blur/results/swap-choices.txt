@@ -1,0 +1,84 @@
+ 0  n2 worst 0.818 flagged 3 | n4 worst 0.944 flagged 0
+ 1  n2 worst 0.923 flagged 1 | n4 worst 0.882 flagged 2
+ 2  n2 worst 0.939 flagged 1 | n4 worst 0.935 flagged 1
+ 3  n2 worst 0.928 flagged 1 | n4 worst 0.954 flagged 0
+ 4  n2 worst 0.915 flagged 1 | n4 worst 0.934 flagged 1
+ 5  n2 worst 0.916 flagged 1 | n4 worst 0.829 flagged 2
+ 6  n2 worst 0.884 flagged 2 | n4 worst 0.930 flagged 2
+ 7  n2 worst 0.910 flagged 2 | n4 worst 0.858 flagged 2
+ 8  n2 worst 0.885 flagged 2 | n4 worst 0.933 flagged 1
+ 9  n2 worst 0.898 flagged 2 | n4 worst 0.906 flagged 1
+10  n2 worst 0.824 flagged 2 | n4 worst 0.956 flagged 0
+11  n2 worst 0.879 flagged 2 | n4 worst 0.927 flagged 2
+12  n2 worst 0.886 flagged 1 | n4 worst 0.903 flagged 1
+13  n2 worst 0.905 flagged 2 | n4 worst 0.868 flagged 2
+14  n2 worst 0.851 flagged 1 | n4 worst 0.951 flagged 0
+15  n2 worst 0.848 flagged 2 | n4 worst 0.880 flagged 2
+16  n2 worst 0.948 flagged 0 | n4 worst 0.819 flagged 2
+17  n2 worst 0.926 flagged 1 | n4 worst 0.927 flagged 1
+18  n2 worst 0.901 flagged 2 | n4 worst 0.904 flagged 1
+19  n2 worst 0.980 flagged 0 | n4 worst 0.831 flagged 3
+20  n2 worst 0.907 flagged 2 | n4 worst 0.914 flagged 2
+21  n2 worst 0.844 flagged 1 | n4 worst 0.883 flagged 2
+22  n2 worst 0.934 flagged 1 | n4 worst 0.887 flagged 1
+23  n2 worst 0.906 flagged 3 | n4 worst 0.974 flagged 0
+24  n2 worst 0.894 flagged 2 | n4 worst 0.780 flagged 2
+25  n2 worst 0.913 flagged 2 | n4 worst 0.917 flagged 1
+26  n2 worst 0.885 flagged 2 | n4 worst 0.901 flagged 3
+27  n2 worst 0.930 flagged 1 | n4 worst 0.841 flagged 2
+28  n2 worst 0.915 flagged 2 | n4 worst 0.902 flagged 2
+29  n2 worst 0.930 flagged 1 | n4 worst 0.855 flagged 2
+30  n2 worst 0.904 flagged 2 | n4 worst 0.990 flagged 0
+31  n2 worst 0.980 flagged 0 | n4 worst 0.984 flagged 0
+
+{
+ "best": {
+  "planes_from_n4": 20,
+  "mean_worst": 0.9292,
+  "groups_with_flag": 23,
+  "members_flagged": 34,
+  "groups_worst_under_085": 0
+ },
+ "worst": {
+  "planes_from_n4": 12,
+  "mean_worst": 0.8772,
+  "groups_with_flag": 31,
+  "members_flagged": 57,
+  "groups_worst_under_085": 9
+ },
+ "r85": {
+  "planes_from_n4": 4,
+  "mean_worst": 0.9136,
+  "groups_with_flag": 27,
+  "members_flagged": 44,
+  "groups_worst_under_085": 0
+ },
+ "all2": {
+  "planes_from_n4": 0,
+  "mean_worst": 0.9034,
+  "groups_with_flag": 29,
+  "members_flagged": 48,
+  "groups_worst_under_085": 4
+ },
+ "all4": {
+  "planes_from_n4": 32,
+  "mean_worst": 0.903,
+  "groups_with_flag": 25,
+  "members_flagged": 43,
+  "groups_worst_under_085": 5
+ },
+ "r1": {
+  "planes_from_n4": 21,
+  "mean_worst": 0.8991,
+  "groups_with_flag": 26,
+  "members_flagged": 44,
+  "groups_worst_under_085": 8
+ },
+ "r2": {
+  "planes_from_n4": 17,
+  "mean_worst": 0.8972,
+  "groups_with_flag": 27,
+  "members_flagged": 46,
+  "groups_worst_under_085": 5
+ }
+}

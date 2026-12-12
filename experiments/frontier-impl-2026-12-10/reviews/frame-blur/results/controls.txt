@@ -1,0 +1,21 @@
+1. n1 against its own neighbour plane: Qa median 0.998, 1st-99th percentile 0.970-1.029, share under 0.983: 0.17
+2. n1 darkest tiles: high-y power over the model noise, median 0.85; high-y/high-x flagged -, unflagged 1.043
+2. n2 darkest tiles: high-y power over the model noise, median 0.87; high-y/high-x flagged 0.946, unflagged 0.969
+2. n3 darkest tiles: high-y power over the model noise, median 0.82; high-y/high-x flagged 0.977, unflagged 0.992
+2. n4 darkest tiles: high-y power over the model noise, median 0.91; high-y/high-x flagged 0.951, unflagged 0.977
+3. plant 90 deg, L 1 photosites: fitted 89.8 deg
+3. plant 90 deg, L 2 photosites: fitted 89.4 deg
+3. plant 90 deg, L 4 photosites: fitted 87.5 deg
+3. plant 93 deg, L 1 photosites: fitted 92.8 deg
+3. plant 93 deg, L 2 photosites: fitted 92.3 deg
+3. plant 93 deg, L 4 photosites: fitted 90.4 deg
+3. plant 87 deg, L 1 photosites: fitted 86.8 deg
+3. plant 87 deg, L 2 photosites: fitted 86.4 deg
+3. plant 87 deg, L 4 photosites: fitted 84.7 deg
+4. across the frame (deep members, green planes, per tile):
+   n3 plane  0 member 1: tiles 51; Qy/Qx median 0.846, IQR 0.839-0.853; slope over the frame width -0.002, height +0.029 (fit residual sd 0.013); direction median 92.4, slope width -1.7, height -5.0 deg
+   n3 plane  6 member 2: tiles 51; Qy/Qx median 0.844, IQR 0.836-0.854; slope over the frame width -0.008, height +0.011 (fit residual sd 0.014); direction median 93.7, slope width -2.7, height -4.7 deg
+   n3 plane 18 member 3: tiles 51; Qy/Qx median 0.837, IQR 0.825-0.846; slope over the frame width -0.016, height +0.011 (fit residual sd 0.015); direction median 93.3, slope width -1.3, height -4.1 deg
+   n3 plane 20 member 1: tiles 51; Qy/Qx median 0.827, IQR 0.814-0.835; slope over the frame width -0.008, height -0.012 (fit residual sd 0.013); direction median 90.4, slope width -2.0, height -4.2 deg
+   n3 plane 27 member 4: tiles 51; Qy/Qx median 0.843, IQR 0.833-0.851; slope over the frame width -0.005, height -0.024 (fit residual sd 0.019); direction median 92.1, slope width -4.1, height -1.0 deg
+   n3 plane 29 member 4: tiles 51; Qy/Qx median 0.839, IQR 0.825-0.848; slope over the frame width -0.023, height -0.095 (fit residual sd 0.029); direction median 90.7, slope width -5.9, height -9.0 deg

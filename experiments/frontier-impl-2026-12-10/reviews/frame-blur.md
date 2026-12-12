@@ -1,0 +1,317 @@
+# Review: lane frame-blur, rounds 1 and 2
+
+Independent review of [frame-blur.md](../frame-blur.md) (round 1 at `eba739717`, round 2 at `9192b2e72`, both merged
+here). Branch `impl/review-blur`, worktree `C:\strehl-scratch\impl\wt\review-blur`. Scripts, tables and the picture
+are in [frame-blur/](frame-blur/). No product code changed. No switch set.
+
+## Verdict
+
+| Lane claim | Verdict |
+| --- | --- |
+| Detector catches 68 of 70 smears, all 21 deep ones | Stands as arithmetic, with a correction: the labels it is scored on are relative (member against its group), so are its flags. Against an absolute route 358 of 392 frames of n2 to n4 are softer along y than the still stack, and the detector flags 159 of them. It finds the members smeared worse than their partners, not the smeared frames. |
+| 1 px plant caught every time | Stands for its plant. It shows the detector's reach on a straight convolution of one member, not that real frames lose detail that way. |
+| No false alarm on 604 unseen frames | Does not stand out of sample: 22 flags in 1 048 further frames; 10 on stacks with no recorded disturbance (up to 12 per thousand), and on those stacks this review's own measure does not confirm the flags' axis. |
+| Fooled when all members smear alike | Stands, and it is the beetle's case, not a corner case (section 7a). |
+| Leaving flagged members out recovers 14 to 36 % | Stands as measured. The arm is weak, but a better one agrees: whole groups of a second capture, standing for a retake that keeps the better group, recover 0.10 / 0.03 of the y-over-x loss (B2 / B3), the same as a random pick (section 4). |
+| Cause: not the furnace; unknown | Stands as "unknown". Round 2's "independent short events at a fixed rate" does not stand (section 7a). |
+| Capture side: retake under 0.85, 2 a group, stop after 3 of 5 | Stands as a design; on a stand that shakes throughout it buys little (section 5). |
+| Build first: report-only verdict plus thermostat reads | Stands with a correction: report per stack, and add the absolute check now, not later. |
+
+**Is it motion?** Yes. The loss is the same in each colour plane taken alone (R, G1, G2, B correlate at 0.99 across
+members), is not tied to the member index, leaves x detail alone (flagged members keep 0.997 of x), shows no row
+banding, and runs about 2 to 5 degrees off the sensor's column axis, uniformly over the frame. MEASURED.
+
+## What was run
+
+- **Identity.** `strehl.exe` `strehl 0.1.0-alpha.6 (883a319ed9b8)`, SHA-256 `591017cb...` (copied from the earlier
+  reviewer's scratch); `strehl-raw-archive.exe` SHA-256 `09702ceb...` (copied from the accept lane's payload). The
+  base render of n1 under the default reproduces the lane's master `f1d03264...`. VERIFIED.
+- **One pass over every RAW** ([rb_measure.py](frame-blur/rb_measure.py)): each archive restored into this review's
+  scratch, read with rawpy (`raw_image_visible` copied inside the context), deleted. Per frame (a) the lane's own
+  measure, `fb_measure.measure` imported unchanged with `FB_HALF=1`, and (b) this review's measure: each colour plane
+  alone, 256 px tiles on a grid offset from the lane's, Hann-windowed power binned on the half plane (16 x 32 bins),
+  raw (not normalised), plus row and column profiles. Frame identity taken from the journal by file name; the
+  reviewer's order-based map agreed on every frame (0 mismatches in 14 stacks). The lane's detector input reproduces
+  `rows-slim` to a relative 5e-4 and its scores exactly (largest difference in s: 0). VERIFIED.
+- **Stacks.** The beetle n1 to n4 (`night3\stack-17970{77710177,78314399,78967033,79348439}-12054`, 520 frames).
+  Out of sample, never read by the lane: B6 (`stack-1796952647213-8919`, scarab, glints, 1 s), B1
+  (`-1796946742382-8919`), B3 (`-1796950545381-8919`, 3.2 s), day 2's g stack (`day2\stack-1797014497191-1156`, with
+  highlight frames), night 2's N-stack (`stack-1796982961906-8919`, furnace released at plane 1), and from
+  `C:\strehl-scratch\frontier\caps` dense-f8 chunk 1 (`-1796900092655-8919`), dense-f8-long chunk 1
+  (`-1796904022337-8919`, 3.2 s), stillD (`-1796906514061-8919`, 30 groups at one position, 3.2 s). 1 048 frames.
+- **Renders** ([renders-swap.sh](frame-blur/renders-swap.sh), [rb_render.py](frame-blur/rb_render.py): the lane's
+  wrapper, scratch and lock owner renamed; a fresh private `STREHL_CACHE_DIR` per render, GPU lock and queue, below
+  normal priority). `STREHL_WARPMAP` was tried first and refused (exit 1: `strehl stack` loads that map, it does not
+  write it), so the fresh cache is the alignment's isolation, as in the lane. Every capture's listing was the same
+  after each render (`capture-unchanged True`).
+- Quiet flag absent throughout. No timings.
+
+## 1. The truth labels
+
+The lane's labels come from the reviewer's ring measure, and its detector is a sector version of the same thing on
+the same green lattice. Three routes that share nothing with either:
+
+- **Eye** ([rb_panels.py](frame-blur/rb_panels.py), [rb_points.py](frame-blur/rb_points.py) `--panels`). A stratified
+  sample (n1: 6 groups; n2 to n4: 3 deep, 3 mild, 2 unflagged each; 28 groups, seed fixed), shuffled, members
+  lettered at random, keys written to a file not opened until the grades were written
+  ([grades-v1.json](frame-blur/results/grades-v1.json), [grades-v2.json](frame-blur/results/grades-v2.json)).
+  Version 1: 128 x 128 native lattice crops at 3 x by pixel repetition (stopped after 12 panels: too blunt). Version
+  2: eight bright points per member, 11 x 11 lattice px at 8 x.
+- **M, in-group spectral** ([rb_analyse.py](frame-blur/rb_analyse.py)). Per colour plane, 16 tiles chosen on the
+  members' median (symmetric), power minus the injected ISO 100 noise model, the member's y strip over x strip
+  against the mean of the other three, median over the four planes. Smeared when under n1's lowest (0.978).
+- **Ma, absolute.** The same strips against n1's group at the same plane. Control first: n1 against its own
+  neighbour plane reads 0.970 to 1.029 (1st to 99th percentile), so a one-plane focus offset with astigmatism cannot
+  make a frame read under 0.970 ([controls.txt](frame-blur/results/controls.txt)).
+- **Points** ([rb_points.py](frame-blur/rb_points.py)): 200 isolated bright points per group found on the members'
+  median, second moments per member, the excess of (sy2 - sx2) over the group's least.
+
+Results ([summary.txt](frame-blur/results/summary.txt), [eyes.txt](frame-blur/results/eyes.txt),
+[points.txt](frame-blur/results/points.txt)), MEASURED:
+
+| Comparison (n2 to n4, 392 members) | Agree on | Notes |
+| --- | --- | --- |
+| Lane flag against M | 115 both, 44 lane only, 5 M only (0.88) | Spearman 0.86 between scores; the lane's deep flags all confirmed (36 of 36), its mild ones (0.85 to 0.94) 64 % |
+| Lane flag against Ma (under 0.970) | 159 both, 0 lane only, 199 Ma only | Ma: 358 of 392 frames under the still range |
+| Lane against points | Spearman 0.33 | Points are noisy (n1 floor 2.3 photosites); medians 1.77 / 1.14 / 0.70 photosites for lane s < 0.85 / 0.85 to 0.94 / unflagged |
+| Eye against lane, M | 0.68 to 0.69 of members (mostly "neither") | The eye saw 2 of 9 lane s < 0.85 members in v2, 3 of 5 in v1; one deep smear (n2 plane 0, s 0.818) was graded 2 in both versions; 7 eye positives the lane did not flag, 2 of them in n1 |
+| n1 (still) | 0 lane, 1 M, 0 Ma, 0 points | |
+
+So: the deep smears are real by every route. The lane's mild flags are confirmed in-group by M about two times in
+three and absolutely by Ma always; but Ma also puts 91 % of the unflagged frames of n2 to n4 outside the still range
+(their median 0.944). The eye at native pixels is not a usable third route below about s 0.85. The detector's "68 of
+70" is recall against labels of the same kind as itself; against the absolute route its recall is 159 of 358 (0.44)
+and its precision 1.00.
+
+## 2. Is it motion at all?
+
+[summary.txt](frame-blur/results/summary.txt), [controls.txt](frame-blur/results/controls.txt), all MEASURED unless
+marked:
+
+| Alternative | Test | Result |
+| --- | --- | --- |
+| The member's own sample lattice (colour mixed in one plane) | M in each colour plane alone | Flagged members: R 0.962, G1 0.964, G2 0.962, B 0.960 (y over x); n1 1.000 in each; the four planes correlate 0.99 across members. Not a lattice effect. |
+| Tied to the member index | Flags by member 1 to 4 | n1: 0 / 0 / 0 / 0; n2 11 / 12 / 13 / 12; n3 19 / 12 / 14 / 21; n4 15 / 9 / 9 / 12. Median M by index 0.996 to 1.031, n1 0.999 to 1.004. No tie (n3's ends are a little higher; round 2 shows they follow no sensor move). |
+| Focus change between members | x detail of flagged members against their partners | 0.997 (IQR 0.994 to 1.001); an isotropic loss would lower x too. Not focus. |
+| Lamp flicker or a row read-out effect (banding along rows) | Row profile RMS after a 31-row running median | Flagged 4.70e-2, unflagged 4.76e-2, n1 4.75e-2, deep 4.49e-2. No banding. |
+| Registration before comparing | None is used: both the lane's and this review's measures compare power spectra, which a shift does not change | Not applicable. |
+| The sensor's row or column axis exactly | Direction from a quadratic fit to the 2-D ratio, planted first | Plants: unbiased at 1 photosite, pulled toward 90 by 2.5 degrees at 4. Deep members (8): median 91.9 (90.4 to 92.9); mild (112): 93.4 (91.3 to 95.4). With the pull, about 93 to 95: not the column axis exactly. Round 2's fit says 92.9 (3 to 5 with its pull). Agree. |
+| Uniform over the frame (translation) | Per tile, the six deepest members | Depth: IQR within 0.01 to 0.02 of the median, slopes over the frame 0.002 to 0.03 (one 0.095). Direction drifts 1 to 6 degrees across the frame, but a planted uniform smear at 93 drifts the same way (width -1, height -1.6 to -4.7: [tilt-plant.txt](frame-blur/results/tilt-plant.txt)); the residue is within about 1 to 2 degrees except for two members. Consistent with a translation of the whole image. |
+| Noise on the darkest tiles | High-frequency y over x power where power is near the noise model (0.82 to 0.91 of it) | Flagged members read 2 to 3 % lower than unflagged in each stack, and n1 reads 4 to 7 % higher than n2 to n4. Motion cannot smear sensor noise; either these tiles still carry dim detail (likely: the model is 10 to 18 % off, so they are not pure noise) or something acts on the signal. Not resolved; it does not change the verdict. UNVERIFIED. |
+
+**Verdict:** motion of the image along a direction about 3 degrees off the columns, the same over the frame. ARGUED
+from MEASURED. The picture: [frame-blur/crops/n2-plane0-members.png](frame-blur/crops/n2-plane0-members.png), n2
+plane 0, the four members' first green lattice, native 128 x 128 lattice px at lattice origin (y 1344, x 2944)
+(photosites 2 x), shown 3 x by repetition, one display transform for the panel (linear over its 99.5th percentile
+2044.65 DN, sRGB curve). A member 1 (lane s 0.887, M 0.969), B member 4 (0.940, 1.030), C member 2 (0.818, 0.901),
+D member 3 (1.000, 1.099). C is the deep smear: its bright streaks are thicker along y.
+
+## 3. The thresholds, out of sample
+
+**What the 604 frames show.** The thresholds 0.94 and 0.96 are the floors of n1 and day 2's held stack; rule 2 was
+formed after night 2. The 604 frames came after; that part is honest. But they were four captures.
+
+**The detector unchanged on eight stacks it never saw** ([rb_oos.py](frame-blur/rb_oos.py),
+[oos.txt](frame-blur/results/oos.txt)), MEASURED:
+
+| Stack | Kind | Members | Flagged (rule 2) | Axis |
+| --- | --- | --- | --- | --- |
+| stillD | 30 groups at one position, 3.2 s | 120 | 0 | |
+| dense-f8-long 1 | 3.2 s | 112 | 0 | |
+| B3 | 3.2 s | 84 | 0 | |
+| B1 | 1 s | 128 | 0 | |
+| dense-f8 1 | 1 s | 124 | 2 | 135, y |
+| B6 | scarab, glints, 1 s | 128 | 2 | y, y (s 0.889, 0.934) |
+| day 2 g stack | with highlight frames | 168 | 6 (2 highlight) | 135, 135, x, 45, 45, 135 |
+| night 2 N-stack | furnace released at plane 1, running | 184 | 12 | y 9, 45, 135, x |
+| **All** | | 1 048 | 22 (21 per thousand) | |
+
+- On the five stacks with no recorded disturbance and no flag history, 10 flags in 864 members: at most 12 per
+  thousand if all are false. Two of them are on highlight frames, where the lane reported none.
+- **This review's measure does not confirm them** ([rb_ingroup.py](frame-blur/rb_ingroup.py),
+  [oos-ingroup.txt](frame-blur/results/oos-ingroup.txt)): of the 20 flags on N-stack, g and B6, M is under 0.978 for 3;
+  the N-stack's nine "y" flags read as x or diagonal losses in M (x kept 0.81 to 0.97, direction 112 to 171). On the
+  beetle the two measures agree (Spearman 0.86); on these subjects they do not, so a 6 % one-axis threshold on
+  another subject is inside what two reasonable measures disagree about. Truth on these stacks is unknown.
+- **Round 2's "no y-only smear in 1 064 older frames"** needs a footnote: night 2's N-stack (not read by the lane)
+  has nine flags the detector calls y, while the furnace ran. M does not call them y.
+- **The 1 px plant.** It rests on a box convolution of one member's mosaic, every colour plane, with noise put back
+  by model. It shows the detector's reach for that kernel on n1 and held frames. It cannot show: that real motion
+  (before the pixel aperture, along a 2-D path, at 93 degrees) reads the same; how the threshold behaves on another
+  subject's member-to-member spread (aliasing differs between the four pixel-shift positions on fine structure);
+  or anything about a smear shared by all members.
+
+## 4. The exclusion arm, and a better one
+
+**Why the lane's arm is weak.** A member left out makes N11 rebuild the group from three members: a quarter of the
+sites lose their own sample and are filled, which costs noise (1.1 to 2.2 times) and some detail of its own; the
+fold then weighs a rebuilt plane against whole neighbours. The arm trades smear for rebuild, so its result is a floor,
+not what a retake would give. The random placebo shares the rebuild, which is why it scatters (-16 to +23 %).
+
+**The better arm: whole groups of a second capture.** n2 and n4 are the same plan, subject and exposure (3.2 s, the
+same 32 focus positions), 17 minutes apart. A plane taken from the other capture is what a retake on the same shaking
+stand would give: a whole, real four-shot group, no rebuild, the same noise.
+[build_swap.py](frame-blur/build_swap.py) makes the input folder (hard links; n4's events for the chosen planes,
+files renamed, their durable receipts appended). Choices fixed before any render from the lane's own scores
+([swap_choices.py](frame-blur/swap_choices.py), [swap-choices.txt](frame-blur/results/swap-choices.txt)): `best` (per
+plane, the group whose worst member is better: a retake of every plane, keeping the better), `worst` (the mirror),
+`r1`, `r2` (random, the cost of mixing captures).
+
+- **Identity first.** All planes from n2 renders n2's master byte for byte (`e064fab2...`); all planes from n4, inside
+  n2's journal, renders n4's master byte for byte (`aadeafed...`). VERIFIED. So mixing costs nothing by itself.
+
+**Results** (the lane's picture measure, [rb_picture.py](frame-blur/rb_picture.py) = `fb_picture.py` with only its
+output path changed; reference n1, base n2; [picture-swap.txt](frame-blur/results/picture-swap.txt)). Controls first,
+on n1: a [1 2 1]/4 blur along y gives A 0.729 (B2), the mask at a = 1 gives A 0.993 with Dy 1.490, as the lane found.
+MEASURED.
+
+| Arm | Planes from n4 | Mean worst member (lane s) | Dy B2 / B3 | A B2 / B3 | N B2 | Share of n2's A loss recovered B2 / B3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| n2 (base) | 0 | 0.903 | 0.635 / 0.401 | 0.633 / 0.413 | 1.00 | - |
+| best | 20 | 0.929 | 0.672 / 0.431 | 0.671 / 0.431 | 1.17 | +0.10 / +0.03 |
+| worst | 12 | 0.877 | 0.664 / 0.428 | 0.641 / 0.403 | 1.04 | +0.02 / -0.02 |
+| r1 (random) | 21 | 0.899 | 0.673 / 0.436 | 0.674 / 0.432 | 1.11 | +0.11 / +0.03 |
+| r2 (random) | 17 | 0.897 | 0.638 / 0.382 | 0.652 / 0.402 | 1.05 | +0.05 / -0.02 |
+| n4 whole | 32 | 0.903 | 0.647 / 0.405 | 0.680 / 0.445 | 1.07 | +0.13 / +0.05 |
+
+- **Keeping the better of two whole groups at every plane recovers a tenth of the y-over-x loss in B2 and nothing in
+  B3, the same as a random choice of the two, and less than taking n4 whole.** Best against worst: +0.03 in A (B2).
+  The noise-matched blind mask on n2 gives Dy 0.679 at best's noise against best's 0.672. MEASURED.
+- **Inside the stacks:** groups with no flagged member are as soft along y as groups with two or more (mean Qa 0.928
+  against 0.914 in n2; 0.928 against 0.919 in n4; [groups-clean.txt](frame-blur/results/groups-clean.txt)). The
+  in-group flag barely ranks groups by what they give the picture. MEASURED.
+- **So the lane's small recovery is the picture's truth, not only its arm's weakness.** On this stand a retake comes
+  back about as smeared as the group it replaces, because every group is smeared (section 7a). What a retake can
+  gain is bounded by best minus worst: about 0.03 of A, under the measure's own spread between captures (n2 against
+  n4: 0.05). ARGUED from MEASURED. Masters: best `1a784937...`, worst `b3cab587...`, r1 `f31aa59d...`, r2
+  `d065bf0b...`.
+
+## 5. The capture-side design
+
+- **Why 0.85 when the flag is 0.94.** The lane's reason holds: at 0.94, 25 to 32 of 32 groups qualify in n2 to n4 and
+  a retake is clean a fifth of the time or less. 0.85 keeps only deep smears.
+- **What the rules would have done** ([rb_retake.py](frame-blur/rb_retake.py), [retake.txt](frame-blur/results/retake.txt);
+  all three rules together, a retake drawn from the stack's own first attempts, as the lane assumes; DERIVED):
+
+| Stack | First attempts under 0.85 | Retakes (RAWs, seconds added) | Left under 0.85 | Mean worst member | Stop rule |
+| --- | --- | --- | --- | --- | --- |
+| n1 | 0 | 0 | 0 | 0.981 | no |
+| n2 | 4 | 4.5 (18, 70 s) | 0.1 | 0.903 to 0.913 | no |
+| n3 | 21 | 5.0 (20, 34 s) | 19.3 | 0.818 to 0.830 | fires (plane 4) |
+| n4 | 6 | 7.1 (28, 110 s) | 0.2 | 0.893 to 0.917 | no |
+
+  The retakes lift the stack's worst-member mean by 0.01 to 0.02, against 0.98 for a still stand. Section 4 bounds
+  what that is worth in the picture. On n3, the stop rule leaves 19 deep groups.
+- **Does a report-only verdict help the owner?** Per frame, no: a line saying member 3 of plane 12 was smeared gives
+  no action. Per stack, yes: n1 had 0 flagged groups, n2 to n4 had 25 to 32 of 32. "This stack was shaken: 29 of 32
+  groups have a frame smeared along y; re-shoot when the house is quiet" is an action. Out of sample the false-flag
+  rate is up to about 12 per thousand members (section 3), about 1.5 a 32-plane stack, so the stack line needs a
+  floor (for example a fifth of the groups) rather than "any".
+- **The absolute check is the one the beetle needed.** Section 7a: the whole stack was smeared and the in-group test
+  sees only the worst member of each group. The survey frames at the same focus positions exist in every calibrated
+  capture; the y-over-x balance against them read 0.92 median on n2 to n4 against 1.00 on n1. That, not the in-group
+  flag, says how much the stand cost.
+
+## 6. Verdict and what to build first
+
+Per claim: the table at the top.
+
+**Build first:** the measure in `check_plane`, report only, with the verdict stated per stack (share of groups with
+a flagged member, against a floor) and, in the same change, the absolute balance against the calibration survey's
+frame nearest in focus, reported per stack. No retake and no frame left out until a rig session has shown that a
+retake on this stand comes back better (section 4 bounds the gain). The thermostat read during holds, as the lane
+proposes.
+
+**What a rig session must show** (to the root, three lines):
+> Beetle as night 3, one focus position, groups in blocks; score every group both in-group and against block A at
+> the same position. Show which block makes the absolute balance fall under the still range, not only which raises
+> in-group flags; and a block with a rigid target in place of the pinned specimen under the same exciter.
+
+## 7. Round 2: the cause
+
+### a. "Independent events at a fixed rate"
+
+[rate.txt](frame-blur/results/rate.txt), MEASURED:
+
+| Stack | Exposure | Lane flags | M flags | Qa 10th / 50th / 90th | Frames inside the still range |
+| --- | --- | --- | --- | --- | --- |
+| n1 | 1 s | 0.00 | 0.01 | 0.992 / 1.000 / 1.007 | 1.00 |
+| n2 | 3.2 s | 0.38 | 0.30 | 0.872 / 0.915 / 0.956 | 0.05 |
+| n3 | 1 s | 0.50 | 0.32 | 0.819 / 0.914 / 0.964 | 0.08 |
+| n4 | 3.2 s | 0.34 | 0.30 | 0.882 / 0.930 / 0.978 | 0.12 |
+
+- **Not discrete events.** Short events at a rate would leave most frames untouched: a peak at 1.00 and a tail. The
+  histograms ([rate.txt](frame-blur/results/rate.txt)) are one shifted hump in each stack: 88 to 95 % of frames sit
+  under the still range, median 0.91 to 0.93. Every frame is smeared; the flags pick the worst of each group.
+- **Not a fixed rate per second.** With events shorter than a frame, a 3.2 s frame would be hit about three times as
+  often as a 1 s frame: at n3's flag share (0.32 to 0.50) the 3.2 s stacks would read 0.7 to 0.9. They read 0.30 to
+  0.38. And a short shock spread over 3.2 s would smear less deeply than over 1 s; the medians are equal (0.914 at
+  1 s, 0.915 and 0.930 at 3.2 s).
+- **What fits:** a continuous vibration, present throughout, whose strength wanders from frame to frame. A steady
+  vibration smears every frame alike once the exposure spans many cycles, so the depth does not depend on 1 s or
+  3.2 s; a wandering strength gives the frame-to-frame spread, and averaging over 3.2 s narrows it: the 10th to 90th
+  spread is 0.145 at 1 s and 0.084 and 0.096 at 3.2 s (ratio about 1.6, near the square root of 3.2). ARGUED from
+  MEASURED. "Runs match shuffles" holds, but it only says the strength decorrelates faster than the member spacing.
+- **The rate is not the same in n2, n3 and n4** if counted per second (n3's flags per second of exposure are about
+  four times n2's); per frame it is near the same (0.30 to 0.32 by M), which is what a continuous source predicts.
+  Over the thirds of each stack the median Qa moves by at most 0.03 (no trend).
+- So the candidates are things that run continuously for half an hour from about 04:25: a motor, blower, pump or fan
+  (the furnace's blower among them), not a door, a footstep or a click.
+
+### b. "The stand or mount, not the sensor"
+
+- **The tilt supports "not the sensor's own move"**: the sensor shifts along its pixel grid, and the smear is 2 to 5
+  degrees off it in both estimators. It does not separate the stand, the mount, the lens or the specimen: any of
+  them has a mode in some fixed direction, and a pinned specimen rocking about its pin's base (a pivot far below the
+  surface, along the lens axis) moves the image almost as a translation too.
+- **Translation or rotation:** uniform over the frame (section 2): depth constant within 0.01 to 0.02, direction
+  constant within the estimator's own drift. A rotation about a point in or near the frame is not supported; a
+  rotation about a distant axis cannot be told from a translation. MEASURED / ARGUED.
+- **Background or stage:** the ground is black and out of focus; nothing rigid is in the frame, so whether the
+  specimen moved alone cannot be told from these frames. UNVERIFIED.
+- **Why only this subject?** It sat at 62 739, near the end of the lens's travel (1 509 to 63 487), where the
+  magnification and working distance differ from the older captures at 55 760 to 56 780 (the magnification was not
+  measured here). A vibration of the same size moves the image by more pixels at a higher magnification, and a
+  different specimen on a different pin and pedestal has its own modes. So "no y-only smear in older frames" does not
+  rule out the same exciter. ARGUED.
+
+### c. The protocol
+
+It fails to separate:
+- **The specimen from the stand.** Every block keeps the pinned beetle; a block that shakes names an exciter, not
+  what responds to it.
+- **Its own criterion misses the beetle's case.** It counts groups with a flagged member (in-group). A vibration that
+  smears every member alike raises no flag: night 2's furnace-running phase gave none. Score each block against
+  block A at the same position (absolute), as in section 1.
+- **The night's sequence.** n2 to n4 began right after a hold release and re-apply; block C covers the furnace, but
+  not the release and 120 s settle as it ran on night 3.
+
+Change: **drop block B** (PC load: 4 of 272 flags at high load, already weak); **add a block E**: the same exciter as
+whichever block shakes, with a rigid target (the slide, or a flat card on the pedestal) in place of the pinned beetle
+at the same magnification. If E shakes, it is the stand or the lens; if not, the specimen on its pin. Optional and by
+hand: a phone's vibration logger on the stand plate during all blocks names a motor by its frequency.
+
+## Labels
+
+| Claim | Label |
+| --- | --- |
+| The lane's measure and scores reproduced; n1 master, the swap builder's two identities | VERIFIED |
+| Deep smears confirmed by every route; mild flags by M about two in three | MEASURED |
+| 358 of 392 frames of n2 to n4 under the still range absolutely; detector recall 0.44 against it | MEASURED |
+| The eye cannot judge below s about 0.85 | MEASURED |
+| The same loss in each colour plane; no member-index tie; x kept; no banding | MEASURED |
+| Direction about 93 to 95 degrees; uniform over the frame | MEASURED (with plants) / ARGUED |
+| Dark-tile anomaly | UNVERIFIED |
+| Out of sample: 22 of 1 048 flagged, up to 12 per thousand false; not confirmed by M | MEASURED |
+| Continuous vibration, not events at a rate | ARGUED from MEASURED |
+| Retake rules' counts | DERIVED |
+| Best of two whole groups recovers 0.10 / 0.03 of A's loss, as a random pick; clean groups as soft as flagged ones | MEASURED |
+| A retake gains little on a stand that shakes throughout | ARGUED from MEASURED |
+| Specimen or stand | UNVERIFIED |
+
+## Scratch
+
+`C:\strehl-scratch\impl\review-blur\`: binaries, restored-RAW temporaries, spectra (about 1.1 GB), hard-link input
+folders (no space of their own), masters (about 0.7 GB each). Deleted at the end, one `Remove-Item -LiteralPath` per
+folder. Every process this review started ended; two of its own render batches were stopped by it (a failed
+`STREHL_WARPMAP` attempt, and the builder before receipts were added) with their queue tickets removed.

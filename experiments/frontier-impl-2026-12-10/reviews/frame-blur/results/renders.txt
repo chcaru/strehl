@@ -1,0 +1,8 @@
+base-n1 exit 0 master f1d0326480b2b6f2d1bae47d9ae359393e8e4c4b8b48726df4edc5d0837fe169 capture-unchanged True wow False env  store_in None
+swap-all2 exit 0 master e064fab26af226c6555057057ab9b4de52c489f651f4242d467aa3634eef9ee0 capture-unchanged True wow False env  store_in None
+swap-all4 exit 1 master None capture-unchanged True wow False env  store_in None
+swap-all4 exit 0 master aadeafeda1ae2e3c3e1401215e8ffe7da972b4edbe44cd029b93b5dcd70cca08 capture-unchanged True wow False env  store_in None
+swap-best exit 0 master 1a784937eeadf6c88db5ac9f997c9be10504059a877ecc3561a3db442476ef63 capture-unchanged True wow False env  store_in None
+swap-worst exit 0 master b3cab5874982a6e3f522daf4658e0d1403f1e86b09a90c5ee5ae08541d60534e capture-unchanged True wow False env  store_in None
+swap-r1 exit 0 master f31aa59d333a3a4b83b2d899032ae960435fef7e58f490f26f78b1a252feb1c8 capture-unchanged True wow False env  store_in None
+swap-r2 exit 0 master d065bf0bfedad32fea4d0b2cc18cd440446f35e9699006f75ee41069c97b7f3c capture-unchanged True wow False env  store_in None

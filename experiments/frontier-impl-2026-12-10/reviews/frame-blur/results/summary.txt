@@ -1,0 +1,44 @@
+reproduction: {'sec_max_rel_diff': 0.0004974140079760718, 'frames_compared': 520, 'detector_s_max_abs_diff': 0.0}
+thresholds from n1: Qg < 0.978, Qa < 0.983
+n1 Qg quantiles 1/5/50/95/99: [0.982 0.985 1.001 1.012 1.014]
+n1 Qa quantiles 1/5/50/95/99: [0.986 0.989 1.    1.009 1.01 ]
+
+Agreement per stack (lane rule 2 flag L; review in-group M; review absolute Ma):
+tag     n |     L     M    Ma | L vs M (both/L only/M only) | L vs Ma (both/L/Ma)        | all three agree
+n1    128 |     0     0     0 |   0 /   0 /   0              |   0 /   0 /   0              | 1.00
+n2    128 |    48    39   122 |  38 /  10 /   1              |  48 /   0 /  74              | 0.34
+n3    132 |    66    42   128 |  42 /  24 /   0              |  66 /   0 /  62              | 0.35
+n4    132 |    45    39   122 |  35 /  10 /   4              |  45 /   0 /  77              | 0.34
+rank correlation (Spearman) over n2-n4, lane s vs Qg: 0.86, lane s vs Qa: 0.81, Qg vs Qa: 0.79
+
+By lane score band (n2-n4): median Qg, median Qa, share M, share Ma
+  flagged s<0.85     n  36  Qg 0.898  Qa 0.833  M 1.00  Ma 1.00
+  flagged 0.85-0.94  n 123  Qg 0.971  Qa 0.898  M 0.64  Ma 1.00
+  unflagged          n 233  Qg 1.029  Qa 0.944  M 0.02  Ma 0.91
+  n1 (all)           n 128  Qg 1.001  Qa 1.000
+
+Member index: lane flags / review M flags / median Qg, per member 1..4
+  n1   0/ 0/0.999    0/ 0/1.002    0/ 0/1.004    0/ 0/0.999
+  n2  11/10/0.996   12/ 7/1.011   13/11/1.007   12/11/0.996
+  n3  19/12/1.010   12/ 6/1.031   14/10/1.018   21/14/0.996
+  n4  15/14/0.985    9/ 7/1.016    9/ 7/1.017   12/11/1.000
+
+Each colour plane alone, lane-flagged members of n2-n4 (Qy/Qx per plane): median, share under 0.97
+  R  flagged median 0.962 (under 0.97: 0.62) | unflagged 1.027 | n1 1.001 (under 0.97: 0.00)
+  G1 flagged median 0.964 (under 0.97: 0.60) | unflagged 1.029 | n1 1.001 (under 0.97: 0.00)
+  G2 flagged median 0.962 (under 0.97: 0.63) | unflagged 1.029 | n1 1.000 (under 0.97: 0.00)
+  B  flagged median 0.960 (under 0.97: 0.63) | unflagged 1.027 | n1 1.000 (under 0.97: 0.02)
+  correlation of the per-plane values across n2-n4 members (R,G1,G2,B):
+    1.00 0.99 0.99 0.99
+    0.99 1.00 1.00 0.99
+    0.99 1.00 1.00 0.99
+    0.99 0.99 0.99 1.00
+
+Focus: Qx (x detail against the other three, median over planes) of lane-flagged members: median 0.997, IQR [0.994 1.001]; unflagged 1.002; n1 1.000
+
+Direction of the loss, Qg < 0.85 (n 8): median 91.9 deg, quartiles [90.4 92.9], share within 85-95: 1.00
+Direction of the loss, 0.85 <= Qg < n1 min (n 112): median 93.4 deg, quartiles [91.3 95.4], share within 85-95: 0.66
+  deep, per stack: n3 92.2 (n 7), n4 85.9 (n 1)
+
+Noise on the 16 darkest tiles, raw power high-y over high-x (G1): flagged median 0.922, unflagged 0.975, n1 1.021
+Row profile RMS (after a 31-row running median, over the mean), G1: flagged median 4.70e-02, unflagged 4.76e-02, n1 4.75e-02; deep (Qg<0.85) 4.49e-02

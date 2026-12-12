@@ -1,0 +1,21 @@
+reference base-n1, base swap-all2 (= n2 master); tiles {'textured': 35, 'flat': 13, 'subject': 139}
+arm              Dy B2/B3      Dx B2/B3      A B2/B3       N B2   A on flat B2
+base-n1          1.000 / 1.000  1.000 / 1.000  1.000 / 1.000  1.03   1.000
+swap-all2        0.635 / 0.401  0.996 / 0.970  0.633 / 0.413  1.00   0.989
+swap-all4        0.647 / 0.405  0.956 / 0.901  0.680 / 0.445  1.07   0.999
+swap-best        0.672 / 0.431  1.002 / 1.000  0.671 / 0.431  1.17   0.984
+swap-worst       0.664 / 0.428  1.034 / 1.065  0.641 / 0.403  1.04   0.967
+swap-r1          0.673 / 0.436  0.999 / 0.991  0.674 / 0.432  1.11   0.984
+swap-r2          0.638 / 0.382  0.983 / 0.954  0.652 / 0.402  1.05   0.971
+@yblur:base-n1   0.715 / 0.437  0.983 / 0.962  0.729 / 0.454  0.72   0.704
+@usm:base-n1:1   1.490 / 1.782  1.500 / 1.781  0.993 / 1.000  2.42   0.996
+swap-best usm {'amount': 0.155, 'matched_N': 1.168} usm A B2 0.630 Dy B2 0.679
+swap-worst usm {'amount': 0.037, 'matched_N': 1.039} usm A B2 0.633 Dy B2 0.645
+swap-r1 usm {'amount': 0.107, 'matched_N': 1.114} usm A B2 0.631 Dy B2 0.666
+swap-r2 usm {'amount': 0.051, 'matched_N': 1.054} usm A B2 0.632 Dy B2 0.649
+swap-all4 usm {'amount': 0.065, 'matched_N': 1.068} usm A B2 0.632 Dy B2 0.653
+swap-best   share of n2's A loss recovered: B2 +0.10  B3 +0.03
+swap-worst  share of n2's A loss recovered: B2 +0.02  B3 -0.02
+swap-r1     share of n2's A loss recovered: B2 +0.11  B3 +0.03
+swap-r2     share of n2's A loss recovered: B2 +0.05  B3 -0.02
+swap-all4   share of n2's A loss recovered: B2 +0.13  B3 +0.05

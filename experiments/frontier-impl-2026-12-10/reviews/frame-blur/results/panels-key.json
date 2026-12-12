@@ -1,0 +1,702 @@
+{
+ "P01": {
+  "stack": "n4",
+  "ordinal": 25,
+  "group": "ptp-16004-226",
+  "stratum": "mild",
+  "letters": {
+   "A": 3,
+   "B": 4,
+   "C": 2,
+   "D": 1
+  },
+  "frames": {
+   "A": "frame-000107.ARW.straw",
+   "B": "frame-000108.ARW.straw",
+   "C": "frame-000106.ARW.straw",
+   "D": "frame-000105.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1317.324951171875
+ },
+ "P02": {
+  "stack": "n2",
+  "ordinal": 21,
+  "group": "ptp-16004-156",
+  "stratum": "deep",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000088.ARW.straw",
+   "B": "frame-000086.ARW.straw",
+   "C": "frame-000085.ARW.straw",
+   "D": "frame-000087.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1254.6500244140625
+ },
+ "P03": {
+  "stack": "n3",
+  "ordinal": 21,
+  "group": "ptp-16004-189",
+  "stratum": "deep",
+  "letters": {
+   "A": 1,
+   "B": 3,
+   "C": 2,
+   "D": 4
+  },
+  "frames": {
+   "A": "frame-000089.ARW.straw",
+   "B": "frame-000091.ARW.straw",
+   "C": "frame-000090.ARW.straw",
+   "D": "frame-000092.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 416.32501220703125
+ },
+ "P04": {
+  "stack": "n2",
+  "ordinal": 17,
+  "group": "ptp-16004-152",
+  "stratum": "mild",
+  "letters": {
+   "A": 3,
+   "B": 4,
+   "C": 1,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000071.ARW.straw",
+   "B": "frame-000072.ARW.straw",
+   "C": "frame-000069.ARW.straw",
+   "D": "frame-000070.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 691.0
+ },
+ "P05": {
+  "stack": "n2",
+  "ordinal": 15,
+  "group": "ptp-16004-150",
+  "stratum": "deep",
+  "letters": {
+   "A": 3,
+   "B": 2,
+   "C": 4,
+   "D": 1
+  },
+  "frames": {
+   "A": "frame-000063.ARW.straw",
+   "B": "frame-000062.ARW.straw",
+   "C": "frame-000064.ARW.straw",
+   "D": "frame-000061.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 720.9500122070312
+ },
+ "P06": {
+  "stack": "n2",
+  "ordinal": 0,
+  "group": "ptp-16004-135",
+  "stratum": "deep",
+  "letters": {
+   "A": 1,
+   "B": 4,
+   "C": 2,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000001.ARW.straw",
+   "B": "frame-000004.ARW.straw",
+   "C": "frame-000002.ARW.straw",
+   "D": "frame-000003.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   1344,
+   2944
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 2044.6500244140625
+ },
+ "P07": {
+  "stack": "n3",
+  "ordinal": 31,
+  "group": "ptp-16004-199",
+  "stratum": "mild",
+  "letters": {
+   "A": 1,
+   "B": 3,
+   "C": 2,
+   "D": 4
+  },
+  "frames": {
+   "A": "frame-000129.ARW.straw",
+   "B": "frame-000131.ARW.straw",
+   "C": "frame-000130.ARW.straw",
+   "D": "frame-000132.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 392.0
+ },
+ "P08": {
+  "stack": "n4",
+  "ordinal": 27,
+  "group": "ptp-16004-228",
+  "stratum": "deep",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000116.ARW.straw",
+   "B": "frame-000114.ARW.straw",
+   "C": "frame-000113.ARW.straw",
+   "D": "frame-000115.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1308.324951171875
+ },
+ "P09": {
+  "stack": "n4",
+  "ordinal": 31,
+  "group": "ptp-16004-232",
+  "stratum": "none",
+  "letters": {
+   "A": 3,
+   "B": 4,
+   "C": 1,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000131.ARW.straw",
+   "B": "frame-000132.ARW.straw",
+   "C": "frame-000129.ARW.straw",
+   "D": "frame-000130.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1275.0
+ },
+ "P10": {
+  "stack": "n1",
+  "ordinal": 9,
+  "group": "ptp-16004-112",
+  "stratum": "still",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 3,
+   "D": 1
+  },
+  "frames": {
+   "A": "frame-000040.ARW.straw",
+   "B": "frame-000038.ARW.straw",
+   "C": "frame-000039.ARW.straw",
+   "D": "frame-000037.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3328
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 220.0
+ },
+ "P11": {
+  "stack": "n1",
+  "ordinal": 17,
+  "group": "ptp-16004-120",
+  "stratum": "still",
+  "letters": {
+   "A": 1,
+   "B": 3,
+   "C": 4,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000069.ARW.straw",
+   "B": "frame-000071.ARW.straw",
+   "C": "frame-000072.ARW.straw",
+   "D": "frame-000070.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3328
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 232.0
+ },
+ "P12": {
+  "stack": "n4",
+  "ordinal": 8,
+  "group": "ptp-16004-209",
+  "stratum": "mild",
+  "letters": {
+   "A": 1,
+   "B": 4,
+   "C": 2,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000037.ARW.straw",
+   "B": "frame-000040.ARW.straw",
+   "C": "frame-000038.ARW.straw",
+   "D": "frame-000039.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 725.0
+ },
+ "P13": {
+  "stack": "n3",
+  "ordinal": 8,
+  "group": "ptp-16004-176",
+  "stratum": "deep",
+  "letters": {
+   "A": 4,
+   "B": 1,
+   "C": 3,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000040.ARW.straw",
+   "B": "frame-000037.ARW.straw",
+   "C": "frame-000039.ARW.straw",
+   "D": "frame-000038.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 233.0
+ },
+ "P14": {
+  "stack": "n4",
+  "ordinal": 10,
+  "group": "ptp-16004-211",
+  "stratum": "none",
+  "letters": {
+   "A": 2,
+   "B": 4,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000046.ARW.straw",
+   "B": "frame-000048.ARW.straw",
+   "C": "frame-000045.ARW.straw",
+   "D": "frame-000047.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 736.2999877929688
+ },
+ "P15": {
+  "stack": "n2",
+  "ordinal": 19,
+  "group": "ptp-16004-154",
+  "stratum": "none",
+  "letters": {
+   "A": 4,
+   "B": 1,
+   "C": 3,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000080.ARW.straw",
+   "B": "frame-000077.ARW.straw",
+   "C": "frame-000079.ARW.straw",
+   "D": "frame-000078.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3328
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 801.625
+ },
+ "P16": {
+  "stack": "n3",
+  "ordinal": 17,
+  "group": "ptp-16004-185",
+  "stratum": "deep",
+  "letters": {
+   "A": 1,
+   "B": 2,
+   "C": 3,
+   "D": 4
+  },
+  "frames": {
+   "A": "frame-000073.ARW.straw",
+   "B": "frame-000074.ARW.straw",
+   "C": "frame-000075.ARW.straw",
+   "D": "frame-000076.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 220.0
+ },
+ "P17": {
+  "stack": "n1",
+  "ordinal": 5,
+  "group": "ptp-16004-108",
+  "stratum": "still",
+  "letters": {
+   "A": 1,
+   "B": 3,
+   "C": 4,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000021.ARW.straw",
+   "B": "frame-000023.ARW.straw",
+   "C": "frame-000024.ARW.straw",
+   "D": "frame-000022.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 264.0
+ },
+ "P18": {
+  "stack": "n2",
+  "ordinal": 31,
+  "group": "ptp-16004-166",
+  "stratum": "none",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000128.ARW.straw",
+   "B": "frame-000126.ARW.straw",
+   "C": "frame-000125.ARW.straw",
+   "D": "frame-000127.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1214.324951171875
+ },
+ "P19": {
+  "stack": "n2",
+  "ordinal": 5,
+  "group": "ptp-16004-140",
+  "stratum": "mild",
+  "letters": {
+   "A": 3,
+   "B": 1,
+   "C": 2,
+   "D": 4
+  },
+  "frames": {
+   "A": "frame-000023.ARW.straw",
+   "B": "frame-000021.ARW.straw",
+   "C": "frame-000022.ARW.straw",
+   "D": "frame-000024.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   1728,
+   1792
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1657.6500244140625
+ },
+ "P20": {
+  "stack": "n4",
+  "ordinal": 20,
+  "group": "ptp-16004-221",
+  "stratum": "mild",
+  "letters": {
+   "A": 1,
+   "B": 2,
+   "C": 4,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000085.ARW.straw",
+   "B": "frame-000086.ARW.straw",
+   "C": "frame-000088.ARW.straw",
+   "D": "frame-000087.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 675.3250122070312
+ },
+ "P21": {
+  "stack": "n1",
+  "ordinal": 22,
+  "group": "ptp-16004-125",
+  "stratum": "still",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000092.ARW.straw",
+   "B": "frame-000090.ARW.straw",
+   "C": "frame-000089.ARW.straw",
+   "D": "frame-000091.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 394.0
+ },
+ "P22": {
+  "stack": "n4",
+  "ordinal": 19,
+  "group": "ptp-16004-220",
+  "stratum": "deep",
+  "letters": {
+   "A": 4,
+   "B": 1,
+   "C": 3,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000084.ARW.straw",
+   "B": "frame-000081.ARW.straw",
+   "C": "frame-000083.ARW.straw",
+   "D": "frame-000082.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2176,
+   3264
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 689.6500244140625
+ },
+ "P23": {
+  "stack": "n3",
+  "ordinal": 23,
+  "group": "ptp-16004-191",
+  "stratum": "mild",
+  "letters": {
+   "A": 2,
+   "B": 4,
+   "C": 3,
+   "D": 1
+  },
+  "frames": {
+   "A": "frame-000098.ARW.straw",
+   "B": "frame-000100.ARW.straw",
+   "C": "frame-000099.ARW.straw",
+   "D": "frame-000097.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 415.0
+ },
+ "P24": {
+  "stack": "n4",
+  "ordinal": 24,
+  "group": "ptp-16004-225",
+  "stratum": "deep",
+  "letters": {
+   "A": 3,
+   "B": 4,
+   "C": 1,
+   "D": 2
+  },
+  "frames": {
+   "A": "frame-000103.ARW.straw",
+   "B": "frame-000104.ARW.straw",
+   "C": "frame-000101.ARW.straw",
+   "D": "frame-000102.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1311.6500244140625
+ },
+ "P25": {
+  "stack": "n1",
+  "ordinal": 30,
+  "group": "ptp-16004-133",
+  "stratum": "still",
+  "letters": {
+   "A": 2,
+   "B": 1,
+   "C": 4,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000122.ARW.straw",
+   "B": "frame-000121.ARW.straw",
+   "C": "frame-000124.ARW.straw",
+   "D": "frame-000123.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   2240,
+   512
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 394.32501220703125
+ },
+ "P26": {
+  "stack": "n1",
+  "ordinal": 3,
+  "group": "ptp-16004-106",
+  "stratum": "still",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 1,
+   "D": 3
+  },
+  "frames": {
+   "A": "frame-000016.ARW.straw",
+   "B": "frame-000014.ARW.straw",
+   "C": "frame-000013.ARW.straw",
+   "D": "frame-000015.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   1728,
+   1792
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 564.0
+ },
+ "P27": {
+  "stack": "n3",
+  "ordinal": 2,
+  "group": "ptp-16004-169",
+  "stratum": "mild",
+  "letters": {
+   "A": 4,
+   "B": 2,
+   "C": 3,
+   "D": 1
+  },
+  "frames": {
+   "A": "frame-000012.ARW.straw",
+   "B": "frame-000010.ARW.straw",
+   "C": "frame-000011.ARW.straw",
+   "D": "frame-000009.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   1728,
+   1792
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 514.3250122070312
+ },
+ "P28": {
+  "stack": "n2",
+  "ordinal": 3,
+  "group": "ptp-16004-138",
+  "stratum": "mild",
+  "letters": {
+   "A": 3,
+   "B": 1,
+   "C": 2,
+   "D": 4
+  },
+  "frames": {
+   "A": "frame-000015.ARW.straw",
+   "B": "frame-000013.ARW.straw",
+   "C": "frame-000014.ARW.straw",
+   "D": "frame-000016.ARW.straw"
+  },
+  "origin_lattice_yx": [
+   1728,
+   1792
+  ],
+  "size_lattice": 128,
+  "zoom": 3,
+  "display_max": 1638.324951171875
+ }
+}

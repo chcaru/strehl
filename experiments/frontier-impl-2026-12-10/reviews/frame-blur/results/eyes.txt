@@ -1,0 +1,22 @@
+== grades-v1.json 48 members in 12 panels
+  eye vs lane: both   5, eye only   4, lane only  10, neither  29; agreement 0.71
+  eye vs M   : both   4, eye only   5, M only   7, neither  32; agreement 0.75
+  eye vs Ma  : both   8, eye only   1, Ma only  26, neither  13; agreement 0.44
+  eye, lane and M all agree: 33 of 48 (0.69)
+  stratum still members   8: eye positive  0, lane  0, M  0, Ma  0
+  stratum none  members   4: eye positive  1, lane  0, M  0, Ma  0
+  stratum mild  members  16: eye positive  3, lane  4, M  4, Ma 15
+  stratum deep  members  20: eye positive  5, lane 11, M  7, Ma 19
+  lane s < 0.85: 5 members, seen by eye 3; eye grade 2: [('P06', 'n2', 0.818, 0.901)]
+  eye positive, lane negative: [('P01', 'n4', 0.968, 1.01), ('P04', 'n2', 0.957, 1.003), ('P07', 'n3', 0.99, 1.035), ('P09', 'n4', 0.984, 0.994)]
+== grades-v2.json 112 members in 28 panels
+  eye vs lane: both   5, eye only   7, lane only  27, neither  73; agreement 0.70
+  eye vs M   : both   5, eye only   7, M only  21, neither  79; agreement 0.75
+  eye vs Ma  : both   8, eye only   4, Ma only  66, neither  34; agreement 0.38
+  eye, lane and M all agree: 76 of 112 (0.68)
+  stratum still members  24: eye positive  2, lane  0, M  1, Ma  0
+  stratum none  members  16: eye positive  1, lane  0, M  1, Ma  8
+  stratum mild  members  36: eye positive  4, lane 12, M 12, Ma 34
+  stratum deep  members  36: eye positive  5, lane 20, M 12, Ma 32
+  lane s < 0.85: 9 members, seen by eye 2; eye grade 2: [('Q06', 'n2', 0.998, 1.057), ('Q07', 'n2', 0.818, 0.901)]
+  eye positive, lane negative: [('Q01', 'n2', 0.978, 0.998), ('Q02', 'n3', 1.0, 1.079), ('Q06', 'n2', 0.998, 1.057), ('Q10', 'n4', 0.995, 1.043), ('Q12', 'n4', 0.956, 0.965), ('Q13', 'n1', 0.992, 1.008), ('Q17', 'n1', 0.988, 1.001)]

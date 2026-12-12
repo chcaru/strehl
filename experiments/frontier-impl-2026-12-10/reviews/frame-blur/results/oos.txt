@@ -1,0 +1,31 @@
+B6       stack-1796952647213-8919: members 128, with a verdict 128, groups without 0, flagged 2 (15.6 per thousand), axes {'y': 2}, tiers {'base': 2}, lowest s [0.889, 0.903, 0.907]
+    plane 6 member 2 base: s 0.889 aniso 0.958 axis y tiles 16
+    plane 12 member 1 base: s 0.934 aniso 0.958 axis y tiles 16
+stillD   stack-1796906514061-8919: members 120, with a verdict 120, groups without 0, flagged 0 (0.0 per thousand), axes {}, tiers {}, lowest s [0.95, 0.95, 0.95]
+flong    stack-1796904022337-8919: members 112, with a verdict 112, groups without 0, flagged 0 (0.0 per thousand), axes {}, tiers {}, lowest s [0.959, 0.959, 0.961]
+fdense   stack-1796900092655-8919: members 124, with a verdict 124, groups without 0, flagged 2 (16.1 per thousand), axes {'135': 1, 'y': 1}, tiers {'base': 2}, lowest s [0.894, 0.896, 0.911]
+    plane 0 member 2 base: s 0.896 aniso 0.939 axis 135 tiles 16
+    plane 3 member 1 base: s 0.927 aniso 0.950 axis y tiles 16
+g        stack-1797014497191-1156: members 168, with a verdict 168, groups without 0, flagged 6 (35.7 per thousand), axes {'135': 3, 'x': 1, '45': 2}, tiers {'base': 4, 'highlight': 2}, lowest s [0.827, 0.85, 0.853]
+    plane 0 member 2 base: s 0.924 aniso 0.959 axis 135 tiles 16
+    plane 6 member 1 base: s 0.875 aniso 0.958 axis 135 tiles 16
+    plane 6 member 4 base: s 0.861 aniso 0.942 axis x tiles 16
+    plane 7 member 2 base: s 0.871 aniso 0.955 axis 45 tiles 16
+    plane 14 member 4 highlight: s 0.850 aniso 0.958 axis 45 tiles 16
+    plane 16 member 2 highlight: s 0.861 aniso 0.930 axis 135 tiles 16
+nstack1  stack-1796982961906-8919: members 184, with a verdict 184, groups without 0, flagged 12 (65.2 per thousand), axes {'y': 9, '45': 1, '135': 1, 'x': 1}, tiers {'base': 12}, lowest s [0.803, 0.82, 0.85]
+    plane 2 member 2 base: s 0.901 aniso 0.949 axis y tiles 16
+    plane 8 member 1 base: s 0.857 aniso 0.941 axis 45 tiles 16
+    plane 8 member 2 base: s 0.820 aniso 0.924 axis y tiles 16
+    plane 8 member 3 base: s 0.803 aniso 0.921 axis y tiles 16
+    plane 13 member 1 base: s 0.850 aniso 0.927 axis y tiles 16
+    plane 14 member 2 base: s 0.915 aniso 0.948 axis 135 tiles 16
+    plane 14 member 3 base: s 0.908 aniso 0.954 axis x tiles 16
+    plane 14 member 4 base: s 0.880 aniso 0.944 axis y tiles 16
+    plane 16 member 3 base: s 0.906 aniso 0.951 axis y tiles 16
+    plane 23 member 2 base: s 0.914 aniso 0.941 axis y tiles 16
+    plane 37 member 4 base: s 0.937 aniso 0.958 axis y tiles 16
+    plane 45 member 1 base: s 0.914 aniso 0.931 axis y tiles 16
+B3       stack-1796950545381-8919: members 84, with a verdict 84, groups without 0, flagged 0 (0.0 per thousand), axes {}, tiers {}, lowest s [0.939, 0.957, 0.964]
+B1       stack-1796946742382-8919: members 128, with a verdict 128, groups without 0, flagged 0 (0.0 per thousand), axes {}, tiers {}, lowest s [0.906, 0.917, 0.922]
+total: 1048 members with a verdict, 22 flagged (21.0 per thousand)
