@@ -1,0 +1,176 @@
+product gpu wall A [19.47, 19.33, 19.27] B [25.79, 25.27, 25.44]
+pass 0
+  fold (s)                                        1.99    3.07   +1.08
+  fold thread waiting for decodes                 0.93    1.57   +0.64
+  upload (stage)                                  0.72    0.88   +0.16
+  probe submit                                    0.03    0.02   -0.01
+  probe collect                                   0.04    0.13   +0.09
+  fold submit                                     0.00    0.03   +0.03
+  decoder threads decoding                        5.57   11.51   +5.94
+  of which member 1's decode                      1.27    1.23   -0.04
+  of which members 2-4                            4.21   10.24   +6.03
+  of which highlight planning                     0.09    0.04   -0.06
+  totals read back                                0.19    0.32   +0.13
+  highlight planning (fold thread)                0.03    0.03   -0.01
+  hl: companion decode+judge                      1.37    1.29   -0.08
+  hl:   RAW files (comp+rungs)                    1.34    1.28   -0.06
+  hl:   group measurements                        0.03    0.01   -0.02
+  hl: data ratio                                  0.10    0.06   -0.04
+  of which group checks                           0.00    7.08   +7.08
+  member-1 plan: member 1 kept (decoder)          0.00    0.01   +0.01
+  of which windows estimator                      0.00    3.19   +3.19
+  of which witness at windows' offsets            0.00    3.89   +3.89
+pass 1
+  fold (s)                                        8.19   12.79   +4.60
+  fold thread waiting for decodes                 3.65    6.95   +3.30
+  upload (stage)                                  2.62    2.88   +0.26
+  probe submit                                    0.03    0.03   +0.00
+  probe collect                                   0.28    0.60   +0.31
+  fold submit                                     0.65    1.22   +0.57
+  decoder threads decoding                       88.02  155.18  +67.16
+  decoder threads idle                           19.95   15.39   -4.56
+  of which member 1's decode                     12.15   12.13   -0.02
+  of which identity                               0.01    0.02   +0.01
+  of which members 2-4                           63.68  137.64  +73.96
+  of which highlight planning                    12.17    5.38   -6.79
+  totals read back                                0.34    0.29   -0.06
+  highlight planning (fold thread)                0.43    0.39   -0.04
+  hl: companion decode+judge                      6.03    5.64   -0.40
+  hl:   RAW files (comp+rungs)                    5.96    5.57   -0.39
+  hl:   group measurements                        0.07    0.07   -0.01
+  hl: data ratio                                  1.00    0.86   -0.13
+  hl: shift awaited                              11.47    4.83   -6.64
+  of which group checks                           0.00   80.33  +80.33
+  member-1 plan: member 1 kept (decoder)          0.00    0.77   +0.77
+  member-1 plan: submit (fold thread)             0.00    0.28   +0.28
+  member-1 plan: read + record (pool)             0.00    0.11   +0.11
+  of which windows estimator                      0.00   53.24  +53.24
+  of which witness at windows' offsets            0.00   27.00  +27.00
+product cpu wall A [66.95, 65.68, 67.59] B [87.32, 86.22, 86.41]
+pass 0
+  fold (s)                                        4.47    7.80   +3.33
+  decoder threads decoding                        4.20    6.78   +2.59
+  of which member 1's decode                      0.76    0.72   -0.04
+  of which members 2-4                            3.25    5.89   +2.64
+  of which highlight planning                     0.19    0.17   -0.03
+  totals read back                                0.17    0.41   +0.25
+  hl: companion get (load/wait)                   0.12    0.08   -0.04
+  hl: companion decode+judge                      2.10    3.07   +0.98
+  hl:   RAW files (comp+rungs)                    2.04    3.03   +0.99
+  hl:   group measurements                        0.05    0.04   -0.01
+  hl: data ratio                                  0.08    0.09   +0.01
+  hl: brightness map                              0.12    0.13   +0.01
+  of which group checks                           0.00    3.46   +3.46
+  member-1 plan: member 1 kept (decoder)          0.00    0.03   +0.03
+  of which windows estimator                      0.00    2.74   +2.74
+  of which witness at windows' offsets            0.00    0.71   +0.71
+pass 1
+  fold (s)                                       50.88   65.07  +14.19
+  decoder threads decoding                       36.81   59.80  +22.99
+  decoder threads idle                          134.16  162.10  +27.94
+  of which member 1's decode                      7.62    7.18   -0.44
+  of which identity                               0.02    0.02   -0.00
+  of which members 2-4                           27.56   49.60  +22.04
+  of which highlight planning                     1.60    3.00   +1.40
+  hl: companion get (load/wait)                   0.00    0.37   +0.37
+  hl: companion decode+judge                     17.68   12.39   -5.29
+  hl:   RAW files (comp+rungs)                   17.61   12.34   -5.27
+  hl:   group measurements                        0.07    0.05   -0.02
+  hl: data ratio                                  0.81    1.10   +0.29
+  hl: shift awaited                               0.93    2.03   +1.10
+  hl: brightness map                              1.57    2.61   +1.04
+  glint layer: frame weights (prep)               1.24    1.27   +0.03
+  glint layer: add (fold thread)                  0.76    1.65   +0.88
+  of which group checks                           0.00   13.79  +13.79
+  member-1 plan: member 1 kept (decoder)          0.00    0.50   +0.50
+  member-1 plan: CPU gather + energies (prep)     0.00   20.65  +20.65
+  of which windows estimator                      0.00   12.15  +12.15
+  of which witness at windows' offsets            0.00    1.64   +1.64
+g gpu wall A [14.48, 14.37, 14.52] B [16.31, 16.18, 16.32]
+pass 0
+  fold (s)                                        1.68    2.59   +0.91
+  fold thread waiting for decodes                 0.74    1.50   +0.76
+  upload (stage)                                  0.59    0.62   +0.03
+  probe collect                                   0.04    0.06   +0.02
+  fold submit                                     0.00    0.01   +0.01
+  decoder threads decoding                        2.53    6.09   +3.56
+  of which member 1's decode                      0.66    0.66   +0.00
+  of which members 2-4                            1.75    5.41   +3.67
+  of which highlight planning                     0.11    0.01   -0.10
+  totals read back                                0.25    0.28   +0.04
+  highlight planning (fold thread)                0.01    0.01   +0.00
+  hl: companion get (load/wait)                   0.11    0.00   -0.11
+  hl: companion decode+judge                      1.44    1.53   +0.09
+  hl:   RAW files (comp+rungs)                    1.29    1.32   +0.03
+  hl:   group measurements                        0.02    0.02   +0.00
+  hl:   ladder fuse (N13)                         0.13    0.19   +0.06
+  hl: data ratio                                  0.01    0.02   +0.01
+  of which group checks                           0.00    3.87   +3.87
+  of which windows estimator                      0.00    1.71   +1.71
+  of which witness at windows' offsets            0.00    2.16   +2.16
+pass 1
+  fold (s)                                        3.73    4.16   +0.42
+  fold thread waiting for decodes                 1.49    1.76   +0.26
+  upload (stage)                                  1.21    1.24   +0.03
+  probe submit                                    0.00    0.00   -0.00
+  probe collect                                   0.54    0.66   +0.12
+  fold submit                                     0.02    0.02   -0.00
+  decoder threads decoding                       28.22   38.05   +9.83
+  decoder threads idle                           12.03    0.54  -11.48
+  of which member 1's decode                      4.52    4.58   +0.06
+  of which members 2-4                           20.42   30.61  +10.18
+  of which highlight planning                     3.27    2.86   -0.41
+  totals read back                                0.29    0.29   -0.00
+  admission maps (collect, write)                 0.00    0.02   +0.02
+  highlight planning (fold thread)                0.06    0.05   -0.00
+  hl: companion get (load/wait)                   0.24    0.00   -0.24
+  hl: companion decode+judge                      3.97    3.46   -0.51
+  hl:   RAW files (comp+rungs)                    3.56    2.97   -0.59
+  hl:   group measurements                        0.04    0.05   +0.00
+  hl:   ladder fuse (N13)                         0.36    0.44   +0.07
+  hl: data ratio                                  0.22    0.13   -0.09
+  hl: shift awaited                               2.85    2.77   -0.08
+  of which group checks                           0.00   19.88  +19.88
+  member-1 plan: read + record (pool)             0.00    0.02   +0.02
+  of which windows estimator                      0.00   10.49  +10.49
+  of which witness at windows' offsets            0.00    9.38   +9.38
+g cpu wall A [32.25, 32.73, 32.25] B [40.77, 40.64, 40.92]
+pass 0
+  fold (s)                                        2.45    4.67   +2.22
+  decoder threads decoding                        2.24    3.06   +0.82
+  of which member 1's decode                      0.29    0.28   -0.01
+  of which members 2-4                            1.11    2.43   +1.32
+  of which highlight planning                     0.84    0.34   -0.50
+  totals read back                                0.15    0.37   +0.22
+  hl: companion get (load/wait)                   0.82    0.30   -0.52
+  hl: companion decode+judge                      1.95    2.17   +0.22
+  hl:   RAW files (comp+rungs)                    1.85    1.70   -0.15
+  hl:   group measurements                        0.01    0.03   +0.02
+  hl:   ladder fuse (N13)                         0.09    0.45   +0.36
+  hl: data ratio                                  0.02    0.04   +0.01
+  hl: brightness map                              0.04    0.08   +0.03
+  of which group checks                           0.00    1.57   +1.57
+  of which windows estimator                      0.00    1.27   +1.27
+  of which witness at windows' offsets            0.00    0.30   +0.30
+pass 1
+  fold (s)                                       19.15   24.38   +5.23
+  decoder threads decoding                       11.73   14.01   +2.29
+  decoder threads idle                           32.51   41.68   +9.17
+  of which member 1's decode                      1.79    1.94   +0.15
+  of which identity                               0.00    0.00   +0.00
+  of which members 2-4                            7.91   10.99   +3.08
+  of which highlight planning                     2.03    1.08   -0.95
+  hl: companion get (load/wait)                   0.87    0.44   -0.43
+  hl: companion decode+judge                      8.56    6.85   -1.71
+  hl:   RAW files (comp+rungs)                    8.02    6.14   -1.89
+  hl:   group measurements                        0.08    0.05   -0.03
+  hl:   ladder fuse (N13)                         0.45    0.65   +0.21
+  hl: data ratio                                  0.17    0.21   +0.04
+  hl: shift awaited                               1.04    0.48   -0.56
+  hl: brightness map                              0.51    0.64   +0.13
+  glint layer: frame weights (prep)               0.40    0.43   +0.02
+  glint layer: add (fold thread)                  0.35    0.44   +0.09
+  of which group checks                           0.00    5.31   +5.31
+  member-1 plan: CPU gather + energies (prep)     0.00    7.54   +7.54
+  of which windows estimator                      0.00    4.18   +4.18
+  of which witness at windows' offsets            0.00    1.12   +1.12

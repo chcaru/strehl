@@ -505,6 +505,42 @@ compensated to first order and the witness gate judges what is left
 14 groups the raw gate demoted for member motion, for 1.43x the fine-detail signal-to-noise.
 See `experiments/a7cr-full-potential-2026-11-14/results.md`.
 
+**Each four-shot group is measured from its own windows first (ON by default, lane gate-windows).**
+`STREHL_PIXEL_SHIFT_OFFSETS` (`pixel-shift-offsets.rs`), unset or `windows-first`: every group's members are placed by
+the windows estimator (`strehl-core/src/pixel-shift-windows.rs`). The witness then runs again at those offsets, on the
+device or the CPU (bit-identical, `group_check::witness_at`). The gate judges the windows' positions, and its pair
+test reads the windows' pair differences. The witness's own pair test reads 1.28 to 1.32 times the truth on real
+groups. A group the windows cannot place keeps the witness's measurement. `witness` turns it off and gives the gate
+of before.
+
+Two parts downstream of the gate also change under it:
+- the restoration plans its tiles from member 1 of every group, which the gate cannot move;
+- the lateral-colour preview measures the colour the master is built from (`band`).
+
+Effect on the picture (MEASURED, six stacks, 353 groups): assembled groups rose from 238 to 288 and one-shot planes
+fell from 23 to 1. On the rig's case g every group assembles. On 1 s stacks the noise power is halved end to end.
+
+Rule 51 (MEASURED by the root on an idle PC):
+- later renders of a capture are faster than before on both folds;
+- a capture's first render on the GPU fold is +4 % to -15 %;
+- a capture's first render on the CPU fold is 11 to 18 % slower.
+
+Kept between renders under keys that include the SHA-256 of the running binary, read through a handle opened when the
+engine starts:
+- the windows' measurements, in the group journal;
+- the member-1 plan (`member-plans/`);
+- the lateral-colour refinement (`ca-refinements/`).
+
+Only four-shot renders read the switch (`pixel_shift_cmd::windows_first_in_force`); a single-shot render is
+unchanged.
+
+Caveats:
+- With fewer than eight usable tiles from member 1 (B5 and B6 have 7), a stack is restored on a stored fit when one
+  exists; otherwise it is written unrestored.
+- The follower journals witnesses only, so a capture's first render pays the windows estimator.
+
+See `experiments/frontier-impl-2026-12-10/gate-windows.md`.
+
 **Short stacks take a stored fit (ON by default since 2026-12-11).** The restoration measures
 its cutoff on the stack's own in-focus tiles and needs eight usable ones. A stack with one to
 seven is now restored on a stored fit of the same lens set-up (camera, lens and converter,

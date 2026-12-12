@@ -6083,7 +6083,7 @@ impl RawPyramidSource<'_> {
                 // Lane gate-windows: member 1 as decoded, for the
                 // restoration's member-1 plan, before a refused group's
                 // rebuild or fold below replaces it.
-                if member_plan::enabled() && groups.is_demoted(index) {
+                if member_plan::enabled() && !member_plan::stored() && groups.is_demoted(index) {
                     fold_trace::time(fold_trace::Step::MemberKeep, || {
                         member_plan::park(index, frame.data.clone())
                     });
@@ -8963,9 +8963,7 @@ fn load_frame_impl_observed(
                     }
                     // Lane gate-windows: the restoration's member-1 plan of
                     // a frame the fold gathers whole.
-                    if member_plan::active()
-                        && scratch.columns.is_none()
-                        && scratch.bands.is_none()
+                    if member_plan::active() && scratch.columns.is_none() && scratch.bands.is_none()
                     {
                         member_plan::measure_cpu(
                             index,
@@ -10372,7 +10370,8 @@ mod ca_refine {
     /// (`ca_refine::measure`), or limited to the band where lateral colour
     /// shows as a fringe (`band`: `ca_refine::measure_band`, 1 and 8 px).
     /// `STREHL_CA_PREVIEW_MEASURE=mosaic|rgb|band` (an experiment knob)
-    /// chooses; unset, windows-first takes `band` and every other render
+    /// chooses; unset, windows-first (the default, on a four-shot render:
+    /// `windows_first_in_force`) takes `band` and every other render
     /// `mosaic`.
     pub(super) const PREVIEW_MEASURE_ENV: &str = "STREHL_CA_PREVIEW_MEASURE";
 
@@ -10384,14 +10383,19 @@ mod ca_refine {
     }
 
     pub(super) fn preview_measure() -> Result<PreviewMeasure> {
-        let windows_first = crate::pixel_shift_cmd::OffsetsMode::from_env()?
-            == crate::pixel_shift_cmd::OffsetsMode::WindowsFirst;
-        match std::env::var(PREVIEW_MEASURE_ENV).ok().as_deref().map(str::trim) {
+        let windows_first = crate::pixel_shift_cmd::windows_first_in_force()?;
+        match std::env::var(PREVIEW_MEASURE_ENV)
+            .ok()
+            .as_deref()
+            .map(str::trim)
+        {
             None | Some("") if windows_first => Ok(PreviewMeasure::Band),
             None | Some("") | Some("mosaic") => Ok(PreviewMeasure::Mosaic),
             Some("rgb") => Ok(PreviewMeasure::Rgb),
             Some("band") => Ok(PreviewMeasure::Band),
-            Some(other) => anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band"),
+            Some(other) => {
+                anyhow::bail!("{PREVIEW_MEASURE_ENV}={other:?} is not mosaic, rgb or band")
+            }
         }
     }
 
@@ -10460,14 +10464,33 @@ mod ca_refine {
         // and wrote a map nothing read.
         let paths = match crate::pixel_shift_cmd::StackGroups::from_env(&opts.dir, opts.limit)? {
             Some(g) => only_frame(g.planes),
-            None => raws,
+            None => raws.clone(),
         };
         // Align first, with progress, so a fresh stack's alignment is visible
         // in the desktop; both passes below then load it from the cache.
-        {
+        let aligned = {
             let progress = crate::ui_progress::Progress::new(paths.len());
             progress.stage("alignment");
-            alignment_for_observed(&opts.dir, &paths, opts.resampler, progress.observer())?;
+            alignment_for_observed(&opts.dir, &paths, opts.resampler, progress.observer())?
+        };
+        // Lane gate-windows, rule 51: under windows-first the refinement an
+        // earlier render of this capture measured, under the same binary,
+        // arguments, environment, files and alignment, is kept; with it the
+        // preview pass is not run again.
+        let key = super::member_plan::refinement_key(&raws, aligned.as_ref().map(|(m, _)| m));
+        drop(aligned);
+        if let Some(r) = key.as_deref().and_then(super::member_plan::kept_refinement) {
+            eprintln!(
+                "CA refinement   : KEPT from an earlier windows-first render of this capture; no \
+                 preview pass"
+            );
+            if let Some(r) = &r {
+                eprintln!("{}", exact_line(r));
+            }
+            strehl_core::optics::set_ca_refinement(r);
+            let out = run_pyramid_final(opts);
+            strehl_core::optics::set_ca_refinement(None);
+            return out;
         }
         begin_preview_of(frames, paths.len());
         // Lateral colour by component: the preview gathers red's and blue's
@@ -10479,6 +10502,9 @@ mod ca_refine {
         let measured = end_preview();
         preview.context("lateral-CA refinement preview pass")?;
         install(measured);
+        if let Some(k) = &key {
+            super::member_plan::keep_refinement(k, strehl_core::optics::ca_refinement());
+        }
         let out = run_pyramid_final(opts);
         strehl_core::optics::set_ca_refinement(None);
         out
@@ -11103,6 +11129,9 @@ fn run_pyramid_prepared_with_sensor(
     {
         optical_restore::abandon(&format!("its depth measurement failed: {why}"));
     }
+    // Lane gate-windows: the member-1 plan kept from an earlier render of
+    // this capture, if any (rule 51).
+    member_plan::prepare_store(paths, domain, warps);
     // The optical restoration's depth map, measured during the fold where
     // nothing else needs it first (`STREHL_DEPTH_PASS`).
     let tap = match depth_guide::begin_tap(

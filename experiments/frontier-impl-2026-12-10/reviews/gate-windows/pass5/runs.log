@@ -1,0 +1,20 @@
+g-stock-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 23 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-stock-cP | cache cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 23 s | g-stock-cP exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-devoff | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 26 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-lose14 | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_LOSE_AT=14 | 37 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b5-devoff | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 26 s | exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+b5-lose12 | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_LOSE_AT=12 | 36 s | exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-stock-cWg | cache cWg | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 27 s | g-stock-cWg exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b5-stock-cWb | cache cWb | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 29 s | b5-stock-cWb exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-inplace-stock | cache cI | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 24 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varP-cP | cache cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 43 s | g-varP-cP exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-varP-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 93 s | g-varP-cold exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-inplace-varP | cache cI | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 89 s | g-inplace-varP exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-varW-cWg | cache cWg | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 104 s | g-varW-cWg exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varW-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 85 s | g-varW-cold exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b5-varW-cWb | cache cWb | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 68 s | b5-varW-cWb exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+b5-varW-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 34 s | b5-varW-cold exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-swap-stock | cache cJ | swapped at 1.5 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-swap-varP-warm | cache cJ | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 21 s | g-swap-varP-warm exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varR-cP | cache cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 126 s | g-varR-cP exit 0 master c00de538f81275344624bb4e142a39be5541f8026bf3c142a1737d425443d47c
+g-varR-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 85 s | g-varR-cold exit 0 master c00de538f81275344624bb4e142a39be5541f8026bf3c142a1737d425443d47c

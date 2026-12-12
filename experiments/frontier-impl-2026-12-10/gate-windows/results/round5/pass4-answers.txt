@@ -1,0 +1,19 @@
+# Lane gate-windows, answers to the fourth review: variants on a stock cache, device loss. render.py on case g (day 2, stack-1797014497191-1156) and B5; stock = strehl 0.1.0-alpha.6 (96d61f36876a), sha 5C487C02...; varP = stock with the plan confidence 5 -> 9 (the review's variant), sha 28E5D237...; varW = stock with every windows position moved +0.001 photosite in x (an estimator change, no version bump), sha E692CCB0... The first varW build (7DB1C5F1...) did not carry the change (see the record) and its two renders (g-varW-on-stock, g-varW-cold) are not used.
+g-stock-cold exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varP-on-stock exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-varP-cold exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9
+g-stock-warm exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varW-on-stock exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varW-cold exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-devoff exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-lose0 exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-lose3 exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b5-devoff exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+b5-lose0 exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+b5-lose3 exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-stock-cold2 exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-varW2-on-stock exit 0 master 1e7b3558f43e7cc99b6e736df1cb2ad335b0a4c71ac44b9065d00266b8de53c4
+g-varW2-cold exit 0 master 1e7b3558f43e7cc99b6e736df1cb2ad335b0a4c71ac44b9065d00266b8de53c4
+g-lose8 exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b5-lose12 exit 0 master ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1
+g-lose14 exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092

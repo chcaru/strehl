@@ -787,6 +787,15 @@ pub const PIXEL_SHIFT_ENV: &str = "STREHL_PIXEL_SHIFT";
 /// Whether this render assembles four-shot groups from measured channels
 /// (`STREHL_PIXEL_SHIFT=remosaic` or `remosaic-ungated`): the stacks on which
 /// colour carry and optical restoration are on by default.
+/// Windows-first in force for this render (lane gate-windows): the mode
+/// ([`OffsetsMode::WindowsFirst`], the default) on a render that assembles
+/// four-shot groups. Everything windows-first adds outside the gate (the
+/// member-1 plan, the kept refinement, the preview's band measurement) asks
+/// this, so a single-shot render is as before whatever the switch.
+pub fn windows_first_in_force() -> Result<bool> {
+    Ok(assembly_requested() && OffsetsMode::from_env()? == OffsetsMode::WindowsFirst)
+}
+
 pub fn assembly_requested() -> bool {
     matches!(
         std::env::var(PIXEL_SHIFT_ENV)
@@ -897,6 +906,14 @@ pub struct GroupJournal {
     /// and so the same fits they were measured from.
     fields_path: PathBuf,
     fields: std::sync::Mutex<HashMap<JournalKey, Vec<Option<crate::measured_assembly::Field>>>>,
+    /// Lane gate-windows: under `STREHL_PIXEL_SHIFT_OFFSETS=windows-first`,
+    /// what each group's windows measured (`offsets::WindowRemeasure`),
+    /// beside the measurements: the same key, with the estimator's settings
+    /// and the residual mode. A later render of the capture reads them
+    /// instead of measuring the windows and the witness at their offsets
+    /// again.
+    windows_path: PathBuf,
+    windows: std::sync::Mutex<HashMap<(JournalKey, String), offsets::WindowRemeasure>>,
     /// Records written, and records used, this process.
     written: std::sync::atomic::AtomicUsize,
     used: std::sync::atomic::AtomicUsize,
@@ -1011,6 +1028,40 @@ fn measurement_from_json(v: &Value) -> Option<GroupMeasurement> {
     })
 }
 
+/// The journal's windows records in `path` of this code's versions (a torn
+/// or foreign line is skipped), by key and identity.
+fn load_windows(path: &Path) -> HashMap<(JournalKey, String), offsets::WindowRemeasure> {
+    let mut windows = HashMap::new();
+    if let Ok(text) = std::fs::read_to_string(path) {
+        for line in text.lines() {
+            let Ok(r) = serde_json::from_str::<Value>(line) else {
+                continue;
+            };
+            if r["v"].as_u64() != Some(u64::from(GROUP_CHECK_VERSION))
+                || r["wv"].as_u64() != Some(u64::from(WINDOWS_JOURNAL_VERSION))
+            {
+                continue;
+            }
+            let (Some(shas), Some(noise), Some(id), Some(w)) = (
+                r["sha256"].as_array().and_then(|a| {
+                    a.iter()
+                        .map(|s| s.as_str().map(str::to_string))
+                        .collect::<Option<Vec<String>>>()?
+                        .try_into()
+                        .ok()
+                }),
+                r["noise"].as_str(),
+                r["id"].as_str(),
+                offsets::remeasure_from_json(&r["w"]),
+            ) else {
+                continue;
+            };
+            windows.insert(((shas, noise.to_string()), id.to_string()), w);
+        }
+    }
+    windows
+}
+
 impl GroupJournal {
     /// The journal of the capture folder `dir`, with its readable records
     /// of this code version (a torn or foreign line is skipped), or `None`
@@ -1084,11 +1135,15 @@ impl GroupJournal {
                 fields.insert((shas, noise.to_string()), f);
             }
         }
+        let windows_path = path.with_extension("windows.jsonl");
+        let windows = load_windows(&windows_path);
         Ok(Some(Self {
             path,
             records: std::sync::Mutex::new(records),
             fields_path,
             fields: std::sync::Mutex::new(fields),
+            windows_path,
+            windows: std::sync::Mutex::new(windows),
             written: Default::default(),
             used: Default::default(),
         }))
@@ -1192,6 +1247,67 @@ impl GroupJournal {
             Err(e) => eprintln!(
                 "pixel shift     : could not journal a group's fields in {}: {e}",
                 self.fields_path.display()
+            ),
+        }
+    }
+
+    /// Lane gate-windows: what the windows measured for the group `key`
+    /// under the estimator settings and residual mode `id`, if kept.
+    fn get_windows(&self, key: &JournalKey, id: &str) -> Option<offsets::WindowRemeasure> {
+        let w = self
+            .windows
+            .lock()
+            .unwrap()
+            .get(&(key.clone(), id.to_string()))
+            .cloned();
+        if w.is_some() {
+            self.used.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        }
+        w
+    }
+
+    /// Keep what the windows measured for the group `key` (one line,
+    /// flushed); a failure costs only the next render a measurement.
+    fn append_windows(
+        &self,
+        key: JournalKey,
+        id: &str,
+        plane: usize,
+        w: &offsets::WindowRemeasure,
+    ) {
+        use std::io::Write;
+        let line = json!({
+            "v": GROUP_CHECK_VERSION,
+            "wv": WINDOWS_JOURNAL_VERSION,
+            "sha256": key.0,
+            "noise": key.1,
+            "id": id,
+            "plane": plane,
+            "w": offsets::remeasure_json(w),
+        })
+        .to_string();
+        let mut map = self.windows.lock().unwrap();
+        let written = self
+            .windows_path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| {
+                let mut f = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(&self.windows_path)?;
+                writeln!(f, "{line}")?;
+                f.flush()
+            });
+        match written {
+            Ok(()) => {
+                self.written
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                map.insert((key, id.to_string()), w.clone());
+            }
+            Err(e) => eprintln!(
+                "pixel shift     : could not journal a group's windows in {}: {e}",
+                self.windows_path.display()
             ),
         }
     }
@@ -1599,6 +1715,70 @@ pub struct GroupMeasurement {
 /// ([`WitnessSummary::local_tiles`]).
 pub const GROUP_CHECK_VERSION: u32 = 4;
 
+/// The version of the journal's windows records (lane gate-windows): bump
+/// when `offsets::measure_windows` or what it keeps changes.
+pub const WINDOWS_JOURNAL_VERSION: u32 = 2;
+
+/// Lane gate-windows, rule 51: the SHA-256 of the running binary, once per
+/// process. The windows-first caches (the journal's windows records, the
+/// kept member-1 plan and the kept refinement) are keyed on it, so a new
+/// build measures afresh: a cache must never hand a later build what an
+/// earlier build measured. Read through the handle [`build_identity_at_start`]
+/// opened, so it is the code this process runs even if the file was replaced
+/// on disk meanwhile; by path when no handle was opened (a library caller).
+/// `None` (nothing kept or read) when the binary cannot be read.
+pub(crate) fn build_identity() -> Option<&'static str> {
+    BUILD_ID
+        .get_or_init(|| match EXE_AT_START.get() {
+            Some(file) => hash_file(file.as_ref()?),
+            None => hash_file(&std::fs::File::open(std::env::current_exe().ok()?).ok()?),
+        })
+        .as_deref()
+}
+
+static BUILD_ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+static EXE_AT_START: std::sync::OnceLock<Option<std::fs::File>> = std::sync::OnceLock::new();
+
+/// The SHA-256 of an open file's content from its start.
+fn hash_file(mut file: &std::fs::File) -> Option<String> {
+    use sha2::Digest;
+    use std::io::{Read, Seek};
+    file.seek(std::io::SeekFrom::Start(0)).ok()?;
+    let mut hasher = sha2::Sha256::new();
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        let n = file.read(&mut buf).ok()?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Some(hex(&hasher.finalize()))
+}
+
+/// At the engine's start (`run_from`, which the CLI and the desktop's
+/// `--engine-worker` both enter), before anything else: open the running
+/// binary and keep the handle (review, fifth pass). An executable renamed
+/// away while it runs and replaced by another build at its path (an in-place
+/// updater) is still this handle's file, so [`build_identity`], read when a
+/// cache first needs it, hashes the code that runs. Opening costs no read;
+/// the hash is paid only by a render that keys a cache.
+pub(crate) fn build_identity_at_start() {
+    EXE_AT_START.get_or_init(|| std::fs::File::open(std::env::current_exe().ok()?).ok());
+}
+
+/// Whether this process opened its binary at the engine's start.
+pub(crate) fn build_identity_pinned() -> bool {
+    EXE_AT_START.get().is_some_and(Option::is_some)
+}
+
+/// The windows record's identity beside its journal key: the estimator's
+/// settings, the residual mode and the build ([`build_identity`]). A record
+/// of another identity is not read.
+pub(crate) fn windows_record_id(settings: &str, residual: ResidualMode, build: &str) -> String {
+    format!("{settings} {residual:?} build {build}")
+}
+
 /// Run `f` on a rayon pool of one thread kept by the calling thread, so its
 /// parallel loops run in turn there rather than on the shared pool.
 fn on_one_thread<R: Send>(f: impl FnOnce() -> R + Send) -> R {
@@ -1663,24 +1843,9 @@ fn device_check(
     m: &[MemberView<'_>; 4],
     noise: &strehl_core::noise::NoiseModel,
 ) -> Option<(GroupCheck, Option<pixel_shift::Witness>)> {
-    use std::sync::atomic::{AtomicBool, Ordering};
-    static FAILED: AtomicBool = AtomicBool::new(false);
-    static SETTINGS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
-    let &(use_device, verify) = SETTINGS.get_or_init(|| {
-        let fold_off =
-            std::env::var(crate::merge_cmd::GPU_FOLD_ENV).is_ok_and(|v| v.trim() == "off");
-        let device =
-            match group_check_device_from(std::env::var(GROUP_CHECK_DEVICE_ENV).ok().as_deref()) {
-                Ok(d) => d && !fold_off,
-                Err(e) => {
-                    eprintln!("group check    : {e}; measuring on the CPU");
-                    false
-                }
-            };
-        let verify = std::env::var(GROUP_CHECK_VERIFY_ENV).is_ok_and(|v| v.trim() == "1");
-        (device, verify)
-    });
-    if !use_device || FAILED.load(Ordering::Relaxed) {
+    use std::sync::atomic::Ordering;
+    let (use_device, verify) = device_settings();
+    if !use_device || DEVICE_FAILED.load(Ordering::Relaxed) {
         return None;
     }
     let plane = noise.plane(strehl_core::CfaPlane::G1);
@@ -1716,12 +1881,114 @@ fn device_check(
             Some((check_from_fits(d.fits), d.witness))
         }
         Err(e) => {
-            if !FAILED.swap(true, Ordering::Relaxed) {
+            if !DEVICE_FAILED.swap(true, Ordering::Relaxed) {
                 eprintln!("group check    : on the CPU ({e})");
             }
             None
         }
     }
+}
+
+/// A device failure in a group check: said once, and the process stays on
+/// the CPU for every later check.
+#[cfg(feature = "gpu")]
+static DEVICE_FAILED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether group checks may use the device, and whether each is verified
+/// on the CPU ([`GROUP_CHECK_DEVICE_ENV`], [`GROUP_CHECK_VERIFY_ENV`]): read
+/// once per process.
+#[cfg(feature = "gpu")]
+fn device_settings() -> (bool, bool) {
+    static SETTINGS: std::sync::OnceLock<(bool, bool)> = std::sync::OnceLock::new();
+    *SETTINGS.get_or_init(|| {
+        let fold_off =
+            std::env::var(crate::merge_cmd::GPU_FOLD_ENV).is_ok_and(|v| v.trim() == "off");
+        let device =
+            match group_check_device_from(std::env::var(GROUP_CHECK_DEVICE_ENV).ok().as_deref()) {
+                Ok(d) => d && !fold_off,
+                Err(e) => {
+                    eprintln!("group check    : {e}; measuring on the CPU");
+                    false
+                }
+            };
+        let verify = std::env::var(GROUP_CHECK_VERIFY_ENV).is_ok_and(|v| v.trim() == "1");
+        (device, verify)
+    })
+}
+
+/// Lane gate-windows: the witness of `m` at `offsets` and `gains` measured
+/// elsewhere (the windows'), on the device when group checks may use it
+/// ([`strehl_gpu::group_check::witness_at`], bit for bit), else `None` for
+/// the CPU. Verified on the CPU under [`GROUP_CHECK_VERIFY_ENV`].
+#[cfg(feature = "gpu")]
+pub(crate) fn device_witness(
+    m: &[MemberView<'_>; 4],
+    offsets: &[(isize, isize); 4],
+    gains: &[f64; 4],
+    noise: &strehl_core::noise::NoiseModel,
+) -> Option<pixel_shift::Witness> {
+    use std::sync::atomic::Ordering;
+    let (use_device, verify) = device_settings();
+    if !use_device || DEVICE_FAILED.load(Ordering::Relaxed) {
+        return None;
+    }
+    let plane = noise.plane(strehl_core::CfaPlane::G1);
+    match strehl_gpu::group_check::witness_at(
+        m,
+        offsets,
+        gains,
+        CHECK_SEARCH,
+        CHECK_STEP,
+        CHECK_TILE,
+        plane,
+    ) {
+        Ok(w) => {
+            if verify {
+                let cpu = pixel_shift::witness_without_ptc(
+                    m,
+                    offsets,
+                    gains,
+                    |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                    CHECK_TILE,
+                );
+                let fits = group_fits(m);
+                let bits = |w: pixel_shift::Witness| {
+                    strehl_gpu::group_check::check_bits(
+                        &strehl_gpu::group_check::DeviceGroupCheck {
+                            fits,
+                            witness: Some(w),
+                        },
+                    )
+                };
+                assert!(
+                    bits(cpu) == bits(w.clone()),
+                    "{GROUP_CHECK_VERIFY_ENV}: the device's witness at the windows' offsets \
+                     differs from the CPU's"
+                );
+                GROUP_CHECK_VERIFIED.fetch_add(1, Ordering::Relaxed);
+            }
+            Some(w)
+        }
+        Err(e) => {
+            if !DEVICE_FAILED.swap(true, Ordering::Relaxed) {
+                eprintln!(
+                    "group check    : the witness at the windows' offsets, and every later check, \
+                     on the CPU ({e})"
+                );
+            }
+            None
+        }
+    }
+}
+
+#[cfg(not(feature = "gpu"))]
+pub(crate) fn device_witness(
+    _m: &[MemberView<'_>; 4],
+    _offsets: &[(isize, isize); 4],
+    _gains: &[f64; 4],
+    _noise: &strehl_core::noise::NoiseModel,
+) -> Option<pixel_shift::Witness> {
+    None
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -2845,6 +3112,7 @@ impl StackGroups {
             replaced = self.remeasure(
                 index,
                 &key,
+                journal_key.as_ref(),
                 [first, &members[0], &members[1], &members[2]],
                 m,
                 serial,
@@ -2939,7 +3207,7 @@ impl StackGroups {
                         }
                     },
                 ));
-                if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key) {
+                if let (Some(j), Some(k)) = (self.journal.as_ref(), journal_key.clone()) {
                     j.append(k, index, &m);
                 }
                 measured_groups()
@@ -2950,7 +3218,8 @@ impl StackGroups {
                 let m = if self.offsets.remeasures(&m, self.residual)
                     && !offsets::windowed().lock().unwrap().contains_key(&key)
                 {
-                    self.remeasure(index, &key, frames, &m, serial).unwrap_or(m)
+                    self.remeasure(index, &key, journal_key.as_ref(), frames, &m, serial)
+                        .unwrap_or(m)
                 } else {
                     m
                 };
@@ -3168,21 +3437,48 @@ impl StackGroups {
     /// P4 step 2: measure the group `key` again from its windows (see
     /// [`offsets`]), keep what they said, and with every member placed
     /// return the measurement that replaces the witness's in this process.
+    #[allow(clippy::too_many_arguments)]
     fn remeasure(
         &self,
         index: usize,
         key: &MeasurementKey,
+        journal_key: Option<&JournalKey>,
         frames: [&strehl_raw::Frame; 4],
         witness: &GroupMeasurement,
         serial: bool,
     ) -> Option<std::sync::Arc<GroupMeasurement>> {
         let noise = self.noise.get()?;
         let residual = self.residual;
-        let run = || measure_windows(frames, noise, residual, witness);
-        let (m, w) = crate::merge_cmd::fold_trace::time(
-            crate::merge_cmd::fold_trace::Step::GroupCheck,
-            || if serial { on_one_thread(run) } else { run() },
-        );
+        // The journal's record of these files, model, settings and mode:
+        // what measuring would make, bit for bit.
+        let id = build_identity().map(|b| {
+            windows_record_id(
+                &format!("{:?}", offsets::window_settings(noise)),
+                residual,
+                b,
+            )
+        });
+        let journal = self
+            .journal
+            .as_ref()
+            .zip(journal_key)
+            .zip(id.as_deref())
+            .map(|((j, k), id)| (j, k, id));
+        let kept = journal.and_then(|(j, k, id)| j.get_windows(k, id));
+        let w = match kept {
+            Some(w) => w,
+            None => {
+                let run = || measure_windows(frames, noise, residual, witness);
+                let (_, w) = crate::merge_cmd::fold_trace::time(
+                    crate::merge_cmd::fold_trace::Step::GroupCheck,
+                    || if serial { on_one_thread(run) } else { run() },
+                );
+                if let Some((j, k, id)) = journal {
+                    j.append_windows(k.clone(), id, index, &w);
+                }
+                w
+            }
+        };
         eprintln!(
             "pixel shift     : frame {index} offsets from its own windows ({OFFSETS_ENV}={}): {}",
             self.offsets.name(),
@@ -3195,7 +3491,6 @@ impl StackGroups {
             .insert(key.clone(), std::sync::Arc::new(w));
         // Not into the witness's cache: a run under `witness` in this
         // process must still read the witness's measurement.
-        let _ = m?;
         replacement.map(|r| self.as_judged(r))
     }
 
@@ -3323,6 +3618,113 @@ impl StackGroups {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// Lane gate-windows, rule 51: a journaled windows record is read back
+    /// only under its own key and identity. A changed RAW member (its
+    /// archive SHA-256), another noise model, another residual mode, other
+    /// estimator settings or another build each find nothing, so the group
+    /// is measured again; the record itself survives a new process (read
+    /// back from the file).
+    /// Review, fifth pass: a binary renamed away while it runs and replaced
+    /// at its path by another build. The handle opened before the swap still
+    /// reads the first file, so the identity is the running code's; a read by
+    /// path (the code before this fix) gives the new file's.
+    #[test]
+    fn a_handle_opened_before_a_swap_hashes_the_file_it_opened() {
+        use sha2::Digest;
+        let dir = std::env::temp_dir().join(format!("gw-swap-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let exe = dir.join("strehl.exe");
+        std::fs::write(&exe, b"the build that runs").unwrap();
+        let handle = std::fs::File::open(&exe).unwrap();
+        std::fs::rename(&exe, dir.join("old.exe")).unwrap();
+        std::fs::write(&exe, b"the build copied in").unwrap();
+        let running = hex(&sha2::Sha256::digest(b"the build that runs"));
+        let copied = hex(&sha2::Sha256::digest(b"the build copied in"));
+        assert_eq!(hash_file(&handle).as_deref(), Some(running.as_str()));
+        // Twice: the read starts from the file's start each time.
+        assert_eq!(hash_file(&handle).as_deref(), Some(running.as_str()));
+        let by_path = std::fs::File::open(&exe).unwrap();
+        assert_eq!(hash_file(&by_path).as_deref(), Some(copied.as_str()));
+        drop((handle, by_path));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_windows_record_is_read_only_under_its_own_key_and_identity() {
+        let dir = std::env::temp_dir().join(format!(
+            "gw-windows-journal-{}-{:?}",
+            std::process::id(),
+            std::thread::current().id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let member = windows_test_member();
+        let w = offsets::WindowRemeasure {
+            placement: strehl_core::pixel_shift_windows::Placement {
+                members: [member, member, member],
+                windows: vec![[10, 20]],
+                level_dn: 300.0,
+                fits: Vec::new(),
+            },
+            witness_reason: String::new(),
+            used: false,
+            replacement: None,
+        };
+        let journal = GroupJournal {
+            path: dir.join("j.jsonl"),
+            records: Default::default(),
+            fields_path: dir.join("j.fields.jsonl"),
+            fields: Default::default(),
+            windows_path: dir.join("j.windows.jsonl"),
+            windows: Default::default(),
+            written: Default::default(),
+            used: Default::default(),
+        };
+        let shas = || ["a".to_string(), "b".into(), "c".into(), "d".into()];
+        let key: JournalKey = (shas(), "noise-1".into());
+        let id = windows_record_id("settings-1", ResidualMode::Compensate, "build-1");
+        journal.append_windows(key.clone(), &id, 3, &w);
+        assert!(journal.get_windows(&key, &id).is_some());
+        // Read back from the file, as a later process does.
+        let loaded = load_windows(&journal.windows_path);
+        assert!(loaded.contains_key(&(key.clone(), id.clone())));
+        // Each input change misses.
+        let mut changed = shas();
+        changed[2] = "c-retaken".into();
+        assert!(
+            journal
+                .get_windows(&(changed, "noise-1".into()), &id)
+                .is_none()
+        );
+        assert!(
+            journal
+                .get_windows(&(shas(), "noise-2".into()), &id)
+                .is_none()
+        );
+        for other in [
+            windows_record_id("settings-1", ResidualMode::Negate, "build-1"),
+            windows_record_id("settings-2", ResidualMode::Compensate, "build-1"),
+            windows_record_id("settings-1", ResidualMode::Compensate, "build-2"),
+        ] {
+            assert!(journal.get_windows(&key, &other).is_none(), "{other}");
+            assert!(!loaded.contains_key(&(key.clone(), other)));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn windows_test_member() -> strehl_core::pixel_shift_windows::MemberPosition {
+        strehl_core::pixel_shift_windows::MemberPosition {
+            position: [0.5, -1.0],
+            spread: [0.01, 0.02],
+            binned: [0.5, -1.0],
+            gain: 1.0,
+            accepted: true,
+            reason: None,
+            sigma: [0.002, 0.002],
+            windows_used: 10,
+        }
+    }
 
     /// Lane p4c: each pass says each group's demotion and rebuild once, even
     /// when an earlier pass of the process (the lateral-colour preview) said

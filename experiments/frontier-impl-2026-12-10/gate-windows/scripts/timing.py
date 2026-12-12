@@ -10,9 +10,14 @@ What it runs (AGENTS.md "Shipping performance", rule 51):
   STREHL_FOLD_TRACE=1, so the log carries each pass's fold trace, including the member-1 plan's own steps ("member-1
   plan: member 1 kept (decoder)", "submit (fold thread)", "read + record (pool)", "CPU gather + energies (prep)");
 - GPU fold (STREHL_GPU_FOLD=auto) and CPU fold (STREHL_GPU_FOLD=off);
-- the same build with the arm off (A) and on (B), alternating A B A B ... within each (stack, fold) block, after
-  one untimed warm-up render per arm that fills that arm's own cache (warp map, group journal), as the desktop's
-  cache is warm on a second render.
+- the same build with the arm off (A: STREHL_PIXEL_SHIFT_OFFSETS=witness, set explicitly) and on (B: the switch
+  unset, which is windows-first since the flip 47650b6d8; on a build before the flip, unset is off and B equals A),
+  alternating A B A B ... within each (stack, fold) block, after
+  one untimed warm-up render per arm that fills that arm's own cache (warp map, group journal, and under the arm the
+  windows' journal records and the kept member-1 plan), as the desktop's cache is warm on a second render;
+- or, with `--cold`, every render with a fresh cache and no warm-up: each render is a capture's first, as the
+  desktop's first render of a new capture is. Run both: the warm run is a later render's cost, the cold run the
+  first render's.
 
 It records per render: wall time, exit code, master SHA-256, the fold-trace lines, and host load sampled every
 second during the render (whole-machine CPU %, this process tree's CPU %, other processes' CPU % and the top five
@@ -26,7 +31,8 @@ at once (killing only the render it started, releasing the lock, recording `stop
 
 Duration on a quiet machine (from this lane's round 5 renders under load, so an upper estimate): one repeat of all
 eight (stack, fold, arm) cells is about 8 minutes (product GPU about 40 s in both arms, CPU about 90 s off and 110 to
-120 s on; case g less), plus one warm-up of each cell; three repeats about 40 minutes in all.
+120 s on; case g less), plus one warm-up of each cell; three repeats about 40 minutes in all. `--cold` has no
+warm-ups and renders that each align and measure every group again: about 40 minutes as well.
 
 Quiet means: nobody at the keyboard or mouse for the whole run (any input stops it), Wow.exe not running, no other
 lane rendering or building (the script waits for the GPU lock, but a build or a CPU-heavy job outside the lock loads
@@ -53,7 +59,13 @@ STACKS = {
     'g': 'C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156',
 }
 FOLDS = {'gpu': 'auto', 'cpu': 'off'}
-ARMS = {'A': {}, 'B': {'STREHL_PIXEL_SHIFT_OFFSETS': 'windows-first'}}
+# Since the flip (47650b6d8) unset is windows-first: A sets the off value, B leaves the switch unset (every
+# STREHL_* of the caller is removed in env_for).
+ARMS = {'A': {'STREHL_PIXEL_SHIFT_OFFSETS': 'witness'}, 'B': {}}
+
+
+def arm_words(arm):
+    return ' '.join('%s=%s' % kv for kv in ARMS[arm].items()) or 'STREHL_PIXEL_SHIFT_OFFSETS unset (the default)'
 
 
 class LASTINPUTINFO(ctypes.Structure):
@@ -114,6 +126,9 @@ def trace_lines(log):
     return out
 
 
+COLD = False
+
+
 def render(exe, root, stack, fold, arm, n, baseline_input):
     if last_input() != baseline_input or wow_running():
         raise Stop('input or Wow.exe before the render')
@@ -123,6 +138,10 @@ def render(exe, root, stack, fold, arm, n, baseline_input):
         shutil.rmtree(out)
     out.mkdir(parents=True)
     cache = root / 'cache' / ('%s-%s-%s' % (stack, fold, arm))
+    if COLD and cache.exists():
+        # `--cold`: every render a capture's first (no warp map, journal or
+        # kept plan), as the desktop's first render of a new capture is.
+        shutil.rmtree(cache)
     cache.mkdir(parents=True, exist_ok=True)
     master = out / 'master.tiff'
     cmd = [exe, 'stack', STACKS[stack], '--merge', 'pyramid', '--srgb', '--out', str(out / 'result.tiff'),
@@ -152,9 +171,15 @@ def render(exe, root, stack, fold, arm, n, baseline_input):
                             'top_others': others})
         wall = time.time() - t0
     rc = p.returncode
-    rec = {'tag': tag, 'stack': stack, 'fold': fold, 'arm': arm, 'repeat': n, 'exit': rc, 'wall_s': round(wall, 2),
+    rec = {'tag': tag, 'stack': stack, 'fold': fold, 'arm': arm, 'repeat': n, 'cache': 'cold' if COLD else 'warm',
+           'exit': rc, 'wall_s': round(wall, 2),
            'master_sha256': sha(master) if master.exists() else None,
            'fold_trace': trace_lines(out / 'log.txt'),
+           # What the render read from its cache: the group journal's counts, and under the arm the kept
+           # refinement and member-1 plan.
+           'cache_evidence': [l.rstrip()[:160] for l in open(out / 'log.txt', encoding='utf-8', errors='replace')
+                              if l.startswith('group journal') or 'KEPT from an earlier' in l
+                              or 'kept from an earlier render' in l],
            'load': samples}
     for f in ('master.tiff', 'result.tiff'):
         (out / f).unlink(missing_ok=True)
@@ -193,18 +218,27 @@ def main():
     ap.add_argument('exe')
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--out', default='C:/strehl-scratch/impl/gate-windows/timing')
+    ap.add_argument('--cold', action='store_true',
+                    help='a fresh cache for every render (a capture\'s first render); no warm-ups')
     a = ap.parse_args()
+    global COLD
+    COLD = a.cold
     root = pathlib.Path(a.out)
     root.mkdir(parents=True, exist_ok=True)
     jl = open(root / 'timing.jsonl', 'a', encoding='utf-8')
     jl.write(json.dumps({'start': time.strftime('%Y-%m-%d %H:%M:%S'), 'exe': a.exe, 'exe_sha256': sha(a.exe),
-                         'cpus': psutil.cpu_count(), 'repeats': a.repeats}) + '\n')
+                         'cpus': psutil.cpu_count(), 'repeats': a.repeats, 'cold': a.cold,
+                         'arms': {k: arm_words(k) for k in ARMS}}) + '\n')
     take_lock()
+    print('timing: %s caches; arm A: %s; arm B: %s -- %s' % (
+        'COLD' if a.cold else 'WARM', arm_words('A'), arm_words('B'),
+        'every render with a fresh cache, no warm-up (a capture\'s first render)' if a.cold else
+        'one warm-up render per arm fills its cache; every timed render reads it (a later render)'), flush=True)
     baseline = last_input()
     try:
         for stack in STACKS:
             for fold in FOLDS:
-                for arm in ('A', 'B'):
+                for arm in (() if a.cold else ('A', 'B')):
                     rec = render(a.exe, root, stack, fold, arm, 'warm', baseline)
                     rec['warm_up'] = True
                     jl.write(json.dumps(rec) + '\n')
@@ -214,7 +248,8 @@ def main():
                         rec = render(a.exe, root, stack, fold, arm, n, baseline)
                         jl.write(json.dumps(rec) + '\n')
                         jl.flush()
-                        print('%s %s %s %d: %.1f s exit %d' % (stack, fold, arm, n, rec['wall_s'], rec['exit']),
+                        print('%s %s %s %d (%s): %.1f s exit %d' % (stack, fold, arm, n, rec['cache'], rec['wall_s'],
+                                                                   rec['exit']),
                               flush=True)
     except Stop as e:
         jl.write(json.dumps({'stopped': str(e), 'at': time.strftime('%Y-%m-%d %H:%M:%S')}) + '\n')

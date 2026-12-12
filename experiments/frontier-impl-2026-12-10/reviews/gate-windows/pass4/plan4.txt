@@ -1,0 +1,5 @@
+g-c8-stock1 | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c8-var1 | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-var-cold | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c8-stock2 | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-c8-var2 | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | c8 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first

@@ -1119,3 +1119,539 @@ No switch changed, so `timing.py` is unchanged.
 - 75a49f134: the member-1 plan, the device kernel, the check, the removal of the planning pass.
 - this record, `scripts/plans5.py`, `scripts/camfixed.py`, `scripts/crops3.py`, `timing.py`, `results/round5/`,
   `crops-r5/`.
+
+## Round 5, rule 51: where windows-first's seconds went, and the cuts
+
+The root timed round 5 on an idle PC (`timing-root-2026-12-11.log`; build `3ef3d7d317b0`). The figures are means of
+three alternating repeats with each arm's cache warm, as a second render of a capture finds it:
+
+| Stack, fold | Off (A) | Windows-first (B) | Added |
+| --- | --- | --- | --- |
+| Product, GPU | 19.4 s | 25.5 s | +31 % |
+| Product, CPU | 66.8 s | 86.6 s | +30 % |
+| Case g, GPU | 14.5 s | 16.3 s | +12 % |
+| Case g, CPU | 32.4 s | 40.8 s | +26 % |
+
+My earlier "about 0.9 of today" came from single cold-cache renders under load. It was wrong for a warm cache, and the
+warm cache is where the arm cost most.
+
+### Where the seconds went (MEASURED, the root's fold traces; `scripts/trace-diff.py`, `results/round5/timing-root-trace.txt`)
+
+All seconds below are B minus A: the preview pass, then the render pass.
+
+**Product stack, GPU fold (+6.1 s wall).**
+- In A every group's measurement comes from the group journal, so A spends 0 s on group checks. B measured every group
+  again on every render. The windows' measurement was cached per process only, never journaled. That cost 80.6 s of
+  decoder-thread CPU in the render pass (45 groups) and 7.0 s in the preview pass (7 groups):
+  - the windows estimator: 52.8 s + 3.2 s;
+  - the witness run again at the windows' offsets: 27.8 s + 3.9 s.
+- The 16 decoder threads are the bottleneck of a GPU fold: in A the fold already waits 3.7 s for decodes. B's extra
+  CPU on those threads became +3.3 s of waiting in the render pass and +0.6 s in the preview. The fold passes
+  lengthened by 4.6 s and 1.1 s.
+- The member-1 plan costs little on this fold: 0.28 s of submissions on the fold thread, 0.11 s of records on the
+  pool, 0.77 s of member-1 copies on the decoders, and some device work inside the fold's own waits (about 0.9 s,
+  fold submit and probe collect).
+
+**Product stack, CPU fold (+19.8 s).** The CPU fold is bound by its preparing threads:
+- the member-1 plan's CPU gather: 20.7 s of CPU, a full one-shot gather a frame;
+- group checks: 13.8 s in the render pass and 3.5 s in the preview.
+
+The fold passes lengthened by 14.2 s and 3.3 s.
+
+**Case g, GPU fold (+1.8 s).** Group checks of 19.9 s and 3.9 s, mostly absorbed by idle decoders (A's decoders idle
+12.0 s); the folds lengthened by 0.4 s and 0.9 s.
+
+**Case g, CPU fold (+8.4 s).** Member-1 gather 7.5 s, group checks 5.3 s and 1.6 s; the folds lengthened by 5.2 s and
+2.2 s.
+
+### What is irreducible, and the cuts (one commit each; bytes kept)
+
+| Piece | Irreducible? | Cut |
+| --- | --- | --- |
+| The windows estimator | On a capture's first render, yes: it is the arm's measurement | **Cut 2 (3e6f19e17):** journaled per group beside the witness's measurement (exact bits; key: the files, the noise model, the estimator's settings and the residual mode). A later render reads it and measures nothing |
+| The witness run again at the windows' offsets | Needed: the gate's local-tile test reads it at the positions the fold assembles at; its pair shifts are replaced by the windows' | **Cut 1 (38676d043):** on the device when the group checks run there (`group_check::witness_at`, the same kernels, bit for bit; self-test and a new test), from about 0.6 s to about 0.1 s a group. **Cut 2** journals it with the estimator |
+| The member-1 plan (device submissions; on the CPU fold a full gather a frame) | On a capture's first render, yes | **Cut 3 (640ada4b9):** the plan kept per capture in the render cache under the SHA-256 of everything it is a function of (each frame's member-1 archive hash, placement and lateral-colour transforms including this render's refinement, the domain, the resampler and the code version). Kept: tiles, frames, tile maxima and depth map, about 2.5 MB. A later render installs it and measures nothing |
+| Members 2-4 decoded where today folds one shot | Yes: the assembly needs them (and N11's rebuild, which needs them too, is no longer run for those groups) | none |
+| The preview with colour carry and the full-colour refinement measurement | Yes, while the refinement measures the colour the master is built from (round 3's review) | none |
+
+Nothing is computed both in a planning step and in the fold any more; the planning pass went in round 5. Per member,
+nothing is repeated that a group could do once: the estimator registers each member once over its windows.
+
+**Journalled?** Before the cuts, today's witness measurements were journalled per group, but windows-first's were
+not, so every render paid for them. Now the windows' measurement is journalled and the member-1 plan is kept, so a
+later render of the same capture costs nothing extra for either.
+
+### Bytes (VERIFIED, `results/round5/cuts-renders.txt`)
+
+Windows-first masters equal round 5's on all eight stacks: cold cache, warm cache and CPU fold on the warm cache;
+CPU fold on a cold cache on B5, g and the product stack. Every warm render read the kept plan and the journal (0
+groups measured).
+
+| Stack | Round 5 master | Cold (GPU) | Warm (GPU) | Warm (CPU) |
+| --- | --- | --- | --- | --- |
+| Case g | `433ac528...` | = | = | = (cold CPU =) |
+| B7 | `65991461...` | = | = | = |
+| B5 | `ddec7534...` | = | = | = (cold CPU =) |
+| B6 | `bb75ee66...` | = | = | = |
+| Product | `dbbd6f27...` | = | = | = (cold CPU =) |
+| Butterfly | `128a5203...` | = | = | = |
+| Ladder | `19c3ea3d...` | = | = | = |
+| Green scarab | `964ea7c6...` | = | = | = |
+
+Off: product `8a3fde3a...` (GPU and CPU), B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+Tests:
+- `cargo test -p strehl-gpu --test group-check --test self-test -- --ignored`: 6 passed, under the GPU lock (new:
+  `the_device_witness_at_given_offsets_is_the_cpus`).
+- `cargo test -p strehl-cli --lib -- member_plan optical_restore depth_guide pixel_shift`: 70 passed, 7 ignored, exit
+  0 (new: `a_journaled_windows_record_reads_back_bit_for_bit`, `a_kept_plan_reads_back_as_written`).
+- Clippy on `strehl-gpu` clean. `rustfmt --check` clean on every changed module file; `merge_cmd.rs` edited by hand.
+
+### What remains, and the expected overhead (DERIVED from the traces; a re-timing is owed)
+
+- **A later render (warm cache, what the root's timing measured):** the group checks, the witness rerun and the
+  member-1 plan are gone. What remains is the preview's colour carry and its one full-colour measurement, and
+  members 2-4 decoded for groups that change fate. Expected within a few per cent of off on both folds; every warm
+  render above measured no group and no member 1; B5's pair took 20 s cold and 13 s warm (orientation only).
+- **A capture's first render (cold cache):** the windows estimator (52.8 s of decoder CPU on the product stack,
+  1.2 s a group) and the member-1 measurement (the device's, or on the CPU fold a gather a frame). The witness rerun
+  is on the device. On the GPU fold expect about a third of the old +6.1 s left, from the estimator. On the CPU fold
+  most of the old +19.8 s remains: the gather and the estimator are the arm's first-render work.
+
+A re-timing is worth running now. `timing.py` has a `--cold` mode for the first render, because the warm run alone
+would hide what remains. Commands:
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe>`: warm caches, about 40
+  minutes;
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py <strehl.exe> --cold --out
+  C:/strehl-scratch/impl/gate-windows/timing-cold`: fresh caches, about 40 minutes.
+
+### After the three cuts: the root's re-timing, the rest of the account, cut 4
+
+The root re-timed at `6de2f3202e15` (`timing-root-2026-12-12-after-cuts.log`), means of three:
+
+| Stack, fold | Off (A) | Windows-first (B) | Added | Before the cuts |
+| --- | --- | --- | --- | --- |
+| Product, GPU | 19.4 s | 22.3 s | +15 % | +31 % |
+| Product, CPU | 66.8 s | 73.9 s | +11 % | +30 % |
+| Case g, GPU | 14.4 s | 13.9 s | -3 % | +12 % |
+| Case g, CPU | 32.7 s | 36.3 s | +11 % | +26 % |
+
+**What it measured: warm caches, every timed B render.** `timing.py` without `--cold` runs one warm-up render per arm
+into that arm's cache and times the repeats on it. Every timed B log reads the journal and the kept plan, for example
+product GPU B 0: "21 measurements reused, 0 measured", "109 reused, 0 measured", "the member-1 plan of this capture is
+kept". So these are later-render figures; a cold run is still owed. The script now prints WARM or COLD at its start,
+in every line and in every record, with what each render read from its cache (`cache_evidence`).
+
+**The remaining seconds (MEASURED, the traces of this run; B minus A, preview pass then render pass):**
+- **Product, GPU (+2.9 s).**
+  - The preview pass costs no fold time. It still carries colour and makes the full-colour measurement once, on the
+    writer thread (about 0.9 s outside the folds).
+  - The render pass's fold took +2.0 s:
+    - the fold submits waited +1.0 s on the device;
+    - the fold waited +0.65 s more for decodes;
+    - members 2-4 decoded +4.2 s of CPU, and the highlight companions +3.2 s.
+  - Those are the groups the arm assembles (product: 36 against 30 today) and their companions: the work the
+    feature exists to do.
+- **Product, CPU (+7.1 s).**
+  - The preview's fold took +2.8 s: twelve carried planes against four.
+  - About 2 s went outside the folds (the preview's full-colour measurement, the restoration +0.26 s).
+  - The render pass's fold took +2.35 s, from the same extra member decodes (+6.4 s CPU).
+- **Case g, CPU (+3.6 s).** The preview's fold took +1.9 s, about 0.8 s went outside the folds, and the render pass's
+  fold took +1.0 s.
+
+So about two thirds of what remains is the windows-first preview: colour carry and its full-colour measurement
+(round 3's decision, needed so the refinement measures the master's planes). The rest is the extra groups assembled.
+
+**Irreducible or not:**
+- The extra assembly (member decodes, companions, device fold) is the arm's purpose: irreducible.
+- The preview is irreducible on a first render. On a later render its result, the refinement, is a pure function of
+  what the render sees.
+
+**Cut 4 (d0f51ddcb): the refinement kept per capture; a later render runs no preview.** Under windows-first the
+refinement the preview decides is kept in the render cache, every float as its bits (`ca-refinements/<key>.json`). The
+key is the SHA-256 of:
+- the running binary;
+- its arguments, without output paths;
+- every `STREHL_*` variable, without paths or log switches;
+- every RAW archive's SHA-256;
+- every frame's placement.
+
+A later render installs it and runs no preview, as `--reuse-ca-from` does. With no preview to predict the reference
+crops, the kept member-1 plan names them exactly (`predict_plan`), so they are captured during the fold, not gathered
+again. Today's path is untouched.
+
+Build at the committed head: `strehl 0.1.0-alpha.6 (d6ed575e2764)`, no `-dirty`, built after the commit.
+
+**Bytes (VERIFIED, `results/round5/cut4-renders.txt`).** On all eight stacks the windows-first masters equal round
+5's: GPU fold cold, GPU fold warm, and CPU fold on that cache. On B5, g and the product stack the CPU fold also matches
+cold and then warm on its own cache.
+- Every GPU warm render and every CPU warm render on its own cache logged "KEPT ... no preview pass" and the kept plan.
+- The GPU warm renders gathered no reference frame again.
+- The refinement's key includes `STREHL_GPU_FOLD`, so a GPU-made refinement is not read by a CPU render, and the
+  reverse: a miss, never a wrong hit.
+
+Off is today's: product `8a3fde3a...` on GPU and CPU, B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+**Expected (DERIVED from this run's traces, not timed):**
+- **Warm** (a later render): B runs no preview, while A still does. The extra assembly stays (product about +2 s GPU
+  and +2.4 s CPU in the render pass; g about +1 s CPU). Expect product GPU and both folds of g at or below off, and
+  product CPU within about 2 s of off.
+- **Cold** (a capture's first render) includes everything:
+  - the windows estimator (53 s of decoder CPU on the product stack);
+  - the member-1 measurement;
+  - the preview with carry;
+  - the extra assembly.
+
+  From the first timing's traces, less the witness rerun now on the device: product roughly +4 s GPU and +15 to 20 s
+  CPU.
+
+Both re-timings are worth running after the rig lane, on the binary built at this head:
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe`
+  (warm, about 35 minutes);
+- `python experiments/frontier-impl-2026-12-10/gate-windows/scripts/timing.py C:\strehl-scratch\impl\wt\gate-windows\target\release\strehl.exe --cold --out C:/strehl-scratch/impl/gate-windows/timing-cold`
+  (cold, about 40 minutes).
+
+### The rule 51 timing after cut 4 (the root, 05:35-06:17, idle PC, `strehl 0.1.0-alpha.6 (4e3a77f19a49)`)
+
+Logs: `timing-root-2026-12-12-cut4-warm.log` and `...-cut4-cold.log`; per-step traces by `scripts/trace-diff.py`
+(`results/round5/cut4-traces.txt`). Means of three, A = off, B = windows-first:
+
+| Stack, fold | Warm: A | Warm: B | Cold: A | Cold: B |
+| --- | --- | --- | --- | --- |
+| Product, GPU | 19.9 s | **16.5 s** | 39.8 s | 41.5 s (+4 %) |
+| Product, CPU | 68.0 s | **64.7 s** | 89.6 s | 106.0 s (+18 %) |
+| Case g, GPU | 14.5 s | **10.5 s** | 26.2 s | **22.2 s** (-15 %) |
+| Case g, CPU | 33.4 s | **29.2 s** | 45.3 s | 50.3 s (+11 %) |
+
+During the warm run another lane's host tests ran in the first minutes. One repeat of product GPU A took 21.0 s
+against 19.3 s; the other arms agree within 2 %.
+
+**Why B beats A on a later render (MEASURED, the traces).**
+- B runs no preview pass: the refinement is kept (cut 4). A runs its preview on every render; the preview's fold alone
+  is 2.0 s (product GPU), 4.5 s (product CPU), 1.7 s (g GPU) and 2.5 s (g CPU), before its decodes and its measurement.
+- B's render pass costs a little more on the product stack: its fold +2.0 s GPU and +2.6 s CPU, from the extra groups
+  it assembles (members 2-4 decoded: +9.2 s of decoder CPU).
+- On g, B's render pass is cheaper: members 2-4 cost 10 s less decoder CPU, because today's gate refuses 9 of g's
+  groups and N11 rebuilds them, while windows-first assembles all 20 and rebuilds none.
+
+**Why B beats A on g's first render.** That is the same rebuild saving: 28 s less decoder CPU on members 2-4 and 7.8 s
+less highlight planning (refused highlight groups rebuilt today). It outweighs the windows estimator (14.5 + 3.1 s)
+and the witness rerun (2.8 + 0.3 s). The fold waited 3.2 s less for decodes. The preview still runs on a first render.
+
+**Could off have the same later-render saving without changing its bytes?** Yes, as a separate item, not built.
+Today's refinement is also a pure function of the binary, its arguments, its settings, the files and the alignment.
+Kept under the same key, a later render of off would skip its preview and install the identical refinement, as
+`--reuse-ca-from` already does. Off has no member-1 plan to name the reference crops, so it would gather them again
+after the fold (about 1 to 3 s) unless today's restoration plan were kept as well, which the same key covers.
+
+**What a first render still pays (MEASURED, cold traces; B minus A), and why each is irreducible.**
+
+| Piece | Thread | Product GPU | Product CPU | g GPU | g CPU | Why it stays |
+| --- | --- | --- | --- | --- | --- | --- |
+| Windows estimator | decoder threads | 50.7 + 5.0 s CPU | 14.3 + 2.4 s | 14.5 + 3.1 s | 3.6 + 1.1 s | It is the arm's measurement. It has no device version and is journalled after the first render. On the GPU fold most of it is offset by the N11 rebuilds it avoids (product: members 2-4 decode, less checks, 106 s in A against 57 s in B) |
+| Witness at the windows' offsets | device (GPU fold), decoder (CPU fold) | 7.1 + 0.6 s (device, waited on by decoders) | 2.5 + 0.5 s | 2.8 + 0.3 s | 0.9 + 0.4 s | The gate's local-tile test at the positions the fold assembles at |
+| Member-1 plan | device and pool (GPU fold); preparing threads (CPU fold) | 0.8 s decoder (refused groups' copies), 0.2 s fold thread, 0.3 s pool | **22.6 s** (a one-shot gather a frame) | 0.03 s | **8.3 s** | Gate-invariance needs member 1 gathered as the fold gathers. On the CPU fold that is one more gather a frame; the device does it on the GPU fold. No cheaper estimate keeps the plan's bits |
+| Preview with colour carry, and its full-colour measurement | the preview's fold; one step at its end | fold -0.2 s | fold +2.8 s | fold -0.7 s | fold +1.6 s | The refinement measures the colour the master is built from (round 3's review); kept after the first render |
+| More groups assembled (member decodes, companions, device fold) | decoders, device | offset by fewer rebuilds | +14.4 s decode | -28 s (fewer rebuilds) | -9 s | The arm's purpose |
+
+So the first render's cost is the arm's own measurement. On the GPU fold it is +4 % on the product stack and -15 % on
+g. On the CPU fold it is +11 % to +18 %, mostly the member-1 gather and the estimator.
+
+One move would take the estimator off the first render too, not built. `strehl follow` (the desktop's capture-time
+stacking) already measures and journals each group's witness during capture. Under windows-first it could also measure
+and journal the windows, so that the first render reads them.
+
+### The four caches: keys, where they live, what invalidates them (VERIFIED by tests, b3c5ba764)
+
+A stale cache that changed a picture would be this lane's worst failure. Each cache is keyed on everything it is a
+function of, including the running binary's SHA-256 (`pixel_shift_cmd::build_identity`, b3c5ba764). A new build, even
+of the same code, measures afresh. Every miss costs only time.
+
+| Cache | Key | Where | Invalidated by | Test |
+| --- | --- | --- | --- | --- |
+| Windows' measurement per group | the group journal's key (the four members' archive SHA-256, the noise model's identity) plus its identity: the estimator's settings, the residual mode, the build; the versions `GROUP_CHECK_VERSION` 4 and `WINDOWS_JOURNAL_VERSION` 2 | `<cache>/groups/<capture>-<hash>.windows.jsonl`, one line a group | a retaken or changed member file; another ISO or noise model; another residual mode or estimator setting; a new build; a version bump; a cleared cache | `a_windows_record_is_read_only_under_its_own_key_and_identity`: a retaken member, another noise model, residual mode, settings and build each miss; the record survives a new process |
+| Member-1 plan | SHA-256 of the store's version 1, the build, the domain, resampler, tile, margin, cell, blurs, this render's refinement, `STREHL_FRAME_PARITY`, and per frame its member-1 archive's SHA-256, its placement (after `STREHL_REFINE_FRAMES`) and its lateral-colour profile | `<cache>/member-plans/<key>.bin` (tiles, maxima, depth map, about 2.5 MB) | a retaken RAW; another alignment; another refinement or profile; another crop, resampler or parity; a new build; a version bump; a cleared cache. Not kept under `STREHL_SELF_FLAT` or in the preview | `the_member_plan_key_moves_with_each_input`: a retaken member, a moved placement, another refinement, another build and a frame fewer each give another key |
+| Refinement | SHA-256 of the store's version 1, the build, the arguments (output paths left out), every `STREHL_*` variable but six that only name paths or logging, every RAW archive's SHA-256, every frame's placement | `<cache>/ca-refinements/<key>.json` | a new build; any changed argument or setting (including `STREHL_GPU_FOLD`, so a GPU-made refinement is not read by a CPU render); a retaken RAW; another alignment; a cleared cache | `the_refinement_key_moves_with_each_input_and_not_with_paths`: a retaken RAW, a changed setting, an added argument, a moved placement, no alignment and another build each give another key; another output path, cache location or non-`STREHL_` variable does not |
+| Per process: `offsets::windowed` | the measurement key (files and noise model) | memory | the process's end | (process lifetime only) |
+
+With the build-keyed caches (`strehl 0.1.0-alpha.6 (b3c5ba764a34)`), B5 rendered cold and then warm on one cache
+gives round 5's `ddec7534...` both times, and the warm render read all three caches (no preview, the kept plan, 64
+journal records reused, 0 measured).
+
+Not this lane's caches: today's witness journal and N11's fields (versioned, not build-keyed: by their own design),
+and the warp-map sidecars.
+
+### What flipping windows-first to the default would involve (not done)
+
+1. **The engine:** `OffsetsMode::from_env` takes an unset `STREHL_PIXEL_SHIFT_OFFSETS` as `WindowsFirst`, with
+   `witness` the explicit way back (`pixel-shift-offsets.rs`). Its doc and `the_switch_parses_and_defaults_to_witness`
+   change.
+2. **`scripts/check-defaults.py`:** declare `STREHL_PIXEL_SHIFT_OFFSETS`, which is undeclared today, with its new
+   default and evidence. `STREHL_CA_PREVIEW_MEASURE`'s default becomes `band`. The other round 5 switches stay as
+   diagnostics.
+3. **Pictures change on every four-shot stack.** Re-baseline the masters this lane and others cite as today's:
+
+   | Stack | Today | Windows-first |
+   | --- | --- | --- |
+   | Product | `8a3fde3a` | `dbbd6f27` |
+   | Butterfly | `3b5c42fe` | `128a5203` |
+   | Green scarab | `7b7dcaf4` | `964ea7c6` |
+   | Ladder | `cb15f642` | `19c3ea3d` |
+   | B5 | `5b975253` | `ddec7534` |
+   | B6 | `4fda7045` | `bb75ee66` |
+   | Case g | `327e359d` | `433ac528` |
+   | B7 | `03505c09` | `65991461` |
+
+   Re-baseline also any acceptance or freeze another lane holds on four-shot masters. The byte-freeze registry
+   (`crates/strehl-cli/tests/byte-freezes.tsv`) has no four-shot row; run `tests/byte-freeze.rs` to confirm it is
+   unaffected.
+4. **The owner's choice on B5 and B6** (the restoration's 8-tile edge, item 6): with the default they are written
+   unrestored.
+5. **Tests to run:**
+   - `strehl-cli` and `strehl-ui` in full (the Checks summary's counts change: fewer refused or rebuilt);
+   - the GPU tests (`group-check`, `self-test`, `fold`);
+   - `byte-freeze` and `check-defaults.py`;
+   - one rule 51 timing, warm and cold, on the build that flips it.
+6. **The desktop:**
+   - Its render environment sets no `STREHL_PIXEL_SHIFT_OFFSETS`, so it takes the default with nothing else changed.
+   - The first render after the install measures afresh (the caches are build-keyed).
+   - The follower journals witnesses only, so the first render of a new capture pays the estimator. Teaching the
+     follower to journal the windows is the follow-up.
+7. **Records:** the milestone ledger's row, the README of the frontier round, the engineering ledger's rule 51 note
+   with the timings above, and `docs/ARCHITECTURE.md`'s description of the gate.
+
+### Answers to the fourth review (01ce1c27d, merged)
+
+Builds: stock = `strehl 0.1.0-alpha.6 (96d61f36876a)` (the head with b3c5ba764's build keys and 96d61f368's temporary
+names). Results: `results/round5/pass4-answers.txt`.
+
+**1. The review's stale picture is closed (MEASURED).** Case g (day 2). `varP` is stock with the plan's confidence
+threshold raised from 5 to 9, the review's variant. `varW` is stock with every windows position moved by +0.001
+photosite in x: an estimator change with no version bump.
+
+| Render | Cache | Master |
+| --- | --- | --- |
+| stock | fresh (writes all three caches) | `433ac528` |
+| varP | **stock's cache** | **`0fcceea8`** |
+| varP | fresh | `0fcceea8` (the review's cold variant) |
+| stock again | its own cache | `433ac528` |
+| stock | fresh | `433ac528` |
+| varW | **stock's cache** | **`1e7b3558`**; the journal's windows records missed: "12 reused, 4 measured and kept", then "28 reused, 16 measured and kept" (the witness records were reused, the windows records measured again) |
+| varW | fresh | `1e7b3558` |
+
+Each variant on stock's cache gives its own cold master, not stock's. The review's run at 4e3a77f19 gave `433ac528`
+there, before the build was in the keys.
+
+A trap on the way, recorded because it touched the main checkout. My first variant script (PowerShell) edited files
+by a relative path through .NET, which resolves against the process's directory: the main checkout, not the
+worktree. Two consequences:
+- The first `varW` build was stock code. Its two renders are not used, and both gave `433ac528`: a variant that
+  did not vary.
+- The two stray edits in the main checkout were undone at once with `git checkout -- <two files>`, so the main
+  checkout is as it was.
+
+The variants were then made by absolute path in the worktree.
+
+**What "the binary" is.** The build identity is the SHA-256 of `std::env::current_exe()`, read once per process at the
+first cache access. Every way the engine runs is a process of its own:
+- as `strehl.exe`;
+- from the desktop: `strehl-ui/src/engine.rs` starts either the configured `strehl.exe` or the desktop's own
+  executable with `--engine-worker`, which calls `strehl_cli::run_from` in that child process.
+
+The desktop's in-process calls into `strehl_cli` (survey, stillness traces, the session spec, `four_shot_planes`)
+never touch these caches. So the hashed file is the one whose code is running. In the bundled case that is the
+desktop executable, so any change to it, the engine included, misses: conservative. Two limits:
+- A test binary that renders keys on itself, which is right.
+- One case is ARGUED, not tested. If the executable file were replaced on disk while a process ran and before its
+  first cache access, the process would hash the new file. Windows refuses to overwrite a running executable, and
+  the desktop installs by replacing files when no render runs.
+
+**2. Two writers of one store (96d61f368).** Each write of the kept plan and the kept refinement goes through its own
+temporary file, `<store>.<process id>-<count>.tmp`, beside the store, renamed over it, and removed if the write fails.
+Test `each_store_write_has_its_own_temporary_file`. The journal's appended lines stay as the review found them: a
+fused line is skipped and measured again, never misread.
+
+**3. Device loss (MEASURED; `STREHL_GPU_LOSE_AT`, `STREHL_GPU_LOST` at its default `retry`).** The hook destroys the
+process's shared device, the one the group checks and the witness at the windows' offsets run on. Cold caches.
+Masters, and every group's verdict, reason, witness summary and member positions, against the CPU path
+(`STREHL_GROUP_CHECK_DEVICE=off`):
+
+| Stack | Loss | What it hit | Master | Verdicts and witnesses |
+| --- | --- | --- | --- | --- |
+| g | before the first fold (`=0`) | before any check; the pass ran again on a fresh device | `433ac528` | equal |
+| g | a fold's frame 8 (also `=3`) | 0.9 s into the pass, before a witness finished; the pass ran again | `433ac528` | equal |
+| g | the main fold's frame 14 | **during the witnesses**: "group check : the witness at the windows' offsets, and every later check, on the CPU (GPU device lost ...)"; the pass then ran again | `433ac528` | equal |
+| B5 | `=0` | as g | `ddec7534` | equal |
+| B5 | the first fold's frame 3 (the preview) | the pass ran again | `ddec7534` | equal |
+| B5 | the main fold's frame 12 | **during the group checks**: "group check : on the CPU (group check wait: WrongSubmissionIndex ...)", 23 measured on the device and the rest on the CPU | `ddec7534` | equal |
+
+The hook does reach the witness: a loss during it falls back to the CPU for every later check, and the picture and
+every verdict equal the CPU path's.
+
+**4. Off measures, on every render, what it could keep (a separate item; not built).** Off runs its lateral-colour
+preview pass and its in-fold depth measurement again on every render of a capture. From the warm timing above
+(MEASURED, the root's traces), off's preview fold alone costs:
+- 2.0 s on the product stack's GPU fold;
+- 4.5 s on its CPU fold;
+- 1.7 s on g's GPU fold;
+- 2.5 s on g's CPU fold.
+
+Its decodes and its measurement come on top. Windows-first's whole warm saving against off (3.4, 3.3, 4.0 and 4.2 s)
+bounds what off could save, and on g part of it is the rebuilds windows-first avoids. Off's refinement depends only on
+the same inputs as windows-first's: the binary, its arguments and settings, the RAWs and the alignment. Kept under the
+same key, a later render of off would install the identical refinement and skip the preview, bytes unchanged.
+Today's restoration plan (its depth measurement and near-clip test) is a function of off's own fold and could be kept
+under the same key with the refinement folded in. Not this lane's work.
+
+**Bytes after these fixes (VERIFIED, `results/round5/pass4-sweep.txt`).** Build `96d61f36876a`, the code of every
+later commit. All eight stacks give round 5's windows-first masters in four runs each: GPU fold cold and warm, and CPU
+fold cold and warm. Off gives today's: product `8a3fde3a...` on GPU and CPU, B5 `5b975253...`, scarab `7b7dcaf4...`.
+
+One render failed: the scarab's off render stopped decoding `frame-000813.ARW.straw` ("Archive chunk at 11789974 is
+damaged"). The file is unchanged since 2026-12-02, and the same file decoded in the scarab's five other renders of this
+sweep, the rerun included. The rerun gave the right master. UNVERIFIED: a transient read under load on D:, which is 98 % full; it is not
+this lane's code, which never writes the capture.
+
+## Fifth review (41591919c, merged): the build identity at start, candidate 3, the flip
+
+The review's verdict was: fit for a default after one line, plus the owner's yes. The one line: when the exe was
+replaced while a render ran (the running file renamed away, another build copied in), the picture was stale. The build
+identity was hashed at the first cache access, not at the start.
+
+### 1. The identity at start (25ad59334, then 445220b45)
+
+- **25ad59334** made `run_from` call `build_identity()` first, under windows-first. Both the CLI and the desktop's
+  `--engine-worker` enter `run_from`: `strehl-ui/src/engine.rs` `run_worker()` calls `strehl_cli::run_from`.
+  - Its test (`tests/build-identity-at-start.rs`, its own process) failed without the call (exit 101) and passed with
+    it. VERIFIED.
+- **445220b45** took the review's other suggestion, which closes the window entirely. `run_from` opens the running
+  binary first and keeps the handle; `build_identity()` hashes through that handle when a cache first needs it.
+  - A file renamed away and replaced is still the handle's file, so no window is left.
+  - No hash at start. Once windows-first is the default, 25ad59334 would have hashed 32 to 63 MB in every engine
+    process, including the desktop's develop and export calls. Now only a render that keys a cache pays.
+  - Tests:
+    - the engine opens its binary at start (fails without the call: exit 101, VERIFIED);
+    - `a_handle_opened_before_a_swap_hashes_the_file_it_opened`: rename and replace a file; the handle reads the first
+      content and a path read the new.
+  - **The reviewer's case end to end** (VERIFIED, `scripts/swap.py`, `results/round5/pass5-swap.txt`):
+    - Setup: build `39273e8e5105` (`b746ceda...`) rendered case g under windows-first into a fresh cache. 1.5 s in,
+      the running file was renamed away and the merge build `ead6b5f953e6` (`4af47567...`) was copied to its path.
+    - The cache's windows records carry `b746ceda...`, the code that ran, not the build copied in. Before the fix they
+      carried the copied build's hash.
+    - The copied build, rendered next on that cache, did not take the first's caches. It ran the preview again
+      ("PREVIEW pass", no "KEPT") and measured the windows again. It reused only the witness records, which are not
+      build-keyed.
+    - Both masters are `433ac528`.
+    - The two builds make the same picture, so this run shows the keys, not a picture change.
+    - The lint commit after it (2d96e68da) changes no code that runs.
+
+**Lint (2d96e68da).** Clippy found one problem in 25ad59334: `run_from`'s `# Safety` doc had come apart from the
+function, because `build_identity_pinned` was inserted between them. The commit fixes that, and the lane's other own
+clippy and rustfmt findings (type names, `as_chunks`, hand-formatted hunks). What `clippy -D warnings` and
+`fmt --check` still report on `strehl-cli` belongs to other work; I checked it with `git blame` line by line.
+`strehl-gpu` is clean.
+
+### 2. Candidate 3 merged (ead6b5f95: `impl/integration` at 91344ff1d)
+
+**No textual conflicts.** `optical-restore.rs` auto-merged: restore-gear's probe, blend and stored-when-short paths
+sit beside this lane's member-1 plan, plan prediction and hot-tile refusal. I settled three questions by reading the
+code; none needed an edit:
+
+- **The kept refinement and the cutoff store.** The kept CA refinement does not depend on the stored cutoffs. The
+  restoration never runs in the lateral-colour preview (`activate_if_requested` returns `None` there), so the
+  refinement key need not carry `optical-cutoffs.json`.
+- **The kept plan and the cutoff.** The kept member-1 plan is the tile plan only. The cutoff is chosen after it, from
+  the usable tiles, and the store is read live on every render.
+- **The short rule's count.** Under windows-first, the usable count that the short rule reads comes after member 1's
+  hot refusal. The eight-tile rule read the same count.
+
+**Masters (VERIFIED, `results/round5/pass5-merge-sweep.txt`, build `ead6b5f953e6`).** The sweep ran 54 renders through
+`render.py`. I added two arm words for it: `CACHE=` (a kept cache: cold, then warm) and `STORE_IN=` (a seeded store).
+
+| Stack | Off (the default), GPU and CPU | Windows-first, empty store: GPU and CPU, cold and warm | Windows-first, seeded store: the same four |
+| --- | --- | --- | --- |
+| Product | `8a3fde3a` = candidate | `dbbd6f27` = round 5 | |
+| Butterfly | `3b5c42fe` = candidate | `128a5203` = round 5 | |
+| Green scarab | `7b7dcaf4` = candidate | `964ea7c6` = round 5 | |
+| Ladder | | `19c3ea3d` = round 5 | |
+| Case g | | `433ac528` = round 5 | |
+| B7 | seeded `a13e6baf` = candidate | `65991461` = round 5 | **`58876af3`** |
+| B5 | seeded `5b975253` (GPU) | `ddec7534` = round 5 | **`0be77f7a`** |
+| B6 | seeded `4fda7045` (GPU) | `bb75ee66` = round 5 | **`08dde7c0`** |
+
+The seeded store is `restore-gear/results/round5/store-product-screened.json`, the product stack's screened fit. Each
+cell holds one hash across all of its renders.
+
+**B5 and B6 under the combination.**
+- Windows-first leaves each with 7 usable in-focus tiles: member 1's plan has 7, none near clipping. Off measures 8.
+- With an empty store, no stored fit can stand in. They are written unrestored, as in round 5 (`ddec7534`,
+  `bb75ee66`), and the report says why.
+- With the seeded store, both are restored on the product's stored fit (G 0.464 cycles/px, focus 56270 against their
+  56360), with a blend transfer of 1: `0be77f7a` and `08dde7c0`, cold equal to warm on both folds.
+- Off measures its own 8 tiles, so the store changes nothing off.
+- So the 8-tile edge no longer leaves them unrestored once the lens set-up has a stored fit. They are restored the way
+  the owner chose for short stacks.
+
+B7: with the seeded store, windows-first has 2 usable tiles (5 hot) and off has 1 (6 hot). Both take the same stored
+fit.
+
+### 3. The flip (this commit; nobody merges it until the owner says yes)
+
+**What changes.**
+- **The engine default.** `STREHL_PIXEL_SHIFT_OFFSETS` unset or empty means `windows-first`, and `witness` is the off
+  value: the gate of before (`pixel-shift-offsets.rs` `OffsetsMode::parse`/`from_env`; `#[default]` moves to
+  `WindowsFirst`). `windows` is unchanged.
+- **Four-shot renders only: `pixel_shift_cmd::windows_first_in_force()`.** It reports the mode on a render that
+  assembles four-shot groups (`STREHL_PIXEL_SHIFT=remosaic`). The three things windows-first adds outside the gate now
+  ask it:
+  - the member-1 plan;
+  - the kept refinement;
+  - the preview's `band` measurement.
+
+  Before the flip they asked the mode alone. The difference was harmless while windows-first was an arm. As the
+  default, a single-shot render would have kept a lateral-colour refinement between renders, and with an explicit
+  `STREHL_CARRY_RGB=on` its preview would have measured `band`. The gate itself reads the mode only inside four-shot
+  assembly.
+- **`scripts/check-defaults.py`.** `STREHL_PIXEL_SHIFT_OFFSETS` is declared as `quality` with default `windows-first`.
+  It was undeclared before. `STREHL_CA_PREVIEW_MEASURE`'s stated default follows.
+- **`docs/ARCHITECTURE.md`.** The paragraph "Each four-shot group is measured from its own windows first".
+- **Tests.** `the_switch_parses_and_defaults_to_windows_first` replaces `..._defaults_to_witness`. It checks unset,
+  empty and `windows-first` against `witness`, and `OffsetsMode::default()`. New, in its own process:
+  `tests/windows-first-default.rs`, the default and its four-shot scope. It covers ten combinations of
+  `STREHL_PIXEL_SHIFT` and the switch; only `remosaic`/`remosaic-ungated` with the switch unset, empty or
+  `windows-first` is in force. No other test read the old default: before the commit, the lib tests at this tree
+  gave 633 passed, the same 13 private-corpus failures and 30 ignored, as at the parent.
+- **Known flake, not this lane's.** `strehl-gpu`'s ignored `group-check-faults` tests share the global idle-release
+  setting. Run in parallel, one test's 60 s setting can override another's 300 ms: at the parent, 1 or 2 of the 3
+  failed in parallel, and all 3 passed with `--test-threads=1`.
+
+**The re-baselined masters.** These are the defaults after the flip: step 2's windows-first masters, MEASURED on the
+parent's code with the value set (GPU and CPU fold, cold and warm cache, `results/round5/pass5-merge-sweep.txt`).
+| Stack | Before the flip (now `witness`) | The default after it |
+| --- | --- | --- |
+| Product | `8a3fde3a` | `dbbd6f27` |
+| Butterfly | `3b5c42fe` | `128a5203` |
+| Green scarab | `7b7dcaf4` | `964ea7c6` |
+| Ladder | `cb15f642` | `19c3ea3d` |
+| Case g | `327e359d` | `433ac528` |
+| B7, empty store / seeded | `03505c09` / `a13e6baf` | `65991461` / `58876af3` |
+| B5, empty store / seeded | `5b975253` / `5b975253` | `ddec7534` / `0be77f7a` |
+| B6, empty store / seeded | `4fda7045` / `4fda7045` | `bb75ee66` / `08dde7c0` |
+
+**Byte freezes.** The registry (`crates/strehl-cli/tests/byte-freezes.tsv`) has no four-shot row, so nothing there is
+re-baselined. `tests/byte-freeze.rs` still runs in the test counts below. Its corpora are single-shot, which the flip
+does not touch.
+
+**Not yet checked when this was committed (UNVERIFIED here; to report from this commit's own build).** I expect:
+- the switch unset to give the right-hand column;
+- `witness` to give the left-hand column (step 2's off masters: product, butterfly, scarab and seeded B7 on both
+  folds; seeded B5 and B6 on the GPU).
+
+The commit has to come before the build so that the build's stamp is this commit. So these results go to the root
+with the hand-back.
+
+**Still open, as before.**
+- The owner's yes.
+- The follower journaling the windows: a capture's first render still pays the windows estimator.
+- On the CPU fold the first render is 11 to 18 % slower (the root's timing). The review put this question to the
+  owner.
