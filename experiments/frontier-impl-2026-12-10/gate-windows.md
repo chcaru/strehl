@@ -732,3 +732,82 @@ Tests: `cargo test --locked -p strehl-cli --lib -- optical_restore pixel_shift c
 passed, exit 0, "Compiling strehl-cli" seen (new: `a_windows_first_render_restores_on_todays_plan`). Clippy on the
 crate: the same 37 earlier findings, none in a changed file. `rustfmt --check` on the changed module files: clean.
 `merge_cmd.rs` was edited by hand and not swept.
+
+## Round 4: the plan without a second render, the added work, the timing script
+
+The review of round 3 (commit 14776554e, merged as 60e813c67) accepted it with one change before default. To borrow
+today's restoration plan, every windows-first render runs today's whole path first, about a second render. The root
+asked for that plan to be computed once, inside the windows-first render, "from data the gate does not move",
+equal to today's on all eight stacks, with the master byte-identical to round 3's.
+
+### 1-2. It cannot be done as asked, and why (MEASURED and DERIVED)
+
+Today's plan reads three things, all made by today's fold:
+- each placed frame's band energies of its gathered green, per 8 px cell (`depth_guide::record` or the GPU fold's
+  `record_energies`), from which the per-cell focus, the confident cells (peak contrast at least 5) and the tiles
+  (at least half their cells confident) follow;
+- the near-clip test on the final merged planes at each tile's crop (`refuse_hot_tiles`);
+- through the merged planes' red and blue, today's lateral-colour refinement.
+
+All three are made from the planes the gate decides. They are assembled with the witness's or the windows'
+residuals, folded from one shot, or rebuilt by N11. Under windows-first the gather of almost every frame differs from
+today's: even a group both gates assemble is compensated with other residuals. So the energies and the merged planes
+differ. Two cases measured in this lane show the plan moving with them:
+- **B5:** one tile's confident cells went from 64 of 128 to 63 (round 2), so windows-first's own plan lost the tile.
+- **The product stack:** a tile today refuses near clipping is not near clipping in windows-first's merged planes
+  (round 3, the defect fixed in 766fea792).
+
+So "today's plan by construction" needs today's energies and today's merged planes, which only today's gather and
+fold make.
+
+What the one windows-first render has that the gate does not move:
+- the decoded member 1 of every group;
+- the alignment (solved on member-1 planes before the gate);
+- the in-focus alignment's tile surveys (`align_infocus`);
+- the witness's verdict for every group (windows-first measures the witness first).
+
+Today's fates are therefore known in the windows-first render, but today's planes are not. A plan built from member-1
+data is a new plan. It equals today's only by chance, and the threshold cliff stays where it is (a one-cell
+difference flipped B5 in round 2). Byte identity with round 3's master would follow only where that new plan happens
+to equal today's. I have not built it: the root and the reviewer need to choose among the options below first.
+
+The options, for the root and the owner:
+- **(a)** One gate-invariant plan in both arms: the restoration plans from member-1 data (for example a band census
+  of member 1's own-site green, or the in-focus alignment's surveys) in today's render too. The plan is then the same
+  by construction, at the cost of today's masters changing once (off no longer `8a3fde3a...`) and a review of the
+  restoration on the new plan.
+- **(b)** Keep round 3's planning pass. The owner accepts about twice the render time under windows-first after the
+  timing.
+- **(c)** (b), with today's plan stored per capture in the render cache. The desktop's later renders of the same
+  capture would then skip the pass; the first render still pays.
+
+I recommend (a). It also removes the cliff the review found for the restoration's go or no-go.
+
+### 3. The work windows-first adds over today's render (DERIVED from the code; nothing timed)
+
+| Piece | Where it runs | Per | On the fold's critical path? |
+| --- | --- | --- | --- |
+| The windows estimator (`pixel_shift_windows::measure`: ten windows, iterated registration of members 2-4) | the decoder thread that prepares the frame (`StackGroups::prepare_with` -> `remeasure`, on its one-thread pool under decode-ahead) | group, once per process (`offsets::windowed`), not journaled, so again on every render | only if decode-ahead falls behind the fold. Round 1's trace on the product stack: group checks 22.6 s over 64 -> 137.4 s over 109, about 2.2 s of decoder CPU per group, fold 21.1 -> 28.4 s under load |
+| The green witness run again at the windows' offsets (`witness_without_ptc`) | same thread | group | as above |
+| Members 2-4 decoded where today folded one shot (B5: 10 planes, g: 11) | decoder threads | group that changes fate | as above. N11's rebuild, which today runs on 9 to 18 groups, is no longer run for them |
+| The refinement preview with colour carry on, and its full-colour measurement (`capture_rgb`: the interleave and `ca_refine::measure_band` on 9504 x 6336) | the preview's fold carries the extra planes (device or CPU fold); the measurement once, at the preview's end, on the writer thread | the preview's frames; once per render | the carried planes are fold work in the preview pass. The measurement is one serial CPU step per render, not per frame |
+| **Today's planning pass** (round 3) | a whole preview and fold of today's path before the render | render | **yes: about a second render.** This is the piece rule 51 refuses |
+
+Nothing in the arm lists, sorts or uploads per site per frame. No serial per-frame CPU stage sits on the thread
+that feeds the device: the per-group work is planning on the decoder threads. The pure result (the preview's
+measurement) is computed once per run.
+
+### 4. The timing script
+
+`gate-windows/scripts/timing.py <strehl.exe> [--repeats 3]`. It covers:
+- the product stack (typical) and case g (the arm everywhere);
+- whole renders, so both render passes, plus the planning pass under the arm, with `STREHL_FOLD_TRACE=1`;
+- GPU and CPU fold;
+- arm off against arm on, same build, one warm-up each, then alternating A B / B A repeats.
+
+Each render records its wall time, exit code, master SHA-256 and fold-trace lines, and host load every second (the
+machine's CPU, the render's CPU, the top five other processes) to `C:\strehl-scratch\impl\gate-windows\timing\
+timing.jsonl`. The script holds the GPU lock for the run. It stops at once on keyboard or mouse input
+(`GetLastInputInfo`) or if `Wow.exe` runs, discarding the render cut short. Masters are deleted after hashing.
+Expected duration on a quiet machine: about 65 minutes for three repeats. That is an upper estimate from renders made
+under load, about 16 minutes a repeat plus warm-ups. Not run (the machine is loaded; the owner comes home tonight).
