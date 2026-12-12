@@ -278,6 +278,91 @@ pub(super) fn nearest_screened<'a>(
         })
 }
 
+/// Lane restore-gear round 5: the cutoff a short stack was restored with
+/// under `STREHL_RESTORE_STORED_WHEN_SHORT`, kept per capture beside the store
+/// (`optical-restore-choices.json` in the same cache folder), so that every
+/// later render of that stack takes the same value whatever the store holds
+/// then. Clearing the cache clears it; the next render then takes a value
+/// afresh and says so.
+pub(super) const CHOICES_FILE: &str = "optical-restore-choices.json";
+const CHOICES_SCHEMA: &str = "strehl.optical-restore-choices.v1";
+
+/// One short stack's recorded cutoff.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub(super) struct Pinned {
+    #[serde(flatten)]
+    pub gear: Gear,
+    /// The capture folder's name.
+    pub capture: String,
+    pub focus: f64,
+    /// The green cutoff used.
+    pub green: f64,
+    /// The stored fit it came from.
+    pub from_capture: String,
+    pub from_focus: f64,
+    pub build: String,
+    pub recorded_unix_ms: u64,
+}
+
+#[derive(Serialize, Deserialize)]
+struct ChoicesFile {
+    schema: String,
+    choices: Vec<Pinned>,
+}
+
+/// The record beside the store at `store`.
+pub(super) fn choices_path(store: &Path) -> PathBuf {
+    store.with_file_name(CHOICES_FILE)
+}
+
+/// The recorded choices at `path`; none when the file does not exist.
+pub(super) fn load_choices(path: &Path) -> Result<Vec<Pinned>> {
+    let text = match std::fs::read_to_string(path) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e).with_context(|| format!("reading {}", path.display())),
+    };
+    let file: ChoicesFile =
+        serde_json::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+    anyhow::ensure!(
+        file.schema == CHOICES_SCHEMA,
+        "{}: schema {:?}, expected {CHOICES_SCHEMA:?}",
+        path.display(),
+        file.schema
+    );
+    Ok(file.choices)
+}
+
+/// Record `pin`, replacing any record of the same capture and model; written
+/// atomically as the store is.
+pub(super) fn record_choice(path: &Path, pin: Pinned) -> Result<()> {
+    let mut all = load_choices(path)?;
+    all.retain(|p| !(p.capture == pin.capture && p.gear.model == pin.gear.model));
+    all.push(pin);
+    let dir = path.parent().unwrap_or(Path::new("."));
+    std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+    let tmp = dir.join(format!(".{CHOICES_FILE}.{}.tmp", std::process::id()));
+    std::fs::write(
+        &tmp,
+        serde_json::to_string_pretty(&ChoicesFile {
+            schema: CHOICES_SCHEMA.into(),
+            choices: all,
+        })?,
+    )
+    .with_context(|| format!("writing {}", tmp.display()))?;
+    if let Err(e) = std::fs::rename(&tmp, path) {
+        let _ = std::fs::remove_file(&tmp);
+        return Err(e).with_context(|| format!("replacing {}", path.display()));
+    }
+    Ok(())
+}
+
+/// The recorded choice for `capture` under `gear`, if any.
+pub(super) fn recorded<'a>(pins: &'a [Pinned], gear: &Gear, capture: &str) -> Option<&'a Pinned> {
+    pins.iter()
+        .find(|p| p.capture == capture && p.gear.matches(gear))
+}
+
 /// The median planned focus position in a capture folder's
 /// `manifest.json` (`focus_positions`), if it records any.
 pub(super) fn manifest_focus(capture: &Path) -> Option<f64> {

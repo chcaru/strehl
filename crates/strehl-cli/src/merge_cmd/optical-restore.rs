@@ -3069,18 +3069,42 @@ fn choose_cutoffs_short(
              cutoff ({}=on; its own fit, green {joint:.3}, is neither used nor stored)",
             gear_rules::STORED_WHEN_SHORT_ENV
         );
+        // The value an earlier render of this stack used, if recorded.
+        let choices = cutoffs::choices_path(store);
+        if let Some(pin) = pinned_choice(source, model, &choices) {
+            return Ok(Choice {
+                cutoffs: from_green(pin.green),
+                source: format!(
+                    "RECORDED for this stack by an earlier render ({}): the STORED fit of {} (focus \
+                     {:.0}, this stack {:.0}), because {why}; the store is not read again; blend \
+                     transfer 1",
+                    choices.display(),
+                    pin.from_capture,
+                    pin.from_focus,
+                    pin.focus
+                ),
+                event: format!(
+                    "state=stored cutoff={:.3} from={} from_focus={:.0} focus={:.0} fitted={joint:.3} \
+                     why=too-few-tiles pinned=recorded",
+                    pin.green, pin.from_capture, pin.from_focus, pin.focus
+                ),
+            });
+        }
         return match stand_in_screened(source, model, store) {
             Ok((fit, focus)) => Ok(Choice {
                 cutoffs: from_green(fit.green),
                 source: format!(
                     "STORED fit of {} (focus {:.0}, this stack {focus:.0}; {} tiles, relative residual \
-                     {:.4}; {}; screened: {}), because {why}; blend transfer 1",
+                     {:.4}; {}; screened: {}), because {why}; blend transfer 1; taken afresh from the \
+                     store (no record of an earlier render of this stack: its first render, or the \
+                     cache was cleared), {}",
                     fit.capture,
                     fit.focus,
                     fit.tiles,
                     fit.residual,
                     fit.origin,
-                    fit.screen.as_ref().map_or(String::new(), screen_words)
+                    fit.screen.as_ref().map_or(String::new(), screen_words),
+                    pin_choice(source, model, &choices, &fit, focus)
                 ),
                 event: format!(
                     "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} fitted={joint:.3} \
@@ -3226,6 +3250,53 @@ fn screen_words(s: &cutoffs::Screen) -> String {
         s.signal_past_cutoff
             .map_or("-".into(), |v| format!("{v:.2}"))
     )
+}
+
+/// The recorded choice of this stack (`cutoffs::CHOICES_FILE`), if any.
+fn pinned_choice(source: Option<&Source>, model: &str, path: &Path) -> Option<cutoffs::Pinned> {
+    let source = source?;
+    let gear = source.gear(model).ok()?;
+    let pins = cutoffs::load_choices(path).unwrap_or_else(|e| {
+        eprintln!("optical restore : the recorded choices are unreadable ({e:#}); taken afresh");
+        Vec::new()
+    });
+    cutoffs::recorded(&pins, &gear, &source.name).cloned()
+}
+
+/// Record the stored fit `fit` as this stack's choice, and say so.
+fn pin_choice(
+    source: Option<&Source>,
+    model: &str,
+    path: &Path,
+    fit: &cutoffs::Fit,
+    focus: f64,
+) -> String {
+    let Some(source) = source else {
+        return "not recorded (no capture recorded)".into();
+    };
+    let gear = match source.gear(model) {
+        Ok(g) => g,
+        Err(why) => return format!("not recorded ({why})"),
+    };
+    let pin = cutoffs::Pinned {
+        gear,
+        capture: source.name.clone(),
+        focus,
+        green: fit.green,
+        from_capture: fit.capture.clone(),
+        from_focus: fit.focus,
+        build: crate::VERSION.into(),
+        recorded_unix_ms: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_millis() as u64),
+    };
+    match cutoffs::record_choice(path, pin) {
+        Ok(()) => format!(
+            "recorded for later renders of this stack ({})",
+            path.display()
+        ),
+        Err(e) => format!("NOT recorded: {e:#}"),
+    }
 }
 
 /// [`stand_in`] for the candidate (`gear_rules::STORED_WHEN_SHORT_ENV`): only
@@ -4187,6 +4258,67 @@ mod tests {
         .unwrap()
         .to_string();
         assert!(err.contains("no stored fit can stand in"), "{err}");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// Round 5: a short stack's second render takes the value its first
+    /// render recorded, whatever the store holds then; with the record gone (a
+    /// cleared cache) it takes a value afresh and says so.
+    #[test]
+    fn a_short_stack_reads_its_recorded_value_not_the_store() {
+        let path = store("pinned");
+        let short = || Fitted {
+            green: 0.45,
+            residual: 0.01,
+            per_channel: [0.42, 0.45, 0.52],
+            tiles: 3,
+        };
+        let put = |name: &str, focus: f64, green: f64| {
+            let mut s = weevil();
+            s.name = name.into();
+            s.focus = Some(focus);
+            let pass =
+                gear_rules::screen(green, [green * 0.94, green, green * 1.1], 20.0, Some(0.05));
+            let _ = store_fit(Some(&s), "diffraction", green, 0.004, 30, &path, Some(pass));
+        };
+        let choose = || {
+            choose_cutoffs_short(
+                short(),
+                None,
+                Some(&weevil()),
+                "diffraction",
+                &path,
+                Some(3),
+                None,
+            )
+            .unwrap()
+        };
+        put("stack-a", 25_600.0, 0.452);
+        let first = choose();
+        assert!(
+            first.event.starts_with("state=stored cutoff=0.452"),
+            "{}",
+            first.event
+        );
+        assert!(first.source.contains("taken afresh"), "{}", first.source);
+        // Another stack's fit, nearer, enters the store.
+        put("stack-b", 25_200.0, 0.480);
+        let again = choose();
+        assert!(
+            again.event.starts_with("state=stored cutoff=0.452"),
+            "{}",
+            again.event
+        );
+        assert!(again.source.contains("RECORDED"), "{}", again.source);
+        // The cache cleared of the record: afresh, the nearer one.
+        std::fs::remove_file(cutoffs::choices_path(&path)).unwrap();
+        let fresh = choose();
+        assert!(
+            fresh.event.starts_with("state=stored cutoff=0.480"),
+            "{}",
+            fresh.event
+        );
+        assert!(fresh.source.contains("taken afresh"), "{}", fresh.source);
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 }
