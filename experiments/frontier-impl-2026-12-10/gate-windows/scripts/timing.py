@@ -163,9 +163,15 @@ def render(exe, root, stack, fold, arm, n, baseline_input):
                             'top_others': others})
         wall = time.time() - t0
     rc = p.returncode
-    rec = {'tag': tag, 'stack': stack, 'fold': fold, 'arm': arm, 'repeat': n, 'exit': rc, 'wall_s': round(wall, 2),
+    rec = {'tag': tag, 'stack': stack, 'fold': fold, 'arm': arm, 'repeat': n, 'cache': 'cold' if COLD else 'warm',
+           'exit': rc, 'wall_s': round(wall, 2),
            'master_sha256': sha(master) if master.exists() else None,
            'fold_trace': trace_lines(out / 'log.txt'),
+           # What the render read from its cache: the group journal's counts, and under the arm the kept
+           # refinement and member-1 plan.
+           'cache_evidence': [l.rstrip()[:160] for l in open(out / 'log.txt', encoding='utf-8', errors='replace')
+                              if l.startswith('group journal') or 'KEPT from an earlier' in l
+                              or 'kept from an earlier render' in l],
            'load': samples}
     for f in ('master.tiff', 'result.tiff'):
         (out / f).unlink(missing_ok=True)
@@ -215,6 +221,10 @@ def main():
     jl.write(json.dumps({'start': time.strftime('%Y-%m-%d %H:%M:%S'), 'exe': a.exe, 'exe_sha256': sha(a.exe),
                          'cpus': psutil.cpu_count(), 'repeats': a.repeats, 'cold': a.cold}) + '\n')
     take_lock()
+    print('timing: %s caches -- %s' % (
+        'COLD' if a.cold else 'WARM',
+        'every render with a fresh cache, no warm-up (a capture\'s first render)' if a.cold else
+        'one warm-up render per arm fills its cache; every timed render reads it (a later render)'), flush=True)
     baseline = last_input()
     try:
         for stack in STACKS:
@@ -229,7 +239,8 @@ def main():
                         rec = render(a.exe, root, stack, fold, arm, n, baseline)
                         jl.write(json.dumps(rec) + '\n')
                         jl.flush()
-                        print('%s %s %s %d: %.1f s exit %d' % (stack, fold, arm, n, rec['wall_s'], rec['exit']),
+                        print('%s %s %s %d (%s): %.1f s exit %d' % (stack, fold, arm, n, rec['cache'], rec['wall_s'],
+                                                                   rec['exit']),
                               flush=True)
     except Stop as e:
         jl.write(json.dumps({'stopped': str(e), 'at': time.strftime('%Y-%m-%d %H:%M:%S')}) + '\n')

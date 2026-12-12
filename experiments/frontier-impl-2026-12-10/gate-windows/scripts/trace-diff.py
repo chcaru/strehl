@@ -31,7 +31,7 @@ def passes(log):
 def main(root, stack, fold, reps):
     root = pathlib.Path(root)
     walls = {}
-    for line in open(root.parent / 'timing.jsonl', encoding='utf-8'):
+    for line in open(root.parent / (sys.argv[5] if len(sys.argv) > 5 and sys.argv[5].endswith('.jsonl') else 'timing.jsonl'), encoding='utf-8'):
         r = json.loads(line)
         if r.get('stack') == stack and r.get('fold') == fold and not r.get('warm_up'):
             walls.setdefault(r['arm'], []).append(r['wall_s'])
