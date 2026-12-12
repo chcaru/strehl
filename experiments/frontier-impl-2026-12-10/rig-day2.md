@@ -428,3 +428,35 @@ started the normal way with `start_capture`):
 - The desktop's hold list shows the one entry: "Heating, command on this desktop · settle 120 s · at most 90 min ·
   if it fails: do not start". The host lists it with the warning "Heating is run by a desktop: if none is
   connected at the start, it fails (the stack will not start)".
+
+**A capture with no desktop open** (MEASURED, 16:03 to 16:17). The proof's desktop was closed; only the
+receiver ran. Start was sent from the host's API, as the phone page sends it:
+
+- The host accepted it and first waited out the camera's warm-up: 13 min, the camera having been off.
+- It lit the lamp, then stopped: **"Not started · Heating: no desktop that runs this hold is connected; the capture
+  did not start"**. No frame was taken (an empty run folder, kept as `caps\day2\stack-1797033849879-5298`), and the
+  heater was never touched.
+- **Finding:** the refusal comes only after the warm-up wait and the lamp. The host could say so at Start, since its
+  hold list already warns: "Heating is run by a desktop: if none is connected at the start, it fails (the stack
+  will not start)".
+- For the owner: with this hold, a capture runs only with the desktop open. A phone-page or scheduled start with the
+  desktop closed is refused, without frames.
+
+**State at 16:18** (read back):
+- Camera plug off, lamp plug off. Thermostat Heat, target 21 C.
+- Host e899e438 with the owner's settings (marks 55760 / 56780, step 8, error correction on (2), managed power on,
+  subject 22642) and the Heating hold file; no hold applied.
+- Desktop and receiver `desktop-1ad57166b2e10e96`: the receiver pid 68692 is the only Strehl process.
+- Dead-man pid 76624 runs the end state at 18:00, and keeps the owner's hold files.
+
+My dead-man no longer removes `holds.json`: the owner's hold is now intended. At 18:00 it releases any standing hold
+and reads what is held.
+
+**Rollbacks kept:**
+- Host: `deploy-pi.py 10.0.0.178 rollback --latest` puts back 696f7c774's 9521f8a7 (backup
+  `/root/strehl-before-deploy-1797030567`). Earlier: `-1797025436` (this morning's bf3c2fb1), `-1797013042` (last
+  night's 30336988), `-1796992742` (yesterday's 26ec5d13). A named folder is given as `rollback <folder>`.
+- Desktop: `desktop-rollback.ps1 -Backup <folder>` with `Strehl-backup-20261211-pre-9b60` (696f7c774),
+  `-pre-fixed` (this morning) or `-pre-acceptance` (yesterday).
+- **The owner's hold needs this build. Before a rollback, remove `%LOCALAPPDATA%\Strehl\holds.json` and
+  `/etc/strehl-capture/holds.json`. The Pi's test copy is in `/root`.**

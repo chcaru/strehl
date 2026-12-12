@@ -68,3 +68,7 @@
 {"unix_ms": 1797031515339, "local": "2026-12-11 15:25:15", "op": "check", "exit": 0, "mode": 0, "token": "1"}
 {"unix_ms": 1797031532853, "local": "2026-12-11 15:25:32", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
 {"unix_ms": 1797031536332, "local": "2026-12-11 15:25:36", "op": "check", "exit": 0, "mode": 1, "token": "1"}
+{"unix_ms": 1797032442898, "local": "2026-12-11 15:40:42", "op": "hold", "found": 1, "target_c": 21, "set_exit": 0, "read_back": 0, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797032445059, "local": "2026-12-11 15:40:45", "op": "check", "exit": 0, "mode": 0, "token": "1"}
+{"unix_ms": 1797032636560, "local": "2026-12-11 15:43:56", "op": "release", "token": "1", "set": "heat", "set_exit": 0, "read_back": 1, "target_c": 21, "equipment_state": 0, "ok": true}
+{"unix_ms": 1797032638368, "local": "2026-12-11 15:43:58", "op": "check", "exit": 0, "mode": 1, "token": "1"}

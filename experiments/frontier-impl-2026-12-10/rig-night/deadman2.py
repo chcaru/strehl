@@ -111,8 +111,18 @@ def settings_with_camera():
 
 
 def holds_off():
-    rc, o, e = pi.unplace()
-    return {'exit': rc, 'out': o.strip()[-300:]}
+    # 16:20: the owner's Heating hold is now configured on purpose (/etc/strehl-capture/holds.json, the root's go):
+    # the files stay. "No hold left" means none applied: standing holds are released, and what is held is read.
+    s = rigx.state()
+    h = s.get('holds') or {}
+    if h.get('standing') or any(a.get('standing') and a.get('state') == 'held' for a in h.get('active') or []):
+        try:
+            rigx.cmd('hold_release_standing')
+        except Exception as e:  # noqa: BLE001
+            return {'release_standing_failed': repr(e)[:200]}
+        time.sleep(10)
+    s = rigx.state()
+    return {'active': [(a.get('name'), a.get('state')) for a in (s.get('holds') or {}).get('active') or []]}
 
 
 def run():
