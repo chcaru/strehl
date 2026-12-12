@@ -232,6 +232,59 @@ def restoration_vs_mask(name, U, R, cls, res):
                                                   row['flat_noise']))
 
 
+def cap_terms(X, r1, r2, H=None):
+    """Capture X against the two captures of the other pair (independent noise): its signal power S = C(X,r1)
+    C(X,r2) / C(r1,r2) and own noise N = O_X - S, per tile and ring (channel sums), optionally after a filter H."""
+    FX = None
+    if H is not None:
+        F, lv = M.spectra(X)
+        FX = (F * H, lv)
+    _, C1, OX, _ = M.pair_terms(X, r1, F1=FX)
+    _, C2, _, _ = M.pair_terms(X, r2, F1=FX)
+    _, C12, _, _ = M.pair_terms(r1, r2)
+    c12 = M.chsum(C12)
+    S = M.chsum(C1) * M.chsum(C2) / np.where(np.abs(c12) > 0, c12, np.nan)
+    return S, M.chsum(OX) - S
+
+
+def capture_pair(name, A, B, refs, cls, res):
+    """One 1 s capture A against one 3.2 s capture B, each measured against the other pair's two captures: noise
+    N_B / N_A on dark and smooth tiles, detail sqrt(S_B / S_A) on textured and (flat control) smooth tiles, and B masked
+    to A's ring-3 noise on texture (detail at equal noise)."""
+    SA, NA = cap_terms(A, *refs)
+    SB, NB = cap_terms(B, *refs)
+    tex, flat, dark = cls['lit_texture'], cls['smooth'], cls['dark']
+
+    def med(x, m, r):
+        v = x[m, r]
+        return M.stat(v[np.isfinite(v)])
+
+    amp = lambda s, a: np.sqrt(np.clip(s / a, 0, None))  # noqa: E731
+    rows = []
+    for r in range(len(M.RINGS)):
+        rows.append(dict(noise_dark=med(NB / NA, dark, r), noise_smooth=med(NB / NA, flat, r),
+                         detail_texture=med(amp(SB, SA), tex, r), detail_flat=med(amp(SB, SA), flat, r)))
+    ok = np.isfinite(NB[tex, 2] / NA[tex, 2])
+    lo, hi = 0.0, 6.0
+    for _ in range(25):
+        mid = 0.5 * (lo + hi)
+        _, NK = cap_terms(B, *refs, H=(1 + mid * (1 - Hg)).astype(np.complex64))
+        if np.median((NK[tex, 2] / NA[tex, 2])[ok]) < 1.0:
+            lo = mid
+        else:
+            hi = mid
+    k = 0.5 * (lo + hi)
+    SK, NK = cap_terms(B, *refs, H=(1 + k * (1 - Hg)).astype(np.complex64))
+    eq = [dict(noise=med(NK / NA, tex, r), detail=med(amp(SK, SA), tex, r)) for r in range(len(M.RINGS))]
+    res[name] = dict(A=A, B=B, refs=list(refs), rings=rows, equal_noise=dict(k=k, rings=eq))
+    print('%s: %s (3.2 s) over %s (1 s), each against %s' % (name, B, A, '+'.join(refs)))
+    for r, row in enumerate(rows):
+        print('  ring %d: noise dark %s smooth %s | detail texture %s, flat %s' % (
+            r + 1, M.fmt(row['noise_dark']), M.fmt(row['noise_smooth']), M.fmt(row['detail_texture']),
+            M.fmt(row['detail_flat'])))
+    print('  at equal noise (%s masked, k %.3f): detail %s' % (B, k, '  '.join(M.fmt(e['detail']) for e in eq)))
+
+
 def measure(out):
     cls = classes()
     tags = [t for t in ('n1-A', 'n2-A', 'n3-A', 'n4-A', 'n1-C', 'n2-C', 'n3-C', 'n4-C',
@@ -255,7 +308,12 @@ def measure(out):
         print('The exposure pair, %s: 3.2 s (n2, n4) over 1 s (n1, n3)' % g)
         M.arm_compare('pair-' + g, A, B, cls, res)
         exposure_at_equal_noise('equal-noise-' + g, A, B, cls, res)
+        print(' each pair alone (its repeatability):')
+        capture_pair('pair12-' + g, 'n1-' + g, 'n2-' + g, ('n3-' + g, 'n4-' + g), cls, res)
+        capture_pair('pair34-' + g, 'n3-' + g, 'n4-' + g, ('n1-' + g, 'n2-' + g), cls, res)
         print()
+        M._F.clear()
+        M._SH.clear()
     for arm, ids in (('1s', (1, 3)), ('3.2s', (2, 4))):
         print('The four-shot gate, %s arm: windows-first (C) over today (A)' % arm)
         for suf in ('', 'off'):
@@ -265,6 +323,8 @@ def measure(out):
                 print(' restoration %s' % ('as rendered' if not suf else 'off'))
                 M.arm_compare('gate-%s%s' % (arm, suf), A, C, cls, res)
         print()
+        M._F.clear()
+        M._SH.clear()
     for arm, ids in (('1s', (1, 3)), ('3.2s', (2, 4))):
         for g in ('A', 'C'):
             U = tuple('n%d-%soff' % (i, g) for i in ids)
@@ -272,6 +332,8 @@ def measure(out):
             if all(t in tags for t in U + R):
                 restoration_vs_mask('restore-%s-%s' % (arm, g), U, R, cls, res)
         print()
+        M._F.clear()
+        M._SH.clear()
     pathlib.Path(out).write_text(json.dumps(res, indent=1) + '\n')
 
 
