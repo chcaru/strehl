@@ -83,7 +83,7 @@ not installed.
 | `rig-day2` | Rig recovery, the final build, the rest of the acceptance, the settle curves, the owner's hold | 21c166ed2 (records on main from 636daf3ab and this branch) | done: every case of the acceptance run; d2 and d3 failed, were fixed in `camera-safe` and `hold-state`, and passed on re-test |
 | `hold-picture` | What a heating hold is worth in a finished picture | 7e7716094 | done; NOT independently reviewed |
 | `step-gap` | Whether a coarser step leaves thin structures soft between planes | 20077dd99 | done; NOT independently reviewed |
-| `matched-fusion` | Plan steps 3 and 4, first round: P1, F1, F2 on green | b9d756e5c | two review passes (`reviews/matched-fusion.md`); closing; code not merged. **[Final verdict: waiting for the root's message]** |
+| `matched-fusion` | Plan steps 3 and 4, first round: P1, F1, F2 on green | 3dc8bcaa9 | CLOSED, "not now"; reviewed twice (`reviews/matched-fusion.md`); code not merged, record on main (`matched-fusion.md`) |
 | `review-camera` | Review of `camera-safe` | d0878d38d | three passes (`reviews/camera-safe.md`) |
 | `review-day2` | Review of `hold-state` | f57e2cab0 | five readings (`reviews/hold-state.md`); fix a6453a463 on main |
 | `review-restore` | Review of `restore-bright`, round 1 | ae68dee7b | ACCEPT WITH FIXES |
@@ -166,9 +166,19 @@ Each with its evidence label and source.
    host knows at Start that no desktop runs the hold (`rig-day2.md`; MEASURED; VERIFIED in code).
 8. **A PC crash during a capture leaves the heater at the hold's 15 °C** until Strehl is started again:
    the thermostat offers no timed hold (`rig-day2.md`; ARGUED; the thermostat's service read MEASURED).
-9. **Matched fusion: not now.** The ideal estimator removes about a third of the finest band's error, not
-   half; the buildable arm (F-A) fails on the repaired harness; one more try later, depth-guided, after
-   F1 (`reviews/matched-fusion.md`, second pass; MEASURED on a plant).
+9. **Matched fusion: not now** (lane closed). The cheap arm A8 was dropped. The full arm with the
+   noise-limit gate fails criterion 0 on the repaired harness: flat 0.95 against a bar of 0.85 and an
+   oracle of 0.70, rough 1.34, dim 1.09, unequal planes 3.11. On the plant, true plane variances fix the
+   unequal row (3.11 to 0.88); true depth helps dim (1.09 to 0.77) and rough (1.34 to 1.20) but hurts
+   flat (0.95 to 1.13). A perfect estimator takes about 30 % off the finest band's error, a third of its
+   noise power, not half. P1 (one level per plane) works on both folds behind its switch. Later only
+   depth-guided, after the depth product and the plane variances exist and a real subject is shown to
+   hold enough noise-limited fine detail (`matched-fusion.md`, "Conclusion" and round 3;
+   `reviews/matched-fusion.md`; MEASURED on a plant).
+   - **The injected noise model reads about twice too high for the lifted planes**: on real stacks the
+     typical lifted coefficient reads 0.43 to 0.61 of the noise unit; the in-focus mean of 32 to 70 comes
+     from a tail of edges and glints (`matched-fusion.md`, round 3, question 1; MEASURED). The
+     restoration's gate reads the same injected model, so it may be affected too (ARGUED, not measured).
 10. **The desktop's update stage grew by about 0.15 ms a frame**, cause not found (MEASURED, `accept.md`):
     rule 51 asks for the owner's acceptance or a profiler round.
 11. **The exact assembly (P4)** is off: it cuts noise but measures softer after the restoration, which
