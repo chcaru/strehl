@@ -1718,12 +1718,29 @@ pub const WINDOWS_JOURNAL_VERSION: u32 = 2;
 /// cannot be read.
 pub(crate) fn build_identity() -> Option<&'static str> {
     use sha2::Digest;
-    static ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
-    ID.get_or_init(|| {
-        let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
-        Some(hex(&sha2::Sha256::digest(&exe)))
-    })
-    .as_deref()
+    BUILD_ID
+        .get_or_init(|| {
+            let exe = std::fs::read(std::env::current_exe().ok()?).ok()?;
+            Some(hex(&sha2::Sha256::digest(&exe)))
+        })
+        .as_deref()
+}
+
+static BUILD_ID: std::sync::OnceLock<Option<String>> = std::sync::OnceLock::new();
+
+/// At the engine's start (`run_from`, which the CLI and the desktop's
+/// `--engine-worker` both enter): under windows-first, read the build
+/// identity now, while the running file is the code that runs. Elsewhere
+/// nothing (no cache reads it).
+pub(crate) fn build_identity_at_start() {
+    if OffsetsMode::from_env().is_ok_and(|m| m == OffsetsMode::WindowsFirst) {
+        let _ = build_identity();
+    }
+}
+
+/// Whether the build identity has been read in this process.
+pub(crate) fn build_identity_read() -> bool {
+    BUILD_ID.get().is_some()
 }
 
 /// The windows record's identity beside its journal key: the estimator's
