@@ -1,0 +1,6 @@
+n3 plane  0 member 1: planted 93.0, fitted median 92.9, slope width -0.9, height -4.7 deg, sd 0.8
+n3 plane  6 member 2: planted 93.0, fitted median 92.8, slope width -1.0, height -4.1 deg, sd 0.8
+n3 plane 18 member 3: planted 93.0, fitted median 92.2, slope width -0.9, height -3.3 deg, sd 0.9
+n3 plane 20 member 1: planted 93.0, fitted median 92.3, slope width -1.0, height -2.7 deg, sd 0.8
+n3 plane 27 member 4: planted 93.0, fitted median 92.1, slope width -0.9, height -1.6 deg, sd 0.9
+n3 plane 29 member 4: planted 93.0, fitted median 91.9, slope width -1.0, height -1.6 deg, sd 1.0

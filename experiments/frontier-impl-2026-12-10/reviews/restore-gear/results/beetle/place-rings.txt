@@ -1,0 +1,4 @@
+rv5-n1   ring amplitude over rv5-n1: 1.000 1.000 1.000; shift -0.00 +0.00 px
+rv5-n2   ring amplitude over rv5-n1: 0.978 0.834 0.742; shift -1.72 +3.07 px
+rv5-n3   ring amplitude over rv5-n1: 1.037 0.980 1.005; shift -2.21 +4.23 px
+rv5-n4   ring amplitude over rv5-n1: 1.034 0.887 0.724; shift -3.41 +6.74 px

@@ -1,0 +1,5 @@
+Groups by lane flags: mean over the four members of Qa (absolute y-over-x against n1 at the same plane)
+  n1 0 flagged: 32 groups, 1.000 | 1 flagged:  0 groups, - | 2+ flagged:  0 groups, -
+  n2 0 flagged:  3 groups, 0.928 | 1 flagged: 12 groups, 0.915 | 2+ flagged: 17 groups, 0.914
+  n3 0 flagged:  0 groups, - | 1 flagged:  8 groups, 0.912 | 2+ flagged: 25 groups, 0.904
+  n4 0 flagged:  7 groups, 0.928 | 1 flagged:  9 groups, 0.928 | 2+ flagged: 17 groups, 0.919

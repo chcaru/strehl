@@ -1,0 +1,13 @@
+== n2: 108 frames, flagged 0.39; runs 28, mean length 1.50 (independence: 1.64; shuffles give 21.0 to 31.0 runs, fewer than observed in 0.73)
+   longest run 4; A median 0.953; autocorrelation of A, lags 1-12 frames: 0.65 0.62 0.53 0.45 0.43 0.46 0.39 0.36 0.39 0.32 0.39 0.30 (band +-0.19)
+   detrended (A less its 21-frame running median): autocorrelation lags 1-8: 0.24 0.18 -0.01 -0.15 -0.10 -0.02 -0.11 -0.17; periodogram 8-240 s: peak at 42 s (power 0.096), shuffles exceed it in 0.44
+   n2 periodogram: highest peak at 375 s (power 0.432); shuffles exceed it in 0.00 of 500
+== n3: 112 frames, flagged 0.51; runs 31, mean length 1.84 (independence: 2.04; shuffles give 23.0 to 34.0 runs, fewer than observed in 0.79)
+   longest run 4; A median 0.932; autocorrelation of A, lags 1-12 frames: 0.33 0.23 0.30 0.28 0.14 0.10 0.12 -0.04 -0.03 -0.06 -0.06 -0.08 (band +-0.19)
+   detrended (A less its 21-frame running median): autocorrelation lags 1-8: 0.12 0.01 0.09 0.06 -0.08 -0.04 0.03 -0.12; periodogram 8-240 s: peak at 43 s (power 0.076), shuffles exceed it in 0.54
+   n3 periodogram: highest peak at 156 s (power 0.136); shuffles exceed it in 0.03 of 500
+== n4: 112 frames, flagged 0.32; runs 27, mean length 1.33 (independence: 1.47; shuffles give 20.0 to 29.0 runs, fewer than observed in 0.77)
+   longest run 3; A median 0.966; autocorrelation of A, lags 1-12 frames: 0.45 0.53 0.43 0.41 0.36 0.23 0.37 0.22 0.20 0.14 0.24 0.08 (band +-0.19)
+   detrended (A less its 21-frame running median): autocorrelation lags 1-8: 0.02 0.18 0.05 0.04 -0.01 -0.22 0.05 -0.14; periodogram 8-240 s: peak at 51 s (power 0.117), shuffles exceed it in 0.07
+   n4 periodogram: highest peak at 481 s (power 0.249); shuffles exceed it in 0.00 of 500
+   n2-n4 periodogram: highest peak at 516 s (power 0.155); shuffles exceed it in 0.00 of 500

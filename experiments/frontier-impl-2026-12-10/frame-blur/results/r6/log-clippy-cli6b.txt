@@ -1,0 +1,39 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+error: the loop variable `r` is only used to index `m`
+error: the loop variable `c` is only used to index `v`
+error: using `chunks_exact` with a constant chunk size
+error: using `chunks_exact_mut` with a constant chunk size
+error: very complex type used. Consider factoring parts into `type` definitions
+error: this `if` statement can be collapsed
+error: large size difference between variants
+error: the use of negated comparison operators on partially ordered types produces code that is hard to read and refactor, please consider using the `partial_cmp` method instead, to make it clear that the two values could be incomparable
+error: could not compile `strehl-cli` (lib) due to 8 previous errors
+error: variable does not need to be mutable
+error: variable does not need to be mutable
+error: variable does not need to be mutable
+error: function `variance_warp` is never used
+error: function `variance_crop` is never used
+error: constant `MAX_TRACE` is never used
+error: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+error: function `f32_hash` is never used
+error: function `prepared` is never used
+error: function `inputs` is never used
+error: function `after` is never used
+error: function `gather_site` is never used
+error: function `field` is never used
+error: the loop variable `arm` is used to index `edges`
+error: the loop variable `r` is only used to index `m`
+error: manual implementation of `.is_multiple_of()`
+error: the loop variable `r` is used to index `want_m`
+error: items after a test module
+error: manual implementation of `.is_multiple_of()`
+error: using `chunks_exact` with a constant chunk size
+error: using `chunks_exact` with a constant chunk size
+error: very complex type used. Consider factoring parts into `type` definitions
+error: using `chunks_exact` with a constant chunk size
+error: the loop variable `route` is used to index `merged`
+error: very complex type used. Consider factoring parts into `type` definitions
+error: the loop variable `b` is used to index `valid`
+error: manual `!RangeInclusive::contains` implementation
+error: could not compile `strehl-cli` (lib test) due to 33 previous errors
+exit 101

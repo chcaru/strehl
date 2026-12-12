@@ -1,0 +1,27 @@
+1. Blue: pooled reference signal-to-noise by band (signal over noise power), own fits, joint without blue
+  n1-A  own R/G/B 0.400/0.420/0.720 | joint RGB 0.468, RG only 0.436 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 2.43/0.04/0.00/0.00 G 11.98/0.58/0.00/0.00 B 3.71/0.59/0.15/0.09
+  n2-A  own R/G/B 0.400/0.408/0.728 | joint RGB 0.464, RG only 0.448 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 3.42/0.05/0.01/-0.00 G 13.51/0.56/0.01/0.00 B 5.08/0.85/0.23/0.12
+  n3-A  own R/G/B 0.532/0.412/0.752 | joint RGB 0.504, RG only 0.484 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 1.17/0.03/0.03/0.02 G 5.60/0.18/0.00/0.00 B 1.97/0.30/0.09/0.02
+  n4-A  own R/G/B 0.412/0.404/0.756 | joint RGB 0.472, RG only 0.448 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 3.48/0.06/0.02/-0.02 G 15.30/0.52/0.01/-0.01 B 5.11/0.84/0.23/0.11
+  n1-C  own R/G/B 0.400/0.420/0.716 | joint RGB 0.464, RG only 0.436 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 2.48/0.04/0.01/0.00 G 12.27/0.58/0.00/-0.00 B 3.82/0.60/0.16/0.10
+  n2-C  own R/G/B 0.400/0.408/0.724 | joint RGB 0.464, RG only 0.448 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 3.54/0.06/0.01/0.01 G 14.69/0.56/0.01/-0.01 B 5.39/0.88/0.24/0.10
+  n3-C  own R/G/B 0.540/0.408/0.812 | joint RGB 0.552, RG only 0.540 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 1.16/0.03/0.03/0.01 G 5.12/0.16/0.00/0.01 B 1.90/0.28/0.10/0.05
+  n4-C  own R/G/B 0.428/0.408/0.772 | joint RGB 0.480, RG only 0.456 | blue cube-root - | S/N in 0.20-0.30/0.30-0.40/0.40-0.47/0.47-0.50: R 3.47/0.06/0.02/-0.01 G 14.76/0.52/0.01/-0.00 B 5.07/0.86/0.24/0.11
+
+2. Red on the 1 s pair: shared and own tiles (by origin)
+  gate A: n1 135 tiles, n3 113, shared 102
+   n1 all       135 tiles: red own 0.400, green own 0.420, red/green 0.95; red S/N 0.40-0.47 0.00
+   n3 all       113 tiles: red own 0.532, green own 0.412, red/green 1.29; red S/N 0.40-0.47 0.03
+   n1 shared    102 tiles: red own 0.400, green own 0.420, red/green 0.95; red S/N 0.40-0.47 0.01
+   n3 shared    102 tiles: red own 0.536, green own 0.412, red/green 1.30; red S/N 0.40-0.47 0.03
+   n3 own only   11 tiles: red own 0.492, green own 0.420, red/green 1.17; red S/N 0.40-0.47 0.02
+   n3: the five tiles with the most red signal in 0.40-0.47 carry 23 % of it: [((2048, 1536), 0.053), ((2304, 4352), 0.051), ((2048, 1408), 0.043), ((2688, 384), 0.041), ((1792, 4224), 0.038)]
+   n3 without those five: red own 0.512, green own 0.412, red/green 1.24
+  gate C: n1 106 tiles, n3 120, shared 77
+   n1 all       106 tiles: red own 0.400, green own 0.420, red/green 0.95; red S/N 0.40-0.47 0.01
+   n3 all       120 tiles: red own 0.540, green own 0.408, red/green 1.32; red S/N 0.40-0.47 0.03
+   n1 shared     77 tiles: red own 0.400, green own 0.420, red/green 0.95; red S/N 0.40-0.47 0.00
+   n3 shared     77 tiles: red own 0.536, green own 0.408, red/green 1.31; red S/N 0.40-0.47 0.03
+   n3 own only   43 tiles: red own 0.528, green own 0.408, red/green 1.29; red S/N 0.40-0.47 0.04
+   n3: the five tiles with the most red signal in 0.40-0.47 carry 18 % of it: [((2048, 1536), 0.039), ((2304, 4352), 0.036), ((1792, 3968), 0.034), ((1280, 1280), 0.034), ((2816, 384), 0.033)]
+   n3 without those five: red own 0.524, green own 0.408, red/green 1.28

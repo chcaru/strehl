@@ -1,0 +1,55 @@
+run             : C:/strehl-scratch/impl/rig/caps/stack-1796984585152-8919
+journal         : C:\strehl-scratch\impl\frame-blur\replay\nstack2\cache\follow\stack-1796984585152-8919-d7109e3b59e88fac.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR)
+plane    1      : demote offsets unmeasurable (too little scene structure) (0.47 s), 0 alignment pairs
+plane    2      : demote offsets unmeasurable (too little scene structure) (0.41 s), 1 alignment pairs
+plane    3      : demote offsets unmeasurable (too little scene structure) (0.46 s), 2 alignment pairs
+plane    4      : demote offsets unmeasurable (too little scene structure) (0.46 s), 2 alignment pairs
+plane    5      : pass  (0.56 s), 3 alignment pairs
+plane    6      : pass  (0.51 s), 3 alignment pairs
+plane    7      : pass  (0.66 s), 3 alignment pairs
+plane    8      : pass  (0.69 s), 3 alignment pairs
+plane    9      : pass  (0.47 s), 4 alignment pairs
+plane   10      : pass  (0.43 s), 4 alignment pairs
+plane   11      : demote offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.54 s), 4 alignment pairs
+plane   12      : pass  (0.46 s), 4 alignment pairs
+plane   13      : pass  (0.40 s), 4 alignment pairs
+plane   14      : demote offsets [(0, -1), (1, -1), (0, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite (0.35 s), 4 alignment pairs
+plane   15      : demote offsets unmeasurable (too little scene structure) (0.45 s), 4 alignment pairs
+plane   16      : demote offsets unmeasurable (too little scene structure) (0.42 s), 4 alignment pairs
+plane   17      : pass  (0.42 s), 5 alignment pairs
+plane   18      : demote offsets unmeasurable (too little scene structure) (1.23 s), 5 alignment pairs
+plane   19      : demote offsets [(0, -1), (0, 0), (0, 0)] do not cover the four CFA parities (0.45 s), 5 alignment pairs
+plane   20      : demote offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities (0.83 s), 5 alignment pairs
+plane   21      : pass  (1.45 s), 5 alignment pairs
+plane   22      : pass  (0.89 s), 5 alignment pairs
+plane   23      : demote offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities (0.35 s), 5 alignment pairs
+plane   24      : demote offsets [(0, 0), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.33 s), 5 alignment pairs
+plane   25      : pass  (0.47 s), 5 alignment pairs
+plane   26      : pass  (0.42 s), 5 alignment pairs
+plane   27      : pass  (0.45 s), 5 alignment pairs
+plane   28      : demote witness tiles disagree locally by 0.64 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.43 s), 5 alignment pairs
+plane   29      : pass  (0.50 s), 5 alignment pairs
+plane   30      : pass  (0.58 s), 5 alignment pairs
+plane   31      : demote offsets [(0, 0), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.38 s), 5 alignment pairs
+plane   32      : demote offsets unmeasurable (too little scene structure) (1.01 s), 5 alignment pairs
+plane   33      : pass  (1.26 s), 6 alignment pairs
+plane   34      : pass  (0.81 s), 6 alignment pairs
+plane   35      : pass  (0.94 s), 6 alignment pairs
+plane   36      : demote offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.53 s), 6 alignment pairs
+plane   37      : pass  (0.53 s), 6 alignment pairs
+plane   38      : pass  (0.43 s), 6 alignment pairs
+plane   39      : demote witness pairs misregistered by 0.200 photosite after residual compensation (0.51 s), 6 alignment pairs
+plane   40      : pass  (0.46 s), 6 alignment pairs
+plane   41      : demote witness pairs misregistered by 0.203 photosite after residual compensation (0.86 s), 6 alignment pairs
+plane   42      : demote witness pairs misregistered by 0.282 photosite after residual compensation (0.69 s), 6 alignment pairs
+plane   43      : pass  (1.96 s), 6 alignment pairs
+plane   44      : pass  (0.64 s), 6 alignment pairs
+plane   45      : pass  (2.34 s), 6 alignment pairs
+plane   46      : pass  (0.86 s), 6 alignment pairs
+checked         : 46 planes, 26 four-shot groups pass, 20 need attention
+moved           : nothing to report (fewer than 16 judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)
+alignment pairs : 213 measured this session, window 128 planes
+retake          : {"op":"capture_positions","positions":[56059,56381,56634,56680,56703]}

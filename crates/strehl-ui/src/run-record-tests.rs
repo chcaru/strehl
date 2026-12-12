@@ -254,3 +254,31 @@ fn the_four_shot_row_of_a_render_log() {
         four_shot_check(p.four_shot_groups.unwrap_or(0), &p.demoted, &p.rebuilt).fact
     );
 }
+
+/// Round 7: the render carries the capture checker's verdict from the
+/// capture's check record into its own Checks (and so into the record kept
+/// with the render, shown when the capture is opened later); a render of a
+/// capture checked before this change, or with the switch off, has no such
+/// line and shows no such row.
+#[test]
+fn the_moved_row_comes_from_the_render_log_and_is_absent_without_it() {
+    let line = "moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.\n";
+    let mut p = PipelineProgress::default();
+    p.ingest(line);
+    let rows = checks_of(&p, 32, &DepthRail::default());
+    let row = rows
+        .iter()
+        .find(|c| c.title == "Moved while shooting")
+        .expect("the row");
+    assert_eq!(
+        row.fact,
+        "29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
+    );
+    assert_eq!(row.mark, Some(w::Mark::Look));
+    let old = PipelineProgress::default();
+    assert!(
+        checks_of(&old, 32, &DepthRail::default())
+            .iter()
+            .all(|c| c.title != "Moved while shooting")
+    );
+}

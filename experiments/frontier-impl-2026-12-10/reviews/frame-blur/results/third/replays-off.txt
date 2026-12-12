@@ -1,0 +1,1 @@
+g off exit 0 capture-unchanged True planes 42 wall 9 s smear_seconds [] | -

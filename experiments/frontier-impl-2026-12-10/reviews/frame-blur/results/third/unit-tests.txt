@@ -1,0 +1,11 @@
+test follow_smear::tests::the_switch_parses ... ok
+test follow_smear::tests::the_stack_speaks_only_over_sixteen_planes_and_half_flagged ... ok
+test follow_smear::tests::a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judged_planes ... ok
+test follow_smear::tests::too_few_witness_tiles_give_no_verdict ... ok
+test follow_smear::tests::glints_leave_their_tiles_out_and_flag_nothing ... ok
+test follow_smear::tests::a_still_group_flags_no_member ... ok
+test follow_smear::tests::the_fast_spectrum_equals_the_plain_one ... ok
+test follow_smear::tests::one_member_smeared_along_y_is_flagged_along_y ... ok
+test follow_smear::tests::every_member_smeared_alike_is_not_seen ... ok
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 668 filtered out; finished in 0.79s
+exit 0

@@ -1,0 +1,7 @@
+12:09:22 load [30.5, 31.1, 34.9] wow False flag False
+12:09:48 load [10.5, 12.7, 8.6] wow False flag False
+off {"load_before": [7.1, 14.2, 9.0], "load_after": [11.7, 12.0, 10.1], "planes": 33, "check_median_s": 0.3443883, "check_p90_s": 0.3754304, "check_max_s": 0.4187603, "smear_median_ms": null, "smear_p90_ms": null}
+on-before {"load_before": [12.5, 10.4, 11.5], "load_after": [8.3, 6.0, 4.9], "planes": 33, "check_median_s": 0.3485082, "check_p90_s": 0.3792393, "check_max_s": 0.4071158, "smear_median_ms": 71.96990000000001, "smear_p90_ms": 75.60749999999999}
+on-after {"load_before": [5.7, 5.9, 10.3], "load_after": [9.2, 8.5, 8.0], "planes": 33, "check_median_s": 0.2846777, "check_p90_s": 0.3159184, "check_max_s": 0.3416687, "smear_median_ms": 10.8605, "smear_p90_ms": 12.6818}
+on-after-1core {"load_before": [7.2, 8.0, 7.4], "load_after": [29.8, 28.4, 28.2], "planes": 33, "check_median_s": 1.8881527999999999, "check_p90_s": 1.9190411, "check_max_s": 1.9464798, "smear_median_ms": 84.8173, "smear_p90_ms": 87.5437}
+exit 0

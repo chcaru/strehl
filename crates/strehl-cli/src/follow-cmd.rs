@@ -131,6 +131,7 @@ fn check_plane(
     ladder: Option<&mut crate::align_cmd::LiveLadder>,
     surveys: Option<&mut crate::align_cmd::infocus::journal::LiveSurveys>,
     subject: Option<&mut SubjectState>,
+    smear: bool,
 ) -> Value {
     let started = Instant::now();
     // Plan X5: the subject's rings for the pinned count.
@@ -212,6 +213,16 @@ fn check_plane(
         // Only a fault of the exposures is worth a retake; a plane with too
         // little structure would be demoted again.
         out["retake"] = json!(crate::pixel_shift_cmd::retake_helps(&m, residual));
+        // Lane frame-blur (`STREHL_FOLLOW_SMEAR`, default off): each member's
+        // detail by direction against the group's sharpest, on the frames
+        // decoded above; report only (the stack's line at the end).
+        if smear && g.tier == Tier::Base {
+            let t = Instant::now();
+            let found =
+                crate::follow_smear::measure(&[&frames[0], &frames[1], &frames[2], &frames[3]]);
+            out["smear"] = found.map_or_else(|| json!({"verdict": "no witness"}), |s| s.to_json());
+            out["smear_seconds"] = json!(t.elapsed().as_secs_f64());
+        }
         // With a subject, a demoted group is retaken only when the
         // subject's own check fails (plan S4); the verdict stays the
         // stack's, which decides what the render assembles.
@@ -374,6 +385,16 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         Ok(())
     };
     let forced = forced_retakes()?;
+    let (smear, smear_warning) = crate::follow_smear::enabled_or_warn();
+    if let Some(words) = smear_warning {
+        println!("moved           : {words}");
+    }
+    if smear {
+        println!(
+            "moved           : each four-shot group measured for a smear in one direction ({})",
+            crate::follow_smear::ENV
+        );
+    }
     // A forced plane's first group only, also across a resumed session.
     let mut forced_done: std::collections::HashSet<u64> = done
         .values()
@@ -420,6 +441,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                     None,
                     None,
                     subject.as_mut(),
+                    smear,
                 );
                 v["group_verdict"] = v["verdict"].clone();
                 v["verdict"] = json!(g.tier.name());
@@ -449,6 +471,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                 ladder.as_mut(),
                 surveys.as_mut(),
                 subject.as_mut(),
+                smear,
             );
             if forced.contains(&g.plane) && forced_done.insert(g.plane) {
                 v["verdict"] = json!("demote");
@@ -529,6 +552,23 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         "checked         : {} planes, {passed} four-shot groups pass, {demoted} need attention",
         used.len()
     );
+    if smear {
+        // Kept with the capture's checks (this journal), so the desktop and a
+        // later render read the verdict instead of computing it again.
+        writeln!(
+            sink,
+            "{}",
+            crate::follow_smear::stack_record(used.iter().copied())
+        )?;
+        sink.flush()?;
+        match crate::follow_smear::stack_line(used.iter().copied()) {
+            Some(line) => println!("moved           : {line}"),
+            None => println!(
+                "moved           : nothing to report (fewer than {} judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)",
+                crate::follow_smear::MIN_PLANES
+            ),
+        }
+    }
     if recorded > planes.len() {
         println!(
             "retaken         : {} groups superseded by a retake during the capture",

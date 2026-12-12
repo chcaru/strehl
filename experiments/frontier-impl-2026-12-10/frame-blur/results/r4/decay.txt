@@ -1,0 +1,31 @@
+== day 2 a1 (scarab, 59 824): still reference 9 frames, their floor 0.990; furnace ran from 12:03:15, stopped 12:08:35
+   while running: n 16, W median 0.926, min 0.398
+    0- 1 min after: n  3  W median 0.959  min 0.951  under the floor 3
+    1- 2 min after: n  3  W median 0.987  min 0.971  under the floor 3
+    2- 4 min after: n  6  W median 0.987  min 0.946  under the floor 4
+    4- 7 min after: n  9  W median 0.985  min 0.955  under the floor 7
+    7-10 min after: n  9  W median 0.984  min 0.886  under the floor 7
+   10-15 min after: n 15  W median 0.987  min 0.981  under the floor 11
+   15-20 min after: n 15  W median 0.989  min 0.963  under the floor 8
+   20-30 min after: n 30  W median 0.991  min 0.980  under the floor 9
+   last frame under the floor at 29.4 min after the stop
+== day 2 a2 (scarab, 59 824): still reference 15 frames, their floor 0.987; furnace ran from 13:08:13, stopped 13:13:13
+   while running: n 15, W median 0.860, min 0.825
+    0- 1 min after: n  3  W median 0.982  min 0.971  under the floor 3
+    1- 2 min after: n  3  W median 0.993  min 0.986  under the floor 1
+    2- 4 min after: n  6  W median 0.989  min 0.981  under the floor 1
+    4- 7 min after: n  9  W median 0.987  min 0.976  under the floor 3
+    7-10 min after: n  9  W median 0.989  min 0.983  under the floor 3
+   10-15 min after: n 15  W median 0.992  min 0.967  under the floor 4
+   15-20 min after: n 15  W median 0.979  min 0.966  under the floor 11
+   20-30 min after: n 30  W median 0.980  min 0.949  under the floor 24
+   last frame under the floor at 29.8 min after the stop
+== night 2 probes (scarab, 56 500): still reference 40 frames, their floor 0.974; furnace ran from 01:34:31, stopped 01:39:31
+   while running: n 20, W median 0.985, min 0.969
+    0- 1 min after: n  4  W median 0.984  min 0.976  under the floor 0
+    1- 2 min after: n  4  W median 0.980  min 0.974  under the floor 0
+    2- 4 min after: n  8  W median 0.984  min 0.975  under the floor 0
+    4- 7 min after: n 12  W median 0.981  min 0.970  under the floor 2
+    7-10 min after: n 12  W median 0.983  min 0.972  under the floor 2
+   10-15 min after: n 20  W median 0.982  min 0.952  under the floor 4
+   last frame under the floor at 14.2 min after the stop

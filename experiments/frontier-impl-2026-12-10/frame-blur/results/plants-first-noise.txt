@@ -1,0 +1,10 @@
+kind     length(px)  caught   median s  median q_y  median rev  others flagged (both rules)  axis y  caught(s<tau and aniso<0.96)
+arcsine     1.0    24/24       0.888      0.888      0.953       2      24      24
+arcsine     2.0    24/24       0.791      0.791      0.920       3      24      24
+arcsine     3.0    24/24       0.696      0.696      0.901       3      24      24
+box         0.5     8/24       0.946      0.946      0.971       0      24       8
+box         1.0    24/24       0.906      0.906      0.958       0      24      24
+box         1.5    24/24       0.869      0.869      0.950       2      24      24
+box         2.0    24/24       0.828      0.828      0.932       2      24      24
+box         3.0    24/24       0.753      0.753      0.916       3      24      24
+box         4.0    24/24       0.683      0.683      0.901       3      24      24

@@ -1,0 +1,14 @@
+{"note": "Blind grades on the 128 px crop panels (v1), written before key.json was opened. 0 sharp, 1 a little softer along y than the sharpest, 2 clearly smeared along y. Stopped after 12 panels: at this display only gross smears are visible, so v2 (bright points at 8 x) replaced it.",
+ "P01": {"A": 0, "B": 0, "C": 1, "D": 0},
+ "P02": {"A": 1, "B": 0, "C": 0, "D": 0},
+ "P03": {"A": 0, "B": 0, "C": 1, "D": 0},
+ "P04": {"A": 0, "B": 1, "C": 0, "D": 0},
+ "P05": {"A": 0, "B": 0, "C": 0, "D": 0},
+ "P06": {"A": 0, "B": 0, "C": 2, "D": 0},
+ "P07": {"A": 0, "B": 0, "C": 1, "D": 0},
+ "P08": {"A": 1, "B": 0, "C": 1, "D": 0},
+ "P09": {"A": 0, "B": 0, "C": 1, "D": 0},
+ "P10": {"A": 0, "B": 0, "C": 0, "D": 0},
+ "P11": {"A": 0, "B": 0, "C": 0, "D": 0},
+ "P12": {"A": 0, "B": 0, "C": 0, "D": 0}
+}

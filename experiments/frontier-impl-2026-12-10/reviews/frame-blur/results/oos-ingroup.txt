@@ -1,0 +1,38 @@
+nstack1s (stack-1796982961906-8919): members 184, lane flags 12, Qg < 0.978: 70, both 1; Qg quantiles 1/5/50: [0.838 0.898 1.003]
+    lane flag plane  8 member 3 base      s 0.803 axis y   | review Qg 0.938 Qx 0.972 theta 111.9
+    lane flag plane  8 member 2 base      s 0.820 axis y   | review Qg 1.001 Qx 0.858 theta 154.4
+    lane flag plane 13 member 1 base      s 0.850 axis y   | review Qg 1.049 Qx 0.850 theta 115.5
+    lane flag plane  8 member 1 base      s 0.857 axis 45  | review Qg 1.059 Qx 0.868 theta 171.1
+    lane flag plane 14 member 4 base      s 0.880 axis y   | review Qg 1.116 Qx 0.827 theta 155.6
+    lane flag plane  2 member 2 base      s 0.901 axis y   | review Qg 0.996 Qx 0.958 theta 21.0
+    lane flag plane 16 member 3 base      s 0.906 axis y   | review Qg 1.141 Qx 0.806 theta 158.5
+    lane flag plane 14 member 3 base      s 0.908 axis x   | review Qg 1.112 Qx 0.823 theta 154.9
+    lane flag plane 45 member 1 base      s 0.914 axis y   | review Qg 1.006 Qx 1.028 theta 41.7
+    lane flag plane 23 member 2 base      s 0.914 axis y   | review Qg 0.981 Qx 0.953 theta 141.1
+    lane flag plane 14 member 2 base      s 0.915 axis 135 | review Qg 1.066 Qx 0.915 theta 150.8
+    lane flag plane 37 member 4 base      s 0.937 axis y   | review Qg 1.037 Qx 0.912 theta 162.9
+    review only plane 41 member 3 base      Qg 0.823 theta 75.5 (lane s 1.0)
+    review only plane 28 member 1 base      Qg 0.826 theta 84.5 (lane s 1.0)
+    review only plane 42 member 4 base      Qg 0.841 theta 84.1 (lane s 0.956)
+    review only plane 38 member 3 base      Qg 0.845 theta 80.0 (lane s 0.987)
+    review only plane 14 member 1 base      Qg 0.854 theta 62.2 (lane s 1.0)
+gs (stack-1797014497191-1156): members 168, lane flags 6, Qg < 0.978: 52, both 1; Qg quantiles 1/5/50: [0.894 0.917 1.004]
+    lane flag plane 14 member 4 highlight s 0.850 axis 45  | review Qg 1.044 Qx 0.903 theta 13.8
+    lane flag plane  6 member 4 base      s 0.861 axis x   | review Qg 1.013 Qx 0.841 theta 143.9
+    lane flag plane 16 member 2 highlight s 0.861 axis 135 | review Qg 0.897 Qx 0.958 theta 95.7
+    lane flag plane  7 member 2 base      s 0.871 axis 45  | review Qg 1.093 Qx 0.915 theta 158.0
+    lane flag plane  6 member 1 base      s 0.875 axis 135 | review Qg 1.033 Qx 0.920 theta 126.9
+    lane flag plane  0 member 2 base      s 0.924 axis 135 | review Qg 1.031 Qx 0.987 theta 147.8
+    review only plane 10 member 2 highlight Qg 0.886 theta 70.7 (lane s 1.0)
+    review only plane 10 member 3 highlight Qg 0.890 theta 8.5 (lane s 0.976)
+    review only plane  4 member 3 base      Qg 0.896 theta 106.6 (lane s 0.944)
+    review only plane  6 member 1 highlight Qg 0.897 theta 116.2 (lane s 0.972)
+    review only plane 18 member 4 highlight Qg 0.904 theta 8.2 (lane s 0.975)
+B6s (stack-1796952647213-8919): members 128, lane flags 2, Qg < 0.978: 39, both 1; Qg quantiles 1/5/50: [0.917 0.932 1.002]
+    lane flag plane  6 member 2 base      s 0.889 axis y   | review Qg 0.933 Qx 0.947 theta 127.4
+    lane flag plane 12 member 1 base      s 0.934 axis y   | review Qg 1.056 Qx 0.934 theta 150.8
+    review only plane  4 member 4 base      Qg 0.907 theta 76.8 (lane s 0.961)
+    review only plane  0 member 1 base      Qg 0.917 theta 87.6 (lane s 0.998)
+    review only plane 22 member 4 base      Qg 0.918 theta 83.7 (lane s 0.961)
+    review only plane  3 member 2 base      Qg 0.921 theta 146.9 (lane s 0.928)
+    review only plane 29 member 1 base      Qg 0.924 theta 74.2 (lane s 0.975)

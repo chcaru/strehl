@@ -10198,6 +10198,16 @@ fn run_pyramid_attempt(opts: &MergeOptions) -> Result<()> {
     if let Some(line) = stack_groups.as_ref().and_then(|g| g.stillness_line()) {
         eprintln!("{line}");
     }
+    // Lane frame-blur: the capture checker's "moved while shooting" verdict,
+    // as its record keeps it (read, never recomputed; nothing when the
+    // capture was checked without the switch or before it existed).
+    if stack_groups.is_some()
+        && !ca_refine::preview_active()
+        && let Some(words) =
+            crate::follow_smear::recorded_words(&crate::align_cmd::cache_root(), &opts.dir)
+    {
+        eprintln!("moved           : {words}");
+    }
     // Frontier P4 step 1: what was done with each four-shot group, said and
     // kept beside the render's output (not for the lateral-colour preview).
     if let Some(g) = stack_groups.as_ref() {

@@ -1,0 +1,11 @@
+control for the survey: single 1 s frames (day 2 settle a1, still, before the release at 12:03:15) against the dense four-shot members at the same position 59824
+dense members at 59824: [1, 2, 3, 4]
+12:00:21 m1 0.987 lost x kept y | m2 0.990 lost 135 kept y | m3 0.993 lost 135 kept y | m4 0.990 lost 135 kept y
+12:00:41 m1 0.983 lost 45 kept y | m2 0.988 lost 135 kept 45 | m3 0.995 lost 135 kept x | m4 0.991 lost 135 kept 45
+12:01:01 m1 0.991 lost x kept y | m2 0.995 lost 135 kept y | m3 0.992 lost x kept y | m4 0.994 lost 135 kept y
+12:01:21 m1 0.979 lost x kept y | m2 0.987 lost x kept y | m3 0.984 lost x kept y | m4 0.979 lost x kept y
+12:01:41 m1 0.991 lost x kept y | m2 0.987 lost 135 kept y | m3 0.983 lost x kept y | m4 0.982 lost 135 kept y
+12:02:01 m1 0.990 lost x kept 135 | m2 0.996 lost y kept x | m3 0.989 lost x kept y | m4 0.990 lost x kept y
+12:02:21 m1 0.967 lost x kept 45 | m2 0.983 lost x kept 45 | m3 0.976 lost x kept 45 | m4 0.966 lost x kept 45
+12:02:41 m1 0.981 lost 135 kept y | m2 0.985 lost 135 kept 45 | m3 0.985 lost 135 kept y | m4 0.979 lost x kept y
+12:03:01 m1 0.991 lost 135 kept y | m2 0.991 lost x kept y | m3 0.994 lost 135 kept y | m4 0.984 lost 135 kept y

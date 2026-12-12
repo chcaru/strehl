@@ -1,0 +1,746 @@
+[
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000001.ARW.straw",
+"ordinal": 0,
+"member": 1,
+"group": "ptp-16004-103",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000001.ARW.straw",
+"ordinal": 0,
+"member": 1,
+"group": "ptp-16004-103",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000010.ARW.straw",
+"ordinal": 2,
+"member": 2,
+"group": "ptp-16004-105",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000010.ARW.straw",
+"ordinal": 2,
+"member": 2,
+"group": "ptp-16004-105",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000019.ARW.straw",
+"ordinal": 4,
+"member": 3,
+"group": "ptp-16004-107",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000019.ARW.straw",
+"ordinal": 4,
+"member": 3,
+"group": "ptp-16004-107",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000028.ARW.straw",
+"ordinal": 6,
+"member": 4,
+"group": "ptp-16004-109",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000028.ARW.straw",
+"ordinal": 6,
+"member": 4,
+"group": "ptp-16004-109",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000033.ARW.straw",
+"ordinal": 8,
+"member": 1,
+"group": "ptp-16004-111",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000033.ARW.straw",
+"ordinal": 8,
+"member": 1,
+"group": "ptp-16004-111",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000042.ARW.straw",
+"ordinal": 10,
+"member": 2,
+"group": "ptp-16004-113",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000042.ARW.straw",
+"ordinal": 10,
+"member": 2,
+"group": "ptp-16004-113",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000051.ARW.straw",
+"ordinal": 12,
+"member": 3,
+"group": "ptp-16004-115",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000051.ARW.straw",
+"ordinal": 12,
+"member": 3,
+"group": "ptp-16004-115",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000060.ARW.straw",
+"ordinal": 14,
+"member": 4,
+"group": "ptp-16004-117",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000060.ARW.straw",
+"ordinal": 14,
+"member": 4,
+"group": "ptp-16004-117",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000065.ARW.straw",
+"ordinal": 16,
+"member": 1,
+"group": "ptp-16004-119",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000065.ARW.straw",
+"ordinal": 16,
+"member": 1,
+"group": "ptp-16004-119",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000074.ARW.straw",
+"ordinal": 18,
+"member": 2,
+"group": "ptp-16004-121",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000074.ARW.straw",
+"ordinal": 18,
+"member": 2,
+"group": "ptp-16004-121",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000083.ARW.straw",
+"ordinal": 20,
+"member": 3,
+"group": "ptp-16004-123",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000083.ARW.straw",
+"ordinal": 20,
+"member": 3,
+"group": "ptp-16004-123",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000092.ARW.straw",
+"ordinal": 22,
+"member": 4,
+"group": "ptp-16004-125",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000092.ARW.straw",
+"ordinal": 22,
+"member": 4,
+"group": "ptp-16004-125",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000097.ARW.straw",
+"ordinal": 24,
+"member": 1,
+"group": "ptp-16004-127",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000097.ARW.straw",
+"ordinal": 24,
+"member": 1,
+"group": "ptp-16004-127",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000106.ARW.straw",
+"ordinal": 26,
+"member": 2,
+"group": "ptp-16004-129",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000106.ARW.straw",
+"ordinal": 26,
+"member": 2,
+"group": "ptp-16004-129",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000115.ARW.straw",
+"ordinal": 28,
+"member": 3,
+"group": "ptp-16004-131",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000115.ARW.straw",
+"ordinal": 28,
+"member": 3,
+"group": "ptp-16004-131",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000124.ARW.straw",
+"ordinal": 30,
+"member": 4,
+"group": "ptp-16004-133",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "n1",
+"folder": "C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054",
+"frame": "frame-000124.ARW.straw",
+"ordinal": 30,
+"member": 4,
+"group": "ptp-16004-133",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000005.ARW.straw",
+"ordinal": 1,
+"member": 1,
+"group": "ptp-1063-268",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000005.ARW.straw",
+"ordinal": 1,
+"member": 1,
+"group": "ptp-1063-268",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000014.ARW.straw",
+"ordinal": 3,
+"member": 2,
+"group": "ptp-1063-270",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000014.ARW.straw",
+"ordinal": 3,
+"member": 2,
+"group": "ptp-1063-270",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000027.ARW.straw",
+"ordinal": 6,
+"member": 3,
+"group": "ptp-1063-273",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000027.ARW.straw",
+"ordinal": 6,
+"member": 3,
+"group": "ptp-1063-273",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000036.ARW.straw",
+"ordinal": 8,
+"member": 4,
+"group": "ptp-1063-275",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000036.ARW.straw",
+"ordinal": 8,
+"member": 4,
+"group": "ptp-1063-275",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000045.ARW.straw",
+"ordinal": 11,
+"member": 1,
+"group": "ptp-1063-278",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000045.ARW.straw",
+"ordinal": 11,
+"member": 1,
+"group": "ptp-1063-278",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000054.ARW.straw",
+"ordinal": 13,
+"member": 2,
+"group": "ptp-1063-280",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000054.ARW.straw",
+"ordinal": 13,
+"member": 2,
+"group": "ptp-1063-280",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000067.ARW.straw",
+"ordinal": 16,
+"member": 3,
+"group": "ptp-1063-283",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000067.ARW.straw",
+"ordinal": 16,
+"member": 3,
+"group": "ptp-1063-283",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000076.ARW.straw",
+"ordinal": 18,
+"member": 4,
+"group": "ptp-1063-285",
+"lengths": [
+0.5,
+1,
+1.5,
+2,
+3,
+4
+],
+"kind": "box"
+},
+{
+"tag": "held",
+"folder": "C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643",
+"frame": "frame-000076.ARW.straw",
+"ordinal": 18,
+"member": 4,
+"group": "ptp-1063-285",
+"lengths": [
+1,
+2,
+3
+],
+"kind": "arcsine"
+}
+]

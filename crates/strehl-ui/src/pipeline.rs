@@ -1819,6 +1819,9 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
     ("stillness", "Stillness"),
     // Frontier P4 step 1: what was done with each four-shot group.
     ("four-shot groups", "Four-shot groups"),
+    // Lane frame-blur: the capture checker's verdict, as the render read it
+    // from the capture's check record.
+    ("moved", "Moved while shooting"),
     ("folded", "Fold"),
     ("collapse+write", "Collapse and write"),
     ("total", "Total"),

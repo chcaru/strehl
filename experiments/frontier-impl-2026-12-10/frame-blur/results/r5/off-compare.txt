@@ -1,0 +1,9 @@
+plane journal: 33 / 33 lines; equal with the timing fields (seconds, align_seconds, survey_seconds) masked: True
+same field names on every line: True ; any smear field in the off run: False
+raw bytes equal: False (differs only if timings differ)
+checker output: 40 / 40 lines; lines that differ after masking times and scratch paths: 1
+  base: journal         : C:\strehl-scratch\impl\frame-blur\off-base\n3\cache\follow\stack-1797078967033-12054-6019330245a15d0a.jsonl (0 planes already checke
+  r5  : journal         : C:\strehl-scratch\impl\frame-blur\off-r5\n3\cache\follow\stack-1797078967033-12054-6019330245a15d0a.jsonl (0 planes already checked)
+cache files (name, size, SHA-256): 37 / 37; identical lists: False
+  base follow\stack-1797078967033-12054-6019330245a15d0a.jsonl	22407	af84ad5f8afe8230b2527015a3d3d7555d25911350333688d2ddcdf910103a8c
+  r5   follow\stack-1797078967033-12054-6019330245a15d0a.jsonl	22395	05b5f5e57fd7ad9428ca524520d7a7358b3f8e55cf16afa20dd91359471086d8

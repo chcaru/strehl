@@ -1,0 +1,22 @@
+{
+ "stack": "stack-1797078314399-12054",
+ "ordinal": 8,
+ "group": "ptp-16004-143",
+ "origin_x": 7736,
+ "origin_y": 3640,
+ "px": 400,
+ "white": 4183.75634765625,
+ "panels": {
+  "A": "frame-000033.ARW.straw",
+  "B": "frame-000034.ARW.straw",
+  "C": "frame-000035.ARW.straw",
+  "D": "frame-000036.ARW.straw"
+ },
+ "ring2_over_sharpest_at_tile": [
+  1.0,
+  0.9029572005280361,
+  0.7662675096122156,
+  0.8144356971990372
+ ],
+ "note": "full-resolution green of each RAW frame, R and B sites filled from green neighbours"
+}

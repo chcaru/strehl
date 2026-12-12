@@ -1,0 +1,7 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.45s
+test hold::tests::a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end ... FAILED
+thread 'hold::tests::a_capture_over_a_dismissed_hold_tells_the_owner_at_its_end' (72508) panicked at crates\strehl-capture\src\hold-tests.rs:103:9:
+Timeout waiting for the notice
+test result: FAILED. 241 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 38.27s
+error: test failed, to rerun pass `-p strehl-capture --lib`
+exit 101

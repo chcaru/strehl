@@ -160,6 +160,8 @@ if __name__ == '__main__':
         hh, mm = map(int, (sys.argv[3] if len(sys.argv) > 3 else '18:00').split(':'))
         t = time.localtime()
         due = time.mktime((t.tm_year, t.tm_mon, t.tm_mday, hh, mm, 0, 0, 0, -1))
+        if due <= time.time():
+            due += 86400   # 2026-12-11 23:22: a deadline already past today is tomorrow's (it fired at once)
         (nl.SCR / 'deadman2.pid').write_text(str(os.getpid()))
         say('armed: pid', os.getpid(), 'stale after', stale, 's; deadline', time.strftime('%H:%M', time.localtime(due)))
         while True:
