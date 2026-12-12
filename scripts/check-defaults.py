@@ -4067,6 +4067,18 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear round 4, switch 1; not a default (no store worth reading yet, review).",
     ),
+    "STREHL_RESTORE_BLEND": Declared(
+        kind="quality",
+        default="measured (the blend transfer measured on the usable tiles)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs blend_for() and optical-restore.rs restore(): `one` sets the blend "
+            "transfer to 1 at every frequency and logs the measured one, unused (lane restore-gear round 4). "
+            "STREHL_RESTORE_BLEND_PIN takes precedence."
+        ),
+        note="Lane restore-gear round 4, switch 2; changes shipped stacks when on (deep subjects lift more).",
+    ),
     "STREHL_HIGHLIGHT_HANDOVER": Declared(
         kind="quality",
         default="window (7 x 7 photosite window sums at flat sites, every 6 photosites)",

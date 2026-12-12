@@ -1279,7 +1279,9 @@ pub(super) fn plan_tiles(
     let mut guard = state();
     let Some(st) = guard.as_mut() else { return };
     let per = TP / cell;
-    let probing = gear_probe::probe_path().is_some();
+    // The planner's view of each tile is kept for the probe and for
+    // `gear_rules::BLEND_ENV`'s log.
+    let probing = gear_probe::probe_path().is_some() || gear_rules::blend_one().unwrap_or(false);
     let mut found: Vec<(f64, Tile)> = Vec::new();
     // `STREHL_RESTORE_PLAN_LOG=1` (lane gate-windows): the margin, tiles a
     // few confident cells short of half.
@@ -2203,6 +2205,10 @@ pub(super) fn restore(
     // spectra, in tile order. Nothing unless asked for.
     let probe = gear_probe::probe_path();
     let mut probe_tiles: Vec<serde_json::Value> = Vec::new();
+    // `gear_rules::BLEND_ENV=one`: per tile, green's own and reference signal
+    // in 0.10-0.20 cycles/px and its depth extent, for the log only.
+    let one = gear_rules::blend_one()?;
+    let mut blend_tiles: Vec<(f64, f64, f32)> = Vec::new();
     // Lane gate-windows, round 5: on member 1's plan the near-clip verdicts
     // are member 1's (`refuse_hot_tiles`), not these planes'.
     let member = plan_fixed();
@@ -2298,10 +2304,23 @@ pub(super) fn restore(
                         .collect();
                     gear_probe::tile_json(t, st.probe_meta.get(&(t.x0, t.y0)), &o, &r)
                 });
-                (own, reference, chroma_terms, record)
+                let blend_tile = one.then(|| {
+                    let band = |v: &[f64]| v[10..20].iter().sum::<f64>() / 10.0;
+                    let o = out[1].radial_terms(&own[1]);
+                    let r = refs[1].radial_terms(&reference[1]);
+                    let extent = st
+                        .probe_meta
+                        .get(&(t.x0, t.y0))
+                        .map_or(f32::NAN, |m| m.focus[2] - m.focus[0]);
+                    (band(&o.signal), band(&r.signal), extent)
+                });
+                (own, reference, chroma_terms, record, blend_tile)
             })
             .collect();
-        for (own, reference, chroma_terms, record) in terms {
+        for (own, reference, chroma_terms, record, blend_tile) in terms {
+            if let Some(b) = blend_tile {
+                blend_tiles.push(b);
+            }
             for c in 0..3 {
                 out[c].add_terms(&own[c]);
                 refs[c].add_terms(&reference[c]);
@@ -2425,6 +2444,14 @@ pub(super) fn restore(
             at(&p[2], 0.2)
         );
     }
+    if one && pin.is_none() {
+        let measured = core::blend_transfer(&centres, &spectra[1].0, &spectra[1].1);
+        eprintln!(
+            "optical restore : blend transfer SET TO 1 ({}=one); measured, not used: {}",
+            gear_rules::BLEND_ENV,
+            gear_rules::blend_words(at(&measured, 0.2), at(&measured, 0.3), &blend_tiles)
+        );
+    }
     // Each channel's model: independent, so fitted side by side.
     let fitted_models: Vec<Result<(Vec<f64>, core::ChannelModel)>> = (0..3)
         .into_par_iter()
@@ -2432,7 +2459,7 @@ pub(super) fn restore(
             let (so, sr) = &spectra[c];
             let m = match &pin {
                 Some(p) => p[c].clone(),
-                None => core::blend_transfer(&centres, so, sr),
+                None => gear_rules::blend_for(one, core::blend_transfer(&centres, so, sr)),
             };
             let noise: Vec<f64> = so.noise.iter().map(|n| n / 2.0).collect();
             let model = core::ChannelModel::new_with_gather(
