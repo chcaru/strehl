@@ -122,4 +122,44 @@ camera stayed off throughout.
     held, while the host and desktop say "state unknown" rather than "held". The house is safe (heater on), but the
     picture is not protected, and the desktop's "applied" says nothing of it.
   - Dismiss clears the way and the stand then takes.
-- I reported this to the root at 12:12 and held the rig at rest, waiting for the root's ruling on the rollback.
+- I reported this to the root at 12:12 and held the rig at rest.
+- **The root's ruling (12:12): keep candidate 3 on the Pi and the PC; no rollback.** Item 1 reads: **"refusal gone;
+  gap: a stand over a lost standing hold is accepted and does nothing until the notice is dismissed"**. The hold lane
+  fixes it today, and it is checked again at the start of tonight's session.
+- The full transition log is [rig-night/results/day3-d3log.txt](rig-night/results/day3-d3log.txt): the host's
+  phase, holds and alerts, and every hold-program line, with times. The thermostat's 30 s reads are in
+  [rig-night/results/day3-thermostat.jsonl](rig-night/results/day3-thermostat.jsonl).
+
+### Item 4: not run today
+
+By the root's ruling. A seam can only be judged on a sharp subject, which needs the lens at the beetle's focus, and
+today forbids that. A long stack is also outside the owner's "sure". It moves to tonight, after Part 3: a 40-plane
+stack under PC load.
+
+## Part 4: restored and read back (12:12 to 12:14)
+
+- Desktop C closed (12:12:3x). Connected and the owner's settings sent (`day2.settings`), then read back equal: marks
+  55760 / 56780, step 8, settle 500, approach 128, timeout 120, ladder, subject 22642, error correction on (2), managed
+  power on.
+- **The camera's ISO had been changed by my smoke group** (`fr.run_positions` sets ISO 100). It was put back to
+  **ISO 800, 1/4 s, f/8, four-shot**, read back at 12:13:09.
+- Disconnected; lamp and camera plugs cut and **read off (12:13:15)**.
+- **Thermostat 12:13:16: Heat, 21 C, idle.** That is the reading as found. Over the session, 92 reads at 30 s
+  intervals and after every step; the set-point was 15 only while a hold was applied.
+- **Host holds:** nothing held, nothing unknown, **alerts []**. One record of the last standing hold stays listed as
+  `released` (`ended: by_hand`); a released standing record leaves the list at the next stand.
+- **Byte-equal to the 11:31 backups:** `capture.json`, `capture-lens-memory.json`, `holds.json`, and the Pi's
+  `/etc/strehl-capture/holds.json`. The hold program's folder is equal apart from its own log, which grew with
+  tonight's lines.
+- **Stopped:** dead-man pid 66620 (after the read-back), my thermostat logger and transition logger. Desktops A, B and C
+  were all closed.
+- **Running:** only the owner's receiver (pid 58096, `desktop-5f7425b3e16f974a`). `timing6b.py` belongs to another
+  lane.
+- **Test frames:** the three stacks of this session (`stack-1797104031939-21769`, `stack-1797104111017-21769`,
+  `stack-1797105125169-21769`) were deleted by id. None of this session's ids remain in `D:\StrehlCaptures`.
+  `caps\day3` keeps only A's and B's manifests and journals.
+- **Disk:** C: 316 GB free, D: 56 GB.
+- **Installed:** Pi host `2636d0d309ab` (bridge `fa00af42953c`); desktop `desktop-5f7425b3e16f974a`
+  (`Strehl.exe` `e0b88469beea…`, `strehl-cli.exe` `111123877996…`).
+- **Rollbacks:** Pi `/root/strehl-before-deploy-1797103943` (543d1130); PC `Strehl-backup-20261212-pre-c3`
+  (`desktop-cff2da3d9855bc28`) and the earlier backups.
