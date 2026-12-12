@@ -3987,6 +3987,14 @@ impl Holds {
     /// Releases every standing hold (leaving the Capture step, the end of a
     /// measure), in reverse order, in the background.
     pub fn release_standing(self: &Arc<Self>) -> Result<()> {
+        // Tenth reading (MEASURED in the rule's window cases): asked while
+        // standing holds were still being applied, it released nothing and
+        // the hold being applied stayed on. Refused, so it is never accepted
+        // and silent.
+        ensure!(
+            !self.inner.lock().unwrap().standing_applying,
+            "Holds are being applied; release them when that is done"
+        );
         let work = self.take_release(Ended::ByHand, |a| a.standing);
         if !work.is_empty() {
             self.in_background("capture-hold-release", move |h| {
