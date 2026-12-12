@@ -1,14 +1,17 @@
-//! Lane restore-gear, round 4: default-off switches for the optical
-//! restoration, each separate. Off, each is skipped and a render's bytes are
-//! today's.
+//! Lane restore-gear, round 4: switches for the optical restoration, each
+//! separate. Off, each is skipped and a render's bytes are those of before.
+//! All are off by default except [`STORED_WHEN_SHORT_ENV`], on by default
+//! since the owner's yes of 2026-12-11 ([`STORED_WHEN_SHORT_DEFAULT`]); `off`
+//! gives the eight-tile rule of before.
 //!
-//! * [`STORED_WHEN_SHORT_ENV`] `=on`: a stack with at least one usable
-//!   in-focus tile but fewer than the eight the cutoff fit needs is restored
-//!   with a stored cutoff of the same gear ([`super::cutoffs::nearest`]), when
-//!   one stands in, instead of not at all, with a blend transfer of 1 (round
-//!   5: the candidate; the spectra still come from the usable tiles). A stack
-//!   that measures its own cutoff is today's. With no usable tile nothing is
-//!   restored. Today the eight-tile test came first and the store was read
+//! * [`STORED_WHEN_SHORT_ENV`] (on unless `=off`): a stack with at least one
+//!   usable in-focus tile but fewer than the eight the cutoff fit needs is
+//!   restored with a screened stored cutoff of the same gear within
+//!   [`FOCUS_WINDOW`] ([`super::cutoffs::nearest_screened`]), when one stands
+//!   in, instead of not at all, with a blend transfer of 1 (round 5: the
+//!   candidate; the spectra still come from the usable tiles). A stack that
+//!   measures its own cutoff is as before. With no usable tile nothing is
+//!   restored. Before, the eight-tile test came first and the store was read
 //!   only when a fit failed (lane restore-gear, Part 1).
 //! * [`BLEND_ENV`] `=one`: the blend transfer is 1 at every frequency. The
 //!   measured one is still computed and logged, not used, with the median of
@@ -41,25 +44,30 @@ pub(super) const PAST_CUTOFF_TO: f64 = 0.47;
 /// Check B flags a pooled signal-to-noise over this.
 pub(super) const PAST_CUTOFF_SNR: f64 = 1.0;
 
-fn on_off(name: &str) -> Result<bool> {
+/// [`STORED_WHEN_SHORT_ENV`] unset or empty.
+pub(super) const STORED_WHEN_SHORT_DEFAULT: bool = true;
+
+/// A switch read as `on` or `off`; unset or empty gives `default`.
+fn switch(name: &str, default: bool) -> Result<bool> {
     match std::env::var(name) {
-        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(std::env::VarError::NotPresent) => Ok(default),
         Err(e) => Err(e).context(name.to_string()),
-        Ok(v) => parse_on_off(name, &v),
+        Ok(v) => parse_switch(name, &v, default),
     }
 }
 
-fn parse_on_off(name: &str, v: &str) -> Result<bool> {
+fn parse_switch(name: &str, v: &str, default: bool) -> Result<bool> {
     match v.trim() {
-        "" | "off" => Ok(false),
+        "" => Ok(default),
+        "off" => Ok(false),
         "on" => Ok(true),
         other => anyhow::bail!("{name}={other:?} is not on or off"),
     }
 }
 
-/// [`STORED_WHEN_SHORT_ENV`].
+/// [`STORED_WHEN_SHORT_ENV`], on unless set to `off`.
 pub(super) fn stored_when_short() -> Result<bool> {
-    on_off(STORED_WHEN_SHORT_ENV)
+    switch(STORED_WHEN_SHORT_ENV, STORED_WHEN_SHORT_DEFAULT)
 }
 
 /// What a render does with `used` usable tiles against the `min` the
@@ -264,9 +272,9 @@ pub(super) fn screen(
     }
 }
 
-/// [`CUTOFF_CHECK_ENV`].
+/// [`CUTOFF_CHECK_ENV`], off unless set to `on`.
 pub(super) fn cutoff_check_on() -> Result<bool> {
-    on_off(CUTOFF_CHECK_ENV)
+    switch(CUTOFF_CHECK_ENV, false)
 }
 
 /// [`CUTOFF_CHECK_ENV`]'s result.
@@ -402,10 +410,28 @@ mod tests {
 
     #[test]
     fn the_switches_refuse_typos() {
-        assert!(!parse_on_off("X", "").unwrap());
-        assert!(!parse_on_off("X", "off").unwrap());
-        assert!(parse_on_off("X", " on ").unwrap());
-        assert!(parse_on_off("X", "yes").is_err());
+        for default in [false, true] {
+            assert_eq!(parse_switch("X", "", default).unwrap(), default);
+            assert_eq!(parse_switch("X", " ", default).unwrap(), default);
+            assert!(!parse_switch("X", "off", default).unwrap());
+            assert!(parse_switch("X", " on ", default).unwrap());
+            assert!(parse_switch("X", "yes", default).is_err());
+            assert!(parse_switch("X", "true", default).is_err());
+        }
+    }
+
+    #[test]
+    fn a_short_stack_takes_a_stored_fit_unless_set_off() {
+        // The owner's yes of 2026-12-11: on by default, `off` gives the
+        // eight-tile rule of before, byte for byte.
+        let rule = |v: &str| parse_switch("X", v, STORED_WHEN_SHORT_DEFAULT).unwrap();
+        assert!(rule(""));
+        assert!(rule("on"));
+        assert!(!rule("off"));
+        assert_eq!(short_rule(7, 8, rule("")), ShortRule::UseStored);
+        assert_eq!(short_rule(7, 8, rule("off")), ShortRule::Refuse);
+        assert_eq!(short_rule(0, 8, rule("")), ShortRule::Refuse);
+        assert_eq!(short_rule(8, 8, rule("")), ShortRule::Measure);
     }
 
     #[test]

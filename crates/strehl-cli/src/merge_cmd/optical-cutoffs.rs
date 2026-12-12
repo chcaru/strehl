@@ -93,9 +93,10 @@ pub(super) struct Fit {
     pub build: String,
     pub recorded_unix_ms: u64,
     /// Lane restore-gear round 5: the screen a fit passed when it was
-    /// stored under `STREHL_RESTORE_STORED_WHEN_SHORT`. Absent in every record
-    /// written without it, and then not written at all, so the file is
-    /// today's; an older build reading a record with it ignores the field.
+    /// stored under `STREHL_RESTORE_STORED_WHEN_SHORT` (on by default since
+    /// 2026-12-11). Absent in every record written with it off or by an older
+    /// build, and then not written at all, so the file is as before; an older
+    /// build reading a record with it ignores the field.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub screen: Option<Screen>,
 }

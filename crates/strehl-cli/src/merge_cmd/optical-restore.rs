@@ -2365,8 +2365,9 @@ pub(super) fn restore(
             gear_probe::MIN_TILES_ENV
         );
     }
-    // Lane restore-gear, round 4 (`gear_rules::STORED_WHEN_SHORT_ENV`, off by
-    // default): a short stack may take a stored cutoff instead of nothing.
+    // Lane restore-gear, round 4 (`gear_rules::STORED_WHEN_SHORT_ENV`, on by
+    // default since 2026-12-11): a short stack may take a stored cutoff
+    // instead of nothing.
     let short = match gear_rules::short_rule(used, min_tiles, candidate) {
         gear_rules::ShortRule::Measure => None,
         gear_rules::ShortRule::UseStored => Some(used),
@@ -3080,7 +3081,7 @@ fn choose_cutoffs_short(
     if let Some(n) = short {
         let why = format!(
             "only {n} usable in-focus tiles, fewer than the {MIN_TILES} this stack needs to measure its own \
-             cutoff ({}=on; its own fit, green {joint:.3}, is neither used nor stored)",
+             cutoff ({} is on; its own fit, green {joint:.3}, is neither used nor stored)",
             gear_rules::STORED_WHEN_SHORT_ENV
         );
         // The value an earlier render of this stack used, if recorded.

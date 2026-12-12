@@ -4057,16 +4057,17 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_RESTORE_STORED_WHEN_SHORT": Declared(
         kind="quality",
-        default="off (a stack with fewer than 8 usable tiles is not restored)",
+        default="on (a stack with 1 to 7 usable tiles takes a screened stored cutoff of its gear; off: not restored)",
         verified="code",
         backend="pyramid",
         evidence=(
             "merge_cmd/restore-gear.rs short_rule() and optical-restore.rs choose_cutoffs_short(): `on` "
             "restores a stack with 1 to 7 usable tiles on the nearest stored cutoff of its gear, with a blend "
             "transfer of 1 on that path only; none, or no tile, not restored. A stack with 8 or more usable "
-            "tiles is today's. Off byte-identical (lane restore-gear rounds 4 and 5)."
+            "tiles is as before. `off` byte-identical to the build before the flip (lane restore-gear rounds 4, 5 "
+            "and the flip)."
         ),
-        note="Lane restore-gear round 5: the candidate for short stacks; not a default.",
+        note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
