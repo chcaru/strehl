@@ -2500,7 +2500,8 @@ pub(super) fn restore(
     }
     // Round 5: the short path (`gear_rules::STORED_WHEN_SHORT_ENV`) takes a
     // blend transfer of 1; a stack that measures its own cutoff keeps today's.
-    let one = gear_rules::blend_is_one(one, short.is_some());
+    let asked_one = one;
+    let one = gear_rules::blend_is_one(asked_one, short.is_some());
     // Experiment arm `gear_rules::BLEND_ENV=floor`: the measured transfer held
     // at no less than `gear_rules::BLEND_FLOOR` (not on the short path).
     let floor = !one && gear_rules::blend_mode()? == gear_rules::BlendMode::Floor;
@@ -2513,9 +2514,13 @@ pub(super) fn restore(
     }
     if one && pin.is_none() {
         let measured = core::blend_transfer(&centres, &spectra[1].0, &spectra[1].1);
+        let why = if asked_one {
+            format!("{}=one", gear_rules::BLEND_ENV)
+        } else {
+            "a short stack on a stored cutoff".to_string()
+        };
         eprintln!(
-            "optical restore : blend transfer SET TO 1 ({}=one); measured, not used: {}",
-            gear_rules::BLEND_ENV,
+            "optical restore : blend transfer SET TO 1 ({why}); measured, not used: {}",
             gear_rules::blend_words(at(&measured, 0.2), at(&measured, 0.3), &blend_tiles)
         );
     }
