@@ -1095,6 +1095,25 @@ Only the two 1 s rig captures whose plan today sits exactly at 8 tiles (B5 and B
 would read the stored plan. It would have to run again whenever anything that today's plan reads changes: the gate's
 journal, the alignment, the refinement or the restoration's settings.
 
+### 7. The review's one fix: member 1's upload (VERIFIED)
+
+The review of round 5 (1e8219640, merged) found a rule 51 defect. For a refused frame, `member_plan_submit` built the
+upload with `to_vec` and a resize: about 120 MB copied serially on the thread that feeds the device.
+
+Member 1 now goes up the way `stage` uploads a frame. It is written into its own persistently mapped upload buffer,
+in parallel chunks on the pool (`upload_frames`), the tail zero-padded, then one device copy into the probe's slot. The
+buffer is made on first use (one frame, 122 MB of host-visible memory) and dropped when the frame size changes. The
+fold's thread waits only for that buffer's previous copy, as it does for the frame slots.
+
+Proof, the fixed build against round 5 (`results/round5/upload-fix.txt`):
+- B5 (7 refused frames take this path), case g and the product stack, GPU and CPU fold: masters `ddec7534...`,
+  `433ac528...` and `dbbd6f27...` on both folds, and the logged plans equal to round 5's.
+- The device's member-1 plan equals the CPU's on every frame (104).
+- Off: product `8a3fde3a...` GPU and CPU, B5 `5b975253...`.
+- `cargo clippy -p strehl-gpu --all-targets -D warnings` exit 0; `rustfmt --check` clean.
+
+No switch changed, so `timing.py` is unchanged.
+
 ### Commits of this round
 
 - 75a49f134: the member-1 plan, the device kernel, the check, the removal of the planning pass.

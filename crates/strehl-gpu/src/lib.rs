@@ -648,6 +648,10 @@ pub struct GpuFold {
     next_slot: usize,
     /// One persistently mapped upload buffer per frame slot.
     upload: Vec<UploadSlot>,
+    /// Lane gate-windows: the persistently mapped upload buffer of member 1
+    /// for the member-1 plan ([`GpuFold::member_plan_submit`]), made on
+    /// first use, one frame of the current size.
+    member_upload: Option<UploadSlot>,
     /// Bumped whenever the raw buffer is reallocated, evicting staged frames.
     raw_generation: u64,
     xf: wgpu::Buffer,
@@ -1728,6 +1732,7 @@ impl GpuFold {
             luma_pool: Default::default(),
             next_slot: 0,
             upload: Vec::new(),
+            member_upload: None,
             raw_generation: 0,
             xf,
             red,
@@ -2537,8 +2542,10 @@ impl GpuFold {
             mapped_at_creation: false,
         });
         self.raw_samples = samples;
-        // Frames staged in the old buffer are gone.
+        // Frames staged in the old buffer are gone; so is member 1's upload
+        // buffer, sized for the old frames.
         self.raw_generation += 1;
+        self.member_upload = None;
         self.upload = (0..2)
             .map(|_| UploadSlot {
                 buffer: self.device.create_buffer(&wgpu::BufferDescriptor {
@@ -4027,11 +4034,31 @@ impl GpuFold {
         let base = match member1 {
             Some(m) => {
                 let at = self.raw_base(PROBE_SLOT);
-                // Whole words: an odd count is padded with one zero sample.
-                let mut bytes: Vec<u8> = bytemuck::cast_slice(m).to_vec();
-                bytes.resize(bytes.len().next_multiple_of(4), 0);
-                self.queue
-                    .write_buffer(&self.raw, u64::from(at) * 2, &bytes);
+                // As `stage` uploads a frame: through a persistently mapped
+                // upload buffer filled in parallel chunks, its tail
+                // zero-padded, then one device copy. Nothing of the
+                // frame's size is copied on this thread.
+                let per = (self.raw_samples * 2) as usize;
+                let device = &self.device;
+                let up = self.member_upload.get_or_insert_with(|| UploadSlot {
+                    buffer: device.create_buffer(&wgpu::BufferDescriptor {
+                        label: Some("member-plan-upload"),
+                        size: per as u64,
+                        usage: wgpu::BufferUsages::MAP_WRITE | wgpu::BufferUsages::COPY_SRC,
+                        mapped_at_creation: true,
+                    }),
+                    copy: None,
+                    mapped: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+                });
+                upload_frames(
+                    &self.device,
+                    &self.queue,
+                    up,
+                    per,
+                    &[bytemuck::cast_slice(m)],
+                    &self.raw,
+                    u64::from(at) * 2,
+                )?;
                 at
             }
             None => self.raw_base(frame.slot),
