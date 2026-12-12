@@ -1,0 +1,23 @@
+g-cold-WF | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 56 s | g-cold-WF exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c1-a | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 101 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c1-b | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 70 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c1-off | cache c1 |  | 69 s | exit 0 master 327e359df2cf4df144bc0c4f9e538f0cdab99f0f7452c7ceda4b2f96eea5f7e3
+g-cold-off | cache fresh |  | 61 s | exit 0 master 327e359df2cf4df144bc0c4f9e538f0cdab99f0f7452c7ceda4b2f96eea5f7e3
+g-c1-c | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 54 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-c1-fixoff | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_FIX_CA=off | 60 s | exit 0 master 4cb881ee323a1b97dd183c6053fba33577351b9f5d6d544335afd26c3a780437
+g-cold-fixoff | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_FIX_CA=off | 51 s | exit 0 master 4cb881ee323a1b97dd183c6053fba33577351b9f5d6d544335afd26c3a780437
+g-c1-prepass | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_DEPTH_PASS=prepass | 66 s | exit 0 master 6c26cc4cb114aef8cfebd866489f13a51e76bf237d5a60a4845836b22e655374
+g-cold-prepass | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_DEPTH_PASS=prepass | 77 s | exit 0 master 6c26cc4cb114aef8cfebd866489f13a51e76bf237d5a60a4845836b22e655374
+CMD rm -rf C:/strehl-scratch/impl/review-gate6/caches/c1/member-plans -> 0 
+g-c1-noplan | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 55 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+CMD rm -rf C:/strehl-scratch/impl/review-gate6/caches/c1/ca-refinements -> 0 
+g-c1-noref | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 13 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+CMD find C:/strehl-scratch/impl/review-gate6/caches/c1 -name "*.windows.jsonl" -print -delete -> 0 C:/strehl-scratch/impl/review-gate6/caches/c1/groups/stack-1797014497191-1156-6c6f2864baca03fe.windows.jsonl
+g-c1-nowin | cache c1 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 12 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-verify | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1 | 34 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-cpuwit | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off | 35 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+b7A-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 20 s | b7A-cold exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034
+b7A-c4 | cache c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 21 s | b7A-c4 exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034
+b7B-c4 | cache c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 19 s | b7B-c4 exit 0 master 128a965ca6800f53261580f13fc7b1356e435798e061e522800eea6143840db3
+b7B-cold | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 20 s | b7B-cold exit 0 master 128a965ca6800f53261580f13fc7b1356e435798e061e522800eea6143840db3
+b7A-c4-again | cache c4 | STREHL_PIXEL_SHIFT_OFFSETS=windows-first | 8 s | b7A-c4-again exit 0 master 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034
