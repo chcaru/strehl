@@ -679,3 +679,54 @@ Exit 1.
   - `cargo test --locked -p strehl-capture`: 238 passed, and 238 with `--no-default-features`.
   - `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
   - clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+
+## Ninth reading: the stacked restore and the open race (2026-12-12)
+
+### f26eb505f, read as a critic
+
+- **Can `restore_idle` be skipped when it should run?** The host skips it while a hold of the same name is on.
+  That hold was put on over the same unsettled one, so it is in `over`, and its end runs the restore again.
+  New test `a_skipped_idle_restore_runs_when_the_next_hold_ends` (MEASURED):
+  - with the next hold on, the hold stays unsettled;
+  - when that hold ends, the restore runs and the hold is settled.
+
+  The skip is lost only when the owner dismisses the notice meanwhile, which settles the hold by the owner's
+  choice.
+- **A defect in the reasoning: a hold being put on is not yet held.** The agent's `restore_idle` looked at
+  `held`, and a `hold` still running is not in it. A restore could therefore run beside a `hold` being put on
+  and undo it.
+  - Fixed: a folder-wide apply mutex (`apply.mutex` in the records folder). It is held while a hold is put
+    on, until the hold is in `held`, by `restore_idle`, and by every sweep's undo.
+  - The sweep now also checks for a newer record at the moment it undoes, not only at its listing.
+  - The same mutex closes a second race: a helper listing the folder just before a newer hold's record was
+    written, then undoing the older record while that hold went on.
+  - Test `a_sweep_waits_for_a_hold_being_put_on`: with the mutex removed it fails (MEASURED). The sweep
+    undid the older record around the new hold.
+
+### The open race, tested
+
+The reviewer's open race: the helper is mid-release when B replies, so two sweeps take the same record.
+Each record's lock and the read after the lock let only one of them put it back.
+
+- Test `two_sweeps_at_once_put_a_hold_back_once`: five repeats, one release, the appliance `running`
+  (MEASURED).
+- If B's sweep loses, B answers without `checked`. The host then runs the no-token restore. Its notice may
+  show, but the appliance is already back.
+
+### Two residuals, now in the docs for people who write hold programs
+
+`docs/pi-capture.md`, "Writing a hold program that stays safe".
+
+- **No process alive to run a release** (the PC off or asleep, or the helper killed). The appliance stays
+  quiet until Strehl starts again on that PC, whose desktop sweeps the records newest first, or until the
+  appliance's own timer ends the hold. The host shows the state as unknown.
+- **A fixed-state program sets its fixed state, not what was there before.** Once a `check` reads that as
+  released, Strehl says nothing about the difference.
+
+### Runs (MEASURED, this tree after the merge of 08575bfe9)
+
+- `rule.py --bin <this build> --out <scratch>`: 20 of 20 pass, exit 0. The final states are as in the eighth
+  reading's table: two-pcs-kill ends held and told; every other case ends running.
+- `cargo test --locked -p strehl-capture`: 242 passed, and 242 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1821 passed, 58 ignored.
+- clippy `-D warnings` on capture (both feature sets) and `cargo fmt --check`: exit 0.

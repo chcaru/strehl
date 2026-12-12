@@ -606,6 +606,9 @@ fn handle(
             // done, not failed: retried, it would put that state back again
             // after the earlier hold's own release. Its record keeps no
             // `check`, for every release of it, the watchdog's too.
+            // Ninth reading: no sweep in this folder undoes an older record
+            // of this hold while this one is put on (until it is in `held`).
+            let _apply = super::apply_mutex(&shared.config.records);
             let found_held = !cmd.check.is_empty()
                 && reading(&run_program(&cmd.check, None, Some(""), timeout)) == Reading::Held;
             let mut lease = match Lease::create_applying(
@@ -717,6 +720,10 @@ fn handle(
         // (the next capture applied it meanwhile), nothing is run; "restore"
         // would release that capture's hold.
         "restore_idle" => {
+            // Ninth reading: after any `hold` of it being put on here has
+            // finished (it holds the folder's apply mutex until it is in
+            // `held`), so this cannot run beside it.
+            let _apply = super::apply_mutex(&shared.config.records);
             if shared.held.lock().unwrap().contains_key(name) {
                 return failed(format!("this desktop holds {name} now; nothing was run"));
             }
