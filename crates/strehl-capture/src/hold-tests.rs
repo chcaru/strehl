@@ -4312,10 +4312,12 @@ fn a_standing_hold_changed_by_hand_is_held_again_at_the_start() {
     let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(0.1), 10);
     wait_for("desktop one", || holds.desktop_connected("Fan"));
     holds.stand(&["Fan".into()]).unwrap();
+    // Held as the host sees it (its answer in, the stand done), not only
+    // the fixture's file (under a full run's load the start came first).
     wait_for("held", || {
-        std::fs::read_to_string(&one.st).unwrap() == "held"
+        standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
     });
-    thread::sleep(Duration::from_millis(500));
     // By hand: the appliance back to running.
     std::fs::write(&one.st, "running").unwrap();
     thread::sleep(Duration::from_secs(2));
