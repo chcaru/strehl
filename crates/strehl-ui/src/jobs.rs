@@ -724,11 +724,11 @@ fn run_render(
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);
-        // Lane frame-blur: the library copy of capture verdicts, for a
-        // capture whose checker record the engine cache no longer holds
-        // (only with `STREHL_FOLLOW_SMEAR` on and the file present).
-        if let Some(library) = crate::capture_checks::for_render() {
-            command.env(strehl_cli::follow_smear::LIBRARY_ENV, library);
+        // Lane frame-blur: with `STREHL_FOLLOW_SMEAR` on, the switch (the
+        // render shows a stored verdict only then) and the library copy of
+        // capture verdicts; with it off, nothing.
+        for (key, value) in crate::capture_checks::render_env() {
+            command.env(key, value);
         }
         if let Some(original) = region_only {
             ensure!(

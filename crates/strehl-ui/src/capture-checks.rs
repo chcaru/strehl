@@ -8,14 +8,17 @@
 //! ends, the record that stands for the capture
 //! (`strehl_cli::follow_smear::standing_record`) is copied here, into
 //! `capture-checks.json` beside the catalog, keyed by the capture folder's
-//! name. A render this desktop starts names the file to the engine
-//! (`strehl_cli::follow_smear::LIBRARY_ENV`), which reads it only when the
+//! name. A render this desktop starts is given the switch and names the file
+//! to the engine (`strehl_cli::follow_smear::LIBRARY_ENV`), which reads it
+//! only when the
 //! engine cache holds no standing record (cleared, or the capture copied or
 //! moved), and only while it still describes the capture as it is now. So
 //! the render's line, the Checks summary and this copy follow one rule.
 //!
 //! Only with the switch on (`STREHL_FOLLOW_SMEAR`): with it off, nothing is
-//! read, written or passed on. Never in a capture or run folder.
+//! read, written or passed on, and the render reads no stored verdict (round
+//! 11); stored records stay untouched and are shown again when the switch is
+//! on and they still stand. Never in a capture or run folder.
 use anyhow::{Context, Result};
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
@@ -52,13 +55,26 @@ pub(crate) fn switched_on() -> bool {
     strehl_cli::follow_smear::enabled_or_warn().0
 }
 
-/// The file to name to a render's engine: the store, when the switch is on
-/// and the file exists.
-pub(crate) fn for_render() -> Option<PathBuf> {
-    if !switched_on() {
-        return None;
+/// What a render this desktop starts is given (round 11: off is nothing).
+/// With the switch on: the switch itself, so that the render reads and
+/// shows a stored verdict, and the library file when it exists. With it
+/// off: nothing, and the render reads no stored verdict.
+pub(crate) fn render_env() -> Vec<(&'static str, std::ffi::OsString)> {
+    render_env_with(switched_on(), store().as_deref())
+}
+
+pub(crate) fn render_env_with(
+    on: bool,
+    store: Option<&Path>,
+) -> Vec<(&'static str, std::ffi::OsString)> {
+    if !on {
+        return Vec::new();
     }
-    store().filter(|p| p.is_file())
+    let mut env = vec![(strehl_cli::follow_smear::ENV, "on".into())];
+    if let Some(store) = store.filter(|p| p.is_file()) {
+        env.push((strehl_cli::follow_smear::LIBRARY_ENV, store.into()));
+    }
+    env
 }
 
 fn read(path: &Path) -> Map<String, Value> {

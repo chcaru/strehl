@@ -33,8 +33,12 @@ fn checked_capture(root: &Path, name: &str, flags: &str) -> (PathBuf, PathBuf) {
         .bytes()
         .enumerate()
         .map(|(i, b)| {
+            // A flagged plane has two flagged members.
+            let m: Vec<Value> = (0..4)
+                .map(|k| json!({"flagged": b == b'1' && k < 2}))
+                .collect();
             json!({"plane": i + 1, "group_id": format!("g{}", i + 1), "tier": "base", "members": 4,
-                "verdict": "pass", "smear": {"flagged": b == b'1'}})
+                "verdict": "pass", "smear": {"flagged": b == b'1', "members": m}})
         })
         .collect();
     let cache = root.join("cache");
@@ -57,7 +61,11 @@ fn the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache() {
     let dir = tempfile::tempdir().unwrap();
     let (run, cache) = checked_capture(dir.path(), "stack-1-1", "11110111");
     let store = dir.path().join("library").join(FILE_NAME);
-    let words = strehl_cli::follow_smear::stack_words(8, 7);
+    let words = strehl_cli::follow_smear::stack_words(strehl_cli::follow_smear::Counts {
+        judged: 8,
+        flagged: 7,
+        members: 14,
+    });
     assert!(words.is_some(), "F-on 1's counts speak");
     // The checker ended: its record stands, is shown and kept.
     assert_eq!(settle_with(&cache, &run, Some(&store)), words);
@@ -119,5 +127,24 @@ fn with_the_switch_off_nothing_is_read_written_or_passed_on() {
     assert!(!store.exists());
     std::fs::write(&store, "{}").unwrap();
     set_store(Some(store.clone()));
-    assert_eq!(for_render(), None);
+    assert!(render_env().is_empty());
+}
+
+/// Round 11: a render is given the switch and the library file only with
+/// the switch on; off, nothing (the render then reads no stored verdict).
+#[test]
+fn a_render_is_given_the_switch_and_the_library_only_when_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = dir.path().join(FILE_NAME);
+    assert!(render_env_with(false, Some(&store)).is_empty());
+    std::fs::write(&store, "{}").unwrap();
+    assert!(render_env_with(false, Some(&store)).is_empty());
+    let on = render_env_with(true, Some(&store));
+    assert_eq!(on.len(), 2);
+    assert_eq!(on[0], (strehl_cli::follow_smear::ENV, "on".into()));
+    assert_eq!(on[1].0, strehl_cli::follow_smear::LIBRARY_ENV);
+    assert_eq!(
+        render_env_with(true, None),
+        vec![(strehl_cli::follow_smear::ENV, "on".into())]
+    );
 }

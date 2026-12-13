@@ -7,8 +7,9 @@
 //! detail along one direction (a smear during its own exposure) is flagged.
 //! Per stack, once it has ended: when at least [`MIN_PLANES`] four-shot
 //! planes were judged and at least half of them have a flagged member, or
-//! from [`SHORT_MIN_PLANES`] judged and at least three quarters flagged, one
-//! line ([`stack_words`]). Nothing else: no retake, no frame left out, no
+//! from [`SHORT_MIN_PLANES`] judged and at least one in
+//! [`SHORT_MEMBER_SHARE`] of their members flagged, one line
+//! ([`stack_words`]). Nothing else: no retake, no frame left out, no
 //! change to any render.
 //!
 //! # The measure (the lane's rule 2, `experiments/frontier-impl-2026-12-10/
@@ -49,9 +50,13 @@ pub const ENV: &str = "STREHL_FOLLOW_SMEAR";
 /// From this many judged four-shot planes the stack speaks when half are
 /// flagged.
 pub const MIN_PLANES: usize = 16;
-/// Round 10: from this many, and under [`MIN_PLANES`], it speaks when three
-/// quarters are flagged.
+/// Round 10 and 11: from this many, and under [`MIN_PLANES`], it speaks when
+/// at least one in [`SHORT_MEMBER_SHARE`] of the judged planes' members is
+/// flagged.
 pub const SHORT_MIN_PLANES: usize = 8;
+/// Round 11: the short band's line, one flagged member in this many (7 of
+/// 32 over 8 planes; the stored still stacks reach 4, the shaken 9).
+pub const SHORT_MEMBER_SHARE: usize = 5;
 pub const MAX_SCORE: f64 = 0.94;
 pub const MAX_ANISOTROPY: f64 = 0.96;
 pub const WITNESSES: usize = 16;
@@ -524,17 +529,30 @@ pub fn measure(frames: &[&strehl_raw::Frame]) -> Option<GroupSmear> {
     measure_lattices(&lattices)
 }
 
-/// The stack's line from its judged planes. From [`MIN_PLANES`] judged on,
-/// when at least half have a flagged member; from [`SHORT_MIN_PLANES`] to
-/// one under [`MIN_PLANES`], when at least three quarters do (round 10: a
-/// short stack, such as rig night 4's eight-group F-on 1, 7 of 8 flagged,
-/// could never speak); `None` otherwise.
-pub fn stack_words(judged: usize, flagged: usize) -> Option<String> {
-    let speaks = if judged >= MIN_PLANES {
-        2 * flagged >= judged
+/// What the stack's line is decided on: the judged four-shot planes, those
+/// with a flagged member, and the flagged members over all of them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Counts {
+    pub judged: usize,
+    pub flagged: usize,
+    pub members: usize,
+}
+
+/// The stack's line. From [`MIN_PLANES`] judged on, when at least half of
+/// the planes have a flagged member. From [`SHORT_MIN_PLANES`] to one under
+/// [`MIN_PLANES`], when at least one in [`SHORT_MEMBER_SHARE`] of the judged
+/// planes' members is flagged (round 11, the review's seventh pass: the
+/// plane count left no room over 8 planes, 6 against a line at 6; members
+/// give 9 against 4). `None` otherwise. The words count planes either way.
+pub fn stack_words(c: Counts) -> Option<String> {
+    let speaks = if c.judged >= MIN_PLANES {
+        2 * c.flagged >= c.judged
     } else {
-        judged >= SHORT_MIN_PLANES && 4 * flagged >= 3 * judged
+        c.judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * c.members >= 4 * c.judged
     };
+    let Counts {
+        judged, flagged, ..
+    } = c;
     speaks.then(|| {
         format!(
             "Moved while shooting: {flagged} of {judged} planes have a frame smeared along one direction. Fine detail is likely reduced."
@@ -545,31 +563,33 @@ pub fn stack_words(judged: usize, flagged: usize) -> Option<String> {
 /// The CLI's words when the stack does not speak.
 pub fn silent_words() -> String {
     format!(
-        "nothing to report (fewer than {SHORT_MIN_PLANES} judged four-shot planes; under three quarters with a smeared frame below {MIN_PLANES}; under half from {MIN_PLANES}; a smear alike in every frame is not seen)"
+        "nothing to report (fewer than {SHORT_MIN_PLANES} judged four-shot planes; under one member in {SHORT_MEMBER_SHARE} smeared below {MIN_PLANES} planes; under half the planes from {MIN_PLANES}; a smear alike in every frame is not seen)"
     )
 }
 
 /// The checker's plane lines (the group each plane uses): planes whose
-/// four-shot group carries a `smear` verdict, and those of them with a
-/// flagged member.
-pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> (usize, usize) {
-    let (mut judged, mut flagged) = (0, 0);
+/// four-shot group carries a `smear` verdict, those of them with a flagged
+/// member, and their flagged members.
+pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Counts {
+    let mut c = Counts::default();
     for v in lines {
         if v["members"] != 4 || v["smear"]["flagged"].as_bool().is_none() {
             continue;
         }
-        judged += 1;
+        c.judged += 1;
         if v["smear"]["flagged"] == true {
-            flagged += 1;
+            c.flagged += 1;
         }
+        c.members += v["smear"]["members"]
+            .as_array()
+            .map_or(0, |m| m.iter().filter(|m| m["flagged"] == true).count());
     }
-    (judged, flagged)
+    c
 }
 
 /// The stack's line from the checker's plane lines.
 pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<String> {
-    let (judged, flagged) = stack_counts(lines);
-    stack_words(judged, flagged)
+    stack_words(stack_counts(lines))
 }
 
 /// The key of the verdict's line in the checker's journal.
@@ -592,7 +612,7 @@ fn complete_line(v: &Value) -> bool {
 /// is ([`stands_for_capture`]).
 pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
     let lines: Vec<&Value> = lines.into_iter().collect();
-    let (judged, flagged) = stack_counts(lines.iter().copied());
+    let c = stack_counts(lines.iter().copied());
     let planes: Vec<Value> = lines
         .iter()
         .filter_map(|v| {
@@ -604,11 +624,13 @@ pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
         })
         .collect();
     json!({STACK_KEY: {
-        "judged": judged,
-        "flagged": flagged,
+        "judged": c.judged,
+        "flagged": c.flagged,
+        "flagged_members": c.members,
         "min_planes": MIN_PLANES,
         "short_min_planes": SHORT_MIN_PLANES,
-        "words": stack_words(judged, flagged),
+        "short_member_share": SHORT_MEMBER_SHARE,
+        "words": stack_words(c),
         "planes": planes,
     }})
 }
@@ -794,7 +816,14 @@ pub fn standing_record(
 /// never recomputed; `None` when no record stands (a capture before this
 /// change, checked with the switch off, or changed since its record) or it
 /// did not speak.
+///
+/// Round 11: only with the switch on. With it unset, off or unknown, nothing
+/// is read and nothing said; stored records stay on disk untouched and are
+/// read again when the switch is on and they still stand for the capture.
 pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Option<String> {
+    if !enabled_or_warn().0 {
+        return None;
+    }
     let library = std::env::var_os(LIBRARY_ENV).map(std::path::PathBuf::from);
     standing_record(cache_root, run, library.as_deref())
         .and_then(|r| r["words"].as_str().map(str::to_owned))
