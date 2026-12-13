@@ -1,0 +1,167 @@
+{
+ "B1-d": {
+  "master_sha256": "a78c7ac665585a85549d8ceb634094265af445d65462c7ff9c844293e604edf2",
+  "exit": 0,
+  "four_shot": "32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.223 / 0.144 photosite rms down / across over 32 groups",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoff_source": "cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.480, is neither used no",
+  "detail": "detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.95 -- even the widest target",
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 25 s"
+ },
+ "B1-f": {
+  "master_sha256": "bc498057261fdb995fd7857bb12c6defa4c56e74390a2fd3980603da6f4699da",
+  "exit": 0,
+  "four_shot": "32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.223 / 0.144 photosite rms down / across over 32 groups",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.480, is neither",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 27 s"
+ },
+ "B1-nr": {
+  "master_sha256": "a880f5749f6f6a9c44ba57809180748ac60011a826f38aea2370433b016f5018",
+  "exit": 0,
+  "four_shot": "32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.223 / 0.144 photosite rms down / across over 32 groups",
+  "restoration": "no line",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 33 s"
+ },
+ "B2-d": {
+  "master_sha256": "6a06bb58d7b09e999ee87eb7cfc3e49ded43965fd368928e528864b947a3f39a",
+  "exit": 0,
+  "four_shot": "15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 rebuilt from measured positions (7 from 4 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.297 / 0.188 photosite rms down / across over 15 groups",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoff_source": "cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 1 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used no",
+  "detail": "detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.80 -- even the widest target",
+  "clipped_pct_max": 0.0006,
+  "clipped_pct_mean": 0.0002142857142857143,
+  "wall": "exit 0 wall 43 s"
+ },
+ "B2-f": {
+  "master_sha256": "9bca974da06b281d2b99d04a54b4ba660c02d6665161dbf7cb71bece7195fd6b",
+  "exit": 0,
+  "four_shot": "15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 rebuilt from measured positions (7 from 4 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.297 / 0.188 photosite rms down / across over 15 groups",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: only 1 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0006,
+  "clipped_pct_mean": 0.0002142857142857143,
+  "wall": "exit 0 wall 21 s"
+ },
+ "B2-nr": {
+  "master_sha256": "a78043451b1a6132af8ea1fef3733e0821f7eb7c776643ffc7a4b88ae5680933",
+  "exit": 0,
+  "four_shot": "15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 rebuilt from measured positions (7 from 4 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 witness tiles disagree locally; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.297 / 0.188 photosite rms down / across over 15 groups",
+  "restoration": "no line",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0006,
+  "clipped_pct_mean": 0.0002142857142857143,
+  "wall": "exit 0 wall 28 s"
+ },
+ "B5-d": {
+  "master_sha256": "0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958",
+  "exit": 0,
+  "four_shot": "32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 rebuilt from measured positions (6 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 2 witness tiles disagree locally; 31 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.240 / 0.131 photosite rms down / across over 31 groups",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoff_source": "cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.484, is neither used no",
+  "detail": "detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.91 -- even the widest target",
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 30 s"
+ },
+ "B5-f": {
+  "master_sha256": "ddec7534ee04870931fd72c15903d937a2978c3c2d130351004e797f5a7fd9a1",
+  "exit": 0,
+  "four_shot": "32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 rebuilt from measured positions (6 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 2 witness tiles disagree locally; 31 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.240 / 0.131 photosite rms down / across over 31 groups",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.484, is neither",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 36 s"
+ },
+ "B5-nr": {
+  "master_sha256": "7bda0bb1f01cd31c5be40f7660847e49d9c50d29fa9d3b35b6291e108bed8ec8",
+  "exit": 0,
+  "four_shot": "32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 rebuilt from measured positions (6 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 2 witness tiles disagree locally; 31 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.240 / 0.131 photosite rms down / across over 31 groups",
+  "restoration": "no line",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 22 s"
+ },
+ "B6-d": {
+  "master_sha256": "08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9",
+  "exit": 0,
+  "four_shot": "32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 4 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.235 / 0.155 photosite rms down / across over 32 groups",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoff_source": "cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.508, is neither used no",
+  "detail": "detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.81 -- even the widest target",
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 28 s"
+ },
+ "B6-f": {
+  "master_sha256": "bb75ee66733ec13cfc92f0b810e5b966f9c905b3c14d42134b43c1d09a5991c7",
+  "exit": 0,
+  "four_shot": "32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 4 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.235 / 0.155 photosite rms down / across over 32 groups",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.508, is neither",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 42 s"
+ },
+ "B6-nr": {
+  "master_sha256": "045c6841f11f0caded461dbbdc65631d97e3eed7e6ed74a4a1abd1737dc041e7",
+  "exit": 0,
+  "four_shot": "32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 rebuilt from measured positions (9 from 4 shots), 0 folded as one shot; refused: 5 offsets do not cover the four CFA parities, 4 witness tiles disagree locally; 32 of 32 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.235 / 0.155 photosite rms down / across over 32 groups",
+  "restoration": "no line",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0,
+  "clipped_pct_mean": 0.0,
+  "wall": "exit 0 wall 29 s"
+ },
+ "B7-d": {
+  "master_sha256": "58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf",
+  "exit": 0,
+  "four_shot": "15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 rebuilt from measured positions (3 from 4 shots), 0 folded as one shot; refused: 3 offsets do not cover the four CFA parities; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.242 / 0.173 photosite rms down / across over 15 groups",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "cutoff_source": "cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used no",
+  "detail": "detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.10 -- even the widest target",
+  "clipped_pct_max": 0.0002,
+  "clipped_pct_mean": 0.00016666666666666666,
+  "wall": "exit 0 wall 20 s"
+ },
+ "B7-f": {
+  "master_sha256": "65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034",
+  "exit": 0,
+  "four_shot": "15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 rebuilt from measured positions (3 from 4 shots), 0 folded as one shot; refused: 3 offsets do not cover the four CFA parities; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.242 / 0.173 photosite rms down / across over 15 groups",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0002,
+  "clipped_pct_mean": 0.00016666666666666666,
+  "wall": "exit 0 wall 28 s"
+ },
+ "B7-nr": {
+  "master_sha256": "d707fdb512a50776bef62e5dac7a2c112096d0e8bea724bbd555b644a442bad0",
+  "exit": 0,
+  "four_shot": "15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 rebuilt from measured positions (3 from 4 shots), 0 folded as one shot; refused: 3 offsets do not cover the four CFA parities; 15 of 15 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.242 / 0.173 photosite rms down / across over 15 groups",
+  "restoration": "no line",
+  "cutoff_source": null,
+  "detail": null,
+  "clipped_pct_max": 0.0002,
+  "clipped_pct_mean": 0.00016666666666666666,
+  "wall": "exit 0 wall 31 s"
+ }
+}
