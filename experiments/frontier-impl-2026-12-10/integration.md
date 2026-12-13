@@ -1375,3 +1375,62 @@ the installed candidate. Outside `experiments/` only `docs/agents/milestone-ledg
 
 **Doc checks** on the 79 files the merges brought: no merge markers, and every Markdown file (8) ends with
 exactly one newline.
+
+## Candidate 8 (2026-12-13): the hold rework at b14a5c479 and frame-blur rounds 9 to 13 (payloads held)
+
+These merges were made on `impl/integration`, fast-forwarded to main be54380fd, in this order. None conflicted and nothing was edited:
+- `impl/hold-state` b14a5c479 (8b6ccf967; code head 0eb8f937c, with `impl/review-day2` to 542854f66).
+- `impl/frame-blur` 53b14a481 (ee2341eab).
+- `impl/review-day2` 2ad2b2d7f (c09a646bb).
+- `impl/review-blur` 256f4b936 (257030257).
+- `impl/review-day2` 339515344 (5858b4e8e, records only).
+
+The code against be54380fd:
+- **hold-state:** `strehl-capture` (`hold*.rs`, `worker.rs`, `web/app.js`, the fixture), `strehl-ui`
+  (`capture-holds*`, `run-events*`) and `tools/sony-control/pi-install.py` with `test-pi-install-holds.py`.
+- **frame-blur:** `strehl-cli` (`follow-cmd.rs`, `follow-smear*.rs`) and `strehl-ui` (`capture-checks*`,
+  `capture-follow.rs`, `app.rs`, `jobs.rs`, `main.rs`, `run-record-tests.rs`).
+
+No file is touched by both lanes. `strehl-core` is not touched, so no core suite.
+
+**Test names** (`testnames.py`, against be54380fd and both lanes). Every name is present except six that a lane
+removed on purpose:
+- The hold lane removed `a_hold_whose_check_did_not_answer_is_not_called_held`.
+- Frame-blur reworked three `capture-follow.rs` desktop tests and `the_stack_speaks_only_over_sixteen_planes_and_half_flagged`.
+- `the_switch_parses_and_defaults_to_witness` is only on the hold lane's older base; candidate 4's flip replaced it.
+
+**Checks** (MEASURED at 257030257, the code of 5858b4e8e). Load: the hold reviewer's suites and the picture
+lanes' builds ran alongside; the CPU read 94 % at one point.
+
+| Check | Result |
+| --- | --- |
+| host, `--no-default-features` | **264** |
+| host, default | three full runs: 263 (`a_stalled_holder_is_told_truly` failed), 263 (`a_hold_whose_check_did_not_answer_is_held_again`, 10.3 s), 262 (that one and `the_desktop_releases_a_hold_its_host_no_longer_asks_for`, CPU 94 %). Each passed alone every time: 5 of 5, 5 of 5, 3 of 3 and 3 of 3 |
+| desktop (GPU lock) | **1835**: candidate 7's 1829, plus 3 from the hold lane, plus frame-blur's 6 new, minus the 3 it replaced |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib **657** passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `hold-state/rule.py` | **62 of 62**, exit 0. `two-pcs-kill` (both) ends held and told |
+| `tools/sony-control/test-pi-install-holds.py` | 5 tests OK |
+| `scripts/check-defaults.py` | exit 1 as on main. Main's own tree, run the same way, has 30 undeclared switches; this one has 31. The new one is `STREHL_CAPTURE_CHECKS` (frame-blur round 10, `follow-smear.rs` `LIBRARY_ENV`) |
+
+**Smoke masters** (release `strehl` built at 5858b4e8e, `0.1.0-alpha.6 (5858b4e8e644)`, sha256 `a9acfd4e...`;
+`render-gear8.py`; a fresh private cache; GPU fold; the GPU lock; 37 and 41 GB of free memory at the start):
+- `STREHL_FOLLOW_SMEAR` unset, default: `dbbd6f27`.
+- With `STREHL_PIXEL_SHIFT_OFFSETS=witness`: `8a3fde3a`.
+
+Both equal candidate 7's. Neither render log has a "moved" line.
+
+**Checker replays** (`replay.py`, isolated caches, the GPU lock, the capture listings unchanged):
+- **C7** (`night4\stack-1797160264562-33580`, still, 8 planes), switch on: silent. The line was "nothing to
+  report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the
+  planes from 16; a smear alike in every frame is not seen)".
+- **F-on 2** (`night4\stack-1797164725806-33580`, furnace on, 24 planes), switch on: "Moved while shooting: 20
+  of 24 planes have a frame smeared along one direction. Fine detail is likely reduced." That is the lane's
+  "20 of 24".
+- **F-on 2, switch unset**, by this engine and by candidate 7's:
+  - no "moved" line and no `smear` field;
+  - the plane journals (24 lines) are equal once the timing fields are masked;
+  - the other 26 cache files are identical in name, size and SHA-256.
+
+The Pi and desktop payloads are not built yet, as the root asked.
