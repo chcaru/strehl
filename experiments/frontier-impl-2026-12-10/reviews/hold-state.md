@@ -505,3 +505,68 @@ helper's undo. The same mutex closes it, by reading the code.
 ### 4. Verdict
 
 **Yes: fit to merge and to go to the rig.** No change by me this time.
+
+## Tenth reading: a stand over a lost standing hold (4599ecd6e)
+
+The fix is merged here as c77acede6. The process script is [hold-state/window.py](hold-state/window.py).
+Everything below is MEASURED as processes on the demo host, with the honour-tokens appliance starting
+`running`, unless marked otherwise.
+
+### 1. The rig's sequence: fixed
+
+1. Desktop B stands Heating, and the appliance reads `held`.
+2. B is killed. Its watchdog puts the appliance back to `running`. 20 s later the host shows `unknown`.
+3. Desktop C sends `hold_stand`. C's `hold` runs and finds `running`, the appliance reads `held`, and
+   the host shows it held by C. The notice for B's lost hold stays: "the desktop that applied it was
+   lost …".
+4. Release-standing puts it back to `running`, and the notice clears.
+
+### 2. The same desktop comes back, with the same id (ARGUED)
+
+The id stays the same only for a process that hung and resumed, so it still holds its own record.
+
+- That desktop answers the new hold with the agent's refusal: "still held on this desktop from
+  before; its release has not succeeded yet". The hold fails by its `on_fail`.
+- It keeps refusing while the host lists the old hold `unknown` for it, because `unknown` counts as
+  wanted.
+- What clears it is Dismiss on the notice. Then the desktop lets go within about 10 s, and a capture
+  can start. There is no 90-minute wait.
+- The refusal's words point the owner at Retry, which answers "no failed release". They should say
+  Dismiss.
+
+### 3. The same shape: a record standing in for the appliance (MEASURED, defect)
+
+`lost` is set only after the host has heard nothing for 15 s (`desktop_fresh`). Until then, `stand`,
+`adopt` and `admit_start` still take a dead desktop's standing hold as held.
+
+| Case | What happened |
+| --- | --- |
+| **window:** C sends `hold_stand` 3 s after B is killed | Accepted. Nothing ran: the log has one `hold`, B's. The appliance read `running` and the host `unknown`, with no notice until release-standing. This is the rig's defect again, inside the first 15 s. |
+| **capture:** a capture is started 3 s after B is killed | It **adopted** B's dead hold (`hold_applied adopted: true, outcome: held`). Planes 1 to 46 were shot with the heater running and **unmarked**. `hold_marked desktop_lost` came only from plane 47. The run's summary says `held: false`, but the per-plane record claims planes 1 to 46 were held. |
+
+Suggested fix, for the author:
+
+- Before `stand` or `begin` treats another desktop's standing hold as on, ask that desktop
+  (`desktop_call`, with a short time limit) whether it still holds it. If there is no answer, or it
+  answers no, supersede the hold as lost.
+- A desktop closing in an orderly way could also tell the host it is leaving.
+
+### 4. Do the new rule cases fail first? (MEASURED)
+
+On 892e2a1fc, `stand-over-lost` and `capture-over-lost`, each with and without `check`, fail 4 of 4.
+The reason is the stated one: the hold is never put on through the new desktop.
+
+On the fix, the whole rule: 24 of 24 pass (MEASURED). `two-pcs-kill` ends held and the owner is told,
+which is the accepted case.
+
+The rule does not contain the window case. Every one of its scenarios waits past the 15 s before
+acting.
+
+When I finished, two processes from the author's own rule run were running
+(`C:\strehl-scratch\impl\hold-state\...`). They are not mine, and I left them alone.
+
+### 5. Verdict
+
+**No: not fit to go back to the rig tonight as it stands.** It fixes the measured sequence, but the
+same "accepted, nothing ran" defect remains in the first 15 s after a desktop is lost. A capture
+started in that window adopts a hold that is no longer on and shoots unmarked.
