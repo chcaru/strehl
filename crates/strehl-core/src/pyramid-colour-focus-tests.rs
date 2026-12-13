@@ -249,3 +249,115 @@ fn moved_colour_denominators_absorb() {
         }
     }
 }
+
+/// A planted depth edge: a neutral texture whose left half is in focus at
+/// frame 3 and right half at frame 9, red focused two frames later than
+/// green and blue. Folded with red moved by its offset (the push with the
+/// end rule), red's difference from green at the edge and inside each half
+/// is smaller than with today's shared weights; moved by twice the offset
+/// (a wrong plane) it is larger than moved right. Returns nothing: asserts.
+#[test]
+fn a_planted_depth_edge_gains_no_fringe_when_red_is_moved() {
+    let (w, h, n) = (96usize, 48usize, 14usize);
+    let texture = noise(77, w * h, 400.0);
+    let blur = |radius: usize| -> Vec<f32> {
+        // Separable box blur of the texture, edge clamped.
+        let r = radius as isize;
+        let pass = |src: &[f32], horizontal: bool| -> Vec<f32> {
+            (0..w * h)
+                .map(|i| {
+                    let (x, y) = ((i % w) as isize, (i / w) as isize);
+                    let mut s = 0.0;
+                    for t in -r..=r {
+                        let (xx, yy) = if horizontal {
+                            ((x + t).clamp(0, w as isize - 1), y)
+                        } else {
+                            (x, (y + t).clamp(0, h as isize - 1))
+                        };
+                        s += src[yy as usize * w + xx as usize];
+                    }
+                    s / (2 * r + 1) as f32
+                })
+                .collect()
+        };
+        pass(&pass(&texture, true), false)
+    };
+    let blurs: Vec<Vec<f32>> = (0..16).map(blur).collect();
+    let focus = |x: usize| if x < w / 2 { 3isize } else { 9 };
+    let frames: Vec<Vec<Vec<f32>>> = (0..n as isize)
+        .map(|j| {
+            (0..12)
+                .map(|p| {
+                    let lag = if RED.contains(&p) { 2 } else { 0 };
+                    (0..w * h)
+                        .map(|i| {
+                            let d = (j - lag - focus(i % w)).unsigned_abs().min(15);
+                            1000.0 + blurs[d][i]
+                        })
+                        .collect()
+                })
+                .collect()
+        })
+        .collect();
+    // The push of `colour-focus.rs`: green i lands at i + d min(i / ceil(d), 1),
+    // clamped to the last frame, split linearly (integer d here: no split).
+    let push = |d: usize| -> Vec<Vec<(usize, f32)>> {
+        let mut out = vec![Vec::new(); n];
+        for i in 0..n {
+            let p = (i + d * i.min(d) / d).min(n - 1);
+            out[p].push((i, 1.0f32));
+        }
+        out
+    };
+    let fringe = |merge: BandMerge, terms: Option<Vec<Vec<(usize, f32)>>>| -> [f32; 2] {
+        let mut merge = merge;
+        if terms.is_some() {
+            merge.set_colour_ring(ring_for(&merge, n));
+        }
+        let terms = terms.unwrap_or_default();
+        fold(&mut merge, &frames, &|j| ColourMix {
+            write: j,
+            terms: vec![terms[j].clone()],
+        });
+        let out = merge.finish(&mut Workspace::new(merge.sizes()));
+        // |R - G| at the edge's columns, and away from it (rows 8..h-8).
+        let (r, g) = (&out[RED[0]], &out[GREEN[0]]);
+        let mean = |cols: &mut dyn Iterator<Item = usize>| -> f32 {
+            let cols: Vec<usize> = cols.collect();
+            let mut s = 0.0;
+            let mut k = 0;
+            for y in 8..h - 8 {
+                for &x in &cols {
+                    s += (r[y * w + x] - g[y * w + x]).abs();
+                    k += 1;
+                }
+            }
+            s / k as f32
+        };
+        [
+            mean(&mut (w / 2 - 4..w / 2 + 4)),
+            mean(&mut (8..w / 2 - 8).chain(w / 2 + 8..w - 8)),
+        ]
+    };
+    let cfg = MergeConfig::default();
+    let today = fringe(BandMerge::new(w, h, 12, cfg), None);
+    let moved = fringe(
+        BandMerge::new(w, h, 12, cfg).with_colour_planes(&[RED]),
+        Some(push(2)),
+    );
+    let wrong = fringe(
+        BandMerge::new(w, h, 12, cfg).with_colour_planes(&[RED]),
+        Some(push(4)),
+    );
+    assert!(
+        moved[0] < today[0] && moved[1] < today[1],
+        "moved {moved:?} against today {today:?}"
+    );
+    assert!(
+        wrong[0] > moved[0] && wrong[1] > moved[1],
+        "wrong plane {wrong:?} against moved {moved:?}"
+    );
+    eprintln!(
+        "planted depth edge |R - G| at the edge, inside: today {today:?}, moved {moved:?}, wrong plane {wrong:?}"
+    );
+}
