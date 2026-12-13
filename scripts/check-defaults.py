@@ -4105,6 +4105,20 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear round 7 experiment: the joint fit without a channel whose roll-off it cannot see.",
     ),
+    "STREHL_RESTORE_TARGET": Declared(
+        kind="experiment",
+        default="gaussian (today's Gaussian target; the Detail budget chooses its sigma)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-gear.rs target_family() and optical-restore.rs restore(): `aperture` makes the "
+            "Detail budget choose g of the aperture family MTF_diff(f / fc)^g (core choose_aperture, g 1.00 down "
+            "to 0.50 in 0.01 steps) in place of a Gaussian sigma; Natural and a given sigma keep the Gaussian. "
+            "Unset or `gaussian` goes through gain_at_target with Target::Gaussian, today's arithmetic "
+            "(restoration.md R3; lane restore-gear)."
+        ),
+        note="Lane restore-gear, R3: the aperture-family target, an experiment until the owner chooses on crops.",
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",

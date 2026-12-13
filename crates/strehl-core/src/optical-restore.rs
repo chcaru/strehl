@@ -753,9 +753,39 @@ pub fn design_response(sigma_t: f64, f: f64, h: f64, wiener: f64) -> f64 {
     (target(sigma_t, f) * wiener).max(h)
 }
 
+/// A restoration target (lane restore-gear, restoration.md R3).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Target {
+    /// The Gaussian of this many px ([`target`]): today's.
+    Gaussian(f64),
+    /// The aperture's own family, `MTF_diff(f / fc)^g` with `fc` the
+    /// channel's cutoff: `g = 1` is what a perfect lens of this aperture
+    /// gives with the photosite and the blend undone; a smaller `g` is
+    /// sharper. Zero at and past the cutoff for every `g`, so it asks for
+    /// the same thing at every magnification, where a fixed Gaussian asks a
+    /// close-focus stack for several times what the lens can pass.
+    Aperture(f64),
+}
+
+impl Target {
+    /// The target at radius `f` for channel `m`.
+    pub fn at(self, m: &ChannelModel, f: f64) -> f64 {
+        match self {
+            Target::Gaussian(sigma_t) => target(sigma_t, f),
+            Target::Aperture(g) => mtf_diffraction(f / m.cutoff).powf(g),
+        }
+    }
+}
+
 /// The filter's gain at `(fx, fy)`: [`design_response`] over the system's,
 /// capped at `max_gain`, tapered to zero at the cutoff.
 pub fn gain_at(m: &ChannelModel, fx: f64, fy: f64, sigma_t: f64, max_gain: f64) -> f64 {
+    gain_at_target(m, fx, fy, Target::Gaussian(sigma_t), max_gain)
+}
+
+/// [`gain_at`] toward any [`Target`]: the target held back by the Wiener
+/// factor, never below the system, over the system, capped, tapered.
+pub fn gain_at_target(m: &ChannelModel, fx: f64, fy: f64, t: Target, max_gain: f64) -> f64 {
     let f = (fx * fx + fy * fy).sqrt();
     if f == 0.0 {
         return 1.0;
@@ -772,13 +802,18 @@ pub fn gain_at(m: &ChannelModel, fx: f64, fy: f64, sigma_t: f64, max_gain: f64) 
         let u = (f - TAPER_FROM * m.cutoff) / ((1.0 - TAPER_FROM) * m.cutoff);
         0.5 * (1.0 + (std::f64::consts::PI * u).cos())
     };
-    (design_response(sigma_t, f, h, s / (s + n)) / h).min(max_gain) * taper
+    ((t.at(m, f) * (s / (s + n))).max(h) / h).min(max_gain) * taper
 }
 
 /// The filter sampled on an `n x n` frequency grid (`fftfreq` order).
 pub fn gain_grid(m: &ChannelModel, n: usize, sigma_t: f64, max_gain: f64) -> Vec<f64> {
+    gain_grid_target(m, n, Target::Gaussian(sigma_t), max_gain)
+}
+
+/// [`gain_grid`] toward any [`Target`].
+pub fn gain_grid_target(m: &ChannelModel, n: usize, t: Target, max_gain: f64) -> Vec<f64> {
     (0..n * n)
-        .map(|i| gain_at(m, freq(i % n, n), freq(i / n, n), sigma_t, max_gain))
+        .map(|i| gain_at_target(m, freq(i % n, n), freq(i / n, n), t, max_gain))
         .collect()
 }
 
@@ -853,6 +888,64 @@ pub struct Strength {
     /// Whether that rise is inside the budget. When even the widest
     /// candidate's is not, the widest is taken.
     pub within: bool,
+}
+
+/// The aperture family's candidates (restoration.md R3): from `g`
+/// [`G_SOFTEST`] (a perfect lens of the aperture) down to [`G_SHARPEST`] in
+/// steps of [`G_STEP`].
+pub const G_SOFTEST: f64 = 1.00;
+pub const G_SHARPEST: f64 = 0.50;
+pub const G_STEP: f64 = 0.01;
+
+/// The aperture family's candidates, softest first: exactly [`G_SOFTEST`]
+/// first.
+pub fn aperture_candidates() -> Vec<f64> {
+    let count = ((G_SOFTEST - G_SHARPEST) / G_STEP).round() as usize;
+    (0..=count).map(|k| G_SOFTEST - k as f64 * G_STEP).collect()
+}
+
+/// The aperture family's choice under a budget.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ApertureStrength {
+    /// The exponent chosen.
+    pub g: f64,
+    /// Its designed noise rise in [`NOISE_BAND`].
+    pub rise: f64,
+    /// Whether that rise is inside the budget; when even the softest
+    /// candidate's is not, the softest is taken.
+    pub within: bool,
+}
+
+/// [`choose_sigma`] over the aperture family: the sharpest `g` whose
+/// designed noise rise in [`NOISE_BAND`] is at most `budget`; the softest
+/// when none is.
+pub fn choose_aperture(m: &ChannelModel, n: usize, budget: f64, max_gain: f64) -> ApertureStrength {
+    let rises: Vec<(f64, f64)> = aperture_candidates()
+        .into_par_iter()
+        .map(|g| {
+            (
+                g,
+                noise_rise(
+                    m,
+                    &gain_grid_target(m, n, Target::Aperture(g), max_gain),
+                    n,
+                    NOISE_BAND,
+                ),
+            )
+        })
+        .collect();
+    match rises.iter().rev().find(|(_, rise)| *rise <= budget) {
+        Some(&(g, rise)) => ApertureStrength {
+            g,
+            rise,
+            within: true,
+        },
+        None => ApertureStrength {
+            g: rises[0].0,
+            rise: rises[0].1,
+            within: false,
+        },
+    }
 }
 
 /// The candidate targets, widest first: exactly [`SIGMA_WIDEST`] first.
@@ -1685,5 +1778,64 @@ mod tests {
                 assert!((m[i] - shrink(*f)).abs() < 1e-3, "{f}: {}", m[i]);
             }
         }
+    }
+
+    /// Lane restore-gear (restoration.md R3): the aperture family's target
+    /// is the diffraction curve raised to `g`, zero from the cutoff; the
+    /// Gaussian target through the new entry points is today's, bit for bit.
+    #[test]
+    fn the_aperture_target_is_the_diffraction_curve_to_a_power() {
+        let m = model(1e-6);
+        for f in [0.05, 0.2, 0.35, 0.55] {
+            let t = Target::Aperture(1.0).at(&m, f);
+            assert!((t - mtf_diffraction(f / m.cutoff)).abs() < 1e-15, "{f}");
+            let sharper = Target::Aperture(0.8).at(&m, f);
+            assert!(sharper >= t, "{f}: g < 1 asks for more");
+            assert_eq!(Target::Gaussian(0.7).at(&m, f), target(0.7, f));
+            assert_eq!(
+                gain_at_target(&m, f, 0.1, Target::Gaussian(0.62), 8.0),
+                gain_at(&m, f, 0.1, 0.62, 8.0)
+            );
+        }
+        assert_eq!(Target::Aperture(0.9).at(&m, m.cutoff), 0.0);
+        assert_eq!(
+            gain_at_target(&m, 0.65, 0.0, Target::Aperture(0.9), 8.0),
+            0.0
+        );
+        assert_eq!(
+            gain_grid_target(&m, 32, Target::Gaussian(0.5), 8.0),
+            gain_grid(&m, 32, 0.5, 8.0)
+        );
+    }
+
+    /// The budget over the aperture family: candidates softest first, the
+    /// rise grows as `g` falls, the sharpest inside the budget is taken and
+    /// the softest when none fits.
+    #[test]
+    fn the_budget_picks_the_sharpest_aperture_target_inside_it() {
+        let mut m = model(1e-6);
+        m.cutoff = 0.40;
+        let g = aperture_candidates();
+        assert_eq!(g[0], G_SOFTEST);
+        assert!((g[g.len() - 1] - G_SHARPEST).abs() < 1e-12);
+        let rises: Vec<f64> = g
+            .iter()
+            .map(|&x| {
+                noise_rise(
+                    &m,
+                    &gain_grid_target(&m, 128, Target::Aperture(x), 8.0),
+                    128,
+                    NOISE_BAND,
+                )
+            })
+            .collect();
+        assert!(rises.windows(2).all(|w| w[1] >= w[0] - 1e-12), "{rises:?}");
+        let budget = 0.5 * (rises[0] + rises[rises.len() - 1]);
+        let s = choose_aperture(&m, 128, budget, 8.0);
+        assert!(s.within && s.rise <= budget);
+        let k = g.iter().position(|&c| c == s.g).unwrap();
+        assert!(k + 1 == rises.len() || rises[k + 1] > budget);
+        let none = choose_aperture(&m, 128, 1e-3, 8.0);
+        assert!(!none.within && none.g == G_SOFTEST);
     }
 }

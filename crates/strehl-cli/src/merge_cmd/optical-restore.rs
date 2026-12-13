@@ -2641,19 +2641,40 @@ pub(super) fn restore(
     // the Detail budget. Green, because the write's chroma smoothing hands
     // red and blue green's finest bands, so green's is the noise the
     // picture's fine grain carries.
+    // Lane restore-gear, R3 (`gear_rules::TARGET_ENV`, default off): under
+    // a budget the aperture family's `g` is chosen instead of a Gaussian.
+    let family = gear_rules::target_family()?;
     let (sigma, strength) = match (given_sigma, detail) {
         (Some(s), _) => (s, None),
         (None, Detail::Natural) => (SIGMA_T, None),
+        (None, Detail::Budget { .. }) if family == gear_rules::TargetFamily::Aperture => {
+            (SIGMA_T, None)
+        }
         (None, Detail::Budget { budget, .. }) => {
             let s = core::choose_sigma(&fitted_models[1].1, 128, budget, MAX_GAIN);
             (s.sigma, Some(s))
         }
     };
+    let aperture = match (given_sigma, detail) {
+        (None, Detail::Budget { budget, .. }) if family == gear_rules::TargetFamily::Aperture => {
+            Some(core::choose_aperture(
+                &fitted_models[1].1,
+                128,
+                budget,
+                MAX_GAIN,
+            ))
+        }
+        _ => None,
+    };
+    let target = match aperture {
+        Some(a) => core::Target::Aperture(a.g),
+        None => core::Target::Gaussian(sigma),
+    };
     // Each channel's gain grid and kernel, side by side.
     let designs: Vec<(Vec<f64>, core::ChannelModel, core::Kernel)> = fitted_models
         .into_par_iter()
         .map(|(m, model)| {
-            let g = core::gain_grid(&model, 128, sigma, MAX_GAIN);
+            let g = core::gain_grid_target(&model, 128, target, MAX_GAIN);
             // Judged where the filter does its work: below the taper.
             let k = core::kernel(&g, 128, MAX_RADIUS, TOLERANCE, (0.25, 0.40));
             (m, model, k)
@@ -2663,7 +2684,7 @@ pub(super) fn restore(
     // rise in the budget band, and the signal's amplitude gain by band.
     let mut strength_lines = Vec::new();
     for (c, (_, model, k)) in designs.iter().enumerate() {
-        let designed = core::gain_grid(model, 128, sigma, MAX_GAIN);
+        let designed = core::gain_grid_target(model, 128, target, MAX_GAIN);
         let delivered = core::kernel_response(k, 128);
         strength_lines.push(format!(
             "{}: noise power in {:.2}-{:.2} cycles/px x{:.2} designed, x{:.2} delivered; signal \
@@ -2689,7 +2710,7 @@ pub(super) fn restore(
             blend_used.push(m.clone());
         }
         let mtf = |f: f64| core::system_mtf(&model, f, 0.0);
-        let gain = |f: f64| core::gain_at(&model, f, 0.0, sigma, MAX_GAIN);
+        let gain = |f: f64| core::gain_at_target(&model, f, 0.0, target, MAX_GAIN);
         lines.push(format!(
             "{}: cutoff {fc:.3} cycles/px (fitted {fitted:.3}, cube-root {}, fit rms {fit_rms:.4}); blend transfer at \
              0.2/0.3/0.4 {:.2}/{:.2}/{:.2}; system -> restored (target) MTF at 0.2/0.3/0.4 {}; \
@@ -2706,7 +2727,7 @@ pub(super) fn restore(
                     "{:.2}->{:.2} ({:.2})",
                     mtf(f),
                     gain(f) * mtf(f),
-                    core::target(sigma, f)
+                    target.at(&model, f)
                 ))
                 .collect::<Vec<_>>()
                 .join(" "),
@@ -2730,7 +2751,7 @@ pub(super) fn restore(
     }
     if let (Some(path), Some(v)) = (&probe, probe_json.as_mut()) {
         v["result"] = serde_json::json!({
-            "cutoffs": cutoffs, "event": event, "sigma": sigma,
+            "cutoffs": cutoffs, "event": event, "sigma": sigma, "aperture_g": aperture.map(|a| a.g),
             "rise": strength.map(|s| s.rise), "within": strength.map(|s| s.within),
             "joint": [joint, joint_rms], "per_channel_fit": [fits[0].0, fits[1].0, fits[2].0],
             "blend": blend_used, "pinned_blend": pin.is_some(), "lines": lines,
@@ -2943,8 +2964,8 @@ pub(super) fn restore(
                 .iter()
                 .enumerate()
                 .map(|(i, &f)| {
-                    let gc = core::gain_at(&models[c], f, 0.0, sigma, MAX_GAIN);
-                    let gg = core::gain_at(&models[1], f, 0.0, sigma, MAX_GAIN);
+                    let gc = core::gain_at_target(&models[c], f, 0.0, target, MAX_GAIN);
+                    let gg = core::gain_at_target(&models[1], f, 0.0, target, MAX_GAIN);
                     let (sc, sg) = (spectra[c].0.signal[i], spectra[1].0.signal[i]);
                     let (nc, ng) = (spectra[c].0.noise[i], spectra[1].0.noise[i]);
                     // The channels' shared signal, from the difference's.
@@ -3028,16 +3049,45 @@ pub(super) fn restore(
                 " -- even the widest target exceeds the budget, so it is used"
             }
         ),
-        (None, Detail::Budget { .. }, None) => unreachable!("a budget always chooses"),
+        (None, Detail::Budget { name, budget }, None) => {
+            let a = aperture.expect("a budget always chooses");
+            format!(
+                "{} (budget: restored noise power in {:.2}-{:.2} cycles/px at most {budget:.2} x the \
+                 unrestored, green, on the half-stacks' noise): EXPERIMENT {}=aperture, target \
+                 MTF_diff(f / fc)^g with g {:.2} chosen of {:.2}-{:.2} in {:.2} steps, designed rise \
+                 x{:.2}{}",
+                name.to_uppercase(),
+                core::NOISE_BAND.0,
+                core::NOISE_BAND.1,
+                gear_rules::TARGET_ENV,
+                a.g,
+                core::G_SOFTEST,
+                core::G_SHARPEST,
+                core::G_STEP,
+                a.rise,
+                if a.within {
+                    ""
+                } else {
+                    " -- even the softest target exceeds the budget, so it is used"
+                }
+            )
+        }
     };
     eprintln!(
-        "optical restore : ON ({}) -- target Gaussian sigma {sigma:.2} px, Wiener against the \
+        "optical restore : ON ({}) -- target {}, Wiener against the \
          measured noise, never below the system's response, gain cap {MAX_GAIN}, square-root \
          domain{}",
         if defaulted() {
             "default for pixel-shift stacks".to_string()
         } else {
             format!("{ENV}=on")
+        },
+        match target {
+            core::Target::Gaussian(s) => format!("Gaussian sigma {s:.2} px"),
+            core::Target::Aperture(g) => format!(
+                "the aperture's own MTF_diff(f / fc)^g, g {g:.2} ({}=aperture, an experiment)",
+                gear_rules::TARGET_ENV
+            ),
         },
         if gather.is_some() {
             format!(

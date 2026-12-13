@@ -259,6 +259,37 @@ pub(super) fn joint_use(mode: JointChannels, zeros: [Option<f64>; 3]) -> [bool; 
     }
 }
 
+/// Lane restore-gear, R3 (default off): the restoration's target family.
+/// `gaussian` (unset) is today's; `aperture` is restoration.md R3's
+/// `MTF_diff(f / fc)^g` with the Detail budget choosing `g`
+/// ([`strehl_core::optical_restore::choose_aperture`]). Natural and a given
+/// sigma keep the Gaussian.
+pub(super) const TARGET_ENV: &str = "STREHL_RESTORE_TARGET";
+
+/// [`TARGET_ENV`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) enum TargetFamily {
+    Gaussian,
+    Aperture,
+}
+
+pub(super) fn parse_target_family(v: &str) -> Result<TargetFamily> {
+    match v.trim() {
+        "" | "gaussian" => Ok(TargetFamily::Gaussian),
+        "aperture" => Ok(TargetFamily::Aperture),
+        other => anyhow::bail!("{TARGET_ENV}={other:?} is not gaussian or aperture"),
+    }
+}
+
+/// [`TARGET_ENV`], `gaussian` when unset.
+pub(super) fn target_family() -> Result<TargetFamily> {
+    match std::env::var(TARGET_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(TargetFamily::Gaussian),
+        Err(e) => Err(e).context(TARGET_ENV),
+        Ok(v) => parse_target_family(&v),
+    }
+}
+
 /// Whether `v` sits within two grid steps of the fit grid's floor or ceiling.
 pub(super) fn at_grid_end(v: f64) -> bool {
     let (floor, ceiling, step) = GRID;
@@ -649,5 +680,19 @@ mod tests {
             joint_use(JointChannels::Visible, [Some(0.493), None, Some(0.452)]),
             [false, true, true]
         );
+    }
+
+    #[test]
+    fn the_target_is_the_gaussian_unless_asked() {
+        assert_eq!(parse_target_family("").unwrap(), TargetFamily::Gaussian);
+        assert_eq!(
+            parse_target_family(" gaussian ").unwrap(),
+            TargetFamily::Gaussian
+        );
+        assert_eq!(
+            parse_target_family("aperture").unwrap(),
+            TargetFamily::Aperture
+        );
+        assert!(parse_target_family("g").is_err());
     }
 }
