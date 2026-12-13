@@ -4418,7 +4418,9 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
                 assert!(begun.refused.is_none(), "{what}");
                 // Fifteenth reading: the check's limit (2 s) is waited once,
                 // not four times (confirm, release, before and after hold).
-                assert!(took < Duration::from_secs(5), "{what}");
+                // Review of hold-state (91f58e80c): twice, the check after
+                // the hold kept (it says whether the hold took).
+                assert!(took < Duration::from_secs(8), "{what}");
                 assert_eq!(
                     begun.settle,
                     Duration::from_secs(2),
@@ -4827,4 +4829,44 @@ fn a_refused_start_leaves_standing_holds_as_they_were() {
     assert!(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held"));
     holds.inner.lock().unwrap().test = None;
     holds.release_standing().unwrap();
+}
+
+/// Review of hold-state (91f58e80c): after a silent check the hold is put on
+/// again with `hold_unchecked`, which also skipped the check after the hold.
+/// With the check silent throughout, no check ever answered, yet the hold
+/// was journalled `held` and the run called shot held (MEASURED end to end:
+/// a `hold` that exited 0 without switching the appliance gave a stack
+/// called held with the appliance running). The check after the hold is
+/// what says it held; a silent one must leave the hold not called held.
+/// Failed on 91f58e80c.
+#[test]
+fn a_hold_put_on_again_is_not_called_held_when_no_check_answered() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]
+    });
+    let holds = Holds::start(rig.config());
+    // Its check takes 30 s against a 2 s limit: it never answers.
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    let text = journal_text(&log);
+    drop(one);
+    let applied = text
+        .lines()
+        .find(|l| l.contains("\"event\":\"hold_applied\""))
+        .unwrap_or_default()
+        .to_owned();
+    assert!(!applied.contains("\"outcome\":\"held\""), "{applied}");
+    assert!(text.contains("\"held\":false"), "{text}");
 }

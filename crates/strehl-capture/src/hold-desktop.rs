@@ -686,7 +686,11 @@ fn handle(
             let ran = lease.run_hold(&cmd.hold, timeout);
             let result = if !ran.ok() {
                 failed(ran.describe("hold", timeout))
-            } else if cmd.check.is_empty() || unchecked {
+            } else if cmd.check.is_empty() {
+                // Review of hold-state (91f58e80c): `hold_unchecked` skips
+                // only the check before the hold. The check after it is what
+                // says the hold took; skipped, a hold that did not switch the
+                // appliance was journalled held.
                 ("held".into(), None)
             } else {
                 let c = run_program(&cmd.check, None, Some(&lease.record.token), timeout);
