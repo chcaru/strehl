@@ -1,0 +1,16 @@
+C7: Qa against all of C7 over Qa against its first group: median 1.0102, p10-p90 1.0084-1.0112
+Fon2: Qa against all of C7 over Qa against its first group: median 1.0110, p10-p90 1.0110-1.0123
+blocks scored by the lane against C7, rescaled by 1.0102 to stand for all of C7 (approximate):
+  A2_1   median 1.001 share under 0.970 0.05, under 0.974 (C7 self-null minimum) 0.06, under 0.95 0.02
+  B_1    median 1.001 share under 0.970 0.07, under 0.974 (C7 self-null minimum) 0.08, under 0.95 0.02
+  BL1    median 1.020 share under 0.970 0.00, under 0.974 (C7 self-null minimum) 0.00, under 0.95 0.00
+  A3_1   median 0.992 share under 0.970 0.33, under 0.974 (C7 self-null minimum) 0.34, under 0.95 0.20
+  Foff1  median 0.980 share under 0.970 0.47, under 0.974 (C7 self-null minimum) 0.47, under 0.95 0.28
+  Foff2  median 0.949 share under 0.970 0.69, under 0.974 (C7 self-null minimum) 0.69, under 0.95 0.50
+  Foff3  median 0.948 share under 0.970 0.66, under 0.974 (C7 self-null minimum) 0.66, under 0.95 0.50
+  Foff4  median 1.029 share under 0.970 0.03, under 0.974 (C7 self-null minimum) 0.03, under 0.95 0.00
+  Foff5  median 1.025 share under 0.970 0.00, under 0.974 (C7 self-null minimum) 0.00, under 0.95 0.00
+  Foff6  median 1.029 share under 0.970 0.00, under 0.974 (C7 self-null minimum) 0.00, under 0.95 0.00
+  Foff7  median 1.039 share under 0.970 0.00, under 0.974 (C7 self-null minimum) 0.00, under 0.95 0.00
+  D_1    median 1.022 share under 0.970 0.04, under 0.974 (C7 self-null minimum) 0.04, under 0.95 0.00
+  E_1    median 1.036 share under 0.970 0.00, under 0.974 (C7 self-null minimum) 0.00, under 0.95 0.00
