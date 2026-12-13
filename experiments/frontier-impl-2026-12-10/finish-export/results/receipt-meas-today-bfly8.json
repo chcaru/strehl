@@ -1,0 +1,163 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\s2546.png",
+    "name": "s2546",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 24819791,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 0.8810431
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\s2546-sh.png",
+    "name": "s2546-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25065524,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 0.9321915
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\s1188.png",
+    "name": "s1188",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 5617359,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 792,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 1188
+    },
+    "seconds": 0.7768089
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\s2376.png",
+    "name": "s2376",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 21712170,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1584,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2376
+    },
+    "seconds": 1.219338
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\h2546.avif",
+    "name": "h2546",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 8062971,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 12,
+        "bit_depth": 10,
+        "bytes": 8062971,
+        "clipped_samples": 81976,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 1000,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 3.5593621
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-today/bfly8\\h1188.avif",
+    "name": "h1188",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 1956607,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 12,
+        "bit_depth": 10,
+        "bytes": 1956607,
+        "clipped_samples": 29876,
+        "color_primaries": "Rec.2020",
+        "height": 792,
+        "max_content_light_nits": 776,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 1188
+      },
+      "height": 792,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 1188
+    },
+    "seconds": 2.7426983
+  }
+]

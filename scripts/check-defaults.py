@@ -1967,6 +1967,26 @@ REGISTRY: dict[str, Declared] = {
             f'Record: experiments/fixes-2026-12-09/finish.md, experiments/fixes-2026-12-09/README.md'
         ),
     ),
+    "STREHL_RESIZE_ORDER": Declared(
+        kind='quality',
+        default='off (a reduced export is developed at full size and resized in display light)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs resize_linear_first(): unset, empty or `off` -> false; '
+            '`linear-first` or `on` -> true; anything else reported and read as off. '
+            'export-pipeline.rs Stages::new: linear_first only when the export is resized; '
+            'develop_reduced reduces the master (after the neighbourhood stage) with a tent in '
+            'scene-linear light and develops each output pixel; run_stages then sharpens by the '
+            'tent compensation (0.1 at 0.8 px, uncored) and the settings, held inside the '
+            'unsharpened 3 x 3 range. Off: reduced and full-size exports byte-identical to the '
+            'build before (three masters, every format).'
+        ),
+        note=(
+            'frontier plan D5, lane finish-export (2026-12-13). DEFAULT OFF; the owner decides from '
+            f'the crops. Record: experiments/frontier-impl-2026-12-10/finish-export.md'
+        ),
+    ),
     "STREHL_TONE_GROUND": Declared(
         kind='quality',
         default='on (key: a dark ground is keyed to exactly black on a toned render)',

@@ -14,6 +14,10 @@
 //!   clamping each channel ([`crate::avif`]).
 //! - [`LANCZOS_CLAMP`] `on`: the Lanczos 3 export resize is held inside the
 //!   range of the samples under its main lobe ([`crate::resample`]).
+//! - [`RESIZE_ORDER`] `linear-first` (frontier plan D5, off by default): a
+//!   reduced export is resized in scene-linear light with a tent and then
+//!   developed at the output size, instead of developed at full size and
+//!   resized in display light ([`crate::export_pipeline`]).
 //!
 //! Each is read once per process.
 use std::sync::OnceLock;
@@ -22,6 +26,7 @@ pub const GROUND_REGION: &str = "STREHL_GROUND_REGION";
 pub const DITHER: &str = "STREHL_DITHER";
 pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
 pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
+pub const RESIZE_ORDER: &str = "STREHL_RESIZE_ORDER";
 
 /// `name` is on when it holds `on` (or the word `on`) and off when it holds
 /// `off`; unset or empty is `default`. Any other value is reported once and
@@ -56,3 +61,4 @@ switch!(ground_region_robust, GROUND_REGION, "robust", true);
 switch!(dither_on, DITHER, "tpdf", false);
 switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
 switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
+switch!(resize_linear_first, RESIZE_ORDER, "linear-first", false);

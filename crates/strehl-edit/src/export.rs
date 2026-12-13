@@ -3,7 +3,8 @@ use crate::{
     DevelopmentRecipe, ExportDateTime, ExportMetadata, GamutKnee, ImageOrigin, LinearImage,
     OutputColorSpace, OutputSharpening, Resize,
     export_pipeline::{
-        Buffer, Domain, Layout, StageReport, Stages, develop_buffer, run_stages, sdr_value,
+        Buffer, Domain, Layout, StageReport, Stages, develop_buffer, develop_reduced, run_stages,
+        sdr_value,
     },
     metadata,
     scale_bar::ScaleBarReport,
@@ -151,6 +152,11 @@ pub struct ExportReport {
     /// and `xmp`, `exif` and `xmp`, `exif`); a TIFF's is its Software tag.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub metadata: Vec<String>,
+    /// The reduced copy was resized in scene-linear light and developed at
+    /// its own size (`STREHL_RESIZE_ORDER=linear-first`, frontier plan D5).
+    /// Omitted when false, so reports of today's order are unchanged.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub resized_linear_first: bool,
 }
 
 pub(crate) fn check_cancel(cancel: &AtomicBool) -> Result<()> {
@@ -279,6 +285,7 @@ pub fn export_image_with(
         resized_from: layout.resized().then_some(layout.developed),
         crop: recipe.crop,
         sharpened: staged.as_ref().is_some_and(|s| s.sharpened),
+        resized_linear_first: staged.as_ref().is_some_and(|s| s.linear_first),
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
     })
@@ -305,14 +312,22 @@ impl Job<'_> {
         }
         let prepared = self.recipe.prepare();
         let coverage = self.extras.coverage;
-        let mut buffer = develop_buffer(
-            self.image,
-            &prepared,
-            domain,
-            self.layout,
-            coverage,
-            self.cancel,
-        )?;
+        let mut buffer = if self.stages.linear_first {
+            ensure!(
+                coverage.is_none(),
+                "transparent coverage cannot be resized yet; export it at full size"
+            );
+            develop_reduced(self.image, &prepared, domain, self.layout, self.cancel)?
+        } else {
+            develop_buffer(
+                self.image,
+                &prepared,
+                domain,
+                self.layout,
+                coverage,
+                self.cancel,
+            )?
+        };
         let report = run_stages(&mut buffer, self.layout, self.stages, domain, self.cancel)?;
         Ok(Some((buffer, report)))
     }

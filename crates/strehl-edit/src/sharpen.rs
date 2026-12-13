@@ -147,3 +147,45 @@ pub(crate) fn sharpen(
         });
     Ok(())
 }
+
+/// Hold every channel of `pixels` inside the minimum and maximum of the same
+/// channel over the 3 x 3 neighbourhood (edges repeated) of `reference`, the
+/// picture before sharpening: a sharpened sample never goes under the local
+/// minimum or over the local maximum, so no dark rim is cut beside a glint
+/// and a black ground beside a silhouette stays black (frontier plan D5).
+pub(crate) fn hold_local_range(
+    pixels: &mut [f32],
+    reference: &[f32],
+    size: [u32; 2],
+    cancel: &AtomicBool,
+) -> Result<()> {
+    let [w, h] = size.map(|v| v as usize);
+    ensure!(
+        pixels.len() == w * h * 3 && reference.len() == pixels.len(),
+        "hold extent mismatch"
+    );
+    crate::export::check_cancel(cancel)?;
+    pixels
+        .par_chunks_mut(w * 3)
+        .enumerate()
+        .for_each(|(y, row)| {
+            let rows = [y.saturating_sub(1), y, (y + 1).min(h - 1)];
+            for x in 0..w {
+                let cols = [x.saturating_sub(1), x, (x + 1).min(w - 1)];
+                for c in 0..3 {
+                    let mut lo = f32::INFINITY;
+                    let mut hi = f32::NEG_INFINITY;
+                    for &ry in &rows {
+                        for &cx in &cols {
+                            let v = reference[(ry * w + cx) * 3 + c];
+                            lo = lo.min(v);
+                            hi = hi.max(v);
+                        }
+                    }
+                    let v = &mut row[x * 3 + c];
+                    *v = v.clamp(lo, hi);
+                }
+            }
+        });
+    Ok(())
+}

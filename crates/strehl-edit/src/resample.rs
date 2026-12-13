@@ -63,6 +63,38 @@ impl ResizeFilter {
     }
 }
 
+/// A kernel the resize can use: a preset's filter, or the tent of a
+/// scene-linear reduction ([`resize_tent`]), which no preset names.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Kernel {
+    Filter(ResizeFilter),
+    /// `max(1 - |x|, 0)`: a triangle two output pixels wide, with no
+    /// negative weight (frontier plan D5).
+    Tent,
+}
+
+impl From<ResizeFilter> for Kernel {
+    fn from(filter: ResizeFilter) -> Self {
+        Self::Filter(filter)
+    }
+}
+
+impl Kernel {
+    fn support(self) -> f64 {
+        match self {
+            Self::Filter(filter) => filter.support(),
+            Self::Tent => 1.0,
+        }
+    }
+
+    fn weight(self, x: f64) -> f64 {
+        match self {
+            Self::Filter(filter) => filter.weight(x),
+            Self::Tent => (1.0 - x.abs()).max(0.0),
+        }
+    }
+}
+
 /// Fit within a long edge; never enlarges.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -103,7 +135,7 @@ struct Taps {
     lobe: (usize, usize),
 }
 
-fn taps(source: usize, target: usize, filter: ResizeFilter) -> Vec<Taps> {
+fn taps(source: usize, target: usize, filter: Kernel) -> Vec<Taps> {
     let ratio = source as f64 / target as f64;
     let scale = ratio.max(1.0);
     let support = filter.support() * scale;
@@ -160,6 +192,18 @@ pub(crate) fn resize_rgb(
     resize_rgb_with(pixels, from, to, filter, clamp, cancel)
 }
 
+/// Reduce interleaved RGB with the tent ([`Kernel::Tent`]): every weight is
+/// non-negative, so in scene-linear light a glint beside a dark body adds
+/// light to its neighbours and never takes it away (frontier plan D5).
+pub(crate) fn resize_tent(
+    pixels: &[f32],
+    from: [u32; 2],
+    to: [u32; 2],
+    cancel: &AtomicBool,
+) -> Result<Vec<f32>> {
+    resize_rgb_with(pixels, from, to, Kernel::Tent, false, cancel)
+}
+
 /// [`resize_rgb`] with the clamp explicit. `clamp`: every output channel is
 /// held inside the minimum and maximum of that channel over the source
 /// samples under the main lobe of both passes (a rectangle), so Lanczos 3's
@@ -172,10 +216,11 @@ pub(crate) fn resize_rgb_with(
     pixels: &[f32],
     from: [u32; 2],
     to: [u32; 2],
-    filter: ResizeFilter,
+    filter: impl Into<Kernel>,
     clamp: bool,
     cancel: &AtomicBool,
 ) -> Result<Vec<f32>> {
+    let filter = filter.into();
     let [sw, sh] = from.map(|v| v as usize);
     let [dw, dh] = to.map(|v| v as usize);
     ensure!(

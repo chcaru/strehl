@@ -13,9 +13,9 @@ use crate::{
     export::check_cancel,
     gamut::GamutKnee,
     image::srgb_encode,
-    resample::{Resize, catmull_rom, resize_rgb},
+    resample::{Resize, catmull_rom, resize_rgb, resize_tent},
     scale_bar::{Burn, ScaleBarReport, burn_scale_bar, scale_bar_font},
-    sharpen::{Coding, sharpen},
+    sharpen::{Coding, hold_local_range, sharpen},
 };
 use anyhow::{Result, ensure};
 use rayon::prelude::*;
@@ -153,6 +153,32 @@ impl Layout {
     pub fn resized(&self) -> bool {
         self.output != self.developed
     }
+
+    /// The full-photograph coordinate of a continuous developed position
+    /// (`x + 0.5, y + 0.5` is the centre of developed pixel `(x, y)`, where
+    /// this equals [`Self::sample`]'s coordinate).
+    pub fn uv_at(&self, image: &LinearImage, dx: f64, dy: f64) -> [f32; 2] {
+        let (w, h) = (f64::from(image.width), f64::from(image.height));
+        match self.geometry {
+            Geometry::Full => [(dx / w) as f32, (dy / h) as f32],
+            Geometry::Window { x0, y0 } => [
+                ((f64::from(x0) + dx) / w) as f32,
+                ((f64::from(y0) + dy) / h) as f32,
+            ],
+            Geometry::Turned {
+                centre,
+                cos,
+                sin,
+                half,
+            } => {
+                let d = [dx - half[0], dy - half[1]];
+                [
+                    ((centre[0] + cos * d[0] - sin * d[1]) / w) as f32,
+                    ((centre[1] + sin * d[0] + cos * d[1]) / h) as f32,
+                ]
+            }
+        }
+    }
 }
 
 /// What a developed value means.
@@ -215,7 +241,24 @@ pub(crate) struct Stages {
     pub filter: crate::ResizeFilter,
     pub sharpen: Option<crate::OutputSharpening>,
     pub scale_bar: Option<(crate::ScaleBar, f64)>,
+    /// A reduced export resized in scene-linear light before development
+    /// (`STREHL_RESIZE_ORDER=linear-first`, frontier plan D5). False keeps
+    /// today's order and bytes: develop, then resize in display light.
+    pub linear_first: bool,
 }
+
+/// The unsharp mask that brings the tent's transfer to the Mitchell
+/// filter's, which a reduced export has today (DERIVED,
+/// `experiments/frontier-impl-2026-12-10/finish-export/mtf.py`: at reduction
+/// 3.7, 0.125 / 0.25 / 0.375 cycles per output pixel, Mitchell 0.964 / 0.846
+/// / 0.637, the tent with it 0.966 / 0.852 / 0.662). Not cored: it stands in
+/// for a resize filter, which has no threshold. The output sharpening the
+/// settings ask for runs after it, as after Mitchell.
+const TENT_COMPENSATION: crate::OutputSharpening = crate::OutputSharpening {
+    amount: 0.1,
+    radius_px: 0.8,
+    threshold: 0.0,
+};
 
 impl Stages {
     pub fn new(
@@ -245,6 +288,7 @@ impl Stages {
             filter: settings.resize.map(|r| r.filter).unwrap_or_default(),
             sharpen: settings.sharpen,
             scale_bar,
+            linear_first: layout.resized() && crate::finish_switches::resize_linear_first(),
         })
     }
 
@@ -265,6 +309,8 @@ pub(crate) struct Buffer {
 pub(crate) struct StageReport {
     pub scale_bar: Option<ScaleBarReport>,
     pub sharpened: bool,
+    /// Resized in scene-linear light before development (D5).
+    pub linear_first: bool,
 }
 
 /// Develop every output pixel into a buffer.
@@ -308,6 +354,67 @@ pub(crate) fn develop_buffer(
     })
 }
 
+/// Develop a reduced export in the order of frontier plan D5: the master's
+/// samples (after heals, backdrop and glints, so the keyed ground is already
+/// black) are reduced in scene-linear light with the tent, and each output
+/// pixel is then developed from its reduced sample at its own centre. A glint
+/// keeps the light it carries into the reduced pixel, where developing first
+/// would have compressed it before averaging.
+pub(crate) fn develop_reduced(
+    image: &LinearImage,
+    recipe: &PreparedRecipe<'_>,
+    domain: Domain,
+    layout: &Layout,
+    cancel: &AtomicBool,
+) -> Result<Buffer> {
+    let [dw, dh] = layout.developed;
+    let [ow, oh] = layout.output;
+    // The developed (cropped and straightened) samples, before development.
+    let gathered;
+    let source: &[f32] = match layout.geometry {
+        Geometry::Full => &image.pixels,
+        _ => {
+            let mut raw = vec![0.0f32; dw as usize * dh as usize * 3];
+            raw.par_chunks_mut(dw as usize * 3)
+                .enumerate()
+                .try_for_each(|(y, row)| -> Result<()> {
+                    check_cancel(cancel)?;
+                    for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                        *out = layout.sample(image, x as u32, y as u32).0;
+                    }
+                    Ok(())
+                })?;
+            gathered = raw;
+            &gathered
+        }
+    };
+    let mut pixels = resize_tent(source, layout.developed, layout.output, cancel)?;
+    let scale = [f64::from(dw) / f64::from(ow), f64::from(dh) / f64::from(oh)];
+    pixels
+        .par_chunks_mut(ow as usize * 3)
+        .enumerate()
+        .try_for_each(|(y, row)| -> Result<()> {
+            check_cancel(cancel)?;
+            let dy = (y as f64 + 0.5) * scale[1];
+            for (x, out) in row.as_chunks_mut::<3>().0.iter_mut().enumerate() {
+                let uv = layout.uv_at(image, (x as f64 + 0.5) * scale[0], dy);
+                let p = develop_value(image, recipe, domain, *out, uv);
+                ensure!(
+                    p.iter().all(|v| v.is_finite()),
+                    "development produced non-finite output samples"
+                );
+                *out = p;
+            }
+            Ok(())
+        })?;
+    Ok(Buffer {
+        size: [ow, oh],
+        pixels,
+        linear: matches!(domain, Domain::Hdr(..)),
+        alpha: None,
+    })
+}
+
 impl Buffer {
     fn make_linear(&mut self) {
         if !self.linear {
@@ -337,7 +444,7 @@ pub(crate) fn run_stages(
     domain: Domain,
     cancel: &AtomicBool,
 ) -> Result<StageReport> {
-    if layout.resized() {
+    if layout.resized() && !stages.linear_first {
         ensure!(
             buffer.alpha.is_none(),
             "transparent coverage cannot be resized yet; export it at full size"
@@ -352,14 +459,35 @@ pub(crate) fn run_stages(
         )?;
         buffer.size = layout.output;
     }
+    ensure!(
+        buffer.size == layout.output,
+        "the developed buffer does not have the export's size"
+    );
     let space = domain.space();
+    let coding = match domain {
+        Domain::Sdr(..) => Coding::Srgb,
+        Domain::Hdr(..) => Coding::Pq,
+    };
     let mut sharpened = false;
+    // Linear-first (D5): the tent's compensation, then the settings' own
+    // sharpening, both held inside the unsharpened picture's local range.
+    let held = if stages.linear_first {
+        buffer.make_linear();
+        let reference = buffer.pixels.clone();
+        sharpen(
+            &mut buffer.pixels,
+            buffer.size,
+            &TENT_COMPENSATION,
+            coding,
+            |p| space.luminance(p),
+            cancel,
+        )?;
+        Some(reference)
+    } else {
+        None
+    };
     if let Some(settings) = stages.sharpen.as_ref().filter(|s| s.amount > 0.0) {
         buffer.make_linear();
-        let coding = match domain {
-            Domain::Sdr(..) => Coding::Srgb,
-            Domain::Hdr(..) => Coding::Pq,
-        };
         sharpen(
             &mut buffer.pixels,
             buffer.size,
@@ -369,6 +497,9 @@ pub(crate) fn run_stages(
             cancel,
         )?;
         sharpened = true;
+    }
+    if let Some(reference) = held {
+        hold_local_range(&mut buffer.pixels, &reference, buffer.size, cancel)?;
     }
     let mut scale_bar = None;
     if let Some((bar, um_per_px)) = &stages.scale_bar {
@@ -402,5 +533,10 @@ pub(crate) fn run_stages(
     Ok(StageReport {
         scale_bar,
         sharpened,
+        linear_first: stages.linear_first,
     })
 }
+
+#[cfg(test)]
+#[path = "export-linear-first-tests.rs"]
+mod linear_first_tests;

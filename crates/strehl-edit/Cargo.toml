@@ -36,3 +36,7 @@ path = "../../experiments/rea-a7c2-2026-10-24-c/matched-display.rs"
 [[example]]
 name = "p7-export-freeze"
 path = "../../experiments/desktop-studio-2-impl/p7-export-freeze.rs"
+
+[[example]]
+name = "d5-export"
+path = "../../experiments/frontier-impl-2026-12-10/finish-export/d5-export.rs"
