@@ -1,5 +1,10 @@
 # Lane f4-proto: hairs that cross detail behind them (plan rank 8, F4), on pictures
 
+**Closed on 2026-12-13, about 15:30. The architect's decision: F4 is not built.** The defect is not visible at
+native scale on two subjects, the prototype's worst fault is, and an engine version needs F1's two-peak
+product, which is stopped. The owner was sent `owner-1` and `owner-4` so that the owner's eye has the last word
+on "not visible". The scratch folder was deleted at closing (see "Rebuilding what was measured").
+
 Brief: [briefs/f4-proto.md](briefs/f4-proto.md). Base: main `ebebedd52` (candidate 7's code). Python only; no
 engine code; no cargo build. Scripts and small results in [f4-proto/](f4-proto/); pictures in
 [f4-proto/pictures/](f4-proto/pictures/).
@@ -215,9 +220,40 @@ residual against the real photograph is 0.31, 4.39, 0.40 and 3.32 8-bit steps.
   `compare.py`, `planes.py`, `lostview.py`, `breaksheet.py`, `plantview.py`, `exhibit.py`.
 - Results: `f4-proto/results/` (per-crop JSON of the counter, the prototype and the control; logs; render
   identities, warp maps and box lists). Pictures: `f4-proto/pictures/` (added with `git add -f`).
-- Scratch kept for the review (rule 55): `C:\strehl-scratch\impl\f4-proto\` holds the two renders (2.1 GB), the
-  crop stacks (5.3 GB) and the maps (0.3 GB), 7.7 GB in all, under the 12 GB limit. Caches and temporary RAWs
-  are deleted. Delete the folder after the review (one `Remove-Item -LiteralPath`).
+- Scratch: `C:\strehl-scratch\impl\f4-proto\` (two renders 2.1 GB, crop stacks 5.3 GB, maps 0.3 GB) was deleted
+  at closing with one `Remove-Item -LiteralPath`. **This departs from rule 55 on the coordinator's word:** no
+  review is scheduled for an item that is not being built. What was measured is rebuildable instead (next
+  section).
+
+## Rebuilding what was measured
+
+All from `experiments/frontier-impl-2026-12-10/f4-proto/`, with the scripts as committed. The scripts write to
+`C:\strehl-scratch\impl\f4-proto\`; take the GPU lock rules of the contract for the two renders.
+
+1. The CLI: copy `C:\strehl-scratch\impl\integration\c7\package\strehl-cli.exe` to
+   `C:\strehl-scratch\impl\f4-proto\bin\strehl-cli.exe`; SHA-256
+   `a25a492891da8aee08861d8a84d606359cd70828ad2a6f986f0621771f04d2ed`.
+2. The renders (expected hashes in `results/renders/<tag>/sha256.txt`):
+   - `python -X faulthandler render.py bfly8 D:/StrehlCaptures/stack-1796648455445-2293`: master.tiff
+     `128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06`, result.tiff
+     `05573d3bffbb1362c609b9258fa4de07ecd5f7cc7c9f89a686271c400b7ae727`.
+   - `python -X faulthandler render.py harl D:/StrehlCaptures/stack-1795371396674-6430`: master.tiff
+     `399b2d5b639d9c5a2fb367b0f17ea39a5443cb0560cd8bea3df458ceee20c0f7`, result.tiff
+     `3b6515fdb0d4b881d2e333cb754a0bcea1f4c83a0f016215e2edef6d2543348d`.
+   - Then `python nominate.py bfly8 16 4` and `python nominate.py harl 16 4` (their output is committed as
+     `results/renders/<tag>/nominated.json`).
+3. The crop stacks: copy `results/renders/<tag>/boxes*.json` to `C:\strehl-scratch\impl\f4-proto\out\<tag>\`, then
+   - `python -X faulthandler crops.py bfly8 D:/StrehlCaptures/stack-1796648455445-2293 <out>/bfly8/boxes.json 6`
+   - `python -X faulthandler crops.py bfly8 D:/StrehlCaptures/stack-1796648455445-2293 <out>/bfly8/boxes2.json 6`
+   - `python -X faulthandler crops.py harl D:/StrehlCaptures/stack-1795371396674-6430 <out>/harl/boxes.json 6`
+   The 22 stacks' SHA-256 are in `results/crop-stacks-sha256.txt` (the npz container's bytes; the arrays are what
+   the steps read). The plane placement reads the render's own warp map, so a crop rebuilds only on a render of
+   the same master hash.
+4. The steps: `python step1.py <tag> <crop names>` and `python step3.py <tag> <crop names>` (the crop names are
+   the box names; logs in `results/step1-final-log.txt` and `results/step-all-log.txt`); `python synth.py <gap>
+   <background>` for gaps 8, 12, 20 and backgrounds n13-x4992-y5760, n05-x4032-y5376, c-wing-x800-y1600
+   (`results/synth-sweep-log.txt`); `python exhibit.py` (`results/exhibit-log.txt`). The owner crops:
+   `compare.py` and `plantview.py` with the origins in their file names (commands in the sections above).
 
 ## Risks and limits
 
