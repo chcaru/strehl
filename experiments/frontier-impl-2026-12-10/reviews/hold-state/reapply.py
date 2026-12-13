@@ -16,6 +16,9 @@ put on again. Cases:
   stand-wait-S    the stand's check takes S s; Start is sent at once after the stand (no wait for held)
   stand-stop      as stand-wait-25, with Stop 5 s after Start
   stand-fail      the stand's hold fails (after a 20 s pre-check); Start at once after the stand
+  relnoop-once    silent once, and its release exits 0 without switching anything
+  settle-adopt    settle 90 s; Start 5 s after the stand is held; Pause 20 s into the Start for 10 s
+  settle-stop     settle 90 s; Start 5 s after the stand; Stop 20 s into the Start
   cap             max_minutes 1; Start 25 s after the stand; when the cap releases, against the stand
                   and against the hold put on again
 """
@@ -86,6 +89,8 @@ def case(name):
     kw = dict(settle_s=30) if name == 'stop-settle' else {}
     if name == 'holdfail-go':
         kw = dict(on_fail='continue')
+    if name.startswith('settle-'):
+        kw = dict(settle_s=90)
     if name in ('cap', 'relfail-forever'):
         kw = dict(max_minutes=1)
     if name.startswith('stand-'):
@@ -99,13 +104,29 @@ def case(name):
         stood = time.time()
         if name == 'cap':
             time.sleep(25)
-        if name == 'noop-silent':
+        if name.startswith('settle-'):
+            time.sleep(5)
+            def ctl():
+                time.sleep(20)
+                r['at_20s'] = snap(h, st)
+                if name == 'settle-stop':
+                    t = time.time(); h.command({'op': 'stop'})
+                    h.until('stopped', lambda s: not s['busy'] and s['phase'] != 'capturing', 60)
+                    r['stop_took_s'] = round(time.time() - t, 2)
+                else:
+                    h.command({'op': 'pause'}); time.sleep(10)
+                    r['paused'] = snap(h, st)
+                    h.command({'op': 'resume'})
+            threading.Thread(target=ctl, daemon=True).start()
+        elif name == 'noop-silent':
             open(st + '.check-s', 'w').write('60')
             open(st + '.hold-noop', 'w').write('1')
         else:
             open(st + '.check-once', 'w').write('1')
         if name == 'relfail-forever':
             open(st + '.release-fail', 'w').write('1')
+        if name == 'relnoop-once':
+            open(st + '.release-noop', 'w').write('1')
         if name == 'relfail':
             open(st + '.release-fail', 'w').write('1')
             threading.Timer(40, lambda: os.remove(st + '.release-fail')).start()
@@ -140,6 +161,8 @@ def case(name):
         r['start'] = M.start_and_wait(h, 150)
         time.sleep(2)
         r['after_start'] = snap(h, st)
+        if name == 'relnoop-once':
+            os.remove(st + '.release-noop')
         if name == 'cap':
             t = time.time()
             while read(st) == 'held' and time.time() - t < 120:

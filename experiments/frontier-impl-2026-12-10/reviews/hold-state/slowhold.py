@@ -33,6 +33,9 @@ if mode == 'hold':
     print(f'was={found}', flush=True)
 elif mode == 'release':
     token = sys.argv[-1]
+    if os.path.exists(state + '.release-noop'):  # a broken release: exits 0, switches nothing
+        log('release did nothing')
+        sys.exit(0)
     if token.startswith('was='):
         open(state, 'w').write(token[4:])
         log(f'release token={token}')
