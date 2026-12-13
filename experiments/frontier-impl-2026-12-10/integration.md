@@ -1353,3 +1353,25 @@ suite and no render**: the engine did not change.
   - `strehl-cli.exe` `a25a492891da8aee08861d8a84d606359cd70828ad2a6f986f0621771f04d2ed`.
   - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c7\strehl-raw-archive.exe` `aab57bf8...`,
     unchanged.
+
+## Candidate 7 for main (2026-12-13)
+
+Candidate 7 (2be42c75f) is installed on the Pi and the PC and passed the rig's checks. These merges bring records only:
+- `main` 329bda483 (9a548cd92): briefs and ledger rows (`experiments/`, `docs/agents/milestone-ledger.md`).
+- `impl/rig-day2` 2f0375b28 (e0bb8d490): `rig-night3`, `rig-day3`, `rig-night4`. All 65 files are under
+  `experiments/frontier-impl-2026-12-10/`.
+- `impl/gate-windows` 6b93fa99a (809d464c9): the owner's pictures, B5 and B6 as shipped against round 3. All 9
+  files are under `experiments/frontier-impl-2026-12-10/`.
+
+Already in the head, so nothing to merge: `impl/review-blur` 4acb6d9f5, `impl/review-gate` 88481bf50 and
+`impl/review-gear` 327727684.
+
+**Left out:** `impl/restore-gear` a9954a254. Round 7 changes code: c184ffb1d adds an experiment arm
+`STREHL_RESTORE_JOINT_CHANNELS`, default off, in `merge_cmd/optical-restore.rs` (+33/-2) and
+`merge_cmd/restore-gear.rs` (+76), and 13 lines in `scripts/check-defaults.py`. The root decides on it.
+
+**No rebuild and no suites:** `git diff --stat 2be42c75f..HEAD -- crates` is empty, so the code is the code of
+the installed candidate. Outside `experiments/` only `docs/agents/milestone-ledger.md` changed (+4, from main).
+
+**Doc checks** on the 79 files the merges brought: no merge markers, and every Markdown file (8) ends with
+exactly one newline.
