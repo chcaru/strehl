@@ -1,0 +1,12 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-finish\crates\strehl-edit)
+    Finished `release` profile [optimized] target(s) in 1m 25s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\finish-export\target\release\deps\strehl_edit-5a86db4d0c957f78.exe)
+
+running 1 test
+test export_pipeline::review_finish::review_hold_and_saturation ... linear_first false: chroma moved >1 % on 26 of 43200 pixels (26 lower); mean change -0.00061
+linear_first true: chroma moved >1 % on 544 of 43200 pixels (511 lower); mean change -0.00019
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.05s
+
+rc=0

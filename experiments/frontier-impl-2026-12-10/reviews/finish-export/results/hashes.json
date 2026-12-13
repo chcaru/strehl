@@ -1,0 +1,242 @@
+{
+ "weevil": {
+  "files": [
+   "r-avif-hdr-sh.avif",
+   "r-avif-sdr-p3-sh.avif",
+   "r-avif-sdr-srgb.avif",
+   "r-jpeg-sh.jpg",
+   "r-png-lanczos-sh.png",
+   "r-tiff-2020-linear.tiff",
+   "r-tiff-p3.tiff"
+  ],
+  "unset": {
+   "equal": 7,
+   "differ": []
+  },
+  "off": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk1": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk2": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk3": {
+   "equal": 7,
+   "differ": []
+  },
+  "on": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "lf": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "on_equals_lf": true
+ },
+ "weevil-turned": {
+  "files": [
+   "r-avif-hdr-sh.avif",
+   "r-avif-sdr-p3-sh.avif",
+   "r-avif-sdr-srgb.avif",
+   "r-jpeg-sh.jpg",
+   "r-png-lanczos-sh.png",
+   "r-tiff-2020-linear.tiff",
+   "r-tiff-p3.tiff"
+  ],
+  "unset": {
+   "equal": 7,
+   "differ": []
+  },
+  "off": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk1": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk2": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk3": {
+   "equal": 7,
+   "differ": []
+  },
+  "on": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "lf": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "on_equals_lf": true
+ },
+ "weevil-window": {
+  "files": [
+   "r-avif-hdr-sh.avif",
+   "r-avif-sdr-p3-sh.avif",
+   "r-avif-sdr-srgb.avif",
+   "r-jpeg-sh.jpg",
+   "r-png-lanczos-sh.png",
+   "r-tiff-2020-linear.tiff",
+   "r-tiff-p3.tiff"
+  ],
+  "unset": {
+   "equal": 7,
+   "differ": []
+  },
+  "off": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk1": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk2": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk3": {
+   "equal": 7,
+   "differ": []
+  },
+  "on": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "lf": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "on_equals_lf": true
+ },
+ "wing": {
+  "files": [
+   "r-avif-hdr-sh.avif",
+   "r-avif-sdr-p3-sh.avif",
+   "r-avif-sdr-srgb.avif",
+   "r-jpeg-sh.jpg",
+   "r-png-lanczos-sh.png",
+   "r-tiff-2020-linear.tiff",
+   "r-tiff-p3.tiff"
+  ],
+  "unset": {
+   "equal": 7,
+   "differ": []
+  },
+  "off": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk1": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk2": {
+   "equal": 7,
+   "differ": []
+  },
+  "junk3": {
+   "equal": 7,
+   "differ": []
+  },
+  "on": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "lf": {
+   "equal": 0,
+   "differ": [
+    "r-avif-hdr-sh.avif",
+    "r-avif-sdr-p3-sh.avif",
+    "r-avif-sdr-srgb.avif",
+    "r-jpeg-sh.jpg",
+    "r-png-lanczos-sh.png",
+    "r-tiff-2020-linear.tiff",
+    "r-tiff-p3.tiff"
+   ]
+  },
+  "on_equals_lf": true
+ },
+ "wing-full": {
+  "files": [
+   "f-jpeg.jpg",
+   "f-png-sh.png",
+   "f-tiff-srgb.tiff"
+  ],
+  "unset": {
+   "equal": 3,
+   "differ": []
+  },
+  "lf": {
+   "equal": 3,
+   "differ": []
+  }
+ },
+ "all_ok": true
+}
