@@ -149,7 +149,7 @@ pub(crate) fn settle_with(cache: &Path, run: &Path, store: Option<&Path>) -> Opt
             let _ = keep(store, run, &record);
         }
     }
-    record["words"].as_str().map(str::to_owned)
+    strehl_cli::follow_smear::record_words(&record)
 }
 
 #[cfg(test)]

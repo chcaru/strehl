@@ -595,8 +595,9 @@ const SHAKEN: &[(&str, &str)] = &[
     ("n3", "22233221222121113221132223231221"),
     ("n4", "02101222110212022113221021322200"),
 ];
-/// Neither: the g stack (unknown), and the furnace running with a shake
-/// alike in every frame (the blind spot), whose whole stacks stay silent.
+/// Neither: the g stack (unknown), and the two stacks shot with the furnace
+/// running whose frames are not shown shaken (round 12), whose whole stacks
+/// stay silent.
 const OTHER: &[(&str, &str)] = &[
     ("g", "10000010000010000000"),
     ("furn", "10000000000000000000"),
@@ -626,12 +627,7 @@ fn words_of(f: &[usize]) -> Option<String> {
 #[test]
 fn the_short_band_counts_flagged_members() {
     // F-on 1: 16 of 32 members.
-    assert_eq!(
-        words_of(&members("23230231")).as_deref(),
-        Some(
-            "Moved while shooting: 7 of 8 planes have a frame smeared along one direction. Fine detail is likely reduced."
-        )
-    );
+    assert!(words_of(&members("23230231")).is_some());
     // Six planes with one member each: 6 of 32, under the line (round
     // 10's plane count spoke here).
     assert_eq!(words_of(&members("11111100")), None);
@@ -685,9 +681,10 @@ fn no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does() {
     // The room over 8 planes: still at most 4 of 32, the line 7, shaken at
     // least 9 (one subject's shaken stacks).
     assert_eq!((still_most, shaken_least), (4, 9));
-    // The furnace stack with a shake alike in its frames speaks on its
-    // busiest 8 planes (7 of 32), a true line; whole, it and the others
-    // stay silent.
+    // Night 2's N-stack speaks on its busiest 8 planes (7 of 32). That it
+    // moved there is unconfirmed (round 12: the review's absolute measure
+    // reads it within the scarab's still spread), so this window may be a
+    // still one exactly on the line. Whole, it and the others stay silent.
     assert!(words_of(&members("13000012")).is_some());
     for (name, s) in OTHER {
         assert!(words_of(&members(s)).is_none(), "{name}");
@@ -716,7 +713,7 @@ fn with_the_switch_off_a_stored_verdict_is_not_read() {
 /// The words of the record that stands for the capture now (the render's
 /// rule with the switch on).
 fn words_now(cache: &std::path::Path, run: &std::path::Path) -> Option<String> {
-    standing_record(cache, run, None).and_then(|r| r["words"].as_str().map(str::to_owned))
+    standing_record(cache, run, None).and_then(|r| record_words(&r))
 }
 
 /// Round 10 (the review's fifth pass): a plane whose last group never
@@ -886,4 +883,69 @@ fn the_library_copy_stands_for_the_capture_as_it_is() {
     assert_eq!(standing_record(&cache, &other, Some(&library)), None);
     std::fs::remove_dir_all(&other_parent).unwrap();
     std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// Round 12 (the review's eighth pass): in the short band the line states
+/// what the rule counts, smeared frames, so its number never reads milder
+/// than a silence; from 16 planes it keeps counting planes.
+#[test]
+fn the_short_band_states_smeared_frames() {
+    assert_eq!(
+        words_of(&members("33300000")).as_deref(),
+        Some(
+            "Moved while shooting: 9 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    assert_eq!(
+        words_of(&members("23230231")).as_deref(),
+        Some(
+            "Moved while shooting: 16 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    assert_eq!(
+        words_of(&members("1111111100000000")).as_deref(),
+        Some(
+            "Moved while shooting: 8 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+}
+
+/// Round 12: a stored record is read by the current wording, from its
+/// counts. A round 11 record in the short band (it has `flagged_members`)
+/// is reworded; a round 10 one there (planes only, an older rule) is
+/// retired: it says nothing. From 16 planes any record reads as before.
+#[test]
+fn a_stored_short_record_is_reworded_or_retired() {
+    let lines: Vec<String> = (0..8)
+        .map(|p| plane(p, &format!("g{p}"), Some(p != 4)))
+        .collect();
+    let covered: Vec<Value> = (0..8u64)
+        .map(|p| json!([p, format!("g{p}"), true]))
+        .collect();
+    let old_words = "Moved while shooting: 7 of 8 planes have a frame smeared along one direction. Fine detail is likely reduced.";
+    let with = |record: Value| {
+        let mut j = lines.clone();
+        j.push(json!({STACK_KEY: record}).to_string());
+        recorded_words_in(&j.join("\n"))
+    };
+    // Round 11: counts members, words in planes.
+    assert_eq!(
+        with(json!({"judged": 8, "flagged": 7, "flagged_members": 16, "words": old_words, "planes": covered}))
+            .as_deref(),
+        Some(
+            "Moved while shooting: 16 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    // Round 11, under the line: silent whatever its words said.
+    assert_eq!(
+        with(
+            json!({"judged": 8, "flagged": 6, "flagged_members": 6, "words": null, "planes": covered})
+        ),
+        None
+    );
+    // Round 10: no member count: retired.
+    assert_eq!(
+        with(json!({"judged": 8, "flagged": 7, "words": old_words, "planes": covered})),
+        None
+    );
 }

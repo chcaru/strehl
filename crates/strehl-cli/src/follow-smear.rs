@@ -543,20 +543,49 @@ pub struct Counts {
 /// [`MIN_PLANES`], when at least one in [`SHORT_MEMBER_SHARE`] of the judged
 /// planes' members is flagged (round 11, the review's seventh pass: the
 /// plane count left no room over 8 planes, 6 against a line at 6; members
-/// give 9 against 4). `None` otherwise. The words count planes either way.
+/// give 9 against 4). `None` otherwise. The words state what the rule
+/// counted (round 12, the review's eighth pass): planes from 16, smeared
+/// frames in the short band, so that the number never reads milder than a
+/// silence would have hidden.
 pub fn stack_words(c: Counts) -> Option<String> {
-    let speaks = if c.judged >= MIN_PLANES {
-        2 * c.flagged >= c.judged
-    } else {
-        c.judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * c.members >= 4 * c.judged
-    };
     let Counts {
-        judged, flagged, ..
+        judged,
+        flagged,
+        members,
     } = c;
-    speaks.then(|| {
-        format!(
-            "Moved while shooting: {flagged} of {judged} planes have a frame smeared along one direction. Fine detail is likely reduced."
-        )
+    if judged >= MIN_PLANES {
+        (2 * flagged >= judged).then(|| {
+            format!(
+                "Moved while shooting: {flagged} of {judged} planes have a frame smeared along one direction. Fine detail is likely reduced."
+            )
+        })
+    } else {
+        (judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * members >= 4 * judged).then(|| {
+            format!(
+                "Moved while shooting: {members} of the {} frames in {judged} planes are smeared along one direction. Fine detail is likely reduced.",
+                4 * judged
+            )
+        })
+    }
+}
+
+/// A stored record's words, from its counts by the current rule and
+/// wording (round 12), never its stored `words`. From [`MIN_PLANES`] judged,
+/// any record reads as written (the rule and words are unchanged since round
+/// 5). Under it, a record with `flagged_members` (round 11 on) is read
+/// again; one without (round 10's plane rule) is retired: `None`.
+pub fn record_words(record: &Value) -> Option<String> {
+    let judged = usize::try_from(record["judged"].as_u64()?).ok()?;
+    let flagged = usize::try_from(record["flagged"].as_u64()?).ok()?;
+    let members = if judged >= MIN_PLANES {
+        0
+    } else {
+        usize::try_from(record["flagged_members"].as_u64()?).ok()?
+    };
+    stack_words(Counts {
+        judged,
+        flagged,
+        members,
     })
 }
 
@@ -714,8 +743,7 @@ impl RecordTracker {
     /// `Some(words)` from the last record that stands (`Some(None)`: it
     /// judged and did not speak); `None` when none stands.
     pub fn words(&self) -> Option<Option<String>> {
-        self.standing()
-            .map(|r| r["words"].as_str().map(str::to_owned))
+        self.standing().map(record_words)
     }
 }
 
@@ -735,7 +763,7 @@ pub fn standing_in(journal: &str) -> Option<Value> {
 /// The words of the verdict a journal's text records, if one stands and it
 /// spoke (the journal alone; [`recorded_words`] also checks the capture).
 pub fn recorded_words_in(journal: &str) -> Option<String> {
-    standing_in(journal).and_then(|r| r["words"].as_str().map(str::to_owned))
+    standing_in(journal).and_then(|r| record_words(&r))
 }
 
 /// Each base plane of the capture `run` as it is now, with the group the
@@ -825,8 +853,7 @@ pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Op
         return None;
     }
     let library = std::env::var_os(LIBRARY_ENV).map(std::path::PathBuf::from);
-    standing_record(cache_root, run, library.as_deref())
-        .and_then(|r| r["words"].as_str().map(str::to_owned))
+    standing_record(cache_root, run, library.as_deref()).and_then(|r| record_words(&r))
 }
 
 #[cfg(test)]

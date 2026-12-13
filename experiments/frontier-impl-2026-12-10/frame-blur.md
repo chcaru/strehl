@@ -1807,9 +1807,10 @@ tried (0.15 to 0.25), one in five is the one that leaves room on both sides at e
 worst, over 8 planes). One in four would leave 4 below and 1 above.
 
 - **Item 4 included.** Its busiest stretch at every length is the still side's worst, and it stays silent.
-- **Neither still nor shaken.** Night 2's N-stack, shot with the furnace running and shaken alike in its frames,
-  holds 7 of 32 over its planes 8 to 15. As an 8-plane capture it would speak, a true line. Whole, it and the g stack
-  and day 2's furnace stack stay silent. This is the review's point: the member line's room is two members at most.
+- **Neither still nor shaken.** Night 2's N-stack, shot with the furnace running, holds 7 of 32 over its planes 8 to
+  15. As an 8-plane capture it would speak. Whole, it and the g stack and day 2's furnace stack stay silent. This is
+  the review's point: the member line's room is two members at most. (Corrected in round 12: that the window moved is
+  unconfirmed, so it may be a still window on the line, not "a true line" as first written here.)
 - **It rests on one subject.** Every shaken stack is the beetle (night 3's n2 to n4, night 4's F-on 1 and 2). The
   room is measured, not calibrated across subjects.
 - **Failing tests first** (round 10's engine):
@@ -1857,3 +1858,68 @@ worst, over 8 planes). One in four would leave 4 below and 1 above.
 - Clippy: strehl-ui exit 0; strehl-cli the base's lints only (37 error lines, none in the lane's files).
 - rustfmt clean on the touched files.
 - No timings this round: the measure is unchanged, only how its flags are counted.
+
+## Round 12: the short band states frames; the N-stack window corrected
+
+The review's eighth pass (`impl/review-blur` at 11142b5d8, merged): round 11 fit to merge behind the switch.
+Results `frame-blur/results/r11/` (`r12-old-cli-tests.log`, `room-nstack-still.txt`).
+
+### 1. The words state what the rule counts
+
+- **The fault** (the review): the short band counts smeared frames, but the line counted planes. Three planes with
+  three smeared frames each (9, over the line) said "3 of 8 planes", while six with one each (6, under it) said
+  nothing.
+- **Now, in the short band:** "Moved while shooting: 9 of the 32 frames in 8 planes are smeared along one direction.
+  Fine detail is likely reduced." From 16 planes the words are unchanged ("K of N planes have a frame smeared ...").
+- **The Checks row** shows the render's line after its prefix, as before, so it reads "9 of the 32 frames in 8
+  planes ...". A test now covers that line (`the_moved_row_comes_from_the_render_log_and_is_absent_without_it`).
+  The row's code is unchanged, so that test passes on the old code too.
+- **Stored records are read from their counts by the current rule and wording, never from their stored words**
+  (`record_words`, used by the render, the CLI reader, the desktop's Checks summary and its library copy):
+  - from 16 judged planes, any record reads as written (rule and words unchanged since round 5);
+  - a round 11 record in the short band (it has `flagged_members`) is reworded: "7 of 8 planes" becomes "16 of the
+    32 frames in 8 planes";
+  - a round 10 record in the short band (planes only, under the three-quarters rule) is retired: it says nothing.
+- **Failing tests first**, on round 11's engine (`r12-old-cli-tests.log`):
+  - `the_short_band_states_smeared_frames` failed there with "3 of 8 planes".
+  - `a_stored_short_record_is_reworded_or_retired` failed there with the stored "7 of 8 planes".
+  - Both pass now.
+
+### 2. The N-stack window is unconfirmed (a correction)
+
+- Round 11 called night 2's N-stack window (planes 8 to 15, 7 flagged members) "a true line". It is not shown to be.
+- Against N-stack-2, held still at the same planes, it reads a median of 0.972, inside the scarab's own still spread
+  (0.917 to 1.065; the review's `nstack-window.txt`). So the window may be still.
+- **If it is still, the short band's line sits on a still window.** Over 8 planes the still side's most becomes 7
+  members, exactly the line of 7, so that window would speak. Over 10 planes it reaches 8, again the line. The room
+  on the still side is gone (`room-nstack-still.txt`, the N-stack and day 2's furnace stack counted as still):
+
+| Planes | One in five (now) | One in four |
+| --- | --- | --- |
+| 8 | line 7: still 7 speaks; shaken 9 | line 8: still 7 is 1 under; shaken 9 is 1 over |
+| 9 | line 8: still 7 is 1 under; shaken 10 | line 9: still 7 is 2 under; shaken 10 is 1 over |
+| 10 | line 8: still 8 speaks; shaken 12 | line 10: still 8 is 2 under; shaken 12 is 2 over |
+| 11 to 15 | still 1 to 4 under | still 3 to 6 under; shaken 1 to 3 over |
+
+- **The line I would defend:**
+  - Behind the switch: one in four of the judged planes' members (8 of 32 over 8 planes). No stored window, the
+    N-stack's included, then speaks, and every shaken one still does. But the room is one member on each side at 8
+    planes, on one subject.
+  - For a default-on report: no short band at all until a rig night gives short stacks scored absolutely. The
+    owner's stacks are 16 planes or more; short ones are tests.
+- Not changed: the rule stays at one in five until the coordinator answers.
+
+### Labels (round 12)
+
+| Claim | Label |
+| --- | --- |
+| The short band's line states smeared frames; 16 planes and more unchanged | VERIFIED (tests, failing before) |
+| Stored records: from 16 as written, round 11 short reworded, round 10 short retired | VERIFIED (test, failing before) |
+| The N-stack window is unconfirmed; if still, it sits on the line of 7 | MEASURED (the review) / DERIVED |
+| One in four leaves one member each side at 8 planes with the N-stack counted still | MEASURED (stored flags) |
+
+**Checks** (MEASURED):
+- strehl-cli lib: 656 passed, the base's 13 failures, 31 ignored. The lane's tests: 23 passed, 1 ignored.
+- strehl-ui: 1 832 passed, 58 ignored.
+- Clippy: strehl-ui exit 0; strehl-cli base lints only.
+- rustfmt clean on the touched files.

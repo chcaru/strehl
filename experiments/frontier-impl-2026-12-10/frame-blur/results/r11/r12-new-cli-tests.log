@@ -1,0 +1,128 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+warning: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+warning: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+warning: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+warning: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+warning: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+warning: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+warning: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+warning: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+warning: `strehl-cli` (lib test) generated 13 warnings (run `cargo fix --lib -p strehl-cli --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 32.83s
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+
+running 24 tests
+test follow_smear::tests::where_the_time_goes ... ignored, a timing, for the record (release build, quiet machine)
+test follow_smear::tests::an_unknown_switch_value_is_said_once_and_treated_as_off ... ok
+test follow_smear::tests::the_switch_parses ... ok
+test follow_smear::tests::the_stack_speaks_from_sixteen_planes_at_half_flagged ... ok
+test follow_smear::tests::a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judged_planes ... ok
+test follow_smear::tests::a_stored_short_record_is_reworded_or_retired ... ok
+test follow_smear::tests::the_short_band_states_smeared_frames ... ok
+test follow_smear::tests::a_later_session_with_the_switch_off_retires_it_and_one_that_adds_nothing_does_not ... ok
+test follow_smear::tests::a_capture_extended_after_the_record_retires_it ... ok
+test follow_smear::tests::a_retake_after_the_record_retires_it ... ok
+test follow_smear::tests::an_incomplete_last_group_does_not_retire_the_checkers_own_record ... ok
+test follow_smear::tests::the_short_band_counts_flagged_members ... ok
+test follow_smear::tests::the_verdict_is_recorded_once_and_read_back ... ok
+test follow_smear::tests::of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored ... ok
+test follow_smear::tests::with_the_switch_off_a_stored_verdict_is_not_read ... ok
+test follow_smear::tests::a_plane_deleted_or_retaken_after_the_record_retires_it ... ok
+test follow_smear::tests::the_library_copy_stands_for_the_capture_as_it_is ... ok
+test follow_smear::tests::too_few_witness_tiles_give_no_verdict ... ok
+test follow_smear::tests::a_still_group_flags_no_member ... ok
+test follow_smear::tests::glints_leave_their_tiles_out_and_flag_nothing ... ok
+test follow_smear::tests::the_fast_spectrum_equals_the_plain_one ... ok
+test follow_smear::tests::one_member_smeared_along_y_is_flagged_along_y ... ok
+test follow_smear::tests::every_member_smeared_alike_is_not_seen ... ok
+test follow_smear::tests::no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does ... ok
+
+test result: ok. 23 passed; 0 failed; 1 ignored; 0 measured; 676 filtered out; finished in 0.97s
+
+exit 0

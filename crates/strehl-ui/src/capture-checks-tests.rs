@@ -77,7 +77,7 @@ fn the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache() {
     std::fs::remove_dir_all(&cache).unwrap();
     let render = |library: Option<&Path>| {
         strehl_cli::follow_smear::standing_record(&cache, &run, library)
-            .and_then(|r| r["words"].as_str().map(str::to_owned))
+            .and_then(|r| strehl_cli::follow_smear::record_words(&r))
     };
     assert_eq!(render(Some(&store)), words);
     assert_eq!(render(None), None);
