@@ -2558,20 +2558,21 @@ fn fake_desktop_restoring(
                 .unwrap_or_default()
             {
                 if r["desktop"] == id {
-                    let (outcome, detail) = if r["action"] == "hold" {
-                        holding = true;
-                        ("held", None)
-                    } else if r["action"] == "confirm" || r["action"] == "alive" {
-                        (if holding { "held" } else { "released" }, None)
-                    } else if r["action"] == "restore" || r["action"] == "restore_idle" {
-                        // Runs its release program whatever it holds.
-                        holding = false;
-                        (restore, None)
-                    } else if std::mem::take(&mut holding) {
-                        ("released", None)
-                    } else {
-                        ("released", Some("watchdog".to_owned()))
-                    };
+                    let (outcome, detail) =
+                        if r["action"] == "hold" || r["action"] == "hold_unchecked" {
+                            holding = true;
+                            ("held", None)
+                        } else if r["action"] == "confirm" || r["action"] == "alive" {
+                            (if holding { "held" } else { "released" }, None)
+                        } else if r["action"] == "restore" || r["action"] == "restore_idle" {
+                            // Runs its release program whatever it holds.
+                            holding = false;
+                            (restore, None)
+                        } else if std::mem::take(&mut holding) {
+                            ("released", None)
+                        } else {
+                            ("released", Some("watchdog".to_owned()))
+                        };
                     let _ = h.desktop_reply(id, r["id"].as_u64().unwrap(), outcome, detail);
                 }
             }
@@ -4661,7 +4662,7 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
                         Some("confirm") if silent.load(Ordering::SeqCst) => ("unknown", None),
                         // Thirteenth reading: its release is asked before
                         // the hold goes on again.
-                        Some("release") => ("released", None),
+                        Some("release" | "release_unchecked") => ("released", None),
                         _ => ("held", None),
                     };
                     let id = r["id"].as_u64().unwrap();
