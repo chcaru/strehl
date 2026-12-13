@@ -762,3 +762,168 @@ Open, not blocking:
 - One refused Start with a false reason after a stall of more than 3 s.
 - The new refusal's words do not name Dismiss.
 - A standing hold adds about 1.1 s to Start, plus the check's own time.
+
+## Thirteenth reading: the follow-ups (ef3d8a050)
+
+Merged here as 8553774c8. Two defects were found, each with a failing test, and fixed here; see
+"Changed here". A third reader is needed for those two changes.
+
+- Scripts: [hold-state/attacks.py](hold-state/attacks.py), [hold-state/more.py](hold-state/more.py) and
+  [hold-state/leak.py](hold-state/leak.py).
+- Outputs: [hold-state/attacks-ef3d8a050.jsonl](hold-state/attacks-ef3d8a050.jsonl).
+- Everything below is MEASURED as processes on the demo host, unless marked. The attack reruns
+  and costs ran on ef3d8a050 itself; the suites and `rule.py` ran with the fixes.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, no default features | 254 / 254 with both fixes (252 on ef3d8a050, plus the two new tests), exit 0 ("Compiling strehl-capture" seen) |
+| Host tests, default features | 253 / 253 with fix 1. With both fixes: 253 / 254. The author's `a_stalled_holder_is_told_truly` failed once, see below |
+| clippy `-D warnings`, fmt `--check` | exit 0 |
+| UI tests | 1824 / 1824, 58 ignored, exit 0 ("Compiling strehl-ui" seen) |
+| `rule.py`, all cases | 56 / 56 pass, exit 0, on the build with fix 1 |
+| Reruns on the final build (both fixes) | silent-byhand, slow-2.8 and byhand: the same results as on ef3d8a050 |
+
+- **`a_stalled_holder_is_told_truly` is timing-dependent.** It failed once, while the rule run and a
+  build were loading the machine. Its second Start was refused (it took the test's own Dismiss
+  branch). After Dismiss and 12 s, the third Start was refused: "Fan: its earlier release has not
+  succeeded yet; Retry it, or release it by hand and Retry".
+  - Afterwards it passed 3 times in a row and 30 times in parallel. None of those took that branch.
+  - My two changes do not touch alerts (ARGUED).
+  - The branch suggests a real but narrow case: after the agent's "Dismiss it" refusal, Dismiss
+    can leave a failed alert that only Retry clears. That is two clicks, and the appliance is not
+    affected. For the author.
+
+### a. Earlier cases, rerun on ef3d8a050
+
+| Case | Now |
+| --- | --- |
+| slow-2.8 | Start goes ahead, first shot after 3.9 s. Held through the stack; no notice. |
+| byhand | B lets its hold go, the Start applies a new one; held during the stack, back at the end; no notice. |
+| window-stand-1, window-capture-1 (holder killed) | As in the eleventh reading: "desktop lost" notice; the capture is marked `over_unsettled` from plane 1 and is not shot held. |
+| silent-byhand | First shot after 20.6 s; appliance `running` during the stack. Now: `hold_applied` has `"confirmed": false`, `hold_marked unconfirmed` from plane 1, `holds held: false`, and one notice with Dismiss. **Fixed.** |
+| stall-2.0 | Start goes ahead, first shot after 2.4 s. |
+| stall-4.0 | First Start refused after 3.2 s: "the desktop that runs this hold did not answer in time; try again". True. A second Start 20 s later works (1.05 s). |
+
+### b. The combined request
+
+By reading, then checked with the two tests below.
+
+- **Order.** The agent answers each request in its own thread (`hold-desktop.rs`, one thread per
+  request). Answers are kept by id, so `confirm` may arrive before `alive`; the host waits for
+  `alive` first and then picks up `confirm`. Either order works.
+- **`alive` without `confirm`** (the holder dies after answering, or its check hangs): the host
+  waits for `confirm` for up to `timeout_s × 2 + 15` (55 s with a 20 s check). It then takes the hold
+  over as **unconfirmed**: marked from plane 1 and not called held. A dead holder's hold is never
+  counted as confirmed on. This wait existed before.
+- **`confirm` without `alive`** (the holder stalls for more than 3 s): the holder is set aside and
+  the `confirm` is withdrawn. A living but stalled holder is treated as lost, as designed. MEASURED
+  in stall-4.0: the Start is refused, and the holder puts the heater back.
+- **Desktops set aside.** The silent list affects only the refusal's wording. It never stops a
+  desktop being chosen. A set-aside desktop counts as connected again at its next heartbeat: 4 s
+  at most, or about 1 s on average. MEASURED: the second Start after stall-4.0 works.
+  - A desktop that comes back loses its "connected longest" place (`first` is reset). This matters
+    only when two desktops define the same hold.
+  - The entry stays for 120 s even after the desktop comes back. So a later true "no desktop
+    connected" can read "did not answer in time; try again" for up to 2 minutes.
+- **Defect 1: a withdrawn request is not withdrawn on every path.** When `alive` answers
+  `released` (the holder is alive and holds nothing), the `confirm` stays in `desktop_requests` for
+  the life of the host.
+  - The agent counts any request naming a hold as "wanted" (`wanted()` in hold-desktop.rs). So that
+    desktop would keep any later hold of that name that the host has lost and the owner has
+    dismissed, until that hold's `max_minutes` watchdog (90 min by default). The agent's refusal
+    would also claim "shown as lost" when it is not. The consequence is DERIVED; the left-over request
+    is MEASURED by the test.
+  - Test `a_start_leaves_no_request_listed_after_a_released_alive`: it failed on ef3d8a050, with the
+    `confirm` still listed 0.5 s after the start.
+  - With the real agent I could not reach this path. The host's own cap ends the hold first
+    (`leak-watchdog-1min`), and an agent restarted with a new id does not answer for the old one
+    (`leak`). So it is narrow, but the code path is real.
+- **Defect 2: `unconfirmed` was set, never cleared.** A standing hold whose check did not answer
+  once (for example the stand pressed again while the check was silent) stayed unconfirmed after a
+  later Start confirmed it held. That stack was marked `unconfirmed`, and the owner was told "its
+  check did not answer when this capture started", which was false.
+  - This fails in the safe direction: a held stack is called not held.
+  - Test `a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed`: it failed on
+    ef3d8a050, with `"confirmed":false` in the journal.
+- **Not fixed, minor (ARGUED).** When the holder has not called within `desktop_fresh`, the host
+  asks `alive` alone. If that desktop answers held with a check, the hold is marked unconfirmed
+  without its check ever being asked, so "its check did not answer" is not quite so. This fails
+  in the safe direction.
+- **Not fixed, minor (ARGUED).** A withdrawn `confirm` that the agent answers anyway is refused by
+  the host ("That hold request is no longer waiting"). The agent shows that as its error until its
+  next poll, which clears it.
+
+### c. "Not confirmed" everywhere "held" was
+
+| Place | Unconfirmed takeover (silent-byhand) |
+| --- | --- |
+| Journal `hold_applied` | `"confirmed": false` added; `outcome` stays `held` |
+| Stack mark | `hold_marked reason unconfirmed, from_plane 1` |
+| Run summary (`holds`) | `held: false`, so the library record reads "not shot held" with "Heating marked from plane 1 (unconfirmed)" |
+| Host and desktop hold rows | "Heating held, its check did not answer" (the desktop drops the "until" time on that row) |
+| Desktop event list | the mark line reads "Heating not confirmed: its check did not answer at the start: the stack is not held from plane 1". **But** the `hold_applied` line above it still reads "Heating held (desktop), kept from the calibration": it does not read `confirmed`. Wording, not blocking. |
+
+A confirmed takeover (cost-0 run) writes `hold_applied` with exactly the old key set: `adopted`,
+`held_at_unix_ms`, `name`, `on`, `on_fail`, `outcome`, `route`. There is no mark and no notice; the
+new key and mark are written only when unconfirmed. This is DERIVED from the diff and the measured
+key set; I did not byte-compare the two journals. The host's state now always lists
+`"unconfirmed": false` on active holds; that is state, not the journal.
+
+### d. The new words, each in its state
+
+- **"Heating: its check did not answer when this capture started, so the stack is not called held
+  by it. Check Heating by hand."** True in silent-byhand. Dismiss exists on the web page (per
+  notice) and on the desktop. On the desktop, Dismiss/Retry is chosen per **name**: a failed-release
+  alert for the same hold also shows Dismiss, and Retry is refused until the notice is dismissed.
+  Two clicks; not blocking.
+- **"the desktop that runs this hold did not answer in time; try again"**
+  - True for a stall, and a second Start works.
+  - For a **dead** holder (cost-dead) it is also what the owner reads, and trying again gives the
+    same words for 120 s, then "no desktop that runs this hold is connected". "Try again" does not
+    help a closed desktop. Suggest "…did not answer in time; if it is running, try again".
+- **Agent, listed: "…shown as lost: Dismiss it, and this desktop lets it go within about 10 s".**
+  MEASURED in `control` and `control-1min`: after Dismiss on a lost standing hold, the appliance is
+  back within 5 s. True, except with defect 1 (fixed here).
+- **Agent, not listed: "…lets it go within about 10 s, then try again".** This matches the agent's
+  `unwanted_after` (10 s) (ARGUED).
+
+### e. Start to first shot
+
+| Start | 892e2a1fc | 32d3885bb | ef3d8a050 |
+| --- | --- | --- | --- |
+| No hold | 0.51 to 0.54 | 0.51 to 0.58 | 0.53 to 0.58 |
+| Standing hold, instant check | 0.51 to 0.52 | 1.59 to 1.63 | **1.12 to 1.17** |
+| Standing hold, 0.5 s check | — | 2.06 to 2.14 | 1.16 to 1.64 |
+| Standing hold, 2.0 s check | — | 3.59 to 3.65 | 3.08 to 3.14 |
+| Holder killed | — | refused at 3.32 | refused at 3.28 to 3.33 |
+
+Three runs each. The ef3d8a050 runs had no rule run beside them, but the integration lane was
+building, so the host was under load. A standing hold still adds about 0.6 s over no hold; this is
+one agent poll (500 ms) plus its answer. The author's `begin()` times leave out the worker and
+the first exposure.
+
+### Changed here
+
+79205455e: two lines in `confirm_standing` (hold.rs) and the two tests above (hold-tests.rs).
+
+1. In the `released` arm, the `confirm` is withdrawn, as it already is in the other arms.
+2. `unconfirmed` is set from this answer (`r.outcome != "held"`), not only ever set to true.
+
+### Verdict
+
+**Fit to replace 32d3885bb tonight**, preferably with 79205455e on top. Without it, ef3d8a050 is still
+safe: defect 1 is narrow and not reproduced with the real agent, and defect 2 fails in the safe
+direction.
+
+All four of my points are answered. The silent check is now marked and not called held. The stall's
+words are true. The agent's refusal names Dismiss. A standing hold with an instant check costs 0.6 s,
+not 1.1 s.
+
+Still open, not blocking:
+
+- "Try again" is shown for a dead holder too.
+- The desktop's event line still reads "held" for an unconfirmed takeover.
+- The desktop chooses Dismiss or Retry per name.
+- The timing-dependent test.
