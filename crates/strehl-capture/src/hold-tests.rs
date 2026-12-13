@@ -4828,3 +4828,133 @@ fn a_refused_start_leaves_standing_holds_as_they_were() {
     holds.inner.lock().unwrap().test = None;
     holds.release_standing().unwrap();
 }
+
+/// Fifteenth reading (rig trap, point 7): a released standing record leaves
+/// the list 10 minutes after it ended, by the clock given: kept at 9 min
+/// 59 s, gone at 10 min. A record whose state is unknown (its desktop lost,
+/// unconfirmed) or failing is never dropped; a hold released and then held
+/// again is not dropped by the old record's timer. Before and after, the
+/// screen lists what is left and no desktop reads a released record as
+/// wanted.
+#[test]
+fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![
+            json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90}),
+            json!({"name":"Fan","route":"command","on":"desktop","max_minutes":90}),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    holds.release_standing().unwrap();
+    wait_for("released", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+    });
+    let ended = standing(&holds, "Heating").unwrap()["released_at_unix_ms"]
+        .as_u64()
+        .unwrap();
+    // A record whose state is unknown, and one failing, beside it.
+    {
+        let mut inner = holds.inner.lock().unwrap();
+        let entry = inner
+            .active
+            .iter()
+            .find(|a| a.entry.name == "Heating")
+            .map(|a| HoldEntry {
+                name: "Fan".into(),
+                ..a.entry.clone()
+            })
+            .unwrap();
+        let record = |id: u64, phase: Phase, desktop: &str, lost: bool| Active {
+            id,
+            entry: entry.clone(),
+            lease: None,
+            phase,
+            outcome: "held",
+            failure: None,
+            held_at: ended - 60_000,
+            settled_at: None,
+            released_at: None,
+            ended: Some(if lost {
+                Ended::DesktopLost
+            } else {
+                Ended::ByHand
+            }),
+            release_failure: None,
+            cap_at: Instant::now(),
+            cap_unix_ms: 0,
+            retries_left: 0,
+            next_retry: None,
+            test: false,
+            desktop: Some(desktop.into()),
+            lost,
+            dismissed: false,
+            release_run: false,
+            retrying: false,
+            run: 0,
+            standing: true,
+            settle_until: None,
+        };
+        let lost = record(900, Phase::Released, "desktop-gone", true);
+        let failing = record(901, Phase::Failing, "desktop-one", false);
+        inner.active.push(lost);
+        inner.active.push(failing);
+    }
+    let listed = |name: &str, state: &str| {
+        holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == name && a["state"] == state)
+    };
+    let state = json!({"holds": holds.public()});
+    assert!(!super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    holds.drop_released_standing_at(ended + 10 * 60 * 1000 - 1000);
+    assert!(listed("Heating", "released"), "kept at 9 min 59 s");
+    holds.drop_released_standing_at(ended + 10 * 60 * 1000);
+    assert!(!listed("Heating", "released"), "gone at 10 min");
+    assert!(listed("Fan", "unknown"), "an unknown record stays");
+    assert!(listed("Fan", "failing"), "a failing record stays");
+    let state = json!({"holds": holds.public()});
+    assert!(!super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    // Released and held again: the new record is not dropped by the old
+    // timer.
+    holds
+        .inner
+        .lock()
+        .unwrap()
+        .active
+        .retain(|a| a.entry.name != "Fan");
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held again", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    holds.drop_released_standing_at(ended + 60 * 60 * 1000);
+    assert!(listed("Heating", "held"), "the hold held again stays");
+    let state = json!({"holds": holds.public()});
+    assert!(super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    holds.release_standing().unwrap();
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+}
