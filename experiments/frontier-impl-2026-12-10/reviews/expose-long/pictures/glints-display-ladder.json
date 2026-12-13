@@ -1,0 +1,42 @@
+{
+ "name": "glints-display-ladder",
+ "centre_ref": [
+  1217,
+  6335
+ ],
+ "size": 384,
+ "src": "result",
+ "gain": 1.0,
+ "crops": {
+  "D-fo": {
+   "origin_yx": [
+    1014,
+    6155
+   ],
+   "size": 384,
+   "scale": [
+    2.008323190215537,
+    2.0298152590247414,
+    2.040263551306051
+   ],
+   "share_at_top": 0.019619411892361112,
+   "brightest_half_percent_saturation": 0.0,
+   "brightest_half_percent_mean": 1.0
+  },
+  "D-f": {
+   "origin_yx": [
+    1014,
+    6155
+   ],
+   "size": 384,
+   "scale": [
+    2.007205080671053,
+    2.029140583256841,
+    2.03913367923363
+   ],
+   "share_at_top": 0.019944932725694444,
+   "brightest_half_percent_saturation": 0.0,
+   "brightest_half_percent_mean": 1.0
+  }
+ }
+}

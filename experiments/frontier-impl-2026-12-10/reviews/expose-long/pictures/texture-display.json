@@ -1,0 +1,42 @@
+{
+ "name": "texture-display",
+ "centre_ref": [
+  1153,
+  6271
+ ],
+ "size": 384,
+ "src": "result",
+ "gain": 1.0,
+ "crops": {
+  "B6-d2": {
+   "origin_yx": [
+    961,
+    6079
+   ],
+   "size": 384,
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "share_at_top": 0.02490234375,
+   "brightest_half_percent_saturation": 0.0,
+   "brightest_half_percent_mean": 1.0
+  },
+  "B7-d": {
+   "origin_yx": [
+    963,
+    6078
+   ],
+   "size": 384,
+   "scale": [
+    3.1700051502793416,
+    3.174364823046995,
+    3.1895686590768433
+   ],
+   "share_at_top": 0.025099012586805556,
+   "brightest_half_percent_saturation": 0.0,
+   "brightest_half_percent_mean": 1.0
+  }
+ }
+}
