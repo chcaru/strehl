@@ -1,0 +1,46 @@
+== r11-off-rec: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env:  store_in: None wow: False exe: C:/strehl-scratch/impl/wt/frame-blur/target/release/strehl.exe start: 2026-12-13 06:02:53
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 0
+== r11-off-norec: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env:  store_in: None wow: False exe: C:/strehl-scratch/impl/wt/frame-blur/target/release/strehl.exe start: 2026-12-13 06:03:20
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 0
+== r11-off-rec-lib: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env: STREHL_CAPTURE_CHECKS=C:/strehl-scratch/impl/frame-blur/n2/capture-checks.json store_in: None wow: False exe: C:/strehl-s
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 0
+== r11-on-rec: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env: STREHL_FOLLOW_SMEAR=on store_in: None wow: False exe: C:/strehl-scratch/impl/wt/frame-blur/target/release/strehl.exe star
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 1
+moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+== r11-on-lib: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env: STREHL_FOLLOW_SMEAR=on STREHL_CAPTURE_CHECKS=C:/strehl-scratch/impl/frame-blur/n2/capture-checks.json store_in: None wow:
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 1
+moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+== r11-off-rec-lib2: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env: STREHL_CAPTURE_CHECKS=C:/strehl-scratch/impl/frame-blur/n2/capture-checks.json store_in: None wow: False exe: C:/strehl-s
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 0
+== r11-off-norec2: capture: C:/strehl-scratch/impl/rig/caps/night3/stack-1797078314399-12054 env:  store_in: None wow: False exe: C:/strehl-scratch/impl/wt/frame-blur/target/release/strehl.exe start: 2026-12-13 06:05:29
+master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8; moved lines: 0
+== compare off-rec / off-norec
+lines 1635 / 1635; as multisets after masking numbers and folders (order is the threads'), only in a: 0, only in b: 0
+moved lines: 0 0
+== compare off-norec / off-norec2
+lines 1635 / 1634; as multisets after masking numbers and folders (order is the threads'), only in a: 1, only in b: 0
+  a only: file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+moved lines: 0 0
+== compare off-rec / off-rec-lib
+lines 1635 / 1634; as multisets after masking numbers and folders (order is the threads'), only in a: 1, only in b: 0
+  a only: file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+moved lines: 0 0
+== compare off-rec / off-rec-lib2
+lines 1635 / 1634; as multisets after masking numbers and folders (order is the threads'), only in a: 1, only in b: 0
+  a only: file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+moved lines: 0 0
+== compare off-norec / on-rec
+lines 1635 / 1635; as multisets after masking numbers and folders (order is the threads'), only in a: 1, only in b: 1
+  a only: file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+  b only: moved           : Moved while shooting: <n> of <n> planes have a frame smeared along one direction. Fine detail is likely reduced.
+moved lines: 0 1
+== compare off-norec / on-lib
+lines 1635 / 1700; as multisets after masking numbers and folders (order is the threads'), only in a: 3, only in b: 68
+  a only: alignment      : <n> of <n> pairs from the edge journal (<n> s)
+  a only: group journal   : <n> measurements reused, <n> measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\frame-blur\out\<run>\cache\groups\stack
+  b only: STREHL_UI_PROGRESS event=align-phase name=planes total=<n> frames=<n>
+  b only: STREHL_UI_PROGRESS event=align-plane-start index=<n> total=<n> frames=<n>
+  b only: STREHL_UI_PROGRESS event=align-plane index=<n> completed=<n> total=<n> frames=<n>
+  b only: group journal   : <n> measurements reused, <n> measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\frame-blur\out\<run>\cache\groups\stack
+  b only: moved           : Moved while shooting: <n> of <n> planes have a frame smeared along one direction. Fine detail is likely reduced.
+moved lines: 0 1

@@ -1,0 +1,15 @@
+per window length k (8 to 15): shaken stacks' fewest flagged members; still stacks' most (and which)
+   k  8 (32 members): shaken fewest (9, 'n2', 13); still most (4, 'item 4', 27); unknown/alike most (7, 'nstack1', 8)
+   k  9 (36 members): shaken fewest (10, 'n2', 15); still most (5, 'item 4', 27); unknown/alike most (7, 'nstack1', 9)
+   k 10 (40 members): shaken fewest (12, 'n2', 13); still most (5, 'item 4', 27); unknown/alike most (8, 'nstack1', 8)
+   k 11 (44 members): shaken fewest (12, 'n4', 1); still most (5, 'item 4', 27); unknown/alike most (8, 'nstack1', 8)
+   k 12 (48 members): shaken fewest (14, 'n4', 1); still most (6, 'item 4', 27); unknown/alike most (8, 'nstack1', 8)
+   k 13 (52 members): shaken fewest (15, 'n4', 1); still most (6, 'item 4', 27); unknown/alike most (8, 'nstack1', 8)
+   k 14 (56 members): shaken fewest (17, 'n4', 1); still most (6, 'item 4', 27); unknown/alike most (8, 'nstack1', 8)
+   k 15 (60 members): shaken fewest (17, 'n4', 1); still most (7, 'item 4', 16); unknown/alike most (9, 'nstack1', 3)
+candidate lines, flagged members >= ceil(r * 4k):
+   r 0.150: line at 8 planes 5 of 32; room below (still) 1, above (shaken) 4 members (worst over k); unknown/alike windows speaking: [(8, (7, 'nstack1', 8)), (9, (7, 'nstack1', 9)), (10, (8, 'nstack1', 8))]
+   r 0.175: line at 8 planes 6 of 32; room below (still) 2, above (shaken) 3 members (worst over k); unknown/alike windows speaking: [(8, (7, 'nstack1', 8)), (9, (7, 'nstack1', 9)), (10, (8, 'nstack1', 8))]
+   r 0.200: line at 8 planes 7 of 32; room below (still) 3, above (shaken) 2 members (worst over k); unknown/alike windows speaking: [(8, (7, 'nstack1', 8)), (10, (8, 'nstack1', 8))]
+   r 0.225: line at 8 planes 8 of 32; room below (still) 4, above (shaken) 1 members (worst over k); unknown/alike windows speaking: []
+   r 0.250: line at 8 planes 8 of 32; room below (still) 4, above (shaken) 1 members (worst over k); unknown/alike windows speaking: []

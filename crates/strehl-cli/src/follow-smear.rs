@@ -6,8 +6,10 @@
 //! directions against the group's sharpest member. A member that lost
 //! detail along one direction (a smear during its own exposure) is flagged.
 //! Per stack, once it has ended: when at least [`MIN_PLANES`] four-shot
-//! planes were judged and at least half of them have a flagged member, one
-//! line ([`stack_words`]). Nothing else: no retake, no frame left out, no
+//! planes were judged and at least half of them have a flagged member, or
+//! from [`SHORT_MIN_PLANES`] judged and at least one in
+//! [`SHORT_MEMBER_SHARE`] of their members flagged, one line
+//! ([`stack_words`]). Nothing else: no retake, no frame left out, no
 //! change to any render.
 //!
 //! # The measure (the lane's rule 2, `experiments/frontier-impl-2026-12-10/
@@ -45,8 +47,19 @@ use serde_json::{Value, json};
 /// The switch: `on` computes the per-group measure in `strehl follow` and
 /// prints the stack's line; unset, empty or `off` does nothing.
 pub const ENV: &str = "STREHL_FOLLOW_SMEAR";
-/// The stack must have this many judged four-shot planes before it speaks.
+/// From this many judged four-shot planes the stack speaks when half are
+/// flagged.
 pub const MIN_PLANES: usize = 16;
+/// Round 10 and 11: from this many, and under [`MIN_PLANES`], it speaks when
+/// at least one in [`SHORT_MEMBER_SHARE`] of the judged planes' members is
+/// flagged.
+pub const SHORT_MIN_PLANES: usize = 8;
+/// Round 11 and 13: the short band's line, one flagged member in this many
+/// (8 of 32 over 8 planes). The stored shaken stacks reach at least 9 over 8
+/// planes; the still ones at most 4, or 7 if night 2's N-stack window
+/// (not shown shaken) is still: one member of room each side, on one
+/// subject. A default-on report would carry no short band.
+pub const SHORT_MEMBER_SHARE: usize = 4;
 pub const MAX_SCORE: f64 = 0.94;
 pub const MAX_ANISOTROPY: f64 = 0.96;
 pub const WITNESSES: usize = 16;
@@ -519,129 +532,227 @@ pub fn measure(frames: &[&strehl_raw::Frame]) -> Option<GroupSmear> {
     measure_lattices(&lattices)
 }
 
-/// The stack's line from its judged planes: `None` below [`MIN_PLANES`] or
-/// when fewer than half have a flagged member.
-pub fn stack_words(judged: usize, flagged: usize) -> Option<String> {
-    (judged >= MIN_PLANES && 2 * flagged >= judged).then(|| {
-        format!(
-            "Moved while shooting: {flagged} of {judged} planes have a frame smeared along one direction. Fine detail is likely reduced."
-        )
+/// What the stack's line is decided on: the judged four-shot planes, those
+/// with a flagged member, and the flagged members over all of them.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Counts {
+    pub judged: usize,
+    pub flagged: usize,
+    pub members: usize,
+}
+
+/// The stack's line. From [`MIN_PLANES`] judged on, when at least half of
+/// the planes have a flagged member. From [`SHORT_MIN_PLANES`] to one under
+/// [`MIN_PLANES`], when at least one in [`SHORT_MEMBER_SHARE`] of the judged
+/// planes' members is flagged (round 11, the review's seventh pass: the
+/// plane count left no room over 8 planes, 6 against a line at 6; members
+/// give 9 against 4). `None` otherwise. The words state what the rule
+/// counted (round 12, the review's eighth pass): planes from 16, smeared
+/// frames in the short band, so that the number never reads milder than a
+/// silence would have hidden.
+pub fn stack_words(c: Counts) -> Option<String> {
+    let Counts {
+        judged,
+        flagged,
+        members,
+    } = c;
+    if judged >= MIN_PLANES {
+        (2 * flagged >= judged).then(|| {
+            format!(
+                "Moved while shooting: {flagged} of {judged} planes have a frame smeared along one direction. Fine detail is likely reduced."
+            )
+        })
+    } else {
+        (judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * members >= 4 * judged).then(|| {
+            format!(
+                "Moved while shooting: {members} of the {} frames in {judged} planes are smeared along one direction. Fine detail is likely reduced.",
+                4 * judged
+            )
+        })
+    }
+}
+
+/// A stored record's words, from its counts by the current rule and
+/// wording (round 12), never its stored `words`. From [`MIN_PLANES`] judged,
+/// any record reads as written (the rule and words are unchanged since round
+/// 5). Under it, a record with `flagged_members` (round 11 on) is read
+/// again; one without (round 10's plane rule) is retired: `None`.
+pub fn record_words(record: &Value) -> Option<String> {
+    let judged = usize::try_from(record["judged"].as_u64()?).ok()?;
+    let flagged = usize::try_from(record["flagged"].as_u64()?).ok()?;
+    let members = if judged >= MIN_PLANES {
+        0
+    } else {
+        usize::try_from(record["flagged_members"].as_u64()?).ok()?
+    };
+    stack_words(Counts {
+        judged,
+        flagged,
+        members,
     })
 }
 
+/// The CLI's words when the stack does not speak.
+pub fn silent_words() -> String {
+    format!(
+        "nothing to report (fewer than {SHORT_MIN_PLANES} judged four-shot planes; under one member in {SHORT_MEMBER_SHARE} smeared below {MIN_PLANES} planes; under half the planes from {MIN_PLANES}; a smear alike in every frame is not seen)"
+    )
+}
+
 /// The checker's plane lines (the group each plane uses): planes whose
-/// four-shot group carries a `smear` verdict, and those of them with a
-/// flagged member.
-pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> (usize, usize) {
-    let (mut judged, mut flagged) = (0, 0);
+/// four-shot group carries a `smear` verdict, those of them with a flagged
+/// member, and their flagged members.
+pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Counts {
+    let mut c = Counts::default();
     for v in lines {
         if v["members"] != 4 || v["smear"]["flagged"].as_bool().is_none() {
             continue;
         }
-        judged += 1;
+        c.judged += 1;
         if v["smear"]["flagged"] == true {
-            flagged += 1;
+            c.flagged += 1;
         }
+        c.members += v["smear"]["members"]
+            .as_array()
+            .map_or(0, |m| m.iter().filter(|m| m["flagged"] == true).count());
     }
-    (judged, flagged)
+    c
 }
 
 /// The stack's line from the checker's plane lines.
 pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<String> {
-    let (judged, flagged) = stack_counts(lines);
-    stack_words(judged, flagged)
+    stack_words(stack_counts(lines))
 }
 
 /// The key of the verdict's line in the checker's journal.
 pub const STACK_KEY: &str = "stack_smear";
 
+/// Whether a checker line is for a group the capture never completed (the
+/// checker's `incomplete` line): a plane's complete group is the one the
+/// stack uses whenever it has one (`pixel_shift_cmd::tier_groups`).
+fn complete_line(v: &Value) -> bool {
+    v["verdict"] != "incomplete"
+}
+
 /// The verdict as the checker keeps it, once, at the end of a session with
 /// the switch on, in the capture's check record (its plane journal in the
 /// engine cache): the counts, the words or `null` when it does not speak,
-/// and what it covered: each plane's group as the stack uses it. A line
-/// without `plane` or `group_id`, so readers that do not know it pass over
-/// it. It stands only for the journal it summarised ([`RecordTracker`]).
+/// and what it covered: each plane's group as the stack uses it, and whether
+/// that group was complete (round 10). A line without `plane` or
+/// `group_id`, so readers that do not know it pass over it. It stands only
+/// for the journal it summarised ([`RecordTracker`]) and the capture as it
+/// is ([`stands_for_capture`]).
 pub fn stack_record<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Value {
     let lines: Vec<&Value> = lines.into_iter().collect();
-    let (judged, flagged) = stack_counts(lines.iter().copied());
+    let c = stack_counts(lines.iter().copied());
     let planes: Vec<Value> = lines
         .iter()
         .filter_map(|v| {
             Some(json!([
                 v["plane"].as_u64()?,
-                v["group_id"].as_str().unwrap_or("")
+                v["group_id"].as_str().unwrap_or(""),
+                complete_line(v)
             ]))
         })
         .collect();
     json!({STACK_KEY: {
-        "judged": judged,
-        "flagged": flagged,
+        "judged": c.judged,
+        "flagged": c.flagged,
+        "flagged_members": c.members,
         "min_planes": MIN_PLANES,
-        "words": stack_words(judged, flagged),
+        "short_min_planes": SHORT_MIN_PLANES,
+        "short_member_share": SHORT_MEMBER_SHARE,
+        "words": stack_words(c),
         "planes": planes,
     }})
+}
+
+/// What a record covered: each plane's group and whether it was complete
+/// (a round 8 record names no completeness: taken as complete).
+pub type Covered = std::collections::BTreeMap<u64, (String, bool)>;
+
+/// The planes a record (the object under [`STACK_KEY`]) covered; `None`
+/// when it lists none (round 7's records), which never stands.
+pub fn covered(record: &Value) -> Option<Covered> {
+    record["planes"].as_array().map(|a| {
+        a.iter()
+            .filter_map(|e| {
+                Some((
+                    e[0].as_u64()?,
+                    (e[1].as_str()?.to_owned(), e[2].as_bool().unwrap_or(true)),
+                ))
+            })
+            .collect()
+    })
 }
 
 /// Which recorded verdict, if any, still stands for a journal read line by
 /// line. A record stands only while the journal is as it summarised it: no
 /// line naming a plane after it (a retake, a plane added by extending or
 /// resuming the capture, a later session with the switch off), and every
-/// plane's final base group the one it counted. A session that does not
-/// write a record therefore retires the older one by the lines it adds; one
-/// that adds none leaves the journal, and so the record, as they were. Of
-/// several records, the last that stands wins.
+/// plane's group the one it counted, chosen as the stack chooses it: the
+/// last complete group, else the last group (round 10: an `incomplete` line
+/// after a plane's complete group does not displace it). A session that
+/// does not write a record therefore retires the older one by the lines it
+/// adds; one that adds none leaves the journal, and so the record, as they
+/// were. Of several records, the last that stands wins.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RecordTracker {
-    /// Each plane's latest base group in the journal so far.
-    finals: std::collections::BTreeMap<u64, String>,
+    /// Each plane's base group as the stack uses it, from the journal so
+    /// far, and whether it was complete.
+    finals: Covered,
     /// Lines naming a plane read so far.
     plane_lines: usize,
-    /// Each record read: its words, the plane lines before it, and whether
+    /// Each record read: the record, the plane lines before it, and whether
     /// it covered exactly the final groups at that point.
-    records: Vec<(Option<String>, usize, bool)>,
+    records: Vec<(Value, usize, bool)>,
 }
 
 impl RecordTracker {
     /// Takes the journal's next line; `true` when it was a record line.
     pub fn take(&mut self, v: &Value) -> bool {
         if let Some(r) = v.get(STACK_KEY) {
-            let covered: Option<std::collections::BTreeMap<u64, String>> =
-                r["planes"].as_array().map(|a| {
-                    a.iter()
-                        .filter_map(|e| Some((e[0].as_u64()?, e[1].as_str()?.to_owned())))
-                        .collect()
-                });
-            let matches = covered.is_some_and(|c| c == self.finals);
-            self.records.push((
-                r["words"].as_str().map(str::to_owned),
-                self.plane_lines,
-                matches,
-            ));
+            let matches = covered(r).is_some_and(|c| {
+                c.len() == self.finals.len()
+                    && c.iter()
+                        .all(|(p, (g, _))| self.finals.get(p).is_some_and(|(f, _)| f == g))
+            });
+            self.records.push((r.clone(), self.plane_lines, matches));
             return true;
         }
         if let Some(plane) = v["plane"].as_u64() {
             self.plane_lines += 1;
             if v["tier"].as_str().is_none_or(|t| t == "base") {
-                self.finals
-                    .insert(plane, v["group_id"].as_str().unwrap_or("").to_owned());
+                let complete = complete_line(v);
+                let keep = self.finals.get(&plane).is_some_and(|(_, c)| *c) && !complete;
+                if !keep {
+                    self.finals.insert(
+                        plane,
+                        (v["group_id"].as_str().unwrap_or("").to_owned(), complete),
+                    );
+                }
             }
         }
         false
     }
-    /// `Some(words)` from the last record that stands (`Some(None)`: it
-    /// judged and did not speak); `None` when none stands.
-    pub fn words(&self) -> Option<Option<String>> {
+    /// The last record that stands for the journal as read, if any.
+    pub fn standing(&self) -> Option<&Value> {
         self.records
             .iter()
             .rev()
             .find(|(_, at, matches)| *matches && *at == self.plane_lines)
-            .map(|(w, _, _)| w.clone())
+            .map(|(r, _, _)| r)
+    }
+    /// `Some(words)` from the last record that stands (`Some(None)`: it
+    /// judged and did not speak); `None` when none stands.
+    pub fn words(&self) -> Option<Option<String>> {
+        self.standing().map(record_words)
     }
 }
 
-/// The words of the verdict a journal's text records, if one stands and it
-/// spoke.
-pub fn recorded_words_in(journal: &str) -> Option<String> {
+/// The record that stands for a journal's text, if any (not yet checked
+/// against the capture).
+pub fn standing_in(journal: &str) -> Option<Value> {
     let mut t = RecordTracker::default();
     for v in journal
         .lines()
@@ -649,17 +760,103 @@ pub fn recorded_words_in(journal: &str) -> Option<String> {
     {
         t.take(&v);
     }
-    t.words().flatten()
+    t.standing().cloned()
+}
+
+/// The words of the verdict a journal's text records, if one stands and it
+/// spoke (the journal alone; [`recorded_words`] also checks the capture).
+pub fn recorded_words_in(journal: &str) -> Option<String> {
+    standing_in(journal).and_then(|r| record_words(&r))
+}
+
+/// Each base plane of the capture `run` as it is now, with the group the
+/// stack uses and whether that group is complete (`None`: no capture
+/// journal to read).
+pub fn capture_planes(run: &std::path::Path) -> Option<Covered> {
+    let all = crate::pixel_shift_cmd::all_groups(run).ok()?;
+    Some(
+        crate::pixel_shift_cmd::plane_groups(all)
+            .into_iter()
+            .map(|g| (g.plane, (g.key(), g.complete)))
+            .collect(),
+    )
+}
+
+/// Round 10: whether a record still describes the capture as it is now:
+/// the same planes, each with the group it counted, and every group that
+/// was complete still complete. A plane deleted from the capture (its
+/// files gone, or its records), a retake or an added plane retires it.
+pub fn stands_for_capture(record: &Value, now: &Covered) -> bool {
+    covered(record).is_some_and(|c| {
+        c.len() == now.len()
+            && c.iter().all(|(p, (g, complete))| {
+                now.get(p)
+                    .is_some_and(|(n, now_complete)| n == g && (*now_complete || !complete))
+            })
+    })
+}
+
+/// The environment variable naming the desktop's library copy of capture
+/// verdicts (`capture-checks.json` beside its catalog; round 10): an object
+/// keyed by a capture folder's name, each value a record as
+/// [`stack_record`] writes it under [`STACK_KEY`]. Read by the render when
+/// the engine cache holds no standing record (a cleared cache, a capture
+/// copied or moved), never written by the engine.
+pub const LIBRARY_ENV: &str = "STREHL_CAPTURE_CHECKS";
+
+/// The library copy's record for the capture `run`, from the file at
+/// `library`, if it holds one.
+pub fn library_record(library: &std::path::Path, run: &std::path::Path) -> Option<Value> {
+    let name = run.file_name()?.to_str()?;
+    let text = std::fs::read_to_string(library).ok()?;
+    let all: Value = serde_json::from_str(&text).ok()?;
+    let r = all.get(name)?;
+    r.is_object().then(|| r.clone())
+}
+
+/// The record that stands for the capture `run`: the checker's own in the
+/// engine cache `cache_root` when it stands for its journal, else the
+/// library copy named by `library`; either only while it describes the
+/// capture as it is now ([`stands_for_capture`]). One rule for every reader:
+/// the render's line, and the desktop's Checks summary and library copy.
+pub fn standing_record(
+    cache_root: &std::path::Path,
+    run: &std::path::Path,
+    library: Option<&std::path::Path>,
+) -> Option<Value> {
+    let from_journal = crate::follow_cmd::journal_in(cache_root, run)
+        .ok()
+        .and_then(|j| std::fs::read_to_string(j).ok())
+        .and_then(|t| standing_in(&t));
+    let candidates = from_journal
+        .into_iter()
+        .chain(library.and_then(|l| library_record(l, run)));
+    let mut now: Option<Option<Covered>> = None;
+    for r in candidates {
+        let now = now.get_or_insert_with(|| capture_planes(run));
+        if now.as_ref().is_some_and(|n| stands_for_capture(&r, n)) {
+            return Some(r);
+        }
+    }
+    None
 }
 
 /// The words the capture checker recorded for the capture `run` under the
-/// engine cache `cache_root`, if it measured the stack and spoke. Read, never
-/// recomputed; `None` when no record stands (a capture before this change,
-/// checked with the switch off, or changed since its record) or it did not
-/// speak.
+/// engine cache `cache_root` (or the desktop's library copy named by
+/// [`LIBRARY_ENV`]), if a record stands for the capture and it spoke. Read,
+/// never recomputed; `None` when no record stands (a capture before this
+/// change, checked with the switch off, or changed since its record) or it
+/// did not speak.
+///
+/// Round 11: only with the switch on. With it unset, off or unknown, nothing
+/// is read and nothing said; stored records stay on disk untouched and are
+/// read again when the switch is on and they still stand for the capture.
 pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Option<String> {
-    let journal = crate::follow_cmd::journal_in(cache_root, run).ok()?;
-    recorded_words_in(&std::fs::read_to_string(journal).ok()?)
+    if !enabled_or_warn().0 {
+        return None;
+    }
+    let library = std::env::var_os(LIBRARY_ENV).map(std::path::PathBuf::from);
+    standing_record(cache_root, run, library.as_deref()).and_then(|r| record_words(&r))
 }
 
 #[cfg(test)]

@@ -331,6 +331,14 @@ impl StrehlApp {
                 .or_else(crate::workspace_history::default_path),
         );
         let shell = studio_shell::Shell::new(&launch, catalog.path.as_deref());
+        // Lane frame-blur: the library copy of capture verdicts, beside the
+        // catalog (used only with `STREHL_FOLLOW_SMEAR` on).
+        crate::capture_checks::set_store(
+            catalog
+                .path
+                .as_deref()
+                .and_then(crate::capture_checks::path_beside),
+        );
         let mut catalog = catalog;
         let activity_hub = activities::ActivityHub::load(&mut catalog, &launch);
         let mut app = Self {

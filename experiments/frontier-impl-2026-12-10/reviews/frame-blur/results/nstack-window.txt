@@ -1,0 +1,12 @@
+null (N-stack-2 member against its other three, planes 0 to 25): median 0.993, 1st-99th 0.917-1.065, min 0.909
+N-stack planes  0- 7 against N-stack-2: median 0.978, p10 0.936, min 0.883, share under the null minimum 0.03
+N-stack planes  8-15 against N-stack-2: median 0.972, p10 0.922, min 0.889, share under the null minimum 0.09
+N-stack planes 16-25 against N-stack-2: median 1.014, p10 0.936, min 0.901, share under the null minimum 0.03
+  plane  8: 0.968 0.934 0.889 0.935
+  plane  9: 0.921 1.032 1.061 0.960
+  plane 10: 0.946 1.010 1.011 0.967
+  plane 11: 0.975 1.008 0.963 0.986
+  plane 12: 0.926 0.969 0.950 0.935
+  plane 13: 0.894 0.981 0.958 0.890
+  plane 14: 1.098 1.321 1.331 1.425
+  plane 15: 1.324 1.100 1.389 1.242

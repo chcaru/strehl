@@ -724,6 +724,12 @@ fn run_render(
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);
+        // Lane frame-blur: with `STREHL_FOLLOW_SMEAR` on, the switch (the
+        // render shows a stored verdict only then) and the library copy of
+        // capture verdicts; with it off, nothing.
+        for (key, value) in crate::capture_checks::render_env() {
+            command.env(key, value);
+        }
         if let Some(original) = region_only {
             ensure!(
                 request.recipe.is_some()

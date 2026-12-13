@@ -1,0 +1,74 @@
+== 1. item 4, plane by plane
+   thermostat rows: 329; keys ['exit', 'indoor_c', 'local', 'mode', 'note', 'state', 'target_c', 'unix_ms']
+   plane  1 focus 62559 . flagged members []     weakest 0.974 aniso 0.985 axis 135  check pass   at 04:17:46
+   plane  2 focus 62568 F flagged members [3]    weakest 0.937 aniso 0.950 axis y    check demote  at 04:17:53
+   plane  3 focus 62577 . flagged members []     weakest 0.986 aniso 0.996 axis y    check pass   at 04:18:00
+   plane  4 focus 62586 . flagged members []     weakest 0.955 aniso 0.966 axis y    check pass   at 04:18:07
+   plane  5 focus 62595 F flagged members [4]    weakest 0.925 aniso 0.937 axis y    check pass   at 04:18:14
+   plane  6 focus 62604 . flagged members []     weakest 0.943 aniso 0.955 axis y    check pass   at 04:18:22
+   plane  7 focus 62613 . flagged members []     weakest 0.969 aniso 0.969 axis y    check demote  at 04:18:29
+   plane  8 focus 62622 . flagged members []     weakest 0.973 aniso 0.983 axis y    check pass   at 04:18:36
+   plane  9 focus 62631 . flagged members []     weakest 0.957 aniso 0.967 axis y    check pass   at 04:18:43
+   plane 10 focus 62640 . flagged members []     weakest 0.947 aniso 0.963 axis y    check pass   at 04:18:50
+   plane 11 focus 62649 . flagged members []     weakest 0.959 aniso 0.970 axis y    check pass   at 04:18:57
+   plane 12 focus 62658 . flagged members []     weakest 0.989 aniso 0.991 axis x    check pass   at 04:19:05
+   plane 13 focus 62667 . flagged members []     weakest 0.969 aniso 0.975 axis y    check pass   at 04:19:12
+   plane 14 focus 62676 F flagged members [2]    weakest 0.886 aniso 0.901 axis y    check pass   at 04:19:19
+   plane 15 focus 62685 . flagged members []     weakest 0.975 aniso 0.981 axis y    check pass   at 04:19:26
+   plane 16 focus 62694 F flagged members [2]    weakest 0.931 aniso 0.951 axis y    check pass   at 04:19:33
+   plane 17 focus 62703 F flagged members [4]    weakest 0.927 aniso 0.941 axis y    check pass   at 04:19:40
+   plane 18 focus 62712 . flagged members []     weakest 0.977 aniso 0.990 axis 135  check pass   at 04:19:47
+   plane 19 focus 62721 F flagged members [4]    weakest 0.931 aniso 0.944 axis y    check pass   at 04:19:55
+   plane 20 focus 62730 . flagged members []     weakest 0.958 aniso 0.975 axis y    check pass   at 04:20:02
+   plane 21 focus 62739 . flagged members []     weakest 0.977 aniso 0.994 axis 45   check pass   at 04:20:09
+   plane 22 focus 62748 . flagged members []     weakest 0.960 aniso 0.971 axis y    check pass   at 04:20:16
+   plane 23 focus 62757 . flagged members []     weakest 0.954 aniso 0.964 axis y    check pass   at 04:20:23
+   plane 24 focus 62766 . flagged members []     weakest 0.974 aniso 0.981 axis y    check pass   at 04:20:30
+   plane 25 focus 62775 . flagged members []     weakest 0.967 aniso 0.974 axis y    check pass   at 04:20:37
+   plane 26 focus 62784 . flagged members []     weakest 0.959 aniso 0.976 axis y    check pass   at 04:20:44
+   plane 27 focus 62793 F flagged members [1, 2] weakest 0.908 aniso 0.930 axis y    check pass   at 04:20:52
+   plane 28 focus 62802 . flagged members []     weakest 0.961 aniso 0.962 axis y    check pass   at 04:20:59
+   plane 29 focus 62811 F flagged members [3]    weakest 0.926 aniso 0.940 axis y    check pass   at 04:21:06
+   plane 30 focus 62820 F flagged members [3]    weakest 0.924 aniso 0.939 axis y    check pass   at 04:21:13
+   plane 31 focus 62829 . flagged members []     weakest 0.968 aniso 0.978 axis y    check pass   at 04:21:20
+   plane 32 focus 62838 . flagged members []     weakest 0.976 aniso 0.984 axis 135  check pass   at 04:21:27
+   plane 33 focus 62847 . flagged members []     weakest 0.960 aniso 0.971 axis 135  check pass   at 04:21:35
+   plane 34 focus 62856 . flagged members []     weakest 0.944 aniso 0.954 axis y    check pass   at 04:21:42
+   plane 35 focus 62865 F flagged members [3]    weakest 0.932 aniso 0.937 axis y    check pass   at 04:21:49
+   plane 36 focus 62874 . flagged members []     weakest 0.973 aniso 0.978 axis y    check pass   at 04:21:56
+   plane 37 focus 62883 . flagged members []     weakest 0.956 aniso 0.965 axis 135  check pass   at 04:22:03
+   plane 38 focus 62892 F flagged members [1]    weakest 0.937 aniso 0.950 axis y    check pass   at 04:22:10
+   plane 39 focus 62901 . flagged members []     weakest 0.984 aniso 0.992 axis y    check pass   at 04:22:17
+   plane 40 focus 62910 . flagged members []     weakest 0.978 aniso 0.979 axis 135  check pass   at 04:22:25
+== 2. per stack: the weakest member of each judged plane
+   stack    kind    judged flagged   share  weakest  y share flagged members by axis       
+   C7       still        8       0   0.000    0.975     0.75 {}
+   item 4   still       40      11   0.275    0.959     0.80 {'y': 12}
+   n1       still       32       0   0.000    0.982     0.41 {}
+   held     still       20       0   0.000    0.979     0.40 {}
+   dense2   still       38       0   0.000    0.979     0.37 {}
+   product  still       52       0   0.000    0.970     0.42 {}
+   B1       still       32       0   0.000    0.949     0.38 {}
+   B5       still       32       0   0.000    0.951     0.34 {}
+   B7       still       15       0   0.000    0.974     0.60 {}
+   g        still       20       3   0.150    0.951     0.30 {'135': 1, 'x': 1, '45': 1}
+   nstack2  still       46       1   0.022    0.941     0.28 {'45': 1}
+   F-on 1   shaken       8       7   0.875    0.881     0.50 {'135': 1, '45': 6, 'y': 9}
+   F-on 2   shaken      24      20   0.833    0.898     0.50 {'y': 22, '135': 3, '45': 10}
+   n2       shaken      32      29   0.906    0.909     0.97 {'y': 48}
+   n3       shaken      32      32   1.000    0.835     1.00 {'y': 60, '135': 1}
+   n4       shaken      32      25   0.781    0.906     0.94 {'y': 43}
+   furn     shaken      20       1   0.050    0.960     0.35 {'x': 1}
+   nstack1  shaken      46       9   0.196    0.934     0.46 {'y': 8, '135': 3, '45': 1}
+== 3. the "half" rule's margin on the still stacks
+   C7        8 planes: whole 0.000; worst run of 16 or more -; worst prefix of 16 or more -
+   item 4   40 planes: whole 0.275; worst run of 16 or more 0.412 (17 planes from 14); worst prefix of 16 or more 0.316 (19)
+   n1       32 planes: whole 0.000; worst run of 16 or more 0.000 (32 planes from 1); worst prefix of 16 or more 0.000 (32)
+   held     20 planes: whole 0.000; worst run of 16 or more 0.000 (20 planes from 1); worst prefix of 16 or more 0.000 (20)
+   dense2   38 planes: whole 0.000; worst run of 16 or more 0.000 (38 planes from 1); worst prefix of 16 or more 0.000 (38)
+   product  52 planes: whole 0.000; worst run of 16 or more 0.000 (52 planes from 1); worst prefix of 16 or more 0.000 (52)
+   B1       32 planes: whole 0.000; worst run of 16 or more 0.000 (32 planes from 1); worst prefix of 16 or more 0.000 (32)
+   B5       32 planes: whole 0.000; worst run of 16 or more 0.000 (32 planes from 1); worst prefix of 16 or more 0.000 (32)
+   B7       15 planes: whole 0.000; worst run of 16 or more -; worst prefix of 16 or more -
+   g        20 planes: whole 0.150; worst run of 16 or more 0.188 (16 planes from 1); worst prefix of 16 or more 0.188 (16)
+   nstack2  46 planes: whole 0.022; worst run of 16 or more 0.062 (16 planes from 28); worst prefix of 16 or more 0.036 (28)

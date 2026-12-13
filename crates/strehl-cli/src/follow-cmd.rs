@@ -563,10 +563,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         sink.flush()?;
         match crate::follow_smear::stack_line(used.iter().copied()) {
             Some(line) => println!("moved           : {line}"),
-            None => println!(
-                "moved           : nothing to report (fewer than {} judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)",
-                crate::follow_smear::MIN_PLANES
-            ),
+            None => println!("moved           : {}", crate::follow_smear::silent_words()),
         }
     }
     if recorded > planes.len() {

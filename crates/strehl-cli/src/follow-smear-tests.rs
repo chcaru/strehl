@@ -146,11 +146,31 @@ fn too_few_witness_tiles_give_no_verdict() {
 }
 
 #[test]
-fn the_stack_speaks_only_over_sixteen_planes_and_half_flagged() {
-    assert_eq!(stack_words(15, 15), None);
-    assert_eq!(stack_words(16, 7), None);
+fn the_stack_speaks_from_sixteen_planes_at_half_flagged() {
+    // Under sixteen, the short band decides (its own test).
     assert_eq!(
-        stack_words(32, 27).as_deref(),
+        stack_words(Counts {
+            judged: 15,
+            flagged: 11,
+            members: 0
+        }),
+        None
+    );
+    assert_eq!(
+        stack_words(Counts {
+            judged: 16,
+            flagged: 7,
+            members: 0
+        }),
+        None
+    );
+    assert_eq!(
+        stack_words(Counts {
+            judged: 32,
+            flagged: 27,
+            members: 0
+        })
+        .as_deref(),
         Some(
             "Moved while shooting: 27 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
         )
@@ -455,7 +475,12 @@ fn shaken_journal() -> (Vec<String>, String) {
         .iter()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
-    let words = stack_words(32, 29).unwrap();
+    let words = stack_words(Counts {
+        judged: 32,
+        flagged: 29,
+        members: 0,
+    })
+    .unwrap();
     let mut journal = lines;
     journal.push(stack_record(&used).to_string());
     (journal, words)
@@ -506,7 +531,11 @@ fn of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored() {
         j.push(line);
     }
     j.push(stack_record(&used).to_string());
-    let second = stack_words(32, 16);
+    let second = stack_words(Counts {
+        judged: 32,
+        flagged: 16,
+        members: 0,
+    });
     assert_eq!(recorded_words_in(&j.join("\n")), second);
     // A record that does not cover the final groups (it counted plane 3's
     // first group, superseded above) is ignored; the one before it, with no
@@ -515,4 +544,431 @@ fn of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored() {
     stale[3] = serde_json::from_str(&plane(3, "g3", Some(true))).unwrap();
     j.push(stack_record(&stale).to_string());
     assert_eq!(recorded_words_in(&j.join("\n")), second);
+}
+
+/// Round 10 and 11: each judged plane's flagged members (0 to 4) as stored,
+/// in plane order: rule 2 as built (the checker's replays of rig night 4 and
+/// round 5's fourteen stacks) and the lane's detector, which gives the built
+/// flags, for the stacks no replay covers
+/// (`experiments/frontier-impl-2026-12-10/frame-blur/results/r11/members.json`).
+const STILL: &[(&str, &str)] = &[
+    ("C7", "00000000"),
+    // Read as still; its flags are mild and along y (round 10's record).
+    ("item 4", "0100100000000101101000000020110000100100"),
+    ("n1", "00000000000000000000000000000000"),
+    ("held", "00000000000000000000"),
+    ("dense2", "00000000000000000000000000000000000000"),
+    (
+        "product",
+        "0000000000000000000000000000000000000000000000000000",
+    ),
+    ("B1", "00000000000000000000000000000000"),
+    ("B2", "000000000000000"),
+    ("B3", "000000000000000000000"),
+    ("B4", "000000000000000000000"),
+    ("B5", "00000000000000000000000000000000"),
+    ("B6", "00000010000010000000000000000000"),
+    ("B7", "000000000000000"),
+    ("nstack2", "0000000000000000000000000001000000000000000000"),
+    ("n3a-4", "000000000000000000000000000000000000"),
+    ("butterfly", "0000000000000000"),
+    ("gscarab", "000000000000000"),
+    ("scarab-old", "000000000000000"),
+    ("weevil", "0000000000000000"),
+    ("lib 1794689780304", "000100000"),
+    ("lib 1794786793543", "000000000000"),
+    ("lib 1795476520452", "000000000001"),
+    ("lib 1795478933629", "010000000000"),
+    ("lib 1795860804269", "000000000000"),
+    ("lib 1795947971615", "001000000000"),
+    ("lib 1796516720085", "000000000000"),
+    ("lib 1796555766941", "000000000000"),
+    ("lib 1796590004308", "100000000000"),
+    ("lib 1796648455445", "000000000000"),
+    ("lib 1796815577662", "100000000000"),
+];
+const SHAKEN: &[(&str, &str)] = &[
+    // The failing input: rig night 4's eight groups with the furnace running.
+    ("F-on 1", "23230231"),
+    ("F-on 2", "213020321311121211212300"),
+    ("n2", "31111122222212120120211322212120"),
+    ("n3", "22233221222121113221132223231221"),
+    ("n4", "02101222110212022113221021322200"),
+];
+/// Neither: the g stack (unknown), and the two stacks shot with the furnace
+/// running whose frames are not shown shaken (round 12), whose whole stacks
+/// stay silent.
+const OTHER: &[(&str, &str)] = &[
+    ("g", "10000010000010000000"),
+    ("furn", "10000000000000000000"),
+    ("nstack1", "0010000130000120100000010000000000000100000001"),
+];
+
+fn members(s: &str) -> Vec<usize> {
+    s.bytes().map(|b| (b - b'0') as usize).collect()
+}
+
+/// A judged plane's line with `flagged` of its four members flagged.
+fn judged(flagged: usize) -> Value {
+    let m: Vec<Value> = (0..4)
+        .map(|i| json!({"score": 0.9, "anisotropy": 0.9, "axis": "y", "flagged": i < flagged}))
+        .collect();
+    json!({"members": 4, "smear": {"flagged": flagged > 0, "tiles": 16, "members": m}})
+}
+
+fn words_of(f: &[usize]) -> Option<String> {
+    let lines: Vec<Value> = f.iter().map(|&x| judged(x)).collect();
+    stack_line(&lines)
+}
+
+/// Round 11 (the review's seventh pass): from 8 to 15 judged planes the
+/// stack speaks on flagged members (round 13: at least one in four of the
+/// judged planes' members), not on planes with one.
+#[test]
+fn the_short_band_counts_flagged_members() {
+    // F-on 1: 16 of 32 members.
+    assert!(words_of(&members("23230231")).is_some());
+    // Six planes with one member each: 6 of 32, under the line (round
+    // 10's plane count spoke here).
+    assert_eq!(words_of(&members("11111100")), None);
+    // Five planes with two each: 10 of 32 (round 10 was silent here).
+    assert!(words_of(&members("22222000")).is_some());
+    // The line at 8 planes: 8 of 32 speaks, 7 does not.
+    assert!(words_of(&members("41111000")).is_some());
+    assert!(words_of(&members("31111000")).is_none());
+    // At 15 planes: 15 of 60.
+    assert!(words_of(&members("311111111111100")).is_some());
+    assert!(words_of(&members("211111111111100")).is_none());
+    // Under 8 judged: nothing.
+    assert!(words_of(&members("4444444")).is_none());
+    // From 16 on, round 5's plane rule, members not counted.
+    assert!(words_of(&members("1111111100000000")).is_some());
+    assert!(words_of(&members("4444444000000000")).is_none());
+}
+
+/// Every stretch of every stored still stack: a prefix is what a capture
+/// stopped there is judged on (the verdict is given once the checker ends);
+/// any other stretch stands for a shorter capture like it.
+#[test]
+fn no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does() {
+    let mut still_most = 0;
+    for (name, s) in STILL {
+        let f = members(s);
+        for k in 1..=f.len() {
+            for i in 0..=f.len() - k {
+                assert_eq!(
+                    words_of(&f[i..i + k]),
+                    None,
+                    "{name}: planes {} to {}",
+                    i + 1,
+                    i + k
+                );
+            }
+        }
+        for w in f.windows(8) {
+            still_most = still_most.max(w.iter().sum::<usize>());
+        }
+    }
+    let mut shaken_least = usize::MAX;
+    for (name, s) in SHAKEN {
+        let f = members(s);
+        assert!(words_of(&f).is_some(), "{name}");
+        for w in f.windows(8) {
+            assert!(words_of(w).is_some(), "{name}: an 8-plane stretch");
+            shaken_least = shaken_least.min(w.iter().sum::<usize>());
+        }
+    }
+    // The room over 8 planes: still at most 4 of 32 (7 with the N-stack,
+    // whose windows have their own test), the line 8, shaken at least 9
+    // (one subject's shaken stacks).
+    assert_eq!((still_most, shaken_least), (4, 9));
+    // Night 2's N-stack's busiest 8 planes (7 of 32) are silent; that it
+    // moved there is unconfirmed (round 12). Whole, it and the others stay
+    // silent.
+    assert!(words_of(&members("13000012")).is_none());
+    for (name, s) in OTHER {
+        assert!(words_of(&members(s)).is_none(), "{name}");
+    }
+}
+
+/// Round 11 (the review's seventh pass): off is nothing. With the switch
+/// unset or off, the render reads no stored verdict and says nothing, even
+/// when one stands in the engine cache; records stay on disk untouched.
+#[test]
+fn with_the_switch_off_a_stored_verdict_is_not_read() {
+    if enabled_or_warn().0 {
+        return; // the test run set STREHL_FOLLOW_SMEAR=on: not this case
+    }
+    let (run, parent) = capture("stack-test-off", 16);
+    let cache = parent.join("cache");
+    checked(&cache, &run, "1111111111110000");
+    let journal = crate::follow_cmd::journal_in(&cache, &run).unwrap();
+    let before = std::fs::read(&journal).unwrap();
+    assert!(words_now(&cache, &run).is_some(), "a verdict stands");
+    assert_eq!(recorded_words(&cache, &run), None);
+    assert_eq!(std::fs::read(&journal).unwrap(), before, "untouched");
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// The words of the record that stands for the capture now (the render's
+/// rule with the switch on).
+fn words_now(cache: &std::path::Path, run: &std::path::Path) -> Option<String> {
+    standing_record(cache, run, None).and_then(|r| record_words(&r))
+}
+
+/// Round 10 (the review's fifth pass): a plane whose last group never
+/// completed has an `incomplete` line after its complete group; the stack
+/// uses the complete one, and so does the checker's own record.
+#[test]
+fn an_incomplete_last_group_does_not_retire_the_checkers_own_record() {
+    let lines: Vec<String> = (0..32)
+        .map(|p| plane(p, &format!("g{p}"), Some(p >= 3)))
+        .collect();
+    let used: Vec<Value> = lines
+        .iter()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let mut j = lines;
+    // Written by the checker before its record, as `run` does.
+    j.push(
+        json!({"plane": 4, "group_id": "g4-retake", "tier": "base", "verdict": "incomplete", "retake": true})
+            .to_string(),
+    );
+    j.push(stack_record(&used).to_string());
+    assert_eq!(
+        recorded_words_in(&j.join("\n")),
+        stack_words(Counts {
+            judged: 32,
+            flagged: 29,
+            members: 0
+        })
+    );
+}
+
+/// A capture journal (`events.jsonl`) and receipts for `planes` four-shot
+/// planes, each `g<plane>`, with its member files, in a fresh folder named
+/// `name` under a fresh temporary folder; the second value is that parent.
+fn capture(name: &str, planes: u64) -> (std::path::PathBuf, std::path::PathBuf) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let parent = std::env::temp_dir().join(format!(
+        "strehl-smear-test-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::SeqCst)
+    ));
+    let run = parent.join(name);
+    std::fs::create_dir_all(&run).unwrap();
+    let mut events = String::new();
+    let mut receipts = String::new();
+    for p in 1..=planes {
+        events.push_str(&group_event(&run, p, &format!("g{p}"), &mut receipts));
+    }
+    std::fs::write(run.join("events.jsonl"), events).unwrap();
+    std::fs::write(run.join("transfer-receipts.jsonl"), receipts).unwrap();
+    (run, parent)
+}
+
+/// One group's `capture_complete` event, its receipts appended, its files
+/// written.
+fn group_event(run: &std::path::Path, p: u64, group: &str, receipts: &mut String) -> String {
+    let files: Vec<Value> = (1..=4u64)
+        .map(|k| {
+            let name = format!("{group}-{k}.ARW");
+            let sha = format!("{group}{k}");
+            std::fs::write(run.join(&name), b"raw").unwrap();
+            receipts.push_str(
+                &json!({"logical_name": name, "sha256": sha, "durable": true, "ok": true})
+                    .to_string(),
+            );
+            receipts.push('\n');
+            json!({"name": name, "plane": p, "sha256": sha, "group_id": group,
+                "member_index": k, "members": 4})
+        })
+        .collect();
+    let mut line = json!({"event": "capture_complete",
+        "data": {"target": 1000 + p, "response": {"files": files}}})
+    .to_string();
+    line.push('\n');
+    line
+}
+
+/// The checker's journal for the capture at `run` under the cache `cache`:
+/// one line a plane (`flagged` from `flags`), then its record.
+fn checked(cache: &std::path::Path, run: &std::path::Path, flags: &str) {
+    let used: Vec<Value> = flags
+        .bytes()
+        .enumerate()
+        .map(|(i, b)| {
+            let p = i as u64 + 1;
+            json!({"plane": p, "group_id": format!("g{p}"), "tier": "base", "members": 4,
+                "verdict": "pass", "smear": {"flagged": b == b'1'}})
+        })
+        .collect();
+    let mut text: String = used.iter().map(|v| format!("{v}\n")).collect();
+    text.push_str(&format!("{}\n", stack_record(&used)));
+    std::fs::write(crate::follow_cmd::journal_in(cache, run).unwrap(), text).unwrap();
+}
+
+/// Round 10 (the review's fifth pass): a record names the groups it
+/// counted, and stands only while the capture still holds them, complete.
+#[test]
+fn a_plane_deleted_or_retaken_after_the_record_retires_it() {
+    let (run, parent) = capture("stack-test-deleted", 16);
+    let cache = parent.join("cache");
+    checked(&cache, &run, "1111111111110000");
+    let words = stack_words(Counts {
+        judged: 16,
+        flagged: 12,
+        members: 0,
+    });
+    assert!(words.is_some());
+    assert_eq!(words_now(&cache, &run), words, "as recorded");
+    // One member of plane 3 deleted: the plane is no longer what was judged.
+    std::fs::remove_file(run.join("g3-2.ARW")).unwrap();
+    assert_eq!(words_now(&cache, &run), None, "a plane deleted");
+    std::fs::write(run.join("g3-2.ARW"), b"raw").unwrap();
+    assert_eq!(words_now(&cache, &run), words, "restored");
+    // A retake the checker never saw (it was not running): plane 5 has a
+    // newer complete group, so the stack uses a group the record did not.
+    let mut receipts = std::fs::read_to_string(run.join("transfer-receipts.jsonl")).unwrap();
+    let mut events = std::fs::read_to_string(run.join("events.jsonl")).unwrap();
+    events.push_str(&group_event(&run, 5, "g5-retake", &mut receipts));
+    std::fs::write(run.join("events.jsonl"), events).unwrap();
+    std::fs::write(run.join("transfer-receipts.jsonl"), receipts).unwrap();
+    assert_eq!(words_now(&cache, &run), None, "a retake");
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// Round 10 (the review's fourth and fifth passes): the desktop's library
+/// copy of the record (`capture-checks.json`, keyed by the capture folder's
+/// name) stands in for a cleared engine cache or a copied capture, by the
+/// same rule as the checker's own: only while it describes the capture.
+#[test]
+fn the_library_copy_stands_for_the_capture_as_it_is() {
+    let (run, parent) = capture("stack-test-library", 16);
+    let cache = parent.join("cache");
+    checked(&cache, &run, "1111111111110000");
+    let record = standing_record(&cache, &run, None).expect("the checker's own");
+    let words = stack_words(Counts {
+        judged: 16,
+        flagged: 12,
+        members: 0,
+    });
+    assert_eq!(record["words"].as_str(), words.as_deref());
+    let library = parent.join("capture-checks.json");
+    std::fs::write(
+        &library,
+        json!({"stack-test-library": record, "another": {"words": "x"}}).to_string(),
+    )
+    .unwrap();
+    // The engine cache cleared: the copy stands.
+    std::fs::remove_dir_all(&cache).unwrap();
+    assert_eq!(standing_record(&cache, &run, None), None);
+    let copy = standing_record(&cache, &run, Some(&library)).expect("the library copy");
+    assert_eq!(copy["words"].as_str(), words.as_deref());
+    // The capture copied elsewhere: found by its folder's name, checked
+    // against the copy's own planes.
+    let moved = parent.join("elsewhere").join("stack-test-library");
+    std::fs::create_dir_all(&moved).unwrap();
+    for e in std::fs::read_dir(&run).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), moved.join(e.file_name())).unwrap();
+    }
+    assert!(standing_record(&cache, &moved, Some(&library)).is_some());
+    // A plane deleted from the copy: it no longer stands there.
+    std::fs::remove_file(moved.join("g9-4.ARW")).unwrap();
+    assert_eq!(standing_record(&cache, &moved, Some(&library)), None);
+    // Another capture's entry, or none, gives nothing.
+    let (other, other_parent) = capture("stack-test-other", 16);
+    assert_eq!(standing_record(&cache, &other, Some(&library)), None);
+    std::fs::remove_dir_all(&other_parent).unwrap();
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// Round 12 (the review's eighth pass): in the short band the line states
+/// what the rule counts, smeared frames, so its number never reads milder
+/// than a silence; from 16 planes it keeps counting planes.
+#[test]
+fn the_short_band_states_smeared_frames() {
+    assert_eq!(
+        words_of(&members("33300000")).as_deref(),
+        Some(
+            "Moved while shooting: 9 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    assert_eq!(
+        words_of(&members("23230231")).as_deref(),
+        Some(
+            "Moved while shooting: 16 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    assert_eq!(
+        words_of(&members("1111111100000000")).as_deref(),
+        Some(
+            "Moved while shooting: 8 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+}
+
+/// Round 12: a stored record is read by the current wording, from its
+/// counts. A round 11 record in the short band (it has `flagged_members`)
+/// is reworded; a round 10 one there (planes only, an older rule) is
+/// retired: it says nothing. From 16 planes any record reads as before.
+#[test]
+fn a_stored_short_record_is_reworded_or_retired() {
+    let lines: Vec<String> = (0..8)
+        .map(|p| plane(p, &format!("g{p}"), Some(p != 4)))
+        .collect();
+    let covered: Vec<Value> = (0..8u64)
+        .map(|p| json!([p, format!("g{p}"), true]))
+        .collect();
+    let old_words = "Moved while shooting: 7 of 8 planes have a frame smeared along one direction. Fine detail is likely reduced.";
+    let with = |record: Value| {
+        let mut j = lines.clone();
+        j.push(json!({STACK_KEY: record}).to_string());
+        recorded_words_in(&j.join("\n"))
+    };
+    // Round 11: counts members, words in planes.
+    assert_eq!(
+        with(json!({"judged": 8, "flagged": 7, "flagged_members": 16, "words": old_words, "planes": covered}))
+            .as_deref(),
+        Some(
+            "Moved while shooting: 16 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    // Round 11, under the line: silent whatever its words said.
+    assert_eq!(
+        with(
+            json!({"judged": 8, "flagged": 6, "flagged_members": 6, "words": null, "planes": covered})
+        ),
+        None
+    );
+    // Round 10: no member count: retired.
+    assert_eq!(
+        with(json!({"judged": 8, "flagged": 7, "words": old_words, "planes": covered})),
+        None
+    );
+}
+
+/// Round 13: the N-stack's busiest windows (night 2, furnace running, not
+/// shown shaken: round 12) stay silent: 7 members over its planes 8 to 15,
+/// 8 over 8 to 17. F-on 1 and every shaken 8-plane window still speak.
+#[test]
+fn the_unconfirmed_n_stack_windows_stay_silent() {
+    let f = members("0010000130000120100000010000000000000100000001");
+    assert_eq!(f[7..15].iter().sum::<usize>(), 7);
+    assert_eq!(f[7..17].iter().sum::<usize>(), 8);
+    for k in 8..16 {
+        for w in f.windows(k) {
+            assert_eq!(words_of(w), None, "{k} planes");
+        }
+    }
+    assert!(words_of(&members("23230231")).is_some(), "F-on 1");
+    for (name, s) in SHAKEN {
+        for k in 8..16 {
+            for w in members(s).windows(k) {
+                assert!(words_of(w).is_some(), "{name}: {k} planes");
+            }
+        }
+    }
 }

@@ -1439,3 +1439,514 @@ crate this lane does not touch, with other lanes' builds running), which passed 
 rerun (242 passed): a timing flake, reported here for the hold lane. Clippy: strehl-ui exit 0; strehl-cli's base lints
 only, none in the lane's files. rustfmt clean on the touched files. Build cited: `strehl 0.1.0-alpha.6
 (52ff725255be)`.
+
+## Round 9: why the report was silent on rig night 4's F-on 1
+
+Question from rig night 4 (`rig-night4.md`, review sixth pass): with the switch on, the replay spoke on F-on 2 (20 of
+24) and stayed silent on F-on 1, a block in which every frame is badly smeared (Qa 0.37 to 0.40 against still frames).
+Measure only; nothing built. Read only, no RAW decoded: the rig lane's checker replays
+(`rig-night/results/night4/replay-*/journal.jsonl`), its per-frame rows
+(`reviews/frame-blur/results/night4/lane-rows/`), and this lane's round 5 replays of fourteen earlier stacks. Scripts:
+[r9_fon1.py](frame-blur/scripts/r9_fon1.py), [r9_refusals.py](frame-blur/scripts/r9_refusals.py); output in
+`frame-blur/results/r9/` (`fon1.txt`, `refusals.txt`). The F-on 1 frames are deleted, so its stored rows are the
+failing input; C7 is the control.
+
+### 1. What kept it silent: the 16-plane floor, and nothing else (MEASURED)
+
+| | F-on 1 | F-on 2 | C7 (still) |
+| --- | --- | --- | --- |
+| Four-shot planes judged | 8 | 24 | 8 |
+| Planes with a flagged member | **7 (0.88)** | 20 (0.83) | 0 |
+| Members flagged | 16 of 32 | 35 of 96 | 0 of 32 |
+| Lowest member score | 0.75 | 0.69 | 0.96 |
+| The line | silent: fewer than 16 judged | speaks | silent |
+
+- The in-group measure saw F-on 1 at the same rate as F-on 2 (0.88 against 0.83), far over the "half" rule.
+- It was kept silent only by the floor of 16 judged planes: a survey-kind block of 8 groups can never speak.
+- It was not kept silent by the members being smeared alike, nor by the 0.94 and 0.96 thresholds. The members
+  differ widely. Against n1 (the one reference every block's rows carry), the spread of Qa inside a group has a median
+  of 0.17 in F-on 1 against 0.02 in C7. Within one group, plane 1's four members read 0.22 to 0.44 against C7.
+- The four-shot check also refused 7 of its 8 groups for motion: five for "witness tiles disagree locally" (0.61 to
+  0.94 px at p99, limit 0.51) and two for a whole-photosite slip.
+
+### 2. Can a within-group measure see a shake that hits all four members alike? No
+
+- **By construction it cannot.** Each member is scored against the group's sharpest. When all four lose the same
+  detail, every ratio is 1. F-on 1 holds the live case: plane 5's four members read Qa 0.42, 0.40, 0.41, 0.40, and
+  rule 2 scored them 0.97, 0.96, 0.96, 0.98, so the plane was not flagged. The synthetic test
+  `every_member_smeared_alike_is_not_seen` asserts the same. MEASURED.
+- **The furnace on the beetle did not shake alike.** 7 of 8 planes in F-on 1 and 20 of 24 in F-on 2 had a member
+  flagged. A shake strong enough to move the image several photosites per exposure also varied from frame to frame.
+  MEASURED on these two blocks; not shown for other shakes.
+- **The alike case does occur, mildly.** Earlier records hold it: day 2's furnace stack and night 2's N-stack (scarab)
+  lost 2 to 4 % alike (W 0.980 to 0.983, round 3), with 1 of 20 and 9 of 46 planes flagged. No change to the gate
+  catches those; only a reference outside the group does (section 4).
+- Plane 5 was still refused by the four-shot check (local disagreement 0.61 px): the members' positions differed even
+  where their smear did not. A shake alike in both smear and position would be missed by every in-group measure,
+  including the check's. ARGUED.
+
+### 3. The smallest change that would have caught F-on 1
+
+**Below 16 judged planes, speak at 8 or more judged with at least three quarters flagged; at 16 or more, today's
+rule unchanged.** It reads only the flags already measured: **no added cost per plane** (the measure stays at round
+6's 85 ms one core, 11 ms on the default workers; 16 ms median per plane on night 4's item-4 replay). DERIVED.
+
+The rule was fixed before the windows below were counted. Applied to every stored journal (MEASURED, `fon1.txt`):
+
+| Stack | Kind | Judged | Flagged | Today | Changed rule |
+| --- | --- | --- | --- | --- | --- |
+| **F-on 1** (failing input) | furnace running | 8 | 7 | silent | **speaks** |
+| **C7** (control) | still | 8 | 0 | silent | silent |
+| item 4 | still, GPU load | 40 | 11 | silent | silent (16 or more: unchanged) |
+| F-on 2 | furnace running | 24 | 20 | speaks | speaks |
+| n1, held, dense2, product, B1, B5 | still | 20 to 52 | 0 | silent | silent |
+| B7 | still | 15 | 0 | silent | silent |
+| n2, n3, n4 | shaken | 32 | 25 to 32 | speaks | speaks |
+| furn, N-stack | furnace, alike (section 2) | 20, 46 | 1, 9 | silent | silent |
+
+- **The still blocks A2, B, D, E** were 24 groups each, so the changed rule is today's rule for them by construction.
+  Whether today's rule spoke on them is not known: their frames are deleted, no replay was run, and the rows' in-group
+  Qg is not rule 2. As a proxy (a plane flagged when any member's Qg is under 0.978), it agrees with rule 2 on C7
+  (0 of 8) but over-flags the shaken blocks (8 of 8 on F-on 1 against 7, 24 of 24 on F-on 2 against 20) and flags 8 to
+  14 of 24 on these still blocks. So the proxy cannot stand in for rule 2 there. UNVERIFIED.
+- **Short-stack risk.** Taking every 8 consecutive planes of each still stack as if it were a short stack, the most
+  flagged is 4 of 8 (item 4), against a line at 6. Every 8-plane window of F-on 2, n2, n3 and n4 has 6 or more
+  (fewest 6, 6, 8, 6). So the line sits at the shaken edge with a two-plane gap to the still maximum. MEASURED.
+  Lowering the floor to 8 and keeping "half" would not be safe: item 4's worst window (4 of 8) is half.
+- **A new high on a still stack.** Item 4 flagged 11 of 40 planes (0.28), spread over the stack (planes 2 to 38). The
+  review's threshold assumed still stacks at most 0.17. Planes taken as independent: at 0.28 a still 16-plane stack
+  reaches half with probability 0.05 under today's rule; an 8-plane stack reaches 6 with 0.008 under the changed one.
+  Item 4 had no absolute measure, so whether it was mildly soft (like A3) is not known. DERIVED / UNVERIFIED.
+- **What the change does not touch:** the alike case (section 2) and the milder post-run softness. By the proxy only,
+  F-off 1 to 3 (7, 8, 8 of 8) and C1 (8 of 8) would also speak, which fits the review's reading of them as soft
+  (0.94 to 0.98 against all of C7). UNVERIFIED for rule 2.
+- **A second, optional input:** count a plane as moved when it is flagged or the four-shot check refused it for local
+  disagreement. It adds F-on 1's plane 5 (8 of 8) and F-on 2's plane 4 (21 of 24) and costs nothing; on the still
+  stacks it adds 2 of 52 (product) and 1 of 32 (B5). It changes no verdict here. Whole-photosite slips are not motion
+  evidence: the still product stack has 15 of 52 (`refusals.txt`). MEASURED.
+
+### 4. What an alike shake would need, and its cost
+
+A reference outside the group. Three options, none needed for F-on 1:
+- **A per-stack absolute reference:** a group known to be still, at the same focus. Focus mismatch reads as smear
+  (round 3: 0.975 one plane away, 0.933 three planes away), so a single reference judges only planes near its focus,
+  or deep smears anywhere (F-on 1's 0.37 to 0.40 would clear a line at 0.8; the scarab's 2 to 4 % alike would not).
+  Cost: one member's spectra against stored reference spectra, about a quarter of the current measure, so about 20 ms
+  one core per plane (DERIVED from round 6's 85 ms for four members), plus four shots per reference. Those shots are
+  spent only to measure: a choice for the owner.
+- **Neighbouring planes:** compare a plane's balance by direction with its neighbours'. No shots and almost no time,
+  but a shake over the whole stack (F-on 1, F-on 2, a furnace call longer than the capture) changes nothing between
+  neighbours, and the focus changes the scene's own balance plane to plane. It would not have caught F-on 1. ARGUED.
+- **The review's point measure** (bright points' second moments, 7.1 photosites on F-on 2 against 0.95 on C7): it is
+  scored against a still image (C7's member-1 median), so it needs the same reference as the first option. Its cost
+  was not measured. UNVERIFIED.
+
+### Labels (round 9)
+
+| Claim | Label |
+| --- | --- |
+| F-on 1: 8 judged, 7 flagged; silent only by the 16-plane floor | MEASURED |
+| F-on 1's members differ widely (Qa spread 0.17 against C7's 0.02) | MEASURED |
+| An in-group measure cannot see a shake alike in every member; plane 5 is the case | MEASURED |
+| Below 16 planes, 3 of 4 over 8 or more: speaks on F-on 1, silent on C7 and every stored still stack | MEASURED (stored flags) |
+| It costs nothing per plane | DERIVED |
+| A2, B, D, E: today's verdict unknown; the change cannot alter it | UNVERIFIED / DERIVED |
+| Item 4 flagged 0.28 of planes while still | MEASURED; its sharpness UNVERIFIED |
+| An absolute reference costs about 20 ms per plane plus four shots per reference | DERIVED |
+
+## Round 10: the short-stack rule built; the stored verdict kept with the capture
+
+Built behind `STREHL_FOLLOW_SMEAR` (default off), report only. Code `a0f67506b`; results `frame-blur/results/r10/`.
+Build cited: `strehl 0.1.0-alpha.6 (a0f67506bdf7)`, release, "Compiling strehl-cli" in its log.
+
+### 1. The short-stack rule (MEASURED unless marked)
+
+**The rule.** From 16 judged four-shot planes, at least half flagged, as before. From 8 to 15, at least three quarters
+(`SHORT_MIN_PLANES = 8`). Under 8, nothing. The CLI's silent line now names all three bands.
+
+**Failing input first.** The new tests were run on the round 9 engine before the change
+(`results/r10/old-cli-tests.log`): 4 failed, 15 passed.
+- `a_short_stack_speaks_at_three_quarters_from_eight_planes`: F-on 1's stored flags (7 of 8) gave no line.
+- `no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does`: failed on F-on 1.
+- The two record tests of section 3.
+
+After the change, 20 passed, 1 ignored (the timing).
+
+**Every stretch of every stored stack** ([r10_short.py](frame-blur/scripts/r10_short.py), `short.txt`, `flags.json`).
+- 33 still or presumed still stacks: rule 2 as built (the checker replays), or the lane's detector, which gives the
+  built flags, for B2 to B4, B6, the library samples and 11 library four-shot stacks of 9 to 12 groups.
+- The test runs every prefix and every contiguous stretch of each through the rule. None speaks.
+- When the line is given:
+  - It is given once, when the checker ends, on the planes it judged. So a prefix is what a capture stopped there
+    would be judged on, if its checker ran to its end.
+  - A checker the desktop stops ("A newer capture started", "Turned off") writes no record, so says nothing.
+  - Every other stretch stands for a shorter capture like it.
+- **The margin, honestly.**
+  - The busiest 8 consecutive planes of any still stack hold 4 flags (item 4, planes 12 to 19), against a line at 6.
+  - The shaken stacks' least busy 8-plane stretches hold 6, 6, 8 and 6 (F-on 2, n2, n3, n4): exactly on the line.
+  - So the line has two planes of room below it and none above. A shake slightly milder than night 3's or night 4's
+    would stay silent over 8 planes.
+- **On real frames, end to end.**
+  - A capture made of F-on 2's first 8 groups (hard links in the scratch, no data copied, the source listing
+    unchanged; [r10_prefix.py](frame-blur/scripts/r10_prefix.py)), checked by `strehl follow` with the switch on,
+    said "Moved while shooting: 6 of 8 planes have a frame smeared along one direction."
+  - C7 (8 still groups): the silent line.
+  - All of F-on 2: 20 of 24, as before.
+  - Captures unchanged (`results/r10/e2e/`).
+
+### 2. Item 4's 11 flagged planes ([r10_item4.py](frame-blur/scripts/r10_item4.py), `item4.txt`)
+
+| | Item 4 | n1 (same beetle, night 3, still) | Still scarab stacks | Shaken (n2 to n4, F-on) |
+| --- | --- | --- | --- | --- |
+| Planes flagged | 11 of 40 (0.28) | 0 of 32 | 0 to 0.15 | 0.78 to 1.00 |
+| Weakest member, median score | 0.959 | 0.982 | 0.94 to 0.98 | 0.84 to 0.91 |
+| Planes whose weakest member lost detail along y | 0.80 | 0.41 | 0.28 to 0.60 | 0.50 to 1.00 |
+| Flagged members' axis | y, all 12 | - | mixed | mostly y |
+
+- **Not one pixel-shift position.** The flagged member is 1, 2, 3 or 4 by turn.
+- **Not the stack's ends or out-of-focus planes.** The flags are spread from plane 2 to 38 through the subject.
+- **Not deep.** Scores 0.886 to 0.937. In the furnace blocks the weakest member's median is 0.88 to 0.90, the lowest 0.69.
+- **Not the furnace running.** Its natural call began at 04:22:35; plane 40 was shot at 04:22:25. Item 4 was 28 min
+  after the last forced run.
+- **Not shown to be the load.** Block B ran under the same GPU loop and read still against C7 (1.010).
+- **So:** a mild loss along y, the furnace shake's own axis, varying from frame to frame, through the whole capture.
+  It is mild movement, like A3's unexplained softness, not a focus or content effect (whose axis would follow the
+  scene, as n1's does). ARGUED: there is no absolute measure for item 4 (frames deleted).
+- **Is "half" still safe?**
+  - Over all stored still stacks, the largest share in any stretch of 16 or more planes is 0.41 (item 4, planes 14 to
+    30); whole stacks reach at most 0.275 (item 4), every other at most 0.19 (g).
+  - The shaken stacks are at 0.78 or more.
+  - So the line at half has a margin of 0.09 over the worst stretch. That worst stretch is itself probably mildly
+    moved, not still.
+  - Independent planes at item 4's rate (0.28) would reach half in 16 planes with probability 0.05 (round 9). The
+    stored stretches stay under it. MEASURED / DERIVED.
+
+### 3. The review's open items, each with a failing test first
+
+| Item | Change | Test (fails before) |
+| --- | --- | --- |
+| An `incomplete` line stops the checker's own record standing | The record names each plane's group and whether it was complete. Readers choose the plane's group as the stack does: the last complete one, else the last. | `an_incomplete_last_group_does_not_retire_the_checkers_own_record` (failed on the round 9 engine: no line) |
+| A plane deleted later goes unseen | A record stands only while the capture, read now (`events.jsonl` and receipts), has the same planes and groups, and every group that was complete still is (`stands_for_capture`). | `a_plane_deleted_or_retaken_after_the_record_retires_it` (failed: still "12 of 16" with a member file deleted). Also covers a retake the checker never saw. |
+| Checks recount and speak while the render shows none | The desktop no longer counts plane lines. When its checker ends, it takes the record that stands for the capture by the render's own function (`standing_record`), once, on the reader thread. | `the_checks_summary_never_recounts_the_plane_lines` (failed: "27 of 32" with no record). `a_journal_with_or_without_the_smear_field_counts_the_same` was changed to expect no recount. |
+| The line must live with the capture in the library | When its checker ends (switch on), the desktop copies the standing record into `capture-checks.json` beside the catalog, keyed by the capture folder's name (never in a capture or run folder; bounded to 4 096 captures). Each render it starts gets the file (`STREHL_CAPTURE_CHECKS`). The render reads the cache's record first, else this copy, each only while it stands for the capture. The run record (Library, Checks) keeps the render's line as before. | `the_library_copy_stands_for_the_capture_as_it_is` (engine); `the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache`, `a_silent_record_is_kept_and_says_nothing`, `keeping_replaces_a_captures_entry_and_keeps_the_others`, `with_the_switch_off_nothing_is_read_written_or_passed_on` (desktop). These are new functions, so they cannot compile on the round 9 code. |
+
+The two desktop tests that use round 9's code paths were run on the round 9 desktop with this round's engine
+(`results/r10/old-ui-tests.log`): both failed, as above.
+
+**End to end, the render** (`results/r10/e2e/render-*.txt`; the 8-group prefix of section 1; one GPU-lock render each):
+
+| Render's cache | Library file | The line | Master |
+| --- | --- | --- | --- |
+| a copy of the checker's cache | none | "Moved while shooting: 6 of 8 ..." | `da668244...` |
+| fresh (the cache cleared) | the record, as the desktop keeps it | "Moved while shooting: 6 of 8 ..." | `da668244...` |
+| fresh | none | none | `da668244...` |
+
+The line is printed once per render pass: twice here, because the render ran a second pass without the restoration,
+as it did before this round. Pixels equal in all three. MEASURED.
+
+### 4. Rule 51: what the report costs (MEASURED; `results/r10/t51/`)
+
+- **Host.**
+  - Ryzen 9 9950X3D, 32 logical processors, default workers (`RAYON_NUM_THREADS` unset).
+  - The owner idle for 3 h 48 min (last input), processor load 0 % before and after, no `Wow.exe`, no quiet flag. The
+    owner's desktop was open and idle.
+  - Release build `a0f67506bdf7`.
+- **Replays.** `strehl follow` on night 3's n1 (typical: still, 32 planes, nothing flagged) and n3 (flags everywhere:
+  32 of 32). Off and on alternated, twice each, each into a fresh private cache.
+
+| Stack | Off: check per plane, median | On | Difference | The measure itself, median | Wall, 32 planes |
+| --- | --- | --- | --- | --- | --- |
+| n1 | 0.264, 0.263 s | 0.273, 0.275 s | +0.010 s (4 %) | 0.0106 s | 9 s both |
+| n3 | 0.262, 0.263 s | 0.276, 0.276 s | +0.013 s (5 %) | 0.0107 s | 9 to 10 s |
+
+- **On.**
+  - The overhead is the measure's own work: about 11 ms a plane on the checker's thread pool.
+  - It runs on the checker, off the render's critical path, and the render does no smear work.
+  - It is the same whether every plane is flagged or none.
+- **The render, on.** It reads the checker's journal, as before, and now, only when a record exists, the capture's
+  `events.jsonl` and receipts once per render pass. Not timed separately; the 8-plane renders above took 4.2 s each.
+  ARGUED to be small. A 1 444-plane capture's journal is about 15 MB: the reviewer may want that timed.
+- **The desktop, on.** At the checker's end it reads the journal and the capture's records once, on the journal
+  reader's thread, not the UI's, and writes one small file. Interaction is not touched.
+- **Off is nothing** (DERIVED, code reading, and the three renders above):
+  - The checker does no smear work and writes no record; this round changed only a line it prints when on.
+  - The desktop's end returns before any read (`settle` checks the switch first).
+  - No render gets the library file.
+  - The render's journal read is unchanged when no record exists.
+
+### What the blur reviewer should attack
+
+- **The line at three quarters over 8 planes sits exactly on the shaken stacks' least busy stretch** (6 of 8).
+  Recall is untested below night 3's and night 4's strength. The still side has 2 planes of room.
+- **Item 4's reading (mild real movement along y) is ARGUED.** Its frames are gone and it has no absolute measure.
+  If it was still, still stacks reach 0.41 over 17 planes, and "half" has 0.09 of room.
+- **The library copy is keyed by the folder's name** (`stack-<ms>-<pid>`), and checked against the capture's own
+  planes, group ids and completeness. Two captures with the same name and group ids would share it.
+- **The store's path is process-wide**, set when the catalog opens. Two desktops writing at once keep the last writer's
+  file (an entry lost: silence, not a wrong line).
+- **Round 8's records** (no completeness) are read as complete.
+- **A checker stopped by the desktop writes no record**, so a capture cut short that way says nothing however
+  shaken.
+- **The render's reads of the capture's records** are not timed on a large capture.
+
+### Labels (round 10)
+
+| Claim | Label |
+| --- | --- |
+| F-on 1's flags speak; no stretch of 33 stored still stacks speaks; 4 of 8 against a line of 6 | MEASURED (tests, stored flags) |
+| A real 8-group shaken prefix speaks (6 of 8); C7 silent | MEASURED |
+| Item 4: mild, along y, every member, spread through the stack | MEASURED |
+| Item 4 is mild real movement, not focus or content | ARGUED |
+| "Half" has 0.09 of room over the worst stored still stretch | MEASURED |
+| The four review items closed, each test failing before (two by not compiling) | VERIFIED |
+| The library copy outlasts a cleared cache and a moved capture; the pixels do not change | MEASURED |
+| On costs about 11 ms a plane (4 to 5 % of the check), flagged or not | MEASURED |
+| Off is nothing | DERIVED |
+| The render's added reads are small | ARGUED |
+
+**Checks** (MEASURED):
+- strehl-cli lib: 653 passed, 13 failed (the base's experiment-file tests, the same 13 as before), 31 ignored.
+- strehl-ui: 1 831 passed, 58 ignored. The first full run had one failure in `frame_trace` (a timing assertion in a
+  module this lane does not touch), which passed alone and in a full rerun.
+- Clippy: strehl-ui exit 0; strehl-cli's base lints only, none in the lane's files.
+- rustfmt clean on the touched files.
+
+## Round 11: off is nothing; the short band counts flagged members
+
+The review's seventh pass (`impl/review-blur` at 455267852, merged): rounds 9 and 10 fit to merge behind the switch,
+two fixes before the next candidate. Code `b53ee667f`; results `frame-blur/results/r11/`. Build cited:
+`strehl 0.1.0-alpha.6 (b53ee667fb67)`, release, "Compiling strehl-cli" in its log.
+
+### 1. Off is nothing
+
+**The fault** (the review, MEASURED on n2): with the switch unset, a render whose engine cache held a stored verdict
+printed "Moved while shooting: 29 of 32", and every render read the checker's journal for it. A desktop that once ran
+with the switch on kept showing the line after it was turned off.
+
+**The rule now.**
+- The render reads a stored verdict, and prints its line, only with `STREHL_FOLLOW_SMEAR=on`
+  (`recorded_words` checks the switch before any read).
+- Unset, off or an unknown value: no read for this feature and no line. That holds whether or not a stored record
+  or a `capture-checks.json` exists, and whether or not `STREHL_CAPTURE_**Checks** (MEASURED):
+- strehl-cli lib: 654 passed, 13 failed (the base's experiment-file tests, the same 13), 31 ignored. The lane's
+  tests: 21 passed, 1 ignored.
+- strehl-ui: 1 832 passed, 58 ignored.
+- Clippy: strehl-ui exit 0; strehl-cli the base's lints only (37 error lines, none in the lane's files).
+- rustfmt clean on the touched files.
+- No timings this round: the measure is unchanged, only how its flags are counted.` names one.
+- The desktop strips every inherited `STREHL_*` from a render, as before. It now gives a render the switch, and the
+  library file when it exists, only when its own switch is on (`capture_checks::render_env`).
+- So with the desktop's switch off its renders print no line, the run record has no "Moved while shooting" row,
+  and the Checks summary says nothing (its end already returned before any read).
+- **Stored records while off.** They stay on disk untouched: the checker's line in its journal, the library copy.
+  Nothing reads, rewrites or retires them. When the switch is turned on again, a render shows them if they still
+  stand for the capture as it is then (round 10's rule); if the capture changed meanwhile, they do not stand.
+
+**Failing tests first** (`results/r11/old-cli-tests.log`, run on round 10's engine):
+- `with_the_switch_off_a_stored_verdict_is_not_read` failed there: "12 of 16" with the switch unset.
+- Now it passes and the journal is byte for byte as it was.
+- The desktop's `a_render_is_given_the_switch_and_the_library_only_when_on` is new (it cannot compile on round 10).
+  `with_the_switch_off_nothing_is_read_written_or_passed_on` now asserts the render is given nothing.
+
+**End to end on n2** (the review's case; `results/r11/e2e/renders-n2.txt`). The setup:
+- `strehl follow` with the switch on wrote n2's record ("29 of 32") into a kept cache, and the library copy was made
+  as the desktop keeps it.
+- A second copy of that cache differs only by the record line left out of the journal
+  ([r11_off.py](frame-blur/scripts/r11_off.py)).
+- Each render (GPU lock, every inherited `STREHL_*` stripped) starts from a copy of one of those caches.
+
+| Render | Switch | Stored record | `STREHL_CAPTURE_**Checks** (MEASURED):
+- strehl-cli lib: 654 passed, 13 failed (the base's experiment-file tests, the same 13), 31 ignored. The lane's
+  tests: 21 passed, 1 ignored.
+- strehl-ui: 1 832 passed, 58 ignored.
+- Clippy: strehl-ui exit 0; strehl-cli the base's lints only (37 error lines, none in the lane's files).
+- rustfmt clean on the touched files.
+- No timings this round: the measure is unchanged, only how its flags are counted.` | The line | Master |
+| --- | --- | --- | --- | --- | --- |
+| off-rec | unset | yes | - | none | `78d9043f...` |
+| off-norec | unset | no | - | none | `78d9043f...` |
+| off-rec-lib (twice) | unset | yes | named | none | `78d9043f...` |
+| on-rec | on | yes | - | "29 of 32" | `78d9043f...` |
+| on-lib (fresh cache) | on | no cache | named | "29 of 32" | `78d9043f...` |
+
+- **Logs with the switch off.** With numbers and the run's folder masked, and compared as multisets (the order of
+  lines written by threads varies), off-rec and off-norec are equal line for line.
+- The library runs miss one preview "file reads" line. Two runs of off-norec on identical inputs differ by that
+  same line, so it varies from run to run and is not caused by this feature.
+- With the switch on, the only added line is "moved". The master is the review's main master `78d9043f...` in every
+  run. MEASURED.
+- So with the switch off a stored verdict and a library file change nothing in output or log. Logs are never
+  byte-identical between two runs (timings, that preview line); this is the strongest equality they allow.
+
+### 2. The short band counts flagged members
+
+**Why.** Over 8 planes the plane count had no room: the shaken stacks' quietest 8-plane stretch held 6 flagged
+planes, on the line. The same stretches counted by flagged members separate 9 against 4 (the review's
+`windows.txt`; here [r11_members.py](frame-blur/scripts/r11_members.py), `members.txt`, `members.json`, over the same
+33 still or presumed still stacks as round 10 and the five shaken ones).
+
+**The line.** From 8 to 15 judged planes: at least one in five of the judged planes' members flagged
+(`5 x members >= 4 x planes`), so 7 of 32 over 8 planes and 12 of 60 over 15. From 16: half the planes, unchanged.
+The words still count planes ("K of N planes have a frame smeared").
+
+**Chosen from the stored data, with the room on both sides** (MEASURED; worst case over each window length):
+
+| Planes | Line (members) | Still stacks' most (where) | Shaken stacks' fewest (where) | Room below / above |
+| --- | --- | --- | --- | --- |
+| 8 | 7 of 32 | 4 (item 4, from plane 27) | 9 (n2, from plane 13) | 3 / 2 |
+| 9 | 8 of 36 | 5 (item 4) | 10 (n2) | 3 / 2 |
+| 10 | 8 of 40 | 5 (item 4) | 12 (n2) | 3 / 4 |
+| 11 | 9 of 44 | 5 (item 4) | 12 (n4) | 4 / 3 |
+| 12 | 10 of 48 | 6 (item 4) | 14 (n4) | 4 / 4 |
+| 13 | 11 of 52 | 6 (item 4) | 15 (n4) | 5 / 4 |
+| 14 | 12 of 56 | 6 (item 4) | 17 (n4) | 6 / 5 |
+| 15 | 12 of 60 | 7 (item 4) | 17 (n4) | 5 / 5 |
+
+"Room below" is the line less the still most; "above" the shaken fewest less the line. Of the candidate shares
+tried (0.15 to 0.25), one in five is the one that leaves room on both sides at every length (3 and 2 members at the
+worst, over 8 planes). One in four would leave 4 below and 1 above.
+
+- **Item 4 included.** Its busiest stretch at every length is the still side's worst, and it stays silent.
+- **Neither still nor shaken.** Night 2's N-stack, shot with the furnace running, holds 7 of 32 over its planes 8 to
+  15. As an 8-plane capture it would speak. Whole, it and the g stack and day 2's furnace stack stay silent. This is
+  the review's point: the member line's room is two members at most. (Corrected in round 12: that the window moved is
+  unconfirmed, so it may be a still window on the line, not "a true line" as first written here.)
+- **It rests on one subject.** Every shaken stack is the beetle (night 3's n2 to n4, night 4's F-on 1 and 2). The
+  room is measured, not calibrated across subjects.
+- **Failing tests first** (round 10's engine):
+  - `the_short_band_counts_flagged_members` failed there: six planes with one flagged member each (6 of 32) spoke.
+  - `no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does` failed there on the N-stack's 8 planes:
+    7 members over 4 planes was silent under the plane count.
+  - F-on 1 (16 of 32 members) speaks under both rules.
+  - Both tests now pass. The second also asserts the room: 4 and 9 over 8 planes, and that every 8-plane stretch of
+    every shaken stack speaks.
+
+**On real frames** (`results/r11/e2e/`):
+- F-on 2's first 8 groups (hard links, as in round 10): 13 of 32 members flagged, so the stack speaks: "6 of 8
+  planes ...".
+- C7: 0 of 32, silent.
+- The record now carries `flagged_members` and the line's constants.
+
+### 3. Not built, recorded
+
+- **The review's third condition for default-on:** a rig night that keeps its frames:
+  - still stacks on two subjects, scored absolutely;
+  - one stack with mild idle-time softness like A3 or item 4;
+  - one furnace-shaken stack.
+  The report must stay silent on the first, be explained on the second and speak on the third.
+- **The library copy's two failures**, left as they are, both toward silence:
+  - Two desktops keeping verdicts at once: the file is read, changed and renamed over whole, so one entry is lost.
+  - A corrupt file, or one over 32 MB, is read as empty and rewritten with one entry; the others are lost.
+- **Still open from round 9:** a still reference for a shake alike in every member (about 20 ms a plane plus four
+  shots per reference).
+
+### Labels (round 11)
+
+| Claim | Label |
+| --- | --- |
+| With the switch unset a stored verdict is not read and no line is printed; the journal is untouched | MEASURED (test; end to end) |
+| Off: render output equal with and without a stored record | MEASURED (masked logs, masters) |
+| The desktop gives its renders the switch and the library only when on | VERIFIED (test) |
+| Short band on members, one in five: room 3 below and 2 above over 8 planes, more at every longer length | MEASURED (stored flags) |
+| The room rests on one subject's shaken stacks | MEASURED (a limit) |
+| Concurrent writers and a corrupt file lose entries, toward silence | ARGUED (code read) |
+
+**Checks** (MEASURED):
+- strehl-cli lib: 654 passed, 13 failed (the base's experiment-file tests, the same 13), 31 ignored. The lane's
+  tests: 21 passed, 1 ignored.
+- strehl-ui: 1 832 passed, 58 ignored.
+- Clippy: strehl-ui exit 0; strehl-cli the base's lints only (37 error lines, none in the lane's files).
+- rustfmt clean on the touched files.
+- No timings this round: the measure is unchanged, only how its flags are counted.
+
+## Round 12: the short band states frames; the N-stack window corrected
+
+The review's eighth pass (`impl/review-blur` at 11142b5d8, merged): round 11 fit to merge behind the switch.
+Results `frame-blur/results/r11/` (`r12-old-cli-tests.log`, `room-nstack-still.txt`).
+
+### 1. The words state what the rule counts
+
+- **The fault** (the review): the short band counts smeared frames, but the line counted planes. Three planes with
+  three smeared frames each (9, over the line) said "3 of 8 planes", while six with one each (6, under it) said
+  nothing.
+- **Now, in the short band:** "Moved while shooting: 9 of the 32 frames in 8 planes are smeared along one direction.
+  Fine detail is likely reduced." From 16 planes the words are unchanged ("K of N planes have a frame smeared ...").
+- **The Checks row** shows the render's line after its prefix, as before, so it reads "9 of the 32 frames in 8
+  planes ...". A test now covers that line (`the_moved_row_comes_from_the_render_log_and_is_absent_without_it`).
+  The row's code is unchanged, so that test passes on the old code too.
+- **Stored records are read from their counts by the current rule and wording, never from their stored words**
+  (`record_words`, used by the render, the CLI reader, the desktop's Checks summary and its library copy):
+  - from 16 judged planes, any record reads as written (rule and words unchanged since round 5);
+  - a round 11 record in the short band (it has `flagged_members`) is reworded: "7 of 8 planes" becomes "16 of the
+    32 frames in 8 planes";
+  - a round 10 record in the short band (planes only, under the three-quarters rule) is retired: it says nothing.
+- **Failing tests first**, on round 11's engine (`r12-old-cli-tests.log`):
+  - `the_short_band_states_smeared_frames` failed there with "3 of 8 planes".
+  - `a_stored_short_record_is_reworded_or_retired` failed there with the stored "7 of 8 planes".
+  - Both pass now.
+
+### 2. The N-stack window is unconfirmed (a correction)
+
+- Round 11 called night 2's N-stack window (planes 8 to 15, 7 flagged members) "a true line". It is not shown to be.
+- Against N-stack-2, held still at the same planes, it reads a median of 0.972, inside the scarab's own still spread
+  (0.917 to 1.065; the review's `nstack-window.txt`). So the window may be still.
+- **If it is still, the short band's line sits on a still window.** Over 8 planes the still side's most becomes 7
+  members, exactly the line of 7, so that window would speak. Over 10 planes it reaches 8, again the line. The room
+  on the still side is gone (`room-nstack-still.txt`, the N-stack and day 2's furnace stack counted as still):
+
+| Planes | One in five (now) | One in four |
+| --- | --- | --- |
+| 8 | line 7: still 7 speaks; shaken 9 | line 8: still 7 is 1 under; shaken 9 is 1 over |
+| 9 | line 8: still 7 is 1 under; shaken 10 | line 9: still 7 is 2 under; shaken 10 is 1 over |
+| 10 | line 8: still 8 speaks; shaken 12 | line 10: still 8 is 2 under; shaken 12 is 2 over |
+| 11 to 15 | still 1 to 4 under | still 3 to 6 under; shaken 1 to 3 over |
+
+- **The line I would defend:**
+  - Behind the switch: one in four of the judged planes' members (8 of 32 over 8 planes). No stored window, the
+    N-stack's included, then speaks, and every shaken one still does. But the room is one member on each side at 8
+    planes, on one subject.
+  - For a default-on report: no short band at all until a rig night gives short stacks scored absolutely. The
+    owner's stacks are 16 planes or more; short ones are tests.
+- Not changed: the rule stays at one in five until the coordinator answers.
+
+### Labels (round 12)
+
+| Claim | Label |
+| --- | --- |
+| The short band's line states smeared frames; 16 planes and more unchanged | VERIFIED (tests, failing before) |
+| Stored records: from 16 as written, round 11 short reworded, round 10 short retired | VERIFIED (test, failing before) |
+| The N-stack window is unconfirmed; if still, it sits on the line of 7 | MEASURED (the review) / DERIVED |
+| One in four leaves one member each side at 8 planes with the N-stack counted still | MEASURED (stored flags) |
+
+**Checks** (MEASURED):
+- strehl-cli lib: 656 passed, the base's 13 failures, 31 ignored. The lane's tests: 23 passed, 1 ignored.
+- strehl-ui: 1 832 passed, 58 ignored.
+- Clippy: strehl-ui exit 0; strehl-cli base lints only.
+- rustfmt clean on the touched files.
+
+## Round 13: the short band's line at one in four
+
+The coordinator's answer to round 12: change the line to one in four, behind the switch; nothing else.
+
+- **The rule.**
+  - From 8 to 15 judged planes the report speaks when at least one in four of the judged planes' members is flagged:
+    8 of 32 over 8 planes, 15 of 60 over 15.
+  - From 16 planes: half the planes, unchanged. The words are round 12's.
+- **Failing test first.** `the_unconfirmed_n_stack_windows_stay_silent` failed on round 12's engine
+  (`results/r13/old-cli-tests.log`): night 2's N-stack, planes 8 to 15 (7 members), said "7 of the 32 frames in 8
+  planes". It now passes:
+  - every 8- to 15-plane window of the N-stack is silent, including planes 8 to 17 (8 of 40);
+  - F-on 1 and every 8- to 15-plane window of every shaken stack still speak.
+  The round 11 tests were moved to the new line: 8 of 32 speaks and 7 does not; 15 of 60 speaks and 14 does not.
+  Every stretch of every stored still stack stays silent.
+- **The room** (round 12's table; `results/r11/room-nstack-still.txt`):
+  - one member each side at 8 planes: the still side's most is 7 if the N-stack window is still, the line 8, the
+    shaken side's fewest 9;
+  - over 9 to 15 planes, 1 to 6 below and 1 to 3 above;
+  - it rests on one subject: every shaken stack is the beetle.
+- **A default-on report would carry no short band** until a rig night gives short stacks scored absolutely.
+- **Checks** (MEASURED):
+  - strehl-cli lib: 657 passed, the base's 13 failures, 31 ignored. The lane's tests: 24 passed, 1 ignored.
+  - strehl-ui: 1 832 passed, 58 ignored.
+  - Clippy on strehl-cli: base lints only.
+  - rustfmt clean.
