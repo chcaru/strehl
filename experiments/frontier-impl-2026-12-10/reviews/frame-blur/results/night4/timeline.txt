@@ -1,0 +1,31 @@
+frames 1248 ; C7 self-null minimum (this review): 0.974
+block   against       n   median min since | share soft under 0.95 / 0.96 / 0.97 / null 0.974 / 0.98
+A       n1/0.917     96    0.939      1.8 | 0.57 / 0.70 / 0.81 / 0.84 / 0.86
+C1      n1/0.917     32    0.951      9.2 | 0.47 / 0.62 / 0.69 / 0.69 / 0.81
+C2      n1/0.917     32    1.000     11.8 | 0.00 / 0.06 / 0.09 / 0.09 / 0.12
+C3      n1/0.917     32    0.994     14.5 | 0.03 / 0.06 / 0.12 / 0.12 / 0.19
+C4      n1/0.917     32    1.007     17.1 | 0.00 / 0.00 / 0.03 / 0.06 / 0.06
+C5      n1/0.917     32    0.997     19.7 | 0.03 / 0.03 / 0.06 / 0.06 / 0.16
+C6      n1/0.917     32    0.994     22.3 | 0.00 / 0.00 / 0.16 / 0.19 / 0.28
+C7      n1/0.917     32    1.000     24.9 | 0.00 / 0.00 / 0.00 / 0.00 / 0.09
+A2_1    C7           96    0.991     30.1 | 0.02 / 0.04 / 0.11 / 0.17 / 0.25
+B_1     C7           96    0.990     37.1 | 0.02 / 0.07 / 0.11 / 0.11 / 0.21
+BL1     C7           96    1.010     44.9 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+A3_1    C7           96    0.982     53.4 | 0.27 / 0.32 / 0.38 / 0.43 / 0.48
+Fon1    C7           32    0.397      0.0 | 1.00 / 1.00 / 1.00 / 1.00 / 1.00
+Foff1   C7           32    0.970      2.7 | 0.44 / 0.47 / 0.53 / 0.66 / 0.75
+Foff2   C7           32    0.940      5.3 | 0.62 / 0.69 / 0.69 / 0.75 / 0.84
+Foff3   C7           32    0.938      8.0 | 0.59 / 0.66 / 0.66 / 0.69 / 0.69
+Foff4   C7           32    1.019     10.6 | 0.00 / 0.03 / 0.03 / 0.03 / 0.06
+Foff5   C7           32    1.014     13.2 | 0.00 / 0.00 / 0.03 / 0.03 / 0.03
+Foff6   C7           32    1.019     15.8 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+Foff7   C7           32    1.029     18.5 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+D_1     C7           96    1.012     22.7 | 0.01 / 0.04 / 0.05 / 0.06 / 0.10
+Fon2_1  C7           96    0.365      0.0 | 1.00 / 1.00 / 1.00 / 1.00 / 1.00
+E_1     C7           96    1.025     11.1 | 0.00 / 0.00 / 0.00 / 0.00 / 0.00
+soft (under 0.970) with the furnace idle and more than 12 min since a running read: 79 of 824 such frames; by block {'C2': 3, 'C3': 4, 'C4': 1, 'C5': 2, 'C6': 5, 'A2_1': 11, 'B_1': 11, 'A3_1': 36, 'Foff5': 1, 'D_1': 5}
+still (0.970 or more) with the last read showing the furnace running: 0 of 128
+running periods overlapping the scored night (start, first idle read): [('02:45:43', '02:46:43'), ('03:44:53', '03:49:40'), ('04:22:35', '04:28:34')]
+window  8.0 min: agreement of "during or within the window after a running period" with "soft": 0.867; shifted (more than 15 min): median 0.580, max 0.750; at or above the observed: 0 of 99
+window 10.0 min: agreement of "during or within the window after a running period" with "soft": 0.885; shifted (more than 15 min): median 0.556, max 0.734; at or above the observed: 0 of 99
+window 12.0 min: agreement of "during or within the window after a running period" with "soft": 0.816; shifted (more than 15 min): median 0.521, max 0.704; at or above the observed: 0 of 99
