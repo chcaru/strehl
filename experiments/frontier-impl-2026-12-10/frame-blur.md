@@ -1511,8 +1511,8 @@ The rule was fixed before the windows below were counted. Applied to every store
   14 of 24 on these still blocks. So the proxy cannot stand in for rule 2 there. UNVERIFIED.
 - **Short-stack risk.** Taking every 8 consecutive planes of each still stack as if it were a short stack, the most
   flagged is 4 of 8 (item 4), against a line at 6. Every 8-plane window of F-on 2, n2, n3 and n4 has 6 or more
-  (fewest 6, 6, 8, 6). So the line sits at the shaken edge with a two-plane gap to the still maximum. MEASURED. Lowering
-  the floor to 8 and keeping "half" would not be safe: item 4's worst window (4 of 8) is half.
+  (fewest 6, 6, 8, 6). So the line sits at the shaken edge with a two-plane gap to the still maximum. MEASURED.
+  Lowering the floor to 8 and keeping "half" would not be safe: item 4's worst window (4 of 8) is half.
 - **A new high on a still stack.** Item 4 flagged 11 of 40 planes (0.28), spread over the stack (planes 2 to 38). The
   review's threshold assumed still stacks at most 0.17. Planes taken as independent: at 0.28 a still 16-plane stack
   reaches half with probability 0.05 under today's rule; an 8-plane stack reaches 6 with 0.008 under the changed one.
