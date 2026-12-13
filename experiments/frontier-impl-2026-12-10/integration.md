@@ -1313,3 +1313,43 @@ equal candidate 5's. No CPU-fold render was run.
   - `strehl-cli.exe` `85f12bc649e6ded7a516c51d1c923230ff15f3d675e734421a63dcac5b689ad5`.
   - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c6\strehl-raw-archive.exe` `aab57bf8...`,
     unchanged.
+
+## Candidate 7 (2026-12-12, night): the hold rework's twelfth reading
+
+Not for main until the rig has checked it. On af36fbc88 (candidate 6, pushed):
+- `impl/hold-state` at exactly ef3d8a050 (27e2c9227), not the branch tip.
+- `impl/review-day2` 79205455e (3d9a3d5e2): the reviewer's record and two small host fixes in `hold.rs`, with
+  tests.
+- `impl/review-day2` 131763f3a (4b0a09596): the thirteenth reading, review records only.
+
+No merge conflicted; nothing was edited. `git diff --stat af36fbc88..HEAD` touches only
+`crates/strehl-capture` (`hold.rs`, `hold-desktop.rs`, `hold-tests.rs`, `web/app.js`), `crates/strehl-ui`
+(`capture-holds.rs` and its tests, `run-events.rs`) and `experiments/`. So, as the root asked, **no core or CLI
+suite and no render**: the engine did not change.
+
+**Checks** (MEASURED at 3d9a3d5e2; 4b0a09596 adds no code, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| host, `--no-default-features` | **254** passed (the reviewer 254) |
+| host, default | first run 253 passed, 1 failed: `worker::program_tests::a_lower_bound_age_is_not_held`, its 1.5 s wall-clock limit under load (a 2026-12-07 test this round did not touch). Alone three times: passed (0.4 s). The whole suite again: **254 passed**. `hold::tests::a_stalled_holder_is_told_truly` passed in all three suite runs |
+| desktop (GPU lock) | **1829** passed |
+| clippy host (both) and desktop; fmt both | clean |
+| `hold-state/rule.py`, debug builds of `strehl-capture-headless` and the two examples, scratch settings | **56 of 56 passed**, exit 0. `two-pcs-kill` (with and without a check) ends held and told; the other 54 end running, 13 of them with a notice. The run shared the PC with the package build and with the hold lane's own rule run. Scratch deleted |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, **Compiling strehl-capture** |
+
+**The payloads**, kept for the rig lane (not installed). They were built at 3d9a3d5e2; 4b0a09596 changes no code.
+- **Pi:** `C:\strehl-scratch\impl\integration\c7\pi\`, with its hashes in `SHA256SUMS.txt`.
+  - `strehl-capture-headless` `dd3dceab09f3790f4d462149e428a54e2ac98aa252ed205660fc4e6e298286f7`. This
+    **changed** from candidate 6's `bc2e5117...`.
+  - `strehl-sony-ptp` (the bridge) `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501`,
+    unchanged.
+  - `deploy\` holds `deploy-pi.py`, `pi-install.py` and `systemd/`, unchanged since candidate 6.
+- **Desktop:** `C:\strehl-scratch\impl\integration\c7\package\`, from `scripts/package-desktop.ps1` with this
+  worktree's `target`. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+  - Build **`desktop-fcd97557e3ccd700`**. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-fcd97557e3ccd700)`.
+  - `Strehl.exe` `0ca9c8cfa6ce96c458beb7dd5016e1ae03189ea3625a6af765cbe2fb589e67ba`.
+  - `strehl-cli.exe` `a25a492891da8aee08861d8a84d606359cd70828ad2a6f986f0621771f04d2ed`.
+  - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c7\strehl-raw-archive.exe` `aab57bf8...`,
+    unchanged.
