@@ -2688,6 +2688,13 @@ fn capture_program(
         // C8 step 3: hold, settle, stack, release. A stack's holds go on
         // after the warm-ups, so they last no longer than they must.
         if let Some(h) = &holds {
+            // Eleventh reading: a standing hold is confirmed with its holder
+            // first (its check may take a while); say so meanwhile.
+            let standing = h.standing_names();
+            if !standing.is_empty() {
+                s.lock().unwrap().message =
+                    format!("Checking that {} is still held", standing.join(", "));
+            }
             let begun = h.begin(longest, &mut log)?;
             if let Some(why) = begun.refused {
                 hold_refused = Some(why);

@@ -614,7 +614,7 @@ fn handle(
                     )
                 } else {
                     format!(
-                        "{name} is still held on this desktop from before (the host lost this desktop): Dismiss its notice, and this desktop lets it go"
+                        "{name} is still held on this desktop by an earlier hold; this desktop lets it go once the host no longer lists that hold"
                     )
                 });
             }
@@ -739,6 +739,19 @@ fn handle(
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
                     failed(why)
                 }
+            }
+        }
+        // Eleventh reading: alive, answered at once from this desktop's own
+        // records (no program run): "held" (detail "check" when its record
+        // has a check the host may then ask for), or "released".
+        "alive" => {
+            let held = shared.held.lock().unwrap();
+            match held.get(name) {
+                Some(h) if h.lease.present() => {
+                    let check = matches!(&h.lease.record.undo, Undo::Command { check, .. } if !check.is_empty());
+                    ("held".into(), check.then(|| "check".to_owned()))
+                }
+                _ => ("released".into(), Some("not held here".into())),
             }
         }
         // Tenth reading: is this hold still on? Held here, and its `check`
