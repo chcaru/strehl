@@ -608,13 +608,27 @@ fn handle(
                     .unwrap()
                     .get(name)
                     .is_some_and(|h| h.retry_at.is_some());
+                // Twelfth reading: the action that clears it, where there is
+                // one. Listed by the host still (wanted lately): the host
+                // shows it as a lost hold, with Dismiss. Not listed: nothing
+                // to do; it comes off by itself shortly.
+                let listed = shared
+                    .held
+                    .lock()
+                    .unwrap()
+                    .get(name)
+                    .is_some_and(|h| h.wanted.elapsed() < shared.config.unwanted_after);
                 return failed(if failing {
                     format!(
                         "{name} is still held on this desktop from before; its release has not succeeded yet: Retry it"
                     )
+                } else if listed {
+                    format!(
+                        "{name} is still held on this desktop by an earlier hold, shown as lost: Dismiss it, and this desktop lets it go within about 10 s"
+                    )
                 } else {
                     format!(
-                        "{name} is still held on this desktop by an earlier hold; this desktop lets it go once the host no longer lists that hold"
+                        "{name} is still held on this desktop by an earlier hold; this desktop lets it go within about 10 s, then try again"
                     )
                 });
             }
