@@ -3380,6 +3380,13 @@ impl Holds {
         followup: bool,
         log: &mut Journal,
     ) -> Result<Begun> {
+        // Fifteenth reading: a stand still being applied (it confirms its
+        // holds first, which may run a check) is waited for, up to a minute,
+        // rather than refused: a start right after a stand is the normal way.
+        let until = Instant::now() + Duration::from_secs(60);
+        while self.inner.lock().unwrap().standing_applying && Instant::now() < until {
+            thread::sleep(Duration::from_millis(50));
+        }
         // Fifteenth reading (the review, by reading): the refusals below come
         // first, so a start that is refused has confirmed, released or
         // re-applied no standing hold; they are checked again under the lock.

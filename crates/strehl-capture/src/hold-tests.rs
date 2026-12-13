@@ -4793,7 +4793,7 @@ fn a_release_that_fails_at_the_start_is_an_ordinary_failed_release() {
 }
 
 /// Fifteenth reading (the review, by reading): a start that is refused (a
-/// stand still being applied) must leave standing holds as they were: not
+/// hold test running) must leave standing holds as they were: not
 /// confirmed, released or applied again.
 #[test]
 fn a_refused_start_leaves_standing_holds_as_they_were() {
@@ -4814,21 +4814,17 @@ fn a_refused_start_leaves_standing_holds_as_they_were() {
         assert!(Instant::now() < end, "never stood");
         thread::sleep(Duration::from_millis(50));
     }
-    // Lamp's stand is still being applied when the start comes.
-    std::fs::write(rig.state("lamp.slow-hold"), "3").unwrap();
-    holds.stand(&["Lamp".into()]).unwrap();
-    thread::sleep(Duration::from_millis(300));
+    // A hold test is running when the start comes: the start is refused.
+    holds.inner.lock().unwrap().test =
+        Some(json!({"name": "Lamp", "state": "testing", "started_unix_ms": unix_ms()}));
     let mut log = fan_journal(&rig, "j");
-    assert!(
-        holds.begin(None, &mut log).is_err(),
-        "refused while a stand is applied"
-    );
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_some(), "{begun:?}");
     let fan_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
     assert_eq!(fan_log.matches("hold was=").count(), 1, "{fan_log}");
     assert!(!fan_log.contains("release"), "{fan_log}");
     assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
-    wait_for("lamp stood", || {
-        !holds.inner.lock().unwrap().standing_applying
-    });
+    assert!(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held"));
+    holds.inner.lock().unwrap().test = None;
     holds.release_standing().unwrap();
 }
