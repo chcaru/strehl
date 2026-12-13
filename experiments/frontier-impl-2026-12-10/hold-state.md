@@ -1136,3 +1136,78 @@ before.
 
   The check limit is 10 s. Without a check the hold is taken over at once, and the first planes come at
   1.2 s.
+
+## Fifteenth reading: the fourteenth review's open points (2026-12-13)
+
+The review read bb1378353 and found it fit for a later candidate. Its record is at 3249d2adb (merged here),
+with scripts `reviews/hold-state/reapply.py` and `slowhold.py`.
+
+1. **A release that fails at a Start** read as a lost desktop.
+   - It is now an ordinary failing release: retried, then a notice with Retry, and the hold is not put on
+     again over it.
+   - The agent counts a host-asked release that failed as failing, so its refusal says Retry.
+   - Test `a_release_that_fails_at_the_start_is_an_ordinary_failed_release`; it failed before.
+   - The review's `reapply.py relfail` on this head (MEASURED):
+     - the Start was refused, "Heating: its earlier release has not succeeded yet; Retry it…";
+     - no notice spoke of a lost desktop;
+     - the release went through once allowed, and the appliance ended `running`.
+2. **The "holding it again failed" notice** speaks of the stack only when the capture goes on, not when the
+   Start was refused. The `fails, stop` case asserts it.
+3. **A refused Start leaves standing holds as they were.** The test and still-applied refusals are checked
+   before standing holds are confirmed, and the re-apply list is cleared at each Start.
+   - Test `a_refused_start_leaves_standing_holds_as_they_were`: a hold test is running. It failed on the
+     code before.
+   - A stand still being applied is now waited for, up to a minute, instead of refusing the Start. Since the
+     tenth reading a stand confirms its holds itself, so a Start just after one could be refused. MEASURED:
+     `standing_holds_are_kept…` failed once under load.
+4. **Dead code removed.** Nothing set `unconfirmed` since the re-apply. Removed with it:
+   - the `"confirmed": false` journal entry;
+   - the `unconfirmed` mark;
+   - its notice;
+   - the hold-row and event-line words, on the desktop and the phone;
+   - their tests.
+
+   The "go on" failure path marks the stack as a failed hold (reason `failed`) and shows the plain notice; it
+   never used `unconfirmed`.
+5. **The silent check's limit was waited four times**:
+   - the confirmation;
+   - the release's check;
+   - the check before `hold`;
+   - the check after `hold`.
+
+   After a silent confirmation, the release and the hold put on again now run without the check
+   (`release_unchecked`, `hold_unchecked`), so the limit is waited once. That one stays: it is how silence is
+   found.
+   - The unit test asserts `begin()` under 5 s with a 2 s limit.
+   - `reapply.py once` (10 s limit): the first shot came 26.0 s after Start, including the camera's start.
+     The fixture log has one silent check, then a release and a hold with no check.
+7. **Deploy (rig trap).**
+   - `pi-install.py` refuses a deploy only for holds that may be on: held, releasing, failing or unknown. A
+     released or dismissed record does not block it.
+   - The host drops a released standing record 10 minutes after it ended. The screen still shows the release
+     for a while; nothing else reads it. Records whose state is unknown are kept, since they carry the lost
+     notice.
+   - Neither is tested here (ARGUED). The deploy check is three lines, and the 10-minute drop is a `retain`
+     in the tick.
+
+### Runs at 39beaadde (MEASURED)
+
+- `cargo test --locked -p strehl-capture`: 257 passed, and 257 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1825 passed, 58 ignored. One test was removed with the dead
+  `unconfirmed` code.
+- clippy `-D warnings` on capture (both feature sets) and ui, `cargo fmt --check` and `node --check`: exit 0.
+- `rule.py`, 31 scenarios with and without a check: 62 of 62 pass, exit 0. This includes the case the review
+  owed, `plain` without a check.
+- The silent cases with a check (10 s limit), timed from Start:
+
+  | Case | Hold on again | First planes | Before (bb1378353) |
+  | --- | --- | --- | --- |
+  | silent-live | 11.8 s | 12.4 s | 31.7 s and 42.3 s |
+  | silent-fail | — | went on at 12.2 s | — |
+  | silent-dead | 21.8 s | 32.4 s | unchanged |
+
+- **What remains in silent-dead.**
+  - A dead holder is found in 3 s, and its hold is lost, not silent.
+  - The new hold through B is an ordinary `hold`. B's check reads the same fixture, which is slow, so the
+    hold waits its limit before and after `hold`.
+  - That is the rule's read-back of a fresh hold. It is not cut.
