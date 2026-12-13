@@ -4517,6 +4517,10 @@ fn a_stalled_holder_is_told_truly() {
         assert!(why.contains("Dismiss"), "{why}");
         thread::sleep(Duration::from_millis(500));
         assert!(only_notices(), "{}", holds.public()["alerts"]);
+        // Nothing was asked of it at the end: it still holds its earlier
+        // hold until Dismiss (before, the end asked it to release, which
+        // could fail into an alert only Retry cleared).
+        assert_ne!(one.agent.status()["held"], json!([]), "released at the end");
         holds.dismiss("Fan");
         wait_for("let go", || one.agent.status()["held"] == json!([]));
         let mut log = fan_journal(&rig, "j3");
