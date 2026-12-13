@@ -128,6 +128,9 @@ def main():
                 'amplitude': float(np.sqrt(np.median(sig))) if sig else None,
                 'amplitude_q16_84': [float(np.sqrt(np.quantile(sig, q))) for q in (0.16, 0.84)] if sig else None,
                 'noise_power': float(np.median(noi)) if noi else None,
+                # Acceptance 7: tiles whose signal power fell by more than 2 % against off.
+                'power_min': float(np.min(sig)) if sig else None,
+                'tiles_below_0_98': int(sum(1 for v in sig if v < 0.98)),
             }
     fc = [arm[k]['FC'] / off[k]['FC'] for k in subject if off[k].get('FC', 0) > 0 and arm[k].get('FC', 0) > 0]
     res['false_colour_amplitude'] = float(np.sqrt(np.median(fc))) if fc else None
@@ -146,10 +149,11 @@ def main():
     json.dump(res, open(out_json, 'w'), indent=1)
     print('subject tiles %d of %d, finish %s' % (len(subject), len(off), finish))
     for k, v in res['bands'].items():
-        print('  %s: amplitude %s (16-84 %s), noise power %s, tiles %d' % (
+        print('  %s: amplitude %s (16-84 %s), noise power %s, tiles %d, power min %s, tiles under 0.98 %d' % (
             k, None if v['amplitude'] is None else '%.3f' % v['amplitude'],
             v['amplitude_q16_84'] and ['%.3f' % q for q in v['amplitude_q16_84']],
-            None if v['noise_power'] is None else '%.3f' % v['noise_power'], v['tiles']))
+            None if v['noise_power'] is None else '%.3f' % v['noise_power'], v['tiles'],
+            None if v['power_min'] is None else '%.3f' % v['power_min'], v['tiles_below_0_98']))
     print('  false colour amplitude %s over %d tiles' % (res['false_colour_amplitude'], res['false_colour_tiles']))
     if flat:
         print('  flat ROI signal/noise:', {k: None if v is None else round(v, 3) for k, v in res['flat_signal_over_noise'].items()})
