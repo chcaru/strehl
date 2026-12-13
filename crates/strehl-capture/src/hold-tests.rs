@@ -4873,7 +4873,7 @@ fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
                 ..a.entry.clone()
             })
             .unwrap();
-        let record = |id: u64, phase: Phase, desktop: &str, lost: bool| Active {
+        let record = |id: u64, phase: super::Phase, desktop: &str, lost: bool| Active {
             id,
             entry: entry.clone(),
             lease: None,
@@ -4903,8 +4903,8 @@ fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
             standing: true,
             settle_until: None,
         };
-        let lost = record(900, Phase::Released, "desktop-gone", true);
-        let failing = record(901, Phase::Failing, "desktop-one", false);
+        let lost = record(900, super::Phase::Released, "desktop-gone", true);
+        let failing = record(901, super::Phase::Failing, "desktop-one", false);
         inner.active.push(lost);
         inner.active.push(failing);
     }
