@@ -4002,6 +4002,13 @@ impl Holds {
                                 .push(entry.name.clone());
                             return self.end_changed(id, &entry, d);
                         }
+                        // Review of hold-state (79205455e), resolved against
+                        // the thirteenth reading: confirmed now, so any
+                        // earlier silence is cleared.
+                        let mut inner = self.inner.lock().unwrap();
+                        if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
+                            a.unconfirmed = false;
+                        }
                         true
                     }
                     "held" => {
@@ -4014,6 +4021,12 @@ impl Holds {
                     "released" => {
                         // Alive, and holds nothing: its hold came off (its
                         // watchdog, or after losing this host). Gone, not lost.
+                        if let Some(c) = confirm {
+                            // Review of hold-state (ef3d8a050): withdrawn, or
+                            // it stays listed and that desktop reads the hold
+                            // as wanted for the life of this host.
+                            self.desktop.lock().unwrap().requests.retain(|r| r.id != c);
+                        }
                         let mut inner = self.inner.lock().unwrap();
                         if let Some(a) = inner
                             .active

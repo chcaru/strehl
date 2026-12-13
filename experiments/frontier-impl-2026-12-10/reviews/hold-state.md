@@ -570,3 +570,195 @@ When I finished, two processes from the author's own rule run were running
 **No: not fit to go back to the rig tonight as it stands.** It fixes the measured sequence, but the
 same "accepted, nothing ran" defect remains in the first 15 s after a desktop is lost. A capture
 started in that window adopts a hold that is no longer on and shoots unmarked.
+
+## Eleventh reading: a hold counts as on only if confirmed (afb290bbd)
+
+Merged here as 291cc59b3.
+
+- Attack script: [hold-state/attacks.py](hold-state/attacks.py), with the appliance
+  [hold-state/slowhold.py](hold-state/slowhold.py). It restores what its token says, and its `check` takes
+  a set time.
+- Outputs: [hold-state/attacks-afb290bbd.jsonl](hold-state/attacks-afb290bbd.jsonl).
+- Everything below is MEASURED as processes on the demo host, with my own folders, never the rig or
+  the owner's settings.
+
+### Verdict
+
+**Not fit to integrate and install tonight.** It closes the window I reported, but the new
+confirmation refuses healthy Starts in two cases (C1, C2).
+
+### 1. Full suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, default features | 248 / 248, exit 0 ("Compiling strehl-capture" seen) |
+| Host tests, `--no-default-features` | 248 / 248, exit 0 |
+| UI tests | 1823 / 1823, 58 ignored, exit 0 ("Compiling strehl-ui" seen) |
+| `rule.py`, every case it runs | 40 / 40 pass, exit 0. The script runs 40, not 44: the window cases run with `check` only. |
+
+### 2. My failing cases from the last pass: fixed
+
+| Case | Now |
+| --- | --- |
+| A stand sent 3 s after the holder is killed | Re-applied through the new desktop (a second `hold was=running`). The appliance reads held, the host shows it held, and B's lost notice stands. |
+| A capture started 3 s after the kill | A fresh hold, not adopted: `hold_applied outcome held`, marked `over_unsettled` from plane 1, released at capture end, `held: false`. No unheld planes. |
+
+The window at 0, 1 and 10 s is covered by the rule's `*-window-*` cases (see the tally).
+
+### New breaking cases
+
+- **C1. A living holder whose `check` takes 2.8 s.**
+  - Sequence: B stands Heating; with B alive and connected, Start.
+  - `confirm` runs B's check. The answer comes after the 3 s `CONFIRM_WAIT`.
+  - The host drops B from the connected desktops and supersedes its hold as lost. The re-apply then
+    finds no desktop.
+  - Start is refused: "Not started · Heating: no desktop that runs this hold is connected". A "the
+    desktop that applied it was lost" notice appears.
+  - The appliance **stays held**: B keeps its record, because "unknown" counts as wanted, until the
+    owner dismisses the notice.
+  - With a 2.0 s check the same sequence passes (3.3 s from Start to the first shot), and with 1.0 s
+    (2.2 s).
+  - A thermostat reached through a cloud service can take 2 to 3 s, and the owner's script ran its
+    `check` within about 2 s of `hold` on night 3. This is a margin of well under a second for
+    refusing a healthy Start.
+  - Reproduce: `attacks.py <e2e-holds.py> <bin> <out> slow-2.8`.
+- **C2. The heater put back by hand while a standing hold is on.**
+  - Sequence: B stands, the appliance is set back to `running` by hand, then Start.
+  - B's `check` reads released, so `confirm` answers released and the hold is superseded.
+  - The re-apply goes to B, which still holds its record. B refuses: "Heating is still held on this
+    desktop from before (the host lost this desktop): Dismiss its notice, and this desktop lets it
+    go".
+  - Start is refused, and **no notice is shown**: the instruction names a button that is not there.
+  - B lets the record go shortly after, and nothing is left held.
+  - Fix direction, small: an agent whose `check` reads released in `confirm` drops its record without
+    running anything, and answers released. The re-apply then goes on.
+  - Reproduce: `attacks.py … byhand`.
+
+For C1 the fix direction is a design choice for the author. A confirm could answer at once that it is
+checking, then give the check's result, so that a dead holder is told apart from a slow one. Or the
+host could wait up to the hold's `timeout_s` for a holder that has called within the last few
+seconds.
+
+### 3. Wording
+
+- The new R4 refusals name Retry for a failing release and Dismiss for a lost desktop. That is right
+  when the notice exists.
+- In C2 there is no notice. In C1 the words "no desktop that runs this hold is connected" are false:
+  it is connected, only slow.
+
+### 4. Cost: Start to first shot (demo host)
+
+The rule run was going on beside this, so the host was under load. Three runs each, in seconds:
+
+| Start | 892e2a1fc | afb290bbd |
+| --- | --- | --- |
+| No hold | 0.48 to 0.50 | 0.50 to 0.53 |
+| A hold applied at Start | 0.81 to 1.23 | 0.84 to 1.25 |
+| A standing hold taken over (check instant) | 0.54 to 0.58 | 0.60 to 1.14 |
+
+An ordinary Start is not delayed. A standing hold costs up to about 0.6 s with an instant check. With
+a real check, add the check's run time; past about 2.5 s the Start is refused (C1).
+
+### Not run
+
+- The cap after a re-apply: by reading, a re-applied hold is a new hold with its own cap from now,
+  and a confirmed one keeps its original cap.
+- Two desktops answering `confirm`, and a retake's begin during a re-apply: covered by the rule's cases
+  only.
+
+## Twelfth reading: "alive" now, the check in its own time (32d3885bb)
+
+Merged here as a614ed501.
+
+- Scripts: [hold-state/attacks.py](hold-state/attacks.py) and [hold-state/more.py](hold-state/more.py).
+- Outputs: [hold-state/attacks-32d3885bb.jsonl](hold-state/attacks-32d3885bb.jsonl).
+- Everything below is MEASURED as processes on the demo host, unless marked.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, both feature sets | 250 / 250 each, exit 0 ("Compiling strehl-capture" seen) |
+| UI tests | 1823 / 1823, 58 ignored, exit 0 |
+| `rule.py`, all cases | 56 / 56 pass, exit 0 (28 scenarios, each with and without `check`) |
+
+### 1. My two cases: fixed
+
+| Case | Now |
+| --- | --- |
+| slow-2.8 | Start goes ahead, first shot after 4.3 s. The appliance is held and nothing is refused. |
+| byhand | B's check reads released, so B puts back its own hold and the Start applies a new one. The appliance is held during the stack and back at the end. No refusal and no notice. |
+
+### 2. The soft side of the new rule
+
+- **A check that never answers, with the heater put back by hand.**
+  - The holder is alive, but its `check` hangs until its 20 s limit. Start shows "Checking that Heating
+    is still held" for 21.5 s, then takes the standing hold over.
+  - The stack is shot with the appliance `running`, not held, while the host shows it held, with no
+    notice.
+  - The journal says `hold_applied adopted, outcome held` and the run's `holds` summary says
+    `held: true`.
+  - This is **not a regression**: before the confirmation a standing hold was always taken on its
+    record. But the record is false.
+  - For "do not start if it fails" and "definitely hold the heating during every capture", a confirm
+    that cannot tell should be journalled `unknown`, so the run is not called shot held, and should
+    arguably follow `on_fail`. For the owner and the author to decide; not blocking.
+- **A holder stalled 2 s around Start** (a suspended process): Start goes ahead, first shot after 3.3 s.
+- **A holder stalled 4 s:**
+  - The first Start is refused after 3.3 s: "Heating: no desktop that runs this hold is connected".
+    That is not true: it is connected, only stalled.
+  - The holder then puts its hold back. No notice is shown.
+  - A second Start 20 s later works, holding through the same desktop.
+  - One wasted Start and a misleading reason; nothing left held.
+- **An "alive" answer from a desktop other than the holder:** not possible. The request is addressed
+  to the holder's id, and only that id's answer is taken (ARGUED, by reading).
+- **A holder that is alive but has lost its record:** it answers released. The hold is ended (as by its
+  watchdog) and put on again (ARGUED, by reading; the 4 s stall shows the same path).
+- **The check reading released after the capture has begun:** nothing looks after the start. This
+  predates the rework and is not in this item.
+
+### 3. Measured costs, Start to first shot
+
+The rule run was going on beside this, so the host was under load. Three runs each, in seconds:
+
+| Start | 892e2a1fc | 32d3885bb |
+| --- | --- | --- |
+| No hold | 0.51 to 0.54 | 0.51 to 0.58 |
+| Standing hold, instant check | 0.51 to 0.52 | **1.59 to 1.63** (+1.1 s) |
+| Standing hold, 0.5 s check | — | 2.06 to 2.14 |
+| Standing hold, 2.0 s check | — | 3.59 to 3.65 |
+| The only holder killed | — | refused after 3.32 s: "no desktop that runs this hold is connected" (true) |
+
+The author's derived costs are low by about 0.5 s: "alive" and "confirm" are two round trips of the
+desktop's reads. An ordinary Start with no standing hold is not delayed.
+
+### 4. Wording
+
+- **"Heating is still held on this desktop by an earlier hold; this desktop lets it go once the host
+  no longer lists that hold".**
+  - It is shown as the reason a Start was not started, on the desktop and the phone page, when that
+    desktop still keeps a record the host lists as `unknown`.
+  - It is true, but the owner cannot act on "once the host no longer lists that hold".
+  - What makes the host stop listing it is Dismiss on the "desktop … was lost" notice. The words
+    should name Dismiss when that notice is shown.
+- **"no desktop that runs this hold is connected"** after a stall: false (see above).
+- **"Checking that Heating is still held"**: true and clear.
+
+### 5. Earlier passes' cases
+
+Kill cases, hold over hold, desktop lost mid-stack, and the restart: the rule's cases (tally above).
+The cap after a re-apply is unchanged by reading.
+
+### Verdict
+
+**Fit to integrate and install tonight.**
+
+My two failing cases are fixed, and the suites and the whole rule pass. No path I found leaves the
+heater held with no holder and no alert.
+
+Open, not blocking:
+
+- The silent-check record says `held` when it cannot know. Not a regression.
+- One refused Start with a false reason after a stall of more than 3 s.
+- The new refusal's words do not name Dismiss.
+- A standing hold adds about 1.1 s to Start, plus the check's own time.
