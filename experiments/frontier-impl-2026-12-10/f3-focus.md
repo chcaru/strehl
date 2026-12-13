@@ -4,6 +4,47 @@ Brief: [briefs/f3-focus.md](briefs/f3-focus.md). Specification:
 [fold.md, F3](../../docs/proposals/2026-12-image-quality-frontier/fold.md#f3-red-and-blue-at-their-own-focus).
 Base: main `be54380fd` (worktree commit `e460c0ab6`), branch `impl/f3-focus`.
 
+## Closed on 2026-12-13: parked
+
+**State.** Built, off (`STREHL_COLOUR_FOCUS` unset), unmerged and unreviewed: branch `impl/f3-focus`,
+pushed by the root. The root parked it on 2026-12-13.
+
+**What it gives** (MEASURED, sections 4.2 to 4.5):
+
+- On M1 at closest focus: red detail +15 % in B1 and +22 % in B2 at the fold. After the colour finish
+  it is +11 % and +8 %. Every one of 770 tiles gains, and speck cores are less cyan (R/G 0.62 to 0.66).
+- On the scarab at 56,500: +4.5 % in red B1 after the finish, nothing in B2.
+- At far focus (the butterfly and the ladder scarab) it switches itself off, with the bytes unchanged.
+- Off, the bytes equal the base build's on both folds. On, the CPU fold equals the GPU fold.
+
+**The lines that fail:**
+
+- False colour on M1 falls 15 %; the line asks 20 %.
+- The weevil's refinement residual rises 0.06 px; the line allows 0.03.
+- "No tile below 2 %" fails. On the scarab, 8 tiles in B1 and 14 in B2 lose more than 2 %, the worst
+  22 % of B1 power, on the head's rim and setae. On the dense stack, 12 tiles lose up to 8 %.
+
+**Why it is parked.** The root looked at `m1-a-ab.png` and `we-pale-ab.png` at native scale: the change
+is at the edge of what can be seen. Three acceptance lines fail, one with a loss of up to 22 %. The
+offset pass costs 4 to 19 s of extra RAW reads. None of this is worth a review and rule 51 timings
+today, when the owner has asked for changes they can see.
+
+**What a later lane would need:**
+
+1. The cause of the loss on the rim and setae: misplacement between frames at a silhouette, a second
+   depth in front, or the stack's last planes.
+2. The offset measured during the fold (part 2, step 4), not by a separate decode pass.
+3. The lines not run: glints (8), rule 51 timings (9), the bounded ring (10), the capture extension
+   (11), a second neutral stack (1), and red against green per tile in the master (4).
+4. Part 3: the restoration's references and the glint layer's weights at the colour's own focus.
+5. An independent review.
+
+**Renders deleted.** On the root's word, the measured renders were deleted, not kept for a review
+(this departs from rule 55). They are deterministic renders of kept captures, and no review is
+scheduled. Each can be rebuilt: [f3-focus/results/renders.md](f3-focus/results/renders.md) gives every
+render's capture, build, arm, command and SHA-256. Scratch `C:\strehl-scratch\impl\f3-focus\` was
+removed.
+
 ## 1. How F3 works under today's election (written before coding)
 
 ### What stays
@@ -224,11 +265,8 @@ Scripts in [f3-focus/scripts/](f3-focus/scripts/): `render.py` and `gpulock.py` 
 lock), `halves.py` (per-channel detail and noise from the half-stacks), `edge.py` (false colour at a
 drawn edge), `crops.py` (A/B crops).
 
-Kept for the review (rule 55), 11 GB: `C:\strehl-scratch\impl\f3-focus\out\<render>\` with each
-measured camera-RGB master (`cam.tiff`), each owner-view master (`master.tiff`: M1, product scarab,
-weevil, `on` and `off`), logs and hashes; the run lists `runs-a.sh` to `runs-f.sh` and their outputs
-beside. The dense `on` / `noend` / `placebo` renders that self-disabled were deleted (their bytes equal
-`off`'s, hashes kept), as was the planted M1 render (bytes equal to `off`'s even half).
+Every render's command, build and SHA-256: [f3-focus/results/renders.md](f3-focus/results/renders.md).
+The renders themselves were deleted when the lane closed (see "Closed on 2026-12-13").
 
 ### 4.1 Off is today (VERIFIED, GPU fold)
 
