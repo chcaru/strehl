@@ -916,3 +916,77 @@ F-on 1 is gone, so of the running blocks only F-on 2 can still be checked.
 | Item 4 is mild real movement | ARGUED (frames gone) |
 | Concurrent writers lose an entry; a corrupt file is rebuilt empty | ARGUED (code read) |
 | The render's extra reads are small | DERIVED |
+
+## Eighth pass: round 11 (lane head d26bf4b88, code b53ee667f, merged)
+
+**What was run.**
+- One release build at the lane's code ("Compiling strehl-cli", `strehl 0.1.0-alpha.6 (d26bf4b8888c)`, `71563066...`,
+  no difference under `crates` from b53ee667f; [eighth/](frame-blur/results/eighth/)).
+- `strehl follow` on n2 with the switch on and off, and on F-on 2 (night 4) with it on, each into a fresh private
+  cache.
+- Six renders under the default; every `STREHL_*` stripped and the arms added. Masters hashed and deleted, and each
+  capture's listing unchanged.
+- This review's absolute measure on night 2's N-stack and N-stack-2 ([rb_nstack.py](frame-blur/rb_nstack.py)).
+- No timings. Quiet flag absent.
+
+### Verdict
+
+**Fit to merge behind the switch into the next candidate: yes.** Off is now nothing in every case tried. The short
+band's member line leaves the room the lane states. One wording point is open before any default.
+
+### Off, typo, on (MEASURED; [render-moved-lines.txt](frame-blur/results/eighth/render-moved-lines.txt))
+
+| n2 render | Cache | Library file named | Switch | Line | Master |
+| --- | --- | --- | --- | --- | --- |
+| 1 | the checker's, switch off (no record) | no | unset | none | `78d9043f...` |
+| 2 | the checker's with a stored record | yes | unset | none | `78d9043f...` |
+| 3 | the same | yes | `1` (mistyped) | none, no failure | `78d9043f...` |
+| 4 | fresh | yes | `on` | "29 of 32" from the library copy | `78d9043f...` |
+
+| F-on 2 render (my choice) | Cache | Switch | Line | Master |
+| --- | --- | --- | --- | --- |
+| 5 | the checker's with a stored record | unset | none | `4597db7f...` |
+| 6 | the same | `on` | "20 of 24" | `4597db7f...` |
+
+- **Logs.** Renders 2 and 3 against render 1, sorted, with numbers and paths masked: 1 635 lines each, differing only
+  in the wrapper's own header (the arms it was given). The engine printed nothing more and nothing less.
+- **Masters.** `78d9043f...` is main's n2 master as measured in the seventh pass, so off matches main in pixels.
+- **Reads.** The gate is the first statement of `recorded_words` (`enabled_or_warn` before `journal_in`), so off reads
+  neither the journal nor the capture's records. VERIFIED by reading; reads were not traced.
+- **The desktop.** `render_env` gives a render the switch and the library file only when the desktop's own switch is
+  on. `settle` already returned before any read with it off. ARGUED (code read). The desktop tests were not run in
+  this pass (one build).
+- **Outside the feature:** nothing. The diff touches `follow-smear.rs` and its tests, `capture-checks.rs` and its
+  tests, and `jobs.rs`, where the render's environment is set.
+
+### The short band's member line
+
+- **Room, confirmed** ([rb_windows2.py](frame-blur/rb_windows2.py), [windows2.txt](frame-blur/results/windows2.txt);
+  the stacks with every member's score). The line is 7 members over 8 planes: still or unknown stacks reach at most
+  4, shaken at least 9. That is the lane's "3 below, 2 above". Longer windows leave more room: 9 to 15 planes, 3 to
+  6 below and 2 to 5 above. No still window and no furnace stack in that set speaks. One subject's shaken stacks.
+- **The N-stack window** (planes 8 to 15, 7 flagged members, so it speaks as an 8-plane capture). Against N-stack-2,
+  the same plan held still to plane 25 ([nstack-window.txt](frame-blur/results/nstack-window.txt)):
+  - the window reads a median Qa of 0.972 (p10 0.922);
+  - planes 0 to 7 read 0.978 and planes 16 to 25 read 1.014;
+  - the scarab's own null (each N-stack-2 member against its other three) spans 0.917 to 1.065 (1st to 99th), with a
+    minimum of 0.909, and 9 % of the window's frames fall below that minimum.
+  So the window is at most mildly softer than still, within the scarab's wide null. A line there would not be shown
+  true. Call it unconfirmed, not a true line. MEASURED / ARGUED.
+- **The words can mislead.** The rule counts members and the line counts planes. Three planes with three flagged
+  members each (9, over the line) say "3 of 8 planes have a frame smeared", while six planes with one each (6, under
+  it) say nothing. The displayed number is not monotonic in the verdict: an owner would read "3 of 8" as milder than
+  a silence that hid "6 of 8". In the short band, count what the rule counts, for example "9 of the 32 frames in 8
+  planes are smeared along one direction". DERIVED.
+
+### Labels (eighth pass)
+
+| Claim | Label |
+| --- | --- |
+| Unset or mistyped: no line with a stored record and a library file; logs equal; masters equal to main's | MEASURED |
+| On: the line from the record and from the library copy alone | MEASURED |
+| Off reads nothing | VERIFIED (code read) |
+| The desktop gives the switch and the library only when on | ARGUED (code read; tests not run here) |
+| Member line: 3 below and 2 above at 8 planes; more room longer | MEASURED (stored flags) |
+| The N-stack window is not shown to be a true line | MEASURED / ARGUED |
+| Planes in the words against members in the rule can mislead | DERIVED |

@@ -1,0 +1,6 @@
+n2-off-cache: 0 | 
+n2-unset-record-lib: 0 | 
+n2-typo-record-lib: 0 | 
+n2-on-fresh-lib: 1 | moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+f2-unset-record: 0 | 
+f2-on-record: 1 | moved           : Moved while shooting: 20 of 24 planes have a frame smeared along one direction. Fine detail is likely reduced.

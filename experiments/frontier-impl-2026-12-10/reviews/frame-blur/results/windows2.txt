@@ -1,0 +1,8 @@
+ 8 planes: line  7 members | still busiest 4, shaken quietest 9 | room below 3, above 2 | still speaking []; shaken windows silent []; furnace stacks speaking []
+ 9 planes: line  8 members | still busiest 5, shaken quietest 10 | room below 3, above 2 | still speaking []; shaken windows silent []; furnace stacks speaking []
+10 planes: line  8 members | still busiest 5, shaken quietest 12 | room below 3, above 4 | still speaking []; shaken windows silent []; furnace stacks speaking []
+11 planes: line  9 members | still busiest 5, shaken quietest 12 | room below 4, above 3 | still speaking []; shaken windows silent []; furnace stacks speaking []
+12 planes: line 10 members | still busiest 6, shaken quietest 14 | room below 4, above 4 | still speaking []; shaken windows silent []; furnace stacks speaking []
+13 planes: line 11 members | still busiest 6, shaken quietest 15 | room below 5, above 4 | still speaking []; shaken windows silent []; furnace stacks speaking []
+14 planes: line 12 members | still busiest 6, shaken quietest 17 | room below 6, above 5 | still speaking []; shaken windows silent []; furnace stacks speaking []
+15 planes: line 12 members | still busiest 7, shaken quietest 17 | room below 5, above 5 | still speaking []; shaken windows silent []; furnace stacks speaking []
