@@ -1918,3 +1918,119 @@ and noise together. Noise for the mask: ring 4 (0.35-0.50) on textured tiles, mo
 - `pictures/r7-n1-shipped-vs-visible.png` (n1, x 5560, y 2744): A as shipped (joint 0.468), B with rule Z (0.436).
 - `pictures/r7-b1-shipped-vs-visible.png` (B1, x 7552, y 2744): A as shipped (0.512), B with rule Z (0.432). What I
   see (ARGUED): B's scale texture has more contrast; at this size no new halo.
+
+## R11. R3 built: the aperture-family target behind a switch (default off)
+
+Plan rank 6 (restoration.md R1 to R3), the owner's request to return to what shows in the picture. Base: main
+e460c0ab6 merged (d6d3748eb); round 7's joint-channels switch untouched and off. Code 0feb039fe; build
+`strehl 0.1.0-alpha.6 (0feb039fe685)`, release, SHA-256 `5f057827c56d00a5...`.
+
+**The switch.** `STREHL_RESTORE_TARGET=aperture` (unset or `gaussian`: today). Under a Detail budget (safe 1.7, the
+default; crisp 3.3; or a number) the target becomes the aperture's own `MTF_diff(f / fc)^g`, `fc` the channel's
+cutoff, and the budget chooses `g` from 1.00 (a perfect lens of the aperture) down to 0.50 in 0.01 steps: the
+sharpest whose designed noise rise in 0.30-0.50 cycles/px is within the budget (core `Target`, `gain_at_target`,
+`gain_grid_target`, `choose_aperture`). Natural and a given sigma keep the Gaussian. The design is otherwise
+today's (Wiener against the measured noise, never below the system, cap 8, taper from 0.85 fc). The cutoff is still
+the stack's own joint fit, about 10 % above the physics (R1 is not built). Failing tests first (core E0425/E0433,
+then 17 `optical_restore` tests pass; CLI 14 `gear_rules` tests); clippy and fmt report nothing in the files touched
+(36 and 66 earlier findings elsewhere in the crates); declared in `check-defaults.py`.
+
+Renders: `scripts/r8.sh`, `r8b.sh` through `render.py` (fresh private cache, deleted after; GPU lock per render;
+`memwait.py` waited for 35 GB free; no CPU-fold render of a full stack). Lines: `results/round8/lines.txt`, masters
+`results/round8/renders.txt`.
+
+### Off is main
+
+| Stack | Fold | Main (candidate 7 package, `desktop-fcd97557e3ccd700`) | This build, switch unset |
+| --- | --- | --- | --- |
+| Product | GPU | `dbbd6f27` | `dbbd6f27` |
+| B7 (15 planes, the two screened seeds) | CPU | `58876af3` | `58876af3` |
+
+VERIFIED. And today, safe and crisp write the same file: product crisp `dbbd6f27` too.
+
+### On: the target chosen, the rise, and whether safe and crisp differ
+
+| Stack | Today (safe = crisp) | Aperture, safe | Aperture, crisp |
+| --- | --- | --- | --- |
+| Product (56 270) | Gaussian 0.70 px, rise x5.27 over the budget; MTF at 0.2/0.3/0.4 0.68/0.41/0.18; `dbbd6f27` | g 0.82, x1.66; 0.53/0.30/0.08; `4696d22f` | g 0.67, x3.17; 0.59/0.36/0.12; `5932716d` |
+| E1 (closest focus), witness gate | 0.70 px, x5.57; 0.67/-/-; `d53c9a0f` | g 0.76, x1.63; 0.52; `83e12773` | g 0.61, x3.19; 0.59; `abe9ef8b` |
+| Beetle n1 (62 738, still) | 0.70 px, x3.35; 0.68; `ecd2a33a` | g 0.76, x1.67; 0.56; `6ef5b755` | `0474c8e6` |
+
+- **Safe and crisp now write different files** on all three. MEASURED (hashes).
+- **E1 is not restored on main at all**: under windows-first (main's default) the restoration plans from member 1
+  and all 200 planned tiles are near clipping ("0 usable in-focus tiles ... writing the unrestored image"; `8cb6bcf1`
+  in every arm). E1's rows are therefore rendered under the witness gate (`STREHL_PIXEL_SHIFT_OFFSETS=witness`, as
+  round 3 rendered it) in every arm; its today render equals round 3's `d53c9a0f`. MEASURED.
+
+### Controls first, then the readings
+
+- **Flat-ROI control** (`scripts/matched.py`; `results/round8/matched-*.txt`): on the product and n1, smooth tiles
+  read 1.000 / 1.000 / 1.000 / 1.000 (product) and 0.996 / 0.994 / 0.998 / 1.000 (n1), new over today, rings 1 to 4.
+  Its failing input (today through an ungated unsharp mask, k 0.5) reads 1.04 to 1.48 there. E1 has no flat ground
+  where the gate closes (its smooth third reads 0.86 / 0.79 / 0.70 in both directions of the comparison), so the
+  control is not available on E1. MEASURED.
+- **The ring beside glints** (round 3's reading 2 on engine renders, `scripts/ring8.py`, `results/round8/ring-*.txt`;
+  share of the annulus 3 to 8 px outside glint cores darkened below half the unrestored):
+
+  | Stack | Today | Aperture safe | Aperture crisp | Placebo (wrong aperture) |
+  | --- | --- | --- | --- | --- |
+  | Product (414 cores) | 4.4 % | **2.2 %** | 3.0 % | |
+  | E1 (11 016 cores) | 2.45 % | **0.17 %** | 0.77 % | 1.08 % |
+  | n1 (few glints) | 0.11 % | 0.01 % | 0.05 % | |
+
+  Every arm stays within today's engine reading (and within round 3's plain-filter 8.1 %). Its failing input is round
+  3's: B5 at a cutoff 15 % low read 3.9 % against 0.15 %. MEASURED.
+- **The leak on ground tiles with glints** (reading 1): product today x1.155 below the cutoff, aperture safe x1.003,
+  crisp x1.030; n1 today x1.73, safe x1.06, crisp x1.42. Clean ground x1.000 in every arm. MEASURED.
+- **Fine grain at matched transfer** (textured tiles; the softer render lifted by a blind unsharp mask until its
+  0.25-0.35 cycles/px amplitude equals the other's; then ring 4, 0.35-0.50, power, new over today):
+
+  | Stack | Unmatched amplitude new/today, rings 1-4 | At matched ring 3: ring 2 amplitude, ring 4 power |
+  | --- | --- | --- |
+  | Product, safe | 0.85 / 0.77 / 0.71 / 0.55 | 0.98, **0.67** |
+  | Product, crisp | 0.89 / 0.87 / 0.87 / 0.77 | 0.96, **0.82** |
+  | n1, safe | 0.89 / 0.80 / 0.75 / 0.67 | 0.96, **0.87** |
+  | E1, safe (witness gate) | 0.88 / 0.82 / 0.72 / 0.62 | 1.02, **0.84** |
+
+  Failing input: white noise at the textured tiles' ring-4 level added to today reads 2.00 in ring 4 and 1.05 to
+  1.12 in ring 3. MEASURED. How it can be fooled: ring 4 holds real signal from 0.35 to the cutoff, so a target that
+  stops earlier reads as less grain (the placebo shows it, below); one capture has no repeat, so "grain" is ring-4
+  power. Tomorrow's three still beetle stacks give the repeat for a noise measured as noise.
+- **Placebo** (the aperture family designed on a wrong aperture: E1's cutoffs given 15 % low, 0.325/0.364/0.418):
+  it chooses g 0.67, rings 1.08 % beside glints against 0.17 % for the right aperture (6 times), and at matched
+  transfer gives 0.96 in ring 2; its ring-4 power reads 0.65 of the right aperture's, because it cuts at 0.364 what
+  lies below the true cutoff: the grain reading alone cannot tell a wrong aperture, the ring reading does. MEASURED.
+
+### What the owner would see
+
+At safe (his usual setting) the new target is **visibly softer** on fine texture: the scarab's scales and the
+beetle's hairs keep 0.71 to 0.80 of today's amplitude at 0.15-0.35 cycles/px, with less fine grain and a ring
+beside glints half today's or less. Crisp is close to today's sharpness (0.87) with 18 % less grain in the finest
+band at the same mid-band transfer and a smaller ring. Today safe and crisp are one file; now they are two.
+ARGUED from MEASURED.
+
+### Crops for the owner (400 px native, one display transform per picture, letters only; origins in the JSON)
+
+- `pictures/r8-a-prod-texture-today-vs-aperture.png` (product, x 7352, y 1976): A today, B the new target at safe.
+  Look at the scale texture: B is softer and cleaner.
+- `pictures/r8-a-n1-texture-today-vs-aperture.png` (beetle n1, x 5560, y 2744): A today, B the new target at safe.
+  Look at the hair edges and the dark ground between hairs.
+- `pictures/r8-b-prod-glints-today-safe-crisp.png` (product, x 6072, y 952, round 3's glint place): A today, B new
+  safe, C new crisp. Look beside the bright points for a dark ring: none of the three shows one at this size.
+- `pictures/r8-c-n1-safe-crisp-today.png` (n1, x 5560, y 2744): A new safe, B new crisp, C today. The control now
+  does something: B is crisper than A, and C sits close to B.
+
+### The cost
+
+Product, GPU fold, `STREHL_FOLD_TRACE=1`, one render each, not a rule 51 timing: switch off 43 s wall (fold traces
+4.09 s and 22.01 s), on 44 s (4.62 s, 21.49 s); the restoration's "fits and kernel design" 237 ms off, 438 ms on
+(51 candidates designed instead of 36; the Gaussian candidates are not designed when the switch is on); the three
+channels' restoration passes 0.57-0.77 s off, 0.44-0.70 s on. Host load at the starts: CPU 46 % (off) and 4 % (on),
+free memory 40 and 40 GB; two other lanes were rendering in turns on the GPU lock. MEASURED (rough).
+
+### Would I make it the default
+
+Not yet. At safe the owner loses visible crispness on fine texture for less grain he may not mind; at crisp the
+trade is closer to even. The R1 cutoff is still about 10 % high, which this target inherits. Proposed: the owner
+chooses on the crops; then either safe maps to today's crisp budget under the new target, or the target stays an
+option. ARGUED.
