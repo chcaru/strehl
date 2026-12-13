@@ -2044,7 +2044,7 @@ struct DesktopLink {
     replies: HashMap<u64, DesktopReply>,
     /// Twelfth reading: desktops set aside because they did not answer in
     /// time (alive a moment ago), with the holds they run and when.
-    silent: HashMap<String, (Vec<String>, Instant)>,
+    silent: HashMap<String, (Vec<String>, Instant, bool)>,
 }
 /// A desktop's id: what its agent chose, 1 to 80 letters, digits or `-`
 /// (an agent that sent none is `""`).
@@ -2664,7 +2664,7 @@ impl Holds {
         ensure!(
             matches!(
                 outcome,
-                "held" | "released" | "release_run" | "unknown" | "failed"
+                "held" | "released" | "release_run" | "unknown" | "failed" | "refused"
             ),
             "Unknown hold outcome"
         );
@@ -2763,14 +2763,28 @@ impl Holds {
     /// that state: one that holds it was set aside a moment ago for not
     /// answering in time, or none is connected.
     fn no_desktop_words(&self, name: &str) -> String {
+        // Thirteenth reading: words for the state. Still calling while it
+        // did not answer: stalled, and trying again can help. Not calling
+        // since: it may have stopped, or not called yet; say only what is
+        // known.
         let d = self.desktop.lock().unwrap();
-        let silent = d.silent.values().any(|(names, at)| {
-            at.elapsed() < Duration::from_secs(120) && names.iter().any(|n| n == name)
-        });
-        if silent {
-            "the desktop that runs this hold did not answer in time; try again".into()
-        } else {
-            "no desktop that runs this hold is connected".into()
+        let silent = d
+            .silent
+            .values()
+            .filter(|(names, at, _)| {
+                at.elapsed() < Duration::from_secs(120) && names.iter().any(|n| n == name)
+            })
+            .map(|(_, _, calling)| *calling)
+            .max();
+        match silent {
+            Some(true) => {
+                "the desktop that runs this hold is connected but did not answer in time; try again"
+                    .into()
+            }
+            Some(false) => {
+                "the desktop that runs this hold did not answer and has not called since; if Strehl is still running on it, try again; if not, start it again".into()
+            }
+            None => "no desktop that runs this hold is connected".into(),
         }
     }
     /// Puts a request for `desktop`; its id.
@@ -2843,6 +2857,15 @@ impl Holds {
             }
             RouteKind::Command if entry.on == Side::Desktop => {
                 let (r, desktop) = self.desktop_call(entry, "hold", None);
+                // Thirteenth reading: "refused" (that desktop still holds an
+                // earlier hold of it) ran nothing: not applied, so nothing
+                // is asked of that desktop at the end (the review: Dismiss
+                // could leave a failed release alert only Retry cleared).
+                let desktop = if r.outcome == "refused" {
+                    None
+                } else {
+                    desktop
+                };
                 let (outcome, failure) = match r.outcome.as_str() {
                     "held" => ("held", None),
                     "unknown" => ("unknown", r.detail),
@@ -3958,6 +3981,7 @@ impl Holds {
                 // one read of the host's state by the desktop, not two
                 // (MEASURED by the review: +1.1 s with an instant check).
                 let fresh = self.desktop_fresh(d);
+                let asked = Instant::now();
                 let (alive, confirm) = if fresh {
                     let confirm = self.desktop_send(&entry, "confirm", d);
                     let alive = self.desktop_send(&entry, "alive", d);
@@ -4049,7 +4073,11 @@ impl Holds {
                             link.requests.retain(|r| r.id != c);
                         }
                         if let Some(seen) = link.desktops.remove(d.as_str()) {
-                            link.silent.insert(d.clone(), (seen.names, Instant::now()));
+                            // Thirteenth reading: whether it still called
+                            // while it did not answer (stalled), or not.
+                            let calling = seen.last > asked;
+                            link.silent
+                                .insert(d.clone(), (seen.names, Instant::now(), calling));
                         }
                         false
                     }

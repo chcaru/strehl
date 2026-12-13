@@ -618,7 +618,9 @@ fn handle(
                     .unwrap()
                     .get(name)
                     .is_some_and(|h| h.wanted.elapsed() < shared.config.unwanted_after);
-                return failed(if failing {
+                // Thirteenth reading: "refused": nothing was run.
+                let refused = |why: String| ("refused".to_owned(), Some(why));
+                return refused(if failing {
                     format!(
                         "{name} is still held on this desktop from before; its release has not succeeded yet: Retry it"
                     )

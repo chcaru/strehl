@@ -256,6 +256,12 @@ impl HoldsRun {
                         None,
                         format!("{name} is by hand: the scheduled stack listed the reminder"),
                     )),
+                    // Twelfth reading: taken over without its check's answer.
+                    _ if d["confirmed"] == false => Some((
+                        Weight::Look,
+                        None,
+                        format!("{name} taken over, not confirmed: its check did not answer"),
+                    )),
                     _ => Some((
                         Weight::Note,
                         None,
