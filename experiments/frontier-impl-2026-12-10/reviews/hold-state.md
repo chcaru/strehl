@@ -1199,3 +1199,100 @@ Open, not blocking:
 - Stop does not cut the stand wait.
 - A deploy is not refused during a stand.
 - A dismissed lost standing record stays listed.
+
+## Sixteenth reading: the delta to b14a5c479 (code head 0eb8f937c)
+
+Merged here as 054e33252. Nothing was changed here.
+
+- Script: [hold-state/reapply.py](hold-state/reapply.py) has new cases `relnoop-once`, `settle-adopt`
+  and `settle-stop`. The appliance [slowhold.py](hold-state/slowhold.py) can now run a release that
+  exits 0 without switching anything.
+- Outputs: [hold-state/attacks-b14a5c479.jsonl](hold-state/attacks-b14a5c479.jsonl).
+- Everything is MEASURED on the demo host, unless marked. The integration lane was building
+  throughout, so every timing here is under load.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, no default features | 264 / 264, exit 0 ("Compiling strehl-capture" seen) |
+| UI tests | 1827 / 1827, 58 ignored, exit 0 ("Compiling strehl-ui" seen) |
+| `test-pi-install-holds.py` | OK |
+| `rule.py` | not run (asked to keep it short). The rule fixture paths changed only where `unknown` and `release_run` are now told; the reruns above cover the cases the delta touches |
+
+### a. The "held again" time bound (10 s)
+
+It **cannot fail on the old four waits**.
+
+- I put the four waits back in a probe build: the agent ran the check before the hold and the
+  release's check again. The test then took **9.19, 9.25 and 9.27 s**, under the 10 s bound.
+- The test comment says the old four took "over 11 s"; measured, they take about 9.2 s.
+- The probe still failed, but on `hold_marked`, because the release was then checked and nothing
+  stayed unsettled. Timing did not catch it.
+- A bound in seconds cannot tell two waits of a 2 s limit (about 7 s) from four (about 9.2 s) under
+  load. Count the check runs instead: the fixture does not log its checks yet; log them and assert
+  the count. Not blocking.
+
+### b and c. Unknown reads unknown; an unchecked release is a release run
+
+| Case (10 s limit) | Result |
+| --- | --- |
+| noop-silent (silent throughout, `hold` switches nothing) | First shot after 22.3 s. `unknown`, `hold_marked over_unsettled` from plane 1, `held: false`. Notices: "…could not say whether it held…" at once; "…applied while an earlier hold on it had not been confirmed put back…" at the end. True. |
+| **once** (silent for one check, then healthy) | First shot after 11.8 s. `hold_applied held` (the check after the hold read held), **but `hold_marked over_unsettled` from plane 1 and `held: false`**. No notice. |
+| relnoop-once (silent once; the release exits 0 and switches nothing) | `held`, marked `over_unsettled` from plane 1, `held: false`. The hold put on again found `held`, so at the end its release put back `held`. The check after it reads held, so the release is **failing** (`hold_release_failed`). The appliance is left held, and the host shows "failing". Told (the failing row, then its alert). |
+
+The open point is **`once`**, which is the common case.
+
+- Its stack is called not held although the hold put on again was **confirmed held** by its own
+  check, and the old record was removed by its own desktop.
+- `over_unsettled` exists because the old desktop's watchdog could undo the new hold. That cannot
+  happen here.
+- The broken-release case does not need the mark either: the check after the end release catches
+  it (relnoop-once).
+- So the mark is false in the safe direction. It comes with no notice, which leaves the owner with
+  "not shot held" and nothing to check.
+- Suggest: no stack mark for an `any` unsettled record when the hold put on over it reads `held`.
+  Keep the end-of-hold settle or notice.
+
+The test edits do not weaken their tests.
+
+- `a_living_holder_with_a_slow_check_is_not_taken_as_lost` still requires no notice when the check
+  answers in time. It now requires the "could not say" notice when the check never answers.
+- `a_hold_whose_check_did_not_answer_is_held_again` changes "held again" from "no mark, no notice"
+  to "marked, `unknown`, notice". That is right for a check silent **throughout**.
+- But **no test covers silent once**: a confirmed hold put on again with no mark and no notice. That
+  is the case above.
+
+### d. The stand wait, plain refusals, Stop, `applying`
+
+| Case | Result |
+| --- | --- |
+| stand-wait-40 (stand about 80 s, 60 s limits) | Refused after 60.3 s: "A stand is still being applied: its holds are going on; start again when they are on". Phase `stopped`, not fault. The next Start works (6.6 s; it waited for the stand, then took it over). |
+| stand-fail | Refused after 40.6 s: "A hold from an earlier capture or test is still applied or coming off; start again when it has come off". True: the failed stand's hold was coming off. Phase `stopped`; the next Start works (0.96 s). |
+| stand-stop (Stop 5 s into the wait) | Ended at 5.13 s: "Stopped while a stand's holds were still going on; nothing was started". The next Start works. |
+| `applying` / deploy | The host state has `holds.applying` (by reading). `test-pi-install-holds.py` passes. |
+
+### The long settle (author's argument, run)
+
+Standing settle 90 s; Start 5 s after the stand was held.
+
+- **settle-adopt:** the Start takes the stand over (`adopted`) and shows "settling 84 s" at 20 s,
+  never meeting the 60 s limit. Pause at 20 s for 10 s: the phase is `paused` and the heater held.
+  After Resume, the first shot comes 94.9 s after Start: the remaining 84.5 s plus the 10 s paused.
+  `held: true`.
+- **settle-stop:** Stop at 20 s stops in 0.42 s with 0 planes; released.
+- The 60 s wait covers only applying the stand. The settle runs in `settle_holds` and counts down
+  correctly.
+
+### Verdict
+
+**Yes: fit to build as candidate 8.** Nothing leaves a heater held untold or calls an unheld
+stack held. 2f8951cea is unchanged.
+
+Open, the first recommended before install:
+
+- **silent once:** a hold put on again and confirmed held is marked `over_unsettled` from plane 1
+  and called not held, with no notice. It is false in the safe direction. Reproduce:
+  `CASES=once python -I reapply.py <e2e-holds.py> <bin> <out>`.
+- The 10 s bound cannot catch the old four waits (9.2 s measured).
+- No test covers silent once.
