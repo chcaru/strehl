@@ -2212,11 +2212,13 @@ impl Inner {
             || self.alerts.iter().any(|a| a.name == name && !a.unknown && !a.info)
     }
 }
+/// Thirteenth reading: says a start's progress ([`Holds::set_progress`]).
+pub type Progress = Box<dyn Fn(&str) + Send + Sync>;
 /// The capture host's holds: settings, the sequence's steps, release with
 /// retries and alerts, the desktop link and the public state.
 pub struct Holds {
     /// Thirteenth reading: [`Holds::set_progress`].
-    progress: Mutex<Option<Box<dyn Fn(&str) + Send + Sync>>>,
+    progress: Mutex<Option<Progress>>,
     config: HoldsConfig,
     inner: Mutex<Inner>,
     desktop: Mutex<DesktopLink>,
@@ -4097,7 +4099,7 @@ impl Holds {
     }
     /// Thirteenth reading: where a start's progress is said (the capture's
     /// message), when one is attached.
-    pub fn set_progress(&self, say: Box<dyn Fn(&str) + Send + Sync>) {
+    pub fn set_progress(&self, say: Progress) {
         *self.progress.lock().unwrap() = Some(say);
     }
     fn progress(&self, words: &str) {
