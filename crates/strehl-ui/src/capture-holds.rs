@@ -197,6 +197,8 @@ pub(crate) struct Active {
     pub failure: Option<String>,
     /// Lane hold-state: its notice was dismissed by the owner.
     pub dismissed: bool,
+    /// Twelfth reading: taken over though its check did not answer.
+    pub unconfirmed: bool,
 }
 /// The host's holds.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -210,6 +212,8 @@ pub(crate) struct View {
     /// Lane hold-state: the names among `alerts` whose state is unknown (a
     /// desktop hold whose desktop was lost): dismissed, not retried.
     pub unknown: Vec<String>,
+    /// Twelfth reading: the names among `alerts` that are plain notices.
+    pub info: Vec<String>,
     pub reminders: Vec<String>,
     pub confirmed: Vec<String>,
     /// "Heating will be released after plane 212 of 300".
@@ -279,6 +283,7 @@ impl View {
                     ended: text(&a["ended"]),
                     standing: a["standing"] == true,
                     dismissed: a["dismissed"] == true,
+                    unconfirmed: a["unconfirmed"] == true,
                     settle_until_unix_ms: a["settle_until_unix_ms"].as_u64(),
                     held_at_unix_ms: a["held_at_unix_ms"].as_u64(),
                     outcome: text(&a["outcome"]),
@@ -291,6 +296,14 @@ impl View {
             .into_iter()
             .flatten()
             .filter(|a| a["unknown"] == true)
+            .filter_map(|a| text(&a["name"]))
+            .collect();
+        // Twelfth reading: plain notices (Dismiss, no Retry).
+        let info: Vec<String> = h["alerts"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|a| a["info"] == true)
             .filter_map(|a| text(&a["name"]))
             .collect();
         let alerts = h["alerts"]
@@ -316,6 +329,7 @@ impl View {
             active,
             alerts,
             unknown,
+            info,
             reminders,
             confirmed: strings(&h["confirmed"]),
             caps: h["plan"]["caps"]
@@ -495,6 +509,7 @@ pub(crate) fn clock_at(unix_ms: u64) -> String {
 /// 03:40".
 pub(crate) fn held_line(a: &Active) -> String {
     match (a.state.as_str(), a.until_unix_ms) {
+        ("held", _) if a.unconfirmed => format!("{} held, its check did not answer", a.name),
         ("held", Some(until)) => format!("{} held until {}", a.name, clock_at(until)),
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),
@@ -965,13 +980,13 @@ pub(crate) fn shown(view: &View, local: &Local, intent: &HoldIntent) -> Result<(
             "That hold is not held for a capture now",
         ),
         HoldIntent::Retry(name) => ok(
-            view.alerts.iter().any(|(n, _)| n == name),
+            view.alerts.iter().any(|(n, _)| n == name) && !view.info.contains(name),
             "That hold has no failed release to retry",
         ),
         // Rig re-test: Dismiss also clears what a lost desktop left (its
         // state unknown); Release now runs its release on a desktop.
         HoldIntent::Dismiss(name) => ok(
-            view.reminders.iter().any(|n| n == name) || view.lost(name),
+            view.reminders.iter().any(|n| n == name) || view.lost(name) || view.info.contains(name),
             "That hold has no reminder or unknown state to dismiss",
         ),
         HoldIntent::ReleaseLost(name) => {
@@ -1524,7 +1539,7 @@ pub(crate) fn flight_rows(
         // The message wraps on its own line; Retry under it, at the right.
         // Lane hold-state: a state unknown (its desktop lost) is dismissed,
         // not retried: there is nothing here to run again.
-        let unknown = view.unknown.contains(name);
+        let unknown = view.unknown.contains(name) || view.info.contains(name);
         wrapped(
             ui,
             message,

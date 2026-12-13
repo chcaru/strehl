@@ -957,3 +957,84 @@ The review measured +0.5 s for a standing Start with an instant check, on the on
     back cases. In the stand and capture cases the hold was on again 3.6 to 14.3 s after the kill, which is
     the wait plus about 3.5 s.
 - No process of mine is left running. The scratch is deleted.
+
+## Twelfth reading: unconfirmed holds, true words, one round trip (2026-12-12)
+
+The review found three open points on 32d3885bb (MEASURED there):
+
+1. A silent check and the heater changed by hand: the Start waited, took the hold over, shot unheld, and the
+   journal said held.
+2. A holder stalled for more than 3 s: one Start was refused with "no desktop that runs this hold is
+   connected", which was false.
+3. The agent's refusal named no action.
+
+### What changed
+
+**A check that did not answer.**
+
+- The living holder's record stands: the hold is taken over, and nothing is refused. It is not confirmed:
+  - `hold_applied` carries `"confirmed": false`;
+  - the stack is marked `unconfirmed` from its first shot, so it is not called held;
+  - the hold rows read "Heating held, its check did not answer" (desktop and phone);
+  - the desktop's run events read "Heating not confirmed: its check did not answer at the start: the stack
+    is not held from plane 1".
+- One plain notice: "Heating: its check did not answer when this capture started, so the stack is not called
+  held by it. Check Heating by hand." It is a new `info` kind, with Dismiss on the phone and the desktop and
+  no Retry or Release now. It refuses nothing.
+
+**A holder that did not answer in time.** The desktop is set aside, and remembered for 2 minutes. A hold that
+then finds no desktop says "the desktop that runs this hold did not answer in time; try again" instead of "no
+desktop that runs this hold is connected".
+
+**The agent's refusal names what clears it.**
+
+| State | The refusal says |
+| --- | --- |
+| The host still lists its earlier hold, so it shows that hold as lost, with Dismiss | "Heating is still held on this desktop by an earlier hold, shown as lost: Dismiss it, and this desktop lets it go within about 10 s" |
+| The host no longer lists it | "…this desktop lets it go within about 10 s, then try again" |
+| Its release is failing | "…: Retry it" |
+
+**One round trip.** "alive" and "confirm" are asked at once, so a quick check costs one read of the host's
+state by the desktop, not two.
+
+### Proposed, not built: applying the hold again when the check did not answer
+
+Applying the hold again in that state is cheap and safe only if the hold program's `hold` is idempotent, and
+the token contract asks for that: `hold` records what it found, and a second `hold` over its own quiet state
+finds it held.
+
+The settle could then be skipped only if nothing changed, and with a check that does not answer the host
+cannot know that. Waiting the full settle again is the safe form. It costs one settle, 120 s on the rig, for
+each Start in that rare state.
+
+I propose: in that state, release the old record through its desktop and apply afresh, as for a hold changed
+by hand, with the full settle. Not built, pending the architect's answer.
+
+### Cost of a Start with a standing hold (MEASURED, unit level)
+
+A real agent reads the host's state every 0.5 s, and the time of `begin()` was taken three times each:
+
+| Standing hold | Time of `begin()` |
+| --- | --- |
+| No check | 0.02 to 0.39 s |
+| Instant check | 0.27 to 0.38 s |
+| 0.5 s check | 0.78 to 0.92 s |
+| 2.0 s check | 2.26 to 2.41 s |
+
+The review measured +1.1, +1.6 and +3.1 s for a whole Start at 892e2a1fc, against a Start with no standing
+hold. Asking both questions at once removes one of the two reads.
+
+### Evidence (MEASURED)
+
+- **Failing first.** On 809baa9c4, the tests before the fix, both failed:
+  - `a_hold_whose_check_did_not_answer_is_not_called_held`;
+  - `a_stalled_holder_is_told_truly`.
+
+  The desktop test `a_plain_notice_is_dismissed_not_retried` covers the new notice.
+- **Suites at b689451d8 / 8602a4573.**
+  - `cargo test --locked -p strehl-capture`: 252 passed, and 252 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1824 passed, 58 ignored.
+  - clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+- **The rule at 8602a4573's code:** `rule.py --bin <this build> --out <scratch>`. Its 28 scenarios run with
+  and without a check: 56 of 56 pass, exit 0.
+- No process of mine is left running. The scratch is deleted.
