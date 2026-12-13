@@ -1264,3 +1264,52 @@ copied to the scratch folder as `replay.py`; isolated caches, the GPU lock, ever
 - `strehl-cli.exe` `48f5f34092be80e97203123774aa54763bdd1b902f9f0b1d0b10687b89c0f99f`.
 - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c5\strehl-raw-archive.exe` `aab57bf8...`, unchanged.
 - `c3` and `c4` are kept as they were.
+
+## Candidate 6 (2026-12-12, evening): the hold rework
+
+Not for main until the rig has checked it. On ea02c5bf1 (candidate 5): `impl/hold-state` 32d3885bb (f7330363e)
+and `impl/review-day2` 8b112fe7d (bdfe7f602, the eleventh and twelfth readings: fit for tonight). Neither merge
+conflicted. The code diff is `strehl-capture` only: `hold.rs`, `hold-desktop.rs`, `hold-tests.rs`, `worker.rs` and
+the `hold-fixture` example.
+
+**Where it meets capture-fixes' `Holds::admit_start`** (DERIVED; the lane's change, nothing edited here): the
+tenth reading no longer skips a standing hold in `admit_start`. Every enabled `stop` hold the capture takes is
+judged through `Inner::release_pending`, and `begin` confirms a standing hold with its holder. `adopt` now
+excludes a lost standing hold (`!a.lost`). So the start check stays at least as strict as `begin`.
+
+**Test names present** (`testnames.py`): strehl-capture 243 (candidate 5 235, the lane 243), none missing.
+
+**Checks** (MEASURED at bdfe7f602, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| host, default / `--no-default-features` | **250 / 250** (the lane 250 / 250) |
+| desktop (GPU lock) | first run 1827 passed, 1 failed: `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once` ("the scrub is not due yet", the load-sensitive test named before). Alone three times: passed. The whole suite again: **1828 passed** (candidate 5's count; the lane's 1823 is on its own base) |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib 648 passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| strehl-core | 1117 passed |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `hold-state/rule.py`, debug builds of `strehl-capture-headless` and the two examples, demo host, scratch settings | **56 of 56 passed**, exit 0. `two-pcs-kill` (with and without a check) ends held and told; the other 54 end running, 14 of them with a notice. Scratch deleted |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, **Compiling strehl-capture** |
+
+**Engine unchanged** (GPU fold only, one render at a time, a fresh private cache, the packaged engine below,
+`render-gear6.py`): the product stack, default `dbbd6f27`, `STREHL_PIXEL_SHIFT_OFFSETS=witness` `8a3fde3a`. Both
+equal candidate 5's. No CPU-fold render was run.
+
+**The payloads**, kept for the rig lane (not installed):
+- **Pi:** `C:\strehl-scratch\impl\integration\c6\pi\`, with its hashes in `SHA256SUMS.txt`.
+  - `strehl-capture-headless` `bc2e51174cfc82801a1f6452e90820bab58ea5f6603ff8602d63e7c33b6e0e4d`. This
+    **changed** from candidate 3's `2636d0d309ab...`, through the hold rework.
+  - `strehl-sony-ptp` (the bridge) `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501`,
+    unchanged.
+  - `deploy\` copies of `tools/sony-control/deploy-pi.py`, `pi-install.py` and `systemd/` (the hold watchdog
+    units), unchanged since 2cf65a3bc. Install with `python deploy\deploy-pi.py HOST install <c6\pi>`.
+- **Desktop:** `C:\strehl-scratch\impl\integration\c6\package\`, from `scripts/package-desktop.ps1` at bdfe7f602
+  with this worktree's `target`. The source snapshot equals the head's `crates`. The receipt is
+  `desktop-package.json`.
+  - Build **`desktop-0b994cbae959d072`**. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-0b994cbae959d072)`.
+  - `Strehl.exe` `c541c2160a0e6c7ac4f0a3760219ff5e9c5a9d521fc4ce347fdbd1544b43fd3c`.
+  - `strehl-cli.exe` `85f12bc649e6ded7a516c51d1c923230ff15f3d675e734421a63dcac5b689ad5`.
+  - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c6\strehl-raw-archive.exe` `aab57bf8...`,
+    unchanged.
