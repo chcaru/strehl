@@ -4,6 +4,32 @@ Specification: `docs/proposals/2026-12-image-quality-frontier/finish.md`, D5 and
 17). Brief: `briefs/finish-export.md`. Base `e460c0ab6` (main `be54380fd` with the brief), branch
 `impl/finish-export`. Scripts, results and pictures: `finish-export/`. Evidence labels as in AGENTS.md.
 
+## Closed on 2026-12-13: review and decision
+
+The independent review (`reviews/finish-export.md`, branch `impl/review-finish`, e0ef1a822) found off
+byte-identical and the code fit to sit behind its switch. It is not fit to offer the owner. There are two
+failing cases:
+
+- **The owner's own reduced preset.** The owner's only reduced preset is Web: HDR AVIF, 2546 px, with
+  sharpening. On that file the new copy's glints are dimmer than today's, not brighter. Scarab: 476 nits
+  new against 558 today and 506 for the reviewer's reference. Weevil: 161 against 183 and 168
+  (MEASURED by the reviewer). This lane measured SDR copies and unsharpened HDR copies, not the
+  owner's actual file.
+- **The 3 x 3 hold cancels the sharpening at every local peak.** This includes the 0.1 compensation
+  and the owner's 0.5. Measured through the product on a sinusoid, the chain's transfer with the default
+  sharpening is 0.81 / 0.61 at 0.25 / 0.375 cycles per output pixel, against today's 0.96 / 0.78.
+
+**Correction.** The acceptance line "transfer within 0.05 of Mitchell with default sharpening" below
+is a **fail**, not a pass. This lane derived it on paper from linear transfer functions, which leave
+out the hold. The claim "with 0.5 asked it matches Mitchell plus 0.5" is also not true through the
+product. On D2 the reviewer finds that the existing Glints slider already grades glint cores; only white
+cores would be new.
+
+**Architect's decision (2026-12-13).** D5 is stopped. It stays on this branch and is not merged. At the
+size the owner exports, today's copy already carries more glint than the reference, and a corrected D5
+would at best look the same. D2 is not built: the owner wants no control for what an existing control
+does. The sections below are the lane's measurements as handed back, unchanged.
+
 ## What the owner would see
 
 With `STREHL_RESIZE_ORDER=linear-first` a web copy keeps the full-size picture's bright glints. On the
