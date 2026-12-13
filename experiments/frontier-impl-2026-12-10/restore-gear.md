@@ -1921,6 +1921,31 @@ and noise together. Noise for the mask: ring 4 (0.35-0.50) on textured tiles, mo
 
 ## R11. R3 built: the aperture-family target behind a switch (default off)
 
+**2026-12-13, the owner's choice: R3 parked.** Shown `pictures/r8-c-n1-safe-crisp-today.png` and
+`pictures/r8-b-prod-glints-today-safe-crisp.png`, the owner answered, word for word: "i prefer today's in both
+crops." Today's restoration strength stays. R3 stays behind `STREHL_RESTORE_TARGET=aperture`, off, on
+`impl/restore-gear`, unmerged and unreviewed.
+
+- **So the Detail control still writes one file at safe and at crisp on the shipped path** wherever today's widest
+  target (Gaussian 0.70 px) already exceeds both budgets: on every f/8 close-focus stack rendered here (designed rise
+  x3.35 to x5.57 against 1.7 and 3.3), the product's safe and crisp masters are both `dbbd6f27`. VERIFIED.
+- **Open design point, not a task: Detail with real steps and today's strength as the top step.** Today's
+  candidates run from 0.70 px down to 0.35 px, so every budget the rise at 0.70 px already exceeds lands on 0.70 px.
+  To keep today's picture as the strongest setting and give the words steps below it, the candidates would run the
+  other way, from today's target toward softer ones: either Gaussians wider than 0.70 px (0.70 up to about 1.2 px),
+  or the aperture family from the `g` whose designed rise equals today's up to `g` 1.0 (that `g` lies below crisp's
+  0.59 to 0.67, which reached only x3.2 to x3.3; it was not computed). The
+  strongest word would then be exactly today's file, and the softer words would choose the sharpest candidate inside
+  their budget, as R11's safe did (rise x1.6 to x1.7). Which word is the default is the owner's call. Since he prefers
+  today's, the default would stay at today's strength and the steps would sit below it. ARGUED; nothing built.
+- **The R3 masters are rebuildable, not kept.** For each render the record holds the command (`scripts/r8.sh` and
+  `scripts/r8b.sh`: tag, capture, environment; `render.py`'s fixed desktop arguments), the build (code 0feb039fe,
+  `strehl 0.1.0-alpha.6 (0feb039fe685)`, SHA-256 `5f057827c56d00a5...`; main's arm the candidate 7 package
+  `desktop-fcd97557e3ccd700`) and the master's SHA-256 (`results/round8/renders.txt`). The scratch masters (about 9 GB,
+  `C:\strehl-scratch\impl\restore-gear\out\r8-*`) were deleted on 2026-12-13, one folder at a time. This departs from
+  rule 55 (keep measurement frames until the review has re-measured them) on the coordinator's word, since no review of
+  R3 is scheduled. Lane restore-plan's two E1 masters (`rp-e1-off`, `rp2-e1`) are kept for its review.
+
 Plan rank 6 (restoration.md R1 to R3), the owner's request to return to what shows in the picture. Base: main
 e460c0ab6 merged (d6d3748eb); round 7's joint-channels switch untouched and off. Code 0feb039fe; build
 `strehl 0.1.0-alpha.6 (0feb039fe685)`, release, SHA-256 `5f057827c56d00a5...`.
