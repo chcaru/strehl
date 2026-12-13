@@ -1296,3 +1296,40 @@ Open, the first recommended before install:
   `CASES=once python -I reapply.py <e2e-holds.py> <bin> <out>`.
 - The 10 s bound cannot catch the old four waits (9.2 s measured).
 - No test covers silent once.
+
+## Seventeenth reading: silent once settled (ba9b7af95)
+
+Merged here as e970db120. Nothing was changed here.
+
+- Cases [hold-state/reapply.py](hold-state/reapply.py) `relnoop-twice` and `relnoop-end` are new.
+- Outputs: [hold-state/attacks-ba9b7af95.jsonl](hold-state/attacks-ba9b7af95.jsonl).
+- Everything is MEASURED on the demo host, under the integration lane's load.
+
+| Case (10 s limit) | Result |
+| --- | --- |
+| once | First shot after 12.3 s. `held`, no mark, no notice, `held: true`, appliance restored. **Fixed.** |
+| noop-silent | `unknown`, marked `over_unsettled`, two notices, `held: false`. Unchanged and true. |
+| silent-byhand (20 s limit, silent throughout) | 41.7 s; `unknown`, marked, notice, `held: false`, appliance held during the stack. |
+| relnoop-once (silent once, a release that does nothing) | `held`, not marked; at the end `hold_release_failed`, the row reads failing, appliance held. Told. |
+| relnoop-twice (the same, plus a silent check at the end) | **Appliance left held**; the host lists nothing, no alert; the journal says released at `capture_end`. |
+| relnoop-end (no silence at the start; a release that does nothing plus a silent check at the end) | **The same: appliance left held, nothing said.** |
+
+- **Settling (576b37ee2) opens no new way.** It settles only when the hold put on again reads held
+  by its own check after the hold (`reapplied && outcome == "held"`). A dead holder, a hold that
+  switches nothing or a silent check never settles it.
+- The one bad order is relnoop-twice: a release that does nothing, with the check silent at the
+  end. It is the same as relnoop-end, which has no reapply.
+- That is a **pre-existing** gap in every candidate so far. A release whose own check cannot say
+  is recorded as released, with nothing told.
+- Before 576b37ee2, relnoop-twice happened to keep the "not confirmed put back" notice. Now it
+  falls into that gap.
+- Suggest, for a later candidate: a release whose check could not say ends `release_run`, with a
+  plain notice ("its check could not say whether it came off; check it by hand"). This matches the
+  start-side notice. It needs two faults at once.
+- **Counted test (8844c0ca2): shown.** With a probe build that puts the old four waits back (the
+  check before the hold and the release's check), the test fails with `checks 4` at 9.6 s.
+
+### Verdict
+
+**Yes: fit to install as candidate 8.** Listed, not blocking: the pre-existing gap above (a release
+that does nothing plus a silent check at the end leaves the heater held, unsaid).
