@@ -247,3 +247,37 @@ Scratch `C:\strehl-scratch\impl\review-expose\` (masters as float16 copies, tile
 5.5 GB) was deleted at the end with one `Remove-Item -LiteralPath`; float16 masters were deleted once their tiles
 were extracted, so the extracts, not the masters, were what was measured. Every render went through the GPU lock and
 queue; none ran during `quiet.flag`. No process of this review is left. No timings, no rig, no desktop.
+
+## Follow-up (the root's two questions): the planner change f0b5a15cf and tonight's list
+
+Read, not merged or built: `git diff 89b2e77dd f0b5a15cf -- crates`, record section 10, `results/test-mutant.log`.
+
+**Off.** `refresh_exposure_rule` returns at its first line when `plan.exposure` is off, so the rule never runs and
+plans and journals cannot change. With the switch on and no body-first ceiling in the survey, no candidate is past
+the full exposure and the choice is as before (the lane's test). VERIFIED by reading.
+
+**When it lengthens.** Only at the survey's ISO, past 1.02 times the full exposure, up to the survey's body-first
+ceiling and the stillness cap, with the step from the measured width, and only if the capture at that step stays
+within 1.02 times today's (today paying its rungs on every second plane). **Its tests can fail**: the lane's
+mutant (past-full candidates removed) fails at the first assertion, exit 101. The cases are synthetic surveys; no
+real survey with a ceiling and a measured width exists.
+
+**The rung policy is the weak point.** A past-full candidate pays a covering rung plus the survey's shorter rungs
+on every plane, against today's every second plane. The reason given is DERIVED (a rung one step from focus keeps
+0.90 of the finest band at the clipped sites), never measured, and it applies only to the clipped sites. On the
+scarab those are about 30 green sites a frame, white in the desktop's display either way, and the every-plane
+price (in the lane's own test, 3 of 3 longer bases refused for time) throws away a measured 0.70 in noise power
+to protect them. **Failing case:** a subject whose clipping is sparse glints (the scarab): the rule keeps 1 s.
+The policy this review would defend: rungs every second plane by default (colour recovery shown on stack D at
+that rate, cost measured at 16 %); none when the survey shows clipping only in isolated cores; every plane only
+where the clipped share of the body is large enough to see at native scale, and only once a measurement shows
+every second plane losing detail there. What would choose: the same base and step shot with rungs on every plane
+and on every second plane, both rendered fused and not, read at native scale on the clipped body regions.
+
+**Tonight's list (section 9a).** It covers the matte subject, the equal-time pair with rung time counted (A
+against C), repeats for the null and stillness per capture. It does not test the rung policy: no pair differs only
+in rung frequency, and D2 (no rungs) adds nothing a fusion-off render of D1's own frames cannot give. **Change:**
+replace D2 with D3, 5 s, step 20, the same 8 planes, 1.6 s rung on every second plane (about 3.7 minutes, total
+about 45). Render every capture with a copy of the owner's store and with a fresh cache, and record each
+restoration line (own or stored fit), so the matte-subject asymmetry is read, not assumed. Keep the drop order,
+with D3 after C2.
