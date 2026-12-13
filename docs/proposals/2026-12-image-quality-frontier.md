@@ -7,6 +7,8 @@ a switch that is off by default, with off byte-identical to today.
 ([experiments/frontier-impl-2026-12-10/](../../experiments/frontier-impl-2026-12-10/README.md)). The
 reviews corrected several figures of the round and several lines of the specifications. Section 14
 lists every correction; the places they touch carry dated notes. The text otherwise stands as written.
+2026-12-13: section 14.4 adds the corrections of 2026-12-12 and 13, and section 14.5 gives each item's
+state (built and on, behind a switch, stopped, not started) with its record.
 **Origin:** the owner's request of the same night: look for more image-quality improvements, dig deep
 in theory, on the existing captures and with live experiments on the rig, and produce a detailed plan
 and specification; do not implement.
@@ -56,7 +58,8 @@ What stands, in the order the owner would notice it:
    planted scene exactly at the measured positions and reads as predicted on a third of the real pairs;
    on the rest it fails for a reason not yet found. (P4) (2026-12-11: the reason was the prototype's
    score, not the assembly; built behind a switch, it assembles all 121 groups of the 1 s stack, where
-   the default assembles 14 and folds 56 as one shot. Section 14.)
+   the default assembles 14 and folds 56 as one shot. Section 14.) (2026-12-13: the default gate now
+measures every group from its own windows first; section 14.4, row 30.)
 3. **The capture spends its time with the shutter closed.** A four-shot group costs four exposures
    plus 3.1 s, so a 3.2 s group collects 1.4 times the light per capture second of a 1 s group and 3.8
    times that of a 1/4 s group, and the blur inside the longer exposure costs 1 to 2 % below 0.25
@@ -77,7 +80,9 @@ What stands, in the order the owner would notice it:
    high, its designed noise rise is 5.5 times against a budget of 1.7, and the Detail control gives
    the same file at safe and crisp (MEASURED, VERIFIED, reproduced by the review). What a better target
    would save is not established: "the same sharpness at a third of the grain" is withdrawn, and R3
-   starts with one experiment that settles the ring beside glints (R1 to R3).
+   starts with one experiment that settles the ring beside glints (R1 to R3). (2026-12-13: a stack
+   with too few tiles to measure its own cutoff is now restored on a stored fit; the cutoff itself is
+   not more accurate; section 14.4, row 32.)
 
 Around them are defects with a place: red and blue taken at green's focus at close range (F3: clear on
 neutral subjects, 3 to 6 % on the scarab); hairs drawn in pieces where two layers cross (F4); fine
@@ -89,7 +94,9 @@ The night also settled things about the room. The furnace, not people and not th
 exposure, blurs this stand: about a tenth of mid-band signal at 1 s and at 3.2 s alike while it runs, 1
 to 2 % with it off (two furnace starts). The lamp holds 0.1 to 0.3 % when settled and was unsettled
 twice, once for some minutes after an off-on cycle and once for an hour and a half for a reason not
-established. The camera's low-noise gain starts at ISO 400, not 320.
+established. The camera's low-noise gain starts at ISO 400, not 320. (2026-12-13: on a second subject
+the running furnace smeared every frame, and frames read still 10 to 12 minutes after it stopped;
+section 14.4, row 33.)
 
 And it refuted a list of its own starting hypotheses: a veil of stray light worth subtracting, a step
 between the sensor's halves, tone bands from the lamp's wander, a free stop at ISO 320, a better picture
@@ -97,7 +104,8 @@ at f/7.1 today, placing the body by a rule (it darkens some pictures and greys t
 silhouette; no Body control is built), and a learned denoiser worth shipping (section 9).
 
 No item was built. Most of the gains rest on prototypes or bounds outside the engine, and the plan says
-for each what must be shown in the engine before it becomes a default (section 7).
+for each what must be shown in the engine before it becomes a default (section 7). (2026-12-13: what
+was built since, and each item's state, is in section 14.5.)
 
 ## The items, ranked
 
@@ -859,6 +867,11 @@ stop. Section 14.
 (2026-12-11, day 2.) Section 14.3, row 24: the furnace's first minutes and its steady phase on single
 frames, and the settle to 5 % and to 2 %.
 
+(2026-12-13.) Section 14.4, row 33: on the beetle, night of 2026-12-12/13, the running furnace smeared
+every frame deeply, twice, and frames read still again 10 to 12 minutes after it stopped; the PC's load
+and the lamp made no difference. MEASURED; reviewed "stands, with stated limits". The mechanism (burner,
+blower, warm air; stand or specimen) is still not known.
+
 What follows: the hour matters less than the heating, and the shutter time does not matter to it at
 all. A stack shot at midday with the heating held off should be as still as tonight's.
 [C8](2026-12-image-quality-frontier/capture.md#c8-more-light-the-flash-and-holds-for-what-disturbs-the-stand)
@@ -1472,3 +1485,56 @@ independently reviewed, the row says so.
 | 27 | fold.md F2 and before-the-fold.md P1, as specified | Seven corrections, each a dated note in the specification: "about half" (above); A8 needs a second weight map and normaliser, not "one table and the gain"; criterion 0 scored per tile and ring in crisp bands with a must-pass oracle and must-fail blur, bar `1 - (1 - oracle) / 2`, because one gain per wide band rewards a blur; criterion 0b dropped as a gate; criterion 10 restated at one fixed target and one shared restoration fit; P1's control A1 cannot pass with `wander` as specified; `P = sqrt(2) S4 / S2` reads 1.41 times high where one plane holds the detail, the lifted planes' noise unit is not the luma's, and source A must know the planes' variances. P1 works on both folds behind its switch (VERIFIED) | `matched-fusion.md`, "Conclusion", corrections 1 to 7; `reviews/matched-fusion.md` | Specification only |
 | 28 | The injected noise model is right for every stage that reads it | On real stacks the typical lifted coefficient reads 0.43 to 0.61 of the model's noise unit: the model reads the lifted planes' noise about twice too high (MEASURED). The restoration's gate reads the same model, so it may be affected too (ARGUED, not measured) | `matched-fusion.md`, round 3, question 1 | An open point for P2, F2 and the restoration items |
 | 29 | The lateral-colour refinement corrects what the shipped profile leaves (implicit in P4 and F3) | Today's refinement measures on single-shot demosaiced planes, which already copy green, so it has been cancelling most of the profile's correction: the profile's red is -465 ppm, the refinement reads +429 to +453 ppm on one-shot previews, and the net applied red correction on B5 and case g is about -36 ppm. Harmless for those planes; the few truly assembled planes of such stacks are left nearly uncorrected, about 1 px at mid-field (DERIVED, not inspected). Under windows-first the preview measures assembled planes and corrects what it should. The review's earlier objection, measured in output colour, which mixes channels, is withdrawn. MEASURED by the lane and the reviewer | `reviews/gate-windows.md`, "Second pass", claim 1; `gate-windows.md`, round 3 | An open point for the refinement's owner; it bears on F3 and on any default that assembles more groups |
+
+### 14.4 Days 3 and 4 (2026-12-12 and 13)
+
+Added on 2026-12-13. Candidates 2 to 7 brought two new defaults and a report behind a switch onto main
+(ad23627cc) and the installed build; the rig tested them on the nights of 2026-12-11/12 and
+2026-12-12/13. The records are in
+[experiments/frontier-impl-2026-12-10/](../../experiments/frontier-impl-2026-12-10/README.md) (the paths
+below are relative to it); its README has the installs, the timings and the owner's lists.
+
+| # | What was said | What is true | Where it was established | Rank or wording |
+| --- | --- | --- | --- | --- |
+| 30 | Row 21: windows-first is "not a default yet": it runs today's whole path first to borrow the restoration plan (about a second render); a rule 51 timing is owed | Made one render: the restoration plans its tiles from member 1 of every group, which the gate cannot move, and the windows, the plan and the lateral-colour refinement are kept between renders under keys that include the running binary's hash. The root's rule 51 timing on an idle PC: later renders faster on both folds (product 19.9 to 16.5 s GPU, 68.0 to 64.7 s CPU); a capture's first render +4 % (product) to -15 % (case g) on the GPU fold and +11 to +18 % on the CPU fold (MEASURED, means of three; the tip agrees where its incomplete first-render run reached). Default on since the owner's yes of 2026-12-12, accepting the CPU fold's cost; off value `witness` | `gate-windows.md`, round 5 and "The flip"; `reviews/gate-windows.md`, fourth to sixth passes; the README's state section and `gate-windows/root-timing/` | P4's cheaper half ships; the exact assembly stays off (row 12) |
+| 31 | Row 21: on 1 s stacks "detail 1.020 / 1.059 / 1.124 of today's", "the restoration's tiles and decision equal today's on eight stacks" | That was round 3, which borrowed today's plan. As shipped, B5 and B6 have 7 usable member-1 tiles and are restored on a stored fit (row 32): against today's restored render, detail 1.07 / 1.18 / 1.35 / 1.80 and noise power 0.60 / 0.58 / 0.49 / 0.63 by ring (MEASURED by the review). The instrument counts a restoration halo as detail; at matched noise the middle rings' lift is what a blind unsharp mask gives, only the finest ring is above it (four overlapping tiles; MEASURED by the lane); that the owner sees it so is UNVERIFIED | `reviews/gate-windows.md`, "B5 and B6 with the seeded store, against round 3"; `gate-windows.md`, "For the owner: B5 and B6 as shipped, against round 3" | Wording: on these stacks part of the shipped gain is the restoration's, to be judged by eye |
+| 32 | Row 25 and R1 to R3: a stack under eight usable tiles is not restored; "the fix is in its measurement, not the gate" | A stack with 1 to 7 usable tiles is now restored on a stored fit of the same lens set-up (camera, lens and converter, f-number) within 1 000 focus units that passed a screen; stacks with 8 or more keep their bytes (VERIFIED). Default on since the owner's yes of 2026-12-11; `STREHL_RESTORE_STORED_WHEN_SHORT=off` restores the old rule. The lever was the blend transfer (1 on this path), not the tile count. The reviews lowered the lane's claims: the "property of the gear" evidence is one scene repeated; the stored value is another stack's joint fit, 8 to 13 % above the DERIVED physical cutoff near the scarab's focus and 16 to 26 % above the sweep for the beetle's seeds (a gentler restoration, the safe direction); "about as strong as today's restoration treats stacks that pass; no better founded in the cutoff, better founded in the blend"; its 1.10 to 1.39 lift over a blind mask is the noise gate's credit, which any gated lift gets (DERIVED); designed noise rise x6.8 to x6.9 on B5 and B6, over budget like today's passing stacks (MEASURED). One subject and one lens; f/5.6 not tested against the screen | `restore-gear.md`, "R8. The flip"; `reviews/restore-gear.md`, first to fifth passes | R1 only in part: its lens-state rows from a sweep are not built and sweeps S1 and S2 are not run; R3's target is still the condition for a stronger lift (first pass) |
+| 33 | Row 24 and 8.1: the furnace's cost on the scarab; the stand back within 5 % in 2 to 5 minutes; the cause not established | On the beetle (rig night 4), with the furnace running every frame is deeply soft, twice: 128 of 128 frames at Qa 0.37 to 0.40 against still frames, the image moving about 7 photosites close to the sensor's y within an exposure. Frames read still again 10 to 12 minutes after it stops (two series and one point). The PC's load and the lamp on for 1 h 24 min make no difference. MEASURED; the review: "stands, with stated limits". Not shown: burner, blower or warm air; stand or pinned specimen (no rigid target was shot). 79 of 824 frames are soft with the furnace idle for over 12 minutes, 36 of them 53 minutes after the last run, unexplained. "Worst 5 to 8 minutes after the stop" is suggestive only, and the rig record's 72 degrees is a fit artefact | `rig-night4.md`, Part 3; `reviews/frame-blur.md`, sixth pass (`impl/review-blur` 409c7a2d6) | C8's case stronger. The hold's 120 s settle is short for this subject: the reviewer would defend 15 minutes after the furnace last ran. The settle is the owner's decision |
+| 34 | (The frame-blur brief; `reviews/restore-gear.md`, fifth pass) 15 to 23 % of frames of three beetle stacks (n2 to n4) blurred along y, none of n1's (MEASURED there) | Against n1 on an absolute measure every frame of n2 to n4 is softer along y: 358 of 392 under the still range (MEASURED). The 15 to 23 % was a detector judging each member against its own group, with recall 0.44 against the absolute measure. A continuous vibration whose strength wanders, not independent events (ARGUED from MEASURED). Retaking the better of two whole groups recovers 0.10 / 0.03 of the loss, as a random pick does (MEASURED). The furnace is the leading candidate for n2 to n4, not proven: night 3's calls are inferred (row 33's review) | `reviews/frame-blur.md`, first and sixth passes; `frame-blur.md`, round 3 | No item rests on it. Retakes do not cure this smear; a report behind `STREHL_FOLLOW_SMEAR` (off) says "Moved while shooting" and is not a default |
+| 35 | Row 29: under windows-first the preview measures assembled planes and corrects what it should | Built with the gate: the preview folds the windows-first groups and measures the colour the master is built from (`band`). In camera colour the lateral colour is better on the 1 s stacks; in output colour red is worse on B5, case g, the product stack and the butterfly (MEASURED). The review takes camera colour as the right zero and withdrew its earlier objection. The refinement takes about half of what it should (MEASURED); that and the ladder's red are open with the refinement's owner | `gate-windows.md`, round 3, "The fix"; `reviews/gate-windows.md`, "Claim 1" | Open point for F3 |
+
+### 14.5 Where each item stands (2026-12-13)
+
+Each row: the state on main and in the installed build, its switch and the record. "On" means on by
+default; "off" means built behind a switch that is off by default. Records are in
+[experiments/frontier-impl-2026-12-10/](../../experiments/frontier-impl-2026-12-10/README.md).
+
+| Item | State | Switch (off value) | Record |
+| --- | --- | --- | --- |
+| D1 black holes | built, on (a bug fix) | none | `d1.md`, `accept.md` |
+| C6 storage admission | built, on (a bug fix) | none | `c6.md` |
+| X1 a lost graphics device | built, on: a lost device retries | `STREHL_GPU_LOST` (`retry` by default; `cpu`, `fail`) | `x1.md` |
+| C5 the lamp | built, off: the lamp check in each calibration, the rung rule | `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | `c5.md` |
+| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, 120 s settle); "Measure this hold" built; a lost holder's hold put on again (rig night 4) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
+| C3 stillness from RAWs | built, off | `plan.stillness_probe` | `c3c2.md`, `c1.md` |
+| C2 the measured step | built, off; step 20 holds thin structures within 3.4 % (not independently reviewed) | `plan.step` | `c3c2.md`, `step-gap.md` |
+| C1 expose by capture time | built, off; as built a stillness guard that never lengthens at base ISO (14.1) | `plan.exposure` | `c1.md` |
+| C4 aperture, C7 the time between shots | not started | | |
+| P4 the four shots | windows-first gate on (2026-12-12); the exact assembly off; the group report on | `STREHL_PIXEL_SHIFT_OFFSETS` (`witness`); `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` (off) | `gate-windows.md`, `p4a.md`, `p4b.md` |
+| P6 the filled blue rows | built, off; the rows listed in the camera profile | `STREHL_FILLED_SITES=noise` (default `off`) | `p6.md` |
+| P1 one level per plane | prototyped behind a switch on both folds; not merged | | `matched-fusion.md` |
+| P2, P3, P5 | not started | | |
+| F1, F2 depth product, matched fusion | stopped: "not now" | | `matched-fusion.md` |
+| F3 to F5 | not started; F3 has an open point (row 35) | | |
+| R1 restoration that knows the lens | in part, on: short stacks restored on a stored, screened fit; the lens-state rows and sweeps not done | `STREHL_RESTORE_STORED_WHEN_SHORT` (`off`) | `restore-gear.md` |
+| R2 the ladder | not started (no ladder run) | | |
+| R3 the target | the settling experiment run on kept data; nothing built | | `restore-gear.md`, round 3 |
+| (R) refusal near clipping | a finding, not merged: an evidence gate of mass 12, round 2 not reviewed | | `restore-bright.md` |
+| R4, R5 | not started | | |
+| D2 to D9 | not started | | |
+
+Built outside the items, from the rig's findings: the host cuts the camera's power when it dies
+(`camera-safe.md`); a lost desktop's hold shown honestly and put on again (`hold-state.md`); error
+correction goes off only when the checker is silent for 60 s, and Start is refused at once when no
+desktop runs a hold (`capture-fixes.md`); a "moved while shooting" report behind `STREHL_FOLLOW_SMEAR`,
+off (`frame-blur.md`).

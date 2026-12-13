@@ -3,6 +3,15 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's sections 14.4 and 14.5; records in
+[experiments/frontier-impl-2026-12-10/](../../../experiments/frontier-impl-2026-12-10/README.md)):
+- P4: the default gate measures every group from its own windows first, on since the owner's yes of
+  2026-12-12 (`STREHL_PIXEL_SHIFT_OFFSETS=witness` gives the gate of before; `gate-windows.md`; plan 14.4,
+  rows 30 and 31). The exact assembly is built and off (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`; `p4b.md`).
+- P6: built, off (`STREHL_FILLED_SITES=noise`; `p6.md`).
+- P1: prototyped behind a switch, not merged (`matched-fusion.md`).
+- P2, P3, P5: not started.
+
 ## 3. Before the fold
 
 Each plane reaches the fold as its frames were recorded: at the level the lamp gave that exposure, with

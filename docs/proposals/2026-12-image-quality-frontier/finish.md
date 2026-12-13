@@ -3,6 +3,10 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's section 14.5): D1 built and on, a bug fix
+([d1.md](../../../experiments/frontier-impl-2026-12-10/d1.md),
+[accept.md](../../../experiments/frontier-impl-2026-12-10/accept.md)). D2 to D9 not started.
+
 ## 6. Finish
 
 The default develop puts white on the top of the picture's distribution. On the dark, glinting subjects

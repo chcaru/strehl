@@ -208,7 +208,10 @@ Error correction (2026-11-19) closes the loop to the camera:
   up to twice (`retake_exhausted`). That means witness misregistration,
   disagreeing witness tiles or level disagreement (`retake_helps`).
 - Without an answer in 15 s, or from a receiver without the store, it records
-  `error_correction_off` and continues.
+  `error_correction_off` and continues. (2026-12-11, lane capture-fixes: lateness
+  alone no longer turns it off. A check that arrives late is still acted on while
+  the capture runs; `error_correction_off` is recorded only when no new check has
+  come for 60 s while checks are due, with the reason "the PC stopped checking".)
 - The engine uses each plane's last complete group (`recorded_groups`), and
   `follow` checks every group, retakes included.
 

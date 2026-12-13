@@ -11,6 +11,11 @@ author-run, and has had no independent review
 ([docs inventory](../experiments/improvement-opportunities-2026-11-28/reviews/docs-inventory.md),
 "Conventions").
 
+(2026-12-13: this page stands as of 2026-11-28. What changed from 2026-12-10 to 2026-12-13, including
+two new four-shot defaults and the capture holds, is in the
+[frontier implementation's README](../experiments/frontier-impl-2026-12-10/README.md), "State of the
+machine and the rig on 2026-12-13".)
+
 ## The rig
 
 - Sony A7CR (firmware 2.01), FE 100mm F2.8 Macro GM OSS with a 2x converter at f/5.6,

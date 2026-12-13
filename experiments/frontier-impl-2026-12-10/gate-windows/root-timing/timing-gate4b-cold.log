@@ -1,0 +1,9 @@
+timing: COLD caches; arm A: STREHL_PIXEL_SHIFT_OFFSETS=witness; arm B: STREHL_PIXEL_SHIFT_OFFSETS unset (the default) -- every render with a fresh cache, no warm-up (a capture's first render)
+product gpu A 0 (cold): 38.6 s exit 0
+product gpu B 0 (cold): 43.1 s exit 0
+product gpu B 1 (cold): 41.9 s exit 0
+product gpu A 1 (cold): 40.2 s exit 0
+product gpu A 2 (cold): 40.2 s exit 0
+product gpu B 2 (cold): 41.6 s exit 0
+product cpu A 0 (cold): 93.5 s exit 0
+product cpu B 0 (cold): 109.8 s exit 0

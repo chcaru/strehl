@@ -535,8 +535,8 @@ Only four-shot renders read the switch (`pixel_shift_cmd::windows_first_in_force
 unchanged.
 
 Caveats:
-- With fewer than eight usable tiles from member 1 (B5 and B6 have 7), a stack is restored on a stored fit when one
-  exists; otherwise it is written unrestored.
+- With fewer than eight usable tiles from member 1 (B5 and B6 have 7), a stack is restored on a stored, screened fit
+  of the same lens set-up within 1 000 focus units when one exists (below); otherwise it is written unrestored.
 - The follower journals witnesses only, so a capture's first render pays the windows estimator.
 
 See `experiments/frontier-impl-2026-12-10/gate-windows.md`.
