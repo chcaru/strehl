@@ -1425,3 +1425,24 @@ released, so the heater is back on, and the end is in order.
 
 Only a release broken throughout leaves the heater off, and then the check reads held, so the row reads failing
 as above.
+
+**Checks at dad1ba9c9** (MEASURED; other lanes were running on the host at the time):
+
+| Check | Result |
+| --- | --- |
+| Host tests, default features | 265/266, twice |
+| Host tests, `--no-default-features` | 265/266 |
+| Desktop tests | 1827 passed, 58 ignored |
+| clippy: capture (both feature sets) | clean |
+| `cargo fmt --check` | clean |
+
+`rule.py` was not re-run: hold.rs and the fixture are unchanged since 576b37ee2, where it passed 62/62.
+
+**Seen, left.** The one failure in each host run is the timing bound of
+`the_desktop_releases_a_hold_its_host_no_longer_asks_for` (case "unreachable", limit 4 s):
+- under the full suite it took 4.21 s, 4.31 s and 5.12 s;
+- with the new test skipped it still took 4.16 s;
+- alone it passes.
+
+So it is load on the host, not this change: the code it tests is unchanged since 576b37ee2, where both suites
+passed. It needs a count or a wider bound, but that is out of scope here.
