@@ -270,3 +270,21 @@ fn a_plain_notice_is_dismissed_not_retried() {
         "Heating held, its check did not answer"
     );
 }
+
+/// Thirteenth reading (the review): the button is chosen per notice, not by
+/// hold name: a failed release and a plain notice for one hold each keep
+/// their own (Retry, Dismiss).
+#[test]
+fn two_notices_for_one_hold_keep_their_own_buttons() {
+    let v = View::read(&snapshot(
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+            "alerts":[{"name":"Heating","message":"Heating could not be released"},
+                {"name":"Heating","message":"Heating: its check did not answer …","info":true}]}),
+        true,
+    ))
+    .unwrap();
+    assert_eq!(v.alert_kinds, vec!["failed", "info"]);
+    let local = Local::default();
+    assert!(shown(&v, &local, &HoldIntent::Retry("Heating".into())).is_ok());
+    assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_ok());
+}

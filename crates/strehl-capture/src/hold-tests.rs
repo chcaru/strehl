@@ -4500,21 +4500,31 @@ fn a_stalled_holder_is_told_truly() {
     one.paused.store(false, Ordering::Relaxed);
     wait_for("desktop one again", || holds.desktop_connected("Fan"));
     // It still holds its earlier hold, shown as lost: its refusal names
-    // Dismiss, and Dismiss clears it.
+    // Dismiss, and runs nothing, so nothing is asked of it at the end and no
+    // failed release is left (thirteenth reading: such an alert was a real,
+    // narrow path, which only Retry cleared). Dismiss lets it go.
     let mut log = fan_journal(&rig, "j2");
     let begun = holds.begin(None, &mut log).unwrap();
+    holds.end(&mut log).unwrap();
+    let only_notices = || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|a| a["unknown"] == true || a["info"] == true)
+    };
     if let Some(why) = &begun.refused {
         assert!(why.contains("Dismiss"), "{why}");
-        holds.end(&mut log).unwrap();
+        thread::sleep(Duration::from_millis(500));
+        assert!(only_notices(), "{}", holds.public()["alerts"]);
         holds.dismiss("Fan");
-        thread::sleep(Duration::from_secs(12));
+        wait_for("let go", || one.agent.status()["held"] == json!([]));
         let mut log = fan_journal(&rig, "j3");
         let begun = holds.begin(None, &mut log).unwrap();
         assert!(begun.refused.is_none(), "{begun:?}");
         holds.end(&mut log).unwrap();
-    } else {
-        holds.end(&mut log).unwrap();
     }
+    assert!(only_notices(), "{}", holds.public()["alerts"]);
 }
 
 /// Review of hold-state (ef3d8a050): a start asks a standing hold's holder
@@ -4694,4 +4704,30 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
     assert!(text.contains("\"adopted\":true"), "{text}");
     assert!(!text.contains("\"confirmed\":false"), "{text}");
     assert!(!text.contains("\"unconfirmed\""), "{text}");
+}
+
+/// Thirteenth reading (the review): "try again" was also said for a dead
+/// holder. A holder that stopped calling is told as such.
+#[test]
+fn a_dead_holder_is_not_told_to_try_again() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Fan", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("has not called since"), "{begun:?}");
+    assert!(!why.contains("connected but"), "{begun:?}");
+    holds.end(&mut log).unwrap();
 }
