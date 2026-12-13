@@ -4415,6 +4415,9 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
         match case {
             "held again" => {
                 assert!(begun.refused.is_none(), "{what}");
+                // Fifteenth reading: the check's limit (2 s) is waited once,
+                // not four times (confirm, release, before and after hold).
+                assert!(took < Duration::from_secs(5), "{what}");
                 assert_eq!(
                     begun.settle,
                     Duration::from_secs(2),
@@ -4437,6 +4440,13 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
             "fails, stop" => {
                 let why = begun.refused.clone().unwrap_or_default();
                 assert!(why.contains("Fan"), "{what}");
+                // Fifteenth reading: no capture started, so no notice speaks
+                // of "the stack".
+                let alerts = holds.public()["alerts"].clone();
+                assert!(
+                    !alerts.to_string().contains("the stack"),
+                    "{what}: {alerts}"
+                );
                 holds.end(&mut log).unwrap();
             }
             _ => {
@@ -4734,4 +4744,90 @@ fn a_dead_holder_is_not_told_to_try_again() {
     assert!(why.contains("has not called since"), "{begun:?}");
     assert!(!why.contains("connected but"), "{begun:?}");
     holds.end(&mut log).unwrap();
+}
+
+/// Fifteenth reading (the review, MEASURED: `reapply.py relfail`): a silent
+/// check and a release that fails. The release asked at the start failed,
+/// its desktop connected, and it read as a lost desktop ("the desktop that
+/// applied it was lost") with the agent pointing at Dismiss. It is now an
+/// ordinary failing release: the start is refused by it ("its earlier
+/// release has not succeeded yet; Retry it"), and it is retried, then a
+/// notice with Retry.
+#[test]
+fn a_release_that_fails_at_the_start_is_an_ordinary_failed_release() {
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    std::fs::write(
+        rig.dir.path().join("one").join("fan.fail-release"),
+        "always",
+    )
+    .unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("Retry"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    let text = holds.public()["alerts"].to_string();
+    assert!(!text.contains("was lost"), "{text}");
+    // Retried, then a notice with Retry (not unknown, not a plain notice).
+    wait_for("the failed release notice", || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == "Fan" && a["unknown"] != true && a["info"] != true)
+    });
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+}
+
+/// Fifteenth reading (the review, by reading): a start that is refused (a
+/// stand still being applied) must leave standing holds as they were: not
+/// confirmed, released or applied again.
+#[test]
+fn a_refused_start_leaves_standing_holds_as_they_were() {
+    let rig = rig_with(|d| {
+        vec![
+            json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"}),
+            command_entry("Lamp", &d.join("lamp"), json!({})),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    // Lamp's stand is still being applied when the start comes.
+    std::fs::write(rig.state("lamp.slow-hold"), "3").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(300));
+    let mut log = fan_journal(&rig, "j");
+    assert!(
+        holds.begin(None, &mut log).is_err(),
+        "refused while a stand is applied"
+    );
+    let fan_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+    assert_eq!(fan_log.matches("hold was=").count(), 1, "{fan_log}");
+    assert!(!fan_log.contains("release"), "{fan_log}");
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    wait_for("lamp stood", || {
+        !holds.inner.lock().unwrap().standing_applying
+    });
+    holds.release_standing().unwrap();
 }
