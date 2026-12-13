@@ -4152,13 +4152,17 @@ impl Holds {
     /// state is unknown (its desktop lost, unconfirmed), which has its
     /// notice.
     fn drop_released_standing(&self) {
-        let now = unix_ms();
+        self.drop_released_standing_at(unix_ms());
+    }
+    /// [`Holds::drop_released_standing`] by the clock `now` (Unix ms): gone
+    /// at 10 minutes after it ended.
+    pub(crate) fn drop_released_standing_at(&self, now: u64) {
         self.inner.lock().unwrap().active.retain(|a| {
             !(a.standing
                 && a.phase == Phase::Released
                 && a.released_at
                     .or(Some(a.held_at))
-                    .is_some_and(|t| now.saturating_sub(t) > 10 * 60 * 1000)
+                    .is_some_and(|t| now.saturating_sub(t) >= 10 * 60 * 1000)
                 && !(a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
         });
     }

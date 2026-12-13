@@ -1211,3 +1211,32 @@ with scripts `reviews/hold-state/reapply.py` and `slowhold.py`.
   - The new hold through B is an ordinary `hold`. B's check reads the same fixture, which is slow, so the
     hold waits its limit before and after `hold`.
   - That is the rule's read-back of a fresh hold. It is not cut.
+
+### Point 7 tested (394253e70)
+
+The tests were committed first as 1dbafbe51. On 91f58e80c's code neither builds nor runs: there is no
+`holds_on`, no clock-given drop, and no `wanted_for_test`.
+
+**`tools/sony-control/test-pi-install-holds.py`**, offline with `fcntl` stubbed, 4 tests, all pass:
+
+- held, releasing, failing and unknown refuse a deploy;
+- released, dismissed and release-run do not;
+- an empty or missing list does not;
+- only the holds that may be on are named.
+
+**`a_released_standing_record_leaves_the_list_after_ten_minutes`**, with an injected clock:
+
+- kept at 9 min 59 s, gone at 10 min;
+- an unknown record and a failing record stay;
+- a hold released and then held again is not dropped by the old timer;
+- the screen lists the rest, and `wanted()` never reads a released record as wanted, before or after;
+- the hold held again is wanted.
+
+The drop now happens at 10 minutes; before it took more than 10 minutes.
+
+**Runs (MEASURED).**
+
+- `cargo test --locked -p strehl-capture`: 258 passed, and 258 with `--no-default-features`.
+- clippy and fmt clean.
+- `test-pi-install-holds.py` and `test-sony-control.py`: OK.
+- The desktop and `rule.py` code paths are unchanged since 39beaadde: 1825 tests and 62/62 there.

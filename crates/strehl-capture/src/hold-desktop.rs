@@ -276,6 +276,11 @@ impl Agent {
 
 /// Whether the host's state shows `name` held for this desktop: an
 /// applied hold of ours, or a request to us for it.
+/// [`wanted`], for the host's tests.
+#[cfg(test)]
+pub(crate) fn wanted_for_test(state: &Value, id: &str, name: &str) -> bool {
+    wanted(state, id, name)
+}
 fn wanted(state: &Value, id: &str, name: &str) -> bool {
     let holds = &state["holds"];
     holds["active"].as_array().into_iter().flatten().any(|a| {
