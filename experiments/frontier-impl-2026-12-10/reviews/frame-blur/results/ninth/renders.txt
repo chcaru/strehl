@@ -1,0 +1,4 @@
+f8-on exit 0 master da668244794679b7b24f07c93ef06d2ea3bbc33d62e211435941f707f39e8c9b capture-unchanged True wow False env STREHL_FOLLOW_SMEAR=on store_in None
+f8-unset exit 0 master da668244794679b7b24f07c93ef06d2ea3bbc33d62e211435941f707f39e8c9b capture-unchanged True wow False env  store_in None
+n2-unset-record exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env  store_in None
+n2-on-record exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env STREHL_FOLLOW_SMEAR=on store_in None

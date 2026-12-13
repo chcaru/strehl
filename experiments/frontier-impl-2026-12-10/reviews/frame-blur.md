@@ -990,3 +990,64 @@ band's member line leaves the room the lane states. One wording point is open be
 | Member line: 3 below and 2 above at 8 planes; more room longer | MEASURED (stored flags) |
 | The N-stack window is not shown to be a true line | MEASURED / ARGUED |
 | Planes in the words against members in the rule can mislead | DERIVED |
+
+## Ninth pass: rounds 12 and 13 (lane head 53b14a481, merged)
+
+**What was run.**
+- One release build at `53b14a481` ("Compiling strehl-cli", `strehl 0.1.0-alpha.6 (53b14a481e81)`, `ff2e8a0c...`;
+  [ninth/](frame-blur/results/ninth/)).
+- An 8-group capture made from F-on 2's first eight groups by the lane's `r10_prefix.py` (hard links; source
+  unchanged), and n2, each through `strehl follow` with the switch on.
+- Four renders under the default from copies of those caches, with the switch on and unset.
+- The round 13 line against every 8 to 15 plane window ([windows3.txt](frame-blur/results/windows3.txt)).
+- No timings. Quiet flag absent.
+
+### Verdict
+
+**Fit to merge behind the switch: yes.** The lane's own condition stands and should be kept: a default-on report
+carries no short band until a rig night gives short stacks scored absolutely.
+
+### Checks
+
+- **The wording as it shows.** MEASURED; [render-moved-lines.txt](frame-blur/results/ninth/render-moved-lines.txt).
+  - The checker and the render on the 8-group F-on 2 capture both say "Moved while shooting: 13 of the 32 frames in 8
+    planes are smeared along one direction. Fine detail is likely reduced." The render prints it once per pass, as
+    before.
+  - The record behind it holds judged 8, flagged 6, flagged members 13.
+  - n2 still says "29 of 32 planes have a frame smeared along one direction".
+  - Each line now counts what its rule counts, so the earlier non-monotonic reading ("3 of 8 planes" speaking where
+    "6 of 8" stayed silent) is gone.
+- **Off, one case.**
+  - n2 with a stored record and the switch unset: no line, master `78d9043f...` (main's).
+  - The 8-group capture: no line unset; `da668244...` both ways, the same as the lane's round 10 prefix master.
+  - MEASURED.
+- **Older stored records** (code read).
+  - Every reader (render, CLI reader, desktop summary, library copy) now derives the words from the record's counts
+    by the current rule: `record_words`, with the stored `words` ignored.
+  - A record of 16 planes or more reads as before.
+  - A round 11 short record is judged again at one in four. It can only fall silent where it spoke at one in five,
+    never claim more, since its counts were made by the same member rule (0.94 / 0.96, unchanged since round 5).
+  - A round 10 short record has no member count. It still stands and is still copied to the library, but it says
+    nothing. So it leaves itself behind on disk, silent and harmless, and while it stands the library copy is not
+    consulted for that capture (it would hold the same record).
+- **The one-in-four line** (8 of 32 frames over 8 planes, up to 15 of 60), against the stored flags:
+
+| Window | Line (frames) | Still stacks' busiest | Night 2's N-stack (unconfirmed) busiest | Shaken stacks' quietest |
+| --- | --- | --- | --- | --- |
+| 8 planes | 8 | 4 (room 4) | 7 (room 1) | 9 (room 1) |
+| 9 to 15 | 9 to 15 | 5 to 7 (room 4 to 8) | 8 to 9 (room 1 to 6) | 10 to 17 (room 1 to 3) |
+
+  MEASURED (stored flags). The lane's "one frame each side at 8 planes" is right. On the shaken side the room
+  stays 1 to 3 frames at every length, so a shake a little milder than night 3's or night 4's would be silent in a
+  short stack. One subject. Hence: no short band in a default-on report yet.
+- **Outside the feature.** The diff touches `follow-smear.rs` and its tests, one call in `capture-checks.rs` (to
+  `record_words`) and its test, and a test in `run-record-tests.rs`. Nothing else.
+
+### Labels (ninth pass)
+
+| Claim | Label |
+| --- | --- |
+| Short line states frames; 16-plane line unchanged | MEASURED |
+| Off: no line with a stored record; masters equal to main's and the lane's | MEASURED |
+| Older records are reworded from their counts by the current rule; round 10 short records are silent | VERIFIED (code read) |
+| One in four: room 1 above at 8 planes; 1 below against the N-stack, 4 against the still stacks | MEASURED |
