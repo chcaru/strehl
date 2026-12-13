@@ -4273,11 +4273,19 @@ fn a_living_holder_with_a_slow_check_is_not_taken_as_lost() {
             assert!(begun.refused.is_none(), "{what}");
             if alive {
                 assert!(text.contains("\"adopted\":true"), "{what}: {text}");
-                assert!(
-                    holds.public()["alerts"].as_array().unwrap().is_empty(),
-                    "{what}: {}",
-                    holds.public()["alerts"]
-                );
+                // Twelfth reading: a check that never answers leaves the hold
+                // taken over but not confirmed, with one plain notice.
+                let alerts = holds.public()["alerts"].clone();
+                let notices = alerts.as_array().unwrap();
+                if check_s >= 30.0 {
+                    assert!(
+                        notices.len() == 1 && notices[0]["info"] == true,
+                        "{what}: {alerts}"
+                    );
+                    assert!(text.contains("\"confirmed\":false"), "{what}: {text}");
+                } else {
+                    assert!(notices.is_empty(), "{what}: {alerts}");
+                }
                 assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
             } else {
                 assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
