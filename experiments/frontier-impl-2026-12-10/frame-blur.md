@@ -1923,3 +1923,30 @@ Results `frame-blur/results/r11/` (`r12-old-cli-tests.log`, `room-nstack-still.t
 - strehl-ui: 1 832 passed, 58 ignored.
 - Clippy: strehl-ui exit 0; strehl-cli base lints only.
 - rustfmt clean on the touched files.
+
+## Round 13: the short band's line at one in four
+
+The coordinator's answer to round 12: change the line to one in four, behind the switch; nothing else.
+
+- **The rule.**
+  - From 8 to 15 judged planes the report speaks when at least one in four of the judged planes' members is flagged:
+    8 of 32 over 8 planes, 15 of 60 over 15.
+  - From 16 planes: half the planes, unchanged. The words are round 12's.
+- **Failing test first.** `the_unconfirmed_n_stack_windows_stay_silent` failed on round 12's engine
+  (`results/r13/old-cli-tests.log`): night 2's N-stack, planes 8 to 15 (7 members), said "7 of the 32 frames in 8
+  planes". It now passes:
+  - every 8- to 15-plane window of the N-stack is silent, including planes 8 to 17 (8 of 40);
+  - F-on 1 and every 8- to 15-plane window of every shaken stack still speak.
+  The round 11 tests were moved to the new line: 8 of 32 speaks and 7 does not; 15 of 60 speaks and 14 does not.
+  Every stretch of every stored still stack stays silent.
+- **The room** (round 12's table; `results/r11/room-nstack-still.txt`):
+  - one member each side at 8 planes: the still side's most is 7 if the N-stack window is still, the line 8, the
+    shaken side's fewest 9;
+  - over 9 to 15 planes, 1 to 6 below and 1 to 3 above;
+  - it rests on one subject: every shaken stack is the beetle.
+- **A default-on report would carry no short band** until a rig night gives short stacks scored absolutely.
+- **Checks** (MEASURED):
+  - strehl-cli lib: 657 passed, the base's 13 failures, 31 ignored. The lane's tests: 24 passed, 1 ignored.
+  - strehl-ui: 1 832 passed, 58 ignored.
+  - Clippy on strehl-cli: base lints only.
+  - rustfmt clean.

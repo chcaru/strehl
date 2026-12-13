@@ -54,9 +54,12 @@ pub const MIN_PLANES: usize = 16;
 /// at least one in [`SHORT_MEMBER_SHARE`] of the judged planes' members is
 /// flagged.
 pub const SHORT_MIN_PLANES: usize = 8;
-/// Round 11: the short band's line, one flagged member in this many (7 of
-/// 32 over 8 planes; the stored still stacks reach 4, the shaken 9).
-pub const SHORT_MEMBER_SHARE: usize = 5;
+/// Round 11 and 13: the short band's line, one flagged member in this many
+/// (8 of 32 over 8 planes). The stored shaken stacks reach at least 9 over 8
+/// planes; the still ones at most 4, or 7 if night 2's N-stack window
+/// (not shown shaken) is still: one member of room each side, on one
+/// subject. A default-on report would carry no short band.
+pub const SHORT_MEMBER_SHARE: usize = 4;
 pub const MAX_SCORE: f64 = 0.94;
 pub const MAX_ANISOTROPY: f64 = 0.96;
 pub const WITNESSES: usize = 16;

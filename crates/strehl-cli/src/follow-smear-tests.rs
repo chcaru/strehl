@@ -622,8 +622,8 @@ fn words_of(f: &[usize]) -> Option<String> {
 }
 
 /// Round 11 (the review's seventh pass): from 8 to 15 judged planes the
-/// stack speaks on flagged members (at least one in five of the judged
-/// planes' members), not on planes with one.
+/// stack speaks on flagged members (round 13: at least one in four of the
+/// judged planes' members), not on planes with one.
 #[test]
 fn the_short_band_counts_flagged_members() {
     // F-on 1: 16 of 32 members.
@@ -633,12 +633,12 @@ fn the_short_band_counts_flagged_members() {
     assert_eq!(words_of(&members("11111100")), None);
     // Five planes with two each: 10 of 32 (round 10 was silent here).
     assert!(words_of(&members("22222000")).is_some());
-    // The line at 8 planes: 7 of 32 speaks, 6 does not.
-    assert!(words_of(&members("31111000")).is_some());
-    assert!(words_of(&members("21111000")).is_none());
-    // At 15 planes: 12 of 60.
-    assert!(words_of(&members("111111111111000")).is_some());
-    assert!(words_of(&members("111111111110000")).is_none());
+    // The line at 8 planes: 8 of 32 speaks, 7 does not.
+    assert!(words_of(&members("41111000")).is_some());
+    assert!(words_of(&members("31111000")).is_none());
+    // At 15 planes: 15 of 60.
+    assert!(words_of(&members("311111111111100")).is_some());
+    assert!(words_of(&members("211111111111100")).is_none());
     // Under 8 judged: nothing.
     assert!(words_of(&members("4444444")).is_none());
     // From 16 on, round 5's plane rule, members not counted.
@@ -678,14 +678,14 @@ fn no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does() {
             shaken_least = shaken_least.min(w.iter().sum::<usize>());
         }
     }
-    // The room over 8 planes: still at most 4 of 32, the line 7, shaken at
-    // least 9 (one subject's shaken stacks).
+    // The room over 8 planes: still at most 4 of 32 (7 with the N-stack,
+    // whose windows have their own test), the line 8, shaken at least 9
+    // (one subject's shaken stacks).
     assert_eq!((still_most, shaken_least), (4, 9));
-    // Night 2's N-stack speaks on its busiest 8 planes (7 of 32). That it
-    // moved there is unconfirmed (round 12: the review's absolute measure
-    // reads it within the scarab's still spread), so this window may be a
-    // still one exactly on the line. Whole, it and the others stay silent.
-    assert!(words_of(&members("13000012")).is_some());
+    // Night 2's N-stack's busiest 8 planes (7 of 32) are silent; that it
+    // moved there is unconfirmed (round 12). Whole, it and the others stay
+    // silent.
+    assert!(words_of(&members("13000012")).is_none());
     for (name, s) in OTHER {
         assert!(words_of(&members(s)).is_none(), "{name}");
     }
@@ -948,4 +948,27 @@ fn a_stored_short_record_is_reworded_or_retired() {
         with(json!({"judged": 8, "flagged": 7, "words": old_words, "planes": covered})),
         None
     );
+}
+
+/// Round 13: the N-stack's busiest windows (night 2, furnace running, not
+/// shown shaken: round 12) stay silent: 7 members over its planes 8 to 15,
+/// 8 over 8 to 17. F-on 1 and every shaken 8-plane window still speak.
+#[test]
+fn the_unconfirmed_n_stack_windows_stay_silent() {
+    let f = members("0010000130000120100000010000000000000100000001");
+    assert_eq!(f[7..15].iter().sum::<usize>(), 7);
+    assert_eq!(f[7..17].iter().sum::<usize>(), 8);
+    for k in 8..16 {
+        for w in f.windows(k) {
+            assert_eq!(words_of(w), None, "{k} planes");
+        }
+    }
+    assert!(words_of(&members("23230231")).is_some(), "F-on 1");
+    for (name, s) in SHAKEN {
+        for k in 8..16 {
+            for w in members(s).windows(k) {
+                assert!(words_of(w).is_some(), "{name}: {k} planes");
+            }
+        }
+    }
 }
