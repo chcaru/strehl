@@ -713,7 +713,7 @@ folder's listing was unchanged by every render.
 | `STREHL_GPU_LOST` = `retry` / `cpu` / `fail` | engine env | retry | x1 | |
 | `STREHL_GPU_ROOM_WAIT` | engine env, seconds | 30 | x1 | |
 | `STREHL_GPU_LOSE_AT` | engine env | unset | x1 | read by the shipped engine (a test hook) |
-| `STREHL_PIXEL_SHIFT_OFFSETS` = `witness` / `windows` | engine env | witness | p4a | |
+| `STREHL_PIXEL_SHIFT_OFFSETS` = `witness` / `windows` | engine env | witness (2026-12-13 correction, docs lane: `windows-first` is the default since candidate 4, 47650b6d8; `witness` is the off value) | p4a; gate-windows | |
 | `STREHL_PIXEL_SHIFT_ASSEMBLY` = `refused` / `gated` / `measured` / `negate` / `measured-unscaled` / `exact` / `exact-unscaled` | engine env (`exact`, `exact-unscaled` new) | refused | p4b | |
 | `*.four-shot-groups.json` record, version 2 (`groups[].exact`, member `sigma`, member times) | render output | | p4a, p4b | beside the render's output |
 | `strehl stillness probe/series/compare/powers/hold/trace`, `strehl coherent-width`, `strehl survey --coherent-width` | CLI | | c3c2, c8b | |

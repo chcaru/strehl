@@ -108,6 +108,9 @@ statically linked executable. Use the source-inclusive packaging workflow.
 - Follow [the research workflow](docs/agents/research-workflow.md) before dispatch,
   publication or a SYNTHESIS fold. It covers prior-art search, allocation,
   falsifiable controls, numbering/content checks and mandatory fold checks.
+- Report peak memory with rule 51 timings; mark a timing run that stopped early
+  incomplete per cell; keep measurement frames until the review has re-measured
+  them ([rules 53 to 55](docs/agents/engineering-ledger.md#rule-53)).
 
 ## Shipping performance
 
@@ -164,6 +167,8 @@ need link/content/structure checks; do not run RAW campaigns for them.
   parseability. Record host load for timings.
 - When editing structured Markdown, account for deletions, preserve anchors and
   headings, check all table rows, and leave exactly one final newline.
+- Key caches of code-dependent results on the running binary's hash, read at
+  start ([rule 52](docs/agents/engineering-ledger.md#rule-52)).
 
 ## Repository map and instruction maintenance
 
