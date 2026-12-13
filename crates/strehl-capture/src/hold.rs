@@ -2107,6 +2107,15 @@ impl Inner {
             });
         }
     }
+    /// Seventeenth reading (the review of b14a5c479): `name` was held again
+    /// after a silent check, and its check then read it held. The release
+    /// run without its check (unsettled for any later hold) is settled: the
+    /// hold reads held, the stack is not marked, and nothing is said.
+    /// Not covered (listed in the record): a release that did nothing then
+    /// leaves the hold put on again holding "was held".
+    fn settle_release_run(&mut self, name: &str) {
+        self.unsettled.retain(|u| !(u.any && u.name == name));
+    }
     /// The hold just pushed was applied: over an unsettled one of its name
     /// (another desktop's)?
     fn mark_over_last(&mut self) {
@@ -3642,6 +3651,7 @@ impl Holds {
                     info: true,
                 });
             }
+            let confirmed = reapplied && outcome == "held";
             if !failed {
                 // Applied again: "you can put it back now" no longer holds
                 // (acceptance lane: the reminder stood through the next
@@ -3682,6 +3692,9 @@ impl Holds {
                 active.id = inner.ids;
                 active.run = inner.run;
                 inner.active.push(active);
+                if confirmed {
+                    inner.settle_release_run(&entry.name);
+                }
                 inner.mark_over_last();
                 if failed && !applied && entry.route != RouteKind::Ask {
                     // Nothing was put into a quiet state: nothing to release.
@@ -4370,6 +4383,9 @@ impl Holds {
             }
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let mut inner = self.inner.lock().unwrap();
+            if inner.reapplying.contains(&entry.name) && outcome == "held" {
+                inner.settle_release_run(&entry.name);
+            }
             inner.reapplying.retain(|n| *n != entry.name);
             inner.ids += 1;
             let id = inner.ids;
