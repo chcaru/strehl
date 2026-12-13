@@ -1038,3 +1038,302 @@ hold. Asking both questions at once removes one of the two reads.
 - **The rule at 8602a4573's code:** `rule.py --bin <this build> --out <scratch>`. Its 28 scenarios run with
   and without a check: 56 of 56 pass, exit 0.
 - No process of mine is left running. The scratch is deleted.
+
+## Thirteenth reading: a hold whose check did not answer is held again (2026-12-12)
+
+The architect answered yes to the twelfth reading's proposal. It is built as separate commits on top of
+ef3d8a050, whose history is unchanged.
+
+### Behaviour
+
+This applies when a standing hold's holder answers that it is alive, but its check gives no answer within the
+check's own limit.
+
+1. The Start says "Heating: its check did not answer; holding it again". This is the capture's message,
+   through `Holds::set_progress`, which the worker attaches. The sink holds the worker's state weakly: a
+   strong one made a cycle, and a dead host's worker never ended (MEASURED in two camera-safe tests; fixed in
+   86a085b68).
+2. The holder's desktop releases the old record. If it cannot, the hold is lost, and the new hold goes on over
+   it, with its notice.
+3. The hold goes on again with its full settle, by its own failure setting:
+   - **Applied:** held and confirmed in the ordinary way. The cap and the release at the end are those of a
+     hold applied at that Start.
+   - **Failed, "do not start":** the Start is refused with the ordinary failed-hold words.
+   - **Failed, "go on":** the capture goes on marked as a failed hold, with one plain notice: "Heating: its
+     check did not answer when this capture started, and holding it again failed, so the stack is not called
+     held by it. Check Heating by hand."
+
+A check that answers "held" changes nothing. A hold without a check is trusted from its holder's record, as
+before.
+
+### Evidence (MEASURED)
+
+- **The unit test** `a_hold_whose_check_did_not_answer_is_held_again` covers held again, fails with stop, and
+  fails and goes on.
+  - It was committed first as d7284c5b1. On ef3d8a050's code it does not build: it uses `set_progress`, which
+    the fix adds.
+  - It passes on 9ae0ebfdf.
+  - The slow-check test now expects a check that never answers to be held again rather than taken over.
+- **The rule's silent cases**, with a check, on the demo host. The check limit is 10 s and its check never
+  answers. Times are from the Start command.
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live: held again through A | 31.8 s | 42.4 s |
+  | silent-dead: A killed, held again through B | 22.0 s | 32.5 s |
+  | silent-fail: holding again failed | — | went on at 32.3 s, marked, the notice shown, the appliance `running` |
+
+  The time includes the camera's start and the 10 s check limit.
+
+### Merged: the review's 79205455e
+
+- Fix 1, withdrawing `confirm` when `alive` reads released, is taken as it is.
+- Fix 2 is resolved against the re-apply block. A "held" answer clears `unconfirmed`. A silence no longer sets
+  it, because the hold is held again.
+- The review's test `a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed` is adapted. A silent
+  stand is now held again: its fake desktop answers the release, and the wait looks for the new record.
+
+### The review's four open points on ef3d8a050
+
+1. **Dismiss could leave a failed alert that only Retry cleared.** It was in the product, not only in the
+   test.
+   - A desktop that still held an earlier hold refused the new one with "failed". The host kept that
+     desktop as the holder, counted the hold applied, and at the end asked it to release. Such a release
+     could fail into a release alert.
+   - The refusal is now "refused". The host counts nothing applied and asks nothing at the end.
+   - `a_stalled_holder_is_told_truly` now waits for the desktop to let go instead of sleeping 12 s. It checks
+     that only notices remain, and that the desktop still holds its earlier hold until Dismiss.
+   - On the code before the fix that branch was not reached in one run: the path is narrow, so this part is
+     ARGUED, not shown failing.
+2. **"try again" for a dead holder.** The host now notes whether a holder that did not answer still called
+   while it was asked.
+   - Still calling: "the desktop that runs this hold is connected but did not answer in time; try again".
+   - Not calling since: "the desktop that runs this hold did not answer and has not called since; if Strehl
+     is still running on it, try again; if not, start it again".
+   - New test `a_dead_holder_is_not_told_to_try_again`; it failed on the code before.
+3. **The desktop's event line for an unconfirmed take-over** reads "Heating taken over, not confirmed: its
+   check did not answer". Test `an_unconfirmed_take_over_is_not_worded_held`.
+4. **Buttons per notice.** The desktop keeps each notice's kind (`alert_kinds`) and offers Retry for a
+   failed release and Dismiss for a plain notice, even when both are for one hold. The phone lists each
+   notice by its own kind. Test `two_notices_for_one_hold_keep_their_own_buttons`.
+
+### Runs at bacb37f30 (MEASURED)
+
+- `cargo test --locked -p strehl-capture`: 255 passed, and 255 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1826 passed, 58 ignored.
+- clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+- The default host suite failed 2 of 252 once before, at 99e98c974: a 4.0 s bound in the unreachable case
+  and a checker timing. Both are timing tests, and a rerun passed 252 of 252. The host load was then 15 % on
+  the rerun; the first run had the integration lane building.
+- `rule.py`, 31 scenarios with and without a check: 62 of 62 pass, exit 0. The silent cases with a check,
+  timed from the Start command:
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live | 31.7 s | 42.3 s |
+  | silent-dead | 22.0 s | 32.8 s |
+  | silent-fail | — | went on, marked, the notice shown |
+
+  The check limit is 10 s. Without a check the hold is taken over at once, and the first planes come at
+  1.2 s.
+
+## Fifteenth reading: the fourteenth review's open points (2026-12-13)
+
+The review read bb1378353 and found it fit for a later candidate. Its record is at 3249d2adb (merged here),
+with scripts `reviews/hold-state/reapply.py` and `slowhold.py`.
+
+1. **A release that fails at a Start** read as a lost desktop.
+   - It is now an ordinary failing release: retried, then a notice with Retry, and the hold is not put on
+     again over it.
+   - The agent counts a host-asked release that failed as failing, so its refusal says Retry.
+   - Test `a_release_that_fails_at_the_start_is_an_ordinary_failed_release`; it failed before.
+   - The review's `reapply.py relfail` on this head (MEASURED):
+     - the Start was refused, "Heating: its earlier release has not succeeded yet; Retry it…";
+     - no notice spoke of a lost desktop;
+     - the release went through once allowed, and the appliance ended `running`.
+2. **The "holding it again failed" notice** speaks of the stack only when the capture goes on, not when the
+   Start was refused. The `fails, stop` case asserts it.
+3. **A refused Start leaves standing holds as they were.** The test and still-applied refusals are checked
+   before standing holds are confirmed, and the re-apply list is cleared at each Start.
+   - Test `a_refused_start_leaves_standing_holds_as_they_were`: a hold test is running. It failed on the
+     code before.
+   - A stand still being applied is now waited for, up to a minute, instead of refusing the Start. Since the
+     tenth reading a stand confirms its holds itself, so a Start just after one could be refused. MEASURED:
+     `standing_holds_are_kept…` failed once under load.
+4. **Dead code removed.** Nothing set `unconfirmed` since the re-apply. Removed with it:
+   - the `"confirmed": false` journal entry;
+   - the `unconfirmed` mark;
+   - its notice;
+   - the hold-row and event-line words, on the desktop and the phone;
+   - their tests.
+
+   The "go on" failure path marks the stack as a failed hold (reason `failed`) and shows the plain notice; it
+   never used `unconfirmed`.
+5. **The silent check's limit was waited four times**:
+   - the confirmation;
+   - the release's check;
+   - the check before `hold`;
+   - the check after `hold`.
+
+   After a silent confirmation, the release and the hold put on again now run without the check
+   (`release_unchecked`, `hold_unchecked`), so the limit is waited once. That one stays: it is how silence is
+   found.
+   - The unit test asserts `begin()` under 5 s with a 2 s limit.
+   - `reapply.py once` (10 s limit): the first shot came 26.0 s after Start, including the camera's start.
+     The fixture log has one silent check, then a release and a hold with no check.
+7. **Deploy (rig trap).**
+   - `pi-install.py` refuses a deploy only for holds that may be on: held, releasing, failing or unknown. A
+     released or dismissed record does not block it.
+   - The host drops a released standing record 10 minutes after it ended. The screen still shows the release
+     for a while; nothing else reads it. Records whose state is unknown are kept, since they carry the lost
+     notice.
+   - Neither is tested here (ARGUED). The deploy check is three lines, and the 10-minute drop is a `retain`
+     in the tick.
+
+### Runs at 39beaadde (MEASURED)
+
+- `cargo test --locked -p strehl-capture`: 257 passed, and 257 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1825 passed, 58 ignored. One test was removed with the dead
+  `unconfirmed` code.
+- clippy `-D warnings` on capture (both feature sets) and ui, `cargo fmt --check` and `node --check`: exit 0.
+- `rule.py`, 31 scenarios with and without a check: 62 of 62 pass, exit 0. This includes the case the review
+  owed, `plain` without a check.
+- The silent cases with a check (10 s limit), timed from Start:
+
+  | Case | Hold on again | First planes | Before (bb1378353) |
+  | --- | --- | --- | --- |
+  | silent-live | 11.8 s | 12.4 s | 31.7 s and 42.3 s |
+  | silent-fail | — | went on at 12.2 s | — |
+  | silent-dead | 21.8 s | 32.4 s | unchanged |
+
+- **What remains in silent-dead.**
+  - A dead holder is found in 3 s, and its hold is lost, not silent.
+  - The new hold through B is an ordinary `hold`. B's check reads the same fixture, which is slow, so the
+    hold waits its limit before and after `hold`.
+  - That is the rule's read-back of a fresh hold. It is not cut.
+
+### Point 7 tested (394253e70)
+
+The tests were committed first as 1dbafbe51. On 91f58e80c's code neither builds nor runs: there is no
+`holds_on`, no clock-given drop, and no `wanted_for_test`.
+
+**`tools/sony-control/test-pi-install-holds.py`**, offline with `fcntl` stubbed, 4 tests, all pass:
+
+- held, releasing, failing and unknown refuse a deploy;
+- released, dismissed and release-run do not;
+- an empty or missing list does not;
+- only the holds that may be on are named.
+
+**`a_released_standing_record_leaves_the_list_after_ten_minutes`**, with an injected clock:
+
+- kept at 9 min 59 s, gone at 10 min;
+- an unknown record and a failing record stay;
+- a hold released and then held again is not dropped by the old timer;
+- the screen lists the rest, and `wanted()` never reads a released record as wanted, before or after;
+- the hold held again is wanted.
+
+The drop now happens at 10 minutes; before it took more than 10 minutes.
+
+**Runs (MEASURED).**
+
+- `cargo test --locked -p strehl-capture`: 258 passed, and 258 with `--no-default-features`.
+- clippy and fmt clean.
+- `test-pi-install-holds.py` and `test-sony-control.py`: OK.
+- The desktop and `rule.py` code paths are unchanged since 39beaadde: 1825 tests and 62/62 there.
+
+## Sixteenth reading: after the review's 2f8951cea (2026-12-13)
+
+**a. The review's fix.** 2f8951cea is taken unchanged, by merging `impl/review-day2` at 542854f66: a
+fast-forward, since 542854f66 merged 20d07c5a3.
+
+- The held-again bound was tightened to 7 s, as suggested. It held for 30 of 30 runs beside a second full
+  suite (MEASURED).
+- Under a full suite's own load it took 8.0 s and failed, so the bound is now 10 s. That still tells the two
+  waits of the 2 s limit (about 6 s) from the old four (over 11 s).
+
+**b. A hold whose check could not say** (outcome "unknown") reads so everywhere:
+
+- the hold row, on the desktop and the phone: "Heating: its check could not say whether it held", not "held
+  until";
+- one plain notice (Dismiss) when a capture goes on with it: "Heating: its check could not say whether it
+  held when this capture started, so the stack is not called held by it. Check Heating by hand.";
+- the event line is a Look, not a Note;
+- the journal and the run summary are as before: outcome "unknown", `held: false`.
+
+Its release still runs at the end.
+
+**c. The unchecked release is a "release run".** After a silent check the agent releases without the check.
+It now answers `release_run`, not `released`, and does not count the release as in order. The host keeps
+that hold unsettled for any later hold of the name, its own desktop's too, and does not ask that desktop. The
+hold put on again is put on over it, and the owner is told at its end.
+
+The same test found a second fault. "checked" was sent whenever the record had a check, even when the check
+could not say, so a release that did nothing settled the hold. It is now sent only when the check read
+released (`undo_read`).
+
+The end notice no longer says "(its desktop was lost)"; it fits every case.
+
+**Evidence.**
+
+- **Failing first.** On 542854f66, before the fixes, both failed:
+  - `a_hold_whose_check_could_not_say_reads_unknown`;
+  - `an_unchecked_release_that_did_nothing_is_told`, the broken release: it exits 0 and switches nothing.
+    The appliance is left held, and the notice "may now be as that earlier hold left it" now comes.
+
+  The desktop tests `a_hold_whose_check_could_not_say_reads_so` and
+  `a_hold_whose_check_could_not_say_is_looked_at` cover the row and the event line.
+- **The held-again test.** It now expects the hold put on again with its check silent throughout to be
+  outcome "unknown" and marked, with a notice.
+- **A build defect.** 60c4a6c01 did not build the desktop: it added a second `outcome` field to the row.
+  53d73b912 uses the existing one.
+
+**d. The three open points from the review's final reading of 20d07c5a3.**
+
+1. **A start that cannot begin no longer faults the worker.** This covers a start whose minute's wait for a
+   stand runs out, and a start that meets a hold still on or coming off (an earlier capture's hold, or a failed
+   stand still being released). Before, it was an error, and the owner had to reconnect. It is now a refusal
+   in plain words, and the next start works once the holds are on:
+   - "A stand is still being applied: its holds are going on; start again when they are on";
+   - "A hold from an earlier capture or test is still applied or coming off; start again when it has come
+     off".
+2. **Stop ends the wait for a stand at once.** The message is "Stopped while a stand's holds were still going
+   on; nothing was started". This applies to the capture's start only; a follow-up pass still waits up to a
+   minute.
+3. **The deploy is refused while a stand is being applied.** The host's state says `applying`, and
+   `pi-install.py` refuses then as for an applied hold.
+
+Commits: 0e0295909 (tests, written first), 732a36a04 (d1 and d2) and 0eb8f937c (d3).
+
+**The settle is not part of "a stand being applied"** (ARGUED, from the code):
+
+- `apply_standing` clears `standing_applying` as soon as each hold has been run and checked. That takes
+  seconds, and at most the hold's timeout (default 20 s) per command.
+- It records `settle_until = held_at + settle_s`, and nothing waits on it there.
+- A start two minutes after a stand with a 15-minute settle therefore does not wait at the stand, and meets
+  no 60 s limit. `begin` confirms the standing hold (alive and check) and adopts it.
+- `begun.settle` is then the settle left, about 13 minutes. The worker's `settle_holds` waits it out under
+  "Holding Heating · settling 780 s before the first exposure", with Pause and Stop honoured.
+
+The 60 s limit is met only when applying the stand itself takes over a minute: a slow hold or check, or a
+stand of several holds.
+
+**Checks at 0eb8f937c** (MEASURED; demo host and scratch settings):
+
+| Check | Result |
+| --- | --- |
+| Host tests, default features | 264/264 |
+| Host tests, `--no-default-features` | 264/264 |
+| Desktop tests | 1827 passed, 58 ignored |
+| clippy: capture (both feature sets) and ui | clean |
+| `cargo fmt --check`, `node --check` | clean |
+| `test-pi-install-holds.py` | OK |
+| `rule.py` | 62/62 |
+
+Start times (MEASURED):
+
+| Case | Time |
+| --- | --- |
+| Silent once (`reapply.py`, case `once`) | first shot 11.8 s; ends "held", with no notice |
+| Silent throughout, live holder (`rule.py`, with check) | held again 11.7 s; first planes 22.3 s; two notices: "could not say", and put on over an unsettled hold |
+| Silent throughout, dead holder | held again 21.9 s; first planes 32.5 s |
+| Silent fail | went on after 12.3 s |

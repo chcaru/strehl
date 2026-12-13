@@ -18,6 +18,10 @@ def current():
         return 'running'
 
 
+import os
+if os.path.exists(state + '.' + mode + '-fail'):  # review of bb1378353: a failing hold or release
+    log(f'{mode} fails')
+    sys.exit(1)
 if mode == 'hold':
     found = current()
     open(state, 'w').write('held')
@@ -31,6 +35,10 @@ elif mode == 'release':
     else:
         log('release with no token: nothing put back')
 elif mode == 'check':
+    if os.path.exists(state + '.check-once'):  # silent for this one check only (killed at its limit)
+        os.remove(state + '.check-once')
+        log('check silent once')
+        time.sleep(600)
     try:
         time.sleep(float(open(state + '.check-s').read()))
     except FileNotFoundError:

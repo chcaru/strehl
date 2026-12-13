@@ -246,8 +246,9 @@ impl HoldsRun {
                             d["failure"].as_str().unwrap_or("no reason given")
                         ),
                     )),
+                    // Sixteenth reading: to look at, not a note.
                     Some("unknown") => Some((
-                        Weight::Note,
+                        Weight::Look,
                         None,
                         format!("{name}: its check could not say whether it held"),
                     )),
@@ -294,9 +295,6 @@ impl HoldsRun {
                     // whose desktop was lost; that desktop's helper could put
                     // the appliance back under it.
                     "over_unsettled" => "put on over an earlier hold not confirmed put back",
-                    // Twelfth reading: taken over from a standing hold whose
-                    // check did not answer at the start.
-                    "unconfirmed" => "not confirmed: its check did not answer at the start",
                     _ => "released",
                 };
                 self.marks.push((name.clone(), plane, reason));
