@@ -4428,9 +4428,13 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
                 );
                 assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
                 assert_eq!(fx_log.matches("hold was=").count(), 2, "{what}: {fx_log}");
-                assert!(!text.contains("hold_marked"), "{what}: {text}");
+                // Sixteenth reading: its check silent throughout, nothing
+                // confirms the release or the hold put on again: the stack
+                // is marked (not called held) and the owner is told.
+                assert!(text.contains("hold_marked"), "{what}: {text}");
+                assert!(text.contains("\"outcome\":\"unknown\""), "{what}: {text}");
                 assert!(
-                    holds.public()["alerts"].as_array().unwrap().is_empty(),
+                    !holds.public()["alerts"].as_array().unwrap().is_empty(),
                     "{what}"
                 );
                 holds.end(&mut log).unwrap();

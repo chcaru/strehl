@@ -1192,6 +1192,33 @@ impl Lease {
     }
 }
 
+/// Sixteenth reading: [`undo`] for a `command` record, also saying whether
+/// its `check` read the appliance released afterwards (`true`), as opposed
+/// to having no check or one that could not say (`false`).
+pub(crate) fn undo_read(record: &Record) -> std::result::Result<bool, String> {
+    match &record.undo {
+        Undo::Command {
+            release,
+            check,
+            timeout_s,
+        } => {
+            let timeout = Duration::from_secs(u64::from(*timeout_s));
+            let ran = run_program(release, Some(&record.token), Some(&record.token), timeout);
+            if !ran.ok() {
+                return Err(ran.describe("release", timeout));
+            }
+            if check.is_empty() {
+                return Ok(false);
+            }
+            match reading(&run_program(check, None, Some(&record.token), timeout)) {
+                Reading::Held => Err("`check` still reads held after `release`".into()),
+                Reading::Released => Ok(true),
+                Reading::Unknown => Ok(false),
+            }
+        }
+        _ => undo(record).map(|()| false),
+    }
+}
 /// Releases what a record says; `Err` says why it did not.
 pub fn undo(record: &Record) -> std::result::Result<(), String> {
     undo_with(record, None)
@@ -1933,6 +1960,11 @@ struct Unsettled {
     /// Its "may not be as it was" notice was raised: Dismiss settles it.
     noticed: bool,
     asked: Option<Instant>,
+    /// Sixteenth reading: its release ran without a check (after a silent
+    /// one) and nothing confirmed it. Any later hold of the name is put on
+    /// over it, its own desktop's too, and that desktop is not asked (it may
+    /// hold the new hold).
+    any: bool,
 }
 /// Tenth reading: how long a holder has to confirm a standing hold before
 /// it is taken as lost (a desktop reads the host's state about twice a
@@ -1945,7 +1977,7 @@ fn unsettled_path(config: &HoldsConfig) -> PathBuf {
 }
 fn stacked_message(name: &str) -> String {
     format!(
-        "{name} was applied while an earlier hold on it had not been confirmed put back (its desktop was lost). Each release puts back what its hold found, so {name} may now be as that earlier hold left it, not as it was before. Check {name} by hand, then dismiss this. It clears on its own if that desktop reports it put {name} back after this hold."
+        "{name} was applied while an earlier hold on it had not been confirmed put back. Each release puts back what its hold found, so {name} may now be as that earlier hold left it, not as it was before. Check {name} by hand, then dismiss this. It clears on its own if that desktop reports it put {name} back after this hold."
     )
 }
 fn unplaced_message(name: &str) -> String {
@@ -2071,6 +2103,7 @@ impl Inner {
                 stacked: false,
                 noticed: false,
                 asked: None,
+                any: false,
             });
         }
     }
@@ -2093,7 +2126,7 @@ impl Inner {
         for u in self
             .unsettled
             .iter_mut()
-            .filter(|u| u.name == name && Some(&u.desktop) != desktop.as_ref())
+            .filter(|u| u.name == name && (u.any || Some(&u.desktop) != desktop.as_ref()))
         {
             u.stacked = true;
             over = true;
@@ -2393,6 +2426,7 @@ impl Holds {
                 stacked: v["stacked"] == true,
                 noticed: false,
                 asked: None,
+                any: v["any"] == true,
             });
             if !alerts.iter().any(|al: &Alert| al.name == name) {
                 alerts.push(Alert {
@@ -3640,6 +3674,35 @@ impl Holds {
             }
         }
         if begun.refused.is_none() {
+            // Sixteenth reading: a hold whose check could not say whether it
+            // held (outcome "unknown"): one plain notice, as the capture goes
+            // on with it (its row and the journal say so too).
+            {
+                let mut inner = self.inner.lock().unwrap();
+                let run = inner.run;
+                let unknown: Vec<String> = inner
+                    .active
+                    .iter()
+                    .filter(|a| {
+                        a.run == run && !a.test && a.phase == Phase::Held && a.outcome == "unknown"
+                    })
+                    .map(|a| a.entry.name.clone())
+                    .collect();
+                for name in unknown {
+                    inner.alerts.retain(|al| !(al.info && al.name == name));
+                    inner.alerts.push(Alert {
+                        message: format!(
+                            "{name}: its check could not say whether it held when this capture started, so the stack is not called held by it. Check {name} by hand."
+                        ),
+                        name,
+                        unknown: false,
+                        entry: None,
+                        desktop: None,
+                        stacked: false,
+                        info: true,
+                    });
+                }
+            }
             // Review of hold-state (rig night 3): a hold put on over one never
             // confirmed put back (its desktop lost) can be undone under the
             // capture at any moment by that desktop's own watchdog, with no
@@ -4123,7 +4186,25 @@ impl Holds {
         else {
             return true;
         };
-        if matches!(r.outcome.as_str(), "released" | "unknown") {
+        if r.outcome == "release_run" {
+            // Sixteenth reading: its release ran without a check (after a
+            // silent one); nothing confirmed it. Ended, but unsettled: the
+            // hold put on again is put on over it, and the owner is told at
+            // its end unless a check settles it (a broken release would
+            // otherwise leave the appliance held, untold).
+            a.phase = Phase::Released;
+            a.ended = Some(Ended::ByHand);
+            a.released_at = Some(unix_ms());
+            let entry = a.entry.clone();
+            inner.unsettle(&entry, desktop);
+            if let Some(u) = inner
+                .unsettled
+                .iter_mut()
+                .find(|u| u.name == entry.name && u.desktop == desktop)
+            {
+                u.any = true;
+            }
+        } else if matches!(r.outcome.as_str(), "released" | "unknown") {
             a.phase = Phase::Released;
             a.ended = Some(Ended::ByHand);
             a.released_at = Some(unix_ms());
@@ -4844,7 +4925,7 @@ impl Holds {
         let due: Vec<(HoldEntry, String)> = {
             let mut inner = self.inner.lock().unwrap();
             let mut due = Vec::new();
-            for u in inner.unsettled.iter_mut() {
+            for u in inner.unsettled.iter_mut().filter(|u| !u.any) {
                 if u.asked
                     .is_some_and(|t| t.elapsed() < Duration::from_secs(10))
                 {
@@ -4973,12 +5054,9 @@ impl Holds {
             })
             .map(|a| json!({"name": a.entry.name, "desktop": a.desktop}))
             .collect();
-        now.extend(
-            inner
-                .unsettled
-                .iter()
-                .map(|u| json!({"name": u.name, "desktop": u.desktop, "stacked": u.stacked})),
-        );
+        now.extend(inner.unsettled.iter().map(
+            |u| json!({"name": u.name, "desktop": u.desktop, "stacked": u.stacked, "any": u.any}),
+        ));
         let now = Value::Array(now);
         if inner.persisted.as_ref() != Some(&now) {
             let path = unsettled_path(&self.config);
