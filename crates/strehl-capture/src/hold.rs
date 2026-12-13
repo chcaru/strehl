@@ -2185,6 +2185,9 @@ struct Inner {
     persisted: Option<Value>,
     /// This run's shots as journalled (when, plane), for marks dated back.
     shots: Vec<(Instant, usize)>,
+    /// Thirteenth reading: standing holds released to be held again because
+    /// their check did not answer.
+    reapplying: Vec<String>,
     /// What the start-up sweep did with a managed-power record a previous
     /// run left, in words.
     power_at_start: Option<String>,
@@ -2212,6 +2215,8 @@ impl Inner {
 /// The capture host's holds: settings, the sequence's steps, release with
 /// retries and alerts, the desktop link and the public state.
 pub struct Holds {
+    /// Thirteenth reading: [`Holds::set_progress`].
+    progress: Mutex<Option<Box<dyn Fn(&str) + Send + Sync>>>,
     config: HoldsConfig,
     inner: Mutex<Inner>,
     desktop: Mutex<DesktopLink>,
@@ -2460,8 +2465,10 @@ impl Holds {
                 over: Vec::new(),
                 persisted: None,
                 shots: Vec::new(),
+                reapplying: Vec::new(),
             }),
             desktop: Mutex::new(DesktopLink::default()),
+            progress: Mutex::new(None),
             replied: Condvar::new(),
             plugs,
             config,
@@ -3486,6 +3493,31 @@ impl Holds {
             log.record("hold_applied", data)?;
             let failed = outcome == "failed";
             let applied = lease.is_some() || desktop.is_some();
+            // Thirteenth reading: held again because its check did not answer,
+            // and that failed: said plainly (the stack is marked by the failed
+            // hold, and the start goes by its failure setting).
+            let reapplied = {
+                let mut inner = self.inner.lock().unwrap();
+                let was = inner.reapplying.contains(&entry.name);
+                inner.reapplying.retain(|n| *n != entry.name);
+                was
+            };
+            if failed && reapplied {
+                let name = entry.name.clone();
+                let mut inner = self.inner.lock().unwrap();
+                inner.alerts.retain(|al| !(al.info && al.name == name));
+                inner.alerts.push(Alert {
+                    message: format!(
+                        "{name}: its check did not answer when this capture started, and holding it again failed, so the stack is not called held by it. Check {name} by hand."
+                    ),
+                    name,
+                    unknown: false,
+                    entry: None,
+                    desktop: None,
+                    stacked: false,
+                    info: true,
+                });
+            }
             if !failed {
                 // Applied again: "you can put it back now" no longer holds
                 // (acceptance lane: the reminder stood through the next
@@ -3950,14 +3982,23 @@ impl Holds {
                             return self.end_changed(id, &entry, d);
                         }
                         if r.outcome != "held" {
-                            // Twelfth reading: its check did not answer (or
-                            // could not tell). The record stands (a living
-                            // holder), but it is not confirmed: the stack it
-                            // is taken over by is not called held.
-                            let mut inner = self.inner.lock().unwrap();
-                            if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
-                                a.unconfirmed = true;
-                            }
+                            // Thirteenth reading (the architect's answer):
+                            // its check did not answer (or could not tell).
+                            // Its desktop releases its record and the hold is
+                            // put on again, with its full settle, by its own
+                            // failure setting. If the old record cannot be
+                            // released it is lost, and the new hold goes on
+                            // over it.
+                            self.progress(&format!(
+                                "{}: its check did not answer; holding it again",
+                                entry.name
+                            ));
+                            self.inner
+                                .lock()
+                                .unwrap()
+                                .reapplying
+                                .push(entry.name.clone());
+                            return self.end_changed(id, &entry, d);
                         }
                         true
                     }
@@ -4054,6 +4095,16 @@ impl Holds {
         }
         true
     }
+    /// Thirteenth reading: where a start's progress is said (the capture's
+    /// message), when one is attached.
+    pub fn set_progress(&self, say: Box<dyn Fn(&str) + Send + Sync>) {
+        *self.progress.lock().unwrap() = Some(say);
+    }
+    fn progress(&self, words: &str) {
+        if let Some(say) = self.progress.lock().unwrap().as_ref() {
+            say(words);
+        }
+    }
     /// The standing holds a start will confirm with their holders first.
     pub fn standing_names(&self) -> Vec<String> {
         self.inner
@@ -4124,6 +4175,7 @@ impl Holds {
             }
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let mut inner = self.inner.lock().unwrap();
+            inner.reapplying.retain(|n| *n != entry.name);
             inner.ids += 1;
             let id = inner.ids;
             inner.active.push(Active {

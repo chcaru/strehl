@@ -864,6 +864,14 @@ impl Worker {
         if let Some(words) = holds.power_at_start() {
             v.message = words;
         }
+        // Thirteenth reading: what a start's holds are doing is said in the
+        // capture's message (a standing hold whose check did not answer is
+        // held again, with its settle).
+        let shared = Arc::clone(&self.state);
+        holds.set_progress(Box::new(move |words| {
+            let words = words.to_owned();
+            update(&shared, |v| v.message = words);
+        }));
         v.holds = Some(holds);
         v.revision += 1;
     }
