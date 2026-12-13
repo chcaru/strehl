@@ -23,6 +23,8 @@ mod capture_aids;
 #[path = "capture-axis.rs"]
 #[cfg(test)]
 mod capture_axis;
+#[path = "capture-checks.rs"]
+mod capture_checks;
 #[path = "capture-client.rs"]
 mod capture_client;
 #[path = "capture-workspace.rs"]

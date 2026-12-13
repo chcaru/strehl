@@ -146,8 +146,9 @@ fn too_few_witness_tiles_give_no_verdict() {
 }
 
 #[test]
-fn the_stack_speaks_only_over_sixteen_planes_and_half_flagged() {
-    assert_eq!(stack_words(15, 15), None);
+fn the_stack_speaks_from_sixteen_planes_at_half_flagged() {
+    // Under sixteen, round 10's short-stack rule decides (its own test).
+    assert_eq!(stack_words(15, 11), None);
     assert_eq!(stack_words(16, 7), None);
     assert_eq!(
         stack_words(32, 27).as_deref(),
@@ -515,4 +516,277 @@ fn of_two_records_the_last_that_stands_wins_and_one_that_does_not_is_ignored() {
     stale[3] = serde_json::from_str(&plane(3, "g3", Some(true))).unwrap();
     j.push(stack_record(&stale).to_string());
     assert_eq!(recorded_words_in(&j.join("\n")), second);
+}
+
+/// Round 10: each judged plane's flag (1: a member flagged) as stored, in
+/// plane order: rule 2 as built (the checker's replays of rig night 4 and
+/// round 5's fourteen stacks) and the lane's detector, which gives the built
+/// flags, for the stacks no replay covers
+/// (`experiments/frontier-impl-2026-12-10/frame-blur/results/r10/flags.json`).
+const STILL: &[(&str, &str)] = &[
+    ("C7", "00000000"),
+    // Read as still; its flags are mild and along y (round 10's record).
+    ("item 4", "0100100000000101101000000010110000100100"),
+    ("n1", "00000000000000000000000000000000"),
+    ("held", "00000000000000000000"),
+    ("dense2", "00000000000000000000000000000000000000"),
+    (
+        "product",
+        "0000000000000000000000000000000000000000000000000000",
+    ),
+    ("B1", "00000000000000000000000000000000"),
+    ("B2", "000000000000000"),
+    ("B3", "000000000000000000000"),
+    ("B4", "000000000000000000000"),
+    ("B5", "00000000000000000000000000000000"),
+    ("B6", "00000010000010000000000000000000"),
+    ("B7", "000000000000000"),
+    ("nstack2", "0000000000000000000000000001000000000000000000"),
+    ("g", "10000010000010000000"),
+    ("n3a-4", "000000000000000000000000000000000000"),
+    ("butterfly", "0000000000000000"),
+    ("gscarab", "000000000000000"),
+    ("scarab-old", "000000000000000"),
+    ("weevil", "0000000000000000"),
+    ("lib 1794689780304", "000100000"),
+    ("lib 1794786793543", "000000000000"),
+    ("lib 1795476520452", "000000000001"),
+    ("lib 1795478933629", "010000000000"),
+    ("lib 1795860804269", "000000000000"),
+    ("lib 1795947971615", "001000000000"),
+    ("lib 1796516720085", "000000000000"),
+    ("lib 1796555766941", "000000000000"),
+    ("lib 1796590004308", "100000000000"),
+    ("lib 1796648455445", "000000000000"),
+    ("lib 1796815577662", "100000000000"),
+    // A shake alike in every frame (the blind spot): silent, as measured.
+    ("furn", "10000000000000000000"),
+    ("nstack1", "0010000110000110100000010000000000000100000001"),
+];
+const SHAKEN: &[(&str, &str)] = &[
+    // The failing input: rig night 4's eight groups with the furnace running.
+    ("F-on 1", "11110111"),
+    ("F-on 2", "111010111111111111111100"),
+    ("n2", "11111111111111110110111111111110"),
+    ("n3", "11111111111111111111111111111111"),
+    ("n4", "01101111110111011111111011111100"),
+];
+
+fn flags(s: &str) -> Vec<bool> {
+    s.bytes().map(|b| b == b'1').collect()
+}
+
+fn words_of(f: &[bool]) -> Option<String> {
+    let lines: Vec<Value> = f
+        .iter()
+        .map(|&x| json!({"members": 4, "smear": {"flagged": x}}))
+        .collect();
+    stack_line(&lines)
+}
+
+#[test]
+fn a_short_stack_speaks_at_three_quarters_from_eight_planes() {
+    // F-on 1: 8 judged, 7 flagged; silent under round 5's rule.
+    assert_eq!(
+        words_of(&flags("11110111")).as_deref(),
+        Some(
+            "Moved while shooting: 7 of 8 planes have a frame smeared along one direction. Fine detail is likely reduced."
+        )
+    );
+    // The edges.
+    assert!(stack_words(8, 6).is_some());
+    assert!(stack_words(8, 5).is_none());
+    assert!(stack_words(7, 7).is_none());
+    assert!(stack_words(12, 9).is_some());
+    assert!(stack_words(12, 8).is_none());
+    assert!(stack_words(15, 12).is_some());
+    assert!(stack_words(15, 11).is_none());
+    // From 16 on, round 5's rule unchanged.
+    assert!(stack_words(16, 8).is_some());
+    assert!(stack_words(16, 7).is_none());
+    assert!(stack_words(40, 19).is_none());
+}
+
+/// Every stretch of every stored still stack: a prefix is what a capture
+/// stopped there is judged on (the verdict is given once the checker ends);
+/// any other stretch stands for a shorter capture like it.
+#[test]
+fn no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does() {
+    let mut most_in_eight = 0;
+    for (name, s) in STILL {
+        let f = flags(s);
+        for k in 1..=f.len() {
+            for i in 0..=f.len() - k {
+                assert_eq!(
+                    words_of(&f[i..i + k]),
+                    None,
+                    "{name}: planes {} to {}",
+                    i + 1,
+                    i + k
+                );
+            }
+        }
+        for w in f.windows(8) {
+            most_in_eight = most_in_eight.max(w.iter().filter(|&&x| x).count());
+        }
+    }
+    // The margin: at most 4 of 8 (item 4) against a line at 6.
+    assert_eq!(most_in_eight, 4);
+    for (name, s) in SHAKEN {
+        assert!(words_of(&flags(s)).is_some(), "{name}");
+    }
+}
+
+/// Round 10 (the review's fifth pass): a plane whose last group never
+/// completed has an `incomplete` line after its complete group; the stack
+/// uses the complete one, and so does the checker's own record.
+#[test]
+fn an_incomplete_last_group_does_not_retire_the_checkers_own_record() {
+    let lines: Vec<String> = (0..32)
+        .map(|p| plane(p, &format!("g{p}"), Some(p >= 3)))
+        .collect();
+    let used: Vec<Value> = lines
+        .iter()
+        .map(|l| serde_json::from_str(l).unwrap())
+        .collect();
+    let mut j = lines;
+    // Written by the checker before its record, as `run` does.
+    j.push(
+        json!({"plane": 4, "group_id": "g4-retake", "tier": "base", "verdict": "incomplete", "retake": true})
+            .to_string(),
+    );
+    j.push(stack_record(&used).to_string());
+    assert_eq!(recorded_words_in(&j.join("\n")), stack_words(32, 29));
+}
+
+/// A capture journal (`events.jsonl`) and receipts for `planes` four-shot
+/// planes, each `g<plane>`, with its member files, in a fresh folder named
+/// `name` under a fresh temporary folder; the second value is that parent.
+fn capture(name: &str, planes: u64) -> (std::path::PathBuf, std::path::PathBuf) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+    let parent = std::env::temp_dir().join(format!(
+        "strehl-smear-test-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::SeqCst)
+    ));
+    let run = parent.join(name);
+    std::fs::create_dir_all(&run).unwrap();
+    let mut events = String::new();
+    let mut receipts = String::new();
+    for p in 1..=planes {
+        events.push_str(&group_event(&run, p, &format!("g{p}"), &mut receipts));
+    }
+    std::fs::write(run.join("events.jsonl"), events).unwrap();
+    std::fs::write(run.join("transfer-receipts.jsonl"), receipts).unwrap();
+    (run, parent)
+}
+
+/// One group's `capture_complete` event, its receipts appended, its files
+/// written.
+fn group_event(run: &std::path::Path, p: u64, group: &str, receipts: &mut String) -> String {
+    let files: Vec<Value> = (1..=4u64)
+        .map(|k| {
+            let name = format!("{group}-{k}.ARW");
+            let sha = format!("{group}{k}");
+            std::fs::write(run.join(&name), b"raw").unwrap();
+            receipts.push_str(
+                &json!({"logical_name": name, "sha256": sha, "durable": true, "ok": true})
+                    .to_string(),
+            );
+            receipts.push('\n');
+            json!({"name": name, "plane": p, "sha256": sha, "group_id": group,
+                "member_index": k, "members": 4})
+        })
+        .collect();
+    let mut line = json!({"event": "capture_complete",
+        "data": {"target": 1000 + p, "response": {"files": files}}})
+    .to_string();
+    line.push('\n');
+    line
+}
+
+/// The checker's journal for the capture at `run` under the cache `cache`:
+/// one line a plane (`flagged` from `flags`), then its record.
+fn checked(cache: &std::path::Path, run: &std::path::Path, flags: &str) {
+    let used: Vec<Value> = flags
+        .bytes()
+        .enumerate()
+        .map(|(i, b)| {
+            let p = i as u64 + 1;
+            json!({"plane": p, "group_id": format!("g{p}"), "tier": "base", "members": 4,
+                "verdict": "pass", "smear": {"flagged": b == b'1'}})
+        })
+        .collect();
+    let mut text: String = used.iter().map(|v| format!("{v}\n")).collect();
+    text.push_str(&format!("{}\n", stack_record(&used)));
+    std::fs::write(crate::follow_cmd::journal_in(cache, run).unwrap(), text).unwrap();
+}
+
+/// Round 10 (the review's fifth pass): a record names the groups it
+/// counted, and stands only while the capture still holds them, complete.
+#[test]
+fn a_plane_deleted_or_retaken_after_the_record_retires_it() {
+    let (run, parent) = capture("stack-test-deleted", 16);
+    let cache = parent.join("cache");
+    checked(&cache, &run, "1111111111110000");
+    let words = stack_words(16, 12);
+    assert!(words.is_some());
+    assert_eq!(recorded_words(&cache, &run), words, "as recorded");
+    // One member of plane 3 deleted: the plane is no longer what was judged.
+    std::fs::remove_file(run.join("g3-2.ARW")).unwrap();
+    assert_eq!(recorded_words(&cache, &run), None, "a plane deleted");
+    std::fs::write(run.join("g3-2.ARW"), b"raw").unwrap();
+    assert_eq!(recorded_words(&cache, &run), words, "restored");
+    // A retake the checker never saw (it was not running): plane 5 has a
+    // newer complete group, so the stack uses a group the record did not.
+    let mut receipts = std::fs::read_to_string(run.join("transfer-receipts.jsonl")).unwrap();
+    let mut events = std::fs::read_to_string(run.join("events.jsonl")).unwrap();
+    events.push_str(&group_event(&run, 5, "g5-retake", &mut receipts));
+    std::fs::write(run.join("events.jsonl"), events).unwrap();
+    std::fs::write(run.join("transfer-receipts.jsonl"), receipts).unwrap();
+    assert_eq!(recorded_words(&cache, &run), None, "a retake");
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// Round 10 (the review's fourth and fifth passes): the desktop's library
+/// copy of the record (`capture-checks.json`, keyed by the capture folder's
+/// name) stands in for a cleared engine cache or a copied capture, by the
+/// same rule as the checker's own: only while it describes the capture.
+#[test]
+fn the_library_copy_stands_for_the_capture_as_it_is() {
+    let (run, parent) = capture("stack-test-library", 16);
+    let cache = parent.join("cache");
+    checked(&cache, &run, "1111111111110000");
+    let record = standing_record(&cache, &run, None).expect("the checker's own");
+    let words = stack_words(16, 12);
+    assert_eq!(record["words"].as_str(), words.as_deref());
+    let library = parent.join("capture-checks.json");
+    std::fs::write(
+        &library,
+        json!({"stack-test-library": record, "another": {"words": "x"}}).to_string(),
+    )
+    .unwrap();
+    // The engine cache cleared: the copy stands.
+    std::fs::remove_dir_all(&cache).unwrap();
+    assert_eq!(standing_record(&cache, &run, None), None);
+    let copy = standing_record(&cache, &run, Some(&library)).expect("the library copy");
+    assert_eq!(copy["words"].as_str(), words.as_deref());
+    // The capture copied elsewhere: found by its folder's name, checked
+    // against the copy's own planes.
+    let moved = parent.join("elsewhere").join("stack-test-library");
+    std::fs::create_dir_all(&moved).unwrap();
+    for e in std::fs::read_dir(&run).unwrap() {
+        let e = e.unwrap();
+        std::fs::copy(e.path(), moved.join(e.file_name())).unwrap();
+    }
+    assert!(standing_record(&cache, &moved, Some(&library)).is_some());
+    // A plane deleted from the copy: it no longer stands there.
+    std::fs::remove_file(moved.join("g9-4.ARW")).unwrap();
+    assert_eq!(standing_record(&cache, &moved, Some(&library)), None);
+    // Another capture's entry, or none, gives nothing.
+    let (other, other_parent) = capture("stack-test-other", 16);
+    assert_eq!(standing_record(&cache, &other, Some(&library)), None);
+    std::fs::remove_dir_all(&other_parent).unwrap();
+    std::fs::remove_dir_all(&parent).unwrap();
 }
