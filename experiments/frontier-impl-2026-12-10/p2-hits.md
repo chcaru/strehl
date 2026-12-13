@@ -11,6 +11,64 @@ also repaired 300 to 3 100 noise outliers a frame. Round 2 (the root's decision 
 repair's 5 x 5 square without the floor. Every figure below is round 2's unless it says round 1. The
 section "P3 step 0" at the end is a separate task (renders only, no code).
 
+## Closing, 2026-12-13
+
+**Where it stands.** Built, off by default, unmerged, unreviewed. Branch `impl/p2-hits` (pushed by the root);
+the root's decision of 2026-12-13: both switches stay off on this branch, because the visible gain is too
+small to spend a review and rule 51 timings on today. P3 stays unbuilt.
+
+- `STREHL_SITE_HITS=reject` (P2 part 1, round 2: `k` = 8 sigma and a floor of 320 electrons, the group's
+  other members as witnesses, a second look around each repair). On the three stacks it removes every
+  ground speck traced to a single-frame hit: scarab 11 -> 7 ground specks (3 gone, 2 of them traced hits),
+  s650 6 -> 4 (1 traced hit), s2293 6 -> 4 (1 traced hit). Repairs: 0.32, 0.40 and 0.33 a frame. Noise
+  statistics of the ground hold (0.01 %, s650 1.3 %). The 200 brightest glints move by at most 1.9e-4 of
+  their peak, from the fold's global measurements, not from a repair.
+- `STREHL_GROUND_ISLANDS=clear` (round 3, the desktop's develop and export). On round 2's pictures it clears
+  11 islands on the scarab, 1 on s650 and 2 on s2293; of those only s650's is visible (a faint grey point,
+  display code 39.5). Visible islands: scarab 4 -> 4, s650 8 -> 7, s2293 6 -> 6.
+- **Why the island rule stops where it does.** Of the 16 visible dots left on the three beetles, 9 are joined
+  to the subject through the faint moat the key keeps, and 7 lie 2 to 28 px from other kept ground, among
+  bristles and scattered scales. A rule loose enough to take them would take real detail; the root's
+  decision: no looser rule; dust is for the blower before a capture or a by-hand tool.
+- **P3 step 0:** the butterfly's gather phase pattern belongs to the fold (14 % of fine-band power with the
+  restoration off, 15 % with it on); the scarab shows none. By the specification's rule P3 stands as its own
+  item, for detail-rich subjects.
+
+**What a later lane needs to pick any of it up:** an independent review of both switches against this record;
+rule 51 timings on an idle machine (GPU and CPU fold, a typical stack and a hit-rich one; the desktop view's
+smoothness for `STREHL_GROUND_ISLANDS`); a decision on the glint line's tolerance (about 2e-4); the owner's
+answer on the dots beside the subject (dust or bristles, crops `crops/islands-*.png`); declaring both switches
+in `scripts/check-defaults.py`. To rebuild a measurement, see "Measured masters, rebuildable" below.
+
+**Measured masters, rebuildable.** On the root's word the scratch folder `C:\strehl-scratch\impl\p2-hits\`
+was deleted at the close (one `Remove-Item -LiteralPath`), so the review's re-measurement must re-render. This
+departs from rule 55: these are deterministic renders of kept captures (the base and off arms reproduced
+byte for byte across builds and folds), and no review is scheduled. Every master: `python -I
+p2-hits/render.py <arm> <strehl.exe> <capture> [KEY=VALUE ...]` (the desktop's settings, a fresh cache; see the
+script), then `python -I p2-hits/develop.py <ground-key-review.exe> <arm>` for the export.
+
+| Arm | Capture | Build (source) | Arguments | master.tiff SHA-256 |
+| --- | --- | --- | --- | --- |
+| base-scarab | `D:/StrehlCaptures/stack-1796268703331-23913` | base `0c9aa816...` (e460c0ab6) | none | `964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6` |
+| base-s650 | `D:/StrehlCaptures/stack-1796516720085-650` | base (e460c0ab6) | none | `73b5aae7d1cd9b9b95085c44aff780567bfa7465c30c49a37ee96e8fc8dc4236` |
+| base-s2293 | `D:/StrehlCaptures/stack-1796555766941-2293` | base (e460c0ab6) | none | `19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031` |
+| v4-on-scarab (round 1) | scarab | v4 `c336bd99...` (= 3428becd9, VERIFIED on the 28-plane stack only) | `STREHL_SITE_HITS=reject` | `88533f707e3b6dae0e68b372c81e3e79d0c061435fab993224e86f5855807a72` |
+| p2-on-s650 (round 1) | s650 | v3 `2f21b136...` (round 1 behaviour on this stack) | `STREHL_SITE_HITS=reject` | `9462e981af27bab9a73ca463d71db987ce12347a5909e6ae912bfc2cf5b93877` |
+| v4-on-s2293 (round 1) | s2293 | v4 (3428becd9) | `STREHL_SITE_HITS=reject` | `586b95ec5482f4d7f97c33424552db24a8c8303889b900bdf6fe7f2ce114990a` |
+| v7-on-scarab (round 2) | scarab | v7 `eb76cc95...` (8f380a59e) | `STREHL_SITE_HITS=reject` | `6e411b2ae309236e2b510c0f86c0469d068edecbfe895022e2fa6358ef73d143` |
+| v7-on-s650 (round 2) | s650 | v7 (8f380a59e) | `STREHL_SITE_HITS=reject` | `2ecbcad27c574d04fa2e50162a9bf2514e420746710390cc2f0bebdc45bde3d8` |
+| v7-on-s2293 (round 2) | s2293 | v7 (8f380a59e) | `STREHL_SITE_HITS=reject` | `56824c2d5b0b53c69f3a4088e77887a84493d95bfc9c2aed43e488bd54a85b6f` |
+| p3-bfly-foldonly | `D:/StrehlCaptures/stack-1796648455445-2293` | base (e460c0ab6) | `STREHL_OPTICAL_RESTORE=off KEEP=1` | `dfa9e3df7c6b8a9514db61357a68ae19048cec59699d9ee35c6e7504b4c27d12` |
+| p3-bfly-def | butterfly | base (e460c0ab6) | `KEEP=1` | `128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06` |
+| p3-scarab-def | scarab | base (e460c0ab6) | `KEEP=1` | the same as base-scarab |
+
+Island exports (round 3): `python -I p2-hits/islands_develop.py <ground-key-review.exe built at ad5083124,
+6b8c48cf...> v7-on-<stack>`; `key-on.tiff` with the switch on: scarab
+`cdf8fa1de413ff71487c5535000ebaa18728c6878dcf029dce0dabab3a5bcb53`, s650
+`c198038815afc5961f6060b25cf32c5817f6272563e3c428088fd09ab1eeb27e`, s2293
+`9d5bc58d003b348257afedb00e40406304229e42f5640f5a33be3c288a75a2a2`; off, equal to the arm's own export
+(`results/islands-develop.txt`). Every other arm's hashes: `results/sha256-arms.txt`.
+
 ## What the owner sees
 
 - On the black ground the lone coloured pixels that came from a hit are gone: 3 of 11 ground specks on the
@@ -399,8 +457,7 @@ batch. Twice a batch of mine held it while waiting for memory; I stopped those b
 released the lock, and the batch script now waits for memory before it takes the lock. One render of mine
 (`strehl.exe`, a CPU-fold base arm) was left running after I stopped its parent; I stopped it within a
 minute. No other process was touched. Capture folders were only read (listings before and after equal).
-Kept for the review in `C:\strehl-scratch\impl\p2-hits\render\`: the base, round 1 and round 2 masters and
-exports of the three stacks, and P3 step 0's butterfly masters (11 GB).
+The kept masters were deleted at the close on the root's word (see "Closing").
 
 ## Round 3: the dust-island clean-up (`STREHL_GROUND_ISLANDS`, off by default)
 
