@@ -4280,11 +4280,23 @@ fn a_living_holder_with_a_slow_check_is_not_taken_as_lost() {
                 } else {
                     assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
                 }
-                // Twelfth reading: a check that never answers leaves the hold
-                // taken over but not confirmed, with one plain notice.
+                // Sixteenth reading: a check that never answers leaves the
+                // hold put on again "unknown", with one plain notice; a
+                // check that answers in its time leaves none.
                 let alerts = holds.public()["alerts"].clone();
                 let notices = alerts.as_array().unwrap();
-                assert!(notices.is_empty(), "{what}: {alerts}");
+                if check_s >= 30.0 {
+                    assert!(
+                        notices.iter().any(|a| a["info"] == true
+                            && a["message"]
+                                .as_str()
+                                .unwrap_or_default()
+                                .contains("could not say whether it held")),
+                        "{what}: {alerts}"
+                    );
+                } else {
+                    assert!(notices.is_empty(), "{what}: {alerts}");
+                }
                 assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
             } else {
                 assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
@@ -4420,7 +4432,10 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
                 // not four times (confirm, release, before and after hold).
                 // Review of hold-state (91f58e80c): twice, the check after
                 // the hold kept (it says whether the hold took).
-                assert!(took < Duration::from_secs(8), "{what}");
+                // Sixteenth reading: 7 s failed under a full suite's load
+                // (8.0 s measured); 10 s still tells two waits of the 2 s
+                // limit (about 6 s here) from the old four (over 11 s).
+                assert!(took < Duration::from_secs(10), "{what}");
                 assert_eq!(
                     begun.settle,
                     Duration::from_secs(2),
@@ -4428,9 +4443,13 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
                 );
                 assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
                 assert_eq!(fx_log.matches("hold was=").count(), 2, "{what}: {fx_log}");
-                assert!(!text.contains("hold_marked"), "{what}: {text}");
+                // Sixteenth reading: its check silent throughout, nothing
+                // confirms the release or the hold put on again: the stack
+                // is marked (not called held) and the owner is told.
+                assert!(text.contains("hold_marked"), "{what}: {text}");
+                assert!(text.contains("\"outcome\":\"unknown\""), "{what}: {text}");
                 assert!(
-                    holds.public()["alerts"].as_array().unwrap().is_empty(),
+                    !holds.public()["alerts"].as_array().unwrap().is_empty(),
                     "{what}"
                 );
                 holds.end(&mut log).unwrap();
@@ -4998,4 +5017,166 @@ fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
     holds.release_standing().unwrap();
     alive.store(false, Ordering::SeqCst);
     d1.join().unwrap();
+}
+
+/// Sixteenth reading (the architect, after 2f8951cea): a hold whose check
+/// could not say whether it held (outcome "unknown") reads so everywhere
+/// while the capture runs and after it: its row (outcome "unknown", not
+/// "held until"), one plain notice when the capture goes on, the journal and
+/// the run summary (not held). Its release still runs at the end.
+#[test]
+fn a_hold_whose_check_could_not_say_reads_unknown() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"continue"})]
+    });
+    let holds = Holds::start(rig.config());
+    // Its check never answers within its 2 s limit, from the start.
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    let row = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == "Fan")
+        .cloned()
+        .unwrap();
+    assert_eq!(row["outcome"], "unknown", "{row}");
+    let alerts = holds.public()["alerts"].clone();
+    assert!(
+        alerts.as_array().unwrap().iter().any(|a| a["info"] == true
+            && a["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("could not say whether it held")),
+        "{alerts}"
+    );
+    holds.end(&mut log).unwrap();
+    let text = journal_text(&log);
+    assert!(text.contains("\"outcome\":\"unknown\""), "{text}");
+    assert!(text.contains("\"held\":false"), "{text}");
+    let fx_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+    assert!(fx_log.contains("release"), "its release ran: {fx_log}");
+    drop(one);
+}
+
+/// Sixteenth reading (the mirror of 2f8951cea): after a silent check the
+/// old hold is released without its check. A release that exits 0 without
+/// switching the appliance (a broken script) was called released; the hold
+/// put on again then found it held, kept "was=held", and its release at
+/// the end left the appliance held, with nothing said. The unchecked release
+/// is now "release run": the old hold stays unsettled, the new one is put on
+/// over it, and the owner is told at its end.
+#[test]
+fn an_unchecked_release_that_did_nothing_is_told() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"continue"})]
+    });
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(0.1), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    // From now on the check never answers, and the release does nothing.
+    let dir = rig.dir.path().join("one");
+    std::fs::write(dir.join("fan.slow-check"), "30").unwrap();
+    std::fs::write(dir.join("fan.release-noop"), "").unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // The appliance is left held: the owner must be told it may not be as
+    // it was.
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    wait_for("told", || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| {
+                a["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("may now be as that earlier hold left it")
+            })
+    });
+    drop(one);
+}
+
+/// Sixteenth reading (d, the review's final on 20d07c5a3): a start while a
+/// stand is still being applied past the wait, or while a hold is still
+/// coming off, faulted the worker ("still applied" as an error), so the
+/// owner had to reconnect. It is now a refusal in plain words, and the next
+/// start works once the holds are on. Stop ends the wait at once.
+#[test]
+fn a_start_during_a_long_stand_is_refused_plainly_and_stop_ends_the_wait() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    holds.inner.lock().unwrap().stand_wait = Duration::from_millis(500);
+    std::fs::write(rig.state("lamp.slow-hold"), "3").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    // Past the wait: refused, not an error.
+    let mut log = fan_journal(&rig, "j1");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still being applied"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // Stop ends the wait at once.
+    holds.inner.lock().unwrap().stand_wait = Duration::from_secs(60);
+    let t = Instant::now();
+    let mut log = fan_journal(&rig, "j2");
+    let begun = holds
+        .begin_cancellable(None, &mut log, &|| t.elapsed() > Duration::from_millis(200))
+        .unwrap();
+    assert!(t.elapsed() < Duration::from_secs(2), "{:?}", t.elapsed());
+    assert!(begun.refused.unwrap_or_default().contains("Stopped"));
+    holds.end(&mut log).unwrap();
+    // The stand done: the next start works.
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    std::fs::remove_file(rig.state("lamp.slow-hold")).unwrap();
+    let mut log = fan_journal(&rig, "j3");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): a hold still coming off from an earlier capture
+/// refuses a start in plain words, not with an error.
+#[test]
+fn a_start_while_a_hold_is_still_coming_off_is_refused_plainly() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    let mut log = fan_journal(&rig, "j1");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    // Not ended: its hold is still on.
+    let mut log2 = fan_journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log2).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still applied or coming off"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): the host's state says when a stand is being
+/// applied, for the deploy tool to refuse.
+#[test]
+fn the_state_says_when_holds_are_being_applied() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    assert_eq!(holds.public()["applying"], false);
+    std::fs::write(rig.state("lamp.slow-hold"), "2").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(holds.public()["applying"], true);
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    assert_eq!(holds.public()["applying"], false);
+    holds.release_standing().unwrap();
 }

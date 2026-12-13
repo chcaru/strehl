@@ -525,6 +525,10 @@ pub(crate) fn clock_at(unix_ms: u64) -> String {
 /// 03:40".
 pub(crate) fn held_line(a: &Active) -> String {
     match (a.state.as_str(), a.until_unix_ms) {
+        // Sixteenth reading: its check could not say whether it held.
+        ("held", _) if a.outcome.as_deref() == Some("unknown") => {
+            format!("{}: its check could not say whether it held", a.name)
+        }
         ("held", Some(until)) => format!("{} held until {}", a.name, clock_at(until)),
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),

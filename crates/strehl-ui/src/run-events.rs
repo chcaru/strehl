@@ -246,8 +246,9 @@ impl HoldsRun {
                             d["failure"].as_str().unwrap_or("no reason given")
                         ),
                     )),
+                    // Sixteenth reading: to look at, not a note.
                     Some("unknown") => Some((
-                        Weight::Note,
+                        Weight::Look,
                         None,
                         format!("{name}: its check could not say whether it held"),
                     )),

@@ -483,8 +483,13 @@ def holds_on(state):
     """Fifteenth reading of hold-state (rig trap): the holds in a host's state that may be on and so
     block a deploy: held, releasing, failing (its release not done) or unknown (its desktop lost). A
     record already released, dismissed or run without a check does not."""
-    return [a.get('name') for a in ((state.get('holds') or {}).get('active') or [])
-            if a.get('state') in ('held', 'releasing', 'failing', 'unknown')]
+    holds = state.get('holds') or {}
+    on = [a.get('name') for a in (holds.get('active') or [])
+          if a.get('state') in ('held', 'releasing', 'failing', 'unknown')]
+    # Sixteenth reading (d): a stand being applied refuses as an applied hold does.
+    if holds.get('applying'):
+        on.insert(0, 'holds being applied')
+    return on
 
 
 if __name__ == '__main__':

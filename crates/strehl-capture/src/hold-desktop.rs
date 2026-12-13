@@ -751,9 +751,19 @@ fn handle(
             {
                 check.clear();
             }
-            let checked = matches!(&record.undo, Undo::Command { check, .. } if !check.is_empty());
-            match undo(&record) {
-                Ok(()) => {
+            // Sixteenth reading: "checked" only when its check read the
+            // appliance released (a check that could not say is no read-back;
+            // MEASURED: a release that did nothing settled the hold).
+            match super::undo_read(&record) {
+                Ok(_) if action == "release_unchecked" => {
+                    // Sixteenth reading: run without its check, so nothing
+                    // confirms it: "release_run", not released, and not in
+                    // order (a broken release would read as put back).
+                    h.lease.remove();
+                    let _ = sweep(&shared.config.records);
+                    ("release_run".into(), None)
+                }
+                Ok(checked) => {
                     h.lease.remove();
                     note_in_order(shared, name);
                     // Eighth reading: an earlier hold of this name that this

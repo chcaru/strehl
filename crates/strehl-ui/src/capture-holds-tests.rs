@@ -283,3 +283,19 @@ fn two_notices_for_one_hold_keep_their_own_buttons() {
     assert!(shown(&v, &local, &HoldIntent::Retry("Heating".into())).is_ok());
     assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_ok());
 }
+
+/// Sixteenth reading: a hold whose check could not say whether it held
+/// reads so in the hold rows, not "held until".
+#[test]
+fn a_hold_whose_check_could_not_say_reads_so() {
+    let v = View::read(&snapshot(
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+            "active":[{"name":"Heating","route":"command","state":"held","outcome":"unknown","test":false,"until_unix_ms":1}]}),
+        true,
+    ))
+    .unwrap();
+    assert_eq!(
+        held_line(&v.active[0]),
+        "Heating: its check could not say whether it held"
+    );
+}

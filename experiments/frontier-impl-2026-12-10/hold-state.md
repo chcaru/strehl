@@ -1240,3 +1240,100 @@ The drop now happens at 10 minutes; before it took more than 10 minutes.
 - clippy and fmt clean.
 - `test-pi-install-holds.py` and `test-sony-control.py`: OK.
 - The desktop and `rule.py` code paths are unchanged since 39beaadde: 1825 tests and 62/62 there.
+
+## Sixteenth reading: after the review's 2f8951cea (2026-12-13)
+
+**a. The review's fix.** 2f8951cea is taken unchanged, by merging `impl/review-day2` at 542854f66: a
+fast-forward, since 542854f66 merged 20d07c5a3.
+
+- The held-again bound was tightened to 7 s, as suggested. It held for 30 of 30 runs beside a second full
+  suite (MEASURED).
+- Under a full suite's own load it took 8.0 s and failed, so the bound is now 10 s. That still tells the two
+  waits of the 2 s limit (about 6 s) from the old four (over 11 s).
+
+**b. A hold whose check could not say** (outcome "unknown") reads so everywhere:
+
+- the hold row, on the desktop and the phone: "Heating: its check could not say whether it held", not "held
+  until";
+- one plain notice (Dismiss) when a capture goes on with it: "Heating: its check could not say whether it
+  held when this capture started, so the stack is not called held by it. Check Heating by hand.";
+- the event line is a Look, not a Note;
+- the journal and the run summary are as before: outcome "unknown", `held: false`.
+
+Its release still runs at the end.
+
+**c. The unchecked release is a "release run".** After a silent check the agent releases without the check.
+It now answers `release_run`, not `released`, and does not count the release as in order. The host keeps
+that hold unsettled for any later hold of the name, its own desktop's too, and does not ask that desktop. The
+hold put on again is put on over it, and the owner is told at its end.
+
+The same test found a second fault. "checked" was sent whenever the record had a check, even when the check
+could not say, so a release that did nothing settled the hold. It is now sent only when the check read
+released (`undo_read`).
+
+The end notice no longer says "(its desktop was lost)"; it fits every case.
+
+**Evidence.**
+
+- **Failing first.** On 542854f66, before the fixes, both failed:
+  - `a_hold_whose_check_could_not_say_reads_unknown`;
+  - `an_unchecked_release_that_did_nothing_is_told`, the broken release: it exits 0 and switches nothing.
+    The appliance is left held, and the notice "may now be as that earlier hold left it" now comes.
+
+  The desktop tests `a_hold_whose_check_could_not_say_reads_so` and
+  `a_hold_whose_check_could_not_say_is_looked_at` cover the row and the event line.
+- **The held-again test.** It now expects the hold put on again with its check silent throughout to be
+  outcome "unknown" and marked, with a notice.
+- **A build defect.** 60c4a6c01 did not build the desktop: it added a second `outcome` field to the row.
+  53d73b912 uses the existing one.
+
+**d. The three open points from the review's final reading of 20d07c5a3.**
+
+1. **A start that cannot begin no longer faults the worker.** This covers a start whose minute's wait for a
+   stand runs out, and a start that meets a hold still on or coming off (an earlier capture's hold, or a failed
+   stand still being released). Before, it was an error, and the owner had to reconnect. It is now a refusal
+   in plain words, and the next start works once the holds are on:
+   - "A stand is still being applied: its holds are going on; start again when they are on";
+   - "A hold from an earlier capture or test is still applied or coming off; start again when it has come
+     off".
+2. **Stop ends the wait for a stand at once.** The message is "Stopped while a stand's holds were still going
+   on; nothing was started". This applies to the capture's start only; a follow-up pass still waits up to a
+   minute.
+3. **The deploy is refused while a stand is being applied.** The host's state says `applying`, and
+   `pi-install.py` refuses then as for an applied hold.
+
+Commits: 0e0295909 (tests, written first), 732a36a04 (d1 and d2) and 0eb8f937c (d3).
+
+**The settle is not part of "a stand being applied"** (ARGUED, from the code):
+
+- `apply_standing` clears `standing_applying` as soon as each hold has been run and checked. That takes
+  seconds, and at most the hold's timeout (default 20 s) per command.
+- It records `settle_until = held_at + settle_s`, and nothing waits on it there.
+- A start two minutes after a stand with a 15-minute settle therefore does not wait at the stand, and meets
+  no 60 s limit. `begin` confirms the standing hold (alive and check) and adopts it.
+- `begun.settle` is then the settle left, about 13 minutes. The worker's `settle_holds` waits it out under
+  "Holding Heating · settling 780 s before the first exposure", with Pause and Stop honoured.
+
+The 60 s limit is met only when applying the stand itself takes over a minute: a slow hold or check, or a
+stand of several holds.
+
+**Checks at 0eb8f937c** (MEASURED; demo host and scratch settings):
+
+| Check | Result |
+| --- | --- |
+| Host tests, default features | 264/264 |
+| Host tests, `--no-default-features` | 264/264 |
+| Desktop tests | 1827 passed, 58 ignored |
+| clippy: capture (both feature sets) and ui | clean |
+| `cargo fmt --check`, `node --check` | clean |
+| `test-pi-install-holds.py` | OK |
+| `rule.py` | 62/62 |
+
+Start times (MEASURED):
+
+| Case | Time |
+| --- | --- |
+| Silent once (`reapply.py`, case `once`) | first shot 11.8 s; ends "held", with no notice |
+| Silent throughout, live holder (`rule.py`, with check) | held again 11.7 s; first planes 22.3 s; two notices: "could not say", and put on over an unsettled hold |
+| Silent throughout, dead holder | held again 21.9 s; first planes 32.5 s |
+| Silent fail | went on after 12.3 s |
