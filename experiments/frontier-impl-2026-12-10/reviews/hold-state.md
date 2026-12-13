@@ -665,3 +665,100 @@ a real check, add the check's run time; past about 2.5 s the Start is refused (C
   and a confirmed one keeps its original cap.
 - Two desktops answering `confirm`, and a retake's begin during a re-apply: covered by the rule's cases
   only.
+
+## Twelfth reading: "alive" now, the check in its own time (32d3885bb)
+
+Merged here as a614ed501.
+
+- Scripts: [hold-state/attacks.py](hold-state/attacks.py) and [hold-state/more.py](hold-state/more.py).
+- Outputs: [hold-state/attacks-32d3885bb.jsonl](hold-state/attacks-32d3885bb.jsonl).
+- Everything below is MEASURED as processes on the demo host, unless marked.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, both feature sets | 250 / 250 each, exit 0 ("Compiling strehl-capture" seen) |
+| UI tests | 1823 / 1823, 58 ignored, exit 0 |
+| `rule.py`, all cases | 56 / 56 pass, exit 0 (28 scenarios, each with and without `check`) |
+
+### 1. My two cases: fixed
+
+| Case | Now |
+| --- | --- |
+| slow-2.8 | Start goes ahead, first shot after 4.3 s. The appliance is held and nothing is refused. |
+| byhand | B's check reads released, so B puts back its own hold and the Start applies a new one. The appliance is held during the stack and back at the end. No refusal and no notice. |
+
+### 2. The soft side of the new rule
+
+- **A check that never answers, with the heater put back by hand.**
+  - The holder is alive, but its `check` hangs until its 20 s limit. Start shows "Checking that Heating
+    is still held" for 21.5 s, then takes the standing hold over.
+  - The stack is shot with the appliance `running`, not held, while the host shows it held, with no
+    notice.
+  - The journal says `hold_applied adopted, outcome held` and the run's `holds` summary says
+    `held: true`.
+  - This is **not a regression**: before the confirmation a standing hold was always taken on its
+    record. But the record is false.
+  - For "do not start if it fails" and "definitely hold the heating during every capture", a confirm
+    that cannot tell should be journalled `unknown`, so the run is not called shot held, and should
+    arguably follow `on_fail`. For the owner and the author to decide; not blocking.
+- **A holder stalled 2 s around Start** (a suspended process): Start goes ahead, first shot after 3.3 s.
+- **A holder stalled 4 s:**
+  - The first Start is refused after 3.3 s: "Heating: no desktop that runs this hold is connected".
+    That is not true: it is connected, only stalled.
+  - The holder then puts its hold back. No notice is shown.
+  - A second Start 20 s later works, holding through the same desktop.
+  - One wasted Start and a misleading reason; nothing left held.
+- **An "alive" answer from a desktop other than the holder:** not possible. The request is addressed
+  to the holder's id, and only that id's answer is taken (ARGUED, by reading).
+- **A holder that is alive but has lost its record:** it answers released. The hold is ended (as by its
+  watchdog) and put on again (ARGUED, by reading; the 4 s stall shows the same path).
+- **The check reading released after the capture has begun:** nothing looks after the start. This
+  predates the rework and is not in this item.
+
+### 3. Measured costs, Start to first shot
+
+The rule run was going on beside this, so the host was under load. Three runs each, in seconds:
+
+| Start | 892e2a1fc | 32d3885bb |
+| --- | --- | --- |
+| No hold | 0.51 to 0.54 | 0.51 to 0.58 |
+| Standing hold, instant check | 0.51 to 0.52 | **1.59 to 1.63** (+1.1 s) |
+| Standing hold, 0.5 s check | — | 2.06 to 2.14 |
+| Standing hold, 2.0 s check | — | 3.59 to 3.65 |
+| The only holder killed | — | refused after 3.32 s: "no desktop that runs this hold is connected" (true) |
+
+The author's derived costs are low by about 0.5 s: "alive" and "confirm" are two round trips of the
+desktop's reads. An ordinary Start with no standing hold is not delayed.
+
+### 4. Wording
+
+- **"Heating is still held on this desktop by an earlier hold; this desktop lets it go once the host
+  no longer lists that hold".**
+  - It is shown as the reason a Start was not started, on the desktop and the phone page, when that
+    desktop still keeps a record the host lists as `unknown`.
+  - It is true, but the owner cannot act on "once the host no longer lists that hold".
+  - What makes the host stop listing it is Dismiss on the "desktop … was lost" notice. The words
+    should name Dismiss when that notice is shown.
+- **"no desktop that runs this hold is connected"** after a stall: false (see above).
+- **"Checking that Heating is still held"**: true and clear.
+
+### 5. Earlier passes' cases
+
+Kill cases, hold over hold, desktop lost mid-stack, and the restart: the rule's cases (tally above).
+The cap after a re-apply is unchanged by reading.
+
+### Verdict
+
+**Fit to integrate and install tonight.**
+
+My two failing cases are fixed, and the suites and the whole rule pass. No path I found leaves the
+heater held with no holder and no alert.
+
+Open, not blocking:
+
+- The silent-check record says `held` when it cannot know. Not a regression.
+- One refused Start with a false reason after a stall of more than 3 s.
+- The new refusal's words do not name Dismiss.
+- A standing hold adds about 1.1 s to Start, plus the check's own time.
