@@ -201,3 +201,30 @@ elytron's setae are drawn out into streaks running down the frame. In the first 
   Tonight gives **no planes behind**.
 - The item-4 frames were deleted after this was written; their `manifest.json` and `events.jsonl` are in
   `caps\night4\item4-records\`.
+
+Block E, the baseline at the end (04:39, 11 min after the second furnace run): Qa vs n1 0.931; vs C7 **1.025**,
+share 0.000; in-group 0.094. **Still.** Its frames were deleted after scoring.
+
+## Part 4: restored and read back (04:44 to 04:46)
+
+- 04:44:3x: the standing hold released through desktop C (Heat 21). The camera's exposure was put back to the found
+  **ISO 100, 1/4 s, f/8, four-shot** (read back 04:44:48). The owner's settings were sent (`day2.settings`) and read
+  back equal: marks 55760 / 56780, step 8, ladder, subject 22642, error correction 2, managed power.
+- Desktop C closed. Lamp off, disconnected, **both plugs cut and read off (04:45:07)**.
+- **Thermostat 04:45:08: Heat, 21 C**, furnace running: indoor 21, its own call after the hold came off. Of the 329
+  reads, the set-point was 15 only while a hold stood, and 23 only in the two deliberate furnace runs (03:44:53 to
+  03:49:3x and 04:24:14 to 04:28:24, each under six minutes).
+- **Holds: nothing held, alerts [].** The last standing record stays listed as `released`, `ended: by_hand`. It is
+  not a hold, but it **will make the next `deploy-pi.py install` refuse**, as at 02:26, until a stand or a host
+  restart clears it.
+- **Byte-equal to as found:** `capture.json`, `holds.json`, `capture-lens-memory.json`, the restoration store
+  `optical-cutoffs.json` and `optical-restore-choices.json` on the PC, and `/etc/strehl-capture/holds.json` on the Pi.
+- **Stopped:** dead-man pid 85252 (after the read-back), my thermostat and transition loggers, and the GPU load loop.
+  Test desktops A, B, C closed (B killed on purpose in item 1).
+- **Running:** only the owner's receiver (pid 76964, `desktop-fcd97557e3ccd700`).
+- **Installed and staying:** Pi host dd3dceab09f3 (bridge fa00af42953c), desktop `desktop-fcd97557e3ccd700`.
+- **Disk:** C: 144 GB free.
+  - `caps\night4` keeps the most smeared block (F-on 2, 24 groups) and the clean C7 (8 groups), plus the item-1 and
+    item-4 journals.
+  - The scratch keeps the recorder's live frames and the scores, about 570 MB. Its copies of the owner's settings and
+    of the pairing key were deleted.
