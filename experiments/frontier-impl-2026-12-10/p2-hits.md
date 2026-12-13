@@ -402,6 +402,123 @@ minute. No other process was touched. Capture folders were only read (listings b
 Kept for the review in `C:\strehl-scratch\impl\p2-hits\render\`: the base, round 1 and round 2 masters and
 exports of the three stacks, and P3 step 0's butterfly masters (11 GB).
 
+## Round 3: the dust-island clean-up (`STREHL_GROUND_ISLANDS`, off by default)
+
+The root's request of 2026-12-13: a small faint island wholly surrounded by keyed ground, not connected to the
+subject, becomes ground; nothing connected to the subject is touched, and no real detached part is removed.
+
+**Where the ground is keyed today, and where an island can be known.** Two keys exist, with one rule and
+two codes:
+
+- The **desktop's develop** (what the owner looks at and exports): `strehl-edit`'s neighbourhood stage
+  (`neighbourhood.rs` `ground_band`), seeded by `ground-key.rs` `measure_ground_key` (the 2026-12-09 robust
+  ground region, `STREHL_GROUND_REGION`, on). It runs on the master's linear samples before development;
+  the export (`export.rs`), the export preview (`export-preview.rs`) and the desktop's view
+  (`display-region.rs`) all call `Neighbourhood::region`, so preview and export share the code. The key is
+  per pixel: the master's luminance over the pedestal, blurred (sigma 3/9 504 of the long edge), its maximum
+  over a disc (radius `r` = 8/9 504 of the long edge), and a membership from the threshold and softness.
+- The **engine's photograph** (`result.tiff`, `STREHL_TONE_GROUND=key`): `strehl-cli` `tone-ground.rs`, the
+  same rule per quad on the developed photograph. The linear master is not keyed.
+
+An island is known on the master's key (the membership), so in both places in principle; the owner's
+picture comes from the first. The clean-up lives there, inside `ground_band`, on the key's own membership:
+no second notion of ground. The engine's `result.tiff` is not changed by it.
+
+**What it does** (`crates/strehl-edit/src/ground-islands.rs`, a child module of `neighbourhood.rs`; about 190
+lines and 200 of tests). Switch `STREHL_GROUND_ISLANDS = off | clear` in `finish-switches.rs`
+(`ground_islands_clear()`, default off; an environment switch only, no desktop control; a desktop started
+with it set applies it to its view and its export, the same code). In each band the key is computed over
+the band widened by the island limits' reach (`size + gap + 1` = 73 px at the A7CR's master), clipped to the
+picture; kept pixels (membership under 1) are labelled 8-connected; a component that meets the window's edge
+(or the picture's) is left. A component is cleared (output 0, as ground) only when every limit holds:
+
+| Limit | Value (A7CR master, `r` = 8 px) | Reason |
+| --- | --- | --- |
+| size: bounding box each way | at most `5 r` (40 px) | a point's kept disc is about `3.5 r` across; the largest island measured on the three beetles was 33 px (`4.1 r`) |
+| area | at most `pi (2.5 r)^2` (1 256 px) | measured islands 200 to 840 px; a leg segment is thousands |
+| round: area over bounding box | at least 0.5 | a point's disc fills about 0.78; a hair or bristle cut by the key is long and thin |
+| peak: brightest master luminance | at most 0.1 of the picture's display white (`DisplayBaseline.white`; about display code 89) | measured dust to code 57 (0.04); a lit leg or antenna is brighter |
+| alone: no other kept pixel within | `4 r` (32 px) | twice the reach of the key's disc; a hair tip the key cut from the subject sits closer |
+
+All five are in units of the key's disc (a fixed fraction of the long edge, so a preview raster and the
+export agree) or of the picture's white (so exposure does not move them); magnification changes how large
+dust is in the picture, and the limits are kept tight enough that only a point's disc passes. A picture with
+no display white, or a raster whose disc radius rounds to 0, is left alone. The band's output does not
+depend on where the band starts: a cleared island and its gap ring lie within the widened window from any
+band that holds one of its pixels. The stage's `halo()` grows by the same reach when the switch is on.
+
+**What it will not remove** (by design): an island joined to the subject through faintly kept ground (the
+key keeps a moat of 16-bit codes 1 to 3 around the subject that does not show on an 8-bit display); an
+island within 32 px of any other kept pixel; anything longer than 40 px, larger than 1 256 px, thinner
+than half its box, or brighter than a tenth of white; anything touching the picture's edge; the engine's
+`result.tiff`.
+
+**Controls** (`cargo test --locked -p strehl-edit --lib ground_islands`, exit 0, 4 passed; a synthetic
+760 x 520 scene with the A7CR master's kernel):
+
+| Control | Result |
+| --- | --- |
+| A planted mote inside every limit is removed (two of them, one per band) | PASS: their lit pixels, and only theirs, go to 0 |
+| A planted island just outside each limit is kept: brighter (0.11 of white), larger (two motes 24 px apart, about 44 px), nearer (about 26 px from the subject's kept rim) | PASS: byte-equal |
+| A detached dark leg segment (150 x 12 px at 0.3) is kept | PASS: byte-equal |
+| A faint hair tip attached to the subject and the subject are byte-equal | PASS |
+| The failing input: with the limits opened wide, the leg, the three outside islands and the subject are taken | PASS (they go), so the limits are what keeps them |
+| Bands of 64 rows give the same pixels as one pass | PASS |
+| No display white, or a tiny raster: nothing | PASS |
+
+On real pictures (`islands_develop.py`, this branch's release `ground-key-review`, sha256 `6b8c48cf...`,
+on round 2's masters):
+
+- **Off is byte-identical**: the export with the switch unset equals the old build's, all three stacks
+  (`key-on.tiff` `ef7b7492...`, `35d042b4...`, `4434393d...`).
+- **No ground key: byte-equal**: the export without the key (`key-off.tiff`) is the same with the switch on
+  and off, all three stacks.
+- Hair tips and fine edges touching the ground: three 300 px crops byte-equal (crops below); no cleared
+  pixel belongs to the subject's kept region on any stack.
+
+**What it cleared** (MEASURED; `results/islands-v7-on-*-cleared.txt`, `islands-v7-held-back.txt`):
+
+| Stack | Islands cleared | The brightest cleared | Visible islands (code 8 or more) before -> after |
+| --- | --- | --- | --- |
+| scarab | 11, 3 476 px | code 1.0 at (7252, 5955); the rest 0.5 or less | 4 -> 4 |
+| s650 | 1, 484 px | the faint grey point where the hit was, code 39.5 at (557, 122), 2 788 px from the subject | 8 -> 7 |
+| s2293 | 2, 543 px | code 2.4 at (2068, 5133), 34 px from other kept ground | 6 -> 6 |
+
+The visible islands that stay are held by the "alone" rule or by the subject itself, read on the export (a
+16-bit code over 0 taken as kept): of the 16 visible ones on the three beetles, 9 are joined to the subject's
+kept region through faint ground and 7 have other kept ground 2 to 28 px away (scarab (818, 3001), the
+traced dust, 5 px). So in the key's own terms most of what the owner sees as islands are not islands: they
+sit in the moat the key keeps round the subject, among bristles and setae. Clearing them needs either a
+looser "alone" rule or islands judged on what shows (8-bit), which would be a second notion of ground and
+would come close to hair tips; I did not build that. **Question for the owner: are these near-subject dots
+dust to clear, or the specimen's own bristles?** The crops show them.
+
+**Cost** (not a timing): the export of the default photograph went from 0.9 to 2.7 s (scarab), 2.1 to 4.1 s
+(s650), 1.2 to 2.0 s (s2293) with the switch on (the key over the widened bands and a serial labelling). The
+desktop view's smoothness with the switch on is not measured.
+
+**Crops** (`crops/islands-*.png`; left off, right on; the desktop's default export; native pixels unless the
+name says `x4`; display codes unchanged unless the name says `codes-x8` or `-x16`; origins export pixels):
+
+| File | What | Origin, size |
+| --- | --- | --- |
+| `islands-s650-brightest-557-122-native.png` | s650's brightest island, cleared | (357, 0), 300 px |
+| `islands-s650-brightest-557-122-x4.png` | the same, enlarged x4 (nearest neighbour) | (507, 72), 100 px |
+| `islands-scarab-brightest-818-3001-kept-native.png` | the scarab's brightest island (traced dust), kept: 5 px from other kept ground | (668, 2851), 300 px |
+| `islands-scarab-cleared-7252-5955-native.png` and `-x4-codes-x16.png` | the scarab's brightest cleared island (code 1.0: invisible without the stretch) | (7102, 5805), 300 px; (7202, 5905), 100 px |
+| `islands-s2293-brightest-2384-3017-kept-native.png` | s2293's brightest island, kept: joined to the subject | (2234, 2867), 300 px |
+| `islands-s2293-cleared-2068-5133-native.png` and `-x4-codes-x8.png` | s2293's cleared island (code 2.4) | (1918, 4983), 300 px; (2018, 5083), 100 px |
+| `islands-scarab-edge-5752-5150-native.png` | the scarab: edge and dots beside the subject, byte-equal | (5602, 5000), 300 px |
+| `islands-s650-edge-2140-5175-native.png` | s650: two lit edges meeting the ground, byte-equal | (1990, 5025), 300 px |
+| `islands-s2293-edge-2384-3467-native.png` | s2293: a bristle tip meeting the ground, byte-equal | (2234, 3317), 300 px |
+
+Checks: `cargo test --locked -p strehl-edit` (every target): exit 0, lib 113 passed, every integration test
+passed (export-freeze, ground-key, ground-robust and neighbourhood included). `cargo clippy --locked -p
+strehl-edit --all-targets --no-deps -- -D warnings`: exit 0. `rustfmt --check` on `ground-islands.rs`: no diff;
+the hunks added to `neighbourhood.rs` and `finish-switches.rs` show none. `scripts/check-defaults.py` lists
+31 undeclared switches at this branch, `STREHL_SITE_HITS` and `STREHL_FILLED_SITES` among them, and fails its
+own bookkeeping before any of them; I did not declare mine (the registry's owner decides the kind).
+
 ## P3 step 0 (the root's task of 2026-12-13; renders only, no code)
 
 The specification's step 0 (before-the-fold.md, P3, Acceptance 0): `master_phase.py` (the resample lane's

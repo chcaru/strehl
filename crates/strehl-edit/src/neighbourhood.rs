@@ -28,6 +28,9 @@ const HEAL_FEATHER: f32 = 0.3;
 const HEAL_RING: [f64; 2] = [1.05, 1.35];
 const BAND_ROWS: usize = 256;
 
+#[path = "ground-islands.rs"]
+mod ground_islands;
+
 struct PreparedHeal {
     centre: [f64; 2],
     radius: [f64; 2],
@@ -181,7 +184,14 @@ impl<'a> Neighbourhood<'a> {
         let backdrop = match &self.backdrop {
             None => 0,
             Some(PreparedBackdrop::Local(_, k, s)) => k + s,
-            Some(PreparedBackdrop::Ground(_, kernel)) => kernel.halo(),
+            Some(PreparedBackdrop::Ground(_, kernel)) => {
+                // `STREHL_GROUND_ISLANDS=clear`: an island's test reads its
+                // gap ring too (nothing when off).
+                let islands = self
+                    .island_limits(kernel)
+                    .map_or(0, |l| l.reach() + kernel.halo());
+                kernel.halo().max(islands)
+            }
         };
         backdrop.max(self.glints.map_or(0, |g| g.halo())) as u32
     }
@@ -491,6 +501,7 @@ impl<'a> Neighbourhood<'a> {
         kernel: &GroundKernel,
     ) {
         let key = self.ground_key(origin, size, backdrop.pedestal, kernel);
+        let islands = self.island_limits(kernel);
         out.par_chunks_mut(size[0] * 3)
             .zip(key.par_chunks(size[0]))
             .enumerate()
@@ -508,6 +519,18 @@ impl<'a> Neighbourhood<'a> {
                     }
                 }
             });
+        if let Some(limits) = islands {
+            self.clear_islands(out, origin, size, backdrop, kernel, &limits);
+        }
+    }
+
+    /// `STREHL_GROUND_ISLANDS=clear`'s limits for this raster, or `None`
+    /// (switched off, no display white, or a raster too small).
+    fn island_limits(&self, kernel: &GroundKernel) -> Option<ground_islands::Limits> {
+        if !ground_islands::enabled() {
+            return None;
+        }
+        ground_islands::Limits::new(kernel, self.image.baseline.map_or(0.0, |b| b.white))
     }
 
     fn backdrop_band(

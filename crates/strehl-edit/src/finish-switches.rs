@@ -14,6 +14,9 @@
 //!   clamping each channel ([`crate::avif`]).
 //! - [`LANCZOS_CLAMP`] `on`: the Lanczos 3 export resize is held inside the
 //!   range of the samples under its main lobe ([`crate::resample`]).
+//! - [`GROUND_ISLANDS`] `clear` (lane p2-hits, 2026-12-13; default off): a
+//!   small faint island alone on the keyed ground becomes ground
+//!   (`neighbourhood.rs`'s `ground-islands.rs`).
 //!
 //! Each is read once per process.
 use std::sync::OnceLock;
@@ -22,6 +25,7 @@ pub const GROUND_REGION: &str = "STREHL_GROUND_REGION";
 pub const DITHER: &str = "STREHL_DITHER";
 pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
 pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
+pub const GROUND_ISLANDS: &str = "STREHL_GROUND_ISLANDS";
 
 /// `name` is on when it holds `on` (or the word `on`) and off when it holds
 /// `off`; unset or empty is `default`. Any other value is reported once and
@@ -56,3 +60,4 @@ switch!(ground_region_robust, GROUND_REGION, "robust", true);
 switch!(dither_on, DITHER, "tpdf", false);
 switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
 switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
+switch!(ground_islands_clear, GROUND_ISLANDS, "clear", false);
