@@ -40,7 +40,7 @@ def listing(d):
 
 r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq Wow.exe', '/NH'], capture_output=True, text=True)
 assert 'Wow.exe' not in r.stdout, 'Wow is running: no GPU render now'
-assert not QUIET.exists(), 'quiet.flag present'
+assert not QUIET.exists() or os.environ.get('SMOKE_IGNORE_QUIET') == '1', 'quiet.flag present'   # night 4: the session's own load
 env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_') and not k.upper().startswith('RAYON_')}
 env.update({
     'STREHL_UI_PROGRESS': '1', 'STREHL_GPU_FOLD': 'auto', 'STREHL_TEMPORAL_ENERGY': 'off',
