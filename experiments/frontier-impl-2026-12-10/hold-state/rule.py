@@ -115,7 +115,10 @@ def scenario(bins, out, name, checked):
                 s = h.until('going on unheld', lambda s: s['completed'] >= 2, 180)
                 steps.append(('went on after holding again failed', round(time.time() - t, 1), read(st), notices(s)))
             else:
-                h.until('held again', lambda s: read(st + '.log').count('hold was=') >= 2 and read(st) == 'held', 180)
+                # Without a check nothing is silent: a living holder's hold is
+                # taken over (one `hold`); A dead, it goes on again through B.
+                again = 2 if (checked or name == 'silent-dead') else 1
+                h.until('held again', lambda s: read(st + '.log').count('hold was=') >= again and read(st) == 'held', 180)
                 steps.append(('held again', round(time.time() - t, 1), read(st)))
                 h.until('shooting', lambda s: s['completed'] >= 2, 180)
                 steps.append(('first planes', round(time.time() - t, 1), read(st)))

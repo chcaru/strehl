@@ -1038,3 +1038,49 @@ hold. Asking both questions at once removes one of the two reads.
 - **The rule at 8602a4573's code:** `rule.py --bin <this build> --out <scratch>`. Its 28 scenarios run with
   and without a check: 56 of 56 pass, exit 0.
 - No process of mine is left running. The scratch is deleted.
+
+## Thirteenth reading: a hold whose check did not answer is held again (2026-12-12)
+
+The architect answered yes to the twelfth reading's proposal. It is built as separate commits on top of
+ef3d8a050, whose history is unchanged.
+
+### Behaviour
+
+This applies when a standing hold's holder answers that it is alive, but its check gives no answer within the
+check's own limit.
+
+1. The Start says "Heating: its check did not answer; holding it again". This is the capture's message,
+   through `Holds::set_progress`, which the worker attaches. The sink holds the worker's state weakly: a
+   strong one made a cycle, and a dead host's worker never ended (MEASURED in two camera-safe tests; fixed in
+   86a085b68).
+2. The holder's desktop releases the old record. If it cannot, the hold is lost, and the new hold goes on over
+   it, with its notice.
+3. The hold goes on again with its full settle, by its own failure setting:
+   - **Applied:** held and confirmed in the ordinary way. The cap and the release at the end are those of a
+     hold applied at that Start.
+   - **Failed, "do not start":** the Start is refused with the ordinary failed-hold words.
+   - **Failed, "go on":** the capture goes on marked as a failed hold, with one plain notice: "Heating: its
+     check did not answer when this capture started, and holding it again failed, so the stack is not called
+     held by it. Check Heating by hand."
+
+A check that answers "held" changes nothing. A hold without a check is trusted from its holder's record, as
+before.
+
+### Evidence (MEASURED)
+
+- **The unit test** `a_hold_whose_check_did_not_answer_is_held_again` covers held again, fails with stop, and
+  fails and goes on.
+  - It was committed first as d7284c5b1. On ef3d8a050's code it does not build: it uses `set_progress`, which
+    the fix adds.
+  - It passes on 9ae0ebfdf.
+  - The slow-check test now expects a check that never answers to be held again rather than taken over.
+- **The rule's silent cases**, with a check, on the demo host. The check limit is 10 s and its check never
+  answers. Times are from the Start command.
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live: held again through A | 31.8 s | 42.4 s |
+  | silent-dead: A killed, held again through B | 22.0 s | 32.5 s |
+  | silent-fail: holding again failed | — | went on at 32.3 s, marked, the notice shown, the appliance `running` |
+
+  The time includes the camera's start and the 10 s check limit.
