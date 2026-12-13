@@ -17,6 +17,8 @@ pub mod finish_switches;
 mod gamut;
 #[path = "ground-key.rs"]
 mod ground_key;
+#[path = "ground-spots.rs"]
+mod ground_spots;
 mod icc;
 mod image;
 #[path = "learned-asset.rs"]
@@ -70,6 +72,10 @@ pub use gamut::{
 pub use ground_key::{
     GROUND_SOFT_STOPS, GroundKey, ROBUST_MIN_SHARE, measure_ground_key, measure_ground_key_with,
     robust_region,
+};
+pub use ground_spots::{
+    GROUND_SPOT_LIMIT_FRACTION, GroundSpot, MAX_GROUND_SPOTS, SpotFinding, find_ground_spot,
+    ground_spot_limit_px,
 };
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,

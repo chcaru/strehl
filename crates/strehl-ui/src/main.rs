@@ -240,6 +240,9 @@ pub struct LaunchOptions {
     /// `--depth-brush`: Develop opens with the depth brush out (offscreen
     /// checks of the rail it shares with the Stack station).
     pub(crate) depth_brush: bool,
+    /// `--clear-to-ground`: Develop opens with the Heal tool in its "Clear to
+    /// ground" mode, its cleared dust dots ruled (offscreen checks).
+    pub(crate) clear_to_ground: bool,
     /// `--develop-split F`: Develop opens in the before/after split view with
     /// the line at F (0 to 1) of the visible photograph (offscreen checks;
     /// the screenshot path cannot drag).
@@ -571,6 +574,10 @@ fn main() -> eframe::Result {
         }
         if arg == "--depth-brush" {
             launch.depth_brush = true;
+            continue;
+        }
+        if arg == "--clear-to-ground" {
+            launch.clear_to_ground = true;
             continue;
         }
         if arg == "--develop-split" {

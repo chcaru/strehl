@@ -308,6 +308,7 @@ impl StrehlApp {
         // station the owner last used.
         let launch_route = launch.route;
         let launch_depth_brush = launch.depth_brush;
+        let launch_clear_to_ground = launch.clear_to_ground;
         let launch_develop_split = launch.develop_split;
         let launch_subject = launch.route_subject.clone();
         let launch_overlay = launch.overlay.clone();
@@ -582,6 +583,10 @@ impl StrehlApp {
         }
         if launch_depth_brush {
             app.editor.develop.tool = crate::develop_station::DevelopTool::DepthBrush;
+        }
+        if launch_clear_to_ground {
+            app.editor.develop.tool = crate::develop_station::DevelopTool::Heal;
+            app.editor.develop.heal_mode = crate::develop_station::HealMode::Ground;
         }
         if let Some(split) = launch_develop_split {
             app.editor.develop.compare = crate::develop_station::Compare::Split;

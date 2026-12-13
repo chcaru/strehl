@@ -350,6 +350,7 @@ impl StrehlApp {
             display: self.develop_display_lines(),
             ground_status: self.editor.ground_status(),
             ground_robust: self.controls.settings.ground_robust,
+            spot_status: self.editor.spot_status.clone(),
         };
         let canvas = &self.editor.develop;
         let panel = &mut self.edit_pane.develop.panel;

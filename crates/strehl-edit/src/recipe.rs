@@ -152,6 +152,10 @@ pub struct DevelopmentRecipe {
     /// reordering layers never invalidates a rebuilt master.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layers_order: Vec<String>,
+    /// Dust dots cleared to the ground key's black by hand (lane spot-tool).
+    /// They act only with the measured ground key on. Omitted when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ground_spots: Vec<crate::GroundSpot>,
 }
 
 impl Default for DevelopmentRecipe {
@@ -169,6 +173,7 @@ impl Default for DevelopmentRecipe {
             glints: None,
             ground_key_seeded: false,
             layers_order: Vec::new(),
+            ground_spots: Vec::new(),
         }
     }
 }
@@ -499,6 +504,14 @@ impl DevelopmentRecipe {
         if let Some(glints) = self.glints {
             bounded(glints, *GLINTS_RANGE.start(), *GLINTS_RANGE.end(), "glints")?;
         }
+        ensure!(
+            self.ground_spots.len() <= crate::MAX_GROUND_SPOTS,
+            "at most {} ground spots are supported",
+            crate::MAX_GROUND_SPOTS
+        );
+        for spot in &self.ground_spots {
+            spot.validate()?;
+        }
         Ok(())
     }
 
@@ -661,6 +674,7 @@ impl DevelopmentRecipe {
             || self.glints.is_some()
             || self.ground_key_seeded
             || !self.layers_order.is_empty()
+            || !self.ground_spots.is_empty()
             || self
                 .regions
                 .iter()
@@ -682,6 +696,7 @@ impl DevelopmentRecipe {
         recipe.heals.clear();
         recipe.backdrop = None;
         recipe.glints = None;
+        recipe.ground_spots.clear();
         recipe
     }
 

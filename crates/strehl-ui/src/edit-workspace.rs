@@ -147,6 +147,8 @@ pub(crate) struct EditorState {
     ground: Option<(PathBuf, Task<strehl_edit::GroundKey>)>,
     /// Why the last measurement found no ground key.
     ground_refused: Option<String>,
+    /// What the last click of the ground-spot tool did (lane spot-tool).
+    pub(crate) spot_status: Option<String>,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -517,6 +519,49 @@ impl EditorState {
             }
             Err(why) => self.ground_refused = Some(why),
         }
+    }
+
+    /// The ground-spot tool's click (lane spot-tool): restore the cleared dot
+    /// under `at`, or clear the dust dot there to the ground key's black. A
+    /// change is one undo step. Returns what happened, in the tool's words.
+    /// The search reads a window of about 130 px of the master around the
+    /// click (on the A7CR's master), so it runs here, on the UI thread.
+    pub(crate) fn clear_ground_at(
+        &mut self,
+        at: [f32; 2],
+        reach_px: u32,
+    ) -> anyhow::Result<String> {
+        let Some(loaded) = &self.loaded else {
+            anyhow::bail!("Open a completed photograph first");
+        };
+        if let Some(index) = self.recipe.ground_spot_at(at, f64::from(reach_px)) {
+            let mut next = self.recipe.clone();
+            next.ground_spots.remove(index);
+            self.replace(next)?;
+            return Ok("restored".into());
+        }
+        let image = Arc::clone(&loaded.image);
+        Ok(
+            match strehl_edit::find_ground_spot(&image, &self.recipe, at, reach_px) {
+                strehl_edit::SpotFinding::Found(spot) => {
+                    anyhow::ensure!(
+                        self.recipe.ground_spots.len() < strehl_edit::MAX_GROUND_SPOTS,
+                        "at most {} dots can be cleared",
+                        strehl_edit::MAX_GROUND_SPOTS
+                    );
+                    let area = spot.area();
+                    let mut next = self.recipe.clone();
+                    next.ground_spots.push(spot);
+                    self.replace(next)?;
+                    format!("cleared {area} px")
+                }
+                strehl_edit::SpotFinding::Ground => "nothing lit here".into(),
+                strehl_edit::SpotFinding::Subject { limit_px } => {
+                    format!("part of the subject (over {limit_px} px): left as it is")
+                }
+                strehl_edit::SpotFinding::NoKey => "needs the measured ground key".into(),
+            },
+        )
     }
 
     /// The ground measurement's state, in the control strip's words.
@@ -1289,6 +1334,19 @@ impl EditorState {
                 let mut next = self.recipe.clone();
                 next.heals.push(*heal);
                 self.replace(next)?;
+            }
+            I::SetHealMode(mode) => {
+                self.develop.heal_mode = *mode;
+                self.spot_status = None;
+            }
+            I::ClearGround { at, reach_px } => {
+                self.spot_status = Some(self.clear_ground_at(*at, *reach_px)?);
+            }
+            I::RestoreAllGround => {
+                let mut next = self.recipe.clone();
+                next.ground_spots.clear();
+                self.replace(next)?;
+                self.spot_status = Some("all restored".into());
             }
             I::PaintStroke {
                 points,
