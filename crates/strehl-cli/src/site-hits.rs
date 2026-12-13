@@ -104,10 +104,11 @@ pub fn install(noise: &NoiseModel) -> Result<()> {
     s.untested.clear();
     eprintln!(
         "site hits       : reject -- k {} sigma of the injected model over the largest same-colour \
-         neighbour (floor {:.1} DN), the group's other members quiet within +-{} sites at under {} of \
-         the excess ({ENV})",
+         neighbour and over {} electrons (scan floor {:.1} DN), the group's other members quiet \
+         within +-{} sites at under {} of the excess ({ENV})",
         Params::default().k,
-        strehl_core::site_hits::floor_dn(noise, Params::default().k),
+        Params::default().floor_e,
+        strehl_core::site_hits::floor_dn(noise, &Params::default()),
         Params::default().radius,
         Params::default().witness
     );

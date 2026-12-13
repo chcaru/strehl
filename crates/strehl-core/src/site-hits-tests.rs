@@ -295,7 +295,8 @@ fn a_group_of_one_tests_nothing() {
 /// lower), at ISO 100 and 1600.
 #[test]
 fn the_level_table_never_rejects_what_the_test_would_take() {
-    let k = Params::default().k;
+    let params = Params::default();
+    let k = params.k;
     for iso in [100.0, 1600.0] {
         let plain = crate::profile::noise_model_for(
             "ILCE-7CR",
@@ -317,18 +318,73 @@ fn the_level_table_never_rejects_what_the_test_would_take() {
             .expect("a filled blue site");
         let filled = plain.clone().with_filled_sites(sites);
         for noise in [&plain, &filled] {
-            let table = thresholds(noise, k, BLACK);
+            let table = thresholds(noise, &params, BLACK);
             for v in (0..=u16::MAX).step_by(7) {
                 let s = (f32::from(v) - BLACK).max(0.0);
                 let t = f32::from(table[usize::from(v)]);
                 for p in CfaPlane::ALL {
-                    assert!(t <= k * noise.sigma_at(p, 2, 2, s), "{v} {p:?}");
+                    let floor = params.floor_e * noise.plane(p).gain_dn_per_e;
+                    assert!(
+                        t <= (k * noise.sigma_at(p, 2, 2, s)).max(floor),
+                        "{v} {p:?}"
+                    );
                 }
+                let floor = params.floor_e * noise.plane(CfaPlane::B).gain_dn_per_e;
                 assert!(
-                    t <= k * noise.sigma_at(CfaPlane::B, fx, fy, s),
+                    t <= (k * noise.sigma_at(CfaPlane::B, fx, fy, s)).max(floor),
                     "{v} filled"
                 );
             }
         }
     }
+}
+
+/// The floor: a single-frame excursion of 100 DN at ISO 100 (the swinging
+/// sites' tail reaches about that, veil.md 2.4) is left, 140 DN is taken; at
+/// ISO 1 600 the floor is the same charge, so 16 times the DN.
+#[test]
+fn the_floor_leaves_the_noise_tail_and_scales_with_the_gain() {
+    let mut g = group(|_, _| 10.0, 31);
+    let before = g.clone();
+    let v = at(&g[3], 20, 21) + 100;
+    put(&mut g[3], 20, 21, v);
+    let out = run(&mut g, true);
+    assert_eq!(out.tally.total(), 0, "{:?}", out.tally);
+    put(&mut g[3], 20, 21, at(&before[3], 20, 21) + 140);
+    let out = run(&mut g, true);
+    assert_eq!(out.tally.total(), 1, "{:?}", out.tally);
+    let p = Params::default();
+    let at_iso = |iso: f32| {
+        let n = crate::profile::noise_model_for(
+            "ILCE-7CR",
+            Some(iso),
+            Levels {
+                black: BLACK,
+                white: 16383.0,
+            },
+        );
+        floor_e_dn(&n, &p)
+    };
+    let (lo, hi) = (at_iso(100.0), at_iso(1600.0));
+    assert!((120.0..140.0).contains(&lo), "{lo}");
+    assert!((hi / lo - 16.0).abs() < 0.2, "{lo} {hi}");
+}
+
+/// A particle's track (as traced on s650: 1 108 DN with 204 and about 100 DN
+/// beside it in one frame): the part under the floor is taken by the second
+/// look, because it sits beside a confirmed hit.
+#[test]
+fn a_track_under_the_floor_beside_a_hit_is_taken() {
+    let mut g = group(|_, _| 10.0, 37);
+    for (x, y, e) in [(30, 30, 1100), (31, 30, 200), (32, 31, 90)] {
+        let v = at(&g[0], x, y) + e;
+        put(&mut g[0], x, y, v);
+    }
+    let out = run(&mut g, true);
+    assert_eq!(out.tally.total(), 3, "{:?}", out.hits);
+    assert!(
+        out.hits
+            .iter()
+            .any(|h| (h.x, h.y, h.second) == (32, 31, true))
+    );
 }

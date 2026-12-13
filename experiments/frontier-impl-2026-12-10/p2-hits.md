@@ -5,20 +5,28 @@ Specification: `docs/proposals/2026-12-image-quality-frontier/before-the-fold.md
 their outputs are in `p2-hits/`; crops in `p2-hits/crops/`, text results in `p2-hits/results/`. Part 2 (the
 noisy-site map) is not built: the plan's section 12 leaves it until F2 or the owner's lifts show the trails.
 
+Two rounds. Round 1 (commit 3428becd9) built the test as specified, with `k` = 8 sigma and nothing else; it
+also repaired 300 to 3 100 noise outliers a frame. Round 2 (the root's decision of 2026-12-13): a floor of
+320 electrons (129 DN at ISO 100) so that only hits that show are repaired, and a second look over each
+repair's 5 x 5 square without the floor. Every figure below is round 2's unless it says round 1. The
+section "P3 step 0" at the end is a separate task (renders only, no code).
+
 ## What the owner sees
 
 - On the black ground the lone coloured pixels that came from a hit are gone: 3 of 11 ground specks on the
   granulate scarab, 2 of 6 on s650, 2 of 6 on s2293, among them every speck traced to a hit (MEASURED).
 - The ground specks that stay are real: 4 of the 7 left on the scarab were traced, and each is a small
   point of light seen in all four shots of 3 to 5 neighbouring planes (dust on the backdrop). P2 must not
-  and does not remove them.
-- No glint loses light that can be seen: the 200 brightest glints of each picture move by at most 1.9e-4
-  of their value, up or down (MEASURED); the crop of a glint field is the same to the eye.
-- The ground is as black as before: the share keyed to exactly black moves by under 0.05 % of the picture,
-  and the pixels that leave it hold 16-bit codes of 32 or less (8-bit code 0).
+  and does not remove them (section "Dust left on the ground").
+- No glint changes in a way that can be seen: of the 200 brightest glints of each picture the largest change
+  is 1.9e-4 of the peak (65 DN of the base exposure on a red peak of about 413 000), the others under 2.1e-5
+  (MEASURED). The crop of a glint field is the same to the eye.
+- The ground is as black as before, and its noise is unchanged: on a flat patch of ground the sd and the
+  robust sd move by 0.01 % or less on the scarab and s2293 and by at most 1.3 % on s650.
 
 Crops (A/B, left off, right on, from the desktop's default export `key-on.tiff`, codes unchanged,
-nearest-neighbour enlargement; origins are export pixels):
+nearest-neighbour enlargement; origins are export pixels). Made in round 1; round 2 repairs the same hits
+(each crop's hit is in round 2's log), so the crops stand:
 
 | File | What | Origin, size, enlargement |
 | --- | --- | --- |
@@ -29,8 +37,8 @@ nearest-neighbour enlargement; origins are export pixels):
 | `crops/scarab-dust-kept-3111-4000.png` | scarab, a real point (all members, planes 96 to 99), kept | (3081, 3970), 60 px, x6 |
 | `crops/scarab-glints-5476-4409.png` | scarab, a field of glints, unchanged | (5276, 4209), 400 px, x1 |
 
-The scarab crops' "on" side is the arm `v3-on-scarab`, whose master is byte-equal to the final build's
-(`v4-on-scarab`, both `88533f70...`).
+The scarab crops' "on" side is round 1's arm `v3-on-scarab`. The s650 crop shows the speck's green core
+gone and a faint grey point left there (39 codes, all three channels; see "Dust left on the ground").
 
 ## What was built
 
@@ -44,22 +52,34 @@ repairs one group's hits in place. A photosite of member `m` is a hit when:
 
 1. it exceeds the largest of its eight same-colour neighbours by more than `k` = 8 sigma of the injected
    model at that neighbour's level (`NoiseModel::sigma_at`, so a P6 filled site is judged on its own
-   noise when the model carries the map);
+   noise when the model carries the map), **and by more than `floor_e` = 320 electrons** (that plane's
+   gain times 320: 129 DN at ISO 100, 16 times that at ISO 1 600);
 2. the group's other three members are quiet at the same scene point: over every same-colour photosite of a
    5 x 5 window centred where that member sees the point, the largest sample stands less than 0.25 of the
    excess above the hit's background (the median of its eight neighbours); gains divided out;
 3. no sample of any colour is clipped in its own 5 x 5 neighbourhood or in a witness window. The hit itself
    may be clipped.
 
-Repair: the median of the eight same-colour neighbours (mean of the middle two, rounded up). Then a second
-look: the eight same-colour neighbours of each repair are tested again on the repaired data (a P6 filled
-site carries a share of the blue site beside it, and the hit hid it). Sites within two photosites of the
-active area's edge are not tested; a candidate whose witness window leaves a member's active area is left.
+**Why electrons, not DN.** A hit and the noise tail it must be told from are both charge: a particle leaves
+electrons, and the swinging sites swing in electrons at the source follower. In DN both scale with the ISO
+gain, so a floor in DN would take noise at high ISO and miss hits at low; in electrons it holds at every ISO.
+Exposure does not change either one (a hit is in one frame of any length; the tail is read noise). The
+level-dependent part is already `k` sigma. 320 electrons is the root's 128 DN at ISO 100 (0.404 DN per
+electron). Repaired hits run from 129 DN up to 3 300 DN; the traced ones that made specks are 1 062 to 3 285
+DN; the tail measured by the round reaches about 100 DN (veil.md 2.4).
 
-Public items: `Params { k, witness, radius }` (default 8, 0.25, 2), `Layout { stride, buffer_height, active,
-black, white }`, `Hit`, `Tally` (tested, candidates, witnessed, unwitnessable, near_clipping, hits per
-member, `by_excess` in five bins: under 32, 128, 512, 2048 DN and more, second), `Outcome`, `EXCESS_BINS`,
-`CLIP_FRACTION` (0.95), `floor_dn`.
+**Repair.** The median of the eight same-colour neighbours (mean of the middle two, rounded up). Then a
+**second look**: every photosite of each repair's 5 x 5 square (all colours) is tested again on the
+repaired data by tests 1 to 3 **without the floor**: a confirmed hit makes its neighbours suspect. A
+particle leaves a smaller charge beside the photosite it hit (MEASURED on s650: `frame-000157` holds +717,
++204 and +120 DN at (613, 164), (616, 162), (614, 162)), and the camera's filled blue rows carry a share of a
+neighbour (P6). Sites within two photosites of the active area's edge are not tested; a candidate whose
+witness window leaves a member's active area is left.
+
+Public items: `Params { k, witness, radius, floor_e }` (default 8, 0.25, 2, 320), `Layout { stride,
+buffer_height, active, black, white }`, `Hit`, `Tally` (tested, candidates, witnessed, unwitnessable,
+near_clipping, hits per member, `by_excess` in five bins: under 32, 128, 512, 2048 DN and more, second),
+`Outcome`, `EXCESS_BINS`, `CLIP_FRACTION` (0.95), `floor_dn`, `floor_e_dn`.
 
 **The witness: the group's members, not the adjacent planes.** The specification left this open (its
 item 6). The other three members see the same scene at the same focus about a second apart, each through a
@@ -89,16 +109,16 @@ the base is clipped; not examined).
 `filled_sites::attach`).
 
 **Report.** Per plane with a repair, once: `site hits : plane N: R repaired (members [...]; by excess ...);
-largest <file> (x, y) value -> repaired (+excess DN)`. A closing line: planes tested, frames, repairs and
-repairs a frame by excess, candidates, seen by a witness, witness off the sensor, beside a clipped sample,
-untested planes and why, the largest hit. A fold-trace step `of which site hits (P2)`
-(`fold_trace::Step::SiteHits`, only when the switch is on).
+largest <file> (x, y) value -> repaired (+excess DN[, second look])`. A closing line: planes tested, frames,
+repairs and repairs a frame by excess, second-look repairs, candidates, seen by a witness, witness off the
+sensor, beside a clipped sample, untested planes and why, the largest hit. A fold-trace step `of which site
+hits (P2)` (`fold_trace::Step::SiteHits`, only when the switch is on).
 
 **Cost of the scan.** A block of 64 sites is skipped on a branch-free max of `v - max(left, right)` against
-the model's floor (10.7 DN); a site then passes only if it stands above its sides by `k` sigma at the
-sides' level (a 65 536-entry table, a safe lower bound: `the_level_table_never_rejects_what_the_test_would_
-take`); only then the full test. Nothing is listed, sorted or uploaded per site; the per-site work is on the
-decoder threads.
+the floor (129.2 DN at ISO 100, the larger of `k` sigma at black and the floor); a site then passes only if it
+stands above its sides by the larger of `k` sigma at the sides' level and the floor (a 65 536-entry table, a
+safe lower bound: `the_level_table_never_rejects_what_the_test_would_take`); only then the full test.
+Nothing is listed, sorted or uploaded per site; the per-site work is on the decoder threads.
 
 ## Step 1: the specks before, and where they come from
 
@@ -116,8 +136,8 @@ beetle), finds 25 of 30 planted specks on a dark tile and 8 on a lit one, and co
 glints there. On the subject only the change between arms means anything.
 
 Renders: `p2-hits/render.py` (the desktop's settings as lane p6's, a fresh scratch cache per arm, deleted
-after; capture folders listed before), under the GPU lock. Base binary sha256 `0c9aa816...` (this branch's
-base). Counts on the base (MEASURED, `results/specks-base-counts.txt`):
+after; capture folders listed before and after, unchanged), under the GPU lock. Base binary sha256
+`0c9aa816...` (this branch's base). Counts on the base (MEASURED, `results/specks-base-counts.txt`):
 
 | Stack | Ground | Dark | Lit |
 | --- | --- | --- | --- |
@@ -142,13 +162,13 @@ in-focus map, rawpy on restored copies; `results/trace-*.txt`):
 | scarab (1273, 3896) | members of planes 162 to 166, 640 to 817 DN | real point |
 | scarab (3425, 2246) | members of planes 102 to 104, 2 183 to 2 602 DN | real point |
 
-All four hits are single green photosites in one frame. Where they sit: all traced ones on the ground; on
-the subject none was traced (the counter cannot separate them there).
+All four hits are single green photosites in one frame (the s650 one with smaller charge beside it). Where
+they sit: all traced ones on the ground; on the subject none was traced (the counter cannot separate them).
 
 ## Step 3: the controls
 
-Unit tests, `cargo test --locked -p strehl-core --lib site_hits`: exit 0, 11 passed ("Compiling strehl-core"
-seen; log `core-test-hits5`, rerun after the last edit below).
+Unit tests, `cargo test --locked -p strehl-core --lib site_hits`: exit 0, 13 passed ("Compiling strehl-core"
+seen; final tree).
 
 | Control | Test | Result |
 | --- | --- | --- |
@@ -157,18 +177,21 @@ seen; log `core-test-hits5`, rerun after the last edit below).
 | ... and the test can fail | `without_its_witness_the_test_would_take_a_point_of_light` (witness fraction 10): the same light is taken | PASS (the failing input) |
 | A hot site in every frame is left for the map | `a_site_hot_in_every_frame_is_left_for_the_noisy_site_map` (+500 DN at one sensor site in all four) | PASS |
 | A flat field keeps every sample | `a_flat_field_keeps_every_sample` (0, 10, 200, 3 000 DN with the model's Gaussian noise) | PASS |
+| The floor leaves the noise tail | `the_floor_leaves_the_noise_tail_and_scales_with_the_gain`: a lone +100 DN is left, +140 DN taken; the floor is 120 to 140 DN at ISO 100 and 16 times that at ISO 1 600 | PASS |
+| A particle's track under the floor | `a_track_under_the_floor_beside_a_hit_is_taken` (+1 100, +200, +90 DN side by side: all three) | PASS |
 | Clipping | `a_clipped_neighbourhood_is_left_and_a_clipped_hit_is_not` | PASS |
 | Second look | `the_second_look_finds_what_the_hit_hid` | PASS |
 | Edges, a group of one, serial = parallel | three tests | PASS |
-| The scan's table is safe | `the_level_table_never_rejects_what_the_test_would_take` (ISO 100 and 1 600, P6 map on and off) | PASS |
+| The scan's table is safe | `the_level_table_never_rejects_what_the_test_would_take` (ISO 100 and 1 600, P6 map on and off, with the floor) | PASS |
 
-`cargo test --locked -p strehl-cli --lib site_hits`: exit 0, 2 passed (switch parsing, report bins).
+`cargo test --locked -p strehl-cli --lib -- site_hits pixel_shift_cmd fold_trace measured_assembly`: exit 0,
+69 passed, 7 ignored.
 
 On real frames (MEASURED, render logs): the specification's control "the traced hit must be found": the
-log of `v4-on-scarab` reads `frame-000706.ARW.straw (3756, 4693) 3797 -> 525 (+3269 DN)` (3 797 raw =
-3 285 over black 512), and the other three traced hits are repaired at their photosites. Hits of 512 DN or
-more per frame: 0.040 (scarab, 29 in 728), 0.013 (s650), 0.019 (s2293), 0.058 (product stack, 12 in 208):
-the specification's expected 0.05 (`results/large-hits.txt`).
+log of `v7-on-scarab` names `frame-000706.ARW.straw (3756, 4693)` (+3 269 DN), its largest repair; the other
+three traced hits are repaired at their photosites. Hits of 512 DN or more per frame: 0.040 (scarab, 29 in
+728), 0.013 (s650), 0.019 (s2293), 0.058 (product stack, round 1, 12 in 208): the specification's expected
+0.05 (`results/large-hits.txt`).
 
 **A failing input found on real data.** The first build (no clipping guard) repaired a blue site at
 9 627 DN in `frame-000708` (6905, 2401) and one at 3 305 DN in `frame-000947`: both sit in a blown glint where
@@ -176,75 +199,127 @@ the green is clipped and the blue swings by thousands of DN between shots (`resu
 `look-947.txt`). A same-colour window cannot judge that. Guard 3 above was added; those sites are now left
 (1.6 million candidates on the scarab are "beside a clipped sample").
 
-**Flat ROI** (the 512 px tile at (256, 256), all keyed ground, master): the robust sigma per channel moves by
-at most 3.4 % (s650 red), the mean by at most 1.7 %; the plain sd falls 1 to 8 %, because the tail of
-swinging sites (below) is cut. MEASURED.
+## Step 4: counts after, glints, ground, noise (round 2, the final build)
 
-## Step 4: counts after, glints, ground
+Final arms: `v7-on-*`, binary `eb76cc95...` (see "Builds"); `results/diffspecks-v7-*.txt`,
+`glints-v7-*.txt`, `flatroi-v7.txt`.
 
-Final arms (binary sha256 `2f21b136...` for s650, `v4` for scarab and s2293; see "Builds"):
+| Stack | Ground specks | Gone | New | Dark | Repairs a frame (round 1, k only) | Of them 512 DN or more | Second look |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| scarab | 11 -> 7 | 3 (2 traced hits) | 0 | 4 865 -> 4 866 (2 gone, 2 new at +8.0) | 0.32 (286) | 29 | 62 |
+| s650 | 6 -> 4 | 2 (1 traced hit, both halves) | 0 | 2 137 -> 2 137 | 0.40 (3 112) | 7 | 12 |
+| s2293 | 6 -> 4 | 2 (1 traced hit) | 0 | 2 043 -> 2 043 | 0.33 (3 072) | 10 | 4 |
 
-| Stack | Ground specks | Gone | New | Dark | Repaired a frame (of them 512 DN or more) |
-| --- | --- | --- | --- | --- | --- |
-| scarab | 11 -> 7 | 3 (2 traced hits) | 0 | 4 865 -> 4 865 (2 gone, 1 new at +8.0) | 286 (0.040) |
-| s650 | 6 -> 4 | 2 (1 traced hit, both halves) | 0 | 2 137 -> 2 135 | 3 112 (0.013) |
-| s2293 | 6 -> 4 | 2 (1 traced hit) | 0 | 2 043 -> 2 042 | 3 072 (0.019) |
+The same specks go as in round 1: the floor costs no speck. Repairs fall from hundreds or thousands a
+frame to one every three frames.
 
-**The 200 brightest glints** (`glints.py`, master peak per channel and of luma over a 5 x 5 window): no glint
-falls by more than 1.9e-4 of its luma (scarab; 3.3e-5 s2293, 1.1e-5 s650), and as many rise by up to 6.9e-5.
-"None may fall" therefore **fails as written** and passes at a tolerance of 2e-4. Why everything moves
-(ARGUED, from the logs): the fold measures noise from the data per band (`ensemble band 0 : 64.7 % -> 64.8 %
-of coefficients averaged ... measured noise`), and the glint layer chooses its cores from the planes (76 971
--> 76 969 core samples); removing a few hundred tail samples a frame moves those global figures a little, so
-almost every pixel changes by about 1e-5 of its value (median 6e-6 on the scarab). The worst glint (5771,
-2808) has no repair within 30 px.
+**The 200 brightest glints** (`glints.py`, master peak per channel and of luma over a 5 x 5 window; 1.0 in the
+master is the sensor's reference white, so a master value times 15 871 is DN of the base exposure):
 
-**Ground.** Master mean on the keyed ground: scarab unchanged to six figures; s650 and s2293 within 1 % per
-channel (5e-5 to 1e-4 of white). Keyed to exactly black: scarab 0.67736 -> 0.67691, s650 0.73789 -> 0.73795,
-s2293 0.73884 -> 0.73887. The key's threshold is measured on the master and moves with it (scarab
-0.000433 -> 0.000428); pixels that leave the black hold 16-bit codes up to 32, which is 8-bit 0.
+| Stack | Largest fall | Largest rise | Glints that move |
+| --- | --- | --- | --- |
+| scarab | 1.9e-4 of the peak, 0.0041 master = 65 DN | 2.1e-5, 7 DN | 177 fall, 154 rise (by any amount) |
+| s650 | 3.2e-6, 0.35 DN | 2.1e-5, 2.4 DN | 53 fall, 141 rise |
+| s2293 | 8.7e-6, 3.9 DN | 7.9e-6, 2.2 DN | 192 fall, 163 rise |
+
+"None may fall" **still fails as written** on all three, by at most 1.9e-4 of the peak. With the floor the
+change moved from noise outliers to the fold: on the scarab the worst glint (5771, 2808) is 308 px from the
+nearest repair in the master (all 161 listed repairs mapped through the render's map), so no repair touches
+it. ARGUED from the logs: the fold measures noise per band from all the data (`ensemble band ... measured
+noise`), and the glint layer chooses its cores from the planes; any change to any frame moves those global
+figures a little, and every pixel with them (median change 9e-7 of the value on the scarab, 2e-6 on s650,
+3e-7 on s2293; round 1 6e-6). This is the fold's sensitivity, not a loss of light: falls and rises are of the
+same order. A test of "none may fall" needs a tolerance of about 2e-4, or the fold's global measurements held.
+
+**Flat ROI** (the 512 px tile at (256, 256), all keyed ground, master; `results/flatroi-v7.txt`):
+
+| Stack | Mean | Plain sd | Robust sd | Round 1 (k only), plain sd / robust sd |
+| --- | --- | --- | --- | --- |
+| scarab | 0.00 % | 0.00 % | +0.01 % | -1.9 % / -0.3 % |
+| s650 | -1.1, -2.8, -0.1 % (R, G, B) | -0.2 % | -1.3 % | -9.5 % / -3.4 % |
+| s2293 | 0.00 % | 0.00 % | 0.00 % | -3.9 % / -1.1 % |
+
+PASS: the noise statistics hold. On s650 the ground sits at 1e-5 to 2e-4 of white, so the 2.8 % of its green
+mean is 6e-7 of white, 0.009 DN; it is the fold's global coupling above, not a repair in the patch.
+
+**Ground.** Keyed to exactly black: scarab 0.67736 -> 0.67694, s650 and s2293 unchanged to five figures. The
+key's threshold is measured on the master and moves with it; pixels that leave the black hold 16-bit codes
+of 3 or less (8-bit 0), except one pixel on s650 at (556, 125), 4.6 codes, beside the faint grey point left
+where the s650 hit was (next section).
 
 **chroma_real's adjacent-plane correlations.** Not run (the census's three patches need its scratch maps).
 Its plane-against-plane correlations read the RAWs and cannot change; only its plane-against-master figures
-could, by the 1e-5 changes above. DERIVED, not MEASURED.
+could, by the changes above. DERIVED, not MEASURED.
+
+## Dust left on the ground (the root's item 3; measured, nothing built)
+
+`p2-hits/islands.py` on the final exports: an island is an 8-connected set of pixels that shows on an 8-bit
+display (some channel at code 1 or more); the largest is the subject. Fainter 16-bit codes join the key's
+kept discs to the subject through the ground, so they are not counted. Islands with a brightest code of 8 or
+more, other than the subject (`results/islands-*.txt`):
+
+| Stack | Before | After | Left after the hits (brightest code, size, from the subject) |
+| --- | --- | --- | --- |
+| scarab | 15 | 4 | 57 G, 776 px; 49 G, 2 210 px; 12 B, 214 px; 11 G, 525 px; 15 to 37 px from the subject |
+| s650 | 10 | 8 | 40, 31, 29, 15, 14, 12, 11, 9 (G or R), 59 to 643 px; one at 2 788 px from the subject, one at the picture's edge, the rest 6 to 40 px |
+| s2293 | 10 | 6 | 45, 33, 29, 15, 11, 11 (G or R), 68 to 576 px; 5 to 45 px from the subject |
+
+Every island left is wholly surrounded by black except one on s650 that touches the edge. Each is a disc of
+about 20 to 30 px (the key's kept neighbourhood) around a core of a few pixels.
+
+The dust I traced (all on the scarab):
+
+| Dust (export px) | Evidence (`results/trace-*.txt`) | Brightest code | An island of its own? |
+| --- | --- | --- | --- |
+| (819, 3000) | in members of planes 170 to 174, 840 to 1 110 DN | 57 G, 776 px, 32 x 33 | yes, 25 px from the subject |
+| (3111, 4000) | in every member of planes 96 to 99, 600 to 915 DN | G +28 (not counted by the speck rule: not one primary) | no: joined to the subject's lit area |
+| (2858, 2966) | in every member of planes 90 to 94, 880 to 1 396 DN | R +9 | no: joined |
+| (1273, 3896) | in members of planes 162 to 166, 640 to 817 DN | B +17 | no: joined |
+| (3425, 2246) | in members of planes 102 to 104, 2 183 to 2 602 DN | B +13 | no: joined |
+
+So of the five traced dust points one is an island on the keyed ground and four sit in lit ground the key
+keeps beside the subject. The other islands in the table were not traced; their shape (a few-pixel core in
+a kept disc) is the dust's, and none is a hit (the switch did not remove them). The s650 point at (557, 122)
+is a faint grey point (39, 30, 31 codes in G, R, B) under where the hit was: the trace found no frame above
+19 DN there at the 99th percentile besides the hit, so it is faint real light, not the hit's remainder; round
+1 (no floor) leaves the same 39 codes.
 
 ## Step 2: off is byte-identical
 
 | Stack | Fold | Base build | This build, switch unset | |
 | --- | --- | --- | --- | --- |
-| scarab, 182 planes | GPU | `964ea7c6...` | `964ea7c6...` | VERIFIED (v1, v4) |
+| scarab, 182 planes | GPU | `964ea7c6...` | `964ea7c6...` | VERIFIED (v1, v4, v6, v7) |
 | product stack `stack-1796903300319-8919`, 52 planes | GPU | `dbbd6f27...` | `dbbd6f27...` | VERIFIED (v3, v4) |
-| dense-f8 chunk 4 `stack-1796900787786-8919`, 28 planes | CPU | `73f541a3...` | `73f541a3...` | VERIFIED (v4) |
-| the same | GPU | `73f541a3...` | | base GPU = base CPU |
+| dense-f8 chunk 4 `stack-1796900787786-8919`, 28 planes | CPU | `73f541a3...` | `73f541a3...` | VERIFIED (v4, v5, v6, v7) |
+| the same | GPU | `73f541a3...` | `73f541a3...` (v5) | base GPU = base CPU |
 
-On: GPU and CPU fold give the same master on the 28-plane stack (`d0819453...`, both). The full product
+On: GPU and CPU fold give the same master on the 28-plane stack (v7: `612fafa5...`, both). The full product
 stack's CPU fold was not run: it needs 45 GB free and the machine had 36 to 38 GB for an hour, so a smaller
 stack was used, as the brief allows. All hashes: `results/sha256-arms.txt`.
 
 ## Step 5: cost (not rule 51 timings)
 
 Fold trace (`STREHL_FOLD_TRACE=1`), main render, GPU fold, 16 decoder threads, other lanes building and
-rendering beside (host load not recorded, so these are hints only):
+rendering beside (host load not recorded, so these are hints only). Round 2, the same binary off and on, two
+minutes apart:
 
 | Stack | Fold, off -> on | Wall, off -> on | Fold waiting for decodes | Site hits on a decoder thread |
 | --- | --- | --- | --- | --- |
-| scarab | 37.3 -> 35.8 s | 76.0 -> 73.2 s | 24.3 -> 24.3 s | 322 ms a plane (58.7 s over 182) |
-| s650 | 33.6 -> 28.2 s | 76.1 -> 62.2 s | 21.5 -> 18.7 s | 371 ms a plane |
-| s2293 | 51.5 -> 39.5 s | 110.7 -> 77.5 s | 38.6 -> 28.5 s | 563 ms a plane |
+| scarab | 33.7 -> 35.1 s | 74.0 -> 76.7 s | 21.5 -> 22.5 s | 225 ms a plane (41.0 s over 182) |
+| s650 | (on only) 25.8 s | 56.5 s | 16.5 s | 168 ms a plane |
+| s2293 | (on only) 34.2 s | 70.1 s | 23.8 s | 218 ms a plane |
 
-The base renders ran under heavier load; no wall difference can be read here. The first build, without the
-level table, spent 743 ms a plane. The fold waits on the decoders in every arm, so the 0.3 to 0.6 s a plane
-of decoder-thread work could show in an idle timing: rule 51's timings are needed before any default. Off
-costs one parsed switch a frame.
+The floor makes the scan cheaper (round 1: 320 to 560 ms a plane; the first build 743 ms). The fold waits on
+the decoders, so this decoder-thread work can show in wall time: about +4 % of the scarab's fold here.
+Rule 51's timings are needed before any default. Off costs one parsed switch a frame.
 
 ## P6 off and on
 
-P6 off: filled blue sites are judged on plain noise, so the threshold there is too high by about 1/0.89 and
-the lighter-tailed filled sites are flagged less. P6 on (`STREHL_FILLED_SITES=noise`): `sigma_at` gives them
-their own sigma; the floor falls from 10.7 to 9.5 DN. Product stack (build v3): repairs 48 229 -> 48 441
-(+0.4 %), hits of 512 DN or more unchanged (8 and 8); the masters differ in 12.2 million pixels at the 1e-5
-level. Either way a large hit beside a filled row leaves a share in the filled site; the second look takes it
-(20 second-look repairs on the scarab).
+P6 off: filled blue sites are judged on plain noise, so their `k` sigma is too high by about 1/0.89. With the
+floor this rarely matters: the floor (129 DN) is above `k` sigma at the ground's level either way. P6 on
+(`STREHL_FILLED_SITES=noise`) gives them their own sigma (round 1, product stack: repairs +0.4 %, hits of
+512 DN or more unchanged, 8 and 8). A large hit beside a filled row leaves a share in the filled site; the
+second look takes it without the floor.
 
 ## Acceptance
 
@@ -252,40 +327,42 @@ level. Either way a large hit beside a filled row leaves a share in the filled s
 | --- | --- |
 | Brief 1: specks counted on three stacks with a counter that a planted speck makes fail and a planted glint does not | PASS on the ground; on the subject the counter's limits are stated |
 | Brief 1: where they sit; three traced to frame and photosite | PASS: four traced hits, five real points |
-| Brief 2 / spec 5: off byte-identical, GPU and CPU fold, at least one stack | PASS (three stacks GPU, one CPU) |
+| Brief 2 / spec 5: off byte-identical, GPU and CPU fold, at least one stack | PASS (two stacks GPU, one CPU, final build) |
+| On: GPU fold and CPU fold agree | PASS (28-plane stack) |
 | Spec control: the traced hit (plane 114 member 1, (3756, 4693), 3 285 DN) is found | PASS |
 | Spec control: a real glint in the adjacent planes is not flagged | PASS by unit test (light in every shot of the group; the witness here is the group) |
-| Brief 3: planted hit removed; light in every shot kept at full value; hot site left; flat ROI | PASS, PASS, PASS (unit); flat ROI on real ground: robust sigma within 3.4 %, plain sd 1 to 8 % lower (tail cut) |
-| Spec: count per frame reported | PASS (by excess; 0.013 to 0.058 a frame of 512 DN or more) |
-| Spec: the ground specks are gone | PASS for every speck traced to a hit; FAIL as written for the 26 census specks: most remaining ones are real points (dust), traced |
-| Brief 4: the 200 brightest glints, none may fall | FAIL as written: falls up to 1.9e-4 of luma, rises up to 6.9e-5, from the fold's global noise measurement; PASS at a 2e-4 tolerance |
-| Brief 4: ground level | PASS: black share within 0.05 %, leavers at 8-bit 0 |
+| Brief 3: planted hit removed; light in every shot kept at full value; hot site left | PASS, PASS, PASS (unit) |
+| Brief 3: a flat ROI keeps its noise statistics | PASS with the floor (0.01 % on two stacks, 1.3 % at most on s650); round 1 FAIL (plain sd 1 to 9.5 % lower) |
+| Spec: count per frame reported | PASS (0.32 to 0.40 repairs a frame; 0.013 to 0.040 of 512 DN or more) |
+| Spec: the ground specks are gone | Hits removed against real dust left: every ground speck traced to a hit is gone (4 of 4); every remaining ground speck traced is dust (4 of the 7 left on the scarab, and a fifth dust point the counter does not count; each in all four shots of 3 to 5 planes; table above). Ground specks: scarab 11 -> 7, s650 6 -> 4, s2293 6 -> 4. The census's 26 / 9 / 12 counted the dust too. Untraced: 3 left on the scarab, 4 on s650, 4 on s2293 |
+| Brief 4: the 200 brightest glints, none may fall | FAIL as written: the largest fall 1.9e-4 of the peak (65 DN of the base exposure), from the fold's global measurements, not from a repair (nearest repair 308 px away); PASS at a 2e-4 tolerance |
+| Brief 4: ground level | PASS: black share unchanged to five figures on two stacks, -0.04 % on the scarab, leavers at 8-bit 0 but one pixel |
 | Spec: chroma_real correlations unchanged | NOT RUN (DERIVED unchanged for plane-plane) |
-| Falsifier: real one-plane sparkle removed | not observed; glint counts move by -4 to 0 on lit texture against 26 000 to 28 000 counted (scene grain), and the brightest glints hold |
+| Falsifier: real one-plane sparkle removed | not observed; lit-texture counts move by -6 to 0 against 27 000 to 28 000 counted (scene grain), and the brightest glints hold |
 | Brief 5: fold trace and rough wall, host load beside | given; host load not recorded (other lanes active) |
 | Shipping: rule 51 timings | NOT RUN (needs the root's word and an idle machine) |
 
 ## Not done, and why
 
-- Part 2, the noisy-site map: not in scope (plan section 12).
+- Part 2, the noisy-site map: not in scope (plan section 12). The floor leaves its population alone.
 - The adjacent-plane witness of the specification: replaced by the group's members (above). One-shot captures
   and planes folded as one shot are therefore untested.
 - Highlight companions are not tested.
 - Rule 51 timings; chroma_real.
+- An automatic clean-up of dust islands: measured only, for the owner's decision.
 
 ## Risks and open questions for the architect
 
-- **k = 8 takes the swinging-site tail.** 99.6 % of repairs are under 32 DN: 286 a frame on the scarab, about
-  3 100 on s650 and s2293 (darker ground). This is part 2's population, as the specification's risk paragraph
-  foresaw. It costs nothing visible, but it is why every pixel moves by 1e-5 and why the plain sd of the
-  ground falls. Two ways on: keep `k` = 8 (the specification), or add an excess floor (for example 128 DN)
-  so that only hits are repaired, the tail is left to part 2, and far fewer pixels move. **Question: k = 8
-  or a floor? Default: k = 8 as specified, decided by the owner's crops.**
+- The floor is in electrons through the model's gain. A body whose profile gain is wrong gets a wrong floor
+  in proportion; the A7CR's is measured.
+- A hit under the floor that stands alone is left (by design); its speck would be under about 5 display
+  codes on the ground (DERIVED: the 1 108 DN s650 hit made 45 codes).
 - A real point of light that moves more than two photosites between the members of a group would be taken
   in the member where it stands alone. A passing group's members agree to a fraction of a photosite; N11's
   rebuilt groups were refused for disagreeing locally (3 of the product stack's 16), and are tested.
-- I would not make it a default yet: the rule 51 timings are owed, and the glint line fails as written at
-  the 1e-4 level. With them done and the k question settled I would.
+- **Default:** with the floor the picture changes only where hits were, plus the fold's 1e-6-level global
+  coupling. I would make it a default after the rule 51 timings and a decision on the glint line's
+  tolerance.
 
 ## Builds, tests and checks
 
@@ -297,24 +374,22 @@ strehl`, exit 0, "Compiling strehl-cli" seen each time:
 | --- | --- | --- | --- |
 | base | e460c0ab6 as checked out | `0c9aa816...` | base arms |
 | v1 | first build | `e825c0eb...` | `v1-*` arms, superseded |
-| v3 | clipping guard, level table | `2f21b136...` | s650 on, product P6 arm, `v3-*` |
-| v4 | N11 rebuilt groups tested | `c336bd99...` | scarab and s2293 on, product, small stack |
-| v5 | clippy-only edits (`div_ceil`, an iterator); the committed code | `150b2758...` | small stack, both folds, on and off |
+| v3 | clipping guard, level table | `2f21b136...` | round 1 s650 on, product P6 arm, `v3-*` |
+| v4 | N11 rebuilt groups tested | `c336bd99...` | round 1 scarab and s2293 on, product, small stack |
+| v5 | clippy-only edits; commit 3428becd9 | `150b2758...` | small stack, both folds, on and off |
+| v6 | the floor | `b2cb763f...` | `v6-*`, superseded (the s650 track's third site was left) |
+| v7 | the second look over the 5 x 5 square without the floor; this commit | `eb76cc95...` | round 2's arms |
 
-The s650 arm on v3 equals v4's behaviour there: s650 has no rebuilt group ("untested planes: none" in both).
-v5 gives the same masters as v4 on the 28-plane stack, GPU and CPU fold, on (`d0819453...`) and off
-(`73f541a3...`, the base's) (VERIFIED, `results/sha256-arms.txt`).
-
-- `cargo test --locked -p strehl-core --lib site_hits` (final tree): exit 0, 11 passed.
+- `cargo test --locked -p strehl-core --lib site_hits`: exit 0, 13 passed.
 - `cargo test --locked -p strehl-cli --lib -- site_hits pixel_shift_cmd fold_trace measured_assembly`: exit
   0, 69 passed, 7 ignored ("Compiling strehl-cli" seen).
-
 - `cargo clippy --locked -p strehl-core --all-targets --no-deps -- -D warnings`: exit 101, no finding in
-  `site-hits.rs` or its tests (after the edits); all findings in files this lane did not touch (pyramid.rs,
-  merge.rs, edgeaware.rs, restore.rs, softgate.rs, align.rs, defect_map.rs, experiment sources).
+  `site-hits.rs` or its tests; all findings in files this lane did not touch (pyramid.rs, merge.rs,
+  edgeaware.rs, restore.rs, softgate.rs, align.rs, defect_map.rs, experiment sources).
 - `cargo clippy --locked -p strehl-cli --lib --bins --tests --no-deps -- -D warnings`: exit 101, findings only
   in untouched code (image_out.rs, measured-assembly.rs, merge_cmd.rs lines 2367, 3839, 5140, fold-trace.rs
-  line 164 `items_after_test_module`, which predates this lane, gatefloor.rs, experiment sources).
+  line 164 `items_after_test_module`, which predates this lane, gatefloor.rs, experiment sources); none in
+  `site-hits.rs` or `pixel-shift-cmd.rs`.
 - `rustfmt --edition 2024 --check` on the three new files: no diff; the hunks this lane added to
   `merge_cmd.rs`, `pixel-shift-cmd.rs`, `fold-trace.rs` and the two `lib.rs` files show no diff (the files
   already fail elsewhere at the base).
@@ -323,4 +398,35 @@ Shared-work notes: the GPU lock was taken by `mkdir` with `owner.txt` = p2-hits 
 batch. Twice a batch of mine held it while waiting for memory; I stopped those batches (my processes) and
 released the lock, and the batch script now waits for memory before it takes the lock. One render of mine
 (`strehl.exe`, a CPU-fold base arm) was left running after I stopped its parent; I stopped it within a
-minute. No other process was touched. Capture folders were only read (listings before the renders kept).
+minute. No other process was touched. Capture folders were only read (listings before and after equal).
+Kept for the review in `C:\strehl-scratch\impl\p2-hits\render\`: the base, round 1 and round 2 masters and
+exports of the three stacks, and P3 step 0's butterfly masters (11 GB).
+
+## P3 step 0 (the root's task of 2026-12-13; renders only, no code)
+
+The specification's step 0 (before-the-fold.md, P3, Acceptance 0): `master_phase.py` (the resample lane's
+lock-in, `experiments/frontier-2026-12-10/resample/`) on the fold-only butterfly master and on one scarab
+master. Renders with the base binary under the desktop's settings (`render.py ... KEEP=1`, which keeps the
+warp maps and the depth map): `p3-bfly-foldonly` (`STREHL_OPTICAL_RESTORE=off`, master `dfa9e3df...`),
+`p3-bfly-def` (default, master `128a5203...`; needed because a render with the restoration off writes no
+depth map, and the two renders' warp maps are byte-equal), `p3-scarab-def` (default; its master equals
+`base-scarab`'s). Outputs: `results/p3-master-phase-*.txt` and `.json`. MEASURED.
+
+| Master | beta, B3, f^-2 [95 %] | wrong plane (k + 9) | sign flip at (1/2, 1/2) | B3/B1 at the (1/2, 1/2) bin over (0, 0) |
+| --- | --- | --- | --- | --- |
+| butterfly, fold only | +0.215 [+0.169, +0.263] | +0.031 [-0.022, +0.073] | yes, -0.206 | 0.857 (14 % of power) |
+| butterfly, default (restored) | +0.220 [+0.168, +0.265] | +0.026 [-0.021, +0.065] | yes, -0.214 | 0.847 (15 %) |
+| scarab, default | +0.085 [-0.146, +0.268] | +0.104 [-0.079, +0.272] | no clear flip (-0.072) | no ordered pattern (0.83 to 1.00 across bins) |
+
+- The butterfly's pattern belongs to the fold: with the restoration off it is the same 14 % (E3 read 14 % and
+  beta +0.219 on the restored master; this build reads 15 % and +0.220).
+- The scarab shows no measurable pattern: beta's interval spans zero and the wrong-plane placebo reads the
+  same. The scarab's B3 is grain-dominated (8 527 one-plane blocks against the butterfly's 42 241, and a
+  log-ratio spread of 1.25 against 0.74).
+- Not done: the predictor weighted by each master's own B3 ring spectrum (the script offers f^-2 and a
+  uniform weight; changing it is code). The bin ratios above do not depend on the predictor.
+
+**Verdict.** The specification's rule drops P3 to "with F2 only" if the scarab shows no pattern **and** the
+fold-only butterfly shows under half of 14 %. The first holds; the second does not (14 %). **P3 stands as
+its own item**, for detail-rich subjects like the butterfly; on grain-limited subjects like the granulate
+scarab it has nothing measurable to remove.

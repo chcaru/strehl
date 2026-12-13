@@ -35,6 +35,8 @@ order = np.argsort(-vals)[:n]
 fell = 0
 rose = 0
 rose_max = 0.0
+abs_drop = 0.0
+abs_rise = 0.0
 worst = 0.0
 rows = []
 for i in order:
@@ -47,6 +49,8 @@ for i in order:
     drop = max(float(np.max(sa - sb)), float(la - lb)) / max(float(la), 1e-12)
     rise = max(float(np.max(sb - sa)), float(lb - la)) / max(float(la), 1e-12)
     rose_max = max(rose_max, rise)
+    abs_drop = max(abs_drop, float(np.max(sa - sb)), float(la - lb))
+    abs_rise = max(abs_rise, float(np.max(sb - sa)), float(lb - la))
     rose += rise > TOL
     if drop > TOL:
         fell += 1
@@ -55,6 +59,10 @@ for i in order:
 print('%s -> %s: %d brightest glints (luma %.4g to %.4g): %d fell, worst relative drop %.3g; %d rose, largest '
       'relative rise %.3g' % (off_arm, on_arm, len(order), float(vals[order[0]]), float(vals[order[-1]]), fell, worst,
                                rose, rose_max))
+# 1.0 in the master is the sensor's reference white at the base exposure (its TIFF description): about
+# white - black = 16383 - 512 = 15 871 DN of the A7CR's raw scale, before the colour matrix mixes channels.
+print('  largest absolute change of a peak: drop %.3g, rise %.3g master units = %.2f / %.2f DN of the base '
+      'exposure (x 15 871)' % (abs_drop, abs_rise, abs_drop * 15871, abs_rise * 15871))
 for r in rows[:10]:
     print('  fell at (%d, %d): luma %.6g -> %.6g' % r)
 key = ROOT / off_arm / 'key-on.tiff'

@@ -48,7 +48,8 @@ def sha(path):
 
 
 arm, cli, capture = sys.argv[1], sys.argv[2], sys.argv[3]
-kvs = [kv for kv in sys.argv[4:] if not kv.startswith('NEED=')]
+kvs = [kv for kv in sys.argv[4:] if not kv.startswith(('NEED=', 'KEEP='))]
+keep = 'KEEP=1' in sys.argv[4:]   # keep the warp maps and the depth map (P3 step 0's lock-in reads them)
 cpu = any(kv == 'STREHL_GPU_FOLD=off' for kv in kvs)
 need = 45.0 if cpu else 35.0
 for kv in sys.argv[4:]:   # NEED=<GB>: a smaller stack's own memory floor (not passed to strehl)
@@ -104,10 +105,13 @@ for name in ('master.tiff', 'result.tiff'):
     p = out / name
     lines.append('%s %s' % (sha(p) if p.exists() else 'missing', name))
 (out / 'sha256.txt').write_text('\n'.join(lines) + '\n')
+if keep:
+    for m in cache.rglob('*.warpmap.txt'):
+        shutil.copy2(m, out / m.name)
 shutil.rmtree(cache, ignore_errors=True)
 # Disk is short (root, 2026-12-13): keep the master (measured) and the hashes; drop the sRGB photograph and the
 # desktop files once hashed. The warp maps used for tracing were copied by hand on the first base renders.
-for name in ('result.tiff', 'result.depth.tif', 'evidence.strehl', 'live.strehl'):
+for name in ('result.tiff', 'evidence.strehl', 'live.strehl') + (() if keep else ('result.depth.tif',)):
     (out / name).unlink(missing_ok=True)
 print(arm, *lines, flush=True)
 sys.exit(rc)

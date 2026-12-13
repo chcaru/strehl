@@ -7,12 +7,16 @@
 //! pixel of one primary (census.md 3.7: one traced, 3 285 DN in one frame of
 //! 728).
 //!
-//! **The test.** A photosite of member `m` is a hit when both hold:
+//! **The test.** A photosite of member `m` is a hit when all hold:
 //!
 //! 1. it exceeds the largest of its eight same-colour neighbours by more than
 //!    `k` sigma of the injected noise model at that neighbour's level
 //!    ([`NoiseModel::sigma_at`], so a filled site of plan P6 is judged on its
-//!    own noise when the stack's model carries the map); and
+//!    own noise when the stack's model carries the map), and by more than
+//!    `floor_e` electrons (320: 129 DN at ISO 100). The floor keeps the test
+//!    to hits that show (the traced ones are 1 000 to 3 300 DN) and leaves
+//!    the swinging sites' tail of tens of DN, which plan P2 part 2 is for, so
+//!    the noise statistics the injected model describes are untouched;
 //! 2. every other member of the group, at the same scene point, is quiet:
 //!    over the same-colour photosites of a `(2 r + 1)` square window centred
 //!    where that member sees the scene point, the largest sample stands less
@@ -34,10 +38,12 @@
 //! noisy-site map (part 2), not taken here.
 //!
 //! **The repair.** The sample becomes the median of its eight same-colour
-//! neighbours (the mean of the middle two, rounded). Then a second look: each
-//! repaired site's eight same-colour neighbours are tested again against the
-//! repaired data, so a sample that was hidden by the hit beside it (the camera's
-//! filled blue rows carry a share of their neighbours, P6) is caught too.
+//! neighbours (the mean of the middle two, rounded up). Then a second look:
+//! every photosite of each repaired site's 5 x 5 square is tested again on the
+//! repaired data, by tests 1 to 3 without the floor (a confirmed hit makes its
+//! neighbours suspect): a particle leaves a smaller charge in the photosites
+//! beside the one it hit (MEASURED on s650: 1 108, 204 and about 100 DN in one
+//! frame), and the camera's filled blue rows carry a share of a neighbour (P6).
 //!
 //! Nothing here allocates per site except the hit list. The scan rejects a
 //! site on two loads and a compare unless it stands above its left and right
@@ -58,6 +64,12 @@ pub struct Params {
     pub witness: f32,
     /// Half-size of the witness window, in photosites.
     pub radius: isize,
+    /// The smallest excess repaired, in electrons (times each plane's gain
+    /// in DN). A hit that shows is hundreds of electrons and more; the
+    /// swinging sites' tail, which the injected model does not describe, is
+    /// tens. Electrons, not DN: both are charge, so the one floor holds at
+    /// every ISO and exposure.
+    pub floor_e: f32,
 }
 
 impl Default for Params {
@@ -66,6 +78,7 @@ impl Default for Params {
             k: 8.0,
             witness: 0.25,
             radius: 2,
+            floor_e: 320.0,
         }
     }
 }
@@ -171,11 +184,12 @@ pub struct Outcome {
     pub tally: Tally,
 }
 
-/// The smallest threshold the test can apply anywhere, DN: `k` times the
-/// model's lowest sigma at black (a filled site's when the model carries the
-/// map), a little under. Every hit stands at least this far above its left
-/// and right same-colour neighbours.
-pub fn floor_dn(noise: &NoiseModel, k: f32) -> f32 {
+/// The smallest threshold the test can apply anywhere, DN, a little under:
+/// the larger of `k` times the model's lowest sigma at black (a filled
+/// site's when the model carries the map) and the floor in electrons at the
+/// lowest gain. Every hit stands at least this far above its left and right
+/// same-colour neighbours.
+pub fn floor_dn(noise: &NoiseModel, params: &Params) -> f32 {
     let mut s = CfaPlane::ALL
         .iter()
         .map(|&p| noise.sigma(p, 0.0))
@@ -183,7 +197,16 @@ pub fn floor_dn(noise: &NoiseModel, k: f32) -> f32 {
     if let Some(f) = noise.filled_sites() {
         s = s.min(noise.sigma(f.plane(), 0.0) * f.read_variance_factor().sqrt());
     }
-    (k * s * 0.999).max(0.0)
+    ((params.k * s).max(floor_e_dn(noise, params)) * 0.999).max(0.0)
+}
+
+/// The floor in electrons in DN at the lowest gain of the model's planes.
+pub fn floor_e_dn(noise: &NoiseModel, params: &Params) -> f32 {
+    let gain = CfaPlane::ALL
+        .iter()
+        .map(|&p| noise.plane(p).gain_dn_per_e)
+        .fold(f32::INFINITY, f32::min);
+    params.floor_e * gain
 }
 
 #[inline]
@@ -206,6 +229,27 @@ const NEIGHBOURS: [(isize, isize); 8] = [
     (2, 2),
 ];
 
+/// The second look's sites around a repair: its 5 x 5 square, every colour.
+/// A particle leaves charge in the photosites beside the one it hit, and
+/// the camera's filled rows carry a share of a neighbour; both sit here.
+const AROUND: [(isize, isize); 24] = {
+    let mut out = [(0, 0); 24];
+    let mut i = 0;
+    let mut dy = -2;
+    while dy <= 2 {
+        let mut dx = -2;
+        while dx <= 2 {
+            if dx != 0 || dy != 0 {
+                out[i] = (dx, dy);
+                i += 1;
+            }
+            dx += 1;
+        }
+        dy += 1;
+    }
+    out
+};
+
 struct Group<'a> {
     data: Vec<&'a [u16]>,
     layouts: &'a [Layout],
@@ -224,7 +268,8 @@ struct Group<'a> {
 /// `v - black` for the largest black of the group. The sigma rises with the
 /// level, so a site standing no more than this above its left and right
 /// same-colour neighbours cannot pass the spatial test.
-fn thresholds(noise: &NoiseModel, k: f32, black: f32) -> Vec<u16> {
+fn thresholds(noise: &NoiseModel, params: &Params, black: f32) -> Vec<u16> {
+    let (k, floor) = (params.k, floor_e_dn(noise, params));
     let factor = noise.filled_sites().map_or(1.0, |f| {
         1f32.min(f.variance_factor()).min(f.read_variance_factor())
     });
@@ -235,7 +280,7 @@ fn thresholds(noise: &NoiseModel, k: f32, black: f32) -> Vec<u16> {
                 .iter()
                 .map(|&p| noise.variance(p, s))
                 .fold(f32::INFINITY, f32::min);
-            (k * (factor * var).sqrt() * 0.999)
+            ((k * (factor * var).sqrt()).max(floor) * 0.999)
                 .floor()
                 .clamp(0.0, f32::from(u16::MAX)) as u16
         })
@@ -276,7 +321,7 @@ impl Group<'_> {
 
     /// The spatial test at one site of member `m` (inside the border).
     #[inline]
-    fn spatial(&self, m: usize, x: usize, y: usize) -> Option<Candidate> {
+    fn spatial(&self, m: usize, x: usize, y: usize, floored: bool) -> Option<Candidate> {
         let l = &self.layouts[m];
         let row = |yy: usize| &self.data[m][(l.active[1] + yy) * l.stride + l.active[0]..];
         let v = row(y)[x];
@@ -291,7 +336,12 @@ impl Group<'_> {
         let excess = f32::from(v - nmax);
         let level = (f32::from(nmax) - l.black).max(0.0);
         let p = CfaPlane::rggb_at(x, y);
-        if excess <= self.params.k * self.noise.sigma_at(p, x, y, level) {
+        let floor = if floored {
+            self.params.floor_e * self.noise.plane(p).gain_dn_per_e
+        } else {
+            0.0
+        };
+        if excess <= (self.params.k * self.noise.sigma_at(p, x, y, level)).max(floor) {
             return None;
         }
         nb.sort_unstable();
@@ -377,7 +427,7 @@ impl Group<'_> {
                         // The threshold at the sides' level bounds the one at
                         // the largest neighbour's ([`Self::spatial`]) from below.
                         if row[x].saturating_sub(side) > self.at_level[usize::from(side)]
-                            && let Some(c) = self.spatial(m, x, y)
+                            && let Some(c) = self.spatial(m, x, y, true)
                         {
                             out.push(c);
                         }
@@ -486,12 +536,12 @@ pub fn reject(
     if n < 2 {
         return out;
     }
-    let floor = floor_dn(noise, params.k).floor().min(f32::from(u16::MAX)) as u16;
+    let floor = floor_dn(noise, &params).floor().min(f32::from(u16::MAX)) as u16;
     let black = layouts
         .iter()
         .map(|l| l.black)
         .fold(f32::NEG_INFINITY, f32::max);
-    let at_level = thresholds(noise, params.k, black);
+    let at_level = thresholds(noise, &params, black);
     // Pass 1, every site, on the data as decoded.
     {
         let g = Group {
@@ -529,7 +579,7 @@ pub fn reject(
     let mut again: Vec<Vec<Candidate>> = vec![Vec::new(); n];
     for h in &out.hits[..first] {
         let l = &layouts[h.member];
-        for (dx, dy) in NEIGHBOURS {
+        for (dx, dy) in AROUND {
             let (x, y) = (h.x as isize + dx, h.y as isize + dy);
             if x < 2 || y < 2 || x as usize + 2 >= l.active[2] || y as usize + 2 >= l.active[3] {
                 continue;
@@ -537,7 +587,7 @@ pub fn reject(
             if !seen.insert((h.member, x, y)) {
                 continue;
             }
-            if let Some(c) = g.spatial(h.member, x as usize, y as usize) {
+            if let Some(c) = g.spatial(h.member, x as usize, y as usize, false) {
                 again[h.member].push(c);
             }
         }

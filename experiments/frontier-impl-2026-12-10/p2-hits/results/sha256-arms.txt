@@ -25,3 +25,20 @@ v5-on-small-gpu exit 0 d081945338ef6f7d2689db4ba36b022383b7716366a4874349b2a18c
 v5-off-small-gpu exit 0 73f541a304495530ab61fdd0c924d1215a169c05732cc7892fc7932dcd23be93 master.tiff 
 v5-on-small-cpu exit 0 d081945338ef6f7d2689db4ba36b022383b7716366a4874349b2a18cd1f29078 master.tiff 
 v5-off-small-cpu exit 0 73f541a304495530ab61fdd0c924d1215a169c05732cc7892fc7932dcd23be93 master.tiff 
+p3-bfly-def exit 0 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 master.tiff 
+p3-bfly-foldonly exit 0 dfa9e3df7c6b8a9514db61357a68ae19048cec59699d9ee35c6e7504b4c27d12 master.tiff 
+p3-scarab-def exit 0 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 master.tiff 
+v6-off-scarab exit 0 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 master.tiff 
+v6-off-small-cpu exit 0 73f541a304495530ab61fdd0c924d1215a169c05732cc7892fc7932dcd23be93 master.tiff 
+v6-on-s2293 exit 0 b365580923471e38498028067be0cc8c96ca1f44448b843d880313c15ef3a86c master.tiff 
+v6-on-s650 exit 0 b0a5f62aa8ed9b3f74ff366598666408245cd156ff4f813a1b6788ff8f4ac668 master.tiff 
+v6-on-scarab exit 0 11fbbe1bf7707b98ac569ab708efa5574a89415cedbede1a2465539ae1519a31 master.tiff 
+v6-on-small-cpu exit 0 f2610131294d5a2bde47f50c30f567e22a532e1ee482861271d0de0c44666766 master.tiff 
+v6-on-small-gpu exit 0 f2610131294d5a2bde47f50c30f567e22a532e1ee482861271d0de0c44666766 master.tiff 
+v7-off-scarab exit 0 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 master.tiff 
+v7-off-small-cpu exit 0 73f541a304495530ab61fdd0c924d1215a169c05732cc7892fc7932dcd23be93 master.tiff 
+v7-on-s2293 exit 0 56824c2d5b0b53c69f3a4088e77887a84493d95bfc9c2aed43e488bd54a85b6f master.tiff 
+v7-on-s650 exit 0 2ecbcad27c574d04fa2e50162a9bf2514e420746710390cc2f0bebdc45bde3d8 master.tiff 
+v7-on-scarab exit 0 6e411b2ae309236e2b510c0f86c0469d068edecbfe895022e2fa6358ef73d143 master.tiff 
+v7-on-small-cpu exit 0 612fafa52f48ee756e580797edc7f587d9304e1f1cc2fd1d1d93eb0e3e3290f5 master.tiff 
+v7-on-small-gpu exit 0 612fafa52f48ee756e580797edc7f587d9304e1f1cc2fd1d1d93eb0e3e3290f5 master.tiff 
