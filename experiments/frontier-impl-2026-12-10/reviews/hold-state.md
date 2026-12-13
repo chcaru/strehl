@@ -1036,3 +1036,166 @@ Start to first shot, three runs each:
 
 **Fit for a later candidate**, pending the one `rule.py` rerun owed above. No blocking defect. The
 open points are wording, speed with a dead check, dead code and one narrow refusal path.
+
+## Fifteenth reading: point 7, the stand wait and the unchecked hold (91f58e80c, 20d07c5a3)
+
+Merged here: 91f58e80c, then 20d07c5a3 as 542854f66. One defect was found and fixed here with a
+failing test (2f8951cea); a third reader is needed for it.
+
+- Script: [hold-state/reapply.py](hold-state/reapply.py) has new cases: `noop-silent`,
+  `relfail-forever`, `stand-wait-S`, `stand-stop` and `stand-fail`. The stand cases set the check
+  limit to 60 s on both the host and the desktop, and try one more Start at the end. The appliance
+  [slowhold.py](hold-state/slowhold.py) can now run a `hold` that exits 0 without switching.
+- Outputs: [hold-state/attacks-91f58e80c.jsonl](hold-state/attacks-91f58e80c.jsonl) (91f58e80c) and
+  [hold-state/attacks-final.jsonl](hold-state/attacks-final.jsonl) (542854f66 with the fix).
+- Everything below is MEASURED as processes on the demo host, unless marked.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests at 542854f66 with the fix, both feature sets | 259 / 259 each, exit 0 ("Compiling strehl-capture" seen) |
+| clippy `-D warnings`, fmt `--check` | exit 0 |
+| UI tests | 1825 / 1825, 58 ignored, exit 0 ("Compiling strehl-ui" seen) |
+| `test-pi-install-holds.py` | 4 / 4 |
+| `rule.py`, all cases, at 91f58e80c | 62 / 62, exit 0. This also covers the case owed from the fourteenth reading |
+| `rule.py` at 542854f66 with the fix: `silent-live`, `silent-dead`, `silent-fail`, `plain` | 8 / 8, exit 0 (the fix touches only the hold put on again after a silent check) |
+
+### The defect: an unchecked hold was called held (fixed here)
+
+After a silent confirm, `hold_unchecked` skipped the check **after** the hold as well as the one
+before it. So the hold was journalled `held`, and the run called shot held, on the hold program's
+exit code alone.
+
+- With the check silent throughout and a `hold` that exits 0 without switching (`noop-silent`), on
+  91f58e80c: `hold_applied outcome held`, `holds held: true`, the host row "held", the appliance
+  **running** during the stack, no notice.
+- This is the original "the record says held when it cannot know", which the confirmation work set
+  out to remove.
+- Fix 2f8951cea: one line in hold-desktop.rs. `hold_unchecked` skips only the check before the
+  hold. The check after it still runs, and a silent one makes the hold `unknown`.
+- Test `a_hold_put_on_again_is_not_called_held_when_no_check_answered` failed on 91f58e80c. The
+  author's "held again" timing bound goes from 5 s to 8 s, because the 2 s limit is now waited twice.
+
+| Case (10 s limit) | 91f58e80c | With the fix |
+| --- | --- | --- |
+| noop-silent | first shot 11.7 s; **held: true**, appliance running | first shot 22.0 s; `unknown` ("`check` did not finish in 10 s"), held: false |
+| once (silent for one check) | 12.2 s; held, with no check after the hold | 12.3 s; the check after the hold reads held; held: true |
+| silent-byhand (20 s limit, silent throughout) | — | 41.3 s; `unknown`, held: false, appliance held |
+| rule `silent-live` / `silent-dead` (check) | — | pass; held again at 11.7 s and 21.9 s, first planes at 22.3 s and 32.5 s |
+
+`release_unchecked` can only be reached after a silent confirm, because `reapplying` is set only
+there and cleared at every Start. It skips only the check after the release, so a release that did
+not run still fails.
+
+### The 60 s wait for a stand being applied
+
+| Case | Result |
+| --- | --- |
+| stand-wait-25 (stand takes about 50 s) | Start waits, then takes the stand over; first shot after 76.0 s. The next Start takes 0.02 s. |
+| stand-wait-40 (stand takes about 80 s) | After **60.6 s**: "A hold from an earlier capture or test is still applied; release it first". False: it is a stand still being applied. The worker goes to **fault**; the next Start reads "Connect a ready camera first". The stand then completes and is listed. |
+| stand-fail (the stand's hold fails after a 20 s pre-check) | After 40.5 s: the same false refusal and **fault**. The appliance is `running`. |
+| stand-stop (Stop 5 s into the wait) | Stop is accepted in 0.03 s, but the Start runs on: it waits, takes the stand over, then ends at **101.2 s** with 0 planes. The heater is released at the end. The next Start works (1.0 s). |
+| second Start during a start | Refused: "Wait for the active camera operation". |
+
+- None of these leaves a heater held unlisted or a stack called held wrongly.
+- The fault and its words already happened before 91f58e80c, at once; now they come after the
+  wait. The wait's exits should be a plain refusal ("the stand is still being applied" / "the stand
+  failed"), not the "still applied" `ensure!`.
+- After a failed stand its own record still blocks the guard. And Stop does not cut the wait or the
+  confirmation.
+- Not blocking. Reproduce: `CASES="stand-wait-40 stand-fail stand-stop" python -I reapply.py <e2e-holds.py> <bin> <out>`.
+
+### Point 3: refusals first (by reading)
+
+The test and still-applied refusals now come before any confirmation. Neither depends on the
+confirmation: it changes only standing records, which the guard leaves out. They are checked again
+under the lock afterwards. No refusal moved before a check it depended on.
+
+### "Unconfirmed" removed: the silent check, put-on fails, "go on" stack
+
+`holdfail-go`, on 91f58e80c and unchanged by the fix:
+
+- Journal: `hold_applied failed` ("`hold` exited with 1"), `hold_marked failed` from plane 1,
+  `holds held: false`.
+- One notice: "…its check did not answer when this capture started, and holding it again failed, so
+  the stack is not called held by it. Check Heating by hand."
+- The desktop reads these as "Heating could not be applied: `hold` exited with 1" and "Heating not
+  applied: the stack is not held from plane 1"; the library reads "not shot held".
+- All true; the appliance is running.
+- With "do not start" (`holdfail-stop`), the Start is refused with no notice (point 2).
+
+### Point 1: the release failing
+
+- `relfail`: refused with "its earlier release has not succeeded yet; Retry it…". The host row reads
+  "failing", with no lost-desktop notice. The appliance is held by the old record and is back once
+  its release works.
+- `relfail-forever` (max 1 min): the Start is refused the same way, as is a second Start 30 s
+  later. Through the cap and 70 s after, the host row stays "failing" and the appliance **held**;
+  there is no alert yet (the retries are still counting).
+- The owner sees the failing row and the refusal. Nothing more can be done for a release that
+  never works.
+
+### Point 7 (20d07c5a3)
+
+- **The fix commit changes only what its tests cover.**
+  - `pi-install.py`: the same state list, now as `holds_on(state)`.
+  - Host: the drop gains an injected clock, and "more than" 10 minutes becomes "at" 10 minutes.
+  - `hold-desktop.rs`: a `#[cfg(test)]` wrapper for `wanted`. It sits between `wanted`'s doc
+    comment and `wanted`, so that comment now documents the wrapper (cosmetic).
+  - `test-pi-install-holds.py`: 4 / 4 pass.
+- **A deploy is still refused whenever the host's own hold may be on.**
+  - The host shows a hold as one of `held`, `releasing`, `failing`, `unknown`, `dismissed`,
+    `release_run` or `released`. The first four refuse.
+  - `dismissed` and `unknown` arise only for desktop holds, whose appliance a Pi deploy does not
+    touch.
+  - A capture's dismissed hold is covered by the "host is busy" refusal.
+  - Gap, unchanged (ARGUED): a hold being put on (a stand applying, before its record is listed)
+    does not refuse a deploy, under the old rule or the new one. Suggest also refusing on
+    `standing_applying` or a test in progress.
+- **Dropping a record loses no notice.**
+  - Notices, unsettled holds and the failing state are kept apart from the records. Only standing
+    records already `released` are dropped.
+  - A standing record lost then dismissed (desktop lost, no release confirmed) is never dropped, so
+    it stays listed as "dismissed" for good. That is clutter only, and it does not block a deploy.
+
+### Earlier passes, rerun
+
+At 542854f66 with the fix, all as before:
+
+- slow-2.8: first shot after 4.0 s.
+- byhand: held again.
+- window-stand-1 and window-capture-1: the "desktop lost" notice and `over_unsettled` from plane 1.
+- stall-2.0: first shot after 2.4 s.
+- stall-4.0: refused after 3.3 s; the next Start works.
+- Leak control: let go within 5 s of Dismiss.
+- On 91f58e80c also: dead-mid refused after 65.9 s with a notice; stop-settle stops cleanly; a
+  second Start is refused; the cap counts from the hold put on again (61 s).
+
+Start to first shot, three runs each, host load 4 % after the run:
+
+| Start | ef3d8a050 | 542854f66 |
+| --- | --- | --- |
+| No hold | 0.53 to 0.58 | 0.50 to 0.56 |
+| Instant check | 1.12 to 1.17 | 0.64 to 1.16 |
+| 0.5 s check | 1.16 to 1.64 | 1.09 to 1.64 |
+| 2.0 s check | 3.08 to 3.14 | 2.60 to 2.68 |
+| Holder killed | refused at 3.28 to 3.33 | refused at 3.27 to 3.30 |
+
+### Verdict
+
+**Fit to integrate as candidate 8 with 2f8951cea** (in this branch at 542854f66). **Not fit
+without it:**
+
+- After a silent check, a hold that did not switch the appliance is journalled held, and the stack
+  is called shot held.
+- Reproduce: `CASES=noop-silent python -I reapply.py <e2e-holds.py> <bin> <out>`, or the test
+  `a_hold_put_on_again_is_not_called_held_when_no_check_answered`.
+
+Open, not blocking:
+
+- A Start that outwaits a stand, or follows a failed stand, reads "still applied" and faults the
+  worker.
+- Stop does not cut the stand wait.
+- A deploy is not refused during a stand.
+- A dismissed lost standing record stays listed.

@@ -10,6 +10,12 @@ put on again. Cases:
   holdfail-stop   the hold fails when put on again; on_fail stop
   holdfail-go     the same with on_fail continue
   relfail         the release fails (then is allowed again after 40 s); on_fail stop
+  noop-silent     the check is silent throughout and `hold` exits 0 without switching the appliance
+  relfail-forever its release fails for good; max_minutes 1: what the host, the agent and the appliance
+                  say after the start, after 30 s and after the cap
+  stand-wait-S    the stand's check takes S s; Start is sent at once after the stand (no wait for held)
+  stand-stop      as stand-wait-25, with Stop 5 s after Start
+  stand-fail      the stand's hold fails (after a 20 s pre-check); Start at once after the stand
   cap             max_minutes 1; Start 25 s after the stand; when the cap releases, against the stand
                   and against the hold put on again
 """
@@ -25,16 +31,16 @@ spec.loader.exec_module(M)
 A, c8a, read, heating, notices = M.A, M.c8a, M.read, M.heating, M.notices
 
 
-def setup(name, settle_s=0, on_fail='stop', max_minutes=90):
+def setup(name, settle_s=0, on_fail='stop', max_minutes=90, timeout_s=10):
     out = os.path.join(A.OUT, name)
     entries = [dict(name='Heating', route='command', on='desktop', on_fail=on_fail, max_minutes=max_minutes,
-                    settle_s=settle_s)]
+                    settle_s=settle_s, timeout_s=timeout_s)]
     h = c8a.Host(A.BIN, os.path.join(out, 'host'), entries, 'helper')
     folder = os.path.join(out, 'desktop'); os.makedirs(folder, exist_ok=True)
     st = os.path.join(folder, 'state')
     open(st, 'w').write('running')
     json.dump({'holds': [dict(name='Heating', hold=A.PROG + ['hold', st], release=A.PROG + ['release', st],
-                              check=A.PROG + ['check', st], timeout_s=10)]},
+                              check=A.PROG + ['check', st], timeout_s=timeout_s)]},
               open(os.path.join(folder, 'holds.json'), 'w'))
     h.start()
     return h, folder, st, out
@@ -80,8 +86,10 @@ def case(name):
     kw = dict(settle_s=30) if name == 'stop-settle' else {}
     if name == 'holdfail-go':
         kw = dict(on_fail='continue')
-    if name == 'cap':
+    if name in ('cap', 'relfail-forever'):
         kw = dict(max_minutes=1)
+    if name.startswith('stand-'):
+        return stand_case(name)
     h, folder, st, out = setup(name, **kw)
     procs = [c8a.start_agent(A.BIN, h, folder)]
     r = dict(case=name)
@@ -91,7 +99,13 @@ def case(name):
         stood = time.time()
         if name == 'cap':
             time.sleep(25)
-        open(st + '.check-once', 'w').write('1')
+        if name == 'noop-silent':
+            open(st + '.check-s', 'w').write('60')
+            open(st + '.hold-noop', 'w').write('1')
+        else:
+            open(st + '.check-once', 'w').write('1')
+        if name == 'relfail-forever':
+            open(st + '.release-fail', 'w').write('1')
         if name == 'relfail':
             open(st + '.release-fail', 'w').write('1')
             threading.Timer(40, lambda: os.remove(st + '.release-fail')).start()
@@ -134,6 +148,16 @@ def case(name):
             r['cap_released_after_start_s'] = round(time.time() - t0, 1)
             time.sleep(2)
             r['after_cap'] = snap(h, st)
+        if name == 'relfail-forever':
+            r['agent'] = read(os.path.join(folder, 'agent.log')).splitlines()[-1][:400]
+            time.sleep(30)
+            r['after_30s'] = snap(h, st)
+            r['restart'] = M.start_and_wait(h, 60)
+            time.sleep(40)
+            r['after_cap'] = snap(h, st)
+            r['active'] = [(a['name'], a['state'], a.get('failure')) for a in h.state()['holds']['active']]
+            r['alerts'] = [a['message'][:200] for a in h.state()['holds']['alerts']]
+            open(st + '.release-fail', 'w').close(); os.remove(st + '.release-fail')
         if name == 'relfail':
             time.sleep(45)
             r['after_45s'] = snap(h, st)
@@ -142,6 +166,56 @@ def case(name):
         time.sleep(12)
         r['end'] = snap(h, st)
         r['journal'] = hold_events(h)
+        r['log'] = [l.split(' ', 1)[1] for l in log_lines(st)]
+        return r
+    finally:
+        A.cleanup(h, procs, out)
+
+
+def stand_case(name):
+    secs = {'stand-stop': 25, 'stand-fail': 20}.get(name) or float(name.rsplit('-', 1)[1])
+    h, folder, st, out = setup(name, timeout_s=60)
+    procs = [c8a.start_agent(A.BIN, h, folder)]
+    r = dict(case=name)
+    try:
+        h.until('B', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
+        h.command({'op': 'connect'}); A.plan(h, 200)
+        open(st + '.check-s', 'w').write(str(secs))
+        if name == 'stand-fail':
+            open(st + '.hold-fail', 'w').write('1')
+        h.command({'op': 'hold_stand', 'names': []})
+        time.sleep(0.5)
+        if name == 'stand-stop':
+            def stopper():
+                time.sleep(5)
+                r['at_stop'] = snap(h, st)
+                t = time.time()
+                try:
+                    h.command({'op': 'stop'})
+                    r['stop'] = 'accepted'
+                except Exception as e:
+                    r['stop'] = str(e)[-200:]
+                r['stop_s'] = round(time.time() - t, 2)
+            threading.Thread(target=stopper, daemon=True).start()
+        if name == 'stand-fail':
+            pass
+        r['start'] = M.start_and_wait(h, 150)
+        time.sleep(2)
+        r['after_start'] = snap(h, st)
+        if h.state()['phase'] == 'capturing':
+            M.stop(h)
+        time.sleep(12)
+        r['end'] = snap(h, st)
+        r['journal'] = hold_events(h)
+        # Does a plain Start work afterwards (the stand done, its faults gone)?
+        for f in ('.hold-fail', '.check-s'):
+            if os.path.exists(st + f):
+                os.remove(st + f)
+        r['next'] = M.start_and_wait(h, 120)
+        time.sleep(2)
+        r['after_next'] = snap(h, st)
+        if h.state()['phase'] == 'capturing':
+            M.stop(h)
         r['log'] = [l.split(' ', 1)[1] for l in log_lines(st)]
         return r
     finally:
