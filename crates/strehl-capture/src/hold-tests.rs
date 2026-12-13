@@ -2561,7 +2561,7 @@ fn fake_desktop_restoring(
                     let (outcome, detail) = if r["action"] == "hold" {
                         holding = true;
                         ("held", None)
-                    } else if r["action"] == "confirm" {
+                    } else if r["action"] == "confirm" || r["action"] == "alive" {
                         (if holding { "held" } else { "released" }, None)
                     } else if r["action"] == "restore" || r["action"] == "restore_idle" {
                         // Runs its release program whatever it holds.
@@ -4128,4 +4128,213 @@ fn a_hold_over_an_older_lost_one_is_released() {
     );
     stop.store(true, Ordering::Relaxed);
     feeder.join().unwrap();
+}
+
+/// Eleventh reading: a desktop agent fed the host's state by a thread
+/// (stop the thread and the desktop goes silent, as a dead one), its hold
+/// `Fan` the token-honouring fixture with a check that takes `check_s`
+/// (`None`: no check) and a check time limit of `limit_s`.
+struct FedAgent {
+    agent: Arc<super::desktop::Agent>,
+    stop: Arc<std::sync::atomic::AtomicBool>,
+    feeder: Option<thread::JoinHandle<()>>,
+    st: PathBuf,
+}
+impl FedAgent {
+    fn start(holds: &Arc<Holds>, dir: &Path, check_s: Option<f64>, limit_s: u32) -> Self {
+        use super::desktop::{Agent, AgentConfig, DesktopCommand, DesktopFile};
+        use std::sync::atomic::{AtomicBool, Ordering};
+        std::fs::create_dir_all(dir).unwrap();
+        let st = dir.join("fan");
+        std::fs::write(&st, "running").unwrap();
+        std::fs::write(dir.join("fan.honour-tokens"), "").unwrap();
+        if let Some(s) = check_s {
+            std::fs::write(dir.join("fan.slow-check"), s.to_string()).unwrap();
+        }
+        let fx = fixture();
+        let arg = |what: &str| vec![fx.clone(), what.into(), st.to_string_lossy().into()];
+        let file = DesktopFile {
+            watchdog: Some(WatchdogMode::Timer),
+            holds: vec![DesktopCommand {
+                name: "Fan".into(),
+                hold: arg("hold"),
+                release: arg("release"),
+                check: if check_s.is_some() {
+                    arg("check")
+                } else {
+                    vec![]
+                },
+                timeout_s: limit_s,
+            }],
+        };
+        std::fs::write(dir.join("holds.json"), serde_json::to_vec(&file).unwrap()).unwrap();
+        let mut ac = AgentConfig::in_folder(dir);
+        ac.heartbeat = Duration::from_millis(100);
+        let agent = Arc::new(Agent::start(ac, desktop_poster(holds)));
+        let stop = Arc::new(AtomicBool::new(false));
+        let feeder = {
+            let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+            thread::spawn(move || {
+                while !stop.load(Ordering::Relaxed) {
+                    let state = json!({"capabilities":{"holds":true},"holds":h.public()});
+                    a.observe(&state, "", "");
+                    // A desktop reads the host's state about twice a second.
+                    thread::sleep(Duration::from_millis(500));
+                }
+            })
+        };
+        Self {
+            agent,
+            stop,
+            feeder: Some(feeder),
+            st,
+        }
+    }
+    fn silence(&mut self) {
+        self.stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(f) = self.feeder.take() {
+            f.join().unwrap();
+        }
+    }
+}
+impl Drop for FedAgent {
+    fn drop(&mut self) {
+        self.silence();
+    }
+}
+
+fn fan_journal(rig: &Rig, name: &str) -> Journal {
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    Journal::create(
+        &rig.dir.path().join(name),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap()
+}
+
+/// Eleventh reading (MEASURED by the review on afb290bbd): a living desktop
+/// whose check took 2.8 s was taken as lost at a Start ("no desktop that
+/// runs this hold is connected", a "desktop lost" notice, the heater held
+/// until Dismiss). Being alive is now answered at once and the check within
+/// its own time limit: with a check of 0.5, 2.0, 2.8 or 5 s, or one that
+/// never answers (cut at its 2 s limit), the living holder's standing hold
+/// is taken over. Control: the same holder dead (silent) is found lost in
+/// about 3 s and the hold goes on through another desktop.
+#[test]
+fn a_living_holder_with_a_slow_check_is_not_taken_as_lost() {
+    use std::sync::atomic::AtomicBool;
+    for alive in [true, false] {
+        for (check_s, limit_s) in [(0.5, 10), (2.0, 10), (2.8, 10), (5.0, 10), (30.0, 2)] {
+            let rig = rig_with(|_| {
+                vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]
+            });
+            let holds = Holds::start(rig.config());
+            let mut one =
+                FedAgent::start(&holds, &rig.dir.path().join("one"), Some(check_s), limit_s);
+            wait_for("desktop one", || holds.desktop_connected("Fan"));
+            holds.stand(&["Fan".into()]).unwrap();
+            let standing_held = || {
+                holds.public()["active"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|a| a["name"] == "Fan" && a["standing"] == true && a["state"] == "held")
+            };
+            let end = Instant::now() + Duration::from_secs(60);
+            while !standing_held() {
+                assert!(Instant::now() < end, "never stood");
+                thread::sleep(Duration::from_millis(50));
+            }
+            let alive2 = Arc::new(AtomicBool::new(true));
+            let two = fake_desktop(&holds, "desktop-two", "Fan", alive2.clone());
+            if !alive {
+                one.silence();
+            }
+            let mut log = fan_journal(&rig, "j");
+            let t = Instant::now();
+            let begun = holds.begin(None, &mut log).unwrap();
+            let took = t.elapsed();
+            let text = journal_text(&log);
+            let what = format!("alive {alive}, check {check_s} s: {begun:?} {took:?}");
+            assert!(begun.refused.is_none(), "{what}");
+            if alive {
+                assert!(text.contains("\"adopted\":true"), "{what}: {text}");
+                assert!(
+                    holds.public()["alerts"].as_array().unwrap().is_empty(),
+                    "{what}: {}",
+                    holds.public()["alerts"]
+                );
+                assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
+            } else {
+                assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
+                assert!(took < Duration::from_secs(5), "{what}");
+                assert!(
+                    holds.public()["active"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .any(|a| {
+                            a["name"] == "Fan"
+                                && a["state"] == "held"
+                                && a["desktop"] == "desktop-two"
+                        }),
+                    "{what}: {}",
+                    holds.public()["active"]
+                );
+            }
+            holds.end(&mut log).unwrap();
+            alive2.store(false, std::sync::atomic::Ordering::SeqCst);
+            two.join().unwrap();
+            drop(one);
+        }
+    }
+}
+
+/// Eleventh reading (MEASURED by the review on afb290bbd): the appliance put
+/// back by hand while a standing hold was on; Start was refused with
+/// "Dismiss its notice" and no notice was shown. A standing hold whose check
+/// reads released is now a lost hold like any other: its desktop lets it go
+/// and the start puts the hold on again. Between starts nothing re-applies
+/// it by itself.
+#[test]
+fn a_standing_hold_changed_by_hand_is_held_again_at_the_start() {
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(0.1), 10);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    wait_for("held", || {
+        std::fs::read_to_string(&one.st).unwrap() == "held"
+    });
+    thread::sleep(Duration::from_millis(500));
+    // By hand: the appliance back to running.
+    std::fs::write(&one.st, "running").unwrap();
+    thread::sleep(Duration::from_secs(2));
+    assert_eq!(
+        std::fs::read_to_string(&one.st).unwrap(),
+        "running",
+        "nothing re-applies between starts"
+    );
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert_eq!(
+        std::fs::read_to_string(&one.st).unwrap(),
+        "held",
+        "held again"
+    );
+    let alerts = holds.public()["alerts"].clone();
+    assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
+    holds.end(&mut log).unwrap();
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "running");
+    let _ = one.agent.status();
 }
