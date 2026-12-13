@@ -4272,20 +4272,18 @@ fn a_living_holder_with_a_slow_check_is_not_taken_as_lost() {
             let what = format!("alive {alive}, check {check_s} s: {begun:?} {took:?}");
             assert!(begun.refused.is_none(), "{what}");
             if alive {
-                assert!(text.contains("\"adopted\":true"), "{what}: {text}");
+                // Thirteenth reading: a check that never answers has the hold
+                // held again rather than taken over.
+                if check_s < 30.0 {
+                    assert!(text.contains("\"adopted\":true"), "{what}: {text}");
+                } else {
+                    assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
+                }
                 // Twelfth reading: a check that never answers leaves the hold
                 // taken over but not confirmed, with one plain notice.
                 let alerts = holds.public()["alerts"].clone();
                 let notices = alerts.as_array().unwrap();
-                if check_s >= 30.0 {
-                    assert!(
-                        notices.len() == 1 && notices[0]["info"] == true,
-                        "{what}: {alerts}"
-                    );
-                    assert!(text.contains("\"confirmed\":false"), "{what}: {text}");
-                } else {
-                    assert!(notices.is_empty(), "{what}: {alerts}");
-                }
+                assert!(notices.is_empty(), "{what}: {alerts}");
                 assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
             } else {
                 assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
@@ -4355,58 +4353,123 @@ fn a_standing_hold_changed_by_hand_is_held_again_at_the_start() {
     let _ = one.agent.status();
 }
 
-/// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
-/// whose check never answered, the heater changed by hand: the Start took
-/// the hold over and journalled the stack held. It is now taken over but
-/// not confirmed: the journal says so, the stack is marked from its first
-/// shot (not called held), and one plain notice is shown, with Dismiss; it
-/// refuses nothing.
+/// Thirteenth reading (the architect's answer to the twelfth): a living
+/// holder whose check never answers (cut at its 2 s limit), the heater
+/// changed by hand. The start says so, its desktop releases the old record,
+/// and the hold is put on again with its full settle: held and confirmed in
+/// the ordinary way, with no notice. If holding it again fails, the start
+/// goes by the hold's failure setting: "do not start" refuses it with the
+/// ordinary failed-hold words; "go on" goes on, marked, with one plain
+/// notice.
 #[test]
-fn a_hold_whose_check_did_not_answer_is_not_called_held() {
-    let rig =
-        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
-    let holds = Holds::start(rig.config());
-    // A check that never answers, cut at its 2 s limit.
-    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
-    wait_for("desktop one", || holds.desktop_connected("Fan"));
-    holds.stand(&["Fan".into()]).unwrap();
-    let end = Instant::now() + Duration::from_secs(60);
-    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
-        && !holds.inner.lock().unwrap().standing_applying)
-    {
-        assert!(Instant::now() < end, "never stood");
-        thread::sleep(Duration::from_millis(50));
+fn a_hold_whose_check_did_not_answer_is_held_again() {
+    for case in ["held again", "fails, stop", "fails, go on"] {
+        let on_fail = if case == "fails, go on" {
+            "continue"
+        } else {
+            "stop"
+        };
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Fan","route":"command","on":"desktop","on_fail":on_fail,"settle_s":2}),
+            ]
+        });
+        let holds = Holds::start(rig.config());
+        let said = Arc::new(Mutex::new(Vec::<String>::new()));
+        {
+            let said = said.clone();
+            holds.set_progress(Box::new(move |w| said.lock().unwrap().push(w.to_owned())));
+        }
+        let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+        wait_for("desktop one", || holds.desktop_connected("Fan"));
+        holds.stand(&["Fan".into()]).unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying)
+        {
+            assert!(Instant::now() < end, "never stood");
+            thread::sleep(Duration::from_millis(50));
+        }
+        // By hand.
+        std::fs::write(&one.st, "running").unwrap();
+        if case != "held again" {
+            std::fs::write(rig.dir.path().join("one").join("fan.fail-hold"), "").unwrap();
+        }
+        let mut log = fan_journal(&rig, "j");
+        let t = Instant::now();
+        let begun = holds.begin(None, &mut log).unwrap();
+        let took = t.elapsed();
+        holds.journal_marks(1, &mut log).unwrap();
+        let text = journal_text(&log);
+        let what = format!("{case}: {begun:?} {took:?}");
+        assert!(
+            said.lock()
+                .unwrap()
+                .iter()
+                .any(|w| w == "Fan: its check did not answer; holding it again"),
+            "{what}: {:?}",
+            said.lock().unwrap()
+        );
+        assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
+        let fx_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+        match case {
+            "held again" => {
+                assert!(begun.refused.is_none(), "{what}");
+                assert_eq!(
+                    begun.settle,
+                    Duration::from_secs(2),
+                    "{what}: the full settle"
+                );
+                assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
+                assert_eq!(fx_log.matches("hold was=").count(), 2, "{what}: {fx_log}");
+                assert!(!text.contains("hold_marked"), "{what}: {text}");
+                assert!(
+                    holds.public()["alerts"].as_array().unwrap().is_empty(),
+                    "{what}"
+                );
+                holds.end(&mut log).unwrap();
+                assert_eq!(
+                    std::fs::read_to_string(&one.st).unwrap(),
+                    "running",
+                    "{what}"
+                );
+            }
+            "fails, stop" => {
+                let why = begun.refused.clone().unwrap_or_default();
+                assert!(why.contains("Fan"), "{what}");
+                holds.end(&mut log).unwrap();
+            }
+            _ => {
+                assert!(begun.refused.is_none(), "{what}");
+                assert!(text.contains("hold_marked"), "{what}: {text}");
+                let alerts = holds.public()["alerts"].clone();
+                assert!(
+                    alerts.as_array().unwrap().iter().any(|a| a["info"] == true
+                        && a["message"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .contains("holding it again failed")),
+                    "{what}: {alerts}"
+                );
+                holds.end(&mut log).unwrap();
+            }
+        }
+        // Nothing left held without a holder: the old record was released,
+        // and a hold that failed put nothing on.
+        assert_eq!(
+            std::fs::read_to_string(&one.st).unwrap(),
+            "running",
+            "{what}"
+        );
+        assert!(
+            holds.public()["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|a| a["state"] != "held"),
+            "{what}"
+        );
     }
-    // By hand.
-    std::fs::write(&one.st, "running").unwrap();
-    let mut log = fan_journal(&rig, "j");
-    let begun = holds.begin(None, &mut log).unwrap();
-    assert!(begun.refused.is_none(), "{begun:?}");
-    holds.journal_marks(1, &mut log).unwrap();
-    let text = journal_text(&log);
-    assert!(text.contains("\"confirmed\":false"), "{text}");
-    assert!(text.contains("\"reason\":\"unconfirmed\""), "{text}");
-    let alerts = holds.public()["alerts"].clone();
-    let notice = alerts
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|a| a["name"] == "Fan")
-        .cloned()
-        .unwrap_or_else(|| panic!("no notice: {alerts}"));
-    assert_eq!(notice["info"], true, "{notice}");
-    assert!(
-        notice["message"]
-            .as_str()
-            .unwrap()
-            .contains("did not answer"),
-        "{notice}"
-    );
-    // It refuses nothing, and Dismiss clears it.
-    assert!(!holds.inner.lock().unwrap().release_pending("Fan"));
-    holds.end(&mut log).unwrap();
-    holds.dismiss("Fan");
-    assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
 }
 
 /// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
