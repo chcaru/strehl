@@ -64,6 +64,8 @@ pub mod repeat_evidence;
 pub mod reproducibility;
 pub mod restore;
 pub mod robust;
+#[path = "site-hits.rs"]
+pub mod site_hits;
 pub mod softgate;
 #[cfg(feature = "spatial-noise-floor")]
 #[path = "spatial-noise-floor.rs"]
