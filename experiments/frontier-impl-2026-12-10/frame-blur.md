@@ -1439,3 +1439,117 @@ crate this lane does not touch, with other lanes' builds running), which passed 
 rerun (242 passed): a timing flake, reported here for the hold lane. Clippy: strehl-ui exit 0; strehl-cli's base lints
 only, none in the lane's files. rustfmt clean on the touched files. Build cited: `strehl 0.1.0-alpha.6
 (52ff725255be)`.
+
+## Round 9: why the report was silent on rig night 4's F-on 1
+
+Question from rig night 4 (`rig-night4.md`, review sixth pass): with the switch on, the replay spoke on F-on 2 (20 of
+24) and stayed silent on F-on 1, a block in which every frame is badly smeared (Qa 0.37 to 0.40 against still frames).
+Measure only; nothing built. Read only, no RAW decoded: the rig lane's checker replays
+(`rig-night/results/night4/replay-*/journal.jsonl`), its per-frame rows
+(`reviews/frame-blur/results/night4/lane-rows/`), and this lane's round 5 replays of fourteen earlier stacks. Scripts:
+[r9_fon1.py](frame-blur/scripts/r9_fon1.py), [r9_refusals.py](frame-blur/scripts/r9_refusals.py); output in
+`frame-blur/results/r9/` (`fon1.txt`, `refusals.txt`). The F-on 1 frames are deleted, so its stored rows are the
+failing input; C7 is the control.
+
+### 1. What kept it silent: the 16-plane floor, and nothing else (MEASURED)
+
+| | F-on 1 | F-on 2 | C7 (still) |
+| --- | --- | --- | --- |
+| Four-shot planes judged | 8 | 24 | 8 |
+| Planes with a flagged member | **7 (0.88)** | 20 (0.83) | 0 |
+| Members flagged | 16 of 32 | 35 of 96 | 0 of 32 |
+| Lowest member score | 0.75 | 0.69 | 0.96 |
+| The line | silent: fewer than 16 judged | speaks | silent |
+
+- The in-group measure saw F-on 1 at the same rate as F-on 2 (0.88 against 0.83), far over the "half" rule.
+- It was kept silent only by the floor of 16 judged planes: a survey-kind block of 8 groups can never speak.
+- It was not kept silent by the members being smeared alike, nor by the 0.94 and 0.96 thresholds. The members
+  differ widely. Against n1 (the one reference every block's rows carry), the spread of Qa inside a group has a median
+  of 0.17 in F-on 1 against 0.02 in C7. Within one group, plane 1's four members read 0.22 to 0.44 against C7.
+- The four-shot check also refused 7 of its 8 groups for motion: five for "witness tiles disagree locally" (0.61 to
+  0.94 px at p99, limit 0.51) and two for a whole-photosite slip.
+
+### 2. Can a within-group measure see a shake that hits all four members alike? No
+
+- **By construction it cannot.** Each member is scored against the group's sharpest. When all four lose the same
+  detail, every ratio is 1. F-on 1 holds the live case: plane 5's four members read Qa 0.42, 0.40, 0.41, 0.40, and
+  rule 2 scored them 0.97, 0.96, 0.96, 0.98, so the plane was not flagged. The synthetic test
+  `every_member_smeared_alike_is_not_seen` asserts the same. MEASURED.
+- **The furnace on the beetle did not shake alike.** 7 of 8 planes in F-on 1 and 20 of 24 in F-on 2 had a member
+  flagged. A shake strong enough to move the image several photosites per exposure also varied from frame to frame.
+  MEASURED on these two blocks; not shown for other shakes.
+- **The alike case does occur, mildly.** Earlier records hold it: day 2's furnace stack and night 2's N-stack (scarab)
+  lost 2 to 4 % alike (W 0.980 to 0.983, round 3), with 1 of 20 and 9 of 46 planes flagged. No change to the gate
+  catches those; only a reference outside the group does (section 4).
+- Plane 5 was still refused by the four-shot check (local disagreement 0.61 px): the members' positions differed even
+  where their smear did not. A shake alike in both smear and position would be missed by every in-group measure,
+  including the check's. ARGUED.
+
+### 3. The smallest change that would have caught F-on 1
+
+**Below 16 judged planes, speak at 8 or more judged with at least three quarters flagged; at 16 or more, today's
+rule unchanged.** It reads only the flags already measured: **no added cost per plane** (the measure stays at round
+6's 85 ms one core, 11 ms on the default workers; 16 ms median per plane on night 4's item-4 replay). DERIVED.
+
+The rule was fixed before the windows below were counted. Applied to every stored journal (MEASURED, `fon1.txt`):
+
+| Stack | Kind | Judged | Flagged | Today | Changed rule |
+| --- | --- | --- | --- | --- | --- |
+| **F-on 1** (failing input) | furnace running | 8 | 7 | silent | **speaks** |
+| **C7** (control) | still | 8 | 0 | silent | silent |
+| item 4 | still, GPU load | 40 | 11 | silent | silent (16 or more: unchanged) |
+| F-on 2 | furnace running | 24 | 20 | speaks | speaks |
+| n1, held, dense2, product, B1, B5 | still | 20 to 52 | 0 | silent | silent |
+| B7 | still | 15 | 0 | silent | silent |
+| n2, n3, n4 | shaken | 32 | 25 to 32 | speaks | speaks |
+| furn, N-stack | furnace, alike (section 2) | 20, 46 | 1, 9 | silent | silent |
+
+- **The still blocks A2, B, D, E** were 24 groups each, so the changed rule is today's rule for them by construction.
+  Whether today's rule spoke on them is not known: their frames are deleted, no replay was run, and the rows' in-group
+  Qg is not rule 2. As a proxy (a plane flagged when any member's Qg is under 0.978), it agrees with rule 2 on C7
+  (0 of 8) but over-flags the shaken blocks (8 of 8 on F-on 1 against 7, 24 of 24 on F-on 2 against 20) and flags 8 to
+  14 of 24 on these still blocks. So the proxy cannot stand in for rule 2 there. UNVERIFIED.
+- **Short-stack risk.** Taking every 8 consecutive planes of each still stack as if it were a short stack, the most
+  flagged is 4 of 8 (item 4), against a line at 6. Every 8-plane window of F-on 2, n2, n3 and n4 has 6 or more
+  (fewest 6, 6, 8, 6). So the line sits at the shaken edge with a two-plane gap to the still maximum. MEASURED. Lowering
+  the floor to 8 and keeping "half" would not be safe: item 4's worst window (4 of 8) is half.
+- **A new high on a still stack.** Item 4 flagged 11 of 40 planes (0.28), spread over the stack (planes 2 to 38). The
+  review's threshold assumed still stacks at most 0.17. Planes taken as independent: at 0.28 a still 16-plane stack
+  reaches half with probability 0.05 under today's rule; an 8-plane stack reaches 6 with 0.008 under the changed one.
+  Item 4 had no absolute measure, so whether it was mildly soft (like A3) is not known. DERIVED / UNVERIFIED.
+- **What the change does not touch:** the alike case (section 2) and the milder post-run softness. By the proxy only,
+  F-off 1 to 3 (7, 8, 8 of 8) and C1 (8 of 8) would also speak, which fits the review's reading of them as soft
+  (0.94 to 0.98 against all of C7). UNVERIFIED for rule 2.
+- **A second, optional input:** count a plane as moved when it is flagged or the four-shot check refused it for local
+  disagreement. It adds F-on 1's plane 5 (8 of 8) and F-on 2's plane 4 (21 of 24) and costs nothing; on the still
+  stacks it adds 2 of 52 (product) and 1 of 32 (B5). It changes no verdict here. Whole-photosite slips are not motion
+  evidence: the still product stack has 15 of 52 (`refusals.txt`). MEASURED.
+
+### 4. What an alike shake would need, and its cost
+
+A reference outside the group. Three options, none needed for F-on 1:
+- **A per-stack absolute reference:** a group known to be still, at the same focus. Focus mismatch reads as smear
+  (round 3: 0.975 one plane away, 0.933 three planes away), so a single reference judges only planes near its focus,
+  or deep smears anywhere (F-on 1's 0.37 to 0.40 would clear a line at 0.8; the scarab's 2 to 4 % alike would not).
+  Cost: one member's spectra against stored reference spectra, about a quarter of the current measure, so about 20 ms
+  one core per plane (DERIVED from round 6's 85 ms for four members), plus four shots per reference. Those shots are
+  spent only to measure: a choice for the owner.
+- **Neighbouring planes:** compare a plane's balance by direction with its neighbours'. No shots and almost no time,
+  but a shake over the whole stack (F-on 1, F-on 2, a furnace call longer than the capture) changes nothing between
+  neighbours, and the focus changes the scene's own balance plane to plane. It would not have caught F-on 1. ARGUED.
+- **The review's point measure** (bright points' second moments, 7.1 photosites on F-on 2 against 0.95 on C7): it is
+  scored against a still image (C7's member-1 median), so it needs the same reference as the first option. Its cost
+  was not measured. UNVERIFIED.
+
+### Labels (round 9)
+
+| Claim | Label |
+| --- | --- |
+| F-on 1: 8 judged, 7 flagged; silent only by the 16-plane floor | MEASURED |
+| F-on 1's members differ widely (Qa spread 0.17 against C7's 0.02) | MEASURED |
+| An in-group measure cannot see a shake alike in every member; plane 5 is the case | MEASURED |
+| Below 16 planes, 3 of 4 over 8 or more: speaks on F-on 1, silent on C7 and every stored still stack | MEASURED (stored flags) |
+| It costs nothing per plane | DERIVED |
+| A2, B, D, E: today's verdict unknown; the change cannot alter it | UNVERIFIED / DERIVED |
+| Item 4 flagged 0.28 of planes while still | MEASURED; its sharpness UNVERIFIED |
+| An absolute reference costs about 20 ms per plane plus four shots per reference | DERIVED |
