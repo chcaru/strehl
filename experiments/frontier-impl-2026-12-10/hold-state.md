@@ -1084,3 +1084,55 @@ before.
   | silent-fail: holding again failed | — | went on at 32.3 s, marked, the notice shown, the appliance `running` |
 
   The time includes the camera's start and the 10 s check limit.
+
+### Merged: the review's 79205455e
+
+- Fix 1, withdrawing `confirm` when `alive` reads released, is taken as it is.
+- Fix 2 is resolved against the re-apply block. A "held" answer clears `unconfirmed`. A silence no longer sets
+  it, because the hold is held again.
+- The review's test `a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed` is adapted. A silent
+  stand is now held again: its fake desktop answers the release, and the wait looks for the new record.
+
+### The review's four open points on ef3d8a050
+
+1. **Dismiss could leave a failed alert that only Retry cleared.** It was in the product, not only in the
+   test.
+   - A desktop that still held an earlier hold refused the new one with "failed". The host kept that
+     desktop as the holder, counted the hold applied, and at the end asked it to release. Such a release
+     could fail into a release alert.
+   - The refusal is now "refused". The host counts nothing applied and asks nothing at the end.
+   - `a_stalled_holder_is_told_truly` now waits for the desktop to let go instead of sleeping 12 s. It checks
+     that only notices remain, and that the desktop still holds its earlier hold until Dismiss.
+   - On the code before the fix that branch was not reached in one run: the path is narrow, so this part is
+     ARGUED, not shown failing.
+2. **"try again" for a dead holder.** The host now notes whether a holder that did not answer still called
+   while it was asked.
+   - Still calling: "the desktop that runs this hold is connected but did not answer in time; try again".
+   - Not calling since: "the desktop that runs this hold did not answer and has not called since; if Strehl
+     is still running on it, try again; if not, start it again".
+   - New test `a_dead_holder_is_not_told_to_try_again`; it failed on the code before.
+3. **The desktop's event line for an unconfirmed take-over** reads "Heating taken over, not confirmed: its
+   check did not answer". Test `an_unconfirmed_take_over_is_not_worded_held`.
+4. **Buttons per notice.** The desktop keeps each notice's kind (`alert_kinds`) and offers Retry for a
+   failed release and Dismiss for a plain notice, even when both are for one hold. The phone lists each
+   notice by its own kind. Test `two_notices_for_one_hold_keep_their_own_buttons`.
+
+### Runs at bacb37f30 (MEASURED)
+
+- `cargo test --locked -p strehl-capture`: 255 passed, and 255 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1826 passed, 58 ignored.
+- clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+- The default host suite failed 2 of 252 once before, at 99e98c974: a 4.0 s bound in the unreachable case
+  and a checker timing. Both are timing tests, and a rerun passed 252 of 252. The host load was then 15 % on
+  the rerun; the first run had the integration lane building.
+- `rule.py`, 31 scenarios with and without a check: 62 of 62 pass, exit 0. The silent cases with a check,
+  timed from the Start command:
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live | 31.7 s | 42.3 s |
+  | silent-dead | 22.0 s | 32.8 s |
+  | silent-fail | — | went on, marked, the notice shown |
+
+  The check limit is 10 s. Without a check the hold is taken over at once, and the first planes come at
+  1.2 s.
