@@ -3,7 +3,23 @@
 Worktree `C:\strehl-scratch\impl\wt\expose-long`, branch `impl/expose-long`, from e460c0ab6 (main be54380fd,
 candidate 7's code, plus the brief). Brief: `briefs/expose-long.md`. Scripts, logs and pictures are in
 [expose-long/](expose-long/). A measurement lane: no product code changed, so no switch and no byte check.
-Not independently reviewed.
+Reviewed: see the note below.
+
+**Review, 2026-12-13** (`reviews/expose-long.md` on `impl/review-expose`, 8c6a7cfa7). The answer stands, with
+these corrections, which take precedence over the sections below where they differ:
+
+- Detail is level, 0.99 to 1.01 of the 1 s arm, not 1.02 to 1.05. The excess this record reads is the
+  restoration lifting the long arm 1 to 3 % more than the short one.
+- Noise power is 0.68 to 0.71 of the 1 s arm.
+- The old "third" of `pair.md` is reproduced with the `witness` gate, which confirms its cause.
+- The clipped glint cores render white at a normal display transform in both arms. "Capped and pale" in
+  section 4 and `3-glints.png` is only visible at this record's low gain; it is not a visible loss.
+- The restoration's report shows weaker red and blue restoration on the 3.2 s stacks. Cause not found.
+- The planner change of section 10 may stay behind its switch, but its rung on every plane fails on the
+  scarab: the rule keeps 1 s and gives up 0.70 of the noise power for cores that are white either way. The
+  reviewer would put rungs on every second plane by default, none for isolated glints, and on every plane
+  only where a measured loss in clipped body areas needs it. The code is not changed yet: tonight's D1 and
+  D3 (section 9a) decide it.
 
 ## The plain answer
 
@@ -319,22 +335,26 @@ Times from the cadence measured on the scarab pair: a plane costs 4 T + 3.1 s, a
 | 5 | C2 | as C1 | | | | 4.0 |
 | 6 | B2 | as B1 | | | | 4.0 |
 | 7 | A2 | as A1 | | | | 3.8 |
-| 8 | D2 | 5 s | 20 | the same 8 as D1 | none | 3.1 |
+| 8 | D3 | 5 s | 20 | the same 8 as D1 | 4 x 1.6 s on every second plane (planes 1, 3, 5, 7) | 3.7 |
 | 9 | A3 | as A1 | | | | 3.8 |
 | 10 | B3 | as B1 | | | | 4.0 |
 
-About 39 minutes of shooting, about 44 with the moves between captures.
+About 40 minutes of shooting, about 45 with the moves between captures. (Revised on 2026-12-13 after the
+review: D2, the same planes without rungs, became D3; a render of D1 with the highlight fusion off gives the
+no-rung case.)
 
 - **What each settles.** A against B: the equal-time pair on a second, matte subject. A against C: the same
-  with the rungs' time counted (C holds 240 s by a step of 23). D1 against D2: what rungs recover where the
-  base clips (night 3 read the beetle's top near 0.8 of the range at 3.2 s, so 5 s clips it; 1.6 s holds
-  anything up to three times the range). D against B over the same planes: the cost of the longer base.
+  with the rungs' time counted (C holds 240 s by a step of 23). D1 against D3, each rendered
+  with the highlight fusion on and off (`STREHL_HIGHLIGHT_FUSION=off`, the base exposure alone): what rungs
+  recover where the base clips, on every plane against every second plane. This is the evidence that
+  chooses the rung policy (night 3 read the beetle's top near 0.8 of the range at 3.2 s, so 5 s clips it;
+  1.6 s holds anything up to three times the range). D against B over the same planes: the cost of the longer base.
 - **Drift and movement.** The order A B C D C B A runs each arm on both sides of the middle, so a steady
   drift cancels between repeats; the repeats of each arm are its null. Every frame is kept, so
   `frame-blur`'s whole-stack verdict can be read on each capture: an arm pair whose stillness differs is
   not read for exposure.
-- **Drop first if the night is short:** 9 and 10 (the third repeats), then 8 (D2; D1 can still be read
-  against B over its planes), then 5 (C2). The least that still answers: 1, 2, 3, 6, 7 (about 20 minutes).
+- **Drop first if the night is short:** 9 and 10 (the third repeats), then 5 (C2), then 8 (D3; without it
+  the rung policy is not decided). The least that still answers: 1, 2, 3, 6, 7 (about 20 minutes).
 
 ## 10. Built: a base past the full exposure, behind `plan.exposure` (the root's ruling)
 
