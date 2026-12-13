@@ -300,6 +300,40 @@ Each at f/8, ISO 100, four-shot, the heater held, the furnace off for 15 minutes
    equal capture time. That is C1's real acceptance; this lane's 1 s arm was held by hand.
 3. **A second matte subject still on both arms**, equal time, to replace the beetle pair.
 
+### 9a. Tonight's list (2026-12-13 to 14, the beetle on the stage)
+
+Asked by the root for the rig lane after 02:30; this lane does not touch the rig. All at f/8, ISO 100,
+four-shot, error correction as the owner's, the beetle's span of night 3 (62 599 to 62 878, 280 units),
+shot back to back so one standing hold covers them (its 15-minute settle counts once, before the first).
+Times from the cadence measured on the scarab pair: a plane costs 4 T + 3.1 s, a rung group of 4 shots
+4 t + 3.1 s (DERIVED; a retake adds one group).
+
+| # | Arm | Shutter | Step | Planes | Rungs | Minutes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | A1 | 1 s | 9 | 32 | none | 3.8 |
+| 2 | B1 | 3.2 s | 20 | 15 | none | 4.0 |
+| 3 | C1 | 3.2 s | 23 | 13 | 4 x 0.4 s on every second plane (7 groups) | 4.0 |
+| 4 | D1 | 5 s | 20 | 8, the middle of the span (62 669 to 62 809) | 4 x 1.6 s on every plane | 4.4 |
+| 5 | C2 | as C1 | | | | 4.0 |
+| 6 | B2 | as B1 | | | | 4.0 |
+| 7 | A2 | as A1 | | | | 3.8 |
+| 8 | D2 | 5 s | 20 | the same 8 as D1 | none | 3.1 |
+| 9 | A3 | as A1 | | | | 3.8 |
+| 10 | B3 | as B1 | | | | 4.0 |
+
+About 39 minutes of shooting, about 44 with the moves between captures.
+
+- **What each settles.** A against B: the equal-time pair on a second, matte subject. A against C: the same
+  with the rungs' time counted (C holds 240 s by a step of 23). D1 against D2: what rungs recover where the
+  base clips (night 3 read the beetle's top near 0.8 of the range at 3.2 s, so 5 s clips it; 1.6 s holds
+  anything up to three times the range). D against B over the same planes: the cost of the longer base.
+- **Drift and movement.** The order A B C D C B A runs each arm on both sides of the middle, so a steady
+  drift cancels between repeats; the repeats of each arm are its null. Every frame is kept, so
+  `frame-blur`'s whole-stack verdict can be read on each capture: an arm pair whose stillness differs is
+  not read for exposure.
+- **Drop first if the night is short:** 9 and 10 (the third repeats), then 8 (D2; D1 can still be read
+  against B over its planes), then 5 (C2). The least that still answers: 1, 2, 3, 6, 7 (about 20 minutes).
+
 ## Labels
 
 | Claim | Label |
