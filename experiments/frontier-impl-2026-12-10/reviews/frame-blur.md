@@ -833,8 +833,10 @@ F-on 1 is gone, so of the running blocks only F-on 2 can still be checked.
   MEASURED. One subject's shaken stacks, so the member line is no better calibrated than the plane line; it only
   has room.
 - **Short still stacks the lane did not have.** On the eight stacks of my first pass ([oos.txt](frame-blur/results/oos.txt)),
-  no 8-plane window reaches either line. The busiest are the g stack, planes 0 to 7 (3 planes, 4 members), and the
-  N-stack, planes 8 to 15 (3 planes, 7 members, with the furnace running). DERIVED from the measured flags.
+  no 8-plane window reaches the plane line. The busiest are the g stack, planes 0 to 7 (3 planes, 4 members), and the
+  N-stack, planes 8 to 15 (3 planes, 7 members). Under a member line at 7 the N-stack window would speak. It was shot
+  with the furnace running, so that would be a true line, but it shows the member line's room is two members at
+  most. DERIVED from the measured flags.
 - **Is a short-stack verdict worth having?** The owner's stacks are 16 planes or more. Short ones are tests, and the
   report speaks on them only by a margin of zero (planes) or two (members). Keep it behind the switch. Before any
   default, count members rather than planes, or drop the short band.
