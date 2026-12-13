@@ -220,8 +220,15 @@ independent half-stacks per arm). Owner-view renders: the default settings, `--s
 GPU fold (`STREHL_GPU_FOLD=auto`, ON on the RTX 5090) unless stated. Every render exit 0. Every master's
 SHA-256: [f3-focus/results/masters-sha256.txt](f3-focus/results/masters-sha256.txt).
 
-Scripts in [f3-focus/scripts/](f3-focus/scripts/): `halves.py` (per-channel detail and noise from the
-half-stacks), `edge.py` (false colour at a drawn edge), `crops.py` (A/B crops).
+Scripts in [f3-focus/scripts/](f3-focus/scripts/): `render.py` and `gpulock.py` (the renders and the
+lock), `halves.py` (per-channel detail and noise from the half-stacks), `edge.py` (false colour at a
+drawn edge), `crops.py` (A/B crops).
+
+Kept for the review (rule 55), 11 GB: `C:\strehl-scratch\impl\f3-focus\out\<render>\` with each
+measured camera-RGB master (`cam.tiff`), each owner-view master (`master.tiff`: M1, product scarab,
+weevil, `on` and `off`), logs and hashes; the run lists `runs-a.sh` to `runs-f.sh` and their outputs
+beside. The dense `on` / `noend` / `placebo` renders that self-disabled were deleted (their bytes equal
+`off`'s, hashes kept), as was the planted M1 render (bytes equal to `off`'s even half).
 
 ### 4.1 Off is today (VERIFIED, GPU fold)
 
