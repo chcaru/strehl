@@ -1,0 +1,30 @@
+{
+ "crossing_px": 235,
+ "crossing_F_px": 195,
+ "lost_px": 34,
+ "crossings": 13,
+ "breaks": 1,
+ "records": [
+  {
+   "px": 5,
+   "cy": 57,
+   "cx": 334,
+   "kr": 81,
+   "jb": 70,
+   "cf": 0.7066644430160522,
+   "cb": 0.32663699984550476,
+   "slope_rel": 0.41698387265205383
+  }
+ ],
+ "s_ref": 1.0756282806396484,
+ "planted_break": [
+  2,
+  2,
+  8
+ ],
+ "planted_whole": [
+  0,
+  1
+ ],
+ "line": "bfly8 n05-x4032-y5376 | crossings 13, breaks 1 | crossing px whole 83 % lost 14 % | s_ref 1.08 | planted break found 2 / 2 (skipped 8) | planted whole still flagged 0 / 1"
+}
