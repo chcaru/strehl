@@ -1553,3 +1553,160 @@ A reference outside the group. Three options, none needed for F-on 1:
 | A2, B, D, E: today's verdict unknown; the change cannot alter it | UNVERIFIED / DERIVED |
 | Item 4 flagged 0.28 of planes while still | MEASURED; its sharpness UNVERIFIED |
 | An absolute reference costs about 20 ms per plane plus four shots per reference | DERIVED |
+
+## Round 10: the short-stack rule built; the stored verdict kept with the capture
+
+Built behind `STREHL_FOLLOW_SMEAR` (default off), report only. Code `a0f67506b`; results `frame-blur/results/r10/`.
+Build cited: `strehl 0.1.0-alpha.6 (a0f67506bdf7)`, release, "Compiling strehl-cli" in its log.
+
+### 1. The short-stack rule (MEASURED unless marked)
+
+**The rule.** From 16 judged four-shot planes, at least half flagged, as before. From 8 to 15, at least three quarters
+(`SHORT_MIN_PLANES = 8`). Under 8, nothing. The CLI's silent line now names all three bands.
+
+**Failing input first.** The new tests were run on the round 9 engine before the change
+(`results/r10/old-cli-tests.log`): 4 failed, 15 passed.
+- `a_short_stack_speaks_at_three_quarters_from_eight_planes`: F-on 1's stored flags (7 of 8) gave no line.
+- `no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does`: failed on F-on 1.
+- The two record tests of section 3.
+
+After the change, 20 passed, 1 ignored (the timing).
+
+**Every stretch of every stored stack** ([r10_short.py](frame-blur/scripts/r10_short.py), `short.txt`, `flags.json`).
+- 33 still or presumed still stacks: rule 2 as built (the checker replays), or the lane's detector, which gives the
+  built flags, for B2 to B4, B6, the library samples and 11 library four-shot stacks of 9 to 12 groups.
+- The test runs every prefix and every contiguous stretch of each through the rule. None speaks.
+- When the line is given:
+  - It is given once, when the checker ends, on the planes it judged. So a prefix is what a capture stopped there
+    would be judged on, if its checker ran to its end.
+  - A checker the desktop stops ("A newer capture started", "Turned off") writes no record, so says nothing.
+  - Every other stretch stands for a shorter capture like it.
+- **The margin, honestly.**
+  - The busiest 8 consecutive planes of any still stack hold 4 flags (item 4, planes 12 to 19), against a line at 6.
+  - The shaken stacks' least busy 8-plane stretches hold 6, 6, 8 and 6 (F-on 2, n2, n3, n4): exactly on the line.
+  - So the line has two planes of room below it and none above. A shake slightly milder than night 3's or night 4's
+    would stay silent over 8 planes.
+- **On real frames, end to end.**
+  - A capture made of F-on 2's first 8 groups (hard links in the scratch, no data copied, the source listing
+    unchanged; [r10_prefix.py](frame-blur/scripts/r10_prefix.py)), checked by `strehl follow` with the switch on,
+    said "Moved while shooting: 6 of 8 planes have a frame smeared along one direction."
+  - C7 (8 still groups): the silent line.
+  - All of F-on 2: 20 of 24, as before.
+  - Captures unchanged (`results/r10/e2e/`).
+
+### 2. Item 4's 11 flagged planes ([r10_item4.py](frame-blur/scripts/r10_item4.py), `item4.txt`)
+
+| | Item 4 | n1 (same beetle, night 3, still) | Still scarab stacks | Shaken (n2 to n4, F-on) |
+| --- | --- | --- | --- | --- |
+| Planes flagged | 11 of 40 (0.28) | 0 of 32 | 0 to 0.15 | 0.78 to 1.00 |
+| Weakest member, median score | 0.959 | 0.982 | 0.94 to 0.98 | 0.84 to 0.91 |
+| Planes whose weakest member lost detail along y | 0.80 | 0.41 | 0.28 to 0.60 | 0.50 to 1.00 |
+| Flagged members' axis | y, all 12 | - | mixed | mostly y |
+
+- **Not one pixel-shift position.** The flagged member is 1, 2, 3 or 4 by turn.
+- **Not the stack's ends or out-of-focus planes.** The flags are spread from plane 2 to 38 through the subject.
+- **Not deep.** Scores 0.886 to 0.937. In the furnace blocks the weakest member's median is 0.88 to 0.90, the lowest 0.69.
+- **Not the furnace running.** Its natural call began at 04:22:35; plane 40 was shot at 04:22:25. Item 4 was 28 min
+  after the last forced run.
+- **Not shown to be the load.** Block B ran under the same GPU loop and read still against C7 (1.010).
+- **So:** a mild loss along y, the furnace shake's own axis, varying from frame to frame, through the whole capture.
+  It is mild movement, like A3's unexplained softness, not a focus or content effect (whose axis would follow the
+  scene, as n1's does). ARGUED: there is no absolute measure for item 4 (frames deleted).
+- **Is "half" still safe?**
+  - Over all stored still stacks, the largest share in any stretch of 16 or more planes is 0.41 (item 4, planes 14 to
+    30); whole stacks reach at most 0.275 (item 4), every other at most 0.19 (g).
+  - The shaken stacks are at 0.78 or more.
+  - So the line at half has a margin of 0.09 over the worst stretch. That worst stretch is itself probably mildly
+    moved, not still.
+  - Independent planes at item 4's rate (0.28) would reach half in 16 planes with probability 0.05 (round 9). The
+    stored stretches stay under it. MEASURED / DERIVED.
+
+### 3. The review's open items, each with a failing test first
+
+| Item | Change | Test (fails before) |
+| --- | --- | --- |
+| An `incomplete` line stops the checker's own record standing | The record names each plane's group and whether it was complete. Readers choose the plane's group as the stack does: the last complete one, else the last. | `an_incomplete_last_group_does_not_retire_the_checkers_own_record` (failed on the round 9 engine: no line) |
+| A plane deleted later goes unseen | A record stands only while the capture, read now (`events.jsonl` and receipts), has the same planes and groups, and every group that was complete still is (`stands_for_capture`). | `a_plane_deleted_or_retaken_after_the_record_retires_it` (failed: still "12 of 16" with a member file deleted). Also covers a retake the checker never saw. |
+| Checks recount and speak while the render shows none | The desktop no longer counts plane lines. When its checker ends, it takes the record that stands for the capture by the render's own function (`standing_record`), once, on the reader thread. | `the_checks_summary_never_recounts_the_plane_lines` (failed: "27 of 32" with no record). `a_journal_with_or_without_the_smear_field_counts_the_same` was changed to expect no recount. |
+| The line must live with the capture in the library | When its checker ends (switch on), the desktop copies the standing record into `capture-checks.json` beside the catalog, keyed by the capture folder's name (never in a capture or run folder; bounded to 4 096 captures). Each render it starts gets the file (`STREHL_CAPTURE_CHECKS`). The render reads the cache's record first, else this copy, each only while it stands for the capture. The run record (Library, Checks) keeps the render's line as before. | `the_library_copy_stands_for_the_capture_as_it_is` (engine); `the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache`, `a_silent_record_is_kept_and_says_nothing`, `keeping_replaces_a_captures_entry_and_keeps_the_others`, `with_the_switch_off_nothing_is_read_written_or_passed_on` (desktop). These are new functions, so they cannot compile on the round 9 code. |
+
+The two desktop tests that use round 9's code paths were run on the round 9 desktop with this round's engine
+(`results/r10/old-ui-tests.log`): both failed, as above.
+
+**End to end, the render** (`results/r10/e2e/render-*.txt`; the 8-group prefix of section 1; one GPU-lock render each):
+
+| Render's cache | Library file | The line | Master |
+| --- | --- | --- | --- |
+| a copy of the checker's cache | none | "Moved while shooting: 6 of 8 ..." | `da668244...` |
+| fresh (the cache cleared) | the record, as the desktop keeps it | "Moved while shooting: 6 of 8 ..." | `da668244...` |
+| fresh | none | none | `da668244...` |
+
+The line is printed once per render pass: twice here, because the render ran a second pass without the restoration,
+as it did before this round. Pixels equal in all three. MEASURED.
+
+### 4. Rule 51: what the report costs (MEASURED; `results/r10/t51/`)
+
+- **Host.**
+  - Ryzen 9 9950X3D, 32 logical processors, default workers (`RAYON_NUM_THREADS` unset).
+  - The owner idle for 3 h 48 min (last input), processor load 0 % before and after, no `Wow.exe`, no quiet flag. The
+    owner's desktop was open and idle.
+  - Release build `a0f67506bdf7`.
+- **Replays.** `strehl follow` on night 3's n1 (typical: still, 32 planes, nothing flagged) and n3 (flags everywhere:
+  32 of 32). Off and on alternated, twice each, each into a fresh private cache.
+
+| Stack | Off: check per plane, median | On | Difference | The measure itself, median | Wall, 32 planes |
+| --- | --- | --- | --- | --- | --- |
+| n1 | 0.264, 0.263 s | 0.273, 0.275 s | +0.010 s (4 %) | 0.0106 s | 9 s both |
+| n3 | 0.262, 0.263 s | 0.276, 0.276 s | +0.013 s (5 %) | 0.0107 s | 9 to 10 s |
+
+- **On.**
+  - The overhead is the measure's own work: about 11 ms a plane on the checker's thread pool.
+  - It runs on the checker, off the render's critical path, and the render does no smear work.
+  - It is the same whether every plane is flagged or none.
+- **The render, on.** It reads the checker's journal, as before, and now, only when a record exists, the capture's
+  `events.jsonl` and receipts once per render pass. Not timed separately; the 8-plane renders above took 4.2 s each.
+  ARGUED to be small. A 1 444-plane capture's journal is about 15 MB: the reviewer may want that timed.
+- **The desktop, on.** At the checker's end it reads the journal and the capture's records once, on the journal
+  reader's thread, not the UI's, and writes one small file. Interaction is not touched.
+- **Off is nothing** (DERIVED, code reading, and the three renders above):
+  - The checker does no smear work and writes no record; this round changed only a line it prints when on.
+  - The desktop's end returns before any read (`settle` checks the switch first).
+  - No render gets the library file.
+  - The render's journal read is unchanged when no record exists.
+
+### What the blur reviewer should attack
+
+- **The line at three quarters over 8 planes sits exactly on the shaken stacks' least busy stretch** (6 of 8).
+  Recall is untested below night 3's and night 4's strength. The still side has 2 planes of room.
+- **Item 4's reading (mild real movement along y) is ARGUED.** Its frames are gone and it has no absolute measure.
+  If it was still, still stacks reach 0.41 over 17 planes, and "half" has 0.09 of room.
+- **The library copy is keyed by the folder's name** (`stack-<ms>-<pid>`), and checked against the capture's own
+  planes, group ids and completeness. Two captures with the same name and group ids would share it.
+- **The store's path is process-wide**, set when the catalog opens. Two desktops writing at once keep the last writer's
+  file (an entry lost: silence, not a wrong line).
+- **Round 8's records** (no completeness) are read as complete.
+- **A checker stopped by the desktop writes no record**, so a capture cut short that way says nothing however
+  shaken.
+- **The render's reads of the capture's records** are not timed on a large capture.
+
+### Labels (round 10)
+
+| Claim | Label |
+| --- | --- |
+| F-on 1's flags speak; no stretch of 33 stored still stacks speaks; 4 of 8 against a line of 6 | MEASURED (tests, stored flags) |
+| A real 8-group shaken prefix speaks (6 of 8); C7 silent | MEASURED |
+| Item 4: mild, along y, every member, spread through the stack | MEASURED |
+| Item 4 is mild real movement, not focus or content | ARGUED |
+| "Half" has 0.09 of room over the worst stored still stretch | MEASURED |
+| The four review items closed, each test failing before (two by not compiling) | VERIFIED |
+| The library copy outlasts a cleared cache and a moved capture; the pixels do not change | MEASURED |
+| On costs about 11 ms a plane (4 to 5 % of the check), flagged or not | MEASURED |
+| Off is nothing | DERIVED |
+| The render's added reads are small | ARGUED |
+
+**Checks** (MEASURED):
+- strehl-cli lib: 653 passed, 13 failed (the base's experiment-file tests, the same 13 as before), 31 ignored.
+- strehl-ui: 1 831 passed, 58 ignored. The first full run had one failure in `frame_trace` (a timing assertion in a
+  module this lane does not touch), which passed alone and in a full rerun.
+- Clippy: strehl-ui exit 0; strehl-cli's base lints only, none in the lane's files.
+- rustfmt clean on the touched files.
