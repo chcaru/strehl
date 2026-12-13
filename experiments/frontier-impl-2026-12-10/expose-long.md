@@ -287,6 +287,8 @@ is a default the owner decides.
   8 s of 11.1 s), not worth rungs.
 - **Not small**, because it changes the candidate loop, its costs and its probe rule together, and it is a
   default-facing choice. So it stays a design.
+- (Later the same day the root asked for it to be built behind `plan.exposure`; section 10 has what was
+  built.)
 
 ## 9. Captures for a night session (none is a blocker)
 
@@ -334,6 +336,81 @@ About 39 minutes of shooting, about 44 with the moves between captures.
 - **Drop first if the night is short:** 9 and 10 (the third repeats), then 8 (D2; D1 can still be read
   against B over its planes), then 5 (C2). The least that still answers: 1, 2, 3, 6, 7 (about 20 minutes).
 
+## 10. Built: a base past the full exposure, behind `plan.exposure` (the root's ruling)
+
+Built on the root's ruling after the first hand-off. Desktop planner code only
+(`crates/strehl-ui/src/capture-exposure-rule.rs`, about 150 lines added), tests in
+`capture-exposure-rule-tests.rs`. Nothing in the engine, the host or a file format changed.
+
+**What the rule now does, only with `plan.exposure = by-capture-time`:**
+
+- **Candidates past the full exposure.** At the survey's ISO, the offered shutters longer than the full exposure
+  (the body's top at 0.8 of full scale) up to the survey's body-first ceiling (`advice.body_first.s`: at most
+  1 % of the body's sites reach the fusion's hand-over), and within the stand's measured stillness range (the
+  existing cap: 1.3 s where nothing is measured). Without the survey's ceiling, nothing past the full exposure is
+  considered, as before.
+- **Only with the step from the measured width.** They are considered only when `plan.step` gives the step from
+  C2's width; otherwise the plan says so in one line ("a base past the full exposure is considered only with the
+  step from the measured width (plan.step), which holds the capture time").
+- **The rungs cover what it clips, and are paid for.** Each such candidate carries a highlight group on every
+  plane: first the rung that reads the clipped body sites below the hand-over, an offered shutter at most
+  `COVER` = 0.75 / 0.8 of the full exposure, the cheapest by the camera profile's cadence (the longest at that
+  cost); then the survey's own shorter rungs, as today. Their time is in the candidate's duty, `d(T)`.
+- **Capture time held.** Such a candidate is admitted only if its capture time at the plan's step is at most
+  `TIME_HELD` = 1.02 times the as-today plan's (today's exposure at today's step, its rungs every second
+  plane). The existing detail line (with the step's cost) and the light floor apply to it unchanged.
+- **The plan it gives:** `UseExposure` with the base shutter, the covering rung as the highlight group, the
+  survey's shorter rungs as the ladder and `every` 1. The readout gains a row "Past full exposure": the stops
+  over the full exposure and the rungs, or "not chosen; considered up to ..." with how many were refused for
+  time.
+
+**Design choices made here** (recorded, not the owner's): every plane for the covering rung, because the
+clipped body sites are in focus on every plane (as Body first does; every second plane would read them up to
+one step from focus, 0.90 of the finest band at the scarab's width, under the 0.97 line); the cheapest rung,
+because at the group floor any shorter rung costs the same time; 2 % for "held", the rule's own tie margin.
+
+**What it means on the measured subject.** At the scarab's width (44 units, step 20 against today's 9) the rule
+keeps today's exposure: the bases from 2 s up lengthen the capture once a rung group is on every plane, and 1.3
+s and 1.6 s collect less light a capture second than today's 1 s after the rung. It chooses a longer base only
+where the measured width allows a much coarser step (in the test, width 80, step 36: 3.2 s with a 1/3 s rung,
+nine planes, inside today's time). DERIVED from the profile's cadence and checked by the unit test. This lane's
+pair needed no rung for the body (nothing but 30 glint sites clipped at 3.2 s), so on that subject 3.2 s lies
+within the survey's full exposure and today's planner may already reach it; the 1 s arm was held by hand. That
+the scarab's full exposure is near 3 s is ARGUED (B6's brightest site at 1 s is 0.62 of the range), not read
+from a survey.
+
+**Automatic path and by hand.** Automatic: the rule above, on the survey and the stand's own record; the camera's
+cadence from its data profile (or the user's `capture-camera.toml`, or the conservative default); nothing names
+this rig. By hand: the owner holds the exposure and the step (`Held`), or turns on Body first and sets the step;
+the rule then only shows its readout. A camera with no driver gets the same readout from its survey.
+
+**Off is unchanged.** With `plan.exposure` off the rule is never called (`refresh_exposure_rule` returns at its
+first line), so plans and journals are byte-identical by construction; the existing test
+`switch_off_the_recorded_plan_is_unchanged` passes. With the switch on and no body-first ceiling in the survey
+the choice is the same as before (tested: no past-full candidate, no new note, `every` 2). The new fields
+(`Candidate.past_full`, `Candidate.rungs`, `Choice.ceiling_s`, `Choice.excluded_by_time`) are in-memory; the
+two candidate fields are not serialised unless set. VERIFIED (code, tests).
+
+**Checks** (each with `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only, `--locked`, NASM on `PATH`):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui --bins -- exposure_rule` | 29 passed, among them the new `a_base_past_the_full_exposure_holds_the_capture_time`; "Compiling strehl-ui"; exit 0 |
+| Mutation control: the past-full candidates switched off in the code, the new test run | FAILED at its first past-full assertion (exit 101); the code restored and rebuilt |
+| `cargo test --locked -p strehl-ui --bins` | 1830 passed, 0 failed, 58 ignored; exit 0 |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | "Checking strehl-ui"; exit 0 |
+| `cargo fmt -p strehl-ui -- --check` | exit 0 (after formatting the test file) |
+| Demo host (`scripts/demo_plan.py`): `strehl-capture-headless --demo` built from this head, scratch config, the plan the test chose (four shots, step 36 over 279 units, a rung on every plane) | 9 planes, a rung group and a base group on each (9 and 9 exposures), "Complete, 9 planes"; exit 0. The simulated camera offers only 0.6 s, 1/5 s and 1/10 s, so the shutters stood in at 0.6 s and 1/10 s. `results/demo-plan.json`. VERIFIED |
+
+The new test's cases, each with its failing input first: without the measured step (none considered, the note
+said); without the survey's ceiling (as before); the scarab's width (today's kept, 3 refused for time); a wide
+width (3.2 s chosen, 1/3 s on every plane, its duty and capture time exact); the ceiling raised to 4 s (4 s
+chosen); a stand with nothing measured (held at 1.3 s, where the rung costs more than it buys: today's kept).
+
+**Not done:** a desktop run (the readout row is covered by the test's `rows()`, not seen in the UI); a survey
+from the rig with a body-first ceiling past 1.3 s and a measured width (none is kept); timings (none needed:
+no render path changed).
+
 ## Labels
 
 | Claim | Label |
@@ -350,6 +427,8 @@ About 39 minutes of shooting, about 44 with the moves between captures.
 | Movement: no extra loss at 3.2 s, quiet or shaken | ARGUED from MEASURED records |
 | The remaining asymmetric case | ARGUED (code); not observed |
 | Masters equal earlier lanes' where the arm is the same | VERIFIED (consistency) |
+| The rule past the full exposure: off unchanged; on, chosen only when the step from the width holds the time | VERIFIED (tests, mutation control, demo host) |
+| On the scarab's width the rule keeps today's exposure | DERIVED (cadence), VERIFIED (test) |
 
 ## Scratch, processes, queue
 

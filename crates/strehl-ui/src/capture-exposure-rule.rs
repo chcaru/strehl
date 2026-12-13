@@ -56,6 +56,17 @@ pub(crate) const DETAIL_LINE: f64 = 0.97;
 /// Highlight groups every second plane, as today's plan takes them.
 pub(crate) const EVERY: u16 = 2;
 
+/// A base past the full exposure (lane expose-long): its capture time at the
+/// plan's step may be at most this share over the as-today plan's. The step
+/// from the measured width (`plan.step`) is what holds it.
+pub(crate) const TIME_HELD: f64 = 1.02;
+
+/// The body's top sits at 0.8 of full scale at the full exposure; the
+/// highlight fusion reads a rung from 0.75 (`strehl survey`'s
+/// `LADDER_HANDOVER`). A rung at most this share of the full exposure reads
+/// every body site the longer base clips below the hand-over.
+pub(crate) const COVER: f64 = 0.75 / 0.8;
+
 /// One ISO's measured gain and read noise.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -489,6 +500,14 @@ pub(crate) struct Candidate {
     pub duty: f64,
     pub read: f64,
     pub q: f64,
+    /// A base past the full exposure, up to the survey's body-first ceiling
+    /// (lane expose-long): its highlight groups (`rungs`: the one that
+    /// carries the body's clipped sites first, then the survey's shorter
+    /// ones) are taken on every plane and paid for in `rungs_s`.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub past_full: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rungs: Vec<u64>,
 }
 
 /// The rule's choice and what the readout says of it.
@@ -547,6 +566,11 @@ pub(crate) struct Choice {
     /// The probe used shows a loss beyond two errors: its range does not
     /// grow (second rework, point 1).
     pub loss_shown: bool,
+    /// The survey's body-first ceiling (seconds at its ISO), when bases past
+    /// the full exposure were considered, and how many of them would have
+    /// lengthened the capture past today's (lane expose-long).
+    pub ceiling_s: Option<f64>,
+    pub excluded_by_time: usize,
 }
 
 /// The plan's range and steps (rework 3). The rule does not change the
@@ -809,6 +833,61 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         }
         mapped
     };
+    // Lane expose-long: a base past the full exposure, up to the survey's
+    // body-first ceiling (where at most 1 % of the body's sites reach the
+    // fusion's hand-over), at the survey's ISO, only with the step from the
+    // measured width (`plan.step`), whose coarser step holds the capture
+    // time. Its highlight groups are on every plane: first the rung that
+    // reads the clipped body sites below the hand-over, the cheapest one
+    // (the longest at that cost), then the survey's shorter rungs.
+    let ceiling_s = advice["body_first"]["s"]
+        .as_f64()
+        .filter(|s| s.is_finite() && *s > 0.0);
+    let width_step = i.depth.as_ref().filter(|d| d.width.is_some());
+    if ceiling_s.is_some() && width_step.is_none() {
+        notes.push(
+            "a base past the full exposure is considered only with the step from the measured width (plan.step), which holds the capture time"
+                .into(),
+        );
+    }
+    let considered_s = ceiling_s.filter(|_| width_step.is_some());
+    let rung_cost = |codes: &[u64]| -> f64 {
+        codes
+            .iter()
+            .filter_map(|&r| effective(r))
+            .map(|r| p.cadence.seconds(r, shots))
+            .sum()
+    };
+    let cover_at = |full: f64| -> Option<(u64, f64)> {
+        i.shutters
+            .iter()
+            .filter_map(|&c| Some((c, effective(c)?)))
+            .filter(|&(_, r)| r <= full * COVER)
+            .min_by(|a, b| {
+                p.cadence
+                    .seconds(a.1, shots)
+                    .total_cmp(&p.cadence.seconds(b.1, shots))
+                    .then(b.1.total_cmp(&a.1))
+            })
+    };
+    // The as-today plan's capture time (its exposure at its step), and
+    // whether a candidate at the plan's step holds it.
+    let today_capture = |d: &Depth| -> Option<f64> {
+        let t = super::measure::calibrated(survey, None)
+            .shutter
+            .and_then(effective)?;
+        let rungs = rung_cost(&rungs_at(i.iso_now.unwrap_or(survey_iso), t)) / f64::from(EVERY);
+        let planes = super::plan::plane_count(d.bounds.0, d.bounds.1, d.today_step);
+        Some(planes as f64 * (p.cadence.seconds(t, shots) + rungs))
+    };
+    let holds_time = |c: &Candidate| -> bool {
+        let Some(d) = width_step else { return false };
+        let Some(today) = today_capture(d) else {
+            return false;
+        };
+        let planes = super::plan::plane_count(d.bounds.0, d.bounds.1, d.step);
+        planes as f64 * (p.cadence.seconds(c.seconds, shots) + c.rungs_s) <= today * TIME_HELD
+    };
     // Second rework, point 3: today's exposure (the survey's advice at the
     // camera's ISO) is always a candidate, past the cap or not.
     let today_code = super::measure::calibrated(survey, None).shutter;
@@ -832,18 +911,28 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         {
             let Some(t) = effective(code) else { continue };
             let today = today_code == Some(code) && iso == today_iso;
-            if !today && (t > full * 1.02 || t > shutter_max_s * 1.02) {
+            let past_full = !today
+                && t > full * 1.02
+                && t <= shutter_max_s * 1.02
+                && iso_value(iso) == Some(survey_iso)
+                && considered_s.is_some_and(|c| t <= c * 1.02);
+            if !today && !past_full && (t > full * 1.02 || t > shutter_max_s * 1.02) {
                 continue;
             }
             let kept = stillness.kept(t);
             // Rework 2: the highlight groups' time is part of what a plane
             // costs (their light is not the base's).
-            let rungs_s = rungs_at(iso, t)
-                .iter()
-                .filter_map(|&r| effective(r))
-                .map(|r| p.cadence.seconds(r, shots))
-                .sum::<f64>()
-                / f64::from(EVERY);
+            let (rungs, rungs_s) = if past_full {
+                let Some((cover, r)) = cover_at(full) else {
+                    continue;
+                };
+                let mut rungs = vec![cover];
+                rungs.extend(rungs_at(iso, r));
+                let s = rung_cost(&rungs);
+                (rungs, s)
+            } else {
+                (Vec::new(), rung_cost(&rungs_at(iso, t)) / f64::from(EVERY))
+            };
             let duty = shots as f64 * t / (p.cadence.seconds(t, shots) + rungs_s);
             let read = match (electrons, read_e) {
                 (Some(e), Some(r)) if e > 0.0 => 1.0 / (1.0 + r * r / (e * t)),
@@ -858,6 +947,8 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 duty,
                 read,
                 q: kept * duty * read,
+                past_full,
+                rungs,
             });
         }
     }
@@ -916,6 +1007,9 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     // when its detail less one honest error is at the line.
     let longer = |c: &Candidate| c.seconds > today_t * 1.02;
     let admitted = |c: &Candidate| {
+        if c.past_full && !holds_time(c) {
+            return false;
+        }
         let r = detail_of(c) * step_ratio;
         let today_light = today_c.as_ref().map_or(0.0, |t| t.duty);
         if shorter(c) {
@@ -936,9 +1030,13 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         .map(|c| (c.seconds, detail_of(c) * step_ratio));
     // The longer exposures the detail line excluded (shorter ones are not
     // candidates without a measured reason).
+    let excluded_by_time = candidates
+        .iter()
+        .filter(|c| c.past_full && !holds_time(c))
+        .count();
     let excluded_by_detail = candidates
         .iter()
-        .filter(|c| longer(c) && !admitted(c))
+        .filter(|c| longer(c) && !admitted(c) && !(c.past_full && !holds_time(c)))
         .count();
     candidates.retain(|c| admitted(c));
     let why_today = match coarse {
@@ -1112,8 +1210,13 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             ..
         }
     );
-    // The survey's highlight groups, at the chosen ISO (C1 spec 7).
-    let mut mapped = rungs_at(chosen.iso, chosen.seconds).into_iter();
+    // The survey's highlight groups, at the chosen ISO (C1 spec 7); past the
+    // full exposure the candidate's own, on every plane.
+    let (mut mapped, every) = if chosen.past_full {
+        (chosen.rungs.clone().into_iter(), 1)
+    } else {
+        (rungs_at(chosen.iso, chosen.seconds).into_iter(), EVERY)
+    };
     let (highlight, ladder) = (mapped.next(), mapped.collect::<Vec<u64>>());
     Ok(Choice {
         full_s: full_at(isos[0]),
@@ -1132,7 +1235,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         shots,
         highlight,
         ladder,
-        every: EVERY,
+        every,
         notes,
         detail,
         detail_against,
@@ -1143,6 +1246,8 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
         why_today,
         shorter_reason,
         loss_shown,
+        ceiling_s: considered_s,
+        excluded_by_time,
     })
 }
 
@@ -1262,7 +1367,9 @@ impl Choice {
             "the exposure by capture time, {} at {}{}",
             super::style::shutter_label(self.chosen.shutter),
             super::style::iso_label(self.chosen.iso),
-            if self.highlight.is_some() {
+            if self.chosen.past_full {
+                " past the full exposure, with highlight groups on every plane"
+            } else if self.highlight.is_some() {
                 " with highlight groups"
             } else {
                 ""
@@ -1441,6 +1548,37 @@ impl Choice {
                         t.step, t.today_step, self.detail
                     ),
                     _ => "the step is the plan's (plan.step); a longer shutter makes a longer capture".into(),
+                },
+            ]);
+        }
+        // Lane expose-long: bases past the full exposure, when considered.
+        if let Some(ceiling) = self.ceiling_s {
+            rows.push([
+                "Past full exposure".into(),
+                if c.past_full {
+                    format!(
+                        "{}: {:+.1} stops over the full exposure ({}); highlight groups {} on every plane",
+                        super::style::shutter_label(c.shutter),
+                        (c.seconds / self.full_s).log2(),
+                        seconds_words(self.full_s),
+                        c.rungs
+                            .iter()
+                            .map(|&r| super::style::shutter_label(r))
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    )
+                } else {
+                    format!("not chosen; considered up to {}", seconds_words(ceiling))
+                },
+                match self.excluded_by_time {
+                    0 => format!(
+                        "up to the survey's body-first ceiling ({}), the capture held within {:.0} % of today's",
+                        seconds_words(ceiling),
+                        100.0 * (TIME_HELD - 1.0)
+                    ),
+                    n => format!(
+                        "{n} longer bases would lengthen the capture past today's at this step: not taken"
+                    ),
                 },
             ]);
         }

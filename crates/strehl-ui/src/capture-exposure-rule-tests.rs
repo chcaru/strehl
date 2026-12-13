@@ -1603,3 +1603,169 @@ fn a_users_camera_profile_that_does_not_read_is_never_used() {
         assert_eq!(p.exposure.cadence.overhead_s_per_shot, 0.5);
     }
 }
+
+/// Lane expose-long: a base past the full exposure, up to the survey's
+/// body-first ceiling, only with the step from the measured width
+/// (`plan.step`) and only when the capture time is held, its highlight
+/// groups on every plane and paid for. Each case with an input that must
+/// fail shown first.
+#[test]
+fn a_base_past_the_full_exposure_holds_the_capture_time() {
+    let p = a7cr();
+    // The full exposure 1 s (today's), the body-first ceiling 3.2 s.
+    let mut sv = survey(1.0, 50_000.0);
+    sv["advice"]["accept"]["code"] = json!(code(1, 1));
+    sv["advice"]["body_first"] = json!({"s": 3.2, "code": code(32, 10)});
+    let at = |sv: &Value, stand: &super::super::stand::StandData, depth: Option<Depth>| {
+        let sh = shutters();
+        decide(&Inputs {
+            survey: sv,
+            shutters: &sh,
+            isos: &ISOS,
+            iso_now: Some(100),
+            shots: 4,
+            profile: &p,
+            probe: None,
+            stand,
+            depth,
+            conditions: here(),
+            now_unix_ms: NOW_MS,
+        })
+        .unwrap()
+    };
+    let depth = |step: u16, width: Option<f64>| {
+        Some(Depth {
+            bounds: (56_220, 56_499),
+            step,
+            today_step: 9,
+            width,
+        })
+    };
+    let stand = still_stand();
+    // Must fail first: without the step from the measured width nothing
+    // past the full exposure is considered, and the plan says why.
+    for d in [None, depth(9, None)] {
+        let c = at(&sv, &stand, d);
+        assert!(
+            !c.chosen.past_full && c.chosen.seconds <= 1.02,
+            "{:?}",
+            c.chosen
+        );
+        assert_eq!(c.ceiling_s, None);
+        assert!(
+            c.notes
+                .iter()
+                .any(|n| n.contains("only with the step from the measured width")),
+            "{:?}",
+            c.notes
+        );
+        assert!(!c.rows().iter().any(|r| r[0] == "Past full exposure"));
+    }
+    // Without the survey's ceiling: as before this lane, word for word.
+    let mut plain = sv.clone();
+    plain["advice"]
+        .as_object_mut()
+        .unwrap()
+        .remove("body_first");
+    let c = at(&plain, &stand, depth(36, Some(80.0)));
+    assert!(!c.chosen.past_full && c.ceiling_s.is_none());
+    assert!(
+        !c.notes.iter().any(|n| n.contains("measured width")),
+        "{:?}",
+        c.notes
+    );
+    assert_eq!(c.every, EVERY);
+    // The scarab's width (44 units, step 20 against today's 9): the bases
+    // from 2 s up lengthen the capture (15 planes of 4 T + 3.12 s and a
+    // 4.6 s rung group against 32 of 7.12 s); 1.3 s and 1.6 s hold it but
+    // collect less light a capture second than today's 1 s once the rung is
+    // paid. Today's exposure stays, and the readout says how many were
+    // refused for time.
+    let c = at(&sv, &stand, depth(20, Some(44.0)));
+    assert_eq!(c.chosen.shutter, code(1, 1), "{:?}", c.chosen);
+    assert_eq!(c.ceiling_s, Some(3.2));
+    assert_eq!(c.excluded_by_time, 3);
+    let row = c
+        .rows()
+        .into_iter()
+        .find(|r| r[0] == "Past full exposure")
+        .unwrap();
+    assert!(
+        row[1].starts_with("not chosen; considered up to 3.2 s"),
+        "{row:?}"
+    );
+    assert!(
+        row[2].starts_with("3 longer bases would lengthen the capture"),
+        "{row:?}"
+    );
+    // A wide width (80 units, step 36): nine planes. 3.2 s with its rung
+    // on every plane holds the time and collects more light: chosen, the
+    // rung the cheapest that carries the body (1/3 s, at the group floor,
+    // under 0.94 of the full exposure), on every plane.
+    let c = at(&sv, &stand, depth(36, Some(80.0)));
+    assert!(c.chosen.past_full, "{:?}", c.chosen);
+    assert_eq!(c.chosen.shutter, code(32, 10));
+    assert_eq!(
+        (c.highlight, c.ladder.clone(), c.every),
+        (Some(code(1, 3)), vec![], 1)
+    );
+    assert!(
+        (c.chosen.rungs_s - 4.6).abs() < 1e-9,
+        "{}",
+        c.chosen.rungs_s
+    );
+    let t3 = 4.0 * c.chosen.seconds;
+    assert!((c.chosen.duty - t3 / (t3 + 3.12 + 4.6)).abs() < 1e-9);
+    let t = c.time.clone().unwrap();
+    assert_eq!(
+        t.planes,
+        super::super::plan::plane_count(56_220, 56_499, 36)
+    );
+    assert!(t.seconds <= t.today_seconds.unwrap() * TIME_HELD, "{t:?}");
+    assert!(
+        (t.seconds - t.planes as f64 * (4.0 * c.chosen.seconds + 3.12 + 4.6)).abs() < 1e-6,
+        "{t:?}"
+    );
+    assert!(
+        c.words().contains("past the full exposure"),
+        "{}",
+        c.words()
+    );
+    let row = c
+        .rows()
+        .into_iter()
+        .find(|r| r[0] == "Past full exposure")
+        .unwrap();
+    assert!(row[1].contains("stops over the full exposure"), "{row:?}");
+    match c.intent() {
+        PlanIntent::UseExposure {
+            shutter,
+            highlight,
+            every,
+            ..
+        } => assert_eq!(
+            (shutter, highlight, every),
+            (code(32, 10), Some(code(1, 3)), 1)
+        ),
+        other => panic!("{other:?}"),
+    }
+    // The ceiling holds it: raised to 4 s (the stand's measured range), 4 s
+    // collects more again and is taken.
+    let mut high = sv.clone();
+    high["advice"]["body_first"]["s"] = json!(4.0);
+    let c = at(&high, &stand, depth(36, Some(80.0)));
+    assert!(
+        c.chosen.past_full && c.chosen.shutter == code(4, 1),
+        "{:?}",
+        c.chosen
+    );
+    // The stillness holds it: a stand with nothing measured keeps the
+    // calibration's 1.3 s, where the rung costs more light than it buys.
+    let none = super::super::stand::StandData::default();
+    let c = at(&sv, &none, depth(36, Some(80.0)));
+    assert!(
+        !c.chosen.past_full && c.chosen.seconds <= 1.02,
+        "{:?}",
+        c.chosen
+    );
+}
