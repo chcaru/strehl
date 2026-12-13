@@ -115,6 +115,22 @@ fn main() {
             log(&state, &format!("release arg=[{token}] env=[{env}]"));
         }
         "check" => {
+            // Seventeenth reading: every check run is counted in
+            // `<state>.checks` (one line each), and `<state>.check-once`
+            // makes the next check silent (30 s) and is then removed.
+            {
+                use std::io::Write as _;
+                if let Ok(mut f) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(beside(&state, ".checks"))
+                {
+                    let _ = writeln!(f, "check");
+                }
+            }
+            if std::fs::remove_file(beside(&state, ".check-once")).is_ok() {
+                std::thread::sleep(std::time::Duration::from_secs(30));
+            }
             // `<state>.slow-check` holding seconds: the check takes that
             // long (a slow read-back of the appliance).
             if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-check")) {

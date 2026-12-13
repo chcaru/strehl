@@ -4409,12 +4409,20 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
             std::fs::write(rig.dir.path().join("one").join("fan.fail-hold"), "").unwrap();
         }
         let mut log = fan_journal(&rig, "j");
+        let checks = || {
+            std::fs::read_to_string(rig.dir.path().join("one").join("fan.checks"))
+                .unwrap_or_default()
+                .lines()
+                .count()
+        };
+        let checks_before = checks();
         let t = Instant::now();
         let begun = holds.begin(None, &mut log).unwrap();
         let took = t.elapsed();
+        let checks_during = checks() - checks_before;
         holds.journal_marks(1, &mut log).unwrap();
         let text = journal_text(&log);
-        let what = format!("{case}: {begun:?} {took:?}");
+        let what = format!("{case}: {begun:?} {took:?} checks {checks_during}");
         assert!(
             said.lock()
                 .unwrap()
@@ -4428,14 +4436,13 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
         match case {
             "held again" => {
                 assert!(begun.refused.is_none(), "{what}");
-                // Fifteenth reading: the check's limit (2 s) is waited once,
-                // not four times (confirm, release, before and after hold).
-                // Review of hold-state (91f58e80c): twice, the check after
-                // the hold kept (it says whether the hold took).
-                // Sixteenth reading: 7 s failed under a full suite's load
-                // (8.0 s measured); 10 s still tells two waits of the 2 s
-                // limit (about 6 s here) from the old four (over 11 s).
-                assert!(took < Duration::from_secs(10), "{what}");
+                // Fifteenth reading: the check is run (and its limit waited)
+                // twice, not four times (confirm, release, before and after
+                // hold): the confirm, and the check after the hold (review
+                // of 91f58e80c: it says whether the hold took). Seventeenth
+                // reading: counted, not timed (a time bound could not tell
+                // the old four waits under load, 9.2 s measured).
+                assert_eq!(checks_during, 2, "{what}");
                 assert_eq!(
                     begun.settle,
                     Duration::from_secs(2),
@@ -5179,4 +5186,55 @@ fn the_state_says_when_holds_are_being_applied() {
     wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
     assert_eq!(holds.public()["applying"], false);
     holds.release_standing().unwrap();
+}
+
+/// Seventeenth reading (the review of b14a5c479, MEASURED with reapply.py
+/// `once`): a check silent only once (the common case). The hold is put on
+/// again and its check then confirms it held: it reads held, the stack is
+/// not marked, and nothing is said. Before, the unchecked release left it
+/// unsettled, so the stack was marked from plane 1 with no notice.
+#[test]
+fn a_hold_whose_check_was_silent_once_reads_held_and_is_not_marked() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":0})]
+    });
+    let holds = Holds::start(rig.config());
+    let dir = rig.dir.path().join("one");
+    let one = FedAgent::start(&holds, &dir, Some(0.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    std::fs::write(dir.join("fan.check-once"), "").unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.journal_marks(1, &mut log).unwrap();
+    let text = journal_text(&log);
+    let fx_log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    // It was held again (released, then put on).
+    assert_eq!(fx_log.matches("hold was=").count(), 2, "{fx_log}");
+    assert!(!text.contains("hold_marked"), "{text}");
+    assert!(!text.contains("\"outcome\":\"unknown\""), "{text}");
+    let alerts = holds.public()["alerts"].clone();
+    assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
+    let row = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == "Fan" && a["state"] == "held")
+        .cloned();
+    assert_eq!(row.map(|a| a["outcome"].clone()), Some(json!("held")));
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    holds.end(&mut log).unwrap();
+    wait_for("released", || {
+        std::fs::read_to_string(&one.st).unwrap() == "running"
+    });
+    let alerts = holds.public()["alerts"].clone();
+    assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
 }
