@@ -1,0 +1,9 @@
+v7-on-scarab islands-off exit 0 key-on.tiff ef7b74922ec6b548 key-off.tiff 1876592df8eaa3d4
+v7-on-scarab islands-on exit 0 key-on.tiff cdf8fa1de413ff71 key-off.tiff 1876592df8eaa3d4
+v7-on-scarab: key-off equal True; key-on pixels changed 3476
+v7-on-s650 islands-off exit 0 key-on.tiff 35d042b4f3775fa1 key-off.tiff e871e95cca7c7290
+v7-on-s650 islands-on exit 0 key-on.tiff c198038815afc596 key-off.tiff e871e95cca7c7290
+v7-on-s650: key-off equal True; key-on pixels changed 484
+v7-on-s2293 islands-off exit 0 key-on.tiff 4434393d4b0df3f8 key-off.tiff 42465b66662246c0
+v7-on-s2293 islands-on exit 0 key-on.tiff 9d5bc58d003b3482 key-off.tiff 42465b66662246c0
+v7-on-s2293: key-off equal True; key-on pixels changed 543
