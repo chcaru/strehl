@@ -1,0 +1,19 @@
+g-stock-cold | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-stock-cP | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-devoff | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+g-lose14 | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_LOSE_AT=14
+b5-devoff | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+b5-lose12 | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GPU_LOSE_AT=12
+g-stock-cWg | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cWg | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+b5-stock-cWb | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | cWb | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+g-varP-cP | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-varP-cold | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-inplace-stock | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cI | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-inplace-varP | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cI | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-varW-cWg | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cWg | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+g-varW-cold | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+b5-varW-cWb | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | cWb | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+b5-varW-cold | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_DEVICE=off
+g-varR-cP | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cP | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-varR-cold | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first
+g-swap-varP-warm | C:/strehl-scratch/impl/rig/caps/day2/stack-1797014497191-1156 | cJ | STREHL_PIXEL_SHIFT_OFFSETS=windows-first

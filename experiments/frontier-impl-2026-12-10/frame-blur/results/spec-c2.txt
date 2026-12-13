@@ -1,0 +1,4 @@
+dark100	C:\strehl-scratch\frontier\caps\stack-1796905771911-8919
+flat100	C:\strehl-scratch\impl\rig\caps\stack-1796950370542-8919
+flat1600	C:\strehl-scratch\impl\rig\caps\stack-1796950414529-8919
+flat6400	C:\strehl-scratch\impl\rig\caps\stack-1796950443361-8919

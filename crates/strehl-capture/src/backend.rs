@@ -91,6 +91,13 @@ pub trait Camera: Send {
     fn standby(&mut self) -> Result<()> {
         bail!("This camera backend does not support verified standby")
     }
+    /// Camera-safe: the camera's power has been cut. Lets go of the
+    /// connection so a new one cannot meet it: a bridge process is told to
+    /// stop and waited for up to `wait`, then ended (with no power there is
+    /// no exposure left to protect). `true` when it had to be ended.
+    fn release_after_cut(&mut self, _wait: Duration) -> bool {
+        false
+    }
     fn sync_journal(&mut self, _directory: &Path) -> Result<()> {
         Ok(())
     }
@@ -248,14 +255,20 @@ impl Native {
         Self::connect_mode(executable, Some(ram_directory))
     }
     fn connect_mode(executable: &Path, ram_directory: Option<&Path>) -> Result<Self> {
-        ensure!(
-            executable.is_file(),
-            "Sony bridge is missing: {}. Extract the complete portable ZIP.",
-            executable.display()
-        );
+        // Camera-safe (second reading of the review's fix): the bridge not
+        // found or not started says nothing about the camera.
+        let before =
+            |e: anyhow::Error| anyhow::Error::new(crate::transfer::BeforeCamera(format!("{e:#}")));
+        if !executable.is_file() {
+            return Err(before(anyhow::anyhow!(
+                "Sony bridge is missing: {}. Extract the complete portable ZIP.",
+                executable.display()
+            )));
+        }
         let executable = executable
             .canonicalize()
-            .context("Resolve Sony bridge path")?;
+            .context("Resolve Sony bridge path")
+            .map_err(before)?;
         let mut cmd = Command::new(&executable);
         if let Some(directory) = ram_directory {
             cmd.arg("serve-host").arg(directory);
@@ -271,7 +284,10 @@ impl Native {
             use std::os::windows::process::CommandExt;
             cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
         }
-        let mut child = cmd.spawn().context("Launch Sony SDK bridge")?;
+        let mut child = cmd
+            .spawn()
+            .context("Launch Sony SDK bridge")
+            .map_err(before)?;
         let input = child.stdin.take();
         let output = child.stdout.take().context("Bridge stdout unavailable")?;
         let (tx, replies) = mpsc::sync_channel(2);
@@ -385,11 +401,16 @@ impl Camera for Native {
         }
         ensure!(
             self.hello["capture_protocol"] == 2 && self.hello["live_view_protocol"] == 1,
-            "This bridge predates the live-view capture app. Extract the entire new ZIP."
+            crate::transfer::BeforeCamera(
+                "This bridge predates the live-view capture app. Extract the entire new ZIP."
+                    .into()
+            )
         );
         ensure!(
             !self.host_mode || self.hello["host_pipeline_protocol"] == 1,
-            "This Sony bridge does not support the bounded RAW queue. Install the matching Pi bridge and controller together."
+            crate::transfer::BeforeCamera(
+                "This Sony bridge does not support the bounded RAW queue. Install the matching Pi bridge and controller together.".into()
+            )
         );
         if self.group_stream() {
             ensure!(
@@ -591,6 +612,25 @@ impl Camera for Native {
         self.release_reply = Some(reply);
         self.disconnect()?;
         Ok(())
+    }
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        // EOF first: a bridge whose camera lost power fails its USB calls and
+        // leaves by itself.
+        self.input.take();
+        self.poisoned = true;
+        let Some(mut child) = self.child.take() else {
+            return false;
+        };
+        let end = Instant::now() + wait;
+        while matches!(child.try_wait(), Ok(None)) && Instant::now() < end {
+            thread::sleep(Duration::from_millis(50));
+        }
+        let ended = matches!(child.try_wait(), Ok(None));
+        if ended {
+            let _ = child.kill();
+        }
+        let _ = child.wait();
+        ended
     }
 }
 
@@ -898,6 +938,124 @@ pub(crate) mod sim {
         /// hold released while a group is taken).
         #[allow(clippy::type_complexity)]
         pub during: Vec<(usize, Box<dyn FnMut() + Send>)>,
+        /// A checker on a busy PC (lane capture-fixes); `None`: `late`.
+        pub checker: Option<SlowChecker>,
+    }
+
+    /// A checker on a busy PC (lane capture-fixes): it checks every group
+    /// (base and highlight) one at a time, in the order they were taken,
+    /// each from when its RAWs are on the PC (`durable` after the group),
+    /// taking `took[i % took.len()]`; a verdict reaches the receiver `relay`
+    /// after its check ends. `dies_after`: it checks that many groups, then
+    /// no more. The camera takes group `i` at `at[i]` from the first (the
+    /// last gap repeats past the list). Times in units of `unit`.
+    pub(crate) struct SlowChecker {
+        pub unit: Duration,
+        pub at: Vec<f64>,
+        pub durable: f64,
+        pub took: Vec<f64>,
+        pub relay: f64,
+        pub dies_after: Option<usize>,
+        /// When each group was taken.
+        pub taken: Vec<Instant>,
+        /// The checker takes base groups first (`strehl follow` since the
+        /// root's ruling of 2026-12-11): whenever it is free, every base
+        /// group whose RAWs are on the PC, else the oldest other one.
+        /// `base[i]`: group `i` is a base group (the list repeats). `None`:
+        /// in the order taken.
+        pub base_first: Option<Vec<bool>>,
+    }
+
+    impl SlowChecker {
+        fn units(&self, n: f64) -> Duration {
+            self.unit.mul_f64(n.max(0.0))
+        }
+        /// When group `n` (from 0) is due to be taken, from the first.
+        fn due(&self, n: usize) -> f64 {
+            match self.at.get(n) {
+                Some(&t) => t,
+                None => {
+                    let len = self.at.len();
+                    let gap = if len >= 2 {
+                        self.at[len - 1] - self.at[len - 2]
+                    } else {
+                        1.0
+                    };
+                    self.at.last().copied().unwrap_or(0.0) + gap * (n + 1 - len) as f64
+                }
+            }
+        }
+        /// Waits until group `n` is due, then records it taken.
+        fn take(&mut self, n: usize) {
+            if let Some(first) = self.taken.first().copied() {
+                let due = first + self.units(self.due(n));
+                let now = Instant::now();
+                if due > now {
+                    std::thread::sleep(due - now);
+                }
+            }
+            self.taken.push(Instant::now());
+        }
+        /// When group `index`'s verdict reaches the receiver; `None` if
+        /// the checker never checks it.
+        pub fn ready(&self, index: usize) -> Option<Instant> {
+            if let Some(base) = &self.base_first {
+                return self.ready_base_first(index, base);
+            }
+            if self.dies_after.is_some_and(|k| index >= k) {
+                return None;
+            }
+            let mut end: Option<Instant> = None;
+            for (j, taken) in self.taken.iter().enumerate().take(index + 1) {
+                let durable = *taken + self.units(self.durable);
+                let start = end.map_or(durable, |e| e.max(durable));
+                end = Some(start + self.units(self.took[j % self.took.len()]));
+            }
+            end.map(|e| e + self.units(self.relay))
+        }
+        /// [`SlowChecker::ready`] with base groups first, the checker's
+        /// passes replayed over the groups taken so far (a group taken later
+        /// has its RAWs on the PC later, so it cannot change a check that
+        /// ended before now). `dies_after`: that many checks, then none.
+        fn ready_base_first(&self, index: usize, base: &[bool]) -> Option<Instant> {
+            let first = *self.taken.first()?;
+            let unit = self.unit.as_secs_f64();
+            let durable: Vec<f64> = self
+                .taken
+                .iter()
+                .map(|t| t.duration_since(first).as_secs_f64() / unit + self.durable)
+                .collect();
+            let is_base = |i: usize| base[i % base.len()];
+            let mut done = vec![None::<f64>; durable.len()];
+            let (mut t, mut checks) = (0.0f64, 0usize);
+            while done[index].is_none() {
+                let fresh: Vec<usize> = (0..durable.len())
+                    .filter(|&i| done[i].is_none() && durable[i] <= t)
+                    .collect();
+                if fresh.is_empty() {
+                    t = (0..durable.len())
+                        .filter(|&i| done[i].is_none())
+                        .map(|i| durable[i])
+                        .fold(f64::INFINITY, f64::min);
+                    continue;
+                }
+                let bases: Vec<usize> = fresh.iter().copied().filter(|&i| is_base(i)).collect();
+                let pass = if bases.is_empty() {
+                    vec![fresh[0]]
+                } else {
+                    bases
+                };
+                for i in pass {
+                    if self.dies_after.is_some_and(|k| checks >= k) {
+                        return None;
+                    }
+                    t += self.took[i % self.took.len()];
+                    done[i] = Some(t);
+                    checks += 1;
+                }
+            }
+            done[index].map(|d| first + self.units(d + self.relay))
+        }
     }
 
     impl PcSim {
@@ -920,6 +1078,7 @@ pub(crate) mod sim {
                 stop_at: None,
                 late: 0,
                 during: Vec::new(),
+                checker: None,
             }
         }
         /// The tries of `plane` taken, in order.
@@ -952,6 +1111,10 @@ pub(crate) mod sim {
             self.demo.focus(target, settle_ms)
         }
         fn capture(&mut self, _: u32) -> Result<Value> {
+            let n = self.groups.len();
+            if let Some(checker) = &mut self.checker {
+                checker.take(n);
+            }
             let plane = match self
                 .retake
                 .take()
@@ -1016,12 +1179,21 @@ pub(crate) mod sim {
         }
         fn verdict(&mut self, group: &str) -> Result<Option<Value>> {
             self.asked.push(group.to_owned());
-            if self.asked.iter().filter(|g| *g == group).count() <= self.late {
-                return Ok(None);
-            }
             let Some(index) = self.groups.iter().position(|(_, g)| g == group) else {
                 return Ok(None);
             };
+            match &self.checker {
+                Some(checker) => {
+                    if checker.ready(index).is_none_or(|t| Instant::now() < t) {
+                        return Ok(None);
+                    }
+                }
+                None => {
+                    if self.asked.iter().filter(|g| *g == group).count() <= self.late {
+                        return Ok(None);
+                    }
+                }
+            }
             let plane = self.groups[index].0;
             let attempt = self.groups[..=index]
                 .iter()
@@ -1055,6 +1227,106 @@ pub(crate) mod sim {
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// A bridge stand-in: a process that runs `seconds` and ignores its
+    /// standard input.
+    fn sleeper(seconds: u32) -> std::process::Child {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            Command::new("powershell.exe")
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-Command",
+                    &format!("Start-Sleep -Seconds {seconds}"),
+                ])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .creation_flags(0x0800_0000)
+                .spawn()
+                .unwrap()
+        }
+        #[cfg(unix)]
+        {
+            Command::new("sleep")
+                .arg(seconds.to_string())
+                .stdin(Stdio::null())
+                .spawn()
+                .unwrap()
+        }
+    }
+    fn native(child: std::process::Child) -> Native {
+        let (_, replies) = mpsc::sync_channel(1);
+        Native {
+            host_mode: true,
+            child: Some(child),
+            input: None,
+            replies,
+            hello: Value::Null,
+            poisoned: false,
+            executable: PathBuf::new(),
+            release_reply: None,
+            next_focus: None,
+            connect_settings: Value::Null,
+        }
+    }
+    /// Camera-safe, second reading of the review's fix: a bridge that is not
+    /// there was never started, so the camera was never asked; the failure
+    /// says so to the worker (no cut, no "not answering"), its words as before.
+    #[test]
+    fn a_missing_bridge_is_a_failure_before_the_camera() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("no-bridge.exe");
+        let e = match Native::connect_host(&missing, dir.path()) {
+            Err(e) => e,
+            Ok(_) => panic!("a missing bridge connected"),
+        };
+        assert!(
+            e.chain().any(|c| c.is::<crate::transfer::BeforeCamera>()),
+            "{e:#}"
+        );
+        assert!(
+            format!("{e:#}").starts_with("Sony bridge is missing: "),
+            "{e:#}"
+        );
+    }
+    /// Camera-safe (rig day 2, d2): after the camera's power is cut the old
+    /// bridge is waited for and, if it does not leave, ended, so no new
+    /// connect meets it. One that leaves by itself is not ended (control).
+    #[test]
+    fn after_a_cut_the_bridge_is_waited_for_then_ended() {
+        fn alive(pid: u32) -> bool {
+            #[cfg(windows)]
+            {
+                !crate::hold::sys::program_gone(pid, true)
+            }
+            #[cfg(unix)]
+            {
+                Command::new("kill")
+                    .args(["-0", &pid.to_string()])
+                    .stderr(Stdio::null())
+                    .status()
+                    .is_ok_and(|s| s.success())
+            }
+        }
+        let child = sleeper(60);
+        let pid = child.id();
+        assert!(alive(pid), "control: the stand-in runs");
+        let mut stuck = native(child);
+        let start = Instant::now();
+        assert!(stuck.release_after_cut(Duration::from_millis(800)));
+        assert!(stuck.child.is_none() && stuck.poisoned);
+        assert!(!alive(pid), "the stuck bridge was ended");
+        assert!(
+            start.elapsed() < Duration::from_secs(20),
+            "{:?}",
+            start.elapsed()
+        );
+        let mut leaving = native(sleeper(1));
+        assert!(!leaving.release_after_cut(Duration::from_secs(30)));
+        assert!(leaving.child.is_none());
+    }
     #[cfg(windows)]
     #[test]
     fn disconnect_waits_for_owned_bridge_exit_and_can_be_retried() {

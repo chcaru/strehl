@@ -1,0 +1,2 @@
+..\crops-r6\place-1-b5-abc.png origin (x 7456, y 2544), 320 px, white at 0.127424
+..\crops-r6\place-1-b6-abc.png origin (x 7456, y 2544), 320 px, white at 0.127445

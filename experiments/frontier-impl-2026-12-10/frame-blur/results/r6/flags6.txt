@@ -1,0 +1,15 @@
+n1       members 128 same flag 128
+n2       members 128 same flag 128
+n3       members 132 same flag 132
+n4       members 132 same flag 132
+held     members 80 same flag 80
+furn     members 80 same flag 80
+dense2   members 152 same flag 152
+product  members 208 same flag 208
+B1       members 128 same flag 128
+B5       members 128 same flag 128
+B7       members 60 same flag 60
+nstack2  members 184 same flag 184
+g        members 88 same flag 88
+nstack1  members 184 same flag 184
+all: 1812 of 1812 member flags identical; group flags identical; largest score or anisotropy difference 0.0000 (scores are kept to 4 decimals)

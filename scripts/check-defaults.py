@@ -181,6 +181,27 @@ REGISTRY: dict[str, Declared] = {
             "experiments/a7cr-full-potential-2026-11-14/results.md."
         ),
     ),
+    "STREHL_PIXEL_SHIFT_OFFSETS": Declared(
+        kind="quality",
+        default="windows-first (every four-shot group measured from its own windows first); `witness` is off",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "pixel-shift-offsets.rs OffsetsMode::parse()/from_env(): unset, empty or `windows-first` -> "
+            "WindowsFirst; `witness` -> Witness (the witness alone, the default before lane gate-windows' "
+            "flip); `windows` -> Windows (the witness, its own windows where it failed); anything else "
+            "refused. Only a render that assembles four-shot groups (STREHL_PIXEL_SHIFT=remosaic) reads it "
+            "(pixel_shift_cmd::windows_first_in_force for the member-1 plan, the kept refinement and the "
+            "preview's measurement). MEASURED on the parent of the flip with the value set: `witness` gives "
+            "the candidate's masters (product 8a3fde3a, butterfly 3b5c42fe, scarab 7b7dcaf4, B7 with a "
+            "seeded store a13e6baf), `windows-first` round 5's on eight stacks, GPU and CPU fold, cold and "
+            "warm cache (experiments/frontier-impl-2026-12-10/gate-windows.md, fifth review)."
+        ),
+        note=(
+            "Lane gate-windows: the gate judges each group at its own windows' positions, so fewer groups "
+            "are refused and rebuilt; the restoration plans from member 1. On by default since the owner's yes of 2026-12-12."
+        ),
+    ),
     "STREHL_PIXEL_SHIFT_RESIDUAL": Declared(
         kind="quality",
         default="compensate (members' measured residual corrected; gate on what is left)",
@@ -3979,12 +4000,14 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_CA_PREVIEW_MEASURE": Declared(
         kind="control",
-        default="mosaic (today); band under STREHL_PIXEL_SHIFT_OFFSETS=windows-first",
+        default="band on a four-shot render under windows-first (the default); mosaic otherwise",
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd.rs ca_refine::preview_measure(): unset or empty -> Band under windows-first, else "
-            "Mosaic; `mosaic`, `rgb` or `band` choose; anything else refused. Mosaic is today's own-site "
+            "merge_cmd.rs ca_refine::preview_measure(): unset or empty -> Band when "
+            "pixel_shift_cmd::windows_first_in_force() (a four-shot render, STREHL_PIXEL_SHIFT_OFFSETS "
+            "unset or windows-first), else Mosaic; `mosaic`, `rgb` or `band` choose; anything else "
+            "refused. Mosaic is the witness-era own-site "
             "measurement (capture()); rgb and band measure the carried full colour (capture_rgb())."
         ),
         note="Lane gate-windows experiment knob for the refinement preview's measurement.",

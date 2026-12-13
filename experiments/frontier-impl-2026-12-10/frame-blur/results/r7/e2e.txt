@@ -1,0 +1,5 @@
+1. STREHL_FOLLOW_SMEAR=1 on B7: {"exit": 0, "planes": 15, "smear_fields": 0, "said": ["moved           : STREHL_FOLLOW_SMEAR=\"1\" is neither on nor off: the smear check is off for this capture; every other check runs as usual"], "capture_unchanged": true}
+2. n2: {"follow_exit": 0, "record": {"stack_smear": {"flagged": 29, "judged": 32, "min_planes": 16, "words": "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."}}, "stack_exit": 0, "render_moved": ["moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."], "capture_unchanged": true}
+2. n1: {"follow_exit": 0, "record": {"stack_smear": {"flagged": 0, "judged": 32, "min_planes": 16, "words": null}}, "stack_exit": 0, "render_moved": [], "capture_unchanged": true}
+2. n2 with a fresh cache (no check record): {"stack_exit": 0, "render_moved": [], "capture_unchanged": true}
+exit 0

@@ -432,3 +432,22 @@ fn a_stopped_ask_measure_in_its_held_phase_says_put_it_back() {
             .any(|l| l.contains("put Heating back"))
     );
 }
+
+/// Lane hold-state: the desktop that applied a measure's hold was lost:
+/// the measure ends with what it measured and says the state is unknown.
+#[test]
+fn a_measure_whose_desktop_was_lost_says_its_state_is_unknown() {
+    let active = vec![super::super::holds::Active {
+        name: "Heating".into(),
+        route: "command".into(),
+        state: "unknown".into(),
+        standing: true,
+        ..Default::default()
+    }];
+    let seen = HoldSeen::of(&active, "Heating").unwrap();
+    assert!(!seen.held);
+    assert_eq!(
+        seen.lost.as_deref(),
+        Some("Heating: its desktop was lost, state unknown")
+    );
+}

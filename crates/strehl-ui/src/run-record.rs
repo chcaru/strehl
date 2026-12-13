@@ -298,6 +298,19 @@ pub(crate) fn checks_of(p: &PipelineProgress, planes: usize, rail: &DepthRail) -
         (None, Some(groups)) => checks.push(four_shot_check(groups, &p.demoted, &p.rebuilt)),
         (None, None) => {}
     }
+    // Lane frame-blur: the capture checker's verdict, carried by the render
+    // from the capture's check record (only when the checker measured the
+    // stack and spoke; its absence says nothing about stillness).
+    if let Some(words) = summary(p, "Moved while shooting") {
+        checks.push(StackCheck {
+            title: "Moved while shooting",
+            fact: words
+                .strip_prefix("Moved while shooting: ")
+                .unwrap_or(words)
+                .to_owned(),
+            mark: Some(w::Mark::Look),
+        });
+    }
     checks.push(alignment_check(
         p.alignment.as_deref(),
         p.alignment_error.as_deref(),

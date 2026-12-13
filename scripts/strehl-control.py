@@ -327,7 +327,7 @@ CAPTURE_OPERATIONS = {
     "use-exposure-rule": "use_exposure_rule",
 }
 HOLD_ACTIONS = ("enable", "earlier", "test", "release-now", "retry", "dismiss", "tick",
-                "define", "remove", "use-settle", "release-standing")
+                "define", "remove", "use-settle", "release-standing", "release-lost")
 
 
 def on_off(value):

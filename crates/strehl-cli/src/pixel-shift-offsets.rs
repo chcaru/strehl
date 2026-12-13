@@ -3,7 +3,10 @@
 //! group's own structure ([`strehl_core::pixel_shift_windows`]) before the
 //! gate refuses it.
 //!
-//! `witness` (unset, empty; the default) changes nothing. `windows`: a group
+//! `windows-first` (unset, empty; the default since the owner's yes, lane
+//! gate-windows) measures every group from its own windows first (see
+//! [`OffsetsMode::WindowsFirst`]); `witness` is the explicit way back to the
+//! witness measurement alone, as before. `windows`: a group
 //! whose measurement failed ("offsets unmeasurable", or offsets that do not
 //! cover the four CFA parities with no member measured off zero, which is
 //! the sensor's fixed pattern read as the scene) is measured from ten
@@ -29,28 +32,31 @@ pub const OFFSETS_ENV: &str = "STREHL_PIXEL_SHIFT_OFFSETS";
 /// Where a group's member offsets come from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum OffsetsMode {
-    /// The witness measurement alone (the default).
-    #[default]
+    /// The witness measurement alone (`witness`; the default until lane
+    /// gate-windows' flip).
     Witness,
     /// The witness, and the group's own windows where the witness failed.
     Windows,
-    /// Lane gate-windows (an arm, off): every group measured from its own
-    /// windows first; with every member placed, the gate judges those
+    /// Lane gate-windows (the default: unset or empty): every group
+    /// measured from its own windows first; with every member placed, the gate judges those
     /// positions (integer offsets, residuals, gains) and its pair test reads
     /// the windows' pair differences instead of the witness's (whose scale
     /// reads 1.28 to 1.32 times the truth on real groups). The witness's
     /// local-tile test and every other test stand. A group the windows
-    /// cannot place keeps the witness's measurement, as today.
+    /// cannot place keeps the witness's measurement, as before.
+    #[default]
     WindowsFirst,
 }
 
 impl OffsetsMode {
-    /// Unset, empty or `witness`: [`OffsetsMode::Witness`]; `windows`.
+    /// Unset, empty or `windows-first`: [`OffsetsMode::WindowsFirst`] (the
+    /// default); `witness` (the off value): [`OffsetsMode::Witness`];
+    /// `windows`.
     pub fn parse(value: Option<&str>) -> Result<Self> {
         match value.map(str::trim) {
-            None | Some("") | Some("witness") => Ok(Self::Witness),
+            None | Some("") | Some("windows-first") => Ok(Self::WindowsFirst),
+            Some("witness") => Ok(Self::Witness),
             Some("windows") => Ok(Self::Windows),
-            Some("windows-first") => Ok(Self::WindowsFirst),
             Some(other) => {
                 anyhow::bail!(
                     "{OFFSETS_ENV}: expected witness, windows or windows-first, got {other:?}"
@@ -61,7 +67,7 @@ impl OffsetsMode {
 
     pub fn from_env() -> Result<Self> {
         match std::env::var(OFFSETS_ENV) {
-            Err(std::env::VarError::NotPresent) => Ok(Self::Witness),
+            Err(std::env::VarError::NotPresent) => Ok(Self::WindowsFirst),
             Err(e) => Err(e).context(OFFSETS_ENV),
             Ok(v) => Self::parse(Some(&v)),
         }
@@ -203,14 +209,17 @@ pub fn measure_windows(
     }
     c.parities = pixel_shift::covers_all_parities(&c.offsets);
     let (measured, _) = time(Step::WitnessRerun, || {
+        // On the device when the group checks run there, bit for bit.
         let w = c.parities.then(|| {
-            pixel_shift::witness_without_ptc(
-                &m,
-                &c.offsets,
-                &c.gains,
-                |s| noise.variance(strehl_core::CfaPlane::G1, s),
-                CHECK_TILE,
-            )
+            device_witness(&m, &c.offsets, &c.gains, noise).unwrap_or_else(|| {
+                pixel_shift::witness_without_ptc(
+                    &m,
+                    &c.offsets,
+                    &c.gains,
+                    |s| noise.variance(strehl_core::CfaPlane::G1, s),
+                    CHECK_TILE,
+                )
+            })
         });
         finish_measurement(frames, c, w)
     });
@@ -224,6 +233,120 @@ pub fn measure_windows(
             replacement: Some(measured),
         },
     )
+}
+
+/// The estimator's reasons for not accepting a member
+/// (`pixel_shift_windows`), so a journal record names one of them.
+const WINDOW_REASONS: [&str; 6] = [
+    "no window above the level floor and unclipped in every member",
+    "fewer than five windows registered, and they disagree",
+    "fewer than five windows registered",
+    "spread over the windows above the limit",
+    "no finite position or gain",
+    "uncertainty above the limit",
+];
+
+/// A [`WindowRemeasure`] as a journal value: every float as its exact bits
+/// (lane gate-windows, `GroupJournal`'s windows records).
+pub(crate) fn remeasure_json(w: &WindowRemeasure) -> Value {
+    let p = &w.placement;
+    let pair = |v: [f64; 2]| v.map(bits);
+    json!({
+        "members": p.members.iter().map(|m| json!({
+            "position": pair(m.position),
+            "spread": pair(m.spread),
+            "binned": pair(m.binned),
+            "gain": bits(m.gain),
+            "accepted": m.accepted,
+            "reason": m.reason,
+            "sigma": pair(m.sigma),
+            "windows_used": m.windows_used,
+        })).collect::<Vec<_>>(),
+        "windows": p.windows,
+        "level_dn": bits(p.level_dn),
+        "fits": p.fits.iter().map(|row| row.iter().map(|f| f.map(|f| json!({
+            "position": pair(f.position),
+            "se": pair(f.se),
+            "steps": f.steps,
+            "used": f.used,
+        }))).collect::<Vec<_>>()).collect::<Vec<_>>(),
+        "witness_reason": w.witness_reason,
+        "used": w.used,
+        "replacement": w.replacement.as_deref().map(measurement_json),
+    })
+}
+
+/// [`remeasure_json`] read back; `None` for a record this code cannot read
+/// exactly (it is then measured again).
+pub(crate) fn remeasure_from_json(v: &Value) -> Option<WindowRemeasure> {
+    let pair = |v: &Value| -> Option<[f64; 2]> {
+        let a = v.as_array()?;
+        (a.len() == 2).then_some(())?;
+        Some([unbits(&a[0])?, unbits(&a[1])?])
+    };
+    let members: Vec<windows::MemberPosition> = v["members"]
+        .as_array()?
+        .iter()
+        .map(|m| {
+            let reason = match &m["reason"] {
+                Value::Null => None,
+                r => {
+                    let r = r.as_str()?;
+                    Some(*WINDOW_REASONS.iter().find(|w| **w == r)?)
+                }
+            };
+            Some(windows::MemberPosition {
+                position: pair(&m["position"])?,
+                spread: pair(&m["spread"])?,
+                binned: pair(&m["binned"])?,
+                gain: unbits(&m["gain"])?,
+                accepted: m["accepted"].as_bool()?,
+                reason,
+                sigma: pair(&m["sigma"])?,
+                windows_used: m["windows_used"].as_u64()? as usize,
+            })
+        })
+        .collect::<Option<_>>()?;
+    let wins: Vec<[usize; 2]> = v["windows"]
+        .as_array()?
+        .iter()
+        .map(|w| Some([w[0].as_u64()? as usize, w[1].as_u64()? as usize]))
+        .collect::<Option<_>>()?;
+    let fits: Vec<[Option<windows::WindowFit>; 3]> = v["fits"]
+        .as_array()?
+        .iter()
+        .map(|row| {
+            let row: Vec<Option<windows::WindowFit>> = row
+                .as_array()?
+                .iter()
+                .map(|f| match f {
+                    Value::Null => Some(None),
+                    f => Some(Some(windows::WindowFit {
+                        position: pair(&f["position"])?,
+                        se: pair(&f["se"])?,
+                        steps: f["steps"].as_u64()? as usize,
+                        used: f["used"].as_bool()?,
+                    })),
+                })
+                .collect::<Option<_>>()?;
+            row.try_into().ok()
+        })
+        .collect::<Option<_>>()?;
+    let replacement = match &v["replacement"] {
+        Value::Null => None,
+        r => Some(std::sync::Arc::new(measurement_from_json(r)?)),
+    };
+    Some(WindowRemeasure {
+        placement: windows::Placement {
+            members: members.try_into().ok()?,
+            windows: wins,
+            level_dn: unbits(&v["level_dn"])?,
+            fits,
+        },
+        witness_reason: v["witness_reason"].as_str()?.to_string(),
+        used: v["used"].as_bool()?,
+        replacement,
+    })
 }
 
 /// The report's words for a group's windows (empty for none).
@@ -265,10 +388,75 @@ pub(crate) fn windows_note(w: &WindowRemeasure) -> String {
 mod tests {
     use super::*;
 
+    /// A journal record of what the windows measured reads back with every
+    /// float's bits (NaN, negative zero, tiny values), every reason, the
+    /// set-aside fits and the replacement measurement; a reason this code
+    /// does not know makes the record unreadable, never a wrong one.
     #[test]
-    fn the_switch_parses_and_defaults_to_witness() {
-        assert_eq!(OffsetsMode::parse(None).unwrap(), OffsetsMode::Witness);
-        for v in ["", " ", "witness", " witness "] {
+    fn a_journaled_windows_record_reads_back_bit_for_bit() {
+        let member = |k: usize| windows::MemberPosition {
+            position: [0.123_456_789 * k as f64, -0.0],
+            spread: [f64::NAN, 1e-300],
+            binned: [-(k as f64), 0.5],
+            gain: 1.000_000_1,
+            accepted: k != 2,
+            reason: (k == 2).then_some(WINDOW_REASONS[3]),
+            sigma: [0.0021, f64::NAN],
+            windows_used: 7 + k,
+        };
+        let fit = |x: f64| windows::WindowFit {
+            position: [x, -x],
+            se: [1e-3, 2e-3],
+            steps: 4,
+            used: x > 0.0,
+        };
+        let mut m = measurement([(0, 0), (0, -1), (1, -1), (1, 0)], 0.95);
+        m.check.residual = [[0.0; 2], [0.05, -0.1], [0.45, -0.12], [0.03, -0.2]];
+        m.witness = Some(WitnessSummary {
+            pair_members: [[1, 3], [0, 2]],
+            pair_shift: [[-0.02, -0.1], [0.45, -0.12]],
+            tile_ratio: 1.2,
+            local_px: 0.2,
+            local_tiles: 5000,
+        });
+        let w = WindowRemeasure {
+            placement: windows::Placement {
+                members: [member(1), member(2), member(3)],
+                windows: vec![[10, 20], [3000, 4000]],
+                level_dn: 318.75,
+                fits: vec![[Some(fit(0.25)), None, Some(fit(-0.5))], [None, None, None]],
+            },
+            witness_reason: "witness pairs misregistered".into(),
+            used: true,
+            replacement: Some(std::sync::Arc::new(m)),
+        };
+        let text = remeasure_json(&w).to_string();
+        let back = remeasure_from_json(&serde_json::from_str(&text).unwrap()).expect("readable");
+        assert_eq!(remeasure_json(&back).to_string(), text);
+        assert_eq!(back.placement.members[1].reason, Some(WINDOW_REASONS[3]));
+        assert!(back.placement.members[0].spread[0].is_nan());
+        assert_eq!(
+            back.placement.members[0].position[1].to_bits(),
+            (-0.0f64).to_bits()
+        );
+        assert_eq!(back.placement.fits[0][1], None);
+        let mut v: Value = serde_json::from_str(&text).unwrap();
+        v["members"][1]["reason"] = json!("a reason this code does not know");
+        assert!(remeasure_from_json(&v).is_none());
+    }
+
+    #[test]
+    fn the_switch_parses_and_defaults_to_windows_first() {
+        assert_eq!(OffsetsMode::parse(None).unwrap(), OffsetsMode::WindowsFirst);
+        assert_eq!(OffsetsMode::default(), OffsetsMode::WindowsFirst);
+        for v in ["", " ", "windows-first", " windows-first "] {
+            assert_eq!(
+                OffsetsMode::parse(Some(v)).unwrap(),
+                OffsetsMode::WindowsFirst
+            );
+        }
+        // The off value: the witness alone, as before the flip.
+        for v in ["witness", " witness "] {
             assert_eq!(OffsetsMode::parse(Some(v)).unwrap(), OffsetsMode::Witness);
         }
         assert_eq!(

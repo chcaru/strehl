@@ -1,0 +1,44 @@
+stack                      kind                         groups  flagged    share max share, 8 planes
+n1                         still (beetle)                   32        0    0.000            0.000
+n2                         shaken (beetle)                  32       48    0.375            0.469
+n3                         shaken (beetle)                  32       66    0.500            0.562
+n4                         shaken (beetle)                  32       45    0.341            0.438
+held                       still                            20        0    0.000            0.000
+furn                       furnace running                  20        2    0.025            0.062
+dense                      still                            38        0    0.000            0.000
+nstack2                    held, furnace from plane 26      46        3    0.016            0.062
+product                    still                            52        0    0.000            0.000
+B5                         still                            32        0    0.000            0.000
+slide1                     slide                             6        0    0.000            0.000
+slide2                     slide                             5        0    0.000            0.000
+n3a-2b                     out of focus                      6        0    0.000            0.000
+n3a-4                      out of focus                     36        0    0.000            0.000
+n3a-5                      out of focus                      6        0    0.000            0.000
+weevil                     library sample                   16        0    0.000            0.000
+scarab-old                 library sample                   16        0    0.000            0.000
+butterfly                  library sample                   16        0    0.000            0.000
+gscarab                    library sample                   16        0    0.000            0.000
+B1                         still                            32        0    0.000            0.000
+B2                         still                            15        0    0.000            0.000
+B3                         still                            21        0    0.000            0.000
+B4                         still                            21        0    0.000            0.000
+B6                         still                            32        2    0.016            0.062
+B7                         still                            15        0    0.000            0.000
+nstack1                    furnace running                  46       12    0.065            0.219
+lib 1794689780304-11226    library sample                    9        1    0.028            0.031
+lib 1794786793543-11226    library sample                   12        0    0.000            0.000
+lib 1795476520452-8651     library sample                   12        1    0.021            0.031
+lib 1795478933629-8651     library sample                   12        1    0.021            0.031
+lib 1795860804269-14989    library sample                   12        0    0.000            0.000
+lib 1795947971615-23060    library sample                   12        1    0.021            0.031
+lib 1796516720085-650      library sample                   12        0    0.000            0.000
+lib 1796555766941-2293     library sample                   12        0    0.000            0.000
+lib 1796590004308-2293     library sample                   12        1    0.021            0.031
+lib 1796648455445-2293     library sample                   12        0    0.000            0.000
+lib 1796815577662-6379     library sample                   12        1    0.021            0.031
+
+Planes needed (32 members = 8 planes): a verdict "shaken" at >= t flagged members; still rate 0.012, shaken 0.15
+   4 planes ( 16 members): threshold  3 flags; false alarm 0.0009; miss at 0.15: 0.561; at 0.30: 0.0994
+   8 planes ( 32 members): threshold  3 flags; false alarm 0.0066; miss at 0.15: 0.122; at 0.30: 0.0012
+  16 planes ( 64 members): threshold  4 flags; false alarm 0.0074; miss at 0.15: 0.009; at 0.30: 0.0000
+  32 planes (128 members): threshold  6 flags; false alarm 0.0047; miss at 0.15: 0.000; at 0.30: 0.0000

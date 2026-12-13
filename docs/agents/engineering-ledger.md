@@ -13,10 +13,10 @@ in their sources, not necessarily the current default.
 | Work | Original rules |
 | --- | --- |
 | RAW, merge, noise, geometry | 1–7, 10, 15, 23, 32, 34 |
-| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39 |
+| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39, 54–55 |
 | Corpus citations and folds | 25, 28–29, 31, 31b, 37–38, 44 |
 | Prior work and allocation | 40–41, 43 |
-| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–51 |
+| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–53 |
 
 ## How to read older operational advice
 
@@ -1070,3 +1070,79 @@ is the identity source referred to below.
     ([record](../../experiments/capture-fixes-2026-11-25/README.md), section 4).
     A test case where the feature fires everywhere would have shown this
     before release; a sparse, typical scene did not.
+
+### Rule 52
+
+52. **A cache whose content depends on the code is keyed on the running
+    binary's hash, read at process start.** A version constant someone must
+    remember to bump is not a key. Hash the executable through a handle opened
+    when the process starts, so that a file replaced while it runs cannot lend
+    its identity to results computed by the old code.
+
+    Incident (2026-12-12, lane gate-windows). The review's fourth pass rendered
+    a variant build (one plan constant changed) on the cache the stock build had
+    written. The member-1 plan's key held no build identity, so the variant read
+    the stock plan and wrote a stale master (`433ac528` against its own cold
+    `0fcceea8`; MEASURED). The desktop and a command-line build from another
+    branch share one cache, so the case is reachable. After the caches were
+    keyed on the executable's hash, the fifth pass replaced the executable while
+    a render ran and still got a stale master (MEASURED): the hash was read
+    from the path after the swap. Reading it through a handle opened at start
+    (445220b45) closed it; the sixth pass repeated the swap and got the right
+    master (MEASURED). One window of milliseconds between process start and
+    the first read remains (ARGUED, accepted)
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/gate-windows.md),
+    fourth to sixth passes).
+
+### Rule 53
+
+53. **Rule 51's before/after report includes peak memory.** For both folds,
+    record peak private bytes and peak working set beside the wall times, and
+    the same for the build the change replaces on the same stack, so that a
+    large figure can be read at once as new or old behaviour.
+
+    Incident (2026-12-12). The root's first-render timing of the new
+    four-shot gate stopped at 15:48 for low memory after 8 of its 24 renders,
+    during a CPU-fold render the root saw holding about 40 GB (the root's
+    observation; not in a record). Whether that was the new gate's cost was
+    not known until a separate measurement that afternoon: a GPU render of the
+    product stack peaks at about 42 GB private and 24 GB working set on the new
+    build, default and off alike, and at 43.2 GB and 24.5 GB on the build of
+    2026-12-09: old behaviour (MEASURED, one run each;
+    [rig-day3.md](../../experiments/frontier-impl-2026-12-10/rig-day3.md), "The
+    memory question"). The CPU fold's peak was not measured.
+
+### Rule 54
+
+54. **A timing run that stops early is reported as incomplete, cell by cell,
+    and is never averaged with another run.** Give each cell its repeats; mark
+    the cells with fewer than planned and the cells not run. Do not fill a
+    missing cell from an earlier run on another build or another day, and do
+    not pool repeats across runs.
+
+    Incident: the run of rule 53. Its log holds three repeats of each arm for
+    the product stack on the GPU fold, one of each on the CPU fold and none for
+    the second stack
+    ([logs](../../experiments/frontier-impl-2026-12-10/gate-windows/root-timing/),
+    `timing-gate4b-cold.log`). It was not rerun. The table in the
+    [README](../../experiments/frontier-impl-2026-12-10/README.md), "The new
+    gate's timing", reports it so, beside the complete run of the earlier
+    build.
+
+### Rule 55
+
+55. **Measurement frames are kept until the independent review has
+    re-measured them.** A lane may delete frames to save disk only after the
+    review of the claims they support is done, or after copying the subset the
+    review names. Per-frame scores are not a substitute: they keep the lane's
+    measure and lose every other one.
+
+    Incident (2026-12-13, rig night 4). The rig lane scored its blocks of
+    frames for the furnace test and deleted every block but two after scoring
+    (MEASURED, by exact id). The review then had only the lane's per-frame rows
+    for the rest. It could not apply a better reference, its own point measure
+    or the direction measure to them, replay the smear report on block A, or
+    look for a cause of block A3's softness 53 minutes after the furnace ran
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/frame-blur.md),
+    sixth pass, section 7; [rig-night4.md](../../experiments/frontier-impl-2026-12-10/rig-night4.md),
+    Part 3).

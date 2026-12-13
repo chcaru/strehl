@@ -1,0 +1,9 @@
+arm: C:/strehl-scratch/impl/step-gap/arms/dense arms:  exe: C:/strehl-scratch/impl/wt/integration/target/release/strehl.exe start: 2026-12-11 13:33:08
+build           : strehl 0.1.0-alpha.6 (625fc01b419f)
+frames          : 151 from C:/strehl-scratch/impl/step-gap/arms/dense  (first decode 0.02 s)
+folded          : 19 / 151 frames in 4.4 s (0.23 s per frame, 32 execution threads)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 151 from C:/strehl-scratch/impl/step-gap/arms/dense  (first decode 0.03 s)
+folded          : 151 / 151 frames in 16.8 s (0.11 s per frame, 32 execution threads)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+exit 0 wall 48.1 s

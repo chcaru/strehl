@@ -1,0 +1,6 @@
+white (A green 99.9th percentile, master units) 0.416907
+master A C:/strehl-scratch/impl/matched-fusion/render/prod-off/master.tiff
+master B C:/strehl-scratch/impl/matched-fusion/render/prod-p1/master.tiff
+prod-p1-y4800-x8000.png origin y 4800 x 8000 size 400
+prod-p1-y2000-x7200.png origin y 2000 x 7200 size 400
+prod-p1-y2400-x7600.png origin y 2400 x 7600 size 400

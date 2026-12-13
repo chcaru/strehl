@@ -1,0 +1,916 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli)
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+warning: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+warning: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+warning: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+warning: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+warning: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+warning: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+warning: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+warning: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+warning: `strehl-cli` (lib test) generated 13 warnings (run `cargo fix --lib -p strehl-cli --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 38.60s
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+
+running 646 tests
+test align_cmd::insect_blur_phase_graph::fit_and_solve_weevil_phase_maps ... ignored, root-scheduled retained-observation global solve; no RAW decoding
+test align_cmd::insect_placement_observer::independent_controls::generated_controls ... ignored, root-owned actual alignment observer controls
+test align_cmd::insect_placement_observer::observe_complete_weevil_alignment ... ignored, root-scheduled complete299 alignment observer; reads original corpus
+test align_cmd::edge_journal::tests::a_fit_round_trips_bit_for_bit ... ok
+test align_cmd::guide_align::tests::the_relabel_placebo_permutes_planes_within_each_guide ... ok
+test align_cmd::infocus::tests::the_stabiliser_caps_and_has_unit_noise ... ok
+test align_cmd::infocus::tests::positions_are_normalised_to_the_median_step ... ok
+test align_cmd::guide_align::tests::consistency_reads_a_misplaced_plane_and_nothing_on_the_truth ... ok
+test align_cmd::measured_component_tests::diagnostics_exclude_other_measured_components ... ok
+test align_cmd::infocus::tests::a_census_plant_reads_back_in_the_planted_frame ... ok
+test align_cmd::guide_frames::tests::a_record_parses_and_resolves_relative_files ... ok
+test align_cmd::infocus::tests::dilation_reaches_exactly_the_radius ... ok
+test align_cmd::infocus::tests::blur_keeps_a_constant_and_the_kernel_sums_to_one ... ok
+test align_cmd::measured_component_tests::heldout_diagnostic_does_not_score_prior_only_extrapolation ... ok
+test align_cmd::measured_component_tests::normal_rebase_rejects_missing_and_singular_reference ... ok
+test align_cmd::guide_align::tests::exact_guide_edges_place_planes_and_guides_at_the_truth ... ok
+test align_cmd::insect_blur_phase_graph::graph_input_and_centroid_controls ... ok
+test align_cmd::measured_component_tests::normal_warps_use_requested_reference_and_keep_explicit_refusals ... ok
+test align_cmd::measured_component_tests::ordinary_defaults_are_the_shipping_prior_settings ... ok
+test align_cmd::infocus::tests::the_blur_matches_its_reference_to_the_bit ... ok
+test align_cmd::measured_component_tests::ordinary_cache_policy_predicate_distinguishes_versions ... ok
+test align_cmd::rotation::tests::describe_round_trips ... ok
+test align_cmd::guide_align::tests::the_guided_solve_without_guide_edges_is_the_ordinary_solve_bit_for_bit ... ok
+test align_cmd::tests::an_unknown_resampler_is_refused_by_name_and_offers_the_choices ... ok
+test align_cmd::rotation::tests::parses_every_arm_and_refuses_the_rest ... ok
+test align_cmd::weevil_capture_gather::capture_weevil_anchor149_actual_baseline_gather ... ignored, manual source149 production-gather capture; requires STREHL_WEEVIL_CAPTURE_OUT
+test align_cmd::weevil_capture_gather_ca_off::capture_weevil_anchor149_actual_ca_off_gather ... ignored, manual source149 CA-off production-gather capture; requires STREHL_WEEVIL_CAPTURE_OUT
+test align_cmd::weevil_source143_capture_gather_ca_off::capture_weevil_source143_actual_ca_off_gather ... ignored, manual source143 CA-off production-gather capture; requires STREHL_WEEVIL_CAPTURE_OUT
+test align_cmd::tests::the_merge_default_is_still_the_literal_it_replaced ... ok
+test align_cmd::tests::every_offered_resampler_name_reaches_a_variant ... ok
+test align_cmd::tests::the_solve_environment_keys_the_cache ... ok
+test align_cmd::tests::the_gather_default_is_on_and_a_typo_refuses_rather_than_defaulting ... ok
+test aperture_check_cmd::tests::a_narrower_aperture_must_beat_the_wider_by_ten_percent ... ok
+test aperture_check_cmd::tests::arms_take_one_shutter_and_the_last_shot_per_position ... ok
+test align_cmd::tests::sidecar_never_lands_inside_the_capture_directory ... ok
+test align_cmd::tests::different_solve_configurations_get_different_cache_entries ... ok
+test aperture_check_cmd::tests::the_fft_is_the_dft ... ok
+test align_cmd::tests::save_atomic_creates_the_cache_directory_and_leaves_no_temporary ... ok
+test align_cmd::tests::same_leaf_name_in_different_parents_gets_different_entries ... ok
+test align_cmd::infocus::journal::tests::a_survey_reads_back_to_the_bit_and_only_for_its_own_key ... ok
+test align_cmd::edge_journal::tests::records_reload_only_under_their_own_configuration ... ok
+test aperture_check_cmd::tests::the_tie_rule_prefers_the_widest_within_the_margin ... ok
+test coherent_width::tests::fft_any_matches_a_direct_transform ... ok
+test coherent_width::tests::gauss_peak_reads_a_planted_curve ... ok
+test aperture_check_cmd::tests::the_reason_says_what_was_not_judged ... ok
+test aperture_check_cmd::tests::the_recorded_readings_keep_f8 ... ok
+test aperture_check_cmd::tests::the_fit_finds_a_planted_peak ... ok
+test coherent_width::tests::no_step_is_offered_from_too_few_tiles ... ok
+test coherent_width::tests::the_green_crop_keeps_greens_and_fills_red_and_blue_from_them ... ok
+test demoted_members::tests::members_that_cannot_be_placed_change_nothing ... ok
+test demoted_members::tests::a_brighter_member_is_scaled_to_member_1 ... ok
+test demoted_members::tests::a_still_group_keeps_its_light ... ok
+test demoted_members::tests::clipped_sites_and_the_margin_are_left_alone ... ok
+test demoted_members::tests::the_switch_parses_and_defaults_off ... ok
+test demoted_noise::tests::each_plane_gets_its_real_noise ... ok
+test demoted_members::tests::the_reversed_residual_placebo_does_worse ... ok
+test depth_contrast::tests::a_range_inside_the_frames_has_both_suggestions ... ok
+test demoted_noise::tests::off_and_ordinary_stacks_change_nothing ... ok
+test demoted_noise::tests::the_placebo_inflates_only_its_frames ... ok
+test demoted_noise::tests::the_switch_parses_and_defaults_off ... ok
+test demoted_noise::tests::the_scale_reaches_the_variance_the_fold_reads ... ok
+test demoted_members::tests::a_member_that_moved_in_places_is_refused_there ... ok
+test depth_contrast::tests::a_subject_running_past_the_end_has_no_suggestion_there ... ok
+test exposure_ratio::tests::pinned_dim_bright_and_noisy_cells_do_not_count ... ok
+test exposure_ratio::tests::too_few_cells_measure_nothing ... ok
+test exposure_ratio::tests::halves_that_disagree_show_it ... ok
+test exposure_ratio::tests::the_ratio_is_the_median_of_counted_cells ... ok
+test filled_sites::tests::the_switch_parses_and_refuses_what_is_not_built ... ok
+test focus_pass::tests::support_requires_all_taps_and_never_invents_exterior ... ok
+test focus_step_cmd::tests::edge_and_flat_curves_are_not_measured ... ok
+test focus_step_cmd::tests::half_width_of_a_sampled_peak ... ok
+test guide_tone::tests::replay ... ignored, needs a render's debug dump and its guide frames
+test align_cmd::tests::alignment_observer_counts_real_pair_attempts_including_flat_and_noise_refusals ... ok
+test filled_sites::tests::the_attached_map_has_the_factors_of_the_frames_iso ... ok
+test filled_sites::tests::off_leaves_the_model_alone_and_noise_attaches_the_body_map ... ok
+test aperture_check_cmd::tests::contrast_is_cross_power_over_the_level_and_noise_does_not_enter ... ok
+test aperture_check_cmd::tests::a_planted_blur_loses_its_transfer ... ok
+test align_cmd::infocus::tests::information_weighting_recovers_scale_that_an_equal_weight_fit_loses ... ok
+test align_cmd::infocus::tests::the_solve_recovers_a_planted_track_and_the_census_scores_it ... ok
+test guide_tone::tests::the_diffraction_factor_matches_the_simulated_pyramid ... ok
+test guide_tone::tests::the_index_reads_relative_and_absolute_files ... ok
+test guide_tone::tests::the_switch_parses_and_refuses_a_typo ... ok
+test highlight_fusion::plan_journal::tests::a_key_changes_with_every_part_and_the_kind ... ok
+test highlight_fusion::plan_journal::tests::the_switch_refuses_a_typo ... ok
+test highlight_fusion::plan_journal::tests::a_record_survives_a_reopen_and_a_torn_line_is_skipped ... ok
+test highlight_fusion::tests::a_lone_frame_reads_each_colour_from_its_own_photosites ... ok
+test highlight_fusion::tests::a_partial_consumers_rows_cover_every_pull ... ok
+test highlight_fusion::tests::bench_ladder_steps ... ignored
+test highlight_fusion::tests::bench_planning_steps ... ignored
+test align_cmd::guide_align::tests::a_guide_of_independent_noise_gives_no_edge ... ok
+test highlight_fusion::tests::a_shift_wait_ends_at_once_with_its_pass_whichever_comes_first ... ok
+test highlight_fusion::tests::plan_values_round_trip_exactly ... ok
+test highlight_fusion::tests::rescale_run_is_the_per_sample_rescale ... ok
+test highlight_fusion::tests::report_lines_written_together_stay_whole ... ok
+test highlight_fusion::tests::spans_intersect_as_column_sets ... ok
+test highlight_fusion::tests::sample3_is_three_samples ... ok
+test highlight_fusion::tests::the_fused_ceilings_step_through_the_ladder ... ok
+test highlight_fusion::tests::the_ramp_switches_between_three_quarters_and_nine_tenths_of_the_pin ... ok
+test highlight_fusion::tests::the_summary_says_which_hand_overs_were_gated ... ok
+test highlight_fusion::tests::the_variance_is_the_injected_model_on_each_sample ... ok
+test align_cmd::guide_align::tests::the_sharpness_gate_admits_tiles_near_best_focus_only ... ok
+test align_cmd::tests::the_streaming_ladder_measures_exactly_the_whole_stack_edges ... ok
+test image_out::session_alpha_output::tests::missing_union_storage_cannot_change_tone_and_all_valid_matches_ordinary ... ok
+test guide_tone::tests::the_correction_reaches_every_plane_at_its_site ... ok
+test image_out::tests::a_blue_of_non_positive_luminance_is_not_rendered_black ... ok
+test image_out::tests::a_constant_plane_is_invariant_including_at_the_clamped_borders ... ok
+test highlight_fusion::tests::the_window_maxima_are_brights_maxima_everywhere ... ok
+test image_out::tests::a_measurement_render_still_clamps_per_channel_and_does_not_gamut_map ... ok
+test image_out::tests::a_neutral_survives_the_shipping_path_as_a_neutral ... ok
+test highlight_fusion::tests::pinned_sites_count_quads_inside_the_subject ... ok
+test image_out::tests::a_measurement_render_carries_neither_print_size_nor_build_stamp ... ok
+test image_out::tests::asking_for_both_colour_flags_is_refused_rather_than_guessed ... ok
+test image_out::tests::compression_is_asked_for_by_name_and_a_typo_is_refused ... ok
+test image_out::tests::every_development_state_states_a_different_colour_space_in_the_file ... ok
+test image_out::tests::linear_srgb_takes_the_matrix_and_stops_before_the_curve ... ok
+test image_out::tests::only_the_colorimetric_paths_get_a_profile ... ok
+test image_out::tests::an_exposure_request_changes_the_pixels_and_not_only_the_banner ... ok
+test image_out::tests::the_clamp_is_after_the_matrix_and_clips_real_out_of_gamut_colour ... ok
+test image_out::tests::the_binned_path_leaves_green_untouched_and_separates_red_from_blue ... ok
+test highlight_fusion::tests::window_maxima_over_chosen_rows_are_the_whole_maps ... ok
+test image_out::tests::the_contrast_curve_is_monotonic_and_leaves_the_endpoints_alone ... ok
+test highlight_fusion::tests::the_brightness_is_the_largest_sample_inside_the_buffer ... ok
+test image_out::tests::the_default_development_is_the_identity_the_corpus_was_measured_on ... ok
+test image_out::tests::the_derived_primaries_match_the_published_srgb_icc_columns ... ok
+test image_out::tests::the_gamut_knee_keeps_gradation_the_grey_blend_pins ... ok
+test image_out::tests::the_cosite_resample_reproduces_low_order_polynomials_exactly ... ok
+test image_out::tests::the_gamut_map_lands_inside_and_keeps_the_luminance ... ok
+test image_out::tests::the_gamut_map_is_exactly_the_identity_inside_the_gamut ... ok
+test image_out::tests::the_gamut_map_moves_a_colour_only_as_far_as_it_must ... ok
+test image_out::tests::the_keys_kernel_partitions_unity_and_is_the_identity_at_zero ... ok
+test image_out::tests::the_primary_columns_sum_to_the_pcs_white ... ok
+test image_out::tests::the_tone_curve_cannot_zero_a_channel_that_carries_signal ... ok
+test image_out::tests::the_profile_is_structurally_well_formed_and_deterministic ... ok
+test image_out::tests::the_tone_curve_does_not_tint_a_neutral ... ok
+test image_out::tests::the_tone_curve_preserves_chromaticity_on_a_saturated_pixel ... ok
+test image_out::tests::the_tone_places_the_measured_floor_at_black_and_the_white_at_its_target ... ok
+test image_out::tests::the_tone_toe_never_merges_two_shadow_values ... ok
+test image_out::tests::the_transfer_curve_is_stored_in_the_decoding_direction ... ok
+test image_out::tests::the_written_file_states_its_print_size_and_the_build_that_made_it ... ok
+test image_out::tests::tone_rides_with_the_viewing_render_and_never_with_a_measurement ... ok
+test image_out::tests::the_compressed_photograph_is_the_same_pixels_and_tags ... ok
+test image_out::tone_ground::tests::membership_is_one_at_the_threshold_and_zero_a_feather_above ... ok
+test image_out::tone_ground::tests::the_disc_maximum_reaches_exactly_the_radius ... ok
+test highlight_fusion::tests::a_soft_or_shifted_companion_is_not_an_exposure_disagreement ... ok
+test image_out::tests::linear_master_is_observational_and_neutral_edit_matches_legacy_pixels ... ok
+test image_out::tone_subject::tests::a_tiny_subject_is_refused ... ok
+test image_out::tests::the_writers_agree_with_the_per_pixel_development ... ok
+test image_out::tone_subject::tests::rings_are_read_from_either_form ... ok
+test image_out::tests::the_embedded_profile_states_the_transfer_curve_the_pixels_carry ... ok
+test image_out::tone_subject::tests::the_body_curve_keeps_its_fixed_points_and_rises ... ok
+test image_out::tone_subject::tests::the_body_is_placed_from_five_stops_under_and_not_before ... ok
+test image_out::tone_subject::tests::the_body_placement_reaches_the_pixels ... ok
+test image_out::tone_subject::tests::the_compression_is_solved ... ok
+test image_out::tone_subject::tests::the_ground_black_develops_the_background_black ... ok
+test image_out::tone_subject::tests::the_pinned_bits_count_the_ceilings_a_triple_reaches ... ok
+test image_out::tone_subject::tests::the_robust_region_also_takes_isolated_cells_at_the_grounds_level ... ok
+test image_out::tone_subject::tests::the_shoulder_rolls_off_without_clipping ... ok
+test image_out::tone_ground::tests::a_light_ground_or_a_small_dark_patch_is_not_keyed ... ok
+test image_out::tone_subject::tests::the_ground_is_the_background_and_not_the_cells ... ok
+test lamp_check_cmd::tests::a_planted_two_percent_step_is_the_largest ... ok
+test lamp_check_cmd::tests::mixed_exposures_are_said_not_judged ... ok
+test image_out::tone_subject::tests::the_tone_refuses_an_outline_from_another_framing ... ok
+test lamp_check_cmd::tests::names_sort_as_numbers ... ok
+test lamp_check_cmd::tests::steadiness_arithmetic ... ok
+test lamp_check_cmd::tests::settled_under_three_tenths_relit_over_one_percent ... ok
+test measured_assembly::row_term_tests::one_strip_is_shrunk_by_its_standard_error ... ok
+test image_out::tone_ground::tests::the_ground_is_black_and_a_thin_bright_line_survives ... ok
+test image_out::session_reconstruction_output::tests::session_reconstruction_output_unavailable_is_exact_native_and_candidate_is_not_demosaiced_twice ... ok
+test highlight_fusion::tests::a_journaled_ladder_is_the_measured_ladder ... ok
+test measured_assembly::tests::a_bright_unpinned_highlight_keeps_its_value ... ok
+test image_out::tone_subject::tests::the_switch_parses_and_the_body_is_measured_only_when_asked ... ok
+test highlight_fusion::tests::a_ladders_logged_ratio_is_the_companions_own_exposure ... ok
+test image_out::tone_subject::tests::glints_are_set_aside_and_the_body_sets_white ... ok
+test align_cmd::infocus::tests::noise_alone_is_never_in_focus_and_texture_is ... ok
+test measured_assembly::tests::a_pinned_green_leaves_red_and_blue_their_values ... ok
+test highlight_fusion::tests::a_shorter_rung_restores_what_the_longest_pinned ... ok
+test measured_assembly::row_term_tests::a_planted_row_motion_is_read_back_and_bounded ... ok
+test align_cmd::infocus::tests::the_noise_energy_is_what_unit_noise_leaves_in_the_band ... ok
+test align_cmd::infocus::tests::a_tile_with_nothing_in_focus_is_not_a_measurement ... ok
+test align_cmd::infocus::tests::the_survey_samples_are_the_full_band_to_the_bit ... ok
+test measured_assembly::tests::the_affine_fit_reads_back_a_planted_field ... ok
+test measured_assembly::tests::a_group_with_nothing_placed_is_left_alone ... ok
+test align_cmd::infocus::tests::a_stripe_measures_across_itself_only ... ok
+test aperture_check_cmd::tests::the_planted_blur_has_its_gaussian_transfer ... ok
+test measured_assembly::tests::the_switch_parses_and_defaults_to_refused ... ok
+test align_cmd::infocus::tests::frame_js_mask_is_read_where_its_band_is ... ok
+test merge_cmd::axial_colour::tests::a_curve_is_read_between_frames_and_held_at_its_ends ... ok
+test align_cmd::infocus::tests::a_planted_subpixel_shift_is_recovered ... ok
+test merge_cmd::axial_colour::tests::a_peak_at_the_end_of_the_stack_or_a_flat_curve_is_refused ... ok
+test merge_cmd::axial_colour::tests::a_planted_gaussian_peak_is_found_to_a_tenth_of_a_frame ... ok
+test aperture_check_cmd::tests::a_failed_control_or_too_few_tiles_keeps_the_reference ... ok
+test guide_tone::tests::a_masked_hole_takes_the_surrounding_correction ... ok
+test merge_cmd::axial_colour::tests::the_field_fit_recovers_a_planted_radial_offset_despite_outliers ... ok
+test measured_assembly::tests::a_missing_member_is_three_members ... ok
+test measured_assembly::tests::a_clean_noise_free_group_comes_back_as_the_truth ... ok
+test merge_cmd::axial_colour::tests::the_field_is_clamped_to_the_measured_range ... ok
+test merge_cmd::axial_colour::tests::the_placebo_field_is_the_mirror_of_the_measured_one ... ok
+test merge_cmd::axial_colour::tests::the_switch_parses_its_values_and_refuses_a_typo ... ok
+test merge_cmd::colour_carry::tests::site_lift_slots_follow_the_plane_order ... ok
+test merge_cmd::colour_carry::tests::every_site_has_each_channel_exactly_once ... ok
+test merge_cmd::colour_carry::tests::interleave_puts_each_plane_at_its_site ... ok
+test merge_cmd::decode_ahead::tests::physical_cores_partition_the_logical_processors ... ok
+test merge_cmd::decode_ahead::tests::a_panicking_decode_is_an_error_for_that_frame_not_a_hang ... ok
+test merge_cmd::axial_colour::tests::blur_is_bit_identical_to_the_per_pixel_clamped_form ... ok
+test merge_cmd::decode_ahead::tests::planned_frames_arrive_in_order_within_the_window_and_others_on_demand ... ok
+test merge_cmd::decode_ahead::tests::prefetchers_read_planned_frames_at_most_once_and_stop_with_the_plan ... ok
+test merge_cmd::depth_guide::tests::a_planted_gaussian_width_is_recovered ... ok
+test merge_cmd::depth_guide::tests::a_measured_depth_map_is_written_beside_the_output ... ok
+test merge_cmd::depth_guide::tests::cell_energy_of_a_difference_is_that_of_the_band_image ... ok
+test merge_cmd::dump::tests::a_length_mismatch_is_refused_and_the_message_names_both_shapes ... ok
+test merge_cmd::dump::tests::an_emitted_plane_is_a_header_plus_exactly_its_own_bytes ... ok
+test merge_cmd::dump::tests::the_npy_header_is_a_multiple_of_sixty_four_and_carries_the_shape ... ok
+test merge_cmd::focus_evidence::tests::a_sparse_area_keeps_a_nonzero_share ... ok
+test merge_cmd::focus_evidence::tests::compact_takes_the_median_of_each_areas_usable_pixels ... ok
+test merge_cmd::depth_guide::tests::smoothing_fills_a_hole_from_its_confident_neighbours ... ok
+test merge_cmd::focus_evidence::tests::the_reservation_is_set_by_the_plane ... ok
+test merge_cmd::focus_evidence::tests::the_summary_says_why_in_a_bounded_record ... ok
+test merge_cmd::fold_trace::tests::fold_trace_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::frame_refine::tests::the_correction_composes_before_the_placement ... ok
+test merge_cmd::fusion_calibrated::tests::unit_gains_reproduce_the_input ... ok
+test merge_cmd::gatefloor::m194c_author_tests::m194c_actual_probe_is_invariant_to_layout_in_each_gather ... ignored, run-controls.py isolates fullres and plane gather environments
+test measured_assembly::tests::clipped_samples_make_clipped_sites ... ok
+test merge_cmd::gatefloor::m194c_author_tests::m194c_sampler_refuses_malformed_storage_before_writing ... ok
+test merge_cmd::gatefloor::m194c_author_tests::m194c_sampler_seed_and_quantization_are_live ... ok
+test aperture_check_cmd::tests::the_sharper_aperture_is_chosen_and_a_tie_goes_wide ... ok
+test demoted_members::tests::the_planted_members_measure_where_they_were_put ... ok
+test measured_assembly::tests::the_fast_round_is_the_reference_round ... ok
+test guide_tone::tests::registration_recovers_a_planted_affine ... ok
+test measured_assembly::tests::a_slipped_member_is_placed_where_it_landed ... ok
+test merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls ... FAILED
+test image_out::tone_subject::tests::a_base_that_clips_the_body_is_judged_at_the_next_ceiling ... ok
+test merge_cmd::gatefloor::native_probe_fill_independent_tests::independent_fill_mode_parser ... ok
+test merge_cmd::gatefloor::m194c_independent_tests::independent_sequence_layout_legacy_and_seed ... ok
+test guide_tone::tests::the_replacement_is_the_coarse_collapse_of_the_reference ... ok
+test merge_cmd::glint_layer::tests::cell_weights_sum_the_neighbourhood_then_take_the_power ... ok
+test merge_cmd::colour_carry::tests::the_chroma_smoothing_at_its_tiles_equals_the_whole_images ... ok
+test merge_cmd::glint_layer::tests::filters_keep_exact_zeros_and_grow_by_the_radius ... ok
+test measured_assembly::tests::a_member_that_moved_in_places_is_refused_there ... ok
+test measured_assembly::tests::a_partial_assembly_writes_the_whole_ones_values_where_it_says ... ok
+test merge_cmd::glint_layer::tests::the_excess_weight_ignores_noise_and_keeps_signal ... ok
+test merge_cmd::gatefloor::m194c_author_tests::m194c_sampler_matches_legacy_packed_and_rejects_storage_addressing ... ok
+test merge_cmd::glint_layer::tests::the_noise_normalised_weight_does_not_grow_with_brightness ... ok
+test merge_cmd::axial_colour::tests::a_frame_with_no_texture_or_all_clipped_is_not_registered ... ok
+test measured_assembly::tests::a_member_placed_by_its_field_beats_its_whole_frame_shift ... ok
+test merge_cmd::glint_layer::tests::var_cells_average_each_cell_in_order ... ok
+test merge_cmd::glint_layer::tests::weight_at_cell_centres_is_the_cell_and_between_is_linear ... ok
+test merge_cmd::gpu_lost::tests::a_graphics_error_is_not_retried_on_the_device_but_finished_on_the_cpu ... ok
+test merge_cmd::gpu_lost::tests::a_graphics_error_stops_a_debug_build ... ok
+test merge_cmd::gpu_lost::tests::a_loss_inside_a_pass_is_still_retried_once_then_the_cpu ... ok
+test merge_cmd::gpu_lost::tests::a_loss_seen_before_a_pass_is_retried_like_one_inside_it ... ok
+test merge_cmd::gpu_lost::tests::retry_once_then_the_cpu_and_never_a_third_attempt ... ok
+test merge_cmd::gpu_lost::tests::room_counts_the_margin ... ok
+test merge_cmd::gpu_lost::tests::the_policy_defaults_to_retry_and_refuses_a_typo ... ok
+test merge_cmd::halo::tests::a_small_speck_is_not_a_subject ... ok
+test merge_cmd::halo::tests::an_untreated_pixel_is_never_overridden ... ok
+test merge_cmd::halo::tests::edt_is_exact_on_a_single_seed ... ok
+test merge_cmd::halo::tests::edt_matches_brute_force_on_a_scattered_mask ... ok
+test merge_cmd::halo::tests::otsu_splits_a_clean_two_class_histogram ... ok
+test merge_cmd::halo::tests::the_band_is_the_only_thing_that_vetoes_a_frame ... ok
+test merge_cmd::known_scene_benchmark::band_admission_benchmark::m194d_defaults_and_explicit_option ... ok
+test measured_assembly::tests::a_swayed_group_is_rebuilt_where_it_was_measured ... ok
+test merge_cmd::known_scene_benchmark::band_admission_benchmark::m194d_known_scene_consumer ... ignored, explicit generated fixture manifest and external hash bindings required
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_author_tests::m194f_author_default_and_configuration_controls ... ok
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_author_tests::m194f_private_coordinate_and_rank_controls ... ignored, M194f private intended five-TIFF component population, explicit fresh output
+test measured_assembly::tests::misplaced_members_score_worse ... ok
+test merge_cmd::glint_layer::tests::adding_prepared_weights_equals_adding_the_frame ... ok
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_bounded_json_and_payload ... ok
+test merge_cmd::glint_layer::tests::the_layer_changes_only_samples_under_the_mask ... ok
+test merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_production_bridge ... ignored, M194f explicit admitted manifest, plan and output only
+test merge_cmd::known_scene_benchmark::m194b_known_scene_consumer ... ignored, explicit generated fixture manifest and external hash bindings required
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::m194g_noise_production_bridge ... ignored, M194g requires externally admitted90 CFA files and frozen command
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input ... FAILED
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_production_outputs ... ignored, private six RGB outputs; root freezes exact command before execution
+test merge_cmd::glint_layer::tests::the_split_cuts_the_peaks_under_the_mask_and_adds_the_excess_back ... ok
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault ... FAILED
+test merge_cmd::native_sensor_transfer::fixed_native_sensor_transfer_pair ... ignored, requires separately frozen native sensor transfer source/input/resource release
+test merge_cmd::optical_restore::cutoffs::tests::only_the_same_gear_stands_in ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_manifest_gives_the_median_focus ... ok
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread ... FAILED
+test merge_cmd::optical_restore::cutoffs::tests::the_seeds_give_the_weevil_the_nearest_fit ... ok
+test merge_cmd::glint_layer::tests::the_brightness_test_keeps_sheen_out ... ok
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics ... FAILED
+test merge_cmd::optical_restore::tests::a_failed_device_convolution_hands_over_to_the_cpu ... ok
+test merge_cmd::optical_restore::tests::a_capped_tile_masks_the_same_samples_everywhere ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_store_keeps_one_record_per_capture ... ok
+test merge_cmd::optical_restore::tests::a_base_that_clips_every_tile_is_tested_at_the_next_ceiling ... ok
+test merge_cmd::optical_restore::tests::a_joint_fit_that_does_not_fit_is_not_used ... ok
+test merge_cmd::gatefloor::native_probe_fill_independent_tests::independent_scalar_stream_layout_threads_and_edges ... ok
+test merge_cmd::optical_restore::tests::a_refused_plane_holds_only_its_own_tiles_at_the_base ... ok
+test merge_cmd::optical_restore::tests::detail_names_and_budgets_parse ... ok
+test merge_cmd::optical_restore::tests::restore_device_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::optical_restore::tests::a_tile_near_clipping_is_refused_and_not_gathered ... ok
+test merge_cmd::optical_restore::tests::the_cool_prediction_takes_every_tile_but_the_hot_ones ... ok
+test merge_cmd::optical_restore::tests::the_glint_split_carries_only_the_excess_and_adds_back ... ok
+test merge_cmd::optical_restore::tests::the_identity_kernel_adds_no_noise_and_a_sharpener_does ... ok
+test merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics ... FAILED
+test merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls ... FAILED
+test merge_cmd::optical_restore::tests::the_replan_switch_is_off_unless_asked ... ok
+test merge_cmd::optical_restore::tests::a_short_plan_takes_only_spares_clear_of_clipping ... ok
+test merge_cmd::placement_check::tests::placement_check_glints_exclude_only_their_reach ... ok
+test merge_cmd::optical_restore::tests::a_spectrum_without_roll_off_takes_the_nearest_stored_fit ... ok
+test merge_cmd::optical_restore::tests::the_spares_are_the_grid_tiles_the_plan_left_above_the_floor ... ok
+test merge_cmd::placement_check::tests::placement_check_plant_is_a_content_shift ... ok
+test merge_cmd::placement_check::tests::placement_check_score_fits_scale_and_translation ... ok
+test merge_cmd::placement_check::tests::placement_check_switches_parse_strictly ... ok
+test merge_cmd::optical_restore::tests::a_measured_fit_is_stored_and_stands_in_later ... ok
+test merge_cmd::optical_restore::tests::the_noise_gate_drops_noise_sized_increments_and_keeps_detail ... ok
+test measured_assembly::tests::the_variance_scale_is_the_noise_the_plane_carries ... ok
+test measured_assembly::tests::a_sixteen_shot_group_is_the_same_problem ... ok
+test merge_cmd::glint_layer::tests::light_conservation_refuses_a_layer_brighter_than_the_election ... ok
+test merge_cmd::glint_layer::tests::the_rings_only_take_light_away ... ok
+test merge_cmd::production_truth::m193c_output_grid::m193c_private_output_case ... ignored, M193c requires future frozen source, exact parent commands, fresh output paths and independent reader
+test merge_cmd::production_truth::m193c_output_grid::precision_witness::m193c_private_precision_witness ... ignored, M193c requires committed component command and independent fixed-site oracle
+test merge_cmd::production_truth::m193c_registration_derivative::m193c_derivative_native ... ignored, M193c needs admitted private controls, fixed nine-input plan, both decoders and explicit native release
+test merge_cmd::production_truth::m193c_registration_derivative::m193c_derivative_private ... ignored, M193c needs frozen source, exact parent command, independent reader and fresh workspace
+test merge_cmd::optical_restore::tests::the_carried_restoration_at_its_tiles_equals_the_whole_images ... ok
+test merge_cmd::placement_check::tests::placement_check_null_reads_zero ... ok
+test merge_cmd::measured_component_override_tests::explicit_override_consumer_contract ... ok
+test merge_cmd::production_truth::region_only_tests::the_ca_refinement_is_read_back_from_a_render_log ... ok
+test align_cmd::infocus::tests::the_tile_fit_matches_its_reference_to_the_bit ... ok
+test measured_assembly::tests::tiles_side_by_side_write_what_they_write_one_at_a_time ... ok
+test merge_cmd::glint_layer::tests::the_core_needs_the_elections_own_light ... ok
+test merge_cmd::depth_guide::surface::tests::the_surface_map_finds_both_surfaces_and_labels_the_ground ... ok
+test merge_cmd::placement_check::tests::placement_check_refuses_noise_and_out_of_range ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_refuses_invalid_ranges_refused_donors_and_empty_regions ... ok
+test merge_cmd::gatefloor::m194c_independent_tests::independent_original_inert_fallback_power_retained - should panic ... ok
+test merge_cmd::record_wait_tests::a_one_thread_pool_waiting_for_its_own_record_finishes ... ok
+test merge_cmd::record_wait_tests::records_run_once_within_the_bound_at_every_pool_width ... ok
+test merge_cmd::self_flat::tests::reflect_stays_inside ... ok
+test merge_cmd::self_flat::tests::separable_matches_a_direct_sum ... ok
+test merge_cmd::sensor_master::tests::atomic_publication_cannot_replace_an_existing_file_and_cleans_temporaries ... ok
+test merge_cmd::sensor_master::tests::changed_or_missing_source_refuses_export_without_fallback ... ok
+test merge_cmd::sensor_master::tests::clap_exposes_two_explicit_mutually_exclusive_observer_modes ... ok
+test merge_cmd::sensor_master::tests::complete_pair_hashes_match_placebo_and_failed_exports_preserve_primary ... ok
+test merge_cmd::sensor_master::tests::extreme_tiff_dimensions_fail_before_arithmetic_wrap_or_allocation ... ok
+test merge_cmd::sensor_master::tests::invalid_samples_and_shapes_are_refused_without_normalization ... ok
+test merge_cmd::sensor_master::tests::normalized_paths_find_dot_and_parent_aliases ... ok
+test merge_cmd::sensor_master::tests::placebo_uses_identical_serialized_bytes_and_statistics ... ok
+test merge_cmd::sensor_master::tests::preflight_rejects_all_output_aliases_and_unsupported_routes_before_work ... ok
+test merge_cmd::sensor_master::tests::serializer_does_not_mutate_the_collapsed_planes ... ok
+test merge_cmd::sensor_master::tests::signed_cfa_bits_order_and_crop_are_exact ... ok
+test merge_cmd::sensor_master::tests::tiny_crop_with_overflowing_reference_origin_is_rejected_before_writing ... ok
+test merge_cmd::session_reconstruction_writer_tests::session_reconstruction_writer_noop_preserves_complete_native_files_and_normalization ... ok
+test merge_cmd::tests::a_gradient_increase_is_never_scored_as_a_pass ... ok
+test merge_cmd::tests::a_non_monotone_ladder_is_a_bug_and_is_reported_as_one ... ok
+test merge_cmd::tests::a_solved_gate_reproduces_its_target_when_fed_back ... ok
+test merge_cmd::tests::a_stack_the_shipped_ladder_cannot_reach_is_refused_not_extrapolated ... ok
+test merge_cmd::tests::a_target_outside_the_ladder_is_refused_rather_than_extrapolated ... ok
+test merge_cmd::tests::all_four_banner_strings_are_distinct_and_self_consistent ... ok
+test merge_cmd::tests::an_unsorted_ladder_solves_the_same_as_a_sorted_one ... ok
+test merge_cmd::tests::both_merge_banners_state_the_role_the_constant_gives_them ... ok
+test merge_cmd::tests::cover_backend_refuses_only_estimator_crop_and_keeps_scale_default ... ok
+test merge_cmd::tests::crop_domain_extracts_at_full_origin_and_excludes_every_outside_sample ... ok
+test merge_cmd::tests::crop_domain_rejects_empty_overflow_and_out_of_bounds_rectangles ... ok
+test merge_cmd::tests::crop_domain_requires_an_actual_covered_fit ... ok
+test merge_cmd::tests::crop_domain_whole_plane_keeps_the_historical_addressing ... ok
+test merge_cmd::tests::crop_domain_writer_reads_compact_indices_without_a_second_crop ... ok
+test measured_assembly::tests::the_kernel_widths_were_chosen_on_known_truth ... ok
+test merge_cmd::tests::degenerate_ladders_and_targets_are_refused ... ok
+test merge_cmd::tests::degenerate_rois_do_not_panic ... ok
+test merge_cmd::tests::device_finish_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::tests::every_frame_is_covered_exactly_once_by_the_chunking ... ok
+test merge_cmd::tests::every_writer_develop_carries_the_exposure_gain ... ok
+test merge_cmd::tests::finish_check_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::tests::gpu_prep_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::tests::gradient_noise_moments_match_a_dense_covariance_calculation ... ok
+test merge_cmd::tests::log_log_interpolation_is_exact_on_a_power_law ... ok
+test merge_cmd::tests::merge_backend_parse_accepts_every_documented_spelling ... ok
+test merge_cmd::tests::merge_backend_parse_refuses_unknown_spellings ... ok
+test merge_cmd::tests::no_single_gate_calibrates_across_the_corpus ... ok
+test merge_cmd::tests::parse_base_band_accepts_its_spellings_and_refuses_the_rest ... ok
+test merge_cmd::tests::parse_select_mode_accepts_its_spellings_and_refuses_the_rest ... ok
+test merge_cmd::tests::restoration_accepts_linear_kernels_and_refuses_clamped_catmull ... ok
+test merge_cmd::placement_check::tests::placement_check_recovers_planted_shifts ... ok
+test measured_assembly::tests::tiles_sharing_a_memo_key_share_their_stencils ... ok
+test merge_cmd::focus_evidence::tests::the_pass_recovers_a_planted_order_and_refuses_a_flat_one ... ok
+test merge_cmd::tests::solving_at_a_rungs_own_value_returns_that_rungs_gate ... ok
+test merge_cmd::tests::the_corrected_column_falls_under_blur_which_is_the_property_it_is_used_for ... ok
+test merge_cmd::tests::the_correction_leaves_signal_alone_while_removing_added_noise ... ok
+test merge_cmd::tests::the_estimator_refuses_a_configured_defect_correction_it_cannot_apply ... ok
+test merge_cmd::tests::the_isotropic_column_is_the_analytic_value_on_a_linear_ramp ... ok
+test merge_cmd::tests::the_m2_convention_column_reproduces_the_independently_identified_definition ... ok
+test merge_cmd::tests::the_merge_environment_channels_behave ... ok
+test merge_cmd::tests::the_noise_correction_removes_pure_noise_down_to_sampling_error ... ok
+test merge_cmd::tests::the_plan_is_bounded_by_memory_and_scales_down_as_accumulators_are_added ... ok
+test merge_cmd::tests::the_shipping_banner_bytes_are_unchanged_by_deriving_the_role ... ok
+test merge_cmd::tests::the_speckle_companion_uses_the_same_tolerance_as_the_argmax_baseline ... ok
+test merge_cmd::tests::the_statistics_are_priced_into_the_plan_and_do_not_grow_with_the_stack ... ok
+test merge_cmd::axial_colour::tests::a_planted_shift_and_scale_between_two_frames_is_registered ... ok
+test merge_cmd::gatefloor::m194c_independent_tests::independent_empty_nan_and_real_merge_fallback ... ok
+test merge_cmd::tests::selection_noise_null_is_not_a_retention_target_across_frame_counts ... ok
+test merge_cmd::tests::cross_fitted_metric_keeps_detail_and_detects_blur_across_frame_counts ... ok
+test merge_cmd::ui_observer_tests::actual_worker_refusal_has_no_fold_and_observer_preserves_output ... ok
+test coherent_width::tests::the_lag_fit_reads_a_planted_width_on_a_flat_tile ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_preserves_uncovered_pixels_and_handles_chunk_boundaries ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_accepts_a_depth_brush_stroke_and_blends_only_under_it ... ok
+test pixel_shift_cmd::exact::tests::a_witness_run_reads_the_witness_after_a_windows_run ... ok
+test pixel_shift_cmd::exact::tests::groups_it_does_not_take_go_as_refused_sends_them ... ok
+test merge_cmd::tests::selector_detectability_has_a_noise_derived_contrast_transition ... ok
+test pixel_shift_cmd::exact::tests::the_switch_takes_exact_and_falls_back_as_refused ... ok
+test pixel_shift_cmd::offsets::review2::integ_stilld_plant ... ignored, integration round 3: needs real RAWs; minutes in release
+test pixel_shift_cmd::offsets::review2::review2_real_frame_plant ... ignored, second review: needs real RAWs; minutes in release
+test pixel_shift_cmd::offsets::tests::only_a_failed_measurement_is_measured_again ... ok
+test pixel_shift_cmd::offsets::tests::the_switch_parses_and_defaults_to_witness ... ok
+test pixel_shift_cmd::offsets::tests::witness_scale_on_planted_groups ... ignored, planted witness sweep: minutes in release; run by hand
+test pixel_shift_cmd::report::tests::member_times_come_from_the_cameras_seconds ... ok
+test pixel_shift_cmd::report::tests::the_record_carries_what_a_stillness_trace_needs ... ok
+test pixel_shift_cmd::tests::a_device_fault_measures_the_group_on_the_cpu ... ignored, needs a Vulkan GPU with f64; leaves the process's group checks on the CPU
+test pixel_shift_cmd::tests::a_four_shot_folder_without_assembly_is_said ... ok
+test pixel_shift_cmd::tests::a_group_measures_the_same_bits_on_any_pool ... ok
+test pixel_shift_cmd::tests::a_highlight_group_never_replaces_its_plane ... ok
+test pixel_shift_cmd::tests::a_highlight_group_short_of_signal_is_not_demoted_on_its_witness ... ok
+test pixel_shift_cmd::tests::a_plane_s_highlight_groups_make_a_ladder_longest_first ... ok
+test pixel_shift_cmd::tests::a_retake_after_the_capture_is_the_group_the_stack_uses ... ok
+test pixel_shift_cmd::tests::a_retaken_plane_uses_its_last_complete_group ... ok
+test pixel_shift_cmd::tests::a_slip_the_assembly_rebuilds_needs_no_retake ... ok
+test merge_cmd::tests::selector_detectability_false_answers_match_the_registered_noise_model ... ok
+test pixel_shift_cmd::tests::device_measurement_bits_are_pinned_to_the_check_version ... ignored, needs a Vulkan GPU with f64
+test pixel_shift_cmd::tests::each_pass_says_its_own_groups ... ok
+test pixel_shift_cmd::tests::a_whole_photosite_slip_fails_and_asks_for_a_retake ... ok
+test pixel_shift_cmd::tests::group_check_device_switch_refuses_a_typo ... ok
+test pixel_shift_cmd::tests::journal_fields_round_trip_exactly ... ok
+test pixel_shift_cmd::tests::fold_demoted_folds_the_kept_members_once ... ok
+test pixel_shift_cmd::tests::measurement_bits_are_pinned_to_the_check_version ... ok
+test pixel_shift_cmd::tests::journal_records_round_trip_exactly ... ok
+test pixel_shift_cmd::tests::n11_assembles_the_kept_members_into_a_virtual_group ... ok
+test pixel_shift_cmd::tests::n11_extra_groups_are_incomplete_and_other_sized_ones ... ok
+test pixel_shift_cmd::tests::n11_measured_takes_passing_groups_and_refused_does_not ... ok
+test pixel_shift_cmd::tests::n11_off_changes_nothing ... ok
+test pixel_shift_cmd::tests::motion_in_one_part_of_the_frame_fails_at_any_exposure ... ok
+test pixel_shift_cmd::tests::n11_refused_decodes_a_demoted_groups_members ... ok
+test pixel_shift_cmd::tests::planted_faults_on_real_groups ... ignored, needs capture folders; set STREHL_PLANECHECK_FIXTURES
+test pixel_shift_cmd::tests::only_exposure_faults_are_worth_a_retake ... ok
+test pixel_shift_cmd::tests::the_stillness_scatter_removes_the_actuators_offsets_and_reads_the_motion ... ok
+test pixel_shift_cmd::tests::with_the_switch_off_a_demoted_group_is_member_1_alone ... ok
+test pixel_shift_cmd::tests::with_the_switch_on_a_demoted_groups_members_are_decoded ... ok
+test run_report_cmd::tests::a_placement_is_the_members_largest_distance_from_their_tier_mean ... ok
+test run_report_cmd::tests::a_retaken_plane_keeps_its_last_complete_group_and_names_the_retake ... ok
+test session_discover::tests::discovery_disambiguates_repeated_names_and_refuses_empty_roots ... ok
+test session_discover::tests::discovery_includes_compressed_raw_stacks ... ok
+test session_discover::tests::discovery_orders_capture_folders_by_time_and_ignores_empty_and_hidden ... ok
+test session_discover::tests::discovery_treats_a_raw_folder_itself_as_one_pass ... ok
+test session_input::tests::session_input_defaults_are_explicit_and_unknown_fields_fail ... ok
+test session_input::tests::session_input_frame_limit_matches_the_merge_reserved_index ... ok
+test session_input::tests::session_input_fresh_output_refuses_preexisting_hardlink_aliases ... ok
+test session_input::tests::session_input_output_guards_cover_missing_descendants_and_manifest_base ... ok
+test session_input::tests::session_input_preserves_pass_segment_order_and_reused_filenames ... ok
+test session_input::tests::session_input_refuses_empty_segments_and_directories_named_arw ... ok
+test session_input::tests::session_input_rejects_canonical_and_copied_duplicates ... ok
+test pixel_shift_cmd::exact::tests::the_position_gate_reads_the_error_at_each_place ... ok
+test pixel_shift_cmd::tests::the_same_offset_gets_the_same_verdict_at_any_exposure ... ok
+test session_sampling::tests::a02_actual_optical_phases_require_distinct_luma_and_color_transfer ... ok
+test session_sampling::tests::b00_signed_identity_color_separation_and_active_origin_poison ... ok
+test session_sampling::tests::b01_scale_rotation_crop_and_ca_match_absolute_sensor_oracle ... ok
+test session_sampling::tests::b02_every_color_and_negative_weight_clipped_tap_is_excluded ... ok
+test session_sampling::tests::b03_clipping_footprint_matches_core_impulse_response ... ok
+test session_sampling::tests::b04_missing_and_clipped_zero_sentinels_cannot_pollute_valid_bands ... ok
+test pixel_shift_cmd::exact::tests::nearly_coincident_members_through_the_stack ... ok
+test session_sampling::tests::b06_invalid_geometry_levels_and_placements_refused ... ok
+test session_sampling::tests::b07_allocation_estimates_are_checked_without_allocating ... ok
+test session_sampling::tests::a00_flat_independent_noise_identity_half_quarter_and_wrong_beta_foil ... ok
+test sony_focus_cmd::optical_inspection_tests::optical_inspect_actual_malformed_table_is_not_absence_or_focus_failure ... ok
+test sony_focus_cmd::optical_inspection_tests::optical_inspect_actual_run_exports_independent_facts_without_focus_or_pixels ... ok
+test sony_focus_cmd::sony_optical_report::tests::optical_outcomes_keep_absence_unsupported_malformed_and_io_distinct ... ok
+test sony_focus_cmd::sony_optical_report::tests::optical_projection_preserves_width_sign_missing_and_nonzero_off_table ... ok
+test sony_focus_cmd::tests::audit_preserves_order_and_detects_plateau_reversal_and_large_delta ... ok
+test sony_focus_cmd::tests::export_preserves_record_bits_flags_and_whole_payload_hash ... ok
+test sony_focus_cmd::tests::focus_inspect_is_reachable_through_cli_with_html_or_json ... ok
+test sony_focus_cmd::tests::geometry_camera_firmware_mode_and_status_changes_break_comparisons ... ok
+test session_sampling::tests::b05_probe_refuses_unmeasurable_or_nonlinear_and_preserves_determinism ... ok
+test sony_focus_cmd::tests::large_delta_gate_is_strict_and_requires_a_nontrivial_baseline ... ok
+test sony_focus_cmd::tests::missing_metadata_breaks_adjacency_instead_of_inventing_a_step ... ok
+test sony_focus_cmd::tests::mixed_lens_and_unknown_lens_are_not_pooled ... ok
+test sony_focus_cmd::tests::normal_stack_preflight_is_on_unless_explicitly_disabled ... ok
+test sony_focus_cmd::tests::payload_hash_is_standard_lowercase_sha256 ... ok
+test sony_focus_cmd::tests::inspect_writes_reports_and_refuses_existing_or_colliding_destinations ... ok
+test sony_focus_cmd::tests::reversed_monotonic_and_constant_controls_are_not_bad_sweeps ... ok
+test sony_focus_cmd::tests::sequence_discontinuities_are_observations_without_invented_capture_gaps ... ok
+test sony_focus_cmd::tests::status_failures_and_sequence_mismatch_are_visible_without_failing_audit ... ok
+test sony_focus_report::tests::missing_and_malformed_report_values_remain_data ... ok
+test sony_focus_cmd::tests::real_reader_classifies_absent_unsupported_malformed_and_missing_without_reordering ... ok
+test sony_focus_report::tests::report_is_offline_and_retains_unknown_flag_bits ... ok
+test stack::tests::a_single_frame_stack_has_a_flat_roi_ratio_of_exactly_one ... ok
+test sony_focus_report::tests::untrusted_paths_cannot_end_the_data_script ... ok
+test stack::tests::describe_reports_both_the_lower_bound_and_the_measured_prediction ... ok
+test stack::tests::every_citation_the_binary_prints_resolves_to_synthesis_or_the_source ... ok
+test stack::tests::mean_and_sigma_match_the_population_definition ... ok
+test stack::tests::every_frame_is_covered_exactly_once_by_the_chunking ... ok
+test stack::tests::reduce_levels_is_ceil_log2 ... ok
+test stack::tests::roi_green_is_hand_computable_and_never_reads_the_padding ... ok
+test stack::tests::roi_green_and_mean_and_sigma_recover_an_injected_noise_level ... ok
+test stack::tests::roi_rejects_malformed_and_degenerate_input ... ok
+test stack::tests::roi_parses_four_unsigned_fields ... ok
+test stack::tests::the_buffers_model_still_reproduces_the_pre_m8_plan ... ok
+test stack::tests::the_core_and_cli_moment_helpers_agree ... ok
+test stack::tests::the_default_memory_model_is_m8 ... ok
+test stack::tests::srgb_transfer_hits_its_endpoints_and_is_monotone ... ok
+test stack::tests::the_flat_roi_ratio_is_the_ratio_of_the_two_sigmas ... ok
+test stack::tests::the_m8_constants_match_the_measurements_they_came_from ... ok
+test stack::tests::the_m8_memory_model_is_opt_in_and_plans_within_the_budget ... ok
+test stack::tests::the_m8_model_over_predicts_at_a_single_live_worker ... ok
+test stack::tests::the_m8_model_reproduces_the_measured_full_overlap_peaks ... ok
+test stack::tests::worker_plan_is_bounded_by_memory_not_by_frame_count ... ok
+test coherent_width::tests::a_sloped_tile_inflates_the_energy_width_and_not_the_lag_fit ... ok
+test stillness::tests::a_probe_without_detail_refuses ... ok
+test align_cmd::guide_align::tests::a_planted_transform_is_read_back_through_the_production_path ... ok
+test pixel_shift_cmd::exact::tests::a_slipped_member_is_assembled_on_its_own_lattice ... ok
+test session_sampling::tests::b08_one_and_sixteen_workers_have_identical_originals_samples_masks_and_betas ... ok
+test stillness::tests::lattice_cross_is_free_of_noise_bias_and_dephased ... ok
+test merge_cmd::ui_observer_tests::lookahead_preparation_folds_bit_identically_to_the_serial_fold ... ok
+test stillness::tests::aliasing_reads_stiller_unless_modelled ... ok
+test stillness_hold::tests::a_hold_that_helps_reads_helps_and_its_settle ... ok
+test stillness_hold::tests::from_report_reads_a_probe_json ... ok
+test stillness_hold::tests::no_line_names_an_appliance ... ok
+test stillness_hold::tests::settle_not_found_when_the_held_probes_never_hold_a_level ... ok
+test stillness_hold::tests::settle_rounds_up_and_reads_zero_when_settled_at_once ... ok
+test stillness_hold::tests::the_measure_round_trips_through_json ... ok
+test stillness_hold::tests::the_phase_error_is_never_below_the_stated_error ... ok
+test stillness_hold::tests::too_few_or_inconclusive_probes_are_inconclusive ... ok
+test stillness_hold::tests::two_sigma_edge_on_both_sides ... ok
+test stillness_phases::tests::a_drift_is_judged_against_the_neighbours_on_both_sides ... ok
+test stillness_phases::tests::a_first_held_phase_still_changing_says_the_stand_was_not_settled ... ok
+test stillness_phases::tests::a_held_phase_that_levels_off_short_of_the_earlier_level_offers_no_settle ... ok
+test stillness_phases::tests::a_loss_both_exposures_share_is_missed_by_the_old_pairing_and_found_here ... ok
+test stillness_phases::tests::a_planted_loss_of_the_smallest_size_is_found_and_half_of_it_is_not ... ok
+test stillness_phases::tests::an_unsettled_held_phase_after_the_release_is_not_a_baseline ... ok
+test stillness_phases::tests::no_difference_states_the_smallest_loss_and_why_it_may_read_none ... ok
+test stillness_phases::tests::only_the_long_exposure_losing_is_a_slow_disturbance ... ok
+test stillness_phases::tests::the_held_phases_settle_is_left_out ... ok
+test stillness_phases::tests::too_few_groups_are_inconclusive ... ok
+test stillness_trace::tests::a_disturbance_that_moves_every_other_group_is_named_by_the_window ... ok
+test stillness_trace::tests::a_failed_release_and_a_span_that_overlaps_the_disturbance ... ok
+test stillness_trace::tests::a_planted_step_is_named_and_a_flat_series_is_not ... ok
+test stillness_trace::tests::clock_reads_local_hours_and_minutes ... ok
+test stillness_trace::tests::journal_spans_and_marks ... ok
+test stillness_trace::tests::not_a_record_is_an_error ... ok
+test stillness_trace::tests::record_path_replaces_the_extension ... ok
+test stillness_trace::tests::the_trace_round_trips_through_json ... ok
+test stillness_trace::tests::unmeasured_groups_are_skipped ... ok
+test stillness_trace::tests::version_two_reads_member_times_and_sigmas ... ok
+test subject_cmd::tests::bounds_from_depth ... ok
+test subject_cmd::tests::json_contract ... ok
+test subject_cmd::tests::plane_choice ... ok
+test subject_use::tests::an_outline_from_another_framing_is_not_the_captures_subject ... ok
+test subject_use::tests::backdrop_faults_ask_no_retake ... ok
+test subject_use::tests::planted_backdrop_and_subject_faults_on_real_groups ... ignored, needs capture folders; set STREHL_S4_FIXTURES
+test subject_use::tests::registration_region_follows_the_subject ... ok
+test subject_use::tests::subjects_load_from_a_manifest_or_an_outline ... ok
+test survey_cmd::tests::a_broad_band_over_the_clip_gets_a_middle_shutter ... ok
+test survey_cmd::tests::body_first_gives_a_dark_body_two_stops ... ok
+test survey_cmd::tests::body_first_rungs_are_accept_then_the_shortest ... ok
+test survey_cmd::tests::body_first_stops_where_too_much_of_the_body_would_clip ... ok
+test stillness::tests::a_level_offset_is_removed_when_the_levels_span_and_flagged_when_they_do_not ... ok
+test survey_cmd::tests::census_is_order_free ... ok
+test survey_cmd::tests::census_of_glints ... ok
+test survey_cmd::tests::census_with_the_rule_moves_a_third_stop_short_rung ... ok
+test survey_cmd::tests::classify_survey ... ok
+test survey_cmd::tests::dark_body_has_no_highlights ... ok
+test survey_cmd::tests::census_offers_body_first_only_with_room ... ok
+test survey_cmd::tests::fixed_pattern_is_not_radiance ... ok
+test survey_cmd::tests::outline_maps_with_focus ... ok
+test survey_cmd::tests::ratio_is_measured ... ok
+test survey_cmd::tests::ripple_classes_by_frequency ... ok
+test survey_cmd::tests::ripple_kept_matches_the_derived_table ... ok
+test survey_cmd::tests::shutter_codes ... ok
+test survey_cmd::tests::spread_keeps_the_ends ... ok
+test pixel_shift_cmd::exact::tests::a_run_does_not_take_another_runs_noise_scales ... ok
+test pixel_shift_cmd::exact::tests::motion_in_part_of_a_group_falls_back_to_todays_path ... ok
+test survey_cmd::tests::the_short_rung_moves_off_the_ripple ... ok
+test tests::focus_wrong_backend_child ... ignored, invoked in an isolated process by the parent focus-selector test
+test tests::quadratic_peak_refinement_is_explicit_and_keeps_the_automatic_cache_separate ... ok
+test survey_cmd::tests::step_over_tiles ... ok
+test tests::the_default_impl_defers_to_the_constant ... ok
+test tests::stack_help_marks_the_backend_the_constant_selects ... ok
+test tests::the_focus_listing_surface_is_reachable ... ok
+test tests::the_gate_multiplicity_claim_matches_what_is_enforced ... ok
+test survey_cmd::tests::no_highlights ... ok
+test tests::the_help_this_module_reads_is_actually_rendered ... ok
+test tests::the_merge_flag_help_names_the_same_default ... ok
+test tests::the_not_yet_caveat_names_a_backend_that_is_not_the_default ... ok
+test tests::the_migration_note_counts_the_flags_it_enumerates ... ok
+test tests::the_software_tag_and_the_version_string_are_the_same_fact ... ok
+test tests::the_photometric_flag_help_names_the_same_default ... ok
+test tests::the_focus_selector_is_on_stack_and_is_refused_under_the_pyramid ... ok
+test ui_progress::diagnostics::tests::coarse_preview_skips_unbounded_and_empty_pyramids_instead_of_reconstructing_full_size ... ok
+test ui_progress::diagnostics::tests::dense_diagnostics_observe_real_coefficients_without_changing_the_lattice ... ok
+test ui_progress::diagnostics::tests::disabled_observer_and_sparse_band_count_have_no_fictional_work ... ok
+test survey_cmd::tests::the_rule_keeps_middle_rungs_off_the_ripple ... ok
+test ui_progress::diagnostics::tests::every_accepted_state_is_emitted_immediately_even_when_all_later_inputs_refuse ... ok
+test ui_progress::diagnostics::tests::coarse_preview_is_the_real_green_reconstruction_not_a_band_or_red_plane ... ok
+test merge_cmd::gatefloor::m194c_independent_tests::independent_actual_probe_layout_and_live_metadata ... ok
+test stillness::tests::a_focus_change_is_inconclusive_and_motion_is_not ... ok
+test ui_progress::diagnostics::tests::refused_chunks_preserve_progress_without_inventing_new_accumulator_maps ... ok
+test ui_progress::evidence::tests::a_disabled_or_outputless_pass_writes_no_file ... ok
+test ui_progress::evidence::tests::float_maps_are_kept_for_at_most_384_planes_spread_evenly ... ok
+test ui_progress::evidence::tests::focus_records_join_the_render_file_with_the_last_sequences ... ok
+test ui_progress::evidence::tests::gpu_maps_are_the_cpu_observers_maps_in_either_destination ... ok
+test ui_progress::evidence::tests::record_kinds_are_distinct ... ok
+test ui_progress::diagnostics::tests::live_preview_accrues_inside_uneven_chunks_without_changing_canonical_output_hashes ... ok
+test ui_progress::evidence::tests::the_file_carries_the_hex_lines_maps_byte_for_byte_and_the_log_keeps_the_rest ... ok
+test ui_progress::evidence::tests::unplaced_frames_are_named_with_a_single_token_reason ... ok
+test ui_progress::evidence::tests::writer_refuses_records_its_header_does_not_describe_and_joins_one_geometry ... ok
+test ui_progress::gu1_tests::the_checks_lines_are_tokens ... ok
+test ui_progress::tests::a_heartbeat_needs_cpu_work_and_no_long_device_wait ... ok
+test ui_progress::tests::a_lost_device_line_keeps_the_whole_reason ... ok
+test ui_progress::tests::alignment_snapshots_are_bounded_and_include_the_actual_last_operation ... ok
+test ui_progress::tests::concurrent_observations_keep_coherent_counts_with_real_refusals ... ok
+test ui_progress::tests::every_frame_keeps_its_alignment_and_merge_steps_above_the_pair_snapshot_budget ... ok
+test ui_progress::tests::opt_in_has_an_inert_placebo_and_refusals_count_as_processed_only ... ok
+test ui_progress::evidence::tests::stack_maps_move_to_the_files_and_the_live_file_holds_the_newest_generation ... ok
+test coherent_width::tests::registration_restores_the_width_under_focus_breathing ... ok
+test stillness::tests::the_planted_blur_blurs_the_folds_where_they_sit ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_progress_on_off_and_disabled_placebo_preserve_tiff_hash ... ok
+test session_sampling::tests::a01_identity_pyramid_agrees_with_existing_white_noise_band_gain ... ok
+test guide_tone::tests::a_glint_keeps_its_own_light ... ok
+test ui_progress::diagnostics::tests::preview_enabled_disabled_and_placebo_leave_final_float_hashes_identical ... ok
+test guide_tone::tests::the_glow_on_the_ground_goes_and_the_far_ground_stays ... ok
+test pixel_shift_cmd::exact::tests::a_run_does_not_take_another_runs_rebuild_scale ... ok
+test ui_progress::diagnostics::tests::coarse_preview_is_bounded_on_the_wire_and_advances_inside_canonical_chunks ... ok
+test merge_cmd::production_truth::independent::independent_m194_malformed_decoded_storage ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_retains_cropped_gauge_and_records_only_applied_master_recipe ... ok
+test merge_cmd::production_truth::region_only_tests::region_only_keeps_the_original_outside_and_matches_the_full_repair_inside ... ok
+test merge_cmd::production_truth::independent::independent_m194_cfa_coordinates_and_crop ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_full_region_matches_single_donor_whole_output ... ok
+test merge_cmd::production_truth::region_repair_tests::source_repair_noop_preserves_whole_tiff_hash_and_decode_count ... ok
+test merge_cmd::production_truth::region_only_tests::region_only_refuses_an_original_of_another_size_or_without_a_tone ... ok
+test merge_cmd::production_truth::independent::independent_m194_refusal_and_errors ... ok
+test merge_cmd::production_truth::independent::independent_m194_delegate_and_live_inputs ... ok
+test merge_cmd::gatefloor::m194c_independent_tests::independent_actual_writer_layout_and_power ... ok
+test merge_cmd::production_truth::independent::independent_m194_confidence_source_and_null ... ok
+test merge_cmd::production_truth::m194_actual_source_gather_fold_writer_controls ... ok
+test ui_progress::diagnostics::tests::every_image_and_scale_accumulates_across_refused_chunks_without_changing_output_bytes ... ok
+test merge_cmd::known_scene_benchmark::band_admission_benchmark::m194d_independent_consumer_tests::independent_candidate_layout_and_source_power ... ok
+test pixel_shift_cmd::exact::tests::a_displaced_group_is_assembled_exactly_into_the_virtual_group ... ok
+test ui_progress::diagnostics::tests::real_buffer_maps_are_bounded_and_keep_flat_support_distinct_from_signal ... ok
+test merge_cmd::placement_check::tests::placement_check_through_the_render ... ok
+test stillness::tests::the_probe_reads_one_against_itself_and_follows_a_planted_blur ... ok
+test align_cmd::guide_align::tests::a_subset_refit_is_the_estimator_on_that_subset_bit_for_bit has been running for over 60 seconds
+test stillness::tests::a_window_on_dark_ground_reads_zero_shift_and_the_guard_keeps_it_out ... ok
+test stillness::tests::member_offsets_follow_the_planted_places_and_report_a_slip ... ok
+test align_cmd::guide_align::tests::a_subset_refit_is_the_estimator_on_that_subset_bit_for_bit ... ok
+
+failures:
+
+---- merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls stdout ----
+
+thread 'merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls' (74340) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-green-probe/independent-tests.rs:202:86:
+root provides a fresh output directory
+
+---- merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls stdout ----
+
+thread 'merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls' (68228) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/native-green-probe/independent-tests.rs:202:86:
+root provides a fresh output directory
+
+---- merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read stdout ----
+
+thread 'merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read' (51356) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/m194f-production-bridge/independent-reader-controls.rs:582:92:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "The system cannot find the file specified." }
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls stdout ----
+Error: bridge required STREHL_DEFECT=off
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases stdout ----
+Error: missing STREHL_M194G_BRIDGE_PRIVATE_OUTPUT
+
+Caused by:
+    environment variable not found
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input stdout ----
+Error: missing STREHL_M194G_BRIDGE_PRIVATE_OUTPUT
+
+Caused by:
+    environment variable not found
+
+---- merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption stdout ----
+
+thread 'merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption' (62228) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/m194f-production-bridge/independent-reader-controls.rs:497:52:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "The system cannot find the file specified." }
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry stdout ----
+Error: bridge required STREHL_DEFECT=off
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault stdout ----
+Error: missing STREHL_M194G_BRIDGE_PRIVATE_OUTPUT
+
+Caused by:
+    environment variable not found
+
+---- merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread stdout ----
+M194F_INDEPENDENT_INPUT {"evidence":{"scope":"actual default dispatcher; exact non-affine witness below distinguishes MHC"},"name":"direct-mhc-component-environment-cleared","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"after_dn":2128.0,"before_dn":1064.0,"channel":0,"expected_after_dn":2128.0,"expected_before_dn":1064.0,"units":"unnormalized DN f32 component","x":4,"y":4},"name":"actual-mhc-dn-known-red","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"after_dn":1084.0,"before_dn":1052.0,"channel":1,"expected_after_dn":1084.0,"expected_before_dn":1052.0,"units":"unnormalized DN f32 component","x":4,"y":4},"name":"actual-mhc-dn-interpolated-green-at-red","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"after_dn":1096.0,"before_dn":1048.0,"channel":2,"expected_after_dn":1096.0,"expected_before_dn":1048.0,"units":"unnormalized DN f32 component","x":4,"y":4},"name":"actual-mhc-dn-interpolated-blue-at-red","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"after_dn":2114.0,"before_dn":1082.0,"channel":0,"expected_after_dn":2114.0,"expected_before_dn":1082.0,"units":"unnormalized DN f32 component","x":5,"y":4},"name":"actual-mhc-dn-interpolated-red-at-green","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"after_dn":1080.0,"before_dn":1080.0,"channel":1,"expected_after_dn":1080.0,"expected_before_dn":1080.0,"units":"unnormalized DN f32 component","x":5,"y":4},"name":"actual-mhc-dn-known-green","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"wrong_oracle_delta_dn":-50.0},"name":"wrong-all-pixel-red-double-oracle-is-live","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"blue_delta_dn":48.0,"green_delta_dn":32.0},"name":"wrong-all-pixel-gb-identity-oracle-is-live","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"baseline_rgb_dn":[1000,1000,1000],"pixels":80,"red_double_rgb_dn":[2000,1000,1000],"scope":"same actual dispatcher, including reflected borders"},"name":"actual-mhc-constant-null-all-pixels","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"scope":"retained original unsupported production control"},"name":"actual-camera-linear-exposure-one-needs-srgb","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"stops":0},"name":"actual-camera-linear-exposure-zero-is-none","pass":true}
+
+thread 'merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread' (77992) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/m194f-production-bridge/independent-reader-controls.rs:497:52:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "The system cannot find the file specified." }
+
+---- merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics stdout ----
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"genuine-gate-validator","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"genuine-child-validator","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"complete-genuine-load","pass":false}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority schema/status/scope/count"},"name":"gate-schema","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority schema/status/scope/count"},"name":"gate-status","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority schema/status/scope/count"},"name":"gate-sample-count","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: floating point `15360.0`, expected usize"},"name":"gate-float-sample-type","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: boolean `true`, expected usize"},"name":"gate-bool-sample-type","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority association mismatch"},"name":"gate-manifest-binding","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority association mismatch"},"name":"gate-float-binding","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"CFA authority schema/status/scope/count"},"name":"gate-scope","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result status/scope/count"},"name":"child-schema","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result status/scope/count"},"name":"child-status","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result status/scope/count"},"name":"child-fixture","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: integer `0`, expected a boolean"},"name":"child-fixture-integer","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result status/scope/count"},"name":"child-count","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: floating point `15360.0`, expected usize"},"name":"child-count-float","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result authority association"},"name":"child-manifest-binding","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent CFA result authority association"},"name":"child-float-binding","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent source closure incomplete/changed"},"name":"child-source-changed","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: integer `1`, expected a boolean"},"name":"child-source-boolean-type","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"independent source closure incomplete/changed"},"name":"child-source-before-missing","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"missing field `independent_verification`"},"name":"gate-missing-child","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"missing field `status`"},"name":"gate-missing-status","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unknown field `candidate_authority`, expected one of `schema`, `status`, `scope`, `sample_count`, `manifest`, `float_commission`, `independent_verification`"},"name":"gate-unknown-key","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unknown field `candidate_authority`, expected one of `schema`, `status`, `scope`, `fixture_only`, `sample_count`, `externally_trusted_manifest_sha256`, `externally_trusted_float_commission_sha256`, `source_before`, `source_after`, `source_unchanged`, `input_bindings`, `frames`, `units`, `command`, `interpreter_argv`, `completed_utc`, `cwd`, `executable`, `numpy`, `python`, `reader_controls`, `xoptions`"},"name":"child-unknown-key","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"registered verifier source names/hash mismatch"},"name":"child-coherent-omitted-source","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"actual-source-binding-companion","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"bound file size/hash mismatch: \\\\?\\C:\\strehl-scratch\\impl\\wt\\restore-bright\\experiments\\m194e-joint-pupil\\model.py"},"name":"actual-source-false-hash","pass":true}
+
+thread 'merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics' (74512) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/m194f-production-bridge/independent-reader-controls.rs:77:9:
+independent input controls failed; retained at C:\Users\chris\AppData\Local\Temp\strehl-m194f-independent-input-authority-78668-1797017823985590300
+
+---- merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics stdout ----
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"genuine-manifest-validator","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"wrong manifest schema/status"},"name":"manifest-schema","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"wrong manifest schema/status"},"name":"manifest-status","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: boolean `false`, expected usize"},"name":"manifest-index-bool","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: floating point `2.0`, expected usize"},"name":"manifest-index-float","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"frame geometry/index mismatch"},"name":"manifest-duplicate-index","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: floating point `64.0`, expected usize"},"name":"manifest-width-float","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: integer `0`, expected a boolean"},"name":"manifest-noise-integer","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-noise-on","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-cfa","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-origin","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-black","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-white","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-gain","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-rounder","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"array reference type/shape/length mismatch"},"name":"manifest-size","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: floating point `6144.0`, expected u64"},"name":"manifest-size-float","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"array reference type/shape/length mismatch"},"name":"manifest-dtype","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: boolean `true`, expected usize"},"name":"manifest-shape-bool","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"array reference type/shape/length mismatch"},"name":"manifest-shape-swapped","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"frame geometry/index mismatch"},"name":"manifest-transform","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"frame geometry/index mismatch"},"name":"manifest-signed-focus","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported admitted model/numerical contract"},"name":"manifest-model","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported admitted model/numerical contract"},"name":"manifest-diffraction","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"array reference type/shape/length mismatch"},"name":"manifest-scalar-unit-dtype","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: null, expected struct BridgeManifest"},"name":"manifest-null","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid length 0, expected struct BridgeManifest with 8 elements"},"name":"manifest-array","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid type: string \"PASS\", expected struct BridgeManifest"},"name":"manifest-string","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unsupported sensor contract"},"name":"manifest-same-count-wrong-geometry","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"exactly five frames required"},"name":"manifest-missing-frame","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"frame geometry/index mismatch"},"name":"manifest-reordered-original-indices","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"unknown field `iso`, expected one of `width`, `height`, `active_origin`, `black`, `white`, `cell`, `cfa`, `channel_factors`, `gain_dn_per_e`, `noise`, `rounding`"},"name":"manifest-unknown-sensor-key","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"producer closure mismatch"},"name":"manifest-missing-producer-source","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-parent","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-absolute","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-drive-relative","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-unc","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-backslash-parent","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-empty","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":{"refusal":"invalid relative reference"},"name":"path-embedded-parent","pass":true}
+M194F_INDEPENDENT_INPUT {"evidence":null,"name":"valid-nested-relative-companion","pass":false}
+
+thread 'merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics' (67864) panicked at C:\strehl-scratch\impl\wt\restore-bright\crates\strehl-cli/../../experiments/m194f-production-bridge/independent-reader-controls.rs:77:9:
+independent input controls failed; retained at C:\Users\chris\AppData\Local\Temp\strehl-m194f-independent-input-manifest-78668-1797017824022501600
+
+---- merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls stdout ----
+Error: missing STREHL_M194G_BRIDGE_PRIVATE_OUTPUT
+
+Caused by:
+    environment variable not found
+
+
+failures:
+    merge_cmd::gatefloor::native_green_probe_independent_tests::independent_green_probe_controls
+    merge_cmd::gatefloor::native_parallel_writeback_independent_tests::independent_parallel_writeback_controls
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_gate_and_child_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_manifest_semantics
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_plan_and_actual_confidence_reread
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_relocated_chain_and_live_corruption
+    merge_cmd::known_scene_benchmark::joint_pupil_bridge::m194f_independent_tests::m194f_independent_source_observer_and_second_file_read
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_actual_plan_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_bounded_json_paths_aliases
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_ledger_changed_input
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_manifest_schema_tuple_controls
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_settings_geometry
+    merge_cmd::known_scene_benchmark::noise_pupil_bridge::private_controls::m194g_private_source_rails_and_fault
+
+test result: FAILED. 604 passed; 13 failed; 29 ignored; 0 measured; 0 filtered out; finished in 66.56s
+
+error: test failed, to rerun pass `-p strehl-cli --lib`
+exit 101

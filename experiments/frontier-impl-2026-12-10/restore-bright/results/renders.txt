@@ -1,0 +1,25 @@
+B7 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b exit 0 capture-unchanged True arms=[] bin=bin/v1/
+B2 112e03287fcd96d09ff6869d3d6e2ca7bc881e63044ee30a3d585b8de13cfb26 exit 0 capture-unchanged True arms=[] bin=bin/v1/
+B5 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce exit 0 capture-unchanged True arms=[] bin=bin/v1/
+B6 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 exit 0 capture-unchanged True arms=[] bin=bin/v1/
+B1 90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217 exit 0 capture-unchanged True arms=[] bin=bin/v1/
+B7-rb 5a15a4a4f57a0be1447a7c1d41766a34dbfa59cd09c2dc6a9e8cc0f8830dbfd4 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+B2-rb 9ce6f1b4086c44052c87066f1e01c7d08bfbbd4a880b139b7567eae577d3ba7d exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+B5-rb 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+B5-sp25 795afd1b405eb875253a4894ed5cc814292b17cbaf45a291735ec01d7e303d8a exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.25] bin=bin/v2/
+B5-sp10 fa32d5d5d37094e26381744348e4edb3ed47262b6afb7ca50e9764548c331d9e exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.10] bin=bin/v2/
+B6-sp25 ba08899f2a0cc7754b2eae49b03d651f2a554b7b461f65e24532e8b9a1052b39 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.25] bin=bin/v2/
+B6-sp10 22b889a6558e5c9f9e7ecb1fbd1fe4aa30bd0d3b4e8f3db998ab6ba45dd57a9d exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.10] bin=bin/v2/
+B1-sp25 0e76c32038322977fa4131e7c6bc38596a91022dc4697dc17e848bec368e0fb2 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.25] bin=bin/v2/
+B1-sp10 279e69a668af8040b3fbfd68dc07f2b78ae6dda6f8271184a70477f11c3159a9 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_SPARE_SHARE=0.10] bin=bin/v2/
+e1b-nofuse 7bb33c62357063ec94e863a3d38097dc0105724616bf510c2cb7f666b68c5ad3 exit 0 capture-unchanged True arms=[STREHL_HIGHLIGHT_FUSION=off] bin=bin/v3/
+e1b-nofuse-rb 7bb33c62357063ec94e863a3d38097dc0105724616bf510c2cb7f666b68c5ad3 exit 0 capture-unchanged True arms=[STREHL_HIGHLIGHT_FUSION=off STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+prod-on 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+fly-on 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+scarab-on 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v3/
+prod-off-gpu 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[NOREPORT=1] bin=bin/v3/
+fly-off-gpu 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b exit 0 capture-unchanged True arms=[NOREPORT=1] bin=bin/v3/
+scarab-off-gpu 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 exit 0 capture-unchanged True arms=[NOREPORT=1] bin=bin/v3/
+prod-off-cpu 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[NOREPORT=1 STREHL_GPU_FOLD=off] bin=bin/v3/
+fly-off-cpu 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b exit 0 capture-unchanged True arms=[NOREPORT=1 STREHL_GPU_FOLD=off] bin=bin/v3/
+scarab-off-cpu 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 exit 0 capture-unchanged True arms=[NOREPORT=1 STREHL_GPU_FOLD=off] bin=bin/v3/

@@ -1,0 +1,5 @@
+run             : C:/strehl-scratch/impl/rig/caps/day2/stack-1797031619511-5298
+journal         : C:/strehl-scratch/impl/review-blur/badval/cache\follow\stack-1797031619511-5298-18e925250b3df370.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+Error: STREHL_FOLLOW_SMEAR: expected on or off, got "1"

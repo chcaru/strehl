@@ -1,0 +1,3 @@
+fine {'A_furnace': {'render': 'F', 'origin_yx': [960, 2495], 'size': [384, 384], 'subpixel_left_yx': [0.02386606581082833, 0.07912352358642405]}, 'B_held': {'render': 'H', 'origin_yx': [960, 2496], 'size': [384, 384]}}
+edge {'A_furnace': {'render': 'F', 'origin_yx': [5568, 1983], 'size': [384, 384], 'subpixel_left_yx': [0.1775123038596726, 0.05860933700692039]}, 'B_held': {'render': 'H', 'origin_yx': [5568, 1984], 'size': [384, 384]}}
+dark {'A_furnace': {'render': 'F', 'origin_yx': [2496, 7871], 'size': [384, 384], 'subpixel_left_yx': [0.061346365674799064, 0.23663339551887919]}, 'B_held': {'render': 'H', 'origin_yx': [2496, 7872], 'size': [384, 384]}}

@@ -1,0 +1,4 @@
+retake after the record: 34cd5a2c3 reads 'Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.'; the test wants None; FAILS on 34cd5a2c3
+capture extended after the record: 34cd5a2c3 reads 'Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.'; the test wants None; FAILS on 34cd5a2c3
+later session, switch off, a highlight group: 34cd5a2c3 reads 'Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.'; the test wants None; FAILS on 34cd5a2c3
+two records, the second stale: 34cd5a2c3 reads 'Moved while shooting: 17 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.'; the test wants 'Moved while shooting: 16 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.'; FAILS on 34cd5a2c3

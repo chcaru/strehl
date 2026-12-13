@@ -1,0 +1,109 @@
+{
+ "size": 384,
+ "white": 0.1765584498643875,
+ "transform": "linear / white, clip [0, 1], sRGB curve, 8-bit",
+ "F_scale": [
+  0.9982724189758301,
+  0.9977483749389648,
+  0.998794436454773
+ ],
+ "places": {
+  "fine": {
+   "A_furnace": {
+    "render": "F",
+    "origin_yx": [
+     960,
+     2495
+    ],
+    "size": [
+     384,
+     384
+    ],
+    "subpixel_left_yx": [
+     0.02386606581082833,
+     0.07912352358642405
+    ]
+   },
+   "B_held": {
+    "render": "H",
+    "origin_yx": [
+     960,
+     2496
+    ],
+    "size": [
+     384,
+     384
+    ]
+   }
+  },
+  "edge": {
+   "A_furnace": {
+    "render": "F",
+    "origin_yx": [
+     5568,
+     1983
+    ],
+    "size": [
+     384,
+     384
+    ],
+    "subpixel_left_yx": [
+     0.1775123038596726,
+     0.05860933700692039
+    ]
+   },
+   "B_held": {
+    "render": "H",
+    "origin_yx": [
+     5568,
+     1984
+    ],
+    "size": [
+     384,
+     384
+    ]
+   }
+  },
+  "dark": {
+   "A_furnace": {
+    "render": "F",
+    "origin_yx": [
+     2496,
+     7871
+    ],
+    "size": [
+     384,
+     384
+    ],
+    "subpixel_left_yx": [
+     0.061346365674799064,
+     0.23663339551887919
+    ]
+   },
+   "B_held": {
+    "render": "H",
+    "origin_yx": [
+     2496,
+     7872
+    ],
+    "size": [
+     384,
+     384
+    ]
+   }
+  }
+ },
+ "overview": {
+  "source": "H",
+  "reduction": "8 x 8 box mean",
+  "size_px": [
+   792,
+   1188
+  ],
+  "numbers": {
+   "1": "fine",
+   "2": "edge",
+   "3": "dark"
+  }
+ }
+}

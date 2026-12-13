@@ -1,0 +1,5 @@
+n1 member 2 against n1 member 1, the last 6 planes (is n1 still to its end, within its own groups):
+  p26 0.992  p27 0.983  p28 0.983  p29 0.998  p30 0.991  p31 0.987
+n2 first 8 frames against n1 member 1 at the same plane: 04:27:41 p0 m1 0.870 y | 04:27:41 p0 m2 0.815 y | 04:27:41 p0 m3 0.951 45 | 04:27:41 p0 m4 0.922 y | 04:27:56 p1 m1 0.873 y | 04:27:56 p1 m2 0.913 y | 04:27:56 p1 m3 0.878 y | 04:27:56 p1 m4 0.838 y
+n3 first 8 frames against n1 member 1 at the same plane: 04:38:24 p0 m1 0.748 y | 04:38:24 p0 m2 0.887 45 | 04:38:24 p0 m3 0.885 45 | 04:38:24 p0 m4 0.873 45 | 04:38:31 p1 m1 0.878 45 | 04:38:31 p1 m2 0.669 y | 04:38:31 p1 m3 0.881 45 | 04:38:31 p1 m4 0.890 45
+n4 first 8 frames against n1 member 1 at the same plane: 04:44:55 p0 m1 0.858 45 | 04:44:55 p0 m2 0.859 45 | 04:44:55 p0 m3 0.857 45 | 04:44:55 p0 m4 0.864 45 | 04:45:11 p1 m1 0.867 45 | 04:45:11 p1 m2 0.873 45 | 04:45:11 p1 m3 0.852 45 | 04:45:11 p1 m4 0.854 45

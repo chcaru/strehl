@@ -1,0 +1,8 @@
+# the witness at the windows' offsets: device against CPU, every group (an assertion in the render)
+b5-verify | C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+b6-verify | C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+b7-verify | C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+prod-verify | C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+bf-verify | D:/StrehlCaptures/stack-1796648455445-2293 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+ld-verify | D:/StrehlCaptures/stack-1796555766941-2293 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1
+sc-verify | D:/StrehlCaptures/stack-1796268703331-23913 | fresh | STREHL_PIXEL_SHIFT_OFFSETS=windows-first STREHL_GROUP_CHECK_VERIFY=1

@@ -3,6 +3,15 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's sections 14.4 and 14.5; records in
+[experiments/frontier-impl-2026-12-10/](../../../experiments/frontier-impl-2026-12-10/README.md)):
+- P4: the default gate measures every group from its own windows first, on since the owner's yes of
+  2026-12-12 (`STREHL_PIXEL_SHIFT_OFFSETS=witness` gives the gate of before; `gate-windows.md`; plan 14.4,
+  rows 30 and 31). The exact assembly is built and off (`STREHL_PIXEL_SHIFT_ASSEMBLY=exact`; `p4b.md`).
+- P6: built, off (`STREHL_FILLED_SITES=noise`; `p6.md`).
+- P1: prototyped behind a switch, not merged (`matched-fusion.md`).
+- P2, P3, P5: not started.
+
 ## 3. Before the fold
 
 Each plane reaches the fold as its frames were recorded: at the level the lamp gave that exposure, with
@@ -293,6 +302,13 @@ Controls first. The numbered controls are the lane's (8.5).
 | A5 | Selection and noise: the engine log's averaged shares per band, ground noise power in B1-B3, restoration cutoffs | within 0.5 % of off on a stack with 0.3 % wander |
 | A6 | Off | master bytes equal to the build without the feature, GPU and CPU fold |
 | A7 | Rule 51: wall time and `STREHL_FOLD_TRACE` on the 99-plane butterfly and on a stack where every plane is corrected by over 1 %, GPU and CPU fold, host load recorded | fold time unchanged within run-to-run spread; first solve at most +1 % (the block means); a journalled stack +0 |
+
+**Correction to control A1 (2026-12-11, lane `matched-fusion`,
+[matched-fusion.md](../../../experiments/frontier-impl-2026-12-10/matched-fusion.md), "Conclusion",
+correction 6).** A1 cannot pass with `wander` as specified: its sigma-8 trend keeps the slow part of an
+AR(1) series by design. Run A1 with `flat` (2 % rms removed to at most 0.05 % rms), and for `wander`
+plant a series already detrended by step 5's line. P1 itself works on both folds behind
+`STREHL_PLANE_LEVEL`, off byte-identical (VERIFIED by the review).
 
 How these can be fooled (lane): a ratio of two masters hides anything the two share, so A1 and A3 need
 the constant-light reference of A2 and the crops. Cell means of 16 px hide nothing at the footprint's

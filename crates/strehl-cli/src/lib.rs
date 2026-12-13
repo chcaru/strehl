@@ -67,6 +67,8 @@ mod session_reproducibility;
 pub mod session_sampling;
 #[path = "follow-cmd.rs"]
 mod follow_cmd;
+#[path = "follow-smear.rs"]
+pub mod follow_smear;
 #[path = "exposure-ratio.rs"]
 pub mod exposure_ratio;
 #[path = "filled-sites.rs"]
@@ -1191,6 +1193,14 @@ pub fn follow_lock_path(journal: &Path) -> PathBuf {
     journal.with_extension("lock")
 }
 
+/// Lane gate-windows: whether this process opened its binary at the
+/// engine's start (the windows-first caches' key is read through that
+/// handle); for the test that the engine does so first.
+#[doc(hidden)]
+pub fn build_identity_pinned() -> bool {
+    pixel_shift_cmd::build_identity_pinned()
+}
+
 /// Run the same command-line engine used by the standalone executable.
 ///
 /// Arguments include the program name, as with `std::env::args_os()`.
@@ -1206,6 +1216,12 @@ where
     I: IntoIterator<Item = T>,
     T: Into<std::ffi::OsString> + Clone,
 {
+    // Lane gate-windows (review, fifth pass): the running binary is opened
+    // first, and the build identity the windows-first caches are keyed on is
+    // later hashed through that handle, so it is the code this process runs
+    // even if the file is replaced on disk while it runs (renamed away and a
+    // new build copied in, as an in-place update can).
+    pixel_shift_cmd::build_identity_at_start();
     // `rawler` logs a WARN per frame when its lens database has no entry for
     // the reported mount/ID. That is true and irrelevant here — nothing in this
     // pipeline consumes lens metadata yet — and at one line per frame it buries

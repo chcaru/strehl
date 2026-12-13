@@ -1,0 +1,129 @@
+== fa-bfly-fa: exit 0, master 95d31a8509ecc637a4a6e5ca234f36c704869f06e0fbe4cb45b0244f50cc59da, capture unchanged True, extra STREHL_FUSION=matched, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa2.exe
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION=matched has no device implementation); CPU fold
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION=matched has no device implementation); CPU fold
+matched fine    : level 0 slot 1: admitted 13219457, estimate in 7839759 (5069352 in full), mean share 0.497, median n_eff 3.91, level gain 1.0018 over 5937413, mean e/u 45.776
+matched fine    : level 1 slot 1: admitted 3141871, estimate in 1835124 (1459373 in full), mean share 0.529, median n_eff 4.49, level gain 0.9070 over 849616, mean e/u 21.700
+matched fine    : level 0 slot 1: admitted 13210336, estimate in 7854777 (5100855 in full), mean share 0.499, median n_eff 3.93, level gain 1.0028 over 5867755, mean e/u 43.382
+matched fine    : level 1 slot 1: admitted 3134128, estimate in 1828571 (1462612 in full), mean share 0.530, median n_eff 4.53, level gain 0.9102 over 830707, mean e/u 21.466
+matched fine    : level 0 slot 1: admitted 13250134, estimate in 8009622 (5178326 in full), mean share 0.506, median n_eff 7.78, level gain 0.9897 over 6117471, mean e/u 44.591
+matched fine    : level 1 slot 1: admitted 3184979, estimate in 2006750 (1627315 in full), mean share 0.576, median n_eff 8.86, level gain 0.8960 over 853314, mean e/u 21.584
+                  G: cutoff 0.628 cycles/px (fitted 0.600, cube-root 0.582, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.95/0.95; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.69 (0.69) 0.34->0.44 (0.44) 0.18->0.23 (0.23); kernel radius 32 delivers 0.955 of the designed gain in 0.25-0.40 cycles/px (worst 0.042 of the peak gain there, 0.068 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.68 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.65
+== fa-bfly-off: exit 0, master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b, capture unchanged True, extra , cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa2.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.632 cycles/px (fitted 0.600, cube-root 0.582, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.96/0.96; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.70 (0.70) 0.35->0.45 (0.45) 0.18->0.23 (0.24); kernel radius 32 delivers 0.965 of the designed gain in 0.25-0.40 cycles/px (worst 0.034 of the peak gain there, 0.059 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.67 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.65
+== fa3-bfly-fa: exit 0, master e0568d15fde2eb965d515b63a5695900d980a1af4296491273d4a8efa4e9ed9f, capture unchanged True, extra STREHL_FUSION=matched, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa3.exe
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION=matched has no device implementation); CPU fold
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION=matched has no device implementation); CPU fold
+matched fine    : level 0 slot 1: admitted 13366530, estimate in 7233800 (4052078 in full), mean share 0.428, median n_eff 4.08, level gain 1.0136 over 7227838, mean e/u 73.131
+matched fine    : level 1 slot 1: admitted 3350559, estimate in 1980251 (1459554 in full), mean share 0.518, median n_eff 4.99, level gain 0.9280 over 1252147, mean e/u 45.070
+matched fine    : level 0 slot 1: admitted 13364883, estimate in 7274558 (4096036 in full), mean share 0.431, median n_eff 4.09, level gain 1.0146 over 7164923, mean e/u 69.306
+matched fine    : level 1 slot 1: admitted 3347603, estimate in 1988494 (1474602 in full), mean share 0.523, median n_eff 5.04, level gain 0.9326 over 1232536, mean e/u 44.584
+matched fine    : level 0 slot 1: admitted 13383939, estimate in 7253522 (4031350 in full), mean share 0.427, median n_eff 8.11, level gain 1.0019 over 7411631, mean e/u 71.237
+matched fine    : level 1 slot 1: admitted 3362731, estimate in 2041499 (1501218 in full), mean share 0.532, median n_eff 9.90, level gain 0.9180 over 1284222, mean e/u 44.829
+                  G: cutoff 0.628 cycles/px (fitted 0.600, cube-root 0.582, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.95/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.69 (0.69) 0.34->0.44 (0.44) 0.18->0.23 (0.23); kernel radius 32 delivers 0.958 of the designed gain in 0.25-0.40 cycles/px (worst 0.040 of the peak gain there, 0.065 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.68 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.66
+== p1-off: exit 0, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra , cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p1-offcpu: exit 0, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra STREHL_GPU_FOLD=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p1-ro-off: exit 0, master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-ro-plant: exit 0, master 01488ec035809d53456690c57b30a6e7a8bc02098a042f2a9258609fd006a8e6, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Off with a planted series: gain multipliers 0.95686..1.03841 over 52 planes (0.0 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-ro-plant-placebo: exit 0, master 25bb79a3b8c05e6b48d1945a1317a229d272f664d7f1ec68fa095a1faec81476, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt STREHL_PLANE_LEVEL=placebo, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Placebo with a planted series: wander 1.795 % rms about the trend, largest step 5.713 %, 0 step(s) unmeasured, 0 plane(s) left at 1; gain multipliers 0.91586..1.06248 over 52 planes (1.4 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-ro-plant-wander: exit 0, master 43c97121eaa012411cfb586886d636c985b046e6f72fa831188e645981103b9f, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt STREHL_PLANE_LEVEL=wander STREHL_PLANE_LEVEL_DUMP=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander with a planted series: wander 1.795 % rms about the trend, largest step 5.713 %, 0 step(s) unmeasured, 0 plane(s) left at 1; gain multipliers 0.99181..1.01733 over 52 planes (0.9 s)
+plane level     : series
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-ro-wander: exit 0, master 5672ccf7e6493d7540b500136b4280191b01bad086fadea0709429b4d91b1d41, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL=wander, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; gain multipliers 0.99570..1.00425 over 52 planes (1.1 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-ro-x2: exit 0, master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant-x2.txt, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Off with a planted series: gain multipliers 1.00000..2.00000 over 52 planes (0.0 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p1-wander: exit 0, master 703124e7bd01dbcebac232ea372eef17e75044ec5bb961693bf9af49b70f1114, capture unchanged True, extra STREHL_PLANE_LEVEL=wander STREHL_PLANE_LEVEL_DUMP=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; gain multipliers 0.99570..1.00425 over 52 planes (1.1 s)
+plane level     : series
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p1-wandercpu: exit 0, master 703124e7bd01dbcebac232ea372eef17e75044ec5bb961693bf9af49b70f1114, capture unchanged True, extra STREHL_PLANE_LEVEL=wander STREHL_GPU_FOLD=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-p1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; gain multipliers 0.99570..1.00425 over 52 planes (1.3 s)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p2-off: exit 0, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra , cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p2-offcpu: exit 0, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra STREHL_GPU_FOLD=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+== p2-ro-flat: exit 0, master 3ed153349487c6a15889999069ad0cd1bb5486c52e0e525f510a5f728a6ef757, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL=flat, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa2.exe
+plane level     : STREHL_PLANE_LEVEL=Flat: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.99030..1.00558 over 52 planes (1.1 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-off: exit 0, master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-plant: exit 0, master 75e3db5207318b3c9dae85615d2386f420b3d135cd50af9799e647ba872440da, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Off with a planted series: sample divisors 0.96301..1.04509 over 52 planes (0.0 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-plant-flat: exit 0, master 50d147c1e3d821c09884cfafb651a568c41d6760f98a481d75be0f88c529f6e5, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt STREHL_PLANE_LEVEL=flat, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa2.exe
+plane level     : STREHL_PLANE_LEVEL=Flat with a planted series: wander 1.795 % rms about the trend, largest step 5.713 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.98913..1.00439 over 52 planes (0.8 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-plant-placebo: exit 0, master a2e5a7e613e7eaf8a3ea2d51585f7f26f7fe0d02013a12f8c1f891ceba1d2d31, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt STREHL_PLANE_LEVEL=placebo, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Placebo with a planted series: wander 1.795 % rms about the trend, largest step 5.713 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.94119..1.09187 over 52 planes (0.7 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-plant-wander: exit 0, master 8340011bcac21427eeff927f6c79c260fa0639d3dbaf90433360a131cc8795cd, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant52.txt STREHL_PLANE_LEVEL=wander STREHL_PLANE_LEVEL_DUMP=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander with a planted series: wander 1.795 % rms about the trend, largest step 5.713 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.98296..1.00826 over 52 planes (0.8 s)
+plane level     : series
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-wander: exit 0, master fc42044d16b119e9ba91091e5a30ab0e49264f4386715612d1f5c44ac8cdb4b5, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL=wander, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.99577..1.00432 over 52 planes (0.8 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-ro-x2: exit 0, master a5ff5c9fc014bf019d23acf642c387b005496a4c815a1717fe05f57515011b0c, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PLANE_LEVEL_PLANT=C:/strehl-scratch/impl/matched-fusion/plant-x2.txt, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Off with a planted series: sample divisors 0.50000..1.00000 over 52 planes (0.0 s)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+== p2-wander: exit 0, master db3c3ba1f9f787bab591dbca8d10432849b2aff3f851ef73c142711b01526c10, capture unchanged True, extra STREHL_PLANE_LEVEL=wander STREHL_PLANE_LEVEL_DUMP=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.99577..1.00432 over 52 planes (1.2 s)
+plane level     : series
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.430, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.85 -- even the widest target exceeds the budget, so it is used
+== p2-wandercpu: exit 0, master db3c3ba1f9f787bab591dbca8d10432849b2aff3f851ef73c142711b01526c10, capture unchanged True, extra STREHL_PLANE_LEVEL=wander STREHL_GPU_FOLD=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-fa1.exe
+plane level     : STREHL_PLANE_LEVEL=Wander: wander 0.144 % rms about the trend, largest step 0.510 %, 0 step(s) unmeasured, 0 plane(s) left at 1; sample divisors 0.99577..1.00432 over 52 planes (0.8 s)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.430, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.85 -- even the widest target exceeds the budget, so it is used

@@ -1,0 +1,565 @@
+== bfly-h-off-even: exit 0, wall 55.4 s, master d737a42f71744b242e3318dc5083d10c127f9b8849c49beab04b8b911b6e1fd0, capture unchanged True, extra STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.162 / 0.075 photosite rms down / across over 13 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 50 groups: 34 assembled from four shots (34 with residuals compensated to first order), 16 rebuilt from measured positions (16 from 4 shots), 0 folded as one shot; refused: 15 witness tiles disagree locally, 1 offsets do not cover the four CFA parities; members' residuals 0.157 / 0.072 photosite rms down / across over 50 groups
+== bfly-h-off-odd: exit 0, wall 59.5 s, master 4f0fee1298b76aaf55bfc6587c3fb14498356698454482ede60481ccc3e40a66, capture unchanged True, extra STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.209 / 0.058 photosite rms down / across over 13 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 49 groups: 30 assembled from four shots (30 with residuals compensated to first order), 19 rebuilt from measured positions (19 from 4 shots), 0 folded as one shot; refused: 16 witness tiles disagree locally, 3 offsets do not cover the four CFA parities; members' residuals 0.203 / 0.076 photosite rms down / across over 49 groups
+== bfly-h-p1-even: exit 0, wall 112.1 s, master b0c695fcdaa79d3c898136539d87819c813ed3cbb7337bee8b7c33579555dea0, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.162 / 0.075 photosite rms down / across over 13 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.5000 over 3449840 coefficients
+four-shot groups: 50 groups: 34 assembled from four shots (34 with residuals compensated to first order), 16 rebuilt from measured positions (16 from 4 shots), 0 folded as one shot; refused: 15 witness tiles disagree locally, 1 offsets do not cover the four CFA parities; members' residuals 0.157 / 0.072 photosite rms down / across over 50 groups
+== bfly-h-p1-odd: exit 0, wall 121.4 s, master 90a7dac3ccec1e318838c234bf53cdf60b545f8fc5eb4883cc395cd62acc70d4, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.209 / 0.058 photosite rms down / across over 13 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.5000 over 3451487 coefficients
+four-shot groups: 49 groups: 30 assembled from four shots (30 with residuals compensated to first order), 19 rebuilt from measured positions (19 from 4 shots), 0 folded as one shot; refused: 16 witness tiles disagree locally, 3 offsets do not cover the four CFA parities; members' residuals 0.203 / 0.076 photosite rms down / across over 49 groups
+== bfly-off: exit 0, wall 86.9 s, master 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b, capture unchanged True, extra , cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.162 / 0.075 photosite rms down / across over 13 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.632 cycles/px (fitted 0.600, cube-root 0.582, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.96/0.96; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.70 (0.70) 0.35->0.45 (0.45) 0.18->0.23 (0.24); kernel radius 32 delivers 0.965 of the designed gain in 0.25-0.40 cycles/px (worst 0.034 of the peak gain there, 0.059 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.67 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.65
+four-shot groups: 99 groups: 64 assembled from four shots (64 with residuals compensated to first order), 35 rebuilt from measured positions (35 from 4 shots), 0 folded as one shot; refused: 31 witness tiles disagree locally, 4 offsets do not cover the four CFA parities; members' residuals 0.181 / 0.074 photosite rms down / across over 99 groups
+== bfly-p1: exit 0, wall 244.2 s, master 4d52930ab73e33b3f3f4d13c433ee4e867eda093cd0f573e6d53483a5469c05b, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 13 groups: 8 assembled from four shots (8 with residuals compensated to first order), 5 rebuilt from measured positions (5 from 4 shots), 0 folded as one shot; refused: 5 witness tiles disagree locally; members' residuals 0.162 / 0.075 photosite rms down / across over 13 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.5000 over 13433312 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.5000 over 3449840 coefficients
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.5000 over 13432341 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.5000 over 3451487 coefficients
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.5000 over 3455614 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.5000 over 13451414 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.5000 over 3455614 coefficients
+                  G: cutoff 0.632 cycles/px (fitted 0.600, cube-root 0.583, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.97/0.93/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.69 (0.69) 0.34->0.43 (0.43) 0.17->0.22 (0.22); kernel radius 32 delivers 0.955 of the designed gain in 0.25-0.40 cycles/px (worst 0.041 of the peak gain there, 0.066 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.69 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.60
+four-shot groups: 99 groups: 64 assembled from four shots (64 with residuals compensated to first order), 35 rebuilt from measured positions (35 from 4 shots), 0 folded as one shot; refused: 31 witness tiles disagree locally, 4 offsets do not cover the four CFA parities; members' residuals 0.181 / 0.074 photosite rms down / across over 99 groups
+== dense-h-off-even: exit 0, wall 15 s, master 98c4b9d8fe0c28006c1115ad4d7f74baaeaf09d32382c7ee4b8fb338832b4450, capture unchanged True, extra STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 19 groups: 18 assembled from four shots (18 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.192 / 0.148 photosite rms down / across over 19 groups
+== dense-h-off-odd: exit 0, wall 14.3 s, master 393d8461027449087549b9a82f449c6c4ae6481bd087ed507c68f1d86c5112e5, capture unchanged True, extra STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 19 groups: 19 assembled from four shots (19 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.179 / 0.124 photosite rms down / across over 19 groups
+== dense-h-p1-even: exit 0, wall 34.9 s, master 6cb1577587736fc196a1f8a664f4c05cd605a903a2574b2b055338f0d745e263, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2326 over 2472143 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2525 over 1637255 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2295 over 2472143 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2526 over 1637255 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2813 over 2472143 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3739 over 1637255 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1517 over 2472143 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2104 over 1637255 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2455 over 2472143 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.3073 over 1637255 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1640 over 2472143 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2151 over 1637255 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2756 over 2472143 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4769 over 1637255 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1657 over 2472143 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2697 over 1637255 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2225 over 2472143 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2889 over 1637255 coefficients
+four-shot groups: 19 groups: 18 assembled from four shots (18 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.192 / 0.148 photosite rms down / across over 19 groups
+== dense-h-p1-odd: exit 0, wall 34.6 s, master c83ab754159c489f6007d293d2112a34385975df619b6bdded560b600c02aed8, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2361 over 2482210 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2566 over 1640205 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2316 over 2482210 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2552 over 1640205 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2899 over 2482210 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3770 over 1640205 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1594 over 2482210 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2149 over 1640205 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2536 over 2482210 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.3174 over 1640205 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1682 over 2482210 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2171 over 1640205 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2860 over 2482210 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4767 over 1640205 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1734 over 2482210 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2783 over 1640205 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2259 over 2482210 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2943 over 1640205 coefficients
+four-shot groups: 19 groups: 19 assembled from four shots (19 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.179 / 0.124 photosite rms down / across over 19 groups
+== dense-s4-off-0: exit 0, wall 16.1 s, master b34d10aa955e9e09ed68ab34e970dd0f17b304c3f7603afea33b53fa7ec72744, capture unchanged True, extra STREHL_FRAME_PARITY=4:0 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+== dense-s4-off-1: exit 0, wall 13 s, master b13a5a68d55a678d4e971ecbc1a088ec250056e9abc92cb54e339acc9ac74539, capture unchanged True, extra STREHL_FRAME_PARITY=4:1 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+== dense-s4-off-2: exit 0, wall 12.7 s, master 3e9e1f9a935d5906cfed2aa9a7238c7e2eae511e1d179b94af3a0b1c58e4d0aa, capture unchanged True, extra STREHL_FRAME_PARITY=4:2 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 9 groups: 8 assembled from four shots (8 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.218 / 0.119 photosite rms down / across over 9 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 9 groups: 8 assembled from four shots (8 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.218 / 0.119 photosite rms down / across over 9 groups
+== dense-s4-off-3: exit 0, wall 12.6 s, master 4480f28b232104b5c674a03026cb8866a50ef787e039fd1948e5b6779cb6d51e, capture unchanged True, extra STREHL_FRAME_PARITY=4:3 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 9 groups: 9 assembled from four shots (9 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.211 / 0.131 photosite rms down / across over 9 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 9 groups: 9 assembled from four shots (9 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.211 / 0.131 photosite rms down / across over 9 groups
+== dense-s4-p1-0: exit 0, wall 25.6 s, master ace63f51d2b34bbf0dca7b6957691aaac375922265684f89b42caf423cd562d6, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=4:0 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2257 over 2424156 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2581 over 1476495 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2242 over 2424156 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2603 over 1476495 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2860 over 2424156 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3687 over 1476495 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1534 over 2424156 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2229 over 1476495 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2456 over 2424156 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.3185 over 1476495 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1618 over 2424156 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2256 over 1476495 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2823 over 2424156 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4939 over 1476495 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1702 over 2424156 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2728 over 1476495 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2151 over 2424156 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2867 over 1476495 coefficients
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.164 / 0.170 photosite rms down / across over 10 groups
+== dense-s4-p1-1: exit 0, wall 26.1 s, master ab8acf87f93eadf7d61eb1c2f664b009eb4b79609f8d6434eff1bad9b1bb1e1f, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=4:1 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2312 over 2430433 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2639 over 1491404 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2288 over 2430433 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2638 over 1491404 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2921 over 2430433 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3856 over 1491404 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1569 over 2430433 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2291 over 1491404 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2523 over 2430433 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.3383 over 1491404 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1668 over 2430433 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2302 over 1491404 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2867 over 2430433 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4891 over 1491404 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1743 over 2430433 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2889 over 1491404 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2206 over 2430433 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2971 over 1491404 coefficients
+four-shot groups: 10 groups: 10 assembled from four shots (10 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.145 / 0.117 photosite rms down / across over 10 groups
+== dense-s4-p1-2: exit 0, wall 25.2 s, master 6f1a6b1c7791ba717d179d27015bba95881d3ba8044378bd0d904c0b87063170, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=4:2 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 9 groups: 8 assembled from four shots (8 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.218 / 0.119 photosite rms down / across over 9 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2172 over 2354768 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2383 over 1469937 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2117 over 2354768 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2368 over 1469937 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2671 over 2354768 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3558 over 1469937 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1368 over 2354768 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2093 over 1469937 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2274 over 2354768 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.2989 over 1469937 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1507 over 2354768 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2151 over 1469937 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2562 over 2354768 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4512 over 1469937 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1511 over 2354768 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2752 over 1469937 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2061 over 2354768 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2804 over 1469937 coefficients
+four-shot groups: 9 groups: 8 assembled from four shots (8 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.218 / 0.119 photosite rms down / across over 9 groups
+== dense-s4-p1-3: exit 0, wall 24.5 s, master 4d369a07848b863575beff9d7ddf82514887422a4057e3cade834f8b9213dec2, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=4:3 STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm2.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 9 groups: 9 assembled from four shots (9 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.211 / 0.131 photosite rms down / across over 9 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2205 over 2374922 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.2412 over 1467888 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2170 over 2374922 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.2417 over 1467888 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.2792 over 2374922 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.3486 over 1467888 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.1468 over 2374922 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.2122 over 1467888 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.2385 over 2374922 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.3085 over 1467888 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.1571 over 2374922 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.2145 over 1467888 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.2678 over 2374922 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.4104 over 1467888 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.1684 over 2374922 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.2699 over 1467888 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2101 over 2374922 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.2804 over 1467888 coefficients
+four-shot groups: 9 groups: 9 assembled from four shots (9 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; members' residuals 0.211 / 0.131 photosite rms down / across over 9 groups
+== prod-dump: exit 0, wall 84.4 s, master 83d39399710e7a0a156e9e82af4e0f1cbcfa57e371db8df0863510c4aa7e6d91, capture unchanged True, extra STREHL_OPTICAL_RESTORE=off STREHL_PYRAMID_WEIGHT_DUMP=C:/strehl-scratch/impl/matched-fusion/dump/prod, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: weight diagnostics are on); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: weight diagnostics are on); CPU fold
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups
+== prod-h-off-even: exit 0, wall 27.2 s, master 07b936048f5171a8aa42bbfe675325fb11e48f7853256b3511d2476488d6d1e8, capture unchanged True, extra STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 26 groups: 12 assembled from four shots (12 with residuals compensated to first order), 14 rebuilt from measured positions (11 from 4 shots, 2 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities, 3 witness pairs misregistered, 2 witness tiles disagree locally; members' residuals 0.263 / 0.123 photosite rms down / across over 23 groups
+== prod-h-off-odd: exit 0, wall 24.9 s, master 26df0727d138de700d0f45cfcf5791cdf443b67cf9fe9c5df766ca502532ddbb, capture unchanged True, extra STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (2 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.312 / 0.079 photosite rms down / across over 6 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+four-shot groups: 26 groups: 18 assembled from four shots (18 with residuals compensated to first order), 8 rebuilt from measured positions (7 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.274 / 0.120 photosite rms down / across over 25 groups
+== prod-h-p1-even: exit 0, wall 51 s, master f2bd9e28d7d1748610f1db1ae9c8cc60025d075fc4d8970cc8d3187de712c3f6, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2887 over 1248372 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.4615 over 706125 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2986 over 1248372 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.4553 over 706125 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.3409 over 1248372 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.4457 over 706125 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.2985 over 1248372 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.3818 over 706125 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.3162 over 1248372 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.4555 over 706125 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.2831 over 1248372 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.3882 over 706125 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.3256 over 1248372 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 706125 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.3767 over 1248372 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.3766 over 706125 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2866 over 1248372 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.4133 over 706125 coefficients
+four-shot groups: 26 groups: 12 assembled from four shots (12 with residuals compensated to first order), 14 rebuilt from measured positions (11 from 4 shots, 2 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities, 3 witness pairs misregistered, 2 witness tiles disagree locally; members' residuals 0.263 / 0.123 photosite rms down / across over 23 groups
+== prod-h-p1-odd: exit 0, wall 52.5 s, master 7ac4a8ea7fb8a539aba054fa7e1e484203497a03553df44042e4206d5f5c2098, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1 STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (2 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.312 / 0.079 photosite rms down / across over 6 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.3006 over 1270696 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.4688 over 709186 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.3122 over 1270696 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.4696 over 709186 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.3367 over 1270696 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.4653 over 709186 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.2589 over 1270696 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.3670 over 709186 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.3204 over 1270696 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.4636 over 709186 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.2887 over 1270696 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.3941 over 709186 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.3446 over 1270696 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 709186 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.2788 over 1270696 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.3111 over 709186 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2876 over 1270696 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.4240 over 709186 coefficients
+four-shot groups: 26 groups: 18 assembled from four shots (18 with residuals compensated to first order), 8 rebuilt from measured positions (7 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.274 / 0.120 photosite rms down / across over 25 groups
+== prod-h-p2-even: exit 0, wall 53.5 s, master efa867a8fc17513181e4cae04dd243c20126fd3c3fb7c4dfebbf0792f87b5c56, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=2 STREHL_FRAME_PARITY=even STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 2 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 2, level gain 1.1035 over 1248372 coefficients
+lifted arm      : level 1 slot 1: exponent 2, level gain 1.1909 over 706125 coefficients
+lifted arm      : level 0 slot 2: exponent 2, level gain 1.1083 over 1248372 coefficients
+lifted arm      : level 1 slot 2: exponent 2, level gain 1.1892 over 706125 coefficients
+lifted arm      : level 0 slot 3: exponent 2, level gain 1.1503 over 1248372 coefficients
+lifted arm      : level 1 slot 3: exponent 2, level gain 1.2799 over 706125 coefficients
+lifted arm      : level 0 slot 6: exponent 2, level gain 1.1307 over 1248372 coefficients
+lifted arm      : level 1 slot 6: exponent 2, level gain 1.2046 over 706125 coefficients
+lifted arm      : level 0 slot 7: exponent 2, level gain 1.1231 over 1248372 coefficients
+lifted arm      : level 1 slot 7: exponent 2, level gain 1.2361 over 706125 coefficients
+lifted arm      : level 0 slot 8: exponent 2, level gain 1.1172 over 1248372 coefficients
+lifted arm      : level 1 slot 8: exponent 2, level gain 1.2035 over 706125 coefficients
+lifted arm      : level 0 slot 9: exponent 2, level gain 1.1284 over 1248372 coefficients
+lifted arm      : level 1 slot 9: exponent 2, level gain 1.3027 over 706125 coefficients
+lifted arm      : level 0 slot 10: exponent 2, level gain 1.1955 over 1248372 coefficients
+lifted arm      : level 1 slot 10: exponent 2, level gain 1.2574 over 706125 coefficients
+lifted arm      : level 0 slot 11: exponent 2, level gain 1.1091 over 1248372 coefficients
+lifted arm      : level 1 slot 11: exponent 2, level gain 1.2202 over 706125 coefficients
+four-shot groups: 26 groups: 12 assembled from four shots (12 with residuals compensated to first order), 14 rebuilt from measured positions (11 from 4 shots, 2 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 9 offsets do not cover the four CFA parities, 3 witness pairs misregistered, 2 witness tiles disagree locally; members' residuals 0.263 / 0.123 photosite rms down / across over 23 groups
+== prod-h-p2-odd: exit 0, wall 54.3 s, master e0fac2c6a2c73585110b903880437441a57d69d3d0289c6a85243e54cb5be843, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=2 STREHL_FRAME_PARITY=odd STREHL_OPTICAL_RESTORE=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 2 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (2 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.312 / 0.079 photosite rms down / across over 6 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 2, level gain 1.1100 over 1270696 coefficients
+lifted arm      : level 1 slot 1: exponent 2, level gain 1.1941 over 709186 coefficients
+lifted arm      : level 0 slot 2: exponent 2, level gain 1.1149 over 1270696 coefficients
+lifted arm      : level 1 slot 2: exponent 2, level gain 1.1951 over 709186 coefficients
+lifted arm      : level 0 slot 3: exponent 2, level gain 1.1456 over 1270696 coefficients
+lifted arm      : level 1 slot 3: exponent 2, level gain 1.2838 over 709186 coefficients
+lifted arm      : level 0 slot 6: exponent 2, level gain 1.1070 over 1270696 coefficients
+lifted arm      : level 1 slot 6: exponent 2, level gain 1.1960 over 709186 coefficients
+lifted arm      : level 0 slot 7: exponent 2, level gain 1.1248 over 1270696 coefficients
+lifted arm      : level 1 slot 7: exponent 2, level gain 1.2379 over 709186 coefficients
+lifted arm      : level 0 slot 8: exponent 2, level gain 1.1237 over 1270696 coefficients
+lifted arm      : level 1 slot 8: exponent 2, level gain 1.2053 over 709186 coefficients
+lifted arm      : level 0 slot 9: exponent 2, level gain 1.1394 over 1270696 coefficients
+lifted arm      : level 1 slot 9: exponent 2, level gain 1.3176 over 709186 coefficients
+lifted arm      : level 0 slot 10: exponent 2, level gain 1.1321 over 1270696 coefficients
+lifted arm      : level 1 slot 10: exponent 2, level gain 1.2115 over 709186 coefficients
+lifted arm      : level 0 slot 11: exponent 2, level gain 1.1067 over 1270696 coefficients
+lifted arm      : level 1 slot 11: exponent 2, level gain 1.2197 over 709186 coefficients
+four-shot groups: 26 groups: 18 assembled from four shots (18 with residuals compensated to first order), 8 rebuilt from measured positions (7 from 4 shots, 1 from 3 shots), 0 folded as one shot; refused: 6 offsets do not cover the four CFA parities, 1 offsets unmeasurable, 1 witness pairs misregistered; members' residuals 0.274 / 0.120 photosite rms down / across over 25 groups
+== prod-off: exit 0, wall 43.7 s, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra , cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups
+== prod-offcpu: exit 0, wall 106.2 s, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra STREHL_GPU_FOLD=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (CPU fold; STREHL_GPU_FOLD=on or auto folds on the GPU)
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups
+== prod-p1: exit 0, wall 99.3 s, master 3e6138f78298a0946bb1f8bf814b41b89ebb99d38bc58e318c6d34f6634d2cff, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=1, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 1 on the lifted planes' 2 finest levels, level gain on (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.2887 over 1248372 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.4615 over 706125 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.2986 over 1248372 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.4553 over 706125 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.3409 over 1248372 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.4457 over 706125 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.2985 over 1248372 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.3818 over 706125 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.3162 over 1248372 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.4555 over 706125 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.2831 over 1248372 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.3882 over 706125 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.3256 over 1248372 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 706125 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.3767 over 1248372 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.3766 over 706125 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2866 over 1248372 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.4133 over 706125 coefficients
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.3005 over 1270697 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.4691 over 709186 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.3122 over 1270697 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.4694 over 709186 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.3361 over 1270697 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.4672 over 709186 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.2596 over 1270697 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.3711 over 709186 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.3203 over 1270697 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.4679 over 709186 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.2888 over 1270697 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.3945 over 709186 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.3447 over 1270697 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 709186 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.2790 over 1270697 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.3076 over 709186 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.2875 over 1270697 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.4244 over 709186 coefficients
+lifted arm      : level 0 slot 1: exponent 1, level gain 1.3128 over 1316226 coefficients
+lifted arm      : level 1 slot 1: exponent 1, level gain 1.4786 over 739682 coefficients
+lifted arm      : level 0 slot 2: exponent 1, level gain 1.3230 over 1316226 coefficients
+lifted arm      : level 1 slot 2: exponent 1, level gain 1.4774 over 739682 coefficients
+lifted arm      : level 0 slot 3: exponent 1, level gain 1.3289 over 1316226 coefficients
+lifted arm      : level 1 slot 3: exponent 1, level gain 1.4598 over 739682 coefficients
+lifted arm      : level 0 slot 6: exponent 1, level gain 1.2510 over 1316226 coefficients
+lifted arm      : level 1 slot 6: exponent 1, level gain 1.3880 over 739682 coefficients
+lifted arm      : level 0 slot 7: exponent 1, level gain 1.3164 over 1316226 coefficients
+lifted arm      : level 1 slot 7: exponent 1, level gain 1.4697 over 739682 coefficients
+lifted arm      : level 0 slot 8: exponent 1, level gain 1.2548 over 1316226 coefficients
+lifted arm      : level 1 slot 8: exponent 1, level gain 1.4061 over 739682 coefficients
+lifted arm      : level 0 slot 9: exponent 1, level gain 1.3325 over 1316226 coefficients
+lifted arm      : level 1 slot 9: exponent 1, level gain 1.5000 over 739682 coefficients
+lifted arm      : level 0 slot 10: exponent 1, level gain 1.2531 over 1316226 coefficients
+lifted arm      : level 1 slot 10: exponent 1, level gain 1.3303 over 739682 coefficients
+lifted arm      : level 0 slot 11: exponent 1, level gain 1.3085 over 1316226 coefficients
+lifted arm      : level 1 slot 11: exponent 1, level gain 1.4326 over 739682 coefficients
+                  G: cutoff 0.452 cycles/px (fitted 0.432, cube-root 0.429, fit rms 0.0013); blend transfer at 0.2/0.3/0.4 1.04/1.04/1.04; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.68 (0.68) 0.20->0.41 (0.42) 0.04->0.17 (0.21); kernel radius 25 delivers 1.009 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.062 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.73 -- even the widest target exceeds the budget, so it is used
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups
+== prod-wire: exit 0, wall 88.8 s, master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78, capture unchanged True, extra STREHL_FUSION_LIFTED_EXPONENT=8 STREHL_FUSION_LIFTED_GAIN=off, cli C:/strehl-scratch/impl/matched-fusion/bin/strehl-arm1.exe
+lifted arm      : off for a merge (the merge does not lift twelve site planes)
+lifted arm      : exponent 8 on the lifted planes' 2 finest levels, level gain off (STREHL_FUSION_LIFTED_EXPONENT; CPU fold only)
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+four-shot groups: 7 groups: 4 assembled from four shots (4 with residuals compensated to first order), 3 rebuilt from measured positions (1 from 4 shots, 1 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities, 1 witness pairs misregistered, 1 witness tiles disagree locally; members' residuals 0.219 / 0.150 photosite rms down / across over 5 groups
+gpu fold        : off (auto: the device's self-test: GPU fold unavailable: STREHL_FUSION_LIFTED_EXPONENT has no device implementation); CPU fold
+lifted arm      : level 0 slot 1: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 1: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 2: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 2: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 3: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 3: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 6: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 6: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 7: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 7: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 8: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 8: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 9: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 9: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 10: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 10: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 11: exponent 8, level gain 1.0000 over 1248372 coefficients
+lifted arm      : level 1 slot 11: exponent 8, level gain 1.0000 over 706125 coefficients
+lifted arm      : level 0 slot 1: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 1: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 2: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 2: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 3: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 3: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 6: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 6: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 7: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 7: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 8: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 8: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 9: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 9: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 10: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 10: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 11: exponent 8, level gain 1.0000 over 1270697 coefficients
+lifted arm      : level 1 slot 11: exponent 8, level gain 1.0000 over 709186 coefficients
+lifted arm      : level 0 slot 1: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 1: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 2: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 2: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 3: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 3: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 6: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 6: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 7: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 7: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 8: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 8: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 9: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 9: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 10: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 10: exponent 8, level gain 1.0000 over 739682 coefficients
+lifted arm      : level 0 slot 11: exponent 8, level gain 1.0000 over 1316226 coefficients
+lifted arm      : level 1 slot 11: exponent 8, level gain 1.0000 over 739682 coefficients
+                  G: cutoff 0.464 cycles/px (fitted 0.436, cube-root 0.431, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.05; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.68) 0.22->0.41 (0.42) 0.05->0.18 (0.21); kernel radius 27 delivers 1.007 of the designed gain in 0.25-0.40 cycles/px (worst 0.017 of the peak gain there, 0.033 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x4.84 -- even the widest target exceeds the budget, so it is used
+four-shot groups: 52 groups: 30 assembled from four shots (30 with residuals compensated to first order), 22 rebuilt from measured positions (18 from 4 shots, 3 from 3 shots, 1 from 2 shots), 0 folded as one shot; refused: 15 offsets do not cover the four CFA parities, 4 witness pairs misregistered, 2 witness tiles disagree locally, 1 offsets unmeasurable; members' residuals 0.269 / 0.122 photosite rms down / across over 48 groups

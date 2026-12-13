@@ -1,0 +1,20 @@
+flat-one sub 0 a0: 1 planes folded
+flat-one sub 0 mean: 1 planes folded
+flat-one sub 0 a8: 1 planes folded
+matched fine    : level 0 slot 1: admitted 65536, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 12.690
+matched fine    : level 1 slot 1: admitted 16384, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 4.525
+flat-one sub 0 fa: 1 planes folded
+flat-one sub 0 fa-gateoff: 1 planes folded
+matched fine    : level 0 slot 1: admitted 65536, estimate in 65536 (65536 in full), mean share 1.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 12.690
+matched fine    : level 1 slot 1: admitted 16384, estimate in 16384 (16384 in full), mean share 1.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 4.525
+flat-one sub 0 fa-nocheck: 1 planes folded
+bright-one sub 0 a0: 1 planes folded
+bright-one sub 0 mean: 1 planes folded
+bright-one sub 0 a8: 1 planes folded
+matched fine    : level 0 slot 1: admitted 65536, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 1100.145
+matched fine    : level 1 slot 1: admitted 16384, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 0, mean e/u 323.470
+bright-one sub 0 fa: 1 planes folded
+bright-one sub 0 fa-gateoff: 1 planes folded
+matched fine    : level 0 slot 1: admitted 65536, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 65536, mean e/u 1100.145
+matched fine    : level 1 slot 1: admitted 16384, estimate in 0 (0 in full), mean share 0.000, median n_eff 1.00, level gain 1.0000 over 16384, mean e/u 323.470
+bright-one sub 0 fa-nocheck: 1 planes folded

@@ -239,13 +239,20 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
         out.push(blocker(C::HostState, "Host state", e.clone(), None));
     }
     if s.fresh() && s.host_error.is_none() {
-        if !host.connected {
-            out.push(blocker(
+        let camera = || {
+            blocker(
                 C::Camera,
                 "Camera",
                 "Connect the camera",
                 Some(Fix::ConnectCamera),
-            ));
+            )
+        };
+        // Camera-safe: a failure is said before "Connect the camera" (the
+        // first blocker is the one shown): a camera the host switched off
+        // after it stopped answering is disconnected, and its words say why.
+        let failed = host.failure.is_some();
+        if !host.connected && !failed {
+            out.push(camera());
         }
         if let Some(failure) = &host.failure {
             out.push(blocker(
@@ -275,6 +282,9 @@ pub(crate) fn start_blockers(s: &Snapshot, ui: &CaptureWorkspace) -> Vec<Blocker
                 "Guide frames are being taken; the stack follows them",
                 None,
             ));
+        }
+        if !host.connected && failed {
+            out.push(camera());
         }
         if host.connected
             && let Some(problem) = host.exposure_problem()

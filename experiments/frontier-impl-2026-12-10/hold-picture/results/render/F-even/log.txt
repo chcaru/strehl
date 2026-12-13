@@ -1,0 +1,280 @@
+attempt 0 capture: C:/strehl-scratch/impl/hold-picture/in/F-even env:  exe: C:\strehl-scratch\impl\hold-picture\bin\strehl.exe start: 2026-12-11 13:41:16
+command: C:\strehl-scratch\impl\hold-picture\bin\strehl.exe stack C:/strehl-scratch/impl/hold-picture/in/F-even --merge pyramid --srgb --out C:\strehl-scratch\impl\hold-picture\out\F-even\result.tiff --linear-master C:\strehl-scratch\impl\hold-picture\out\F-even\master.tiff
+build           : strehl 0.1.0-alpha.6 (625fc01b419f)
+merge backend   : pyramid (--merge)
+align: track prior on, lambda=1 huber=Some(1.0) px
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 7408 DN (0.499 of full scale; the lit samples' median 926 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 10 planes from the follower's journal, 10 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0544; 37.9 % of cells are content
+alignment      : scale model, held-out census score: track 0.237 px, Chebyshev degree 3 0.235 px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.104 / 0.403 (85)   0.073 / 0.137 (67)   0.114 / 0.301 (73)
+                  span 2: 0.154 / 0.427 (45)   0.105 / 0.292 (60)   0.142 / 0.438 (60)
+                  span 4: NaN / NaN (0)   0.157 / 0.324 (40)   0.136 / 0.366 (47)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.129 / 0.381 (85)   0.102 / 0.286 (67)   0.101 / 0.326 (73)
+                  span 2: 0.172 / 0.439 (45)   0.188 / 0.393 (60)   0.134 / 0.569 (60)
+                  span 4: NaN / NaN (0)   0.193 / 0.561 (40)   0.237 / 0.605 (47)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   NaN / NaN (0)
+alignment      : in-focus census, span 4: 0.14 px (the ordinary map 0.22 px); score 0.235 against 0.307 px; in-focus map chosen
+alignment      : in-focus solve: 25 pairs measured, 0 absent (nothing in focus in both); 3281 tiles, 961 kept; kappa 98.1; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.3 s, tiles 0.5 s (prepared frames held at most 0.8 GB), solve 0.0 s (thread-seconds: decode 3.2, prepare 2.0, tile fits 5.4)
+CA refinement   : PREVIEW pass over every 1th of 40 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 10 focal planes: 10 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 98.1, scale poly3; in-focus census, span 4: 0.14 px (the ordinary map 0.22 px); score 0.235 against 0.307 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+frames          : 10 from C:/strehl-scratch/impl/hold-picture/in/F-even  (first decode 0.06 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 5, 10 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9953 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 10 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+[2m2026-12-11T21:41:17.774229Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 6 cooperative matrix configurations supported by wgpu
+[2m2026-12-11T21:41:17.774442Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 3 cooperative matrix configurations supported by wgpu
+gpu memory      : 31216 MB free (31216 MB left of this process's budget; 31318 MB free on the 32187 MB card over every process); the fold needs about 2364 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+green pair lift : on (STREHL_GREEN_PAIR_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 3 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 3 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.19, -1.25) field 0.00 w 1.00, m3 (+1.19, -1.37) field 0.00 w 1.00, m4 (+1.11, -0.50) field 0.00 w 1.00; green variance 0.486 of a sample (0.97 x an assembled plane), red 0.756, blue 0.756; 0.0000 % of sites clipped
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 72 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+reference crops : 770 candidate tiles predicted from the preview's 10 frames, to be captured during the fold
+
+folded          : 10 / 10 frames in 3.2 s (0.32 s per frame, 10 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0624 0.0494 0.0099 0.0024
+                  x white       : 1.1939 0.9332 0.9825 1.0035
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 10 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 78.9% 53.0% 29.0% 2.2% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 70.7% of coefficients averaged, mean selection 0.270, measured noise 0.308 of the model; null measured -- dominance 4.29..5.76, coherence 2.14..2.68, wide 1.241..1.323
+ensemble band 1 : 17.4% of coefficients averaged, mean selection 0.803, measured noise 0.057 of the model; null measured -- dominance 3.50..4.54, coherence 2.21..2.78, wide 1.264..1.346
+ensemble band 2 : 3.9% of coefficients averaged, mean selection 0.952, measured noise 0.007 of the model; null measured -- dominance 3.62..4.65, coherence 2.29..2.88, wide 1.290..1.393
+ensemble band 3 : 0.4% of coefficients averaged, mean selection 0.993, measured noise 0.002 of the model; null measured -- dominance 3.65..4.64, coherence 2.27..2.90, wide 1.297..1.410
+ensemble band 4 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.64..4.64, coherence 2.31..2.89, wide 1.256..1.347
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.80..4.67, coherence 2.29..2.84, wide 1.338..1.429
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.49..4.28, coherence 2.10..2.61, wide 1.194..1.275
+reference crops : 250 of the 770 predicted tiles kept (768 not near clipping in the preview, at most 250; STREHL_REFERENCE_PREDICT=confident predicts as before)
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +2.32 stops (gain 4.993x).
+                  Nothing was applied. Pass --exposure=2.32 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+collapse+write  : 0.9 s
+total           : 4.2 s
+group journal   : 0 measurements reused, 10 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\hold-picture\out\F-even\cache\groups\F-even-246d3f2e72f970a8.jsonl); 10 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+stillness       : base members 0.144 / 0.186 px rms across / down over 9 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+four-shot groups: 10 groups: 9 assembled from four shots (9 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.215 / 0.148 photosite rms down / across over 10 groups
+CA refinement   : measured red t (-0.249, -0.078) px, scale +20.9 ppm (238 of 240 tiles, rms 0.721 px)
+                  measured blue t (+0.096, +0.140) px, scale -44.4 ppm (240 of 255 tiles, rms 0.233 px)
+                  APPLIED on top of the profile for the render below
+                  exact red 2.089678487373964e-5 -0.2490341061679201 -0.07819553726620879 blue -4.438351535028984e-5 0.09623567485314052 0.13987078172384698 (scale, tx, ty)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 10 focal planes: 10 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 98.1, scale poly3; in-focus census, span 4: 0.14 px (the ordinary map 0.22 px); score 0.235 against 0.307 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 10 from C:/strehl-scratch/impl/hold-picture/in/F-even  (first decode 0.06 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 5, 10 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9953 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 10 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+gpu memory      : 28479 MB free (28479 MB left of this process's budget; 28580 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+                  two half-stack accumulators on the device (8734 MB in all)
+site lift       : on (STREHL_SITE_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+glint layer     : on (STREHL_GLINT_LAYER, default; =off disables it): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 3 demoted to member 1: offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite
+pixel shift     : frame 3 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.19, -1.25) field 0.00 w 1.00, m3 (+1.19, -1.37) field 0.00 w 1.00, m4 (+1.11, -0.50) field 0.00 w 1.00; green variance 0.486 of a sample (0.97 x an assembled plane), red 0.756, blue 0.756; 0.0000 % of sites clipped
+archive checks  : 0 decodes verified against their SHA-256 (and recorded), 41 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 19 from the file cache, 21 from the drive unbuffered, 0 buffered; 1.9 GB, 0.4 reader-seconds (STREHL_READ_MODE)
+depth map       : measured during the fold for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 10 placed frames, 2.1 s since the fold began); fusion off
+depth map       : WRITTEN (STREHL_DEPTH_MAP=on) 594 x 396 cells of 8 plane px to C:\strehl-scratch\impl\hold-picture\out\F-even\result.depth.tif
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (0.5 s)
+
+folded          : 10 / 10 frames in 2.6 s (0.26 s per frame, 10 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0624 0.0494 0.0099 0.0024
+                  x white       : 1.1939 0.9332 0.9825 1.0035
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 10 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 78.9% 53.0% 29.0% 2.2% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 70.7% of coefficients averaged, mean selection 0.270, measured noise 0.308 of the model; null measured -- dominance 4.29..5.76, coherence 2.14..2.68, wide 1.241..1.323
+ensemble band 1 : 17.4% of coefficients averaged, mean selection 0.803, measured noise 0.057 of the model; null measured -- dominance 3.50..4.54, coherence 2.21..2.78, wide 1.264..1.346
+ensemble band 2 : 3.9% of coefficients averaged, mean selection 0.952, measured noise 0.007 of the model; null measured -- dominance 3.62..4.65, coherence 2.29..2.88, wide 1.290..1.393
+ensemble band 3 : 0.4% of coefficients averaged, mean selection 0.993, measured noise 0.002 of the model; null measured -- dominance 3.65..4.64, coherence 2.27..2.90, wide 1.297..1.410
+ensemble band 4 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.64..4.64, coherence 2.31..2.89, wide 1.256..1.347
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.80..4.67, coherence 2.29..2.84, wide 1.338..1.429
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.49..4.28, coherence 2.10..2.61, wide 1.194..1.275
+reference tiles : 1 of 43 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference crops : 84 of the planned tiles' reference crops captured during the fold (2152 captured from the preview's prediction; STREHL_REFERENCE_CAPTURE=off gathers them all again)
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +2.32 stops (gain 4.993x).
+                  Nothing was applied. Pass --exposure=2.32 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+glint layer     : 10 frames; 3 core samples (78 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 0.06 % of the picture to be blended (8287 samples, rows 0..5750), subject level 1112.0; 0.2 s
+glint layer     : split at 4 x the local body level (RESTORE=split): 1535 samples carried around the development; 0.0 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.006/0.002/0.003 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  42 in-focus tiles of 256 px (43 planned; 0 missing a reference frame, 1 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  R: cutoff 0.385 cycles/px (fitted 0.400, cube-root 0.392, fit rms 0.0027); blend transfer at 0.2/0.3/0.4 1.00/1.00/1.00; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.61 (0.68) 0.10->0.38 (0.42) 0.00->0.00 (0.21); kernel radius 32 delivers 0.999 of the designed gain in 0.25-0.40 cycles/px (worst 0.029 of the peak gain there, 0.029 anywhere)
+                  G: cutoff 0.432 cycles/px (fitted 0.404, cube-root 0.413, fit rms 0.0054); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.40->0.64 (0.68) 0.16->0.41 (0.42) 0.02->0.07 (0.21); kernel radius 32 delivers 0.970 of the designed gain in 0.25-0.40 cycles/px (worst 0.065 of the peak gain there, 0.065 anywhere)
+                  B: cutoff 0.497 cycles/px (fitted 0.488, cube-root 0.518, fit rms 0.0039); blend transfer at 0.2/0.3/0.4 0.99/0.99/0.99; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.61 (0.68) 0.24->0.36 (0.42) 0.08->0.09 (0.21); kernel radius 32 delivers 0.977 of the designed gain in 0.25-0.40 cycles/px (worst 0.027 of the peak gain there, 0.030 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x9.52 -- even the widest target exceeds the budget, so it is used
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  R: mean weight 0.115; under 0.1 on 84.7 %, over 0.9 on 4.5 % of the samples
+                  G: mean weight 0.129; under 0.1 on 84.7 %, over 0.9 on 10.6 % of the samples
+                  B: mean weight 0.102; under 0.1 on 86.9 %, over 0.9 on 3.2 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x6.94 designed, x6.93 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.53/x2.26/x4.32/x1.00
+                  G: noise power in 0.30-0.50 cycles/px x9.52 designed, x8.99 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.40/x1.82/x3.09/x2.79
+                  B: noise power in 0.30-0.50 cycles/px x1.42 designed, x1.35 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.25/x1.35/x1.43/x1.03
+                  cutoffs R/G/B 0.385/0.432/0.497: one aperture fitted to all three reference channels (relative residual 0.0164; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\hold-picture\out\F-even\cache\optical-cutoffs.json); highlight guard covers 0.01% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+tone            : black 0.00007, white 0.23457 (linear), contrast 0.55
+gamut           : knee on (limit 1.292, the p99.9 distance below the largest channel over 849338 visible samples; threshold 0.8); it moves 21.7 % of them; measured in 0.00 s (STREHL_GAMUT_KNEE=off for the grey blend alone)
+linear master   : C:\strehl-scratch\impl\hold-picture\out\F-even\master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+tone ground key : background 8.8 % of the frame, median luminance 0.000143; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000313 (the background's p99.9 0.000156, +1 stop), feather 1 stop; 9.6 % of the frame developed black, 0.76 % feathered (STREHL_TONE_GROUND=key)
+
+wrote           : C:\strehl-scratch\impl\hold-picture\out\F-even\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic, optically restored)
+collapse+write  : 4.1 s
+total           : 6.8 s
+group journal   : 0 measurements reused, 0 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\hold-picture\out\F-even\cache\groups\F-even-246d3f2e72f970a8.jsonl); 10 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+stillness       : base members 0.144 / 0.186 px rms across / down over 9 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+four-shot groups: 10 groups: 9 assembled from four shots (9 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot; refused: 1 offsets do not cover the four CFA parities; members' residuals 0.215 / 0.148 photosite rms down / across over 10 groups
+four-shot record: C:\strehl-scratch\impl\hold-picture\out\F-even\result.four-shot-groups.json
+
+exit 0 end: 2026-12-11 13:41:28

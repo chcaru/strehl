@@ -57,6 +57,48 @@ fn the_device_group_check_is_the_cpu_group_check() {
     }
 }
 
+/// Lane gate-windows: the witness alone at offsets and gains measured
+/// elsewhere (`gc::witness_at`) equals the CPU's at the same offsets and
+/// gains, every number bit for bit, with gains moved off the fits'.
+#[test]
+#[ignore = "needs a Vulkan GPU with f64"]
+fn the_device_witness_at_given_offsets_is_the_cpus() {
+    let noise = synthetic::noise();
+    let mut checked = 0;
+    for (k, case) in cases().iter().enumerate() {
+        let frames = synthetic::group(case);
+        let m = synthetic::views(&frames, case);
+        let cpu = gc::cpu_group_check(&m, 2, 2, 16, &noise);
+        let Some(_) = cpu.witness else { continue };
+        let mut offsets = [(0isize, 0isize); 4];
+        let mut gains = [1.0f64; 4];
+        for (j, f) in cpu.fits.iter().enumerate() {
+            offsets[j + 1] = f.offset;
+            gains[j + 1] = f.gain * 0.997;
+        }
+        for tile in [16usize, 64] {
+            let want = strehl_core::pixel_shift::witness_without_ptc(
+                &m,
+                &offsets,
+                &gains,
+                |s| noise.variance(s),
+                tile,
+            );
+            let got =
+                gc::witness_at(&m, &offsets, &gains, 2, 2, tile, &noise).expect("device witness");
+            let bits = |w| {
+                gc::check_bits(&gc::DeviceGroupCheck {
+                    fits: cpu.fits,
+                    witness: Some(w),
+                })
+            };
+            assert_eq!(bits(want), bits(got), "case {k} tile {tile}");
+            checked += 1;
+        }
+    }
+    assert!(checked >= 4, "{checked} witnesses compared");
+}
+
 /// The failing control: the device summing the normal equations' positions
 /// backwards (control 1), each half tile row's pair sums backwards (control
 /// 2), or each witness tile column by column (control 3) is the same

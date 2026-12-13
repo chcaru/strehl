@@ -1,0 +1,6 @@
+n1: 128 members; Rust score minus the lane's Python score: max |d| 0.0064, median -0.0000; same flag 128 of 128
+n2: 128 members; Rust score minus the lane's Python score: max |d| 0.0044, median 0.0001; same flag 128 of 128
+n3: 132 members; Rust score minus the lane's Python score: max |d| 0.0093, median 0.0004; same flag 130 of 132
+n4: 132 members; Rust score minus the lane's Python score: max |d| 0.0045, median 0.0003; same flag 132 of 132
+held: 80 members; Rust score minus the lane's Python score: max |d| 0.0071, median 0.0000; same flag 80 of 80
+furn: 80 members; Rust score minus the lane's Python score: max |d| 0.0170, median 0.0002; same flag 79 of 80

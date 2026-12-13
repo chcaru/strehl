@@ -156,3 +156,117 @@ fn a_held_hold_shows_no_reminder_to_put_it_back() {
     let v = View::read(&snapshot(holds("held"), true)).unwrap();
     assert!(v.reminders.is_empty(), "{:?}", v.reminders);
 }
+
+/// Lane hold-state (the rig's case d3): a desktop hold whose desktop was
+/// lost reads "state unknown", not "held until ..."; its notice is
+/// dismissed, not retried. Control: a failed release keeps Retry.
+#[test]
+fn a_hold_whose_desktop_was_lost_reads_unknown_and_its_notice_is_dismissed() {
+    let v = View::read(&snapshot(
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+            "active":[{"name":"Heating","route":"command","state":"unknown","test":false,
+                "desktop_lost":true,"until_unix_ms":1}],
+            "alerts":[{"name":"Heating","message":"Heating: ... its state is unknown ...","unknown":true},
+                {"name":"Fan","message":"Fan could not be released"}]}),
+        true,
+    ))
+    .unwrap();
+    assert_eq!(v.unknown, vec!["Heating".to_owned()]);
+    assert_eq!(
+        held_line(&v.active[0]),
+        "Heating: its desktop was lost, state unknown"
+    );
+    assert!(matches!(
+        command(&v, HoldIntent::Dismiss("Heating".into())),
+        Some(Command::HoldDismiss { .. })
+    ));
+}
+
+/// Review of hold-state (fourth reading): a hold released by "Release now"
+/// with no check to read it back reads "release run, not confirmed", not
+/// "released". The control interface lists the same `held_line`; the
+/// phone page carries the same words.
+#[test]
+fn a_release_run_without_a_check_does_not_read_released() {
+    let read = |state: &str| {
+        let v = View::read(&snapshot(
+            json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+                "active":[{"name":"Heating","route":"command","state":state,"test":false,
+                    "standing":true,"ended":"by_hand"}]}),
+            true,
+        ))
+        .unwrap();
+        held_line(&v.active[0])
+    };
+    assert_eq!(read("release_run"), "Heating: release run, not confirmed");
+    // Control: a check read it released.
+    assert_eq!(read("released"), "Heating released");
+    let phone = include_str!("../../strehl-capture/web/app.js");
+    assert!(phone.contains("release_run:': release run, not confirmed'"));
+    assert!(phone.contains("released:' released'"));
+}
+
+/// Rig re-test of hold-state: from a relaunched desktop, a standing hold
+/// whose desktop was lost (shown "unknown", no notice yet) can be
+/// dismissed, and released now when a desktop that runs it is connected;
+/// Release now is not offered when none is. Failed first on 696f7c774:
+/// Dismiss refused ("That hold has no reminder to put it back"), and no
+/// release was offered at all.
+#[test]
+fn a_lost_hold_offers_release_now_and_dismiss() {
+    let state = |connected: bool| {
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true,
+                "desktop_connected":connected}],
+            "active":[{"name":"Heating","route":"command","state":"unknown","test":false,
+                "standing":true,"desktop_lost":true,"until_unix_ms":1}],
+            "alerts":[], "reminders":[]})
+    };
+    let local = Local::default();
+    let v = View::read(&snapshot(state(true), true)).unwrap();
+    assert_eq!(v.lost_names(), vec!["Heating".to_owned()]);
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::Dismiss("Heating".into())),
+        Ok(())
+    );
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())),
+        Ok(())
+    );
+    assert!(matches!(
+        command(&v, HoldIntent::ReleaseLost("Heating".into())),
+        Some(Command::HoldReleaseLost { .. })
+    ));
+    // No desktop that runs it: Release now is not offered; Dismiss is.
+    let v = View::read(&snapshot(state(false), true)).unwrap();
+    assert!(shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())).is_err());
+    assert_eq!(
+        shown(&v, &local, &HoldIntent::Dismiss("Heating".into())),
+        Ok(())
+    );
+    // Control: a held hold offers neither.
+    let mut held = state(true);
+    held["active"][0]["state"] = json!("held");
+    let v = View::read(&snapshot(held, true)).unwrap();
+    assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_err());
+    assert!(shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())).is_err());
+}
+
+/// Twelfth reading: a plain notice (`info`) offers Dismiss, not Retry, and
+/// an unconfirmed hold reads so in the hold rows.
+#[test]
+fn a_plain_notice_is_dismissed_not_retried() {
+    let v = View::read(&snapshot(
+        json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
+            "active":[{"name":"Heating","route":"command","state":"held","test":false,"unconfirmed":true}],
+            "alerts":[{"name":"Heating","message":"Heating: its check did not answer when this capture started, so the stack is not called held by it. Check Heating by hand.","info":true}]}),
+        true,
+    ))
+    .unwrap();
+    let local = Local::default();
+    assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_ok());
+    assert!(shown(&v, &local, &HoldIntent::Retry("Heating".into())).is_err());
+    assert_eq!(
+        held_line(&v.active[0]),
+        "Heating held, its check did not answer"
+    );
+}

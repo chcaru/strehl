@@ -1,0 +1,38 @@
+   Compiling rav1e v0.8.1
+   Compiling maybe-rayon v0.1.1
+   Compiling chrono v0.4.45
+   Compiling num-derive v0.4.2
+   Compiling enumn v0.1.14
+   Compiling simd_helpers v0.1.0
+   Compiling quick-error v2.0.1
+   Compiling memmap2 v0.9.11
+   Compiling hex v0.4.3
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling noop_proc_macro v0.3.0
+   Compiling md5 v0.8.1
+   Compiling byteorder v1.5.0
+   Compiling fax v0.2.7
+   Compiling new_debug_unreachable v1.0.6
+   Compiling ab_glyph v0.2.32
+   Compiling wgpu v30.0.1
+   Compiling matchers v0.2.0
+   Compiling tiff v0.11.3
+   Compiling libmimalloc-sys v0.1.49
+   Compiling sharded-slab v0.1.7
+   Compiling avif-serialize v0.8.9
+   Compiling nu-ansi-term v0.50.3
+   Compiling rawler v0.7.2
+   Compiling quick-xml v0.41.0
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling pollster v0.4.0
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+   Compiling tracing-subscriber v0.3.23
+   Compiling mimalloc v0.1.52
+   Compiling strehl-plugin v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-plugin)
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-raw-codec)
+   Compiling strehl-gpu v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-gpu)
+   Compiling strehl-raw v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-raw)
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-edit)
+    Finished `release` profile [optimized] target(s) in 4m 28s
+exit 0

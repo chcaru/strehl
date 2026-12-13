@@ -1016,8 +1016,34 @@ pub struct PcCamera {
     /// stored since.
     run_free: Option<Reading>,
 }
+/// A connect refused because a RAW from an interrupted download is still in
+/// the host's memory: refused before the camera is touched, so it says
+/// nothing about whether the camera answers (camera-safe).
+#[derive(Debug)]
+pub struct UnboundRaw;
+impl std::fmt::Display for UnboundRaw {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(
+            "Unbound RAW remains in RAM from an interrupted camera download. Preserve it before reconnecting; no new exposure was taken",
+        )
+    }
+}
+impl std::error::Error for UnboundRaw {}
+/// A connect that failed before the camera was asked (the host's folders,
+/// queued transfers to the PC, the recovery journal): it says nothing about
+/// whether the camera answers (review of camera-safe). The words are the
+/// failure's own.
+#[derive(Debug)]
+pub struct BeforeCamera(pub String);
+impl std::fmt::Display for BeforeCamera {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for BeforeCamera {}
 impl PcCamera {
-    pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
+    /// Everything a connect does before it asks the camera.
+    fn before_camera(config: &TransferConfig, report: TransferReport) -> Result<Sink> {
         std::fs::create_dir_all(&config.ram_directory)?;
         std::fs::create_dir_all(&config.state_directory)?;
         let sink = Sink::new(config.clone(), report)?;
@@ -1037,9 +1063,16 @@ impl PcCamera {
             }
         }
         recover_journal(&sink, &config.state_directory)?;
+        // The bridge's own check, so its failure is not the camera's.
+        crate::ptp::check_host_ram(&config.ram_directory)?;
+        Ok(sink)
+    }
+    pub fn connect(bridge: &Path, config: TransferConfig, report: TransferReport) -> Result<Self> {
+        let sink = Self::before_camera(&config, report)
+            .map_err(|e| anyhow::Error::new(BeforeCamera(format!("{e:#}"))))?;
         ensure!(
             std::fs::read_dir(&config.ram_directory)?.next().is_none(),
-            "Unbound RAW remains in RAM from an interrupted camera download. Preserve it before reconnecting; no new exposure was taken"
+            UnboundRaw
         );
         let inner = Native::connect_host(bridge, &config.ram_directory)?;
         let uploads = UploadQueue::new(sink.clone())?;
@@ -1289,6 +1322,11 @@ impl Camera for PcCamera {
         self.inner.standby()?;
         self.uploads.close();
         Ok(())
+    }
+    /// The bridge only: the upload queue is closed when this is dropped, and
+    /// RAWs already in memory stay there as after any interrupted download.
+    fn release_after_cut(&mut self, wait: Duration) -> bool {
+        self.inner.release_after_cut(wait)
     }
     fn sync_journal(&mut self, directory: &Path) -> Result<()> {
         let run = directory

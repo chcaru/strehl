@@ -1,0 +1,108 @@
+== picture-controls.json: reference base-n1, base base-n3, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n3                    B2    0.703  1.092  0.637  1.000   0.970 |     0.00     0.00       nan
+   base-n3                    B3    0.548  1.232  0.442  1.000   0.996 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.021   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  0.941   1.000 |     1.00     1.00       nan
+   @yblur:base-n1             B2    0.715  0.983  0.729  0.704   0.704 |     0.04     0.25       nan
+   @yblur:base-n1             B3    0.437  0.962  0.454  0.446   0.409 |    -0.25     0.02       nan
+   @usm:base-n1:1.0           B2    1.490  1.500  0.993  2.391   0.996 |     2.65     0.98       nan
+   @usm:base-n1:1.0           B3    1.782  1.781  1.000  3.104   0.999 |     2.73     1.00       nan
+   base-n2                    B2    0.635  0.996  0.633  1.005   0.989 |    -0.23    -0.01      0.01
+   base-n2                    B3    0.401  0.970  0.413  0.819   1.021 |    -0.33    -0.05      0.00
+                              mask amount 0.005 matched N 1.0050077411842635
+   base-n4                    B2    0.647  0.956  0.680  1.066   0.999 |    -0.19     0.12      0.07
+   base-n4                    B3    0.405  0.901  0.445  0.884   1.007 |    -0.32     0.01      0.06
+                              mask amount 0.062 matched N 1.0658472051233232
+== picture-n3.json: reference base-n1, base base-n3, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n3                    B2    0.703  1.092  0.637  1.000   0.970 |     0.00     0.00       nan
+   base-n3                    B3    0.548  1.232  0.442  1.000   0.996 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.021   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  0.941   1.000 |     1.00     1.00       nan
+   arm-n3-m94                 B2    0.810  1.055  0.767  2.198   0.934 |     0.36     0.36      1.01
+   arm-n3-m94                 B3    0.552  0.869  0.639  1.747   0.979 |     0.01     0.35      0.88
+                              mask amount 0.913 matched N 2.19810728197807
+   arm-n3-m85                 B2    0.704  0.994  0.727  1.640   0.941 |     0.01     0.25      0.59
+   arm-n3-m85                 B3    0.560  0.956  0.599  1.444   1.014 |     0.03     0.28      0.51
+                              mask amount 0.532 matched N 1.639716591234249
+   arm-n3-p                   B2    0.460  0.672  0.682  1.506   0.947 |    -0.82     0.12      0.48
+   arm-n3-p                   B3    0.308  0.583  0.521  1.831   0.970 |    -0.53     0.14      0.42
+                              mask amount 0.431 matched N 1.506312325104027
+   arm-n3-z                   B2    0.766  1.082  0.715  2.053   0.933 |     0.21     0.21      0.91
+   arm-n3-z                   B3    0.568  0.982  0.570  1.768   0.966 |     0.04     0.23      0.79
+                              mask amount 0.820 matched N 2.053485491937108
+== picture-n2.json: reference base-n1, base base-n2, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n2                    B2    0.635  0.996  0.633  1.000   0.989 |     0.00     0.00       nan
+   base-n2                    B3    0.401  0.970  0.413  1.000   1.021 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.026   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  1.259   1.000 |     1.00     1.00       nan
+   arm-n2-m94                 B2    0.789  1.157  0.684  1.365   0.983 |     0.42     0.14      0.25
+   arm-n2-m94                 B3    0.680  1.313  0.519  1.302   0.997 |     0.47     0.18      0.17
+                              mask amount 0.323 matched N 1.3650946514746638
+   arm-n2-p                   B2    0.644  1.010  0.645  0.961   0.966 |     0.02     0.03       nan
+   arm-n2-p                   B3    0.471  1.028  0.474  1.035   0.995 |     0.12     0.10       nan
+                              mask amount 0.000 matched N None
+== picture-n2z.json: reference base-n1, base base-n2, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n2                    B2    0.635  0.996  0.633  1.000   0.989 |     0.00     0.00       nan
+   base-n2                    B3    0.401  0.970  0.413  1.000   1.021 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.026   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  1.259   1.000 |     1.00     1.00       nan
+   arm-n2-z                   B2    0.578  1.004  0.575  1.509   0.947 |    -0.15    -0.16      0.35
+   arm-n2-z                   B3    0.372  0.939  0.389  1.483   0.956 |    -0.05    -0.04      0.23
+                              mask amount 0.438 matched N 1.509479983495772
+== picture-n4.json: reference base-n1, base base-n4, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n4                    B2    0.647  0.956  0.680  1.000   0.999 |     0.00     0.00       nan
+   base-n4                    B3    0.405  0.901  0.445  1.000   1.007 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  0.967   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  1.167   1.000 |     1.00     1.00       nan
+   arm-n4-m94                 B2    0.727  1.007  0.726  1.137   0.964 |     0.23     0.14      0.11
+   arm-n4-m94                 B3    0.498  0.960  0.522  1.211   1.005 |     0.16     0.14      0.07
+                              mask amount 0.128 matched N 1.1365379481769828
+   arm-n4-p                   B2    0.696  1.005  0.694  1.014   0.992 |     0.14     0.04      0.01
+   arm-n4-p                   B3    0.485  1.009  0.478  1.104   1.009 |     0.13     0.06      0.01
+                              mask amount 0.014 matched N 1.0143002677077269
+== picture-n1z.json: reference base-n1, base base-n1, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n1                    B2    1.000  1.000  1.000  1.000   1.000 |      nan      nan       nan
+   base-n1                    B3    1.000  1.000  1.000  1.000   1.000 |      nan      nan       nan
+   arm-n1-z                   B2    1.100  1.108  0.989  1.622   0.953 |      nan      nan       nan
+   arm-n1-z                   B3    1.036  1.064  0.962  1.627   0.984 |      nan      nan       nan
+                              mask amount 0.520 matched N 1.6213711578906504
+== picture-meas-n3.json: reference base-n1, base base-n3, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n3                    B2    0.703  1.092  0.637  1.000   0.970 |     0.00     0.00       nan
+   base-n3                    B3    0.548  1.232  0.442  1.000   0.996 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.021   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  0.941   1.000 |     1.00     1.00       nan
+   meas-n3                    B2    0.696  1.082  0.639  0.980   0.959 |    -0.02     0.01       nan
+   meas-n3                    B3    0.545  1.217  0.443  0.993   0.994 |    -0.01     0.00       nan
+                              mask amount 0.000 matched N None
+== picture-meas-n2.json: reference base-n1, base base-n2, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n2                    B2    0.635  0.996  0.633  1.000   0.989 |     0.00     0.00       nan
+   base-n2                    B3    0.401  0.970  0.413  1.000   1.021 |     0.00     0.00       nan
+   base-n1                    B2    1.000  1.000  1.000  1.026   1.000 |     1.00     1.00       nan
+   base-n1                    B3    1.000  1.000  1.000  1.259   1.000 |     1.00     1.00       nan
+   meas-n2                    B2    0.602  0.972  0.617  0.977   0.972 |    -0.09    -0.04       nan
+   meas-n2                    B3    0.360  0.917  0.394  0.994   1.010 |    -0.07    -0.03       nan
+                              mask amount 0.000 matched N None
+== picture-meas-n1.json: reference base-n1, base base-n1, tiles {'textured': 35, 'flat': 13, 'subject': 139}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-n1                    B2    1.000  1.000  1.000  1.000   1.000 |      nan      nan       nan
+   base-n1                    B3    1.000  1.000  1.000  1.000   1.000 |      nan      nan       nan
+   meas-n1                    B2    0.980  0.987  0.993  0.987   0.998 |      nan      nan       nan
+   meas-n1                    B3    0.974  0.983  0.994  0.988   0.991 |      nan      nan       nan
+                              mask amount 0.000 matched N None
+== picture-furn.json: reference base-held, base base-furn, tiles {'textured': 38, 'flat': 15, 'subject': 150}
+   arm                        band     Dy     Dx      A      N  A_flat |   Dy rec    A rec mask Dy rec
+   base-furn                  B2    0.950  0.960  0.987  1.000   0.999 |     0.00     0.00       nan
+   base-furn                  B3    0.901  0.924  0.977  1.000   0.990 |     0.00     0.00       nan
+   base-held                  B2    1.000  1.000  1.000  1.006   1.000 |     1.00     1.00       nan
+   base-held                  B3    1.000  1.000  1.000  1.017   1.000 |     1.00     1.00       nan
+   arm-furn-m94               B2    0.948  0.953  0.987  1.040   1.002 |    -0.04     0.07      0.38
+   arm-furn-m94               B3    0.897  0.920  0.981  1.044   0.991 |    -0.04     0.14      0.27
+                              mask amount 0.037 matched N 1.0400902720045122

@@ -396,3 +396,253 @@ exists, but is consulted only when a fit fails, not when tiles are short.
 - Not journaling the windows estimator, so every render of a capture measures it again.
 - The witness rerun at unchanged integer offsets (490 of 514 groups), which the lane proposes to skip. That
   changes the gate and needs its own review.
+
+## Fourth pass (lane head 4e3a77f19, the cuts: witness on the device, three caches)
+
+Lane head merged into `impl/review-gate` and built release (`strehl.exe` SHA-256 `1f76d887...`, "Compiling strehl-cli"
+seen). Every render below is the green scarab of day 2 (`stack-1797014497191-1156`) unless named, in the lane's
+render settings (`render.py`), windows-first unless "off", each with its own `STREHL_CACHE_DIR` under my scratch.
+Masters were hashed (SHA-256 of the linear master) and deleted. Commands and logs: `reviews/gate-windows/pass4/`.
+The cold windows-first master is `433ac528...`; cold off is `327e359d...`.
+
+### Verdict: not yet. One stale picture, from a build change; the fix is a line in the plan key
+
+### 1. The caches, and the first case that differs
+
+| Cache | Key | Write |
+| --- | --- | --- |
+| Windows journal (`groups/<stack>.windows.jsonl`) | the four files' SHA-256, the noise, the window settings and residual, `GROUP_CHECK_VERSION`, `WINDOWS_JOURNAL_VERSION` | appended line |
+| Refinement store (`ca-refinements/<key>.json`) | the running exe's SHA-256, args (outputs masked), every `STREHL_*` but six report switches, every RAW's SHA-256, every warp | tmp + rename |
+| Member-1 plan (`member-plans/<key>.bin`) | `PLAN_STORE_VERSION`, domain, resampler, tile constants, the refinement's value, `STREHL_FRAME_PARITY`, per frame its SHA-256, adjusted warp and profile | tmp + rename |
+
+MEASURED, warm against cold master, byte for byte:
+
+| Case | Warm | Cold | Equal |
+| --- | --- | --- | --- |
+| Same cache, three warm renders | `433ac528` x3 | `433ac528` | yes |
+| One RAW of a group replaced, same folder name at two paths, one cache (B7 copies) | A `65991461`, B `128a965c`, A again `65991461` | A `65991461`, B `128a965c` | yes |
+| `STREHL_FIX_CA=off` on a warm cache | `4cb881ee` | `4cb881ee` | yes |
+| `STREHL_DEPTH_PASS=prepass` on a warm cache (plan read) | `6c26cc4c` | `6c26cc4c` | yes |
+| Plan store deleted; then refinements; then the windows journal | `433ac528` x3 | | yes |
+| Render killed at 8, 25 and 45 s (mid-fold, after the fold), then two warm | `433ac528` x2 | | yes; no torn lines, no tmp left |
+| **Build change: a variant build (plan confidence 5 -> 9) on the cache stock wrote** | **`433ac528`** (13 tiles, stock's plan) | **`0fcceea8`** (12 tiles) | **no** |
+
+**The first case that differs is the build change.** The plan key has no build identity. The variant's
+refinement missed (the exe is in that key), so it ran the preview, measured the same refinement, and so computed
+the stock plan's key: `member-plans/f85a95ba3b3d5131` was read ("member 1 is not measured again"). The second
+variant render read it again (`433ac528`). The desktop and a CLI built from another branch share one cache, so this
+is reachable. A fixed version constant cannot be relied on to be bumped.
+
+**Fix before default:** key the plan on the refinement key (or add the exe's SHA-256 and the `STREHL_*` set the
+same way). The plan key also omits every other switch; I found none that changes the plan
+(prepass, `FIX_CA` equal), but the omission is the same hole. The windows journal and the group journal carry no
+build identity either; they follow the group journal's old convention (bump the version). DERIVED: a build
+that changes the windows estimator without a bump serves stale offsets. Adding the exe's hash to `id` closes it, at
+the cost of one cold measurement per install.
+
+### 2. Two renders at once
+
+MEASURED: two CPU-fold renders started 1 s apart on one empty cache, then two on the warm cache: all four
+`433ac528`, and a warm render after `433ac528`. The windows journal took 40 lines for 20 records (both wrote), none
+torn. ARGUED: `writeln!` on an unbuffered file is two writes, so an interleave can fuse two records into one
+unparseable line; that line is skipped and measured again, never misread. A half-written record is never valid
+JSON. The two stores share one tmp name per key (`<key>.tmp`), so concurrent writers can rename each other's
+half-written tmp; the reader refuses a short file (length checks, JSON parse), and both write the same bytes. Use
+a unique tmp name anyway.
+
+### 3. The witness on the device
+
+VERIFIED under `STREHL_GROUP_CHECK_VERIFY=1` (an assert, CPU against device bit for bit) on fresh caches, all eight
+stacks (B5, B6, B7, the product, the butterfly, `stack-1796555766941`, the green scarab and day 2): every render passed; from the
+counters, 487 witnesses at the windows' offsets plus every group check compared equal. Device off
+(`STREHL_GROUP_CHECK_DEVICE=off`, the path a device failure takes for the rest of the process) gives
+`433ac528`, the device's master. A real device loss cannot be injected (no hook for the witness): UNVERIFIED.
+
+### 4. Across the switch
+
+No. MEASURED: off on a cache holding all three windows-first caches gives off's cold master `327e359d` and runs its
+preview; windows-first after it gives `433ac528`. The refinement and plan keys are `None` outside windows-first,
+and the windows journal is read only by the windows estimator.
+
+### 5. Why windows-first is faster warm
+
+Off repeats, on every render, the preview (four folds over every fifth frame for the refinement) and the depth
+measurement in the fold; windows-first reads the refinement and the member-1 plan. Off skips nothing it could
+under its own design, but the refinement store's key does not depend on the gate; off could read it unchanged.
+Not this lane's work.
+
+### 6. Still open
+
+- The plan key (above), the shared tmp name, and the journals' build identity.
+- A device-loss injection for the witness.
+- Run discipline: a duplicate runner of mine raced one B7 render (`runs2.log`, "already exists"); rerun clean.
+
+## Fifth pass (lane head 0fc5bb920: build-keyed caches, unique temporary files, device loss)
+
+Lane head merged and built at below-normal priority: stock `f22d85d7...` (Compiling strehl-cli seen). I also built
+three variants, each from one edit made in the worktree and undone afterwards:
+- `varP`: the plan's confidence 5 -> 9, my variant from the fourth pass;
+- `varW`: the witness's `LOCAL_MIN_SITES` 64 -> 16;
+- `varR`: +50 ppm on the applied refinement scale.
+
+Hashes are in `pass5/builds.txt`. Case g (day 2) and B5, the lane's `render.py` settings, windows-first, a separate
+cache directory for each case, masters hashed and deleted. Logs and scripts: `reviews/gate-windows/pass5/`.
+
+### Verdict: yes, fit for a default, once the build identity is read at process start (one line) and the owner accepts the CPU fold's first-render cost
+
+### 1. Variants on the stock build's cache (MEASURED)
+
+| Build | On stock's cache | Cold | Equal |
+| --- | --- | --- | --- |
+| varP (plan confidence 9) | `0fcceea8` | `0fcceea8` | yes (was `433ac528`, stale, at 4e3a77f19) |
+| varR (refinement +50 ppm) | `c00de538`; the preview ran again, nothing kept was read | `c00de538` | yes |
+| varW (witness min sites 16), device off, g and B5 | `433ac528`, `ddec7534` | `433ac528`, `ddec7534` | yes, but varW did not change the picture, so it proves nothing |
+
+The witness's own measurements live in the old group journal. That journal is versioned, not keyed on the build.
+`measurement_bits_are_pinned_to_the_check_version` and its device twin guard it: they fail when the witness's
+numbers move without a version bump. That guard stays a convention, not a key.
+
+### 2. The binary's hash as the key
+
+- **Update in place (MEASURED):** stock at `inplace/strehl.exe` rendered into one cache, then varP was copied over
+  that same path. varP gave `0fcceea8`, its own cold master. Hashing the file's content does not depend on the
+  path.
+- **The file replaced while a render runs: stale (MEASURED).** I started stock from `inplace2/strehl.exe`. After
+  1.5 s I renamed the running file away (Windows allows this) and copied varP to the same path. The process went on
+  running stock's code. It wrote `433ac528`, keyed on varP's hash, because `build_identity` first reads the file at
+  the first cache access, many seconds in. varP then rendered warm on that cache and read stock's plan:
+  `433ac528` against its cold `0fcceea8`. The lane had ARGUED this case unreachable. A plain copy or a cargo build
+  onto a running exe fails; a rename-then-copy updater does not.
+- **Fix:** call `build_identity()` as the first statement of the engine's entry (`run_from`, both the CLI and
+  `--engine-worker`). That shrinks the window to the ~50 ms the hash takes. To close it entirely, read the
+  identity through a handle opened at start, or compile a per-build ID into the binary.
+- **Cost (DERIVED):** one read and SHA-256 per process: `strehl.exe` 32 MB, about 35 ms; the desktop's `Strehl.exe`
+  63 MB, about 50 ms (Python `hashlib` proxy, warm file cache). At 4e3a77f19 the refinement key already read and
+  hashed the exe once per windows-first render, so the root's timings include it. Off never calls it.
+
+### 3. Device loss (MEASURED, read and rerun)
+
+The hook (`STREHL_GPU_LOSE_AT=N`) destroys the shared device when the fold has folded frame N. The witness runs
+alongside the fold on the decoder threads. So the check the loss hits depends on timing. It is not targeted at the
+witness, but the log names what it hit.
+
+| Run | What it hit (log) | Master |
+| --- | --- | --- |
+| g, `=14` | "group check : on the CPU (group check wait: WrongSubmissionIndex)": a group check | `433ac528` |
+| B5, `=12` | "the witness at the windows' offsets, and every later check, on the CPU": the witness | `ddec7534` |
+
+Between my runs and the lane's, both a group check and the windows' witness were hit on each stack.
+
+The fallback is compared, not assumed. The masters equal the device-off renders (`STREHL_GROUP_CHECK_DEVICE=off`).
+Every per-group verdict, reason and position line of the log also equals the device-off render's (unique lines; the
+lost pass prints its lines twice). The only difference was the highlight journal's reuse count. The lane's comparison
+files were deleted with its scratch, so I reran rather than read them.
+
+### 4. The rule 51 account
+
+Each remaining first-render cost is the arm's own work, on a permitted thread:
+- the windows estimator, on decoder threads;
+- the witness at the windows' offsets, on the device or the decoders;
+- the member-1 gather, on the preparing threads, or on the device on the GPU fold;
+- the preview's colour carry, needed by round 3's review;
+- the extra groups assembled.
+
+Nothing listed is serial on the thread that feeds the device. The member-1 upload copy I found in pass 3 is fixed.
+
+**For the owner:** "Making windows-first the default makes a capture's first render on the CPU fold 11 to 18 %
+slower (case g 45 to 50 s, the product stack 90 to 106 s), because it measures every group's own position and
+plans the sharpening from one shot; on the GPU fold the first render is 4 % slower to 15 % faster, and every later
+render is faster than today on both folds. Do you accept that?"
+
+### 5. Still open
+
+- The identity read at start (above).
+- The follower journaling the windows, which would take the estimator off the first render.
+- A device-loss hook aimed at the witness itself, if a deterministic hit is wanted.
+
+## Sixth pass (tip 47650b6d8, the flip; parent e35ff21e6)
+
+Tip merged and built at below-normal priority: `strehl-tip` `6ffad926...`. I also built `varP` `1bbb3dee...` (plan
+confidence 5 -> 9) from an edit made in the worktree and undone afterwards. The renders use the lane's tip
+`render.py` with `STREHL_PIXEL_SHIFT_OFFSETS` unset unless named. Evidence: `reviews/gate-windows/pass6/`.
+
+### Verdict: yes, the tip is fit to install
+
+### 1. The identity through a handle opened at start
+
+- **My swap case, at the tip (MEASURED).** A render started from `inplace2/strehl.exe` (the tip). After 1.5 s the
+  running file was renamed aside and varP copied to its path. The rename and the copy both succeeded.
+  - The render wrote `433ac528`, and its windows records carry the tip's hash (`6ffad926`), not varP's.
+  - varP then rendered on that cache, ran its own preview and gave `0fcceea8`, equal to its cold render.
+  - At the fifth pass the same case gave a stale `433ac528`. It is closed.
+- **The owner's update in place is not blocked.** The install renames a running `Strehl.exe` aside before copying
+  (install note), which is the step above: it works with the handle held. MEASURED.
+  - The handle is opened with Rust's default share mode (read, write, delete), on the process's own image. A plain
+    copy over a running exe, or deleting it, was already refused by Windows because the image is loaded; the handle
+    adds no lock (ARGUED).
+  - After the process exits, the renamed `old.exe` deletes (MEASURED).
+- **A worker that outlives an update** is the swap case: it keys on the code it runs.
+- **A worker launched after an update** starts from the path, so it runs the new file and hashes the new file:
+  consistent.
+- **One window remains (ARGUED):** the file is replaced between the worker's process start and the first line of
+  `run_from` (milliseconds, before any work). A cache could then key old code on the new file. An update has to land
+  in that instant; I accept it.
+
+### 2. The flip commit alone (parent to tip)
+
+- **What it contains:**
+  - the default (`OffsetsMode` `#[default]`, `parse`, `from_env`), with `witness` as the off value;
+  - the declared switch in `check-defaults.py` (`STREHL_PIXEL_SHIFT_OFFSETS`, `quality`);
+  - `STREHL_CA_PREVIEW_MEASURE`'s stated default;
+  - `docs/ARCHITECTURE.md`;
+  - the switch's tests, and a new `tests/windows-first-default.rs` in its own process.
+- **One thing beyond the flip, and right:** `windows_first_in_force()`. The member-1 plan, the kept refinement and
+  the preview's `band` now also require a four-shot render (`STREHL_PIXEL_SHIFT=remosaic`), so a single-shot render
+  is unchanged whatever the switch. The desktop sets `remosaic`.
+- **No byte-freeze row changes:** the registry has no four-shot row. The re-baselined masters live in the record.
+- **Repeated at the tip (MEASURED):**
+
+  | Render | Master | Lane's value |
+  | --- | --- | --- |
+  | g, unset | `433ac528` | equal |
+  | g, `witness` | `327e359d` | equal |
+  | B5, seeded store | `0be77f7a` | equal |
+  | B6, seeded store | `08dde7c0` | equal |
+  | B5, `witness` | `5b975253` | equal |
+  | B6, `witness` | `4fda7045` | equal |
+
+- **A stale note:** the switch's entry in `check-defaults.py` still says "Owner's yes required before this default
+  merges". The owner has said yes.
+- **`check-defaults.py` exits 1 at the tip, as on main** (`329bda483`: 30 undeclared, one dark quality switch). At the
+  tip: 29 undeclared, none of them new against main (`STREHL_GROUP_CHECK_*` are Q13's, 659a1e342; `STREHL_GPU_*` are X1's).
+  Also new at the tip: the partition counts 340 of 342 found. The two missing are restore-gear's
+  `STREHL_RESTORE_MIN_TILES` and `STREHL_RESTORE_BLEND_PIN`: declared, but not partitioned. They arrive with
+  candidate 3, not with this lane.
+
+### 3. The GPU race
+
+It is in the tests, and old. `tests/group-check-faults.rs` (fixes lane, e052b34da, 2026-12-07) has two tests that set
+the process-wide idle time (`set_idle_release`: 60 s, and 300 ms). Run in parallel, they also share the slot pool, so
+one test's release counts or waits can be the other's. Neither the file nor the slot or idle code changed in this
+lane's diff (DERIVED from `git diff b488b85cd 47650b6d8`). The lane's witness test is in another test binary, another
+process. Not a blocker. The fix is `--test-threads=1` for that file, or one test.
+
+### 4. B5 and B6 with the seeded store, against round 3
+
+Different, and stronger. MEASURED with the replicate instrument, seeded windows-first over today's restored render
+(`witness`), on lit-texture tiles, rings 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px:
+
+| Measure | Seeded windows-first (now) | Round 3 (the owner's preferred side; recorded run, same reference, first three rings) |
+| --- | --- | --- |
+| Detail amplitude | 1.07 / 1.18 / 1.35 / 1.80 | 1.02 / 1.06 / 1.12 |
+| Noise power | 0.60 / 0.58 / 0.49 / 0.63 | 0.57 / 0.52 / 0.39 |
+
+So it lifts more than the round the owner chose, at a little more noise, still half of today's. The instrument
+counts a restoration halo as detail, and I made no crops. That the owner sees it the same way is UNVERIFIED.
+
+### 5. Still open
+
+- The worker-start window (ARGUED, milliseconds).
+- `check-defaults.py`'s state, which is not this lane's.
+- The faults tests' serial run.
+- The follower journaling the windows.

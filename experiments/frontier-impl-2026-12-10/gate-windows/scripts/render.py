@@ -8,6 +8,13 @@ RenderSettings::default at 71a2ada52); a fresh private STREHL_CACHE_DIR per rend
 cutoff store land there, never in the capture); then the KEY=VALUE arms. Outputs in
 C:/strehl-scratch/impl/gate-windows/out/<tag>/: log.txt, sha256.txt, master.tiff (linear; deleted after hashing with GW_DROP_MASTER=1), result.tiff deleted.
 
+Arm words, not passed to strehl (fifth review):
+- CACHE=<name>: the cache is C:/strehl-scratch/impl/gate-windows/caches/<name>, kept after the render; the first
+  render of a name is cold (the folder is made fresh), a later one with the same name warm;
+- STORE_IN=<file>: copied in as the cache's optical-cutoffs.json before the render (a seeded store), only when the
+  cache is new.
+Waits while the quiet flag exists or Wow.exe runs.
+
 Lock: ticket C:/strehl-scratch/impl/locks/queue/<yyyymmddHHMMSS>-gw.txt; lock taken only when no older ticket (under
 20 minutes old) waits; ticket deleted once the lock is held; lock released when the render ends, also on failure.
 """
@@ -28,10 +35,23 @@ tag, exe, capture = sys.argv[1], sys.argv[2], sys.argv[3]
 envs = sys.argv[4:]
 out = SCR / 'out' / tag
 out.mkdir(parents=True, exist_ok=True)
-cache = out / 'cache'
-if cache.exists():
+arms = {}
+rest = []
+for kv in envs:
+    k, v = kv.split('=', 1)
+    if k in ('CACHE', 'STORE_IN'):
+        arms[k] = v
+    else:
+        rest.append(kv)
+envs = rest
+kept = 'CACHE' in arms
+cache = SCR / 'caches' / arms['CACHE'] if kept else out / 'cache'
+if not kept and cache.exists():
     shutil.rmtree(cache)
-cache.mkdir()
+fresh = not cache.exists()
+cache.mkdir(parents=True, exist_ok=True)
+if fresh and 'STORE_IN' in arms:
+    shutil.copyfile(arms['STORE_IN'], cache / 'optical-cutoffs.json')
 env = {k: v for k, v in os.environ.items()
        if not k.upper().startswith('STREHL_') and not k.upper().startswith('RAYON_')}
 env.update({
@@ -49,6 +69,9 @@ master = out / 'master.tiff'
 cmd = [exe, 'stack', capture, '--merge', 'pyramid', '--srgb', '--out', str(out / 'result.tiff'),
        '--linear-master', str(master)]
 
+QUIET = LOCKS / 'quiet.flag'
+while QUIET.exists() or 'wow.exe' in subprocess.run(['tasklist'], capture_output=True, text=True).stdout.lower():
+    time.sleep(30)
 QUEUE.mkdir(parents=True, exist_ok=True)
 ticket = QUEUE / (time.strftime('%Y%m%d%H%M%S') + '-gw.txt')
 ticket.write_text('gw %s\n' % tag)
@@ -80,8 +103,9 @@ try:
     (LOCK / 'owner.txt').write_text('gw %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
     ticket.unlink(missing_ok=True)
     with open(out / 'log.txt', 'w', encoding='utf-8', errors='replace') as log:
-        log.write('capture: %s env: %s exe: %s start: %s\n' % (capture, ' '.join(envs), exe,
-                                                                time.strftime('%Y-%m-%d %H:%M:%S')))
+        log.write('capture: %s env: %s arms: %s cache: %s %s exe: %s start: %s\n' % (
+            capture, ' '.join(envs), arms, cache, 'cold' if fresh else 'warm', exe,
+            time.strftime('%Y-%m-%d %H:%M:%S')))
         log.flush()
         rc = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=0x00004000).wait()
         log.write('\nexit %d\n' % rc)
@@ -101,10 +125,11 @@ def sha(path):
 
 
 digest = sha(master) if master.exists() else None
-print(tag, 'exit', rc, 'master', digest, flush=True)
+print(tag, 'exit', rc, 'master', digest, 'cold' if fresh else 'warm', ' '.join(envs), arms, flush=True)
 (out / 'sha256.txt').write_text('%s\nexit %d\n' % (digest, rc))
 (out / 'result.tiff').unlink(missing_ok=True)
 if os.environ.get('GW_DROP_MASTER') == '1':
     master.unlink(missing_ok=True)
-shutil.rmtree(cache, ignore_errors=True)
+if not kept:
+    shutil.rmtree(cache, ignore_errors=True)
 sys.exit(rc)

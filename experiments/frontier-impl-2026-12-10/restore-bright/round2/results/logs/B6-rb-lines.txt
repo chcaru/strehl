@@ -1,0 +1,8 @@
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952647213-8919 kind: pair arms: STREHL_RESTORE_REPLAN=on exe: C:/strehl-scratch/impl/restore-bright/bin/v5/strehl.exe start: 2026-12-11 13:12:40
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (2364 MB device memory); bit-identical to the CPU fold
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+reference tiles : 8 of 8 planned tiles clear of clipping, confident mass 4.79 (under 12.00); 24 of 24 spare tiles (at least 10 % of cells confident, two folded frames at focus) added clear of clipping: 32 clear tiles, confident mass 11.35 (STREHL_RESTORE_REPLAN=on)
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 2.8 slot-seconds, 2.3 of them decoding rows)
+optical restore : NOT APPLIED -- on by default, but optical restoration: confident mass 11.35 in 32 usable in-focus tiles (32 planned, 0 missing a reference frame, 0 near clipping); at least 12.00 is needed to measure the system (STREHL_RESTORE_REPLAN); writing the unrestored image
+exit 0 wall 24.7 s

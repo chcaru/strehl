@@ -1,0 +1,9 @@
+g-tip-unset | cache fresh |  | 29 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 cold  {}
+g-tip-witness | cache fresh | STREHL_PIXEL_SHIFT_OFFSETS=witness | 32 s | exit 0 master 327e359df2cf4df144bc0c4f9e538f0cdab99f0f7452c7ceda4b2f96eea5f7e3 cold STREHL_PIXEL_SHIFT_OFFSETS=witness {}
+b5-seed exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 cold  {'STORE_IN': 'C:/strehl-scratch/impl/wt/review-gate/experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json'}
+b6-seed exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 cold  {'STORE_IN': 'C:/strehl-scratch/impl/wt/review-gate/experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json'}
+b5-wit exit 0 master 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce cold STREHL_PIXEL_SHIFT_OFFSETS=witness {'STORE_IN': 'C:/strehl-scratch/impl/wt/review-gate/experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json'}
+b6-wit exit 0 master 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 cold STREHL_PIXEL_SHIFT_OFFSETS=witness {'STORE_IN': 'C:/strehl-scratch/impl/wt/review-gate/experiments/frontier-impl-2026-12-10/restore-gear/results/round5/store-product-screened.json'}
+g-swap-tip | cache cJ | swapped at 1.5 s | exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092
+g-swap-varP-warm | cache fresh | CACHE=cJ | 23 s | g-swap-varP-warm exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9 warm  {'CACHE': 'cJ'}
+g-varP-cold | cache fresh |  | 23 s | g-varP-cold exit 0 master 0fcceea8334de074be1e8b1504c6207e4fe5b15e72f6c181f239d66b5bb1cdc9 cold  {}

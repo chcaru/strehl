@@ -1,0 +1,43 @@
+$ python -I lag-model.py 3
+fifo      : base-check lag plane 2 16.4 s; worst 31.1 s; first plane past 15 s: 2; first plane past 60 s: None
+base first: base-check lag plane 2 16.4 s; worst 19.5 s; first plane past 15 s: 2; first plane past 60 s: None
+checker work a pair 30.06 s (base 18.42 s) against 22.69 s of capture
+exit 0
+$ python -I lag-model.py 50
+fifo      : base-check lag plane 2 16.4 s; worst 377.5 s; first plane past 15 s: 2; first plane past 60 s: 14
+base first: base-check lag plane 2 16.4 s; worst 21.4 s; first plane past 15 s: 2; first plane past 60 s: None
+checker work a pair 30.06 s (base 18.42 s) against 22.69 s of capture
+exit 0
+$ node js-off.js crates/strehl-capture/web/app.js
+older host, no retakes: "Plane 3 of 5 · focus 56340"
+retakes.off null: "Plane 3 of 5 · focus 56340"
+off, during the run: "Plane 3 of 5 · focus 56340 · error correction off since plane 2: no check from the PC within 15 s; bad groups are no longer retaken"
+off, end message says it: "Complete · 5 planes / 20 RAWs on PC; metadata saved · error correction went off at plane 2: no check from the PC within 15 s; bad groups after it were not retaken"
+exit 0
+$ python -I rig-events.py <rig stack>/events.jsonl
+1797027339571  error_correction {"enabled": true, "max_retakes": 2}
+1797028152678  hold_applied {"held_at_unix_ms": 1797028152627, "name": "Test line", "on": "host", "on_fail": "stop", "outcome": "held", "route": "command"}
+1797028169278  hold_applied {"held_at_unix_ms": 1797028152683, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command"}
+1797028289357  holds_settled {"holds": ["Test line", "Heating"], "settled_at_unix_ms": 1797028289357}
+1797028290923  approach_complete {"before": 56380, "completion": "focus-result-event-and-readback", "focus_result_event": 1, "ok": true, "pixel_shift_shots": 4, "readback": 56172, "requested": 56172, "seconds": 1.5497764429999998, "s
+1797028290933  focus_intent ordinal=0
+1797028300384     0.00 capture_buffered ordinal=0 tier=base group=ptp-4257-1
+1797028304469     4.08 capture_buffered ordinal=0 tier=highlight group=ptp-4257-2
+1797028308480     8.10 capture_buffered ordinal=0 tier=highlight group=ptp-4257-3
+1797028308747     8.36 focus_intent ordinal=1
+1797028315775    15.39 capture_buffered ordinal=1 tier=base group=ptp-4257-4
+1797028315868    15.48 focus_intent ordinal=2
+1797028323076    22.69 capture_buffered ordinal=2 tier=base group=ptp-4257-5
+1797028327240    26.86 capture_buffered ordinal=2 tier=highlight group=ptp-4257-6
+1797028331110    30.73 capture_buffered ordinal=2 tier=highlight group=ptp-4257-7
+1797028331550    31.17 error_correction_off {"group": "ptp-4257-4", "highlight_reactions": "off", "ordinal": 1, "reason": "no check from the PC within 15 s"}
+1797028331554    31.17 highlight_reaction {"group": "ptp-4257-3", "ordinal": 0, "pinned": null, "reason": "error correction went off: the PC is not checking", "shorter": null, "shutter": 65736, "target": 56300}
+1797028331557    31.17 highlight_reaction {"group": "ptp-4257-7", "ordinal": 2, "pinned": null, "reason": "error correction went off: the PC is not checking", "shorter": null, "shutter": 65736, "target": 56340}
+1797028331563    31.18 focus_intent ordinal=3
+1797028338562    38.18 capture_buffered ordinal=3 tier=base group=ptp-4257-8
+1797028338629    38.24 focus_intent ordinal=4
+1797028345879    45.49 capture_buffered ordinal=4 tier=base group=ptp-4257-9
+1797028349923    49.54 capture_buffered ordinal=4 tier=highlight group=ptp-4257-10
+1797028353947    53.56 capture_buffered ordinal=4 tier=highlight group=ptp-4257-11
+1797028363473    63.09 finished {"completed": 5, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+exit 0

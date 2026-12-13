@@ -1,0 +1,4 @@
+n1: 108 frames; A median 1.000, quartiles 0.996 / 1.004; under 0.90 0.00, under 0.80 0.00; flagged frames A median -, unflagged 1.000; groups passed by the detector 27, of them all four members under 0.90 absolute: 0
+n2: 108 frames; A median 0.953, quartiles 0.909 / 0.987; under 0.90 0.22, under 0.80 0.01; flagged frames A median 0.916, unflagged 0.960; groups passed by the detector 2, of them all four members under 0.90 absolute: 0
+n3: 112 frames; A median 0.932, quartiles 0.864 / 0.974; under 0.90 0.38, under 0.80 0.07; flagged frames A median 0.884, unflagged 0.960; groups passed by the detector 0, of them all four members under 0.90 absolute: 0
+n4: 112 frames; A median 0.966, quartiles 0.927 / 1.001; under 0.90 0.15, under 0.80 0.01; flagged frames A median 0.913, unflagged 0.979; groups passed by the detector 6, of them all four members under 0.90 absolute: 0

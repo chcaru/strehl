@@ -1,0 +1,11 @@
+Point measure (rb_points.py): per member L_y = sqrt(12 E) in photosites, E = A - min over the group of A, A = median over points of (sy2 - sx2)
+points per group: median 200, min 200
+n1 L_y: median 0.96, 95th 2.00, max 2.31 photosites (threshold = max)
+n1 n 128 | P(point)   0 | lane   0, both   0 | M   1, both   0 | all three agree 0.99 | L_y median flagged nan, unflagged 0.96
+n2 n 128 | P(point)   1 | lane  48, both   1 | M  39, both   1 | all three agree 0.62 | L_y median flagged 0.97, unflagged 0.68
+n3 n 132 | P(point)   4 | lane  66, both   4 | M  42, both   4 | all three agree 0.53 | L_y median flagged 1.31, unflagged 0.69
+n4 n 132 | P(point)  10 | lane  45, both   7 | M  39, both   5 | all three agree 0.64 | L_y median flagged 1.65, unflagged 0.77
+Spearman over n2-n4: L_y vs lane s 0.33, L_y vs Qg 0.35
+  lane s in [0.00,0.85): n 36, L_y median 1.77 photosites, share over n1 max 0.14
+  lane s in [0.85,0.94): n 124, L_y median 1.14 photosites, share over n1 max 0.06
+  lane s in [0.94,2.00): n 232, L_y median 0.70 photosites, share over n1 max 0.01

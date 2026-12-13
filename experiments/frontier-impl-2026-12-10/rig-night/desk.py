@@ -11,10 +11,11 @@ import subprocess
 import sys
 import uuid
 
-REPO = pathlib.Path('C:/strehl-scratch/impl/wt/rig-night')
-S = pathlib.Path('C:/strehl-scratch/impl/rig-night2/s2')
+REPO = pathlib.Path('C:/strehl-scratch/impl/wt/rig-day2')
+S = pathlib.Path(__import__('os').environ.get('STREHL_RIG_SCR', 'C:/strehl-scratch/impl/rig-day2/s'))
 EXE = pathlib.Path(r'C:\Users\chris\AppData\Local\Programs\Strehl\Strehl.exe')
-CTL = [sys.executable, str(REPO / 'scripts/strehl-control.py'), '--exe', str(EXE), '--session-file', str(S / 'desk/ready.json'),
+SESSION = __import__('os').environ.get('DESK_SESSION') or str(S / 'desk/ready.json')   # night 4: a second desktop
+CTL = [sys.executable, str(REPO / 'scripts/strehl-control.py'), '--exe', str(EXE), '--session-file', SESSION,
        '--timeout', '120']
 
 

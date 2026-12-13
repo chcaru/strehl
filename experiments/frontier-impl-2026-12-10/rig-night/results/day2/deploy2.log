@@ -1,0 +1,26 @@
+verify units with systemd-analyze: passed
+keep the previous binaries and units in /root/strehl-before-deploy-1797025436
+stop strehl-capture.service
+replace /opt/strehl-capture/strehl-capture-headless (bf3c2fb11c3d -> 9521f8a74f80)
+replace /opt/strehl-capture/strehl-sony-ptp (cdafa90821cc -> fa00af42953c)
+start strehl-capture.service and wait until it answers
+{
+  "changed": true,
+  "backup": "/root/strehl-before-deploy-1797025436",
+  "replaced": [
+    "strehl-capture-headless",
+    "strehl-sony-ptp"
+  ],
+  "units": [],
+  "sha256": {
+    "strehl-capture-headless": "9521f8a74f807f47ae892f7a1020e55a558c32044e3333e03547a424ac366674",
+    "strehl-sony-ptp": "fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501"
+  },
+  "timer": {
+    "enabled": true,
+    "active": true
+  },
+  "watchdog_heartbeat": true,
+  "ok": true,
+  "dry": false
+}

@@ -1,0 +1,224 @@
+Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.14 photosite rms from their usual places over 9 groups
+Held by Test line from plane 1; released at 10:46 (capture_end)
+Held by Heating from plane 1; released at 10:46 (capture_end)
+The trace shows how far the shots of a group moved between exposures, not blur within one exposure: a fast disturbance (vibration, moving air) blurs every shot alike and does not show here at any shutter; "Measure this hold" measures that.
+Read from the per-group record, version 2: members whose position the group check could not measure (no stated uncertainty) are left out.
+{
+  "baseline": 0.1477428414958745,
+  "elsewhere_rms": 0.1429290640285565,
+  "groups": [
+    {
+      "at_unix_ms": 1797014502994,
+      "frame": 0,
+      "less_still": false,
+      "plane": 1,
+      "score": 0.12211830996536673,
+      "sigma": 0.010583527164785906,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014521120,
+      "frame": 1,
+      "less_still": false,
+      "plane": 2,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014528220,
+      "frame": 2,
+      "less_still": false,
+      "plane": 3,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014546507,
+      "frame": 3,
+      "less_still": false,
+      "plane": 4,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014553553,
+      "frame": 4,
+      "less_still": false,
+      "plane": 5,
+      "score": 0.1477428414958745,
+      "sigma": 0.010538364697924196,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014571585,
+      "frame": 5,
+      "less_still": false,
+      "plane": 6,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014578588,
+      "frame": 6,
+      "less_still": false,
+      "plane": 7,
+      "score": 0.08770194103016135,
+      "sigma": 0.013212181137238046,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014596715,
+      "frame": 7,
+      "less_still": false,
+      "plane": 8,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014603839,
+      "frame": 8,
+      "less_still": false,
+      "plane": 9,
+      "score": 0.08571504914367016,
+      "sigma": 0.008369700225041892,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014622041,
+      "frame": 9,
+      "less_still": false,
+      "plane": 10,
+      "score": 0.1660477365921676,
+      "sigma": 0.015363353794710585,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014650300,
+      "frame": 10,
+      "less_still": false,
+      "plane": 11,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014657419,
+      "frame": 11,
+      "less_still": false,
+      "plane": 12,
+      "score": 0.18568299170133062,
+      "sigma": 0.014554665556615186,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014664543,
+      "frame": 12,
+      "less_still": false,
+      "plane": 13,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014682495,
+      "frame": 13,
+      "less_still": false,
+      "plane": 14,
+      "score": 0.1745575394175559,
+      "sigma": 0.017985115901238167,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014689472,
+      "frame": 14,
+      "less_still": false,
+      "plane": 15,
+      "score": 0.1910102853559411,
+      "sigma": 0.013386302999967983,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014707423,
+      "frame": 15,
+      "less_still": false,
+      "plane": 16,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014714491,
+      "frame": 16,
+      "less_still": false,
+      "plane": 17,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014732714,
+      "frame": 17,
+      "less_still": false,
+      "plane": 18,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    },
+    {
+      "at_unix_ms": 1797014760789,
+      "frame": 18,
+      "less_still": false,
+      "plane": 19,
+      "score": 0.05544041153051455,
+      "sigma": 0.01304591838949776,
+      "verdict": "rebuilt"
+    },
+    {
+      "at_unix_ms": 1797014767776,
+      "frame": 19,
+      "less_still": false,
+      "plane": 20,
+      "score": null,
+      "sigma": null,
+      "verdict": "one shot"
+    }
+  ],
+  "less_still": [],
+  "limit": 0.31649304157970226,
+  "lines": [
+    "Stillness trace: nothing disturbed the stand that the groups could see; the shots of a group landed 0.14 photosite rms from their usual places over 9 groups",
+    "Held by Test line from plane 1; released at 10:46 (capture_end)",
+    "Held by Heating from plane 1; released at 10:46 (capture_end)",
+    "The trace shows how far the shots of a group moved between exposures, not blur within one exposure: a fast disturbance (vibration, moving air) blurs every shot alike and does not show here at any shutter; \"Measure this hold\" measures that.",
+    "Read from the per-group record, version 2: members whose position the group check could not measure (no stated uncertainty) are left out."
+  ],
+  "marks": [],
+  "record_version": 2,
+  "spans": [
+    {
+      "ended": "capture_end",
+      "from_unix_ms": 1797013560193,
+      "name": "Test line",
+      "outcome": "held",
+      "release_failed": false,
+      "settled_unix_ms": 1797014497465,
+      "to_unix_ms": 1797014783778
+    },
+    {
+      "ended": "capture_end",
+      "from_unix_ms": 1797013560242,
+      "name": "Heating",
+      "outcome": "held",
+      "release_failed": false,
+      "settled_unix_ms": 1797014497465,
+      "to_unix_ms": 1797014783733
+    }
+  ],
+  "spread": 0.05625006669460925,
+  "utc_offset_minutes": -480
+}

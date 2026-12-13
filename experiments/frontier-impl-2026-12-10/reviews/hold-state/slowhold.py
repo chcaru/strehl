@@ -1,0 +1,40 @@
+"""A hold program for the review: honours tokens like a "restore what it found" thermostat script,
+and its `check` takes a set time (<state>.check-s) before it reads the state.
+usage: slowhold.py <hold|release|check> <state> [token]"""
+import sys, time
+
+mode, state = sys.argv[1], sys.argv[2]
+
+
+def log(line):
+    with open(state + '.log', 'a') as f:
+        f.write(f'{int(time.time() * 1000)} {line}\n')
+
+
+def current():
+    try:
+        return open(state).read().strip()
+    except FileNotFoundError:
+        return 'running'
+
+
+if mode == 'hold':
+    found = current()
+    open(state, 'w').write('held')
+    log(f'hold was={found}')
+    print(f'was={found}', flush=True)
+elif mode == 'release':
+    token = sys.argv[-1]
+    if token.startswith('was='):
+        open(state, 'w').write(token[4:])
+        log(f'release token={token}')
+    else:
+        log('release with no token: nothing put back')
+elif mode == 'check':
+    try:
+        time.sleep(float(open(state + '.check-s').read()))
+    except FileNotFoundError:
+        pass
+    s = current()
+    log(f'check reads {s}')
+    sys.exit(0 if s == 'held' else 1)

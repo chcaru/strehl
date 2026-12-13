@@ -1,0 +1,25 @@
+timing: WARM caches; arm A: STREHL_PIXEL_SHIFT_OFFSETS=witness; arm B: STREHL_PIXEL_SHIFT_OFFSETS unset (the default) -- one warm-up render per arm fills its cache; every timed render reads it (a later render)
+product gpu A 0 (warm): 21.6 s exit 0
+product gpu B 0 (warm): 18.7 s exit 0
+product gpu B 1 (warm): 20.1 s exit 0
+product gpu A 1 (warm): 21.6 s exit 0
+product gpu A 2 (warm): 22.3 s exit 0
+product gpu B 2 (warm): 19.4 s exit 0
+product cpu A 0 (warm): 68.4 s exit 0
+product cpu B 0 (warm): 66.2 s exit 0
+product cpu B 1 (warm): 66.2 s exit 0
+product cpu A 1 (warm): 70.9 s exit 0
+product cpu A 2 (warm): 69.8 s exit 0
+product cpu B 2 (warm): 66.0 s exit 0
+g gpu A 0 (warm): 16.1 s exit 0
+g gpu B 0 (warm): 9.6 s exit 0
+g gpu B 1 (warm): 9.4 s exit 0
+g gpu A 1 (warm): 15.1 s exit 0
+g gpu A 2 (warm): 14.7 s exit 0
+g gpu B 2 (warm): 9.3 s exit 0
+g cpu A 0 (warm): 34.5 s exit 0
+g cpu B 0 (warm): 31.2 s exit 0
+g cpu B 1 (warm): 30.9 s exit 0
+g cpu A 1 (warm): 35.1 s exit 0
+g cpu A 2 (warm): 34.9 s exit 0
+g cpu B 2 (warm): 30.1 s exit 0

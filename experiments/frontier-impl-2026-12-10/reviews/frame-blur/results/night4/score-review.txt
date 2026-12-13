@@ -1,0 +1,11 @@
+reproduction of the lane, frame by frame: {'C7g0': {'n': 96, 'max_abs': 0.0}, 'n1': {'n': 128, 'max_abs': 0.0}}
+C7    vs C7g0   median 0.991 p10 0.975 min 0.968 share<0.970 0.03 | theta of the smeared: 85.5
+C7    vs C7all  median 1.002 p10 0.986 min 0.976 share<0.970 0.00 | theta of the smeared: -
+C7    vs n1     median 0.917 p10 0.900 min 0.896 share<0.970 1.00 | theta of the smeared: 54.1
+C7    vs C7logo median 1.003 p10 0.984 min 0.974 share<0.970 0.00 | theta of the smeared: -
+Fon2  vs C7g0   median 0.365 p10 0.265 min 0.139 share<0.970 1.00 | theta of the smeared: 71.5
+Fon2  vs C7all  median 0.369 p10 0.267 min 0.141 share<0.970 1.00 | theta of the smeared: 72.3
+Fon2  vs n1     median 0.343 p10 0.251 min 0.134 share<0.970 1.00 | theta of the smeared: 69.3
+n3 vs n1 same plane, Qa in [0.00, 0.85): n 23, theta median 81.5, quartiles [75.6 89.5]
+n3 vs n1 same plane, Qa in [0.85, 0.92): n 49, theta median 82.5, quartiles [71.  90.4]
+n3 vs n1 same plane, Qa in [0.92, 0.97): n 49, theta median 71.1, quartiles [58.3 88.8]

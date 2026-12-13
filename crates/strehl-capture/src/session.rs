@@ -210,6 +210,12 @@ impl Session {
                     || s.standby_at
                         .is_some_and(|t| t.elapsed() < Duration::from_secs(90))
                         && p["camera"]["on"] != false)
+                    // Camera-safe: a camera that does not answer can always
+                    // be shut down (its plug is cut without standby).
+                    || !s.phase.active()
+                        && !s.command_pending
+                        && crate::worker::silent_state(&s)
+                        && p["camera"]["on"] != false
             );
             p["can_manage"] = json!(editable && s.identity["hello"]["power_off_protocol"] == 1);
             p["manage_stack"] = json!(s.manage_power);
@@ -236,6 +242,11 @@ impl Session {
         } else {
             Value::Null
         };
+        // Camera-safe: the camera stopped answering, and what was done about
+        // its power (`power_cut`, `cut_failed` or `by_hand`).
+        if let (Some(kind), Some(failure)) = (s.not_answering, state["failure"].as_object_mut()) {
+            failure.insert("not_answering".into(), json!(kind));
+        }
         state["schedule"] = json!(schedule);
         // C6: what one RAW of the plan is counted at, and from what
         // (`iso_history`, `any_iso` or `limit`; see `capacity::FrameBound`).
@@ -331,6 +342,9 @@ impl Session {
             // review, and "Measure this hold").
             "hold_define": holds.is_some(),
             "hold_stand": holds.is_some(),
+            // Lane hold-state: `hold_release_lost`, and `hold_dismiss` for a
+            // hold whose desktop was lost.
+            "hold_release_lost": holds.is_some(),
             // Lane g1: `capture_requests` names the run each `start` or
             // `capture_positions` started, by the request's `id`, or why it
             // started none.
@@ -359,6 +373,9 @@ impl Session {
             "queued": s.retake_queue,
             "run": s.journal.as_ref().and_then(|d| d.file_name()).and_then(|n| n.to_str()),
             "followup": s.followup.as_ref().map(|f| json!({"planes":f.planes,"taken":f.taken,"skipped":f.skipped})),
+            // Lane capture-fixes: error correction went off during the
+            // current (or last) capture: `{"plane", "reason"}`, else null.
+            "off": s.error_correction_off,
         });
         state
     }
@@ -367,6 +384,20 @@ impl Session {
     fn keep_program(&self, program: &crate::program::ProgramSettings) -> Result<()> {
         if let Some(store) = &self.schedule {
             store.lock().unwrap().set_program(program.clone())?;
+        }
+        Ok(())
+    }
+    /// Lane capture-fixes: a stack its holds would refuse after its
+    /// warm-ups ([`crate::hold::Holds::admit_start`]) is refused when it is
+    /// asked for (the command answers HTTP 409 with the reason): no run
+    /// folder, no warm-up, no light. `shutters`: every shutter the stack
+    /// uses (its own, a positions run's, its highlight groups'), as the
+    /// capture judges `when`.
+    fn holds_admit(&self, shutters: impl IntoIterator<Item = Option<u64>>) -> Result<()> {
+        if let Some(holds) = self.worker.holds()
+            && let Some(why) = holds.admit_start(crate::hold::longest_shutter(shutters), false)
+        {
+            anyhow::bail!(why);
         }
         Ok(())
     }
@@ -446,6 +477,7 @@ impl Session {
                 holds()?.stand(names)?
             }
             Command::HoldReleaseStanding {} => holds()?.release_standing()?,
+            Command::HoldReleaseLost { name } => holds()?.release_lost(name)?,
             Command::HoldResult {
                 request,
                 outcome,
@@ -478,6 +510,7 @@ impl Session {
                 | Command::HoldRemove { .. }
                 | Command::HoldStand { .. }
                 | Command::HoldReleaseStanding {}
+                | Command::HoldReleaseLost { .. }
         )
     }
     /// Refuses a request id seen recently (a replayed request repeats no
@@ -605,6 +638,9 @@ impl Session {
                 "The camera does not offer that shutter"
             );
             let tier = crate::worker::Tier::named(tier, *shutter)?;
+            // Lane capture-fixes: refused now rather than after waking the
+            // camera and warming the light.
+            self.holds_admit([Some(*shutter)])?;
             self.worker.request_resume();
             self.worker.send(
                 s.revision,
@@ -647,6 +683,9 @@ impl Session {
                 planes.iter().all(|p| (1..=total).contains(p)),
                 "Choose planes 1-{total}"
             );
+            // Lane capture-fixes: refused now rather than after waking the
+            // camera and warming the light.
+            self.holds_admit([property(&s.status, "ShutterSpeed")])?;
             self.worker.request_resume();
             self.worker.send(
                 s.revision,
@@ -775,11 +814,15 @@ impl Session {
                 if device == Outlet::Camera && on {
                     ensure!(!s.connected, "Camera is already connected");
                 }
+                // Camera-safe (the root's ruling): a camera that does not
+                // answer is shut down by cutting its plug, uncertain
+                // exposure or not.
+                let silent = device == Outlet::Camera && !on && crate::worker::silent_state(&s);
                 ensure!(
-                    !s.exposure_uncertain,
+                    !s.exposure_uncertain || silent,
                     "Recover the uncertain exposure first"
                 );
-                if device == Outlet::Camera && !on && s.connected {
+                if device == Outlet::Camera && !on && s.connected && !silent {
                     ensure!(
                         s.phase.can_edit() && s.identity["hello"]["power_off_protocol"] == 1,
                         "Reconnect a ready A7CR before shutting it down"
@@ -988,6 +1031,10 @@ impl Session {
                             ) + sentinels * shots as usize,
                             shots as usize,
                         )?;
+                        self.holds_admit(
+                            std::iter::once(property(&s.status, "ShutterSpeed"))
+                                .chain(plan.highlight.iter().flat_map(|h| h.shutters()).map(Some)),
+                        )?;
                         // Fix round 2 of 2026-12-09: an outline drawn for
                         // another framing (the marks moved far from where it
                         // was drawn, no new plan between) leaves the plan;
@@ -1048,6 +1095,13 @@ impl Session {
                             positions.len() * shots as usize,
                             shots as usize,
                         )?;
+                        // A test shot or a survey takes no holds.
+                        if !kind.not_a_stack() {
+                            self.holds_admit(
+                                std::iter::once(property(&s.status, "ShutterSpeed"))
+                                    .chain(shutters.iter().flatten().map(|&v| Some(v))),
+                            )?;
+                        }
                         self.worker.request_resume();
                         action = Some(Action::Capture {
                             plan,
@@ -1394,6 +1448,12 @@ pub enum Command {
     /// C8 steps 6 and 8, lane c8b: release every standing hold (leaving the
     /// Capture step, the end of a measure).
     HoldReleaseStanding {},
+    /// Lane hold-state (rig re-test): a desktop hold whose desktop was lost
+    /// (its state unknown): a connected desktop that runs it runs its
+    /// release program itself.
+    HoldReleaseLost {
+        name: String,
+    },
     /// Capture the listed focus positions (repeat one for a burst).
     CapturePositions {
         positions: Vec<u16>,
@@ -3208,5 +3268,112 @@ mod tests {
                 .is_err()
         );
         assert_eq!(session.state()["holds"]["entries"][0]["enabled"], true);
+    }
+    /// Lane capture-fixes, defect 2 (rig, 2026-12-11): the owner's standing
+    /// hold is run by the desktop, `stop` if it fails. With no desktop that
+    /// runs it connected, Start is refused at once with the reason, on the
+    /// demo host, with the camera's warm-up to wait: no run folder, no
+    /// warm-up, no light. With the desktop connected the same Start is
+    /// taken and the warm-up begins (the control).
+    #[test]
+    fn a_start_its_desktop_hold_cannot_take_is_refused_before_the_warm_up() {
+        let temp = tempfile::tempdir().unwrap();
+        let settings = temp.path().join("holds.json");
+        std::fs::write(
+            &settings,
+            r#"{"watchdog":"timer","holds":[{"name":"Heating","route":"command","on":"desktop"}]}"#,
+        )
+        .unwrap();
+        let worker = Arc::new(Worker::new(PathBuf::new(), true));
+        let holds =
+            crate::hold::Holds::start(crate::hold::HoldsConfig::host(settings, temp.path(), None));
+        worker.attach_holds(holds.clone());
+        let root = temp.path().join("runs");
+        let session = Session::new(
+            worker,
+            Arc::new(Mutex::new(Controls::new(root.clone()))),
+            true,
+        );
+        session
+            .dispatch(request(&session, "connect-cf", Command::Connect {}))
+            .unwrap();
+        until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        for (id, command) in [
+            ("mark-start-cf", Command::Mark { start: true }),
+            ("jog-16-cf", Command::Jog { delta: 16 }),
+        ] {
+            session
+                .dispatch(request(&session, id, command))
+                .unwrap_or_else(|e| panic!("{id}: {e:#}"));
+            until(&session, |s| s.phase == Phase::Ready && !s.command_pending);
+        }
+        session
+            .dispatch(request(
+                &session,
+                "mark-end-cf",
+                Command::Mark { start: false },
+            ))
+            .unwrap();
+        // The camera's warm-up, waited out although its age is a lower bound.
+        session
+            .dispatch(request(
+                &session,
+                "warm-up-cf",
+                Command::CameraWarmUp {
+                    rule: crate::program::WarmUpRule::default(),
+                },
+            ))
+            .unwrap();
+        session
+            .dispatch(request(
+                &session,
+                "warm-wait-cf",
+                Command::WarmUpWait { wait: true },
+            ))
+            .unwrap();
+        let start = |id: &str| {
+            session.dispatch(request(
+                &session,
+                id,
+                Command::Start {
+                    keep_power_on: false,
+                },
+            ))
+        };
+        let refused = start("start-cf-1").unwrap_err();
+        assert_eq!(
+            format!("{refused:#}"),
+            "Heating: no desktop that runs this hold is connected; the capture did not start"
+        );
+        let s = session.worker.snapshot();
+        assert_eq!(s.phase, Phase::Ready);
+        assert!(!s.command_pending && s.starting.is_none());
+        assert!(!root.exists(), "no run folder");
+        // The control: its desktop connected, the same Start is taken and
+        // waits out the warm-up first.
+        holds
+            .desktop_seen("desktop-cf", vec!["Heating".into()])
+            .unwrap();
+        start("start-cf-2").unwrap();
+        let warming = until(&session, |s| {
+            s.starting.as_ref().is_some_and(|st| st.stage == "camera")
+        });
+        assert_eq!(warming.phase, Phase::Capturing);
+        session
+            .dispatch(request(&session, "stop-run-cf", Command::Stop {}))
+            .unwrap();
+        until(&session, |s| {
+            s.phase == Phase::Stopped && !s.command_pending
+        });
+        let events = std::fs::read_dir(&root)
+            .unwrap()
+            .map(|d| d.unwrap().path().join("events.jsonl"))
+            .map(|p| std::fs::read_to_string(p).unwrap())
+            .collect::<Vec<_>>()
+            .join("");
+        assert!(
+            !events.contains("\"hold_applied\""),
+            "stopped in the warm-up, before the holds"
+        );
     }
 }

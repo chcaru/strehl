@@ -131,6 +131,7 @@ fn check_plane(
     ladder: Option<&mut crate::align_cmd::LiveLadder>,
     surveys: Option<&mut crate::align_cmd::infocus::journal::LiveSurveys>,
     subject: Option<&mut SubjectState>,
+    smear: bool,
 ) -> Value {
     let started = Instant::now();
     // Plan X5: the subject's rings for the pinned count.
@@ -212,6 +213,16 @@ fn check_plane(
         // Only a fault of the exposures is worth a retake; a plane with too
         // little structure would be demoted again.
         out["retake"] = json!(crate::pixel_shift_cmd::retake_helps(&m, residual));
+        // Lane frame-blur (`STREHL_FOLLOW_SMEAR`, default off): each member's
+        // detail by direction against the group's sharpest, on the frames
+        // decoded above; report only (the stack's line at the end).
+        if smear && g.tier == Tier::Base {
+            let t = Instant::now();
+            let found =
+                crate::follow_smear::measure(&[&frames[0], &frames[1], &frames[2], &frames[3]]);
+            out["smear"] = found.map_or_else(|| json!({"verdict": "no witness"}), |s| s.to_json());
+            out["smear_seconds"] = json!(t.elapsed().as_secs_f64());
+        }
         // With a subject, a demoted group is retaken only when the
         // subject's own check fails (plan S4); the verdict stays the
         // stack's, which decides what the render assembles.
@@ -374,6 +385,16 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         Ok(())
     };
     let forced = forced_retakes()?;
+    let (smear, smear_warning) = crate::follow_smear::enabled_or_warn();
+    if let Some(words) = smear_warning {
+        println!("moved           : {words}");
+    }
+    if smear {
+        println!(
+            "moved           : each four-shot group measured for a smear in one direction ({})",
+            crate::follow_smear::ENV
+        );
+    }
     // A forced plane's first group only, also across a resumed session.
     let mut forced_done: std::collections::HashSet<u64> = done
         .values()
@@ -401,7 +422,15 @@ pub fn run(args: &FollowArgs) -> Result<()> {
             .iter()
             .filter(|g| g.complete && !done.contains_key(&g.key()))
             .collect();
-        for g in fresh {
+        let pass = this_pass(
+            &fresh
+                .iter()
+                .map(|g| g.tier == Tier::Base)
+                .collect::<Vec<_>>(),
+        );
+        // Groups left for a later pass: read the run again at once.
+        let more = pass.len() < fresh.len();
+        for g in pass.into_iter().map(|i| fresh[i]) {
             if g.tier != Tier::Base {
                 // Measured for the render's group journal (the fusion reads
                 // it), never judged for a retake, never an alignment plane.
@@ -412,6 +441,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                     None,
                     None,
                     subject.as_mut(),
+                    smear,
                 );
                 v["group_verdict"] = v["verdict"].clone();
                 v["verdict"] = json!(g.tier.name());
@@ -441,6 +471,7 @@ pub fn run(args: &FollowArgs) -> Result<()> {
                 ladder.as_mut(),
                 surveys.as_mut(),
                 subject.as_mut(),
+                smear,
             );
             if forced.contains(&g.plane) && forced_done.insert(g.plane) {
                 v["verdict"] = json!("demote");
@@ -467,6 +498,11 @@ pub fn run(args: &FollowArgs) -> Result<()> {
             done.insert(g.key(), v);
             admitted += 1;
             last_progress = Instant::now();
+        }
+        // Lane capture-fixes: groups this pass left (highlight groups behind
+        // a base group) are checked before the run can finish, every one.
+        if more {
+            continue;
         }
         // Retakes the user asked for after the capture ended go into the
         // same run (h-retake): until they end, it is not finished.
@@ -516,6 +552,23 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         "checked         : {} planes, {passed} four-shot groups pass, {demoted} need attention",
         used.len()
     );
+    if smear {
+        // Kept with the capture's checks (this journal), so the desktop and a
+        // later render read the verdict instead of computing it again.
+        writeln!(
+            sink,
+            "{}",
+            crate::follow_smear::stack_record(used.iter().copied())
+        )?;
+        sink.flush()?;
+        match crate::follow_smear::stack_line(used.iter().copied()) {
+            Some(line) => println!("moved           : {line}"),
+            None => println!(
+                "moved           : nothing to report (fewer than {} judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)",
+                crate::follow_smear::MIN_PLANES
+            ),
+        }
+    }
     if recorded > planes.len() {
         println!(
             "retaken         : {} groups superseded by a retake during the capture",
@@ -563,3 +616,29 @@ pub fn run(args: &FollowArgs) -> Result<()> {
     }
     Ok(())
 }
+
+/// The groups to check in this pass, by their place in `fresh` (the order
+/// they were taken); `base[i]`: group `i` is a base group.
+///
+/// Lane capture-fixes (the root's ruling, 2026-12-11): every base group
+/// waiting, in the order taken; with none, only the oldest other group
+/// (highlight, sentinel), after which the run is read again, so a base group
+/// that arrived meanwhile is checked next. Error correction waits on a base
+/// group's check to retake it while the lens is still near; nothing waits on
+/// the others' as a retake (a highlight reaction gives up on its own). On
+/// the rig's load of 2026-12-11 sustained over 100 planes (DERIVED, the
+/// test), in the order taken base checks fell 60 s behind at plane 14;
+/// base first they stay within 22 s. Every group is still checked before
+/// the run finishes.
+fn this_pass(base: &[bool]) -> Vec<usize> {
+    let bases: Vec<usize> = (0..base.len()).filter(|&i| base[i]).collect();
+    if bases.is_empty() {
+        (0..base.len().min(1)).collect()
+    } else {
+        bases
+    }
+}
+
+#[cfg(test)]
+#[path = "follow-order-tests.rs"]
+mod order_tests;

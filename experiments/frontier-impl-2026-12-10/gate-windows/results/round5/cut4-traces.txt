@@ -1,0 +1,163 @@
+######## timing
+product gpu wall A [19.47, 19.33, 19.27, 19.52, 19.32, 19.46, 19.45, 21.02, 19.33] B [25.79, 25.27, 25.44, 21.78, 21.77, 23.25, 16.33, 16.65, 16.46]
+pass 0
+  fold (s)                                        2.01   10.45   +8.44
+  fold thread waiting for decodes                 0.90    6.55   +5.65
+  upload (stage)                                  0.76    2.27   +1.51
+  probe collect                                   0.04    0.55   +0.51
+  fold submit                                     0.00    0.14   +0.14
+  decoder threads decoding                        5.38  101.99  +96.61
+  decoder threads idle                            0.00   33.99  +33.99
+  of which member 1's decode                      1.22   12.13  +10.91
+  of which members 2-4                            3.94   73.92  +69.98
+  of which highlight planning                     0.22   15.92  +15.71
+  highlight planning (fold thread)                0.05    0.40   +0.35
+product cpu wall A [66.95, 65.68, 67.59, 66.71, 66.15, 67.54, 67.61, 68.44, 68.0] B [87.32, 86.22, 86.41, 73.86, 74.17, 73.57, 64.75, 64.56, 64.63]
+pass 0
+  fold (s)                                        4.51   53.98  +49.46
+  decoder threads decoding                        4.03   42.90  +38.87
+  decoder threads idle                            0.00  140.00 +140.00
+  of which member 1's decode                      0.69    7.41   +6.72
+  of which members 2-4                            2.98   33.25  +30.27
+  of which highlight planning                     0.36    2.22   +1.86
+  glint layer: frame weights (prep)               0.00    1.25   +1.25
+  glint layer: add (fold thread)                  0.00    0.82   +0.82
+g gpu wall A [14.48, 14.37, 14.52, 14.26, 14.47, 14.54, 14.38, 14.41, 14.63] B [16.31, 16.18, 16.32, 13.72, 13.92, 14.01, 10.33, 10.65, 10.37]
+pass 0
+  fold (s)                                        1.67    3.23   +1.56
+  fold thread waiting for decodes                 0.73    1.06   +0.33
+  upload (stage)                                  0.59    1.08   +0.49
+  probe collect                                   0.04    0.42   +0.38
+  fold submit                                     0.00    0.09   +0.09
+  decoder threads decoding                        2.60   21.16  +18.56
+  decoder threads idle                            0.00    8.03   +8.03
+  of which member 1's decode                      0.64    4.95   +4.31
+  of which members 2-4                            1.81   11.50   +9.69
+  of which highlight planning                     0.15    4.70   +4.56
+  highlight planning (fold thread)                0.01    0.05   +0.04
+g cpu wall A [32.25, 32.73, 32.25, 32.86, 32.8, 32.34, 33.52, 33.46, 33.32] B [40.77, 40.64, 40.92, 36.43, 36.31, 36.15, 29.28, 29.44, 28.97]
+pass 0
+  fold (s)                                        2.53   20.48  +17.95
+  decoder threads decoding                        2.34    9.16   +6.82
+  decoder threads idle                            0.00   36.49  +36.49
+  of which member 1's decode                      0.30    2.04   +1.74
+  of which members 2-4                            1.19    5.03   +3.85
+  of which highlight planning                     0.86    2.09   +1.24
+  glint layer: frame weights (prep)               0.00    0.41   +0.41
+  glint layer: add (fold thread)                  0.00    0.29   +0.29
+######## timing-cold
+product gpu wall A [39.0, 39.99, 40.27] B [41.24, 41.86, 41.35]
+pass 0
+  fold (s)                                        4.34    4.13   -0.22
+  fold thread waiting for decodes                 3.24    2.43   -0.81
+  upload (stage)                                  0.72    0.95   +0.23
+  probe collect                                   0.04    0.14   +0.10
+  fold submit                                     0.01    0.07   +0.06
+  decoder threads decoding                       18.83   18.47   -0.36
+  of which member 1's decode                      1.36    1.45   +0.10
+  of which members 2-4                            9.31   11.69   +2.38
+  of which highlight planning                     8.15    5.33   -2.82
+  highlight planning (fold thread)                0.06    0.03   -0.02
+  of which group checks                           4.66    9.91   +5.26
+  member-1 plan: member 1 kept (decoder)          0.00    0.02   +0.02
+  of which windows estimator                      0.00    4.96   +4.96
+  of which witness at windows' offsets            0.00    0.63   +0.63
+pass 1
+  fold (s)                                       19.39   20.87   +1.47
+  fold thread waiting for decodes                12.98   15.83   +2.84
+  upload (stage)                                  3.15    2.17   -0.97
+  probe collect                                   0.50    1.04   +0.55
+  fold submit                                     1.88    0.68   -1.20
+  decoder threads decoding                      208.43  229.27  +20.84
+  decoder threads idle                           62.06   53.87   -8.18
+  of which member 1's decode                     13.19   10.39   -2.80
+  of which members 2-4                          125.12  148.35  +23.23
+  of which highlight planning                    70.11   70.51   +0.40
+  admission maps (collect, write)                 0.01    0.00   -0.01
+  highlight planning (fold thread)                0.38    0.32   -0.06
+  of which group checks                          18.82   91.63  +72.82
+  member-1 plan: member 1 kept (decoder)          0.00    0.78   +0.78
+  member-1 plan: submit (fold thread)             0.00    0.20   +0.20
+  member-1 plan: read + record (pool)             0.00    0.29   +0.29
+  of which windows estimator                      0.00   50.73  +50.73
+  of which witness at windows' offsets            0.00    7.14   +7.14
+product cpu wall A [89.64, 89.49, 89.76] B [107.92, 105.62, 104.49]
+pass 0
+  fold (s)                                        7.44   10.20   +2.75
+  decoder threads decoding                       16.37   17.00   +0.63
+  of which member 1's decode                      1.19    1.01   -0.19
+  of which members 2-4                            8.66    9.94   +1.28
+  of which highlight planning                     6.51    6.05   -0.46
+  of which group checks                           7.43    9.69   +2.26
+  member-1 plan: member 1 kept (decoder)          0.00    0.04   +0.04
+  of which windows estimator                      0.00    2.37   +2.37
+  of which witness at windows' offsets            0.00    0.48   +0.48
+pass 1
+  fold (s)                                       65.20   76.81  +11.61
+  decoder threads decoding                      100.47  115.93  +15.46
+  decoder threads idle                          127.84  152.68  +24.84
+  of which member 1's decode                      8.10    8.73   +0.63
+  of which members 2-4                           59.94   74.34  +14.40
+  of which highlight planning                    32.40   32.84   +0.43
+  of which group checks                          25.77   42.02  +16.25
+  glint layer: frame weights (prep)               1.48    1.46   -0.02
+  glint layer: add (fold thread)                  0.97    1.08   +0.11
+  member-1 plan: member 1 kept (decoder)          0.00    0.53   +0.53
+  member-1 plan: CPU gather + energies (prep)     0.00   22.59  +22.59
+  of which windows estimator                      0.00   14.33  +14.33
+  of which witness at windows' offsets            0.00    2.54   +2.54
+g gpu wall A [26.65, 26.02, 26.0] B [23.02, 21.64, 22.13]
+pass 0
+  fold (s)                                        3.93    3.24   -0.69
+  fold thread waiting for decodes                 2.97    2.01   -0.96
+  upload (stage)                                  0.65    0.74   +0.09
+  probe collect                                   0.04    0.06   +0.02
+  fold submit                                     0.00    0.02   +0.02
+  decoder threads decoding                       11.08    8.52   -2.56
+  of which member 1's decode                      0.70    0.70   +0.00
+  of which members 2-4                            6.76    5.78   -0.98
+  of which highlight planning                     3.62    2.04   -1.58
+  highlight planning (fold thread)                0.01    0.01   +0.00
+  of which group checks                           3.04    6.16   +3.11
+  of which windows estimator                      0.00    3.06   +3.06
+  of which witness at windows' offsets            0.00    0.28   +0.28
+pass 1
+  fold (s)                                       10.03    6.64   -3.38
+  fold thread waiting for decodes                 7.55    4.40   -3.15
+  upload (stage)                                  1.59    1.44   -0.15
+  probe collect                                   0.32    0.23   -0.09
+  fold submit                                     0.04    0.04   +0.00
+  decoder threads decoding                      107.95   71.82  -36.13
+  decoder threads idle                           22.57    1.12  -21.45
+  of which member 1's decode                      5.38    5.21   -0.17
+  of which members 2-4                           70.43   42.23  -28.20
+  of which highlight planning                    32.13   24.38   -7.75
+  highlight planning (fold thread)                0.09    0.10   +0.01
+  of which group checks                           7.14   36.35  +29.21
+  member-1 plan: submit (fold thread)             0.00    0.01   +0.01
+  member-1 plan: read + record (pool)             0.00    0.02   +0.02
+  of which windows estimator                      0.00   14.46  +14.46
+  of which witness at windows' offsets            0.00    2.76   +2.76
+g cpu wall A [45.27, 45.06, 45.39] B [49.91, 49.82, 51.19]
+pass 0
+  fold (s)                                        5.20    6.80   +1.60
+  decoder threads decoding                       12.91   10.86   -2.05
+  of which member 1's decode                      0.31    0.30   -0.02
+  of which members 2-4                            6.80    4.91   -1.89
+  of which highlight planning                     5.80    5.65   -0.16
+  of which group checks                           8.24    7.76   -0.48
+  of which windows estimator                      0.00    1.13   +1.13
+  of which witness at windows' offsets            0.00    0.40   +0.40
+pass 1
+  fold (s)                                       27.02   29.33   +2.30
+  decoder threads decoding                       46.34   33.34  -13.00
+  decoder threads idle                           29.08   41.38  +12.30
+  of which member 1's decode                      4.05    3.21   -0.85
+  of which members 2-4                           26.29   17.22   -9.07
+  of which highlight planning                    15.98   12.91   -3.07
+  of which group checks                          16.89   16.79   -0.11
+  glint layer: frame weights (prep)               0.62    0.46   -0.16
+  glint layer: add (fold thread)                  0.53    0.67   +0.14
+  member-1 plan: CPU gather + energies (prep)     0.00    8.27   +8.27
+  of which windows estimator                      0.00    3.64   +3.64
+  of which witness at windows' offsets            0.00    0.94   +0.94

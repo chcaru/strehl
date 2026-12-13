@@ -3,6 +3,19 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's sections 14.4 and 14.5; records in
+[experiments/frontier-impl-2026-12-10/](../../../experiments/frontier-impl-2026-12-10/README.md)):
+- C6: built, on (a bug fix; `c6.md`).
+- C8: built. A hold runs only where a rig defines one; the owner's heating hold runs on every capture,
+  settles 120 s, and is put on again when the desktop that held it is lost (`c8a.md`, `c8b.md`,
+  `hold-state.md`, `rig-night4.md`). On the beetle the running furnace smeared every frame and frames
+  read still 10 to 12 minutes after it stopped; the mechanism is still not known (plan 14.4, row 33).
+- C1, C2, C3: built behind the desktop's `capture-plan.json` (`plan.exposure`, `plan.step`,
+  `plan.stillness_probe`), all off (`c1.md`, `c3c2.md`, `step-gap.md`). C1 as built never lengthens the
+  shutter at base ISO (plan 14.1).
+- C5: built, off (`capture-lamp.json`; `c5.md`).
+- C4, C7: not started.
+
 ## 2. Capture
 
 Evidence for this section: [exposure.md](../../../experiments/frontier-2026-12-10/exposure.md) (sensor,

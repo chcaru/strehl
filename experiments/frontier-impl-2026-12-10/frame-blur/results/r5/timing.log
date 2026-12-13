@@ -1,0 +1,26 @@
+11:42:44 load [5.2, 4.5, 2.8] wow False quiet.flag False
+{
+ "load_before": [
+  5.2,
+  4.5,
+  2.8
+ ],
+ "load_after": [
+  2.6,
+  2.6,
+  5.6
+ ],
+ "heavy_processes_at_start": [
+  "Strehl.exe",
+  "Strehl.exe",
+  "Strehl.exe"
+ ],
+ "replay": "n3         exit 0 capture-unchanged True planes 33 smear-timed 33 median smear 1.707 s | moved           : Moved while shooting: 32 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.",
+ "median_ms": 1706.6883000000003,
+ "p90_ms": 2175.1166,
+ "min_ms": 1292.638,
+ "max_ms": 2949.9489,
+ "check_seconds_median": 4.9436865,
+ "share_of_check": 0.34522583501198956
+}
+timing exit 0

@@ -1,0 +1,25 @@
+timing: COLD caches -- every render with a fresh cache, no warm-up (a capture's first render)
+product gpu A 0 (cold): 39.0 s exit 0
+product gpu B 0 (cold): 41.2 s exit 0
+product gpu B 1 (cold): 41.9 s exit 0
+product gpu A 1 (cold): 40.0 s exit 0
+product gpu A 2 (cold): 40.3 s exit 0
+product gpu B 2 (cold): 41.4 s exit 0
+product cpu A 0 (cold): 89.6 s exit 0
+product cpu B 0 (cold): 107.9 s exit 0
+product cpu B 1 (cold): 105.6 s exit 0
+product cpu A 1 (cold): 89.5 s exit 0
+product cpu A 2 (cold): 89.8 s exit 0
+product cpu B 2 (cold): 104.5 s exit 0
+g gpu A 0 (cold): 26.6 s exit 0
+g gpu B 0 (cold): 23.0 s exit 0
+g gpu B 1 (cold): 21.6 s exit 0
+g gpu A 1 (cold): 26.0 s exit 0
+g gpu A 2 (cold): 26.0 s exit 0
+g gpu B 2 (cold): 22.1 s exit 0
+g cpu A 0 (cold): 45.3 s exit 0
+g cpu B 0 (cold): 49.9 s exit 0
+g cpu B 1 (cold): 49.8 s exit 0
+g cpu A 1 (cold): 45.1 s exit 0
+g cpu A 2 (cold): 45.4 s exit 0
+g cpu B 2 (cold): 51.2 s exit 0

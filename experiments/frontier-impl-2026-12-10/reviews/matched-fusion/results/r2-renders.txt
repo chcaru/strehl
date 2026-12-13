@@ -1,0 +1,30 @@
+p1-off-cpu exit 0 wall 134.2 master 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 capture unchanged True
+done p1-off-cpu 0
+p1-wander-cpu exit 0 wall 136.6 master db3c3ba1f9f787bab591dbca8d10432849b2aff3f851ef73c142711b01526c10 capture unchanged True
+done p1-wander-cpu 0
+p1-wander-gpu exit 0 wall 44.7 master db3c3ba1f9f787bab591dbca8d10432849b2aff3f851ef73c142711b01526c10 capture unchanged True
+done p1-wander-gpu 0
+eu-bfly-0-3 exit 0 wall 48.4 master f36e3cdff2122b8049975a2aee9be9ef87c2c59e1995076515ae45e79acd7f00 capture unchanged True
+done eu-bfly-0-3 0
+eu-bfly-48-51 exit 0 wall 70.9 master 5c4604726199e8a6d06c926577435e9a6b869930788d82c3a627bf344f89f578 capture unchanged True
+done eu-bfly-48-51 0
+eu-bfly-95-98 exit 0 wall 73.3 master 4b4a02469ab54fb12393336e078101c0aab3112eb509b51d037549c26295e512 capture unchanged True
+done eu-bfly-95-98 0
+eu-bfly-40-43-refused exit 0 wall 42.0 master 6c5a1195567965491eb7be901a4e1238cea63a1fa867748c329be1f5799af4db capture unchanged True
+done eu-bfly-40-43-refused 0
+eu-bfly-40-43-exact exit 0 wall 39.1 master 6c5a1195567965491eb7be901a4e1238cea63a1fa867748c329be1f5799af4db capture unchanged True
+done eu-bfly-40-43-exact 0
+eu-bfly-44-47-refused exit 0 wall 41.0 master 40fd2f130469181645f0475a93f314cd934a31031b8658e91a7ad9f3b3166370 capture unchanged True
+done eu-bfly-44-47-refused 0
+eu-bfly-44-47-exact exit 0 wall 29.5 master 6c73cb1fca0845e2e415638a791756b80d6cee22e5e8be5676f43854d147e108 capture unchanged True
+done eu-bfly-44-47-exact 0
+eu-bfly-48-51-exact exit 0 wall 34.5 master 401f96ec6741edafab3e3ac6a05cf917383d53f72f7fbcafe84210fdf93682ab capture unchanged True
+done eu-bfly-48-51-exact 0
+eu-bfly-52-55-refused exit 0 wall 31.4 master 2d17f05035527d183e25cc644e1c87744c896564f2d3b08ae1dbbacf01429181 capture unchanged True
+done eu-bfly-52-55-refused 0
+eu-bfly-52-55-exact exit 0 wall 61.6 master 7d7606383160db556aa279a0c4fd603f3e96f1473764d19451a331f19b371572 capture unchanged True
+done eu-bfly-52-55-exact 0
+eu-bfly-56-59-refused exit 0 wall 47.9 master fcaae7949fac570c835179f8fc437322b478f133a17c7c391f06a56e965197c2 capture unchanged True
+done eu-bfly-56-59-refused 0
+eu-bfly-56-59-exact exit 0 wall 41.4 master fcaae7949fac570c835179f8fc437322b478f133a17c7c391f06a56e965197c2 capture unchanged True
+done eu-bfly-56-59-exact 0

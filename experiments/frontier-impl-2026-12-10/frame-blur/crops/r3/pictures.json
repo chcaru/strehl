@@ -1,0 +1,50 @@
+[
+ {
+  "picture": "raw-frames.png",
+  "A": {
+   "frame": "stack-1797077710177-12054/frame-000065.ARW.straw",
+   "origin_yx": [
+    4160,
+    7744
+   ]
+  },
+  "B": {
+   "frame": "stack-1797078967033-12054/frame-000069.ARW.straw",
+   "origin_yx": [
+    4164,
+    7742
+   ],
+   "shift_yx": [
+    -4,
+    2
+   ]
+  },
+  "size": 384,
+  "scale_dn": 1042.5,
+  "transform": "full-resolution green (red, blue sites filled), linear / A p99.5, clipped, sRGB curve"
+ },
+ {
+  "picture": "finished.png",
+  "C": {
+   "master": "n1 f1d03264...",
+   "origin_yx": [
+    4160,
+    7232
+   ]
+  },
+  "D": {
+   "master": "n3 3160f0d9...",
+   "origin_yx": [
+    4164,
+    7230
+   ],
+   "shift_yx": [
+    -4,
+    2
+   ]
+  },
+  "size": 384,
+  "scale": 0.074602410197258,
+  "transform": "linear RGB / C p99.9 luma, clipped, sRGB curve"
+ }
+]

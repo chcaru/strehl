@@ -1,0 +1,11 @@
+{
+ "phase": "fault",
+ "connected": true,
+ "failure": {
+  "can_reconnect": true,
+  "exposure_uncertain": true,
+  "message": "The camera is not answering. Switch it off and on by hand, then reconnect. USB write failed: -7, 0 bytes (simulated: the camera stopped answering)",
+  "not_answering": "by_hand"
+ },
+ "message": "The camera is not answering. Switch it off and on by hand, then reconnect. USB write failed: -7, 0 bytes (simulated: the camera stopped answering)"
+}

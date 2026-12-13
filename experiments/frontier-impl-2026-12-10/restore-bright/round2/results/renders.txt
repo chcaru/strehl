@@ -1,0 +1,21 @@
+B7-rb 03505c09ab5710b7ee703e47e9ef11660ea110482779df131b0c803079b6954b exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B2-rb 112e03287fcd96d09ff6869d3d6e2ca7bc881e63044ee30a3d585b8de13cfb26 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B5-rb 9dac7caa82b3997d817b760d4d5da75db41502d8953e9b53bad1005a3573e861 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B6-rb e0ef35bac2217c2f17a2173e9a5ce6b9d86c713822a5738ef97f839f7a969da6 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B1-rb cf7a467e82b585de3cba27ac10b0e07ae770211490b4d4161f3864b2b0cd9fe4 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B5 5b975253aa482167033bdc9bfbb6b8a5156519e4a692870764047fd08e6871ce exit 0 capture-unchanged True arms=[] bin=bin/v5/
+B6 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 exit 0 capture-unchanged True arms=[] bin=bin/v5/
+B1 90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217 exit 0 capture-unchanged True arms=[] bin=bin/v5/
+B6-l14-rb 279a0c5a677910594cdff97add1e37c4c2dcd31a8cfbf31fb38f1a82969be414 exit 0 capture-unchanged True arms=[LIMIT=14 STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B6-l16-rb 83e76e912ea5d3e0bac464cd1ecaf03b9c22f5630712249f93632600256f5ca0 exit 0 capture-unchanged True arms=[LIMIT=16 STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+e1b-nofuse-rb 7bb33c62357063ec94e863a3d38097dc0105724616bf510c2cb7f666b68c5ad3 exit 0 capture-unchanged True arms=[STREHL_HIGHLIGHT_FUSION=off STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B6-thin 4fda70459dbcb63f3981756ac74a60a0f7e431702c0f049c45dfc52e82e35bd4 exit 0 capture-unchanged True arms=[STREHL_RESTORE_THIN=out/thin/B6.json] bin=C:/strehl-scratch/impl/restore-bright/bin/v5/
+B6-sp-thin e0ef35bac2217c2f17a2173e9a5ce6b9d86c713822a5738ef97f839f7a969da6 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=spares STREHL_RESTORE_THIN=out/thin/B6-sp.json] bin=C:/strehl-scratch/impl/restore-bright/bin/v5/
+prod-off-gpu 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[NOREPORT=1] bin=bin/v5/
+prod-off-cpu 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[NOREPORT=1 STREHL_GPU_FOLD=off] bin=bin/v5/
+prod-on 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+fly-on 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+scarab-on 7b7dcaf45b40036cd04bfdc6168e2be6f671a7f064c0e7df5f61a40c5eb57fe2 exit 0 capture-unchanged True arms=[STREHL_RESTORE_REPLAN=on] bin=bin/v5/
+B5-win-gw a6aac5187c6cb7e26d64a9e35540a96eb7f2201b36ead56c53d27a48122e451e exit 0 capture-unchanged True arms=[STREHL_PIXEL_SHIFT_OFFSETS=windows-first] bin=bin/gw/
+fly-thin 3b5c42fe67c6f4ebc31b934a03a8a98521c980244f0546aeba26968943e78a2b exit 0 capture-unchanged True arms=[STREHL_RESTORE_THIN=out/thin/fly.json] bin=C:/strehl-scratch/impl/restore-bright/bin/v4/
+prod-thin 8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78 exit 0 capture-unchanged True arms=[STREHL_RESTORE_THIN=out/thin/prod.json] bin=C:/strehl-scratch/impl/restore-bright/bin/v4/

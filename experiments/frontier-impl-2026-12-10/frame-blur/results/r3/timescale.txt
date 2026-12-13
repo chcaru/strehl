@@ -1,0 +1,6 @@
+Strength of the smear over time: A = a frame's y-over-x detail against n1's at the same plane (as fb_abs.py).
+Half the mean squared difference of A between frames a given lag apart (a structure function), against half A's variance in the stack.
+n1: half variance 0.00002 (A median 1.000); 1 member(s), 1.5 s: 0.00006; 2 member(s), 3.0 s: 0.00006; 3 member(s), 4.4 s: 0.00003; 1 group(s), 7 s: 0.00005; 2 group(s), 14 s: 0.00006; 4 group(s), 29 s: 0.00005; 8 group(s), 57 s: 0.00004
+n2: half variance 0.00181 (A median 0.953); 1 member(s), 3.7 s: 0.00122; 2 member(s), 7.3 s: 0.00120; 3 member(s), 11.0 s: 0.00176; 1 group(s), 16 s: 0.00195; 2 group(s), 32 s: 0.00223; 4 group(s), 63 s: 0.00329; 8 group(s), 127 s: 0.00517
+n3: half variance 0.00299 (A median 0.932); 1 member(s), 1.5 s: 0.00392; 2 member(s), 3.0 s: 0.00435; 3 member(s), 4.4 s: 0.00459; 1 group(s), 7 s: 0.00424; 2 group(s), 14 s: 0.00543; 4 group(s), 29 s: 0.00632; 8 group(s), 57 s: 0.00574
+n4: half variance 0.00224 (A median 0.966); 1 member(s), 3.7 s: 0.00222; 2 member(s), 7.3 s: 0.00154; 3 member(s), 11.0 s: 0.00339; 1 group(s), 16 s: 0.00256; 2 group(s), 32 s: 0.00318; 4 group(s), 63 s: 0.00421; 8 group(s), 127 s: 0.00399

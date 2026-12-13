@@ -1,0 +1,94 @@
+{
+ "captures": [
+  {
+   "tag": "D2-part1-frame",
+   "what": "part 1.4: one single RAW through the new host and receiver",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day2\\stack-1797013490566-1156",
+   "positions": [
+    56780
+   ],
+   "shutters_s": [
+    0.125
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1797013490.5906012,
+   "wall_seconds": 16.53,
+   "local": "2026-12-11 10:25:07",
+   "moved": true,
+   "id": "stack-1797013490566-1156",
+   "frames_on_disk": 1,
+   "stored_gb": 0.035,
+   "start_local": "2026-12-11 10:24:50",
+   "session": "rig-night 2026-12-10/11"
+  },
+  {
+   "tag": "D2-g-stack",
+   "what": "g: 20-plane stack at 1 s from the product, holds adopted from the calibration, error correction on (2 retakes); developed by the desktop",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day2\\stack-1797014497191-1156",
+   "positions": null,
+   "shutters_s": [],
+   "shots": 4,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1797014497.199,
+   "wall_seconds": null,
+   "local": "2026-12-11 11:08:47",
+   "capture_kind": "plan",
+   "adopted_local": "11:08:47",
+   "moved": true,
+   "id": "stack-1797014497191-1156",
+   "frames_on_disk": 168,
+   "stored_gb": 6.893,
+   "start_local": "2026-12-11 10:41:37",
+   "session": "rig-night 2026-12-10/11"
+  },
+  {
+   "tag": "D2-d2-after-recovery",
+   "what": "d2: one RAW after the plug cut and the host restart",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day2\\stack-1797016592800-2761",
+   "positions": [
+    59824
+   ],
+   "shutters_s": [
+    0.125
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1797016592.8174765,
+   "wall_seconds": 6.35,
+   "local": "2026-12-11 11:16:39",
+   "moved": true,
+   "id": "stack-1797016592800-2761",
+   "frames_on_disk": 1,
+   "stored_gb": 0.035,
+   "start_local": "2026-12-11 11:16:32",
+   "session": "rig-night 2026-12-10/11"
+  },
+  {
+   "tag": "D2-d4-after-reboot",
+   "what": "d4: one RAW after the Pi reboot",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day2\\stack-1797016674724-643",
+   "positions": [
+    59824
+   ],
+   "shutters_s": [
+    0.125
+   ],
+   "shots": 1,
+   "f_number": 800,
+   "iso": 100,
+   "began_unix": 1797016674.715302,
+   "wall_seconds": 6.33,
+   "local": "2026-12-11 11:18:01",
+   "moved": true,
+   "id": "stack-1797016674724-643",
+   "frames_on_disk": 1,
+   "stored_gb": 0.035,
+   "start_local": "2026-12-11 11:17:54",
+   "session": "rig-night 2026-12-10/11"
+  }
+ ]
+}

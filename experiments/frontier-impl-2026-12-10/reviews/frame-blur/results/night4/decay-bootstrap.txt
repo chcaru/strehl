@@ -1,0 +1,5 @@
+Foff1 median 0.970 group-bootstrap 90% interval [0.945 0.973]
+Foff2 median 0.940 group-bootstrap 90% interval [0.911 0.951]
+Foff3 median 0.938 group-bootstrap 90% interval [0.924 0.967]
+Foff4 median 1.019 group-bootstrap 90% interval [1.013 1.024]
+Foff2+3 minus Foff1 (medians): -0.031; group bootstrap 90% interval [-0.046 -0.002]; share of draws above 0: 0.04
