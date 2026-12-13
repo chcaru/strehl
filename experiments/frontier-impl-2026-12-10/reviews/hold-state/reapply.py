@@ -17,6 +17,8 @@ put on again. Cases:
   stand-stop      as stand-wait-25, with Stop 5 s after Start
   stand-fail      the stand's hold fails (after a 20 s pre-check); Start at once after the stand
   relnoop-once    silent once, and its release exits 0 without switching anything
+  relnoop-twice   silent once at the start, a release that does nothing, and silent once again at the end
+  relnoop-end     no silence at the start; a release that does nothing and a silent check at the end
   settle-adopt    settle 90 s; Start 5 s after the stand is held; Pause 20 s into the Start for 10 s
   settle-stop     settle 90 s; Start 5 s after the stand; Stop 20 s into the Start
   cap             max_minutes 1; Start 25 s after the stand; when the cap releases, against the stand
@@ -125,8 +127,10 @@ def case(name):
             open(st + '.check-once', 'w').write('1')
         if name == 'relfail-forever':
             open(st + '.release-fail', 'w').write('1')
-        if name == 'relnoop-once':
+        if name in ('relnoop-once', 'relnoop-twice', 'relnoop-end'):
             open(st + '.release-noop', 'w').write('1')
+        if name == 'relnoop-end' and os.path.exists(st + '.check-once'):
+            os.remove(st + '.check-once')
         if name == 'relfail':
             open(st + '.release-fail', 'w').write('1')
             threading.Timer(40, lambda: os.remove(st + '.release-fail')).start()
@@ -162,6 +166,14 @@ def case(name):
         time.sleep(2)
         r['after_start'] = snap(h, st)
         if name == 'relnoop-once':
+            os.remove(st + '.release-noop')
+        if name in ('relnoop-twice', 'relnoop-end'):
+            open(st + '.check-once', 'w').write('1')  # the end release's check is silent
+            M.stop(h)
+            time.sleep(15)
+            s2 = h.state()
+            r['after_end'] = dict(snap(h, st), active=[(a['name'], a['state']) for a in s2['holds']['active']],
+                                  alerts=[a['message'][:160] for a in s2['holds']['alerts']])
             os.remove(st + '.release-noop')
         if name == 'cap':
             t = time.time()
