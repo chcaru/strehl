@@ -171,7 +171,11 @@ Build identities (release, `cargo build --locked --release -p strehl-cli --bin s
 - base, the worktree at `e460c0ab6` before any edit: `strehl 0.1.0-alpha.6 (e460c0ab6cb7)`, SHA-256
   `62fa39b31abb2eeb...`.
 - F3, the code of commit `e3d01df8e` (before its `rustfmt`-only changes): SHA-256 `15432446a812ac17...`
-  (the version string reads `e460c0ab6cb7`: the build script did not refresh it).
+  (the version string reads `e460c0ab6cb7`: the build script did not refresh it). Every measurement
+  below used this build.
+- F3 at `4a7114c0a` (formatting, module order and the new test since): SHA-256 `6cb88734ac7a72ba...`.
+  It gives the same bytes, GPU fold (VERIFIED): B7 off `65991461...`, B7 red forced +3.4 planes
+  `34c7b14d...`, M1 even half `on` (camera RGB) `daf2277c...`, each equal to the first build's.
 
 Tests, each command run in the worktree, exit code captured before any filter:
 
@@ -182,6 +186,8 @@ Tests, each command run in the worktree, exit code captured before any filter:
 | `cargo test --locked -p strehl-gpu --test colour-focus --test fold -- --ignored --test-threads=1` (GPU lock held) | 1 + 5 passed, exit 0 |
 | `cargo clippy --locked -p strehl-gpu --all-targets --no-deps -- -D warnings` | clean |
 | `cargo clippy` on `strehl-core` and `strehl-cli` | fails on findings in files this lane did not touch (`align.rs`, `edgeaware.rs`, `merge.rs`, `image_out.rs`, `gatefloor.rs`, experiment sources and others); none in a line this lane wrote after its two fixes (VERIFIED by location) |
+| `cargo test --locked -p strehl-core --lib` (whole library) | 905 passed, 13 ignored, exit 0 |
+| `cargo test --locked -p strehl-cli --lib` (whole library) | 653 passed, 13 failed, exit 101. The 13 are research controls outside this lane's code that need inputs this run did not give (`native-green-probe/independent-tests.rs`: "root provides a fresh output directory" from `STREHL_GREEN_PROBE_OUTPUT`; the m194f and m194g bridge controls: "complete-genuine-load" failed on their private inputs). That they fail the same way on the base was NOT checked |
 | `rustfmt --edition 2024 --check` | the new files clean; `pyramid.rs` and `merge_cmd.rs` keep exactly the base's 10 and 9 findings, none in this lane's lines; `strehl-gpu/src/lib.rs` clean |
 
 What the tests establish (VERIFIED):
@@ -382,10 +388,21 @@ fold: the same ring on the host. Not measured: peak memory, the CPU fold's cost.
 
 ## 6. The CPU fold
 
-PENDING (filled below when run): B7 with the switch unset against the base build, and B7 with red forced
-to +3.4 and -3.4 planes against the GPU fold's bytes for the same arms (`b7-d3-gpu` `34c7b14d99283ee7...`,
-`b7-dm3-gpu` `1d9f7d59ac44e0a8...`). A CPU-fold render of a full-size stack holds about 40 GB and waits
-for 45 GB free.
+B7 (`impl\rig\caps\stack-1796952883206-8919`, 15 groups, default settings with the restoration on,
+`STREHL_GPU_FOLD=off`), one render at a time under the GPU lock, at least 30 GB available before each
+(the root's rule for B7, 2026-12-13 14:2x), peak memory read every 0.5 s with `psutil`; a render would
+have been stopped under 8 GB available. VERIFIED:
+
+| Render | Build, arm | Master SHA-256 | Equals | Peak working set / private | Least available |
+| --- | --- | --- | --- | --- | --- |
+| `b7-base-cpu` | base, default | `65991461e374a277...` | the GPU fold's | 26.83 / 28.36 GB | 13.4 GB |
+| `b7-off-cpu` | F3, switch unset | `65991461e374a277...` | the base build's, both folds | 25.61 / 26.92 GB | 11.8 GB |
+| `b7-d3-cpu` | F3, red forced +3.4 planes | `34c7b14d99283ee7...` | `b7-d3-gpu` | 27.54 / 28.48 GB | 12.8 GB |
+| `b7-dm3-cpu` | F3, red forced -3.4 planes (reverse fold) | `1d9f7d59ac44e0a8...` | `b7-dm3-gpu` | 26.39 / 27.79 GB | 11.3 GB |
+
+Off is byte-identical to the base build on the CPU fold too, and with a colour moved (either direction)
+the CPU fold gives the GPU fold's bytes on a real stack. Wall times 50 to 176 s (the first render read
+the capture cold), other lanes at work: not timings.
 
 ## 7. Crops for the owner
 
@@ -419,7 +436,7 @@ The differences are small at a glance; the red-only pairs show them best. The gr
 | 9 | Performance (rule 51) | NOT RUN (waits for the root's word); fold trace and rough wall times in section 5 |
 | 10 | The bounded ring | NOT RUN (not built) |
 | 11 | Capture extension | NOT RUN (capture side) |
-| Contract | Off byte-identical, GPU fold and CPU fold | GPU fold PASS (B7; butterfly and ladder through the self-disabled switch); CPU fold: section 6 |
+| Contract | Off byte-identical, GPU fold and CPU fold | PASS: B7 on both folds (section 6); the butterfly and the ladder scarab on the GPU fold through the self-disabled switch |
 
 ## 9. Not done, and why
 

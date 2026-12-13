@@ -34,3 +34,18 @@ dn-noend-even 982af47ef4610053db7a84db17a767fc37103743a7e52a5c226e896528532c10 e
 dn-noend-odd 90af6d8f35d81663f24e500644e3fe0318e51679ea7cd43034299153bc42d742 exit 0 wall 19.9 s
 dn-pl-even 982af47ef4610053db7a84db17a767fc37103743a7e52a5c226e896528532c10 exit 0 wall 18.9 s
 dn-pl-odd 90af6d8f35d81663f24e500644e3fe0318e51679ea7cd43034299153bc42d742 exit 0 wall 17.8 s
+b7-base-cpu 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 exit 0 wall 175.1 s exit 0 peak working set 26.83 GB peak private 28.36 GB least available 13.4 GB
+b7-off-cpu 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 exit 0 wall 49.7 s exit 0 peak working set 25.61 GB peak private 26.92 GB least available 11.8 GB
+b7-d3-cpu 34c7b14d99283ee75c4df783f88eecf9461338e14dc8d841092743611a241252 exit 0 wall 84.3 s exit 0 peak working set 27.54 GB peak private 28.48 GB least available 12.8 GB
+b7-dm3-cpu 1d9f7d59ac44e0a803aae88b7f5b4504906b8eb712ee71c78dd806d40f517ec6 exit 0 wall 49.6 s exit 0 peak working set 26.39 GB peak private 27.79 GB least available 11.3 GB
+b7-off-gpu-b 65991461e374a277976d6215696a64a274037cc9152e541d28bd1377f0b09034 exit 0 wall 19.4 s exit 0
+b7-d3-gpu-b 34c7b14d99283ee75c4df783f88eecf9461338e14dc8d841092743611a241252 exit 0 wall 16.5 s exit 0
+m1-on-even-b daf2277c352a79ab54c2f18d4ccf37c860fe09bbc4c028b34cd4fd08b45895f6 exit 0 wall 26.3 s exit 0
+dnd-on-even 8624b250a1cb5cc177b937e4d274029d8a6faa4337234c39fd1c2a1a75fe5423 exit 0 wall 12.6 s exit 0
+dnd-on-odd cc7b25477110ec419676089de7b1d2af0f9d127c153cfc5814feaee94f9a5a7e exit 0 wall 12.6 s exit 0
+dnd-noend-even 7e00483233100e2cf3e892c837d6a0a6a4c4ec9f107a3249aa68df11bc370a18 exit 0 wall 13.2 s exit 0
+dnd-noend-odd e12c5dd8e2d641552b9bc68bce64a624a5f5c3ef6b2bc98b9b7331b446e45f04 exit 0 wall 13.0 s exit 0
+dnd-pl-even 183c3d49c30bcaa29ba9c5e9998328dc046160b15515e00a3866a66f6bed127a exit 0 wall 12.8 s exit 0
+dnd-pl-odd b7e9657ec011b5f151d985bdba18a8e0b6ffe561408e900fc76b4568aed8bcdb exit 0 wall 13.4 s exit 0
+m1-trace-off c87bf94b109873052f309d8d406e92d76dfa988efbca2d4bb1ad6ae607024dcf exit 0 wall 35.6 s exit 0
+m1-trace-on 118b2a1a728bd892a87ca453b351002a5cc8c8b6fefeac85c14c5a3d07eac5ca exit 0 wall 36.6 s exit 0
