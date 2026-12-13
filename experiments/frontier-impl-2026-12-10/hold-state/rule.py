@@ -299,20 +299,20 @@ def scenario(bins, out, name, checked):
 ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
        'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost',
        *[f'{what}-window-{n}' for what in ('stand', 'capture', 'release', 'back') for n in (0, 1, 3, 10)]]
-# Cases that act inside the host's 15 s before it notices a lost desktop run
-# with the desktop's `check` only (the no-check variant changes only the
-# notice at the end, which the cases above cover).
-WINDOW_CHECK_ONLY = True
+# Every case runs with the desktop's `check` and without one (eleventh
+# reading: the window cases too; they ran with a check only before).
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--bin', required=True)
     ap.add_argument('--out', required=True)
     ap.add_argument('--only', nargs='*')
+    ap.add_argument('--check', choices=('both', 'yes', 'no'), default='both',
+                    help='run the variants with a check, without one, or both')
     args = ap.parse_args()
     failed = False
     for name in args.only or ALL:
-        for checked in ((True,) if WINDOW_CHECK_ONLY and '-window-' in name else (False, True)):
+        for checked in {'both': (False, True), 'yes': (True,), 'no': (False,)}[args.check]:
             try:
                 r = scenario(os.path.abspath(args.bin), os.path.abspath(args.out), name, checked)
             except Exception as e:
