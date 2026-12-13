@@ -1831,6 +1831,10 @@ struct Active {
     /// ran but no `check` read the appliance released afterwards: shown
     /// `release_run`, not `released`.
     release_run: bool,
+    /// Twelfth reading: a standing hold whose holder was alive but whose
+    /// check did not answer when a start confirmed it. Taken over, but the
+    /// stack is not called held by it.
+    unconfirmed: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -1897,6 +1901,10 @@ struct Alert {
     /// back may have left the appliance as that one left it.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     stacked: bool,
+    /// Twelfth reading: a plain notice, cleared by Dismiss; it refuses
+    /// nothing and offers no Retry or Release now.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    info: bool,
 }
 impl Alert {
     fn failed(name: String, message: String) -> Self {
@@ -1907,6 +1915,7 @@ impl Alert {
             entry: None,
             desktop: None,
             stacked: false,
+            info: false,
         }
     }
 }
@@ -2033,6 +2042,9 @@ struct DesktopLink {
     next_id: u64,
     requests: Vec<DesktopRequest>,
     replies: HashMap<u64, DesktopReply>,
+    /// Twelfth reading: desktops set aside because they did not answer in
+    /// time (alive a moment ago), with the holds they run and when.
+    silent: HashMap<String, (Vec<String>, Instant)>,
 }
 /// A desktop's id: what its agent chose, 1 to 80 letters, digits or `-`
 /// (an agent that sent none is `""`).
@@ -2105,6 +2117,7 @@ impl Inner {
             entry: Some(entry.clone()),
             desktop: None,
             stacked: true,
+            info: false,
         });
         for u in self
             .unsettled
@@ -2193,7 +2206,7 @@ impl Inner {
             // release that failed. It blocked the next hold as "its earlier
             // release has not succeeded yet", which Retry could not clear.
             // A hold applied over it is told at its end instead.
-            || self.alerts.iter().any(|a| a.name == name && !a.unknown)
+            || self.alerts.iter().any(|a| a.name == name && !a.unknown && !a.info)
     }
 }
 /// The capture host's holds: settings, the sequence's steps, release with
@@ -2386,6 +2399,7 @@ impl Holds {
                     entry: None,
                     desktop: Some(desktop.to_owned()),
                     stacked: false,
+                    info: false,
                 });
             }
         }
@@ -2728,32 +2742,60 @@ impl Holds {
             None => match self.desktop_for(&entry.name) {
                 Some(d) => d,
                 None => {
-                    return (failed("no desktop that runs this hold is connected"), None);
+                    return (failed(&self.no_desktop_words(&entry.name)), None);
                 }
             },
         };
         let wait = wait.unwrap_or(Duration::from_secs(u64::from(entry.timeout_s) * 2 + 15));
+        let id = self.desktop_send(entry, action, &desktop);
+        (self.desktop_wait(id, wait), Some(desktop))
+    }
+    /// Twelfth reading: why no desktop can run `name` now, in words true in
+    /// that state: one that holds it was set aside a moment ago for not
+    /// answering in time, or none is connected.
+    fn no_desktop_words(&self, name: &str) -> String {
+        let d = self.desktop.lock().unwrap();
+        let silent = d.silent.values().any(|(names, at)| {
+            at.elapsed() < Duration::from_secs(120) && names.iter().any(|n| n == name)
+        });
+        if silent {
+            "the desktop that runs this hold did not answer in time; try again".into()
+        } else {
+            "no desktop that runs this hold is connected".into()
+        }
+    }
+    /// Puts a request for `desktop`; its id.
+    fn desktop_send(&self, entry: &HoldEntry, action: &'static str, desktop: &str) -> u64 {
         let mut d = self.desktop.lock().unwrap();
         d.next_id += 1;
         let id = d.next_id;
         d.requests.push(DesktopRequest {
             id,
-            desktop: desktop.clone(),
+            desktop: desktop.to_owned(),
             name: entry.name.clone(),
             action,
             max_minutes: entry.max_minutes,
             since: Instant::now(),
         });
+        id
+    }
+    /// The reply to request `id`, or "failed" after `wait`.
+    fn desktop_wait(&self, id: u64, wait: Duration) -> DesktopReply {
+        let failed = |why: &str| DesktopReply {
+            outcome: "failed".into(),
+            detail: Some(why.into()),
+        };
+        let mut d = self.desktop.lock().unwrap();
         let end = Instant::now() + wait;
         loop {
             if let Some(reply) = d.replies.remove(&id) {
                 d.requests.retain(|r| r.id != id);
-                return (reply, Some(desktop));
+                return reply;
             }
             let now = Instant::now();
             if now >= end {
                 d.requests.retain(|r| r.id != id);
-                return (failed("the desktop did not answer in time"), Some(desktop));
+                return failed("the desktop did not answer in time");
             }
             d = self.replied.wait_timeout(d, end - now).unwrap().0;
         }
@@ -2973,6 +3015,7 @@ impl Holds {
             entry: Some(entry.clone()),
             desktop,
             stacked: false,
+            info: false,
         });
     }
     /// Takes the active holds `pick` selects for release, in reverse order:
@@ -3395,13 +3438,16 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
-            if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
+            if let Some((held_at, settle_until, outcome, unconfirmed)) = self.adopt(&entry.name) {
                 // Held already (standing): no reminder to put it back.
                 self.forget_reminder(&entry.name);
                 let mut data = json!({
                     "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                     "outcome": outcome, "on_fail": entry.on_fail, "adopted": true,
                 });
+                if unconfirmed {
+                    data["confirmed"] = json!(false);
+                }
                 if entry.route == RouteKind::Command {
                     data["on"] = json!(entry.on);
                 }
@@ -3468,6 +3514,7 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
+                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3719,7 +3766,7 @@ impl Holds {
 
     /// Takes over the standing hold `name` for the run being begun: its
     /// held time, the end of its settle and its outcome.
-    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str)> {
+    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str, bool)> {
         let mut inner = self.inner.lock().unwrap();
         let run = inner.run;
         let a = inner
@@ -3728,7 +3775,31 @@ impl Holds {
             .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)?;
         a.standing = false;
         a.run = run;
-        Some((a.held_at, a.settle_until, a.outcome))
+        let found = (a.held_at, a.settle_until, a.outcome, a.unconfirmed);
+        if found.3 {
+            // Twelfth reading (MEASURED by the review: a silent check and the
+            // heater changed by hand; the stack shot unheld and journalled
+            // held): marked from the first shot, and one plain notice.
+            inner.marks.push(Mark {
+                name: name.to_owned(),
+                reason: "unconfirmed",
+                failure: None,
+                since: None,
+            });
+            inner.alerts.retain(|al| !(al.info && al.name == name));
+            inner.alerts.push(Alert {
+                name: name.to_owned(),
+                message: format!(
+                    "{name}: its check did not answer when this capture started, so the stack is not called held by it. Check {name} by hand."
+                ),
+                unknown: false,
+                entry: None,
+                desktop: None,
+                stacked: false,
+                info: true,
+            });
+        }
+        Some(found)
     }
 
     // ----- standing holds (lane c8b, steps 6 and 8) -----
@@ -3849,21 +3920,54 @@ impl Holds {
                 // desktop's own records (a dead holder is found in 3 s); then
                 // its check, within that check's own time limit (MEASURED: a
                 // living desktop whose check took 2.8 s was taken as lost).
-                let (alive, _) =
-                    self.desktop_call_within(&entry, "alive", Some(d), Some(CONFIRM_WAIT));
+                // Twelfth reading: both asked at once, so a quick check costs
+                // one read of the host's state by the desktop, not two
+                // (MEASURED by the review: +1.1 s with an instant check).
+                let fresh = self.desktop_fresh(d);
+                let (alive, confirm) = if fresh {
+                    let confirm = self.desktop_send(&entry, "confirm", d);
+                    let alive = self.desktop_send(&entry, "alive", d);
+                    (self.desktop_wait(alive, CONFIRM_WAIT), Some(confirm))
+                } else {
+                    let (r, _) =
+                        self.desktop_call_within(&entry, "alive", Some(d), Some(CONFIRM_WAIT));
+                    (r, None)
+                };
+                let confirmed = |h: &Self| {
+                    confirm.map(|c| {
+                        h.desktop_wait(c, Duration::from_secs(u64::from(entry.timeout_s) * 2 + 15))
+                    })
+                };
                 match alive.outcome.as_str() {
                     "held" if alive.detail.as_deref() == Some("check") => {
-                        let (r, _) = self.desktop_call(&entry, "confirm", Some(d));
+                        let r = confirmed(self).unwrap_or(DesktopReply {
+                            outcome: "failed".into(),
+                            detail: None,
+                        });
                         if r.outcome == "released" {
                             // Changed while held (by hand): that desktop lets
                             // its hold go, and the hold goes on again.
                             return self.end_changed(id, &entry, d);
                         }
-                        // Held, or its check could not tell (no answer, or
-                        // "unknown"): a living holder's record stands.
+                        if r.outcome != "held" {
+                            // Twelfth reading: its check did not answer (or
+                            // could not tell). The record stands (a living
+                            // holder), but it is not confirmed: the stack it
+                            // is taken over by is not called held.
+                            let mut inner = self.inner.lock().unwrap();
+                            if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
+                                a.unconfirmed = true;
+                            }
+                        }
                         true
                     }
-                    "held" => true,
+                    "held" => {
+                        if let Some(c) = confirm {
+                            // Not needed: no check. Withdrawn.
+                            self.desktop.lock().unwrap().requests.retain(|r| r.id != c);
+                        }
+                        true
+                    }
                     "released" => {
                         // Alive, and holds nothing: its hold came off (its
                         // watchdog, or after losing this host). Gone, not lost.
@@ -3882,8 +3986,15 @@ impl Holds {
                     _ => {
                         // No answer: that desktop is not taken as connected
                         // until it calls again, so the hold goes on through
-                        // another.
-                        self.desktop.lock().unwrap().desktops.remove(d.as_str());
+                        // another. Kept as silent, so a hold that then finds
+                        // no desktop says so truly (twelfth reading).
+                        let mut link = self.desktop.lock().unwrap();
+                        if let Some(c) = confirm {
+                            link.requests.retain(|r| r.id != c);
+                        }
+                        if let Some(seen) = link.desktops.remove(d.as_str()) {
+                            link.silent.insert(d.clone(), (seen.names, Instant::now()));
+                        }
                         false
                     }
                 }
@@ -4046,6 +4157,7 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
+                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: true,
@@ -4477,7 +4589,9 @@ impl Holds {
     pub fn dismiss(&self, name: &str) {
         let mut inner = self.inner.lock().unwrap();
         inner.reminders.retain(|n| n != name);
-        inner.alerts.retain(|al| !(al.unknown && al.name == name));
+        inner
+            .alerts
+            .retain(|al| !((al.unknown || al.info) && al.name == name));
         // Fifth reading: a "may not be as it was" notice dismissed: the
         // owner has checked it. An unknown one dismissed is not settled: a
         // later hold over it is still told at its end.
@@ -4593,6 +4707,7 @@ impl Holds {
                     entry: Some(entry.clone()),
                     desktop: None,
                     stacked: false,
+                    info: false,
                 });
             }
         });
@@ -4883,6 +4998,7 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
+                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -5131,7 +5247,7 @@ impl Holds {
                     json!(a.phase)
                 };
                 json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
-                    "desktop_lost": a.lost, "dismissed": a.dismissed,
+                    "desktop_lost": a.lost, "dismissed": a.dismissed, "unconfirmed": a.unconfirmed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
