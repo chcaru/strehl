@@ -1,0 +1,8 @@
+/c/strehl-scratch/impl/review-blur/build-main.log:   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\review-blur\wt-main\crates\strehl-cli)
+/c/strehl-scratch/impl/review-blur/build-main.log:    Finished `release` profile [optimized] target(s) in 3m 50s
+/c/strehl-scratch/impl/review-blur/build-main.log:exit 0
+/c/strehl-scratch/impl/review-blur/build-head.log:    Finished `release` profile [optimized] target(s) in 0.27s
+/c/strehl-scratch/impl/review-blur/build-head.log:exit 0
+/c/strehl-scratch/impl/review-blur/build-head2.log:   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-blur\crates\strehl-cli)
+/c/strehl-scratch/impl/review-blur/build-head2.log:    Finished `release` profile [optimized] target(s) in 3m 48s
+/c/strehl-scratch/impl/review-blur/build-head2.log:exit 0

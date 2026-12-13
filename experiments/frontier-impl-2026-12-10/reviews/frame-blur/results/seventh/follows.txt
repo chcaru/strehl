@@ -1,0 +1,5 @@
+/c/strehl-scratch/impl/review-blur/follow-head-off.txt:exit 0
+/c/strehl-scratch/impl/review-blur/follow-head-on.txt:moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR)
+/c/strehl-scratch/impl/review-blur/follow-head-on.txt:moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+/c/strehl-scratch/impl/review-blur/follow-head-on.txt:exit 0
+/c/strehl-scratch/impl/review-blur/follow-main-off.txt:exit 0
