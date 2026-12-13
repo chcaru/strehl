@@ -1933,7 +1933,7 @@ sharpest whose designed noise rise in 0.30-0.50 cycles/px is within the budget (
 today's (Wiener against the measured noise, never below the system, cap 8, taper from 0.85 fc). The cutoff is still
 the stack's own joint fit, about 10 % above the physics (R1 is not built). Failing tests first (core E0425/E0433,
 then 17 `optical_restore` tests pass; CLI 14 `gear_rules` tests); clippy and fmt report nothing in the files touched
-(36 and 66 earlier findings elsewhere in the crates); declared in `check-defaults.py`.
+(36 earlier findings elsewhere in the CLI, 47 in core); declared in `check-defaults.py`.
 
 Renders: `scripts/r8.sh`, `r8b.sh` through `render.py` (fresh private cache, deleted after; GPU lock per render;
 `memwait.py` waited for 35 GB free; no CPU-fold render of a full stack). Lines: `results/round8/lines.txt`, masters
@@ -1954,7 +1954,7 @@ VERIFIED. And today, safe and crisp write the same file: product crisp `dbbd6f27
 | --- | --- | --- | --- |
 | Product (56 270) | Gaussian 0.70 px, rise x5.27 over the budget; MTF at 0.2/0.3/0.4 0.68/0.41/0.18; `dbbd6f27` | g 0.82, x1.66; 0.53/0.30/0.08; `4696d22f` | g 0.67, x3.17; 0.59/0.36/0.12; `5932716d` |
 | E1 (closest focus), witness gate | 0.70 px, x5.57; 0.67/-/-; `d53c9a0f` | g 0.76, x1.63; 0.52; `83e12773` | g 0.61, x3.19; 0.59; `abe9ef8b` |
-| Beetle n1 (62 738, still) | 0.70 px, x3.35; 0.68; `ecd2a33a` | g 0.76, x1.67; 0.56; `6ef5b755` | `0474c8e6` |
+| Beetle n1 (62 738, still) | 0.70 px, x3.35; 0.68; `ecd2a33a` | g 0.76, x1.67; 0.56; `6ef5b755` | g 0.59, x3.29; 0.64; `0474c8e6` |
 
 - **Safe and crisp now write different files** on all three. MEASURED (hashes).
 - **E1 is not restored on main at all**: under windows-first (main's default) the restoration plans from member 1
@@ -2018,7 +2018,8 @@ ARGUED from MEASURED.
 - `pictures/r8-b-prod-glints-today-safe-crisp.png` (product, x 6072, y 952, round 3's glint place): A today, B new
   safe, C new crisp. Look beside the bright points for a dark ring: none of the three shows one at this size.
 - `pictures/r8-c-n1-safe-crisp-today.png` (n1, x 5560, y 2744): A new safe, B new crisp, C today. The control now
-  does something: B is crisper than A, and C sits close to B.
+  does something: B lies between A and C (green power in this crop at 0.15-0.25 cycles/px: 5.0, 6.1 and 7.5 x 10^4;
+  at 0.25-0.35: 0.83, 1.08 and 1.26 x 10^4). At this size the difference is small; view at 100 %.
 
 ### The cost
 
