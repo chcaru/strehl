@@ -4635,6 +4635,9 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
                     let (outcome, detail) = match r["action"].as_str() {
                         Some("alive") => ("held", Some("check".to_owned())),
                         Some("confirm") if silent.load(Ordering::SeqCst) => ("unknown", None),
+                        // Thirteenth reading: its release is asked before
+                        // the hold goes on again.
+                        Some("release") => ("released", None),
                         _ => ("held", None),
                     };
                     let id = r["id"].as_u64().unwrap();
@@ -4651,8 +4654,21 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
     });
     silent.store(true, Ordering::SeqCst);
     holds.stand(&["Heating".into()]).unwrap();
-    wait_for("unconfirmed", || {
-        standing(&holds, "Heating").is_some_and(|a| a["unconfirmed"] == true)
+    // Thirteenth reading: a silent check on a stand has the hold held again
+    // (released and applied afresh), so it is never left unconfirmed.
+    thread::sleep(Duration::from_millis(300));
+    wait_for("held again", || {
+        holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| {
+                a["name"] == "Heating"
+                    && a["standing"] == true
+                    && a["state"] == "held"
+                    && a["unconfirmed"] != true
+            })
+            && !holds.inner.lock().unwrap().standing_applying
     });
     silent.store(false, Ordering::SeqCst);
     let plan = Plan {
