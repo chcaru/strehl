@@ -1337,3 +1337,58 @@ Start times (MEASURED):
 | Silent throughout, live holder (`rule.py`, with check) | held again 11.7 s; first planes 22.3 s; two notices: "could not say", and put on over an unsettled hold |
 | Silent throughout, dead holder | held again 21.9 s; first planes 32.5 s |
 | Silent fail | went on after 12.3 s |
+
+## Seventeenth reading: the review of b14a5c479 (2026-12-13)
+
+**1. A check silent only once** (MEASURED with the reviewer's `reapply.py`, case `once`). The hold was put on
+again and its check confirmed it held. But the release run without its check (fix c) stayed unsettled, so the
+stack was marked from plane 1, with no notice.
+
+The fix: when a hold put on again has its check read it held, that release counts as settled (`settle_release_run`).
+- The hold reads held, the stack is not marked, and nothing is said.
+- The stand's path does the same.
+- With the check silent throughout, nothing changes: the stack is marked and the owner is told.
+
+Test: `a_hold_whose_check_was_silent_once_reads_held_and_is_not_marked` (8844c0ca2). It failed on b14a5c479 at
+`!hold_marked` and passes at 576b37ee2.
+
+The fixture's `<state>.check-once` makes the next check silent (30 s). `reapply.py once` at 576b37ee2 (MEASURED):
+- first shot 12.25 s;
+- journal: `hold_applied` "held", no `hold_marked`, and `holds` `held: true`;
+- no notices; the appliance was restored to running.
+
+**2. The held-again test counts check runs, not time.** The fixture now appends one line to `<state>.checks` for
+each check run. The test asserts exactly two runs during `begin`: the confirm, and the check after the hold.
+
+The old behaviour ran it four times: confirm, the release's check, and the checks before and after the hold. So
+the test fails on that behaviour whatever the load (ARGUED from the code paths; the old code was not rebuilt to
+show it). A time bound could not catch it: the old four waits took 9.2 s under load.
+
+**Seen, left (not in scope).** A check silent once, together with a broken release (exits 0, switches nothing),
+is a double fault:
+- the hold put on again finds the appliance still held, and records "was held";
+- its check confirms held, so with point 1 the release run is settled and nothing is said;
+- at the end its release restores "held", so the appliance is left off, silently.
+
+A fix would need the release's own check to run after the unchecked release, which costs one more wait of the
+check's limit.
+
+**Checks at 576b37ee2** (MEASURED; demo host and scratch settings; the integration lane was building at the
+same time):
+
+| Check | Result |
+| --- | --- |
+| Host tests, default features | 265/265 |
+| Host tests, `--no-default-features` | 265/265 |
+| Desktop tests | 1827 passed, 58 ignored |
+| clippy: capture (both feature sets) | clean |
+| `cargo fmt --check` | clean |
+| `rule.py` | 62/62 |
+
+Silent cases in `rule.py`, with check:
+
+| Case | Times |
+| --- | --- |
+| Silent throughout, live holder | held again 11.7 s; first planes 22.3 s |
+| Silent throughout, dead holder | held again 22.3 s; first planes 33.0 s |
+| Silent fail | went on after 12.4 s |
