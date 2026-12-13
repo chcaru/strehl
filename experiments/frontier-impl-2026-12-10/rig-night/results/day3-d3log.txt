@@ -1,0 +1,59 @@
+11:34:59 HOST phase=ready conn=True cam=True light=False msg=End marked at 56780 active=[] alerts=[] off=null
+11:35:11 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 1.24 px/min now ? about 13 min active=[] alerts=[] off=null
+11:35:27 PLUGS camera/light [True, False]
+11:47:17 HOST phase=capturing conn=True cam=True light=True msg=Studio light on ? warming for 10 s active=[] alerts=[] off=null
+11:47:29 HOLDPROG {"unix_ms": 1797104848592, "local": "2026-12-12 11:47:28", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+11:47:32 PLUGS camera/light [True, True]
+11:47:35 HOST phase=capturing conn=True cam=True light=True msg=Holding Heating ? settling 120 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+11:47:35 HOLDPROG {"unix_ms": 1797104852986, "local": "2026-12-12 11:47:32", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+11:47:35 HOLDPROG {"unix_ms": 1797104854476, "local": "2026-12-12 11:47:34", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+11:49:39 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 8 ? focus 55760 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+11:49:58 DESKTOP CLOSED at plane 3 exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":3}}
+11:50:04 HOLDPROG {"unix_ms": 1797105001506, "local": "2026-12-12 11:50:01", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+11:50:04 HOLDPROG {"unix_ms": 1797105002979, "local": "2026-12-12 11:50:02", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+11:50:13 HOST phase=capturing conn=True cam=True light=True msg=Plane 5 of 8 ? focus 55792 active=[["Heating", "unknown", "held", false, true, false, null]] alerts=[] off=null
+11:50:50 HOST phase=capturing conn=True cam=True light=True msg=Checking the last planes on the PC? ? the PC is checking slowly: 6 checks to come, waiting at most 17 s more active=[["Heating", "unknown", "held", false, true, false, null]] alerts=[] off=null
+11:51:26 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved ? error correction went off at plane 5: the PC stopped checking: no check came for 60 s; bad groups after it active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off={"plane": 5, "reason": "the PC stopped checking: no check came for 60 s"}
+11:51:35 PLUGS camera/light [False, False]
+11:51:44 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off={"plane": 5, "reason": "the PC stopped checking: no check came for 60 s"}
+11:51:50 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC ? lens returned to 55816 (it woke at 55306) active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off={"plane": 5, "reason": "the PC stopped checking: no check came for 60 s"}
+11:52:02 HOST phase=ready conn=True cam=True light=False msg=End marked at 55816 active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off={"plane": 5, "reason": "the PC stopped checking: no check came for 60 s"}
+11:52:05 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 1.46 px/min now ? about 14 min active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+11:52:05 PLUGS camera/light [True, False]
+12:05:18 HOST phase=capturing conn=True cam=True light=True msg=Studio light on ? warming for 10 s active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+12:05:30 HOLDPROG {"unix_ms": 1797105928401, "local": "2026-12-12 12:05:28", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:05:33 HOLDPROG {"unix_ms": 1797105933185, "local": "2026-12-12 12:05:33", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+12:05:36 HOST phase=capturing conn=True cam=True light=True msg=Holding Heating ? settling 120 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+12:05:36 HOLDPROG {"unix_ms": 1797105935432, "local": "2026-12-12 12:05:35", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+12:05:42 PLUGS camera/light [True, True]
+12:07:40 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 8 ? focus 55760 active=[["Heating", "held", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+12:08:50 HOST phase=capturing conn=True cam=True light=True msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "releasing", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+12:08:53 HOLDPROG {"unix_ms": 1797106132225, "local": "2026-12-12 12:08:52", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 0, "indoor_c": 21.5}, "ok": true}
+12:08:56 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[] alerts=[] off=null
+12:08:56 HOLDPROG {"unix_ms": 1797106133706, "local": "2026-12-12 12:08:53", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:09:14 HOLDPROG {"unix_ms": 1797106151263, "local": "2026-12-12 12:09:11", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:09:14 PLUGS camera/light [False, False]
+12:09:17 HOLDPROG {"unix_ms": 1797106156508, "local": "2026-12-12 12:09:16", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+12:09:20 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+12:09:20 HOLDPROG {"unix_ms": 1797106158038, "local": "2026-12-12 12:09:18", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+12:09:41 HOLDPROG {"unix_ms": 1797106178964, "local": "2026-12-12 12:09:38", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 0, "indoor_c": 21.5}, "ok": true}
+12:09:41 HOLDPROG {"unix_ms": 1797106180425, "local": "2026-12-12 12:09:40", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:09:47 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "unknown", "held", true, true, false, null]] alerts=[] off=null
+12:10:50 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "dismissed", "held", true, true, true, null]] alerts=[] off=null
+12:10:56 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[] alerts=[] off=null
+12:10:56 HOLDPROG {"unix_ms": 1797106256936, "local": "2026-12-12 12:10:56", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:11:02 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+12:11:02 HOLDPROG {"unix_ms": 1797106261064, "local": "2026-12-12 12:11:01", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+12:11:02 HOLDPROG {"unix_ms": 1797106262525, "local": "2026-12-12 12:11:02", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+12:11:21 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+12:11:24 HOLDPROG {"unix_ms": 1797106283135, "local": "2026-12-12 12:11:23", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 0, "indoor_c": 21.5}, "ok": true}
+12:11:27 HOST phase=complete conn=False cam=False light=False msg=Complete ? 8 planes / 32 RAWs on PC; metadata saved active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:11:27 HOLDPROG {"unix_ms": 1797106284635, "local": "2026-12-12 12:11:24", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+12:12:36 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:12:42 HOST phase=moving conn=True cam=True light=False msg=Moving to 55760? active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:12:45 HOST phase=disconnected conn=False cam=True light=False msg=Disconnected active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:12:45 PLUGS camera/light [True, False]
+12:13:03 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:13:09 HOST phase=disconnected conn=False cam=True light=False msg=Disconnected active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+12:13:16 PLUGS camera/light [False, False]
+12:13:25 stopped
