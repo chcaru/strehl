@@ -1286,3 +1286,54 @@ The end notice no longer says "(its desktop was lost)"; it fits every case.
   outcome "unknown" and marked, with a notice.
 - **A build defect.** 60c4a6c01 did not build the desktop: it added a second `outcome` field to the row.
   53d73b912 uses the existing one.
+
+**d. The three open points from the review's final reading of 20d07c5a3.**
+
+1. **A start that cannot begin no longer faults the worker.** This covers a start whose minute's wait for a
+   stand runs out, and a start that meets a hold still on or coming off (an earlier capture's hold, or a failed
+   stand still being released). Before, it was an error, and the owner had to reconnect. It is now a refusal
+   in plain words, and the next start works once the holds are on:
+   - "A stand is still being applied: its holds are going on; start again when they are on";
+   - "A hold from an earlier capture or test is still applied or coming off; start again when it has come
+     off".
+2. **Stop ends the wait for a stand at once.** The message is "Stopped while a stand's holds were still going
+   on; nothing was started". This applies to the capture's start only; a follow-up pass still waits up to a
+   minute.
+3. **The deploy is refused while a stand is being applied.** The host's state says `applying`, and
+   `pi-install.py` refuses then as for an applied hold.
+
+Commits: 0e0295909 (tests, written first), 732a36a04 (d1 and d2) and 0eb8f937c (d3).
+
+**The settle is not part of "a stand being applied"** (ARGUED, from the code):
+
+- `apply_standing` clears `standing_applying` as soon as each hold has been run and checked. That takes
+  seconds, and at most the hold's timeout (default 20 s) per command.
+- It records `settle_until = held_at + settle_s`, and nothing waits on it there.
+- A start two minutes after a stand with a 15-minute settle therefore does not wait at the stand, and meets
+  no 60 s limit. `begin` confirms the standing hold (alive and check) and adopts it.
+- `begun.settle` is then the settle left, about 13 minutes. The worker's `settle_holds` waits it out under
+  "Holding Heating · settling 780 s before the first exposure", with Pause and Stop honoured.
+
+The 60 s limit is met only when applying the stand itself takes over a minute: a slow hold or check, or a
+stand of several holds.
+
+**Checks at 0eb8f937c** (MEASURED; demo host and scratch settings):
+
+| Check | Result |
+| --- | --- |
+| Host tests, default features | 264/264 |
+| Host tests, `--no-default-features` | 264/264 |
+| Desktop tests | 1827 passed, 58 ignored |
+| clippy: capture (both feature sets) and ui | clean |
+| `cargo fmt --check`, `node --check` | clean |
+| `test-pi-install-holds.py` | OK |
+| `rule.py` | 62/62 |
+
+Start times (MEASURED):
+
+| Case | Time |
+| --- | --- |
+| Silent once (`reapply.py`, case `once`) | first shot 11.8 s; ends "held", with no notice |
+| Silent throughout, live holder (`rule.py`, with check) | held again 11.7 s; first planes 22.3 s; two notices: "could not say", and put on over an unsettled hold |
+| Silent throughout, dead holder | held again 21.9 s; first planes 32.5 s |
+| Silent fail | went on after 12.3 s |
