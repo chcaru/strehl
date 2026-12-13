@@ -1434,3 +1434,47 @@ Both equal candidate 7's. Neither render log has a "moved" line.
   - the other 26 cache files are identical in name, size and SHA-256.
 
 The Pi and desktop payloads are not built yet, as the root asked.
+
+### Candidate 8 at the hold lane's final head: payloads (2026-12-13)
+
+These merges sit on f5a934219: `impl/hold-state` ba9b7af95 (4671ceb23; product change 576b37ee2 in `hold.rs`, plus
+tests, the fixture and the record) and `impl/review-day2` 77c3147b0 (cf11531fb, records only: the hold review's
+final verdict, fit to install). Neither conflicted. The payloads were built at cf11531fb, whose code is the code
+of 4671ceb23.
+
+**Checks** (MEASURED at 4671ceb23; the hold reviewer's and the picture lanes' work ran alongside, and so did the
+package build):
+
+| Check | Result |
+| --- | --- |
+| host, default | **266** passed |
+| host, `--no-default-features` | The first run did not build: `Access is denied` on `examples\hold-desktop-agent.exe`, which `rule.py` was running. Two runs after the rule: 265 passed, 1 failed, `the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.54 s", then 4.12 s, against its 4 s bound). Alone it passed 3 of 3. This is the load-sensitive test the root named |
+| desktop (GPU lock) | first run 1834 passed, 1 failed: `frame_trace::...writes_once` (the package build ran alongside). Alone it passed 3 of 3. The whole suite again: **1835** |
+| clippy host (both) and desktop; fmt both | clean |
+| `hold-state/rule.py` | **62 of 62**, exit 0; `two-pcs-kill` (both) ends held and told |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, **Compiling strehl-capture** |
+| `scripts/check-defaults.py` | not rerun. The one more undeclared switch, `STREHL_CAPTURE_CHECKS`, is recorded above |
+
+**Masters from the packaged `strehl-cli.exe`** (GPU fold, `STREHL_FOLLOW_SMEAR` unset, a fresh private cache, the
+GPU lock, 40 GB of free memory at the start): default `dbbd6f27`, `STREHL_PIXEL_SHIFT_OFFSETS=witness`
+`8a3fde3a`. Neither log has a "moved" line.
+
+**The payloads**, kept for the rig lane (not installed):
+- **Pi:** `C:\strehl-scratch\impl\integration\c8\pi\`, with its hashes in `SHA256SUMS.txt`.
+  - `strehl-capture-headless` `bc2bffff56ac52845ea972e5e9daf0bba8c5ae0b48667030b927d80e17f86daf`. This
+    **changed** from candidate 7's `dd3dceab...`.
+  - `strehl-sony-ptp` (the bridge) `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501`,
+    unchanged.
+  - `deploy\` holds `deploy-pi.py`, `pi-install.py` and `systemd/`.
+- **What differs in the install:** `pi-install.py` changed (`e2a14bc4...`, was `9dafd7b3...`). The deploy now
+  refuses while any hold may be on: held, releasing, failing, unknown, or a stand being applied. Before, it
+  refused only while any active hold record existed, and the refusal now names the holds. The command is
+  unchanged: `python deploy\deploy-pi.py HOST install <c8\pi>`. `deploy-pi.py` and the units are unchanged.
+- **Desktop:** `C:\strehl-scratch\impl\integration\c8\package\`, from `scripts/package-desktop.ps1` at cf11531fb.
+  The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+  - Build **`desktop-969ad5691e3f69f9`**. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-969ad5691e3f69f9)`.
+  - `Strehl.exe` `0a17e2996caac3fff447aa525831886b9e7d356f2f5019b78619bb9a64bbc14d`.
+  - `strehl-cli.exe` `c1289bd1d017cfa539e8b3502ce682f616fc7d39103080da9fbe36c13b53897c`.
+  - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c8\strehl-raw-archive.exe` `aab57bf8...`,
+    unchanged.
