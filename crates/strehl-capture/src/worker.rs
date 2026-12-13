@@ -864,6 +864,18 @@ impl Worker {
         if let Some(words) = holds.power_at_start() {
             v.message = words;
         }
+        // Thirteenth reading: what a start's holds are doing is said in the
+        // capture's message (a standing hold whose check did not answer is
+        // held again, with its settle).
+        // Weak: the holds must not keep this state (which holds them) alive
+        // (MEASURED: a dead host's worker never ended).
+        let shared = Arc::downgrade(&self.state);
+        holds.set_progress(Box::new(move |words| {
+            if let Some(shared) = shared.upgrade() {
+                let words = words.to_owned();
+                update(&shared, |v| v.message = words);
+            }
+        }));
         v.holds = Some(holds);
         v.revision += 1;
     }

@@ -1038,3 +1038,101 @@ hold. Asking both questions at once removes one of the two reads.
 - **The rule at 8602a4573's code:** `rule.py --bin <this build> --out <scratch>`. Its 28 scenarios run with
   and without a check: 56 of 56 pass, exit 0.
 - No process of mine is left running. The scratch is deleted.
+
+## Thirteenth reading: a hold whose check did not answer is held again (2026-12-12)
+
+The architect answered yes to the twelfth reading's proposal. It is built as separate commits on top of
+ef3d8a050, whose history is unchanged.
+
+### Behaviour
+
+This applies when a standing hold's holder answers that it is alive, but its check gives no answer within the
+check's own limit.
+
+1. The Start says "Heating: its check did not answer; holding it again". This is the capture's message,
+   through `Holds::set_progress`, which the worker attaches. The sink holds the worker's state weakly: a
+   strong one made a cycle, and a dead host's worker never ended (MEASURED in two camera-safe tests; fixed in
+   86a085b68).
+2. The holder's desktop releases the old record. If it cannot, the hold is lost, and the new hold goes on over
+   it, with its notice.
+3. The hold goes on again with its full settle, by its own failure setting:
+   - **Applied:** held and confirmed in the ordinary way. The cap and the release at the end are those of a
+     hold applied at that Start.
+   - **Failed, "do not start":** the Start is refused with the ordinary failed-hold words.
+   - **Failed, "go on":** the capture goes on marked as a failed hold, with one plain notice: "Heating: its
+     check did not answer when this capture started, and holding it again failed, so the stack is not called
+     held by it. Check Heating by hand."
+
+A check that answers "held" changes nothing. A hold without a check is trusted from its holder's record, as
+before.
+
+### Evidence (MEASURED)
+
+- **The unit test** `a_hold_whose_check_did_not_answer_is_held_again` covers held again, fails with stop, and
+  fails and goes on.
+  - It was committed first as d7284c5b1. On ef3d8a050's code it does not build: it uses `set_progress`, which
+    the fix adds.
+  - It passes on 9ae0ebfdf.
+  - The slow-check test now expects a check that never answers to be held again rather than taken over.
+- **The rule's silent cases**, with a check, on the demo host. The check limit is 10 s and its check never
+  answers. Times are from the Start command.
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live: held again through A | 31.8 s | 42.4 s |
+  | silent-dead: A killed, held again through B | 22.0 s | 32.5 s |
+  | silent-fail: holding again failed | — | went on at 32.3 s, marked, the notice shown, the appliance `running` |
+
+  The time includes the camera's start and the 10 s check limit.
+
+### Merged: the review's 79205455e
+
+- Fix 1, withdrawing `confirm` when `alive` reads released, is taken as it is.
+- Fix 2 is resolved against the re-apply block. A "held" answer clears `unconfirmed`. A silence no longer sets
+  it, because the hold is held again.
+- The review's test `a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed` is adapted. A silent
+  stand is now held again: its fake desktop answers the release, and the wait looks for the new record.
+
+### The review's four open points on ef3d8a050
+
+1. **Dismiss could leave a failed alert that only Retry cleared.** It was in the product, not only in the
+   test.
+   - A desktop that still held an earlier hold refused the new one with "failed". The host kept that
+     desktop as the holder, counted the hold applied, and at the end asked it to release. Such a release
+     could fail into a release alert.
+   - The refusal is now "refused". The host counts nothing applied and asks nothing at the end.
+   - `a_stalled_holder_is_told_truly` now waits for the desktop to let go instead of sleeping 12 s. It checks
+     that only notices remain, and that the desktop still holds its earlier hold until Dismiss.
+   - On the code before the fix that branch was not reached in one run: the path is narrow, so this part is
+     ARGUED, not shown failing.
+2. **"try again" for a dead holder.** The host now notes whether a holder that did not answer still called
+   while it was asked.
+   - Still calling: "the desktop that runs this hold is connected but did not answer in time; try again".
+   - Not calling since: "the desktop that runs this hold did not answer and has not called since; if Strehl
+     is still running on it, try again; if not, start it again".
+   - New test `a_dead_holder_is_not_told_to_try_again`; it failed on the code before.
+3. **The desktop's event line for an unconfirmed take-over** reads "Heating taken over, not confirmed: its
+   check did not answer". Test `an_unconfirmed_take_over_is_not_worded_held`.
+4. **Buttons per notice.** The desktop keeps each notice's kind (`alert_kinds`) and offers Retry for a
+   failed release and Dismiss for a plain notice, even when both are for one hold. The phone lists each
+   notice by its own kind. Test `two_notices_for_one_hold_keep_their_own_buttons`.
+
+### Runs at bacb37f30 (MEASURED)
+
+- `cargo test --locked -p strehl-capture`: 255 passed, and 255 with `--no-default-features`.
+- `cargo test --locked -p strehl-ui`: 1826 passed, 58 ignored.
+- clippy `-D warnings` (capture both ways, ui), `cargo fmt --check` and `node --check`: exit 0.
+- The default host suite failed 2 of 252 once before, at 99e98c974: a 4.0 s bound in the unreachable case
+  and a checker timing. Both are timing tests, and a rerun passed 252 of 252. The host load was then 15 % on
+  the rerun; the first run had the integration lane building.
+- `rule.py`, 31 scenarios with and without a check: 62 of 62 pass, exit 0. The silent cases with a check,
+  timed from the Start command:
+
+  | Case | Hold on again | First planes |
+  | --- | --- | --- |
+  | silent-live | 31.7 s | 42.3 s |
+  | silent-dead | 22.0 s | 32.8 s |
+  | silent-fail | — | went on, marked, the notice shown |
+
+  The check limit is 10 s. Without a check the hold is taken over at once, and the first planes come at
+  1.2 s.
