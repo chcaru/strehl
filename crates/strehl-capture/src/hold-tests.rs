@@ -4432,7 +4432,10 @@ fn a_hold_whose_check_did_not_answer_is_held_again() {
                 // not four times (confirm, release, before and after hold).
                 // Review of hold-state (91f58e80c): twice, the check after
                 // the hold kept (it says whether the hold took).
-                assert!(took < Duration::from_secs(7), "{what}");
+                // Sixteenth reading: 7 s failed under a full suite's load
+                // (8.0 s measured); 10 s still tells two waits of the 2 s
+                // limit (about 6 s here) from the old four (over 11 s).
+                assert!(took < Duration::from_secs(10), "{what}");
                 assert_eq!(
                     begun.settle,
                     Duration::from_secs(2),
