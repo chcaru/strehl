@@ -1,0 +1,48 @@
+rv-e1-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-on: reference tiles : member-1 plan: 200 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+rv-e1-on: reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 83 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+rv-e1-on: reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+rv-e1-on: reference tiles : 117 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+rv-e1-on: reference tiles : 5 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (3.0 s; 9.4 slot-seconds, 3.5 of them decoding rows)
+rv-e1-on: G: cutoff 0.436 cycles/px (fitted 0.408, cube-root 0.403, fit rms 0.0025); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.36->0.67 (0.68) 0.15->0.39 (0.42) 0.02->0.03 (0.21); kernel radius 32 delivers 0.925 of the designed gain in 0.25-0.40 cycles/px (worst 0.088 of the peak gain there, 0.088 anywhere)
+rv-e1-on: detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.18 -- even the widest target exceeds the budget, so it is used
+rv-e1-on: STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.436 tiles=83 planned=200 hot=117 glints=carried
+rv-e1-on: tone ground key : not applied: no background region: the largest dark flat region at any floor is 0.00 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+rv-e1-off: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-off: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-off: reference tiles : member-1 plan: 200 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+rv-e1-off: reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+rv-e1-off: optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+rv-e1-off: STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-0-usable-in%2Dfocus-tiles-(200-planned,-0-missing-a-reference-frame,-200-near-clipping)%3B-at-least-8-are-needed-to-measure-the-system
+rv-e1-off: tone ground key : not applied: no background region: the largest dark flat region at any floor is 0.01 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+rv-e1-wit: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-wit: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-e1-wit: reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+rv-e1-wit: reference tiles : 125 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+rv-e1-wit: reference tiles : 4 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.4 s; 3.8 slot-seconds, 1.6 of them decoding rows)
+rv-e1-wit: G: cutoff 0.428 cycles/px (fitted 0.404, cube-root 0.397, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.35->0.67 (0.68) 0.14->0.39 (0.42) 0.01->0.01 (0.21); kernel radius 32 delivers 0.928 of the designed gain in 0.25-0.40 cycles/px (worst 0.085 of the peak gain there, 0.085 anywhere)
+rv-e1-wit: detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.57 -- even the widest target exceeds the budget, so it is used
+rv-e1-wit: STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.428 tiles=75 planned=200 hot=125 glints=carried
+rv-e1-wit: tone ground key : not applied: no background region: the largest dark flat region at any floor is 0.00 % of the frame (needs 4 %) (STREHL_TONE_GROUND=key)
+rv-bf-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-bf-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-bf-on: reference tiles : member-1 plan: 158 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+rv-bf-on: reference tiles : 10 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (2.4 s; 6.5 slot-seconds, 1.9 of them decoding rows)
+rv-bf-on: G: cutoff 0.620 cycles/px (fitted 0.596, cube-root 0.587, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.98/0.98/0.98; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.69 (0.69) 0.35->0.44 (0.44) 0.18->0.23 (0.23); kernel radius 32 delivers 0.971 of the designed gain in 0.25-0.40 cycles/px (worst 0.027 of the peak gain there, 0.064 anywhere)
+rv-bf-on: detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.68 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.62
+rv-bf-on: STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.620 tiles=42 planned=200 hot=158 glints=carried
+rv-sc-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-sc-on: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-sc-on: reference tiles : member-1 plan: 179 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+rv-sc-on: reference tiles : 2 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.3 s; 0.1 slot-seconds, 0.1 of them decoding rows)
+rv-sc-on: G: cutoff 0.768 cycles/px (fitted 0.900, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.09/1.09/1.09; system -> restored (target) MTF at 0.2/0.3/0.4 0.68->0.79 (0.80) 0.48->0.59 (0.61) 0.30->0.39 (0.41); kernel radius 4 delivers 1.002 of the designed gain in 0.25-0.40 cycles/px (worst 0.009 of the peak gain there, 0.299 anywhere)
+rv-sc-on: detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.53 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.65
+rv-sc-on: STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.768 from=stack-1795371396674-6430 from_focus=16120 focus=20108 fitted=0.900 tiles=21 planned=200 hot=179 glints=carried
+rv-g-cpu: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-g-cpu: not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+rv-g-cpu: reference tiles : member-1 plan: 0 of 13 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+rv-g-cpu: reference tiles : 10 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.6 s; 1.3 slot-seconds, 0.6 of them decoding rows)
+rv-g-cpu: G: cutoff 0.464 cycles/px (fitted 0.440, cube-root 0.432, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.07; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.68 (0.68) 0.22->0.41 (0.42) 0.05->0.19 (0.21); kernel radius 25 delivers 1.008 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.051 anywhere)
+rv-g-cpu: detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.77 -- even the widest target exceeds the budget, so it is used
+rv-g-cpu: STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=13 planned=13 hot=0 glints=carried
