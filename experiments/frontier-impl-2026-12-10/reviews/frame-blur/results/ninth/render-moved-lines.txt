@@ -1,0 +1,4 @@
+f8-on: 2 | moved           : Moved while shooting: 13 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced.
+f8-unset: 0 | 
+n2-unset-record: 0 | 
+n2-on-record: 1 | moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
