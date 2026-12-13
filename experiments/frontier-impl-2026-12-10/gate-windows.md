@@ -1655,3 +1655,36 @@ with the hand-back.
 - The follower journaling the windows: a capture's first render still pays the windows estimator.
 - On the CPU fold the first render is 11 to 18 % slower (the root's timing). The review put this question to the
   owner.
+
+### 4. For the owner: B5 and B6 as shipped, against round 3 (after the flip)
+
+The review found that, with a seeded store, the shipped combination lifts more detail than round 3 at slightly more
+noise. These are the pictures it asked for.
+- `gate-windows/crops-r6/place-1-b5-abc.png` and `place-1-b6-abc.png`.
+- Place 1: origin x 7456, y 2544, 320 px native.
+- One display transform per picture: A's green 99.5th percentile to white (0.1274), then the sRGB curve
+  (`scripts/crops3.py`).
+
+The three panels:
+- **A**: today's installed render (`witness`, seeded store), `5b975253` / `4fda7045`.
+- **B**: round 3's restored render, built again from d44f5b314: `5464cba4` / `6d714b46`, equal to the recorded ones.
+- **C**: the shipped combination (unset, seeded store), `0be77f7a` / `08dde7c0`.
+
+Renders are in `results/round5/pass6-renders.txt` (`scripts/pics6.sh`).
+
+**Noise and detail over A** (MEASURED, `scripts/place-figures.py`, `results/round5/pass6-place-figures.txt`). The
+instrument is the replicate across B5 and B6, so each arm gives one line for the place. Rings are 0.05-0.15 /
+0.15-0.25 / 0.25-0.35 / 0.35-0.50 cycles/px.
+- **Flat ROI first** (219 smooth tiles): B and C both read noise 0.45 / 0.45 / 0.45 / 0.66 and detail 1.01 / 1.04-1.05,
+  with no shared detail above 0.25. The flat tiles show no detail gain.
+- **B, round 3, at the place** (4 overlapping tiles): noise 0.58 / 0.35 / 0.24 / 0.32, detail 1.03 / 1.07 / 1.14 /
+  1.40. Over a blind unsharp mask of the unrestored windows-first render matched in ring-3 noise: 1.01 / 0.93 / 0.96 /
+  1.32.
+- **C, shipped, at the place:** noise 0.67 / 0.43 / 0.34 / 0.47, detail 1.14 / 1.23 / 1.37 / 1.88. Over the matched
+  mask: 1.06 / 0.92 / 0.96 / 1.45.
+
+What the figures show:
+- C lifts detail more than B at this place, at more noise; both stay below today's.
+- At matched noise, C's middle-ring lift is what a blind unsharp mask of the same render gives (0.92-0.96). Only the
+  finest ring is above it.
+- The instrument counts a restoration halo as detail, and four overlapping tiles are a small sample.
