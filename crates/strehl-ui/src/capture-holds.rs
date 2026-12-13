@@ -197,8 +197,6 @@ pub(crate) struct Active {
     pub failure: Option<String>,
     /// Lane hold-state: its notice was dismissed by the owner.
     pub dismissed: bool,
-    /// Twelfth reading: taken over though its check did not answer.
-    pub unconfirmed: bool,
 }
 /// The host's holds.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -284,7 +282,6 @@ impl View {
                     ended: text(&a["ended"]),
                     standing: a["standing"] == true,
                     dismissed: a["dismissed"] == true,
-                    unconfirmed: a["unconfirmed"] == true,
                     settle_until_unix_ms: a["settle_until_unix_ms"].as_u64(),
                     held_at_unix_ms: a["held_at_unix_ms"].as_u64(),
                     outcome: text(&a["outcome"]),
@@ -528,7 +525,6 @@ pub(crate) fn clock_at(unix_ms: u64) -> String {
 /// 03:40".
 pub(crate) fn held_line(a: &Active) -> String {
     match (a.state.as_str(), a.until_unix_ms) {
-        ("held", _) if a.unconfirmed => format!("{} held, its check did not answer", a.name),
         ("held", Some(until)) => format!("{} held until {}", a.name, clock_at(until)),
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),

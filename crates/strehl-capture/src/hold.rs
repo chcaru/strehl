@@ -1831,10 +1831,6 @@ struct Active {
     /// ran but no `check` read the appliance released afterwards: shown
     /// `release_run`, not `released`.
     release_run: bool,
-    /// Twelfth reading: a standing hold whose holder was alive but whose
-    /// check did not answer when a start confirmed it. Taken over, but the
-    /// stack is not called held by it.
-    unconfirmed: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -2856,7 +2852,9 @@ impl Holds {
                 }
             }
             RouteKind::Command if entry.on == Side::Desktop => {
-                let (r, desktop) = self.desktop_call(entry, "hold", None);
+                let unchecked = self.inner.lock().unwrap().reapplying.contains(&entry.name);
+                let action = if unchecked { "hold_unchecked" } else { "hold" };
+                let (r, desktop) = self.desktop_call(entry, action, None);
                 // Thirteenth reading: "refused" (that desktop still holds an
                 // earlier hold of it) ran nothing: not applied, so nothing
                 // is asked of that desktop at the end (the review: Dismiss
@@ -3180,6 +3178,7 @@ impl Holds {
         self.desktops_lost();
         self.keep_watchdog();
         self.settle_unsettled();
+        self.drop_released_standing();
         self.confirm_unknown();
         if self.power_debt_due() {
             self.in_background("capture-power-debt", |h| {
@@ -3381,6 +3380,25 @@ impl Holds {
         followup: bool,
         log: &mut Journal,
     ) -> Result<Begun> {
+        // Fifteenth reading (the review, by reading): the refusals below come
+        // first, so a start that is refused has confirmed, released or
+        // re-applied no standing hold; they are checked again under the lock.
+        {
+            let inner = self.inner.lock().unwrap();
+            if inner.testing() {
+                return Ok(Begun {
+                    refused: Some(
+                        "A hold is being tested; start again when its test is done".into(),
+                    ),
+                    ..Begun::default()
+                });
+            }
+            ensure!(
+                !Self::any_active_but_standing(&inner) && !inner.standing_applying,
+                "A hold from an earlier capture or test is still applied; release it first"
+            );
+        }
+        self.inner.lock().unwrap().reapplying.clear();
         // Tenth reading (MEASURED: a capture begun 3 s after a standing
         // hold's desktop was killed took that hold over, and shot 46 planes
         // unheld and unmarked): a standing hold is taken over only when its
@@ -3470,16 +3488,13 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
-            if let Some((held_at, settle_until, outcome, unconfirmed)) = self.adopt(&entry.name) {
+            if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
                 // Held already (standing): no reminder to put it back.
                 self.forget_reminder(&entry.name);
                 let mut data = json!({
                     "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                     "outcome": outcome, "on_fail": entry.on_fail, "adopted": true,
                 });
-                if unconfirmed {
-                    data["confirmed"] = json!(false);
-                }
                 if entry.route == RouteKind::Command {
                     data["on"] = json!(entry.on);
                 }
@@ -3527,7 +3542,7 @@ impl Holds {
                 inner.reapplying.retain(|n| *n != entry.name);
                 was
             };
-            if failed && reapplied {
+            if failed && reapplied && entry.on_fail == OnFail::Continue {
                 let name = entry.name.clone();
                 let mut inner = self.inner.lock().unwrap();
                 inner.alerts.retain(|al| !(al.info && al.name == name));
@@ -3571,7 +3586,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3823,7 +3837,7 @@ impl Holds {
 
     /// Takes over the standing hold `name` for the run being begun: its
     /// held time, the end of its settle and its outcome.
-    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str, bool)> {
+    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str)> {
         let mut inner = self.inner.lock().unwrap();
         let run = inner.run;
         let a = inner
@@ -3832,31 +3846,7 @@ impl Holds {
             .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)?;
         a.standing = false;
         a.run = run;
-        let found = (a.held_at, a.settle_until, a.outcome, a.unconfirmed);
-        if found.3 {
-            // Twelfth reading (MEASURED by the review: a silent check and the
-            // heater changed by hand; the stack shot unheld and journalled
-            // held): marked from the first shot, and one plain notice.
-            inner.marks.push(Mark {
-                name: name.to_owned(),
-                reason: "unconfirmed",
-                failure: None,
-                since: None,
-            });
-            inner.alerts.retain(|al| !(al.info && al.name == name));
-            inner.alerts.push(Alert {
-                name: name.to_owned(),
-                message: format!(
-                    "{name}: its check did not answer when this capture started, so the stack is not called held by it. Check {name} by hand."
-                ),
-                unknown: false,
-                entry: None,
-                desktop: None,
-                stacked: false,
-                info: true,
-            });
-        }
-        Some(found)
+        Some((a.held_at, a.settle_until, a.outcome))
     }
 
     // ----- standing holds (lane c8b, steps 6 and 8) -----
@@ -3998,6 +3988,7 @@ impl Holds {
                 };
                 match alive.outcome.as_str() {
                     "held" if alive.detail.as_deref() == Some("check") => {
+                        let changed = |h: &Self| h.end_changed(id, &entry, d, false);
                         let r = confirmed(self).unwrap_or(DesktopReply {
                             outcome: "failed".into(),
                             detail: None,
@@ -4005,7 +3996,7 @@ impl Holds {
                         if r.outcome == "released" {
                             // Changed while held (by hand): that desktop lets
                             // its hold go, and the hold goes on again.
-                            return self.end_changed(id, &entry, d);
+                            return changed(self);
                         }
                         if r.outcome != "held" {
                             // Thirteenth reading (the architect's answer):
@@ -4024,14 +4015,7 @@ impl Holds {
                                 .unwrap()
                                 .reapplying
                                 .push(entry.name.clone());
-                            return self.end_changed(id, &entry, d);
-                        }
-                        // Review of hold-state (79205455e), resolved against
-                        // the thirteenth reading: confirmed now, so any
-                        // earlier silence is cleared.
-                        let mut inner = self.inner.lock().unwrap();
-                        if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
-                            a.unconfirmed = false;
+                            return self.end_changed(id, &entry, d, true);
                         }
                         true
                     }
@@ -4115,8 +4099,15 @@ impl Holds {
     /// which is what the hand set too, or near it), the hold ends by hand,
     /// and the caller puts it on again: a stand or a capture holds it anew.
     /// Nothing else is told: it is journalled by the new hold.
-    fn end_changed(&self, id: u64, entry: &HoldEntry, desktop: &str) -> bool {
-        let (r, _) = self.desktop_call(entry, "release", Some(desktop));
+    fn end_changed(&self, id: u64, entry: &HoldEntry, desktop: &str, unchecked: bool) -> bool {
+        // Fifteenth reading: with a silent check, its release is not checked
+        // (it would wait the check's whole limit again).
+        let action = if unchecked {
+            "release_unchecked"
+        } else {
+            "release"
+        };
+        let (r, _) = self.desktop_call(entry, action, Some(desktop));
         let mut inner = self.inner.lock().unwrap();
         let Some(a) = inner
             .active
@@ -4130,13 +4121,39 @@ impl Holds {
             a.ended = Some(Ended::ByHand);
             a.released_at = Some(unix_ms());
         } else {
-            // Its release did not run: as a lost hold, so the hold goes on
-            // over it and the owner is told it is unsettled.
-            a.lost = true;
+            // Fifteenth reading (the review, MEASURED): its release failed,
+            // its desktop connected. An ordinary failing release: retried,
+            // then a notice with Retry; the hold is not put on again over it
+            // (it reads "its earlier release has not succeeded yet"). Before,
+            // it read as a lost desktop.
+            a.phase = Phase::Failing;
+            a.ended = Some(Ended::ByHand);
+            a.release_failure = Some(
+                r.detail
+                    .unwrap_or_else(|| "the desktop could not release it".into()),
+            );
+            a.retries_left = self.config.retries;
+            a.next_retry = Some(Instant::now() + self.config.retry_every);
             let name = a.entry.name.clone();
-            Self::supersede_lost(&mut inner, &[name]);
+            inner.reapplying.retain(|n| *n != name);
         }
         true
+    }
+    /// Fifteenth reading (rig trap): a standing hold released (or refused)
+    /// leaves the list 10 minutes after it ended, so the screen shows the
+    /// release for a while and nothing lists it for ever. Kept: a hold whose
+    /// state is unknown (its desktop lost, unconfirmed), which has its
+    /// notice.
+    fn drop_released_standing(&self) {
+        let now = unix_ms();
+        self.inner.lock().unwrap().active.retain(|a| {
+            !(a.standing
+                && a.phase == Phase::Released
+                && a.released_at
+                    .or(Some(a.held_at))
+                    .is_some_and(|t| now.saturating_sub(t) > 10 * 60 * 1000)
+                && !(a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+        });
     }
     /// Thirteenth reading: where a start's progress is said (the capture's
     /// message), when one is attached.
@@ -4252,7 +4269,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: true,
@@ -5093,7 +5109,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -5342,7 +5357,7 @@ impl Holds {
                     json!(a.phase)
                 };
                 json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
-                    "desktop_lost": a.lost, "dismissed": a.dismissed, "unconfirmed": a.unconfirmed,
+                    "desktop_lost": a.lost, "dismissed": a.dismissed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),

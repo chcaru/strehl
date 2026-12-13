@@ -251,13 +251,12 @@ fn a_lost_hold_offers_release_now_and_dismiss() {
     assert!(shown(&v, &local, &HoldIntent::ReleaseLost("Heating".into())).is_err());
 }
 
-/// Twelfth reading: a plain notice (`info`) offers Dismiss, not Retry, and
-/// an unconfirmed hold reads so in the hold rows.
+/// Twelfth reading: a plain notice (`info`) offers Dismiss, not Retry.
 #[test]
 fn a_plain_notice_is_dismissed_not_retried() {
     let v = View::read(&snapshot(
         json!({"entries":[{"name":"Heating","route":"command","on":"desktop","enabled":true}],
-            "active":[{"name":"Heating","route":"command","state":"held","test":false,"unconfirmed":true}],
+            "active":[{"name":"Heating","route":"command","state":"held","test":false}],
             "alerts":[{"name":"Heating","message":"Heating: its check did not answer when this capture started, so the stack is not called held by it. Check Heating by hand.","info":true}]}),
         true,
     ))
@@ -265,10 +264,6 @@ fn a_plain_notice_is_dismissed_not_retried() {
     let local = Local::default();
     assert!(shown(&v, &local, &HoldIntent::Dismiss("Heating".into())).is_ok());
     assert!(shown(&v, &local, &HoldIntent::Retry("Heating".into())).is_err());
-    assert_eq!(
-        held_line(&v.active[0]),
-        "Heating held, its check did not answer"
-    );
 }
 
 /// Thirteenth reading (the review): the button is chosen per notice, not by

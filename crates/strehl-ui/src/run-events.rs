@@ -256,12 +256,6 @@ impl HoldsRun {
                         None,
                         format!("{name} is by hand: the scheduled stack listed the reminder"),
                     )),
-                    // Twelfth reading: taken over without its check's answer.
-                    _ if d["confirmed"] == false => Some((
-                        Weight::Look,
-                        None,
-                        format!("{name} taken over, not confirmed: its check did not answer"),
-                    )),
                     _ => Some((
                         Weight::Note,
                         None,
@@ -300,9 +294,6 @@ impl HoldsRun {
                     // whose desktop was lost; that desktop's helper could put
                     // the appliance back under it.
                     "over_unsettled" => "put on over an earlier hold not confirmed put back",
-                    // Twelfth reading: taken over from a standing hold whose
-                    // check did not answer at the start.
-                    "unconfirmed" => "not confirmed: its check did not answer at the start",
                     _ => "released",
                 };
                 self.marks.push((name.clone(), plane, reason));

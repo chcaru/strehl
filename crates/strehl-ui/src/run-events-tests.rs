@@ -210,25 +210,3 @@ fn a_hold_put_on_over_an_unsettled_one_is_worded() {
         "{texts:?}"
     );
 }
-
-/// Thirteenth reading (the review): a take-over its check did not confirm
-/// is not worded "held".
-#[test]
-fn an_unconfirmed_take_over_is_not_worded_held() {
-    let lines = [
-        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","on":"desktop","held_at_unix_ms":1500,"outcome":"held","on_fail":"stop","adopted":true,"confirmed":false}}"#,
-    ]
-    .map(String::from);
-    let record = read(&journal(&lines));
-    let texts: Vec<&str> = record.events.iter().map(|e| e.text.as_str()).collect();
-    assert!(
-        texts
-            .iter()
-            .any(|t| t.contains("Heating taken over, not confirmed")),
-        "{texts:?}"
-    );
-    assert!(
-        !texts.iter().any(|t| t.contains("Heating held")),
-        "{texts:?}"
-    );
-}
