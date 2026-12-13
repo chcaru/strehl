@@ -76,6 +76,8 @@ mod axial_colour;
 mod colour_carry;
 #[path = "merge_cmd/colour-components.rs"]
 pub(crate) mod colour_components;
+#[path = "merge_cmd/colour-focus.rs"]
+mod colour_focus;
 #[path = "merge_cmd/decode-ahead.rs"]
 mod decode_ahead;
 #[path = "merge_cmd/depth-guide.rs"]
@@ -5556,12 +5558,12 @@ fn finish_device_chunk(
             total
         }
         None => {
-            let mut total = BandMerge::new(
+            let mut total = colour_focus::equip(BandMerge::new(
                 g.width,
                 g.height,
                 colour_carry::band_planes(),
                 counter.config(),
-            );
+            ));
             gpu.finish_chunk(&mut total).map_err(anyhow::Error::msg)?;
             merged.insert(total)
         }
@@ -5679,12 +5681,12 @@ fn host_merge(
 ) -> Result<BandMerge> {
     #[cfg(feature = "gpu")]
     {
-        let mut full = BandMerge::new(
+        let mut full = colour_focus::equip(BandMerge::new(
             g.width,
             g.height,
             colour_carry::band_planes(),
             partial.config(),
-        );
+        ));
         device.select_accumulator(acc);
         device.finish_chunk(&mut full).map_err(anyhow::Error::msg)?;
         full.absorb_external_remainder(partial, &device.null_levels(), true);
@@ -5734,13 +5736,13 @@ fn finish_device_chunk_partial(
     green_view: bool,
 ) -> Result<()> {
     assert!(merged.is_none(), "a chunk is read into a new merge");
-    let mut total = BandMerge::new_device_finish(
+    let mut total = colour_focus::equip(BandMerge::new_device_finish(
         g.width,
         g.height,
         colour_carry::band_planes(),
         counter.config(),
         green_view,
-    );
+    ));
     gpu.finish_chunk_partial(&mut total)
         .map_err(anyhow::Error::msg)?;
     total.absorb_external_remainder(counter, &gpu.null_levels(), true);
@@ -6893,13 +6895,23 @@ impl BandWorker {
         let geom = domain.analysis();
         let sizes = level_sizes(geom.width, geom.height, cfg.bands);
         let px = geom.pixels();
+        // F3: the pass's moved colours, and the CPU fold's ring of weights.
+        let cpu_merge = || {
+            let mut m = colour_focus::equip(BandMerge::new(
+                geom.width,
+                geom.height,
+                colour_carry::band_planes(),
+                cfg,
+            ));
+            colour_focus::attach_ring(&mut m);
+            m
+        };
         Self {
             #[cfg(feature = "temporal-energy")]
             config: cfg,
             domain,
-            merge: BandMerge::new(geom.width, geom.height, colour_carry::band_planes(), cfg),
-            alt: halves_wanted()
-                .then(|| BandMerge::new(geom.width, geom.height, colour_carry::band_planes(), cfg)),
+            merge: cpu_merge(),
+            alt: halves_wanted().then(cpu_merge),
             half: false,
             fws: Some(FrameWorkspace::new(&sizes, colour_carry::band_planes())),
             // The warp is deliberately still evaluated on the original plane.
@@ -6941,9 +6953,20 @@ impl BandWorker {
             #[cfg(feature = "temporal-energy")]
             config: cfg,
             domain,
-            merge: BandMerge::new_released(geom.width, geom.height, band_planes, cfg),
-            alt: halves_wanted()
-                .then(|| BandMerge::new_released(geom.width, geom.height, band_planes, cfg)),
+            merge: colour_focus::equip(BandMerge::new_released(
+                geom.width,
+                geom.height,
+                band_planes,
+                cfg,
+            )),
+            alt: halves_wanted().then(|| {
+                colour_focus::equip(BandMerge::new_released(
+                    geom.width,
+                    geom.height,
+                    band_planes,
+                    cfg,
+                ))
+            }),
             half: false,
             fws: None,
             warp: if device_prep {
@@ -7102,6 +7125,12 @@ impl BandWorker {
         if self.alt.is_some() {
             // `STREHL_OPTICAL_RESTORE`: the other half-stack's accumulator.
             gpu.add_second_accumulator()?;
+        }
+        // F3: the device's ring of green weights.
+        if let Some(slots) = colour_focus::slots()
+            && !self.merge.colour_planes().is_empty()
+        {
+            gpu.enable_colour(slots)?;
         }
         let line = if gpu.accumulators() > 1 {
             format!(
@@ -7523,6 +7552,10 @@ impl BandWorker {
             .as_mut()
             .expect("GPU preparation without a GPU fold");
         gpu.select_accumulator(target);
+        // F3: this frame's colour weights.
+        if let Some(mix) = colour_focus::mix_for(index) {
+            gpu.set_colour_mix(mix);
+        }
         // The ensemble null is accumulated on the device from the probe's
         // packed bands; here it is only counted, exactly where
         // `add_null_windows` would count it. Null windows and the fold share no
@@ -7607,7 +7640,7 @@ impl BandWorker {
     fn fold_chunk_gpu(
         &mut self,
         source: &impl PyramidFrameSource,
-        indices: std::ops::Range<usize>,
+        indices: impl Iterator<Item = usize>,
         levels: Levels,
         noise: &NoiseModel,
         warps: Option<&WarpMap>,
@@ -7638,6 +7671,21 @@ impl BandWorker {
         }
         Ok(folded)
     }
+    /// F3: frame `index`'s colour weights to whichever folds it next (the
+    /// device, or this frame's half-stack merge); nothing when the pass
+    /// moves no colour.
+    fn give_colour_mix(&mut self, index: usize) {
+        let Some(mix) = colour_focus::mix_for(index) else {
+            return;
+        };
+        #[cfg(feature = "gpu")]
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.set_colour_mix(mix);
+            return;
+        }
+        self.merge.set_colour_mix(mix);
+    }
+
     fn gpu_active(&self) -> bool {
         #[cfg(feature = "gpu")]
         return self.gpu.is_some();
@@ -7685,12 +7733,13 @@ impl BandWorker {
             match merged_alt.as_mut() {
                 Some(total) => total.absorb(alt),
                 None => {
-                    let fresh = BandMerge::new(
+                    let mut fresh = colour_focus::equip(BandMerge::new(
                         g.width,
                         g.height,
                         colour_carry::band_planes(),
                         alt.config(),
-                    );
+                    ));
+                    colour_focus::attach_ring(&mut fresh);
                     *merged_alt = Some(std::mem::replace(alt, fresh));
                 }
             }
@@ -7737,12 +7786,13 @@ impl BandWorker {
         match merged.as_mut() {
             Some(total) => total.absorb(&self.merge),
             None => {
-                let fresh = BandMerge::new(
+                let mut fresh = colour_focus::equip(BandMerge::new(
                     g.width,
                     g.height,
                     colour_carry::band_planes(),
                     self.merge.config(),
-                );
+                ));
+                colour_focus::attach_ring(&mut fresh);
                 *merged = Some(std::mem::replace(&mut self.merge, fresh));
             }
         }
@@ -7875,6 +7925,8 @@ impl BandWorker {
         index: usize,
         progress: Option<&crate::ui_progress::Progress>,
     ) -> Result<bool> {
+        // F3: this frame's colour weights, to the half-stack it folds into.
+        self.give_colour_mix(index);
         if let Some((levels, beta, var)) = self.floor.as_ref().and_then(|p| p.null_frame()) {
             self.merge.add_null_frame(&levels, &beta, var);
         }
@@ -8024,6 +8076,7 @@ impl BandWorker {
         if let Some(fws) = self.fws.as_mut() {
             fws.next_frame();
         }
+        self.give_colour_mix(index);
         let tap = progress.map(|progress| {
             crate::ui_progress::FrameTap::new(progress, index, self.merge.sizes().len())
         });
@@ -11093,7 +11146,31 @@ fn run_pyramid_prepared_with_sensor(
     // `STREHL_OPTICAL_RESTORE` folds in one chunk: two half-stack
     // accumulators are already resident, and a second chunk would hold a
     // retained and a scratch copy of each.
-    let canonical_chunks = if halves_wanted() {
+    // F3 (`STREHL_COLOUR_FOCUS`): the colours this pass moves, planned on
+    // the frames it folds. Off (the default), nothing is measured or planned.
+    let _colour_focus = {
+        let placed = alignment.as_ref().map(|(m, _, _)| m);
+        let planned: Vec<usize> = fold_decode_plan(paths.len())
+            .into_iter()
+            .filter(|&i| placed.is_none_or(|m| matches!(m.warp(i), Ok(FrameWarp::Placed(_)))))
+            .collect();
+        ensure!(
+            !(colour_focus::mode()? != colour_focus::Mode::Off && temporal_active),
+            "{}=on cannot combine with temporal energy",
+            colour_focus::ENV
+        );
+        if depth_guide::requested()? && colour_focus::mode()? != colour_focus::Mode::Off {
+            eprintln!(
+                "colour focus    : OFF for this pass: {}=depth replaces the election",
+                depth_guide::ENV
+            );
+            None
+        } else {
+            colour_focus::prepare(paths, &planned, colour_carry::band_planes(), cfg)?
+        }
+    };
+    // One canonical chunk under F3: its ring of weights does not cross chunks.
+    let canonical_chunks = if halves_wanted() || colour_focus::active() {
         1
     } else {
         canonical_band_chunks(planning_bytes, paths.len())
@@ -11428,6 +11505,11 @@ fn run_pyramid_prepared_with_sensor(
     // decoding.
     let fold_plan = if temporal_active {
         Vec::new()
+    } else if colour_focus::reversed() {
+        // F3: a pass folded in reverse index order decodes in that order.
+        let mut plan = fold_decode_plan(paths.len());
+        plan.reverse();
+        plan
     } else {
         fold_decode_plan(paths.len())
     };
@@ -11524,12 +11606,19 @@ fn run_pyramid_prepared_with_sensor(
                     "{}=depth cannot combine with the GPU fold (STREHL_GPU_FOLD)",
                     depth_guide::ENV
                 );
+                // F3: a pass whose colours move against index order folds in
+                // reverse (one chunk, so this is every index of the pass).
+                let indices: Vec<usize> = if colour_focus::reversed() {
+                    (first..first + chunk.len()).rev().collect()
+                } else {
+                    (first..first + chunk.len()).collect()
+                };
                 if gpu_pipelined {
                     #[cfg(feature = "gpu")]
                     {
                         folded = worker.fold_chunk_gpu(
                             source,
-                            first..first + chunk.len(),
+                            indices.iter().copied(),
                             levels,
                             &noise,
                             warps,
@@ -11537,8 +11626,7 @@ fn run_pyramid_prepared_with_sensor(
                         )?;
                     }
                 } else if slots.is_empty() {
-                    for offset in 0..chunk.len() {
-                        let index = first + offset;
+                    for &index in &indices {
                         progress.frame_started(index);
                         let accepted = worker.fold_observed(
                             source,
@@ -11558,7 +11646,6 @@ fn run_pyramid_prepared_with_sensor(
                         }
                     }
                 } else {
-                    let indices: Vec<usize> = (first..first + chunk.len()).collect();
                     // Two half-size slot sets: while one set's frames are folded in
                     // index order, the next batch is prepared into the other set.
                     // A single slot cannot be split, so it degenerates to

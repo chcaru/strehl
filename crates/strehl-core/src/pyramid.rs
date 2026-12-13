@@ -73,10 +73,13 @@ use std::sync::{Mutex, OnceLock};
 use crate::noise::NoiseModel;
 use rayon::prelude::*;
 
+#[path = "pyramid-colour-focus.rs"]
+mod colour_focus;
 #[path = "pyramid-depth-guide.rs"]
 mod depth_guide;
 #[path = "pyramid-observer.rs"]
 mod observer;
+pub use colour_focus::{ColourMix, WeightRing};
 pub use depth_guide::DepthGuide;
 pub use observer::{AccumulatorObservation, BandObservation, FoldPhase, MergeObserver};
 
@@ -2338,6 +2341,9 @@ pub struct BandMerge {
     /// Whether the site planes are folded lifted ([`SITE_LIFT_ENV`]): decided
     /// at construction ([`Self::site_lift`]), read by every executor.
     site_lift: Lift,
+    /// F3: colours folded with green's weights moved along the stack
+    /// ([`Self::with_colour_planes`]). `None` is today's fold.
+    colour: Option<Box<colour_focus::ColourFold>>,
 }
 
 /// One level's window of the ensemble gate's null accumulators.
@@ -2651,7 +2657,93 @@ impl BandMerge {
             device_finish: false,
             guide: None,
             site_lift: Self::site_lift_for(planes, cfg),
+            colour: None,
             sizes,
+        }
+    }
+
+    /// F3: fold each of `colours` (four planes each) with a weight of its
+    /// own, formed per frame from green's weights of recent frames
+    /// ([`ColourMix`], set before each CPU fold with
+    /// [`Self::set_colour_mix`]), into a denominator of its own. Planes in no
+    /// colour keep the shared weight. With no colours, the merge unchanged.
+    /// Soft-power with the mean fallback only, before any frame.
+    pub fn with_colour_planes(mut self, colours: &[[usize; 4]]) -> Self {
+        if colours.is_empty() {
+            return self;
+        }
+        assert_eq!(self.frames, 0, "colour planes are set before any frame");
+        assert!(
+            self.cfg.select == SelectMode::SoftPower
+                && self.cfg.fallback == Fallback::Mean
+                && self.guide.is_none(),
+            "moved colours need the soft-power election with the mean fallback"
+        );
+        let mut of_plane = vec![None; self.planes];
+        for (ci, planes) in colours.iter().enumerate() {
+            for &p in planes {
+                assert!(p < self.planes, "a colour plane beyond the merge's planes");
+                assert!(of_plane[p].is_none(), "a plane in two moved colours");
+                of_plane[p] = Some(ci);
+            }
+        }
+        let nl = self.sizes.len();
+        let den = if self.released {
+            Vec::new()
+        } else {
+            (0..colours.len() * nl)
+                .map(|i| filled(self.sizes[i % nl].pixels(), 0.0))
+                .collect()
+        };
+        self.colour = Some(Box::new(colour_focus::ColourFold {
+            planes: colours.to_vec(),
+            of_plane,
+            den,
+            ..Default::default()
+        }));
+        self
+    }
+
+    /// The moved colours' planes ([`Self::with_colour_planes`]); empty for
+    /// today's fold.
+    pub fn colour_planes(&self) -> &[[usize; 4]] {
+        self.colour.as_ref().map_or(&[], |c| &c.planes)
+    }
+
+    /// The ring of green weights a CPU fold of moved colours reads. Shared by
+    /// the merges of one pass (the half-stacks read every frame's weights).
+    pub fn set_colour_ring(&mut self, ring: std::sync::Arc<std::sync::Mutex<WeightRing>>) {
+        let c = self
+            .colour
+            .as_mut()
+            .expect("a ring for a merge without moved colours");
+        assert_eq!(
+            ring.lock().unwrap_or_else(|e| e.into_inner()).sizes(),
+            &self.sizes[..],
+            "a ring of another geometry"
+        );
+        c.ring = Some(ring);
+    }
+
+    /// The next CPU-folded frame's colour weights.
+    pub fn set_colour_mix(&mut self, mix: ColourMix) {
+        let c = self
+            .colour
+            .as_mut()
+            .expect("a colour mix for a merge without moved colours");
+        assert_eq!(mix.terms.len(), c.planes.len(), "a mix for other colours");
+        c.mix = Some(mix);
+    }
+
+    /// The denominator plane `c` resolves with at level `k`: its moved
+    /// colour's, else the shared one.
+    fn den_of(&self, c: usize, k: usize) -> &[f32] {
+        match &self.colour {
+            Some(cf) => match cf.of_plane[c] {
+                Some(ci) => &cf.den[ci * self.sizes.len() + k],
+                None => &self.den[k],
+            },
+            None => &self.den[k],
         }
     }
 
@@ -3142,6 +3234,10 @@ impl BandMerge {
                 esum: &mut self.esum,
                 lo: &mut self.lo,
                 hi: &mut self.hi,
+                cden: match self.colour.as_mut() {
+                    Some(c) => &mut c.den[..],
+                    None => &mut [],
+                },
             },
             null,
         )
@@ -3158,6 +3254,10 @@ impl BandMerge {
             esum: &mut self.esum,
             lo: &mut self.lo,
             hi: &mut self.hi,
+            cden: match self.colour.as_mut() {
+                Some(c) => &mut c.den[..],
+                None => &mut [],
+            },
         }
     }
 
@@ -3281,6 +3381,9 @@ impl BandMerge {
                 *values = Vec::new();
             }
         }
+        if let Some(c) = self.colour.as_mut() {
+            c.den = Vec::new();
+        }
         self.released = true;
     }
 
@@ -3391,6 +3494,7 @@ impl BandMerge {
                 }
             }
         }
+        self.absorb_colour_den(other);
         for (dst, src) in self.zmax.iter_mut().zip(&other.zmax) {
             for (a, b) in dst.iter_mut().zip(src) {
                 *a = a.max(*b);
@@ -3423,6 +3527,24 @@ impl BandMerge {
             }
         }
         self.frames += other.frames;
+    }
+
+    /// [`Self::absorb`]'s addition of the moved colours' denominators (both
+    /// merges must move the same colours; released ones hold none).
+    fn absorb_colour_den(&mut self, other: &BandMerge) {
+        assert_eq!(
+            self.colour_planes(),
+            other.colour_planes(),
+            "cannot absorb a merge with other moved colours"
+        );
+        if let (Some(a), Some(b)) = (self.colour.as_mut(), other.colour.as_ref())
+            && !a.den.is_empty()
+            && !b.den.is_empty()
+        {
+            for (dst, src) in a.den.iter_mut().zip(&b.den) {
+                dst.par_iter_mut().zip(src).for_each(|(x, y)| *x += y);
+            }
+        }
     }
 
     pub fn band_gain(&self) -> &BandGain {
@@ -3517,6 +3639,11 @@ impl BandMerge {
         }
         for values in &mut self.darg {
             values.fill(-1);
+        }
+        if let Some(c) = self.colour.as_mut() {
+            for values in &mut c.den {
+                values.fill(0.0);
+            }
         }
         for values in &mut self.dsq {
             values.fill(0.0);
@@ -4269,6 +4396,10 @@ impl BandMerge {
                     *ds += f64::from(*w) * f64::from(*w);
                 });
         }
+        if self.colour.is_some() {
+            self.accumulate_level_colour(k, cache, w);
+            return;
+        }
         let den = &mut self.den[k][..px];
         match self.cfg.select {
             SelectMode::SoftPower => {
@@ -4400,6 +4531,83 @@ impl BandMerge {
                     }
                 }
             }
+        }
+    }
+
+    /// [`Self::accumulate_level`] with moved colours (F3): green's weight
+    /// `w` goes to this frame's ring slot; each moved colour's planes take
+    /// its mix of the ring into the colour's own denominator; every other
+    /// plane takes `w` and the shared one, exactly as today.
+    fn accumulate_level_colour(&mut self, k: usize, cache: &PlaneCache, w: &[f32]) {
+        let px = self.sizes[k].pixels();
+        let nl = self.sizes.len();
+        let n0 = self.sizes[0].pixels();
+        let Self {
+            colour,
+            den,
+            num,
+            usum,
+            planes,
+            ..
+        } = self;
+        let cf = colour.as_mut().expect("moved colours");
+        let ring = cf
+            .ring
+            .clone()
+            .expect("a CPU fold of moved colours needs the ring (set_colour_ring)");
+        let mut ring = ring.lock().unwrap_or_else(|e| e.into_inner());
+        if k == 0 {
+            let mix = cf
+                .mix
+                .take()
+                .expect("set_colour_mix before each frame of moved colours");
+            cf.resolved = Some(mix.resolve(ring.tags_mut()));
+        }
+        let (write, terms) = cf.resolved.as_ref().expect("resolved at level 0");
+        ring.level_mut(*write, k)[..px].copy_from_slice(&w[..px]);
+        if cf.scratch.len() != terms.len() {
+            cf.scratch = vec![vec![0.0; n0]; terms.len()];
+        }
+        for (out, t) in cf.scratch.iter_mut().zip(terms) {
+            colour_focus::mix_level(&ring, k, t, &mut out[..px]);
+        }
+        drop(ring);
+        den[k][..px]
+            .par_iter_mut()
+            .zip(&w[..px])
+            .for_each(|(d, wv)| *d += wv);
+        for (ci, wc) in cf.scratch.iter().enumerate() {
+            cf.den[ci * nl + k][..px]
+                .par_iter_mut()
+                .zip(&wc[..px])
+                .for_each(|(d, wv)| *d += wv);
+        }
+        let first = k * *planes;
+        let of_plane = &cf.of_plane;
+        let scratch = &cf.scratch;
+        num[first..first + *planes]
+            .par_iter_mut()
+            .zip(usum[first..first + *planes].par_iter_mut())
+            .zip(cache.pyramids.par_iter())
+            .enumerate()
+            .for_each(|(c, ((num, usum), pyramid))| {
+                let lv = pyramid.level(k);
+                let wc: &[f32] = match of_plane[c] {
+                    Some(ci) => &scratch[ci][..px],
+                    None => &w[..px],
+                };
+                num[..px]
+                    .par_iter_mut()
+                    .zip(usum[..px].par_iter_mut())
+                    .zip(wc.par_iter())
+                    .zip(lv.par_iter())
+                    .for_each(|(((num, usum), w), lv)| {
+                        *num += *w * (*lv / SOFT_NUMERATOR_SCALE);
+                        *usum += *lv;
+                    });
+            });
+        if k + 1 == nl {
+            cf.resolved = None;
         }
     }
 
@@ -4561,6 +4769,7 @@ impl BandMerge {
                         add(&mut self.usum[i], &other.usum[i]);
                     }
                 }
+                self.absorb_colour_den(other);
             }
             SelectMode::HardMax => {
                 for k in 0..self.sizes.len() {
@@ -4831,7 +5040,7 @@ impl BandMerge {
                 let mut pyr = Pyramid::zeros(&self.sizes);
                 for k in 0..self.sizes.len() {
                     let i = k * self.planes + c;
-                    let den = &self.den[k];
+                    let den = self.den_of(c, k);
                     let num = &self.num[i];
                     let usum = &self.usum[i];
                     let fval = match self.cfg.fallback {
@@ -5864,6 +6073,9 @@ pub struct FoldTotalsMut<'a> {
     pub esum: &'a mut [Vec<f32>],
     pub lo: &'a mut [Vec<f32>],
     pub hi: &'a mut [Vec<f32>],
+    /// F3's per-colour denominators ([`BandMerge::with_colour_planes`]),
+    /// `[colour * levels + k]`; empty for today's fold. Combined as `den`.
+    pub cden: &'a mut [Vec<f32>],
 }
 
 /// One element of [`BandMerge::absorb`]: `a = op(a, b)`, `a` the absorbing merge.
@@ -6375,6 +6587,10 @@ mod accumulator_range_bounds {
 #[cfg(test)]
 #[path = "pyramid-site-lift-tests.rs"]
 mod site_lift_tests;
+
+#[cfg(test)]
+#[path = "pyramid-colour-focus-tests.rs"]
+mod colour_focus_tests;
 
 #[cfg(test)]
 mod environment_tests {

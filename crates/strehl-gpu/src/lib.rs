@@ -31,8 +31,8 @@ use strehl_core::portable_math::{
     COS_SERIES, EXP_SERIES, LN_SERIES, LN_UNIFORM_FLOOR, LN64_SERIES, PIO2_HI, PIO2_LO, SIN_SERIES,
 };
 use strehl_core::pyramid::{
-    BandMerge, BaseBand, Combine, FinishPlan, FoldCombine, GREEN_PAIR_PLANES, GREEN_PAIR_SLOTS,
-    LevelScalars, LevelSize, SITE_LIFT_SLOTS,
+    BandMerge, BaseBand, ColourMix, Combine, FinishPlan, FoldCombine, GREEN_PAIR_PLANES,
+    GREEN_PAIR_SLOTS, LevelScalars, LevelSize, SITE_LIFT_SLOTS,
 };
 use wgpu::util::DeviceExt;
 
@@ -114,6 +114,8 @@ enum Kernel {
     GlAccum,
     GlVar,
     TileMax,
+    RingPut,
+    RingMix,
 }
 
 /// Windows one frame may crop ([`GpuFold::add_staged_keeping_luma_cropped`]),
@@ -170,6 +172,12 @@ struct Layout {
     support: u32,
     /// Elements per accumulator bank (one storage binding each).
     acc_len: Vec<u64>,
+    /// F3: each moved colour's four planes, each plane's moved colour, and
+    /// the colours' denominators `[colour * levels + k]` (acc). Empty for
+    /// today's fold, which then has today's layout.
+    colours: Vec<[usize; 4]>,
+    colour_of: Vec<Option<usize>>,
+    cden: Vec<u32>,
 }
 
 /// One level's ensemble-null window on the device: its rectangle within the
@@ -185,6 +193,7 @@ struct NullRegion {
 }
 
 impl Layout {
+    #[allow(clippy::too_many_arguments)]
     fn new(
         sizes: &[LevelSize],
         planes: usize,
@@ -193,6 +202,7 @@ impl Layout {
         full: Option<(usize, usize)>,
         null_rects: &[Option<[usize; 4]>],
         bank_elems: u64,
+        colours: &[[usize; 4]],
     ) -> Self {
         let nl = sizes.len();
         let n0 = sizes[0].pixels() as u64;
@@ -260,6 +270,15 @@ impl Layout {
             .map(|i| put(sizes[i / planes].pixels()))
             .collect();
         let den = (0..nl).map(|k| put(sizes[k].pixels())).collect();
+        let cden = (0..colours.len() * nl)
+            .map(|i| put(sizes[i % nl].pixels()))
+            .collect();
+        let mut colour_of = vec![None; planes];
+        for (ci, ps) in colours.iter().enumerate() {
+            for &p in ps {
+                colour_of[p] = Some(ci);
+            }
+        }
         let mut per_level = |on: bool| -> Vec<u32> {
             if on {
                 (0..nl).map(|k| put(sizes[k].pixels())).collect()
@@ -323,8 +342,42 @@ impl Layout {
             null,
             support,
             acc_len,
+            colours: colours.to_vec(),
+            colour_of,
+            cden,
         }
     }
+
+    /// The denominator plane `c` resolves with at level `k`.
+    fn den_of(&self, c: usize, k: usize) -> u32 {
+        match self.colour_of.get(c).copied().flatten() {
+            Some(ci) => self.cden[ci * self.sizes.len() + k],
+            None => self.den[k],
+        }
+    }
+}
+
+/// F3: where the ring's slots lie (`fold.wgsl`'s `ring`).
+#[derive(Clone, Debug)]
+struct RingPlan {
+    slots: usize,
+    /// Floats per slot: one weight pyramid.
+    slot_len: u32,
+    /// Level `k`'s offset within a slot.
+    level: Vec<u32>,
+}
+
+impl RingPlan {
+    fn at(&self, slot: usize, k: usize) -> u32 {
+        slot as u32 * self.slot_len + self.level[k]
+    }
+}
+
+/// One frame's colour weights with the ring slots resolved
+/// ([`ColourMix::resolve`]).
+struct ColourDispatch {
+    write: usize,
+    terms: Vec<Vec<(usize, f32)>>,
 }
 
 /// Offset flag of an accumulator region in the second bank (`acc_hi` in
@@ -559,6 +612,52 @@ impl Recorder {
         }
     }
 
+    /// F3: [`Self::accum`] over `planes` only, with `weight` and `den`: one
+    /// dispatch per four of them, the first adding to `den` and sampling the
+    /// admission map when `support` is given.
+    fn accum_planes(
+        &mut self,
+        l: &Layout,
+        weight: u32,
+        den: u32,
+        k: usize,
+        planes: &[usize],
+        support: Option<(u32, u32, u32)>,
+    ) {
+        for (g, group) in planes.chunks(4).enumerate() {
+            let mut b = [0u32; 4];
+            let mut c = [0u32; 4];
+            let mut d = [0u32; 4];
+            for (j, &p) in group.iter().enumerate() {
+                b[j] = l.plane_lv[p][k];
+                c[j] = l.num[k * l.planes + p];
+                d[j] = l.usum[k * l.planes + p];
+            }
+            let flag = if g == 0 { 0x100 } else { 0 };
+            let e = match support.filter(|_| g == 0) {
+                Some((dst, lw, lh)) => [dst, lw, lh, l.sizes[k].width as u32],
+                None => [0; 4],
+            };
+            self.push(
+                Kernel::Accum,
+                Params {
+                    a: [
+                        weight,
+                        den,
+                        l.sizes[k].pixels() as u32,
+                        group.len() as u32 | flag,
+                    ],
+                    b,
+                    c,
+                    d,
+                    e,
+                    ..Default::default()
+                },
+                l.sizes[k].pixels(),
+            );
+        }
+    }
+
     /// `accumulate_level` for level `k`: one dispatch per four planes, the
     /// first also adding the weight to `den` (flag `0x100`) and, with
     /// `support` (`(dst, lattice w, lattice h)`), sampling the level's
@@ -682,6 +781,13 @@ pub struct GpuFold {
     /// off): each plane's `sum w x` at level 0, then `sum w`.
     glint: wgpu::Buffer,
     glint_plan: Option<GlintPlan>,
+    /// F3: the ring of green weights (a stand-in until
+    /// [`Self::enable_colour`]), where its slots lie, the frame position
+    /// each slot holds, and the next frame's mix ([`Self::set_colour_mix`]).
+    ring: wgpu::Buffer,
+    ring_plan: Option<RingPlan>,
+    ring_tags: Vec<Option<usize>>,
+    colour_mix: Option<ColourMix>,
     pub adapter: String,
     pub decorated_results: usize,
 }
@@ -967,13 +1073,14 @@ fn make_binds(
         comp,
         stats,
         glint,
-    ]: [&wgpu::Buffer; 11],
+        ring,
+    ]: [&wgpu::Buffer; 12],
 ) -> Vec<wgpu::BindGroup> {
     params
         .iter()
         .map(|pb| {
             let storage = [
-                work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats, glint,
+                work, acc, consts, raw, xf, red, acc_hi, rgb, comp, stats, glint, ring,
             ];
             let mut entries = vec![wgpu::BindGroupEntry {
                 binding: 0,
@@ -1494,6 +1601,7 @@ impl GpuFold {
             full,
             &null_rects,
             bank_elems,
+            merge.colour_planes(),
         );
         (layout, binding)
     }
@@ -1695,12 +1803,19 @@ impl GpuFold {
             16,
             wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_SRC,
         );
+        // F3's ring: a stand-in until [`GpuFold::enable_colour`].
+        let ring = small(
+            "fold-ring",
+            16,
+            wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+        );
         let bind = vec![make_binds(
             &device,
             &bgl,
             &params,
             [
                 &work, &acc[0], &consts, &raw, &xf, &red, &acc[1], &rgbw, &comp, &stats, &glint,
+                &ring,
             ],
         )];
         let profile = profiling.then(|| Profile::new(&device, &queue));
@@ -1751,6 +1866,10 @@ impl GpuFold {
             support: None,
             glint,
             glint_plan: None,
+            ring,
+            ring_plan: None,
+            ring_tags: Vec::new(),
+            colour_mix: None,
             adapter: adapter_name,
             decorated_results,
         };
@@ -1858,6 +1977,7 @@ impl GpuFold {
                         &self.comp,
                         &self.stats,
                         &self.glint,
+                        &self.ring,
                     ],
                 )
             })
@@ -2162,6 +2282,142 @@ impl GpuFold {
         }
     }
 
+    /// F3: room for a ring of `slots` green weight pyramids, for a fold whose
+    /// merge moves colours ([`BandMerge::with_colour_planes`]). Every frame
+    /// then needs its mix ([`Self::set_colour_mix`]).
+    pub fn enable_colour(&mut self, slots: usize) -> Result<(), String> {
+        if self.layout.colours.is_empty() {
+            return Err("GPU fold: no moved colours to fold".into());
+        }
+        if slots == 0 {
+            return Err("GPU fold: a ring of no slots".into());
+        }
+        let mut level = Vec::with_capacity(self.layout.sizes.len());
+        let mut slot_len = 0u64;
+        for s in &self.layout.sizes {
+            level.push(slot_len as u32);
+            slot_len += s.pixels() as u64;
+        }
+        let bytes = slots as u64 * slot_len * 4;
+        if bytes > self.binding {
+            return Err(format!(
+                "GPU fold: a ring of {slots} weight pyramids needs {bytes} bytes, above this \
+                 device's {} byte binding limit",
+                self.binding
+            ));
+        }
+        let scope = self.device.push_error_scope(wgpu::ErrorFilter::OutOfMemory);
+        let ring = self.device.create_buffer(&wgpu::BufferDescriptor {
+            label: Some("fold-ring"),
+            size: bytes.max(16),
+            usage: wgpu::BufferUsages::STORAGE | wgpu::BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        if let Some(e) = pollster::block_on(scope.pop()) {
+            return Err(format!("GPU fold: the {bytes}-byte ring does not fit: {e}"));
+        }
+        self.ring = ring;
+        self.ring_plan = Some(RingPlan {
+            slots,
+            slot_len: slot_len as u32,
+            level,
+        });
+        self.ring_tags = vec![None; slots];
+        self.rebind();
+        Ok(())
+    }
+
+    /// F3: the next folded frame's colour weights.
+    pub fn set_colour_mix(&mut self, mix: ColourMix) {
+        self.colour_mix = Some(mix);
+    }
+
+    /// Bytes of the ring ([`Self::enable_colour`]), for the banner.
+    pub fn ring_bytes(&self) -> u64 {
+        self.ring_plan
+            .as_ref()
+            .map_or(0, |r| r.slots as u64 * u64::from(r.slot_len) * 4)
+    }
+
+    /// This frame's colour dispatch, its mix resolved against the ring's
+    /// tags; `None` for today's fold.
+    fn take_colour(&mut self) -> Result<Option<ColourDispatch>, String> {
+        if self.layout.colours.is_empty() {
+            return Ok(None);
+        }
+        if self.ring_plan.is_none() {
+            return Err("GPU fold: moved colours without a ring (enable_colour)".into());
+        }
+        let mix = self
+            .colour_mix
+            .take()
+            .ok_or("GPU fold: a frame of moved colours without its mix (set_colour_mix)")?;
+        if mix.terms.len() != self.layout.colours.len() {
+            return Err("GPU fold: a colour mix for other colours".into());
+        }
+        let (write, terms) = mix.resolve(&mut self.ring_tags);
+        Ok(Some(ColourDispatch { write, terms }))
+    }
+
+    /// F3's dispatches for level `k`: green's `weight` into this frame's ring
+    /// slot; per moved colour its mix into `sq` (free once the level's
+    /// weight is made) and its planes folded with it into its denominator;
+    /// then every other plane with `weight`, as [`Recorder::accum`].
+    fn record_colour_accum(
+        &self,
+        rec: &mut Recorder,
+        cd: &ColourDispatch,
+        weight: u32,
+        k: usize,
+        support: Option<(u32, u32, u32)>,
+    ) {
+        let l = &self.layout;
+        let ring = self.ring_plan.as_ref().expect("a ring for moved colours");
+        let px = l.sizes[k].pixels();
+        let nl = l.sizes.len();
+        rec.push(
+            Kernel::RingPut,
+            Params {
+                a: [weight, ring.at(cd.write, k), px as u32, 0],
+                ..Default::default()
+            },
+            px,
+        );
+        for (ci, terms) in cd.terms.iter().enumerate() {
+            if terms.is_empty() {
+                rec.push(
+                    Kernel::RingMix,
+                    Params {
+                        a: [l.sq, 0, px as u32, 0],
+                        ..Default::default()
+                    },
+                    px,
+                );
+            }
+            for (g, chunk) in terms.chunks(8).enumerate() {
+                let mut p = Params {
+                    a: [l.sq, u32::from(g > 0), px as u32, chunk.len() as u32],
+                    ..Default::default()
+                };
+                for (t, &(slot, share)) in chunk.iter().enumerate() {
+                    if t < 4 {
+                        p.b[t] = ring.at(slot, k);
+                        p.f[t] = share;
+                    } else {
+                        p.c[t - 4] = ring.at(slot, k);
+                        p.g[t - 4] = share;
+                    }
+                }
+                rec.push(Kernel::RingMix, p, px);
+            }
+            rec.accum_planes(l, l.sq, l.cden[ci * nl + k], k, &l.colours[ci], None);
+        }
+        let rest: Vec<usize> = (0..l.planes)
+            .filter(|&p| l.colour_of[p].is_none())
+            .collect();
+        rec.accum_planes(l, weight, l.den[k], k, &rest, support);
+    }
+
     /// Fold one frame: `planes` black-subtracted at level 0, `variance` the
     /// luma noise variance, `frame_beta` the measured band floor. Equivalent to
     /// `merge.add_frame_with_gain(planes, luma, variance, frame_beta, ws)` with
@@ -2192,8 +2448,9 @@ impl GpuFold {
             self.upload(l.plane_lv[c][0], plane);
         }
         self.upload(l.var_lv[0], variance);
+        let colour = self.take_colour().unwrap_or_else(|e| panic!("{e}"));
         let mut rec = Recorder { calls: Vec::new() };
-        self.record_fold(&mut rec, &scalars, None, false, None);
+        self.record_fold(&mut rec, &scalars, None, false, None, colour.as_ref());
         self.submit(rec);
         merge.note_external_frame();
         self.folded_frames += 1;
@@ -2211,6 +2468,7 @@ impl GpuFold {
         noise: Option<(GreenNoise, Option<Params>)>,
         keep_luma: bool,
         glint: Option<(DepthPlan, GlintPlan)>,
+        colour: Option<&ColourDispatch>,
     ) {
         let l = &self.layout;
         let n0 = l.sizes[0].pixels();
@@ -2367,7 +2625,10 @@ impl GpuFold {
                 },
                 px,
             );
-            rec.accum(l, l.weight, k, self.support_target(k));
+            match colour {
+                Some(cd) => self.record_colour_accum(rec, cd, l.weight, k, self.support_target(k)),
+                None => rec.accum(l, l.weight, k, self.support_target(k)),
+            }
         }
         // The base band: the coarsest band's weight reduced once, or zero.
         let base = sizes[nb];
@@ -2376,7 +2637,10 @@ impl GpuFold {
         } else {
             rec.fill(l.coarse, base.pixels(), 0.0, false);
         }
-        rec.accum(l, l.coarse, nb, self.support_target(nb));
+        match colour {
+            Some(cd) => self.record_colour_accum(rec, cd, l.coarse, nb, self.support_target(nb)),
+            None => rec.accum(l, l.coarse, nb, self.support_target(nb)),
+        }
     }
 
     /// Where level `k`'s admission map goes and its lattice, when enabled
@@ -3610,6 +3874,7 @@ impl GpuFold {
         if self.pending_reset[self.target] {
             self.reset_accumulators();
         }
+        let colour = self.take_colour()?;
         let scalars: Vec<LevelScalars> = merge.level_scalars(frame_beta);
         let base = self.raw_base(frame.slot);
         let l = &self.layout;
@@ -3653,6 +3918,7 @@ impl GpuFold {
             Some((noise, var_patch)),
             keep_luma,
             glint,
+            colour.as_ref(),
         );
         for (region, unit) in l.null.iter().zip(null_units.unwrap_or(&[])) {
             let (Some(region), Some(unit)) = (region, unit) else {
@@ -4219,7 +4485,7 @@ impl GpuFold {
                 rec.push(
                     Kernel::Resolve,
                     Params {
-                        a: [l.num[i], l.den[k], l.usum[i], size.pixels() as u32],
+                        a: [l.num[i], l.den_of(c, k), l.usum[i], size.pixels() as u32],
                         b: [lv[k], l.var_lv[k], plan.blends[k].is_some() as u32, 0],
                         f: [plan.inv_n, 0.0, 0.0, 0.0],
                         ..Default::default()
@@ -4295,6 +4561,9 @@ impl GpuFold {
                 regions.push((l.usum[i], size.pixels(), code(ops.usum)));
             }
             regions.push((l.den[k], size.pixels(), code(ops.den)));
+        }
+        for (i, &at) in l.cden.iter().enumerate() {
+            regions.push((at, l.sizes[i % l.sizes.len()].pixels(), code(ops.den)));
         }
         let n0 = l.sizes[0].pixels();
         for (&lo, &hi) in l.lo.iter().zip(&l.hi) {
@@ -4480,6 +4749,11 @@ impl GpuFold {
         add(&mut regions, t.num, &l.num, op(|c| c.num));
         add(&mut regions, t.usum, &l.usum, op(|c| c.usum));
         add(&mut regions, t.den, &l.den, op(|c| c.den));
+        assert!(
+            t.cden.len() == l.cden.len() || (partial && t.cden.is_empty()),
+            "reading a chunk into a merge with other moved colours"
+        );
+        add(&mut regions, t.cden, &l.cden, op(|c| c.den));
         if self.ensemble {
             add(&mut regions, t.zmax, &l.zmax, op(|c| c.zmax));
             add(&mut regions, t.zsum, &l.zsum, op(|c| c.zsum));

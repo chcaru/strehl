@@ -99,7 +99,7 @@ const SPLIT_SIGMA: f64 = 1.0;
 /// at least this multiple of its amplitude at green's focus. Chosen, not
 /// tuned: on the A7CR coin stack red reads about 1.08 and blue about 1.01,
 /// and correcting blue changed no figure.
-const MIN_GAIN: f64 = 1.03;
+pub(super) const MIN_GAIN: f64 = 1.03;
 const DUMP_ENV: &str = "STREHL_AXIAL_DUMP";
 
 /// `off` (default), `on`, `unregistered` or `placebo`. `unregistered` reads
@@ -502,12 +502,37 @@ fn solve4(mut m: [[f64; 4]; 4], mut r: [f64; 4]) -> Option<[f64; 4]> {
 pub(super) struct Measurement {
     pub(super) red: Option<Field>,
     pub(super) blue: Option<Field>,
-    lines: Vec<String>,
+    pub(super) lines: Vec<String>,
     unit: Frame2Unit,
+    /// What the fit read for red and blue, whether or not the channel passes
+    /// [`MIN_GAIN`] (`None` without enough tiles). For F3
+    /// (`colour_focus`).
+    pub(super) red_stats: Option<ChannelStats>,
+    pub(super) blue_stats: Option<ChannelStats>,
+}
+
+/// One channel's measured offset from green, in frames.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct ChannelStats {
+    /// Median over tiles of the channel's peak less green's.
+    pub(super) median: f64,
+    /// Median band amplitude at the channel's own focus over that at green's.
+    pub(super) gain: f64,
+    pub(super) tiles: usize,
+    /// The fitted field at the plane centre and 0.8 of the way to a corner.
+    pub(super) centre: f64,
+    pub(super) corner: f64,
 }
 
 /// Fit the per-channel focus offsets of a stack. Reads every frame once.
 pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
+    measure_planted(paths, 0)
+}
+
+/// [`measure`] with red's energy series re-indexed by `plant` frames before
+/// the fit (red at frame `k` reads red at `k + plant`, held at the ends), so
+/// the measured red offset must move by `-plant` (F3's acceptance 1).
+pub(super) fn measure_planted(paths: &[PathBuf], plant: i64) -> Result<Measurement> {
     let n = paths.len();
     let started = Instant::now();
     // Per frame: [channel][tile] energy, channels R, G1, G2, B; and which
@@ -573,9 +598,17 @@ pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
     }
     let unit = Frame2Unit::new(pw, ph);
     let curve = |c: usize, t: usize| -> Vec<f64> {
-        energy
-            .iter()
-            .map(|e| if c == 1 { e[1][t] + e[2][t] } else { e[c][t] })
+        let last = energy.len() as i64 - 1;
+        (0..energy.len())
+            .map(|k| {
+                let k = if c == 0 && plant != 0 {
+                    (k as i64 + plant).clamp(0, last) as usize
+                } else {
+                    k
+                };
+                let e = &energy[k];
+                if c == 1 { e[1][t] + e[2][t] } else { e[c][t] }
+            })
             .collect()
     };
     let mut rows_r = Vec::new();
@@ -620,7 +653,8 @@ pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
     let summarise = |name: &str,
                      rows: &[(f64, f64, f64, f64)],
                      gains: &mut [f64],
-                     lines: &mut Vec<String>|
+                     lines: &mut Vec<String>,
+                     stats: &mut Option<ChannelStats>|
      -> Option<Field> {
         gains.sort_by(f64::total_cmp);
         let gain = gains.get(gains.len() / 2).copied().unwrap_or(1.0);
@@ -640,6 +674,13 @@ pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
             hi: q(0.95) + 0.5,
         };
         let corner = field.at(0.8 * unit.cx / unit.norm, 0.8 * unit.cy / unit.norm);
+        *stats = Some(ChannelStats {
+            median: q(0.5),
+            gain,
+            tiles: rows.len(),
+            centre: field.at(0.0, 0.0),
+            corner,
+        });
         lines.push(format!(
             "{name}: {} tiles, median {:+.2} frames from green (IQR {:+.2}..{:+.2}); field centre {:+.2}, \
              0.8 of the way to a corner {:+.2}; scatter about the field {:.2}; band amplitude at its \
@@ -659,8 +700,9 @@ pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
         ));
         (gain >= MIN_GAIN).then_some(field)
     };
-    let red = summarise("red ", &rows_r, &mut gain_r, &mut lines);
-    let blue = summarise("blue", &rows_b, &mut gain_b, &mut lines);
+    let (mut red_stats, mut blue_stats) = (None, None);
+    let red = summarise("red ", &rows_r, &mut gain_r, &mut lines, &mut red_stats);
+    let blue = summarise("blue", &rows_b, &mut gain_b, &mut lines, &mut blue_stats);
     if null.len() >= MIN_TILES {
         null.sort_by(f64::total_cmp);
         let med = null[null.len() / 2];
@@ -679,6 +721,8 @@ pub(super) fn measure(paths: &[PathBuf]) -> Result<Measurement> {
         blue,
         lines,
         unit,
+        red_stats,
+        blue_stats,
     })
 }
 

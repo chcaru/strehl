@@ -214,4 +214,6 @@ pub const ENTRY_POINTS: &[&str] = &[
     "gl_accum",
     "gl_var",
     "tile_max",
+    "ring_put",
+    "ring_mix",
 ];

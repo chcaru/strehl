@@ -1799,6 +1799,10 @@ fn hl_variance(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgr
 // Each plane's sum of w x at level 0, then the sum of w (`GpuFold::enable_glint`).
 @group(0) @binding(11) var<storage, read_write> glint: array<f32>;
 
+// F3 (moved colours): the ring of green weight pyramids
+// (`GpuFold::enable_colour`); a stand-in of one word otherwise.
+@group(0) @binding(12) var<storage, read_write> ring: array<f32>;
+
 // One cell per invocation: band 0's energies summed over the cell's 3 x 3
 // neighbourhood (edge clamped, row-major from the top left); by b.y: 0 times
 // the scale; 1 divided by the same cells' noise variances summed the same way
@@ -1921,4 +1925,39 @@ fn tile_max(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroup
         }
     }
     rgbw[p.c.z + t] = best;
+}
+
+// ---- F3: a colour folded with green's weights moved along the stack ----
+
+// A level's green weight into its ring slot: a = (weight, ring dst, n).
+@compute @workgroup_size(256)
+fn ring_put(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.z) { return; }
+    ring[p.a.y + i] = work[p.a.x + i];
+}
+
+// A moved colour's weight, the shares times the ring slots added left to
+// right from zero, or from the value at dst (a.y = 1, the next eight terms):
+// a = (dst, continue, n, terms <= 8), b then c the slots' ring offsets, f
+// then g the shares. `pyramid-colour-focus.rs` `mix_level`.
+@compute @workgroup_size(256)
+fn ring_mix(@builtin(global_invocation_id) id: vec3<u32>, @builtin(num_workgroups) nwg: vec3<u32>) {
+    let i = gid(id, nwg);
+    if (i >= p.a.z) { return; }
+    var acc: f32 = 0.0;
+    if (p.a.y != 0u) { acc = work[p.a.x + i]; }
+    for (var t = 0u; t < p.a.w; t = t + 1u) {
+        var o: u32;
+        var s: f32;
+        if (t < 4u) {
+            o = p.b[t];
+            s = p.f[t];
+        } else {
+            o = p.c[t - 4u];
+            s = p.g[t - 4u];
+        }
+        acc = acc + s * ring[o + i];
+    }
+    work[p.a.x + i] = acc;
 }
