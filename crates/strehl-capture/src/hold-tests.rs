@@ -4137,6 +4137,8 @@ fn a_hold_over_an_older_lost_one_is_released() {
 struct FedAgent {
     agent: Arc<super::desktop::Agent>,
     stop: Arc<std::sync::atomic::AtomicBool>,
+    /// While set, the desktop reads nothing (a stall): it still calls.
+    paused: Arc<std::sync::atomic::AtomicBool>,
     feeder: Option<thread::JoinHandle<()>>,
     st: PathBuf,
 }
@@ -4172,12 +4174,15 @@ impl FedAgent {
         ac.heartbeat = Duration::from_millis(100);
         let agent = Arc::new(Agent::start(ac, desktop_poster(holds)));
         let stop = Arc::new(AtomicBool::new(false));
+        let paused = Arc::new(AtomicBool::new(false));
         let feeder = {
-            let (h, a, stop) = (holds.clone(), agent.clone(), stop.clone());
+            let (h, a, stop, paused) = (holds.clone(), agent.clone(), stop.clone(), paused.clone());
             thread::spawn(move || {
                 while !stop.load(Ordering::Relaxed) {
                     let state = json!({"capabilities":{"holds":true},"holds":h.public()});
-                    a.observe(&state, "", "");
+                    if !paused.load(Ordering::Relaxed) {
+                        a.observe(&state, "", "");
+                    }
                     // A desktop reads the host's state about twice a second.
                     thread::sleep(Duration::from_millis(500));
                 }
@@ -4186,6 +4191,7 @@ impl FedAgent {
         Self {
             agent,
             stop,
+            paused,
             feeder: Some(feeder),
             st,
         }
@@ -4339,4 +4345,103 @@ fn a_standing_hold_changed_by_hand_is_held_again_at_the_start() {
     holds.end(&mut log).unwrap();
     assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "running");
     let _ = one.agent.status();
+}
+
+/// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
+/// whose check never answered, the heater changed by hand: the Start took
+/// the hold over and journalled the stack held. It is now taken over but
+/// not confirmed: the journal says so, the stack is marked from its first
+/// shot (not called held), and one plain notice is shown, with Dismiss; it
+/// refuses nothing.
+#[test]
+fn a_hold_whose_check_did_not_answer_is_not_called_held() {
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    // A check that never answers, cut at its 2 s limit.
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    // By hand.
+    std::fs::write(&one.st, "running").unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.journal_marks(1, &mut log).unwrap();
+    let text = journal_text(&log);
+    assert!(text.contains("\"confirmed\":false"), "{text}");
+    assert!(text.contains("\"reason\":\"unconfirmed\""), "{text}");
+    let alerts = holds.public()["alerts"].clone();
+    let notice = alerts
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == "Fan")
+        .cloned()
+        .unwrap_or_else(|| panic!("no notice: {alerts}"));
+    assert_eq!(notice["info"], true, "{notice}");
+    assert!(
+        notice["message"]
+            .as_str()
+            .unwrap()
+            .contains("did not answer"),
+        "{notice}"
+    );
+    // It refuses nothing, and Dismiss clears it.
+    assert!(!holds.inner.lock().unwrap().release_pending("Fan"));
+    holds.end(&mut log).unwrap();
+    holds.dismiss("Fan");
+    assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
+}
+
+/// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
+/// stalled for more than 3 s: the Start was refused with "no desktop that
+/// runs this hold is connected", which was false. The words now say what
+/// happened; the agent's refusal next names Dismiss, which clears it.
+#[test]
+fn a_stalled_holder_is_told_truly() {
+    use std::sync::atomic::Ordering;
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), None, 10);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    // A stall: the desktop still calls, but reads nothing for 5 s.
+    one.paused.store(true, Ordering::Relaxed);
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("did not answer in time"), "{begun:?}");
+    assert!(!why.contains("no desktop"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    one.paused.store(false, Ordering::Relaxed);
+    wait_for("desktop one again", || holds.desktop_connected("Fan"));
+    // It still holds its earlier hold, shown as lost: its refusal names
+    // Dismiss, and Dismiss clears it.
+    let mut log = fan_journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log).unwrap();
+    if let Some(why) = &begun.refused {
+        assert!(why.contains("Dismiss"), "{why}");
+        holds.end(&mut log).unwrap();
+        holds.dismiss("Fan");
+        thread::sleep(Duration::from_secs(12));
+        let mut log = fan_journal(&rig, "j3");
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{begun:?}");
+        holds.end(&mut log).unwrap();
+    } else {
+        holds.end(&mut log).unwrap();
+    }
 }
