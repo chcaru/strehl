@@ -5028,13 +5028,16 @@ fn a_hold_whose_check_could_not_say_reads_unknown() {
     let alerts = holds.public()["alerts"].clone();
     assert!(
         alerts.as_array().unwrap().iter().any(|a| a["info"] == true
-            && a["message"].as_str().unwrap_or_default().contains("could not say whether it held")),
+            && a["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("could not say whether it held")),
         "{alerts}"
     );
     holds.end(&mut log).unwrap();
     let text = journal_text(&log);
-    assert!(text.contains("\\"outcome\\":\\"unknown\\""), "{text}");
-    assert!(text.contains("\\"held\\":false"), "{text}");
+    assert!(text.contains("\"outcome\":\"unknown\""), "{text}");
+    assert!(text.contains("\"held\":false"), "{text}");
     let fx_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
     assert!(fx_log.contains("release"), "its release ran: {fx_log}");
     drop(one);
@@ -5079,7 +5082,12 @@ fn an_unchecked_release_that_did_nothing_is_told() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|a| a["message"].as_str().unwrap_or_default().contains("may now be as that earlier hold left it"))
+            .any(|a| {
+                a["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("may now be as that earlier hold left it")
+            })
     });
     drop(one);
 }
