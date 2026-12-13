@@ -2214,6 +2214,9 @@ struct Inner {
     persisted: Option<Value>,
     /// This run's shots as journalled (when, plane), for marks dated back.
     shots: Vec<(Instant, usize)>,
+    /// Sixteenth reading (d): how long a start waits for a stand being
+    /// applied (a minute; tests shorten it).
+    stand_wait: Duration,
     /// Thirteenth reading: standing holds released to be held again because
     /// their check did not answer.
     reapplying: Vec<String>,
@@ -2497,6 +2500,7 @@ impl Holds {
                 over: Vec::new(),
                 persisted: None,
                 shots: Vec::new(),
+                stand_wait: Duration::from_secs(60),
                 reapplying: Vec::new(),
             }),
             desktop: Mutex::new(DesktopLink::default()),
@@ -3400,25 +3404,49 @@ impl Holds {
     /// `stop` failure releases what was applied and says why the capture
     /// does not start.
     pub fn begin(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
-        self.begin_run(shutter_s, false, log)
+        self.begin_run(shutter_s, false, log, &|| false)
+    }
+    /// [`Holds::begin`], whose wait for a stand being applied ends at once
+    /// when `stopped` says so (the capture's Stop; sixteenth reading, d).
+    pub fn begin_cancellable(
+        &self,
+        shutter_s: Option<f64>,
+        log: &mut Journal,
+        stopped: &dyn Fn() -> bool,
+    ) -> Result<Begun> {
+        self.begin_run(shutter_s, false, log, stopped)
     }
     /// [`Holds::begin`] for retakes or a pass after a capture: every frame
     /// that ends up in a stack is taken under its holds (R3). Its summary
     /// says `followup`.
     pub fn begin_followup(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
-        self.begin_run(shutter_s, true, log)
+        self.begin_run(shutter_s, true, log, &|| false)
     }
     fn begin_run(
         &self,
         shutter_s: Option<f64>,
         followup: bool,
         log: &mut Journal,
+        stopped: &dyn Fn() -> bool,
     ) -> Result<Begun> {
+        let refused = |why: &str| {
+            Ok(Begun {
+                refused: Some(why.to_owned()),
+                ..Begun::default()
+            })
+        };
         // Fifteenth reading: a stand still being applied (it confirms its
         // holds first, which may run a check) is waited for, up to a minute,
         // rather than refused: a start right after a stand is the normal way.
-        let until = Instant::now() + Duration::from_secs(60);
+        let wait = self.inner.lock().unwrap().stand_wait;
+        let until = Instant::now() + wait;
         while self.inner.lock().unwrap().standing_applying && Instant::now() < until {
+            // Sixteenth reading (d): Stop ends the wait at once.
+            if stopped() {
+                return refused(
+                    "Stopped while a stand's holds were still going on; nothing was started",
+                );
+            }
             thread::sleep(Duration::from_millis(50));
         }
         // Fifteenth reading (the review, by reading): the refusals below come
@@ -3434,10 +3462,19 @@ impl Holds {
                     ..Begun::default()
                 });
             }
-            ensure!(
-                !Self::any_active_but_standing(&inner) && !inner.standing_applying,
-                "A hold from an earlier capture or test is still applied; release it first"
-            );
+            // Sixteenth reading (d): refusals in plain words, not errors
+            // (an error here faulted the worker, and the owner had to
+            // reconnect).
+            if inner.standing_applying {
+                return refused(
+                    "A stand is still being applied: its holds are going on; start again when they are on",
+                );
+            }
+            if Self::any_active_but_standing(&inner) {
+                return refused(
+                    "A hold from an earlier capture or test is still applied or coming off; start again when it has come off",
+                );
+            }
         }
         self.inner.lock().unwrap().reapplying.clear();
         // Tenth reading (MEASURED: a capture begun 3 s after a standing
@@ -3472,10 +3509,16 @@ impl Holds {
             if !next.valid() {
                 next.confirmed.clear();
             }
-            ensure!(
-                !Self::any_active_but_standing(&inner) && !inner.standing_applying,
-                "A hold from an earlier capture or test is still applied; release it first"
-            );
+            if inner.standing_applying {
+                return refused(
+                    "A stand is still being applied: its holds are going on; start again when they are on",
+                );
+            }
+            if Self::any_active_but_standing(&inner) {
+                return refused(
+                    "A hold from an earlier capture or test is still applied or coming off; start again when it has come off",
+                );
+            }
             // Rig (candidate 3): a lost standing hold is not taken over.
             let names: Vec<String> = inner.active.iter().map(|a| a.entry.name.clone()).collect();
             Self::supersede_lost(&mut inner, &names);
@@ -5475,6 +5518,9 @@ impl Holds {
             // after a crash is not guaranteed (a standing notice).
             // Lane linux: the same notice when the watchdog is the timer and
             // no pass of it was seen, while a hold of this host needs it.
+            // Sixteenth reading (d): a stand being applied (for the deploy
+            // tool, which refuses then as for an applied hold).
+            "applying": inner.standing_applying,
             "watchdog_warning": if inner.watchdog_in_job {
                 Some(WATCHDOG_IN_JOB)
             } else {

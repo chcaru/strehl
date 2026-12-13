@@ -2707,7 +2707,10 @@ fn capture_program(
                 s.lock().unwrap().message =
                     format!("Checking that {} is still held", standing.join(", "));
             }
-            let begun = h.begin(longest, &mut log)?;
+            // Sixteenth reading (d): Stop ends its wait for a stand.
+            let begun = h.begin_cancellable(longest, &mut log, &|| {
+                control.load(Ordering::SeqCst) == STOP
+            })?;
             if let Some(why) = begun.refused {
                 hold_refused = Some(why);
                 return Ok(false);
