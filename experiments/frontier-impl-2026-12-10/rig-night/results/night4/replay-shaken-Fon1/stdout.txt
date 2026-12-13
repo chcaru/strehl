@@ -1,0 +1,17 @@
+run             : C:/strehl-scratch/impl/rig/caps/night4/stack-1797162481486-33580
+journal         : C:\strehl-scratch\impl\rig-night4\replay\shaken-Fon1\cache\follow\stack-1797162481486-33580-17635bdb64627f0e.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR)
+plane    1      : pass  (0.27 s), 0 alignment pairs
+plane    2      : demote witness tiles disagree locally by 0.66 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.28 s), 1 alignment pairs
+plane    3      : demote witness tiles disagree locally by 0.86 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.26 s), 2 alignment pairs
+plane    4      : demote offsets [(0, -1), (1, -1), (1, 1)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.21 s), 2 alignment pairs
+plane    5      : demote witness tiles disagree locally by 0.61 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.28 s), 3 alignment pairs
+plane    6      : demote witness tiles disagree locally by 0.94 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.28 s), 3 alignment pairs
+plane    7      : demote witness tiles disagree locally by 0.67 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.27 s), 3 alignment pairs
+plane    8      : demote offsets [(0, -1), (1, -1), (2, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.21 s), 3 alignment pairs
+checked         : 8 planes, 1 four-shot groups pass, 7 need attention
+moved           : nothing to report (fewer than 16 judged four-shot planes, or under half with a smeared frame; a smear alike in every frame is not seen)
+alignment pairs : 17 measured this session, window 128 planes
+retake          : {"op":"capture_positions","positions":[62739,62739,62739,62739,62739]}

@@ -93,3 +93,111 @@ Test desktops A, B and C on scratch Capture settings, with a copy of the owner's
 - Thermostat Heat 21 after each release. The item-1 stacks
   (`stack-1797158473132-33580`, `stack-1797158564015-33580`) were deleted from D: by id; their manifests and
   journals are kept in `caps\night4\item1-records\`.
+
+## Part 3: what smears the frames (02:46 to 04:31)
+
+**Set-up.**
+- The beetle as on night 3, untouched: focus 62 739, f/8, ISO 100, 1 s, four-shot, the lamp on throughout from 02:48.
+- Blocks are survey-kind runs of N groups at that one position (`rig-night/n4series.py`).
+- The owner's Heating hold stood throughout (Heat 15, re-stood after each deliberate furnace run). It was stood by
+  test desktop C. Thermostat read every 30 s (299 reads), and after every block.
+
+**Instrument** (`rig-night/n4score.py`). The blur reviewer's absolute measure, his code imported unchanged
+(`rb_measure.my_measure`, `rb_analyse` on impl/review-blur 4acb6d9f5):
+- per frame, Qa = median over the four colour planes of sqrt((Y/Y_ref)/(X/X_ref)), on the reference's 16 tiles;
+- smeared when Qa < 0.970;
+- the direction is theta against the reference (90 = along the sensor's y);
+- the in-group column is the reviewer's M (Qg < 0.978) in place of the lane's detector.
+
+References:
+- **n1**: night 3's still stack, the group at 62 743, the plane nearest 62 739.
+- **block A**.
+- **C7**: tonight's settled block, 24 min after a furnace stop, used once A proved shaken.
+
+**The reference caveat** (MEASURED, a control run first). C7 scored against n1's planes from -36 to +36 units of
+62 743 reads a median of **0.900 to 0.954**, best at +18 units. Every block of tonight, still or not, reads 0.90 to
+0.94 against n1. The cause is a focus or scene offset since night 3 (ARGUED), not smear. So **n1 can say "much worse"
+but not "still"**. The still verdict below is against C7, cross-checked by the in-group column.
+
+**Live-view recorder.** `stillness_recorder.py live`, 20 s with the largest magnifier at the frame's centre, run before
+every block and after the last of each series.
+- **It never gave a reading.** Every run kept 1 of about 125 frames ("too few frames registered").
+- By eye the frames are the elytron's setae, dim and partly out of focus (`live\A-before\`, `live\C1-before\` in the
+  scratch), at 0.03 to 0.2 s spacing. So the estimator's quarter test rejects them.
+- **It cannot tell still from shaken here** (MEASURED). Its frames are kept for an offline look.
+
+**The blocks** (MEASURED; thermostat at the block's start; "furnace" = equipment state 1):
+
+| Block | Start | Heater, furnace | Groups | Qa vs n1, median | Qa vs C7: median, share < 0.970, theta | In-group share | Verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A, baseline | 02:48 | Heat 15; furnace stopped about 02:46:4x (ran about 1 min after item 1's release) | 24 | **0.861** (all 96 under) | (reference) | 0.344 | **shaken** |
+| C1 to C7, decay | 02:55 to 03:11 | Heat 15, idle | 8 each | 0.872, 0.917, 0.911, 0.923, 0.914, 0.912, 0.917 | C7 is the reference | 0.28, 0.13, 0.13, 0.06, 0.13, 0.13, 0.00 | recovers within about 12 min of the burner stop |
+| A2, baseline | 03:16 | Heat 15, idle | 24 | 0.913 | **0.991**, 0.115, 75 | 0.083 | still |
+| B0 (my load failed to start: a spin loop only) | 03:23 | idle | 24 | 0.912 | 0.990, 0.115 | 0.115 | still |
+| **B, GPU render loop** (product stack, 42 s a render) | 03:31 | idle | 24 | 0.927 | **1.010**, 0.000 | 0.031 | **still**: PC load does not smear |
+| A3, baseline after B | 03:39 | idle | 24 | 0.901 | 0.982, 0.375, 67 | 0.240 | borderline |
+| **F-on 1** (Heat 23, burner on since 03:44:53) | 03:48 | **furnace running** | 8 | **0.373** | **0.397**, 1.000, 72 | 0.406 | **badly shaken** |
+| F-off 1 to 7 (burner off 03:49:3x) | 03:51 to 04:07 | Heat 15, idle | 8 each | 0.886, 0.858, 0.856, 0.928, 0.924, 0.927, 0.936 | 0.970, 0.940, 0.938, **1.019**, 1.014, 1.019, 1.029 | 0.31, 0.41, 0.31, 0.16, 0.13, 0.00, 0.03 | shaken for about 8 min after the burner stops (worst at 5 to 8 min), still from about 10 min |
+| D, lamp on 1 h 24 min | 04:11 | idle | 24 | 0.921 | 1.012, 0.052 | 0.167 | still |
+| **F-on 2** (Heat 23 from 04:24:14; burner on since 04:22:35) | 04:25 | **furnace running** | 24 | **0.343** | **0.365**, 1.000, 72 | 0.500 | **badly shaken** (on, off, on: confirmed) |
+
+**The cause is the furnace** (MEASURED, repeated on, off, on).
+- With the burner running, every frame loses about 60 % of its y-detail against x (Qa 0.34 to 0.40), at a theta of
+  about 72 degrees from the image x axis.
+- After the burner stops, the frames stay soft for about 8 minutes, and are worst 5 to 8 minutes after the stop (the
+  blower's run-on is a candidate; ARGUED, the thermostat does not report the fan). They read still from about 10
+  minutes on.
+- Night 3's stacks 2 to 4, shot within 11 minutes of furnace calls, fit this.
+- A GPU render loop (block B) and the lamp on for 1 h 24 min (block D) do not smear.
+- Block A, 1.5 to 4 minutes after a one-minute furnace run, was shaken, so even a short call matters.
+- **R, something rigid: not shot.** Night 3's whole-travel search found detail only on the beetle (61 501 to
+  63 031, past the near end). No stage or mount surface is reachable by focus. So this cannot tell the stand from the
+  pinned specimen. The slide swap needs the owner's hands and was not asked for.
+- **Depth in pixels** was not measured (the reviewer's point measure was not run). The smear is the same over the
+  frame only by the four-colour-plane agreement of Qa, not mapped. Whether the background smears with the subject was
+  not seen: there is no background detail.
+- **Kept:** the most smeared block (F-on 2, `caps\night4\stack-1797164725806-33580`) and a clean one (C7,
+  `caps\night4\stack-1797160264562-33580`). F-on 1 is kept until the crops are cut. Every other block was deleted
+  after scoring, by exact id. The scores of every frame are in `rig-night4\s\score\*.json` (copied to
+  [rig-night/results/night4/](rig-night/results/night4/)).
+
+Crops (native green plane, one site per 2 x 2, 400 x 400 px at origin y 2000, x 1800, one display transform, frame 1 of
+each): [still C7](rig-night/results/night4/crops/C7-still-frame1-G-y2000-x1800.png) and
+[furnace on, F-on 2](rig-night/results/night4/crops/Fon2-furnace-on-frame1-G-y2000-x1800.png). In the second, the
+elytron's setae are drawn out into streaks running down the frame. In the first they are sharp.
+
+## Item 4: the 40-plane stack under PC load (04:17 to 04:23)
+
+- **Recipe** (`rig-night/n4item4.py`): plan 62 559..62 910 at step 9, 40 planes, f/8, ISO 100, 1 s, four-shot, no
+  ladder, no outline. The owner's error correction (2) was on.
+- **Start:** from the host API with keep_power_on. Test desktop C ran the Heating hold and the checker. The standing
+  hold was adopted (`hold_applied` with `adopted: true`) and released at the end.
+- **PC load:** the product's GPU render of the product stack in a loop (`rig-night/n4load.py`, scratch cache,
+  below-normal priority, free memory checked over 35 GB before each, about 42 s a render). Masters were `dbbd6f27…`
+  every time.
+- **Error correction stayed on to the end** (`retakes.off` null). There was no `check_awaited` event: every check came
+  within 15 s under the load. The end message was right: "Complete · 40 planes / 160 RAWs on PC; metadata saved"
+  (160 files on disk).
+- **No retake happened, by itself or on request.**
+  - No check asked for one.
+  - At plane 25 (04:20:32) I asked for plane 5 again through desktop C (`queue_retakes [5]`). The host skipped it:
+    `manual_retake_skipped`, plane 5, "its newest try passed".
+  - So the product offers no retake of a passing plane, and **the late-retake seam could not be made or checked**.
+    Nothing was built for it.
+- **The smear report** (`STREHL_FOLLOW_SMEAR=on`), by replaying the captures through the installed checker (`strehl
+  follow`, the frame-blur lane's `r5_replay.py`, scratch cache, capture listings unchanged):
+
+  | Capture | Load | Planes | The line |
+  | --- | --- | --- | --- |
+  | item 4 (still) | GPU render loop running | 40 | **silent** ("nothing to report") |
+  | F-on 2 (furnace, 24 groups at one position) | quiet | 24 | **"Moved while shooting: 20 of 24 planes have a frame smeared along one direction. Fine detail is likely reduced."** |
+  | C7 (still) and F-on 1 (furnace), 8 groups each | quiet | 8 | silent: under the 16-plane minimum, as designed |
+
+- **Keeping up under load:**
+  - live: no check awaited past 15 s;
+  - offline replay of the item-4 stack under the GPU loop: per-plane check median 0.41 s (max 1.58 s); the smear
+    measure's own cost median 0.016 s a plane.
+
+  Tonight gives **no planes behind**.
+- The item-4 frames were deleted after this was written; their `manifest.json` and `events.jsonl` are in
+  `caps\night4\item4-records\`.
