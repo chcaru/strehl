@@ -625,3 +625,167 @@ last record that stands wins.
   Only the deletion case can make the record speak for a capture that changed. Thin deletion is not built today.
 - **Verdict: merge behind the switch, yes.** Before any default: one rule for the desktop and the render, `finals`
   taken from the groups the stack uses, and the record checked against the capture's current planes.
+
+## Sixth pass: rig night 4's smear result (lane rig, `impl/rig-day2` at 2f0375b28)
+
+Read: `rig-night4.md` and `rig-night/results/night4/` at 2f0375b28. The lane's per-frame score rows were in its
+scratch only (`rig-night4\s\score\*.json`); they are copied, unchanged, to
+[results/night4/lane-rows/](frame-blur/results/night4/lane-rows/) so that this record keeps them. Re-measured from the
+RAWs: the two kept blocks C7 (`caps\night4\stack-1797160264562-33580`, 32 frames) and F-on 2
+(`...-1797164725806-33580`, 96), and night 3's n1 and n3. This review's `rb_measure.py` was used unchanged, with
+`strehl-raw-archive.exe` from the accept payload. Scripts: [rb_n4score.py](frame-blur/rb_n4score.py),
+[rb_n4points.py](frame-blur/rb_n4points.py), [rb_n3pointdir.py](frame-blur/rb_n3pointdir.py),
+[rb_n4timeline.py](frame-blur/rb_n4timeline.py); results in [results/night4/](frame-blur/results/night4/). Captures
+read only; no render; no timings.
+
+### Verdict
+
+**Stands, with stated limits.** Running the furnace smears the beetle badly: every frame shot with it running (128 of
+128, in two forced runs) loses most of its detail along one direction (Qa 0.37 to 0.40 against still frames). Frames
+read still again 10 to 12 min after it stops (one full series and two partial ones). With the furnace held off, a GPU
+render loop and the lamp on for 1 h 24 min do not smear.
+
+It does not show which part of the furnace does it: the burner, the blower, warm air on the pinned specimen, or the
+house's structure. It does not show whether the stand or the specimen moves. The direction (about 72 degrees) and
+"worst 5 to 8 min after the stop" do not stand as stated. A soft block 53 min after the last run (A3) is unexplained.
+
+**For the owner, established:** "On night 4, turning the furnace on smeared every frame of the beetle badly, twice,
+and the frames came back sharp about 10 minutes after it stopped. With the furnace held off, the PC's load and the
+lamp made no difference."
+
+### 1. Re-measured from the RAWs
+
+| Block | Against | Median Qa | p10 | Share under 0.970 | Lane |
+| --- | --- | --- | --- | --- | --- |
+| F-on 2 | C7's first group (the lane's reference) | 0.365 | 0.265 | 1.00 | 0.365 |
+| F-on 2 | all 32 frames of C7 | 0.369 | 0.267 | 1.00 | - |
+| F-on 2 | n1 (62 743) | 0.343 | 0.251 | 1.00 | 0.343 |
+| C7 | n1 | 0.917 | 0.900 | 1.00 | 0.917 |
+| C7 | C7's first group | 0.991 | 0.975 | 0.03 | not scored |
+| C7 | the other seven groups of C7 (its own null) | 1.003 | 0.984 | 0.00 (min 0.974) | not scored |
+
+Frame by frame, the lane's values reproduce exactly (largest difference 0.000 over 96 frames against C7 and 128 against
+n1). That only confirms the arithmetic: it is the same code ([score-review.txt](frame-blur/results/night4/score-review.txt)).
+MEASURED.
+
+**A second measure that shares nothing with the spectra** ([points-summary.txt](frame-blur/results/night4/points-summary.txt)).
+150 bright points found on C7's member-1 median image; per frame, their second moments against that image after the
+frame's shift is removed.
+- C7: the smear length along its main axis is 0.95 photosites median, p10 to p90 0.28 to 1.31. That is the floor;
+  its direction is random.
+- F-on 2: 7.1 photosites (5.97 to 8.10), a lower bound because the 8 px disc truncates long smears. Direction 86.8
+  degrees (p10 to p90 85.3 to 90.8). Frame-to-frame image shift: y sd 4.0 lattice px, x 1.1; C7 0.27 and 0.27.
+- So while the furnace runs, the image moves several photosites along y during each exposure and by up to about 10
+  lattice px between frames. MEASURED.
+
+### 2. The reference and the line
+
+- **Switching from n1 to C7 is sound.** n1 is a different night and focus: C7 reads 0.917 against it, and the lane's
+  own control showed n1's planes at plus or minus 36 units reading 0.900 to 0.954. Choosing C7 after seeing the data
+  is a post-hoc choice, but C7 was the block the design meant as settled (24 min after a stop, in-group share 0).
+- **But the lane's "C7" is C7's first group only.** That group reads C7 itself 0.01 low. Every Qa against it
+  is about 1 % low against all of C7: the ratio is 1.010 to 1.012 frame by frame (MEASURED), so it can be corrected.
+- **The line.** C7 against its own other groups reads at least 0.974. So 0.970 sits right at the floor of the null,
+  and the lane never measured that null (C7 was not scored against itself). The later still blocks read above C7:
+  E 1.025, F-off 7 1.029, about 1.035 to 1.04 against all of C7. Either C7 is itself a little soft, or the scene
+  or focus drifted during the night. The still level is therefore uncertain by about 0.03.
+- **Do the verdicts move?** Not the big ones. F-on 1 and 2 read 0.37 to 0.40 under any reference, and the still
+  blocks read 0.99 to 1.04. The mild verdicts are only about as large as that uncertainty: F-off 1 to 3 at 0.95 to
+  0.98 against all of C7, and A3, a third of whose frames are under 0.970 under any of the lines (0.95 to 0.98) and
+  references tried ([timeline.txt](frame-blur/results/night4/timeline.txt),
+  [reference-shift.txt](frame-blur/results/night4/reference-shift.txt)). MEASURED.
+
+### 3. The causal claim against the thermostat
+
+- **The record.** The thermostat was read every 30 s, its own equipment state. Running periods during the scored
+  night: 02:45:43 to 02:46:43 (a natural call at a hold release), 03:44:53 to 03:49:40 (forced), 04:22:35 to
+  04:28:34 (a natural call at item 4's release, then forced to 23 at 04:24:23).
+- **Frames with the furnace running:** 128, every one soft, and deep (Qa 0.37 to 0.40). Nothing else of the night
+  comes within 0.5 of that. No still frame was shot with the furnace running. MEASURED.
+- **Soft frames with the furnace idle for more than 12 min:** 79 of 824. 36 are in A3 (03:39, 53 min after the
+  last run, a third of its frames, the first block after the GPU loop ended at about 03:38). The rest are scattered
+  at 3 to 11 % per block, against a C7 null of 0 %. That is not "exactly" the furnace's minutes: a mild softness also
+  occurs with the furnace idle, and its cause is unknown. MEASURED.
+- **Shift test.** Moving the three running periods together by every offset over 15 min (99 offsets), none matched
+  the soft frames as well as the real times. Windows of 8, 10 and 12 min give agreement 0.87, 0.89 and 0.82 against
+  a shifted maximum of 0.70 to 0.75. With three events the null is coarse. The case rests on the deep effect
+  repeating on, off, on with returns to still between. MEASURED / ARGUED.
+- **What else changed at the forced runs:**
+  - The set-point: hold released to 21, then 23.
+  - The burner, the blower and warm air from the vents, all together; the thermostat's state cannot separate them.
+  - The lane's own thermostat commands.
+  - Time since the last block, 2 to 3 min both times.
+  - Not the GPU load: it ended at 03:38 and 04:23:45, before F-on 1 and F-on 2. Not the lamp: on throughout.
+- **Block A (and C1)** also followed the lamp's switch-on at 02:48. Its decay is confounded with the lamp's first
+  20 minutes; the forced runs are not.
+- **Shown:** turning the furnace's equipment on shakes the beetle badly, and stopping it ends that within about
+  10 min.
+- **Not shown:** burner against blower against moving air; stand against pinned specimen (no rigid target; R was
+  not shot). The large frame-to-frame shifts along y (sd 4 lattice px) fit a large, softly held object being pushed
+  about, for example the specimen on its pin in moving air, as well as a stand mode. ARGUED.
+
+### 4. The decay
+
+| Series | Last soft block (minutes after the stop) | First still block | Spread |
+| --- | --- | --- | --- |
+| F-off after F-on 1 | F-off 3, 8.0 (0.938) | F-off 4, 10.6 (1.019) | one series, 8 groups a block |
+| A, C after the natural run (n1-calibrated; lamp confound) | C1, 9.2 (0.951) | C2, 11.8 (1.000) | one series |
+| after F-on 2 | none shot before E | E, 11.1 (1.025) | one point |
+
+- **"Still from about 10 min" rests on two series and one point.** The boundary falls between 8 and 12 min.
+- **Waiting time I would defend:** 15 min after the furnace last ran, and longer while unproven. Night 3's n4 was
+  shaken up to about 11 min after a call, and A3 shows that waiting does not guarantee stillness.
+- **"Worst 5 to 8 min after the stop":** F-off 2 and 3 against F-off 1 differ by -0.031 in median, group-bootstrap
+  90 % interval -0.046 to -0.002, in one series ([decay-bootstrap.txt](frame-blur/results/night4/decay-bootstrap.txt)).
+  It is suggestive, not established, and the cause the lane offers (blower run-on) is untested.
+
+### 5. Direction
+
+- **The 72 degrees is the spectral fit's, outside its range.** The fit assumes a short smear (quadratic transfer).
+  At 7 photosites the transfer passes its first zero inside the fitted band, and the fit swings: 71.5 to 72.3
+  degrees here, against 86.8 from the point moments on the same frames.
+- **Night 3 measured the same absolute way** (n3 against n1 at the same plane) reads 81 to 82 degrees for deep
+  smears and 71 for mild ones. In-group it reads 92 to 95. With points, in-group, 96.9 degrees (quartiles 84 to 112;
+  [n3-pointdir.json](frame-blur/results/night4/n3-pointdir.json)).
+- **So both nights smear close to the sensor's y axis** (within about 5 to 10 degrees). The difference "72 against
+  93 to 95" comes from method and depth, not from mechanism. Direction does not separate the two nights' causes.
+- **Does tonight explain n2 to n4?** It makes the furnace the leading candidate. n2 to n4 sat 2 to 11 min after
+  calls and read about 0.91 against n1, like tonight's post-run blocks, not like the running ones. It does not
+  close the case: night 3's call lengths and stops are inferred, and A3 shows a mild softness without the furnace.
+
+### 6. The report switch
+
+- **Silent:** C7 and F-on 1 (8 planes, under the floor); item 4 (40 planes, under load).
+- **Speaks:** F-on 2 (20 of 24).
+- **Not replayed** (frames deleted): A, A2, B, A3, D, E and the F-off blocks. Whether it would have spoken on A is
+  unknown. Its in-group share there (0.34 by this review's M, not the report's rule 2) is like n2 to n4's (0.30 to
+  0.32 by M), which spoke at 25 to 32 of 32, so it probably would. UNVERIFIED.
+- **It matters for the tail, not for the furnace itself.** The report is built to catch the running furnace and did.
+  It is not built to catch a mild post-run or idle softness (F-off 1 to 3, A3) and should not be read as clearing it.
+
+### 7. What the deleted frames take with them
+
+The lane's rows keep, per frame: Qa against n1, A and C7's first group; theta; and in-group Qg. They are enough for
+medians, shares, the timeline and the decay. They are not enough for:
+- a better reference (all of C7, corrected here by the measured constant ratio);
+- the point measure and its direction;
+- a replay of the report;
+- crops;
+- checking A3's softness for a cause (direction, whether it sits in one region).
+
+F-on 1 is gone, so of the running blocks only F-on 2 can still be checked.
+
+### Labels (sixth pass)
+
+| Claim | Label |
+| --- | --- |
+| Kept blocks reproduce exactly (same code) | VERIFIED |
+| Running furnace: every frame deeply soft, twice; no still frame with it running | MEASURED |
+| Still again 10 to 12 min after a stop (two series, one point) | MEASURED |
+| GPU load and the lamp on 1 h 24 min do not smear | MEASURED |
+| C7's self-null 0.974 minimum; the lane's reference about 1 % low; still level uncertain by about 0.03 | MEASURED |
+| A3 soft 53 min after the last run; cause unknown | MEASURED / UNVERIFIED |
+| Smear about 7 photosites along about 87 degrees while running; 72 degrees is a fit artefact | MEASURED (points) / ARGUED |
+| Worst at 5 to 8 min after the stop | suggestive, one series |
+| Burner, blower or air; stand or specimen | UNVERIFIED |
+| The report would have spoken on A | UNVERIFIED |
