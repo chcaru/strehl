@@ -5238,3 +5238,75 @@ fn a_hold_whose_check_was_silent_once_reads_held_and_is_not_marked() {
     let alerts = holds.public()["alerts"].clone();
     assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
 }
+
+/// Eighteenth reading (the coordinator's question on the double fault): a
+/// check silent once, together with a release that exits 0 and switches
+/// nothing. The hold put on again finds the appliance still held and records
+/// "was held"; its check confirms it held, so the unchecked release is
+/// settled (seventeenth reading). Is the appliance then left held at the end
+/// with nothing said? The end release runs its check, which reads held, so
+/// the release fails and the owner is told (a failing row with Retry). Both
+/// a release broken once and one broken throughout.
+#[test]
+fn a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end() {
+    for broken in ["once", "throughout"] {
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":0}),
+            ]
+        });
+        let holds = Holds::start(rig.config());
+        let dir = rig.dir.path().join("one");
+        let one = FedAgent::start(&holds, &dir, Some(0.0), 2);
+        wait_for("desktop one", || holds.desktop_connected("Fan"));
+        holds.stand(&["Fan".into()]).unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying)
+        {
+            assert!(Instant::now() < end, "never stood");
+            thread::sleep(Duration::from_millis(50));
+        }
+        std::fs::write(dir.join("fan.check-once"), "").unwrap();
+        std::fs::write(dir.join("fan.release-noop"), "").unwrap();
+        let mut log = fan_journal(&rig, "j");
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{broken}: {begun:?}");
+        if broken == "once" {
+            std::fs::remove_file(dir.join("fan.release-noop")).unwrap();
+        }
+        holds.journal_marks(1, &mut log).unwrap();
+        holds.end(&mut log).unwrap();
+        let told = || {
+            let p = holds.public();
+            let failing = p["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["name"] == "Fan" && a["state"] == "failing");
+            let alert = p["alerts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["name"] == "Fan" && a["info"] != true && a["unknown"] != true);
+            failing || alert
+        };
+        let end = Instant::now() + Duration::from_secs(30);
+        while !told() && Instant::now() < end {
+            thread::sleep(Duration::from_millis(100));
+        }
+        let text = journal_text(&log);
+        let fx_log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+        eprintln!(
+            "{broken}:\nfixture:\n{fx_log}\njournal:\n{text}\npublic:\n{}",
+            holds.public()
+        );
+        // The appliance is left held (its release put back "held").
+        assert_eq!(
+            std::fs::read_to_string(&one.st).unwrap(),
+            "held",
+            "{broken}"
+        );
+        assert!(told(), "{broken}: nothing said: {}", holds.public());
+    }
+}

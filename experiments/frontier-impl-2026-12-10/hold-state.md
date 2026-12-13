@@ -1392,3 +1392,36 @@ Silent cases in `rule.py`, with check:
 | Silent throughout, live holder | held again 11.7 s; first planes 22.3 s |
 | Silent throughout, dead holder | held again 22.3 s; first planes 33.0 s |
 | Silent fail | went on after 12.4 s |
+
+## Eighteenth reading: the double fault, decided by a test (2026-12-13)
+
+**The question.** A check silent once, together with a release that exits 0 and switches nothing. Is the
+appliance left held at the end with nothing said?
+
+**The test:** `a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end`. It ran against the code
+at 576b37ee2 and passes, with no code changed (MEASURED). It covers a release broken once (the noop is removed
+after the start) and a release broken throughout. In both cases the owner is told.
+
+What happens, from the fixture log:
+
+1. The stand: `hold was=running`.
+2. The start's confirm check is silent; the unchecked release does nothing.
+3. The hold is put on again: `hold was=held`. Its check reads held, so the hold reads held and the stack is not
+   marked.
+4. At the end the release puts back "held" (broken once) or does nothing (throughout). Its check then reads
+   held.
+
+Journal: `hold_released` has `"outcome":"held"`, `"release_failure":"`check` still reads held after
+`release`"`, `"retrying":true` and `"released_at_unix_ms":null`.
+
+The row reads failing with that reason, and the host retries it. The appliance is left held, but not silently.
+
+So the review's reading holds: the check after the end release catches it. The "left alone" case in the
+seventeenth reading is not a silent fault; there is no fix and no extra wait.
+
+**A release that sets a fixed state** (like the owner's, which sets Heat 21 rather than putting back a recorded
+state). ARGUED from the code: in step 4 the release ignores the token's "was=held" and sets 21. Its check reads
+released, so the heater is back on, and the end is in order.
+
+Only a release broken throughout leaves the heater off, and then the check reads held, so the row reads failing
+as above.
