@@ -1785,17 +1785,42 @@ fn refuse_hot_tiles_in(planes: &[Vec<f32>], range: f32, fallback: bool) -> Resul
             st.tiles.len()
         );
         // Lane restore-plan: too few cool tiles left to measure; judge the
-        // same tiles on the merged planes, as the witness path does.
-        if fallback && cool < MIN_TILES {
+        // same tiles on the merged planes, as the witness path does, when
+        // that leaves enough to measure. Otherwise the stack is short either
+        // way and member 1's verdicts stand, so it renders as before.
+        let merged_cool = if fallback && cool < MIN_TILES {
+            let w = st.width;
+            if w > 0 && planes.iter().all(|p| p.len() % w == 0) {
+                let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
+                let clip = near_clip(planes, w, range, &tiles)?;
+                st.tiles
+                    .iter()
+                    .zip(&clip)
+                    .filter(|&(t, &c)| !clipped(planes, w, c, t.x0, t.y0))
+                    .count()
+            } else {
+                0
+            }
+        } else {
+            0
+        };
+        if fallback && cool < MIN_TILES && merged_cool >= MIN_TILES {
             for t in st.tiles.iter_mut() {
                 t.refused_hot = false;
             }
             eprintln!(
                 "reference tiles : only {cool} cool in member 1, fewer than the {MIN_TILES} the \
-                 cutoff fit needs: judged on the merged planes instead, as the witness gate does \
-                 ({MEMBER_FALLBACK_ENV}=off keeps member 1's verdicts)"
+                 cutoff fit needs, and {merged_cool} in the merged planes: judged on the merged \
+                 planes instead, as the witness gate does ({MEMBER_FALLBACK_ENV}=off keeps member \
+                 1's verdicts)"
             );
         } else {
+            if fallback && cool < MIN_TILES {
+                eprintln!(
+                    "reference tiles : only {cool} cool in member 1 and {merged_cool} in the merged \
+                     planes, fewer than {MIN_TILES} either way: member 1's verdicts kept"
+                );
+            }
             judged_by_member = true;
         }
     }
@@ -3977,6 +4002,55 @@ mod tests {
         let (got, member) = run(8, true);
         assert_eq!(got, (0..10).map(|i| i >= 8).collect::<Vec<_>>());
         assert!(member);
+    }
+
+    /// Lane restore-plan: a stack short in member 1 and short in the merged
+    /// planes too (no rung lifts it: a base clipped everywhere) keeps member
+    /// 1's verdicts, so it renders exactly as before.
+    #[test]
+    fn a_member_plan_short_either_way_keeps_member_1s_verdicts() {
+        let _serial = STATE_TEST.lock().unwrap_or_else(|e| e.into_inner());
+        let (w, h) = (12 * TP, 6 * TP);
+        let (tw, th) = (w / TP, h / TP);
+        let corners: Vec<(usize, usize)> = (0..10).map(|i| ((1 + i) * TP, 2 * TP)).collect();
+        let at = |(x0, y0): (usize, usize)| (y0 / TP) * tw + x0 / TP;
+        // Merged planes hot at the last three tiles: 7 cool there.
+        let mut planes = vec![vec![0.0f32; w * h]; 2];
+        for &(x0, y0) in &corners[7..] {
+            planes[0][(y0 + 5) * w + x0 + 5] = 0.95;
+        }
+        *state() = Some(State {
+            width: w,
+            tiles: corners
+                .iter()
+                .map(|&(x0, y0)| Tile {
+                    x0,
+                    y0,
+                    frames: [2, 3],
+                    reference: [None, None],
+                    refused_hot: false,
+                })
+                .collect(),
+            ..State::default()
+        });
+        // Member 1 hot at all but the first two tiles.
+        let mut max = vec![0.1f32; 4 * tw * th];
+        for &c in &corners[2..] {
+            max[2 * tw * th + at(c)] = 0.9;
+        }
+        fix_plan(tw, th, max);
+        refuse_hot_tiles_with(&planes, 1.0, true).unwrap();
+        let got: Vec<bool> = state()
+            .as_ref()
+            .unwrap()
+            .tiles
+            .iter()
+            .map(|t| t.refused_hot)
+            .collect();
+        assert_eq!(got, (0..10).map(|i| i >= 2).collect::<Vec<_>>());
+        assert!(plan_fixed(), "the plan stays member 1's");
+        *state() = None;
+        *fixed() = None;
     }
 
     /// Perf lane 2026-12-07, `STREHL_REFERENCE_PREDICT=cool`: every tile is

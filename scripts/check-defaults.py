@@ -3975,8 +3975,8 @@ REGISTRY: dict[str, Declared] = {
         evidence=(
             "merge_cmd/optical-restore.rs member_fallback() and refuse_hot_tiles_in(): under windows-first the "
             "near-clip verdicts are member 1's at the base's range; when they leave fewer than MIN_TILES (8) tiles "
-            "cool, `on` clears the member-1 plan and judges the same tiles on the merged planes at "
-            "STREHL_RESTORE_CLIP's level, as the witness path does; 8 or more keep member 1's verdicts; `off` "
+            "cool and the merged planes at STREHL_RESTORE_CLIP's level leave 8 or more, `on` clears the member-1 "
+            "plan and judges the same tiles there, as the witness path does; otherwise member 1's verdicts; `off` "
             "keeps them always (lane restore-plan, 2026-12-13: E1 restored again)."
         ),
         note="Lane restore-plan: the restoration lost on highlight-ladder stacks under windows-first, restored.",
