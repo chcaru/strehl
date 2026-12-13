@@ -1240,3 +1240,49 @@ The drop now happens at 10 minutes; before it took more than 10 minutes.
 - clippy and fmt clean.
 - `test-pi-install-holds.py` and `test-sony-control.py`: OK.
 - The desktop and `rule.py` code paths are unchanged since 39beaadde: 1825 tests and 62/62 there.
+
+## Sixteenth reading: after the review's 2f8951cea (2026-12-13)
+
+**a. The review's fix.** 2f8951cea is taken unchanged, by merging `impl/review-day2` at 542854f66: a
+fast-forward, since 542854f66 merged 20d07c5a3.
+
+- The held-again bound was tightened to 7 s, as suggested. It held for 30 of 30 runs beside a second full
+  suite (MEASURED).
+- Under a full suite's own load it took 8.0 s and failed, so the bound is now 10 s. That still tells the two
+  waits of the 2 s limit (about 6 s) from the old four (over 11 s).
+
+**b. A hold whose check could not say** (outcome "unknown") reads so everywhere:
+
+- the hold row, on the desktop and the phone: "Heating: its check could not say whether it held", not "held
+  until";
+- one plain notice (Dismiss) when a capture goes on with it: "Heating: its check could not say whether it
+  held when this capture started, so the stack is not called held by it. Check Heating by hand.";
+- the event line is a Look, not a Note;
+- the journal and the run summary are as before: outcome "unknown", `held: false`.
+
+Its release still runs at the end.
+
+**c. The unchecked release is a "release run".** After a silent check the agent releases without the check.
+It now answers `release_run`, not `released`, and does not count the release as in order. The host keeps
+that hold unsettled for any later hold of the name, its own desktop's too, and does not ask that desktop. The
+hold put on again is put on over it, and the owner is told at its end.
+
+The same test found a second fault. "checked" was sent whenever the record had a check, even when the check
+could not say, so a release that did nothing settled the hold. It is now sent only when the check read
+released (`undo_read`).
+
+The end notice no longer says "(its desktop was lost)"; it fits every case.
+
+**Evidence.**
+
+- **Failing first.** On 542854f66, before the fixes, both failed:
+  - `a_hold_whose_check_could_not_say_reads_unknown`;
+  - `an_unchecked_release_that_did_nothing_is_told`, the broken release: it exits 0 and switches nothing.
+    The appliance is left held, and the notice "may now be as that earlier hold left it" now comes.
+
+  The desktop tests `a_hold_whose_check_could_not_say_reads_so` and
+  `a_hold_whose_check_could_not_say_is_looked_at` cover the row and the event line.
+- **The held-again test.** It now expects the hold put on again with its check silent throughout to be
+  outcome "unknown" and marked, with a notice.
+- **A build defect.** 60c4a6c01 did not build the desktop: it added a second `outcome` field to the row.
+  53d73b912 uses the existing one.

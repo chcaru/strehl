@@ -5110,3 +5110,73 @@ fn an_unchecked_release_that_did_nothing_is_told() {
     });
     drop(one);
 }
+
+/// Sixteenth reading (d, the review's final on 20d07c5a3): a start while a
+/// stand is still being applied past the wait, or while a hold is still
+/// coming off, faulted the worker ("still applied" as an error), so the
+/// owner had to reconnect. It is now a refusal in plain words, and the next
+/// start works once the holds are on. Stop ends the wait at once.
+#[test]
+fn a_start_during_a_long_stand_is_refused_plainly_and_stop_ends_the_wait() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    holds.inner.lock().unwrap().stand_wait = Duration::from_millis(500);
+    std::fs::write(rig.state("lamp.slow-hold"), "3").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    // Past the wait: refused, not an error.
+    let mut log = fan_journal(&rig, "j1");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still being applied"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // Stop ends the wait at once.
+    holds.inner.lock().unwrap().stand_wait = Duration::from_secs(60);
+    let t = Instant::now();
+    let mut log = fan_journal(&rig, "j2");
+    let begun = holds
+        .begin_cancellable(None, &mut log, &|| t.elapsed() > Duration::from_millis(200))
+        .unwrap();
+    assert!(t.elapsed() < Duration::from_secs(2), "{:?}", t.elapsed());
+    assert!(begun.refused.unwrap_or_default().contains("Stopped"));
+    holds.end(&mut log).unwrap();
+    // The stand done: the next start works.
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    std::fs::remove_file(rig.state("lamp.slow-hold")).unwrap();
+    let mut log = fan_journal(&rig, "j3");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): a hold still coming off from an earlier capture
+/// refuses a start in plain words, not with an error.
+#[test]
+fn a_start_while_a_hold_is_still_coming_off_is_refused_plainly() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    let mut log = fan_journal(&rig, "j1");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    // Not ended: its hold is still on.
+    let mut log2 = fan_journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log2).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still applied or coming off"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): the host's state says when a stand is being
+/// applied, for the deploy tool to refuse.
+#[test]
+fn the_state_says_when_holds_are_being_applied() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    assert_eq!(holds.public()["applying"], false);
+    std::fs::write(rig.state("lamp.slow-hold"), "2").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(holds.public()["applying"], true);
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    assert_eq!(holds.public()["applying"], false);
+    holds.release_standing().unwrap();
+}

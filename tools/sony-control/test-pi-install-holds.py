@@ -33,6 +33,11 @@ class HoldsOn(unittest.TestCase):
         self.assertEqual(pi.holds_on({'holds': {}}), [])
         self.assertEqual(pi.holds_on({'holds': {'active': []}}), [])
 
+    def test_holds_being_applied_refuse(self):
+        # Sixteenth reading (d): a stand being applied refuses a deploy.
+        self.assertEqual(pi.holds_on({'holds': {'active': [], 'applying': True}}), ['holds being applied'])
+        self.assertEqual(pi.holds_on({'holds': {'active': [], 'applying': False}}), [])
+
     def test_only_those_on_are_named(self):
         self.assertEqual(pi.holds_on(state('released', 'held', 'dismissed', 'unknown')), ['H1', 'H3'])
 
