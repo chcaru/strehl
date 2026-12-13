@@ -4453,3 +4453,166 @@ fn a_stalled_holder_is_told_truly() {
         holds.end(&mut log).unwrap();
     }
 }
+
+/// Review of hold-state (ef3d8a050): a start asks a standing hold's holder
+/// `alive` and `confirm` at once. When `alive` answers "released" (its
+/// watchdog or a restart let the hold go), the `confirm` was left listed in
+/// `desktop_requests` for the life of the host. The desktop agent counts any
+/// request naming a hold as "wanted" (`wanted` in hold-desktop.rs), so that
+/// desktop would keep that hold for good: never let a lost, dismissed hold go
+/// within the 10 s its refusal and notice promise. Failed on ef3d8a050.
+#[test]
+fn a_start_leaves_no_request_listed_after_a_released_alive() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![
+            json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    // Holds when asked; once `stood` is set it has let the standing hold go
+    // (its watchdog), so `alive` and `confirm` read released until it is
+    // asked to hold again.
+    let stood = Arc::new(AtomicBool::new(false));
+    let d1 = {
+        let (h, alive, stood) = (holds.clone(), alive.clone(), stood.clone());
+        thread::spawn(move || {
+            let mut holding = false;
+            while alive.load(Ordering::SeqCst) {
+                let _ = h.desktop_seen("desktop-one", vec!["Heating".into()]);
+                if stood.swap(false, Ordering::SeqCst) {
+                    holding = false;
+                }
+                for r in h.public()["desktop_requests"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    let outcome = match r["action"].as_str() {
+                        Some("hold") => {
+                            holding = true;
+                            "held"
+                        }
+                        Some("confirm" | "alive") if holding => "held",
+                        _ => {
+                            holding = false;
+                            "released"
+                        }
+                    };
+                    let _ =
+                        h.desktop_reply("desktop-one", r["id"].as_u64().unwrap(), outcome, None);
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+        })
+    };
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    stood.store(true, Ordering::SeqCst);
+    thread::sleep(Duration::from_millis(200));
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    thread::sleep(Duration::from_millis(500));
+    let listed = holds.public()["desktop_requests"].clone();
+    holds.end(&mut log).unwrap();
+    thread::sleep(Duration::from_millis(500));
+    let after_end = holds.public()["desktop_requests"].clone();
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    assert_eq!(listed, json!([]), "listed after the start");
+    assert_eq!(after_end, json!([]), "listed after the end");
+}
+
+/// Review of hold-state (ef3d8a050): a standing hold found unconfirmed once
+/// (its check did not answer when the stand was pressed again) and confirmed
+/// at the start was still taken over as unconfirmed: its stack was marked
+/// "unconfirmed" and the owner told "its check did not answer when this
+/// capture started", which was not so. Failed on ef3d8a050.
+#[test]
+fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![
+            json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90,"on_fail":"stop"}),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    // Holds, and has a check: `alive` reads held with detail "check";
+    // `confirm` reads "unknown" while `silent` is set, else held.
+    let silent = Arc::new(AtomicBool::new(false));
+    let d1 = {
+        let (h, alive, silent) = (holds.clone(), alive.clone(), silent.clone());
+        thread::spawn(move || {
+            while alive.load(Ordering::SeqCst) {
+                let _ = h.desktop_seen("desktop-one", vec!["Heating".into()]);
+                for r in h.public()["desktop_requests"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default()
+                {
+                    let (outcome, detail) = match r["action"].as_str() {
+                        Some("alive") => ("held", Some("check".to_owned())),
+                        Some("confirm") if silent.load(Ordering::SeqCst) => ("unknown", None),
+                        _ => ("held", None),
+                    };
+                    let id = r["id"].as_u64().unwrap();
+                    let _ = h.desktop_reply("desktop-one", id, outcome, detail);
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+        })
+    };
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+    });
+    silent.store(true, Ordering::SeqCst);
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("unconfirmed", || {
+        standing(&holds, "Heating").is_some_and(|a| a["unconfirmed"] == true)
+    });
+    silent.store(false, Ordering::SeqCst);
+    let plan = Plan {
+        start: 500,
+        end: 501,
+        ..Plan::default()
+    };
+    let mut log = Journal::create(
+        &rig.dir.path().join("j"),
+        &plan,
+        &plan.positions().unwrap(),
+        "plan",
+        json!({}),
+        json!({}),
+    )
+    .unwrap();
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    let text = journal_text(&log);
+    holds.end(&mut log).unwrap();
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    assert!(text.contains("\"adopted\":true"), "{text}");
+    assert!(!text.contains("\"confirmed\":false"), "{text}");
+    assert!(!text.contains("\"unconfirmed\""), "{text}");
+}

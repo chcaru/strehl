@@ -3949,15 +3949,15 @@ impl Holds {
                             // its hold go, and the hold goes on again.
                             return self.end_changed(id, &entry, d);
                         }
-                        if r.outcome != "held" {
-                            // Twelfth reading: its check did not answer (or
-                            // could not tell). The record stands (a living
-                            // holder), but it is not confirmed: the stack it
-                            // is taken over by is not called held.
-                            let mut inner = self.inner.lock().unwrap();
-                            if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
-                                a.unconfirmed = true;
-                            }
+                        // Twelfth reading: its check did not answer (or
+                        // could not tell). The record stands (a living
+                        // holder), but it is not confirmed: the stack it is
+                        // taken over by is not called held. Review of
+                        // hold-state (ef3d8a050): set from this answer, so a
+                        // later confirmation clears an earlier silence.
+                        let mut inner = self.inner.lock().unwrap();
+                        if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
+                            a.unconfirmed = r.outcome != "held";
                         }
                         true
                     }
@@ -3971,6 +3971,12 @@ impl Holds {
                     "released" => {
                         // Alive, and holds nothing: its hold came off (its
                         // watchdog, or after losing this host). Gone, not lost.
+                        if let Some(c) = confirm {
+                            // Review of hold-state (ef3d8a050): withdrawn, or
+                            // it stays listed and that desktop reads the hold
+                            // as wanted for the life of this host.
+                            self.desktop.lock().unwrap().requests.retain(|r| r.id != c);
+                        }
                         let mut inner = self.inner.lock().unwrap();
                         if let Some(a) = inner
                             .active
