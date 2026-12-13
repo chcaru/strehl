@@ -885,3 +885,75 @@ A retake pass is covered at unit level (`begin_followup`, in the window test).
 - **The host and desktop suites.** Their last complete runs are 247 and 247, and 1823, on 30da1ce84. The
   run on 968995072 was stopped for the same reason.
 - **Not restarted,** as the harness requires.
+
+## Eleventh reading: alive is answered at once, the check in its own time (2026-12-12)
+
+The review measured two failures on afb290bbd:
+
+1. A living desktop whose check took 2.8 s was taken as lost at Start. The owner read "no desktop that runs
+   this hold is connected" and a desktop-lost notice, and the heater stayed held until Dismiss.
+2. With the heater put back by hand while standing, Start was refused with "Dismiss its notice", and no
+   notice was shown.
+
+### The rule now
+
+A standing hold counts as on only when its holder answers that it is alive within 3 s, from its own records
+with no program run, and then, if it has a `check`, that check does not read released within the check's
+own time limit.
+
+- **Dead holder.** No answer in 3 s: the hold is lost, and goes on again through another desktop.
+- **Living holder, slow check.** Never lost. A check that cannot tell (it times out, or reads "unknown")
+  leaves the record standing.
+- **Check reads released** (changed by hand). That desktop releases its record, and the start puts the hold
+  on again: apply, settle, capture. Nothing is refused. Between starts nothing re-applies by itself.
+- While a start confirms a standing hold, its message reads "Checking that Heating is still held".
+
+### Strings, swept against the state each is shown in
+
+| String | Where it is shown | What it names, and whether that is there |
+| --- | --- | --- |
+| The agent's refusal for a hold it still holds, not failing (new) | A hold's failure | "Heating is still held on this desktop by an earlier hold; this desktop lets it go once the host no longer lists that hold". Names no button. |
+| The same refusal while its release is failing | A hold's failure | "…its release has not succeeded yet: Retry it". The failed-release alert with Retry is shown then. |
+| "its earlier release has not succeeded yet; Retry it, or release it by hand and Retry" | A refused hold or start | Only when a failed-release alert exists, which has Retry. |
+| The lost-desktop, restarted, stacked and unplaced notices: "dismiss this" or "dismiss it" | Each notice | Each is a notice with Dismiss, on the phone and the desktop. |
+| "No desktop that runs Heating is connected; release it by hand and dismiss the notice" | Release now | Release now is offered only on a lost row, which has Dismiss. |
+| "Holds are being applied; release them when that is done" | Release-standing while applying | Names no button. |
+| "Checking that Heating is still held" (new) | The capture's message during a start | Names no button. |
+
+### Cost of a Start (DERIVED; the agent reads the host's state every 0.5 s)
+
+| Start | Added time |
+| --- | --- |
+| No standing hold | Nothing |
+| Standing hold without a check | One "alive" answer, at most about 0.5 s |
+| Standing hold with a check | About 0.5 s more for the "confirm" answer, plus the check's own time |
+| Dead holder | 3 s, then the hold is put on through another desktop |
+
+The review measured +0.5 s for a standing Start with an instant check, on the one-step confirmation.
+
+### Evidence (MEASURED)
+
+- **`a_living_holder_with_a_slow_check_is_not_taken_as_lost`.** Real agents reading the host's state every
+  0.5 s. The check takes 0.5, 2.0, 2.8 or 5 s, or never answers (cut at its 2 s limit). Each case runs with
+  the holder alive (taken over, no notice) and with it dead (found lost, the hold on through desktop two,
+  within 5 s).
+  - It failed on 2aa653bf4's parent: alive with a 2.8 s check, it was not taken over.
+- **`a_standing_hold_changed_by_hand_is_held_again_at_the_start`.**
+  - Nothing re-applies in 2 s idle. At Start the hold is on again, with no notice, and it comes off to
+    `running`.
+  - It failed on the parent.
+- **Suites.**
+  - `cargo test --locked -p strehl-capture`: 250 passed, and 250 with `--no-default-features`.
+  - `cargo test --locked -p strehl-ui`: 1823 passed, 58 ignored.
+  - clippy `-D warnings` (capture both ways, ui) and `cargo fmt --check`: exit 0.
+- **The rule on 2aa653bf4's code, complete.** 28 scenarios, each with a `check` and without one: 56 runs,
+  all passing.
+  - The first run (`--check both` as committed then) made 40 runs, because the 16 window cases ran with a
+    check only.
+  - The 16 window cases were then run without a check (`--check no`): 16 of 16, exit 0.
+  - The count I gave earlier ("44") was wrong. It was 40, for that reason. Since 1ff55b973 every case runs
+    both ways by default: 56.
+  - The window cases act 0, 1, 3 and 10 s after the loss, through the stand, capture, release-standing and
+    back cases. In the stand and capture cases the hold was on again 3.6 to 14.3 s after the kill, which is
+    the wait plus about 3.5 s.
+- No process of mine is left running. The scratch is deleted.

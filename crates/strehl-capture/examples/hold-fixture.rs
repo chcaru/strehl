@@ -111,6 +111,12 @@ fn main() {
             log(&state, &format!("release arg=[{token}] env=[{env}]"));
         }
         "check" => {
+            // `<state>.slow-check` holding seconds: the check takes that
+            // long (a slow read-back of the appliance).
+            if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-check")) {
+                let s: f64 = s.trim().parse().unwrap_or(1.0);
+                std::thread::sleep(std::time::Duration::from_secs_f64(s));
+            }
             if beside(&state, ".check-lies").exists() {
                 std::process::exit(1);
             }

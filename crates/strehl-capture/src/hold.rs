@@ -3845,14 +3845,48 @@ impl Holds {
         };
         let on = match (&desktop, &record) {
             (Some(d), _) => {
-                let (r, _) =
-                    self.desktop_call_within(&entry, "confirm", Some(d), Some(CONFIRM_WAIT));
-                if r.outcome == "failed" {
-                    // No answer: that desktop is not taken as connected until
-                    // it calls again, so the hold goes on through another.
-                    self.desktop.lock().unwrap().desktops.remove(d.as_str());
+                // Eleventh reading: alive first, answered at once from the
+                // desktop's own records (a dead holder is found in 3 s); then
+                // its check, within that check's own time limit (MEASURED: a
+                // living desktop whose check took 2.8 s was taken as lost).
+                let (alive, _) =
+                    self.desktop_call_within(&entry, "alive", Some(d), Some(CONFIRM_WAIT));
+                match alive.outcome.as_str() {
+                    "held" if alive.detail.as_deref() == Some("check") => {
+                        let (r, _) = self.desktop_call(&entry, "confirm", Some(d));
+                        if r.outcome == "released" {
+                            // Changed while held (by hand): that desktop lets
+                            // its hold go, and the hold goes on again.
+                            return self.end_changed(id, &entry, d);
+                        }
+                        // Held, or its check could not tell (no answer, or
+                        // "unknown"): a living holder's record stands.
+                        true
+                    }
+                    "held" => true,
+                    "released" => {
+                        // Alive, and holds nothing: its hold came off (its
+                        // watchdog, or after losing this host). Gone, not lost.
+                        let mut inner = self.inner.lock().unwrap();
+                        if let Some(a) = inner
+                            .active
+                            .iter_mut()
+                            .find(|a| a.id == id && a.phase == Phase::Held)
+                        {
+                            a.phase = Phase::Released;
+                            a.ended = Some(Ended::Watchdog);
+                            a.released_at = Some(unix_ms());
+                        }
+                        return true;
+                    }
+                    _ => {
+                        // No answer: that desktop is not taken as connected
+                        // until it calls again, so the hold goes on through
+                        // another.
+                        self.desktop.lock().unwrap().desktops.remove(d.as_str());
+                        false
+                    }
                 }
-                r.outcome == "held"
             }
             (None, Some(record)) => match &record.undo {
                 Undo::Command {
@@ -3879,6 +3913,46 @@ impl Holds {
         }
         Self::supersede_lost(&mut inner, &[name.to_owned()]);
         true
+    }
+    /// Eleventh reading: a standing hold whose living holder's check reads
+    /// released (the appliance was changed by hand while it was held). That
+    /// desktop releases its record (its release puts back what it found,
+    /// which is what the hand set too, or near it), the hold ends by hand,
+    /// and the caller puts it on again: a stand or a capture holds it anew.
+    /// Nothing else is told: it is journalled by the new hold.
+    fn end_changed(&self, id: u64, entry: &HoldEntry, desktop: &str) -> bool {
+        let (r, _) = self.desktop_call(entry, "release", Some(desktop));
+        let mut inner = self.inner.lock().unwrap();
+        let Some(a) = inner
+            .active
+            .iter_mut()
+            .find(|a| a.id == id && a.phase == Phase::Held)
+        else {
+            return true;
+        };
+        if matches!(r.outcome.as_str(), "released" | "unknown") {
+            a.phase = Phase::Released;
+            a.ended = Some(Ended::ByHand);
+            a.released_at = Some(unix_ms());
+        } else {
+            // Its release did not run: as a lost hold, so the hold goes on
+            // over it and the owner is told it is unsettled.
+            a.lost = true;
+            let name = a.entry.name.clone();
+            Self::supersede_lost(&mut inner, &[name]);
+        }
+        true
+    }
+    /// The standing holds a start will confirm with their holders first.
+    pub fn standing_names(&self) -> Vec<String> {
+        self.inner
+            .lock()
+            .unwrap()
+            .active
+            .iter()
+            .filter(|a| a.standing && !a.lost && a.phase == Phase::Held)
+            .map(|a| a.entry.name.clone())
+            .collect()
     }
     /// Rig (candidate 3): a standing hold whose desktop was lost is not
     /// "held already": nothing here knows whether it is on. It ends as
