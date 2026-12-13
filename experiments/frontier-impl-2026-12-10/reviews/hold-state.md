@@ -927,3 +927,112 @@ Still open, not blocking:
 - The desktop's event line still reads "held" for an unconfirmed takeover.
 - The desktop chooses Dismiss or Retry per name.
 - The timing-dependent test.
+
+## Fourteenth reading: held again on a silent check (bb1378353)
+
+Merged here as fcec2951b. Nothing was changed here.
+
+- Scripts: [hold-state/reapply.py](hold-state/reapply.py) is new. The appliance
+  [hold-state/slowhold.py](hold-state/slowhold.py) can now fail its `hold` or `release` and be silent
+  for one check. Earlier scripts were rerun as before.
+- Outputs: [hold-state/attacks-bb1378353.jsonl](hold-state/attacks-bb1378353.jsonl).
+- Everything below is MEASURED as processes on the demo host, unless marked. The desktop `check`
+  limit is 10 s in `reapply.py` and 20 s in the older scripts.
+
+### Suites
+
+| Suite | Result |
+| --- | --- |
+| Host tests, both feature sets | 255 / 255 each, exit 0 ("Compiling strehl-capture" seen) |
+| clippy `-D warnings`, fmt `--check` | exit 0 |
+| UI tests | 1826 / 1826, 58 ignored, exit 0 ("Compiling strehl-ui" seen) |
+| `rule.py`, all cases | 61 / 62. `plain` without a check failed: "`hold` could not be started (NotFound)". My run started before my build had made `examples/hold-fixture.exe` (my first `--lib` run did not build examples). This was my setup's fault, not the code's. Rerun owed: `rule.py --only plain --check no` |
+
+### A. Released, then put on again
+
+| Case | What happened |
+| --- | --- |
+| once (silent for one check) | First shot after 12.4 s. The hold is released and put on again (`hold_applied held`, not adopted), held through the stack, `held: true`, no notice. |
+| silent-byhand (check silent throughout, heater put back by hand) | First shot after **81.9 s**: the confirm, the release's check, the hold's pre-check and its post-check each run out at 20 s. The appliance is held during the stack. `hold_applied unknown` ("`check` did not finish in 20 s"), `held: false`, no notice. Honest, but slow. `held_at_unix_ms` is when the host asked, 20.5 s before the hold program ran (pre-existing). |
+| dead-mid (B killed just after its release ran) | Refused after 65.4 s: "no desktop that runs this hold is connected" (true by then). The appliance is `running`; B's watchdog ran its release again (harmless). Two notices: "the desktop that applied it was lost…" and "…holding it again failed…". Nothing is left held, and the owner is told. |
+| stop-settle (settle 30 s; Stop 3 s into it) | It stops within the settle; the release runs; the appliance is `running`; no notice. |
+| second-start (3 s into the first) | Refused: "Wait for the active camera operation". The first one goes on normally (first shot after 12.3 s). |
+| holdfail-stop | Refused after 12.0 s: "Heating: `hold` exited with 1". The appliance is `running`. One notice: "…holding it again failed, so the stack is not called held by it…". There is no stack: the wording fits "go on", not "stop". |
+| holdfail-go | The capture goes on, marked `failed` from plane 1, `held: false`, one notice. The appliance is `running`. |
+| relfail (its release fails for 40 s) | Refused after 11.9 s with the agent's words "…shown as lost: Dismiss it, and this desktop lets it go within about 10 s". The appliance stays **held** (old record) and the host shows the "desktop lost" notice. The agent retried; when the release worked (40 s), the appliance was back and the lost notice cleared itself. See the open points. |
+| cap (max 1 min; Start 25 s after the stand) | Released by the cap 97.3 s after the stand and 72.3 s after Start. `hold_released` comes 61.2 s after the new `held_at`. The cap counts from the hold put on again, not from the stand. The stack is marked `cap` from plane 265. |
+
+The heater was never left held with no holder and no alert. It was never released while a capture
+was running, except by the cap, which marks the stack. The release-then-apply window falls inside
+Start, before any shot.
+
+### B. The four open points
+
+1. **"refused".** The agent sends it only on its R4 path, before running anything. The host then
+   records the hold as failed with no desktop, so nothing is asked at the end. It cannot hide a failed
+   apply: any program that ran answers "held", "unknown" or "failed", as before (ARGUED, by reading).
+   The relfail case reaches that path every time: refused, nothing asked at the end, and the old
+   record came off by the agent's own retries.
+   - The author's test still exercises the fix only when timing reaches its `if refused` branch.
+     A test that forces the R4 state would make it deterministic; relfail shows how
+     (`reapply.py relfail`).
+2. **The wording.** MEASURED with stall-4.0 and a killed holder: both read "…did not answer and has
+   not called since; if Strehl is still running on it, try again; if not, start it again". The
+   desktop calls every 4 s, so a 3 s wait rarely sees a call. Both branches are true and give
+   both actions.
+3. **The event line.** "Heating taken over, not confirmed: its check did not answer" is now **dead
+   code**. Since A, nothing sets `unconfirmed` (only `= false` remains), so `"confirmed": false`, the
+   `unconfirmed` mark, the takeover notice and the "its check did not answer" rows never appear.
+   Harmless; for the author to keep or remove.
+4. **Per-notice buttons.** By reading: `alert_kinds` is built from the same name filter as `alerts`,
+   so the indexes match. With two notices for one hold, each gets its own button (Dismiss for "info",
+   Retry for "failed"). Dismiss clears only "unknown" and "info"; Retry clears "failed". The web page
+   does the same per notice.
+
+My test from 79205455e, as adapted: a silent check on a stand is now held again, so `unconfirmed`
+is never set. The test still checks that a Start after a silent stand takes over cleanly. It no
+longer reaches the stale-flag path, because that path no longer exists. Fix 1's test is unchanged
+and still tests what I meant.
+
+### Open, not blocking
+
+- **A failed release in the window reads as a lost desktop (relfail).** In `end_changed` a release
+  answered "failed" is treated as a lost hold. The notice says "the desktop that applied it was
+  lost", but it is connected and its release failed. The agent's refusal promises "Dismiss it…
+  within about 10 s", but a host-asked release that fails does not set `retry_at`, so the agent does
+  not choose its "Retry it" words. A silent check and a failing release often go together (a dead
+  controller). The owner is told and the appliance comes back when the release works, but the words
+  are wrong. Suggest a failed release in `end_changed` become an ordinary failed release (its alert,
+  Retry). Reproduce: `CASES=relfail python -I reapply.py <e2e-holds.py> <bin> <out>`.
+- **Slow with a dead check.** A check silent throughout costs about 4 × its limit before the first
+  shot (81.9 s at 20 s). The progress message says why.
+- **The holdfail-stop notice** speaks of "the stack" when no capture started.
+- **The release happens before refusals that come later (ARGUED).** `begin` confirms standing holds,
+  and may now release them, before it checks "a hold is being tested" and the "still applied" guard.
+  If either refuses, the standing hold has been released and is not put on again. The heater is back
+  and the calibration's hold has ended, with only the progress message. `reapplying` also keeps the
+  name, so a later fresh hold that fails would read "its check did not answer…" wrongly. Narrow.
+
+### Earlier passes, rerun
+
+All as in the thirteenth reading:
+
+- slow-2.8: first shot after 4.0 s.
+- byhand: held again.
+- window-stand-1 and window-capture-1: the "desktop lost" notice and `over_unsettled` from plane 1.
+- stall-2.0: first shot after 2.4 s.
+- stall-4.0: refused after 3.7 s with the new "has not called since" words; the next Start works.
+- Leak control: let go within 5 s of Dismiss.
+
+Start to first shot, three runs each:
+
+- No hold: 0.55 s each time.
+- Instant check: 0.61 to 1.05 s.
+- 0.5 s check: 1.15 to 1.65 s.
+- 2.0 s check: 3.11 to 3.16 s.
+- Holder killed: refused at 3.24 to 3.63 s.
+
+### Verdict
+
+**Fit for a later candidate**, pending the one `rule.py` rerun owed above. No blocking defect. The
+open points are wording, speed with a dead check, dead code and one narrow refusal path.
