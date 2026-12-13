@@ -24,6 +24,10 @@ if os.path.exists(state + '.' + mode + '-fail'):  # review of bb1378353: a faili
     sys.exit(1)
 if mode == 'hold':
     found = current()
+    if os.path.exists(state + '.hold-noop'):  # exits 0 but the appliance does not switch
+        log(f'hold noop was={found}')
+        print(f'was={found}', flush=True)
+        sys.exit(0)
     open(state, 'w').write('held')
     log(f'hold was={found}')
     print(f'was={found}', flush=True)
