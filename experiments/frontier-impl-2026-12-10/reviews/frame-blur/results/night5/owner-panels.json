@@ -1,0 +1,95 @@
+{
+ "23": {
+  "origin_lattice_yx": [
+   1280,
+   1408
+  ],
+  "display_max": 2862.324951171875,
+  "verdict": "demote",
+  "reason": "offsets [(0, -2), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake",
+  "members": [
+   [
+    1.0,
+    "x",
+    false
+   ],
+   [
+    0.509,
+    "y",
+    true
+   ],
+   [
+    0.9391,
+    "y",
+    false
+   ],
+   [
+    0.796,
+    "y",
+    true
+   ]
+  ]
+ },
+ "45": {
+  "origin_lattice_yx": [
+   2624,
+   512
+  ],
+  "display_max": 1817.324951171875,
+  "verdict": "demote",
+  "reason": "witness tiles disagree locally by 1.58 px at p99 (limit 0.51): motion, a focus slip or a wrong member",
+  "members": [
+   [
+    0.9834,
+    "x",
+    false
+   ],
+   [
+    0.9641,
+    "y",
+    false
+   ],
+   [
+    0.7838,
+    "y",
+    true
+   ],
+   [
+    0.426,
+    "y",
+    true
+   ]
+  ]
+ },
+ "36": {
+  "origin_lattice_yx": [
+   640,
+   3008
+  ],
+  "display_max": 1001.3250122070312,
+  "verdict": "demote",
+  "reason": "offsets [(-1, 1), (1, 2), (2, 2)] do not cover the four CFA parities: a shot slipped by a whole photosite",
+  "members": [
+   [
+    0.8998,
+    "45",
+    true
+   ],
+   [
+    0.4148,
+    "y",
+    true
+   ],
+   [
+    0.9596,
+    "45",
+    false
+   ],
+   [
+    0.9972,
+    "135",
+    false
+   ]
+  ]
+ }
+}

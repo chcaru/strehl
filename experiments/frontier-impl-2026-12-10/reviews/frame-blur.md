@@ -1051,3 +1051,167 @@ carries no short band until a rig night gives short stacks scored absolutely.
 | Off: no line with a stored record; masters equal to main's and the lane's | MEASURED |
 | Older records are reworded from their counts by the current rule; round 10 short records are silent | VERIFIED (code read) |
 | One in four: room 1 above at 8 planes; 1 below against the N-stack, 4 against the still stacks | MEASURED |
+
+## Tenth pass: round 14 (lane head ff3c24ea5; default on and the settle time)
+
+**What was run.** No build and no render.
+- This review's spectra (`rb_measure.py`, unchanged) on night 5's A1, A2, A3, S-on and S-after
+  (`caps\night5\stack-17972{45186087,46709362,47185209,47975739,48580275}-52011`, read only).
+- [rb_n5.py](frame-blur/rb_n5.py) for the reference and focus controls; [rb_n5crop.py](frame-blur/rb_n5crop.py) for
+  the native crop.
+- The structure of one frame of each of the owner's 21 captures that have judged planes
+  ([rb_structure.py](frame-blur/rb_structure.py), `D:\StrehlCaptures`, read only), and planted smears in the two most
+  one-directional ones ([rb_plants14.py](frame-blur/rb_plants14.py), the lane's own plant and detector code).
+- The owner's capture of 2026-11-29 looked at in its frames ([rb_owner_panel.py](frame-blur/rb_owner_panel.py)).
+- Evidence in [results/night5/](frame-blur/results/night5/) and [crops/](frame-blur/crops/). No timings.
+
+### Verdict
+
+**The default-on case for stacks of 16 planes or more stands**, with these limits:
+- the true cases are one subject;
+- the settle figure is not ready to shorten;
+- the timing run owes its cells (below).
+**The 8 to 15 band stays behind the switch.** I found no failing case for the long band. The structure test, the one
+untested input the lane named, does not make it speak, though on a subject ruled along y it brings a still stack
+within 0.06 of the line under a half-photosite smear of one frame per group.
+
+### 1. The 0.55 and 0.93 (MEASURED; [n5.txt](frame-blur/results/night5/n5.txt))
+
+- **Reproduced and robust to the reference.**
+  - S-on 0.550, 0.546 or 0.566 and S-after 0.929, 0.924 or 0.926, against member 1 of A1 and A3 (the lane's), all
+    eight members of A1 and A3, or A1 alone.
+  - A2, outside every reference: 1.013, 1.013 and 1.009.
+  - S-on and S-after are exactly A1's focus positions, at A1's 1 s.
+- **Time alone does not make 0.93.** A3 against A1 alone (30 min apart): 1.004.
+- **Nor does a small focus difference.** A2 against the reference of a neighbouring plane reads 0.995, 1.005, 1.024
+  and 1.039 at -18, -9, +9 and +18 focus units. Qa compares y with x, so defocus moves it only a few hundredths here.
+  0.93 is a real one-axis loss, not a focus or region mismatch.
+- **At native scale** ([crops/n5-still-still-after.png](frame-blur/crops/n5-still-still-after.png); plane 3, focus
+  62 626):
+  - A is A1 member 1 (`frame-000013`), B A2 member 1 (`frame-000013`), C the S-after frame nearest the block median
+    (`frame-000015`, member 3, Qa 0.929);
+  - 384 x 384 lattice px at lattice origins (2176, 3328), (2181, 3322) and (2178, 3322); one transform, linear over
+    A's 99.9th percentile (912.5 DN).
+  - By eye I cannot tell C from A and B. Like the eye test of the first pass (nothing below about 0.85 was seen),
+    0.93 is a few per cent of fine detail along one axis: measurable, not visible in one frame.
+  - The running furnace's 0.4 to 0.55 is visible (the lane's crop).
+
+### 2. The untested false alarm: one-directional structure
+
+- **The most one-directional of the owner's captures** (the strongest of the four sectors over the weakest, median
+  over the 16 strongest tiles; [structure.json](frame-blur/results/night5/structure.json)) is the 2026-12-07
+  butterfly, `stack-1796648455445-2293`: 7.3 times, mostly along 45 degrees. Next are `-1795371396674-6430` (6.1),
+  `-1796590004308-2293` (5.6) and the two most ruled along y, `-1794689780304-11226` (4.6) and `-1794786793543-11226`
+  (4.1). The ordinary subjects read 1.1 to 1.9.
+- **What the report reads on them** (the lane's replays):
+
+| Capture | Whole stack | Busiest 16 or more |
+| --- | --- | --- |
+| Butterfly | 0 of 99 | - |
+| `-1794689780304` | 8 of 79 (0.10) | 0.33 |
+| `-1794786793543` | 12 of 196 (0.06) | 0.19 |
+
+  The two ruled along y, the furnace's own axis, carry the most flags of any owner's capture, but stay well under
+  half. No false line.
+- **Planted along y** in one frame per group, 16 middle planes ([plants14.json](frame-blur/results/night5/plants14.json)),
+  as groups with a flagged frame:
+
+| Planted box length (photosites) | Butterfly | `-1794689780304` (ruled along y) |
+| --- | --- | --- |
+| none | 0 of 16 | 4 of 16 (0.25) |
+| 0.5 | 5 of 16 | 7 of 16 (0.44) |
+| 1, 2, 4, 8 | 16 of 16 each | 16 of 16 each |
+
+- **What that means.**
+  - On both, a smear of one photosite in a single frame per group crosses the line everywhere.
+  - On the subject ruled along y, the line has 0.25 of room unplanted, and half a photosite in one frame per group
+    leaves 0.06.
+  - Every line there would still be a true one (something did smear). But the margin on such subjects is set by
+    their structure, not by the beetle's 0.31.
+  - The plant is one frame of four smeared by a box. A real shake moves all four by different amounts (round 1's
+    caveat). It cannot show a pattern the four pixel-shift positions render differently: a ruled grating test
+    (the lane's proposal) is still owed. MEASURED / ARGUED.
+
+### 3. The owner's capture of 2026-11-29: it moved
+
+- **Panels** ([crops/owner-1129-plane023-members.png](frame-blur/crops/owner-1129-plane023-members.png),
+  [-plane045-](frame-blur/crops/owner-1129-plane045-members.png); members 1 to 4, native 128 x 128 lattice px at 3 x,
+  origins in [owner-panels.json](frame-blur/results/night5/owner-panels.json)):
+  - plane 23: member 2 (0.509) has its glints drawn into streaks and its bright diagonal doubled;
+  - plane 45: member 4 (0.426) has the bright horizontal rule smeared thick along y.
+  - The other members are sharp.
+- **The checker's own group check said so too.** In the stretch, groups were demoted for whole-photosite slips
+  ("offsets (0, -2), (1, -1), (1, 0) do not cover the four CFA parities") and for witness tiles disagreeing by 0.5 to
+  1.6 px. Those are displacements between frames, the gate's own evidence of movement.
+- **So the stretch moved**, both between frames and, in the flagged frames, during them. MEASURED (by eye and the
+  checker's lines; cause unknown). The report was right to be close to speaking there (0.75 over 16 planes), and
+  right to stay silent on the whole stack (0.14).
+
+### 4. The settle time
+
+- **What carries "still from 10.6 min":** three blocks, all on night 4.
+  - F-off 4 (10.6 min after a forced 5-minute run).
+  - E (11.1 min after the second forced run).
+  - C2 (11.8 min after a 1-minute natural run; scored against n1, and confounded with the lamp's first minutes).
+- **What carries "soft up to 9.2":** night 4's C1 (9.2, the same confound), F-off 3 (8.0) and F-off 2 (5.3), and
+  night 5's S-after (5.9 to 7.7).
+- **The two nights therefore meet only on the soft side.** Night 5 shot nothing between 7.7 and 15 min after its stop.
+- **The clock.** Every "after the stop" is counted from the hold going on (the set-point dropping; the first idle
+  read follows within 30 s). The thermostat reports neither the blower nor its run-on. The product's settle also
+  starts at the hold's apply, so the clocks agree, and whatever the blower does after the burner is inside the
+  measured minutes.
+- **Night 5's ordinary Start**, 15 min after its hold went on, was soft on its first two planes (0.60 to 0.94) with
+  a motion retake. So even 15 min did not give a fully still start. The cause is unverified.
+- **What is solid:** the running furnace smears hard, twice on night 4 and once on night 5; within about 8 minutes of
+  a stop the frames are still measurably soft (0.93 to 0.95); and on night 4, from about 11 minutes on, they read
+  still.
+- **"15 minutes can become 12" is not supportable today.** It rests on one night's still side, three blocks with no
+  spread to speak of, and a 1.4-minute margin over the last soft block. Keep 15 until the probe (8-group blocks 7 to
+  15 minutes after a 5-minute run, scored absolutely), which is well designed and should also be repeated after a
+  1-minute call.
+
+### 5. The plane-count rule, and 8 to 15
+
+- **16 is not derived from a false and missed rate.** It came from the first pass: whole-stack shares on the beetle
+  (0 still against 0.78 to 1.00 shaken), and a wish for enough planes that half is not a handful.
+- **8 to 15 at one in four of the frames** (the ninth pass, the stored flags): no still window speaks (room 4 frames
+  at 8 planes), and no shaken window is missed (room 1 to 3). Night 2's N-stack window, not shown shaken, sits 1
+  under the line. In counts: false 0 of the still windows tried, missed 0 of the shaken, on one subject, with 1 frame
+  of room each side at 8 planes.
+- Keep it behind the switch, as the lane says.
+
+### 6. The words
+
+- **Today's line** ("Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is
+  likely reduced.") is true wherever it has spoken (the furnace cases), and would be true on the owner's 2026-11-29
+  stretch had it spoken.
+- **The proposed addition** ("Re-shoot when the stand is still, for example with the heating held and settled")
+  is advice about a cause the report cannot see.
+  - On the 2026-11-29 capture the cause is unknown.
+  - Night 5's ordinary Start was soft with the heating held and settled 15 min.
+  - On a structured subject a line would reflect a real but small smear.
+  Keep "Re-shoot when the stand is still". Name the heating only when the capture had no heating hold, which the
+  journal knows. Otherwise "for example with the heating held" tells an owner who held it to do what he did.
+
+### 7. What the timing run owes (rule 51, rule 53)
+
+1. The checker, off and on, default workers, quiet host, on a typical still stack (night 5's A1) and one that flags
+   everywhere (S-on), with peak memory. Round 10's figures are on an older build and carry no memory figure.
+2. The render, off and on, both passes, GPU fold and CPU fold, `STREHL_FOLD_TRACE=1`, on the same two stacks, with
+   peak memory. With the switch on, a stored record makes the render read the capture's events and receipts, so
+   time one render with a record present.
+3. The desktop's interaction smoothness at a checker's end, off and on.
+4. The host load, the build identity and the worker count with each cell.
+
+### Labels (tenth pass)
+
+| Claim | Label |
+| --- | --- |
+| S-on 0.55, S-after 0.93; the same under three references; A2 1.01 | MEASURED |
+| Focus offsets of up to 2 planes and 30 min of time move Qa by under 0.04 | MEASURED |
+| 0.93 is not visible at native scale in one frame | MEASURED (by eye, one crop) |
+| The most one-directional owner's captures do not make the report speak | MEASURED (replays) |
+| A one-photosite planted smear crosses the line on both; half a photosite leaves 0.06 on the subject ruled along y | MEASURED (plants) |
+| The owner's 2026-11-29 stretch moved | MEASURED (frames, the checker's group check) |
+| Still from about 11 min rests on three night-4 blocks; keep 15 until the probe | ARGUED from MEASURED |
+| The heating advice should depend on whether a hold was applied | ARGUED |
