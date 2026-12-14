@@ -607,33 +607,47 @@ pub(crate) fn coherent_row(survey: &Value, bounds: Option<(u16, u16)>) -> Option
     ])
 }
 
-/// C2 behind its switch: the step a finished pass sets becomes the survey's
-/// `step.coherent.step_offered` (when measured and the step is not held),
-/// in the intents and in the readout's words. Off, nothing changes.
-pub(crate) fn coherent_step(
+/// C2 behind its switch: the step a finished pass sets comes from the
+/// survey's coherent width by [`super::step_plan::choose`] (when measured and
+/// the step is not held), in the intents; the words are set by
+/// [`plan_fill`] once the exposure is known. Off, nothing changes.
+fn plan_step(
     survey: &Value,
     held: Held,
+    marks: Option<(u16, u16)>,
     intents: &mut [super::plan::PlanIntent],
-    set: &mut [String],
-) -> Option<u16> {
+    set: &mut Vec<String>,
+) -> Option<(super::step_plan::StepChoice, Option<u16>)> {
     use super::plan::PlanIntent;
     if held.step {
         return None;
     }
-    let step = u16::try_from(survey["step"]["coherent"]["step_offered"].as_u64()?).ok()?;
-    let mut done = false;
-    for i in intents.iter_mut() {
-        if let PlanIntent::SetStep(s) = i {
-            *s = step;
-            done = true;
+    let today = intents.iter().find_map(|i| match i {
+        PlanIntent::SetStep(s) => Some(*s),
+        _ => None,
+    })?;
+    let span = intents
+        .iter()
+        .find_map(|i| match i {
+            PlanIntent::UseSubjectBounds(lo, hi) => Some((*lo, *hi)),
+            _ => None,
+        })
+        .or(marks)
+        .map(|(a, b)| a.abs_diff(b));
+    match super::step_plan::choose(&survey["step"]["coherent"], today, span) {
+        Ok(choice) => {
+            for i in intents.iter_mut() {
+                if let PlanIntent::SetStep(s) = i {
+                    *s = choice.step;
+                }
+            }
+            Some((choice, span))
+        }
+        Err(why) => {
+            set.push(format!("step not from the coherent width: {why}"));
+            None
         }
     }
-    for w in set.iter_mut() {
-        if w.starts_with("Step ") {
-            *w = format!("Step {step} (coherent width)");
-        }
-    }
-    done.then_some(step)
 }
 
 /// One proof plane (spec 5.8): a four-shot group exactly as the plan stands
@@ -1219,12 +1233,15 @@ pub(crate) fn plan_fill(
     body: Option<BodyFirstFill>,
     switches: &super::plan_settings::PlanSettings,
     rule: Option<&Result<super::exposure_rule::Choice, String>>,
+    pace: Option<super::step_plan::Pace>,
 ) -> (Vec<super::plan::PlanIntent>, Vec<String>, Vec<String>) {
     let body_on = body.is_some();
     let (mut intents, mut set, kept) = fill_with(survey, held, marks, body);
-    if switches.coherent_step() {
-        coherent_step(survey, held, &mut intents, &mut set);
-    }
+    let planned = if switches.coherent_step() {
+        plan_step(survey, held, marks, &mut intents, &mut set)
+    } else {
+        None
+    };
     if switches.by_capture_time() && !held.exposure {
         match rule {
             _ if body_on => set.push("not by capture time: Body first is on".into()),
@@ -1233,6 +1250,23 @@ pub(crate) fn plan_fill(
             }
             Some(Err(why)) => set.push(format!("not by capture time: {why}")),
             None => {}
+        }
+    }
+    // C2's highlight groups and its line, once the exposure is final.
+    if let Some((choice, span)) = planned {
+        use super::plan::PlanIntent;
+        let every_before = intents.iter().find_map(|i| match i {
+            PlanIntent::UseAdvice { every, .. } | PlanIntent::UseExposure { every, .. } => {
+                Some(*every)
+            }
+            _ => None,
+        });
+        super::step_plan::every_plane(&choice, &mut intents);
+        let line =
+            super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace);
+        match set.iter_mut().find(|w| w.starts_with("Step ")) {
+            Some(w) => *w = line,
+            None => set.push(line),
         }
     }
     (intents, set, kept)
@@ -1963,30 +1997,42 @@ mod tests {
             "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
                 "finest_band":2,"width":44.0,"step_offered":19}}});
         // Off (the caller does not call it): the fill is as it was.
-        let (intents, set, _) = fill(&survey, Held::default(), None);
+        let (intents, _, _) = fill(&survey, Held::default(), None);
         assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
-        // On: the coherent step replaces it, in the intents and the words.
-        let (mut on, mut words) = (intents.clone(), set.clone());
-        assert_eq!(
-            coherent_step(&survey, Held::default(), &mut on, &mut words),
-            Some(19)
+        // On (lane step-thin's rework, `step_plan`): 0.6 of the finest
+        // band's width replaces it, in the intents and the words.
+        let mut on = super::super::plan_settings::PlanSettings::default();
+        on.plan.step = super::super::plan_settings::StepRule::CoherentWidth;
+        let (on_i, on_w, _) = plan_fill(&survey, Held::default(), None, None, &on, None, None);
+        assert!(on_i.contains(&PlanIntent::SetStep(26)), "{on_i:?}");
+        assert!(!on_i.contains(&PlanIntent::SetStep(step_for(48.0))));
+        assert!(
+            on_w.iter()
+                .any(|w| w.starts_with(&format!("Step 26 instead of {}", step_for(48.0)))),
+            "{on_w:?}"
         );
-        assert!(on.contains(&PlanIntent::SetStep(19)));
-        assert!(!on.contains(&PlanIntent::SetStep(step_for(48.0))));
-        assert!(words.iter().any(|w| w == "Step 19 (coherent width)"));
+        // Off through the same call: exactly the fill.
+        let off = super::super::plan_settings::PlanSettings::default();
+        assert_eq!(
+            plan_fill(&survey, Held::default(), None, None, &off, None, None),
+            fill(&survey, Held::default(), None)
+        );
         // Held: nothing changes.
         let held = Held {
             step: true,
             ..Held::default()
         };
-        let (mut h, mut hw, _) = fill(&survey, held, None);
-        assert_eq!(coherent_step(&survey, held, &mut h, &mut hw), None);
+        let (h, _, _) = plan_fill(&survey, held, None, None, &on, None, None);
         assert!(!h.iter().any(|i| matches!(i, PlanIntent::SetStep(_))));
-        // Without a measured width: nothing.
+        // Without a measured width: the fill's own step, and the reason.
         let none = json!({"step":{"width":48.0,"coherent":{"error":"too few planes","notes":["too few planes"]}}});
-        let (mut n, mut nw) = (intents.clone(), set.clone());
-        assert_eq!(coherent_step(&none, Held::default(), &mut n, &mut nw), None);
-        assert_eq!(n, intents);
+        let (n, nw, _) = plan_fill(&none, Held::default(), None, None, &on, None, None);
+        assert!(n.contains(&PlanIntent::SetStep(step_for(48.0))));
+        assert!(
+            nw.iter()
+                .any(|w| w == "step not from the coherent width: too few planes"),
+            "{nw:?}"
+        );
         // The readout row says what was measured, or why not.
         let row = coherent_row(&survey, Some((1000, 1190))).unwrap();
         assert_eq!(row[0], "Coherent width");

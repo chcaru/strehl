@@ -2094,6 +2094,7 @@ impl CaptureWorkspace {
                         body,
                         &self.plan_settings,
                         self.pass.facts.exposure_rule.as_ref(),
+                        Some(super::step_plan_pace(s)),
                     );
                     // V5: bounds measured at another aperture, moved to
                     // where those planes are in focus now.

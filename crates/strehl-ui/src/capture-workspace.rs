@@ -83,6 +83,8 @@ mod schedule_ui;
 pub(crate) mod stand;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
+#[path = "capture-step-plan.rs"]
+pub(crate) mod step_plan;
 #[path = "capture-stillness.rs"]
 pub(crate) mod stillness;
 #[path = "capture-style.rs"]
@@ -2115,6 +2117,7 @@ impl CaptureWorkspace {
                             body,
                             &self.plan_settings,
                             self.pass.facts.exposure_rule.as_ref(),
+                            Some(step_plan_pace(s)),
                         );
                         // C3, behind its switch: the stillness probe follows
                         // the proof plane.
@@ -4781,6 +4784,16 @@ pub(crate) fn survey_subject(v: &Value) -> Option<strehl_capture::model::Subject
         provenance: json!({"kind":"auto","source":"raw survey","detail":v["provenance"].clone()}),
     };
     subject.validate().ok().map(|()| subject)
+}
+
+/// What C2's line estimates the plan's time from: the plan's settle (the
+/// default when no plan is loaded), the shots a plane and the shutter now.
+pub(crate) fn step_plan_pace(s: &Snapshot) -> step_plan::Pace {
+    step_plan::Pace {
+        settle_ms: s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+        shots: s.host.shots(),
+        shutter_now: s.host.exposure.as_ref().and_then(|e| e.shutter),
+    }
 }
 
 fn duration(seconds: Option<f64>) -> String {

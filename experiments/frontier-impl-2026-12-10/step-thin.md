@@ -2,7 +2,46 @@
 
 Brief: [briefs/step-thin.md](briefs/step-thin.md). Worktree `C:\strehl-scratch\impl\wt\step-thin`, branch
 `impl/step-thin`, from b3d76ea8c. A measurement lane: no product code changed, no rig. Scripts, configurations,
-logs, measurements and pictures are in [step-thin/](step-thin/). Not independently reviewed.
+logs, measurements and pictures are in [step-thin/](step-thin/). Reviewed: [reviews/step-thin.md](reviews/step-thin.md)
+(branch `impl/review-step`, 76694d20f). The review's corrections are below: the statements it overturned are kept,
+struck through, with the correction beside them. The planner change the coordinator then asked for is section 9.
+
+## Corrections after the review (2026-12-14)
+
+- **The margin.** ~~About 0.7 of the measured width.~~ After rounding down, 0.7 lands exactly on the tested step on
+  three of the four stacks; W3's signal over noise is 1.3 against a floor of 1.0 on the scarab and the golden
+  beetle; and when the estimator falls back to W2, 0.7 plans 0.81 to 0.88 of the finest width, which nothing
+  tested. The coordinator's ruling, from the review: **0.6 of the finest band's width** (steps 10 to 12 here, 33 to
+  42 % fewer planes), bounded on a fallback (section 9). DERIVED (review, section 7).
+- **Highlight groups at the coarser step cost something the rung-free arms do not show.** On the scarab at full
+  depth, with groups on every second plane of the halved plan, the subject keeps 0.975 of the whole's mid band as
+  installed (0.958 restoration off), against 0.993 without groups; at native size the only visible change is a
+  crenellated green fringe along a clipped glint. With groups on every plane of the halved plan (window) the glint
+  tiles come back to 0.994. MEASURED by the review (section 3).
+- **That cure costs most of the time saved on stacks with groups.** By the host's own timing
+  (`strehl_capture::timing`, 500 ms settle, four shots), step 0.6 of W3 with groups on every plane against today's
+  plan: butterfly (two-rung ladder) 1 % less time, scarab 14 %, golden beetle 29 %, weevil (no groups) 41 %. With
+  groups left on every second plane it would be 34 to 41 %. DERIVED (the model reads 23.4 min for the butterfly,
+  whose journal took 19.2, so read the shares, not the minutes).
+- **Every third plane.** ~~"Inside the null spread".~~ The null I used (two every-third arms against each other)
+  is lowered by noise the two do not share, so it is not a like quantity. The right spread is the same estimator's
+  difference between phases, 0.3 to 1.1 %, and every third's loss (1.0 to 3.6 %) lies outside it on every stack: a
+  small real loss. Every second (-0.2 to 1.1 %) lies inside it. Every sixth is far outside, not "at its edge".
+  MEASURED / DERIVED (review, section 4).
+- **A row this record left out:** every second plane over planes 27 to 66 against the full-depth whole reads B2
+  0.979 [0.939] (`bK2-nr vs bW0-nr`), against 0.989 [0.969] window against window. Window comparisons order arms;
+  they do not give 1 to 2 % absolute figures. MEASURED (review, section 2).
+- **Window ends.** Two of the worst tiles (butterfly hair, weevil) are window-end artefacts: a tile focused past the
+  window's end reads near the end on the window's depth map, so the 40-unit filter does not remove it. The medians
+  stand; worst-tile places and crops from windows do not. MEASURED (review, section 1).
+- **The scarab's cutoff renders** failed because the command line refuses a blue cutoff of 1.008 (range 0.2 to
+  1.0), ~~not because of the incident~~ (section 8 corrected).
+- **New risk: the halved weevil window lost the restoration entirely** (5 usable in-focus tiles of the 8 needed, no
+  screened stored fit), 0.869 against its restored whole. ~~"The window's fault, not the step's."~~ A small subject
+  at full depth could fall under 8 the same way. UNVERIFIED at full depth; section 9 says what the planner does.
+- **The owner's crops:** owner-1 and owner-3 are rung-free and from windows and should not be shown as they are;
+  owner-2 (hair) is fair. The replacements, with highlight groups at full depth, are the review's pictures 2 and 4
+  (`reviews/step-thin/`).
 
 ## The answer
 
@@ -15,7 +54,7 @@ logs, measurements and pictures are in [step-thin/](step-thin/). Not independent
   stacks.** Restoration off, the green mid band (B2, 0.15 to 0.30 cycles/px) keeps 0.989 to 0.996 of the whole
   stack's content (median tile), 0.969 to 0.988 at the 10th percentile. I could not tell the two apart at native
   size at any place chosen by rule. MEASURED (numbers); ARGUED (my eye).
-- **Every third plane: measurable, not visible at native size.** B2 0.977 to 0.991. Faint softening only when the
+- **Every third plane: measurable, not visible at native size.** B2 0.977 to 0.991 (a real loss: see the corrections). Faint softening only when the
   worst tile is enlarged twice.
 - **Every fourth plane: 0.955 to 0.979; every sixth (the failing input): 0.885 to 0.943**, visible enlarged twice
   on the butterfly and the scarab, at the edge of visible at native size. MEASURED / ARGUED.
@@ -27,7 +66,8 @@ logs, measurements and pictures are in [step-thin/](step-thin/). Not independent
   plane. In defocused areas and on the ground it rises about with the thinning factor: 1.6 to 2.0x at every second
   plane, 2.2 to 3.3x at every third. No grain is visible there at native size with the stacks' own display gain.
   MEASURED (powers); ARGUED (why, and visibility).
-- **Recommendation: offer `plan.step` with a different margin, about 0.7 of the measured width instead of 0.45**
+- ~~**Recommendation: offer `plan.step` with a different margin, about 0.7 of the measured width instead of 0.45**~~
+  (overturned: 0.6, see the corrections)
   (steps 12 to 14 on these stacks). That halves the planes: capture time about 19 to 11 min (butterfly), 17 to 8
   (scarab), 49 to 25 (golden beetle), 21 to 11 (weevil). DERIVED from the journals. Not a third of the planes:
   every third plane is measurable on every stack. Two conditions, both untested here for lack of disk: highlight
@@ -94,8 +134,8 @@ is in the logs. Logs: `step-thin/results/<b|s|g|w>/pairs.log`.
 | Golden elytra | 0.996 [0.986] | 0.985 [0.971] | 0.974 [0.871] | 0.979 [0.943] | 0.943 [0.868] | 0.958 [0.868] |
 | Weevil (13 tiles) | 0.995 [0.986] | 0.991 [0.973] | 0.988 [0.974] | 0.957 [0.933] | 0.927 [0.897] | 0.959 [0.943] |
 
-- **The null:** two arms at every third plane, phases 0 and 1, differ from each other by 1 to 4 % in B2 (median),
-  as much as either differs from the whole. The losses at every third plane sit inside that spread; every second
+- ~~**The null:** two arms at every third plane, phases 0 and 1, differ from each other by 1 to 4 % in B2 (median),
+  as much as either differs from the whole.~~ (Overturned: not a like quantity; the phase spread is 0.3 to 1.1 %.) The losses at every third plane sit inside that spread; every second
   plane is closer to the whole than the two phases are to each other. Every sixth plane falls outside it on the
   butterfly and the scarab and at its edge on the other two. MEASURED.
 - **The failing input** reads lower on every stack, and the eye sees it when enlarged twice
@@ -103,7 +143,8 @@ is in the logs. Logs: `step-thin/results/<b|s|g|w>/pairs.log`.
   the bright scale at the centre loses its sparkle grain at every sixth plane). So the measure and the crops can
   fail. MEASURED / ARGUED.
 - **Window against full depth** (butterfly, the same every-third planes): 0.970 [0.948] in B2, about as far as the
-  null. The window arms agree with the full-depth arms in their ordering and size. ARGUED that the windows stand
+  null. Every second plane over planes 27 to 66 against the full-depth whole: 0.979 [0.939] (row added after the
+  review). The window arms agree with the full-depth arms in their ordering and size. ARGUED that the windows stand
   for the whole stacks; the halved plan itself is not rendered at full depth (section 7).
 
 **As installed** (the reading the owner gets), against the whole as installed:
@@ -124,7 +165,8 @@ is in the logs. Logs: `step-thin/results/<b|s|g|w>/pairs.log`.
   `STREHL_OPTICAL_RESTORE_SIGMA`, `STREHL_OPTICAL_RESTORE_CUTOFF`): scarab every fourth plane 0.878 / 0.874,
   lower than restoration off (0.960), because the Wiener filter is designed on each arm's own noise and the
   thinner arm is noisier. Cutoff alone given (butterfly full depth): every third 0.963 / 0.974, every fourth
-  0.935 / 0.929, the same as installed within 1 %. The other strength renders were lost (section 8). So the three
+  0.935 / 0.929, the same as installed within 1 %. The other strength renders were lost (section 8). The scarab's
+  cutoff renders (`-c`) failed because the CLI refuses its stored blue cutoff 1.008 (corrected after the review). So the three
   readings bracket the loss; the restoration-off one is the step's own. MEASURED.
 
 ## 4. Noise at equal shutter
@@ -182,12 +224,13 @@ master resized to 2546 px (Mitchell, linear light), the preset's output sharpeni
 HDR AVIF preset, as the expose-long review did).
 
 **For the owner (whole | every second plane, as installed, rung-free, native):**
-- [owner-1-butterfly-scales-whole-vs-every-2nd.png](step-thin/pictures/owner-1-butterfly-scales-whole-vs-every-2nd.png)
-  (the scales tile with the lowest B2 transfer, 0.91);
+- ~~[owner-1-butterfly-scales-whole-vs-every-2nd.png](step-thin/pictures/owner-1-butterfly-scales-whole-vs-every-2nd.png)
+  (the scales tile with the lowest B2 transfer, 0.91);~~ rung-free and from a window: not to be shown (review);
 - [owner-2-butterfly-hairs-whole-vs-every-2nd.png](step-thin/pictures/owner-2-butterfly-hairs-whole-vs-every-2nd.png)
   (the hair tile with the lowest transfer, 0.94);
-- [owner-3-scarab-whole-vs-every-2nd.png](step-thin/pictures/owner-3-scarab-whole-vs-every-2nd.png)
-  (the scarab tile with the lowest transfer, 0.97).
+- ~~[owner-3-scarab-whole-vs-every-2nd.png](step-thin/pictures/owner-3-scarab-whole-vs-every-2nd.png)
+  (the scarab tile with the lowest transfer, 0.97).~~ Rung-free: replaced by the review's
+  `reviews/step-thin/2-scarab-halved-rungs-glint-native.png` and `4-scarab-halved-rungs-detail-native.png`.
 
 Supporting strips (whole, 2nd, 3rd, 4th, 6th): scarab, weevil (restoration off), butterfly hair, butterfly at Web
 size, and the failing input. What I see (ARGUED): the owner's three pairs are alike at native size; the strips
@@ -227,9 +270,67 @@ change visibly only at every sixth plane, and only enlarged.
 - **Incident, mine:** a shell loop I believed dead ran a second copy of two configurations beside the first. One
   deleted the other's arm folder in mid-render (`sK3aw-s`, exit 1, capture listing "changed" because the folder
   was gone) and both skipped arms for disk. Only the scarab every-fourth strength render survived; the other
-  strength renders are not in the record. No capture folder was touched (listings equal, VERIFIED).
+  strength renders are not in the record. The scarab's `-c` renders are not part of this incident: the CLI refused
+  their blue cutoff (1.008 > 1.0). No capture folder was touched (listings equal, VERIFIED).
 - **A Web difference measure** (`web_diff.py`) was tried and dropped: whole-pixel placement at Web scale
   dominates it (the null reads 7 to 14 levels rms). The Web claim rests on B1 and the crops.
+
+## 9. The planner behind `plan.step` (built after the review)
+
+The coordinator's ruling, built on this branch (no merge needed: main is b3d76ea8c, this branch's base). The switch
+is the existing one, `capture-plan.json` `"plan_step": "coherent-width"`, default `"as-today"`. Off, nothing new is
+called: `plan_fill` returns exactly `fill_with`, so the plans the desktop writes are unchanged (tests
+`off_the_fill_is_unchanged_with_any_pace`, `c2_step_is_used_only_behind_its_switch_and_not_when_held` off part,
+and the exposure rule's `switch_off_the_recorded_plan_is_unchanged`, all passing).
+
+| Piece | Where |
+| --- | --- |
+| The rule | `crates/strehl-ui/src/capture-step-plan.rs` (module `capture_workspace::step_plan`): `choose`, `every_plane`, `stack_seconds`, `line`, `planes`; constants `SHARE` 0.6, `MIN_PLANES` 16; types `Pace`, `Bound`, `StepChoice` |
+| Wiring | `capture-measure.rs`: `plan_step` (replaces `coherent_step`) and `plan_fill`, which gains a `pace: Option<step_plan::Pace>` argument; `capture-workspace.rs` `step_plan_pace` (the plan's settle, else 500 ms; shots; the shutter now), passed at the pass's end and by "Take the calibration's value" (`capture-station.rs`) |
+| Tests | `capture-step-plan-tests.rs` (9), the existing C2 test's "on" part rewritten for the new rule, `plan_fill` calls in `capture-exposure-rule-tests.rs` given `None` |
+
+What it does, exactly:
+1. **Step.** `floor(0.6 x width)`, at least 1, where `width` is `step.coherent.width` (the finest band with
+   signal). The estimator's own refusal stands: with no `step_offered` (fewer than 10 fitted tiles) or no width,
+   the calibration's step is kept and the words say why ("step not from the coherent width: ...").
+2. **Fallback.** When the band used is not the finest (a finer band had too little signal), the step is at most
+   `floor(0.6 x` the next finer band's fitted width`)`; if that band has no fitted width, at most the calibration's
+   own step ("today's"). A finer step than today's from the rule stands (more planes).
+3. **Plane floor.** When the step is coarser than today's and Start to End is known (the survey's bounds, else the
+   marks), it keeps at least 16 planes: the step is cut to `max(span / 15, today)`.
+4. **Highlight groups.** When the step is coarser than today's, every exposure intent that plans highlight groups
+   (`UseAdvice` or C1's `UseExposure`) gets `every = 1`. Done after C1, so it applies to either. With the exposure
+   held there is no intent to change; the line tells the owner to put the groups on every plane.
+5. **The line**, replacing "Step N" in what the calibration set, for example (test
+   `the_plan_sets_the_step_the_groups_and_one_line_for_the_owner`, the scarab's W3 and bounds, the fixture's own
+   step T): "Step 10 instead of T: 0.6 of the depth this subject's finest detail stays sharp over (18 units,
+   measured); 82 planes instead of P, about N minutes less; highlight groups on every plane". It adds the fallback and the bound when they act, "about the
+   same time" or "minutes more" when that is the truth, and "minutes not known: no shutter" when no shutter is
+   known. Minutes come from the host's own timing (`initial_plane`, `highlight_group`, `initial_setup`) with the
+   groups' spacing before and after.
+6. **The restoration's own fit (the weevil risk).** The planner cannot know whether a plan leaves 8 usable in-focus
+   tiles: that depends on how much of the subject is in focus per plane at the render, which nothing before the
+   render measures (the halved weevil window kept 5 tiles at 11 planes, while the butterfly's every-third window,
+   10 planes, kept enough). What it does: the 16-plane floor of point 3, above the engine's own minimum of 7 placed
+   frames for a depth map. Whether that is enough is left for the rig check (review, section 9); a render already
+   says on its Checks line when the restoration was not applied.
+
+Checks (lean settings: `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only debug; NASM on the path):
+- `cargo test --locked -p strehl-ui --bin strehl-ui`: "Compiling strehl-ui" seen, exit 0, 1849 passed, 0 failed,
+  58 ignored.
+- `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`: exit 0.
+- `cargo fmt -p strehl-ui -- --check`: exit 0 (after `cargo fmt`, which touched only this change's files).
+- No test reads the owner's store or any cache: the new tests are pure functions over JSON written in the test.
+
+Left as it was, for the root to decide: the Calibrate readout row "Coherent width: ... step N (0.45 of it)" still
+reports the estimator's own 0.45 figure (it is drawn whatever the switch). With the switch on, the line of point 5
+is the one that says what was planned.
+
+What the time figures mean for the owner (DERIVED, section "Corrections"): with groups on every plane the coarser
+step saves 1 % (butterfly, two-rung ladder), 14 % (scarab), 29 % (golden beetle) and 41 % (weevil, no groups).
+So on stacks with highlight groups most of the saving goes to the groups. Whether every second plane of the coarse
+plan would do for the groups (the review measured a visible fringe only at the brightest glints, and nothing at
+Web size) is the owner's choice of look against time; the planner as asked puts them on every plane.
 
 ## Labels
 
@@ -238,11 +339,11 @@ change visibly only at every sixth plane, and only enlarged.
 | C2 offers 8 or 9 on the owner's stacks; saves 11 to 24 % | MEASURED (estimator); DERIVED (time) |
 | Every 2nd plane: B2 0.989 to 0.996, restoration off; within the null | MEASURED |
 | Every 2nd plane: no visible change at native size | ARGUED (my eye, rule-chosen places) |
-| Every 3rd: measurable, not visible at native; every 6th visible enlarged | MEASURED / ARGUED |
+| Every 3rd: measurable, not visible at native; every 6th visible enlarged | MEASURED / ARGUED ("within the null" overturned) |
 | Web size: no thinning distinguishable | MEASURED (B1) / ARGUED (emulated crops) |
 | Noise: in focus unchanged, defocused up to k times | MEASURED; cause ARGUED |
 | Thinner arms get a crisper restoration target | MEASURED |
 | Leaving rungs out equals fusion off | MEASURED |
-| Rungs borrowed across a coarse step spoil glints | MEASURED at every 6th plane; UNVERIFIED at every 2nd |
+| Rungs borrowed across a coarse step spoil glints | MEASURED at every 6th plane; at every 2nd MEASURED by the review (0.975, fringe), cured by groups on every plane (window) |
 | Windows stand for whole stacks | ARGUED (butterfly window and full-depth arms agree) |
-| Margin 0.7 of the width halves capture time | DERIVED |
+| ~~Margin 0.7 of the width halves capture time~~ | overturned: 0.6 (ruling); with groups on every plane 1 to 41 % less time (DERIVED) |

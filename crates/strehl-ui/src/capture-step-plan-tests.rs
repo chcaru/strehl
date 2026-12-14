@@ -1,0 +1,293 @@
+use serde_json::json;
+
+use super::super::measure::{self, Held};
+use super::super::plan::PlanIntent;
+use super::super::plan_settings::{PlanSettings, StepRule};
+use super::*;
+
+/// Sony codes: numerator << 16 | denominator.
+fn code(n: u64, d: u64) -> u64 {
+    (n << 16) | d
+}
+
+/// A survey's `step.coherent` as the estimator writes it: three bands, the
+/// finest with signal `finest`, widths per band (`None`: not fitted).
+fn coherent(finest: Option<usize>, widths: [Option<f64>; 3], offered: Option<u32>) -> Value {
+    let bands: Vec<Value> = widths
+        .iter()
+        .enumerate()
+        .map(|(b, w)| {
+            json!({"lo": 0.06 * (b as f64 + 1.0), "hi": 0.06 * (b as f64 + 2.0), "width": w,
+                   "signal": finest.is_some_and(|f| b <= f)})
+        })
+        .collect();
+    json!({"positions": 40, "tiles": 20, "bands": bands, "finest_band": finest,
+           "width": finest.and_then(|f| widths[f]), "step_offered": offered, "notes": []})
+}
+
+#[test]
+fn the_step_is_six_tenths_of_the_finest_width() {
+    // The butterfly's W3 (21.1 units, f/8): 12 where the estimator offers 9.
+    let c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], Some(9));
+    let s = choose(&c, 8, Some(780)).unwrap();
+    assert_eq!(
+        (s.step, s.today, s.band, s.fallback, s.bound.clone()),
+        (12, 8, 2, false, None)
+    );
+    // The scarab (18.2): 10.
+    let c = coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8));
+    assert_eq!(choose(&c, 6, Some(801)).unwrap().step, 10);
+    // A width that supports a finer step than today's gives it (more planes).
+    let c = coherent(Some(2), [Some(20.0), Some(14.0), Some(10.0)], Some(4));
+    let s = choose(&c, 8, Some(400)).unwrap();
+    assert_eq!((s.step, s.bound), (6, None));
+}
+
+#[test]
+fn a_fallback_band_is_bounded_by_the_finer_band_or_today() {
+    // W3 had too little signal; its width was still fitted: 0.6 x 21.1 = 12,
+    // not 0.6 x 27.0 = 16.
+    let c = coherent(Some(1), [Some(41.6), Some(27.0), Some(21.1)], Some(12));
+    let s = choose(&c, 8, Some(780)).unwrap();
+    assert!(s.fallback);
+    assert_eq!(s.step, 12);
+    assert_eq!(s.bound, Some(Bound::FinerBand { width: 21.1 }));
+    // W3 not fitted at all: never coarser than today's step.
+    let c = coherent(Some(1), [Some(41.6), Some(27.0), None], Some(12));
+    let s = choose(&c, 8, Some(780)).unwrap();
+    assert_eq!((s.step, s.bound.clone()), (8, Some(Bound::Today)));
+    // ... and a finer step than today's from the fallback band stands.
+    let c = coherent(Some(1), [Some(20.0), Some(10.0), None], Some(4));
+    assert_eq!(choose(&c, 8, None).unwrap().step, 6);
+    // Only W1 with signal: bounded by W2's width.
+    let c = coherent(Some(0), [Some(41.6), Some(27.0), Some(21.1)], Some(18));
+    let s = choose(&c, 8, None).unwrap();
+    assert_eq!(
+        (s.step, s.bound),
+        (16, Some(Bound::FinerBand { width: 27.0 }))
+    );
+}
+
+#[test]
+fn the_estimators_refusal_and_a_missing_width_keep_todays_step() {
+    let mut c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], None);
+    c["notes"] = json!(["no step offered: only 3 tiles gave a width (10 needed)"]);
+    let e = choose(&c, 8, None).unwrap_err();
+    assert!(e.contains("only 3 tiles"), "{e}");
+    assert!(choose(&json!(null), 8, None).is_err());
+    assert!(choose(&coherent(None, [None, None, None], Some(9)), 8, None).is_err());
+}
+
+#[test]
+fn a_coarser_step_keeps_at_least_sixteen_planes() {
+    // 150 units at 0.6 x 40 = 24 would be 8 planes: held to 10 (16 planes).
+    let c = coherent(Some(2), [Some(80.0), Some(55.0), Some(40.0)], Some(18));
+    let s = choose(&c, 6, Some(150)).unwrap();
+    assert_eq!((s.step, s.bound.clone()), (10, Some(Bound::Planes)));
+    assert_eq!(planes(150, s.step), MIN_PLANES);
+    // Never finer than today's for the floor: today 12 already gives 14.
+    let s = choose(&c, 12, Some(150)).unwrap();
+    assert_eq!((s.step, s.bound), (12, Some(Bound::Planes)));
+    // Enough planes: no floor.
+    assert_eq!(choose(&c, 6, Some(2000)).unwrap().bound, None);
+}
+
+fn advice(every: u16) -> PlanIntent {
+    PlanIntent::UseAdvice {
+        shutter: code(2, 5),
+        highlight: Some(code(1, 15)),
+        ladder: Vec::new(),
+        every,
+    }
+}
+
+#[test]
+fn highlight_groups_go_on_every_plane_only_when_the_step_is_coarser() {
+    let coarser = StepChoice {
+        step: 10,
+        today: 6,
+        width: 18.2,
+        band: 2,
+        fallback: false,
+        bound: None,
+    };
+    let mut i = vec![PlanIntent::SetStep(10), advice(2)];
+    assert!(every_plane(&coarser, &mut i));
+    assert_eq!(i[1], advice(1));
+    // Not coarser: as planned.
+    let same = StepChoice {
+        step: 6,
+        ..coarser.clone()
+    };
+    let mut i = vec![advice(2)];
+    assert!(!every_plane(&same, &mut i));
+    assert_eq!(i[0], advice(2));
+    // No highlight groups: nothing to move.
+    let plain = PlanIntent::UseAdvice {
+        shutter: code(2, 5),
+        highlight: None,
+        ladder: Vec::new(),
+        every: 2,
+    };
+    let mut i = vec![plain.clone()];
+    assert!(!every_plane(&coarser, &mut i));
+    assert_eq!(i[0], plain);
+    // C1's intent too.
+    let mut i = vec![PlanIntent::UseExposure {
+        iso: 0,
+        shutter: code(1, 1),
+        highlight: Some(code(1, 10)),
+        ladder: vec![code(1, 100)],
+        every: 2,
+    }];
+    assert!(every_plane(&coarser, &mut i));
+    assert!(matches!(i[0], PlanIntent::UseExposure { every: 1, .. }));
+}
+
+/// The scarab of 2026-12-05 as a calibration would have seen it: bounds
+/// 22 621 to 23 422, 0.4 s with 1/15 s highlight groups, W3 18.2 units.
+fn scarab_survey(sharp_width: f64) -> Value {
+    json!({
+        "depth": {"suggested_start": 22621, "suggested_end": 23422},
+        "step": {"width": sharp_width,
+                 "coherent": coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8))},
+        "advice": {"suggested": "highlight_pass",
+                   "highlight_pass": {"base_code": code(2, 5), "short_code": code(1, 15)}}
+    })
+}
+
+fn on() -> PlanSettings {
+    let mut s = PlanSettings::default();
+    s.plan.step = StepRule::CoherentWidth;
+    s
+}
+
+const PACE: Pace = Pace {
+    settle_ms: 500,
+    shots: 4,
+    shutter_now: None,
+};
+
+#[test]
+fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
+    let survey = scarab_survey(12.0);
+    let today = measure::step_for(12.0);
+    assert!(today < 10, "the fixture's own step must be finer: {today}");
+    let (intents, set, _) = measure::plan_fill(
+        &survey,
+        Held::default(),
+        None,
+        None,
+        &on(),
+        None,
+        Some(PACE),
+    );
+    assert!(intents.contains(&PlanIntent::SetStep(10)), "{intents:?}");
+    assert!(intents.contains(&advice(1)), "{intents:?}");
+    let line = set.iter().find(|w| w.starts_with("Step ")).unwrap();
+    let (new, old) = (planes(801, 10), planes(801, today));
+    let before = stack_seconds(old, code(2, 5), &[code(1, 15)], 2, PACE).unwrap();
+    let after = stack_seconds(new, code(2, 5), &[code(1, 15)], 1, PACE).unwrap();
+    assert!(before > after + 30.0, "{before} {after}");
+    let words = format!(
+        "Step 10 instead of {today}: 0.6 of the depth this subject's finest detail stays sharp over (18 units, measured); {new} planes instead of {old}, about {:.0} minutes less; highlight groups on every plane",
+        (before - after) / 60.0
+    );
+    assert_eq!(line, &words);
+    // Without a pace or a shutter the minutes are not guessed.
+    let (_, set, _) = measure::plan_fill(&survey, Held::default(), None, None, &on(), None, None);
+    assert!(
+        set.iter()
+            .any(|w| w.contains("(minutes not known: no shutter)")),
+        "{set:?}"
+    );
+}
+
+#[test]
+fn with_the_exposure_held_the_line_says_what_to_do_about_its_groups() {
+    let survey = scarab_survey(12.0);
+    let held = Held {
+        exposure: true,
+        ..Held::default()
+    };
+    let pace = Pace {
+        shutter_now: Some(code(2, 5)),
+        ..PACE
+    };
+    let (intents, set, _) = measure::plan_fill(&survey, held, None, None, &on(), None, Some(pace));
+    assert!(
+        !intents
+            .iter()
+            .any(|i| matches!(i, PlanIntent::UseAdvice { .. }))
+    );
+    let line = set.iter().find(|w| w.starts_with("Step 10")).unwrap();
+    assert!(line.contains("minutes less"), "{line}");
+    assert!(
+        line.ends_with("the exposure is held: if it has highlight groups, put them on every plane"),
+        "{line}"
+    );
+}
+
+#[test]
+fn off_the_fill_is_unchanged_with_any_pace() {
+    let off = PlanSettings::default();
+    for survey in [scarab_survey(12.0), scarab_survey(48.0)] {
+        for held in [
+            Held::default(),
+            Held {
+                step: true,
+                exposure: true,
+                ..Held::default()
+            },
+        ] {
+            let today = measure::fill_with(&survey, held, None, None);
+            for pace in [None, Some(PACE)] {
+                assert_eq!(
+                    measure::plan_fill(&survey, held, None, None, &off, None, pace),
+                    today
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn a_held_step_is_not_touched_and_a_fallback_is_said() {
+    let survey = scarab_survey(12.0);
+    let held = Held {
+        step: true,
+        ..Held::default()
+    };
+    let (intents, set, _) = measure::plan_fill(&survey, held, None, None, &on(), None, Some(PACE));
+    assert!(!intents.iter().any(|i| matches!(i, PlanIntent::SetStep(_))));
+    assert!(
+        intents.contains(&advice(2)),
+        "groups as planned: {intents:?}"
+    );
+    assert!(!set.iter().any(|w| w.starts_with("Step ")));
+    // A fallback with W3 unfitted: today's step, and why.
+    let mut survey = scarab_survey(12.0);
+    survey["step"]["coherent"] = coherent(Some(1), [Some(32.6), Some(22.6), None], Some(10));
+    let today = measure::step_for(12.0);
+    let (intents, set, _) = measure::plan_fill(
+        &survey,
+        Held::default(),
+        None,
+        None,
+        &on(),
+        None,
+        Some(PACE),
+    );
+    assert!(intents.contains(&PlanIntent::SetStep(today)));
+    assert!(
+        intents.contains(&advice(2)),
+        "not coarser, groups as planned"
+    );
+    let line = set.iter().find(|w| w.starts_with("Step ")).unwrap();
+    assert!(
+        line.starts_with(&format!("Step {today} kept"))
+            && line.contains("too little signal")
+            && line.contains("held to the calibration's step"),
+        "{line}"
+    );
+}

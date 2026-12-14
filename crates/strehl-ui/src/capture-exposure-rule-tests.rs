@@ -756,7 +756,7 @@ fn switch_off_the_recorded_plan_is_unchanged() {
             // Even with a rule's choice at hand, the default switches ignore it.
             for rule in [None, Some(&some_rule)] {
                 assert_eq!(
-                    measure::plan_fill(&survey, held, None, b(), &off, rule),
+                    measure::plan_fill(&survey, held, None, b(), &off, rule, None),
                     today,
                     "{held:?} body {body_on}"
                 );
@@ -766,7 +766,15 @@ fn switch_off_the_recorded_plan_is_unchanged() {
     // The control: with the switch on the same fill differs (the exposure).
     let mut on = PlanSettings::default();
     on.plan.exposure = crate::capture_workspace::plan_settings::ExposureRule::ByCaptureTime;
-    let changed = measure::plan_fill(&survey, Held::default(), None, None, &on, Some(&some_rule));
+    let changed = measure::plan_fill(
+        &survey,
+        Held::default(),
+        None,
+        None,
+        &on,
+        Some(&some_rule),
+        None,
+    );
     assert_ne!(
         changed,
         measure::fill_with(&survey, Held::default(), None, None)
@@ -779,6 +787,7 @@ fn switch_off_the_recorded_plan_is_unchanged() {
         Some(body()),
         &on,
         Some(&some_rule),
+        None,
     );
     assert!(
         set.iter()
@@ -1069,7 +1078,8 @@ fn the_rule_keeps_the_items_detail_line() {
     let mut on = crate::capture_workspace::plan_settings::PlanSettings::default();
     on.plan.exposure = crate::capture_workspace::plan_settings::ExposureRule::ByCaptureTime;
     let rule = Err("no offered shutter".to_string());
-    let (intents, set, _) = measure::plan_fill(&s, Held::default(), None, None, &on, Some(&rule));
+    let (intents, set, _) =
+        measure::plan_fill(&s, Held::default(), None, None, &on, Some(&rule), None);
     assert_eq!(
         intents,
         measure::fill_with(&s, Held::default(), None, None).0
