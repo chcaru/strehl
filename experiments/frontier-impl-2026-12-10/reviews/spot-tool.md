@@ -256,3 +256,40 @@ Attacks:
   `activity-queue.rs`, which stores the recipe).
 
 Scratch deleted; every instance started here was shut down and its process seen gone.
+
+## Round 3: an unread dots file is kept (head b85dd01e8)
+
+Merged into `impl/review-spot` (`28f152bee`). Evidence in `reviews/spot-tool/round3/`.
+
+**Verdict: fit to install, yes.** Finding R1 is fixed.
+
+Code read: `save_ground_spots` keeps a file it cannot read (removing nothing, writing no dots over it).
+Opening sets `spots_unread`, and while that holds, a click and Restore all change nothing and say why.
+A readable file goes through the old path. Checks: `cargo test --locked -p strehl-ui` exit 101 once
+(`photo_viewport::tests::a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones`, 5 against 4;
+this lane never touches that file; 5 runs alone and a full rerun pass: 1834 passed, 58 ignored, exit 0).
+Both new tests pass. clippy `-D warnings` exit 0, fmt exit 0. Desktop sha256 `8fdc1a3a61bc07d3`.
+
+Desktop run on a scratch copy of run `76572` (MEASURED, sha256 prefixes):
+
+| Step | Dots file | Edits |
+| --- | --- | --- |
+| u1: 6 dots cleared | readable `0620ef6ebc314ef3` | `4e74fc4b5b536a6e` |
+| made `format: 2` with an extra field | `4f3bf35e6ec0f853` | |
+| u2: open (0 dots, heals and key shown); click and Restore all reply "...is kept as it was: clearing is off"; exposure +0.4, undo, redo, save, close | `4f3bf35e6ec0f853` unchanged | `a807efda882d6a6d` (exposure 0.4 saved) |
+| u3: reopen | unchanged | unchanged, exposure 0.4 |
+| made damaged (truncated) | `3674b4b4d43668fe` | |
+| u7: open, click, Restore all, exposure 0.2, undo, redo, save, close | unchanged | `e679c44ffb8d5dc5` (exposure 0.2 saved) |
+| u5: reopen | unchanged | unchanged |
+| readable file put back | `0620ef6ebc314ef3` | |
+| u6: reopen | used: 6 dots | kept, exposure 0.4 |
+
+(u4 repeated u2 on the damaged file, but its exposure equalled the saved one, so it changed nothing.
+u7 is the valid run.)
+
+ARGUED, minor: `spots_unread` is read only on opening. If the file became readable while the photograph
+stayed open, the next save would see a readable file and an empty list and remove it. That needs another
+build to rewrite the file during the session. The queued re-stack across a restart remains open
+(round 2, gap 3).
+
+Scratch deleted; every instance started here was shut down and its process seen gone.
