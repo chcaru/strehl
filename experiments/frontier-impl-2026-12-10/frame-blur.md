@@ -2286,3 +2286,47 @@ every run in `results.jsonl`.
 | The record cannot tell "no hold defined" from "a hold switched off" or a survey run | VERIFIED (code: the host journals only holds it applies) |
 | No pixel changes | MEASURED (smoke masters, section 5) |
 | Timing cells | not run (owed, script ready) |
+
+## Round 16: "not confirmed" for an unconfirmed hold; the timing script before it runs
+
+The review's eleventh pass (`impl/review-blur` at 8712d8d65, merged): round 15 fit to install. Two changes.
+
+### 1. The hold sentence
+
+- **Why.** Night 4's item 1 stacks were taken over standing holds that the host could not confirm settled
+  (`hold_marked`, reason `over_unsettled`; summary `held: false`), though they settled before the first frame.
+  Round 15 called that "was not held and settled ... is the likely cause".
+- **Now:**
+  - **Firm** ("... was not held and settled for this capture and is the likely cause: re-shoot with it held and
+    settled."): the record shows the hold failed (applied not held, summary outcome not held, or marked `failed`),
+    or never settled.
+  - **Not confirmed** ("... was not confirmed held and settled for this capture and may be the cause: re-shoot with
+    it held and settled."): the hold was held and settled, but the host marked it for another reason
+    (`over_unsettled`, a lost desktop), a watchdog released it at a time the host does not know, or the summary
+    says `held: false` with no other cause.
+  - Nothing, as before, when every hold was held and settled or the record shows no hold.
+- **Test.** `the_hold_sentence_names_a_hold_that_was_not_held_and_settled` now holds item 1's sequence (an adopted
+  hold, the `over_unsettled` mark, settled, summary `held: false`): it gets "not confirmed ... may be the cause" and
+  not "likely". A mark with reason `failed` stays firm. Round 15's code gives item 1 the firm sentence (the
+  review's eleventh pass, its table of records). That is the failing input; round 15's binary was not run again here.
+- **Checks** (MEASURED): strehl-cli lane tests 26 passed, 1 ignored; strehl-ui 1 841 passed, 59 ignored; clippy:
+  strehl-ui exit 0, strehl-cli the base's 37 error lines only (none in the lane's files); rustfmt clean.
+
+### 2. The timing script, per the review
+
+[r15_timing.py](frame-blur/scripts/r15_timing.py), still one command (`python -I r15_timing.py`), not run.
+- **Candidate 10 as a third arm.** The packaged `strehl-cli.exe` (scratch copy `bin\strehl-cli-c10.exe`), arm
+  `c10`, `--c10-reps` (1) per cell and stack, for rule 53's memory figures and the masters. Candidate 10's desktop
+  is also run once in D (2).
+- **A cold first run** per cell and stack, reported apart, never counted.
+- **The CPU fold** sets `STREHL_RESTORE_DEVICE=off` with `STREHL_GPU_FOLD=off`.
+- **One GPU queue ticket for the whole run.** Each GPU-fold render waits for older tickets and the lock; a lock held
+  over 2 h is reported, never broken.
+- **Load.** CPU load over one second, free memory, Wow.exe and Strehl processes the script did not start are recorded
+  before and after every run. A run is **not counted** when Wow.exe runs, the CPU load exceeds `--load-limit` (10 %
+  by default) before or after, or another Strehl process runs. It is marked and named in the report.
+- **The quiet flag.** If it is absent at the start, the script stops with a message and creates nothing (VERIFIED: run
+  once without the flag).
+- **Peak memory** is the engine process's own; the render and checker spawn no child; D (1) times a test binary.
+- **Executables.** Rebuilt at this round's code and copied to `C:\strehl-scratch\impl\frame-blur\bin\`, hashes in
+  `results/r16/bin-sha256.txt`.

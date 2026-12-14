@@ -1,41 +1,59 @@
 """Lane frame-blur, round 15: rule 51 (and 53 to 55) for the smear report as it would ship, in one command.
 
-  python -I r15_timing.py [--out DIR] [--reps 3] [--only A,B,C,D]
+  python -I r15_timing.py [--out DIR] [--reps 3] [--c10-reps 1] [--only A,B,C,D] [--load-limit 10]
 
-Run it only when the root says so (the root raises the quiet flag for this window). It does not wait for the quiet
-flag; it records whether it is there, the host's load, free memory and any Wow.exe before every cell. It builds
-nothing: the executables are the copies in C:/strehl-scratch/impl/frame-blur/bin/ made after the round-15 build
-(the engine `strehl-cli-r15.exe`, the desktop `strehl-desktop-r15.exe` and the desktop's release test binary
-`strehl-ui-tests-r15.exe`; their SHA-256 and the engine's `--version` are recorded).
+Run it only when the root says so. The root raises `locks/quiet.flag` for this window; **if the flag is absent when
+the script starts, it stops with a message.** It builds nothing.
 
-The switch: `off` is the behaviour before round 15; `auto` (left unset here) is the new default.
+Executables (scratch copies in C:/strehl-scratch/impl/frame-blur/bin/; SHA-256 recorded):
+- `strehl-cli-r15.exe`: round 15's engine. Arms `off` (`STREHL_FOLLOW_SMEAR=off`, the behaviour before round 15)
+  and `auto` (the switch unset, the new default).
+- `strehl-cli-c10.exe`: the packaged candidate 10 engine (copied from
+  `integration/c10/package/strehl-cli.exe`), arm `c10` (its default, the report off), for rule 53's comparison with
+  the build this replaces, and its masters (the review: A1 `4a6aeac4...`, S-on `ea7e9cea...` under the default).
+- `strehl-desktop-r15.exe`, `strehl-desktop-c10.exe` (the packaged candidate 10 desktop), and
+  `strehl-ui-tests-r15.exe` (the release test binary holding `the_checkers_end_timed`).
 
 Stacks (read only, every listing compared before and after):
-- typical: night 5's A1, `caps/night5/stack-1797245186087-52011`, 32 four-shot planes, 128 RAWs, 6.5 GB; still,
-  the report silent.
+- typical: night 5's A1, `caps/night5/stack-1797245186087-52011`, 32 four-shot planes, 128 RAWs, 6.5 GB; still, the
+  report silent.
 - trigger: night 5's S-on, `caps/night5/stack-1797247975739-52011`, 16 planes; the furnace running, the report
   speaks (14 of 16).
-These are also the largest stacks used for the CPU fold: the product stack (52 planes and 26 highlight groups) peaks
-near 42 GB private on the GPU fold (rule 53's record), against 62 GB in this PC and the 35 GB free floor, so it is
-not rendered on the CPU fold here.
+These are also the largest stacks used for the CPU fold: the product stack (52 planes, 26 highlight groups) peaks
+near 42 GB private on the GPU fold (rule 53's record), against 62 GB in this PC and the 35 GB free floor.
 
-Cells (each arm `--reps` times, off and auto alternated off, auto, auto, off, off, auto; rule 54: a cell with fewer
-repeats than planned is reported incomplete, never filled from another run):
+Runs:
+- Per cell and stack, one **cold** run first (arm `auto`), reported apart and never counted: it reads the stack from
+  the drive, the rest from the file cache.
+- Then `--reps` runs of `off` and of `auto` alternated (off, auto, auto, off, ...) and `--c10-reps` of `c10`.
+- **Load.** Before and after every run: CPU load over one second, free memory, Wow.exe, other Strehl processes. A
+  run is **not counted** when Wow.exe runs, the CPU load before or after exceeds `--load-limit` percent (10 by
+  default; the script's own process is idle then), or a Strehl process it did not start is running. Such runs are
+  kept in results.jsonl, marked, and named in the report.
+- Rule 54: a cell with fewer counted runs than planned is reported **INCOMPLETE**, never filled from another run.
+- **GPU.** One queue ticket (`locks/queue`, as the lanes' render wrappers) is held for the whole run. Each GPU-fold
+  render waits until no older ticket is waiting and takes `locks/gpu.lock`, with its owner note; a lock held more
+  than 2 h is reported, never broken.
+- **Peak memory** is the engine process's own (psutil: peak working set and peak pagefile, the private bytes;
+  sampled every 0.2 s). The render and the checker spawn no child. Cell D (1) times a test binary calling the
+  desktop's function, not the desktop process.
+
+Cells:
 - A, the checker: `strehl follow <capture>` into a fresh private cache, default workers. Wall time; per plane the
-  check's `seconds` and the measure's `smear_seconds` (medians); peak private bytes and peak working set (psutil,
-  sampled every 0.2 s, plus the process's own peaks at its last sample).
+  check's `seconds` and the measure's `smear_seconds` (medians); peaks.
 - B, the render: `strehl stack` under the desktop's default four-shot settings and `STREHL_FOLD_TRACE=1`, a fresh
-  private cache (no stored verdict), GPU fold (`STREHL_GPU_FOLD=auto`, GPU lock taken) and CPU fold
-  (`STREHL_GPU_FOLD=off`). Both passes' `total` lines and the fold trace from the log; peaks; the master's SHA-256
-  (must be equal across arms).
+  private cache (no stored verdict), GPU fold (`STREHL_GPU_FOLD=auto`) and CPU fold (`STREHL_GPU_FOLD=off`,
+  `STREHL_RESTORE_DEVICE=off`). Both passes' `total` lines and the fold trace from the log; peaks; masters.
 - C, a render with a stored verdict: the trigger stack, GPU fold, its cache a copy of a cell-A `auto` cache (the
-  checker's record in it). `auto` must print the `moved` line, `off` must not; masters equal.
-- D, the desktop: (1) the work at a checker's end (`capture_checks::settle_in`, the ignored test
-  `the_checkers_end_timed`, release, on both stacks' cell-A caches), off and auto; (2) smoothness: the desktop's Stack
-  station on cell C's two saved renders (with and without the `Moved while shooting` row), `scripts/check-smoothness.py`
-  run alternately off, auto, auto, off, then compared.
+  checker's record in it). `auto` must print the `moved` line, `off` and `c10` must not; masters equal.
+- D, the desktop: (1) the work at a checker's end (`capture_checks::settle_in`, off and auto, five times each, on
+  both stacks' cell-A caches); (2) the Stack station's smoothness on cell C's two saved renders (with and without the
+  `Moved while shooting` row), `scripts/check-smoothness.py`, round 15's desktop off, auto, auto, off and candidate
+  10's desktop once, then compared. A one-run catalogue is synthesized for it; if the desktop does not open it, the
+  cell reports "not run" with the error.
 
-Outputs: <out>/report.md (cell by cell), <out>/results.jsonl (every run), the logs of every render.
+Outputs: <out>/report.md (cell by cell, naming every cell not run), <out>/results.jsonl (every run, counted or not),
+the render logs and fold traces.
 """
 import argparse
 import datetime
@@ -53,28 +71,35 @@ import psutil
 
 ROOT = pathlib.Path('C:/strehl-scratch/impl')
 LOCKS = ROOT / 'locks'
+QUEUE = LOCKS / 'queue'
 WT = ROOT / 'wt' / 'frame-blur'
 BIN = ROOT / 'frame-blur' / 'bin'
-CLI = BIN / 'strehl-cli-r15.exe'
-DESKTOP = BIN / 'strehl-desktop-r15.exe'
+EXE = {'off': BIN / 'strehl-cli-r15.exe', 'auto': BIN / 'strehl-cli-r15.exe', 'c10': BIN / 'strehl-cli-c10.exe'}
+DESKTOP = {'r15': BIN / 'strehl-desktop-r15.exe', 'c10': BIN / 'strehl-desktop-c10.exe'}
 UI_TESTS = BIN / 'strehl-ui-tests-r15.exe'
 STACKS = {
     'typical A1': pathlib.Path('C:/strehl-scratch/impl/rig/caps/night5/stack-1797245186087-52011'),
     'trigger S-on': pathlib.Path('C:/strehl-scratch/impl/rig/caps/night5/stack-1797247975739-52011'),
 }
-ARMS = ('off', 'auto')
 FREE_FLOOR_GB = 35
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--out', default=str(ROOT / 'frame-blur' / ('timing-' + time.strftime('%Y%m%d-%H%M%S'))))
 ap.add_argument('--reps', type=int, default=3)
+ap.add_argument('--c10-reps', type=int, default=1)
 ap.add_argument('--only', default='A,B,C,D')
+ap.add_argument('--load-limit', type=float, default=10.0)
 args = ap.parse_args()
+if not (LOCKS / 'quiet.flag').exists():
+    raise SystemExit('The quiet flag (C:/strehl-scratch/impl/locks/quiet.flag) is absent: the timing window has not '
+                     'been given. Nothing was run.')
 OUT = pathlib.Path(args.out)
 OUT.mkdir(parents=True, exist_ok=False)
 ONLY = set(args.only.split(','))
 RESULTS = OUT / 'results.jsonl'
 REPORT = []
+NOT_RUN = []
+OURS = set()
 
 
 def sha(p):
@@ -91,16 +116,33 @@ def listing(d):
 
 def host():
     vm = psutil.virtual_memory()
-    names = [p.info['name'] or '' for p in psutil.process_iter(['name'])]
+    procs = [(p.info['pid'], p.info['name'] or '') for p in psutil.process_iter(['pid', 'name'])]
+    others = sorted(n for pid, n in procs if 'strehl' in n.lower() and pid not in OURS)
     return dict(at=datetime.datetime.now().isoformat(timespec='seconds'), cpu_pct=psutil.cpu_percent(interval=1.0),
-                free_gb=round(vm.available / 2 ** 30, 1), wow=any(n.lower().startswith('wow') for n in names),
-                quiet_flag=(LOCKS / 'quiet.flag').exists(), gpu_lock=(LOCKS / 'gpu.lock').exists(),
-                strehl_processes=sorted(n for n in names if 'strehl' in n.lower()))
+                free_gb=round(vm.available / 2 ** 30, 1), wow=any(n.lower().startswith('wow') for _, n in procs),
+                quiet_flag=(LOCKS / 'quiet.flag').exists(), other_strehl=others)
+
+
+def quiet_enough(before, after):
+    why = []
+    for when, h in (('before', before), ('after', after)):
+        if h['wow']:
+            why.append('Wow.exe %s' % when)
+        if h['cpu_pct'] > args.load_limit:
+            why.append('CPU %.0f %% %s' % (h['cpu_pct'], when))
+        if h['other_strehl']:
+            why.append('other Strehl processes %s: %s' % (when, h['other_strehl']))
+    return why
 
 
 def record(row):
     with open(RESULTS, 'a', encoding='utf-8') as f:
         f.write(json.dumps(row) + '\n')
+
+
+def say(line):
+    print(line, flush=True)
+    REPORT.append(line)
 
 
 def base_env(cache):
@@ -112,14 +154,15 @@ def base_env(cache):
 def arm_env(env, arm):
     if arm == 'off':
         env['STREHL_FOLLOW_SMEAR'] = 'off'
-    return env  # auto: left unset, the default
+    return env  # auto: unset, round 15's default; c10: unset, candidate 10's default (off)
 
 
 def run_measured(cmd, env, log=None):
-    """Runs `cmd`, sampling its memory; returns wall seconds, exit code and peaks (bytes)."""
+    """Runs `cmd`, sampling its memory; returns wall seconds, exit code and the process's peaks (bytes)."""
     t0 = time.perf_counter()
     out = open(log, 'w', encoding='utf-8', errors='replace') if log else subprocess.DEVNULL
     p = subprocess.Popen(cmd, env=env, stdout=out, stderr=subprocess.STDOUT, creationflags=0x00004000)
+    OURS.add(p.pid)
     proc = psutil.Process(p.pid)
     peak_private = peak_wset = 0
     while p.poll() is None:
@@ -136,15 +179,34 @@ def run_measured(cmd, env, log=None):
     return wall, p.returncode, peak_private, peak_wset
 
 
+TICKET = None
+
+
+def take_ticket():
+    global TICKET
+    QUEUE.mkdir(parents=True, exist_ok=True)
+    TICKET = QUEUE / (time.strftime('%Y%m%d%H%M%S') + '-frame-blur-timing.txt')
+    TICKET.write_text('frame-blur rule 51 timing, the whole run\n')
+
+
 def gpu_lock(tag):
-    LOCKS.mkdir(parents=True, exist_ok=True)
+    told = 0.0
     while True:
-        try:
-            (LOCKS / 'gpu.lock').mkdir()
-            (LOCKS / 'gpu.lock' / 'owner.txt').write_text('frame-blur timing %s %s\n' % (tag, time.ctime()))
-            return
-        except FileExistsError:
-            time.sleep(15)
+        now = time.time()
+        older = [t for t in QUEUE.iterdir() if t.name < TICKET.name and now - t.stat().st_mtime < 20 * 60]
+        if not older:
+            try:
+                (LOCKS / 'gpu.lock').mkdir()
+                (LOCKS / 'gpu.lock' / 'owner.txt').write_text('frame-blur timing %s %s\n' % (tag, time.ctime()))
+                return
+            except FileExistsError:
+                pass
+        lock = LOCKS / 'gpu.lock'
+        if lock.exists() and now - lock.stat().st_mtime > 2 * 3600 and now - told > 300:
+            say('  - the GPU lock has been held more than 2 h (%s); waiting, not breaking it' % (
+                (lock / 'owner.txt').read_text(errors='replace').strip() if (lock / 'owner.txt').exists() else '?'))
+            told = now
+        time.sleep(15)
 
 
 def gpu_unlock():
@@ -161,17 +223,19 @@ def wait_memory(limit_s=900):
     return False
 
 
-def order(reps):
+def plan():
+    """The cold run, then off and auto alternated, then c10."""
+    seq = ['cold']
     pattern = ['off', 'auto', 'auto', 'off']
-    seq = []
-    while len([a for a in seq if a == 'off']) < reps or len([a for a in seq if a == 'auto']) < reps:
-        seq += pattern
-    out, n = [], {'off': 0, 'auto': 0}
-    for a in seq:
-        if n[a] < reps:
-            out.append(a)
+    n = {'off': 0, 'auto': 0}
+    i = 0
+    while n['off'] < args.reps or n['auto'] < args.reps:
+        a = pattern[i % 4]
+        i += 1
+        if n[a] < args.reps:
+            seq.append(a)
             n[a] += 1
-    return out
+    return seq + ['c10'] * args.c10_reps
 
 
 def med(v):
@@ -183,205 +247,243 @@ def journal_of(cache):
     return [json.loads(l) for l in js[0].open(encoding='utf-8') if l.strip()] if js else []
 
 
-def say(line):
-    print(line, flush=True)
-    REPORT.append(line)
+def summarise(name, rows, keys, fmt):
+    """Report a cell's counted runs per arm, its cold run apart, and the runs not counted."""
+    planned = {'off': args.reps, 'auto': args.reps, 'c10': args.c10_reps}
+    for r in rows:
+        if r['arm'] == 'cold':
+            say('  - %s, cold run (not counted): %s' % (
+                name, fmt(r) if r.get('exit') == 0 else 'exit %s %s' % (r.get('exit'), r.get('note', ''))))
+    for arm in ('off', 'auto', 'c10'):
+        ok = [r for r in rows if r['arm'] == arm and r.get('exit') == 0 and not r.get('not_counted')]
+        flag = '' if len(ok) == planned[arm] else ' **INCOMPLETE: %d of %d counted**' % (len(ok), planned[arm])
+        say('  - %s, %s: %s%s' % (name, arm, '; '.join(fmt(r) for r in ok) or '-', flag))
+    for r in rows:
+        if r['arm'] != 'cold' and (r.get('not_counted') or r.get('exit') != 0):
+            say('  - %s, %s run %s NOT COUNTED: %s' % (name, r['arm'], r.get('rep'), r.get('not_counted') or
+                                                        'exit %s %s' % (r.get('exit'), r.get('note', ''))))
 
 
 # ---------------------------------------------------------------------------------------------------------- preamble
-for exe in (CLI, DESKTOP, UI_TESTS):
-    if not exe.exists():
-        raise SystemExit('missing %s: copy the round-15 release build there first' % exe)
-version = subprocess.run([str(CLI), '--version'], capture_output=True, text=True).stdout.strip()
-say('# Rule 51 timing of the smear report (lane frame-blur, round 15)')
-say('')
-say('- Engine `%s`, SHA-256 `%s`; desktop SHA-256 `%s`; desktop tests SHA-256 `%s`.' % (
-    version, sha(CLI), sha(DESKTOP), sha(UI_TESTS)))
-say('- Host at start: `%s`.' % json.dumps(host()))
-say('- Repeats per arm: %d; order off, auto, auto, off, ...; `auto` = the switch unset.' % args.reps)
-before = {k: listing(v) for k, v in STACKS.items()}
-kept_cache = {}
-
-# ---------------------------------------------------------------------------------------------------------- cell A
-if 'A' in ONLY:
+missing = [str(p) for p in [*EXE.values(), *DESKTOP.values(), UI_TESTS] if not p.exists()]
+if missing:
+    raise SystemExit('missing executables %s: copy them into %s first' % (missing, BIN))
+take_ticket()
+try:
+    say('# Rule 51 timing of the smear report (lane frame-blur, round 15)')
     say('')
-    say('## A. The checker (`strehl follow`), default workers')
-    for name, cap in STACKS.items():
-        rows = {a: [] for a in ARMS}
-        for i, arm in enumerate(order(args.reps)):
-            h = host()
-            cache = OUT / 'A' / ('%s-%s-%d' % (name.split()[0], arm, i))
-            cache.mkdir(parents=True)
-            env = arm_env(base_env(cache), arm)
-            wall, rc, pp, pw = run_measured([str(CLI), 'follow', str(cap), '--interval-ms', '50'], env,
-                                            log=cache.parent / (cache.name + '.log'))
-            j = journal_of(cache)
-            planes = [v for v in j if 'plane' in v and v.get('tier', 'base') == 'base']
-            row = dict(cell='A', stack=name, arm=arm, rep=i, exit=rc, wall_s=round(wall, 2),
-                       check_s_median=med([v['seconds'] for v in planes if isinstance(v.get('seconds'), (int, float))]),
-                       smear_s_median=med([v['smear_seconds'] for v in planes if 'smear_seconds' in v]),
-                       planes=len(planes), record='stack_smear' in json.dumps(j[-1:]) if j else False,
-                       peak_private_gb=round(pp / 2 ** 30, 2), peak_wset_gb=round(pw / 2 ** 30, 2), host=h)
-            record(row)
-            rows[arm].append(row)
-            if arm == 'auto' and name.startswith('trigger') and rc == 0 and name not in kept_cache:
-                kept_cache[name] = cache
-            elif arm == 'auto' and name.startswith('typical') and rc == 0 and name not in kept_cache:
-                kept_cache[name] = cache
-            else:
-                shutil.rmtree(cache, ignore_errors=True)
-        for arm in ARMS:
-            r = [x for x in rows[arm] if x['exit'] == 0]
-            flag = '' if len(r) == args.reps else ' **INCOMPLETE: %d of %d**' % (len(r), args.reps)
-            say('- %s, %s: wall %s s; check per plane %s s; measure per plane %s s; peak private %s GB, working set '
-                '%s GB%s' % (name, arm, [x['wall_s'] for x in r], [x['check_s_median'] for x in r],
-                             [x['smear_s_median'] for x in r], [x['peak_private_gb'] for x in r],
-                             [x['peak_wset_gb'] for x in r], flag))
+    for arm, exe in (('r15', EXE['auto']), ('c10', EXE['c10'])):
+        v = subprocess.run([str(exe), '--version'], capture_output=True, text=True).stdout.strip()
+        say('- Engine %s: `%s`, SHA-256 `%s`.' % (arm, v, sha(exe)))
+    for k, d in DESKTOP.items():
+        say('- Desktop %s: SHA-256 `%s`.' % (k, sha(d)))
+    say('- Desktop tests: SHA-256 `%s`.' % sha(UI_TESTS))
+    say('- Host at start: `%s`.' % json.dumps(host()))
+    say('- Plan per cell and stack: %s. A run is not counted under load: Wow.exe, CPU over %.0f %% before or after, '
+        'or a Strehl process this script did not start.' % (plan(), args.load_limit))
+    before = {k: listing(v) for k, v in STACKS.items()}
+    kept_cache = {}
 
-# ---------------------------------------------------------------------------------------------------------- renders
-DESK_ENV = {
-    'STREHL_UI_PROGRESS': '1', 'STREHL_TEMPORAL_ENERGY': 'off', 'STREHL_DEPTH_MAP': 'on',
-    'STREHL_ALIGN_TILES': 'infocus', 'STREHL_HIGHLIGHT_SHIFT': 'fallback', 'STREHL_TONE_GROUND': 'key',
-    'STREHL_GROUND_REGION': 'robust', 'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused',
-    'STREHL_RESTORE_GLINTS': 'carry', 'STREHL_FOLD_TRACE': '1',
-}
-
-
-def render(tag, cap, fold, arm, cache_from=None, keep=False):
-    d = OUT / 'renders' / tag
-    d.mkdir(parents=True)
-    cache = d / 'cache'
-    if cache_from:
-        shutil.copytree(cache_from, cache)
-    else:
-        cache.mkdir()
-    env = arm_env(base_env(cache), arm)
-    env.update(DESK_ENV)
-    env['STREHL_HIGHLIGHT_REPORT'] = str(d / 'highlight-report.jsonl')
-    env['STREHL_GPU_FOLD'] = 'auto' if fold == 'gpu' else 'off'
-    if not wait_memory():
-        return dict(tag=tag, exit=None, note='free memory stayed under %d GB for 15 min: not run' % FREE_FLOOR_GB)
-    h = host()
-    cmd = [str(CLI), 'stack', str(cap), '--merge', 'pyramid', '--srgb', '--out', str(d / 'result.tiff'),
-           '--linear-master', str(d / 'master.tiff')]
-    if fold == 'gpu':
-        gpu_lock(tag)
-    try:
-        wall, rc, pp, pw = run_measured(cmd, env, log=d / 'render.log')
-    finally:
-        if fold == 'gpu':
-            gpu_unlock()
-    log = (d / 'render.log').read_text(encoding='utf-8', errors='replace').splitlines()
-    totals = [l.split(':', 1)[1].strip() for l in log if l.startswith('total ')]
-    folded = [l.split(':', 1)[1].strip() for l in log if l.startswith('folded ')]
-    trace = [l for l in log if 'trace' in l.lower()][:400]
-    row = dict(tag=tag, fold=fold, arm=arm, exit=rc, wall_s=round(wall, 2), pass_totals=totals, folded=folded,
-               moved_lines=sum(l.startswith('moved') for l in log),
-               master=sha(d / 'master.tiff') if rc == 0 and (d / 'master.tiff').exists() else None,
-               peak_private_gb=round(pp / 2 ** 30, 2), peak_wset_gb=round(pw / 2 ** 30, 2), trace_lines=len(trace),
-               host=h)
-    (d / 'fold-trace.txt').write_text('\n'.join(trace), encoding='utf-8')
-    shutil.rmtree(cache, ignore_errors=True)
-    if not keep:
-        (d / 'master.tiff').unlink(missing_ok=True)
-        (d / 'result.tiff').unlink(missing_ok=True)
-    return row
-
-
-def render_cell(cell, stacks, folds, cache_from=None, keep=False):
-    kept = {}
-    for name, cap in stacks.items():
-        for fold in folds:
-            rows = {a: [] for a in ARMS}
-            for i, arm in enumerate(order(args.reps)):
-                tag = '%s-%s-%s-%s-%d' % (cell, name.split()[0], fold, arm, i)
-                row = render(tag, cap, fold, arm, cache_from=cache_from.get(name) if cache_from else None,
-                             keep=keep and i < 2)
-                row.update(cell=cell, stack=name)
+    # ------------------------------------------------------------------------------------------------------ cell A
+    if 'A' in ONLY:
+        say('')
+        say('## A. The checker (`strehl follow`), default workers')
+        for name, cap in STACKS.items():
+            rows = []
+            for i, arm in enumerate(plan()):
+                eff = 'auto' if arm == 'cold' else arm
+                cache = OUT / 'A' / ('%s-%s-%d' % (name.split()[0], arm, i))
+                cache.mkdir(parents=True)
+                h0 = host()
+                wall, rc, pp, pw = run_measured([str(EXE[eff]), 'follow', str(cap), '--interval-ms', '50'],
+                                                arm_env(base_env(cache), eff), log=cache.parent / (cache.name + '.log'))
+                h1 = host()
+                j = journal_of(cache)
+                planes = [v for v in j if 'plane' in v and v.get('tier', 'base') == 'base']
+                row = dict(cell='A', stack=name, arm=arm, rep=i, exit=rc, wall_s=round(wall, 2),
+                           check_s=med([v['seconds'] for v in planes if isinstance(v.get('seconds'), (int, float))]),
+                           smear_s=med([v['smear_seconds'] for v in planes if 'smear_seconds' in v]),
+                           planes=len(planes), peak_private_gb=round(pp / 2 ** 30, 2),
+                           peak_wset_gb=round(pw / 2 ** 30, 2), host_before=h0, host_after=h1,
+                           not_counted='; '.join(quiet_enough(h0, h1)) or None)
                 record(row)
-                rows[arm].append(row)
-                if keep and row.get('exit') == 0:
-                    kept.setdefault(arm, OUT / 'renders' / tag)
-            masters = {x['master'] for a in ARMS for x in rows[a] if x.get('master')}
-            for arm in ARMS:
-                r = [x for x in rows[arm] if x.get('exit') == 0]
-                flag = '' if len(r) == args.reps else ' **INCOMPLETE: %d of %d**' % (len(r), args.reps)
-                say('- %s, %s fold, %s: wall %s s; pass totals %s; peak private %s GB, working set %s GB; '
-                    '`moved` lines %s%s' % (name, fold.upper(), arm, [x['wall_s'] for x in r],
-                                           [x['pass_totals'] for x in r], [x['peak_private_gb'] for x in r],
-                                           [x['peak_wset_gb'] for x in r], [x['moved_lines'] for x in r], flag))
-            say('  - masters across arms: %s' % ('equal `%s`' % next(iter(masters))[:16] if len(masters) == 1
-                                                  else 'DIFFER %s' % sorted(m[:16] for m in masters)))
-    return kept
+                rows.append(row)
+                if arm == 'auto' and rc == 0 and name not in kept_cache:
+                    kept_cache[name] = cache
+                else:
+                    shutil.rmtree(cache, ignore_errors=True)
+            summarise(name, rows, None, lambda r: 'wall %s s, check %s s a plane, measure %s s a plane, peak private '
+                      '%s GB, working set %s GB' % (r['wall_s'], r['check_s'], r['smear_s'], r['peak_private_gb'],
+                                                   r['peak_wset_gb']))
+    elif 'C' in ONLY or 'D' in ONLY:
+        NOT_RUN.append('A (cells C and D need its caches)')
 
+    # ------------------------------------------------------------------------------------------------------ renders
+    DESK_ENV = {
+        'STREHL_UI_PROGRESS': '1', 'STREHL_TEMPORAL_ENERGY': 'off', 'STREHL_DEPTH_MAP': 'on',
+        'STREHL_ALIGN_TILES': 'infocus', 'STREHL_HIGHLIGHT_SHIFT': 'fallback', 'STREHL_TONE_GROUND': 'key',
+        'STREHL_GROUND_REGION': 'robust', 'STREHL_PIXEL_SHIFT': 'remosaic', 'STREHL_PIXEL_SHIFT_ASSEMBLY': 'refused',
+        'STREHL_RESTORE_GLINTS': 'carry', 'STREHL_FOLD_TRACE': '1',
+    }
 
-if 'B' in ONLY:
-    say('')
-    say('## B. The render, both passes, GPU and CPU fold, no stored verdict')
-    render_cell('B', STACKS, ('gpu', 'cpu'))
-
-saved = {}
-if 'C' in ONLY:
-    say('')
-    say('## C. A render with a stored verdict (trigger stack, GPU fold, the checker\'s cache)')
-    trig = {k: v for k, v in STACKS.items() if k.startswith('trigger')}
-    if not kept_cache.get('trigger S-on'):
-        say('- not run: no cell-A `auto` cache of the trigger stack')
-    else:
-        saved = render_cell('C', trig, ('gpu',), cache_from=kept_cache, keep=True)
-
-if 'D' in ONLY:
-    say('')
-    say('## D. The desktop')
-    if not kept_cache:
-        say('- (1) not run: no cell-A `auto` cache')
-    for name, cache in kept_cache.items():
-        store = OUT / 'D-store.json'
-        env = dict(os.environ, STREHL_SMEAR_TIMING_RUN=str(STACKS[name]), STREHL_SMEAR_TIMING_CACHE=str(cache),
-                   STREHL_SMEAR_TIMING_STORE=str(store))
-        r = subprocess.run([str(UI_TESTS), '--ignored', '--nocapture', '--exact',
-                            'capture_checks::tests::the_checkers_end_timed'], env=env, capture_output=True, text=True)
-        lines = [l for l in r.stdout.splitlines() if l.startswith('checker-end')]
-        record(dict(cell='D1', stack=name, exit=r.returncode, lines=lines, host=host()))
-        say('- (1) the checker\'s end, %s, five times each: %s (exit %d)' % (name, '; '.join(lines), r.returncode))
-    if len(saved) < 2:
-        say('- (2) not run: cell C kept no pair of saved renders')
-    else:
-        results = {}
-        for i, arm in enumerate(['off', 'auto', 'auto', 'off']):
-            d = saved[arm]
-            catalog = OUT / ('D-catalog-%s.json' % arm)
-            rec = dict(directory=str(d), source=str(STACKS['trigger S-on']), output=str(d / 'result.tiff'),
-                       log=str(d / 'render.log'), label='frame-blur timing %s' % arm, created=0, status='Saved',
-                       frames=64, settings={}, exposure=None, gate=None, workers=0)
-            catalog.write_text(json.dumps(dict(runs=[rec], nodes=[], selected=None)), encoding='utf-8')
-            dest = OUT / ('D-smooth-%d-%s' % (i, arm))
-            r = subprocess.run([sys.executable, '-I', str(WT / 'scripts' / 'check-smoothness.py'), 'run', '--exe',
-                                str(DESKTOP), '--run', str(d), '--catalog', str(catalog), '--out', str(dest),
-                                '--env', 'STREHL_FOLLOW_SMEAR=%s' % arm], capture_output=True, text=True)
-            record(dict(cell='D2', arm=arm, rep=i, exit=r.returncode, out=str(dest), stderr=r.stderr[-2000:]))
-            if r.returncode == 0:
-                results.setdefault(arm, []).append(dest / 'result.json')
-            say('- (2) smoothness run %d (%s): exit %d' % (i, arm, r.returncode))
-        if results.get('off') and results.get('auto'):
-            for a, b in zip(results['off'], results['auto']):
-                c = subprocess.run([sys.executable, '-I', str(WT / 'scripts' / 'check-smoothness.py'), 'compare',
-                                    str(a), str(b)], capture_output=True, text=True)
-                say('  - compare off against auto: exit %d (0 no regression, 1 regression, 2 not comparable)'
-                    % c.returncode)
-                (OUT / 'D-compare-%s.txt' % b.parent.name).write_text(c.stdout + c.stderr, encoding='utf-8')
+    def render(tag, cap, fold, arm, cache_from=None, keep=False):
+        eff = 'auto' if arm == 'cold' else arm
+        d = OUT / 'renders' / tag
+        d.mkdir(parents=True)
+        cache = d / 'cache'
+        if cache_from:
+            shutil.copytree(cache_from, cache)
         else:
-            say('  - not compared: a run failed (see results.jsonl)')
+            cache.mkdir()
+        env = arm_env(base_env(cache), eff)
+        env.update(DESK_ENV)
+        env['STREHL_HIGHLIGHT_REPORT'] = str(d / 'highlight-report.jsonl')
+        if fold == 'gpu':
+            env['STREHL_GPU_FOLD'] = 'auto'
+        else:
+            env['STREHL_GPU_FOLD'] = 'off'
+            env['STREHL_RESTORE_DEVICE'] = 'off'
+        if not wait_memory():
+            return dict(tag=tag, arm=arm, exit=None, note='free memory under %d GB for 15 min: not run' % FREE_FLOOR_GB)
+        cmd = [str(EXE[eff]), 'stack', str(cap), '--merge', 'pyramid', '--srgb', '--out', str(d / 'result.tiff'),
+               '--linear-master', str(d / 'master.tiff')]
+        if fold == 'gpu':
+            gpu_lock(tag)
+        try:
+            h0 = host()
+            wall, rc, pp, pw = run_measured(cmd, env, log=d / 'render.log')
+            h1 = host()
+        finally:
+            if fold == 'gpu':
+                gpu_unlock()
+        log = (d / 'render.log').read_text(encoding='utf-8', errors='replace').splitlines()
+        row = dict(tag=tag, fold=fold, arm=arm, exit=rc, wall_s=round(wall, 2),
+                   pass_totals=[l.split(':', 1)[1].strip() for l in log if l.startswith('total ')],
+                   folded=[l.split(':', 1)[1].strip() for l in log if l.startswith('folded ')],
+                   moved_lines=sum(l.startswith('moved') for l in log),
+                   master=sha(d / 'master.tiff') if rc == 0 and (d / 'master.tiff').exists() else None,
+                   peak_private_gb=round(pp / 2 ** 30, 2), peak_wset_gb=round(pw / 2 ** 30, 2),
+                   host_before=h0, host_after=h1, not_counted='; '.join(quiet_enough(h0, h1)) or None)
+        (d / 'fold-trace.txt').write_text('\n'.join(l for l in log if 'trace' in l.lower()), encoding='utf-8')
+        shutil.rmtree(cache, ignore_errors=True)
+        if not keep:
+            (d / 'master.tiff').unlink(missing_ok=True)
+            (d / 'result.tiff').unlink(missing_ok=True)
+        return row
 
-# ---------------------------------------------------------------------------------------------------------- close
-after = {k: listing(v) for k, v in STACKS.items()}
-say('')
-say('- Captures unchanged: %s.' % ({k: before[k] == after[k] for k in STACKS}))
-say('- Host at end: `%s`.' % json.dumps(host()))
-for c in kept_cache.values():
-    shutil.rmtree(c, ignore_errors=True)
-for d in saved.values():
-    for f in ('master.tiff', 'result.tiff'):
-        (d / f).unlink(missing_ok=True)
-(OUT / 'report.md').write_text('\n'.join(REPORT) + '\n', encoding='utf-8')
-print('report:', OUT / 'report.md')
+    def render_cell(cell, stacks, folds, cache_from=None, keep=False):
+        kept = {}
+        for name, cap in stacks.items():
+            for fold in folds:
+                rows = []
+                for i, arm in enumerate(plan()):
+                    tag = '%s-%s-%s-%s-%d' % (cell, name.split()[0], fold, arm, i)
+                    want = keep and arm in ('off', 'auto') and arm not in kept
+                    row = render(tag, cap, fold, arm, cache_from=cache_from.get(name) if cache_from else None,
+                                 keep=want)
+                    row.update(cell=cell, stack=name, rep=i)
+                    record(row)
+                    rows.append(row)
+                    if want and row.get('exit') == 0:
+                        kept[arm] = OUT / 'renders' / tag
+                summarise('%s, %s fold' % (name, fold.upper()), rows, None,
+                          lambda r: 'wall %s s, passes %s, peak private %s GB, working set %s GB, `moved` %s' % (
+                              r['wall_s'], r['pass_totals'], r['peak_private_gb'], r['peak_wset_gb'],
+                              r['moved_lines']))
+                masters = {(r['arm'], r['master']) for r in rows if r.get('master')}
+                say('  - masters: %s' % sorted('%s `%s`' % (a, m[:16]) for a, m in masters))
+        return kept
+
+    if 'B' in ONLY:
+        say('')
+        say('## B. The render, both passes, GPU and CPU fold, no stored verdict')
+        render_cell('B', STACKS, ('gpu', 'cpu'))
+
+    saved = {}
+    if 'C' in ONLY:
+        say('')
+        say('## C. A render with a stored verdict (trigger stack, GPU fold, the checker\'s cache)')
+        if not kept_cache.get('trigger S-on'):
+            say('- not run: no cell-A `auto` cache of the trigger stack')
+            NOT_RUN.append('C')
+        else:
+            trig = {k: v for k, v in STACKS.items() if k.startswith('trigger')}
+            saved = render_cell('C', trig, ('gpu',), cache_from=kept_cache, keep=True)
+
+    if 'D' in ONLY:
+        say('')
+        say('## D. The desktop')
+        if not kept_cache:
+            say('- (1) not run: no cell-A `auto` cache')
+            NOT_RUN.append('D (1)')
+        for name, cache in kept_cache.items():
+            env = dict(os.environ, STREHL_SMEAR_TIMING_RUN=str(STACKS[name]), STREHL_SMEAR_TIMING_CACHE=str(cache),
+                       STREHL_SMEAR_TIMING_STORE=str(OUT / 'D-store.json'))
+            h0 = host()
+            r = subprocess.run([str(UI_TESTS), '--ignored', '--nocapture', '--exact',
+                                'capture_checks::tests::the_checkers_end_timed'], env=env, capture_output=True,
+                               text=True)
+            h1 = host()
+            lines = [l for l in r.stdout.splitlines() if l.startswith('checker-end')]
+            nc = '; '.join(quiet_enough(h0, h1)) or None
+            record(dict(cell='D1', stack=name, exit=r.returncode, lines=lines, host_before=h0, host_after=h1,
+                        not_counted=nc))
+            say('- (1) the checker\'s end, %s, five times each: %s (exit %d)%s' % (
+                name, '; '.join(lines), r.returncode, ' NOT COUNTED: ' + nc if nc else ''))
+        if len(saved) < 2:
+            say('- (2) not run: cell C kept no pair of saved renders')
+            NOT_RUN.append('D (2)')
+        else:
+            results = {}
+            for i, (desk, arm) in enumerate([('r15', 'off'), ('r15', 'auto'), ('r15', 'auto'), ('r15', 'off'),
+                                             ('c10', 'off')]):
+                d = saved[arm]
+                catalog = OUT / ('D-catalog-%d.json' % i)
+                rec = dict(directory=str(d), source=str(STACKS['trigger S-on']), output=str(d / 'result.tiff'),
+                           log=str(d / 'render.log'), label='frame-blur timing %s' % arm, created=0, status='Saved',
+                           frames=64, settings={}, exposure=None, gate=None, workers=0)
+                catalog.write_text(json.dumps(dict(runs=[rec], nodes=[], selected=None)), encoding='utf-8')
+                dest = OUT / ('D-smooth-%d-%s-%s' % (i, desk, arm))
+                h0 = host()
+                r = subprocess.run([sys.executable, '-I', str(WT / 'scripts' / 'check-smoothness.py'), 'run', '--exe',
+                                    str(DESKTOP[desk]), '--run', str(d), '--catalog', str(catalog), '--out', str(dest),
+                                    '--env', 'STREHL_FOLLOW_SMEAR=%s' % arm], capture_output=True, text=True)
+                h1 = host()
+                nc = '; '.join(quiet_enough(h0, h1)) or None
+                record(dict(cell='D2', desktop=desk, arm=arm, rep=i, exit=r.returncode, out=str(dest),
+                            stderr=r.stderr[-2000:], not_counted=nc))
+                if r.returncode == 0 and not nc:
+                    results.setdefault((desk, arm), []).append(dest / 'result.json')
+                say('- (2) smoothness run %d (%s desktop, the saved render %s): exit %d%s' % (
+                    i, desk, arm, r.returncode, ' NOT COUNTED: ' + nc if nc else ''))
+            pairs = [(('r15', 'off'), ('r15', 'auto')), (('c10', 'off'), ('r15', 'auto'))]
+            compared = 0
+            for a, b in pairs:
+                for x, y in zip(results.get(a, []), results.get(b, [])):
+                    c = subprocess.run([sys.executable, '-I', str(WT / 'scripts' / 'check-smoothness.py'), 'compare',
+                                        str(x), str(y)], capture_output=True, text=True)
+                    compared += 1
+                    say('  - compare %s against %s: exit %d (0 no regression, 1 regression, 2 not comparable)' % (
+                        '/'.join(a), '/'.join(b), c.returncode))
+                    (OUT / ('D-compare-%d.txt' % compared)).write_text(c.stdout + c.stderr, encoding='utf-8')
+            if not compared:
+                say('  - not compared: no counted pair (see results.jsonl)')
+                NOT_RUN.append('D (2) comparison')
+
+    for c in sorted(set('ABCD') - ONLY):
+        NOT_RUN.append('%s (not asked for)' % c)
+    after = {k: listing(v) for k, v in STACKS.items()}
+    say('')
+    say('- Captures unchanged: %s.' % ({k: before[k] == after[k] for k in STACKS}))
+    say('- Host at end: `%s`.' % json.dumps(host()))
+    say('- Cells not run: %s.' % (', '.join(NOT_RUN) or 'none'))
+finally:
+    if TICKET is not None:
+        TICKET.unlink(missing_ok=True)
+    for c in list(locals().get('kept_cache', {}).values()):
+        shutil.rmtree(c, ignore_errors=True)
+    for d in list(locals().get('saved', {}).values()):
+        for f in ('master.tiff', 'result.tiff'):
+            (d / f).unlink(missing_ok=True)
+    (OUT / 'report.md').write_text('\n'.join(REPORT) + '\n', encoding='utf-8')
+    print('report:', OUT / 'report.md')

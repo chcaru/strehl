@@ -664,13 +664,20 @@ pub fn silent_words(mode: Mode) -> String {
 }
 
 /// Round 15: the second sentence, from the capture's own record of its holds
-/// (`events.jsonl`), only where it is true. When the record shows a hold was
-/// applied for the capture and it was not held and settled for every shot
-/// (it failed, was not settled, or was released or marked before the end),
-/// that hold is named as the likely cause. When every hold was held and
-/// settled, or the record shows no hold at all, nothing: a capture without a
-/// hold event cannot tell a rig that defines no hold from one whose hold was
-/// switched off or not applicable, or from a run that takes no holds.
+/// (`events.jsonl`), only where it is true.
+/// - A hold applied for the capture that failed, was never settled, or was
+///   marked failed: named firmly, "was not held and settled ... and is the
+///   likely cause".
+/// - A hold held and settled that the host could not confirm (marked for
+///   another reason, such as a takeover it could not confirm settled,
+///   `over_unsettled`; released by a watchdog at a time it does not know;
+///   or its summary's `held: false` with no other cause): "was not confirmed
+///   held and settled ... and may be the cause" (the review's eleventh pass:
+///   night 4's item 1 was settled before its first frame).
+/// - Every hold held and settled, or no hold event at all: nothing. A capture
+///   without a hold event cannot tell a rig that defines no hold from one whose
+///   hold was switched off or not applicable, or from a run that takes no
+///   holds.
 pub fn hold_sentence(run: &std::path::Path) -> Option<String> {
     let text = std::fs::read_to_string(run.join("events.jsonl")).ok()?;
     hold_sentence_in(&text)
@@ -680,6 +687,7 @@ pub fn hold_sentence(run: &std::path::Path) -> Option<String> {
 pub fn hold_sentence_in(events: &str) -> Option<String> {
     let mut applied: Vec<(String, bool)> = Vec::new();
     let mut settled: std::collections::BTreeSet<String> = Default::default();
+    let mut marks: std::collections::BTreeMap<String, Vec<String>> = Default::default();
     let mut summary: Option<Value> = None;
     for e in events
         .lines()
@@ -701,6 +709,14 @@ pub fn hold_sentence_in(events: &str) -> Option<String> {
                     }
                 }
             }
+            Some("hold_marked") => {
+                if let Some(name) = d["name"].as_str() {
+                    marks
+                        .entry(name.to_owned())
+                        .or_default()
+                        .push(d["reason"].as_str().unwrap_or("").to_owned());
+                }
+            }
             Some("holds") => summary = Some(d.clone()),
             _ => {}
         }
@@ -708,44 +724,57 @@ pub fn hold_sentence_in(events: &str) -> Option<String> {
     if applied.is_empty() {
         return None;
     }
-    let mut missed: Vec<String> = Vec::new();
+    let (mut firm, mut unconfirmed): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
     for (name, held) in &applied {
-        let in_summary = summary.as_ref().and_then(|s| {
+        let s = summary.as_ref().and_then(|s| {
             s["holds"]
                 .as_array()
                 .and_then(|a| a.iter().find(|h| h["name"] == name.as_str()))
         });
-        let ok = *held
-            && settled.contains(name)
-            && in_summary.is_none_or(|h| {
-                h["outcome"] == "held"
-                    && h["ended"] != "watchdog"
-                    && h["settled_at_unix_ms"].is_u64()
-            });
-        if !ok {
-            missed.push(name.clone());
+        let reasons = marks.get(name).map(Vec::as_slice).unwrap_or(&[]);
+        let was_settled =
+            settled.contains(name) && s.is_none_or(|h| h["settled_at_unix_ms"].is_u64());
+        let failed = !*held
+            || s.is_some_and(|h| h["outcome"] != "held")
+            || reasons.iter().any(|r| r == "failed");
+        if failed || !was_settled {
+            firm.push(name.clone());
+        } else if !reasons.is_empty()
+            || s.is_some_and(|h| h["ended"] == "watchdog")
+            || summary.as_ref().is_some_and(|s| s["held"] == false)
+        {
+            unconfirmed.push(name.clone());
         }
     }
-    // The host's own verdict that a hold did not cover every shot (a mark).
-    if missed.is_empty() && summary.as_ref().is_some_and(|s| s["held"] == false) {
-        missed = applied.iter().map(|(n, _)| n.clone()).collect();
-    }
-    if missed.is_empty() {
-        return None;
-    }
-    let names = match missed.as_slice() {
+    let list = |names: &[String]| match names {
         [one] => one.clone(),
         [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
-        [] => unreachable!(),
+        [] => String::new(),
     };
-    let (was, is, it) = if missed.len() == 1 {
-        ("was", "is", "it")
-    } else {
-        ("were", "are", "them")
-    };
-    Some(format!(
-        "{names} {was} not held and settled for this capture and {is} the likely cause: re-shoot with {it} held and settled."
-    ))
+    let mut out: Vec<String> = Vec::new();
+    if !firm.is_empty() {
+        let (was, is, it) = if firm.len() == 1 {
+            ("was", "is", "it")
+        } else {
+            ("were", "are", "them")
+        };
+        out.push(format!(
+            "{} {was} not held and settled for this capture and {is} the likely cause: re-shoot with {it} held and settled.",
+            list(&firm)
+        ));
+    }
+    if !unconfirmed.is_empty() {
+        let (was, it) = if unconfirmed.len() == 1 {
+            ("was", "it")
+        } else {
+            ("were", "them")
+        };
+        out.push(format!(
+            "{} {was} not confirmed held and settled for this capture and may be the cause: re-shoot with {it} held and settled.",
+            list(&unconfirmed)
+        ));
+    }
+    (!out.is_empty()).then(|| out.join(" "))
 }
 
 /// The line the owner reads: the stack's words and, where it is true, the

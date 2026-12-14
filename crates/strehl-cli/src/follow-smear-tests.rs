@@ -783,15 +783,54 @@ fn the_hold_sentence_names_a_hold_that_was_not_held_and_settled() {
     // Held but the capture began before it settled: named.
     let unsettled = [applied("held"), other.clone(), summary(true, "held", false)];
     assert!(hold_sentence_in(&unsettled.join("\n")).is_some());
-    // Held and settled, then released or marked before the last shot (the
-    // host's own verdict): named.
+    // Held and settled, but the host's summary says not every shot was held
+    // (a mark): not confirmed, so "may be the cause".
     let marked = [
         applied("held"),
         settled.clone(),
         other.clone(),
         summary(false, "held", true),
     ];
-    assert!(hold_sentence_in(&marked.join("\n")).is_some());
+    assert_eq!(
+        hold_sentence_in(&marked.join("\n")).as_deref(),
+        Some(
+            "Heating was not confirmed held and settled for this capture and may be the cause: re-shoot with it held and settled."
+        )
+    );
+    // Night 4's item 1 (the review's eleventh pass): a takeover the host could
+    // not confirm settled, marked `over_unsettled`, though it settled before
+    // the first frame: not confirmed, not the firm sentence.
+    let item1 = [
+        ev(
+            json!({"event": "hold_applied", "data": {"adopted": true, "name": "Heating", "outcome": "held", "route": "command"}}),
+        ),
+        ev(
+            json!({"event": "hold_marked", "data": {"from_plane": 1, "name": "Heating", "reason": "over_unsettled"}}),
+        ),
+        settled.clone(),
+        other.clone(),
+        summary(false, "held", true),
+    ];
+    let words = hold_sentence_in(&item1.join("\n")).expect("named");
+    assert!(
+        words.contains("not confirmed held and settled") && words.contains("may be the cause"),
+        "{words}"
+    );
+    assert!(!words.contains("likely"), "{words}");
+    // A hold marked failed: firm.
+    let marked_failed = [
+        applied("held"),
+        ev(
+            json!({"event": "hold_marked", "data": {"from_plane": 1, "name": "Heating", "reason": "failed"}}),
+        ),
+        settled.clone(),
+        summary(false, "held", true),
+    ];
+    assert!(
+        hold_sentence_in(&marked_failed.join("\n"))
+            .unwrap()
+            .contains("is the likely cause")
+    );
     // A capture stopped before its summary, its hold failed: named.
     assert!(hold_sentence_in(&applied("failed")).is_some());
     // The owner's line: the words, then the sentence.
