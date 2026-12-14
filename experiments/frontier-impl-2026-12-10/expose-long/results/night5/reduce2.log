@@ -1,0 +1,25 @@
+geometry P rms 0.255 129 of 150 scale ['4.797', '4.602', '4.706']
+geometry D1-off rms 0.283 140 of 150 scale ['4.989', '4.808', '4.994']
+geometry D3-off rms 0.290 136 of 150 scale ['4.797', '4.601', '4.720']
+geometry C1-off rms 0.406 118 of 150 scale ['3.054', '2.929', '2.997']
+geometry A1-nr rms 0.017 150 of 150 scale ['0.993', '0.991', '0.996']
+geometry B1-nr rms 0.423 127 of 150 scale ['2.992', '2.879', '2.946']
+geometry A2-nr rms 0.198 150 of 150 scale ['0.966', '0.928', '0.951']
+geometry A3-nr rms 0.229 150 of 150 scale ['0.954', '0.914', '0.931']
+geometry B2-nr rms 0.401 118 of 150 scale ['3.171', '3.064', '3.175']
+geometry B3-nr rms 0.398 115 of 150 scale ['3.003', '2.879', '2.935']
+selected {'tiles': 597, 'dark': 199, 'smooth': 199, 'textured': 120, 'thresholds': [np.float64(0.01973273739218712), np.float64(79165.77428215818), np.float64(3481891.98725045)], 'top': np.float64(0.05629909224808209)}
+tile 0 of 597
+tile 50 of 597
+tile 100 of 597
+tile 150 of 597
+tile 200 of 597
+tile 250 of 597
+tile 300 of 597
+tile 350 of 597
+tile 400 of 597
+tile 450 of 597
+tile 500 of 597
+tile 550 of 597
+wrote C:/strehl-scratch/impl/expose-long/n5/res/reduce2.npz
+exit 0

@@ -431,6 +431,187 @@ chosen); a stand with nothing measured (held at 1.3 s, where the rung costs more
 from the rig with a body-first ceiling past 1.3 s and a measured width (none is kept); timings (none needed:
 no render path changed).
 
+## 11. Night 5: the beetle's arms, read (2026-12-14)
+
+The ten arms of section 9a and the product-path D1, shot 02:46 to 03:32 under one standing heating hold (settled 15
+minutes, furnace off; `rig-night5.md` on `impl/rig-day2`, 9474e2be1). Scripts `expose-long/scripts/n5_*.py`;
+results `expose-long/results/night5/`; renders kept in `C:\strehl-scratch\impl\expose-long\n5\out\` (20 masters,
+14 GB) until the review has re-measured them.
+
+### The answer
+
+- **Equal time on a second subject (A, 1 s step 9, against B, 3.2 s step 20): the scarab result holds, and the
+  noise gain is larger.** With the restoration off on both arms, in the finest band the null can read (B3, 0.30-0.38
+  cycles/px), B carries **0.54 to 0.56 of A's noise power** (0.52 to 0.59 on the settled repeats) at **0.97 to 1.00
+  of its detail**, against a within-arm spread of about 10 % in noise and 2 to 3 % in detail. Signal over noise
+  1.8 to 2.0. MEASURED. The light alone predicts 0.67 (DERIVED); the rest is not explained.
+- **As the owner's install renders it, the restoration spends the gain.** It fits each stack's own cutoff, and the
+  3.2 s stacks fit about 10 % lower (green 0.42 to 0.44 against 0.47), so they are sharpened harder: B3 detail 1.14
+  of A, B3 noise 1.05 to 1.30 of A. MEASURED. Sharper, not cleaner.
+- **Rungs did nothing visible on this subject.** At 3.2 s about one green photosite a frame clips; at 5 s about 16.
+  Fused against not fused: detail 0.99 to 1.00, fewer than 7 400 of 60 million pixels moved, and the crops at the
+  place of largest change cannot be told apart. Every plane (D1) against every second plane (D3): the same, within
+  the repeat. MEASURED.
+- **Recommendation:** shoot 3.2 s at step 20 over a 1 s base on a still stand; not over a base near 2 s.
+  Rungs on every second plane at most, none for isolated glints. The planner change is not ready to merge as built
+  (it puts a rung on every plane); with the rung on every second plane, and none where the survey finds only
+  isolated glints, it would be.
+
+### Inputs, assembly and renders
+
+- **Arms assembled** (`scripts/n5_arm.py`): the night's runs are survey-kind, every group its own "plane". Each arm
+  is rebuilt in scratch in the product's form from the groups manifest (`results/night5/groups-manifest.tsv`, a
+  copy): RAWs hard-linked, base groups renumbered as planes, each rung marked `highlight` at its base plane,
+  `plan.highlight` written (C every 2, 0.4 s; D1 every 1, 1.6 s; D3 every 2, 1.6 s). Every group was matched to
+  its manifest row by run order and checked on focus and exposure. Nothing was written into a capture folder;
+  every render's arm listing was unchanged. VERIFIED.
+- **The assembled D1 has the product D1's structure:** the same plan and highlight plan, ordinals and tiers. In the
+  engine: all 8 planes fused in both, ratio 3.03 to 3.20 against 3.05 to 3.23, pinned sites 4 085 against 4 190.
+  VERIFIED (manifests, render logs).
+- **Build:** the installed candidate 10's CLI, a scratch copy (`strehl 0.1.0-alpha.6 (desktop-4d02a6766be6b4b2)`,
+  SHA-256 `8cb96750...`, equal to `integration\c10\package\strehl-cli.exe`). The owner's restoration store, a
+  copy (SHA-256 `e5fb8436...`, as found on the night); it holds no fit near the beetle's focus, so every beetle
+  stack fitted its own. A fresh private cache per render, so each arm solved its own warp map (`STREHL_WARPMAP`
+  names an existing sidecar to read; the cache is where a new map lands). GPU lock and the 35 GB floor per
+  render; GPU fold only; no CPU-fold render.
+- **20 renders, all exit 0** (`results/night5/renders.txt`): A1 to A3, B1 to B3, C1, C2, D1, D3 and the product
+  D1 (P) as installed; D1, D3 and C1 with `STREHL_HIGHLIGHT_FUSION=off`; A1 to A3 and B1 to B3 with the restoration
+  off. The first queue was stopped by me while it waited on free memory (other lanes' work held it under 35 GB);
+  its remaining renders ran in a third queue under the same floor.
+- **Restoration:** every A, B and C stack restored on its own joint fit; the D arms and P (8 planes) not restored,
+  "0 usable in-focus tiles" (`results/night5/lines.json`). So the D comparisons are unrestored on both sides.
+- **The subject drifted** about 14 px over the session, fastest at the start: A1 to B1 4.6 px in 4 minutes, A2 to
+  A3 0.8 px in 8 minutes (affine fits, `results/night5/geom/`). MEASURED. A1 and B1, the first two captures, are
+  the drift-affected repeats.
+
+**Instrument** (`scripts/n5_measure.py`): lane pair's, applied through memory maps instead of tile files. 597
+subject tiles of 256 px, chosen once on the mean of the six A and B renders before any ratio: 199 dark, 199 smooth
+(the flat ROI), 120 textured. Each tile has a depth from A1's depth map and a distance to the nearest step-20
+plane. Every tile is registered to A1's at 1/20 px. Bands B1 0.06-0.15, B2 0.15-0.30, B3 0.30-0.38 (below the
+beetle's DERIVED green cutoff, 0.38 to 0.40). Noise is half a repeat difference within an arm; detail is a
+capture's or an arm's cross power against the other arm's, over the reference arm's own. All captures were
+taken in one session, so there is no session gap. The plants of sections 2 and 3 validated the same operators
+on the scarab; none was re-run here. Full output: `results/night5/report2.log`.
+
+### 1. The null first
+
+Within each arm, restoration off (`report2.log`, "null, arm A-nr" and "B-nr"):
+
+| Reading | Flat (smooth), B1 / B2 / B3 | Dark | Textured |
+| --- | --- | --- | --- |
+| A: each repeat pair's noise over the arm's mean | 0.36-1.45 / 0.90-1.06 / **0.98-1.03** | 0.24-1.48 / 0.64-1.19 / **0.97-1.05** | 0.27-1.41 / 0.55-1.25 / **0.91-1.13** |
+| B: the same | 0.45-1.61 / 0.83-1.17 / **0.99-1.01** | 0.53-1.56 / 0.65-1.33 / **0.93-1.07** | 0.38-1.45 / 0.59-1.25 / **0.96-1.03** |
+| Each capture's detail against its arm's other two | | | A 0.998-1.003 / 0.987-1.017 / 0.976-1.018; B 0.999-1.002 / 0.986-1.014 / 0.975-1.033 |
+
+- **Noise can be read in B3 only.** There each repeat pair sits within about 10 % of its arm's mean, on flat tiles
+  within 3 %. In B1 and B2 the pairs scatter from a quarter to one and a half times the mean: A2-A3 reads low and
+  every pair with A1 or B1 high. That is the drift: the early captures differ from the late ones at low
+  frequency. MEASURED (the cause ARGUED from the shifts).
+- **Detail is repeatable within 2 to 3 %** in every band. MEASURED.
+- **Restored, the null widens:** each capture's B3 detail spreads 0.944 to 1.043 (A) and 0.943 to 1.040 (B),
+  because each stack fits its own cutoff (green 0.472 to 0.476 at 1 s, 0.416 to 0.440 on the 3.2 s stacks, B and C). MEASURED.
+
+### 2. A against B at equal capture time
+
+| Restoration off | Noise power B / A (B3) | Detail B / A, textured (B1 / B2 / B3) | Signal over noise B / A (B3) |
+| --- | --- | --- | --- |
+| All repeats (3 + 3) | smooth 0.558 [0.532, 0.592]; dark 0.538; textured 0.561 | 0.999 / 0.997 / 0.982 | 1.83 (dark) to 1.96 (textured) |
+| Settled repeats (A2, A3; B2, B3) | smooth 0.544; dark 0.518; textured 0.589 | 0.997 / 0.993 / 0.973 | 1.87 to 1.89 |
+| As installed (restored), all repeats | smooth 1.050; dark 1.309; textured 1.302 | 1.012 / 1.042 / 1.141 | 1.53 |
+
+- **The scarab result holds:** detail level, inside the null's 2 to 3 %, and less noise in the finest band.
+  Here it is 0.54 to 0.59 of the noise power, against the scarab's 0.68 to 0.71 (the review). MEASURED. The open
+  shutter gives B 1.5 times A's light (DERIVED: 4 x 3.2 s x 15 against 4 x 1 s x 32), so 0.67 is expected. The
+  extra is not explained (UNVERIFIED).
+- **In B1 and B2 the comparison is not readable** for noise (the null fails); detail there is level.
+- **As installed, the long arm comes out sharper and no cleaner.** The restoration lifts the 3.2 s stacks harder:
+  same capture, restored over unrestored, B3 lift 1.76 on B1 against 1.40 on A1 (`report2.log`, "restoration
+  lift"). Their own fits put the cutoff 10 % lower (green 0.424 to 0.440 against 0.472 to 0.476; designed rise
+  x4.6 to x5.5 against x2.9 to x3.3; `lines.json`). MEASURED. The restoration, not the exposure, spends the gain.
+  Which fit is nearer the lens is not settled here; the DERIVED physical cutoff, 0.38 to 0.40, lies below both.
+- **Depth coverage at step 20.** Restoration off, far tiles (5 to 10 units from a step-20 plane) over near ones:
+  B1 and B2 at least 0.99; B3 0.989 on all repeats and 0.973 on the settled ones. MEASURED. So step 20 costs up to
+  about 3 % of the finest band on mid-gap tiles here. At native scale no plane gap is visible in the crop of the
+  tile farthest from a plane (`n5-2`, d = 9.9 units). ARGUED.
+
+### 3. Rungs every second plane (C against B)
+
+- **What clips.** B1's member-1 RAWs: 5 green photosites at or over 0.98 of the range in 15 frames (in 3 of
+  them). A1's RAWs read at 3.2 times the light predict 30 in 32 frames, none beyond half a stop over. MEASURED
+  (`clip-B1`, `clip-A1-at3.2`). The beetle is matte: nothing to recover.
+- **What the rungs did.** C1 fused against C1 not fused: detail 1.000 / 0.997-1.000 / 0.985-0.997 through two
+  partners; 891 of 60 million master pixels moved by more than 0.01. At normal display the glint crop cannot be
+  told apart (`n5-4`: C1, C1 unfused, B1). MEASURED; ARGUED (the look).
+- **What they cost.** C held B's time (248 s against 243 s) with 13 planes at step 23 instead of 15 at step 20.
+  Restored, C against B: noise power in B3 1.10 to 1.11 (dark, smooth), detail 1.00 / 1.01 / 1.04. MEASURED.
+  That is about the two base planes the rungs' time replaced (13 / 15 of the light: 1.15, DERIVED).
+
+### 4. Rungs every plane (D1) against every second plane (D3)
+
+- **What clips at 5 s.** D1's member-1 RAWs: 129 green photosites in 8 frames, about 16 a frame, none in red or
+  blue. A1 read at 5 times the light: 619 in 32 frames, 499 within half a stop over, 52 to one stop, 1 beyond.
+  MEASURED (`clip-D1`, `clip-A1-at5`).
+- **Fused against not fused**, through two partners: D1 1.000 / 0.997 / 0.991 to 0.995; D3 the same. Master
+  pixels moved by more than 0.01: D1 7 395, D3 5 188, of 60 million. MEASURED.
+- **D1 against D3:** 0.994 / 0.984 to 0.990 / 1.001 to 1.009. That is repeat level, and the same unfused. MEASURED.
+- **In the picture.** At the place where the rungs moved D1 most (the 384 px window with the most moved
+  pixels), D1, D1 unfused, D3 and D3 unfused cannot be told apart. This holds at normal display (`n5-3`) and at
+  a quarter of that gain (looked at, not kept). ARGUED.
+- **So the every-plane rung changed nothing visible over every second plane,** and the rungs changed nothing
+  visible at all. The base clips isolated sites at most a stop over on this subject. Neither subject of the
+  round had clipped body areas, so the case for every plane is not shown, and not refuted. MEASURED (the
+  numbers); ARGUED (the reading).
+- **Can the assembled arms be trusted? Yes, with one difference.** The assembled D1 has the product D1's
+  structure and fusion, but the product D1 reads 2 to 8 % more detail (B1 to B3) than either assembled D arm.
+  D1 against D3 differ by 2 % at most. MEASURED (`extra.txt`). The cause is not separated: the product ran last
+  (03:28) and with error correction holding focus between groups; the survey runs did neither. UNVERIFIED. Every
+  arm of sections 1 to 3 is survey-kind, so A against B compares like with like. A product capture may sit a few
+  percent higher on both sides.
+
+### 5. The weaker red and blue restoration on 3.2 s stacks
+
+| Subject, arm | Tiles the restoration used | Restored MTF at 0.3 cycles/px, R / G / B (target 0.42) |
+| --- | --- | --- |
+| Scarab, 1 s (B5, B6, B1) | 7 usable; stored cutoff, blend 1 | 0.39-0.40 / 0.41-0.42 / 0.41 |
+| Scarab, 3.2 s (B7, B2) | 1 or 2 usable; the same stored cutoff, blend 1 | **0.28-0.30** / 0.41 / 0.38-0.39 |
+| Beetle, 1 s (A1-A3) | own joint fit | 0.35-0.36 / 0.40-0.41 / 0.38-0.39 |
+| Beetle, 3.2 s (B1-B3) | own joint fit | 0.33-0.34 / 0.41 / 0.39-0.40 |
+
+- **It does not repeat at that size.** On the beetle, red at 3.2 s is 0.02 under 1 s and blue is no lower. On
+  the scarab red was 0.10 under. MEASURED (render logs).
+- **The likely cause is the tiles, not the exposure.** Each channel's gain is a Wiener filter whose factor
+  S / (S + N) uses the object spectrum fitted on the stack's usable tiles (`strehl-core` `optical-restore.rs`,
+  `gain_at`, `design_response`). ARGUED from the code. On the scarab the 3.2 s stacks were restored on one or two
+  tiles of a green subject, where red and blue carry little signal; cutoff and blend were the same stored values.
+  So only the spectra and the noise differed, and red's factor fell. On the beetle the long stacks keep their
+  tiles and the gap nearly closes. MEASURED (the pattern).
+- **Not proven:** no switch takes a short stack's object spectrum from more tiles, so the cause was not tested
+  by a render (an hour did not allow building one). UNVERIFIED.
+
+### What the owner can act on
+
+- **Exposure:** on a still stand, a 3.2 s base at step 20 (C2's measured step) gives the same detail as 1 s at
+  step 9 in the same time, with about half to two thirds of the fine-band noise power. That is measured on two
+  subjects. Worth it when today's base is about 1 s or shorter. At a base near 2 s the gain falls to about 0.89
+  (DERIVED). It needs the stand still: the first captures of the night differed from the later ones by the
+  drift alone.
+- **Restoration, a caveat:** on the beetle the installed restoration sharpens the 3.2 s stacks harder (their
+  fitted cutoff is lower), which turns the noise gain into extra sharpness. Whether that is right depends on
+  which fit is nearer the lens. That is R1's question, not the exposure's.
+- **Rungs:** on these two subjects rungs bought nothing visible: the scarab's cores were white either way (the
+  review), and the beetle's clipped sites were isolated. Every plane never beat every second plane. The policy
+  the evidence supports is the reviewer's: every second plane at most, none when the survey finds only isolated
+  glints. Every plane is unshown and needs a subject with clipped body areas.
+- **The planner change (section 10):** not ready to merge as built. It puts the covering rung on every plane,
+  which these captures do not justify and which made the rule keep 1 s on the scarab. Smallest change: the rung
+  on every second plane, and none where the survey's body-first share is isolated glints only. About 20 lines and
+  its test. Not made here: the root decides the rung policy.
+
+### Captures this does not cover
+
+A subject whose body, not only its glints, clips at the longer base. Without one, the case for rungs on every
+plane can be neither shown nor refuted.
+
 ## Labels
 
 | Claim | Label |
@@ -449,9 +630,20 @@ no render path changed).
 | Masters equal earlier lanes' where the arm is the same | VERIFIED (consistency) |
 | The rule past the full exposure: off unchanged; on, chosen only when the step from the width holds the time | VERIFIED (tests, mutation control, demo host) |
 | On the scarab's width the rule keeps today's exposure | DERIVED (cadence), VERIFIED (test) |
+| Night 5, restoration off: B carries 0.52 to 0.59 of A's B3 noise power at 0.97 to 1.00 of its detail | MEASURED |
+| Night 5: the noise null holds in B3 only; B1 and B2 carry the session's drift | MEASURED (spread), ARGUED (cause) |
+| Night 5, as installed: the 3.2 s stacks are restored harder (cutoff about 10 % lower) | MEASURED |
+| Night 5: rungs, every plane or every second, changed nothing visible | MEASURED (numbers), ARGUED (look) |
+| Product-path D1 reads 2 to 8 % more detail than the assembled D arms | MEASURED; cause UNVERIFIED |
+| Weaker red on the scarab's 3.2 s stacks comes from few tiles in the Wiener factor | ARGUED (code, pattern); not tested by a render |
 
 ## Scratch, processes, queue
 
 Scratch was `C:\strehl-scratch\impl\expose-long\` (15 masters, tiles, restored RAWs deleted per frame). It was
 deleted at the end with one `Remove-Item -LiteralPath`. The masters' hashes are in `results/renders.txt`; any
 can be rendered again from the committed scripts and this head. No process of mine is left. No timings.
+
+Night 5 (2026-12-14): scratch `C:\strehl-scratch\impl\expose-long\` holds the 20 night-5 masters (`n5\out\`,
+14 GB, kept until the review has re-measured them, as the root asked), the assembled arms (hard links into
+`caps\night5\`, no extra disk), the reduced ring sums (`n5\res\reduce2.npz`, 18 MB) and the CLI and store
+copies. No process of mine is left; no timings (render walls in the logs are with other lanes' work beside).
