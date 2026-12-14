@@ -149,6 +149,9 @@ pub(crate) struct EditorState {
     ground_refused: Option<String>,
     /// What the last click of the ground-spot tool did (lane spot-tool).
     pub(crate) spot_status: Option<String>,
+    /// The photograph's dots file exists but this build cannot read it: it is
+    /// kept as it was, and the tool clears nothing (lane spot-tool).
+    pub(crate) spots_unread: bool,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -471,10 +474,7 @@ impl EditorState {
             if recipe.ground_spots.is_empty() {
                 match load_ground_spots(&sidecar) {
                     Ok(spots) => recipe.ground_spots = spots,
-                    Err(_) => warnings.push(
-                        "The cleared dust dots could not be read; the photograph opens without them."
-                            .into(),
-                    ),
+                    Err(_) => warnings.push(UNREAD_SPOTS_WARNING.into()),
                 }
             }
             Ok(LoadedPhoto {
@@ -546,6 +546,9 @@ impl EditorState {
         let Some(loaded) = &self.loaded else {
             anyhow::bail!("Open a completed photograph first");
         };
+        if self.spots_unread {
+            return Ok(UNREAD_SPOTS_STATUS.into());
+        }
         if let Some(index) = self.recipe.ground_spot_at(at, f64::from(reach_px)) {
             let mut next = self.recipe.clone();
             next.ground_spots.remove(index);
@@ -625,6 +628,7 @@ impl EditorState {
                     self.recipe = recovered.clone().unwrap_or_else(|| loaded.recipe.clone());
                     self.reconcile_selection();
                     self.warnings = loaded.warnings.clone();
+                    self.spots_unread = loaded.warnings.iter().any(|w| w == UNREAD_SPOTS_WARNING);
                     self.loaded = Some(loaded);
                     self.revision = self.revision.wrapping_add(1);
                     self.saved_revision = recovered.is_none().then_some(self.revision);
@@ -1354,6 +1358,9 @@ impl EditorState {
             I::ClearGround { at, reach_px } => {
                 self.spot_status = Some(self.clear_ground_at(*at, *reach_px)?);
             }
+            I::RestoreAllGround if self.spots_unread => {
+                self.spot_status = Some(UNREAD_SPOTS_STATUS.into());
+            }
             I::RestoreAllGround => {
                 let mut next = self.recipe.clone();
                 next.ground_spots.clear();
@@ -1478,6 +1485,15 @@ pub(crate) fn seed_ground_key(
     recipe
 }
 
+/// The load warning when the photograph's dots file cannot be read.
+pub(crate) const UNREAD_SPOTS_WARNING: &str = "The cleared dust dots could not be read (a damaged file, or \
+     one from a newer build). The photograph opens with its other edits and without the dots; their \
+     file is kept as it was, and no dot can be cleared here until a build that reads it opens it.";
+
+/// The tool's words while the photograph's dots file cannot be read.
+pub(crate) const UNREAD_SPOTS_STATUS: &str =
+    "this photograph's dots file could not be read and is kept as it was: clearing is off";
+
 pub(crate) fn recipe_path(image: &Path) -> PathBuf {
     image.with_extension("strehl-edits.json")
 }
@@ -1510,6 +1526,12 @@ pub(crate) fn save_ground_spots(
     spots: &[strehl_edit::GroundSpot],
 ) -> anyhow::Result<()> {
     let path = strehl_edit::ground_spots_path(recipe_file);
+    if path.exists() && load_ground_spots(recipe_file).is_err() {
+        // A file this build cannot read is kept as it was, for the build
+        // that can; dots are never written over it.
+        anyhow::ensure!(spots.is_empty(), "{UNREAD_SPOTS_STATUS}");
+        return Ok(());
+    }
     if spots.is_empty() {
         return match std::fs::remove_file(&path) {
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
