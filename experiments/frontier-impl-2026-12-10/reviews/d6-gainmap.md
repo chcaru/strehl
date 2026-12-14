@@ -354,8 +354,10 @@ Numbers are in `d6-gainmap/round3/results/`.
 - Off: since 0b7ccb032 only tests, the example and the record changed. The lane's 15-run byte identity stands
   for the command line.
 - The Web preset: this review's today's HDR and SDR Web files are byte-identical to the round-2 build's
-  (`round3/results/sha256.txt`), and those were identical to candidate 10's.
-- `cargo test --locked -p strehl-edit` at the head: see the end of this section.
+  (`round3/results/sha256.txt`). The round-2 build's full-size command-line exports were identical to
+  candidate 10's (build review, `build/results/checks.txt`).
+- `cargo test --locked -p strehl-edit` at the head 53f19a312: exit 0, 240 passed, 0 failed ("Compiling
+  strehl-edit" seen). The lane's 239 was counted at 5941ecd10.
 
 **As the default to finish if the owner sees no shadow defect: yes, with two costs to state.**
 - From 1 to 203 nits it is a little worse than round 2 on the scarab, and now slightly worse than today's file
