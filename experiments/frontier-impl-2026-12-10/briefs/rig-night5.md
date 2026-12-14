@@ -14,11 +14,17 @@ receiver restart and desktop close that an install needs.
 
 ## 1. Install
 
-Install the candidate the root names in its message (candidate 9 if its payloads exist in
-`C:\strehl-scratch\impl\integration\c9\`, otherwise candidate 8 in `...\c8\`), on the Pi and the PC, by
-candidate 7's steps unless the integration record says a step differs. Keep the rollbacks. First
-connect, one smoke plane received and deleted by id. If the install fails, roll back to candidate 7 on
-both machines, restore, and stop.
+Install the candidate the root names in its message, on the Pi and the PC, by candidate 7's steps unless
+the integration record (`integration.md` on `impl/integration`) says a step differs. As of the evening of
+2026-12-13 that is candidate 10: the desktop package in `C:\strehl-scratch\impl\integration\c10\package\`
+and the Pi payload in `...\c8\pi\` (the capture host is the same in candidates 8, 9 and 10). The
+fallbacks are candidate 9 (`...\c9\package\`) and candidate 8 (`...\c8\package\`), with the same Pi
+payload. Keep the rollbacks. First connect, one smoke plane received and deleted by id. If the install
+fails, roll back to candidate 7 on both machines, restore, and stop.
+
+Candidate 10 adds a tool to Develop that stores cleared dust dots in a file of its own beside a
+photograph's edits. Do not open, edit or export any photograph of the owner's library to try it; the
+reviews exercised it on scratch copies.
 
 ## 2. The hold, checked as the owner will use it (short)
 
