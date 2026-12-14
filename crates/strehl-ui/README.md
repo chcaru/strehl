@@ -411,6 +411,16 @@ Adjust the whole photograph, or choose **Ellipse**, **Rectangle**, **Polygon**, 
 feather, or leave a note. **Before** temporarily shows the original rendering; Undo/Redo also covers
 these edits. Recipes save beside the result, preserving the original image.
 
+**Dust on the black ground.** With the measured ground key on (Backdrop,
+**Measured**), the **Heal** tool's **Clear to ground** switch turns a click into
+a clear: the small lit dot under the pointer, up to 48 px across on a 9504 px
+master, becomes ground, pure black in the view and in every export. A lit area
+larger than that is part of the subject and is left as it is; the tool says so.
+It never repairs dust on the subject (use **Heal** for that). Cleared dots are
+ruled in squares while the tool is out; click one again to restore it, or
+**Restore all**. Each clear is one undo step, kept in the photograph's edits,
+and listed in **Layers** as **Ground spots**. The master is never changed.
+
 **Source repair** restricts a region to a chosen capture span. Press
 **Stack** to rebuild it; changing that span or region does not change the already
 rendered pixels. Each run saves a new result and editable float master. Export a

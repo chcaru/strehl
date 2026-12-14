@@ -721,6 +721,11 @@ fn run_render(
                 file.write_all(&bytes)?;
                 file.sync_all()?;
             }
+            // The new run's photograph keeps its cleared dust dots.
+            crate::edit_workspace::write_new_ground_spots(
+                &directory.join("result.strehl-edits.json"),
+                &recipe.ground_spots,
+            )?;
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);

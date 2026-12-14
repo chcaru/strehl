@@ -251,6 +251,7 @@ fn view<'a>(
         display: Vec::new(),
         ground_status: None,
         ground_robust: true,
+        spot_status: None,
     }
 }
 
@@ -489,4 +490,248 @@ fn the_tools_strip_and_keys_choose_tools() {
         |ctx| keyed = tool_shortcut(ctx),
     );
     assert_eq!(keyed, Some(DevelopTool::DepthBrush));
+}
+
+// ------------------------------------------------- clear to ground (spot-tool)
+
+/// A 400 x 200 keyed photograph: a noisy ground at the pedestal, a subject
+/// disc at (100, 100), dust dots at (300, 100) and (350, 150).
+fn dusty_editor() -> EditorState {
+    use std::sync::Arc;
+    let (w, h) = (400u32, 200u32);
+    let mut pixels = Vec::with_capacity((w * h * 3) as usize);
+    for y in 0..h {
+        for x in 0..w {
+            let (fx, fy) = (x as f32 + 0.5, y as f32 + 0.5);
+            let i = (y * w + x) as u64;
+            let n = ((i.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 40) as f32) / (1u64 << 24) as f32;
+            let mut v = 1e-4 * (1.0 + 0.3 * (n - 0.5));
+            if (fx - 100.0).hypot(fy - 100.0) < 40.0 {
+                v += 3e-3;
+            }
+            if [[300.5, 100.5], [350.5, 150.5]]
+                .iter()
+                .any(|d: &[f32; 2]| (fx - d[0]).hypot(fy - d[1]) < 1.2)
+            {
+                v += 4e-3;
+            }
+            pixels.extend([v; 3]);
+        }
+    }
+    let image = Arc::new(strehl_edit::LinearImage {
+        width: w,
+        height: h,
+        pixels,
+        origin: strehl_edit::ImageOrigin::SceneLinear,
+        baseline: None,
+        baked_recipe: None,
+    });
+    let recipe = DevelopmentRecipe {
+        backdrop: Some(Backdrop {
+            threshold: 5e-5,
+            softness: 1.0,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 1e-4,
+        }),
+        ..Default::default()
+    };
+    let mut editor = EditorState::default();
+    editor.path = Some("dusty.tiff".into());
+    editor.loaded = Some(crate::edit_workspace::LoadedPhoto {
+        coverage: None,
+        preview: Arc::new(image.preview(64)),
+        image,
+        recipe: recipe.clone(),
+        source: "dusty.tiff".into(),
+        warnings: vec![],
+    });
+    editor.recipe = recipe;
+    editor
+}
+
+fn ground_click(editor: &mut EditorState, x: f32, y: f32) {
+    editor
+        .apply_develop(
+            &DevelopIntent::ClearGround {
+                at: [x / 400.0, y / 200.0],
+                reach_px: 4,
+            },
+            1.0,
+        )
+        .unwrap();
+}
+
+#[test]
+fn clear_to_ground_clears_a_dot_refuses_the_subject_restores_and_undoes() {
+    let mut editor = dusty_editor();
+    let revision = editor.revision;
+    editor
+        .apply_develop(&DevelopIntent::SetHealMode(HealMode::Ground), 1.0)
+        .unwrap();
+    assert_eq!(editor.develop.heal_mode, HealMode::Ground);
+    assert_eq!(editor.revision, revision, "the mode is not an edit");
+    // The subject and bare ground: nothing changes, and the tool says why.
+    ground_click(&mut editor, 100.0, 100.0);
+    assert!(editor.recipe.ground_spots.is_empty());
+    assert_eq!(
+        editor.spot_status.as_deref(),
+        Some("part of the subject (over 4 px): left as it is")
+    );
+    ground_click(&mut editor, 200.0, 40.0);
+    assert!(editor.recipe.ground_spots.is_empty());
+    assert_eq!(editor.spot_status.as_deref(), Some("nothing lit here"));
+    assert_eq!(editor.revision, revision, "refused clicks change nothing");
+    // Two dots, each one undo step.
+    ground_click(&mut editor, 300.0, 100.0);
+    ground_click(&mut editor, 351.0, 151.0);
+    assert_eq!(editor.recipe.ground_spots.len(), 2);
+    assert!(
+        editor
+            .spot_status
+            .as_deref()
+            .is_some_and(|s| s.starts_with("cleared ") && s.ends_with(" px")),
+        "{:?}",
+        editor.spot_status
+    );
+    editor.recipe.validate().unwrap();
+    let both = editor.recipe.clone();
+    // A click on a cleared dot restores it.
+    ground_click(&mut editor, 300.0, 100.0);
+    assert_eq!(editor.recipe.ground_spots.len(), 1);
+    assert_eq!(editor.recipe.ground_spots[0], both.ground_spots[1]);
+    assert_eq!(editor.spot_status.as_deref(), Some("restored"));
+    // Undo and redo walk the same steps.
+    assert!(editor.undo());
+    assert_eq!(editor.recipe, both);
+    assert!(editor.redo());
+    assert_eq!(editor.recipe.ground_spots.len(), 1);
+    assert!(editor.undo());
+    // Restore all, then undo it.
+    editor
+        .apply_develop(&DevelopIntent::RestoreAllGround, 1.0)
+        .unwrap();
+    assert!(editor.recipe.ground_spots.is_empty());
+    assert!(editor.undo());
+    assert_eq!(editor.recipe, both);
+    // The Layers tab lists them, hides them and removes them all.
+    let rows = layers::layer_rows(&editor.recipe, |_| false);
+    let row = rows
+        .iter()
+        .find(|r| r.id == layers::LayerId::GroundSpots)
+        .expect("a ground spots row");
+    assert_eq!(row.detail, "2 dust dots cleared to black");
+    let hidden = layers::apply_layer_intent(
+        &editor.recipe,
+        &layers::LayerIntent::SetVisible(layers::LayerId::GroundSpots, false),
+    )
+    .unwrap()
+    .unwrap();
+    assert!(hidden.ground_spots.iter().all(|s| !s.enabled));
+    let removed = layers::apply_layer_intent(
+        &editor.recipe,
+        &layers::LayerIntent::Remove(layers::LayerId::GroundSpots),
+    )
+    .unwrap()
+    .unwrap();
+    assert!(removed.ground_spots.is_empty());
+    // Without the ground key a click clears nothing and says what is needed.
+    editor
+        .apply_develop(&DevelopIntent::SetBackdrop(None), 1.0)
+        .unwrap();
+    let before = editor.recipe.clone();
+    ground_click(&mut editor, 250.0, 50.0);
+    assert_eq!(editor.recipe, before);
+    assert_eq!(
+        editor.spot_status.as_deref(),
+        Some("needs the measured ground key")
+    );
+}
+
+#[test]
+fn the_heal_tool_in_clear_to_ground_mode_raises_a_click_with_its_reach_and_rules_the_spots() {
+    let editor = dusty_editor();
+    let palette = StudioPalette::GRAPHITE;
+    let mut recipe = editor.recipe.clone();
+    let image_rect = Rect::from_min_size(egui::pos2(0.0, 0.0), egui::vec2(200.0, 100.0));
+    let mut canvas = DevelopCanvas {
+        tool: DevelopTool::Heal,
+        heal_mode: HealMode::Ground,
+        ..Default::default()
+    };
+    let ctx = egui::Context::default();
+    let show = |ctx: &egui::Context, canvas: &mut DevelopCanvas, recipe: &DevelopmentRecipe| {
+        frame(ctx, Vec::new(), |ui| {
+            canvas.overlay(
+                ui,
+                image_rect,
+                image_rect,
+                &CanvasView {
+                    palette: &palette,
+                    recipe,
+                    image_size: [400, 200],
+                    um_per_px: None,
+                    before: None,
+                    before_paint: None,
+                    clipping: None,
+                },
+            )
+        })
+    };
+    let plain = show(&ctx, &mut canvas, &recipe);
+    // The photograph is shown at half size: 6 points reach 12 pixels.
+    frame(&ctx, click(egui::pos2(150.0, 50.0)), |ui| {
+        canvas.overlay(
+            ui,
+            image_rect,
+            image_rect,
+            &CanvasView {
+                palette: &palette,
+                recipe: &recipe,
+                image_size: [400, 200],
+                um_per_px: None,
+                before: None,
+                before_paint: None,
+                clipping: None,
+            },
+        )
+    });
+    assert_eq!(
+        canvas.take_intents(),
+        vec![DevelopIntent::ClearGround {
+            at: [0.75, 0.5],
+            reach_px: 12,
+        }]
+    );
+    // Each cleared dot is ruled in a square, one per spot.
+    let mut cleared = editor;
+    ground_click(&mut cleared, 300.0, 100.0);
+    recipe = cleared.recipe.clone();
+    let output = show(&ctx, &mut canvas, &recipe);
+    let squares = |output: &egui::FullOutput| {
+        output
+            .shapes
+            .iter()
+            .filter(|s| matches!(s.shape, egui::Shape::Rect(_)))
+            .count()
+    };
+    assert_eq!(squares(&output), squares(&plain) + 1);
+}
+
+#[test]
+fn with_an_unread_dots_file_a_click_clears_nothing_and_says_why() {
+    let mut editor = dusty_editor();
+    editor.spots_unread = true;
+    let before = editor.recipe.clone();
+    let revision = editor.revision;
+    ground_click(&mut editor, 300.0, 100.0);
+    editor
+        .apply_develop(&DevelopIntent::RestoreAllGround, 1.0)
+        .unwrap();
+    assert_eq!(editor.recipe, before);
+    assert_eq!(editor.revision, revision);
+    assert_eq!(
+        editor.spot_status.as_deref(),
+        Some(crate::edit_workspace::UNREAD_SPOTS_STATUS)
+    );
 }

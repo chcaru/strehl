@@ -1,0 +1,348 @@
+# Lane spot-tool: clear a dust dot on the black ground by hand
+
+Brief: `briefs/spot-tool.md` (owner's yes of 2026-12-13). Worktree `C:\strehl-scratch\impl\wt\spot-tool`,
+branch `impl/spot-tool`, base `ebebedd52` (main: candidate 7's code plus the brief).
+
+## Design (written before building)
+
+**What a spot is.** A small mask in the photograph's pixels, kept in the develop state. It has two parts:
+
+- `lit`: the dust dot itself. These pixels are written as 0, pure black, and their light is left out of the
+  ground key.
+- `edge`: the dot's faint rim, the unlit pixels within the key's blur reach of it. Their light is left out
+  of the key; their output is whatever the key makes of them without the dot. On bare ground that is black.
+  Beside a bristle it is the faint kept ground the key leaves round the bristle, unchanged.
+
+So a pixel outside `lit` changes only through the key, exactly as it would if the dot's light were not
+there. No lit pixel of anything else is ever in a mask.
+
+**Where the ground is keyed.** The desktop's develop keys the ground in `strehl-edit`'s neighbourhood stage
+(`neighbourhood.rs`, `ground_band`, with the measured key `BackdropKey::Ground` seeded by
+`measure_ground_key`). The export (`export.rs`, through `with_neighbourhood`), the export preview
+(`export-preview.rs`), the Develop view's tiles (`display-region.rs`) and the overview raster all call
+`Neighbourhood::region`. Lane p2-hits found the same (`p2-hits.md` on `impl/p2-hits`, round 3). A spot acts
+inside that stage and nowhere else, so preview and export share one code path. Spots act only while the
+measured ground key is on; with any other backdrop, or none, they are inert and kept.
+
+**How a click finds the dot** (`find_ground_spot`). The key's own quantity is used, not a second notion of
+ground: the master's healed luminance over the pedestal, blurred with the key's kernel (sigma 3/9504 of the
+long edge). On a window round the click:
+
+1. The seed is the pixel nearest the click whose blurred light is over the key's threshold, within the
+   click's reach (6 screen points, in photograph pixels at the current zoom). None: "nothing lit here:
+   already ground".
+2. The lit area is the seed's 8-connected set over the threshold. If it grows past the size limit either
+   way (48/9504 of the long edge: 48 px on the A7CR's 9504 px master), or reaches the window's cut edge,
+   it is the subject or a part of it: "part of the subject (lit beyond 48 px): left as it is". Nothing is
+   cleared.
+3. Otherwise `lit` is that set, and `edge` the unlit pixels within the blur's reach (9 px at 9504) of it.
+
+Lane p2-hits showed why the key's membership alone cannot find most dots: the key keeps a faint moat round
+the subject, and most visible dots are joined to it through that moat (9 of 16 on its three beetles). The
+blurred light over the threshold is what the key keeps *from*; the moat is the disc spread of it. Two
+separate lit areas stay separate there even when their kept discs touch, so a dot 5 px from a bristle is
+still its own area.
+
+**Where it lives in the develop state.** A new field of `DevelopmentRecipe`:
+
+```json
+"ground_spots": [
+  { "frame": [9504, 6336], "origin": [812, 2991], "lit": [[3, 9, 14], ...], "edge": [[0, 9, 12], ...] }
+]
+```
+
+`frame` is the master's size when the spot was found; `origin` the mask's top-left pixel; runs are
+`[row, first, end)` relative to `origin`; `enabled` (default true) is written only when false. The field
+is omitted when the list is empty, so a photograph without spots saves exactly as before. At most 256
+spots; each mask at most 1024 px each way (validation bounds only).
+
+**How it reaches each path.**
+
+- Export, full size and reduced, SDR and HDR, every format: the export stages the whole master
+  (`with_neighbourhood`) before development, crop and resize. A reduced export resamples pixels that are
+  already black.
+- The Develop view at 100 % and the detail tiles: `render_display_region` stages the master's rows with
+  their halo: the same function, the same pixels.
+- The overview raster and any smaller raster: a mask maps onto a raster of another size by proportion; a
+  raster pixel that holds any mask pixel, or whose centre falls on one, takes it (lit wins over edge).
+- Inside the stage, `ground_blurred` (the key's first half, split out of `ground_key` with its arithmetic
+  unchanged) zeroes the light of every mask pixel before the blur, and `ground_band` writes 0 over `lit`
+  after the key. Both run only when a spot meets the band; with no spot the stage is the old code.
+- Glints after the key leave 0 at 0. Nothing in the master changes.
+
+**Old files and old builds.**
+
+- A photograph file (`result.strehl-edits.json`) without `ground_spots` reads as before and gets an empty
+  list. Saved again without spots, it is byte-identical.
+- An old build reading a file with `ground_spots`: `DevelopmentRecipe` denies unknown fields, so the old
+  build refuses that recipe and falls back to the master's baked recipe, as it already does for every
+  finishing field newer than it (`uses_finishing` lists `ground_spots` now). The edits are not lost; the old
+  build does not show them. This is the contract the earlier finishing fields (crop, heals, backdrop,
+  glints) already follow; it is additive.
+
+**The desktop.** No new panel and no new tool: the Heal tool ("Heal dust and fibres", key J) gains a mode
+switch in its control strip, `Heal | Clear to ground`. In Clear to ground:
+
+- The strip says, briefly, where it works and the size limit: "ground only, not the subject · up to 48
+  px". Its hover says the rest: a click makes the dot the ground's black, a larger lit area is the subject
+  and is left, Heal is for dust on the subject, a second click restores. Then the count, a "Restore all"
+  link and what the last click did ("cleared 135 px", "restored", "nothing lit here", "part of the subject
+  (over 48 px): left as it is", "needs the measured ground key"). The first wording was longer and ran
+  under the view controls (screenshot of the first build); it was cut before the final build.
+- On the photograph: a crosshair; every cleared dot ruled in a thin square (white, 70 %); the one under the
+  pointer in accent, because a click there restores it.
+- A click clears the dot under the pointer, restores a cleared one, or says why it did nothing. Each change
+  is one undo step (the editor's journal, `replace`).
+- The Layers tab gets a "Ground spots" row: "N dust dots cleared to black", with its eye (hide all) and
+  Remove (restore all).
+
+The search reads a window of the master round the click (about 120 px across at 100 %, about 230 px with
+the photograph fitted, where 6 screen points reach about 50 master pixels), on the UI thread as
+`SampleNeutral` does. ARGUED, not timed: well under a frame. Nothing runs per frame but the squares.
+
+**Agent control.** `clear_ground_spot {at, reach_px?}` and `restore_ground_spots {}`, the same code as the
+click. A launch flag `--clear-to-ground` opens Develop with the tool out (offscreen screenshots), and the
+helper's `screenshot` forwards it and `--photo-scale`.
+
+## What was built
+
+Commit `823432a7d` (code, tests, docs) on `impl/spot-tool`; this record and its files in the next commit.
+
+| File | What |
+| --- | --- |
+| `crates/strehl-edit/src/ground-spots.rs` | `GroundSpot` (the saved mask), `find_ground_spot` (the click), `PreparedSpots` (a mask on any raster), `ground_spot_limit_px`, `DevelopmentRecipe::ground_spot_at` and `ground_key_on` |
+| `crates/strehl-edit/src/neighbourhood.rs` | `ground_key` split into `ground_blurred` (unchanged arithmetic) and the disc maximum; spots zero the key's light and write 0 over `lit`, only where a spot meets the band |
+| `crates/strehl-edit/src/recipe.rs` | `ground_spots` field (omitted when empty), validation, `uses_finishing`, `without_neighbourhood` |
+| `crates/strehl-ui/src/develop-station.rs`, `edit-workspace.rs`, `develop-layers.rs`, `app-develop.rs` | Heal tool `Heal | Clear to ground`, strip words, squares on the photograph, the click, Restore all, the Layers row, `spot_status` |
+| `crates/strehl-ui/src/agent-interface.rs`, `app-agent.rs`, `agent-mcp.rs` | `clear_ground_spot`, `restore_ground_spots` |
+| `crates/strehl-ui/src/main.rs`, `app.rs` | launch flag `--clear-to-ground` |
+| `scripts/strehl-control.py` | `launch --open-run`; `screenshot --photo-scale`, `--clear-to-ground` |
+| `scripts/check-smoothness.py` | `run --clear-to-ground` |
+| `crates/strehl-edit/examples/spot-export.rs` | every export format of one master, for byte comparisons between builds (only old interfaces, so it builds at the base too) |
+| `docs/desktop-control.md`, `crates/strehl-ui/README.md` | the new operations and flags; the tool in the owner's words |
+
+New public interface for later lanes: `strehl_edit::{GroundSpot, SpotFinding, find_ground_spot,
+ground_spot_limit_px, GROUND_SPOT_LIMIT_FRACTION, MAX_GROUND_SPOTS}`; `DevelopmentRecipe::ground_spots`,
+`ground_spot_at`, `ground_key_on`. No environment switch: the tool does nothing until used, and a photograph
+without spots runs the old code (proved below).
+
+## Builds and checks
+
+All with `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only debug, `--locked`, never `-q`.
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` (every target) | exit 0; lib 115 passed (6 new), every integration test passed, export-freeze included; "Compiling strehl-edit" |
+| `cargo test --locked -p strehl-ui` (on the committed code) | exit 0; 1831 passed, 58 ignored (2 new); "Compiling strehl-ui" |
+| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 (two test lints fixed first) |
+| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 0 |
+| `cargo build --locked --release -p strehl-ui --bin strehl-ui` | exit 0; base `9c772faa648fbebf` (at `ebebedd52`), final `2e5c8deacc70d161` (the committed code) |
+| `spot-export` example, release | base `8eb7680ab32654fd` (built from `git archive ebebedd52` with the example file copied in), this branch `83e73bb63e93cec1` |
+
+## Off: a photograph without spots exports byte-identically (MEASURED)
+
+`same.py` (in `spot-tool/`): on three owner masters, copied to scratch, each with its own sidecar and the
+ground key seeded as the desktop seeds it on opening, both builds of `spot-export` wrote JPEG, PNG, 16-bit
+TIFF, SDR AVIF, HDR AVIF (Rec.2020) and a TIFF reduced to 2400 px, plus the recipe they used. Masters: `a`
+(the s650 stack, render `strehl-1796517716087-30520-0`), `b` (s2293, `-41072-0`), `c` (stack `-23913`,
+`-97020-0`). All 21 files equal by SHA-256, base and this branch (`spot-tool/same.json`), the recipe files
+included, so the serializer writes a recipe without spots as before. The export path is the library the
+desktop's export calls.
+
+## Tests that can fail (VERIFIED, `ground-spots-tests.rs`, `develop-station-tests.rs`)
+
+A synthetic frame at a quarter of the A7CR master's long edge (2376 px: blur sigma 0.75, disc 2, limit 12):
+a subject disc, a bristle one pixel wide from its edge, a dust dot 8 px past the bristle's tip, a lone dot,
+squares inside and just over the limit, a detached dim leg segment.
+
+| Acceptance line | Test | Result |
+| --- | --- | --- |
+| A spot clears exactly its island and nothing joined to the subject | noise-free ground: the cleared picture equals the picture made without the dot, every pixel outside `lit`; `lit` is black and is black without the dot too; no bristle or subject pixel in the mask. Control: the dot shows before and the pictures differ | pass |
+| The same on a noisy ground | every pixel the key kept, more than 12 px from the dot (over 10 000, subject and bristle), is unchanged; the lone dot's 42 px square is pure black after and was not before | pass |
+| The size limit | the 6 px square is cleared (its mask within the limit plus the rim); the 16 px square is refused | pass |
+| A click on the subject | the subject, the bristle and the detached leg segment: "part of the subject"; bare ground: "nothing lit here"; key off or absent: refused | pass |
+| Remove one, clear all | removing one restores its pixels and keeps the other cleared; an empty list equals the recipe without spots; a hidden spot or another key does nothing | pass |
+| Undo and redo | the editor: two clears, a restore by clicking again, undo, redo, Restore all and its undo, each one step; refused clicks change nothing | pass |
+| Preview and export agree | the full-resolution display region and the PNG export give the same 8-bit pixels round both dots, black at the dot; a band starting inside the dot equals a larger pass | pass |
+| A reduced export clears the same place | a 4x coarser display region, a 4x smaller preview raster and a 4x reduced export are black where the lone dot was; each control shows it before | pass |
+| Masks on other rasters | half size, double size, far away, disabled | pass |
+| The canvas | in Clear to ground a click raises the intent with its reach (6 points at half size = 12 px); one ruled square per cleared dot | pass |
+| Saved state | round trip through JSON; an empty list is not written; malformed runs and a mask outside its frame are refused | pass |
+
+## On a real photograph (MEASURED)
+
+`islands.py` found the islands that show on an 8-bit display in master `a`'s export without spots: 4025
+besides the subject, almost all a few faint pixels inside the subject's box. The 70 brightest were sent as
+clicks to a headless desktop of this branch (`desk.py`: scratch `LOCALAPPDATA`, catalog, output and a
+dead-end `--capture-settings`; the owner's settings untouched; the instance shut down and its process gone).
+Results (`spot-tool/clicks-a.json`): 19 cleared, 49 refused as part of the subject, 2 restored (a later
+candidate fell within the click's reach of a dot already cleared). 17 spots were kept
+(`spot-tool/ground-spots-a.json`), 1973 lit pixels in all, 13 to 295 px each.
+
+`check-after.py`, base export against the export with the 17 spots (`spot-tool/check-after17.txt`):
+
+- Full TIFF: 4194 pixels changed, none farther than the key's reach (17 px) from a mask; every lit pixel 0.
+- The brightest 8-bit code in each dot's box, before and after: full TIFF 71 to 2 before, 0 after in 16 of
+  17 boxes (1 in one box that holds a pixel of kept ground beside the subject); PNG and JPEG all 0 after;
+  the 2400 px TIFF all 0 but two boxes (2 and 1: neighbours blend at that size); SDR AVIF all 0 but one (1).
+- HDR AVIF: 80 to 18 before, 0 to 11 after: the lossy codec spreads nearby ground light into the box, and
+  the HDR curve lifts small values. The dots are gone; the remaining codes are the codec's (UNVERIFIED that
+  the base export holds the same residue there).
+
+Crops (left before, right after; the default export's 16-bit codes reduced to 8 bits, same transform both
+sides; native pixels, origins in export pixels): `crops/spot-tool-2272-2831-native.png` (origin 2122,
+2681, 300 px: a faint dot between two hairs; the dot goes, the hairs stay) and its `-x4.png` (origin 2235,
+2794, 75 px); `crops/spot-tool-2376-3004-native.png` (origin 2226, 2854) and `-x4.png` (origin 2339,
+2967): a code-34 dot with a faint tail about 10 px long; both went, because the tail is lit and joined to
+the dot within the limit. Whether that tail was dust or a seta is for the owner to judge.
+
+Screenshots, this branch's final build, offscreen through the helper (`--clear-to-ground --photo-scale 3`,
+1440 x 940): `crops/spot-tool-screen-before.png` (the tool out, three faint dots by the bristles) and
+`crops/spot-tool-screen-after.png` (the same view with the 17 spots: three squares ruled where the dots
+were, black inside; strip "ground only, not the subject · up to 48 px · 17 cleared · RESTORE ALL"). The
+first build's longer wording ran under the view controls; it was cut.
+
+## Smoothness (MEASURED, offscreen, `frames.py`)
+
+`check-smoothness.py run` on master `a`, Develop, a zoom phase (24 notches in, 8 out) and a pan phase (240
+moves), offscreen at 1680 x 1050, under the GPU lock. Arms in order then reversed: B0 base build; M0 this
+build, no spots; M0t the tool out; M8t 8 spots, tool out; M50t 50 spots, tool out (the 17 real spots plus
+33 copies placed on bare ground, for timing only). Host CPU load (Win32_Processor average) 0 to 17 % at
+the start and end of each run; the owner was using the PC, so these are not idle-PC timings. Frame time (begin to GPU done), ms, the two runs of each
+arm:
+
+| Arm | zoom p50 | zoom p95 | pan p50 | pan p95 | over 16.7 ms |
+| --- | --- | --- | --- | --- | --- |
+| B0 | 0.87, 0.73 | 1.56, 1.48 | 0.79, 0.68 | 0.98, 0.92 | 0 |
+| M0 | 0.82, 0.75 | 1.17, 1.85 | 0.75, 0.75 | 1.20, 1.02 | 0 |
+| M0t | 0.73, 0.75 | 1.01, 1.02 | 0.85, 0.70 | 1.07, 0.93 | 0 |
+| M8t | 0.78, 0.73 | 0.98, 0.97 | 0.87, 0.71 | 1.14, 0.96 | 0 |
+| M50t | 0.82, 0.95 | 1.04, 1.17 | 0.83, 0.85 | 1.05, 1.08 | 0 |
+
+`check-smoothness.py compare`: B0 against M50t, both pairs, PASS; M0t against M8t PASS; B0 against B0 PASS;
+B0 (run 9) against M0 (run 8) PASS; B0 (run 0) against M0 (run 1) FAIL on the zoom phase's input latency
+p95 alone, 17.49 to 20.60 ms against a limit of 20.24. M0 has no spots and runs the base code path; its
+mirror pair passes, and the gate's tolerance is not calibrated with A/A runs here. I read it as noise in a
+32-event phase. The spots and their squares cost nothing measurable.
+
+## Acceptance
+
+| Line (brief) | Status |
+| --- | --- |
+| Design written before building | done (above) |
+| Click clears a dot to pure black, preview and every export, full and reduced, SDR and HDR | pass (tests; real exports above; HDR AVIF keeps codec residue at 0 to 11) |
+| Kept in the develop state, undone with it, removable one by one and all at once; master untouched | pass |
+| Says it does not repair dust on the subject | pass (strip and hover) |
+| Cannot eat the subject: stated size, stops at the subject, a click on the subject does nothing and says so | pass (tests; 49 of 70 real candidates refused) |
+| Looks like the desktop, no new panel | pass (a mode of Heal, ruled squares, strip words); owner to judge |
+| No spots: byte-identical exports, three masters, each format | pass (21 of 21 files) |
+| Exercised in the real desktop from my own build through the helper, screenshots | pass (headless clicks; offscreen screenshots) |
+| Frame times before and after with 0, 8 and 50 spots | measured; no change beyond noise |
+| Crop pairs of a dot beside a bristle | done (two pairs, native and x4) |
+| GPU fold / CPU fold | not run: nothing here reaches the engine |
+
+## Not done, risks
+
+- A click within the reach (6 screen points) of a cleared dot restores it instead of clearing a dot next
+  to it. On the fitted view that reach is about 50 master pixels; two of 70 scripted clicks hit this.
+  Zoomed in it is a few pixels.
+- The clear takes everything lit and joined to the dot within 48 px: a faint fibre or seta touching a dot
+  goes with it (crop `2376-3004`). Undo or a second click brings it back.
+- An old build reading a photograph with spots refuses its recipe and falls back to the baked recipe, as it
+  does for every newer finishing field. Not exercised with an old build.
+- The engine's `result.tiff` is not changed by spots (it has its own key); only Develop's exports are.
+- The click's cost on the UI thread is argued, not timed.
+- Not exercised in a native window with a real pointer (offscreen and headless only, by the contract).
+
+## For the owner to decide
+
+- Where it sits: a mode of the Heal tool (my choice), or its own tool on the strip.
+- The size limit: 48 px on a 9504 px master. Larger would reach detached scale clusters; smaller would
+  refuse the bigger dots (the largest real one cleared here was 26 px tall).
+- The wording: "ground only, not the subject · up to 48 px".
+- A click near a cleared dot: restore it (now), or only an exact hit restores and near clicks clear.
+
+## Round 2, 2026-12-13 evening: the review's two changes
+
+The review (`impl/review-spot` 26ac15e9c, `reviews/spot-tool.md`) accepted the lane and asked for two changes.
+
+**1. Rollback safety.** Mechanism of the failure (VERIFIED in code, `edit-workspace.rs` loader):
+`DevelopmentRecipe` is `#[serde(deny_unknown_fields)]`, so an older build's `serde_json::from_slice` refuses
+a recipe file that holds `ground_spots`; the loader then says "The saved edit recipe could not be read" and
+opens the master's baked recipe instead, and its next save writes that over the file. The same trap waits
+for any later field added to a photograph's edits: `DevelopmentRecipe` and every struct inside it (`Adjustments`,
+`Crop`, `Heal`, `Backdrop`, `ScaleBar`, `RegionAdjustment`, `HdrSettings`, ...) deny unknown fields, and so do
+a saved version's payload (`SavedVersion`) and a recovery record (`Record`). The loader's strictness is not
+changed here.
+
+What changed (commit `ed7d4f96f`):
+
+- `ground_spots` stays in the recipe in memory but is `skip_serializing`: no recipe file, version, recovery
+  record, queued stack, agent snapshot or engine recipe ever holds it. It is still read, so a recipe saved by
+  this lane's first head (`9958fb582`, dots inline) opens with its dots and moves them on the next save.
+- The dots live in their own file, `<name>.strehl-ground-spots.json` beside `<name>.strehl-edits.json`
+  (`GroundSpotsFile {format: 1, ground_spots}`, `ground_spots_path`). It ignores unknown fields, so a later
+  field cannot make an older build refuse it. Beside a version payload or a recovery record the file is
+  `<id>.ground-spots` (no `.json`, so a folder scanned for `*.json` records never meets it).
+- Same life as the edits: written with every save (dots first, then the edits), removed when there are no
+  dots, read when the photograph opens (a damaged file is a warning, the edits still open); written beside a
+  saved version and read when it is restored; beside a recovery record and removed with it; copied with the
+  edits into a re-stacked run and a repair carry; written beside an Archive export's recipe. Run folders are
+  deleted whole, so the file goes with them. Not carried: a queued re-stack that survives a restart (the
+  activity file stores the recipe without the dots).
+- `SetDevelop` keeps the current dots (the wire recipe never carries them); snapshots count them
+  (`ground_spots`).
+
+Shown with the packaged candidate 7 (`C:\strehl-scratch\impl\integration\c7\package\Strehl.exe`, sha256
+`0ca9c8cfa6ce96c4`, copied to scratch; scratch `LOCALAPPDATA`, catalog, output and capture settings; master
+`a` copied), `spot-tool/oldbuild.py`, `rollback-report.json`, `rollback-check.txt` (MEASURED):
+
+| Step | Result |
+| --- | --- |
+| This branch (`2408380ccdf4674c`): a crop, then the 17 dots | 17 cleared; edits `d10527c5bff24ca9`, dots file `89a4ac847bfd0f4f` |
+| The edits file against candidate 7's writer | the base `spot-export` reads it and writes it back byte-identical |
+| Candidate 7 opens it | its snapshot holds the crop and the ground key (the edits loaded); its export (TIFF, cropped 8554 x 5702) equals, pixel for pixel, the base library's export of the same edits without dots; all 14 dots inside the crop visible (codes 2 to 34) |
+| Candidate 7 edits (exposure +0.25) and saves | the edits file differs from before only in `global.exposure` (0.0 to 0.25); the dots file unchanged (`89a4ac847bfd0f4f`) |
+| This branch opens it again | 17 dots; exposure 0.25 and the crop kept; its export has all 14 dots at code 0, on the same master pixels |
+
+Photographs saved with dots by `9958fb582`: only this lane's scratch libraries held any, and they were
+deleted after round 1; the owner's library was never written. No migration is needed; the new build would
+read such a file and move the dots to their own file on its next save.
+
+**2. The test gap.** `a_dot_the_key_still_keeps_is_written_black`: a spot over pixels the key keeps whatever
+their own light (inside the subject's disc). Control (VERIFIED): with the write of 0 over `lit` removed, this
+test fails and the other six pass; restored, all seven pass.
+
+Checks at `ed7d4f96f`: `cargo test --locked -p strehl-edit` exit 0 (lib 116 passed, every target passed;
+"Compiling strehl-edit"); `cargo test --locked -p strehl-ui` exit 0 (1832 passed, 58 ignored; one new test of
+the dots' file: written beside, the edits file byte-equal to one without dots, an older build's rewrite of
+the edits keeps them, removed when empty, a copy never replaces, a damaged file is an error); clippy with
+`-D warnings` on both crates exit 0; `cargo fmt --check` exit 0. Release builds: desktop `2408380ccdf4674c`,
+`spot-export` `b2d96c14553ebdb6`, base `spot-export` `dc674ca6ba5cac54` (from `git archive ebebedd52`).
+
+No-dot byte identity again (`same-r2.json`): masters `a`, `b`, `c`, base against this head, JPEG, PNG,
+TIFF, SDR AVIF, HDR AVIF, reduced TIFF and the recipe written back: 21 of 21 files identical.
+
+## Round 3, 2026-12-13 night: an unread dots file is kept
+
+The re-read (`impl/review-spot` 097794a85) found the same trap one step along: a dots file this build cannot
+read (damaged, or a later build's format) gave a warning, and the next edit deleted it.
+
+- Failing tests first (VERIFIED, both failed before the change and pass after):
+  `an_unread_ground_spots_file_is_never_deleted_or_replaced` (a damaged file and a format-2 file: an edit
+  without dots saves the edits and leaves the file byte for byte; dots are never written over it, the save is
+  refused) and `with_an_unread_dots_file_a_click_clears_nothing_and_says_why`.
+- Now: `save_ground_spots` checks an existing file first; if it cannot be read it is never removed or
+  replaced. The photograph opens with its other edits and no dots, with the warning "The cleared dust dots
+  could not be read (a damaged file, or one from a newer build). The photograph opens with its other edits
+  and without the dots; their file is kept as it was, and no dot can be cleared here until a build that
+  reads it opens it." In that state a click with Clear to ground, or Restore all, changes nothing and the
+  strip says "this photograph's dots file could not be read and is kept as it was: clearing is off".
+- Checks: `cargo test --locked -p strehl-ui` exit 0 (1834 passed, 58 ignored); clippy `-D warnings` exit 0;
+  `cargo fmt --check` exit 0 (strehl-edit untouched this round). No-dot byte identity on master `a`, base
+  against this head: JPEG, PNG, TIFF, SDR AVIF, HDR AVIF, reduced TIFF and the recipe, 7 of 7 identical.
+
+Open (not small, so left): a queued re-stack that survives a restart does not carry the dots. The activity
+file's queued request is `deny_unknown_fields`, so the dots cannot go into it without the same trap for
+older builds; a file of their own keyed by queue item would need care because an older build can reuse
+queue ids. About 40 to 60 lines with the id question settled.

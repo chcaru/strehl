@@ -1,0 +1,3 @@
+old export (5702, 8554, 3) new export (5702, 8554, 3)
+brightest code over each dot's lit pixels, old build -> this branch: 34->0 29->0 27->0 22->0 13->0 13->0 11->0 10->0 10->0 6->0 6->0 5->0 5->0 2->0
+dots visible in the old build's export: 14 of 14 ; black in this branch's: 14
