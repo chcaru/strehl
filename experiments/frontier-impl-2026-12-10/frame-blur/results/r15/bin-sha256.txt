@@ -1,0 +1,3 @@
+d190eeedd11019ae86ae205acabcfa4a85c4b646ec33e5ee83c733e0ed714b05 *strehl-cli-r15.exe
+85837925c9b5e1af239ecef406fbbeeed49ca3e4645f63f57be4f735a7bdf64c *strehl-desktop-r15.exe
+8f7702d83f3b0a172e2d4efa4e5af30c78552ad7d8aa6e1ef0099268136fb4a1 *strehl-ui-tests-r15.exe

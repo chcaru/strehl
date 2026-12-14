@@ -2155,3 +2155,134 @@ A proposal, not built: add what to do.
 | The furnace's smear ends between about 9 and 11 min after a stop | MEASURED (two nights) / DERIVED |
 | The render's added reads are small | DERIVED (not timed) |
 | Default on for the long band | ARGUED, pending the owed rule 51 cells |
+
+## Round 15: the report on by default from 16 planes, prepared for install
+
+The review of round 14 (`impl/review-blur` at 957331027, merged): the default-on case for 16 planes or more stands,
+and no failing case was found. The settle stays at 15 minutes until the probe runs. The owner's 2026-11-29 stretch
+did move. Main 28e5c599d (candidate 10's code) merged first. Code `b4bf4cd92`.
+
+### 1. The switch
+
+`STREHL_FOLLOW_SMEAR` now accepts:
+
+| Value | What happens |
+| --- | --- |
+| unset, empty or `auto` (**the default**) | `strehl follow` measures every four-shot group; the line is given from 16 judged planes (half with a smeared frame) |
+| `on` | the same, and from 8 to 15 planes (one smeared frame in four), as the switch's `on` did before |
+| `off` | nothing measured, recorded, read or said: the behaviour before this change |
+| anything else | said once ("... is not auto, on or off: the smear check is off for this capture; every other check runs as usual"), then as `off` |
+
+- The desktop strips every inherited `STREHL_*` from a render. Unset would then read as the default, so the
+  desktop now tells each render its own mode, `off` included (`capture_checks::render_env`). The checker still
+  gets the desktop's value as it was set.
+- Declared in `scripts/check-defaults.py` with `STREHL_CAPTURE_CHECKS` (kind `control`, `verified="code"`). The
+  script's undeclared count goes from 31 to 29. It still fails on the base's other 29 and on its own partition sum,
+  as it did before this change.
+- **No pixel changes.** The report only reads and prints. Smoke masters from this build with the switch unset are
+  in section 5.
+
+### 2. The second sentence, only where it is true
+
+From the capture's own record of its holds (`events.jsonl`: `hold_applied`, `holds_settled`, and the end's `holds`
+summary with the host's `held` verdict):
+
+| What the record shows | The line |
+| --- | --- |
+| Every hold applied was held and settled for every shot | the line as today, nothing added |
+| A hold was applied and failed, was never settled, or was released or marked before the last shot (the host's `held: false`), or the capture stopped before its summary with a hold failed | the line, then "Heating was not held and settled for this capture and is the likely cause: re-shoot with it held and settled." (the hold's own name; several are listed with "were ... are") |
+| No hold event at all | the line as today, nothing added |
+
+- **What the record cannot tell apart.** A capture with no hold event may come from a rig that defines no hold,
+  from a defined hold that was switched off or does not apply at that exposure (the host journals only the holds
+  it applies), or from a survey-kind run (which takes no holds). So the second sentence is left out in all three.
+  Night 5's furnace blocks were survey runs: they would read the line alone.
+- Tests: `the_hold_sentence_names_a_hold_that_was_not_held_and_settled` covers held and settled, no hold, failed,
+  not settled, marked, a stopped capture, and the owner's whole line.
+- The sentence is added wherever the line is read: the render (`recorded_words`), the checker's own output, and the
+  desktop's end of checking (`settle_in`).
+
+### 3. Where the owner sees it
+
+- **Capture, the checker's activity.** When the capture's checking finishes, its summary in the Checks activity
+  ends "... · Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely
+  reduced." (`activity.rs`, from `Progress::smear_words`, set once at the checker's end).
+- **Stack, Checks.** A row "Moved while shooting" with the fact after it, marked Look (`run_record::checks_of`,
+  from the render's `moved` line).
+- **Library.** The same row in each render's stored record: the subject page's render rows, the Library's cards,
+  Export's checks.
+- **Below 16 judged planes, without `on`:** none of these. The checker's end reads the record under the default and
+  gets nothing. The render prints no line, so there is no row. Tests:
+  `by_default_only_a_stack_of_sixteen_planes_or_more_speaks` (engine and desktop).
+
+### 4. Tests and checks (MEASURED)
+
+- strehl-cli lane tests 26 passed, 1 ignored. strehl-ui 1 841 passed, 58 ignored.
+- New tests:
+  - the default from 16 planes, and the short band only with `on` (engine and desktop);
+  - off reads nothing, and the render is told `off`;
+  - the switch's values;
+  - the three hold cases and their variants.
+- Clippy: strehl-ui exit 0; strehl-cli the base's 37 error lines only, none in the lane's files.
+- rustfmt clean on the touched files.
+
+### 5. No pixel changed; the default end to end (MEASURED)
+
+**Build.** `strehl 0.1.0-alpha.6 (b4bf4cd92…)`, release, with "Compiling strehl-cli" in its log. A copy is kept at
+`C:\strehl-scratch\impl\frame-blur\bin\strehl-cli-r15.exe` (the desktop beside it, `strehl-desktop-r15.exe`) for the timing script.
+
+**Smoke masters.** The product stack under the desktop's default four-shot settings, GPU fold, GPU lock, a fresh
+private cache, `STREHL_FOLLOW_SMEAR` unset (the new default), 36.8 GB free before:
+
+| Arm | Master | `moved` lines |
+| --- | --- | --- |
+| default | `dbbd6f27…` | 0 |
+| `STREHL_PIXEL_SHIFT_OFFSETS=witness` | `8a3fde3a…` | 0 |
+
+Both equal candidate 10's. The capture was unchanged.
+
+**The default, by `strehl follow` with the switch unset** (fresh private caches; captures unchanged):
+- S-on: "Moved while shooting: 14 of 16 planes ...".
+- F-on 2: "20 of 24 planes ...".
+- C7 (8 still planes): "nothing to report (fewer than 16 judged four-shot planes, or under half of them with a
+  smeared frame; ...; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)".
+
+**Off.** F-on 2 with `off`: no `moved` line, and no `smear` field in the journal.
+
+### 6. The timing script (written, not run)
+
+[r15_timing.py](frame-blur/scripts/r15_timing.py), one command:
+`python -I r15_timing.py` (`--reps 3` by default; `--only A,B,C,D`). It reports cell by cell in `report.md`, with
+every run in `results.jsonl`.
+
+- **Executables.** The copies in `C:\strehl-scratch\impl\frame-blur\bin\` from this build: the engine
+  `strehl-cli-r15.exe`, the desktop `strehl-desktop-r15.exe` and its release test binary
+  `strehl-ui-tests-r15.exe`. The script builds nothing.
+- **Stacks.**
+  - Typical: night 5's A1, 32 planes, silent.
+  - Trigger: S-on, 16 planes, the furnace running; the report speaks.
+  - These are also the CPU fold's stacks. The product stack peaks near 42 GB private on the GPU fold (rule 53's
+    record), against this PC's 62 GB and the 35 GB free floor, so it is not rendered on the CPU fold.
+- **Arms.** `off` against the default (`auto`, unset), alternated off, auto, auto, off, off, auto. Host load, free
+  memory, Wow.exe and the quiet flag are recorded before every run.
+- **Cells:**
+  - A: the checker, wall time, per-plane check and measure, peak private bytes and working set;
+  - B: both render passes, GPU fold (GPU lock) and CPU fold, `STREHL_FOLD_TRACE=1`, peaks, masters compared;
+  - C: one render with a stored verdict (the checker's cache, GPU fold): the line under `auto`, none under `off`,
+    masters equal;
+  - D: the desktop, (1) its added work at a checker's end, timed by the ignored release test
+    `the_checkers_end_timed`, and (2) the Stack station's smoothness on cell C's two saved renders (with and without
+    the row) through `scripts/check-smoothness.py`.
+- **Rule 54.** A cell with fewer repeats than planned is marked INCOMPLETE and never filled from another run.
+- **Not yet shown:** that the desktop opens D(2)'s synthesized one-run catalog. If it does not, the cell reports
+  "not run" with the error.
+
+### Labels (round 15)
+
+| Claim | Label |
+| --- | --- |
+| Default from 16 planes; `on` adds 8 to 15; `off` is the old behaviour | VERIFIED (tests) |
+| The hold sentence only where the capture's record shows a hold not held and settled | VERIFIED (tests) |
+| The record cannot tell "no hold defined" from "a hold switched off" or a survey run | VERIFIED (code: the host journals only holds it applies) |
+| No pixel changes | MEASURED (smoke masters, section 5) |
+| Timing cells | not run (owed, script ready) |
