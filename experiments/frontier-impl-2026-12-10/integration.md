@@ -1478,3 +1478,46 @@ GPU lock, 40 GB of free memory at the start): default `dbbd6f27`, `STREHL_PIXEL_
   - `strehl-cli.exe` `c1289bd1d017cfa539e8b3502ce682f616fc7d39103080da9fbe36c13b53897c`.
   - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c8\strehl-raw-archive.exe` `aab57bf8...`,
     unchanged.
+
+## Candidate 9 (2026-12-13, evening): candidate 8 and the restoration's member-1 fallback
+
+On bacaf2e9c (candidate 8): `impl/restore-plan` d3fc5c885 (edbbf5f41; code 741fca247) and its review
+`impl/review-plan` 2cf52b74d (0c7610aa3: fit to install as part of candidate 9). `impl/review-day2` 77c3147b0 was
+already in. Neither merge conflicted. `git diff --stat bacaf2e9c..HEAD` outside `experiments/`:
+- `crates/strehl-cli/src/merge_cmd/optical-restore.rs` (+203/-6): `STREHL_RESTORE_MEMBER_FALLBACK`, on by
+  default, where `off` is candidate 8.
+- `scripts/check-defaults.py` (+14): its declaration.
+- `docs/agents/milestone-ledger.md` (+5).
+
+`strehl-capture`, `strehl-ui` and `tools/` are untouched, so their suites were not rerun.
+
+**Checks** (MEASURED at 0c7610aa3, after the quiet window):
+- **strehl-cli `--lib --bins --tests`** (GPU lock): lib **659** passed, 13 failed (the base line's set
+  exactly), 31 ignored. That is candidate 8's 657 plus the lane's 2. The lane's 650 is on its own base, without
+  frame-blur's rounds 9 to 13. The test targets passed 7, and doc failed 1 as in the base line.
+- **clippy and fmt** on strehl-cli: 32 findings, the base line's list exactly; fmt shows the base line's files.
+- **`scripts/check-defaults.py`**: exit 1 as on main. 31 undeclared, the same as candidate 8, because
+  `STREHL_RESTORE_MEMBER_FALLBACK` is declared.
+- **Pi:** the Linux cross-build had nothing to compile and no warning. `strehl-capture-headless` is still
+  `bc2bffff56ac...` and the bridge `fa00af42953c...`, so **candidate 8's Pi payload (`c8\pi\`) serves for both**.
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one render at a time, a fresh private cache each,
+39 to 41 GB of free memory before each, `STREHL_FOLLOW_SMEAR` unset; no log has a "moved" line):
+- product, default: `dbbd6f27`;
+- product, `STREHL_PIXEL_SHIFT_OFFSETS=witness`: `8a3fde3a`;
+- E1 (`D:\StrehlCaptures\stack-1796817766087-6379`), default: **`dcc1f031`**. The log reads "only 0 cool in
+  member 1, fewer than the 8 the cutoff fit needs, and 83 in the merged planes: judged on the merged planes
+  instead";
+- E1 with `STREHL_RESTORE_MEMBER_FALLBACK=off`: **`8cb6bcf1`**.
+
+All four are as expected.
+
+**The desktop payload**, kept for the rig lane: `C:\strehl-scratch\impl\integration\c9\package\`, from
+`scripts/package-desktop.ps1` at 0c7610aa3. The source snapshot equals the head's `crates`. The receipt is
+`desktop-package.json`.
+- Build **`desktop-95725114ca9a2236`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-95725114ca9a2236)`.
+- `Strehl.exe` `d0be5797989c112f56e9978968f4177f9d51202ce3dda077ebeb8cc2eff46d9e`.
+- `strehl-cli.exe` `a8df4c2876281c5066ca4c44d8a8bd4b5ab876a31179456f18f3ee62fd86be43`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c9\strehl-raw-archive.exe` `aab57bf8...`, unchanged.
+- The Pi payload is `C:\strehl-scratch\impl\integration\c8\pi\`, with the same install step as candidate 8.
