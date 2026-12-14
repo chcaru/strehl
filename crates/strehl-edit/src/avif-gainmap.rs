@@ -14,25 +14,19 @@
 //! - item 4 `Exif`: the Strehl stamp, as in every AVIF export.
 //! - `dimg` 2 -> [1, 3], `cdsc` 4 -> [1], `altr` group [2, 1], brand `tmap`.
 //!
-//! The map. Per pixel and channel, in the HDR export's primaries and linear
-//! light, `g = log2((hdr / 203 + d) / (sdr + d))`, with `sdr` the base's
-//! value converted to those primaries and `d` a small regulariser used only
-//! to compute `g`. (Computing it against the base as a decoder rebuilds it
-//! from its 10-bit codes corrects the base's quantisation below 1 nit before
-//! coding, but the coder loses most of that and the map grows up to 2.2
-//! times: lane d6-gainmap, 2026-12-14, not done.)
-//! The metadata's offsets are zero, so a viewer computes `sdr * 2^g`. Where a
-//! channel of the HDR rendition is 0 (the owner's keyed ground), its gain is
-//! the channel's lowest code, 24 stops down: whatever the base holds there
-//! (a code or two of the coder's ringing beside the subject, or a sharpening
-//! halo the HDR rendition does not have) decodes to black (the review of
-//! 2026-12-14 measured a lift with libavif's 1/64 offsets; 8 stops left five
-//! of the scarab's ground pixels near 0.02 nits). A channel with ground has
-//! the map gamma 4 (ISO 21496-1 `gamma`): codes crowd towards "no change"
-//! and the long way down to the ground costs few of them, so the step near
-//! zero stays near 0.01 stop. Other channels have gamma 1. "No change" is an
-//! exact code. 203 nits is the reference white a viewer gives the base's
-//! white on a PQ display (BT.2408). The map is 10-bit.
+//! The map ([`GainMapDesign::default`]). Per pixel and channel, in the HDR
+//! export's primaries and linear light, `g = log2((hdr / 203 + k) / (sdr +
+//! k))`, with `sdr` the base's value converted to those primaries and `k`
+//! the metadata's base and alternate offset, 1/64; a viewer computes
+//! `(sdr + k) 2^g - k`. Where a channel of the HDR rendition is 0 (the
+//! owner's keyed ground), its gain is the channel's lowest code, 6 stops
+//! down, and `(sdr + k) 2^-6 - k` is 0 or below for any base value up to
+//! 63 k, so the coder's ringing and a sharpening halo on the ground decode to
+//! black. Every channel has gamma 1, so a reader that ignores the gamma field
+//! still reads the map right. "No change" is an exact code. 203 nits is the
+//! reference white a viewer gives the base's white on a PQ display (BT.2408).
+//! The map is 10-bit. Below 1 nit the HDR side keeps the base's own coding
+//! error (the SDR export's); lane d6-gainmap, round 3, measured the designs.
 use crate::{
     ExportSettings, OutputColorSpace,
     avif::{ColorPass, HdrExportReport, color_pass, encoder_config, light_levels},
