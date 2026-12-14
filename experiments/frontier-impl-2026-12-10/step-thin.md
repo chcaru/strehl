@@ -534,6 +534,44 @@ Now, at the new step (`capture-step-plan.rs`):
 - Checks: `cargo test --locked -p strehl-ui --bin strehl-ui` exit 0, 1858 passed, 0 failed, 58 ignored ("Compiling
   strehl-ui"); clippy `-D warnings` exit 0; fmt exit 0. Switch-off tests unchanged and passing.
 
+**Seventh round: the five-frame rule on the measured focus curves.** The review checked the sixth round's arithmetic
+and found its premise wrong: it took the engine's curve to be as narrow as the finest band's narrowest ring, while
+the stacks' own fitted curves are about twice as wide at the narrowest tile, and the scarab's plan flipped on one
+ring near its signal floor. ~~The narrowest ring of the band used (else 0.85 of the width).~~ Now:
+- **The curve widths:** `step.coherent.tile_fits[].energy_sigma`, the sigma of each fitted tile's through-focus
+  energy in 0.06 to 0.30 cycles/px (lens units), which the estimator already records. The model: the engine's two
+  1-2-1 passes add 1 frame squared; above 30 % of the peak lies 3.10 smoothed sigmas; the worst phase holds floor(L)
+  frames; so 5 frames need `step <= 0.792 x` the energy sigma (`run_step`). DERIVED.
+- **Robust narrow end:** the 10th percentile of the fitted tiles (`FIT_PERCENTILE`), only with at least 10 fitted
+  tiles (`MIN_FITS`, the estimator's own floor for offering a step). With 10 to 24 tiles that is the 2nd or 3rd
+  narrowest, never the single narrowest, so one noisy tile cannot decide a plan; no ring is used at all. On the
+  owner's stacks it reads 28.6 (butterfly), 23.7 (scarab), 23.5 (golden beetle), 25.8 (weevil) units, allowing steps
+  22, 18, 18, 20: 0.6 of the width (12, 10, 12, 12) passes on all four. MEASURED (widths, `results/logs/*.json`);
+  DERIVED (steps).
+- **Fallback** with fewer than 10 fitted tiles or none: the band's own energy width, `W / sqrt 2`, narrower than any
+  measured tile curve on the owner's stacks (1.0 to 1.3 W3 at the narrowest); it holds the step to about 0.56 W.
+- **ARGUED, not measured:** that the engine's own peak curve (its depth guide's finest band) is at least as wide as the
+  estimator's fitted tile curve. Lane restore-short is measuring the engine's real curve widths; the coordinator
+  will send the figure if it contradicts the rule.
+- **Kept as built:** travel of the larger of 3 steps and 1.5 widths past each end; per-side ownership; a missing
+  suggested end read as reaching past the sweep.
+- **Wording:** no rings and no percentages of a peak in the owner's line. Held branch: ", held to 9 so the
+  restoration can still find where each surface is sharpest" (the review's words). Kept with the owner's marks,
+  shortened: "Step 9 kept: step 25 needs Start at 62425 or lower and End at 62975 or higher".
+- **The night 5 beetle** (curves 43 to 73 units) now passes the five frames at 0.6 of its width, step 25; with marks 75
+  units past each end it is planned at 25, and one unit less is refused. UNVERIFIED whether 25 keeps 8 tiles with full
+  travel (the review expects it to; not rendered).
+- **The owner's four stacks** (DERIVED; step and groups only, any widening of the calibration's bounds unknown):
+  butterfly step 12, groups on every plane, 6 % by the model and 8 % by the journal: under 10 %, **today's plan
+  stands**; scarab **step 10**, groups on every plane, **18 %**; golden beetle **step 12**, **31 %** (journal; 32 %
+  model); weevil **step 12**, no groups, **41 %**. These match the review's figures; my sixth round's 9, 10, 10 (and
+  10.5, 17, 30 %) differed only because of the ring premise.
+- Tests: `five_frames_above_thirty_percent_bound_the_step` (the four owner stacks with their real tile widths plan 0.6
+  of the width; one noisy tile cannot decide; narrow curves do and the line says so in plain words; the fallback with
+  9 tiles and with none; the beetle), the beetle and failing-input tests at step 25. `cargo test --locked -p
+  strehl-ui --bin strehl-ui` exit 0, 1858 passed, 58 ignored ("Compiling strehl-ui"); clippy ("Checking strehl-ui")
+  and fmt exit 0; switch-off tests unchanged.
+
 ## Labels
 
 | Claim | Label |
