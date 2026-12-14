@@ -571,3 +571,80 @@ beetle at 0.6 of its width.
 - **What would make it a guard:** travel past each end of at least 3 steps and at least about 1.5 widths (so the
   curve falls below half), and a step that leaves at least 5 frames above 30 % of the peak (the restore-short
   review's figure). Or the engine fix that review names: count the peak rule in widths, not frames.
+
+## Delta read: the engine's whole focus test at the new step (fbcb860a6..aa0a35172)
+
+Merged (7f57d79e5). `cargo test --locked -p strehl-ui --bin strehl-ui` 1858 passed, 0 failed ("Compiling
+strehl-ui"); clippy `-D warnings` and fmt exit 0. VERIFIED.
+
+**Fit to merge behind `plan.step`, off: yes.** **Does it protect the restoration: yes, against what the step itself
+does, but by a model of the focus curve about twice too narrow, so the protection costs most of the saving.** The one
+residual case is contrast on a thin subject, which today's plans share.
+
+### The 5-frame rule
+
+- **Derivation (checked):** the amplitude sigma `s` gives an energy sigma `s / sqrt 2`; two 1-2-1 passes add 1
+  frame squared; above 30 % lies 3.10 smoothed sigmas; the worst phase holds floor(L) frames. 5 frames need a smoothed
+  sigma of 1.61 frames, an energy sigma of 1.26 frames, so `step <= s / 1.787 = 0.559 s`. The arithmetic is right.
+  DERIVED.
+- **Against real curves it is too narrow.** The model takes the engine's curve to be as narrow as the finest ring
+  (energy sigma 11.5 to 13.5 units on the owner's stacks). The stacks' own through-focus energy curves, fitted per
+  tile by the estimator in 0.06 to 0.30 cycles/px (`tile_fits.energy_sigma`, lane logs), are 21.6 to 26.1 units at
+  the narrowest tile and 26 to 32 at the median: 1.0 to 1.3 times W3 at the narrowest, about twice the model. The
+  engine's own curve (band 0 of the depth guide, differences of Gaussians of sigma 0 to 1 plane pixel) covers about
+  the same frequencies and is dominated by the lower ones, so it is wider than the finest ring too. ARGUED (band);
+  MEASURED (widths, `runs.py`).
+- **Frames above 30 % on those real curves, at the worst tile:**
+
+  | Stack | Lane's step (0.559 of narrowest ring) | 0.6 of W3 | 0.7 of W3 |
+  | --- | --- | --- | --- |
+  | Butterfly | 10: 8 frames | 12: 7 | 14: 6 |
+  | Scarab | 9: 8 | 10: 7 | 12: 6 |
+  | Golden beetle | 10: 7 | 12: 6 | 14: 5 |
+  | Weevil | 10: 8 | 12: 6 | 14: 6 |
+
+  So 0.6 of the width already leaves 6 or 7 frames on every stack's narrowest real curve; the rule that holds the step
+  to about 0.5 is buying margin nothing measured asks for. DERIVED from MEASURED widths (the tiles are 256 px with some
+  relief; the narrowest is close to flat, kappa 1.0 to 1.3).
+- **The fix needs no engine change:** the survey's coherent record already carries the tiles' energy widths
+  (`tile_fits`). Basing the 5-frame rule on the narrowest measured energy width (or its low percentile) instead of
+  the narrowest ring would plan 0.6 of W3 on all four stacks and give back 8, 18, 31 and 41 % (the butterfly then
+  kept by the 10 % rule).
+
+### The other conditions
+
+- **Travel** of the larger of 3 steps and 1.5 widths covers the frame index test with a step to spare. The
+  contrast test (peak at least twice the curve's lowest value) is set by the real curve's width: it halves 1.18 of
+  its sigma from the peak, which is 1.2 to 2.0 W3 on the measured curves. A subject deep enough (about a width or
+  more) passes on its far side; a thin one, within a width, could leave cells in the middle short of half on both
+  sides. Today's plans have no more travel, so this is not the coarser step's doing. ARGUED.
+- **Ownership** per side, and a missing suggested end treated as reaching past the sweep: read, tested. VERIFIED.
+
+### The night 5 beetle at step 23 with full travel
+
+On real curves the beetle's energy sigma is about 43 to 73 units (1.0 to 1.7 of its W3 of 43); at step 27 that is 5
+frames or more above 30 % at the worst, at step 23 6 or more. So the drop from 19 tiles at step 18 to 4 at 27 on arms
+without travel was not the 5-frame condition: on a 270-unit part with no travel, the frame index test (2 frames each
+side) and the contrast test (a curve 45 to 75 units wide does not halve inside the part) remove most cells. With
+full travel I expect step 23 to keep at least the 19 that step 18 kept without it. ARGUED; not rendered.
+
+### The scarab on the line
+
+10.5 % against a 10 % line rests on the run rule taking step 9 from a narrowest ring of 16.3 units, whose band
+carries signal over noise 1.3. A ring 2 % narrower gives step 8 and today's plan. The model itself fits the scarab's
+journal within 0.1 %, so the time is not the fragile part; the step is. With the run rule on measured energy widths
+the scarab plans step 10 and saves 18 %, clear of the line. Fix the rule, not the line.
+
+### Wording
+
+The new branch: ", held to 9 so a sharp surface stays above 30 % of its peak over 5 frames (finest detail sharp over
+16 units)". True but not plain. Suggest: ", held to 9 so the restoration can still find where each surface is
+sharpest". The other branches as before.
+
+### What remains for the owner
+
+As built: butterfly nothing, scarab 10.5 % (fragile), golden beetle 17 %, weevil 30 %. That is worth offering only on
+the golden beetle and weevil kind of stack. With the 5-frame rule read from the measured energy widths, `plan.step` is
+worth offering on its own (18 to 41 % where it changes anything), with no engine change. The engine change (the
+peak test in focus distance, not frames) would let the planner drop the 5-frame rule and the step-counted travel
+altogether; it is the cleaner end state, not a precondition.
