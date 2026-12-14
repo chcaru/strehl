@@ -11137,7 +11137,7 @@ fn run_pyramid_prepared_with_sensor(
         && optical_restore::defaulted()
         && optical_restore::active()
     {
-        optical_restore::abandon(&format!("its depth measurement failed: {why}"));
+        optical_restore::abandon_depth(&format!("its depth measurement failed: {why}"));
     }
     // Lane gate-windows: the member-1 plan kept from an earlier render of
     // this capture, if any (rule 51).
@@ -11153,7 +11153,7 @@ fn run_pyramid_prepared_with_sensor(
     ) {
         Ok(t) => t,
         Err(e) if optical_restore::defaulted() && !depth_guide::requested()? => {
-            optical_restore::abandon(&format!("its depth measurement failed: {e:#}"));
+            optical_restore::abandon_depth(&format!("its depth measurement failed: {e:#}"));
             None
         }
         Err(e) => return Err(e),
@@ -11179,7 +11179,7 @@ fn run_pyramid_prepared_with_sensor(
         // A defaulted restoration whose depth measurement cannot run (no
         // focus peaks, too few placed frames) leaves the render unrestored.
         Err(e) if optical_restore::defaulted() && !depth_guide::requested()? => {
-            optical_restore::abandon(&format!("its depth measurement failed: {e:#}"));
+            optical_restore::abandon_depth(&format!("its depth measurement failed: {e:#}"));
             None
         }
         Err(e) => return Err(e),
@@ -11822,7 +11822,7 @@ fn run_pyramid_prepared_with_sensor(
         }
         let why = "a half-stack folded no frames (the restoration needs at least two)";
         if optical_restore::defaulted() {
-            optical_restore::abandon(why);
+            optical_restore::abandon_half(why);
         } else {
             anyhow::bail!("{}=on: {why}", optical_restore::ENV);
         }
@@ -14064,13 +14064,7 @@ fn write_merged_observed_with_reconstruction(
                         restored_ok = true;
                         chroma_filtered = chroma;
                     }
-                    Err(e) if optical_restore::defaulted() => {
-                        eprintln!(
-                            "optical restore : NOT APPLIED -- on by default, but {e:#}; writing the \
-                             unrestored image"
-                        );
-                        crate::ui_progress::optical_restore("state=off", Some(&format!("{e:#}")));
-                    }
+                    Err(e) if optical_restore::defaulted() => optical_restore::not_applied(&e),
                     Err(e) => return Err(e),
                 }
             }

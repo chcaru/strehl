@@ -4106,6 +4106,32 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
     ),
+    "STREHL_RESTORE_SAY_WHY": Declared(
+        kind="diagnostic",
+        default="off (a skipped restoration is reported in the engine's words only, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs say() and optical-restore.rs not_applied()/abandon(): `on` adds one log "
+            "line 'optical restore : NOT RESTORED -- <plain words>' and a plain= token on the desktop's "
+            "event=optical-restore state=off line, which the Stack station's checks show in place of the reason; "
+            "changes no pixel. Off: the log and the event are those of before (lane restore-short)."
+        ),
+        note="Lane restore-short: the plain line for a picture written without its restoration.",
+    ),
+    "STREHL_RESTORE_SHORT_STAND_IN": Declared(
+        kind="quality",
+        default="off (a short stack with no screened stored fit within 1 000 units is not restored)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs own_fit_cannot_measure() and optical-restore.rs choose_cutoffs_short(): "
+            "`on`: a stack with 1 to 7 usable tiles, no screened stored fit, and an own fit that cannot measure "
+            "the cutoff either (the long path's stand-in condition) takes stand_in()'s fit, the one a long stack "
+            "of the gear takes then; blend transfer 1. Off byte-identical (lane restore-short)."
+        ),
+        note="Lane restore-short: the owner's f/5.6 weevil restored when short as its whole stack is.",
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",

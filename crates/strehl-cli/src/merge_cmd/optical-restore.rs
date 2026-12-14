@@ -60,6 +60,9 @@ mod gear_probe;
 #[path = "restore-gear.rs"]
 mod gear_rules;
 
+#[path = "restore-short.rs"]
+mod short_rules;
+
 pub(super) const ENV: &str = "STREHL_OPTICAL_RESTORE";
 /// Target Gaussian sigma, output px (experiment control): when set, this
 /// target is used as given and the Detail budget ([`DETAIL_ENV`]) is not
@@ -949,14 +952,38 @@ pub(super) fn abandoned_before() -> Option<String> {
     WITHOUT.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
+/// Stop restoring this render (a defaulted restoration whose depth
+/// measurement failed), saying why; under `short_rules::SAY_WHY_ENV` also in
+/// plain words (lane restore-short).
+pub(super) fn abandon_depth(why: &str) {
+    abandon(why, &short_rules::depth_failed());
+}
+
+/// [`abandon_depth`] for a half-stack that folded no frames.
+pub(super) fn abandon_half(why: &str) {
+    abandon(why, &short_rules::half_empty());
+}
+
 /// Stop restoring this render (a defaulted restoration whose measurement
 /// cannot run), saying why.
-pub(super) fn abandon(why: &str) {
+fn abandon(why: &str, plain: &str) {
     *state() = None;
     eprintln!(
         "optical restore : off for this render -- on by default for pixel-shift stacks, but {why}"
     );
-    crate::ui_progress::optical_restore("state=off", Some(why));
+    let plain = short_rules::say(Some(plain));
+    crate::ui_progress::optical_restore_off(why, plain.as_deref());
+}
+
+/// A defaulted restoration that failed with `e`: the image is written
+/// unrestored, and the log and the desktop are told, as before; under
+/// `short_rules::SAY_WHY_ENV` also in plain words (lane restore-short).
+pub(super) fn not_applied(e: &anyhow::Error) {
+    eprintln!(
+        "optical restore : NOT APPLIED -- on by default, but {e:#}; writing the unrestored image"
+    );
+    let plain = short_rules::say(short_rules::plain_of(e));
+    crate::ui_progress::optical_restore_off(&format!("{e:#}"), plain.as_deref());
 }
 
 fn cutoff_override() -> Result<Option<[f64; 3]>> {
@@ -1273,6 +1300,7 @@ pub(super) fn activate_if_requested(
             sigma_t()?;
             Detail::from_env()?;
             cutoff_override()?;
+            short_rules::check()?;
             DEFAULTED.store(true, std::sync::atomic::Ordering::Relaxed);
             *state() = Some(State::default());
             eprintln!(
@@ -1286,6 +1314,7 @@ pub(super) fn activate_if_requested(
     sigma_t()?;
     Detail::from_env()?;
     cutoff_override()?;
+    short_rules::check()?;
     ensure!(opts.demosaic, "{ENV}=on needs --demosaic");
     ensure!(
         strehl_core::restore::gain_cap_from_env().is_none(),
@@ -2501,11 +2530,16 @@ pub(super) fn restore(
     let short = match gear_rules::short_rule(used, min_tiles, candidate) {
         gear_rules::ShortRule::Measure => None,
         gear_rules::ShortRule::UseStored => Some(used),
-        gear_rules::ShortRule::Refuse => anyhow::bail!(
-            "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
-             {hot} near clipping); at least {min_tiles} are needed to measure the system",
-            st.tiles.len()
-        ),
+        gear_rules::ShortRule::Refuse => {
+            return Err(short_rules::skipped(
+                format!(
+                    "optical restoration: {used} usable in-focus tiles ({} planned, {no_ref} missing a reference frame, \
+                     {hot} near clipping); at least {min_tiles} are needed to measure the system",
+                    st.tiles.len()
+                ),
+                short_rules::too_few_tiles(used, st.tiles.len(), no_ref, hot),
+            ));
+        }
     };
     let centres = core::centres();
     let at = |v: &[f64], f: f64| v[((f / core::BIN_WIDTH) as usize).min(v.len() - 1)];
@@ -3262,9 +3296,56 @@ fn choose_cutoffs_short(
                     fit.green, fit.capture, fit.focus
                 ),
             }),
-            Err(none) => {
-                anyhow::bail!("optical restoration: {why}, and no stored fit can stand in: {none}")
+            // Lane restore-short (`short_rules::STAND_IN_ENV`): a short stack
+            // whose own fit cannot measure the cutoff either takes the stored
+            // fit a long stack of the same gear takes then.
+            Err(none)
+                if short_rules::stand_in_on()?
+                    && short_rules::own_fit_cannot_measure(joint, joint_rms, per_channel[1]) =>
+            {
+                match stand_in(source, model, store) {
+                    Ok((fit, focus)) => {
+                        Ok(Choice {
+                            cutoffs: from_green(fit.green),
+                            source: format!(
+                                "STORED fit of {} (focus {:.0}, this stack {focus:.0}; {} tiles, relative \
+                             residual {:.4}; {}; {}), because {why}, no screened stored fit stands in \
+                             ({none}), and its own fit cannot measure the cutoff either (joint green \
+                             {joint:.3}, relative residual {joint_rms:.4}; green's own {:.3}): the fit a \
+                             long stack of this gear takes then ({}=on); blend transfer 1; not recorded",
+                                fit.capture,
+                                fit.focus,
+                                fit.tiles,
+                                fit.residual,
+                                fit.origin,
+                                fit.screen.as_ref().map_or(
+                                    "not screened".to_string(),
+                                    |s| format!("screened: {}", screen_words(s))
+                                ),
+                                per_channel[1],
+                                short_rules::STAND_IN_ENV
+                            ),
+                            event: format!(
+                                "state=stored cutoff={:.3} from={} from_focus={:.0} focus={focus:.0} \
+                             fitted={joint:.3} why=too-few-tiles stand-in=long-path",
+                                fit.green, fit.capture, fit.focus
+                            ),
+                        })
+                    }
+                    Err(also) => Err(short_rules::skipped(
+                        format!(
+                            "optical restoration: {why}, and no stored fit can stand in: {none}; nor \
+                             the fit a long stack would take ({}=on): {also}",
+                            short_rules::STAND_IN_ENV
+                        ),
+                        short_rules::short_no_stored(n),
+                    )),
+                }
             }
+            Err(none) => Err(short_rules::skipped(
+                format!("optical restoration: {why}, and no stored fit can stand in: {none}"),
+                short_rules::short_no_stored(n),
+            )),
         };
     }
     if joint < JOINT_CEILING && joint_rms <= JOINT_RESIDUAL_LIMIT {
@@ -3337,13 +3418,16 @@ fn choose_cutoffs_short(
                 fit.green, fit.capture, fit.focus
             ),
         }),
-        Err(why) => anyhow::bail!(
-            "optical restoration: {unmeasurable}, and no stored fit can stand in: {why}. A \
-             single-shot frame cannot sample the lens's roll-off above its 0.5 cycles/px \
-             Nyquist, and its demosaic structure reads as signal there. Measure the cutoff on \
-             a four-shot run of the same setup (STREHL_CARRY_RGB=on) and pass it as \
-             {CUTOFF_ENV}=r,g,b"
-        ),
+        Err(why) => Err(short_rules::skipped(
+            format!(
+                "optical restoration: {unmeasurable}, and no stored fit can stand in: {why}. A \
+                 single-shot frame cannot sample the lens's roll-off above its 0.5 cycles/px \
+                 Nyquist, and its demosaic structure reads as signal there. Measure the cutoff on \
+                 a four-shot run of the same setup (STREHL_CARRY_RGB=on) and pass it as \
+                 {CUTOFF_ENV}=r,g,b"
+            ),
+            short_rules::unmeasurable_no_stored(),
+        )),
     }
 }
 
