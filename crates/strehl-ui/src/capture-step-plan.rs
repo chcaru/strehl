@@ -12,24 +12,37 @@
 //!   a fitted width at all, else the calibration's own step: a coarser band's
 //!   width is wider, and 0.6 of it is untested (review hardening: not only the
 //!   next band up).
-//! - The restoration's guard is the travel past the subject, not a plane count
+//! - The restoration's guard is the engine's focus test, at the new step
 //!   (review of lane restore-short: 20 planes over 171 units planned no tiles;
-//!   on the night 5 beetle steps 9, 18, 27, 36 planned 79, 19, 4, 0). The
-//!   engine's focus test (`merge_cmd/axial-colour.rs` `peak`) counts frames: a
-//!   cell's peak must lie at least 2 frames from the first and no later than
-//!   the third frame from the last (`kstar >= 2`, `kstar + 3 <= n`), with at
-//!   least 4 frames above 30 % of the peak and the peak at least 5 times the
-//!   curve's lowest value (`depth-guide.rs`). So a coarser step needs Start at
-//!   or below the subject's first in-focus surface less [`PAST_FRAMES`] (2)
-//!   steps, and End at or above its last plus 2 steps ([`ends`]). The
-//!   subject's ends are the calibration's readout (`depth.in_focus_first` and
-//!   `_last`) widened by half the sweep's spacing there, the most cautious
-//!   reading; where the subject reaches past the sweep, or no readout exists,
-//!   the coarser step is not planned. When the calibration fills Start and End
-//!   itself, it widens its own bounds to that; when they are the owner's marks
-//!   it never moves them: today's plan stands and the line says how far out to
-//!   set them. The step is also never above 0.6 of the width (the rule above),
-//!   which keeps the peak over about 4 frames above 30 %.
+//!   on the night 5 beetle steps 9, 18, 27, 36 planned 79, 19, 4, 0). The test
+//!   (`merge_cmd/axial-colour.rs` `peak`) counts frames: after two 1-2-1
+//!   smoothings the maximum must lie at least 2 frames from each end, the peak
+//!   be at least twice the curve's lowest value, and at least 4 contiguous
+//!   frames lie above 30 % of the peak. With the review's margin the planner
+//!   requires, at the new step:
+//!   - travel past each end of the subject of at least [`PAST_STEPS`] (3) steps
+//!     and at least [`PAST_WIDTHS`] (1.5) measured widths, whichever is more
+//!     ([`ends`]); and
+//!   - at least [`RUN_FRAMES`] (5) frames above 30 % of a surface's peak at the
+//!     worst phase ([`run_step`]), from the calibration's own ring widths.
+//!     The planner has the coherent width per 0.02 cycles/px ring, the sigma of
+//!     a detail's amplitude through focus; the energy the engine smooths is its
+//!     square (sigma `s / sqrt 2`), and two 1-2-1 passes add 1 frame squared of
+//!     variance. Above 30 % of the peak lies `2 sqrt(2 ln(1 / 0.3))` = 3.10
+//!     smoothed sigmas; at the worst phase an interval of `L` frames holds
+//!     `floor(L)` of them, so 5 frames need `step <= 0.559 s`. The narrowest
+//!     ring in the band used is taken (on the owner's stacks 0.89 to 0.91 of
+//!     the band's width), or 0.85 of the width when no rings are recorded. If
+//!     0.6 of the width fails this, the coarsest step that passes is planned and
+//!     the line says so; the 10 % rule then applies to it.
+//!
+//!   The subject's ends are the calibration's readout (`depth.in_focus_first`
+//!   and `_last`) widened by half the sweep's outward spacing. A side with no
+//!   suggested Start or End is taken as the subject reaching past the sweep
+//!   (refused), whatever the reach flags say, and a side whose bound is the
+//!   owner's mark is never moved: widening only moves the calibration's own
+//!   bounds, and can never shorten a span. DERIVED from the code and a
+//!   Gaussian model of the curve; UNVERIFIED against the engine's own curves.
 //! - Last resort: at least [`MIN_FRAMES`] (7) base planes, because the engine's
 //!   focus test refuses a curve of fewer frames outright and the depth map
 //!   needs 7 placed frames.
@@ -50,12 +63,31 @@ use super::plan::PlanIntent;
 pub(crate) const SHARE: f64 = 0.6;
 /// The fewest base planes from Start to End a coarser step may leave: the
 /// engine's focus test refuses a curve of fewer frames (a last resort; the
-/// guard is the travel past the subject, [`PAST_FRAMES`]).
+/// guard is the travel past the subject, [`PAST_STEPS`] and [`PAST_WIDTHS`]).
 pub(crate) const MIN_FRAMES: usize = 7;
-/// Frames the engine's focus test needs past a surface at each end: its peak
-/// at least 2 frames from the first and no later than the third from the
-/// last (`axial-colour.rs` `peak`).
-pub(crate) const PAST_FRAMES: u16 = 2;
+/// Travel past each end of the subject, in steps of the new plan (the
+/// engine's test needs 2 frames; the review's margin is 3).
+pub(crate) const PAST_STEPS: f64 = 3.0;
+/// ... and in measured widths, so the curve falls below half its peak within
+/// the travel (the test's contrast condition).
+pub(crate) const PAST_WIDTHS: f64 = 1.5;
+/// Frames above 30 % of a surface's peak at the new step (the engine needs 4).
+pub(crate) const RUN_FRAMES: f64 = 5.0;
+/// When no ring widths are recorded: the narrowest ring's share of the band's
+/// width, cautious (0.89 to 0.91 on the owner's four stacks).
+pub(crate) const RING_SHARE: f64 = 0.85;
+
+/// The coarsest step (lens units, unrounded) that keeps [`RUN_FRAMES`] frames
+/// above 30 % of the peak of a curve whose amplitude sigma is `s`: the energy's
+/// sigma `s / sqrt 2`, plus 1 frame squared from the engine's two 1-2-1
+/// passes; above 30 % lies 3.10 smoothed sigmas; at the worst phase `floor(L)`
+/// frames fall in a run of `L`.
+pub(crate) fn run_step(s: f64) -> f64 {
+    let half = (2.0 * (1.0f64 / 0.3).ln()).sqrt();
+    let smoothed = RUN_FRAMES / (2.0 * half);
+    let energy = (smoothed * smoothed - 1.0).max(1e-9).sqrt();
+    s / (std::f64::consts::SQRT_2 * energy)
+}
 /// The least share of today's capture time a changed plan must save, by the
 /// fixed timing model, else today's plan stands (the coordinator's ruling:
 /// the switch never plans a capture longer than today's). 10 %, not 5: the
@@ -96,6 +128,9 @@ pub(crate) struct StepChoice {
     pub fallback: bool,
     pub finer: Option<f64>,
     pub bound: Option<Bound>,
+    /// Held to keep [`RUN_FRAMES`] frames above 30 % of a peak: the narrowest
+    /// ring width it was read from.
+    pub run: Option<f64>,
     /// Held to keep [`MIN_FRAMES`] base planes from Start to End.
     pub floor: bool,
 }
@@ -155,6 +190,29 @@ pub(crate) fn choose(
             }
         }
     }
+    // Five frames above 30 % of a peak: the narrowest ring in the band used.
+    let (lo_f, hi_f) = (
+        coherent["bands"][band]["lo"].as_f64().unwrap_or(0.0),
+        coherent["bands"][band]["hi"].as_f64().unwrap_or(1.0),
+    );
+    let narrowest = coherent["rings"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|r| Some((r[0].as_f64()?, r[1].as_f64()?)))
+        .filter(|(f, w)| *f >= lo_f && *f < hi_f && *w > 0.0)
+        .map(|(_, w)| w)
+        .fold(None, |m: Option<f64>, w| Some(m.map_or(w, |m| m.min(w))))
+        .unwrap_or(RING_SHARE * width);
+    let mut run = None;
+    let most = run_step(narrowest)
+        .floor()
+        .max(1.0)
+        .min(f64::from(u16::MAX)) as u16;
+    if step > most {
+        step = most;
+        run = Some(narrowest);
+    }
     let mut floor = false;
     if let Some(span) = span
         && step > today
@@ -172,6 +230,7 @@ pub(crate) fn choose(
         fallback,
         finer: if fallback { finer } else { None },
         bound,
+        run,
         floor,
     })
 }
@@ -299,8 +358,9 @@ pub(crate) fn times(
 pub(crate) struct Bounds {
     pub lo: u16,
     pub hi: u16,
-    /// The owner's marks (never moved), not the calibration's own bounds.
-    pub owner: bool,
+    /// Per side: the owner's mark (never moved), not the calibration's own.
+    pub lo_owner: bool,
+    pub hi_owner: bool,
 }
 
 /// The subject's first and last in-focus surfaces, from the calibration's
@@ -309,13 +369,20 @@ pub(crate) struct Bounds {
 /// on the outward side of each end.
 pub(crate) fn subject_ends(survey: &Value) -> Result<(f64, f64), String> {
     let d = &survey["depth"];
-    if d["reaches_first"] == true || d["reaches_last"] == true {
-        return Err("the subject reaches past the calibration's sweep".into());
-    }
     let (Some(first), Some(last)) = (d["in_focus_first"].as_f64(), d["in_focus_last"].as_f64())
     else {
         return Err("the calibration did not read where the subject is in focus".into());
     };
+    // No suggested Start or End means the subject reaches past the sweep on
+    // that side (the command line's pairing, made explicit here so it holds
+    // even if that pairing changes).
+    if d["reaches_first"] == true
+        || d["reaches_last"] == true
+        || d["suggested_start"].as_f64().is_none()
+        || d["suggested_end"].as_f64().is_none()
+    {
+        return Err("the subject reaches past the calibration's sweep".into());
+    }
     let pos: Vec<f64> = d["per_position"]
         .as_array()
         .map(|a| a.iter().filter_map(|p| p[0].as_f64()).collect())
@@ -340,10 +407,11 @@ pub(crate) fn subject_ends(survey: &Value) -> Result<(f64, f64), String> {
 }
 
 /// The Start and End a plan at `step` needs for the engine's focus test to
-/// see the subject's ends: at least [`PAST_FRAMES`] steps past each.
-pub(crate) fn ends(survey: &Value, step: u16, b: Bounds) -> Result<(u16, u16), String> {
+/// see the subject's ends: at least [`PAST_STEPS`] steps and [`PAST_WIDTHS`]
+/// widths past each, whichever is more. Never inside the given bounds.
+pub(crate) fn ends(survey: &Value, step: u16, width: f64, b: Bounds) -> Result<(u16, u16), String> {
     let (first, last) = subject_ends(survey)?;
-    let past = f64::from(PAST_FRAMES) * f64::from(step);
+    let past = (PAST_STEPS * f64::from(step)).max(PAST_WIDTHS * width);
     let lo = (first - past).floor().clamp(0.0, 65535.0) as u16;
     let hi = (last + past).ceil().clamp(0.0, 65535.0) as u16;
     Ok((b.lo.min(lo), b.hi.max(hi)))
@@ -400,7 +468,7 @@ pub(crate) fn decide(
         );
     };
     let mut trial = intents.clone();
-    let (lo, hi) = match ends(survey, c.step, b) {
+    let (lo, hi) = match ends(survey, c.step, c.width, b) {
         Err(why) => {
             return kept(
                 intents,
@@ -410,7 +478,7 @@ pub(crate) fn decide(
                 ),
             );
         }
-        Ok((lo, hi)) if (lo, hi) != (b.lo, b.hi) && b.owner => {
+        Ok((lo, hi)) if (lo != b.lo && b.lo_owner) || (hi != b.hi && b.hi_owner) => {
             return kept(
                 intents,
                 format!(
@@ -420,10 +488,12 @@ pub(crate) fn decide(
             );
         }
         Ok((lo, hi)) => {
-            for i in trial.iter_mut() {
-                if let PlanIntent::UseSubjectBounds(a, z) = i {
-                    *a = lo;
-                    *z = hi;
+            if (lo, hi) != (b.lo, b.hi) {
+                for i in trial.iter_mut() {
+                    if let PlanIntent::UseSubjectBounds(a, z) = i {
+                        *a = lo;
+                        *z = hi;
+                    }
                 }
             }
             (lo, hi)
@@ -485,6 +555,12 @@ pub(crate) fn line(
             "{what}, from how deep coarser detail stays sharp here ({w:.0} units), as the finest could not be read well"
         ),
     };
+    if let Some(r) = c.run {
+        out.push_str(&format!(
+            ", held to {} so a sharp surface stays above 30 % of its peak over {RUN_FRAMES:.0} frames (finest detail sharp over {r:.0} units)",
+            c.step
+        ));
+    }
     if c.floor {
         out.push_str(&format!(
             ", held to keep {MIN_FRAMES} base planes from Start to End"
