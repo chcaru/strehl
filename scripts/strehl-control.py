@@ -323,12 +323,15 @@ def positive_timeout(value):
     return seconds
 
 
-# Capture's controls (lane ctl): each helper command is one revision-bound
-# request for the operation the button runs, sent once, as `shutdown` is.
+# Capture's controls (lane ctl), and the Export station's batch: each helper
+# command is one revision-bound request for the operation the button runs,
+# sent once, as `shutdown` is.
 CAPTURE_OPERATIONS = {
     "cancel-stillness-probe": "cancel_stillness_probe",
     "cancel-lamp-check": "cancel_lamp_check",
     "use-exposure-rule": "use_exposure_rule",
+    # The Export station's "Export N files": the ticked presets, one batch.
+    "export-ticked": "export_ticked_presets",
 }
 HOLD_ACTIONS = ("enable", "earlier", "test", "release-now", "retry", "dismiss", "tick",
                 "define", "remove", "use-settle", "release-standing", "release-lost")
@@ -471,6 +474,8 @@ def parser():
                         help="snapshot once, then press the lamp check's Cancel once")
     commands.add_parser("use-exposure-rule",
                         help="snapshot once, then press the exposure rule's By capture time once")
+    commands.add_parser("export-ticked",
+                        help="snapshot once, then press the Export station's Export N files once")
     lamp = commands.add_parser("set-lamp-setting",
                                help="snapshot once, then set the rig settings' lamp rows once")
     lamp.add_argument("--check-in-calibration", type=on_off, help="on or off")

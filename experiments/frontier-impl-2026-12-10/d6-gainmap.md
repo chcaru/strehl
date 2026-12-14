@@ -1151,3 +1151,155 @@ In strehl-edit, `the_gain_map_setting_is_never_written_and_still_read`.
 `C:\strehl-scratch\impl\d6-gainmap\` held the scratch run copy (about 1 GB), the copied desktops and command
 lines, the workspaces, the exports and the Edge profile. They were deleted at the end, one `Remove-Item
 -LiteralPath` per subfolder, except `for-owner\`, the owner's page.
+
+## 2026-12-14, late night: the desktop review's fixes, the station's batch, and the timing commands
+
+The delta review of the desktop work (`impl/review-screen` b44742576) was read in full. Its verdict: fit to merge
+behind `STREHL_GAIN_MAP`, off, with one rule 56 defect to fix before the switch is offered. Four fixes and one
+more from its full report followed, each with a test. Evidence is in [round5/](d6-gainmap/round5/).
+
+### 1. Rule 56: fields a newer build writes are kept
+
+**The choice: carry them through, not refuse to rewrite.**
+- `MarksFile` now has `#[serde(flatten)] extra`, read into `Marks::Read { ids, extra }` and written back unchanged
+  with every rewrite. An emptied file that still holds such a field stays, with `"ids": []`.
+- Why not refuse: refusing would leave the choice working from what was read but unable to save. Every one-file
+  export, and every preset marked or unmarked, would then be lost at the next save. That is the loss rule 56
+  forbids, moved to the owner's own choices.
+- The limit, recorded in the module's notes: a later build that adds a field whose meaning depends on the ids must
+  raise `format`. This build then keeps the whole file as it is (the unreadable path, unchanged).
+- **VERIFIED:** `a_newer_builds_field_in_either_marks_file_survives_a_save` writes a format-1 file with an extra
+  field beside the catalog and beside the presets, saves both through the product's paths, and finds the field
+  byte for byte, with the new id. `unknown_fields_are_ignored` now also rewrites and empties the file.
+
+### 2. The presets' marks under the presets' lock (from the review's full report)
+
+- `export_presets::save_with_marks` writes `export-presets.gain-map.json` inside the presets file's lock, after
+  its conflict check and before the presets file. A save refused on "changed in another window" no longer touches
+  the marks.
+- Under the lock it reads the marks file again and merges (`gain_map_marks::merge`). What this window added since
+  it read the marks is added, what it removed is removed, and everything else is the file's. The window then shows
+  the merged marks.
+- **VERIFIED:** `two_windows_marking_different_presets_keep_both_marks`. Two sessions read the same presets and no
+  marks; each marks a different preset and saves; both marks survive. One then unmarks its own and the other's
+  stays. A presets file changed by another window is refused with the marks untouched.
+- The catalog's marks were already written under the catalog's lock and conflict check (round 4).
+
+### 3. A "Both" preset with the switch unset says what it wrote
+
+- The batch's result gains one sentence, only when a ticked preset is marked and the switch is unset: "The Full
+  preset asks for both in one file, which is switched off in this build; its HDR file was written". With two or
+  more such presets it names them all. The history row of that export reads "AVIF HDR · one file off".
+- The marks file is read (never written) with the switch unset, only for this. A session with no marked preset
+  shows nothing new.
+- The history row's words last for the window only. Keeping them would need a field in the catalog, or a write to
+  the marks file with the switch unset. Both break what the review verified with the switch unset (ARGUED).
+- **VERIFIED** (`a_one_file_preset_with_the_switch_off_says_it_wrote_hdr`): the same preset unmarked, then marked,
+  through the station's button. The HDR files are equal byte for byte except the Exif time of writing (one second
+  apart, MEASURED). The sentence and the row's words are drawn whole. The unmarked run shows neither.
+- **MEASURED** in a demo desktop (`report-off.json`): the Full preset marked, the switch unset. The result line
+  reads as above; the file's brands are `avif mif1 miaf` (no `tmap`); both marks files unchanged.
+
+### 4. The preset summary fits
+
+- "AVIF · Rec.2020 PQ with SDR inside · 2546 px long edge · 10-bit" became "AVIF · HDR + SDR · 2546 px long edge ·
+  10-bit". It is no longer than the plain HDR summary, as a test asserts.
+- Before and after, the same scratch workspace and offscreen size (1680 × 1050), switch on, native crops
+  340 × 300 from (1340, 190):
+  [before](d6-gainmap/round5/pictures/station-summary-before-x1340-y190-s340x300.png) (desktop `54c231a9...`,
+  "2546 px long ed" cut), [after](d6-gainmap/round5/pictures/station-summary-after-x1340-y190-s340x300.png)
+  (desktop `d6b7ea21...`, whole).
+
+### 5. The station's batch from the control interface
+
+- **The operation:** `export_ticked_presets`, with no fields, runs `start_export_batch` as the button does and is
+  refused as it is.
+  - It takes no folder or path. With no folder chosen for the subject it uses the photograph's export folder and
+    remembers it, as choosing it in the station does.
+  - The snapshot gains `export_capabilities.station`: `ticked` (id, name, summary), `running`, `result`, `error`
+    and `one_file`.
+  - The helper's command is `export-ticked`, documented in `docs/desktop-control.md` ("Export the ticked
+    presets").
+  - Test: `the_control_interface_runs_the_ticked_presets`.
+- **The batch, MEASURED** (`round5/scripts/batch.py`, `report-batch.json`):
+  - Setup: a demo desktop `d6b7ea21...` with the switch on, scratch `LOCALAPPDATA`, catalog, presets and a
+    dead-end `--capture-settings`. The catalog is one Saved record on a scratch copy of the harlequin's run. The
+    owner's catalog and presets were not read.
+  - Four presets ticked: Web (the owner's recorded Web settings) and Full (the default HDR preset: quality 100,
+    speed 6, full size), both marked "Both"; and an sRGB SDR twin of each.
+  - `export-ticked` exit 0. The result read "Wrote 4 files". The catalog holds no `gain_map` text, and its marks
+    file names the two one-file exports. The presets file holds no `gain_map` text either.
+
+| File | Bytes | Its SDR twin | Map | `tmap` headroom |
+| --- | --- | --- | --- | --- |
+| Web, Both, 2546 px | 6,415,452 | 4,533,603 | 1,881,460 | 0 to 0.130 |
+| Full, Both, 9504 px | 49,767,371 | 40,756,925 | 9,010,057 | 0 to 0.154 |
+
+- **The checks, VERIFIED** (`check_written_files`, an ignored test in `avif-gainmap-tests.rs`, `results/check.txt`):
+  - each one-file AVIF has the `tmap` brand and four items;
+  - its payload passes the strict `check_tmap`, with offsets 1/64 and gamma 1 on three channels;
+  - its primary image's AV1 bytes are found whole in its SDR twin's file. So it decodes to the SDR export's
+    pixels, without a decoder.
+- **Controls, run first-hand:** a Web file against the Full SDR twin fails ("the base's AV1 bytes are not ..."). A
+  plain SDR file fails on the brand.
+
+### 6. Rule 51: the timing commands, for the root (not run)
+
+The lane ran no timings. The 146 s for the four-file batch above is one rough wall time of a demo, not a timing.
+
+`round5/scripts/timing.py` times the desktop's export, the path the owner uses.
+- **Arms:** "Both" against today's HDR file alone (the same preset unmarked).
+- **Sizes:** Web and full.
+- **Photographs:**
+  - the harlequin, as the typical one;
+  - the moth, as the largest. It is the largest Web export of the three (7.85 MB today). Every master here is
+    9504 × 6336, so "largest" is by coded size, not by pixels.
+- **Runs:** three of each, ABBA interleaved.
+- **Each run:** a fresh headless desktop with one ticked preset, driven by `export-ticked`.
+- **What it records:**
+  - wall time, from the request to the written file's last-modified time, with a 0.25 s poll as a cross-check;
+  - the desktop's peak working set before the request and after the batch;
+  - bytes and SHA-256 of the file;
+  - host CPU and free memory before each run;
+  - the binary's SHA-256.
+
+The command line has no resize or sharpening, so it cannot reach the Web size. The fold is not involved, so GPU
+and CPU fold runs do not apply.
+
+```powershell
+# In the worktree at the head to merge; nothing else running (rule 51); not while the owner games.
+$env:PATH += ';C:\Users\chris\AppData\Local\bin\NASM'
+$env:CARGO_BUILD_JOBS = '8'; $env:CARGO_INCREMENTAL = '0'
+cargo build --locked --release -p strehl-ui
+$buildExit = $LASTEXITCODE; if ($buildExit -ne 0) { throw "build $buildExit" }
+$exe = (Resolve-Path target\release\strehl-ui.exe).Path
+$work = 'C:\strehl-scratch\impl\timing-d6'     # about 2 GB: two run copies
+$t = 'experiments\frontier-impl-2026-12-10\d6-gainmap\round5\scripts\timing.py'
+python -I $t $exe $work --dry-run              # the plan and the binary's hash; launches nothing
+python -I $t $exe $work --runs 3               # 24 runs; writes $work\timing.json after each
+$timingExit = $LASTEXITCODE
+```
+
+- **Expected length:** about 40 to 60 minutes, from this demo's 146 s for four files plus a photograph's opening
+  per run (ARGUED).
+- **What each cell reports:** median and spread of `wall_s` per photograph, size and arm, and "Both" over "hdr".
+  Also `peak_ws_after` against `peak_ws_before`. A cell is complete only with all three runs; `timing.json` keeps
+  finished cells if a run stops early.
+- **Clean-up:** `Remove-Item -LiteralPath $work -Recurse`.
+
+### Checks of round 5
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui` | 1854 passed, 58 ignored |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0, "Checking strehl-ui" seen |
+| `cargo fmt -p strehl-ui -- --check` | exit 0 |
+| `cargo test --locked -p strehl-edit` | 126 + doc and example tests passed, 4 ignored |
+| `cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo fmt -p strehl-edit -- --check` | exit 0 |
+| `cargo build --locked --release -p strehl-ui` | "Compiling strehl-ui", desktop `d6b7ea21...` |
+
+### Scratch
+
+`C:\strehl-scratch\impl\d6-gainmap\r5\` held the two desktops, the demo workspace (a 1 GB run copy) and the
+exports. It was deleted at the end with the worktree's `target`, except `for-owner\`.

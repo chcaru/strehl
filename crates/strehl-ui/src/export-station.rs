@@ -80,7 +80,9 @@ pub(crate) fn preset_summary(output: &PresetOutput) -> String {
                 if s.linear {
                     format!("{} linear", space_name(s.color_space, s.hdr))
                 } else if s.gain_map {
-                    format!("{} with SDR inside", space_name(s.color_space, s.hdr))
+                    // Short: the inspector's line is narrow (the review saw
+                    // "... with SDR inside ..." cut off).
+                    "HDR + SDR".to_owned()
                 } else {
                     space_name(s.color_space, s.hdr).to_owned()
                 },

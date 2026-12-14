@@ -1,0 +1,7 @@
+54c231a99ab01b20f37a387f286de759e1f7fa83ea4c8c247599a8bee476e597 *before-ui.exe
+d6b7ea21ebec60dbbc83598c713ff012a4a26551cb819911cc192c1c9ad07f69 *after-ui.exe
+b8bcbaa7b027cc110ff77c57b2a9f5b2662f0a66fb3094412cf56f9a4ca1b2f3 *demo/kept/run-result-Full SDR.avif
+9f8e2d36129383e2fec4add43273ca3701c9bfc2210cdf5ecd21bfc074c580e2 *demo/kept/run-result-Full.avif
+ddfdb2c07bec1397943b94dbef2ba31b18e490af6c7a3a60d44f8cc5236a76cb *demo/kept/run-result-Web SDR.avif
+f349434c8a7578975683495c499a9afe5b874b12a0397a04c109c50652bd5b67 *demo/kept/run-result-Web.avif
+169825575d30bfe490c368e730e5a3fa0e73ac4702afcb2a2d2d669ad579c5b7 *demo/run/run-result-Full.avif

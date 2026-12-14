@@ -14,7 +14,7 @@ fn marks_are_written_beside_their_file_read_back_and_removed_when_empty() {
         dir.path().join("export-presets.gain-map.json")
     );
     let marks = write(&main, &Marks::Absent, &ids(&["a", "b"])).unwrap();
-    assert_eq!(marks, Marks::Read(ids(&["a", "b"])));
+    assert_eq!(marks, Marks::of(ids(&["a", "b"])));
     assert_eq!(read(&main), marks);
     assert!(read(&main).contains("a") && !read(&main).contains("c"));
     let marks = write(&main, &marks, &BTreeSet::new()).unwrap();
@@ -33,7 +33,20 @@ fn unknown_fields_are_ignored() {
         br#"{"format": 1, "ids": ["x"], "later": {"anything": true}}"#,
     )
     .unwrap();
-    assert_eq!(read(&main), Marks::Read(ids(&["x"])));
+    let marks = read(&main);
+    assert!(marks.contains("x"));
+    // Kept through a rewrite (rule 56): a newer build's field is never lost.
+    let marks = write(&main, &marks, &ids(&["x", "y"])).unwrap();
+    let back: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(path_beside(&main)).unwrap()).unwrap();
+    assert_eq!(back["later"]["anything"], true);
+    assert_eq!(back["ids"], serde_json::json!(["x", "y"]));
+    // Emptied, the file stays for the field it still holds.
+    write(&main, &marks, &BTreeSet::new()).unwrap();
+    let back: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(path_beside(&main)).unwrap()).unwrap();
+    assert_eq!(back["later"]["anything"], true);
+    assert_eq!(back["ids"], serde_json::json!([]));
 }
 
 #[test]
@@ -126,7 +139,7 @@ fn the_catalog_never_holds_the_mark_and_its_own_file_brings_it_back() {
     // What an older build reads: no field it does not know.
     let bytes = std::fs::read(&path).unwrap();
     assert!(!String::from_utf8_lossy(&bytes).contains("gain_map"));
-    assert_eq!(read(&path), Marks::Read(ids(&[id.as_str()])));
+    assert_eq!(read(&path), Marks::of(ids(&[id.as_str()])));
     let back = Catalog::load(Some(path.clone()));
     assert!(back.load_error.is_none());
     assert!(
@@ -211,7 +224,7 @@ fn the_presets_never_hold_the_mark_and_their_own_file_brings_it_back() {
         .find(|p| p.id != web)
         .map(|p| p.id.clone())
         .unwrap();
-    apply_to_presets(&mut loaded, &Marks::Read(ids(&[other.as_str()])));
+    apply_to_presets(&mut loaded, &Marks::of(ids(&[other.as_str()])));
     assert!(preset_ids(&loaded).is_empty() || preset_ids(&loaded) == ids(&[other.as_str()]));
     for preset in &loaded.presets {
         if let PresetOutput::Image(image) = &preset.output {
@@ -238,7 +251,12 @@ fn the_summary_and_the_estimates_say_one_file() {
     output.settings.gain_map = true;
     let one = PresetOutput::Image(output.clone());
     let summary = crate::export_station::preset_summary(&one);
-    assert!(summary.contains("with SDR inside"), "{summary}");
+    assert!(summary.contains("HDR + SDR"), "{summary}");
+    // It fits where the plain HDR summary does: no longer than it.
+    assert!(
+        summary.len() <= crate::export_station::preset_summary(&hdr).len(),
+        "{summary}"
+    );
     let size = [6000, 4000];
     assert!(
         crate::export_station::estimate_bytes(&one, size)
@@ -267,4 +285,115 @@ fn an_agent_export_asks_for_one_file_only_behind_the_switch() {
         "an SDR export has no map"
     );
     assert!(!with_gain_map(hdr, Some(false)).unwrap().gain_map);
+}
+
+#[test]
+fn a_newer_builds_field_in_either_marks_file_survives_a_save() {
+    let _on = Offered::set(true);
+    let dir = tempfile::tempdir().unwrap();
+    let newer = br#"{"format": 1, "ids": [], "newer": {"keep": [1, 2]}}"#;
+    // The catalog's marks file.
+    let path = dir.path().join("projects.json");
+    let mut catalog = crate::library_station::tests::catalog(4, None);
+    catalog.path = Some(path.clone());
+    catalog.save().unwrap();
+    std::fs::write(path_beside(&path), newer).unwrap();
+    let mut loaded = Catalog::load(Some(path.clone()));
+    let id = mark_first_export(&mut loaded);
+    loaded.save().unwrap();
+    let back: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(path_beside(&path)).unwrap()).unwrap();
+    assert_eq!(back["newer"], serde_json::json!({"keep": [1, 2]}));
+    assert_eq!(back["ids"], serde_json::json!([id]));
+    // The presets' marks file, written under the presets' lock.
+    let main = dir.path().join("export-presets.json");
+    std::fs::write(path_beside(&main), newer).unwrap();
+    let library = presets::Library::default();
+    let web = library.presets[0].id.clone();
+    let (_, marks) = presets::save_with_marks(
+        &main,
+        &library,
+        None,
+        Some(presets::MarksChange {
+            base: BTreeSet::new(),
+            mine: ids(&[web.as_str()]),
+        }),
+    )
+    .unwrap();
+    assert!(marks.unwrap().contains(&web));
+    let back: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(path_beside(&main)).unwrap()).unwrap();
+    assert_eq!(back["newer"], serde_json::json!({"keep": [1, 2]}));
+}
+
+#[test]
+fn two_windows_marking_different_presets_keep_both_marks() {
+    let dir = tempfile::tempdir().unwrap();
+    let main = dir.path().join("export-presets.json");
+    let library = presets::Library::default();
+    let bytes = presets::save(&main, &library, None).unwrap();
+    let (a, b) = (library.presets[0].id.clone(), library.presets[1].id.clone());
+    // Both windows read the same presets and no marks.
+    let base = read(&main).ids();
+    let save = |mine: &str| {
+        presets::save_with_marks(
+            &main,
+            &library,
+            Some(&bytes),
+            Some(presets::MarksChange {
+                base: base.clone(),
+                mine: ids(&[mine]),
+            }),
+        )
+        .unwrap()
+        .1
+        .unwrap()
+    };
+    save(&a);
+    let after = save(&b);
+    assert_eq!(after.ids(), ids(&[a.as_str(), b.as_str()]));
+    assert_eq!(read(&main).ids(), ids(&[a.as_str(), b.as_str()]));
+    // One window then unmarks its own preset: the other's mark stays.
+    let (_, left) = presets::save_with_marks(
+        &main,
+        &library,
+        Some(&bytes),
+        Some(presets::MarksChange {
+            base: ids(&[a.as_str(), b.as_str()]),
+            mine: ids(&[b.as_str()]),
+        }),
+    )
+    .unwrap();
+    assert_eq!(left.unwrap().ids(), ids(&[b.as_str()]));
+    // A presets file another window changed is still refused, marks untouched.
+    let mut other = library.clone();
+    other.set_template("{subject}-{preset}").unwrap();
+    presets::save(&main, &other, Some(&bytes)).unwrap();
+    assert!(
+        presets::save_with_marks(
+            &main,
+            &library,
+            Some(&bytes),
+            Some(presets::MarksChange {
+                base: BTreeSet::new(),
+                mine: ids(&[a.as_str()]),
+            }),
+        )
+        .is_err()
+    );
+    assert_eq!(read(&main).ids(), ids(&[b.as_str()]));
+}
+
+#[test]
+fn a_marked_preset_with_the_switch_off_says_it_wrote_hdr() {
+    assert_eq!(off_note(&[]), "");
+    let one = off_note(&["Web".into()]);
+    assert!(
+        one.contains("The Web preset asks for both in one file"),
+        "{one}"
+    );
+    assert!(one.contains("switched off in this build"));
+    assert!(one.contains("its HDR file was written"));
+    let two = off_note(&["Web".into(), "Full".into()]);
+    assert!(two.contains("The Web and Full presets"), "{two}");
 }

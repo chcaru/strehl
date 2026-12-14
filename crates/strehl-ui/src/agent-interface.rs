@@ -352,6 +352,11 @@ pub(crate) enum AgentCommand {
         #[serde(default)]
         gain_map: Option<bool>,
     },
+    /// The Export station's "Export N files": every ticked preset through one
+    /// batch, into the subject's chosen folder (else the photograph's export
+    /// folder, which is then remembered for the subject, as choosing it does).
+    /// Progress and result: `export_capabilities.station`.
+    ExportTickedPresets {},
     Undo {},
     Redo {},
     CreateProject {

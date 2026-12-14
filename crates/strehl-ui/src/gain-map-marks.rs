@@ -11,13 +11,19 @@
 //! - `projects.gain-map.json` beside `projects.json`: the ids of recorded
 //!   exports written that way.
 //!
-//! Each holds `{"format": 1, "ids": [...]}` and ignores unknown fields.
-//! Written before its main file on every save while the switch is on (so an
-//! id it names that the main file lacks is simply unused), removed when
-//! empty, read after the main file. A file this build cannot read (damaged,
-//! or a later format) is kept as it was: never replaced or removed, and no
-//! choice is marked until a build that reads it opens it. With the switch
-//! off nothing here is read or written.
+//! Each holds `{"format": 1, "ids": [...]}`. Fields this build does not
+//! know are kept: read into the marks and written back unchanged with every
+//! rewrite (engineering ledger rule 56: a newer build's field is never lost
+//! by an older build's save). A later build that adds a field whose meaning
+//! depends on the ids must also raise `format`; this build then keeps the
+//! whole file as it is (below). Written before its main file on every save
+//! while the switch is on, under the main file's lock (the presets' marks
+//! are merged there with what another window wrote, [`merge`]); removed when
+//! empty and nothing else is in it; read after the main file. A file this
+//! build cannot read (damaged, or a later format) is kept as it was: never
+//! replaced or removed, and no choice is marked until a build that reads it
+//! opens it. With the switch off nothing here is written; the presets'
+//! marks are read, only to say that a marked preset wrote an HDR file.
 //!
 //! An older build rewrites the main files without touching these. What it
 //! can lose is a mark whose id it changes: an entry restored from a recovery
@@ -28,7 +34,7 @@
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     io::{Read, Write},
     path::{Path, PathBuf},
 };
@@ -41,32 +47,69 @@ const MAX_IDS: usize = 100_000;
 /// What a desktop shows when a marks file cannot be read.
 pub(crate) const UNREAD: &str = "The one-file (SDR and HDR) choices could not be read (a damaged file, or one from a newer build). They are kept as they were; this window shows those exports and presets as HDR and offers no one-file choice until a build that reads them opens them.";
 
+/// Fields of a marks file this build does not know, kept as they were.
+pub(crate) type Extra = BTreeMap<String, serde_json::Value>;
+
 #[derive(Serialize, Deserialize)]
 struct MarksFile {
     format: u32,
     #[serde(default)]
     ids: BTreeSet<String>,
+    #[serde(flatten)]
+    extra: Extra,
 }
 
 /// One marks file as read.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) enum Marks {
-    /// No file (or the switch is off): nothing is marked.
+    /// No file: nothing is marked.
     #[default]
     Absent,
-    Read(BTreeSet<String>),
+    Read {
+        ids: BTreeSet<String>,
+        /// Written back with every rewrite.
+        extra: Extra,
+    },
     /// Kept as it was; the reason in words.
     Unreadable(String),
 }
 
 impl Marks {
+    /// Marks with these ids and nothing else (as this build writes them).
+    pub fn of(ids: BTreeSet<String>) -> Self {
+        Self::Read {
+            ids,
+            extra: Extra::new(),
+        }
+    }
+
     pub fn contains(&self, id: &str) -> bool {
-        matches!(self, Self::Read(ids) if ids.contains(id))
+        matches!(self, Self::Read { ids, .. } if ids.contains(id))
+    }
+
+    pub fn ids(&self) -> BTreeSet<String> {
+        match self {
+            Self::Read { ids, .. } => ids.clone(),
+            _ => BTreeSet::new(),
+        }
     }
 
     pub fn unreadable(&self) -> bool {
         matches!(self, Self::Unreadable(_))
     }
+}
+
+/// A window's marks merged with the file another window may have written
+/// since this one read it: what this window added since `base` is added,
+/// what it removed is removed, everything else is the file's.
+pub(crate) fn merge(
+    base: &BTreeSet<String>,
+    mine: &BTreeSet<String>,
+    disk: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    let mut out: BTreeSet<String> = disk.difference(&(base - mine)).cloned().collect();
+    out.extend(mine.difference(base).cloned());
+    out
 }
 
 /// Whether the desktop offers the one-file export at all.
@@ -110,7 +153,7 @@ pub(crate) fn read(main: &Path) -> Marks {
             bytes
         }
     };
-    let parsed = (|| -> Result<BTreeSet<String>> {
+    let parsed = (|| -> Result<MarksFile> {
         ensure!(bytes.len() as u64 <= MAX_BYTES, "too large");
         let file: MarksFile = serde_json::from_slice(&bytes)?;
         ensure!(
@@ -119,28 +162,31 @@ pub(crate) fn read(main: &Path) -> Marks {
             file.format
         );
         ensure!(file.ids.len() <= MAX_IDS, "too many ids");
-        Ok(file.ids)
+        Ok(file)
     })();
     match parsed {
-        Ok(ids) => Marks::Read(ids),
+        Ok(file) => Marks::Read {
+            ids: file.ids,
+            extra: file.extra,
+        },
         Err(e) => Marks::Unreadable(e.to_string()),
     }
 }
 
 /// Write `ids` beside `main` and return the marks as now on disk. A file
-/// that could not be read is kept as it was and nothing is written; an empty
-/// set removes the file.
+/// that could not be read is kept as it was and nothing is written; fields
+/// this build does not know are written back as they were; an empty set
+/// removes the file when nothing else is in it.
 pub(crate) fn write(main: &Path, current: &Marks, ids: &BTreeSet<String>) -> Result<Marks> {
-    if current.unreadable() {
-        return Ok(current.clone());
-    }
-    if matches!(current, Marks::Read(old) if old == ids)
-        || (ids.is_empty() && *current == Marks::Absent)
-    {
-        return Ok(current.clone());
-    }
+    let extra = match current {
+        Marks::Unreadable(_) => return Ok(current.clone()),
+        Marks::Read { ids: old, .. } if old == ids => return Ok(current.clone()),
+        Marks::Absent if ids.is_empty() => return Ok(Marks::Absent),
+        Marks::Read { extra, .. } => extra.clone(),
+        Marks::Absent => Extra::new(),
+    };
     let path = path_beside(main);
-    if ids.is_empty() {
+    if ids.is_empty() && extra.is_empty() {
         match std::fs::remove_file(&path) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
             _ => return Ok(Marks::Absent),
@@ -150,6 +196,7 @@ pub(crate) fn write(main: &Path, current: &Marks, ids: &BTreeSet<String>) -> Res
     let bytes = serde_json::to_vec_pretty(&MarksFile {
         format: FORMAT,
         ids: ids.clone(),
+        extra: extra.clone(),
     })?;
     let parent = path.parent().context("The marks file needs a folder")?;
     std::fs::create_dir_all(parent)?;
@@ -174,7 +221,10 @@ pub(crate) fn write(main: &Path, current: &Marks, ids: &BTreeSet<String>) -> Res
         let _ = std::fs::remove_file(&temporary);
     }
     result?;
-    Ok(Marks::Read(ids.clone()))
+    Ok(Marks::Read {
+        ids: ids.clone(),
+        extra,
+    })
 }
 
 /// Set the one-file choice on the presets the marks name (an AVIF HDR image
@@ -199,6 +249,25 @@ pub(crate) fn preset_ids(library: &crate::export_presets::Library) -> BTreeSet<S
         })
         .map(|p| p.id.clone())
         .collect()
+}
+
+/// The history's words for an export from a preset that asks for one file,
+/// written as HDR because the choice is switched off (the column is narrow).
+pub(crate) const OFF_ROW: &str = "AVIF HDR · one file off";
+
+/// The sentence a batch's result adds when presets that ask for one file for
+/// SDR and HDR ran with the choice switched off (empty when none did).
+pub(crate) fn off_note(names: &[String]) -> String {
+    match names {
+        [] => String::new(),
+        [one] => format!(
+            ". The {one} preset asks for both in one file, which is switched off in this build; its HDR file was written"
+        ),
+        [first @ .., last] => format!(
+            ". The {} and {last} presets ask for both in one file, which is switched off in this build; their HDR files were written",
+            first.join(", ")
+        ),
+    }
 }
 
 /// Whether `path` is an AVIF with a gain map: its `ftyp` box names the

@@ -693,3 +693,58 @@ fn the_strict_tmap_check_refuses_what_readers_refuse() {
         assert!(std::panic::catch_unwind(|| check_tmap(&bad)).is_err());
     }
 }
+
+/// Lane d6-gainmap round 5: the strict check and the base check on files a
+/// desktop wrote. `STREHL_GAINMAP_CHECK` lists `both|sdr` pairs separated by
+/// `;`. Each one-file AVIF must have the four items, a `tmap` payload that
+/// passes [`check_tmap`] with the round-3 design (offsets 1/64, gamma 1), and
+/// a primary image whose AV1 bytes are the SDR export's own.
+#[test]
+#[ignore]
+fn check_written_files() {
+    let list = std::env::var("STREHL_GAINMAP_CHECK").expect("STREHL_GAINMAP_CHECK");
+    for pair in list.split(';').filter(|p| !p.is_empty()) {
+        let (both, sdr) = pair.split_once('|').expect("both|sdr");
+        let b = std::fs::read(both).unwrap();
+        let s = std::fs::read(sdr).unwrap();
+        let top = boxes(&b, 0, b.len());
+        let (fs, fe) = (top[0].1, top[0].2);
+        assert!(
+            b[fs + 8..fe].chunks(4).any(|c| c == b"tmap"),
+            "{both}: brand"
+        );
+        let it = items(&b);
+        assert_eq!(it.len(), 4, "{both}: items");
+        let p = &it[&2];
+        check_tmap(p);
+        let rat = |o: usize| f64::from(be32(p, o) as i32) / f64::from(be32(p, o + 4));
+        for c in 0..3 {
+            let o = 22 + c * 40;
+            assert_eq!(rat(o + 16), 1.0, "{both}: gamma");
+            assert_eq!(
+                (rat(o + 24), rat(o + 32)),
+                (1.0 / 64.0, 1.0 / 64.0),
+                "{both}: offsets"
+            );
+        }
+        let base = &it[&1];
+        let (_, ms, me) = *boxes(&s, 0, s.len()).last().unwrap();
+        let first = base[..64].to_vec();
+        let found = s[ms..me]
+            .windows(64)
+            .enumerate()
+            .filter(|(_, w)| *w == first.as_slice())
+            .any(|(at, _)| s[ms + at..].starts_with(base));
+        assert!(found, "{both}: the base's AV1 bytes are not {sdr}'s");
+        println!(
+            "{both}: {} bytes, tmap {} bytes, base {} bytes = {sdr} ({} bytes), map {} bytes, headroom {:.4}..{:.4}",
+            b.len(),
+            p.len(),
+            base.len(),
+            s.len(),
+            it[&3].len(),
+            f64::from(be32(p, 6)) / f64::from(be32(p, 10)),
+            f64::from(be32(p, 14)) / f64::from(be32(p, 18)),
+        );
+    }
+}
