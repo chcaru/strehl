@@ -1,0 +1,38 @@
+dry: arm 6.77 GB, C: free 113.34 GB, after arm and 1.5 GB of outputs 105.07 GB (floor 105; GB = 2^30 B)
+arm bWw planes 28 [33, 34, 35, 36, 37, 38] ... targets 22521 .. 22737 step 8 rung planes 0 files 112 GB 7.27
+bWw-r exit 0 master 94f5fdbf31138c21b0bbd710a748351be77f005acb96d8dcd3439e7dc1a49f7d capture-unchanged True
+extract bWw-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bWw-r extract exit 0
+render bWw-r rc 0
+bWw-nr exit 0 master f546a561a164437c3b1bbefb77af58cf7475b7f5070b7b131a56e7f3b78f33bd capture-unchanged True
+extract bWw-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bWw-nr extract exit 0
+render bWw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bWw
+dry: arm 3.39 GB, C: free 112.68 GB, after arm and 1.5 GB of outputs 107.79 GB (floor 105; GB = 2^30 B)
+arm bK2w planes 14 [33, 35, 37, 39, 41, 43] ... targets 22521 .. 22729 step 16 rung planes 0 files 56 GB 3.64
+bK2w-r exit 0 master 0318f9a527527d0b6a1caf96ea09cb35a10c2fc5f49a27dcfa62429212f07df2 capture-unchanged True
+extract bK2w-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK2w-r extract exit 0
+render bK2w-r rc 0
+bK2w-nr exit 0 master 944bd5a43fd16b346f36b8f1ddb1ce5c297544246935ca0068c29e7bd2f703fe capture-unchanged True
+extract bK2w-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK2w-nr extract exit 0
+render bK2w-nr rc 0
+bK2w-c exit 0 master c312dc609ca3f4191696bf0666e875bccfb772f58ec70b83bf259e9c9977b06e capture-unchanged True
+extract bK2w-c rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK2w-c extract exit 0
+render bK2w-c rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK2w
+dry: arm 2.42 GB, C: free 111.61 GB, after arm and 1.5 GB of outputs 107.69 GB (floor 105; GB = 2^30 B)
+arm bK3w planes 10 [33, 36, 39, 42, 45, 48] ... targets 22521 .. 22737 step 24 rung planes 0 files 40 GB 2.60
+bK3w-r exit 0 master ba00b5138656d9e214562215730eb2ca671ebaac5ffd90ce6d2c83bdbda63ead capture-unchanged True
+extract bK3w-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3w-r extract exit 0
+render bK3w-r rc 0
+bK3w-nr exit 0 master 8df8e69fada308f03a1d10c4b226d9ac9b328797ba698633ee04b1d619ca6530 capture-unchanged True
+extract bK3w-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3w-nr extract exit 0
+render bK3w-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK3w
+exit 0

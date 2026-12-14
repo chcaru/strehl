@@ -1,0 +1,27 @@
+arm gWw done already
+arm gK2w done already
+dry: arm 1.29 GB, C: free 109.69 GB, after arm and 1.5 GB of outputs 106.91 GB (floor 105; GB = 2^30 B)
+arm gK3aw planes 9 [118, 121, 124, 127, 130, 133] ... targets 20294 .. 20462 step 21 rung planes 0 files 36 GB 1.38
+gK3aw-r exit 0 master 54c58341dc9baa24fdbcd656602bd2021c1eb44c7f46b47cc10621464e08430a capture-unchanged True
+extract gK3aw-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK3aw-r extract exit 0
+render gK3aw-r rc 0
+gK3aw-nr exit 0 master 41e4e8b8c43d35b83cae51202f5460430bdba078de9a872765f9b684626c22d3 capture-unchanged True
+extract gK3aw-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK3aw-nr extract exit 0
+render gK3aw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\gK3aw
+dry: arm 1.29 GB, C: free 109.44 GB, after arm and 1.5 GB of outputs 106.65 GB (floor 105; GB = 2^30 B)
+arm gK3bw planes 8 [119, 122, 125, 128, 131, 134] ... targets 20301 .. 20448 step 21 rung planes 0 files 36 GB 1.38
+gK3bw-r exit 0 master a9f1574301e29c88de9bcece811407294dcf2fa426b1d4bbd721228e941b7bbb capture-unchanged True
+extract gK3bw-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK3bw-r extract exit 0
+render gK3bw-r rc 0
+gK3bw-nr exit 0 master 12f71c5095f059c9f5e575fa815070ad12de8f91e0d6e3d2a3e67cfebd772a77 capture-unchanged True
+extract gK3bw-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK3bw-nr extract exit 0
+render gK3bw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\gK3bw
+arm gK4w done already
+arm gK6w done already
+exit 0

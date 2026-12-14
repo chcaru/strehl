@@ -1,0 +1,81 @@
+bK3a-nr    vs bK3ah-nr
+    roi0 tex 122: B1 0.993 [p10 0.975] B2 0.970 [p10 0.948] B3 0.858 [p10 0.761] | quiet 32 own P B3 0.99 | ground 7 own P B3 0.99 | disp rms 8.42 blk max 38.9 p90 31.3 (geom rms 0.06)
+    roi1 tex 67: B1 0.998 [p10 0.992] B2 0.989 [p10 0.972] B3 0.940 [p10 0.861] | quiet 15 own P B3 0.98 | disp rms 2.90 blk max 26.0 p90 17.9 (geom rms 0.07)
+bK3bh-nr   vs bK3ah-nr
+    roi0 tex 120: B1 0.989 [p10 0.938] B2 0.967 [p10 0.906] B3 0.801 [p10 0.596] | quiet 31 own P B3 0.93 | ground 7 own P B3 1.05 | disp rms 8.76 blk max 43.3 p90 32.7 (geom rms 0.05)
+    roi1 tex 67: B1 0.993 [p10 0.976] B2 0.977 [p10 0.936] B3 0.936 [p10 0.819] | quiet 15 own P B3 1.06 | disp rms 2.21 blk max 31.9 p90 13.2 (geom rms 0.06)
+bK3a-r     vs bK3ah-r 
+    roi0 tex 122: B1 0.988 [p10 0.973] B2 0.975 [p10 0.952] B3 0.889 [p10 0.797] | quiet 32 own P B3 1.03 | ground 7 own P B3 1.01 | disp rms 9.13 blk max 40.8 p90 32.7 (geom rms 0.06)
+    roi1 tex 67: B1 0.990 [p10 0.984] B2 0.986 [p10 0.969] B3 0.948 [p10 0.851] | quiet 15 own P B3 1.00 | disp rms 3.34 blk max 27.4 p90 19.9 (geom rms 0.06)
+bK3bh-r    vs bK3ah-r 
+    roi0 tex 120: B1 0.985 [p10 0.934] B2 0.957 [p10 0.901] B3 0.768 [p10 0.588] | quiet 31 own P B3 0.91 | ground 7 own P B3 1.03 | disp rms 9.20 blk max 39.6 p90 32.1 (geom rms 0.05)
+    roi1 tex 67: B1 0.989 [p10 0.972] B2 0.973 [p10 0.935] B3 0.926 [p10 0.819] | quiet 15 own P B3 1.08 | disp rms 2.46 blk max 24.9 p90 14.3 (geom rms 0.05)
+bsK2f-r    vs bsK2n-r 
+    roi0 tex 37: B1 1.000 [p10 1.000] B2 1.000 [p10 1.000] B3 1.000 [p10 1.000] | quiet 11 own P B3 1.00 | ground 5 own P B3 1.00 | disp rms 0.15 blk max 1.1 p90 0.6 (geom rms 0.00)
+    roi1 tex 16: B1 1.000 [p10 1.000] B2 1.000 [p10 0.999] B3 1.000 [p10 1.000] | quiet 4 own P B3 1.00 | disp rms 0.06 blk max 0.3 p90 0.3 (geom rms 0.00)
+bK2-nr     vs bW0-nr  
+    roi0 tex 103: B1 0.985 [p10 0.932] B2 0.979 [p10 0.939] B3 0.863 [p10 0.737] | quiet 27 own P B3 1.01 | ground 7 own P B3 1.00 | disp rms 9.65 blk max 42.0 p90 34.5 (geom rms 0.11)
+    roi1 tex 58: B1 1.001 [p10 0.990] B2 0.992 [p10 0.967] B3 0.946 [p10 0.878] | quiet 13 own P B3 1.02 | disp rms 2.91 blk max 25.1 p90 17.2 (geom rms 0.11)
+bK3a-nr    vs bW0-nr  
+    roi0 tex 123: B1 0.996 [p10 0.968] B2 0.963 [p10 0.908] B3 0.860 [p10 0.726] | quiet 32 own P B3 1.05 | ground 7 own P B3 1.02 | disp rms 6.62 blk max 39.8 p90 26.8 (geom rms 0.04)
+    roi1 tex 70: B1 0.997 [p10 0.986] B2 0.979 [p10 0.941] B3 0.936 [p10 0.872] | quiet 15 own P B3 0.96 | disp rms 1.42 blk max 27.0 p90 11.2 (geom rms 0.04)
+bK3ah-nr   vs bW0-nr  
+    roi0 tex 122: B1 1.002 [p10 0.971] B2 0.959 [p10 0.904] B3 0.822 [p10 0.685] | quiet 32 own P B3 1.04 | ground 7 own P B3 1.01 | disp rms 8.63 blk max 44.2 p90 32.0 (geom rms 0.07)
+    roi1 tex 67: B1 0.996 [p10 0.985] B2 0.978 [p10 0.939] B3 0.930 [p10 0.854] | quiet 15 own P B3 1.00 | disp rms 3.16 blk max 25.3 p90 17.4 (geom rms 0.07)
+bK3bh-nr   vs bW0-nr  
+    roi0 tex 120: B1 0.996 [p10 0.962] B2 0.969 [p10 0.932] B3 0.861 [p10 0.698] | quiet 31 own P B3 0.97 | ground 7 own P B3 1.06 | disp rms 8.92 blk max 41.9 p90 32.0 (geom rms 0.08)
+    roi1 tex 67: B1 0.993 [p10 0.976] B2 0.971 [p10 0.943] B3 0.923 [p10 0.840] | quiet 15 own P B3 1.03 | disp rms 3.08 blk max 26.4 p90 18.1 (geom rms 0.08)
+bK4-nr     vs bW0-nr  
+    roi0 tex 123: B1 0.981 [p10 0.931] B2 0.955 [p10 0.907] B3 0.847 [p10 0.719] | quiet 32 own P B3 1.09 | ground 7 own P B3 1.06 | disp rms 6.92 blk max 41.2 p90 28.1 (geom rms 0.06)
+    roi1 tex 70: B1 0.993 [p10 0.971] B2 0.969 [p10 0.920] B3 0.916 [p10 0.845] | quiet 15 own P B3 1.00 | disp rms 2.06 blk max 27.0 p90 12.9 (geom rms 0.05)
+bK6-nr     vs bW0-nr  
+    roi0 tex 123: B1 0.971 [p10 0.915] B2 0.900 [p10 0.799] B3 0.756 [p10 0.606] | quiet 32 own P B3 1.47 | ground 7 own P B3 1.09 | disp rms 8.35 blk max 46.2 p90 35.6 (geom rms 0.08)
+    roi1 tex 70: B1 0.971 [p10 0.931] B2 0.910 [p10 0.820] B3 0.842 [p10 0.714] | quiet 15 own P B3 0.97 | disp rms 2.82 blk max 34.9 p90 13.3 (geom rms 0.06)
+bK2-c      vs bW0-r   
+    roi0 tex 103: B1 0.990 [p10 0.931] B2 0.981 [p10 0.943] B3 0.861 [p10 0.735] | quiet 27 own P B3 1.01 | ground 7 own P B3 1.00 | disp rms 10.26 blk max 43.4 p90 36.4 (geom rms 0.11)
+    roi1 tex 58: B1 1.006 [p10 0.994] B2 0.997 [p10 0.976] B3 0.954 [p10 0.889] | quiet 13 own P B3 1.02 | disp rms 3.44 blk max 26.4 p90 20.3 (geom rms 0.11)
+bK2-r      vs bW0-r   
+    roi0 tex 103: B1 0.991 [p10 0.934] B2 0.987 [p10 0.948] B3 0.870 [p10 0.742] | quiet 27 own P B3 1.05 | ground 7 own P B3 1.03 | disp rms 10.30 blk max 43.4 p90 36.6 (geom rms 0.11)
+    roi1 tex 58: B1 1.009 [p10 0.996] B2 1.004 [p10 0.984] B3 0.971 [p10 0.899] | quiet 13 own P B3 1.04 | disp rms 3.45 blk max 26.5 p90 20.3 (geom rms 0.11)
+bK3a-c     vs bW0-r   
+    roi0 tex 123: B1 0.996 [p10 0.966] B2 0.963 [p10 0.908] B3 0.887 [p10 0.746] | quiet 32 own P B3 1.10 | ground 7 own P B3 1.03 | disp rms 6.66 blk max 33.9 p90 26.6 (geom rms 0.04)
+    roi1 tex 70: B1 0.993 [p10 0.983] B2 0.974 [p10 0.943] B3 0.941 [p10 0.863] | quiet 15 own P B3 0.96 | disp rms 1.69 blk max 25.2 p90 12.0 (geom rms 0.04)
+bK3a-r     vs bW0-r   
+    roi0 tex 123: B1 0.995 [p10 0.965] B2 0.966 [p10 0.909] B3 0.894 [p10 0.754] | quiet 32 own P B3 1.12 | ground 7 own P B3 1.04 | disp rms 6.69 blk max 34.4 p90 26.8 (geom rms 0.04)
+    roi1 tex 70: B1 0.992 [p10 0.981] B2 0.976 [p10 0.945] B3 0.947 [p10 0.870] | quiet 15 own P B3 0.98 | disp rms 1.70 blk max 25.5 p90 12.1 (geom rms 0.04)
+bK3ah-r    vs bW0-r   
+    roi0 tex 122: B1 1.004 [p10 0.971] B2 0.956 [p10 0.906] B3 0.842 [p10 0.710] | quiet 32 own P B3 1.06 | ground 7 own P B3 1.00 | disp rms 9.43 blk max 47.4 p90 32.6 (geom rms 0.08)
+    roi1 tex 67: B1 1.000 [p10 0.987] B2 0.975 [p10 0.937] B3 0.932 [p10 0.855] | quiet 15 own P B3 1.00 | disp rms 3.77 blk max 27.4 p90 18.2 (geom rms 0.07)
+bK3bh-r    vs bW0-r   
+    roi0 tex 120: B1 0.992 [p10 0.962] B2 0.958 [p10 0.925] B3 0.862 [p10 0.730] | quiet 31 own P B3 1.04 | ground 7 own P B3 1.07 | disp rms 9.58 blk max 43.8 p90 33.6 (geom rms 0.08)
+    roi1 tex 67: B1 0.992 [p10 0.977] B2 0.960 [p10 0.934] B3 0.917 [p10 0.836] | quiet 15 own P B3 1.01 | disp rms 3.63 blk max 27.8 p90 19.3 (geom rms 0.08)
+bK4-c      vs bW0-r   
+    roi0 tex 123: B1 0.966 [p10 0.917] B2 0.935 [p10 0.893] B3 0.865 [p10 0.744] | quiet 32 own P B3 1.22 | ground 7 own P B3 1.05 | disp rms 7.50 blk max 37.8 p90 28.7 (geom rms 0.06)
+    roi1 tex 70: B1 0.962 [p10 0.942] B2 0.929 [p10 0.894] B3 0.909 [p10 0.828] | quiet 15 own P B3 0.98 | disp rms 2.58 blk max 28.3 p90 13.9 (geom rms 0.05)
+bK4-r      vs bW0-r   
+    roi0 tex 123: B1 0.963 [p10 0.913] B2 0.926 [p10 0.886] B3 0.855 [p10 0.731] | quiet 32 own P B3 1.17 | ground 7 own P B3 1.02 | disp rms 7.53 blk max 38.1 p90 28.7 (geom rms 0.06)
+    roi1 tex 70: B1 0.957 [p10 0.937] B2 0.918 [p10 0.883] B3 0.895 [p10 0.815] | quiet 15 own P B3 0.95 | disp rms 2.60 blk max 28.6 p90 13.9 (geom rms 0.05)
+bK6-r      vs bW0-r   
+    roi0 tex 123: B1 0.965 [p10 0.915] B2 0.874 [p10 0.774] B3 0.769 [p10 0.615] | quiet 32 own P B3 1.57 | ground 7 own P B3 1.03 | disp rms 8.95 blk max 45.0 p90 37.3 (geom rms 0.08)
+    roi1 tex 70: B1 0.965 [p10 0.924] B2 0.863 [p10 0.778] B3 0.821 [p10 0.690] | quiet 15 own P B3 0.94 | disp rms 3.42 blk max 34.0 p90 16.8 (geom rms 0.06)
+bWh-r      vs bW0-r   
+    roi0 tex 123: B1 1.740 [p10 1.030] B2 0.754 [p10 -0.022] B3 0.232 [p10 -0.491] | quiet 32 own P B3 64.37 | ground 7 own P B3 1.00 | disp rms 16.38 blk max 88.5 p90 61.4 (geom rms 0.20)
+    roi1 tex 70: B1 1.000 [p10 0.910] B2 0.999 [p10 0.688] B3 0.999 [p10 0.227] | quiet 15 own P B3 1.49 | disp rms 0.88 blk max 47.0 p90 37.5 (geom rms 0.04)
+bK6r-r     vs bWh-r   
+    roi0 tex 123: B1 0.791 [p10 0.552] B2 0.552 [p10 0.174] B3 0.445 [p10 0.051] | quiet 32 own P B3 1.05 | ground 7 own P B3 1.02 | disp rms 10.15 blk max 45.7 p90 36.9 (geom rms 0.29)
+    roi1 tex 70: B1 0.941 [p10 0.842] B2 0.834 [p10 0.650] B3 0.782 [p10 0.567] | quiet 15 own P B3 0.80 | disp rms 3.47 blk max 32.2 p90 19.0 (geom rms 0.08)
+bK2w-nr    vs bWw-nr  
+    roi0 tex 80: B1 0.986 [p10 0.935] B2 0.989 [p10 0.969] B3 0.917 [p10 0.831] | quiet 22 own P B3 0.97 | ground 7 own P B3 0.99 | disp rms 4.88 blk max 25.0 p90 19.1 (geom rms 0.04)
+    roi1 tex 36: B1 1.002 [p10 0.993] B2 1.002 [p10 0.990] B3 0.995 [p10 0.963] | quiet 8 own P B3 1.04 | disp rms 0.64 blk max 13.1 p90 6.8 (geom rms 0.03)
+bK3w-nr    vs bWw-nr  
+    roi0 tex 84: B1 0.986 [p10 0.965] B2 0.979 [p10 0.941] B3 0.915 [p10 0.808] | quiet 22 own P B3 0.91 | ground 7 own P B3 0.93 | disp rms 5.37 blk max 29.5 p90 23.7 (geom rms 0.06)
+    roi1 tex 38: B1 0.992 [p10 0.982] B2 0.977 [p10 0.945] B3 0.949 [p10 0.878] | quiet 9 own P B3 1.02 | disp rms 1.38 blk max 24.1 p90 10.0 (geom rms 0.06)
+bK2w-c     vs bWw-r   
+    roi0 tex 80: B1 0.989 [p10 0.940] B2 0.995 [p10 0.969] B3 0.927 [p10 0.832] | quiet 22 own P B3 1.01 | ground 7 own P B3 1.01 | disp rms 5.42 blk max 25.9 p90 19.8 (geom rms 0.05)
+    roi1 tex 36: B1 1.005 [p10 0.996] B2 1.005 [p10 0.993] B3 1.001 [p10 0.974] | quiet 8 own P B3 1.05 | disp rms 0.76 blk max 13.1 p90 7.2 (geom rms 0.04)
+bK2w-r     vs bWw-r   
+    roi0 tex 80: B1 0.989 [p10 0.940] B2 0.995 [p10 0.969] B3 0.926 [p10 0.832] | quiet 22 own P B3 1.01 | ground 7 own P B3 1.01 | disp rms 5.42 blk max 25.9 p90 19.8 (geom rms 0.05)
+    roi1 tex 36: B1 1.005 [p10 0.996] B2 1.005 [p10 0.993] B3 1.001 [p10 0.974] | quiet 8 own P B3 1.05 | disp rms 0.76 blk max 13.1 p90 7.2 (geom rms 0.04)
+bK3w-r     vs bWw-r   
+    roi0 tex 84: B1 0.971 [p10 0.945] B2 0.962 [p10 0.928] B3 0.918 [p10 0.816] | quiet 22 own P B3 0.98 | ground 7 own P B3 0.92 | disp rms 6.07 blk max 31.2 p90 23.6 (geom rms 0.06)
+    roi1 tex 38: B1 0.964 [p10 0.953] B2 0.949 [p10 0.917] B3 0.929 [p10 0.864] | quiet 9 own P B3 1.03 | disp rms 1.65 blk max 23.1 p90 10.4 (geom rms 0.06)

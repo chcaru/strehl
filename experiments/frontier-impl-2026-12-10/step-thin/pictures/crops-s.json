@@ -1,0 +1,874 @@
+{
+ "s-worst-full": {
+  "centre_ref_roi": [
+   0,
+   1968,
+   2480
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     3824,
+     5296
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     3824,
+     5296
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     3824,
+     5296
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     3824,
+     5296
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     3823,
+     5295
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-worst-web": {
+  "centre_ref_roi": [
+   0,
+   1968,
+   2480
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     884,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     884,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     884,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     884,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     884,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-gap-full": {
+  "centre_ref_roi": [
+   0,
+   944,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     2800,
+     4528
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     2800,
+     4528
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     2800,
+     4528
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     2800,
+     4528
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     2800,
+     4528
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-gap-web": {
+  "centre_ref_roi": [
+   0,
+   944,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     610,
+     1072
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     610,
+     1072
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     610,
+     1072
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     610,
+     1072
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     610,
+     1072
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-quiet-full": {
+  "centre_ref_roi": [
+   1,
+   688,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     496,
+     4080
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     496,
+     4080
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     497,
+     4080
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     497,
+     4080
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     498,
+     4080
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-quiet-web": {
+  "centre_ref_roi": [
+   1,
+   688,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     0,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     0,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     0,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     0,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     0,
+     953
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-shadow-full": {
+  "centre_ref_roi": [
+   0,
+   1200,
+   944
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     3056,
+     3760
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     3056,
+     3760
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     3056,
+     3760
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     3056,
+     3760
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     3056,
+     3761
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-shadow-web": {
+  "centre_ref_roi": [
+   0,
+   1200,
+   944
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     678,
+     867
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     678,
+     867
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     678,
+     867
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     678,
+     867
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     678,
+     867
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-worst1-full": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   2480
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     1520,
+     4848
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     1520,
+     4848
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     1521,
+     4848
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     1521,
+     4848
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     1521,
+     4848
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-worst1-web": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   2480
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     267,
+     1158
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     267,
+     1158
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     267,
+     1158
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     267,
+     1158
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     267,
+     1158
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-gap1-full": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     1520,
+     4080
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     1520,
+     4080
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     1521,
+     4080
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     1521,
+     4080
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     1521,
+     4080
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-gap1-web": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   1712
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     267,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     267,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     267,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     267,
+     952
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     267,
+     953
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-fine-full": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   1456
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     1520,
+     3824
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     1520,
+     3824
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     1521,
+     3824
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     1521,
+     3824
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     1521,
+     3825
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-fine-web": {
+  "centre_ref_roi": [
+   1,
+   1712,
+   1456
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     267,
+     884
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     267,
+     884
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     267,
+     884
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     267,
+     884
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     267,
+     884
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "s-glint-full": {
+  "centre_ref_roi": [
+   0,
+   452,
+   1529
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_master_yx": [
+     2308,
+     4345
+    ],
+    "size": 384
+   },
+   "sK2w-r": {
+    "origin_master_yx": [
+     2308,
+     4345
+    ],
+    "size": 384
+   },
+   "sK3aw-r": {
+    "origin_master_yx": [
+     2308,
+     4345
+    ],
+    "size": 384
+   },
+   "sK4w-r": {
+    "origin_master_yx": [
+     2308,
+     4345
+    ],
+    "size": 384
+   },
+   "sK6w-r": {
+    "origin_master_yx": [
+     2308,
+     4345
+    ],
+    "size": 384
+   }
+  }
+ },
+ "s-glint-web": {
+  "centre_ref_roi": [
+   0,
+   452,
+   1529
+  ],
+  "gain": 0.8416438102722168,
+  "panels": [
+   "sWw-r",
+   "sK2w-r",
+   "sK3aw-r",
+   "sK4w-r",
+   "sK6w-r"
+  ],
+  "crops": {
+   "sWw-r": {
+    "origin_web_yx": [
+     478,
+     1023
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK2w-r": {
+    "origin_web_yx": [
+     478,
+     1023
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK3aw-r": {
+    "origin_web_yx": [
+     478,
+     1023
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK4w-r": {
+    "origin_web_yx": [
+     478,
+     1023
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "sK6w-r": {
+    "origin_web_yx": [
+     478,
+     1023
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ }
+}

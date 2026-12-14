@@ -1,0 +1,29 @@
+arm gWw done already
+arm gK2w done already
+dry: arm 1.29 GB, C: free 107.53 GB, after arm and 1.5 GB of outputs 104.74 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for gK3aw
+dry: arm 1.29 GB, C: free 107.53 GB, after arm and 1.5 GB of outputs 104.74 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for gK3bw
+dry: arm 1.00 GB, C: free 107.53 GB, after arm and 1.5 GB of outputs 105.03 GB (floor 105; GB = 2^30 B)
+arm gK4w planes 7 [118, 122, 126, 130, 134, 138] ... targets 20294 .. 20462 step 28 rung planes 0 files 28 GB 1.07
+gK4w-r exit 0 master 7e6e41e129c5d409f7247620c57d3dda03a278143deed80795e97b09f7c3ba24 capture-unchanged True
+extract gK4w-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK4w-r extract exit 0
+render gK4w-r rc 0
+gK4w-nr exit 0 master a23e901ac7dd672cf0be2fa4af0042b248f0d82f481e63d8e4f6fcb369fad78e capture-unchanged True
+extract gK4w-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK4w-nr extract exit 0
+render gK4w-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\gK4w
+dry: arm 0.71 GB, C: free 109.94 GB, after arm and 1.5 GB of outputs 107.73 GB (floor 105; GB = 2^30 B)
+arm gK6w planes 5 [118, 124, 130, 136, 142] ... targets 20294 .. 20462 step 42 rung planes 0 files 20 GB 0.77
+gK6w-r exit 0 master e269a8ac23434f79bd8a2579eef49420fdbdede04aa80102b8ff6824cf36fb20 capture-unchanged True
+extract gK6w-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK6w-r extract exit 0
+render gK6w-r rc 0
+gK6w-nr exit 0 master 8aeb8b07309f1d9f2cc4c767350c749c8c0fba4b52f039347dbfa48021cfa3e9 capture-unchanged True
+extract gK6w-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK6w-nr extract exit 0
+render gK6w-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\gK6w
+exit 0

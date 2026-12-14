@@ -1,0 +1,104 @@
+{
+ "prefix": "w",
+ "capture": "D:/StrehlCaptures/stack-1795460665629-8651",
+ "rois": "1664,3776,3072,3072;2560,6912,2048,2048",
+ "cutoff_from": "wWw-r",
+ "arms": [
+  {
+   "name": "Ww",
+   "sel": [
+    116,
+    137,
+    1,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  },
+  {
+   "name": "K2w",
+   "sel": [
+    116,
+    137,
+    2,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  },
+  {
+   "name": "K3aw",
+   "sel": [
+    116,
+    137,
+    3,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  },
+  {
+   "name": "K3bw",
+   "sel": [
+    116,
+    137,
+    3,
+    1,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  },
+  {
+   "name": "K4w",
+   "sel": [
+    116,
+    137,
+    4,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  },
+  {
+   "name": "K6w",
+   "sel": [
+    116,
+    137,
+    6,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "r": [],
+    "nr": [
+     "STREHL_OPTICAL_RESTORE=off"
+    ]
+   }
+  }
+ ]
+}

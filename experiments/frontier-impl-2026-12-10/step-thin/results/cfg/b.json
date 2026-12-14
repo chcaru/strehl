@@ -1,0 +1,16 @@
+{"prefix": "b", "capture": "D:/StrehlCaptures/stack-1796648455445-2293",
+ "rois": "704,4736,3072,4096;3456,2048,1536,4096", "cutoff_from": "bW0-r",
+ "arms": [
+  {"name": "W0", "inplace": true, "kinds": {"r": ["STREHL_HIGHLIGHT_FUSION=off"], "nr": ["STREHL_HIGHLIGHT_FUSION=off", "STREHL_OPTICAL_RESTORE=off"]}},
+  {"name": "Wh", "inplace": true, "kinds": {"r": []}},
+  {"name": "K3a", "sel": [1, 99, 3, 0, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"], "c": "cutoff"}},
+  {"name": "K3b", "sel": [1, 99, 3, 1, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"]}},
+  {"name": "K4", "sel": [1, 99, 4, 0, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"], "c": "cutoff"}},
+  {"name": "K6", "sel": [1, 99, 6, 0, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"]}},
+  {"name": "K2h", "sel": [17, 76, 2, 0, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"], "c": "cutoff"}},
+  {"name": "K3ah", "sel": [17, 76, 3, 2, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"]}},
+  {"name": "K4r", "sel": [1, 99, 4, 0, "every2"], "kinds": {"r": []},
+   "fallback": {"name": "K6r", "sel": [1, 99, 6, 0, "every2"], "kinds": {"r": []}}},
+  {"name": "sK2f", "sel": [37, 56, 2, 0, "every2"], "kinds": {"r": ["STREHL_HIGHLIGHT_FUSION=off"]}},
+  {"name": "sK2n", "sel": [37, 56, 2, 0, "none"], "kinds": {"r": []}}
+ ]}

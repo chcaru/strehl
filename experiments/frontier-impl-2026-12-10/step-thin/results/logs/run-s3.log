@@ -1,0 +1,26 @@
+dry: arm 2.35 GB, C: free 106.89 GB, after arm and 1.5 GB of outputs 103.04 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for sK2w
+dry: arm 1.56 GB, C: free 108.45 GB, after arm and 1.5 GB of outputs 105.39 GB (floor 105; GB = 2^30 B)
+arm sK3aw planes 14 [79, 82, 85, 88, 91, 94] ... targets 23089 .. 23323 step 18 rung planes 0 files 56 GB 1.68
+sK3aw-s exit 1 master None capture-unchanged False
+render sK3aw-s rc 1
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 96, in <module>
+    main(sys.argv[1])
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 91, in main
+    if not run_arm(cfg, a) and a.get('fallsK4w-s exit 0 master 4b2aac4b11307a526b33b05873ea8c77dbd394c5198b858737f154bc64a1860c capture-unchanged True
+extract sK4w-s rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK4w-s extract exit 0
+render sK4w-s rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\sK4w
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 623, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 369, in walk
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 621, in onerror
+    onexc(os.scandir, err.filename, err)
+  File "<frozen os>", line 366, in walk
+FileNotFoundError: [WinError 3] The system cannot find the path specified: 'C:\\strehl-scratch\\impl\\step-thin\\arms\\sK3aw'
+exit 1
+exit 0

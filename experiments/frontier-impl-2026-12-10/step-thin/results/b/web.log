@@ -1,0 +1,8 @@
+bK2-r      vs bW0-r    web: roi0 rms 13.52, 16 px blocks p95 25.8 max 49.3; roi1 rms 7.42, 16 px blocks p95 15.0 max 29.2;
+bK3a-r     vs bW0-r    web: roi0 rms 8.76, 16 px blocks p95 16.7 max 23.4; roi1 rms 4.97, 16 px blocks p95 8.9 max 13.0;
+bK3ah-r    vs bW0-r    web: roi0 rms 14.00, 16 px blocks p95 27.0 max 50.6; roi1 rms 7.12, 16 px blocks p95 15.6 max 28.8;
+bK3bh-r    vs bW0-r    web: roi0 rms 12.67, 16 px blocks p95 24.8 max 42.2; roi1 rms 8.25, 16 px blocks p95 16.5 max 25.7;
+bK4-r      vs bW0-r    web: roi0 rms 9.31, 16 px blocks p95 18.1 max 26.4; roi1 rms 4.56, 16 px blocks p95 8.2 max 12.2;
+bK6-r      vs bW0-r    web: roi0 rms 10.37, 16 px blocks p95 20.2 max 28.1; roi1 rms 4.87, 16 px blocks p95 9.0 max 14.3;
+bK3bh-r    vs bK3ah-r  web: roi0 rms 7.13, 16 px blocks p95 13.0 max 17.1; roi1 rms 4.82, 16 px blocks p95 8.9 max 13.7;
+bK3a-r     vs bK3ah-r  web: roi0 rms 12.52, 16 px blocks p95 24.7 max 38.2; roi1 rms 8.19, 16 px blocks p95 15.8 max 24.3;

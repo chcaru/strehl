@@ -1,0 +1,8 @@
+dry: arm 1.51 GB, C: free 114.96 GB, after arm and 1.5 GB of outputs 111.95 GB (floor 105; GB = 2^30 B)
+arm bK6 planes 4 [37, 43, 49, 55] ... targets 22553 .. 22697 step 48 rung planes 2 files 32 GB 1.63
+bK6-r exit 0 master db76b4bfb4c7bd98258ca00575053f41aa324eb9732e2cb1b61b1fff38dd53dd capture-unchanged True
+extract bK6-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK6-r extract exit 0
+render bK6-r rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK6
+exit 0

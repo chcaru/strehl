@@ -1,0 +1,107 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+ "lo": 116,
+ "hi": 137,
+ "k": 4,
+ "phase": 0,
+ "rungs": "none",
+ "planes": [
+  116,
+  120,
+  124,
+  128,
+  132,
+  136
+ ],
+ "rung_planes": [],
+ "targets": [
+  25287,
+  25315,
+  25343,
+  25371,
+  25399,
+  25427
+ ],
+ "files": 24,
+ "bytes": 787119504,
+ "groups": [
+  {
+   "plane": 116,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 25287,
+   "group": "ptp-9869-142",
+   "sources": [
+    "frame-000461.ARW",
+    "frame-000462.ARW",
+    "frame-000463.ARW",
+    "frame-000464.ARW"
+   ]
+  },
+  {
+   "plane": 120,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 25315,
+   "group": "ptp-9869-146",
+   "sources": [
+    "frame-000477.ARW",
+    "frame-000478.ARW",
+    "frame-000479.ARW",
+    "frame-000480.ARW"
+   ]
+  },
+  {
+   "plane": 124,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 25343,
+   "group": "ptp-9869-150",
+   "sources": [
+    "frame-000493.ARW",
+    "frame-000494.ARW",
+    "frame-000495.ARW",
+    "frame-000496.ARW"
+   ]
+  },
+  {
+   "plane": 128,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 25371,
+   "group": "ptp-9869-154",
+   "sources": [
+    "frame-000509.ARW",
+    "frame-000510.ARW",
+    "frame-000511.ARW",
+    "frame-000512.ARW"
+   ]
+  },
+  {
+   "plane": 132,
+   "arm_plane": 5,
+   "tier": "base",
+   "target": 25399,
+   "group": "ptp-9869-158",
+   "sources": [
+    "frame-000525.ARW",
+    "frame-000526.ARW",
+    "frame-000527.ARW",
+    "frame-000528.ARW"
+   ]
+  },
+  {
+   "plane": 136,
+   "arm_plane": 6,
+   "tier": "base",
+   "target": 25427,
+   "group": "ptp-9869-162",
+   "sources": [
+    "frame-000541.ARW",
+    "frame-000542.ARW",
+    "frame-000543.ARW",
+    "frame-000544.ARW"
+   ]
+  }
+ ]
+}
