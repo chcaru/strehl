@@ -13,18 +13,23 @@ Read this first. Sources: [integration.md](integration.md), "Candidate 8" to "Ca
 [rig-night4.md](rig-night4.md), the last section; [briefs/rig-night5.md](briefs/rig-night5.md); the lane
 records named below. The morning's section follows this one and stands as that morning's record.
 
-- **Installed: still candidate 7** (host dd3dceab09f3, bridge fa00af42953c, desktop and receiver
-  `desktop-fcd97557e3ccd700`), as the morning's section says. Nothing was installed during the day.
-- **Tonight (after 02:30 on 2026-12-14), the rig lane installs the next candidate.** The root intends
-  candidate 10; the brief, written earlier, names candidate 9 if its payloads exist and otherwise 8. Until
-  `rig-night5.md` records the install, the installed build is candidate 7.
+- **Installed since the night of 2026-12-14: candidate 10** (VERIFIED, [rig-night5.md](rig-night5.md),
+  Part 1). Pi host bc2bffff56ac (02:24), bridge fa00af42953c unchanged; desktop and receiver
+  `desktop-4d02a6766be6b4b2` (02:25). Rollbacks, both candidate 7: Pi
+  `/root/strehl-before-deploy-1797243877`, PC `Strehl-backup-20261214-pre-c10`. Night 4's stale
+  `released` record no longer blocked the deploy. Nothing was installed during 2026-12-13 itself.
+- **The rig, as left at 04:03 on 2026-12-14** (`rig-night5.md`, Part 6): plugs cut and read off, camera
+  and lamp off, thermostat Heat 21 C, no hold and no alert, the camera at ISO 100, 1/4 s, f/8, four-shot;
+  the owner's settings files, store of fits and the Pi's `holds.json` (`settle_s` 900) byte-equal to
+  what the session found. C: 124.7 GB free.
 - **The Heating hold's settle is 900 s** (15 minutes) on the owner's rig since 11:46 on 2026-12-13, on the
   owner's yes. It lives in the Pi's `/etc/strehl-capture/holds.json` (`settle_s` 120 to 900; backup
   `holds.json.before-settle-900`); the host reloaded it without a restart (VERIFIED, `rig-night4.md`, last
   section). The cap stays 90 minutes from the moment the hold goes on, so 75 minutes of capture remain
   after the settle.
 
-**Candidates built today, none installed** (`integration.md`; checks MEASURED there):
+**Candidates built on 2026-12-13** (`integration.md`; checks MEASURED there). Candidate 10, which carries
+8 and 9, was installed on the night of 2026-12-14; 8 and 9 alone were never installed.
 
 | Candidate | Payload built at | What it adds | Desktop build | Checks |
 | --- | --- | --- | --- | --- |
@@ -32,7 +37,7 @@ records named below. The morning's section follows this one and stands as that m
 | 9 | 0c7610aa3 | `restore-plan` d3fc5c885 (code 741fca247) with `review-plan` 2cf52b74d: the restoration's member-1 fallback | `desktop-95725114ca9a2236`; Pi payload of candidate 8 | CLI lib 659 passed (13 failed, the base set); masters as before; E1 `dcc1f031` (fallback off `8cb6bcf1`) |
 | 10 | d3ac2903f (payload) | `spot-tool` b85dd01e8 with `review-spot` 02a49a935: the dust spot tool | `desktop-4d02a6766be6b4b2`; Pi payload of candidate 8 | strehl-edit 229, desktop 1840, CLI 659 / 13 / 31; masters as before; exports without dots byte-equal to candidate 9's in five formats |
 
-**Candidate 10 against the installed candidate 7: switches and defaults** (`integration.md`):
+**Candidate 10 (installed) against candidate 7: switches and defaults** (`integration.md`):
 - `STREHL_RESTORE_MEMBER_FALLBACK`, **on by default**; `=off` gives candidate 7's behaviour. When member
   1 leaves fewer than 8 cool tiles and the merged planes leave 8 or more, the restoration judges its tiles
   on the merged planes. It restores the highlight-ladder stack E1 again, which the windows-first default
@@ -94,11 +99,15 @@ render). Masters checked against the expected ones. MEASURED, cell by cell:
 
 ### Open on the evening of 2026-12-13
 
-1. **Tonight's rig session** (`briefs/rig-night5.md`): the hold as the owner uses it with the 900 s
-   settle; ten beetle stacks for the exposure pair and the rung policy (lane `expose-long`, section 9a);
-   two blocks for the smear report's default-on case. Every frame kept.
-2. **The rung policy for long exposures** waits for tonight's D1 and D3 (`expose-long.md`, section 9a;
-   `reviews/expose-long.md`, "Follow-up").
+1. **Rig night 5's captures, being analysed** ([rig-night5.md](rig-night5.md)). Fifteen stacks in
+   `C:\strehl-scratch\impl\rig\caps\night5\`, 58.9 GB, every frame kept for the `expose-long` and
+   `frame-blur` lanes' analyses and their reviews (rule 55): the ten exposure arms under one stand, the
+   product-path D1, the two smear blocks, the ordinary Start and an empty stopped try. Both analyses are
+   running; there is no result yet. The record notes only the checker's replay lines: silent on every arm
+   under the stand; "14 of 16" and "15 of 16" planes on the furnace block and the block 5.7 minutes after
+   it (MEASURED by replay; not scored by the absolute measure).
+2. **The rung policy for long exposures** waits for that analysis of D1 and D3 (`expose-long.md`,
+   section 9a; `reviews/expose-long.md`, "Follow-up").
 3. **The dust spot tool, the owner's choices** (`spot-tool.md`): where it sits, the 48 px limit, the
    wording, and what a click near a cleared dot does. Open defects, none blocking (`reviews/spot-tool.md`):
    a queued re-stack that survives a restart does not carry the dots, silently; a version beside an
@@ -115,8 +124,14 @@ render). Masters checked against the expected ones. MEASURED, cell by cell:
    tried is in that class. E1's render took about 45 s against 25 s (rough, not a rule 51 timing).
 8. **The CPU fold's first-render cost** is measured once (one pair); the final run could not run it for
    memory (above).
-9. **The hold, for a later candidate** (`reviews/hold-state.md`, seventeenth reading): a release whose
-   check could not say ends as `release_run` with a plain notice. It needs two faults at once.
+9. **The hold, for a later candidate; none started** (`reviews/hold-state.md`, seventeenth reading;
+   `rig-night5.md`, Part 2 and Part 5, MEASURED on the rig):
+   - a release whose check could not say ends as `release_run` with a plain notice (two faults at once);
+   - a Start takes a standing hold over and its end releases it, so several stacks in a row each pay the
+     settle (so night 5's ten arms were shot as survey runs under one stand);
+   - Stop during the settle releases the stand (the safe side);
+   - an ordinary Start's host message stays at "settling 900 s" and does not count down;
+   - the settle keeps counting during Pause.
 10. **Parked code, not on main** (each on its `impl/<lane>` branch, pushed as `frontier-impl/<lane>`):
     the planner change behind `plan.exposure` (`expose-long`), `STREHL_RESIZE_ORDER` (`finish-export`),
     `STREHL_SITE_HITS` and `STREHL_GROUND_ISLANDS` (`p2-hits`), `STREHL_COLOUR_FOCUS` (`f3-focus`),
@@ -170,6 +185,7 @@ candidate 7; the rig records' times are used here and the difference is not reco
 | 5 | ea02c5bf1 | `frame-blur`'s report behind its switch, off; on candidate 4 | 2026-12-12 15:52 to 15:56, PC only (`rig-day3.md`, "Candidate 5 installed") | `desktop-2293450d9d4ed076` |
 | 6 | af36fbc88 | the hold rework (32d3885bb) | built, never installed | |
 | 7 | 2be42c75f | the hold rework's twelfth reading (ef3d8a050) and the reviewer's 79205455e | 2026-12-13 02:26 (Pi), 02:27 (PC) (`rig-night4.md`, Part 1) | host dd3dceab09f3; `desktop-fcd97557e3ccd700` |
+| 10 (added 2026-12-14) | d3ac2903f (payload) | candidates 8 and 9 (the hold lane's final head, frame-blur rounds 9 to 13, the member-1 fallback) and the dust spot tool | 2026-12-14 02:24 (Pi), 02:25 (PC) (`rig-night5.md`, Part 1) | host bc2bffff56ac; `desktop-4d02a6766be6b4b2` |
 
 **Defaults that changed since day 2** (both installed and on main):
 - **The four-shot gate measures each group from its own windows first.** `STREHL_PIXEL_SHIFT_OFFSETS`;
@@ -326,7 +342,7 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3` and `impl/docs4` | done to the evening of 2026-12-13 |
 | `integrate` | One branch for every reviewed lane | d717ed2f8 (candidate 10); main ad23627cc (candidate 7) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section, 8 to 10 in the evening's |
 | `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
-| `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ba9b7af95 (final; code 576b37ee2, tests to dad1ba9c9) | DONE 2026-12-13: seventeen readings reviewed, the last "Yes: fit to install as candidate 8" (`impl/review-day2` 77c3147b0); in candidates 8 to 10, on this branch, not yet installed (candidate 7 carries the twelfth reading). One later-candidate item in the review's last section |
+| `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ba9b7af95 (final; code 576b37ee2, tests to dad1ba9c9) | DONE 2026-12-13: seventeen readings reviewed, the last "Yes: fit to install as candidate 8" (`impl/review-day2` 77c3147b0); in candidates 8 to 10, installed with candidate 10 on the night of 2026-12-14. One later-candidate item in the review's last section |
 | `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged. `restore-gear` took the other route (a stored fit for short stacks) |
 | `gate-windows` | Windows-first offsets for the default four-shot gate | 47650b6d8 (the flip); records 6b93fa99a | six review passes, the last "fit to install" (`reviews/gate-windows.md`); default on since the owner's yes of 2026-12-12; candidate 4, installed with candidate 5; on main. Final timing of 2026-12-13 (16:40 to 16:47): 12 GPU cells complete, 10 CPU cells not run for memory (state section) |
 | `rig-day2` | Rig recovery, the final build, the rest of the acceptance, the settle curves, the owner's hold | 21c166ed2 (records on main from 636daf3ab and this branch) | done: every case of the acceptance run; d2 and d3 failed, were fixed in `camera-safe` and `hold-state`, and passed on re-test |
@@ -354,11 +370,11 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `p2-hits` | P2 photosite hits and dust islands; P3 step 0 | 8624fc673 | parked: `STREHL_SITE_HITS`, `STREHL_GROUND_ISLANDS`, both off; **code on the branch, not on main**; not reviewed. P3 step 0 run; P3 not built |
 | `f3-focus` | F3 red and blue at their own focus | cace97928 | parked: `STREHL_COLOUR_FOCUS`, off; **code on the branch, not on main**; not reviewed; three acceptance lines fail |
 | `f4-proto` | F4 hairs crossing detail behind them: prototype and crops only | 04f03e49f | closed: F4 not built (not visible at native scale; needs F1, stopped). No engine code; Python on the branch |
-| `restore-plan` | The restoration's member-1 fallback (a regression since windows-first) | d3fc5c885 (code 741fca247) | reviewed "Fit to install tonight as part of candidate 9: yes" (`impl/review-plan` 2cf52b74d); in candidates 9 and 10, not installed; `STREHL_RESTORE_MEMBER_FALLBACK` on, `=off` for before |
+| `restore-plan` | The restoration's member-1 fallback (a regression since windows-first) | d3fc5c885 (code 741fca247) | reviewed "Fit to install tonight as part of candidate 9: yes" (`impl/review-plan` 2cf52b74d); in candidates 9 and 10, installed with candidate 10 on the night of 2026-12-14; `STREHL_RESTORE_MEMBER_FALLBACK` on, `=off` for before |
 | `review-plan` | Review of `restore-plan` | 2cf52b74d | fit to install; one class of stacks may change (open list) |
-| `spot-tool` | A by-hand dust tool in Develop: a click clears a dust dot on the keyed ground | b85dd01e8 | reviewed three times, the last "fit to install, yes" (`impl/review-spot` 02a49a935); in candidate 10, not installed; no switch |
+| `spot-tool` | A by-hand dust tool in Develop: a click clears a dust dot on the keyed ground | b85dd01e8 | reviewed three times, the last "fit to install, yes" (`impl/review-spot` 02a49a935); in candidate 10, installed on the night of 2026-12-14; no switch |
 | `review-spot` | Review of `spot-tool`, three rounds | 02a49a935 | round 1 found the rollback data loss (an older build erased every edit); fixed in round 2 (the dots in their own file); round 3 fit to install |
-| `rig-night5` | Night of 2026-12-13/14 on `impl/rig-day2`: the next candidate, the hold with the 900 s settle, ten beetle stacks, two smear blocks | (pending) | allocated; brief `briefs/rig-night5.md`; the settle change of 11:46 is recorded in `rig-night4.md`, last section (a7ba34331) |
+| `rig-night5` | Night of 2026-12-13/14 on `impl/rig-day2`: candidate 10, the hold with the 900 s settle, ten beetle arms, two smear blocks | 9474e2be1 (records) | done: candidate 10 installed; hold lines passed except Stop during the settle, which released the stand (safe side); fifteen stacks kept (58.9 GB), analyses running. The settle change of 11:46 on 2026-12-13 is in `rig-night4.md`, last section |
 
 Details, from the records:
 
