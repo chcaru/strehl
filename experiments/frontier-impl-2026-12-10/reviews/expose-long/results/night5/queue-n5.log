@@ -1,0 +1,6 @@
+n5-A2 exit 0 master 6c1f8088be3a0e2121784f3e70a47f59da7702eb42477ae9e8924a4f30362232 capture-unchanged True
+n5-A2 rc=0
+n5-B2 exit 0 master 785a54e6c15bb13f88a941a531b30994813f839318851f59715f54d1b0bc21b8 capture-unchanged True
+n5-B2 rc=0
+n5-B2c exit 0 master d68624b9b5cd031b3ac99364ddd99752abadad259ab3b3934b0823d876056161 capture-unchanged True
+n5-B2c rc=0

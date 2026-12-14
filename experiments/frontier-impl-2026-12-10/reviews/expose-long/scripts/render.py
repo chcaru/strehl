@@ -31,7 +31,7 @@ QUEUE = LOCKS / 'queue'
 QUIET = LOCKS / 'quiet.flag'
 SCR = pathlib.Path('C:/strehl-scratch/impl/review-expose')
 # the product's own display rendering (the --srgb result) is kept for these, for the glint question
-KEEP_RESULT = ('B6-d', 'B7-d', 'B6-d2', 'D-f', 'D-fo')
+KEEP_RESULT = ('B6-d', 'B7-d', 'B6-d2', 'D-f', 'D-fo', 'n5-A2', 'n5-B2', 'n5-B2c')
 
 tag, exe, capture = sys.argv[1], sys.argv[2], sys.argv[3]
 envs = []

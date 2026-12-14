@@ -1,0 +1,393 @@
+[
+ {
+  "capture": "stack-1795300522964-6430",
+  "when": "2026-11-21 14:35",
+  "base_shutter_s": 0.1,
+  "base_iso": 100,
+  "base_from": "camera state at the start (journal predates the exposure field)",
+  "f_number": [
+   5.6
+  ],
+  "step": 7,
+  "planes": 211,
+  "rungs": [],
+  "rung_groups": 0,
+  "highlight_plan": {},
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 0.08000000000000002,
+  "green_clipped_share": 0.004136340398173682,
+  "green_p50": 0.027849536389112473,
+  "green_p90": 0.05494297668337822,
+  "green_p99": 0.5785394906997681,
+  "green_p999": 1.0,
+  "stops_p99_under_08": 0.46758455995469794
+ },
+ {
+  "capture": "stack-1795371396674-6430",
+  "when": "2026-11-22 10:16",
+  "base_shutter_s": 0.6,
+  "base_iso": 100,
+  "base_from": "camera state at the start (journal predates the exposure field)",
+  "f_number": [
+   5.6
+  ],
+  "step": 5,
+  "planes": 162,
+  "rungs": [],
+  "rung_groups": 0,
+  "highlight_plan": {},
+  "frames_read": 6,
+  "body_top": 0.43097472190856934,
+  "stops_under_full": 0.8923967470351174,
+  "full_s_at_base_iso": 1.113754416672798,
+  "green_clipped_share": 7.911922578989273e-08,
+  "green_p50": 0.09860752522945404,
+  "green_p90": 0.22172516584396362,
+  "green_p99": 0.3192615509033203,
+  "green_p999": 0.43097472190856934,
+  "stops_p99_under_08": 1.3252611823289335
+ },
+ {
+  "capture": "stack-1795433406862-8651",
+  "when": "2026-11-23 03:30",
+  "base_shutter_s": 2.0,
+  "base_iso": 100,
+  "base_from": "camera state at the start (journal predates the exposure field)",
+  "f_number": [
+   5.6
+  ],
+  "step": 10,
+  "planes": 136,
+  "rungs": [],
+  "rung_groups": 0,
+  "highlight_plan": {},
+  "frames_read": 6,
+  "body_top": 0.39499717950820923,
+  "stops_under_full": 1.018157648290126,
+  "full_s_at_base_iso": 4.050661835084692,
+  "green_clipped_share": 8.710437959356657e-06,
+  "green_p50": 0.08802217990159988,
+  "green_p90": 0.1771785020828247,
+  "green_p99": 0.2721945643424988,
+  "green_p999": 0.39758050441741943,
+  "stops_p99_under_08": 1.555361743130252
+ },
+ {
+  "capture": "stack-1795460665629-8651",
+  "when": "2026-11-23 11:04",
+  "base_shutter_s": 0.25,
+  "base_iso": 100,
+  "base_from": "camera state at the start (journal predates the exposure field)",
+  "f_number": [
+   5.6
+  ],
+  "step": 7,
+  "planes": 199,
+  "rungs": [],
+  "rung_groups": 0,
+  "highlight_plan": {},
+  "frames_read": 6,
+  "body_top": 0.1715707927942276,
+  "stops_under_full": 2.22119602220513,
+  "full_s_at_base_iso": 1.165699573585749,
+  "green_clipped_share": 2.7955168854810917e-06,
+  "green_p50": 0.043223489075899124,
+  "green_p90": 0.0844937339425087,
+  "green_p99": 0.12626802921295166,
+  "green_p999": 0.17358703911304474,
+  "stops_p99_under_08": 2.6635106018459913
+ },
+ {
+  "capture": "stack-1795476520452-8651",
+  "when": "2026-11-23 15:28",
+  "base_shutter_s": 0.25,
+  "base_iso": 100,
+  "base_from": "camera state at the start (journal predates the exposure field)",
+  "f_number": [
+   5.6
+  ],
+  "step": 13,
+  "planes": 153,
+  "rungs": [],
+  "rung_groups": 0,
+  "highlight_plan": {},
+  "frames_read": 6,
+  "body_top": 0.16622373461723328,
+  "stops_under_full": 2.2668736048362823,
+  "full_s_at_base_iso": 1.2031976086961589,
+  "green_clipped_share": 1.9069929856560226e-06,
+  "green_p50": 0.02955075353384018,
+  "green_p90": 0.046814944595098495,
+  "green_p99": 0.06212589144706726,
+  "green_p999": 0.11555667221546173,
+  "stops_p99_under_08": 3.6867334467712145
+ },
+ {
+  "capture": "stack-1795638138175-14989",
+  "when": "2026-11-25 12:22",
+  "base_shutter_s": 1.3,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 9,
+  "planes": 6,
+  "rungs": [
+   {
+    "shutter_s": 0.4,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 3,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 1.04,
+  "green_clipped_share": 0.2585171869695049,
+  "green_p50": 0.0983554944396019,
+  "green_p90": 1.0,
+  "green_p99": 1.0,
+  "green_p999": 1.0,
+  "stops_p99_under_08": -0.3219280948873623
+ },
+ {
+  "capture": "stack-1795640925619-14989",
+  "when": "2026-11-25 13:08",
+  "base_shutter_s": 1.3,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 9,
+  "planes": 5,
+  "rungs": [
+   {
+    "shutter_s": 0.4,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 3,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 1.04,
+  "green_clipped_share": 0.25892828765782105,
+  "green_p50": 0.08770713955163956,
+  "green_p90": 1.0,
+  "green_p99": 1.0,
+  "green_p999": 1.0,
+  "stops_p99_under_08": -0.3219280948873623
+ },
+ {
+  "capture": "stack-1795649995211-14989",
+  "when": "2026-11-25 15:39",
+  "base_shutter_s": 2.0,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 9,
+  "planes": 11,
+  "rungs": [
+   {
+    "shutter_s": 0.6,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 6,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 1.6,
+  "green_clipped_share": 0.2637400634191679,
+  "green_p50": 0.11492659896612167,
+  "green_p90": 1.0,
+  "green_p99": 1.0,
+  "green_p999": 1.0,
+  "stops_p99_under_08": -0.3219280948873623
+ },
+ {
+  "capture": "stack-1795713444768-14989",
+  "when": "2026-11-26 09:17",
+  "base_shutter_s": 1.3,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 8,
+  "planes": 151,
+  "rungs": [
+   {
+    "shutter_s": 0.025,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 76,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 1.04,
+  "green_clipped_share": 0.03427050942709625,
+  "green_p50": 0.033520255237817764,
+  "green_p90": 0.20622518658638,
+  "green_p99": 1.0,
+  "green_p999": 1.0,
+  "stops_p99_under_08": -0.3219280948873623
+ },
+ {
+  "capture": "stack-1796268703331-23913",
+  "when": "2026-12-02 19:31",
+  "base_shutter_s": 2.5,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 7,
+  "planes": 182,
+  "rungs": [
+   {
+    "shutter_s": 0.0333,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 91,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 2.0,
+  "green_clipped_share": 0.0035952237187381717,
+  "green_p50": 0.07932707667350769,
+  "green_p90": 0.22342637181282043,
+  "green_p99": 0.5584399104118347,
+  "green_p999": 1.0,
+  "stops_p99_under_08": 0.5185979486822315
+ },
+ {
+  "capture": "stack-1796516720085-650",
+  "when": "2026-12-05 16:25",
+  "base_shutter_s": 0.4,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 6,
+  "planes": 135,
+  "rungs": [
+   {
+    "shutter_s": 0.0667,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 68,
+  "highlight_plan": {
+   "every": 2
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 0.32000000000000006,
+  "green_clipped_share": 0.013280766200801783,
+  "green_p50": 0.04574380815029144,
+  "green_p90": 0.08474576473236084,
+  "green_p99": 1.0,
+  "green_p999": 1.0,
+  "stops_p99_under_08": -0.3219280948873623
+ },
+ {
+  "capture": "stack-1796590004308-2293",
+  "when": "2026-12-06 12:46",
+  "base_shutter_s": 0.5,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   5.6
+  ],
+  "step": 8,
+  "planes": 99,
+  "rungs": [
+   {
+    "shutter_s": 0.005,
+    "iso": 100
+   },
+   {
+    "shutter_s": 0.05,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 100,
+  "highlight_plan": {
+   "every": 2,
+   "react": true
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 0.4,
+  "green_clipped_share": 0.0022641716552689703,
+  "green_p50": 0.08865226060152054,
+  "green_p90": 0.24642430245876312,
+  "green_p99": 0.576414167881012,
+  "green_p999": 1.0,
+  "stops_p99_under_08": 0.4728942035566078
+ },
+ {
+  "capture": "stack-1796648455445-2293",
+  "when": "2026-12-07 05:00",
+  "base_shutter_s": 1.0,
+  "base_iso": 100,
+  "base_from": "journal",
+  "f_number": [
+   8.0
+  ],
+  "step": 8,
+  "planes": 99,
+  "rungs": [
+   {
+    "shutter_s": 0.01,
+    "iso": 100
+   },
+   {
+    "shutter_s": 0.1,
+    "iso": 100
+   }
+  ],
+  "rung_groups": 100,
+  "highlight_plan": {
+   "every": 2,
+   "react": true
+  },
+  "frames_read": 6,
+  "body_top": 1.0,
+  "stops_under_full": -0.3219280948873623,
+  "full_s_at_base_iso": 0.8,
+  "green_clipped_share": 0.004173476266789046,
+  "green_p50": 0.09463801980018616,
+  "green_p90": 0.2820238173007965,
+  "green_p99": 0.7085250020027161,
+  "green_p999": 1.0,
+  "stops_p99_under_08": 0.17518123700644447
+ }
+]

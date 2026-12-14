@@ -1,0 +1,1792 @@
+{
+ "capture": "C:\\strehl-scratch\\impl\\expose-long\\arms\\A1",
+ "label": "N5A1at3",
+ "exposure_over_long": 0.3125,
+ "frames": 32,
+ "stop_bins": [
+  0.0,
+  0.5,
+  1.0,
+  1.5,
+  2.0,
+  3.0,
+  99.0
+ ],
+ "totals": {
+  "R": {
+   "n": 487840512,
+   "clip": 0,
+   "near": 0,
+   "clip_at_long": 0,
+   "near_at_long": 0,
+   "stops_over": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "G": {
+   "n": 975681024,
+   "clip": 0,
+   "near": 0,
+   "clip_at_long": 30,
+   "near_at_long": 132,
+   "stops_over": [
+    26,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "B": {
+   "n": 487840512,
+   "clip": 0,
+   "near": 0,
+   "clip_at_long": 0,
+   "near_at_long": 0,
+   "stops_over": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "rows": [
+  {
+   "plane": 1,
+   "focus": 62599,
+   "name": "frame-000001.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.39222481846809387,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 6,
+    "near_at_long": 21,
+    "stops_over": [
+     6,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 2,
+   "focus": 62608,
+   "name": "frame-000005.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.4094260036945343,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 4,
+    "near_at_long": 18,
+    "stops_over": [
+     4,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 3,
+   "focus": 62617,
+   "name": "frame-000009.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.39839959144592285,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 6,
+    "near_at_long": 17,
+    "stops_over": [
+     5,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 4,
+   "focus": 62626,
+   "name": "frame-000013.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.36204397678375244,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 4,
+    "near_at_long": 14,
+    "stops_over": [
+     4,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 5,
+   "focus": 62635,
+   "name": "frame-000017.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.3496313989162445,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 4,
+    "near_at_long": 11,
+    "stops_over": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 6,
+   "focus": 62644,
+   "name": "frame-000021.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.342385470867157,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 4,
+    "near_at_long": 10,
+    "stops_over": [
+     3,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 7,
+   "focus": 62653,
+   "name": "frame-000025.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.31044042110443115,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 1,
+    "near_at_long": 8,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 8,
+   "focus": 62662,
+   "name": "frame-000029.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.31995463371276855,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 1,
+    "near_at_long": 8,
+    "stops_over": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 9,
+   "focus": 62671,
+   "name": "frame-000033.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.30262744426727295,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 7,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 10,
+   "focus": 62680,
+   "name": "frame-000037.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2897737920284271,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 5,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 11,
+   "focus": 62689,
+   "name": "frame-000041.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2508978545665741,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 1,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 12,
+   "focus": 62698,
+   "name": "frame-000045.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2474324256181717,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 13,
+   "focus": 62707,
+   "name": "frame-000049.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.23476780951023102,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 14,
+   "focus": 62716,
+   "name": "frame-000053.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.26791003346443176,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 2,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 15,
+   "focus": 62725,
+   "name": "frame-000057.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.26835107803344727,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 3,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 16,
+   "focus": 62734,
+   "name": "frame-000061.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2841660976409912,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 2,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 17,
+   "focus": 62743,
+   "name": "frame-000065.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.29090794920921326,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 3,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 18,
+   "focus": 62752,
+   "name": "frame-000069.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.24925965070724487,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 19,
+   "focus": 62761,
+   "name": "frame-000073.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.24466006457805634,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 20,
+   "focus": 62770,
+   "name": "frame-000077.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.23174342513084412,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 21,
+   "focus": 62779,
+   "name": "frame-000081.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.23451578617095947,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 22,
+   "focus": 62788,
+   "name": "frame-000085.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.24169869720935822,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 23,
+   "focus": 62797,
+   "name": "frame-000089.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2548043727874756,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 1,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 24,
+   "focus": 62806,
+   "name": "frame-000093.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.25625354051589966,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 1,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 25,
+   "focus": 62815,
+   "name": "frame-000097.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2464873045682907,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 26,
+   "focus": 62824,
+   "name": "frame-000101.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2405015379190445,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 27,
+   "focus": 62833,
+   "name": "frame-000105.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.2240564525127411,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 28,
+   "focus": 62842,
+   "name": "frame-000109.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.21170689165592194,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 29,
+   "focus": 62851,
+   "name": "frame-000113.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.20509104430675507,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 30,
+   "focus": 62860,
+   "name": "frame-000117.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.19809715449810028,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 31,
+   "focus": 62869,
+   "name": "frame-000121.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.18952806293964386,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "plane": 32,
+   "focus": 62878,
+   "name": "frame-000125.ARW",
+   "black": 512.0,
+   "white": 16383.0,
+   "max": 0.18058092892169952,
+   "clipped_yx": [],
+   "R": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "G": {
+    "n": 30490032,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "B": {
+    "n": 15245016,
+    "clip": 0,
+    "near": 0,
+    "clip_at_long": 0,
+    "near_at_long": 0,
+    "stops_over": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  }
+ ]
+}
