@@ -1,0 +1,49 @@
+survey          : C:/strehl-scratch/impl/rig/caps/night3/survey/stack-1797077356007-12054
+shots           : 19 pairs at 0.6 / 1/50, 61 long positions, 61 for the step, 0 groups skipped
+in focus        : in focus from 61501 to 63031; still in focus at the first frame, 61501: the subject may go on (contrast over 61 long frames, 10202 subject tiles, 6 needed a frame); suggested - to 63100
+energy depth    : first 61501 last 63076, core 61501 to 62941 (the earlier rule, not offered)
+noise model     : Profile
+levels          : black 512, white 15360
+ratio @  61501   : commanded 0.03125 (marked 0.03333), measured 0.03080 on 1192639 cells (-1.4 %)
+ratio @  61591   : commanded 0.03125 (marked 0.03333), measured 0.03080 on 1186661 cells (-1.4 %)
+ratio @  61681   : commanded 0.03125 (marked 0.03333), measured 0.03081 on 1187197 cells (-1.4 %)
+ratio @  61771   : commanded 0.03125 (marked 0.03333), measured 0.03061 on 1178213 cells (-2.1 %)
+ratio @  61861   : commanded 0.03125 (marked 0.03333), measured 0.02952 on 1180454 cells (-5.5 %)
+ratio @  61951   : commanded 0.03125 (marked 0.03333), measured 0.03103 on 1203138 cells (-0.7 %)
+ratio @  62041   : commanded 0.03125 (marked 0.03333), measured 0.03015 on 1190228 cells (-3.5 %)
+ratio @  62131   : commanded 0.03125 (marked 0.03333), measured 0.03083 on 1185483 cells (-1.3 %)
+ratio @  62221   : commanded 0.03125 (marked 0.03333), measured 0.03095 on 1170715 cells (-0.9 %)
+ratio @  62311   : commanded 0.03125 (marked 0.03333), measured 0.03069 on 1151171 cells (-1.8 %)
+ratio @  62401   : commanded 0.03125 (marked 0.03333), measured 0.03060 on 1142717 cells (-2.1 %)
+ratio @  62491   : commanded 0.03125 (marked 0.03333), measured 0.03068 on 1133942 cells (-1.8 %)
+ratio @  62581   : commanded 0.03125 (marked 0.03333), measured 0.03066 on 1112729 cells (-1.9 %)
+ratio @  62671   : commanded 0.03125 (marked 0.03333), measured 0.03070 on 1099735 cells (-1.7 %)
+ratio @  62761   : commanded 0.03125 (marked 0.03333), measured 0.03078 on 1095535 cells (-1.5 %)
+ratio @  62851   : commanded 0.03125 (marked 0.03333), measured 0.03093 on 1117219 cells (-1.0 %)
+ratio @  62941   : commanded 0.03125 (marked 0.03333), measured 0.03077 on 1136483 cells (-1.5 %)
+ratio @  63031   : commanded 0.03125 (marked 0.03333), measured 0.03081 on 1151112 cells (-1.4 %)
+ratio @  63076   : commanded 0.03125 (marked 0.03333), measured 0.03081 on 1154355 cells (-1.4 %)
+body (long)     : R p50 0.0921 p99.9 0.3056 | G p50 0.1383 p99.9 0.4835 | B p50 0.0376 p99.9 0.1586; 789541045 sites, 1483 set aside
+census (x long FS): R p99.9 0.347 p99.99 0.408 max 1.265 | G 0.518 0.628 2.032 | B 0.187 0.237 0.660; 19 highlight sites, 0 pinned in the short frames
+unconfirmed     : 0 short sites above the body that the long frame does not show (fixed pattern, hot pixels)
+census @  61501  : max R 0.439 G 0.739 B 0.310, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  61591  : max R 0.422 G 0.855 B 0.326, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  61681  : max R 0.815 G 1.698 B 0.586, 2 highlight sites; pinned 6 in the long frame, 5 predicted from the short
+census @  61771  : max R 0.770 G 1.373 B 0.660, 1 highlight sites; pinned 5 in the long frame, 4 predicted from the short
+census @  61861  : max R 0.630 G 0.871 B 0.354, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  61951  : max R 0.586 G 1.220 B 0.365, 0 highlight sites; pinned 2 in the long frame, 4 predicted from the short
+census @  62041  : max R 0.681 G 1.059 B 0.333, 0 highlight sites; pinned 0 in the long frame, 1 predicted from the short
+census @  62131  : max R 0.555 G 1.308 B 0.515, 0 highlight sites; pinned 0 in the long frame, 1 predicted from the short
+census @  62221  : max R 0.557 G 0.907 B 0.490, 0 highlight sites; pinned 3 in the long frame, 0 predicted from the short
+census @  62311  : max R 0.628 G 0.981 B 0.373, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  62401  : max R 0.907 G 1.801 B 0.528, 2 highlight sites; pinned 11 in the long frame, 11 predicted from the short
+census @  62491  : max R 1.003 G 1.794 B 0.452, 2 highlight sites; pinned 30 in the long frame, 44 predicted from the short
+census @  62581  : max R 1.265 G 2.032 B 0.534, 10 highlight sites; pinned 52 in the long frame, 78 predicted from the short
+census @  62671  : max R 0.917 G 1.483 B 0.654, 2 highlight sites; pinned 14 in the long frame, 24 predicted from the short
+census @  62761  : max R 0.770 G 1.273 B 0.505, 0 highlight sites; pinned 3 in the long frame, 10 predicted from the short
+census @  62851  : max R 0.701 G 1.076 B 0.557, 0 highlight sites; pinned 0 in the long frame, 1 predicted from the short
+census @  62941  : max R 0.508 G 0.856 B 0.381, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  63031  : max R 0.487 G 0.739 B 0.339, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+census @  63076  : max R 0.503 G 0.678 B 0.372, 0 highlight sites; pinned 0 in the long frame, 0 predicted from the short
+time            : 39.3 s
+summary         : Subject found (69.6 % of the frame), in focus from 61501 to 63031; still in focus at the first frame, 61501: the subject may go on. Detail stays sharp over about 136 focus units; a step of 19 suits it. At 0.6 s the body's diffuse top (green, 99.9th percentile) sits at 0.48 of full scale. The short frames measured 0.0308 of the long (0.0312 commanded). Highlights: the brightest subject site reads 2.0 times the 0.6 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 4.1. Choices: a highlight pass at 1 (code 655370) with a short group at 1/8 (code 65544); protect highlights with one exposure at 1/8 (code 65544); or accept specks at 1 (code 655370), about 390 pinned subject sites a plane. Suggested: the highlight pass.

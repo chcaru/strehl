@@ -1,0 +1,97 @@
+
+// REVIEW (temporary, not committed): the whole plans the rule gives on the real and fixture surveys.
+#[test]
+fn review_tmp_whole_plans() {
+    let real: Value = serde_json::from_str(
+        &std::fs::read_to_string("C:/strehl-scratch/impl/review-expose/beetle-survey-n3-cw.json").unwrap(),
+    )
+    .unwrap();
+    let mut fixture: Value = serde_json::from_str(include_str!(
+        "../../../experiments/frontier-impl-2026-12-10/expose-long/results/night5/fixture-beetle-survey.json"
+    ))
+    .unwrap();
+    fixture["advice"]["accept"]["code"] = json!(code(8, 1));
+    let mut scarab = recorded();
+    scarab["advice"]["body_first"] = json!({"s": 4.0 * 2.236});
+    let sh = shutters();
+    let p = a7cr();
+    let none = super::super::stand::StandData::default();
+    let long = long_stand();
+    let cases: Vec<(&str, &Value, Depth, Option<u64>)> = vec![
+        (
+            "beetle REAL survey (night 3), plan.step on",
+            &real,
+            depth_for(&real, Some((62_599, 62_878)), Held::default(), Some((62_599, 62_878, 9)), true).unwrap(),
+            Some(800),
+        ),
+        (
+            "beetle REAL survey (night 3), plan.step off",
+            &real,
+            depth_for(&real, Some((62_599, 62_878)), Held::default(), Some((62_599, 62_878, 9)), false).unwrap(),
+            Some(800),
+        ),
+        (
+            "beetle FIXTURE (lane), lane's depth",
+            &fixture,
+            Depth { bounds: (62_599, 62_878), step: 23, today_step: 9, width: Some(60.0) },
+            Some(100),
+        ),
+        (
+            "scarab pronotum (recorded), lane's depth",
+            &scarab,
+            Depth { bounds: (30_000, 30_279), step: 32, today_step: 10, width: Some(72.3) },
+            Some(100),
+        ),
+    ];
+    for (name, survey, depth, iso_now) in cases {
+        for (sname, stand) in [("no stand record (the owner's today)", &none), ("stand still to 16 s (lane's tests)", &long)] {
+            for fit in [Some(false), Some(true)] {
+                let c = decide(&Inputs {
+                    survey,
+                    shutters: &sh,
+                    isos: &ISOS,
+                    iso_now,
+                    shots: 4,
+                    profile: &p,
+                    probe: None,
+                    stand,
+                    depth: Some(depth.clone()),
+                    conditions: here(),
+                    now_unix_ms: NOW_MS,
+                    stored_fit: fit,
+                })
+                .unwrap();
+                let t = c.time.clone();
+                println!(
+                    "REVIEW | {name} | {sname} | stored fit {fit:?} | base {:.3} s ISO {} past_full {} clip {:?} | highlight {:?} ladder {:?} every {} | step {} planes {} time {:.0} s | today {:?} step {} planes {} time {:?} | excluded time {} restoration {} | full {:.2} s | words {:?}",
+                    c.chosen.seconds,
+                    iso_value(c.chosen.iso).unwrap_or(0),
+                    c.chosen.past_full,
+                    c.chosen.clip,
+                    c.highlight.map(|h| effective(h)),
+                    c.ladder.iter().map(|&h| effective(h)).collect::<Vec<_>>(),
+                    c.every,
+                    t.as_ref().map_or(0, |t| t.step),
+                    t.as_ref().map_or(0, |t| t.planes),
+                    t.as_ref().map_or(0.0, |t| t.seconds),
+                    t.as_ref().and_then(|t| t.today_shutter).and_then(effective),
+                    t.as_ref().map_or(0, |t| t.today_step),
+                    t.as_ref().map_or(0, |t| t.today_planes),
+                    t.as_ref().and_then(|t| t.today_seconds).map(|s| s.round()),
+                    c.excluded_by_time,
+                    c.excluded_by_restoration,
+                    c.full_s,
+                    c.base_words,
+                );
+            }
+        }
+        for tt in [1.0, 2.0, 3.2, 5.0, 8.0, 10.0] {
+            println!(
+                "REVIEW-EST | {name} | t {tt} s: class {:?}, usable tiles estimate {:?}, survey step.tiles {:?}",
+                clip_class(survey, tt),
+                usable_tiles_estimate(survey, tt).map(|v| v.round()),
+                survey["step"]["tiles"].as_f64()
+            );
+        }
+    }
+}

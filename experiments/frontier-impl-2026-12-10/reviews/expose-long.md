@@ -465,3 +465,128 @@ crisper at full size; at Web size it looks the same.
 
 Scratch `C:\strehl-scratch\impl\review-expose\` (at most 6 GB: tiles, three display results) deleted at the end.
 The lane's kept renders were read, not changed. No process of this review is left; no timings.
+
+## Delta review: the three rules for a base past the full exposure (lane head feeed50c4)
+
+Against main 28e5c599d: `capture-exposure-rule.rs`, its tests and `capture-workspace.rs`. Merged into this branch
+(a7a01174b; the code equals feeed50c4). Built with the lane's target directory. The lane's record, section 12. A
+real Calibrate survey of the beetle exists and was not used by the lane: night 3's
+(`caps\night3\survey\stack-1797077356007-12054`, read in place). `strehl survey --coherent-width` from the
+installed CLI, exit 0, `results/delta/beetle-survey-n3-cw.json`. The whole plans come from a temporary test, run
+once and not committed (`scripts/delta_whole_plans_test.rs.txt`, output `results/delta/whole-plans.log`).
+
+### Verdict
+
+- **Fit to merge behind `plan.exposure`, off by default: yes.** With the switch off nothing changes, and the code
+  does what the record says.
+- **Fit for the owner to switch on: no.**
+  - **The plans it gives lie outside what was shot.** On a stand recorded still to long exposures, the beetle's
+    real survey gets 5 s at ISO 100, step 26, 63 planes, 28 minutes. Night 5 shot 1 s, 3.2 s and 5 s at steps 9
+    to 23, and never 5 s over the whole span. That plan comes from the existing C1 rule, not from this change;
+    this change adds the scarab's 6.3 s at step 32 over 10 planes.
+  - **Rule 3 is not a working guard.** Its tile estimate is wrong by a factor of 4 in two places and blind to the
+    plan's plane count. On the beetle's real survey at 5 s it estimates 801 usable tiles; night 5's 5 s stacks
+    planned 0.
+  - **Seven tests read the owner's real store.**
+
+### 1. The whole plans (MEASURED by the temporary test; the code's own arithmetic)
+
+| Survey | Stand record | Stored fit | Plan with the switch on | Today's plan, same survey |
+| --- | --- | --- | --- | --- |
+| Beetle, real (night 3; ISO 800, `plan.step` on) | none (the owner's machine now) | either | 1 s ISO 100, step 26, 63 planes, no rung, 449 s | 1 s (ISO 800), step 19, 86 planes, 1/8 s rungs every second plane, 1 323 s |
+| Beetle, real, `plan.step` off | none | either | 1 s ISO 100, step 19, 86 planes, 612 s | the same today |
+| Beetle, real | still to 16 s | either | **5.04 s ISO 100, rung 1 s every second plane, step 26, 63 planes, 1 691 s** (not past the full exposure: the C1 rule's choice) | as above |
+| Beetle, the lane's fixture | either | either | 8 s ISO 100, step 23, 14 planes, no rung, 492 s | 8 s, step 9, 32 planes, 1 124 s |
+| Scarab pronotum (recorded) | none | either | 2 s, 1/25 s rung every second plane, step 32, 10 planes, 134 s | 2 s, step 10, 29 planes, 389 s |
+| Scarab pronotum | still to 16 s | no | 2 s, as above; the "not lengthened" sentence | as above |
+| Scarab pronotum | still to 16 s | yes | **6.35 s, rungs 1/3 s and 1/25 s every second plane, step 32, 10 planes, 331 s** | as above |
+
+- **On the owner's machine today the new branch cannot act.** His lens memory holds no stand record, so the rule's
+  shutter cap is the calibration's 1.3 s, and every base past the full exposure exceeds it. It acts once a
+  stillness probe records a longer still exposure.
+- **The beetle's "8 s" is the fixture's, not the product's.** The lane's test plants `advice.accept.code` = 8 s.
+  The real survey says accept 1 s **at ISO 800** (the same light as 8 s at ISO 100) and suggests a highlight pass.
+  So today's plan on the real survey is 1 s ISO 800 with 1/8 s rungs, which the fixture leaves out.
+- The fixture's full exposure (7.5 s at ISO 100) agrees with the real survey (1.04 s at ISO 800, 8.3 s at ISO 100).
+  It agrees with night 5 too: about 0.3 green sites a frame clipped at 3.2 s and 16 at 5 s are isolated sites,
+  far under the body's 99.9th percentile reaching 0.8. **"Full" in the planner is the shutter at which the body's
+  99.9th percentile (highlights set aside) reaches 0.8 of full scale** (`strehl survey`, `TARGET / body_top`).
+  - Nothing in the survey caps it.
+  - The planner's stillness cap and capture-time rule bound only candidates other than today's: "today's exposure
+    is always a candidate, past the cap or not", and rules 1 to 3 never check today's base.
+- **Outside the evidence:**
+  - With `plan.step` on, steps 26 (beetle) and 32 (scarab) were never shot (largest: 23).
+  - With a stand record, the beetle's 5 s over 63 planes (C1) and the scarab's 6.35 s over 10 planes (this change)
+    were never shot.
+
+### 2. Rule 3's estimate against the truth (`scripts/delta_tile_estimate.py`, `results/delta/est.log`)
+
+| Base (ISO 100) | Lane's estimate, real survey | Units corrected | Lane's fixture | What the renders planned |
+| --- | --- | --- | --- | --- |
+| 1 s | 1 198 | 300 | 79 | 79 to 107, 0 hot (A, 32 planes) |
+| 3.2 s | 1 150 | 254 | 76 | 83 to 106, 5 to 8 hot (B, 15 planes) |
+| 5 s | **801** | 60 | 54 | **0** (D, 8 planes over half the span; P's depth failed) |
+| 8 s | 0 | 0 | 0 | no render |
+
+- **Two factor-of-four errors, both making the estimate too high.** They are ARGUED from the code.
+  - The survey's tiles are 64 **sensor** px (`survey-cmd.rs`, `TILE` 32 green sites, "64 sensor px"). The
+    restoration's are 128 **plane** px = 256 sensor px (`core::TILE` 256, `TP` = 128). So 16 survey tiles make one
+    restoration tile, not 4 (`SURVEY_TILES_PER_RESTORE_TILE`).
+  - A restoration tile's crop holds 136 x 136 sites of each of member 1's four site planes, not 136 x 136 / 4
+    (`TILE_SITES`).
+- **The fixture hides it.** Its `step.tiles` (316) was set from night 5's own planned count with the same factor
+  of 4, so on the fixture the estimate matches the renders by construction.
+- **The estimate cannot see the plan.** Planning needs half a tile's depth cells confident, which needs enough
+  planes across the subject. Night 5's 8-plane stacks planned nothing at an exposure where the estimate reads
+  hundreds. The rule's own choices thin the planes (10 at step 32 on the scarab).
+- **Failing case:** the beetle at 5 s with few planes. Estimate 801 (or 60 corrected), truth 0, rule 3 passes.
+  The real estimate falls under 8 only where clipping is so heavy that the census alone rules the base out. Rule 3
+  then adds nothing to rule 2's class.
+- **The store read.** `stored_fit_near` reads `%LOCALAPPDATA%\strehl\warpmaps\optical-cutoffs.json`, the engine's
+  store, the right file. It is read at the end of a calibration (`refresh_exposure_rule`), not per frame, and only
+  read (its hash `e5fb8436...` is unchanged). Two faults in it:
+  - It ignores `STREHL_CACHE_DIR`, so a desktop started with a private cache plans from the product's store.
+  - **Seven `strehl-ui` tests read the owner's real store** (`results/delta/store-read-tests.log`; shown by a
+    temporary print, run once and reverted). These are `a_probe_after_the_fill_holds_the_rule`,
+    `the_choice_replaces_the_advice_in_a_fill`, `the_desktop_computes_and_shows_the_rule_only_behind_its_switch`
+    and four more. Their results then depend on the machine's store.
+
+### 3. The 1 in 10 000 line
+
+It is the census's finest resolution (its 99.99th percentile), not a measured visibility threshold. Distances from
+it:
+- night 5's beetle at 3.2 s: about 2e-7 (three decades under);
+- the scarab head pair at 3.2 s: about 4e-6 (cores white either way);
+- the fixture at 8 s: 0.96e-4 (4 % under, so "isolated");
+- the real beetle survey at 2 s ISO 800: over (areas);
+- the scarab pronotum: over 1e-4 already at 1 s, a decade and more above.
+
+Nothing measured between 1e-5 and 1e-3 ties the line to what the owner sees. ARGUED.
+
+### 4. Off, the sentence and checks
+
+- **Off.** `refresh_exposure_rule` returns at its first line when the switch is off. The store read and the depth
+  hoist come after it, so plans and journals the desktop writes cannot change. VERIFIED by reading.
+- **The sentence.** It is true in each branch as coded:
+  - areas: groups every second plane;
+  - isolated: no groups, under 1 in 10 000;
+  - not lengthened: the shortest excluded base, its class, the estimate and the store's state.
+  Its tile number is rule 3's estimate, so the "about N clear in-focus tiles" it shows the owner carries the
+  errors of section 2.
+- **Checks** (`results/delta/checks.log`):
+  - `cargo test --locked -p strehl-ui --bins -- exposure_rule`: 33 passed, "Compiling strehl-ui", exit 0.
+  - The full `--bins` run: 1 846 passed, 0 failed, exit 0. This run carried the temporary print and the temporary
+    test, so 1 846 = the lane's 1 845 + 1.
+  - `clippy` and `fmt --check`: exit 0.
+  - The lane's two mutants: not re-run.
+- **Hygiene.** The lane committed `expose-long/scripts/__pycache__/*.pyc` (feeed50c4).
+
+### 5. What would make it fit to switch on
+
+1. Fix the two unit factors.
+2. Make rule 3 also refuse plans under the depth map's needs, at least 15 planes across the subject (night 5: 15
+   worked, 8 over half the span did not).
+3. Read the store through the engine's cache root (`STREHL_CACHE_DIR`), and give the tests a temporary one.
+4. Capture each plan the switch would choose before the owner relies on it: the beetle at 5 s over the full span
+   at step 26, the scarab at 6.35 s at step 32.
+5. Label the beetle fixture's today as planted, or replace the fixture by the real survey.
