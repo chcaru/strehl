@@ -336,3 +336,127 @@ the SDR export and the gain-map file, 2546 px, quality 100. Same layout, no netw
   identical to the SDR export; the ground black).
 - **Plus one new check:** in a dark room, the darkest backdrop (the harlequin's lower left, the moth's lower edge)
   may look darker or blotchier in the new file than in today's.
+
+## Delta review of round 3 (7710e5465..53f19a312; code to 4782da4f7)
+
+Code since the build review: 5 files, +320 / -81 (`avif-gainmap.rs`, its tests, `export.rs`, `lib.rs`, the example).
+- The map is made by a `GainMapDesign`.
+- The default is offsets 1/64, the ground 6 stops down, gamma 1 on every channel.
+- A hidden export entry takes other designs, for experiments.
+
+Built in the lane's worktree with its target. The example's hash is `7a8e22a5...`, the lane's. The three pictures
+were exported at the owner's Web preset. Scratch `C:\strehl-scratch\impl\review-d6c\`, deleted at the end.
+Numbers are in `d6-gainmap/round3/results/`.
+
+### Verdict
+
+**Fit to merge behind `STREHL_GAIN_MAP`, off: yes.**
+- Off: since 0b7ccb032 only tests, the example and the record changed. The lane's 15-run byte identity stands
+  for the command line.
+- The Web preset: this review's today's HDR and SDR Web files are byte-identical to the round-2 build's
+  (`round3/results/sha256.txt`), and those were identical to candidate 10's.
+- `cargo test --locked -p strehl-edit` at the head: see the end of this section.
+
+**As the default to finish if the owner sees no shadow defect: yes, with two costs to state.**
+- From 1 to 203 nits it is a little worse than round 2 on the scarab, and now slightly worse than today's file
+  (deltaE ITP median 0.89 against 0.82 and today's 0.81).
+- A reader that ignores the offsets fares worse than the lane's "gently" (below).
+
+The gamma risk is gone.
+
+### The round-3 files, the same measure as before (MEASURED)
+
+The files are byte-identical to the owner page's (VERIFIED, the hashes in `round3/results/sha256.txt` against
+`round3b/results/for-owner-sha256.txt`). Sizes against today's HDR Web file: +22 %, +59 %, +67 % (VERIFIED).
+HDR side at full headroom (libavif), against the HDR rendition, deltaE ITP median:
+
+| Band | harlequin: round 3 / round 2 / today | moth | scarab |
+| --- | --- | --- | --- |
+| under 1 nit | 3.54 / 3.51 / 0.67 | 1.43 / 1.38 / 0.74 | 1.44 / 1.31 / 0.76 |
+| 1 to 203 nits | 0.77 / 0.77 / 0.81 | 0.84 / 0.81 / 0.83 | **0.89 / 0.82 / 0.81** |
+| above 203 nits | (under 50 pixels) | 0.64 / 0.64 / 0.77 | 0.59 / 0.58 / 0.75 |
+
+- **SDR side:** the gain-map file's primary image equals the SDR export to 0 codes on all three (libavif).
+- **Ground:** PQ code 0 at full headroom, and at 1 and 2 stops of headroom. Lit pixels outside the SDR-HDR
+  interval at partial headroom: 0 to 0.0015 %.
+- **What the new defaults cost:** a little in the mid tones on the scarab (+0.07) and the moth (+0.03), and a
+  little under 1 nit on the scarab. Nothing in the glints.
+
+### Edge 159 and other readers
+
+**Edge applies a round-3 map** (headless, fresh scratch profile, 7 runs, exit 0, no process left). The fixture was
+written by round 3's own test with offsets 1/64; its hash equals the lane's committed fixture. Edge shows
+vertical bars, with dark bars at 63 (VERIFIED).
+
+**Edge's SDR view of the gain-map file equals the SDR export's to 0 codes** in six 400 px windows (two per
+picture, including each darkest place).
+
+Simulated readers on the files' own base, map codes and metadata (the specification's formula matches libavif to
+0.3 to 0.6 PQ codes rms):
+- **Gamma ignored:** identical to the specification (gamma is 1). The round-2 risk is gone.
+- **Offsets ignored:** light within 0.5 %. deltaE ITP from 1 to 203 nits is 0.50 / 0.90 / **1.79** (harlequin,
+  moth, scarab), and above 203 nits 1.2 / 1.15. The ground rises to at most 0.03 to 0.06 nit.
+- **The map ignored (a legacy reader on an HDR screen):** shows the SDR picture. Above 203 nits deltaE ITP is
+  56 to 69, as expected: no headroom.
+
+### The strict checker
+
+`check_tmap` was given the review's own malformed payloads in a scratch copy of the tree
+(`round3/scripts/review-strict-check-test.rs`; exit 0, the test passed, every case refused at its own assertion):
+- version 1;
+- minimum version 1;
+- three channels flagged as one (refused on length);
+- a reserved bit set;
+- a negative base offset;
+- an alternate offset with a zero denominator;
+- min above max;
+- equal headrooms.
+
+A valid one-channel payload is accepted. The checker is stricter than ISO 21496-1 in one place: offsets may be
+negative in the standard. That is fine for a writer's test.
+
+### The owner's page
+
+- **Files:** the page shows the round-3 files (VERIFIED by hash).
+- **Captions:** they match what the windows show in the SDR export:
+  - the harlequin's black backdrop at the top;
+  - the moth's dark hairy body;
+  - the scarab's head-to-wing-case junction
+
+  ([crops](d6-gainmap/round3/pictures/sdr-owner-page-window-harl-moth-scarab-s400.png)).
+- **The links:** they point at the windows with the most pixels between 0.02 and 1 nit, not at the largest
+  error. Mean deltaE ITP of the window's under-1-nit pixels, the page's window against this review's
+  largest-error window (stride 50 px, at least 20 % under 1 nit):
+  - harlequin: 4.74 at (350, 0) against 4.93 at (0, 550), the same kind of backdrop;
+  - moth: 1.74 at (650, 1100) against **4.21 at (2000, 1250)**;
+  - scarab: 1.63 at (1800, 700) against **2.89 at (150, 450)**.
+- **Where the largest errors are:** on the moth and the scarab, at dark edges of the subject against the black
+  ground: the moth's hair and legs beside the ground, and the scarab's leg
+  ([crops](d6-gainmap/round3/pictures/sdr-largest-error-window-harl-moth-scarab-s400.png)).
+- **The fix:** add those two places to the page. This review did not change the folder, as asked.
+
+### The closed-loop estimate
+
+It was measured on the harlequin and the moth only (not the scarab), as a stand-in:
+- libavif decoded the product's rav1e base;
+- the map was computed against that decode, with offset 1/4096;
+- the map was coded by aom at quality 99, not by rav1e.
+
+"+78 to 110 %" is against today's HDR Web file. The arithmetic checks: harlequin 4.81 MB base + 7.08 MB map
+against 5.64 MB, +111 %; moth 8.80 + 5.18 against 7.85, +78 % (DERIVED from the record's numbers). Against the
+open loop it is +72 % (harlequin) and +12 % (moth). The `Packet.rec` route was read in rav1e's source by the
+lane, not run here.
+
+### Rule 56 design
+
+`gain_map` would never be serialised; the mark would live in sidecars keyed by preset and export id. An older
+build, candidate 7 or 10, would then read only fields it knows.
+- It would show a gain-map export as an HDR export and a "Both" preset as HDR.
+- Re-exporting from the old build gives a plain HDR AVIF, which is safe.
+- It would rewrite the presets and catalog without touching the sidecars, and the new build restores the marks
+  on surviving ids.
+- Lost: only the mark on an entry restored from a recovery copy, and any export or preset the old build
+  re-creates under a new id.
+
+Nothing in the photograph or its files would be lost (ARGUED from the design; not built, as ruled). The design
+leaves `deny_unknown_fields` in place for the old builds, which is right, because they never see the field.
