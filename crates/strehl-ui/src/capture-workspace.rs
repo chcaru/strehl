@@ -161,6 +161,11 @@ pub(crate) struct CaptureWorkspace {
     /// Fix round 2026-12-09: a calibration fills the exposure body first
     /// (off by default; the owner's choice for the session).
     pub(crate) body_first_on: bool,
+    /// Lane expose-long, rule 3: the engine's store of lens fits the plan
+    /// reads (read only): `optical-cutoffs.json` in the engine's cache
+    /// (`STREHL_CACHE_DIR`, else its default). Under `cfg(test)` a file
+    /// beside the test's own settings, so no test reads a product cache.
+    pub(crate) exposure_store: PathBuf,
     pub(crate) guide_frames: guide_frames::GuideFrames,
     /// The ISO and shutter codes the test shot was taken at, for the
     /// exposure guidance.
@@ -318,6 +323,11 @@ struct CancelledProbe {
 impl CaptureWorkspace {
     pub fn new(path: Option<PathBuf>) -> Self {
         let path = path.unwrap_or_else(crate::capture_client::default_path);
+        let exposure_store = if cfg!(test) {
+            path.with_file_name("engine-cache-optical-cutoffs.json")
+        } else {
+            exposure_rule::engine_store_path()
+        };
         let loaded = Config::load(&path);
         let (offsets, offsets_error) = focus_offsets::FocusOffsetSetting::load(
             &focus_offsets::FocusOffsetSetting::path(&path),
@@ -398,6 +408,7 @@ impl CaptureWorkspace {
             proof_picture: proof_picture::ProofPicture::Idle,
             guide_frames_on: false,
             body_first_on: false,
+            exposure_store,
             guide_frames: guide_frames::GuideFrames::Idle,
             test_shot_exposure: None,
             test_shot_f_number: None,
@@ -2749,8 +2760,7 @@ impl CaptureWorkspace {
         // holds a screened lens fit near the plan's focus. No store yet: no
         // fit; a store that does not read: not known.
         let stored_fit = depth.as_ref().and_then(|d| {
-            let path = strehl_cli::default_cache_root().join("optical-cutoffs.json");
-            let store = match std::fs::read(&path) {
+            let store = match std::fs::read(&self.exposure_store) {
                 Ok(bytes) => serde_json::from_slice::<serde_json::Value>(&bytes).ok()?,
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(false),
                 Err(_) => return None,
