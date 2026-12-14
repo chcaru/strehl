@@ -590,3 +590,101 @@ Nothing measured between 1e-5 and 1e-3 ties the line to what the owner sees. ARG
 4. Capture each plan the switch would choose before the owner relies on it: the beetle at 5 s over the full span
    at step 26, the scarab at 6.35 s at step 32.
 5. Label the beetle fixture's today as planted, or replace the fixture by the real survey.
+
+## Re-read: the lane's answer to the delta review (feeed50c4..b50418cb7)
+
+Merged into this branch (2103c72d5; the code equals b50418cb7). Built with the lane's target directory.
+
+### Verdict
+
+**Fit to merge behind `plan.exposure` (off): yes.** Every finding of the delta review is answered.
+
+**One failing case remains, and it is stated here, not fixed.** Rule 3 now asks for at least 13 planes and a
+stored fit near the focus. A stored fit does not help a stack with no usable tile. The short path restores "a stack
+with at least one usable in-focus tile ... With no usable tile nothing is restored" (`restore-gear.rs`). A base past
+the full exposure clips more, and clipped tiles are judged from member 1 of the base, which rungs do not change. On a
+subject whose few in-focus tiles carry its glints, the longer base can leave none. The scarab's head at 3.2 s
+already had 6 of 7 planned tiles hot. The render then comes out unrestored, a worse picture, and only the render's
+Checks line says so.
+
+Until a capture past the full exposure shows a usable tile kept, the conservative reading is:
+- lengthen past the full exposure only where the class is Clear or Isolated, or
+- say in the plan's sentence that the restoration is not assured.
+
+ARGUED from the code and the scarab's logs. The architect's choice.
+
+### What was checked
+
+- **Store path.** The planner reads `STREHL_CACHE_DIR`, else the engine's default (`engine_store_path`). Under
+  `cfg(test)` it reads a file beside the test's own settings. VERIFIED by reading. The full `strehl-ui --bins` suite
+  passes with `LOCALAPPDATA` and `STREHL_CACHE_DIR` both pointed at an empty scratch folder: 1 845 passed, 0
+  failed, "Compiling strehl-ui", exit 0.
+- **Planner against renders.** The desktop's render jobs always set `STREHL_CACHE_DIR` to
+  `strehl_cli::default_cache_root()` (`jobs.rs`). On the owner's machine (no variable set) the planner and the
+  renders read the same store. They disagree only in a desktop started with `STREHL_CACHE_DIR`, as the lanes
+  start theirs: the planner then reads the private store, the renders the default one.
+  - Not an owner problem. The consistent choice would be for the planner to read exactly where the jobs write
+    (`default_cache_root()`, with the test injection kept).
+  - A one-line change; not a merge blocker.
+- **Rule 3.** The tile estimate is gone. A past-full base now needs at least 13 planes over the subject (C on night
+  5: 13 planes at step 23 planned 68 to 73 tiles) and a stored fit near the focus. The sentence names which was
+  missing. True in each branch as coded.
+- **Mutant.** One mutant re-run here: the plane guard switched off fails 2 tests, exit 101 (`never_past_..._could_be_short`
+  and `what_the_switch_plans_on_the_real_surveys`). Source restored.
+- **Fixtures and threshold.** The real night 3 beetle survey replaces the planted one. It has no body-first ceiling,
+  so it is never lengthened. The 1 in 10 000 line is stated as the census's resolution, with the subjects'
+  distances. `.pyc` files removed (789b400fb).
+
+### The rig plan
+
+**The pair as proposed does not decide C1 by itself.** It changes five things at once:
+- (a) 1 s at ISO 800, step 19, 86 planes, 1/8 s rungs, 1 323 s.
+- (b) 5.04 s at ISO 100, step 26, 63 planes, 1 s rungs, 1 691 s.
+
+Two corrections:
+- The time ratio is 1.28, not about five. (b) opens the shutter 3.7 times as long: 63 x 4 x 5 s against 86 x 4 x
+  1 s.
+- (a)'s ISO 800 is not a choice anyone made. It is the camera's ISO when night 3's calibration ran: day 3 had left
+  it at 800. Today's plan depends on that ISO, so fix the calibration's ISO for the session and record it.
+
+(a) against (b) answers "is the long-stand plan better than today's", which is the owner's question. It cannot say
+why. The analysis must hold equal:
+1. **The focus span.** The same bounds for every capture: 86 x 19 and 63 x 26 both cover about 1 612 units.
+2. **The step's effect on the restoration.** At a coarser step the fit reads a lower cutoff and sharpens harder:
+   night 5 read 0.474 at step 9, 0.43 at 20 and 0.42 at 23. So render each capture:
+   - as installed;
+   - restoration off;
+   - the long arm at the short arm's own cutoff (`STREHL_OPTICAL_RESTORE_CUTOFF`).
+   Otherwise "better" may be sharpening the owner does not want.
+3. **The store.** A scratch copy of the owner's store for every render. A desktop render of a long stack stores
+   its own fit near the beetle's focus, and every later render of a short stack would take it.
+4. **Drift and stillness.** Night 5's first captures drifted 4.6 px in 4 minutes.
+   - Order A B A B or A B B A, with a repeat of each arm as its null.
+   - Read the smear report on every capture.
+   - (b) needs a stillness record to 5 s before the switch would plan it; the probe is part of the session.
+5. **The highlight rungs.** Different in each arm. Compare glints fused and not, and read the restoration's
+   near-clip count per capture: the failing case above.
+6. **Display.** The same places by rule, native and at the Web preset. At Web size night 5's arms could not be told
+   apart.
+
+**Which of section 14's plans must be shot before the switch is offered:**
+- **Now, both:**
+  - the beetle at 1 s, ISO 100, step 26, 63 planes;
+  - the scarab at 2 s, step 32, 10 planes.
+  These are what the switch gives on the owner's machine as it stands, with no stand record. Step 32 and the
+  10-plane depth map have never been rendered. Their differences from today come from C1 and C2 as built, not this
+  lane.
+- **Before a stillness probe is offered with the switch:** the beetle at 5 s, step 26, rungs every second plane,
+  over the full span.
+- **Can wait:** the scarab at 4 s, step 20, with a stored fit. It is the only past-full plan; it needs the scarab
+  on the stage and the failing case above settled.
+
+**Shortest version that still decides the owner's question.**
+- One standing hold, settled once, so the 15-minute settle is paid once. Survey-kind arms, as night 5; the product
+  path only for the last capture, as a check.
+- A slab of the beetle wide enough for at least 15 planes at step 26: about 400 units around its busiest focus.
+- Order: today's (a) over the slab, the switch's (b) over the slab, then (a) again, then (b) again. At the planner's
+  own times a plane (15.4 s and 26.8 s) these take about 6 and 7 minutes each: about 26 minutes in all, about 45
+  with the settle and the moves. DERIVED.
+- Add one capture of the switch's no-stand plan (1 s, ISO 100, step 26) over the same slab: about 2 minutes.
+- The scarab's two plans need the scarab on the stage: another night.
