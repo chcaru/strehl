@@ -399,3 +399,61 @@ same bytes as round 2); candidate 7 opened it with the crop and the key, exporte
 crop visible, saved an exposure edit (edits `a805526253932889`, dots unchanged); this head reopened it with
 17 dots and exposure 0.25, and its export has all 14 at code 0. Every instance was shut down and its process
 seen gone.
+
+## Round 5, 2026-12-14: a queued Start carries the photograph's edits
+
+Code `e6ea31e6f` on main `58123f626` plus round 4. Tests written first; on the previous head all five
+failed (`spot-tool/r5-tests-on-previous-head.txt`, VERIFIED) and all pass now.
+
+**What the idle Start does** (VERIFIED in code, `app.rs` `start_render`): it renders with the editor's
+current recipe, unsaved edits and dots included, when the editor holds the stack's result
+(`editor.path == result`, no session), read at the press, which is the moment its run begins. It then
+resets the editor (`launch_render`), which saves those edits. A Start pressed while a stack renders went to
+`queue_while_running`, then `queue_stack`, which built the request with `recipe: None`.
+
+**What a queued Start does now.** One route: `start_edits()` is the idle Start's rule, used by both. At the
+press a queued Start keeps the photograph that rule names (and a copy of its edits); when its run begins
+(`launch_queued`) it reads that photograph's edits again: the editor's when it still holds the photograph
+(as the idle Start does), else the edits and dots saved beside it (the running stack's end usually opens
+another photograph, and opening saves the previous one first). The frozen copy stands in only when neither
+can be read. Without an open photograph both Starts carry nothing, as before. `queue_stack` from the library
+and the agent keep `recipe: None`.
+
+**Across a restart.** The photograph's path and the request's dots go to the queue's extras file
+(`activities.ground-spots`, matched by queue id and request hash); the activity file stores the frozen recipe
+without dots, which older builds already read. Test: a queued Start saved, the queue loaded back paused, the
+editor empty, the photograph's edits and dots on disk with one more edit made after the queueing: the run
+carries exactly those (`a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots`).
+
+Tests: `a_queued_start_carries_the_edits_an_idle_start_carries_read_when_it_begins` (crop, heal, look and a
+dot; the render request of the idle Start and of the queued one compared; an edit made while it waits
+included; no open photograph carries nothing in both), the restart test above,
+`a_queue_save_without_dots_keeps_a_queue_dots_file_it_did_not_read`,
+`dots_made_on_a_picture_of_another_size_are_kept_and_not_applied`,
+`a_successful_save_clears_the_error_a_refused_one_left`.
+
+**The review's three additions.** Dots whose recorded size differs from the photograph's are held exactly as
+orphan dots are (kept, not applied, warning, clearing off). The queue's extras file follows the rule built for
+the dots file: written, replaced or removed only when it holds what this session read or wrote. A successful
+save clears a "Saving edits" error line.
+
+**Rule 56, the queue** (MEASURED, `spot-tool/queue-old.py`, `queue-c7-r5.txt`, `queue-c10-r5.txt`): a
+scratch library written by this build's ignored test `demo_write_a_library_with_a_queued_start` (two queued
+Starts, the first with a crop, a heal, a look and a dot; scratch `LOCALAPPDATA`, capture settings, catalog and
+output). Candidates 7 (`0ca9c8cfa6ce96c4`) and 10 (`04b27bf65330294e`) each opened it headless, listed the
+queue (1 waiting shown, paused), moved the plain Start first (`move_queued_stack`, so they rewrote the
+activity file) and shut down. The extras file was unchanged in both. This build then read each library
+(`demo_check_the_queued_start`): both Starts, in the new order, and the first still names its photograph and
+carries its crop, heal, look and dot.
+
+**Rule 56, the photograph** (`rollback-report-r5-c7.json`, `-c10.json`): the round trip of round 2, rerun with
+this head's desktop (`f6bb5224f6252237`): candidate 7 and candidate 10 each opened the edited photograph,
+saved an exposure edit and left the dots file as it was; this head reopened it with 17 dots and the edit.
+Candidate 7 showed the dots (it predates them); candidate 10 already clears them (it reads the dots file).
+
+Checks at `e6ea31e6f`: `cargo test --locked -p strehl-ui` exit 0 (1848 passed, 60 ignored, two of them the
+demonstration helpers); clippy `-D warnings` exit 0; `cargo fmt --check` exit 0. No dots, master `a`, base
+against this head: 7 of 7 files identical (`same-r5.txt`).
+
+Open (not this round): a same-named image that replaces a photograph is not caught (the frame check catches
+only another size); the edits have the same gap; it needs its own design.

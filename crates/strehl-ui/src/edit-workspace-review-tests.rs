@@ -597,3 +597,69 @@ fn dots_whose_edits_file_was_deleted_are_kept_and_not_applied() {
         "the owner's file is kept"
     );
 }
+
+#[test]
+fn dots_made_on_a_picture_of_another_size_are_kept_and_not_applied() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &velvet(4e-4)).unwrap();
+    let mut edited = DevelopmentRecipe::default();
+    edited.global.exposure = 0.5;
+    save_recipe(&recipe_path(&path), &edited).unwrap();
+    let dots = strehl_edit::ground_spots_path(&recipe_path(&path));
+    // Made on a 64 x 48 picture; this one is 512 x 384.
+    let bytes = dots_file_bytes();
+    std::fs::write(&dots, &bytes).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert!(editor.recipe.ground_spots.is_empty(), "not applied");
+    assert!(
+        !editor.warnings.is_empty(),
+        "the warning says they are there"
+    );
+    editor
+        .apply_develop(
+            &crate::develop_station::DevelopIntent::Adjust(
+                crate::develop_station::AdjustmentField::Exposure,
+                1.0,
+            ),
+            1.0,
+        )
+        .unwrap();
+    editor.flush().unwrap();
+    assert_eq!(
+        std::fs::read(&dots).unwrap(),
+        bytes,
+        "the owner's file is kept"
+    );
+}
+
+#[test]
+fn a_successful_save_clears_the_error_a_refused_one_left() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &velvet(4e-4)).unwrap();
+    let mut editor = EditorState::default();
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    editor.error = Some("Saving edits: refused".into());
+    editor
+        .apply_develop(
+            &crate::develop_station::DevelopIntent::Adjust(
+                crate::develop_station::AdjustmentField::Exposure,
+                1.0,
+            ),
+            1.0,
+        )
+        .unwrap();
+    editor.changed = Some(Instant::now() - Duration::from_secs(1));
+    poll_until(&mut editor, |state| {
+        state.saving.is_none() && state.saved_revision == Some(state.revision)
+    });
+    assert_eq!(editor.error, None);
+}
