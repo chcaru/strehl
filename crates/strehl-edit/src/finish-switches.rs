@@ -15,6 +15,11 @@
 //! - [`LANCZOS_CLAMP`] `on`: the Lanczos 3 export resize is held inside the
 //!   range of the samples under its main lobe ([`crate::resample`]).
 //!
+//! - [`GAIN_MAP`] `on`: offer the gain-map AVIF export (lane d6-gainmap):
+//!   the command line's `develop --gain-map` is refused without it, and the
+//!   desktop shows no gain-map choice without it. The engine writes a gain
+//!   map only when `ExportSettings::gain_map` asks; off is today's exports.
+//!
 //! Each is read once per process.
 use std::sync::OnceLock;
 
@@ -22,6 +27,7 @@ pub const GROUND_REGION: &str = "STREHL_GROUND_REGION";
 pub const DITHER: &str = "STREHL_DITHER";
 pub const HDR_GAMUT: &str = "STREHL_HDR_GAMUT";
 pub const LANCZOS_CLAMP: &str = "STREHL_LANCZOS_CLAMP";
+pub const GAIN_MAP: &str = "STREHL_GAIN_MAP";
 
 /// `name` is on when it holds `on` (or the word `on`) and off when it holds
 /// `off`; unset or empty is `default`. Any other value is reported once and
@@ -56,3 +62,4 @@ switch!(ground_region_robust, GROUND_REGION, "robust", true);
 switch!(dither_on, DITHER, "tpdf", false);
 switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
 switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
+switch!(gain_map_offered, GAIN_MAP, "on", false);

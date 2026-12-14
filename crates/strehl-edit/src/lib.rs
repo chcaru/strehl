@@ -3,6 +3,8 @@
 
 mod adaptive;
 mod avif;
+#[path = "avif-gainmap.rs"]
+mod avif_gainmap;
 mod color;
 #[path = "display-region.rs"]
 mod display_region;
@@ -58,11 +60,12 @@ pub use adaptive::{
     analyze_adaptive, analyze_adaptive_region, analyze_adaptive_with_parameters,
 };
 pub use avif::{HdrExportReport, export_hdr_avif};
+pub use avif_gainmap::GainMapReport;
 pub use color::OutputColorSpace;
 pub use display_region::{DisplayRegion, DisplayRegionRequest};
 pub use export::{
     ExportExtras, ExportFormat, ExportReport, ExportSettings, export_image, export_image_with,
-    export_image_with_coverage,
+    export_image_with_coverage, gain_map_renditions,
 };
 pub use export_preview::{ExportPreview, render_export_preview};
 pub use gamut::{
