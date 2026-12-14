@@ -69,3 +69,69 @@ Test desktop S (pid 48260) on scratch Capture settings with a copy of the owner'
   words "the next capture keeps it" do not say that the capture also ends it.
 - So tonight's arms are survey-kind runs under one stand (the root's ruling (a)). Survey runs take no holds, so the
   stand stays; they run without error correction or retakes.
+
+## Part 3: the beetle's exposure arms under one stand (02:46 to 03:33)
+
+**The root's ruling (a) (02:30):** the arms of expose-long 9a were shot as **survey-kind runs** at the listed planes,
+under one standing Heating hold that stays.
+- Survey runs take no holds, so the stand is not taken over and ended, and the settle is paid once.
+- This is night 4's method, and the way the scarab pair was shot. The cost: no error correction and no retakes, so a
+  slipped group stays in.
+- Rungs are extra four-shot groups at their planes, taken right after the plane's base group (the product's order).
+- **Groups manifest:** [rig-night/results/night5/groups-manifest.tsv](rig-night/results/night5/groups-manifest.tsv),
+  one row per group: arm, tag, folder, group index in run order, plane (1-based), focus, exposure (s), base or rung.
+  The product D1's rows come from its journal (`tier`).
+- **Night 4's rung groups:** night 4 shot no rungs. Its blocks had no ladder, and its item-4 stack had the ladder
+  off. So nothing of night 4 was rendered as a ladder.
+
+**The stand:** applied 02:31:08 (hold program: found Heat 21, read back Heat 15), settle to 02:46:08, cap 04:01:08.
+The furnace was off from 02:31:1x. **Thermostat before and after every arm: Heat 15, furnace idle.** All f/8,
+ISO 100, four shots, lamp on, the beetle untouched. Nothing else moved: no other lane ran on the PC, and the lamp
+had been on since 02:27.
+
+| # | Arm | Shutter, step, planes | Rungs | Folder (`caps\night5\`) | Groups / RAWs | GB | Time |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | A1 | 1 s, 9, 32 (62 599..62 878) | none | `stack-1797245186087-52011` | 32 / 128 | 6.52 | 02:46:25 to 02:50:29 |
+| 2 | B1 | 3.2 s, 20, 15 (62 599..62 879) | none | `stack-1797245434719-52011` | 15 / 60 | 3.72 | 02:50:34 to 02:54:37 |
+| 3 | C1 | 3.2 s, 23, 13 (62 599..62 875) | 4 x 0.4 s on planes 1, 3, …, 13 | `stack-1797245681070-52011` | 20 / 80 | 4.41 | 02:54:41 to 02:58:49 |
+| 4 | D1 | 5 s, 20, 8 (62 669..62 809) | 4 x 1.6 s on every plane | `stack-1797245933749-52011` | 16 / 64 | 3.98 | 02:58:53 to 03:03:25 |
+| 5 | C2 | as C1 | as C1 | `stack-1797246210634-52011` | 20 / 80 | 4.47 | 03:03:30 to 03:07:38 |
+| 6 | B2 | as B1 | none | `stack-1797246462490-52011` | 15 / 60 | 3.77 | 03:07:42 to 03:11:44 |
+| 7 | A2 | as A1 | none | `stack-1797246709362-52011` | 32 / 128 | 6.53 | 03:11:49 to 03:15:44 |
+| 8 | D3 | 5 s, 20, the same 8 | 4 x 1.6 s on planes 1, 3, 5, 7 | `stack-1797246949349-52011` | 12 / 48 | 3.06 | 03:15:48 to 03:19:40 |
+| 9 | A3 | as A1 | none | `stack-1797247185209-52011` | 32 / 128 | 6.52 | 03:19:44 to 03:23:38 |
+| 10 | B3 | as B1 | none | `stack-1797247423282-52011` | 15 / 60 | 3.74 | 03:23:43 to 03:27:45 |
+| 11 | **D1, product path** (the root's condition 4) | 5 s, 20, 8 | 4 x 1.6 s on every plane (the product's ladder) | `stack-1797247677323-52011` | 8 planes, 16 groups / 64 | 3.96 | 03:28:00 to 03:32:37 |
+
+- **Nothing dropped.** All ten arms ran, ending 33 minutes before the cap.
+- **The product D1:**
+  - a Start from the host API with the owner's error correction; it **took the stand over**: `hold_applied`
+    `adopted: true`, "settling 0 s before the first exposure";
+  - no retakes and no late checks; error correction on to the end;
+  - its end **released the stand**: `hold_released`, `ended: capture_end`, Heat 21 at 03:32:39 with the furnace on.
+  - That is the second confirmation of condition 1.
+- **Per-group figures (the root's condition 2):** every arm was replayed through the installed checker (`strehl
+  follow`, `STREHL_FOLLOW_SMEAR=on`, the frame-blur lane's `r5_replay.py`, scratch cache, capture listings
+  unchanged).
+  - Each group's member offsets, gains, structure and smear measure are kept in
+    `rig-night/results/night5/replay-<arm>/journal.jsonl`.
+  - **The report is silent on every arm and on the product D1** ("nothing to report").
+  - No arm visibly slipped, so none was shot again (DERIVED from the report only; not scored by the blur reviewer's
+    absolute measure tonight).
+- The stopped hold-check Start (`stack-1797244174154-52011`, 0 frames) is kept in `caps\night5\`.
+
+## Part 4: the smear report's two blocks (03:32 to 03:45), no hold
+
+16 planes each, not the brief's 8. I chose 16 from candidate 7's minimum; candidate 10's report reads from 8 planes
+("fewer than 8 judged four-shot planes"), so 8 would have done. Both blocks: 1 s, step 9, 62 599..62 734, survey
+kind, lamp on.
+
+| Block | Furnace | Folder | RAWs, GB | The report (`STREHL_FOLLOW_SMEAR=on`, replay) |
+| --- | --- | --- | --- | --- |
+| **S-on** 03:32:55 to 03:34:54 | running: on from about 03:32:35 after the D1 release (Heat 21, indoor 20.5); **forced Heat 23 from 03:32:53 to 03:35:10**; then its own call at Heat 21 until the stand stopped it about 03:37:15 | `stack-1797247975739-52011` | 64, 3.07 | **"Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced."** |
+| **S-after** 03:43:00 to 03:44:59 | stopped about 03:37:15 (stand applied 03:37:1x, Heat 15): started **5.7 min after the stop** | `stack-1797248580275-52011` | 64, 3.30 | **"Moved while shooting: 15 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced."** |
+
+- The burner ran about 4.7 minutes in all, 2.3 of them forced.
+- Heat 21 alone did not stop it (the house read 20.5 to 21 C), so the stand stopped it. Night 4 found the frames
+  worst 5 to 8 minutes after a stop, and S-after fits that.
+- Every arm under the stand was silent.
