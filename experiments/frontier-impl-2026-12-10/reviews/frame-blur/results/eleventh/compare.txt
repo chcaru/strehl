@@ -1,0 +1,25 @@
+checker stdout old vs off A1 differing lines: 0
+journal old vs off A1 32 32 differing lines: 0 smear fields in off: 0
+other cache files old vs off A1 34 34 same names True differing 0
+render log old vs off A1 differing lines: 4
+    -build           : strehl <n>.<n>-alpha.<n> (desktop-<n>d<n>a<n>be<n>b<n>b<n>)
+    +build           : strehl <n>.<n>-alpha.<n> (<n>b<n>c<n>d<n>b<n>a)
+    -capture: <path> env:  store_in: None wow: False exe: <path> start: <n>-<n>-<n> <n>:<n>:<n>
+    +capture: <path> env: STREHL_FOLLOW_SMEAR=off store_in: None wow: False exe: <path> start: <n>-<n>-<n> <n>:<n>:<n>
+render log old vs auto A1 differing lines: 3
+    -build           : strehl <n>.<n>-alpha.<n> (desktop-<n>d<n>a<n>be<n>b<n>b<n>)
+    +build           : strehl <n>.<n>-alpha.<n> (<n>b<n>c<n>d<n>b<n>a)
+    +file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+checker stdout old vs off SON differing lines: 0
+journal old vs off SON 16 16 differing lines: 0 smear fields in off: 0
+other cache files old vs off SON 18 18 same names True differing 0
+render log old vs off SON differing lines: 4
+    -build           : strehl <n>.<n>-alpha.<n> (desktop-<n>d<n>a<n>be<n>b<n>b<n>)
+    +build           : strehl <n>.<n>-alpha.<n> (<n>b<n>c<n>d<n>b<n>a)
+    -capture: <path> env:  store_in: None wow: False exe: <path> start: <n>-<n>-<n> <n>:<n>:<n>
+    +capture: <path> env: STREHL_FOLLOW_SMEAR=off store_in: None wow: False exe: <path> start: <n>-<n>-<n> <n>:<n>:<n>
+render log old vs auto SON differing lines: 4
+    -build           : strehl <n>.<n>-alpha.<n> (desktop-<n>d<n>a<n>be<n>b<n>b<n>)
+    +build           : strehl <n>.<n>-alpha.<n> (<n>b<n>c<n>d<n>b<n>a)
+    +file reads      : <n> from the file cache, <n> from the drive unbuffered, <n> buffered; <n> GB, <n> reader-seconds (STREHL_READ_MODE)
+    +moved           : Moved while shooting: <n> of <n> planes have a frame smeared along one direction. Fine detail is likely reduced.
