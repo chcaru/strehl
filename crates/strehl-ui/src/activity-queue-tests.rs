@@ -277,3 +277,45 @@ fn reconciling_after_a_restart_records_the_interrupted_stack_and_pauses_the_rest
         "Stack · running"
     );
 }
+
+/// Lane spot-tool, round 4: a queued request's cleared dust dots survive the
+/// activity file (the recipe there never holds them).
+#[test]
+fn a_queued_requests_dust_dots_survive_a_restart() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("activities.json");
+    let spot = strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3], [1, 0, 4]],
+        edge: vec![[2, 1, 3]],
+        enabled: true,
+    };
+    let mut with_dots = request("captures/dusty");
+    with_dots.recipe.as_mut().unwrap().ground_spots = vec![spot.clone()];
+    let mut queue = StackQueue::default();
+    queue
+        .enqueue(
+            entry(7, "Stack · dusty", 9, None),
+            &request("captures/plain"),
+            run("captures/plain"),
+            1,
+        )
+        .unwrap();
+    queue
+        .enqueue(
+            entry(8, "Stack · dusty", 9, None),
+            &with_dots,
+            run("captures/dusty"),
+            2,
+        )
+        .unwrap();
+    save(&path, &queue, &VecDeque::new()).unwrap();
+    let (loaded, _, error) = load(&path);
+    assert!(error.is_none(), "{error:?}");
+    let spots: Vec<Vec<strehl_edit::GroundSpot>> = loaded
+        .items()
+        .map(|item| item.request.recipe.as_ref().unwrap().ground_spots.clone())
+        .collect();
+    assert_eq!(spots, vec![Vec::new(), vec![spot]]);
+}

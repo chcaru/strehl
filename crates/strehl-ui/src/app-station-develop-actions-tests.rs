@@ -28,6 +28,7 @@ fn on_disk(dir: &Path) -> StrehlApp {
         recipe: Default::default(),
         source: path,
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     app

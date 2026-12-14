@@ -231,6 +231,7 @@ fn editor_fixture() -> EditorState {
             recipe: Default::default(),
             source: "fixture".into(),
             warnings: vec![],
+            spots: Default::default(),
         }),
         ..Default::default()
     }
