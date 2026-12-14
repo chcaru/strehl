@@ -1,0 +1,2 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-spot\crates\strehl-edit)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 111 filtered out; finished in 1.17s
