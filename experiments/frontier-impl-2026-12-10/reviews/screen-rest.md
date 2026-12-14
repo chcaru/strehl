@@ -262,3 +262,110 @@ end, one `Remove-Item -LiteralPath` per subfolder. Under rule 58 the renders are
 (`screen-rest/results/p4-renders.txt`); the developed pictures by `develop.py` and their hashes in
 `screen-rest/results/outputs.txt`. No review of them is scheduled. The captures and the owner's library were
 read only.
+
+## Second pass, 2026-12-14: the lane's follow-up (eca345691)
+
+Asked by the coordinator: D6 in a real viewer, how the owner's pictures reach visitors, the fixes, and one line
+each on the lane's C2 and D3/D4 follow-ups. Scratch `C:\strehl-scratch\impl\review-screen2\`, deleted at the end.
+Scripts `screen-rest/scripts/d6-*`, numbers `screen-rest/results/d6-*`, pictures `screen-rest/pictures/d6-*`.
+
+### D6 in a real browser
+
+**What could be run.** Only Microsoft Edge 159.0.4402.55 is installed (no Chrome, no Firefox). It was run headless
+(`--headless=new`), from local files, with a fresh profile folder in scratch, every network path closed (proxy to
+127.0.0.1:9, background networking, sync and component update off), device scale 1. Each run exited 0; no Edge
+process with this profile was left (`d6-edge-runs.txt`). The owner's running Edge windows and profile were not
+touched. Windows Photos was not tried: it cannot be scripted without the owner's session.
+
+**Files** (DERIVED from the owner's recipes, candidate 10's command line): for harlequin, moth and scarab, the full
+picture once as the Web preset writes it (`develop --hdr`: PQ, Rec.2020) and once as an SDR AVIF, both at quality
+90. They are full size, not 2546 px: the CLI has no reduced export. A tone map acts per pixel, so the size does not
+change what it does to light and colour. The owner's real Web file
+(`strehl-1794242079224-12992-0\green-gold-scarab-result-Web.avif`, broad bright green elytra) was also shown; it
+has no SDR twin.
+
+**Controls** (MEASURED, `d6-edge-measure.json`). The SDR panels equal the libavif decode of the same file to 1 code
+(mean 0.5, the 10-bit to 8-bit rounding). `--force-color-profile=srgb` gives byte-identical screenshots to the
+default, and `hdr10` changes them. So a headless screenshot is composited for an sRGB screen and does not read this
+PC's display or its HDR switch. What a windowed Edge does on an HDR screen is not shown here.
+
+**What Edge shows of the HDR Web file on an SDR screen** (MEASURED, mean display-linear light against the SDR export
+of the same edits):
+
+| Picture | File peak (lane) | Native 400 px crops | Whole picture (scaled to 600 px) | At code 255: SDR / HDR file |
+| --- | --- | --- | --- | --- |
+| harlequin | 221 nits | 0.97 | 0.91 | 2.8 % / 2.6 % (crop) |
+| moth | 1 199 nits | 0.51 to 0.53 | 0.44 | 2.0 % / 0.07 % (crop) |
+| scarab | 1 064 nits | 0.51 to 0.52 | 0.41 | 1.1 % / 0.06 % (crop) |
+
+Edge does not clip at reference white (the lane's arm A) and does not keep the light (arm B). It darkens the whole
+picture in step with the file's own peak: where the recipe keeps the peak near 203 nits the picture is nearly the
+SDR one, and where glints reach 1 000 nits it shows about half the light, and the highlights lose their white
+(ARGUED from these three; Chromium's curve was not read). To the eye
+([moth](screen-rest/pictures/d6-edge159-headless-moth-x1600-y1400-s400-sdr-vs-hdrweb.png),
+[scarab](screen-rest/pictures/d6-edge159-headless-scarab-x6400-y3000-s400-sdr-vs-hdrweb.png),
+[moth, whole picture, orientation only](screen-rest/pictures/d6-edge159-headless-moth-overview-600-sdr-vs-hdrweb.png)):
+plainly darker and duller, about a stop, on any subject with bright glints. The harlequin pair is the same
+picture to the eye ([harlequin](screen-rest/pictures/d6-edge159-headless-harl-x6800-y3000-s400-sdr-vs-hdrweb.png)).
+The owner's real file is shown dim but whole
+([owner's Web file](screen-rest/pictures/d6-edge159-headless-owner-web-file-overview-1206.png), 225-nit peak).
+
+**Firefox** could not be run. The lane's arm C is its own arithmetic on a reading of Mozilla bug 1793091. The
+arithmetic is consistent (203 nits as a share of 10 000 is 0.02 of white), but whether today's Firefox behaves so
+is UNVERIFIED here.
+
+**Verdict on the lane's claim 1.** D6 is visible, and more so in Chromium than the lane modelled: not "close to the
+SDR picture" but about half the light on bright subjects (MEASURED in Edge 159). The Firefox half stands
+unverified.
+
+### How the owner's pictures reach visitors
+
+Read only: `tools/README.md`, `tools/photos/README.md`, `tools/photos/build_photos.py` and
+`app/src/components/photography/MacroImmersiveGallery.tsx`.
+
+- **The site never serves the Strehl Web export.** The macro album's sources are the full-size HDR exports
+  (`result-edited.avif` in the Strehl library folders; `build_photos.py`, `ALBUMS`, "macro").
+- **SDR visitors** get thumb, medium and large SDR AVIFs. `build_photos.py` makes them by tone-mapping the HDR export
+  with ffmpeg: PQ to linear with `npl=100`, then `tonemap=hable:desat=0` (`tonemap_to_srgb`).
+- **HDR visitors** get 640, 1 600 and 3 200 px PQ AVIFs (`build_travel_assets.py --hdr-only`) through
+  `<source media="(dynamic-range: high)">`.
+- **The download** ("original") is a byte copy of the HDR file.
+
+**What SDR visitors see** (MEASURED: the site's filter chain, run with this PC's ffmpeg 8.1.1 on the same PQ samples
+decoded by libavif, against the Strehl SDR export of the same edits; `d6-site-hable.jsonl`): mean light 0.82 to
+0.85 of the SDR export, and median chroma down 16 to 27 % (harlequin 0.051 to 0.040, moth 0.049 to 0.036). The ffmpeg used here cannot
+open the CLI's AVIF directly, so the samples were passed raw with the file's tags; that the site's own ffmpeg
+decodes them the same way is ARGUED. To the eye the site's copy is flatter and paler: the harlequin's orange loses
+its depth ([harlequin](screen-rest/pictures/d6-site-harl-full-x6800-y3000-s400-sdrexport-vs-sitehable.png),
+[moth](screen-rest/pictures/d6-site-moth-full-x1600-y1400-s400-sdrexport-vs-sitehable.png),
+[scarab](screen-rest/pictures/d6-site-scarab-full-x6400-y3000-s400-sdrexport-vs-sitehable.png)).
+
+So on the site, D6's defect does not reach SDR visitors. A different one does: the gallery's own tone map replaces
+the owner's SDR rendition. D6 as found reaches people who are sent the Web file itself, and people who download
+the original. A Firefox visitor on an HDR screen would be sent the PQ tier, if Firefox reports
+`dynamic-range: high` there (UNVERIFIED).
+
+### The fixes, smallest first (none built)
+
+1. **The Web preset exported as SDR.** The command line already writes an SDR AVIF (`develop` without `--hdr`). It
+   costs a preset change. Anyone sent the file sees the owner's SDR rendition exactly, in every browser. HDR
+   screens lose the glints' headroom.
+2. **Two files, chosen by the page.** The site already chooses by `dynamic-range`. The fix is in the site's build:
+   make the SDR tiers from an SDR export of the same edits instead of hable from the HDR file. That means one more
+   export per picture and a change to `build_photos.py` (a source per tier). SDR visitors then see the owner's
+   rendition; HDR visitors keep the PQ tier. It does not help a file sent on its own.
+3. **One file, an SDR base with a gain map (D6).** This needs encoder work: ISO 21496-1 metadata; JPEG first, AVIF
+   when the container gains the derived item; one more full-size 8-bit plane; file size not measured. SDR viewers
+   that read the map see the SDR rendition, HDR viewers the headroom, and viewers that ignore the map see the SDR
+   base. Largest cost; viewer support varies.
+
+### The lane's other claims
+
+- **C2's near-end red, "not found": stands.** It has a planted control the measure sees, and blue as a control that
+  falls further. Not re-measured here (ARGUED).
+- **D3, the grey-blend fault: stands.** `d3spec.py` inverts the curve after `gamut_map`, which D3 replaces. The
+  lane's 1 to 8 % of lit pixels (12 % of the harlequin's saturated orange, -8.4 degrees there) was not re-measured.
+  The review's D3 pair is fit to show the owner as "approximately what holding hue would do on the SDR path", with
+  the most saturated tenth of the orange labelled approximate. It must not be shown as the Web picture.
+- **D4 matched: stands as stated.** Matched to today's mean light, Relief lifts the darkest tenth by 1.2 to 1.6
+  stops, close to the body lift the owner refused (Q47). The owner should be told so with the pair.
