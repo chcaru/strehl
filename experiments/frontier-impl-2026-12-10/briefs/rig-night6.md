@@ -44,6 +44,21 @@ probe is read. The design is the frame-blur lane's (round 14 of its record, on `
 
 ## Part 2: the step pair (up to 75 minutes under one standing hold)
 
+Amended on 2026-12-14 after two reviews (`reviews/restore-short.md`, `reviews/restore-short-2.md` and
+the later passes of `reviews/step-thin.md`). Part 2 runs only if the root's dispatch names it, and only
+on a subject staged as the owner stages one:
+
+- Start to End must span at least 20 measured widths, and run past the subject at each end by the larger
+  of 3 coarse steps and 1.5 widths. Night 5's arms were slabs about 6 widths deep inside the beetle; a
+  stack that shallow loses the restoration at a coarser step whatever the planner does, and shooting
+  one again shows nothing new. If the subject on the stage cannot give 20 widths (the harlequin at
+  closest focus has too little lens travel left), do part 1 only and say so.
+- The coarse step C is the one the planner plans with `plan.step` on in the build the root names. If
+  that build is not installed, C = floor(0.559 W), not 0.6 W: the engine's own focus curve is narrower
+  than the estimator's tile fits.
+- The record must give, for F1, C1 and the product Start, the usable tiles the engine counted for the
+  restoration (at least twice the 8 it needs is the pass mark) and the line the render printed.
+
 The capture list is the step reviewer's, section "Capture list for rig night 6" of
 `reviews/step-thin.md` (`impl/review-step` 27ff30392, and on main once merged). Follow it for the subject
 on the stage. In short: Calibrate, read the measured width W and its band, compute the coarse step
