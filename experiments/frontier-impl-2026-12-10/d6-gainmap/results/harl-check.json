@@ -1,0 +1,393 @@
+{
+ "share_hdr_brighter_than_sdr_1pct": 0.09143278119837188,
+ "control-flat-gm-q90.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 31.0,
+   "mean_abs_codes": 0.8822041360977267,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9988972829563065,
+   "deltaE_ok_x100_mean_lit": 0.7237013608210942,
+   "deltaE_ok_x100_p99_lit": 1.782104954517807
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 32.0,
+   "mean_abs_codes": 1.0565451901859064,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9990336534317711,
+   "deltaE_ok_x100_mean_lit": 0.7459758483011119,
+   "deltaE_ok_x100_p99_lit": 1.8215030899414326
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 7.312516738274692,
+   "pq10_p999_abs": 49.605962621534516,
+   "pq10_max_abs": 280.08911261206146,
+   "lum_ratio_got_over_ref": 1.0034602583238188,
+   "peak_got_nits": 200.04391323718235,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 6.4467871453368515,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 14.397709264247437,
+   "lum_ratio_above_white": 0.932037279885611,
+   "pq10_rms_on_map": 9.03688839843377,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0277287259493637
+  },
+  "libavif_alternate_headroom": 2.3
+ },
+ "gm-lossless.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 1.0,
+   "mean_abs_codes": 0.09801008911957904,
+   "p999_abs_codes": 1.0,
+   "light_ratio": 0.9995868745330644,
+   "deltaE_ok_x100_mean_lit": 0.06993131604701634,
+   "deltaE_ok_x100_p99_lit": 0.44571239746488983
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 2.0,
+   "mean_abs_codes": 0.3792252026472482,
+   "p999_abs_codes": 2.0,
+   "light_ratio": 0.9997147765116253,
+   "deltaE_ok_x100_mean_lit": 0.19635145922539524,
+   "deltaE_ok_x100_p99_lit": 0.5845079713120788
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 2.5970130596447722,
+   "pq10_p999_abs": 22.87081164418178,
+   "pq10_max_abs": 196.84109247015164,
+   "lum_ratio_got_over_ref": 1.000042219469169,
+   "peak_got_nits": 220.50125536474803,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 0.6238460407942743,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 0.45392217249718797,
+   "lum_ratio_above_white": 1.0020522760362658,
+   "pq10_rms_on_map": 0.6508133856887829,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0000246571971376
+  },
+  "libavif_alternate_headroom": 0.120581
+ },
+ "gm-q100.jpg": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 6.0,
+   "mean_abs_codes": 0.46904214467161137,
+   "p999_abs_codes": 4.0,
+   "light_ratio": 1.000085972238211,
+   "deltaE_ok_x100_mean_lit": 0.2815507336585366,
+   "deltaE_ok_x100_p99_lit": 0.8087840116741255
+  },
+  "libultrahdr_pq_vs_hdr_rendition": {
+   "pq10_rms_all": 19.859826908287463,
+   "pq10_p999_abs": 76.72130449669118,
+   "pq10_max_abs": 278.2277169779054,
+   "lum_ratio_got_over_ref": 1.008594593449495,
+   "peak_got_nits": 228.89558409814612,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 3.5444172878845257,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 2.339849371803209,
+   "lum_ratio_above_white": 1.00617989062422,
+   "pq10_rms_on_map": 4.189355663554203,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0107802017374632
+  },
+  "libultrahdr_pq_read_as_rec2020_vs_hdr_rendition": {
+   "pq10_rms_all": 27.891482054765405,
+   "pq10_p999_abs": 98.44731270598119,
+   "pq10_max_abs": 292.55545121028047,
+   "lum_ratio_got_over_ref": 1.037742008411814,
+   "peak_got_nits": 246.7356872808793,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 16.99192702655743,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 7.1649610115465965,
+   "lum_ratio_above_white": 1.019924625110559,
+   "pq10_rms_on_map": 17.38336872006628,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0244133309453705
+  }
+ },
+ "gm-q90-ds2.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 31.0,
+   "mean_abs_codes": 0.8822041360977267,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9988972829563065,
+   "deltaE_ok_x100_mean_lit": 0.7237013608210942,
+   "deltaE_ok_x100_p99_lit": 1.782104954517807
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 32.0,
+   "mean_abs_codes": 1.0565451901859064,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9990336534317711,
+   "deltaE_ok_x100_mean_lit": 0.7459758483011119,
+   "deltaE_ok_x100_p99_lit": 1.8215030899414326
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 7.139893117660035,
+   "pq10_p999_abs": 46.99819956495981,
+   "pq10_max_abs": 226.18785374275564,
+   "lum_ratio_got_over_ref": 1.006541989449891,
+   "peak_got_nits": 200.62921768594217,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 6.045621739574638,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 19.807368010283863,
+   "lum_ratio_above_white": 0.9254501242572208,
+   "pq10_rms_on_map": 7.7469125728319606,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0208834589756375
+  },
+  "libavif_alternate_headroom": 0.120581
+ },
+ "gm-q90-g1.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 31.0,
+   "mean_abs_codes": 0.8822041360977267,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9988972829563065,
+   "deltaE_ok_x100_mean_lit": 0.7237013608210942,
+   "deltaE_ok_x100_p99_lit": 1.782104954517807
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 32.0,
+   "mean_abs_codes": 1.0565451901859064,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9990336534317711,
+   "deltaE_ok_x100_mean_lit": 0.7459758483011119,
+   "deltaE_ok_x100_p99_lit": 1.8215030899414326
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 7.189729869401013,
+   "pq10_p999_abs": 49.36668673219364,
+   "pq10_max_abs": 275.0939192039576,
+   "lum_ratio_got_over_ref": 0.9995460876365403,
+   "peak_got_nits": 209.60699984104883,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 5.868215265137982,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 10.253511641637884,
+   "lum_ratio_above_white": 0.9767816552447162,
+   "pq10_rms_on_map": 7.345159625640376,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 0.9981532975134544
+  },
+  "libavif_alternate_headroom": 0.0439726
+ },
+ "gm-q90.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 31.0,
+   "mean_abs_codes": 0.8822041360977267,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9988972829563065,
+   "deltaE_ok_x100_mean_lit": 0.7237013608210942,
+   "deltaE_ok_x100_p99_lit": 1.782104954517807
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 32.0,
+   "mean_abs_codes": 1.0565451901859064,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9990336534317711,
+   "deltaE_ok_x100_mean_lit": 0.7459758483011119,
+   "deltaE_ok_x100_p99_lit": 1.8215030899414326
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 7.270363696401055,
+   "pq10_p999_abs": 50.29053398221445,
+   "pq10_max_abs": 194.8430151069112,
+   "lum_ratio_got_over_ref": 0.9995920727556907,
+   "peak_got_nits": 214.39432209187413,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 5.5183673931521025,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 16.208537890695563,
+   "lum_ratio_above_white": 0.979468088600097,
+   "pq10_rms_on_map": 6.787695423752661,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 0.9980574361730622
+  },
+  "libavif_alternate_headroom": 0.120581
+ },
+ "gm-q90.jpg": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 40.0,
+   "mean_abs_codes": 1.7562956701774755,
+   "p999_abs_codes": 20.0,
+   "light_ratio": 1.0004408356179146,
+   "deltaE_ok_x100_mean_lit": 1.4176014170321125,
+   "deltaE_ok_x100_p99_lit": 3.909156858495517
+  },
+  "libultrahdr_pq_vs_hdr_rendition": {
+   "pq10_rms_all": 23.689510378892354,
+   "pq10_p999_abs": 94.9376706854276,
+   "pq10_max_abs": 296.9210069991206,
+   "lum_ratio_got_over_ref": 1.0165438695611264,
+   "peak_got_nits": 350.75654941898443,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 12.28953737729985,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 18.175447430105248,
+   "lum_ratio_above_white": 0.8690151875546583,
+   "pq10_rms_on_map": 16.20118368970872,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0238460815451227
+  },
+  "libultrahdr_pq_read_as_rec2020_vs_hdr_rendition": {
+   "pq10_rms_all": 31.25844791416036,
+   "pq10_p999_abs": 129.76803322687277,
+   "pq10_max_abs": 304.4748298146831,
+   "lum_ratio_got_over_ref": 1.0459427754754904,
+   "peak_got_nits": 508.4672923117986,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 22.287013460209185,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 20.509716193993416,
+   "lum_ratio_above_white": 0.8746146534998411,
+   "pq10_rms_on_map": 28.503692399103926,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.037747522273695
+  }
+ },
+ "gm-q95.jpg": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 24.0,
+   "mean_abs_codes": 1.241938818761695,
+   "p999_abs_codes": 13.0,
+   "light_ratio": 1.000411902174317,
+   "deltaE_ok_x100_mean_lit": 0.9500717070031016,
+   "deltaE_ok_x100_p99_lit": 2.421062323365488
+  },
+  "libultrahdr_pq_vs_hdr_rendition": {
+   "pq10_rms_all": 22.295658552451243,
+   "pq10_p999_abs": 86.72308451173808,
+   "pq10_max_abs": 265.7313972852529,
+   "lum_ratio_got_over_ref": 1.0116893014693646,
+   "peak_got_nits": 252.55771634240108,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 8.448137421061055,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 7.028961365978724,
+   "lum_ratio_above_white": 0.9867941824215658,
+   "pq10_rms_on_map": 11.02602723184506,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0163264529869143
+  },
+  "libultrahdr_pq_read_as_rec2020_vs_hdr_rendition": {
+   "pq10_rms_all": 29.966830748758767,
+   "pq10_p999_abs": 114.42653373668163,
+   "pq10_max_abs": 292.55545121028047,
+   "lum_ratio_got_over_ref": 1.0411001117252996,
+   "peak_got_nits": 373.2461452984524,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 19.37779585120649,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 10.72075728137571,
+   "lum_ratio_above_white": 0.9905696418514179,
+   "pq10_rms_on_map": 22.636399745557053,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0300935828550077
+  }
+ },
+ "gm-q99.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 6.0,
+   "mean_abs_codes": 0.21524260038393153,
+   "p999_abs_codes": 2.0,
+   "light_ratio": 0.9998262634729653,
+   "deltaE_ok_x100_mean_lit": 0.17455539833412703,
+   "deltaE_ok_x100_p99_lit": 0.5398919769374544
+  },
+  "libavif_tonemap_h0_vs_sdr_rendition": {
+   "max_abs_codes": 6.0,
+   "mean_abs_codes": 0.45535704228601126,
+   "p999_abs_codes": 3.0,
+   "light_ratio": 0.9999472480282585,
+   "deltaE_ok_x100_mean_lit": 0.25464122216301494,
+   "deltaE_ok_x100_p99_lit": 0.696278546732218
+  },
+  "libavif_tonemap_full_vs_hdr_rendition": {
+   "pq10_rms_all": 4.533583133457962,
+   "pq10_p999_abs": 31.71359739222225,
+   "pq10_max_abs": 196.84109247015164,
+   "lum_ratio_got_over_ref": 1.000306384703493,
+   "peak_got_nits": 220.50125536474803,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 1.3548368282380832,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 1.401411008756175,
+   "lum_ratio_above_white": 1.0023226987610057,
+   "pq10_rms_on_map": 1.620447771770246,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 1.0001920262754498
+  },
+  "libavif_alternate_headroom": 0.120581
+ },
+ "sdr-q90.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 31.0,
+   "mean_abs_codes": 0.8822041360977267,
+   "p999_abs_codes": 12.0,
+   "light_ratio": 0.9988972829563065,
+   "deltaE_ok_x100_mean_lit": 0.7237013608210942,
+   "deltaE_ok_x100_p99_lit": 1.782104954517807
+  }
+ },
+ "sdr-q90.jpg": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 67.0,
+   "mean_abs_codes": 2.023094140685093,
+   "p999_abs_codes": 30.0,
+   "light_ratio": 0.9982579304876319,
+   "deltaE_ok_x100_mean_lit": 1.5976372128196183,
+   "deltaE_ok_x100_p99_lit": 4.264652146135334
+  }
+ },
+ "sdr-q99.avif": {
+  "sdr_primary_vs_rendition": {
+   "max_abs_codes": 6.0,
+   "mean_abs_codes": 0.21524260038393153,
+   "p999_abs_codes": 2.0,
+   "light_ratio": 0.9998262634729653,
+   "deltaE_ok_x100_mean_lit": 0.17455539833412703,
+   "deltaE_ok_x100_p99_lit": 0.5398919769374544
+  }
+ },
+ "today-hdr-q90.avif": {
+  "primary_is_hdr": true,
+  "decode_vs_hdr_rendition": {
+   "pq10_rms_all": 4.924973615204056,
+   "pq10_p999_abs": 27.906669581368387,
+   "pq10_max_abs": 95.99925223211257,
+   "lum_ratio_got_over_ref": 0.9994213330790789,
+   "peak_got_nits": 249.0334389722842,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 6.967335898888686,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 16.454371978473603,
+   "lum_ratio_above_white": 0.99099247505065,
+   "pq10_rms_on_map": 7.734083288727973,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 0.999167869841195
+  }
+ },
+ "today-hdr-q99.avif": {
+  "primary_is_hdr": true,
+  "decode_vs_hdr_rendition": {
+   "pq10_rms_all": 1.3999926031642704,
+   "pq10_p999_abs": 5.967119796094373,
+   "pq10_max_abs": 11.515606664806553,
+   "lum_ratio_got_over_ref": 1.0003387353576612,
+   "peak_got_nits": 226.9493969144999,
+   "peak_ref_nits": 221.3862762451172,
+   "pq10_rms_lum_gt_1nit": 1.6530582152814624,
+   "share_above_white": 2.3145137137252053e-07,
+   "pq10_rms_above_white": 1.9262707043002052,
+   "lum_ratio_above_white": 1.0021154514221666,
+   "pq10_rms_on_map": 1.7265109175491455,
+   "share_on_map": 0.09143278119837188,
+   "lum_ratio_brightest_0.1pct": 0.9990957396356346
+  }
+ }
+}
