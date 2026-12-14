@@ -100,9 +100,15 @@ impl DevelopApp {
     }
 }
 
-/// One recorded export's check: its id, its file's state, and its version's
-/// recipe (to flag files older than the current edit).
-type HistoryCheck = (String, HistoryStatus, Option<(String, DevelopmentRecipe)>);
+/// One recorded export's check: its id, its file's state, its version's
+/// recipe (to flag files older than the current edit), and whether its file
+/// is a one-file gain-map AVIF (only looked at with `STREHL_GAIN_MAP=on`).
+type HistoryCheck = (
+    String,
+    HistoryStatus,
+    Option<(String, DevelopmentRecipe)>,
+    bool,
+);
 
 /// App-side state of the Export station.
 #[derive(Default)]
@@ -110,11 +116,18 @@ pub(super) struct ExportApp {
     pub(super) panel: ExportPanel,
     pub(super) library: Option<presets::Library>,
     library_bytes: Option<Vec<u8>>,
-    loading: Option<Task<presets::LoadedLibrary>>,
-    saving: Option<Task<Vec<u8>>>,
+    loading: Option<Task<(presets::LoadedLibrary, crate::gain_map_marks::Marks)>>,
+    saving: Option<Task<(Vec<u8>, crate::gain_map_marks::Marks)>>,
+    /// Which presets write one file for SDR and HDR (lane d6-gainmap), as
+    /// read from their own file beside the presets; `Absent` with the switch
+    /// off.
+    pub(super) marks: crate::gain_map_marks::Marks,
     save_again: bool,
     pub(super) batch: Option<RunningBatch>,
     checked: HashMap<String, HistoryStatus>,
+    /// Recorded exports whose file is a one-file gain-map AVIF, found by
+    /// reading the file (so a mark an older build lost still shows).
+    one_file_files: std::collections::HashSet<String>,
     version_recipes: HashMap<String, DevelopmentRecipe>,
     checking: Option<Task<Vec<HistoryCheck>>>,
     folder: Option<Task<Option<PathBuf>>>,
@@ -1317,6 +1330,15 @@ impl StrehlApp {
             has_scale_bar: self.editor.recipe.scale_bar.is_some_and(|b| b.enabled),
             calibrated: um_per_px.is_some(),
             hdr_photo: loaded.image.origin == strehl_edit::ImageOrigin::SceneLinear,
+            one_file: if !crate::gain_map_marks::offered() {
+                exporting::OneFile::Hidden
+            } else if self.export_pane.station.marks.unreadable()
+                || self.catalog.gain_map_marks_unreadable()
+            {
+                exporting::OneFile::Unreadable
+            } else {
+                exporting::OneFile::Offered
+            },
             history: &history,
             batch: self
                 .export_pane
@@ -1421,18 +1443,25 @@ impl StrehlApp {
                 {
                     status = HistoryStatus::Older;
                 }
+                let one_file = crate::gain_map_marks::offered()
+                    && (e.settings.gain_map || station.one_file_files.contains(&e.id));
                 HistoryRow {
                     id: e.id.clone(),
                     path: e.path.clone(),
                     preset: format!(
-                        "{} {}",
+                        "{} {}{}",
                         match e.settings.format {
                             strehl_edit::ExportFormat::Avif => "AVIF",
                             strehl_edit::ExportFormat::Tiff => "TIFF",
                             strehl_edit::ExportFormat::Png => "PNG",
                             strehl_edit::ExportFormat::Jpeg => "JPEG",
                         },
-                        e.settings.color_space.label()
+                        e.settings.color_space.label(),
+                        if one_file {
+                            " · SDR and HDR in one file"
+                        } else {
+                            ""
+                        }
                     ),
                     size: exporting::human_bytes(e.bytes),
                     version: version.name.clone(),
@@ -1451,7 +1480,13 @@ impl StrehlApp {
             && let Some(path) = self.catalog.path.as_deref().map(presets::library_path)
         {
             station.loading = Some(jobs::spawn_task("strehl-export-presets-load", move |_| {
-                presets::load(&path)
+                let loaded = presets::load(&path)?;
+                let marks = if crate::gain_map_marks::offered() {
+                    crate::gain_map_marks::read(&path)
+                } else {
+                    crate::gain_map_marks::Marks::Absent
+                };
+                Ok((loaded, marks))
             }));
         }
         if let Some(result) = station
@@ -1461,9 +1496,12 @@ impl StrehlApp {
         {
             station.loading = None;
             match result {
-                Ok(loaded) => {
-                    station.library = Some(loaded.library);
+                Ok((loaded, marks)) => {
+                    let mut library = loaded.library;
+                    crate::gain_map_marks::apply_to_presets(&mut library, &marks);
+                    station.library = Some(library);
                     station.library_bytes = loaded.bytes;
+                    station.marks = marks;
                 }
                 Err(error) => station.fail(error),
             }
@@ -1475,7 +1513,10 @@ impl StrehlApp {
         {
             station.saving = None;
             match result {
-                Ok(bytes) => station.library_bytes = Some(bytes),
+                Ok((bytes, marks)) => {
+                    station.library_bytes = Some(bytes);
+                    station.marks = marks;
+                }
                 Err(error) => station.fail(error),
             }
         }
@@ -1543,8 +1584,20 @@ impl StrehlApp {
             return;
         };
         let expected = station.library_bytes.clone();
+        let marks = station.marks.clone();
         station.saving = Some(jobs::spawn_task("strehl-export-presets-save", move |_| {
-            presets::save(&path, &library, expected.as_deref())
+            // The marks first (rule 56), then the presets, which never hold
+            // the choice; with the switch off the marks file is not touched.
+            let marks = if crate::gain_map_marks::offered() {
+                crate::gain_map_marks::write(
+                    &path,
+                    &marks,
+                    &crate::gain_map_marks::preset_ids(&library),
+                )?
+            } else {
+                marks
+            };
+            Ok((presets::save(&path, &library, expected.as_deref())?, marks))
         }));
     }
 
@@ -1575,7 +1628,10 @@ impl StrehlApp {
         {
             station.checking = None;
             if let Ok(checked) = result {
-                for (id, status, recipe) in checked {
+                for (id, status, recipe, one_file) in checked {
+                    if one_file {
+                        station.one_file_files.insert(id.clone());
+                    }
                     station.checked.insert(id, status);
                     if let Some((version, recipe)) = recipe {
                         station.version_recipes.insert(version, recipe);
@@ -1624,7 +1680,9 @@ impl StrehlApp {
                             .ok()
                             .map(|r| (version.id.clone(), r))
                         });
-                        (record.id, status, recipe)
+                        let one_file = crate::gain_map_marks::offered()
+                            && crate::gain_map_marks::is_gain_map_file(&record.path);
+                        (record.id, status, recipe, one_file)
                     })
                     .collect())
             },
@@ -1812,6 +1870,12 @@ impl StrehlApp {
                     .cloned()
                     .ok_or_else(|| anyhow::anyhow!("This export is no longer listed"))?;
                 let mut settings = record.settings.clone();
+                // A one-file export whose mark an older build lost is known by
+                // its file; with the switch off it is written as HDR.
+                settings.gain_map = crate::gain_map_marks::offered()
+                    && settings.format == strehl_edit::ExportFormat::Avif
+                    && settings.hdr
+                    && (settings.gain_map || crate::gain_map_marks::is_gain_map_file(&record.path));
                 // Again with the switches the file was written with; the
                 // text is today's (a preset never carries it).
                 let written = std::mem::take(&mut settings.metadata);

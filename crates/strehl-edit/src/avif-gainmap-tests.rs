@@ -518,15 +518,30 @@ fn a_gain_map_is_refused_outside_hdr_avif_and_on_a_display_master() {
 }
 
 #[test]
-fn the_gain_map_setting_is_omitted_when_off() {
+fn the_gain_map_setting_is_never_written_and_still_read() {
+    // Rule 56: settings stored by the desktop (presets, export history) must
+    // stay readable by older builds, whose ExportSettings deny unknown fields.
     let s = ExportSettings::default();
-    let json = serde_json::to_value(&s).unwrap();
-    assert!(json.get("gain_map").is_none());
     let on = ExportSettings {
         gain_map: true,
-        ..s
+        hdr: true,
+        ..s.clone()
     };
-    assert_eq!(serde_json::to_value(&on).unwrap()["gain_map"], true);
+    let json = serde_json::to_value(&on).unwrap();
+    assert!(json.get("gain_map").is_none());
+    assert_eq!(
+        json,
+        serde_json::to_value(&ExportSettings {
+            gain_map: false,
+            ..on.clone()
+        })
+        .unwrap()
+    );
+    // A file written before this change (gain_map present) is still read.
+    let mut with = json.clone();
+    with["gain_map"] = serde_json::Value::Bool(true);
+    let read: ExportSettings = serde_json::from_value(with).unwrap();
+    assert!(read.gain_map);
 }
 
 /// Writes a fixture with Strehl's container whose base and alternate

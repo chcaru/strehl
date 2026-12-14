@@ -49,6 +49,23 @@ fn space_name(space: OutputColorSpace, hdr: bool) -> &'static str {
     }
 }
 
+/// The Range row's third choice (lane d6-gainmap, `STREHL_GAIN_MAP=on`): one
+/// AVIF whose SDR picture SDR screens show and whose HDR picture HDR screens
+/// show.
+pub(crate) const ONE_FILE: &str = "Both in one file";
+
+/// Whether the Export station offers the one-file choice.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum OneFile {
+    /// The switch is off: nothing is shown.
+    #[default]
+    Hidden,
+    Offered,
+    /// The switch is on but the presets' marks file could not be read; it is
+    /// kept, and the choice is not offered until a build that reads it opens it.
+    Unreadable,
+}
+
 /// The preset's one line, for example `JPEG · sRGB · 2560 px long edge · quality 90`.
 pub(crate) fn preset_summary(output: &PresetOutput) -> String {
     match output {
@@ -62,6 +79,8 @@ pub(crate) fn preset_summary(output: &PresetOutput) -> String {
                 },
                 if s.linear {
                     format!("{} linear", space_name(s.color_space, s.hdr))
+                } else if s.gain_map {
+                    format!("{} with SDR inside", space_name(s.color_space, s.hdr))
                 } else {
                     space_name(s.color_space, s.hdr).to_owned()
                 },
@@ -177,6 +196,12 @@ pub(crate) fn estimate_bytes(output: &PresetOutput, size: [u32; 2]) -> u64 {
         PresetOutput::Archive => 12.0,
         PresetOutput::Image(image) => match image.settings.format {
             ExportFormat::Jpeg => 0.39 * f64::from(image.settings.quality) / 90.0,
+            // One file for SDR and HDR: 1.22 to 1.67 times today's HDR file at
+            // the owner's Web preset (lane d6-gainmap, round 3, three
+            // pictures); 1.5 here.
+            ExportFormat::Avif if image.settings.gain_map => {
+                1.5 * avif_bytes_per_pixel(image.settings.quality, true)
+            }
             ExportFormat::Avif => avif_bytes_per_pixel(image.settings.quality, image.settings.hdr),
             ExportFormat::Png => 4.2,
             ExportFormat::Tiff => 6.0,
@@ -210,7 +235,15 @@ pub(crate) fn estimate_seconds(outputs: &[&PresetOutput], size: [u32; 2]) -> f64
                 PresetOutput::Image(image) => match image.settings.format {
                     ExportFormat::Avif => {
                         let s = &image.settings;
-                        mp * avif_seconds_per_mp(s.quality, s.hdr, effort_of(s.speed))
+                        let one =
+                            |hdr| mp * avif_seconds_per_mp(s.quality, hdr, effort_of(s.speed));
+                        // One file: both renditions developed, the SDR picture
+                        // and the map coded (about twice today's HDR export).
+                        if s.gain_map {
+                            one(false) + one(true)
+                        } else {
+                            one(s.hdr)
+                        }
                     }
                     _ => 0.05 * mp + 0.2,
                 },
@@ -269,6 +302,8 @@ pub(crate) struct ExportView<'a> {
     pub has_scale_bar: bool,
     pub calibrated: bool,
     pub hdr_photo: bool,
+    /// The one-file choice (lane d6-gainmap); `Hidden` with the switch off.
+    pub one_file: OneFile,
     pub history: &'a [HistoryRow],
     pub batch: Option<BatchSnapshot>,
     /// Why an export cannot start now (a look still calculating, a version
@@ -738,6 +773,7 @@ fn preset_editor(
         ) {
             s.format = formats[i];
             s.hdr = s.format == ExportFormat::Avif && s.hdr && view.hdr_photo;
+            s.gain_map = s.gain_map && s.hdr;
             if s.format != ExportFormat::Tiff {
                 s.embed_recipe = false;
                 s.linear = false;
@@ -774,11 +810,40 @@ fn preset_editor(
         });
     }
     if s.format == ExportFormat::Avif && view.hdr_photo {
-        row(ui, pal, "Range", |ui| {
-            if let Some(i) = style::seg(ui, pal, &["HDR", "SDR"], Some(usize::from(!s.hdr))) {
-                s.hdr = i == 0;
+        if view.one_file == OneFile::Offered {
+            let current = if s.gain_map { 2 } else { usize::from(!s.hdr) };
+            row(ui, pal, "Range", |ui| {
+                // Right-to-left: the row lists its items as given.
+                if let Some(i) = style::seg(ui, pal, &["HDR", "SDR", ONE_FILE], Some(current)) {
+                    s.hdr = i != 1;
+                    s.gain_map = i == 2;
+                }
+            });
+            if s.gain_map {
+                style::text(
+                    ui,
+                    "One AVIF: SDR screens show the SDR picture, HDR screens the HDR one. Larger than the HDR file, and slower to write.",
+                    style::SMALL,
+                    pal.ink_3,
+                );
             }
-        });
+        } else {
+            row(ui, pal, "Range", |ui| {
+                if let Some(i) = style::seg(ui, pal, &["HDR", "SDR"], Some(usize::from(!s.hdr))) {
+                    s.hdr = i == 0;
+                    s.gain_map = false;
+                }
+            });
+            if view.one_file == OneFile::Unreadable {
+                style::text(
+                    ui,
+                    "The one-file choices could not be read; they are kept as they were.",
+                    style::SMALL,
+                    pal.ink_3,
+                )
+                .on_hover_text(crate::gain_map_marks::UNREAD);
+            }
+        }
     }
     row(ui, pal, "Size", |ui| {
         let mut long = s.resize.map(|r| r.long_edge).unwrap_or(0);

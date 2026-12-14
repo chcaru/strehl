@@ -71,7 +71,13 @@ pub struct ExportSettings {
     /// rendition (sRGB, coded as the plain SDR AVIF export codes it) with an
     /// ISO 21496-1 gain map that gives back the HDR rendition in
     /// `color_space` (lane d6-gainmap). AVIF and `hdr` only. Off by default.
-    #[serde(skip_serializing_if = "is_false")]
+    ///
+    /// Never serialised (engineering ledger rule 56): every file that stores
+    /// export settings (presets, the export history, a recovery copy) stays
+    /// readable by older builds, whose settings refuse unknown fields. The
+    /// desktop keeps the choice in files of its own beside those files
+    /// (`strehl-ui`'s `gain-map-marks.rs`). Still read if present.
+    #[serde(default, skip_serializing)]
     pub gain_map: bool,
 }
 impl Default for ExportSettings {

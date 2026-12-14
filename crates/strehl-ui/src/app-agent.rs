@@ -832,6 +832,7 @@ impl StrehlApp {
                 hdr,
                 quality,
                 speed,
+                gain_map,
             } => {
                 anyhow::ensure!(
                     self.agent_photo_is_current(),
@@ -863,8 +864,18 @@ impl StrehlApp {
                     speed,
                     Some(origin),
                 )
+                .and_then(|s| crate::agent_interface::with_gain_map(s, gain_map))
                 .map_err(anyhow::Error::msg)?;
-                let resolved = serde_json::to_value(&settings)?;
+                anyhow::ensure!(
+                    !settings.gain_map || !self.catalog.gain_map_marks_unreadable(),
+                    "{}",
+                    crate::gain_map_marks::UNREAD
+                );
+                let mut resolved = serde_json::to_value(&settings)?;
+                if settings.gain_map {
+                    // The settings never serialise the choice (rule 56); the reply says it.
+                    resolved["gain_map"] = json!(true);
+                }
                 // A name without an extension gets the format's, as Export's own files do.
                 let mut target = destination.join(&file_name);
                 if target.extension().is_none() {

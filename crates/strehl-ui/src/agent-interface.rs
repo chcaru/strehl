@@ -347,6 +347,10 @@ pub(crate) enum AgentCommand {
         quality: Option<u8>,
         #[serde(default)]
         speed: Option<u8>,
+        /// One AVIF for SDR and HDR screens (lane d6-gainmap): HDR AVIF only,
+        /// and refused unless the desktop runs with `STREHL_GAIN_MAP=on`.
+        #[serde(default)]
+        gain_map: Option<bool>,
     },
     Undo {},
     Redo {},
@@ -694,10 +698,12 @@ impl AgentCommand {
                 hdr,
                 quality,
                 speed,
+                gain_map,
             } => {
                 safe_file_name(file_name)?;
-                resolve_export_settings(format, *color_space, *hdr, *quality, *speed, None)
-                    .map(|_| ())
+                let settings =
+                    resolve_export_settings(format, *color_space, *hdr, *quality, *speed, None)?;
+                with_gain_map(settings, *gain_map).map(|_| ())
             }
             Self::CreateProject { name, .. }
             | Self::RenameNode { name, .. }
@@ -888,6 +894,23 @@ pub(crate) fn resolve_export_settings(
         !settings.hdr || origin != Some(ImageOrigin::DisplayReferred),
         "HDR export requires a scene-linear master. This photograph is SDR; request hdr:false to preserve its actual range.",
     )?;
+    Ok(settings)
+}
+
+/// The one-file choice of an agent export: refused unless the desktop offers
+/// it (`STREHL_GAIN_MAP=on`), and only for an HDR AVIF.
+pub(crate) fn with_gain_map(
+    mut settings: strehl_edit::ExportSettings,
+    gain_map: Option<bool>,
+) -> Result<strehl_edit::ExportSettings, String> {
+    if gain_map == Some(true) {
+        ensure(
+            crate::gain_map_marks::offered(),
+            "One file for SDR and HDR is behind STREHL_GAIN_MAP=on",
+        )?;
+        settings.gain_map = true;
+        settings.validate().map_err(|e| e.to_string())?;
+    }
     Ok(settings)
 }
 
