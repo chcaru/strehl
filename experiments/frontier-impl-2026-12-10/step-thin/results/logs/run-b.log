@@ -1,0 +1,92 @@
+bW0-r exit 0 master faae94bf521967969b0881d48b9e62e5c5b35469c0b5fd47ec3dbe04c7ca7cd3 capture-unchanged True
+extract bW0-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bW0-r extract exit 0
+render bW0-r rc 0
+bW0-nr exit 0 master 3251882539c403f26ce9f94935f9e7e482c32e9ebb901f2bfd7ff45d5dcbe9d0 capture-unchanged True
+extract bW0-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bW0-nr extract exit 0
+render bW0-nr rc 0
+bWh-r exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 capture-unchanged True
+extract bWh-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bWh-r extract exit 0
+render bWh-r rc 0
+dry: arm 7.59 GB, C: free 114.20 GB, after arm and 1.5 GB of outputs 105.11 GB (floor 105; GB = 2^30 B)
+arm bK3a planes 33 [1, 4, 7, 10, 13, 16] ... targets 22265 .. 23033 step 24 rung planes 0 files 132 GB 8.15
+bK3a-r exit 0 master 8022a488fd361daeb1a8f25556aeaa9e23116870ea07f239c92fbd8c7ab3f4e5 capture-unchanged True
+extract bK3a-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3a-r extract exit 0
+render bK3a-r rc 0
+bK3a-nr exit 0 master 71fe65579dad59ac626823a16e10131bbe813468a98dc2701a624832654395a2 capture-unchanged True
+extract bK3a-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3a-nr extract exit 0
+render bK3a-nr rc 0
+bK3a-c exit 0 master 42a2feb5505eb48a1b616cae009308cc4e10acb1fb59495e89d6a7aca3be4792 capture-unchanged True
+extract bK3a-c rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3a-c extract exit 0
+render bK3a-c rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK3a
+dry: arm 7.59 GB, C: free 113.72 GB, after arm and 1.5 GB of outputs 104.63 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for bK3b
+dry: arm 5.74 GB, C: free 113.72 GB, after arm and 1.5 GB of outputs 106.48 GB (floor 105; GB = 2^30 B)
+arm bK4 planes 25 [1, 5, 9, 13, 17, 21] ... targets 22265 .. 23033 step 32 rung planes 0 files 100 GB 6.17
+bK4-r exit 0 master 2326803c7ea0ea794cdd76a633cbbe07f4da7888f048494cad9ab4e736571f8e capture-unchanged True
+extract bK4-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK4-r extract exit 0
+render bK4-r rc 0
+bK4-nr exit 0 master 583a5e0ebe552a6169e87a8e5bdbe6a975acc1c7374013c5eb6764c4012ba689 capture-unchanged True
+extract bK4-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK4-nr extract exit 0
+render bK4-nr rc 0
+bK4-c exit 0 master fb63c3fef34a60a83c8d62967797c2668a720e34e2303d07b12a5f230ffc6a29 capture-unchanged True
+extract bK4-c rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK4-c extract exit 0
+render bK4-c rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK4
+dry: arm 3.90 GB, C: free 113.24 GB, after arm and 1.5 GB of outputs 107.84 GB (floor 105; GB = 2^30 B)
+arm bK6 planes 17 [1, 7, 13, 19, 25, 31] ... targets 22265 .. 23033 step 48 rung planes 0 files 68 GB 4.19
+bK6-r exit 0 master 695354dd3ee31badb474174e919a3dfb0a7e2643d06e161298dd91342e7aae90 capture-unchanged True
+extract bK6-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK6-r extract exit 0
+render bK6-r rc 0
+bK6-nr exit 0 master c3f1dfb3c39f9a6e40df481c8e98e1d73c26999852f763539bf3119bdaba4a75 capture-unchanged True
+extract bK6-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK6-nr extract exit 0
+render bK6-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK6
+dry: arm 7.15 GB, C: free 112.92 GB, after arm and 1.5 GB of outputs 104.27 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for bK2h
+dry: arm 4.76 GB, C: free 112.92 GB, after arm and 1.5 GB of outputs 106.66 GB (floor 105; GB = 2^30 B)
+arm bK3ah planes 20 [19, 22, 25, 28, 31, 34] ... targets 22409 .. 22865 step 24 rung planes 0 files 80 GB 5.11
+bK3ah-r exit 0 master a755d1e07c52e1bfe9c70cbc6ee2f3b2a7f7ddf2b181d4b33109207ac7c6377c capture-unchanged True
+extract bK3ah-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3ah-r extract exit 0
+render bK3ah-r rc 0
+bK3ah-nr exit 0 master f8e6453d907725d1177bead0e93aa9b1e7a7cf514c846f52b280b534c69cc5be capture-unchanged True
+extract bK3ah-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3ah-nr extract exit 0
+render bK3ah-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK3ah
+dry: arm 9.12 GB, C: free 114.71 GB, after arm and 1.5 GB of outputs 104.09 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for bK4r
+dry: arm 6.23 GB, C: free 114.71 GB, after arm and 1.5 GB of outputs 106.98 GB (floor 105; GB = 2^30 B)
+arm bK6r planes 17 [1, 7, 13, 19, 25, 31] ... targets 22265 .. 23033 step 48 rung planes 9 files 140 GB 6.69
+bK6r-r exit 0 master c7d2eac3f10e3a38e03a15d07baa7fbd34a87763299934500b20bea89e9ee92f capture-unchanged True
+extract bK6r-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK6r-r extract exit 0
+render bK6r-r rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK6r
+dry: arm 3.77 GB, C: free 114.54 GB, after arm and 1.5 GB of outputs 109.27 GB (floor 105; GB = 2^30 B)
+arm bsK2f planes 10 [37, 39, 41, 43, 45, 47] ... targets 22553 .. 22697 step 16 rung planes 5 files 80 GB 4.05
+bsK2f-r exit 0 master 66e203c934cdee240e6c8e31fe817c185a1611e782dd2378458d97dbc9fd8e03 capture-unchanged True
+extract bsK2f-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bsK2f-r extract exit 0
+render bsK2f-r rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bsK2f
+dry: arm 2.42 GB, C: free 114.39 GB, after arm and 1.5 GB of outputs 110.46 GB (floor 105; GB = 2^30 B)
+arm bsK2n planes 10 [37, 39, 41, 43, 45, 47] ... targets 22553 .. 22697 step 16 rung planes 0 files 40 GB 2.60
+bsK2n-r exit 0 master 49331d9515e6159ee50cb0040cf466af0ed1607e6208581353ed5c4fd94856fb capture-unchanged True
+extract bsK2n-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bsK2n-r extract exit 0
+render bsK2n-r rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bsK2n
+exit 0

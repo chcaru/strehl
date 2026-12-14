@@ -1,0 +1,35 @@
+dry: arm 3.86 GB, C: free 110.81 GB, after arm and 1.5 GB of outputs 105.45 GB (floor 105; GB = 2^30 B)
+arm gWw planes 25 [118, 119, 120, 121, 122, 123] ... targets 20294 .. 20462 step 7 rung planes 0 files 108 GB 4.15
+gWw-r exit 0 master 2557c23d24ca4c2b13b6affaea437fd363f4371c36fbfca95831930229968727 capture-unchanged True
+extract gWw-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gWw-r extract exit 0
+render gWw-r rc 0
+gWw-nr exit 0 master 9db5f37528e4d49d2f3bfe78f0ea40c3a067fbf0c1fd944781cef903a3b13be6 capture-unchanged True
+extract gWw-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gWw-nr extract exit 0
+render gWw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\gWw
+dry: arm 2.00 GB, C: free 110.56 GB, after arm and 1.5 GB of outputs 107.06 GB (floor 105; GB = 2^30 B)
+arm gK2w planes 13 [118, 120, 122, 124, 126, 128] ... targets 20294 .. 20462 step 14 rung planes 0 files 56 GB 2.15
+gK2w-r exit 0 master 573b265dbcce6845bdc4ec8c38b5b9fb5f453b41c1020b0b9ad8050cae8f30b2 capture-unchanged True
+extract gK2w-r rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK2w-r extract exit 0
+render gK2w-r rc 0
+gK2w-nr exit 0 master 943dc5beba35056fbe94563b4dd8d8914a27ebbda608f2c0275c16487324aa5a capture-unchanged True
+extract gK2w-nr rois [[1664, 3968, 3072, 3072], [256, 3072, 1408, 4096]] web (1697, 2546)
+gK2w-nr extract exit 0
+render gK2w-nr rc 0
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 96, in <module>
+    main(sys.argv[1])
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 91, in main
+    if not run_arm(cfg, a) and a.get('fallback'):
+           ^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 79, in run_arm
+    sw = whole(cfg['cutoff_from'])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\step-thin\scripts\run_stack.py", line 38, in whole
+    sw = ['STREHL_OPTICAL_RESTORE_SIGMA=' + re.findall(r'target Gaussian sigma ([\d.]+) px', text)[-1]]
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+exit 1

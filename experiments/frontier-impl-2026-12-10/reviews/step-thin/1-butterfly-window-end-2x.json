@@ -1,0 +1,43 @@
+{
+ "prefix": "b",
+ "roi": 1,
+ "centre": [
+  1328,
+  2770
+ ],
+ "size": 128,
+ "zoom": 2,
+ "gain": 0.7529411315917969,
+ "panels": {
+  "bW0-r": {
+   "origin_master_yx": [
+    4720,
+    4754
+   ]
+  },
+  "bWw-r": {
+   "origin_master_yx": [
+    4714,
+    4754
+   ]
+  },
+  "bK2w-r": {
+   "origin_master_yx": [
+    4714,
+    4754
+   ]
+  },
+  "bK3a-r": {
+   "origin_master_yx": [
+    4721,
+    4754
+   ]
+  },
+  "bK4-r": {
+   "origin_master_yx": [
+    4721,
+    4754
+   ]
+  }
+ }
+}

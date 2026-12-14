@@ -1,0 +1,248 @@
+# Lane step-thin: would the owner's pictures look the same with fewer planes
+
+Brief: [briefs/step-thin.md](briefs/step-thin.md). Worktree `C:\strehl-scratch\impl\wt\step-thin`, branch
+`impl/step-thin`, from b3d76ea8c. A measurement lane: no product code changed, no rig. Scripts, configurations,
+logs, measurements and pictures are in [step-thin/](step-thin/). Not independently reviewed.
+
+## The answer
+
+- **`plan.step` as built would save little on the owner's stacks.** On their own base groups the C2 estimator
+  (`strehl coherent-width`) reads a finest-band width of 18 to 21 lens units, so it offers steps of 8 or 9 where
+  the owner shot 6 to 8. That is 11 to 24 % fewer planes, not two thirds. The beetle's 43-unit width (night 5)
+  came from focus near 56 500; the owner shoots near 19 500 to 25 900, where the width is half as large.
+  MEASURED.
+- **Every second plane (steps 12 to 16, 0.66 to 0.76 of the width): no visible change on any of the four
+  stacks.** Restoration off, the green mid band (B2, 0.15 to 0.30 cycles/px) keeps 0.989 to 0.996 of the whole
+  stack's content (median tile), 0.969 to 0.988 at the 10th percentile. I could not tell the two apart at native
+  size at any place chosen by rule. MEASURED (numbers); ARGUED (my eye).
+- **Every third plane: measurable, not visible at native size.** B2 0.977 to 0.991. Faint softening only when the
+  worst tile is enlarged twice.
+- **Every fourth plane: 0.955 to 0.979; every sixth (the failing input): 0.885 to 0.943**, visible enlarged twice
+  on the butterfly and the scarab, at the edge of visible at native size. MEASURED / ARGUED.
+- **At the owner's Web size no thinning, every sixth plane included, can be told from the whole** (butterfly,
+  SDR emulation). The band that survives a 3.7-fold reduction (B1, 0.06 to 0.15 cycles/px) keeps 0.96 to 1.00 up
+  to every fourth plane and 0.91 to 0.99 at every sixth. MEASURED / ARGUED.
+- **Noise at equal shutter costs nothing where something is in focus, and up to k times the power where nothing
+  is.** On in-focus subject tiles the own power in B3 moves by under 1.25x at every thinning up to every fourth
+  plane. In defocused areas and on the ground it rises about with the thinning factor: 1.6 to 2.0x at every second
+  plane, 2.2 to 3.3x at every third. No grain is visible there at native size with the stacks' own display gain.
+  MEASURED (powers); ARGUED (why, and visibility).
+- **Recommendation: offer `plan.step` with a different margin, about 0.7 of the measured width instead of 0.45**
+  (steps 12 to 14 on these stacks). That halves the planes: capture time about 19 to 11 min (butterfly), 17 to 8
+  (scarab), 49 to 25 (golden beetle), 21 to 11 (weevil). DERIVED from the journals. Not a third of the planes:
+  every third plane is measurable on every stack. Two conditions, both untested here for lack of disk: highlight
+  groups at the coarser step (see "Rungs") and a full-depth render of the halved plan.
+
+## 1. What `plan.step` would plan (C2's rule on each stack's own records)
+
+`strehl coherent-width D:\StrehlCaptures\<stack>` (installed CLI, CPU, every base position, exit 0 each,
+[logs](step-thin/results/logs/)); capture time from the journals, first focus to last group
+(`scripts/capture_time.py`, [results-capture-time.txt](step-thin/results/results-capture-time.txt)). The step
+offered is `floor(0.45 x W3)` as the desktop's `coherent_step` takes it. Every capture folder's listing was equal
+before and after (VERIFIED, `scripts/listing.py`).
+
+| Stack | Subject, settings | Step, planes, minutes | W3 width (in-focus SNR) | C2 offers | Saves | Every 2nd plane |
+| --- | --- | --- | --- | --- | --- | --- |
+| `...6648455445-2293` (12-07) | butterfly, wing scales and body hair; 1 s, f/8, rungs 1/10 + 1/100 s on every 2nd plane | 8, 99, 19.2 | 21.1 (2.1) | 9 | 11 % (17 min) | 16: 49 % (10 min) |
+| `...6516720085-650` (12-05) | striped green scarab, glossy; 0.4 s, f/5.6, rungs 1/15 s | 6, 135, 16.6 | 18.2 (1.3) | 8 | 24 % (13 min) | 12: 50 % (8 min) |
+| `...6268703331-23913` (12-02) | sculpted golden beetle, setae on the legs; 2.5 s, f/5.6, rungs 1/30 s, 8 retakes | 7, 182, 49.3 | 21.0 (1.3) | 9 | 22 % (38 min) | 14: 49 % (25 min) |
+| `...5460665629-8651` (11-23) | blue weevil, matte scales; 1/4 s, f/5.6, no rungs | 7, 199, 21.4 | 20.4 (1.8) | 9 | 22 % (17 min) | 14: 50 % (11 min) |
+
+The DERIVED worst-half-step amplitude of C2's own formula, `exp(-(step / 2s)^2 / 2)`, is 0.93 to 0.95 at every
+second plane and 0.85 to 0.89 at every third. The measured losses below are about half of that, as step-gap found
+(the fold blends neighbours).
+
+## 2. Deviations from the brief, and why
+
+- **Stacks.** Only three subjects were shot since 2026-12-02 (the butterfly twice). The fourth is the 11-23
+  weevil (matte, no rungs, 2.2 stops under). Only the butterfly is at f/8.
+- **Slabs, not whole stacks, for most arms: disk.** C: held 107 to 115 GB free during the work (other lanes
+  write too), against the 105 GB stop. A thinned arm is a copy of its frames (no links allowed), and the
+  whole stacks are 21 to 36 GB. So each stack was compared inside a **window of consecutive planes**: the whole
+  window (every plane, "Ww") against every 2nd, 3rd (two phases: the null), 4th and 6th plane of the same window,
+  all copied, all without highlight groups. Windows: butterfly planes 33 to 60 (28 planes, 216 units), scarab 79
+  to 119 (41, 240), golden 118 to 142 (25, 168), weevil 116 to 137 (22, 147). Only tiles whose focus lies at
+  least 40 units (two widths) inside the window are read. The butterfly also has full-depth arms (every 3rd, 4th,
+  6th plane, 99-plane whole rendered in place), which agree with its window arms (section 3).
+- **ROIs.** Two windows of the master a stack, chosen by rule before any arm was measured: the butterfly's from
+  the depth map (wing scales; hair at depth); the others' by fine-band energy of the whole render
+  (`pick_roi_energy.py`). On the golden beetle and the weevil the rule's second window fell on the noisy ground;
+  I placed it by hand on legs with setae (stated in the configs). Few of those tiles fall inside the narrow
+  windows (3 and 0 textured tiles), so the second ROI says little for those two stacks.
+- **Rungs.** The comparison is rung-free on both sides (section 5 shows why and what that leaves open).
+- **Restoration in narrow windows.** The golden window is not restored in any arm (5 usable tiles, no stored fit
+  near), and the weevil's thinned windows are not restored while its whole window is (stored fit). Those are the
+  window's fault, not the step's (ARGUED), so for those two stacks only the restoration-off reading counts.
+
+## 3. Results (green B2 transfer of the arm against the whole, median tile [10th percentile])
+
+`T = Re sum C(W, X) / sum P(W)` over 256 px tiles of the linear master, X placed on W by an affine fit (residual
+0.03 to 0.2 px); textured tiles only (classes from the null pair, `measure.py select`). 1 means X holds W's
+content; noise X does not share with W does not raise it. B3 (0.30 to 0.41) is noise-limited on these stacks and
+is in the logs. Logs: `step-thin/results/<b|s|g|w>/pairs.log`.
+
+**Restoration off** (the step alone):
+
+| Stack (ROI) | 2nd | 3rd (a) | 3rd (b) | 4th | 6th (failing input) | Null: 3rd b against 3rd a |
+| --- | --- | --- | --- | --- | --- | --- |
+| Butterfly scales, window | 0.989 [0.969] | 0.979 [0.941] | | | | |
+| Butterfly hair, window | 1.002 [0.990] | 0.977 [0.945] | | | | |
+| Butterfly scales, full depth | | 0.963 [0.908] | | 0.955 [0.907] | 0.900 [0.799] | 0.967 [0.906] (planes 17 to 76) |
+| Butterfly hair, full depth | | 0.979 [0.941] | | 0.969 [0.920] | 0.910 [0.820] | 0.977 [0.936] |
+| Scarab elytra | 0.995 [0.983] | 0.977 [0.949] | 0.981 [0.963] | 0.960 [0.924] | 0.885 [0.818] | 0.990 [0.978] |
+| Scarab second ROI | 0.996 [0.988] | 0.981 [0.970] | 0.977 [0.966] | 0.974 [0.962] | 0.888 [0.856] | 0.983 [0.966] |
+| Golden elytra | 0.996 [0.986] | 0.985 [0.971] | 0.974 [0.871] | 0.979 [0.943] | 0.943 [0.868] | 0.958 [0.868] |
+| Weevil (13 tiles) | 0.995 [0.986] | 0.991 [0.973] | 0.988 [0.974] | 0.957 [0.933] | 0.927 [0.897] | 0.959 [0.943] |
+
+- **The null:** two arms at every third plane, phases 0 and 1, differ from each other by 1 to 4 % in B2 (median),
+  as much as either differs from the whole. The losses at every third plane sit inside that spread; every second
+  plane is closer to the whole than the two phases are to each other. Every sixth plane falls outside it on the
+  butterfly and the scarab and at its edge on the other two. MEASURED.
+- **The failing input** reads lower on every stack, and the eye sees it when enlarged twice
+  ([fail-butterfly-whole-every-4th-every-6th.png](step-thin/pictures/fail-butterfly-whole-every-4th-every-6th.png):
+  the bright scale at the centre loses its sparkle grain at every sixth plane). So the measure and the crops can
+  fail. MEASURED / ARGUED.
+- **Window against full depth** (butterfly, the same every-third planes): 0.970 [0.948] in B2, about as far as the
+  null. The window arms agree with the full-depth arms in their ordering and size. ARGUED that the windows stand
+  for the whole stacks; the halved plan itself is not rendered at full depth (section 7).
+
+**As installed** (the reading the owner gets), against the whole as installed:
+
+| Stack | 2nd | 3rd | 4th | 6th |
+| --- | --- | --- | --- | --- |
+| Butterfly window (scales / hair) | 0.995 / 1.005 | 0.962 / 0.949 | | |
+| Butterfly full depth (scales / hair) | | 0.966 / 0.976 | 0.926 / 0.918 | 0.874 / 0.863 |
+| Scarab (elytra / second) | 1.005 / 1.010 | 1.003 / 1.013 | 0.983 / 0.998 | 0.756 / 0.738 |
+| Golden, weevil | (not restored or restored on one side only: see section 2) | | | |
+
+- **The restoration chooses a crisper target as planes thin, which can pass for kept detail.** Its Detail budget
+  picked a target of 0.68 / 0.66 / 0.60 / 0.58 / 0.49 px (butterfly: whole, 2nd, 3rd, 4th, 6th) and 0.51 / 0.48 /
+  0.42 / 0.35 / 0.35 px (scarab). The fitted cutoff moved the other way from night 5 here: up slightly (green 0.620
+  whole, 0.636 to 0.648 thinned, butterfly full depth). On the scarab every third plane reads 1.003 installed
+  against 0.977 with the restoration off. MEASURED (logs); the cause of the target choice is not separated.
+- **Third reading, at the whole's own strength** (target and, where fitted, cutoff given:
+  `STREHL_OPTICAL_RESTORE_SIGMA`, `STREHL_OPTICAL_RESTORE_CUTOFF`): scarab every fourth plane 0.878 / 0.874,
+  lower than restoration off (0.960), because the Wiener filter is designed on each arm's own noise and the
+  thinner arm is noisier. Cutoff alone given (butterfly full depth): every third 0.963 / 0.974, every fourth
+  0.935 / 0.929, the same as installed within 1 %. The other strength renders were lost (section 8). So the three
+  readings bracket the loss; the restoration-off one is the step's own. MEASURED.
+
+## 4. Noise at equal shutter
+
+Own power in B3 of the arm over the whole's, restoration off, on the least-structured fifth of subject tiles
+("quiet"), on low-signal tiles and on the ground (`pairs.log`, columns "quiet", "low", "ground"):
+
+| Stack | Where | 2nd | 3rd | 4th | 6th |
+| --- | --- | --- | --- | --- | --- |
+| Butterfly | quiet subject (scales) | 1.01 | 1.05 | 1.09 | 1.47 |
+| Scarab | quiet elytra (ROI 0) | 1.05 | 0.91 | 0.99 | 0.96 |
+| Scarab | defocused leg area (ROI 1) | 1.72 | 2.56 | 3.16 | 4.67 |
+| Scarab | ground | 1.16 | 1.43 | 1.77 | 2.31 |
+| Golden | low-signal elytra | 1.06 | 1.12 | 1.23 | 1.23 |
+| Golden | defocused (ROI 1) | 1.87 | 2.69 | 3.43 | 4.94 |
+| Weevil | low-signal subject | 0.97 | 0.99 | 0.93 | 0.91 |
+| Weevil | defocused (ROI 1) / ground | 1.86 / 1.64 | 2.57 / 2.15 | 3.44 / 2.65 | 5.23 / 3.77 |
+
+- MEASURED. Control first: the null pair (the two every-third phases) reads 0.64 to 1.21 against each other in
+  these columns (scarab, golden, weevil), so a ratio inside that range is not a change.
+- ARGUED: in-focus detail comes from the sharpest frame or two (the fold's fine bands are near winner-take-all),
+  so it does not depend on how many planes there are. Where nothing is in focus the fold averages every plane,
+  so the noise power there follows the plane count.
+- Visibility: in the stacks' own display transform the defocused areas are dark and smooth; I saw no grain at
+  native size at every second or third plane, and faint grain only at every sixth plane enlarged twice (weevil,
+  display gain 4.7). ARGUED. A brighter defocused background than these would show it first; UNVERIFIED.
+
+## 5. Rungs (highlight groups)
+
+- **How the arms keep a valid pattern** (`make_arm.py`, rule `every2`): a kept plane keeps its highlight groups
+  only when the arm plane before it did not, so every arm carries them on every second arm plane, as the planner
+  would place them (manifest `plan.highlight.every` 2). For odd thinnings this is the capture's own pattern; for
+  even thinnings it drops every second kept plane's groups.
+- **The detail comparison is rung-free on both sides**, for disk (rung groups add 40 to 120 % to an arm). Leaving
+  them out is the same as the render switch `STREHL_HIGHLIGHT_FUSION=off`: a butterfly arm with rungs rendered
+  with fusion off against the same arm copied without rungs reads T = 1.000 in every band and differs by 0.15 of
+  an 8-bit level rms. MEASURED.
+- **How much they matter:** on the butterfly the rungs change the glinting wing a lot (whole with fusion on
+  against off: display difference 16 levels rms in the scales ROI, 0.9 in the hair). And with rungs on every
+  second plane at every sixth plane, a plane without its own group borrows one 48 units away: that arm against the
+  whole with rungs reads B2 0.55 (scales) against 0.87 rung-free. MEASURED.
+- So at a coarser step the borrowed highlight group lies twice as far in focus from the plane it serves. Whether
+  that is visible at every second plane is **UNVERIFIED** (the arm with rungs did not fit on disk). If it is, the
+  plan must put highlight groups on every plane, which gives back part of the time saved (DERIVED for the
+  butterfly: about 15 s a plane instead of 11.6, so 25 % saved instead of about 45 %).
+
+## 6. What the owner sees
+
+Places chosen by rule on the whole's grid before any crop was looked at (`places.py`: the tile with the lowest B2
+transfer of the arm, the fine tile farthest from the arm's planes, the finest tile of the second ROI, the 3rd
+percentile of level, the quietest tile, the brightest glint). One display transform per stack for every crop:
+the whole's subject p99.5 luminance to 0.9 in linear light, then sRGB, 8 bit (`crops.py`). Native 384 px panels,
+4 px gaps, whole on the left; origins and sizes in the `crops-*.json` beside the pictures. Web: the whole linear
+master resized to 2546 px (Mitchell, linear light), the preset's output sharpening, sRGB (an SDR emulation of the
+HDR AVIF preset, as the expose-long review did).
+
+**For the owner (whole | every second plane, as installed, rung-free, native):**
+- [owner-1-butterfly-scales-whole-vs-every-2nd.png](step-thin/pictures/owner-1-butterfly-scales-whole-vs-every-2nd.png)
+  (the scales tile with the lowest B2 transfer, 0.91);
+- [owner-2-butterfly-hairs-whole-vs-every-2nd.png](step-thin/pictures/owner-2-butterfly-hairs-whole-vs-every-2nd.png)
+  (the hair tile with the lowest transfer, 0.94);
+- [owner-3-scarab-whole-vs-every-2nd.png](step-thin/pictures/owner-3-scarab-whole-vs-every-2nd.png)
+  (the scarab tile with the lowest transfer, 0.97).
+
+Supporting strips (whole, 2nd, 3rd, 4th, 6th): scarab, weevil (restoration off), butterfly hair, butterfly at Web
+size, and the failing input. What I see (ARGUED): the owner's three pairs are alike at native size; the strips
+change visibly only at every sixth plane, and only enlarged.
+
+## 7. What is not shown
+
+- **A full-depth render of the halved plan** (every second plane over the whole stack, with rungs). Disk. The
+  window arms and the butterfly's full-depth arms agree, but the restoration's plan on 50 to 100 planes at the
+  coarser step is not seen.
+- **Rungs at every second plane** (section 5): the one thing most likely to show a loss on glinting subjects.
+- **Repeat captures.** Every arm shares frames with the whole, so agreement is optimistic for noise, not for
+  signal (as step-gap said); the disjoint null phases are the only independent pair.
+- **Few textured tiles** in the golden and weevil windows (48 and 13).
+- **Whether `plan.step` would read the same width from a Calibrate survey** as from the stack itself: the surveys
+  are deleted at Start. The estimator's W3 in-focus SNR is 1.3 to 2.1 here, near its floor.
+
+## 8. Method notes and incidents
+
+- **Arms** (`make_arm.py`): the selected groups' archived RAWs copied (never linked) into
+  `C:\strehl-scratch\impl\step-thin\arms\<arm>`, retakes included in recording order, renamed in order; their
+  `capture_buffered` events with each file's name and plane renumbered; receipts binding the new names to the
+  recorded SHA-256; the capture's manifest with the arm's start, end, step and positions. A dry run refused any copy
+  that would take C: under 105 GB with 1.5 GB for a render's outputs (1.1 GB, the measured figure, for the weevil's
+  whole window). Each arm was deleted after its renders.
+- **Renders** (`render.py`): the installed CLI copied to scratch (SHA-256 `8cb96750786e...`, equal to
+  `integration\c10\package\strehl-cli.exe`; "strehl 0.1.0-alpha.6 (desktop-4d02a6766be6b4b2)"); the desktop's
+  environment for a four-shot capture and the owner's saved settings (every field at its default,
+  `projects.json`); a fresh `STREHL_CACHE_DIR` per render seeded with a copy of the owner's store (SHA-256
+  `e5fb8436...`, `c67b6a05...`); GPU lock, quiet flag, 35 GB memory floor and a game check before each; capture
+  listings compared before and after (all equal). 74 renders, every exit 0 except four strength renders
+  (`renders.txt`). No timings.
+- **Deleted renders** (rule 58): masters and display results were deleted after extraction (ROIs of the linear
+  master as float16, the Web-size master, the depth map, logs). Each is rebuilt by its config in
+  `step-thin/results/cfg/` and `run_stack.py`; its master SHA-256 is in `results/renders.txt`. The extracts of the
+  renders the crops use are kept in `C:\strehl-scratch\impl\step-thin\out\` for a review (about 4 GB).
+- **Incident, mine:** a shell loop I believed dead ran a second copy of two configurations beside the first. One
+  deleted the other's arm folder in mid-render (`sK3aw-s`, exit 1, capture listing "changed" because the folder
+  was gone) and both skipped arms for disk. Only the scarab every-fourth strength render survived; the other
+  strength renders are not in the record. No capture folder was touched (listings equal, VERIFIED).
+- **A Web difference measure** (`web_diff.py`) was tried and dropped: whole-pixel placement at Web scale
+  dominates it (the null reads 7 to 14 levels rms). The Web claim rests on B1 and the crops.
+
+## Labels
+
+| Claim | Label |
+| --- | --- |
+| C2 offers 8 or 9 on the owner's stacks; saves 11 to 24 % | MEASURED (estimator); DERIVED (time) |
+| Every 2nd plane: B2 0.989 to 0.996, restoration off; within the null | MEASURED |
+| Every 2nd plane: no visible change at native size | ARGUED (my eye, rule-chosen places) |
+| Every 3rd: measurable, not visible at native; every 6th visible enlarged | MEASURED / ARGUED |
+| Web size: no thinning distinguishable | MEASURED (B1) / ARGUED (emulated crops) |
+| Noise: in focus unchanged, defocused up to k times | MEASURED; cause ARGUED |
+| Thinner arms get a crisper restoration target | MEASURED |
+| Leaving rungs out equals fusion off | MEASURED |
+| Rungs borrowed across a coarse step spoil glints | MEASURED at every 6th plane; UNVERIFIED at every 2nd |
+| Windows stand for whole stacks | ARGUED (butterfly window and full-depth arms agree) |
+| Margin 0.7 of the width halves capture time | DERIVED |

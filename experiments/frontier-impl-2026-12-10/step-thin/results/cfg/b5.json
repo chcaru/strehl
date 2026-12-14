@@ -1,0 +1,34 @@
+{
+ "prefix": "b",
+ "capture": "D:/StrehlCaptures/stack-1796648455445-2293",
+ "rois": "704,4736,3072,4096;3456,2048,1536,4096",
+ "cutoff_from": "bWw-r",
+ "arms": [
+  {
+   "name": "K2w",
+   "sel": [
+    33,
+    60,
+    2,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "s": "whole"
+   }
+  },
+  {
+   "name": "K3w",
+   "sel": [
+    33,
+    60,
+    3,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "s": "whole"
+   }
+  }
+ ]
+}

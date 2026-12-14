@@ -1,0 +1,12 @@
+sW-r exit 0 master 088a4d76df3f863ec463b1584adb9ad4705eefd543793f52c01c4fdf89cfd3d1 capture-unchanged True capture D:/StrehlCaptures/stack-1796516720085-650 env 
+sW-nr exit 0 master 352a2c7f7005c1c445362ab0cd24d9ef7fde695a9fd42dea3393b3e2ce71c06b capture-unchanged True capture D:/StrehlCaptures/stack-1796516720085-650 env STREHL_OPTICAL_RESTORE=off
+sW-f exit 0 master 4bfc8c1980ff2283abcd5d6f6f134d50b68fc5bb7225ff8da02c5e5cb26467ba capture-unchanged True capture D:/StrehlCaptures/stack-1796516720085-650 env STREHL_HIGHLIGHT_FUSION=off
+sK2h-r exit 0 master cb2a91984b2e95782ff2d7649a9eb7bb9889c82f72ce5b805a4f64cc1421b18d capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2h env 
+sK2h-nr exit 0 master 125022907c14cd9aeab80ad2efaea5411c53fbf686779afbfa1e3c0164179c62 capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2h env STREHL_OPTICAL_RESTORE=off
+sK2h-f exit 0 master a0ce2b15d4dca0953fa2cf8cfbba4e3779a8b25d27c7743eddb911d1802f5772 capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2h env STREHL_HIGHLIGHT_FUSION=off
+sWwh-r exit 0 master ecf83a3f68f2f4594c838d8b013349cdff06bf8765214ce6a4ee64c6b5ce365f capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sWwh env 
+sWwh-nr exit 0 master 3eaaf220167df5a35e30b8170502efe7cc2340f33698dfb03189bfd269eec6d5 capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sWwh env STREHL_OPTICAL_RESTORE=off
+sK2wh-r exit 0 master 9cde41c78dd0ce667d96b95b010da178f322674e24c17bd39fc323f58bc18cfe capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2wh env 
+sK2wh-nr exit 0 master a108d3d33e6340d2eca75471601fa47a3f6996a1135dcc3fca98ec7e5587aa8b capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2wh env STREHL_OPTICAL_RESTORE=off
+sK2wa-r exit 0 master 0ff97b60b0522c77153acc49e2f01e3287ebf91f20a4b0d771f4495d737f2b97 capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2wa env 
+sK2wa-nr exit 0 master 39fc1dc68be06646a48d6e605fcdbea8acc77aef3eb1c3c7635a43eeb53e88bd capture-unchanged True capture C:\strehl-scratch\impl\review-step\arms\sK2wa env STREHL_OPTICAL_RESTORE=off
