@@ -1521,3 +1521,63 @@ All four are as expected.
 - `strehl-cli.exe` `a8df4c2876281c5066ca4c44d8a8bd4b5ab876a31179456f18f3ee62fd86be43`.
 - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c9\strehl-raw-archive.exe` `aab57bf8...`, unchanged.
 - The Pi payload is `C:\strehl-scratch\impl\integration\c8\pi\`, with the same install step as candidate 8.
+
+## Candidate 10 (2026-12-13, evening): candidate 9 and the dust spot tool
+
+On 0bb0ddede (candidate 9) these merges went in; none conflicted and nothing was edited:
+- `impl/spot-tool` b85dd01e8 (7369ff7b0).
+- `impl/review-spot` 097794a85 (010b50dab).
+- `impl/review-spot` 02a49a935 (d3ac2903f, records only: the last read, fit to install).
+
+The payload was built at d3ac2903f, whose code is the code of 010b50dab. Outside `experiments/`, the change against
+0bb0ddede is:
+- `crates/strehl-edit`: 6 files (`ground-spots.rs` and its tests, `neighbourhood.rs`, `recipe.rs`, `lib.rs`, the
+  `spot-export` example);
+- `crates/strehl-ui`: 17 files;
+- `scripts/strehl-control.py`, `scripts/check-smoothness.py`, `docs/desktop-control.md` and the ledger.
+
+`strehl-capture`, `strehl-cli`, `strehl-core` and `tools/` are untouched, so no capture suite. `strehl-cli`
+depends on `strehl-edit`, though, so the CLI suite was run.
+
+**Where it meets frame-blur and hold-state in `strehl-ui`:** the spot tool edits `app.rs`, `jobs.rs` and
+`main.rs`, which frame-blur also touched, in other hunks. It edits no hold file. Every test name of both sides is
+present except frame-blur's three replaced `capture-follow.rs` tests, which were still on the spot lane's base.
+
+**Checks** (MEASURED at 010b50dab, **Compiling** each crate):
+
+| Check | Result |
+| --- | --- |
+| strehl-edit | **229** passed, 2 ignored; the library **116**, as the lane says |
+| strehl-ui (GPU lock) | **1840**: candidate 9's 1835 plus 5 net (the lane's 1834 is on its own base, before frame-blur's and the hold lane's desktop tests). The viewport test the reviewer saw fail once did not fail |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib 659 passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| Pi | the cross-build had nothing to compile and no warning. `strehl-capture-headless` is still `bc2bffff56ac...`, so **`c8\pi\` serves** |
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one at a time, a fresh private cache, 40 GB of
+free memory each): product default `dbbd6f27`, `witness` `8a3fde3a`, E1 `dcc1f031`. All as candidate 9.
+
+**Exports without dots, byte-identical to candidate 9's.** `exp.py` in the scratch folder drove each packaged
+desktop, candidate 9's and this one, headless:
+- Setup: its own scratch `LOCALAPPDATA`, catalog, output folder and dead-end `--capture-settings`, and a fresh
+  copy of the owner's run `strehl-1796517716087-30520-0` with his edits (read only at the source, no dots).
+- Exports through the control interface: JPEG, PNG, TIFF, AVIF HDR and AVIF SDR. Then an orderly shutdown,
+  with the process checked gone.
+- Result: the 5 files are equal by SHA-256 (`c10x/c9/exports.json`, `c10x/c10/exports.json`).
+- The run's `result.strehl-edits.json` is the same as the owner's after both sessions.
+- Candidate 10 reported `ground_spots` 0 and wrote no `.strehl-ground-spots.json`.
+
+The run copies and the exports were deleted afterwards.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c10\package\`, from `scripts/package-desktop.ps1` at
+d3ac2903f. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+- Build **`desktop-4d02a6766be6b4b2`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-4d02a6766be6b4b2)`.
+- `Strehl.exe` `04b27bf65330294e349700ddab579ce77027e52064fb254caa326913a176878c`.
+- `strehl-cli.exe` `8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c10\strehl-raw-archive.exe` `aab57bf8...`,
+  unchanged.
+- The Pi payload is `c8\pi\`, unchanged.
+
+**For the install notes:** cleared dots are stored in `<name>.strehl-ground-spots.json` beside a photograph's
+edits, never inside them. So after a rollback an older build keeps every edit, and only the dots are not shown.
