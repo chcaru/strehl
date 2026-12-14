@@ -139,9 +139,9 @@ pub(super) fn blocked(why: &str) -> String {
     } else if why.starts_with("region repair") {
         "region repair is on, and the two do not run together."
     } else if why.starts_with("STREHL_RESTORE is on") {
-        "the older gather restoration is on, and the two do not run together."
+        "another sharpening setting of this render is on, and the two do not run together."
     } else if why.starts_with("temporal energy") {
-        "temporal energy is on, and the two do not run together."
+        "a setting that judges focus across neighbouring frames is on, and the two do not run together."
     } else {
         "a setting of this render keeps it off (the render's log names it)."
     };
@@ -350,9 +350,12 @@ mod tests {
             (blocked("region repair is on"), "region repair is on"),
             (
                 blocked("STREHL_RESTORE is on"),
-                "the older gather restoration",
+                "another sharpening setting",
             ),
-            (blocked("temporal energy is on"), "temporal energy is on"),
+            (
+                blocked("temporal energy is on"),
+                "a setting that judges focus across",
+            ),
             (blocked("something new"), "a setting of this render"),
             (
                 depth_failed(
@@ -422,6 +425,10 @@ mod tests {
             assert!(words.ends_with('.'), "{words}");
             assert!(words.contains(SOFTER), "{words}");
             assert!(!words.contains("STREHL_"), "{words}");
+            // No internal stage names (the review of 2026-12-14).
+            for name in ["gather", "temporal", "tile", "cutoff"] {
+                assert!(!words.contains(name), "{name}: {words}");
+            }
             assert!(!words.contains('\u{2014}'), "{words}");
         }
         // The longest the counts can make them, against the desktop's 480

@@ -328,8 +328,8 @@ in a restored picture."; tested in `every_skipping_branch_gets_its_own_true_sent
 | Activation blocker (`activate_if_requested`) | "colour carry is off ..." | the frames do not carry full colour from four shots, which the restoration needs |
 | | "the output is not --demosaic" | the output is not a full-colour (demosaicked) picture, which the restoration needs |
 | | "region repair is on" | region repair is on, and the two do not run together |
-| | "STREHL_RESTORE is on" | the older gather restoration is on, and the two do not run together |
-| | "temporal energy is on" | temporal energy is on, and the two do not run together |
+| | "STREHL_RESTORE is on" | another sharpening setting of this render is on, and the two do not run together |
+| | "temporal energy is on" | a setting that judges focus across neighbouring frames is on, and the two do not run together |
 | | any other | a setting of this render keeps it off (the render's log names it) |
 | Depth failed (`abandon_depth`, three call sites) | "only N of M cells show a focus peak" | too little of the subject came into focus and went out of it again within the stack's planes to map its depth (1.7 % of the picture did; over 2 % is needed). ... More planes, running past the subject at both ends, may let it restore. |
 | | "N placed frames; a depth map needs at least 7" | only N frames could be placed, and mapping the subject's depth needs at least 7 |
@@ -434,31 +434,40 @@ thinned stack keeps 2 frames past their focus:
 | Weevil, 21 (1.03) | 93.0 % / 94.8 %; 50 to 50 | 9 % of 32 cells |
 | Weevil, 28 (1.37) | 91.7 % / 94.2 %; 50 to 50 | 8 % of 172 cells |
 
-- **Not all travel.** On the beetle, cells that do keep 2 frames past them still lose their confidence at the
-  coarser step. They are not refused by the run rule (4 frames over 30 %) or the travel rule: 94 to 96 % still show
+- **Correction (the second review, `reviews/restore-short-2.md`):** A1 is not a stack that runs past its subject.
+  Its 32 planes at step 9 span 279 units, about 6.3 of its widths, a slab inside a beetle far deeper than that.
+  "Keeps 2 frames past its focus" below is the engine's travel within the slab; nothing runs past the subject. So
+  thinning A1 answers "a 6-width slab at 0.6 W", not "a closest-focus subject at 0.6 W", and what fails on it at a
+  coarser step is the contrast test on so shallow a span.
+- **Not all travel within the stack.** On the beetle's slab, cells that do keep 2 frames past them still lose their
+  confidence at the coarser step. They are not refused by the run rule (4 frames over 30 %) or the travel rule: 94 to 96 % still show
   a peak. They fall under the contrast of 5, from a median of 8 at step 9 to 5 at step 27. On the weevil the same
   steps, as a share of its width coarser still, cost almost nothing, because its contrast sits at the cap (its 199
   planes run far past every surface, so the curve's floor is low).
-- **Why the beetle's contrast falls:** its stack spans only about 6 widths, so its contrast starts near the
+- **Why the beetle's contrast falls:** the slab spans only about 6 widths, so its contrast starts near the
   threshold (8), and the frame-counted smoothing (one step wide) and the sampling (the top up to half a step off the
   nearest plane) take the peak down at a coarse step. The planted test below measures it: a Gaussian of sigma 20
   units over 270 units reads contrast 8.06 at step 9 and 5.18 at step 27. ARGUED (cause), MEASURED (numbers).
 
 ### The engine's own curve against the measured width (the planner's guard; MEASURED, `STREHL_DEPTH_PEAK_WIDTHS`)
 
-The finest band's curve as `peak` smooths it, its width over 30 % of the peak, at each stack's own fine step (a
-Gaussian of the measured width W, a sigma, is 3.1 W wide there):
+The finest band's curve as `peak` smooths it, its width over 30 % of the peak, at each stack's own fine step:
 
 | Stack (step, W) | Cells: 10th / median | Tiles: narrowest / 10th / median | Steps over 30 % at 0.6 W: narrowest tile / 10th / median |
 | --- | --- | --- | --- |
 | Beetle (9, 44.4) | 2.76 W / 3.99 W | 2.46 W / 3.42 W / 3.97 W | 4.1 / 5.7 / 6.6 |
 | Weevil (7, 20.4) | 1.95 W / 3.79 W | 2.48 W / 3.01 W / 3.65 W | 4.1 / 5.0 / 6.1 |
 
-- **The engine's curve is narrower than the fitted width at the narrowest tiles**: 2.46 to 2.48 W against 3.1 W,
-  about 20 % narrower, on both stacks; on the weevil already at its 10th-percentile tile (3.01 W, 3 % narrower), and
-  its 10th-percentile cell is 1.95 W (37 % narrower). So at 0.6 W the narrowest tiles keep about 4 steps over 30 %,
-  not 6 or 7: right at the test's need of 4 samples (3 intervals). The median tile keeps 6 to 6.6. The coarse step's
-  own smoothing (one frame) widens the curve a little more, so these are floors. The weevil's W is near its focus;
+- **Corrected (the second review):** the first version of this paragraph compared the engine's energy curve
+  with 3.1 W, the width of a Gaussian whose sigma is W, and called the narrowest tile 20 % narrower. But W is the
+  sigma of a detail's amplitude through focus; the energy is its square, with sigma W / sqrt 2 (2.19 W wide over
+  30 %). In those terms, with the fine step's smoothing taken out and the coarse step's put in, the narrowest tile
+  has an energy sigma of 0.72 W (weevil) and 0.77 W (beetle), just over W / sqrt 2 (0.71 W). At 0.6 W that is 4.9 to
+  5.0 steps over 30 %, 4 or 5 frames at the worst phase, against the test's need of 4 (the review, DERIVED from
+  these MEASURED widths). The 4.1 in the table is the floor without the coarse step's own smoothing. The engine's
+  curve is narrower than the estimator's tile fits (on the weevil 20 to 36 %, the review), which is what corrected
+  the planner's 6 or 7 frames. The weevil's 10th-percentile cell (1.95 W, energy sigma 0.53 W) is narrower still,
+  but the weevil keeps 92 to 95 % of its confident cells up to 1.37 W. The weevil's W is near its focus;
   the beetle's W is the one `plan.step` used (20 units at 0.45, reviews/expose-long.md).
 
 ### `STREHL_DEPTH_PEAK_FOCUS` (`on` / `off`, default off)
@@ -553,6 +562,17 @@ master on and off):
   reference frames chosen within a focus distance, not 2 and 3 frames, or the fit held at a stored value from the
   same set-up at a fine step). Not built.
 
+### After the second review
+
+- The two blocker sentences tied to developer switches ("STREHL_RESTORE is on", "temporal energy is on") are now in
+  plain words too, rather than shown to be out of the owner's reach: "another sharpening setting of this render is
+  on" and "a setting that judges focus across neighbouring frames is on", each "and the two do not run together".
+  The test `every_skipping_branch_gets_its_own_true_sentence` now also refuses the words gather, temporal, tile and
+  cutoff in any sentence; 4 passed, "Compiling strehl-cli"; clippy and `rustfmt --check` report nothing in the file.
+  VERIFIED.
+- Scratch: the three beetle masters (2.09 GB) and the reference CLIs were deleted after the review, one
+  `Remove-Item -LiteralPath` each; no `target` folder remains.
+
 ## Commits
 
 - 33f27fe25: the cause record (sections 1 and 2) before anything was built.
@@ -560,3 +580,4 @@ master on and off):
 - 4b3b9bdf8: this record, scripts, results and the three crops.
 - 18883635a: round 2, the wording, the default and the stand-in's test, with section 9.
 - The commit after it: the peak-test switch, the width diagnostic and section 10.
+- Then: the second review's corrections (the two sentences, the slab, the widths).
