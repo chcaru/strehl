@@ -1324,3 +1324,87 @@ against the default on the same build, peaks, and incomplete cells marked (rule 
 | The hold's name comes from the record; held and settled, adopted, and no-hold cases add nothing | MEASURED (engine on speaking stacks) / VERIFIED (port over all records) |
 | A host mark after a takeover gives the sentence although the hold was settled | VERIFIED (records) / ARGUED (wording) |
 | Older captures and catalogues show nothing false | ARGUED (code read) |
+
+## Twelfth pass: round 16's timing run (lane head fcbafa4d3; files read, nothing re-run)
+
+Read: `C:\strehl-scratch\impl\frame-blur\timing-r16\` (`results.jsonl`, `report.md`, `analysis.txt`), the script at
+`5710db1bf` and its history, the aborted start's console (`results/r16/timing/aborted-first-start.console.txt`),
+and round 16's section of the lane's record. Every figure below was recomputed from `results.jsonl`, using only the
+runs with `exit` 0 and no `not_counted` reason, cold runs apart.
+
+### Verdict
+
+**Rules 51 and 53 to 55 are met for the report on by default from 16 planes: yes.** Three things to put right or
+put to the owner (below); none changes the answer.
+
+### The checks
+
+- **Figures from the counted runs.** The checker medians reproduce:
+  - A1 off 9.23 s, auto 9.63 s, c10 9.43 s; 0.276 against 0.2886 s a plane.
+  - S-on 0.267 against 0.279 s.
+  - Peaks 3.7 / 3.8 GB (A1) and 2.7 / 2.8 GB (S-on).
+  The render medians reproduce in every cell but one row of the lane's table:
+  - A1, GPU fold, `off` is 6.0 / 13.2 s (counted runs 8.3 / 12.9, 6.0 / 13.2, 5.8 / 13.2), not 5.9 / 13.0, which is
+    the `auto` column repeated.
+  - The difference the lane gives (-0.1 / -0.1 s) is about right, and the conclusion stands. Correct the row.
+  - Cold runs are reported apart in every cell and never counted. MEASURED.
+- **Masters.** One master per cell across `off`, `auto`, `c10` and the cold run: A1 `4a6aeac4...` on both folds,
+  S-on `ea7e9cea...`. `moved` lines: one in C's `auto` runs (and its cold run, which is an `auto` run), none
+  elsewhere. MEASURED.
+- **The two incomplete cells** are reported per cell at 2 of 3 and not pooled (rule 54): B, S-on, CPU fold, `off`;
+  and C, `auto`. 2 of 3 is enough for their claim ("no measurable change").
+  - In B the render does no smear work at all (no stored verdict; `recorded_words` finds none).
+  - The two counted runs sit inside the other arm's range: B `off` 14.1 / 31.2 s against `auto` 14.2 / 30.6 s,
+    `c10` 14.3 / 31.6; C `auto` 7.4 / 11.65 s against `off` 7.3 / 11.6, `c10` 7.2 / 12.0.
+  - The excluded runs (14.2 / 32.5 s and 7.1 / 11.6 s) would not change either reading.
+  - A completing run would tighten them but is not needed for this decision.
+- **The exclusions were made by the stated rule, not after the times were seen.**
+  - `quiet_enough` sets `not_counted` inside the script, from the host before and after each run: Wow.exe, CPU over
+    `--load-limit` (10 %), another Strehl process, or the processes present at the start using more than 1 s of CPU
+    during the run.
+  - The two reasons are "CPU 24 % after" and "CPU 10 % before" (`%.0f` of a value over 10).
+  - Nothing else was dropped.
+- **The aborted start.** At 06:11:58 the script excluded any Strehl process by name, so the owner's idle receiver
+  made every run "not counted" (its console shows A1's runs all so marked). The change at 06:14:07 (`5710db1bf`)
+  watches the receiver's CPU time instead (more than 1 s during a run excludes it). That is a correction to a rule
+  that could never count anything, decided on the receiver's presence, not on any time. Nothing of the aborted start
+  is used. Acceptable.
+- **What the +4 to 5 % is.**
+  - Per plane, +0.011 to +0.013 s, of which the measure itself is 10.6 to 10.8 ms (`smear_s`). The rest is the
+    journal line and the record, a millisecond or two.
+  - The measure reads nothing new: it uses the four frames the check has already decoded, and adds 208 tile spectra
+    of 256 x 256 a group.
+  - That is the measure as specified, not the least possible work. Round 6 noted a cheaper witness ranking (about 64
+    tiles), not adopted because it would change the flags.
+  - So it is proportional to the work, with no extra reads in the checker. Since a cheaper version exists, put it to
+    the owner explicitly: about 11 ms a plane on the checker.
+  - The render, when on, reads the checker's journal, and the capture's events and receipts when a record exists.
+    These are extra file reads that cost nothing measurable in cells B and C. Name them too in what the owner
+    accepts (rule 51's "extra files read").
+- **What +0.012 s a plane means.** The checker runs beside the capture, one plane at a time as each arrives (about
+  5.7 s a plane at short exposures; 0.28 s a check here). So the owner does not wait on it during the stack.
+  - A 100-plane stack adds about 1.2 s of checker time in all, hidden between planes.
+  - What the owner can wait on is the last plane's check before the checker ends: about 0.012 s more.
+  - The desktop's added work at the checker's end is 2 to 8 ms on the journal reader's thread.
+- **Rule 53.** Peaks are recorded for every arm and fold, including the replaced build: about 30 to 31 GB private on
+  the GPU fold and 28 to 33 GB on the CPU fold, the same in all arms.
+- **Rule 55.** The files are kept: 5.3 GB of logs, traces, smoothness folders and executables.
+- **Desktop smoothness.** Round 16's desktop off, auto, auto and off, and candidate 10's once; `compare` exit 0 each.
+  Read from `report.md`; the traces were not re-analysed here.
+
+### Owed
+
+1. Correct the A1 GPU `off` row (6.0 / 13.2 s).
+2. The owner's explicit acceptance of the checker's 11 ms a plane (a cheaper ranking exists but changes the flags),
+   and of the render's reads of the checker's journal and the capture's records when the report is on.
+3. Optionally, one more counted run in each of the two incomplete cells.
+
+### Labels (twelfth pass)
+
+| Claim | Label |
+| --- | --- |
+| Quoted figures come from counted runs; cold runs apart (one row misquoted, the conclusion unchanged) | VERIFIED (recomputed from results.jsonl) |
+| Incomplete cells reported per cell; 2 of 3 enough for "no measurable change" | VERIFIED / ARGUED |
+| Exclusions by the rule in the script; the aborted start's change corrects a rule that excluded everything | VERIFIED (code, history, console) |
+| +0.011 to +0.013 s a plane is the measure's own work, with no extra reads in the checker; not the least possible | VERIFIED (journal fields) / ARGUED |
+| Rules 51 and 53 to 55 met for default on from 16 planes | ARGUED from VERIFIED |
