@@ -1,0 +1,38 @@
+bfd roi0: 33 of 11625 small tiles kept (W B2 power > 100 x level floor)
+  bK3a-r    n   33  T2 median 0.983 p10 0.917 p1 0.758 min 0.703 (geom rms 0.04)
+      y  848 x  624 T2 0.703 T3 0.508 focus None P/floor 292
+      y  912 x  560 T2 0.876 T3 0.846 focus None P/floor 133
+      y 2224 x  400 T2 0.900 T3 0.956 focus None P/floor 100
+      y 2256 x  400 T2 0.915 T3 0.898 focus None P/floor 127
+      y 1200 x 3664 T2 0.925 T3 0.878 focus None P/floor 151
+  bK4-r     n   33  T2 median 0.959 p10 0.908 p1 0.838 min 0.834 (geom rms 0.06)
+      y   48 x 3696 T2 0.834 T3 0.793 focus None P/floor 152
+      y 1424 x   80 T2 0.847 T3 0.699 focus None P/floor 149
+      y 2256 x  400 T2 0.873 T3 0.833 focus None P/floor 127
+      y 1904 x 3920 T2 0.905 T3 0.785 focus None P/floor 110
+      y 2256 x 3792 T2 0.921 T3 1.052 focus None P/floor 103
+  bK6-r     n   33  T2 median 0.972 p10 0.802 p1 0.646 min 0.618 (geom rms 0.08)
+      y 2288 x 1104 T2 0.618 T3 0.385 focus None P/floor 101
+      y 1904 x 3920 T2 0.705 T3 0.628 focus None P/floor 110
+      y 1104 x  336 T2 0.724 T3 0.582 focus None P/floor 137
+      y 2224 x  400 T2 0.797 T3 0.817 focus None P/floor 100
+      y  240 x 1904 T2 0.822 T3 0.649 focus None P/floor 405
+bfd roi1: 5 of 5625 small tiles kept (W B2 power > 100 x level floor)
+  bK3a-r    n    5  T2 median 0.954 p10 0.783 p1 0.704 min 0.695 (geom rms 0.04)
+      y   16 x 1808 T2 0.695 T3 0.791 focus None P/floor 143
+      y 1008 x 1712 T2 0.914 T3 0.849 focus None P/floor 237
+      y  944 x 2896 T2 0.954 T3 1.112 focus None P/floor 120
+      y  176 x 1488 T2 0.971 T3 0.990 focus None P/floor 127
+      y  656 x 2544 T2 0.985 T3 0.929 focus None P/floor 110
+  bK4-r     n    5  T2 median 0.892 p10 0.772 p1 0.734 min 0.730 (geom rms 0.05)
+      y   16 x 1808 T2 0.730 T3 0.890 focus None P/floor 143
+      y  656 x 2544 T2 0.836 T3 0.804 focus None P/floor 110
+      y  944 x 2896 T2 0.892 T3 0.894 focus None P/floor 120
+      y  176 x 1488 T2 0.903 T3 0.885 focus None P/floor 127
+      y 1008 x 1712 T2 0.922 T3 0.836 focus None P/floor 237
+  bK6-r     n    5  T2 median 0.869 p10 0.717 p1 0.694 min 0.692 (geom rms 0.06)
+      y   16 x 1808 T2 0.692 T3 0.830 focus None P/floor 143
+      y  656 x 2544 T2 0.753 T3 0.697 focus None P/floor 110
+      y  176 x 1488 T2 0.869 T3 0.846 focus None P/floor 127
+      y 1008 x 1712 T2 0.923 T3 0.851 focus None P/floor 237
+      y  944 x 2896 T2 0.990 T3 1.125 focus None P/floor 120

@@ -1,0 +1,47 @@
+{
+ "prefix": "s",
+ "capture": "D:/StrehlCaptures/stack-1796516720085-650",
+ "rois": "2048,3008,3072,3072;0,2560,2048,4096",
+ "cutoff_from": "sWw-r",
+ "arms": [
+  {
+   "name": "K2w",
+   "sel": [
+    79,
+    119,
+    2,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "s": "whole"
+   }
+  },
+  {
+   "name": "K3aw",
+   "sel": [
+    79,
+    119,
+    3,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "s": "whole"
+   }
+  },
+  {
+   "name": "K4w",
+   "sel": [
+    79,
+    119,
+    4,
+    0,
+    "none"
+   ],
+   "kinds": {
+    "s": "whole"
+   }
+  }
+ ]
+}

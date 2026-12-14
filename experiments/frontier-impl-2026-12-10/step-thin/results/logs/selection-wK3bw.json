@@ -1,0 +1,122 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+ "lo": 116,
+ "hi": 137,
+ "k": 3,
+ "phase": 1,
+ "rungs": "none",
+ "planes": [
+  117,
+  120,
+  123,
+  126,
+  129,
+  132,
+  135
+ ],
+ "rung_planes": [],
+ "targets": [
+  25294,
+  25315,
+  25336,
+  25357,
+  25378,
+  25399,
+  25420
+ ],
+ "files": 28,
+ "bytes": 918594512,
+ "groups": [
+  {
+   "plane": 117,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 25294,
+   "group": "ptp-9869-143",
+   "sources": [
+    "frame-000465.ARW",
+    "frame-000466.ARW",
+    "frame-000467.ARW",
+    "frame-000468.ARW"
+   ]
+  },
+  {
+   "plane": 120,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 25315,
+   "group": "ptp-9869-146",
+   "sources": [
+    "frame-000477.ARW",
+    "frame-000478.ARW",
+    "frame-000479.ARW",
+    "frame-000480.ARW"
+   ]
+  },
+  {
+   "plane": 123,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 25336,
+   "group": "ptp-9869-149",
+   "sources": [
+    "frame-000489.ARW",
+    "frame-000490.ARW",
+    "frame-000491.ARW",
+    "frame-000492.ARW"
+   ]
+  },
+  {
+   "plane": 126,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 25357,
+   "group": "ptp-9869-152",
+   "sources": [
+    "frame-000501.ARW",
+    "frame-000502.ARW",
+    "frame-000503.ARW",
+    "frame-000504.ARW"
+   ]
+  },
+  {
+   "plane": 129,
+   "arm_plane": 5,
+   "tier": "base",
+   "target": 25378,
+   "group": "ptp-9869-155",
+   "sources": [
+    "frame-000513.ARW",
+    "frame-000514.ARW",
+    "frame-000515.ARW",
+    "frame-000516.ARW"
+   ]
+  },
+  {
+   "plane": 132,
+   "arm_plane": 6,
+   "tier": "base",
+   "target": 25399,
+   "group": "ptp-9869-158",
+   "sources": [
+    "frame-000525.ARW",
+    "frame-000526.ARW",
+    "frame-000527.ARW",
+    "frame-000528.ARW"
+   ]
+  },
+  {
+   "plane": 135,
+   "arm_plane": 7,
+   "tier": "base",
+   "target": 25420,
+   "group": "ptp-9869-161",
+   "sources": [
+    "frame-000537.ARW",
+    "frame-000538.ARW",
+    "frame-000539.ARW",
+    "frame-000540.ARW"
+   ]
+  }
+ ]
+}

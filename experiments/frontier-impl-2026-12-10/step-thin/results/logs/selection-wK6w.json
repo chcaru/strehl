@@ -1,0 +1,77 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+ "lo": 116,
+ "hi": 137,
+ "k": 6,
+ "phase": 0,
+ "rungs": "none",
+ "planes": [
+  116,
+  122,
+  128,
+  134
+ ],
+ "rung_planes": [],
+ "targets": [
+  25287,
+  25329,
+  25371,
+  25413
+ ],
+ "files": 16,
+ "bytes": 524549626,
+ "groups": [
+  {
+   "plane": 116,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 25287,
+   "group": "ptp-9869-142",
+   "sources": [
+    "frame-000461.ARW",
+    "frame-000462.ARW",
+    "frame-000463.ARW",
+    "frame-000464.ARW"
+   ]
+  },
+  {
+   "plane": 122,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 25329,
+   "group": "ptp-9869-148",
+   "sources": [
+    "frame-000485.ARW",
+    "frame-000486.ARW",
+    "frame-000487.ARW",
+    "frame-000488.ARW"
+   ]
+  },
+  {
+   "plane": 128,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 25371,
+   "group": "ptp-9869-154",
+   "sources": [
+    "frame-000509.ARW",
+    "frame-000510.ARW",
+    "frame-000511.ARW",
+    "frame-000512.ARW"
+   ]
+  },
+  {
+   "plane": 134,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 25413,
+   "group": "ptp-9869-160",
+   "sources": [
+    "frame-000533.ARW",
+    "frame-000534.ARW",
+    "frame-000535.ARW",
+    "frame-000536.ARW"
+   ]
+  }
+ ]
+}

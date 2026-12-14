@@ -1,0 +1,9 @@
+sW-r C: free 119.6 GB
+sW-r exit 0 master 088a4d76df3f863ec463b1584adb9ad4705eefd543793f52c01c4fdf89cfd3d1 capture-unchanged True
+render sW-r exit 0
+sW-nr C: free 119.2 GB
+sW-nr exit 0 master 352a2c7f7005c1c445362ab0cd24d9ef7fde695a9fd42dea3393b3e2ce71c06b capture-unchanged True
+render sW-nr exit 0
+sW-f C: free 135.3 GB
+sW-f exit 0 master 4bfc8c1980ff2283abcd5d6f6f134d50b68fc5bb7225ff8da02c5e5cb26467ba capture-unchanged True
+render sW-f exit 0

@@ -1,0 +1,122 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1796516720085-650",
+ "lo": 79,
+ "hi": 119,
+ "k": 6,
+ "phase": 0,
+ "rungs": "none",
+ "planes": [
+  79,
+  85,
+  91,
+  97,
+  103,
+  109,
+  115
+ ],
+ "rung_planes": [],
+ "targets": [
+  23089,
+  23125,
+  23161,
+  23197,
+  23233,
+  23269,
+  23305
+ ],
+ "files": 28,
+ "bytes": 839931702,
+ "groups": [
+  {
+   "plane": 79,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 23089,
+   "group": "ptp-1594-184",
+   "sources": [
+    "frame-000469.ARW",
+    "frame-000470.ARW",
+    "frame-000471.ARW",
+    "frame-000472.ARW"
+   ]
+  },
+  {
+   "plane": 85,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 23125,
+   "group": "ptp-1594-193",
+   "sources": [
+    "frame-000505.ARW",
+    "frame-000506.ARW",
+    "frame-000507.ARW",
+    "frame-000508.ARW"
+   ]
+  },
+  {
+   "plane": 91,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 23161,
+   "group": "ptp-1594-202",
+   "sources": [
+    "frame-000541.ARW",
+    "frame-000542.ARW",
+    "frame-000543.ARW",
+    "frame-000544.ARW"
+   ]
+  },
+  {
+   "plane": 97,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 23197,
+   "group": "ptp-1594-211",
+   "sources": [
+    "frame-000577.ARW",
+    "frame-000578.ARW",
+    "frame-000579.ARW",
+    "frame-000580.ARW"
+   ]
+  },
+  {
+   "plane": 103,
+   "arm_plane": 5,
+   "tier": "base",
+   "target": 23233,
+   "group": "ptp-1594-220",
+   "sources": [
+    "frame-000613.ARW",
+    "frame-000614.ARW",
+    "frame-000615.ARW",
+    "frame-000616.ARW"
+   ]
+  },
+  {
+   "plane": 109,
+   "arm_plane": 6,
+   "tier": "base",
+   "target": 23269,
+   "group": "ptp-1594-229",
+   "sources": [
+    "frame-000649.ARW",
+    "frame-000650.ARW",
+    "frame-000651.ARW",
+    "frame-000652.ARW"
+   ]
+  },
+  {
+   "plane": 115,
+   "arm_plane": 7,
+   "tier": "base",
+   "target": 23305,
+   "group": "ptp-1594-238",
+   "sources": [
+    "frame-000685.ARW",
+    "frame-000686.ARW",
+    "frame-000687.ARW",
+    "frame-000688.ARW"
+   ]
+  }
+ ]
+}

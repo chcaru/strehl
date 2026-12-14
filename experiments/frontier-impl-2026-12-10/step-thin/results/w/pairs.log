@@ -1,0 +1,33 @@
+wK2w-r     vs wWw-r   
+    roi0 tex 13: B1 0.927 [p10 0.916] B2 0.869 [p10 0.831] B3 0.835 [p10 0.777] | low 44 own P B2 0.76 B3 0.88 | quiet 15 own P B3 0.88 | ground 9 own P B3 1.59 | disp rms 2.28 blk max 11.4 p90 6.8 (geom rms 0.09)
+    roi1 tex 0: | low 24 own P B2 1.67 B3 1.86 | quiet 5 own P B3 1.99 | ground 24 own P B3 1.63 | disp rms 0.51 blk max 1.7 p90 1.3 (geom rms 0.11)
+wK3aw-r    vs wWw-r   
+    roi0 tex 15: B1 0.930 [p10 0.907] B2 0.877 [p10 0.821] B3 0.849 [p10 0.740] | low 44 own P B2 0.79 B3 0.88 | quiet 16 own P B3 0.81 | ground 9 own P B3 2.15 | disp rms 2.06 blk max 13.0 p90 7.3 (geom rms 0.13)
+    roi1 tex 0: | low 24 own P B2 2.28 B3 2.57 | quiet 5 own P B3 2.84 | ground 24 own P B3 2.01 | disp rms 0.60 blk max 2.0 p90 1.6 (geom rms 0.17)
+wK3bw-r    vs wWw-r   
+    roi0 tex 8: B1 0.928 [p10 0.916] B2 0.854 [p10 0.825] B3 0.822 [p10 0.725] | low 42 own P B2 0.59 B3 0.73 | quiet 13 own P B3 0.73 | ground 9 own P B3 2.28 | disp rms 4.01 blk max 22.5 p90 13.1 (geom rms 0.27)
+    roi1 tex 0: | low 24 own P B2 2.45 B3 2.79 | quiet 5 own P B3 3.27 | ground 24 own P B3 2.44 | disp rms 0.66 blk max 4.6 p90 2.3 (geom rms 0.18)
+wK4w-r     vs wWw-r   
+    roi0 tex 13: B1 0.917 [p10 0.903] B2 0.831 [p10 0.794] B3 0.735 [p10 0.675] | low 44 own P B2 0.75 B3 0.84 | quiet 15 own P B3 0.77 | ground 9 own P B3 2.59 | disp rms 2.56 blk max 21.7 p90 11.9 (geom rms 0.11)
+    roi1 tex 0: | low 24 own P B2 2.97 B3 3.44 | quiet 5 own P B3 3.99 | ground 24 own P B3 2.74 | disp rms 0.77 blk max 2.8 p90 2.1 (geom rms 0.24)
+wK6w-r     vs wWw-r   
+    roi0 tex 11: B1 0.921 [p10 0.887] B2 0.804 [p10 0.768] B3 0.669 [p10 0.616] | low 44 own P B2 0.70 B3 0.81 | quiet 14 own P B3 0.82 | ground 9 own P B3 3.74 | disp rms 5.09 blk max 30.1 p90 18.6 (geom rms 0.36)
+    roi1 tex 0: | low 24 own P B2 4.38 B3 5.23 | quiet 5 own P B3 5.95 | ground 24 own P B3 3.81 | disp rms 0.99 blk max 4.3 p90 3.0 (geom rms 0.38)
+wK2w-nr    vs wWw-nr  
+    roi0 tex 13: B1 0.997 [p10 0.996] B2 0.995 [p10 0.986] B3 0.993 [p10 0.952] | low 44 own P B2 0.87 B3 0.97 | quiet 15 own P B3 0.92 | ground 9 own P B3 1.64 | disp rms 1.94 blk max 11.2 p90 5.6 (geom rms 0.09)
+    roi1 tex 0: | low 24 own P B2 1.67 B3 1.86 | quiet 5 own P B3 1.99 | ground 24 own P B3 1.65 | disp rms 0.51 blk max 1.7 p90 1.3 (geom rms 0.11)
+wK3aw-nr   vs wWw-nr  
+    roi0 tex 15: B1 0.997 [p10 0.991] B2 0.991 [p10 0.973] B3 0.968 [p10 0.938] | low 44 own P B2 0.94 B3 0.99 | quiet 16 own P B3 0.86 | ground 9 own P B3 2.15 | disp rms 1.90 blk max 11.0 p90 5.9 (geom rms 0.12)
+    roi1 tex 0: | low 24 own P B2 2.28 B3 2.57 | quiet 5 own P B3 2.84 | ground 24 own P B3 2.03 | disp rms 0.60 blk max 2.0 p90 1.6 (geom rms 0.17)
+wK3bw-nr   vs wWw-nr  
+    roi0 tex 8: B1 0.999 [p10 0.996] B2 0.988 [p10 0.974] B3 0.953 [p10 0.913] | low 42 own P B2 0.68 B3 0.79 | quiet 13 own P B3 0.78 | ground 9 own P B3 2.28 | disp rms 3.72 blk max 21.1 p90 12.2 (geom rms 0.27)
+    roi1 tex 0: | low 24 own P B2 2.45 B3 2.79 | quiet 5 own P B3 3.27 | ground 24 own P B3 2.45 | disp rms 0.66 blk max 4.3 p90 2.2 (geom rms 0.18)
+wK4w-nr    vs wWw-nr  
+    roi0 tex 13: B1 0.985 [p10 0.980] B2 0.957 [p10 0.933] B3 0.899 [p10 0.862] | low 44 own P B2 0.86 B3 0.93 | quiet 15 own P B3 0.83 | ground 9 own P B3 2.65 | disp rms 2.36 blk max 11.8 p90 8.7 (geom rms 0.10)
+    roi1 tex 0: | low 24 own P B2 2.97 B3 3.44 | quiet 5 own P B3 3.99 | ground 24 own P B3 2.76 | disp rms 0.76 blk max 2.8 p90 2.1 (geom rms 0.24)
+wK6w-nr    vs wWw-nr  
+    roi0 tex 11: B1 0.987 [p10 0.969] B2 0.927 [p10 0.897] B3 0.815 [p10 0.780] | low 44 own P B2 0.81 B3 0.91 | quiet 14 own P B3 0.85 | ground 9 own P B3 3.77 | disp rms 4.90 blk max 29.6 p90 15.8 (geom rms 0.36)
+    roi1 tex 0: | low 24 own P B2 4.38 B3 5.23 | quiet 5 own P B3 5.96 | ground 24 own P B3 3.82 | disp rms 0.99 blk max 4.2 p90 3.0 (geom rms 0.38)
+wK3bw-nr   vs wK3aw-nr
+    roi0 tex 8: B1 0.997 [p10 0.990] B2 0.959 [p10 0.943] B3 0.880 [p10 0.768] | low 42 own P B2 0.81 B3 0.92 | quiet 13 own P B3 0.95 | ground 9 own P B3 1.07 | disp rms 3.90 blk max 23.9 p90 14.1 (geom rms 0.35)
+    roi1 tex 0: | low 24 own P B2 1.05 B3 1.11 | quiet 5 own P B3 1.18 | ground 24 own P B3 1.21 | disp rms 0.91 blk max 4.9 p90 2.6 (geom rms 0.22)

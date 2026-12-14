@@ -1,0 +1,74 @@
+dry: arm 4.58 GB, C: free 112.20 GB, after arm and 1.5 GB of outputs 106.11 GB (floor 105; GB = 2^30 B)
+arm sWw planes 41 [79, 80, 81, 82, 83, 84] ... targets 23089 .. 23329 step 6 rung planes 0 files 164 GB 4.92
+sWw-r free 34.5 GB under 35; waiting
+sWw-r exit 0 master 55061d8362bae831c8ba95d96c7644cd437fcb720e352d79a04d85fe55284f64 capture-unchanged True
+extract sWw-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sWw-r extract exit 0
+render sWw-r rc 0
+sWw-nr exit 0 master 88b382b724e722016570fde0e8d7dbb7621775ed172e27694ee16fd575103184 capture-unchanged True
+extract sWw-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sWw-nr extract exit 0
+render sWw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\sWw
+dry: arm 2.35 GB, C: free 111.67 GB, after arm and 1.5 GB of outputs 107.83 GB (floor 105; GB = 2^30 B)
+arm sK2w planes 21 [79, 81, 83, 85, 87, 89] ... targets 23089 .. 23329 step 12 rung planes 0 files 84 GB 2.52
+sK2w-r exit 0 master 56c5d1e53d766869e98fb947e907cfc267bfbb8434914d717aba3ad341f3b624 capture-unchanged True
+extract sK2w-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK2w-r extract exit 0
+render sK2w-r rc 0
+sK2w-nr exit 0 master 9b712c50e25ebb6366b59e5a046c603d59ab273a1307d04d6a35f1c73d767e52 capture-unchanged True
+extract sK2w-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK2w-nr extract exit 0
+render sK2w-nr rc 0
+sK2w-c exit 1 master None capture-unchanged True
+render sK2w-c rc 1
+deleted C:\strehl-scratch\impl\step-thin\arms\sK2w
+dry: arm 1.56 GB, C: free 110.58 GB, after arm and 1.5 GB of outputs 107.52 GB (floor 105; GB = 2^30 B)
+arm sK3aw planes 14 [79, 82, 85, 88, 91, 94] ... targets 23089 .. 23323 step 18 rung planes 0 files 56 GB 1.68
+sK3aw-r exit 0 master c31826361cc8d3391bd2778efd7c27dbea98fc279b12c6fdc61fdbad857ac292 capture-unchanged True
+extract sK3aw-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK3aw-r extract exit 0
+render sK3aw-r rc 0
+sK3aw-nr exit 0 master 3c6d8f6db6a95acefeb9254c3a9a9af03b6ebefd33fb82040fd10f415abf8caa capture-unchanged True
+extract sK3aw-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK3aw-nr extract exit 0
+render sK3aw-nr rc 0
+sK3aw-c exit 1 master None capture-unchanged True
+render sK3aw-c rc 1
+deleted C:\strehl-scratch\impl\step-thin\arms\sK3aw
+dry: arm 1.56 GB, C: free 110.24 GB, after arm and 1.5 GB of outputs 107.17 GB (floor 105; GB = 2^30 B)
+arm sK3bw planes 14 [80, 83, 86, 89, 92, 95] ... targets 23095 .. 23329 step 18 rung planes 0 files 56 GB 1.68
+sK3bw-r exit 0 master 9db7eab8ce2837d52391ef0f8af049f2a76cfeb3052813d0d4a70a471278ff1d capture-unchanged True
+extract sK3bw-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK3bw-r extract exit 0
+render sK3bw-r rc 0
+sK3bw-nr exit 0 master def69bf9e08acc62605e1a0aad90005855fda7601bb1ddae9149ed3e1666ac2a capture-unchanged True
+extract sK3bw-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK3bw-nr extract exit 0
+render sK3bw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\sK3bw
+dry: arm 1.23 GB, C: free 109.92 GB, after arm and 1.5 GB of outputs 107.19 GB (floor 105; GB = 2^30 B)
+arm sK4w planes 11 [79, 83, 87, 91, 95, 99] ... targets 23089 .. 23329 step 24 rung planes 0 files 44 GB 1.32
+sK4w-r exit 0 master 5e1bd026d5991b73e9b690c4243001ae80a0b2ef9a0ab1d8a954fe0e2c1d1c8d capture-unchanged True
+extract sK4w-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK4w-r extract exit 0
+render sK4w-r rc 0
+sK4w-nr exit 0 master fecb822dc00e8d3ba63c0d3fd0a8966e6ce0f40435e38974e361d8744e537829 capture-unchanged True
+extract sK4w-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK4w-nr extract exit 0
+render sK4w-nr rc 0
+sK4w-c exit 1 master None capture-unchanged True
+render sK4w-c rc 1
+deleted C:\strehl-scratch\impl\step-thin\arms\sK4w
+dry: arm 0.78 GB, C: free 109.58 GB, after arm and 1.5 GB of outputs 107.30 GB (floor 105; GB = 2^30 B)
+arm sK6w planes 7 [79, 85, 91, 97, 103, 109] ... targets 23089 .. 23305 step 36 rung planes 0 files 28 GB 0.84
+sK6w-r exit 0 master a5698662389a271e443545dfbe48066c79cd72d846832b6af9b8b30bf35f614f capture-unchanged True
+extract sK6w-r rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK6w-r extract exit 0
+render sK6w-r rc 0
+sK6w-nr exit 0 master 2c87a6e5593b4c79ee29ecaf605570e764041be5e414a79cf3eae82962aa515a capture-unchanged True
+extract sK6w-nr rois [[2048, 3008, 3072, 3072], [0, 2560, 2048, 4096]] web (1697, 2546)
+sK6w-nr extract exit 0
+render sK6w-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\sK6w
+exit 0

@@ -1,0 +1,50 @@
+w roi0: 2398 of 8649 small tiles kept (W B2 power > 100 x level floor)
+  wK2w-nr   n 2398  T2 median 0.999 p10 0.878 p1 0.693 min 0.416 (geom rms 0.09)
+      y 2928 x  752 T2 0.416 T3 0.313 focus None P/floor 107
+      y 2448 x 1392 T2 0.464 T3 0.293 focus None P/floor 116
+      y 1168 x  688 T2 0.616 T3 0.319 focus None P/floor 111
+      y 1680 x 1904 T2 0.629 T3 0.326 focus None P/floor 101
+      y 2448 x 1424 T2 0.641 T3 0.606 focus None P/floor 142
+  wK3aw-nr  n 2398  T2 median 1.000 p10 0.955 p1 0.918 min 0.408 (geom rms 0.12)
+      y 2928 x  752 T2 0.408 T3 0.431 focus None P/floor 107
+      y 1040 x  752 T2 0.513 T3 0.459 focus None P/floor 104
+      y 2448 x 1392 T2 0.561 T3 0.467 focus None P/floor 116
+      y 1168 x  688 T2 0.765 T3 0.525 focus None P/floor 111
+      y 2448 x 1424 T2 0.779 T3 0.741 focus None P/floor 142
+  wK3bw-nr  n 2398  T2 median 0.961 p10 0.612 p1 0.357 min 0.128 (geom rms 0.27)
+      y 2448 x 1392 T2 0.128 T3 0.091 focus None P/floor 116
+      y 1040 x  752 T2 0.157 T3 0.126 focus None P/floor 104
+      y 2928 x  752 T2 0.205 T3 0.050 focus None P/floor 107
+      y 1008 x  528 T2 0.236 T3 0.168 focus None P/floor 197
+      y 1008 x  752 T2 0.257 T3 0.049 focus None P/floor 149
+  wK6w-nr   n 2398  T2 median 0.922 p10 0.448 p1 0.190 min 0.020 (geom rms 0.36)
+      y 1168 x 1616 T2 0.020 T3 0.163 focus None P/floor 181
+      y 1456 x 1872 T2 0.112 T3 0.006 focus None P/floor 216
+      y 1008 x  400 T2 0.128 T3 0.149 focus None P/floor 156
+      y 1008 x  752 T2 0.131 T3 -0.003 focus None P/floor 149
+      y 1776 x 1264 T2 0.137 T3 0.074 focus None P/floor 137
+w roi1: 8 of 3721 small tiles kept (W B2 power > 100 x level floor)
+  wK2w-nr   n    8  T2 median 1.032 p10 1.014 p1 1.011 min 1.011 (geom rms 0.11)
+      y 1520 x  112 T2 1.011 T3 1.019 focus None P/floor 489
+      y 1456 x  208 T2 1.015 T3 0.867 focus None P/floor 284
+      y 1552 x   48 T2 1.029 T3 1.114 focus None P/floor 136
+      y 1552 x   16 T2 1.029 T3 1.113 focus None P/floor 557
+      y 1552 x   80 T2 1.034 T3 1.052 focus None P/floor 559
+  wK3aw-nr  n    8  T2 median 1.023 p10 1.003 p1 0.997 min 0.996 (geom rms 0.17)
+      y 1456 x  208 T2 0.996 T3 0.823 focus None P/floor 284
+      y 1520 x  112 T2 1.006 T3 0.991 focus None P/floor 489
+      y 1552 x   48 T2 1.021 T3 1.017 focus None P/floor 136
+      y 1552 x   16 T2 1.022 T3 1.051 focus None P/floor 557
+      y 1552 x   80 T2 1.023 T3 0.956 focus None P/floor 559
+  wK3bw-nr  n    8  T2 median 0.668 p10 0.633 p1 0.601 min 0.598 (geom rms 0.18)
+      y 1392 x  112 T2 0.598 T3 0.380 focus None P/floor 109
+      y 1456 x  208 T2 0.648 T3 0.190 focus None P/floor 284
+      y 1424 x   16 T2 0.651 T3 0.350 focus None P/floor 235
+      y 1552 x   80 T2 0.668 T3 0.485 focus None P/floor 559
+      y 1360 x  144 T2 0.669 T3 0.347 focus None P/floor 109
+  wK6w-nr   n    8  T2 median 0.999 p10 0.948 p1 0.918 min 0.915 (geom rms 0.38)
+      y 1456 x  208 T2 0.915 T3 0.528 focus None P/floor 284
+      y 1520 x  112 T2 0.962 T3 0.902 focus None P/floor 489
+      y 1392 x  112 T2 0.980 T3 0.936 focus None P/floor 109
+      y 1552 x   48 T2 0.993 T3 0.890 focus None P/floor 136
+      y 1552 x   16 T2 1.005 T3 0.919 focus None P/floor 557
