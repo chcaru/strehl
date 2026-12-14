@@ -26,10 +26,13 @@ Runs:
 - Per cell and stack, one **cold** run first (arm `auto`), reported apart and never counted: it reads the stack from
   the drive, the rest from the file cache.
 - Then `--reps` runs of `off` and of `auto` alternated (off, auto, auto, off, ...) and `--c10-reps` of `c10`.
-- **Load.** Before and after every run: CPU load over one second, free memory, Wow.exe, other Strehl processes. A
-  run is **not counted** when Wow.exe runs, the CPU load before or after exceeds `--load-limit` percent (10 by
-  default; the script's own process is idle then), or a Strehl process it did not start is running. Such runs are
-  kept in results.jsonl, marked, and named in the report.
+- **Load.** Before and after every run: CPU load over one second, free memory, Wow.exe, other Strehl processes, the
+  input idle time. A run is **not counted** when Wow.exe runs, the CPU load before or after exceeds `--load-limit`
+  percent (10 by default; the script's own process is idle then), a Strehl process started after the script is
+  running, or the Strehl processes already running at its start (the owner's idle receiver) used more than 1 s of CPU
+  during the run. Such runs are kept in results.jsonl, marked, and named in the report.
+- **The owner back.** Between cells (after each stack and fold), input after the script started, or CPU over the
+  limit, stops the script after the running cell; the rest are named as not run.
 - Rule 54: a cell with fewer counted runs than planned is reported **INCOMPLETE**, never filled from another run.
 - **GPU.** One queue ticket (`locks/queue`, as the lanes' render wrappers) is held for the whole run. Each GPU-fold
   render waits until no older ticket is waiting and takes `locks/gpu.lock`, with its owner note; a lock held more
@@ -149,13 +152,31 @@ def owner_back():
     return None
 
 
+# Strehl processes already running when the script starts (the owner's receiver, idle): not ours and not load by
+# themselves, so their CPU time is watched instead; a run during which they used more than BASE_CPU_S is not counted.
+BASE = {p.pid: p for p in psutil.process_iter(['name']) if 'strehl' in (p.info['name'] or '').lower()}
+BASE_CPU_S = 1.0
+
+
+def base_cpu():
+    t = 0.0
+    for p in BASE.values():
+        try:
+            c = p.cpu_times()
+            t += c.user + c.system
+        except psutil.Error:
+            pass
+    return t
+
+
 def host():
     vm = psutil.virtual_memory()
     procs = [(p.info['pid'], p.info['name'] or '') for p in psutil.process_iter(['pid', 'name'])]
-    others = sorted(n for pid, n in procs if 'strehl' in n.lower() and pid not in OURS)
+    others = sorted(n for pid, n in procs if 'strehl' in n.lower() and pid not in OURS and pid not in BASE)
     return dict(at=datetime.datetime.now().isoformat(timespec='seconds'), cpu_pct=psutil.cpu_percent(interval=1.0),
                 free_gb=round(vm.available / 2 ** 30, 1), wow=any(n.lower().startswith('wow') for _, n in procs),
-                quiet_flag=(LOCKS / 'quiet.flag').exists(), other_strehl=others, idle_s=round(idle_s()))
+                quiet_flag=(LOCKS / 'quiet.flag').exists(), other_strehl=others, idle_s=round(idle_s()),
+                base_cpu_s=round(base_cpu(), 2))
 
 
 def quiet_enough(before, after):
@@ -167,6 +188,9 @@ def quiet_enough(before, after):
             why.append('CPU %.0f %% %s' % (h['cpu_pct'], when))
         if h['other_strehl']:
             why.append('other Strehl processes %s: %s' % (when, h['other_strehl']))
+    if after['base_cpu_s'] - before['base_cpu_s'] > BASE_CPU_S:
+        why.append('the Strehl processes running at the start used %.1f s of CPU during the run' % (
+            after['base_cpu_s'] - before['base_cpu_s']))
     return why
 
 
