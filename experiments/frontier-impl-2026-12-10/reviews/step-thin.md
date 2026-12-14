@@ -257,3 +257,84 @@ One glossy subject at f/8 with the owner's exposure and highlight groups, after 
   arm (10.5 for the arm). Scratch deleted at the end.
 - No timings. No capture folder written; no links made.
 - Every render exit 0 (`logs/renders.txt`).
+
+## Capture list for rig night 6
+
+The question: does a step of 0.6 of the measured width give the owner the same picture, highlights included?
+Symbols: B the base shutter, R the highlight shutter (s); F the fine step; W the width; C the coarse step.
+Time per plane 4B + 6 s; per highlight group 4R + 6 s (the rig lane's figures). Times are DERIVED from those.
+Calibration time is assumed at 5 min (UNVERIFIED).
+
+### Rules shared by both subjects
+
+- **Calibrate** with the product (the owner's settings). Read and record: B, R and the highlight rule; the plan's
+  Start, End and step with `plan.step` off (this is F, the owner's practice); then, with `plan.step` on, the
+  readout's width W, its band (0.18 to 0.26 cycles/px, or the coarser fallback) and its signal over noise. If the
+  readout shows only the step S, take W = (S + 0.5) / 0.45. Then **C = floor(0.6 W)**, whichever band W came from.
+- **Bounds (the band):** Start L at the depth of the brightest glints and finest structure (from the calibration's
+  frames; else the plan's midpoint minus half the band), End H = L + band. Every arm starts at L, steps upward
+  with the same approach, and stops at the last plane at or under H.
+- **Arms under the stand** (survey-kind: every frame kept, no error correction). Highlight groups as extra groups
+  at the planes named.
+- **Order:** F1, C1, F2, then the one product-path capture. F2 repeats F1 exactly: it is the null.
+- **The three highlight cases come from one coarse arm.** C1 carries a highlight group on every plane. Rendering
+  it with every second group dropped (a copied arm, the lane's `every2` rule) is exactly a coarse plan with groups
+  on every second plane; rendering it with `STREHL_HIGHLIGHT_FUSION=off` is the plan with none (equal to leaving
+  them out: the lane's control, T = 1.000). So the three cases cost one arm.
+
+### Green scarab (glossy; worked at B = 2 s, R = 1/15 s, F = 6, W = 18, so C = 10)
+
+| Arm | Step | Bounds | Planes | Highlight groups | Minutes |
+| --- | --- | --- | --- | --- | --- |
+| Calibrate | | | | | 5 (assumed) |
+| F1 | F (6) | L to L + 300 | 51 | every second plane from L (26) | 14.6 |
+| C1 | C (10) | L to L + 300 | 31 | every plane (31) | 10.5 |
+| F2 | F (6) | as F1 | 51 | as F1 (26) | 14.6 |
+| P (product Start, last) | C, set by hand | the plan's Start to End (801 units on 12-05) | 81 | the calibration's rule (every second plane: 41) | 23.2 |
+| **Total** | | | | | **67.9 of 75** |
+
+- At B = 2.5 s the same list is 75.0 min: then P is shot on the band only (L to L + 300, 31 planes, 16 groups,
+  9.9 min at 2.5 s; total 59.0). At B = 1 s the full list is 53.6 min.
+- P must show: the product's own plan at step C places the highlight groups as predicted (record where); the
+  capture completes with error correction on and no more retakes or refused groups per plane than the owner's
+  recent stacks; planned planes and minutes within 10 % of the formula; and, rendered as installed, a whole
+  picture at the new step to show the owner.
+
+### Harlequin beetle (matte; worked at B = 8 s, F = 7, W = 20, so C = 12; no highlight groups expected)
+
+| Arm | Step | Bounds | Planes | Highlight groups | Minutes |
+| --- | --- | --- | --- | --- | --- |
+| Calibrate | | | | | 5 (assumed) |
+| F1 | F (7) | L to L + 200 | 29 | as the calibration plans (none expected) | 18.4 |
+| C1 | C (12) | L to L + 200 | 17 | every plane, only if the calibration plans any | 10.8 |
+| F2 | F (7) | as F1 | 29 | as F1 | 18.4 |
+| P (product Start, last) | C, set by hand | L to L + 200 | 17 | the calibration's rule | 10.8 |
+| **Total** | | | | | **63.4 of 75** |
+
+- L at the finest hairs or sculpture. With no highlight groups this subject tests detail and noise only; the
+  highlight question then stays open until the scarab is shot.
+- If the calibration does plan groups, each adds 4R + 6 s; drop P first if the total passes 75.
+
+### Drop order (both subjects)
+
+1. Shorten P to the band. 2. Drop P. 3. Shorten the scarab's band to 240 units (the harlequin's 200 is already the
+least that leaves 120 units of tiles 40 units inside each end). Never drop F2 or C1. **The minimum that still
+decides is F1, C1, F2 on one band:** about 40 min on the scarab at 2 s, 48 min on the harlequin, plus the
+calibration.
+
+### Analysis
+
+1. Render every arm as installed in scratch (fresh store copy, isolated alignment); C1 also with alternate groups
+   dropped (C1-g2, the owner's case) and with fusion off (C1-g0). Read only tiles focused at least 40 units inside
+   the band.
+2. Null: F2 against F1, T2 on 64 px subject tiles (level floor x 100), glint tiles (brightest 5 %) and others
+   separately, median and 10th percentile; the same crops of F1 and F2 set the eye's null.
+3. C1-g2, C1 and C1-g0 against F1 and against F2, same tiles; native crops (384 px, one display transform) at the
+   worst glint, the finest hair or sculpture and the worst tile; the same places at Web size (the preset's SDR
+   emulation). P against F1 in the band, and P's planes and minutes against the plan.
+4. Keep the recommendation if C1-g2 sits inside the F1 to F2 spread on non-glint tiles and nothing distinguishes
+   it from F1 at native size away from glints or anywhere at Web size.
+5. **Withdraw it** if C1-g2's non-glint median or 10th percentile falls outside the F1 to F2 spread, or if a
+   blind A/B at native size picks the coarse picture on fine structure. If only glint tiles fail and C1 (groups on
+   every plane) recovers them, recommend 0.6 with groups on every plane of the coarse plan, and restate the time
+   saved at that cost.
