@@ -1,0 +1,122 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1796268703331-23913",
+ "lo": 118,
+ "hi": 142,
+ "k": 4,
+ "phase": 0,
+ "rungs": "none",
+ "planes": [
+  118,
+  122,
+  126,
+  130,
+  134,
+  138,
+  142
+ ],
+ "rung_planes": [],
+ "targets": [
+  20294,
+  20322,
+  20350,
+  20378,
+  20406,
+  20434,
+  20462
+ ],
+ "files": 28,
+ "bytes": 1073712705,
+ "groups": [
+  {
+   "plane": 118,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 20294,
+   "group": "ptp-29458-262",
+   "sources": [
+    "frame-000729.ARW",
+    "frame-000730.ARW",
+    "frame-000731.ARW",
+    "frame-000732.ARW"
+   ]
+  },
+  {
+   "plane": 122,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 20322,
+   "group": "ptp-29458-268",
+   "sources": [
+    "frame-000753.ARW",
+    "frame-000754.ARW",
+    "frame-000755.ARW",
+    "frame-000756.ARW"
+   ]
+  },
+  {
+   "plane": 126,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 20350,
+   "group": "ptp-29458-274",
+   "sources": [
+    "frame-000777.ARW",
+    "frame-000778.ARW",
+    "frame-000779.ARW",
+    "frame-000780.ARW"
+   ]
+  },
+  {
+   "plane": 130,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 20378,
+   "group": "ptp-29458-280",
+   "sources": [
+    "frame-000801.ARW",
+    "frame-000802.ARW",
+    "frame-000803.ARW",
+    "frame-000804.ARW"
+   ]
+  },
+  {
+   "plane": 134,
+   "arm_plane": 5,
+   "tier": "base",
+   "target": 20406,
+   "group": "ptp-29458-286",
+   "sources": [
+    "frame-000825.ARW",
+    "frame-000826.ARW",
+    "frame-000827.ARW",
+    "frame-000828.ARW"
+   ]
+  },
+  {
+   "plane": 138,
+   "arm_plane": 6,
+   "tier": "base",
+   "target": 20434,
+   "group": "ptp-29458-293",
+   "sources": [
+    "frame-000853.ARW",
+    "frame-000854.ARW",
+    "frame-000855.ARW",
+    "frame-000856.ARW"
+   ]
+  },
+  {
+   "plane": 142,
+   "arm_plane": 7,
+   "tier": "base",
+   "target": 20462,
+   "group": "ptp-29458-300",
+   "sources": [
+    "frame-000881.ARW",
+    "frame-000882.ARW",
+    "frame-000883.ARW",
+    "frame-000884.ARW"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+dry: arm 2.69 GB, C: free 109.11 GB, after arm and 1.1 GB of outputs 105.32 GB (floor 105; GB = 2^30 B)
+arm wWw planes 22 [116, 117, 118, 119, 120, 121] ... targets 25287 .. 25434 step 7 rung planes 0 files 88 GB 2.89
+wWw-r exit 0 master ee4b9f74eb78aa7463882608d6902a5ce6b4bd53dd063967043cce8470e019df capture-unchanged True
+extract wWw-r rois [[1664, 3776, 3072, 3072], [2560, 6912, 2048, 2048]] web (1697, 2546)
+wWw-r extract exit 0
+render wWw-r rc 0
+wWw-nr exit 0 master a3afadc673b77231c7b7c3ac4f404d17af24401b1cfa965d7f2a73acafc606c8 capture-unchanged True
+extract wWw-nr rois [[1664, 3776, 3072, 3072], [2560, 6912, 2048, 2048]] web (1697, 2546)
+wWw-nr extract exit 0
+render wWw-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\wWw
+arm wK2w done already
+arm wK3aw done already
+arm wK3bw done already
+arm wK4w done already
+arm wK6w done already
+exit 0

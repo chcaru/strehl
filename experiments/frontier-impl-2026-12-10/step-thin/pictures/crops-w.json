@@ -1,0 +1,547 @@
+{
+ "w-worst-full": {
+  "centre_ref_roi": [
+   0,
+   688,
+   1712
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_master_yx": [
+     2160,
+     5296
+    ],
+    "size": 384
+   },
+   "wK2w-nr": {
+    "origin_master_yx": [
+     2160,
+     5296
+    ],
+    "size": 384
+   },
+   "wK3aw-nr": {
+    "origin_master_yx": [
+     2160,
+     5296
+    ],
+    "size": 384
+   },
+   "wK4w-nr": {
+    "origin_master_yx": [
+     2160,
+     5296
+    ],
+    "size": 384
+   },
+   "wK6w-nr": {
+    "origin_master_yx": [
+     2160,
+     5296
+    ],
+    "size": 384
+   }
+  }
+ },
+ "w-worst-web": {
+  "centre_ref_roi": [
+   0,
+   688,
+   1712
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_web_yx": [
+     438,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK2w-nr": {
+    "origin_web_yx": [
+     438,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK3aw-nr": {
+    "origin_web_yx": [
+     438,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK4w-nr": {
+    "origin_web_yx": [
+     438,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK6w-nr": {
+    "origin_web_yx": [
+     438,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "w-gap-full": {
+  "centre_ref_roi": [
+   0,
+   944,
+   2224
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_master_yx": [
+     2416,
+     5808
+    ],
+    "size": 384
+   },
+   "wK2w-nr": {
+    "origin_master_yx": [
+     2416,
+     5808
+    ],
+    "size": 384
+   },
+   "wK3aw-nr": {
+    "origin_master_yx": [
+     2416,
+     5808
+    ],
+    "size": 384
+   },
+   "wK4w-nr": {
+    "origin_master_yx": [
+     2416,
+     5808
+    ],
+    "size": 384
+   },
+   "wK6w-nr": {
+    "origin_master_yx": [
+     2416,
+     5808
+    ],
+    "size": 384
+   }
+  }
+ },
+ "w-gap-web": {
+  "centre_ref_roi": [
+   0,
+   944,
+   2224
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_web_yx": [
+     507,
+     1415
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK2w-nr": {
+    "origin_web_yx": [
+     507,
+     1415
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK3aw-nr": {
+    "origin_web_yx": [
+     507,
+     1415
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK4w-nr": {
+    "origin_web_yx": [
+     507,
+     1415
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK6w-nr": {
+    "origin_web_yx": [
+     507,
+     1415
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "w-quiet-full": {
+  "centre_ref_roi": [
+   1,
+   432,
+   432
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_master_yx": [
+     2800,
+     7152
+    ],
+    "size": 384
+   },
+   "wK2w-nr": {
+    "origin_master_yx": [
+     2800,
+     7152
+    ],
+    "size": 384
+   },
+   "wK3aw-nr": {
+    "origin_master_yx": [
+     2800,
+     7152
+    ],
+    "size": 384
+   },
+   "wK4w-nr": {
+    "origin_master_yx": [
+     2800,
+     7152
+    ],
+    "size": 384
+   },
+   "wK6w-nr": {
+    "origin_master_yx": [
+     2800,
+     7152
+    ],
+    "size": 384
+   }
+  }
+ },
+ "w-quiet-web": {
+  "centre_ref_roi": [
+   1,
+   432,
+   432
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_web_yx": [
+     610,
+     1775
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK2w-nr": {
+    "origin_web_yx": [
+     610,
+     1775
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK3aw-nr": {
+    "origin_web_yx": [
+     610,
+     1775
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK4w-nr": {
+    "origin_web_yx": [
+     610,
+     1775
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK6w-nr": {
+    "origin_web_yx": [
+     610,
+     1775
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "w-shadow-full": {
+  "centre_ref_roi": [
+   0,
+   2736,
+   1712
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_master_yx": [
+     4208,
+     5296
+    ],
+    "size": 384
+   },
+   "wK2w-nr": {
+    "origin_master_yx": [
+     4208,
+     5296
+    ],
+    "size": 384
+   },
+   "wK3aw-nr": {
+    "origin_master_yx": [
+     4208,
+     5296
+    ],
+    "size": 384
+   },
+   "wK4w-nr": {
+    "origin_master_yx": [
+     4208,
+     5296
+    ],
+    "size": 384
+   },
+   "wK6w-nr": {
+    "origin_master_yx": [
+     4207,
+     5296
+    ],
+    "size": 384
+   }
+  }
+ },
+ "w-shadow-web": {
+  "centre_ref_roi": [
+   0,
+   2736,
+   1712
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_web_yx": [
+     987,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK2w-nr": {
+    "origin_web_yx": [
+     987,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK3aw-nr": {
+    "origin_web_yx": [
+     987,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK4w-nr": {
+    "origin_web_yx": [
+     987,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK6w-nr": {
+    "origin_web_yx": [
+     987,
+     1278
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ },
+ "w-glint-full": {
+  "centre_ref_roi": [
+   0,
+   1242,
+   2459
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_master_yx": [
+     2714,
+     6043
+    ],
+    "size": 384
+   },
+   "wK2w-nr": {
+    "origin_master_yx": [
+     2714,
+     6043
+    ],
+    "size": 384
+   },
+   "wK3aw-nr": {
+    "origin_master_yx": [
+     2714,
+     6043
+    ],
+    "size": 384
+   },
+   "wK4w-nr": {
+    "origin_master_yx": [
+     2714,
+     6043
+    ],
+    "size": 384
+   },
+   "wK6w-nr": {
+    "origin_master_yx": [
+     2714,
+     6043
+    ],
+    "size": 384
+   }
+  }
+ },
+ "w-glint-web": {
+  "centre_ref_roi": [
+   0,
+   1242,
+   2459
+  ],
+  "gain": 4.734411716461182,
+  "panels": [
+   "wWw-nr",
+   "wK2w-nr",
+   "wK3aw-nr",
+   "wK4w-nr",
+   "wK6w-nr"
+  ],
+  "crops": {
+   "wWw-nr": {
+    "origin_web_yx": [
+     586,
+     1478
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK2w-nr": {
+    "origin_web_yx": [
+     586,
+     1478
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK3aw-nr": {
+    "origin_web_yx": [
+     586,
+     1478
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK4w-nr": {
+    "origin_web_yx": [
+     586,
+     1478
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   },
+   "wK6w-nr": {
+    "origin_web_yx": [
+     587,
+     1478
+    ],
+    "size": 384,
+    "web_scale": 0.2678872053872054
+   }
+  }
+ }
+}

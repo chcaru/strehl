@@ -1,0 +1,12 @@
+dry: arm 4.77 GB, C: free 114.23 GB, after arm and 1.5 GB of outputs 107.96 GB (floor 105; GB = 2^30 B)
+arm bK3bh planes 20 [18, 21, 24, 27, 30, 33] ... targets 22401 .. 22857 step 24 rung planes 0 files 80 GB 5.12
+bK3bh-r exit 0 master 06d0d5fbf744e9d26dd4f0d6b45ece24eb476437c3ad7e46012c2ef365b6cde4 capture-unchanged True
+extract bK3bh-r rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3bh-r extract exit 0
+render bK3bh-r rc 0
+bK3bh-nr exit 0 master 716e748d5339899e0e54adceaf54188500897b322bb583663d3916afe58bc5c2 capture-unchanged True
+extract bK3bh-nr rois [[704, 4736, 3072, 4096], [3456, 2048, 1536, 4096]] web (1697, 2546)
+bK3bh-nr extract exit 0
+render bK3bh-nr rc 0
+deleted C:\strehl-scratch\impl\step-thin\arms\bK3bh
+exit 0

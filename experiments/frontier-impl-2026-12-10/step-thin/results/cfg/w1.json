@@ -1,0 +1,3 @@
+{"prefix": "w", "capture": "D:/StrehlCaptures/stack-1795460665629-8651",
+ "rois": "0,0,64,64", "cutoff_from": "wWw-r",
+ "arms": [{"name": "Wh", "inplace": true, "kinds": {"r": ["KEEP=1"]}}]}

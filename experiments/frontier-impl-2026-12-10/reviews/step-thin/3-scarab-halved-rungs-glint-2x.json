@@ -1,0 +1,33 @@
+{
+ "centre_box": [
+  4368,
+  2992
+ ],
+ "size": 192,
+ "zoom": 2,
+ "gain": 0.8416,
+ "box_origin": [
+  256,
+  1984
+ ],
+ "panels": {
+  "sW-r": {
+   "origin_master_yx": [
+    4528,
+    4880
+   ]
+  },
+  "sK2h-r": {
+   "origin_master_yx": [
+    4527,
+    4880
+   ]
+  },
+  "sW-f": {
+   "origin_master_yx": [
+    4528,
+    4880
+   ]
+  }
+ }
+}

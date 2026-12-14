@@ -1,0 +1,5 @@
+dry: arm 3.39 GB, C: free 108.14 GB, after arm and 1.5 GB of outputs 103.25 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for bK2w
+dry: arm 2.42 GB, C: free 108.14 GB, after arm and 1.5 GB of outputs 104.22 GB (floor 105; GB = 2^30 B)
+SKIP: the disk floor would be crossed for bK3w
+exit 0

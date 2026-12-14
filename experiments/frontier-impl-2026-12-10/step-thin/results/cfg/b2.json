@@ -1,0 +1,5 @@
+{"prefix": "b", "capture": "D:/StrehlCaptures/stack-1796648455445-2293",
+ "rois": "704,4736,3072,4096;3456,2048,1536,4096", "cutoff_from": "bW0-r",
+ "arms": [
+  {"name": "K3bh", "sel": [17, 76, 3, 1, "none"], "kinds": {"r": [], "nr": ["STREHL_OPTICAL_RESTORE=off"]}}
+ ]}

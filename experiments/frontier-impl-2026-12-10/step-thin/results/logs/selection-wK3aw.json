@@ -1,0 +1,137 @@
+{
+ "capture": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+ "lo": 116,
+ "hi": 137,
+ "k": 3,
+ "phase": 0,
+ "rungs": "none",
+ "planes": [
+  116,
+  119,
+  122,
+  125,
+  128,
+  131,
+  134,
+  137
+ ],
+ "rung_planes": [],
+ "targets": [
+  25287,
+  25308,
+  25329,
+  25350,
+  25371,
+  25392,
+  25413,
+  25434
+ ],
+ "files": 32,
+ "bytes": 1049451147,
+ "groups": [
+  {
+   "plane": 116,
+   "arm_plane": 1,
+   "tier": "base",
+   "target": 25287,
+   "group": "ptp-9869-142",
+   "sources": [
+    "frame-000461.ARW",
+    "frame-000462.ARW",
+    "frame-000463.ARW",
+    "frame-000464.ARW"
+   ]
+  },
+  {
+   "plane": 119,
+   "arm_plane": 2,
+   "tier": "base",
+   "target": 25308,
+   "group": "ptp-9869-145",
+   "sources": [
+    "frame-000473.ARW",
+    "frame-000474.ARW",
+    "frame-000475.ARW",
+    "frame-000476.ARW"
+   ]
+  },
+  {
+   "plane": 122,
+   "arm_plane": 3,
+   "tier": "base",
+   "target": 25329,
+   "group": "ptp-9869-148",
+   "sources": [
+    "frame-000485.ARW",
+    "frame-000486.ARW",
+    "frame-000487.ARW",
+    "frame-000488.ARW"
+   ]
+  },
+  {
+   "plane": 125,
+   "arm_plane": 4,
+   "tier": "base",
+   "target": 25350,
+   "group": "ptp-9869-151",
+   "sources": [
+    "frame-000497.ARW",
+    "frame-000498.ARW",
+    "frame-000499.ARW",
+    "frame-000500.ARW"
+   ]
+  },
+  {
+   "plane": 128,
+   "arm_plane": 5,
+   "tier": "base",
+   "target": 25371,
+   "group": "ptp-9869-154",
+   "sources": [
+    "frame-000509.ARW",
+    "frame-000510.ARW",
+    "frame-000511.ARW",
+    "frame-000512.ARW"
+   ]
+  },
+  {
+   "plane": 131,
+   "arm_plane": 6,
+   "tier": "base",
+   "target": 25392,
+   "group": "ptp-9869-157",
+   "sources": [
+    "frame-000521.ARW",
+    "frame-000522.ARW",
+    "frame-000523.ARW",
+    "frame-000524.ARW"
+   ]
+  },
+  {
+   "plane": 134,
+   "arm_plane": 7,
+   "tier": "base",
+   "target": 25413,
+   "group": "ptp-9869-160",
+   "sources": [
+    "frame-000533.ARW",
+    "frame-000534.ARW",
+    "frame-000535.ARW",
+    "frame-000536.ARW"
+   ]
+  },
+  {
+   "plane": 137,
+   "arm_plane": 8,
+   "tier": "base",
+   "target": 25434,
+   "group": "ptp-9869-163",
+   "sources": [
+    "frame-000545.ARW",
+    "frame-000546.ARW",
+    "frame-000547.ARW",
+    "frame-000548.ARW"
+   ]
+  }
+ ]
+}
