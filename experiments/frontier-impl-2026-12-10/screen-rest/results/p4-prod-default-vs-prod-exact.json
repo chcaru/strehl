@@ -1,0 +1,39 @@
+{
+ "full": {
+  "lit_px": 49513369,
+  "mean_abs_diff_codes": 0.5850173184130665,
+  "p99_abs_diff_codes": 4.073929961089494,
+  "share_over_2_codes": 0.029200194395982225,
+  "share_over_5_codes": 0.00669257630196806
+ },
+ "web": {
+  "lit_px": 3552687,
+  "mean_abs_diff_codes": 0.46358785141329084,
+  "p99_abs_diff_codes": 1.474708171206228,
+  "share_over_2_codes": 0.005561142875800767,
+  "share_over_5_codes": 0.0004467041425264877
+ },
+ "tiles": [
+  {
+   "x": 7800,
+   "y": 3200,
+   "rms_diff_codes": 3.0806043158949827,
+   "full": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-full-x7800-y3200-s400.png",
+   "web": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-web-x2090-y857-s107.png"
+  },
+  {
+   "x": 1400,
+   "y": 3000,
+   "rms_diff_codes": 3.039436200344592,
+   "full": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-full-x1400-y3000-s400.png",
+   "web": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-web-x375-y804-s107.png"
+  },
+  {
+   "x": 7400,
+   "y": 2400,
+   "rms_diff_codes": 3.008704005891918,
+   "full": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-full-x7400-y2400-s400.png",
+   "web": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\p4-prod-default-vs-exact-web-x1982-y643-s107.png"
+  }
+ ]
+}

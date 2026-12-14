@@ -1,0 +1,42 @@
+strehl-cli.exe (copy of integration/c10/package)
+8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3 */c/strehl-scratch/impl/screen-rest/bin/strehl-cli.exe
+== scarab
+13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad master strehl-1796501579584-8236-0
+e3bed4e56ef8b1e52f29b8528cb588265e8558b186cc8d8c1fd75fbc428cdf06 recipe
+6e13118cbcf43b7386ddb13c5943ffe90b85e41ea789af22787981ef81881453 full.tiff
+  scarab/web.tiff
+== weevil
+a679824d2bd71ac0610a477c6f917fe5420c0f15c44e69d153b50fe5b64dca86 master strehl-1796502948836-8236-1
+ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a recipe
+2b5ebba041468aefd22d30046dc3fc9626deb99899656202ec53a6b37d765d7e full.tiff
+  weevil/web.tiff
+== moth
+01f22a79fa227cec11317d8af2ed9125613437a8f6cbf07edf3f5eec9cd5506e master strehl-1796662060204-26336-0
+2528063f77e83550eec117a1d2801d703117ed7e126e37b4d03ccc0ffaba1689 recipe
+942c2d857b8d9f1b0af679408c040bee0cab8b006cb7931ee1b15baa85015b8b full.tiff
+  moth/web.tiff
+== harl
+f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d master strehl-1795373067952-16708-0
+efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303 recipe
+4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba full.tiff
+  harl/web.tiff
+== striped
+29aa2e72befefc08ce71e3c704de6fe6b19b3642c293680dfdc5c1427e158249 master strehl-1796517716087-30520-0
+08bc416f373b91a51491a560eeb9c64414bf5758c06d6119477b35fa1071019f recipe
+04811bfa9cb491445a357a9c51176987526d85e44bfc34e610704057ae9644d2 full.tiff
+  striped/web.tiff
+== prod (copied from gate-windows/timing-tip-cold/out/product-cpu-B-1)
+dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60 */c/strehl-scratch/impl/screen-rest/dev/prod/master.tiff
+e171ee82a55fd43a40b9cbcf8b5d3f4725cd6a3fa1840601d7fbfcfee77f4a3b */c/strehl-scratch/impl/screen-rest/dev/prod/full.tiff
+36043b74e1f49daae10d2374df029c4342c063f3e36adce2e8e851a2c930726d */c/strehl-scratch/impl/screen-rest/dev/prod/web.tiff
+e5fb843603eee9d18ff7c553ce77595a89ad56a3cf3ce3e1e7bc4553d9935d6c */c/strehl-scratch/impl/screen-rest/store/owner-optical-cutoffs.json
+9db3ddb87656211b53f91c553272c755fcd1ebb543f92d72a15ed252ce831827 *harl/web.tiff
+b0c699c1b3f690cbecac5cc3255c988d7be3e88833e90f5c9fc9a0504854cc77 *moth/web.tiff
+36043b74e1f49daae10d2374df029c4342c063f3e36adce2e8e851a2c930726d *prod/web.tiff
+6cb77fd86c58013758a54a44226985f79b3adfadc33d0bf63e27340e537dc785 *scarab/web.tiff
+9b7499e5cf73f056abdd5b329307819f0f6774401a23f2bf914d25cef84a2aba *striped/web.tiff
+8a51d6ccffcd381ec5ca2241e805c52aa3567f0b1c04e781ff67e5c8cfa1dd23 *weevil/web.tiff
+e171ee82a55fd43a40b9cbcf8b5d3f4725cd6a3fa1840601d7fbfcfee77f4a3b *prod-default/full.tiff
+a1e4f2828c1749afb5c6ce3b0f6a542bcbc63ec3ff058e279e758714d7dfc2a2 *prod-exact/full.tiff
+a48b661cab3cdd1421c7cc760678ca21a077c218aa66f774a8d8a3a49b59bb69 *a1-default/full.tiff
+0f5ca3f7711d960fefeccfac3734c5ed0782af1dd3c175a017fd364327fb7586 *a1-exact/full.tiff
