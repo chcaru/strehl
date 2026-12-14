@@ -135,3 +135,36 @@ kind, lamp on.
 - Heat 21 alone did not stop it (the house read 20.5 to 21 C), so the stand stopped it. Night 4 found the frames
   worst 5 to 8 minutes after a stop, and S-after fits that.
 - Every arm under the stand was silent.
+
+## Part 5: the owner's ordinary Start, no stand (03:45 to 04:02)
+
+The stand was released at 03:45:1x (Heat 21; the furnace ran on its own call). A Start from the test desktop
+(`start_capture`, the owner's managed power) on A's plan, 8 planes (62 599..62 662, step 9, 1 s, no ladder, error
+correction on). Stack `stack-1797248726810-52011` (36 RAWs, 1.86 GB, kept in `caps\night5\`).
+- **The hold went on:** `hold_applied` at 03:45:36.8. Lamp on and warm first ("Studio light on and warm").
+- **The settle is shown but not counted down in the host's message.** It read "Holding Heating · settling 900 s
+  before the first exposure" unchanged from 03:45:43 to 04:00:3x. The host lists no `settle_until` for a capture's
+  hold, unlike a stand's countdown. The desktop's in-flight view was not screenshotted. An oddity, noted.
+- **Settled exactly 900 s after the apply** (`holds_settled` 04:00:36.8). **First shot about 04:00:42.**
+- Plane 1 was retaken once ("witness tiles disagree locally by 0.81 px at p99 (limit 0.51): motion, a focus slip or a
+  wrong member"). The furnace had run until the hold went on at 03:45:36, and this retake was 15 minutes later.
+- **Released at the end** (`hold_released`, `ended: capture_end`, 04:01:5x). Thermostat **Heat 21** at 04:02:00
+  (furnace on, its own call: indoor 21). Managed power turned the camera and lamp off.
+
+## Part 6: read-back (04:02 to 04:03)
+
+- Connected once to put back the camera's exposure as found: **ISO 100, 1/4 s, f/8, four-shot** (read 04:02:32).
+  The owner's settings sent and read back equal: marks 55760 / 56780, step 8, ladder, subject 22642, error correction
+  2, managed power.
+- Disconnected; **lamp and camera plugs cut and read off (04:02:40)**. **Camera off, lamp off.**
+- **Thermostat 04:02:42: Heat, 21 C**, furnace running: indoor 21, the house's own call at the owner's set-point.
+- **Holds: active [], alerts [].** Night 4's released record is gone too.
+- **Byte-equal to as found:** `capture.json`, `holds.json`, `capture-lens-memory.json`, `optical-cutoffs.json`,
+  `optical-restore-choices.json`, and the Pi's `/etc/strehl-capture/holds.json` (with `settle_s` 900).
+- **Stopped:** dead-man pid 75460 (after the read-back), my thermostat logger and transition logger, and test desktop
+  S. **Running:** only the owner's receiver (pid 23184, `desktop-4d02a6766be6b4b2`).
+- **Installed and staying:** PC `desktop-4d02a6766be6b4b2`, Pi host bc2bffff56ac (bridge fa00af42953c). Rollbacks:
+  `Strehl-backup-20261214-pre-c10` and `/root/strehl-before-deploy-1797243877` (both candidate 7).
+- **Captures:** `caps\night5\` holds 58.9 GB, every frame kept: the ten arms, the product D1, the two smear blocks,
+  the ordinary Start and the empty stopped try. **C: 124.7 GB free.**
+- The scratch's copies of the owner's settings were deleted. The scratch keeps the replay caches' outputs and logs.
