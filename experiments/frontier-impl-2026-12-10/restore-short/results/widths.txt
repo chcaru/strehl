@@ -1,0 +1,8 @@
+night 5 beetle A1 (whole, 32 planes): step 9, measured width W 44.4 units; 63426 cells with a peak, 317 tiles with 64 or more
+  cells: width over 30 % (units) 10/50/90th 122.3 / 177.3 / 205.5; over W 2.76 / 3.99 / 4.63
+  tiles: narrowest 109.1, 10th 151.7, median 176.2 units; over W 2.46 / 3.42 / 3.97
+  at a step of 0.6 W (26.6 units): frames over 30 %: narrowest tile 4.1, 10th 5.7, median 6.6 (the test needs 4); narrowest cell decile 4.6
+owner's weevil (whole, 199 planes): step 7, measured width W 20.4 units; 179977 cells with a peak, 770 tiles with 64 or more
+  cells: width over 30 % (units) 10/50/90th 39.7 / 77.4 / 159.9; over W 1.95 / 3.79 / 7.84
+  tiles: narrowest 50.5, 10th 61.3, median 74.5 units; over W 2.48 / 3.01 / 3.65
+  at a step of 0.6 W (12.2 units): frames over 30 %: narrowest tile 4.1, 10th 5.0, median 6.1 (the test needs 4); narrowest cell decile 3.2

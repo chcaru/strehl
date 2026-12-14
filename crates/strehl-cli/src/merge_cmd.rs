@@ -10892,6 +10892,7 @@ fn run_pyramid_prepared_with_sensor(
     let _carry = colour_carry::activate_if_requested(opts, temporal_active)?;
     let _restore = optical_restore::activate_if_requested(opts, temporal_active)?;
     optical_restore::set_capture(&opts.dir, paths.first().map(|p| p.as_path()));
+    depth_guide::set_focus_step(&opts.dir)?;
     optical_restore::set_noise(&noise);
     // Plan S4/X6: the capture's subject (or `--subject`) places the write's
     // white on its diffuse level; none, and the tone is the frame rule's.

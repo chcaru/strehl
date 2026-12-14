@@ -4106,6 +4106,31 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
     ),
+    "STREHL_DEPTH_PEAK_FOCUS": Declared(
+        kind="quality",
+        default="off (the focus-peak test smooths and counts in frames, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs peak_scale()/scale_for() and axial-colour.rs peak_scaled(): `on`, in a stack "
+            "whose manifest step is coarser than PEAK_REF_STEP (20 lens units) and whose frames are its planes, the "
+            "peak test's smoothing and its run over 30 % are kept in focus distance and the contrast reads the "
+            "fitted vertex; at 20 units or finer the test is today's, unchanged. Off byte-identical (lane "
+            "restore-short)."
+        ),
+        note="Lane restore-short: the focus-peak test in focus distance for coarse steps; an experiment, off.",
+    ),
+    "STREHL_DEPTH_PEAK_WIDTHS": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs write_peak_widths(): a path writes, per cell with a finest-band peak, the "
+            "smoothed curve's width over 30 % of its peak in frames (f32) and a JSON sidecar; changes no render."
+        ),
+        note="Lane restore-short diagnostic: the engine's own focus-curve width, for the planner's step guard.",
+    ),
     "STREHL_RESTORE_SAY_WHY": Declared(
         kind="diagnostic",
         default="on (a picture written without its defaulted restoration says why in plain words; `off`: candidate 10's text)",

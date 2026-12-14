@@ -394,10 +394,169 @@ in a restored picture."; tested in `every_skipping_branch_gets_its_own_true_sent
      for a wider f/5.6 window: the cutoff moves 1.4 to 2.6 % per 1 000 units on this lens (restore-gear), about 4 to
      7 % over 2 700. ARGUED.
 
+## 10. The focus-peak test: frames or focus distance (the root's second job)
+
+Engines: candidate 10 (`strehl-c10.exe`) for the travel question; this lane's build `strehl 0.1.0-alpha.6
+(18883635a386-dirty)` (`strehl-pf.exe` `8f3350059173a3e9...`, "Compiling strehl-cli") for the switch. Scripts
+[travel.sh](restore-short/scripts/travel.sh), [travel.py](restore-short/scripts/travel.py),
+[queue5.sh](restore-short/scripts/queue5.sh), [widths.py](restore-short/scripts/widths.py),
+[crops_beetle.py](restore-short/scripts/crops_beetle.py); results [travel.txt](restore-short/results/travel.txt),
+[travel-on.txt](restore-short/results/travel-on.txt), [widths.txt](restore-short/results/widths.txt),
+[peak-lines.txt](restore-short/results/peak-lines.txt). Every render: a fresh copy of the owner's store, the GPU lock,
+35 GB free, capture listings unchanged. Stacks used to decide: night 5's A1 (the beetle at 62 700, 32 planes, step 9)
+thinned to every 2nd, 3rd, 4th and 5th plane over its whole span; the owner's weevil (`stack-1795460665629-8651`, 199
+planes, step 7) whole and thinned to every 2nd, 3rd and 4th plane over its whole stack.
+
+### What counts frames, and what each stands for (VERIFIED by reading)
+
+| Rule | Where | Number | What it stands for |
+| --- | --- | --- | --- |
+| Smoothing before the peak search | `axial-colour.rs` `peak` | two passes of [1 2 1] / 4 (variance 1 frame squared) | noise between neighbouring planes; in focus units its width is the step itself, so it blurs the peak more at a coarse step |
+| Travel | `peak` | peak at least 2 frames from the first and 2 from the last frame | a peak is seen only with planes either side of it |
+| Run over 30 % | `peak` | at least 4 frames (3 intervals), at most 12 each side | the parabola has enough samples on the peak |
+| Vertex | `peak` | within 2.5 frames of the highest sample | the fit agrees with the samples |
+| Least frames | `peak`, `analyse` | 7 | a curve to fit at all |
+| Contrast | `peak`, `plan_restoration` | peak above floor over floor at least 1 (a peak), 5 (a confident cell) | unitless; the floor is the curve's lowest sample over the stack |
+| Cells with a peak | `analyse` | over 2 % of cells in band 1 | a share of the picture, not frames |
+| Reference frames | `plan_tiles` | nearest folded frames within 2 and 3 frames of a tile's focus | the two frames the fit treats as in focus |
+
+### The travel question (MEASURED; the travel band is the thinned stack's third to third-from-last plane)
+
+Of the cells confident in the whole stack, the share still confident at the coarser step, split by whether the
+thinned stack keeps 2 frames past their focus:
+
+| Stack, step (of its width) | With the travel: confident / with a peak; median contrast whole to thinned | Without it: confident |
+| --- | --- | --- |
+| Beetle, 18 (0.41) | 65.4 % / 94.5 %; 8.3 to 6.1 | 25.0 % |
+| Beetle, 27 (0.61) | 48.3 % / 96.2 %; 7.8 to 4.9 | 22.9 % |
+| Beetle, 36 (0.81) | 13.3 % / 95.2 %; 7.2 to 2.9 | 10.8 % |
+| Weevil, 14 (0.69) | 94.6 % / 95.4 %; 50 to 50 (the cap) | (2 cells) |
+| Weevil, 21 (1.03) | 93.0 % / 94.8 %; 50 to 50 | 9 % of 32 cells |
+| Weevil, 28 (1.37) | 91.7 % / 94.2 %; 50 to 50 | 8 % of 172 cells |
+
+- **Not all travel.** On the beetle, cells that do keep 2 frames past them still lose their confidence at the
+  coarser step. They are not refused by the run rule (4 frames over 30 %) or the travel rule: 94 to 96 % still show
+  a peak. They fall under the contrast of 5, from a median of 8 at step 9 to 5 at step 27. On the weevil the same
+  steps, as a share of its width coarser still, cost almost nothing, because its contrast sits at the cap (its 199
+  planes run far past every surface, so the curve's floor is low).
+- **Why the beetle's contrast falls:** its stack spans only about 6 widths, so its contrast starts near the
+  threshold (8), and the frame-counted smoothing (one step wide) and the sampling (the top up to half a step off the
+  nearest plane) take the peak down at a coarse step. The planted test below measures it: a Gaussian of sigma 20
+  units over 270 units reads contrast 8.06 at step 9 and 5.18 at step 27. ARGUED (cause), MEASURED (numbers).
+
+### The engine's own curve against the measured width (the planner's guard; MEASURED, `STREHL_DEPTH_PEAK_WIDTHS`)
+
+The finest band's curve as `peak` smooths it, its width over 30 % of the peak, at each stack's own fine step (a
+Gaussian of the measured width W, a sigma, is 3.1 W wide there):
+
+| Stack (step, W) | Cells: 10th / median | Tiles: narrowest / 10th / median | Steps over 30 % at 0.6 W: narrowest tile / 10th / median |
+| --- | --- | --- | --- |
+| Beetle (9, 44.4) | 2.76 W / 3.99 W | 2.46 W / 3.42 W / 3.97 W | 4.1 / 5.7 / 6.6 |
+| Weevil (7, 20.4) | 1.95 W / 3.79 W | 2.48 W / 3.01 W / 3.65 W | 4.1 / 5.0 / 6.1 |
+
+- **The engine's curve is narrower than the fitted width at the narrowest tiles**: 2.46 to 2.48 W against 3.1 W,
+  about 20 % narrower, on both stacks; on the weevil already at its 10th-percentile tile (3.01 W, 3 % narrower), and
+  its 10th-percentile cell is 1.95 W (37 % narrower). So at 0.6 W the narrowest tiles keep about 4 steps over 30 %,
+  not 6 or 7: right at the test's need of 4 samples (3 intervals). The median tile keeps 6 to 6.6. The coarse step's
+  own smoothing (one frame) widens the curve a little more, so these are floors. The weevil's W is near its focus;
+  the beetle's W is the one `plan.step` used (20 units at 0.45, reviews/expose-long.md).
+
+### `STREHL_DEPTH_PEAK_FOCUS` (`on` / `off`, default off)
+
+- Declared in `scripts/check-defaults.py`. `on`: in a stack whose manifest step is coarser than 20 lens units
+  (`PEAK_REF_STEP`) and whose depth frames are its planes, `axial_colour::peak_scaled` replaces `peak`: the smoothing
+  keeps its width in focus units (two passes of [b, 1 - 2b, b], b = (20 / step)^2 / 4), the run over 30 % is at least
+  3 reference steps of focus but never under 3 samples, the run cap 12 reference steps, and the contrast reads the
+  peak's height at the fitted vertex (between 1 and 1.5 times the sampled top). At 20 units or finer the test is
+  today's code path, untouched. Unchanged in frames: 7 frames at least, the 2-frame travel (the planner provides it),
+  the vertex within 2.5 frames, the 2 % of cells, the reference frames.
+- **Why 20 and not the owner's 6 to 8:** the smoke stack (the product stack) and B7 are step 20, E1 step 15, so a
+  reference below 20 would change the masters the switch must keep. It also means the beetle's step 18 (0.41 W) is
+  today's test (19 tiles).
+- Diagnostic `STREHL_DEPTH_PEAK_WIDTHS=<path>` (declared): the widths above; changes no render.
+- Tests: `a_coarse_step_keeps_more_contrast_when_smoothed_in_focus_distance` (contrast 8.06 at step 9, 5.18 at step
+  27 today, 6.52 in focus distance; a flat curve, a peak at the end, fewer than 7 frames and a one-sample spike are
+  refused), `the_focus_distance_peak_test_applies_only_to_coarse_steps`, `the_smoothed_width_of_a_planted_peak_is_its_own`.
+  `cargo test --locked -p strehl-cli --lib`: 668 passed, 13 failed (the known set); after a clippy fix in the
+  diagnostic, `-- axial_colour depth_guide short_rules optical_restore ui_progress` 92 passed, "Compiling
+  strehl-cli". Clippy: nothing in the touched files. `rustfmt --check` on them: clean. VERIFIED.
+
+### Off and today's path are byte for byte (MEASURED)
+
+| Stack | Switch | Master | Candidate 10 |
+| --- | --- | --- | --- |
+| product default / `witness` | unset | `dbbd6f27` / `8a3fde3a` | the same |
+| E1 | unset | `dcc1f031` | the same |
+| B7 seeded, GPU / CPU | unset | `58876af3` / `58876af3` | the same |
+| product (step 20) | **on** | `dbbd6f27`, 40 planned (35 usable), no focus-distance line in the log | the same |
+| weevil whole (step 7) | **on** | `b5f74401`, 200 planned | the same |
+| beetle whole (step 9) / every 2nd (step 18) | **on** | `4a6aeac4`, 79 tiles / `de492665`, 19 tiles | the same |
+
+The owner's four stacks at every second plane are steps 12 to 16, at or under 20: today's path by construction
+(`scale_for`, tested), so the review's counts (15 to 117 usable) stand.
+
+### Tiles against step with the switch on (MEASURED)
+
+| Stack, step | Today: planned (usable) | On: planned (usable) | Confident cells with travel kept, today / on | Restored on |
+| --- | --- | --- | --- | --- |
+| Beetle, 9 / 18 | 79 / 19 | 79 / 19 (today's path) | 100 % / 65.4 % | own fit 0.476 / 0.408 |
+| Beetle, 27 (0.6 W) | 4 | **10** | 48.3 % / **61.9 %** | today none; on, own fit **0.408** |
+| Beetle, 36 | 0 | 2 | 13.3 % / 41.4 % | none (plain line) |
+| Beetle, 45 (7 planes) | | 4 | / 59.7 % | none (plain line) |
+| Weevil, 21 | 200 (94) | 200 (93) | 93.0 % / | own fit 0.860 / 0.848 |
+| Weevil, 28 | 200 (95) | 200 (97) | 91.7 % / | own fit 0.780 / 0.792 |
+
+- The count now falls with the step on the beetle more slowly, and the focus each confident cell reads agrees with the
+  whole's to a median 2.6 to 3.9 units (the whole's step is 9). On the weevil, already at its cap, nothing moves.
+- **The failing input still fails:** at step 36 and at step 45 too few tiles stand (2 and 4) and the render says so
+  in plain words ("only 2 areas were sharp enough to measure the lens, 2 of the 8 it needs, and no checked lens value
+  is saved ..."). A curve with no peak (flat, at the stack's end, or a single sample) is refused by the unit test.
+
+### The short against the long picture at 0.6 of the width (MEASURED)
+
+Night 5's A1 at every 3rd plane (step 27, 11 planes), the switch on, against A1 whole (step 9, 32 planes; the same
+master on and off):
+
+| | Fit (green cutoff) | Tiles | Target, designed rise |
+| --- | --- | --- | --- |
+| Whole, step 9 | own, 0.476 | 79 | 0.70 px (the widest; over budget), x2.86 |
+| Step 27, on | own, **0.408** | 10 | 0.70 px (the widest; over budget), x2.73 |
+| Step 27, today | not restored | 4 | |
+
+- Against the whole ([compare.py](restore-short/scripts/compare.py), 136 textured tiles; placement 0.62 px rms, so
+  the transfer is unreliable and the own power is the reading; controls: identity 1.000, a 0.6 px blur 0.951 / 0.777
+  / 0.488): own power B1 / B2 / B3 today 0.72 / 0.48 / 0.35, **on 1.09 / 1.39 / 2.08**; smooth tiles 1.07 / 1.45 /
+  1.60 on. So the restored step-27 picture is not at the whole's strength: it is sharper and noisier in the fine
+  bands. Its lift over its own unrestored render: textured rings 1.20 / 1.64 / 2.25 / 1.25, outline 1 px outside at
+  the 1st percentile -0.075 of the level, glint 2 px 0.617 ([rings-beetle.txt](restore-short/results/rings-beetle.txt)).
+- **The cause is the fit, not the noise budget:** both renders sit at the widest target over the budget (x2.73 against
+  x2.86), but the step-27 stack fits a cutoff 14 % lower (0.408 against 0.476), as night 5 already showed (the fit
+  falls with the step: its two reference frames lie up to half a step off focus). The owner prefers today's
+  strength; with this switch alone a step-27 stack would be restored harder than its whole. ARGUED.
+- **Crops** (native 384 px, one display transform; A step 27 as installed, B step 27 with the switch on, C the
+  whole): [1-beetle-detail.png](restore-short/pictures/1-beetle-detail.png),
+  [2-beetle-outline.png](restore-short/pictures/2-beetle-outline.png),
+  [3-beetle-glint.png](restore-short/pictures/3-beetle-glint.png). By eye B is crisper than C in the setae, with more
+  edge contrast; A is softer than both. ARGUED (inspection).
+- **Also on the owner's weevil, today, switch or not:** at steps 21 and 28 its own fit begins to stand (0.86 and
+  0.78, the whole uses the stored 0.876) and the Detail budget picks targets of 0.37 and 0.35 px against 0.50 for
+  the whole: a much harder restoration than the whole stack's. The review saw the same on the golden beetle (0.740).
+  So a coarser step changes the restoration's strength on the owner's subjects before any tile is lost. MEASURED
+  (logs).
+
+### What this means
+
+- The switch is an experiment and stays off. It recovers tiles at coarse steps on a subject whose contrast is
+  marginal, keeps every standing master, and still refuses a stack with no honest peak. But turning it on alone
+  would restore coarse-step stacks harder than the owner's preferred strength, because the cutoff fit, not the tile
+  plan, is what moves with the step. Before it is offered, the fit's step dependence needs its own cure (for example
+  reference frames chosen within a focus distance, not 2 and 3 frames, or the fit held at a stored value from the
+  same set-up at a fine step). Not built.
+
 ## Commits
 
 - 33f27fe25: the cause record (sections 1 and 2) before anything was built.
 - ccc6b8bc7: the code (both switches, the desktop's plain words, `check-defaults.py`).
 - 4b3b9bdf8: this record, scripts, results and the three crops.
-- Round 2: the wording, the default and the stand-in's test (code), then this section.
-
+- 18883635a: round 2, the wording, the default and the stand-in's test, with section 9.
+- The commit after it: the peak-test switch, the width diagnostic and section 10.
