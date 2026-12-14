@@ -1,0 +1,120 @@
+{
+ "tag": "moth",
+ "regions": {
+  "highlights": {
+   "x": 200,
+   "y": 750,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-moth-web-highlights-x200-y750-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.049803938375391,
+    "share_at_white": 0.07881111111111111
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9307776933419792,
+    "share_at_white": 0.0014555555555555556
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.022437102490691984,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.05322222222222222,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "colour": {
+   "x": 200,
+   "y": 850,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-moth-web-colour-x200-y850-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0289836616873296,
+    "share_at_white": 0.06823333333333333
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9356019346354851,
+    "share_at_white": 0.0010888888888888888
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.021645817831597816,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.047044444444444444,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "shadows": {
+   "x": 750,
+   "y": 1150,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-moth-web-shadows-x750-y1150-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0031890485291082,
+    "share_at_white": 0.0
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 1.0031574252031275,
+    "share_at_white": 0.0
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.020365001125355095,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "ground": {
+   "x": 100,
+   "y": 1300,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-moth-web-ground-x100-y1300-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0019765632730433,
+    "share_at_white": 0.0004111111111111111
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9954483305669813,
+    "share_at_white": 3.3333333333333335e-05
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.020386513199779358,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0002666666666666667,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  }
+ },
+ "whole": {
+  "A-clip203": {
+   "mean_light_vs_sdr": 1.0753524262546035,
+   "share_at_white": 0.022193177646796874,
+   "sdr_share_at_white": 0.012082687391131062
+  },
+  "B-rolloff": {
+   "mean_light_vs_sdr": 0.9874991093957672,
+   "share_at_white": 0.0013713493753821841,
+   "sdr_share_at_white": 0.012082687391131062
+  },
+  "C-firefox": {
+   "mean_light_vs_sdr": 0.02422124254311239,
+   "share_at_white": 0.0,
+   "sdr_share_at_white": 0.012082687391131062
+  }
+ },
+ "hdr_max_nits": 1199.384033203125,
+ "hdr_p999_nits": 420.28623750578953
+}

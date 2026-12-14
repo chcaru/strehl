@@ -1,0 +1,120 @@
+{
+ "tag": "harl",
+ "regions": {
+  "highlights": {
+   "x": 1650,
+   "y": 650,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-harl-web-highlights-x1650-y650-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 0.9945778133357431,
+    "share_at_white": 0.015677777777777777
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9254927934456465,
+    "share_at_white": 0.0
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.02019441001068272,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0227,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "colour": {
+   "x": 1650,
+   "y": 650,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-harl-web-colour-x1650-y650-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 0.9945778133357431,
+    "share_at_white": 0.015677777777777777
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9254927934456465,
+    "share_at_white": 0.0
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.02019441001068272,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0227,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "shadows": {
+   "x": 900,
+   "y": 300,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-harl-web-shadows-x900-y300-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 0.9976031530394457,
+    "share_at_white": 0.0
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9732582357159032,
+    "share_at_white": 0.0
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.020251332028820034,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 5.555555555555556e-05,
+   "ground_px": 25,
+   "ground_max_code_in_arms": {
+    "A-clip203": 0,
+    "B-rolloff": 0,
+    "C-firefox": 0
+   }
+  },
+  "ground": {
+   "x": 1350,
+   "y": 50,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-harl-web-ground-x1350-y50-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 0.9956503395612198,
+    "share_at_white": 0.0047
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9184760419932738,
+    "share_at_white": 0.0
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.020215041774371736,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.007666666666666666,
+   "ground_px": 16,
+   "ground_max_code_in_arms": {
+    "A-clip203": 0,
+    "B-rolloff": 0,
+    "C-firefox": 0
+   }
+  }
+ },
+ "whole": {
+  "A-clip203": {
+   "mean_light_vs_sdr": 0.9958509507353294,
+   "share_at_white": 0.0006274646677909031,
+   "sdr_share_at_white": 0.0009732530166214488
+  },
+  "B-rolloff": {
+   "mean_light_vs_sdr": 0.9735433002863391,
+   "share_at_white": 0.0,
+   "sdr_share_at_white": 0.0009732530166214488
+  },
+  "C-firefox": {
+   "mean_light_vs_sdr": 0.020216398227143984,
+   "share_at_white": 0.0,
+   "sdr_share_at_white": 0.0009732530166214488
+  }
+ },
+ "hdr_max_nits": 221.3862762451172,
+ "hdr_p999_nits": 127.17833799029603
+}

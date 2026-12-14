@@ -1,0 +1,10 @@
+A1: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=16 placed=32 refused=0 total=32 frames=32
+A2: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=16 placed=32 refused=0 total=32 frames=32
+A3: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=16 placed=32 refused=0 total=32 frames=32
+B1: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=7 placed=15 refused=0 total=15 frames=15
+B2: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=7 placed=15 refused=0 total=15 frames=15
+B3: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=7 placed=15 refused=0 total=15 frames=15
+C1: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=6 placed=13 refused=0 total=13 frames=13
+C2: optically restored STREHL_UI_PROGRESS event=align-result source=solved reference=6 placed=13 refused=0 total=13 frames=13
+D1: no wrote line STREHL_UI_PROGRESS event=align-result source=solved reference=4 placed=8 refused=0 total=8 frames=8
+D3: no log yet
