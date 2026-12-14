@@ -713,19 +713,24 @@ impl CaptureWorkspace {
         if !self.plan_settings.coherent_step() {
             v.rows.retain(|r| r[0] != "Coherent width");
         } else if let Some(survey) = &self.pass.facts.survey {
-            // On: the row states the planner's step and margin
-            // (`step_plan::SHARE`), not the estimator's own 0.45.
+            // On: the row states the planner's step and its share of the
+            // width (computed: the planner holds 0.6 to the five-frame
+            // bound), not the estimator's own 0.45.
             let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
             if let Some(mut row) = step_plan::planned(survey, marks).and_then(|step| {
                 measure::coherent_row(
                     survey,
                     measure::measured_bounds(survey, None),
-                    Some((step, step_plan::SHARE)),
+                    Some((
+                        step,
+                        f64::from(step)
+                            / survey["step"]["coherent"]["width"].as_f64().unwrap_or(1.0),
+                    )),
                 )
             }) {
-                // Today's plan stands when the measured step saves too little.
+                // Today's plan stands (too shallow, too little saved, ends unseen).
                 if step_plan::planned(survey, marks) != self.planned_step(s, survey) {
-                    row[1].push_str("; today's plan kept: it would save too little time");
+                    row[1].push_str("; today's plan kept");
                 }
                 for r in v.rows.iter_mut().filter(|r| r[0] == "Coherent width") {
                     *r = row.clone();

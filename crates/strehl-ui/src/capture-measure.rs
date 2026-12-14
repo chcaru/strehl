@@ -598,7 +598,7 @@ pub(crate) fn coherent_row(
     let share = match planned {
         Some((s, share)) => {
             step = u64::from(s);
-            format!("{share:.1}")
+            format!("{share:.2}")
         }
         None => "0.45".to_owned(),
     };
