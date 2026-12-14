@@ -462,3 +462,126 @@ build, candidate 7 or 10, would then read only fields it knows.
 
 Nothing in the photograph or its files would be lost (ARGUED from the design; not built, as ruled). The design
 leaves `deny_unknown_fields` in place for the old builds, which is right, because they never see the field.
+
+## Delta review of the desktop work (53f19a312..282c0711f)
+
+Lane code: the desktop's one-file choice (`gain-map-marks.rs` and its tests, `export-station.rs`, `app-develop.rs`,
+`workspace-history.rs`, the agent interface), and `ExportSettings::gain_map` made never-serialised. The branch sits
+on main 58123f626.
+- **Build:** `cargo build --locked --release -p strehl-ui` in the lane's worktree and target, "Compiling
+  strehl-ui" seen. The desktop's SHA-256 is `54c231a9...`.
+- **Setup:** headless desktops through `scripts/strehl-control.py`, each with a scratch `LOCALAPPDATA`.
+  - The catalog was made here: one Saved run record on a scratch copy of the harlequin's run. The owner's catalog
+    and presets were not read.
+  - The presets were made here: an AVIF Rec.2020 HDR "Web" preset at the owner's recorded Web settings, id …01,
+    marked "Both" in `export-presets.gain-map.json`, and the default HDR preset.
+  - A dead-end `--capture-settings` file.
+  - Every `STREHL_*` stripped.
+- Scripts, reports and pictures are in [d6-gainmap/desktop/](d6-gainmap/desktop/). Scratch
+  `C:\strehl-scratch\impl\review-d6d\`, deleted at the end.
+
+### Verdict
+
+**Fit to merge behind `STREHL_GAIN_MAP`, off: yes.**
+- With the switch unset, nothing differs. This holds after a session that had it on and left both marks files
+  behind (VERIFIED below).
+- One rule 56 defect shows only with the switch on, and only with a file a newer build might write. It must be
+  fixed before the switch is offered to the owner.
+
+### With the switch unset (VERIFIED)
+
+The session ran after the switch-on session, with both marks files present.
+- The Export station shows HDR | SDR only. The marked Web preset shows "HDR", with no line
+  ([crop](d6-gainmap/desktop/pictures/station-range-off-vs-on-x1340-y160-s340x400.png), left).
+- A one-file agent export is refused with the gate's message, and nothing is written.
+- An HDR AVIF (quality 90, speed 10) and a TIFF are byte-identical to candidate 10's from the same workspace:
+  `d024b68b...` and `a4f868ee...`, the lane's hashes too.
+- Both marks files are unchanged, the presets file is unchanged, and the catalog never names `gain_map`.
+
+**A "Both" preset used with the switch unset** exports today's HDR AVIF, and the owner is not told: the Range row
+reads HDR and the summary "Rec.2020 PQ" (ARGUED from the code and the screenshot; the batch was not clicked).
+Turning the switch off removes the feature, so this is consistent. But a line such as "this preset writes one file
+when the one-file choice is on" would tell the owner why the files changed.
+
+### With the switch on (MEASURED)
+
+- **The station:** the Range row reads HDR | SDR | **Both in one file**, a square segmented control like its
+  neighbours, with one plain line under it
+  ([full](d6-gainmap/desktop/pictures/station-switch-on.png), [crop](d6-gainmap/desktop/pictures/station-range-off-vs-on-x1340-y160-s340x400.png), right).
+  - No new setting is added.
+  - One fault: the preset summary "AVIF · Rec.2020 PQ with SDR inside · 2546 px long edge · 10-bit" is clipped at
+    the panel's edge ("long e d").
+  - "Both in one file" reads as "HDR and SDR in one file" only beside the HDR and SDR buttons. The line under it
+    says what it is for. It is fit, if terse (ARGUED).
+- **A full-size one-file export through the control interface**, quality 100, speed 6 (`check-n1-both.json`):
+  - its primary image equals the desktop's own SDR export to 0 codes;
+  - the `tmap` payload passes an independent strict check written here: offsets 1/64, gamma 1 on three
+    channels, headroom 0 to 0.154;
+  - libavif's `avifdec` and `printmetadata` exit 0;
+  - brands `avif mif1 miaf tmap`; 49.8 MB against the HDR file's 38.6 MB.
+
+  So the desktop writes the reviewed round-3 design.
+- **Not the command line's bytes.** The desktop's SDR export of this photograph differs from the command line's by
+  up to 83 codes (40 % of pixels over 2 codes), with or without a gain map (`cli-vs-desktop.txt`). Each path's
+  one-file primary equals its own SDR export. The difference predates this lane (UNVERIFIED cause).
+- **The Web size:** not reached. The control interface's export has no size, and the station's batch has no control
+  operation. Its scripted input (`--input-script`) has only pan, zoom and scrub, so it cannot press the station's
+  button either.
+  - Read in the code: the batch runs the preset's in-memory settings (the mark applied) through the same
+    `export_image`, and records through `add_photo_export` and `catalog.save`, which writes the marks. Nothing on
+    that path serialises the settings (ARGUED).
+  - A small control operation, "export the ticked presets", should be added. It would let a review run the batch
+    at the owner's Web preset; today nothing but a click can.
+- **The mark is kept in the history:** after the one-file export, `catalog.gain-map.json` holds its id. The catalog
+  has no `gain_map` text.
+
+### The round trip with the packaged candidates (VERIFIED)
+
+The sequence: the new build with the switch on (three exports), then unset, then candidate 10 (`04b27bf6...`),
+then candidate 7 (`0ca9c8cf...`), then the new build again.
+- **Candidates 10 and 7:** each opened with no warning or load error, applied an exposure edit, exported a TIFF and
+  shut down cleanly.
+- **What every step kept:** both marks files byte-unchanged, the presets file unchanged, every earlier export file
+  unchanged, and the history growing 3 → 5 → 8 → 9 with no entry lost.
+- **The new build again:** it opened with both edits (exposure 0.2), all 9 entries, and the one-file mark.
+
+### Rule 56 on both marks files (MEASURED, `report-rule56.json`)
+
+Each case started from the same baseline, with the new build and the switch on, and tried a one-file export:
+
+| Both marks files | One-file export | Marks files after | Catalog and presets |
+| --- | --- | --- | --- |
+| unreadable bytes | refused, with the "could not be read" message; the station shows the line ([crop](d6-gainmap/desktop/pictures/station-unreadable-x1340-y160-s340x400.png)) | unchanged | unchanged, 9 entries, 2 presets |
+| half written | refused | unchanged | unchanged |
+| a newer format (2) | refused | unchanged | unchanged |
+| **format 1 with an extra field** | **written** | **the catalog's marks file rewritten without the extra field** | 10 entries; presets unchanged |
+| absent | written | a new catalog marks file with the new id only; the earlier one-file entry is unmarked (its file still tells) | 10 entries; the Web preset reads HDR; nothing rewritten |
+
+- **The failing case:** `MarksFile` ignores unknown fields and `write` rebuilds the file from `format` and `ids`.
+  A format-1 file carrying a field from a newer build is therefore overwritten, losing that field. This is what
+  rule 56 forbids ("never deleted or overwritten by its next save").
+- **The cure:** either treat any unknown field as unreadable (keep the file, offer nothing), or carry unknown
+  fields through (`#[serde(flatten)]` into a map). Then record that a later build adding a field must still bump
+  `format`.
+- Only the switch-on path is affected; no such file exists today.
+- **A smaller risk (ARGUED, not run):** the presets' marks are written before the presets file and outside its lock
+  and conflict check. A presets save that then fails on "changed in another window" leaves marks for a library that
+  was not saved. With two windows both on the switch, one could drop the other's mark.
+
+### Smoothness (one trace each, not a timing)
+
+Offscreen trace on the Export route, the marked preset selected (its line drawn with the switch on). 2 s settle,
+then 120 pointer moves at 60 Hz; 254 frames each (`report-framestats.json`):
+
+| | update ms p50 / p95 / max | frame out ms p50 / p95 | interval ms p50 / p95 |
+| --- | --- | --- | --- |
+| switch unset | 0.49 / 0.66 / 0.78 | 1.03 / 1.29 | 16.67 / 16.92 |
+| switch on | 0.47 / 0.76 / 0.93 | 0.95 / 1.41 | 16.67 / 16.99 |
+
+No frame lost. The headless control interface itself renders no frames (`frame_performance.frames` 0), so it
+cannot show this.
+
+### Not done
+
+- The lane's 1849 desktop tests were not rerun.
+- The station's batch was not clicked: no control operation reaches it.

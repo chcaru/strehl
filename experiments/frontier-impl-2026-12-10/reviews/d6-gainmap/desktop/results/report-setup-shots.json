@@ -1,0 +1,24 @@
+{
+  "start": {
+    "catalog.json": "13764a5cfe43ee16f4acd2b55a1452f820cd172363b2cef0772be889069fcf0b",
+    "catalog.gain-map.json": null,
+    "export-presets.json": "86ef7993bf84a2f35e2ab965d790124f54cb7dea6db974720deb80bddb5f485c",
+    "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+    "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303"
+  },
+  "shot_off": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\station-switch-off.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\station-switch-off.png.log\",\"pid\":62028,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1636635}}\n"
+  ],
+  "shot_on": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\station-switch-on.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\station-switch-on.png.log\",\"pid\":29960,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1646933}}\n"
+  ],
+  "after_shots": {
+    "catalog.json": "13764a5cfe43ee16f4acd2b55a1452f820cd172363b2cef0772be889069fcf0b",
+    "catalog.gain-map.json": null,
+    "export-presets.json": "86ef7993bf84a2f35e2ab965d790124f54cb7dea6db974720deb80bddb5f485c",
+    "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+    "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303"
+  }
+}
