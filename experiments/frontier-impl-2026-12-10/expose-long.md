@@ -435,19 +435,40 @@ no render path changed).
 
 The ten arms of section 9a and the product-path D1, shot 02:46 to 03:32 under one standing heating hold (settled 15
 minutes, furnace off; `rig-night5.md` on `impl/rig-day2`, 9474e2be1). Scripts `expose-long/scripts/n5_*.py`;
-results `expose-long/results/night5/`; renders kept in `C:\strehl-scratch\impl\expose-long\n5\out\` (20 masters,
-14 GB) until the review has re-measured them.
+results `expose-long/results/night5/`; the 20 masters were kept until the review re-measured them, then deleted
+(see the end of this record).
+
+**Review of this section, 2026-12-14** (`reviews/expose-long.md` on `impl/review-expose`, f5dd330a2, "Night 5").
+It overturned the following, which take precedence below; the old figures stay, struck through or marked.
+
+- **Noise.** My estimator (half a repeat difference within an arm) reads 0.52 to 0.59. Two three-cornered
+  estimates on the low-signal tiles read 0.76 to 0.80. So the gain lies between those, and the smaller one, 0.76
+  to 0.80 of the noise power, is the one to lead with. B is cleaner with the restoration off; as installed it
+  is at most about 10 % cleaner.
+- **Why the installed render is sharper.** The cause is the step, not the exposure. The fitted cutoff falls with
+  coarser steps at the same 3.2 s: green 0.416 to 0.420 at step 23 against 0.424 to 0.440 at step 20. Restored
+  at A's own cutoff, B carries 1.006 / 1.000 of A's detail.
+- **The product path.** The "2 to 8 % more detail" was read through A1, a drift-affected partner. Through the
+  settled pair it is 1 to 3 %, repeat size.
+- **Why the D arms and the product D1 are not restored.** They have 8 planes over half the span, so no tile had
+  half its depth cells confident. That is the plan's plane count, not the 5 s exposure. Night 5 does not show
+  where exposure ends the restoration on the beetle.
+- **The failing case.** A subject with broad specular areas and no stored fit within 1 000 focus units. There a
+  longer base makes the restoration's tiles hot, and rungs do not bring it back. The planner's rule 3
+  (section 12) keeps the base from that case.
 
 ### The answer
 
-- **Equal time on a second subject (A, 1 s step 9, against B, 3.2 s step 20): the scarab result holds, and the
-  noise gain is larger.** With the restoration off on both arms, in the finest band the null can read (B3, 0.30-0.38
-  cycles/px), B carries **0.54 to 0.56 of A's noise power** (0.52 to 0.59 on the settled repeats) at **0.97 to 1.00
-  of its detail**, against a within-arm spread of about 10 % in noise and 2 to 3 % in detail. Signal over noise
-  1.8 to 2.0. MEASURED. The light alone predicts 0.67 (DERIVED); the rest is not explained.
+- **Equal time on a second subject (A, 1 s step 9, against B, 3.2 s step 20): the scarab result holds.** With the
+  restoration off on both arms, in the finest band the null can read (B3, 0.30-0.38 cycles/px), B carries **0.76
+  to 0.80 of A's noise power by the review's two three-cornered estimates, 0.52 to 0.59 by mine** (corrected: this
+  line first gave ~~0.54 to 0.56, "the noise gain is larger"~~), at **0.97 to 1.00 of its detail** (the review: 0.96
+  to 1.00), against a within-arm spread of about 10 % in noise and 2 to 3 % in detail. MEASURED. The light alone
+  predicts 0.67 (DERIVED).
 - **As the owner's install renders it, the restoration spends the gain.** It fits each stack's own cutoff, and the
-  3.2 s stacks fit about 10 % lower (green 0.42 to 0.44 against 0.47), so they are sharpened harder: B3 detail 1.14
-  of A, B3 noise 1.05 to 1.30 of A. MEASURED. Sharper, not cleaner.
+  step-20 stacks fit about 10 % lower (green 0.42 to 0.44 against 0.47), so they are sharpened harder: B3 detail
+  1.14 of A, B3 noise 1.05 to 1.30 of A. MEASURED. Sharper, not cleaner. (Corrected: the lower fit comes with the
+  coarser step, not the longer exposure; the review.)
 - **Rungs did nothing visible on this subject.** At 3.2 s about one green photosite a frame clips; at 5 s about 16.
   Fused against not fused: detail 0.99 to 1.00, fewer than 7 400 of 60 million pixels moved, and the crops at the
   place of largest change cannot be told apart. Every plane (D1) against every second plane (D3): the same, within
@@ -455,7 +476,7 @@ results `expose-long/results/night5/`; renders kept in `C:\strehl-scratch\impl\e
 - **Recommendation:** shoot 3.2 s at step 20 over a 1 s base on a still stand; not over a base near 2 s.
   Rungs on every second plane at most, none for isolated glints. The planner change is not ready to merge as built
   (it puts a rung on every plane); with the rung on every second plane, and none where the survey finds only
-  isolated glints, it would be.
+  isolated glints, it would be. (Built since, with the root's third rule: section 12.)
 
 ### Inputs, assembly and renders
 
@@ -520,9 +541,10 @@ Within each arm, restoration off (`report2.log`, "null, arm A-nr" and "B-nr"):
 | As installed (restored), all repeats | smooth 1.050; dark 1.309; textured 1.302 | 1.012 / 1.042 / 1.141 | 1.53 |
 
 - **The scarab result holds:** detail level, inside the null's 2 to 3 %, and less noise in the finest band.
-  Here it is 0.54 to 0.59 of the noise power, against the scarab's 0.68 to 0.71 (the review). MEASURED. The open
-  shutter gives B 1.5 times A's light (DERIVED: 4 x 3.2 s x 15 against 4 x 1 s x 32), so 0.67 is expected. The
-  extra is not explained (UNVERIFIED).
+  Here it is 0.54 to 0.59 of the noise power by this estimator, against the scarab's 0.68 to 0.71 (the review).
+  MEASURED. (Corrected by the review: its two three-cornered estimates read 0.76 to 0.80, so the gain is 0.55 to
+  0.80 by estimator, and 0.76 to 0.80 is the figure to lead with.) The open shutter gives B 1.5 times A's light
+  (DERIVED: 4 x 3.2 s x 15 against 4 x 1 s x 32), so 0.67 is expected.
 - **In B1 and B2 the comparison is not readable** for noise (the null fails); detail there is level.
 - **As installed, the long arm comes out sharper and no cleaner.** The restoration lifts the 3.2 s stacks harder:
   same capture, restored over unrestored, B3 lift 1.76 on B1 against 1.40 on A1 (`report2.log`, "restoration
@@ -561,8 +583,10 @@ Within each arm, restoration off (`report2.log`, "null, arm A-nr" and "B-nr"):
   visible at all. The base clips isolated sites at most a stop over on this subject. Neither subject of the
   round had clipped body areas, so the case for every plane is not shown, and not refuted. MEASURED (the
   numbers); ARGUED (the reading).
-- **Can the assembled arms be trusted? Yes, with one difference.** The assembled D1 has the product D1's
-  structure and fusion, but the product D1 reads 2 to 8 % more detail (B1 to B3) than either assembled D arm.
+- **Can the assembled arms be trusted? Yes.** The assembled D1 has the product D1's structure and fusion. Through
+  A1 and A2 the product D1 read ~~2 to 8 %~~ more detail (B1 to B3) than either assembled D arm; through the
+  settled 1 s pair it is 1 to 3 %, repeat size (corrected by the review). All three are unrestored (8 planes over
+  half the span), so the restoration is not the cause.
   D1 against D3 differ by 2 % at most. MEASURED (`extra.txt`). The cause is not separated: the product ran last
   (03:28) and with error correction holding focus between groups; the survey runs did neither. UNVERIFIED. Every
   arm of sections 1 to 3 is survey-kind, so A against B compares like with like. A product capture may sit a few
@@ -591,12 +615,14 @@ Within each arm, restoration off (`report2.log`, "null, arm A-nr" and "B-nr"):
 ### What the owner can act on
 
 - **Exposure:** on a still stand, a 3.2 s base at step 20 (C2's measured step) gives the same detail as 1 s at
-  step 9 in the same time, with about half to two thirds of the fine-band noise power. That is measured on two
-  subjects. Worth it when today's base is about 1 s or shorter. At a base near 2 s the gain falls to about 0.89
+  step 9 in the same time, with ~~about half to two thirds~~ 0.76 to 0.80 of the fine-band noise power with the
+  restoration off (0.55 to 0.80 by estimator; the review). That is measured on two subjects. As installed, at
+  most about 10 % less noise. Worth it when today's base is about 1 s or shorter. At a base near 2 s the gain falls to about 0.89
   (DERIVED). It needs the stand still: the first captures of the night differed from the later ones by the
   drift alone.
 - **Restoration, a caveat:** on the beetle the installed restoration sharpens the 3.2 s stacks harder (their
-  fitted cutoff is lower), which turns the noise gain into extra sharpness. Whether that is right depends on
+  fitted cutoff is lower, because of the coarser step; the review), which turns the noise gain into extra
+  sharpness. Whether that is right depends on
   which fit is nearer the lens. That is R1's question, not the exposure's.
 - **Rungs:** on these two subjects rungs bought nothing visible: the scarab's cores were white either way (the
   review), and the beetle's clipped sites were isolated. Every plane never beat every second plane. The policy
@@ -611,6 +637,122 @@ Within each arm, restoration off (`report2.log`, "null, arm A-nr" and "B-nr"):
 
 A subject whose body, not only its glints, clips at the longer base. Without one, the case for rungs on every
 plane can be neither shown nor refuted.
+
+## 12. Built: the root's three rules for a base past the full exposure (2026-12-14)
+
+The root's ruling after the night 5 review: the reviewer's rung policy, plus a limit for the restoration. Built
+in `crates/strehl-ui/src/capture-exposure-rule.rs` (about 300 more lines with their comments) and
+`capture-workspace.rs` (35 lines). Behind `plan.exposure` as before: off, `refresh_exposure_rule` returns at its
+first line, so plans and journals are today's (by construction; the existing test
+`switch_off_the_recorded_plan_is_unchanged` passes). On this branch after merging main 28e5c599d (candidate 10's
+code); the record's conflict in the merge was resolved to this lane's version (main held commit c7d1263f7's copy).
+
+### The rules and how each is decided
+
+Every rule reads the survey the calibration already writes. The measure is the highlight census
+(`census.{r,g,b}`: subject radiance including highlights, at the 99.9th and 99.99th percentiles and the
+brightest site, in units of the long shutter's full scale), scaled to the candidate base.
+`share_above` turns it into the share of subject sites above a level. It interpolates in log share between the
+census's points: 1e-3 at the 99.9th, 1e-4 at the 99.99th, and the brightest site taken as 1 in 10 million.
+
+- **Rule 1, no rung for isolated glints.** `clip_class`: at the base, the share of some colour's subject sites at
+  or over full scale. Nothing over: `Clear`. Under 1 in 10 000 (`AREA_SHARE`, the census's finest percentile):
+  `Isolated`. Either way the base takes no highlight groups.
+- **Rule 2, a rung on every second plane where areas clip.** At least 1 in 10 000: `Areas`. The base takes the
+  cheapest offered rung at most 0.94 of the full exposure (it reads every clipped body site under the
+  hand-over), then the survey's shorter rungs. The rung goes on every second plane, and its cost counts half
+  in the light per capture second.
+- **Rule 3, never past the full exposure where the restoration would be short.** The plan needs two facts:
+  - **The usable tile count. The plan cannot know it.** It needs the stack's depth map and member-1 crops,
+    which exist only at render. The nearest thing the plan knows is `usable_tiles_estimate`: the survey's
+    tiles with a measured through-focus width (`step.tiles`, 64 px), counted in the restoration's 128 px
+    tiles, times the chance that a tile's crop holds no site over the restoration's near-clip level (0.8). That
+    chance assumes the census's share of such sites is spread evenly over the tiles (`exp(-share x sites per
+    tile)`). Glints that cluster spare more tiles, so the estimate errs towards too few. A check on night 5:
+    at 3.2 s it predicts about 5 % of the beetle's tiles hot, and the renders had 5 to 8 of 83 to 106 planned
+    tiles hot. Not checked on the scarab's head, where the glints cluster on the few in-focus tiles: there it
+    can read too many.
+  - **A stored fit near the focus. The plan can know it.** `stored_fit_near` reads the engine's store
+    (`optical-cutoffs.json` in the engine's cache, read only) for a screened fit of the same camera, lens,
+    converter, aperture and a focus within 1 000 units of the plan's middle. The engine matches the lens by
+    `LensType3`; the plan matches by the lens's name, which also names the converter. No store: no fit. A
+    store that does not read: "not known", and the base is not lengthened.
+  - A base past the full exposure is left out when the estimate is under 8 (or there is none) and no fit is
+    known.
+
+**What the owner reads.** The Exposure line at the capture screen ends with one sentence on why the base is what
+it is (`Choice.base_words`). The readout row "Past full exposure" carries it too. For example:
+- "The base is 3.2 s, 1.7 stops past the full exposure (1.0 s): only isolated glints clip at it (under 1 in
+  10 000 subject sites), so no highlight groups."
+- "The base is 6.3 s, 1.5 stops past the full exposure (2.2 s): bright areas clip at it, so highlight groups on
+  every second plane carry them."
+- "The base was not lengthened past the full exposure (2.2 s): bright areas would clip at 2.5 s, leaving the
+  restoration about 0 clear in-focus tiles of the 8 it needs, and no stored lens fit lies near this focus."
+
+### The two subjects and the planted case
+
+- **Night 5's beetle (isolated).** No Calibrate survey of it exists. `scripts/n5_fixture.py` reads what the
+  survey would from arm A1's member-1 RAWs (`results/night5/fixture-beetle-survey.json`). The tile count is
+  DERIVED from the night's planned tiles; the body-first ceiling is set at the survey's two stops.
+  - **Its full exposure is 7.5 s**, so the 3.2 s arm was never past it. At 3.2 s its clipping is `Isolated`;
+    at any offered base past 7.5 s (8 s is today's, then 10 s) it is `Areas`. Its body's top tenth of a
+    percent is what sets the full exposure.
+  - The plan without a stored fit: **8 s (today's), not lengthened.** "The base was not lengthened past the
+    full exposure (7.5 s): bright areas would clip at 10.1 s, leaving the restoration about 0 clear in-focus
+    tiles of the 8 it needs, and no stored lens fit lies near this focus."
+  - With a stored fit: still 8 s, now on light per capture second. At an 8 s base the shutter is already open
+    91 % of the time, and the next best, 15 s, gains 1 %.
+- **The scarab (areas): the recorded pronotum survey of the green scarab** (broad specular sheen, the only
+  real survey in the tree). Its body-first ceiling was added at two stops as the survey would write it. The
+  root named the elytra; no survey or RAW census of the elytra was taken here.
+  - **Full exposure 2.24 s**; `Areas` at every base past it.
+  - Without a stored fit: **2 s (today's).** "...bright areas would clip at 2.5 s, leaving the restoration about
+    0 clear in-focus tiles of the 8 it needs, and no stored lens fit lies near this focus."
+  - With one: **6 s**, "1.5 stops past the full exposure: bright areas clip at it, so highlight groups on
+    every second plane carry them". The groups are 1/3 s then 1/25 s, and the capture takes 5.5 min against
+    6.5 min today.
+- **The planted case** (`planted` in the tests: long frames 1 s, full exposure 1 s, green census 0.20 / x / 0.9):
+  - with the 99.99th percentile at 0.30, 3.2 s is `Isolated`; at 0.32 it is `Areas`;
+  - with 400 survey tiles and a stored fit, 3.2 s is chosen with no rung;
+  - with 20 tiles (5 of the restoration's) and no fit, nothing past 1 s is chosen, and the line says "about 5
+    clear in-focus tiles of the 8 it needs";
+  - with a fit, 3.2 s is chosen again.
+
+### Tests and checks
+
+Four new tests in `capture-exposure-rule-tests.rs`, each with its failing input:
+- `the_census_says_isolated_glints_or_areas`: the share's points, the class line at 0.30 against 0.32, no
+  census, the tile estimate.
+- `rungs_only_where_areas_clip_and_on_every_second_plane`: rules 1 and 2.
+- `never_past_the_full_exposure_where_the_restoration_would_be_short`: rule 3, for a store that is unknown,
+  absent or present.
+- `a_stored_fit_counts_only_for_its_own_gear_and_focus`: lens, aperture, focus window and screen.
+
+`the_beetle_and_the_scarab_plans` covers the two fixtures (it prints the four lines quoted above).
+
+The section-10 test of the every-plane rung was removed with the policy. Against main, the existing tests are
+unchanged except for one added field, `stored_fit: None`, in their four `Inputs` literals (VERIFIED by
+`git diff 28e5c599d`, no line removed).
+
+| Check (`CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only, `--locked`, NASM on `PATH`) | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui --bins -- exposure_rule` | 33 passed; "Compiling strehl-ui"; exit 0 |
+| Mutant: rule 3 switched off in the code | 2 tests FAILED (exit 101); code restored and rebuilt |
+| Mutant: a rung for isolated glints too | 2 tests FAILED (exit 101); code restored and rebuilt |
+| `cargo test --locked -p strehl-ui --bins` | 1845 passed, 0 failed, 58 ignored; exit 0 |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | "Checking strehl-ui"; exit 0 |
+| `cargo fmt -p strehl-ui -- --check` | exit 0 |
+
+Not done:
+- a desktop run (the line and row are covered by the tests);
+- a demo-host run (the host's side of a plan did not change: highlight groups every second plane, as today);
+- a survey of the scarab's elytra.
+
+**What it means on the measured subjects.** Neither subject's pair is a case of the rule lengthening the base.
+Both 3.2 s arms were within the planner's full exposure: 7.5 s on the beetle and about 3 s on the scarab's head
+(ARGUED there). So the planner's own `accept` would already have taken a longer exposure than the 1 s held by
+hand. The rule matters past that point. There it lengthens only with a stored fit near the focus, or with
+enough clear tiles by its estimate, and with rungs only where areas clip.
 
 ## Labels
 
@@ -630,12 +772,15 @@ plane can be neither shown nor refuted.
 | Masters equal earlier lanes' where the arm is the same | VERIFIED (consistency) |
 | The rule past the full exposure: off unchanged; on, chosen only when the step from the width holds the time | VERIFIED (tests, mutation control, demo host) |
 | On the scarab's width the rule keeps today's exposure | DERIVED (cadence), VERIFIED (test) |
-| Night 5, restoration off: B carries 0.52 to 0.59 of A's B3 noise power at 0.97 to 1.00 of its detail | MEASURED |
+| Night 5, restoration off: B carries 0.76 to 0.80 (the review's estimators) or 0.52 to 0.59 (mine) of A's B3 noise power at 0.97 to 1.00 of its detail | MEASURED |
 | Night 5: the noise null holds in B3 only; B1 and B2 carry the session's drift | MEASURED (spread), ARGUED (cause) |
 | Night 5, as installed: the 3.2 s stacks are restored harder (cutoff about 10 % lower) | MEASURED |
 | Night 5: rungs, every plane or every second, changed nothing visible | MEASURED (numbers), ARGUED (look) |
-| Product-path D1 reads 2 to 8 % more detail than the assembled D arms | MEASURED; cause UNVERIFIED |
+| Product-path D1 reads ~~2 to 8 %~~ 1 to 3 % more detail than the assembled D arms (repeat size; the review) | MEASURED |
 | Weaker red on the scarab's 3.2 s stacks comes from few tiles in the Wiener factor | ARGUED (code, pattern); not tested by a render |
+| Rules 1 to 3 built behind `plan.exposure`; off unchanged | VERIFIED (tests, two mutants, `git diff` of the old tests) |
+| The tile estimate's spread assumption matches night 5's hot tiles at 3.2 s (about 5 % against 5 to 8 of 83 to 106) | DERIVED against MEASURED |
+| The beetle's full exposure is 7.5 s; the scarab pronotum's 2.24 s | DERIVED (the survey's rule on a RAW reading) / MEASURED (the recorded survey) |
 
 ## Scratch, processes, queue
 
@@ -643,7 +788,9 @@ Scratch was `C:\strehl-scratch\impl\expose-long\` (15 masters, tiles, restored R
 deleted at the end with one `Remove-Item -LiteralPath`. The masters' hashes are in `results/renders.txt`; any
 can be rendered again from the committed scripts and this head. No process of mine is left. No timings.
 
-Night 5 (2026-12-14): scratch `C:\strehl-scratch\impl\expose-long\` holds the 20 night-5 masters (`n5\out\`,
-14 GB, kept until the review has re-measured them, as the root asked), the assembled arms (hard links into
-`caps\night5\`, no extra disk), the reduced ring sums (`n5\res\reduce2.npz`, 18 MB) and the CLI and store
-copies. No process of mine is left; no timings (render walls in the logs are with other lanes' work beside).
+Night 5 (2026-12-14): the 20 night-5 masters (`n5\out\`, 14 GB) were kept until the review had re-measured
+them, then deleted on the root's word with one `Remove-Item -LiteralPath` of that folder. No file in it had more
+than one link (checked first), and the capture folder `caps\night5\` read the same before and after: 1 125
+files, the SHA-256 of their names, sizes and modification times `6e6279cf...` both times. The scratch still holds
+the assembled arms (hard links into `caps\night5\`, no extra disk), the reduced ring sums (`n5\res\`, 23 MB)
+and the CLI and store copies. No process of mine is left; no timings.
