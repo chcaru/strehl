@@ -688,3 +688,59 @@ why. The analysis must hold equal:
   with the settle and the moves. DERIVED.
 - Add one capture of the switch's no-stand plan (1 s, ISO 100, step 26) over the same slab: about 2 minutes.
 - The scarab's two plans need the scarab on the stage: another night.
+
+## Last read: b50418cb7..d629ba5c7 (record sections 13.6 and 15)
+
+Merged into this branch; the code equals d629ba5c7. `cargo test --locked -p strehl-ui --bins -- exposure_rule`:
+33 passed, "Compiling strehl-ui", exit 0. I did not re-run the lane's areas mutant or its full suite.
+
+### The planner: fit to merge behind `plan.exposure` (off): yes
+
+- **Areas are never lengthened past the full exposure,** stored fit or not, and the covering rung is gone. The
+  failing case of the re-read is closed for areas.
+- For clear and isolated bases the stored-fit condition stays, as the root ruled. The residual risk (an isolated
+  subject whose few in-focus tiles carry its glints, as the scarab's head) is named in the code's comment.
+- The store path is now `strehl_cli::default_cache_root()`, the root the render jobs set, so the planner and the
+  renders read one store on every machine. Tests keep their injected temporary file.
+- The sentence's branches are true as coded; the areas branch names the lost tiles and says rungs do not give them
+  back. VERIFIED by reading.
+
+### The night 6 list: not as written
+
+**Arm A is not today's plan.**
+- The 1 s rungs under a 1.3 s base give it away. They are night 3's highlight pass, 1/8 s at ISO 800 mapped to
+  ISO 100. That short group belongs to the survey's base, which is about 8 s at ISO 100 (1 s at ISO 800).
+- The 1.3 s is `LONG_MAX_S`, the cap on the **survey's long frame**, not on the plan's base. The survey writes
+  `accept` and `highlight_pass.base_code` as `t_long x 0.8 / body_top`, with no cap (`survey-cmd.rs`). The
+  desktop fills the plan from them (`calibrated`), and today's exposure is "always a candidate, past the cap or
+  not".
+- So a fresh calibration at ISO 100 on this beetle should plan about 8 s, step 19, with 1 s rungs every second
+  plane (DERIVED from night 3's survey scaled to ISO 100). That is a longer base than B's 5 s. The owner's
+  question then becomes whether the switch's shorter base loses anything, not whether a longer one gains.
+- Nobody has measured what the product plans at ISO 100 on this beetle. So do not compute A and B by hand.
+
+**The list I would sign** (same slab, ISO 100 fixed, one standing hold settled once):
+1. A fresh calibration over the slab at ISO 100, the product's own (about 8 to 10 minutes). Record A = the plan
+   it fills with `plan.exposure` off, and N = the plan with it on, both read from the desktop's readout.
+2. The stillness probe, 5 s against 1/2 s. Then B = the plan with the switch on, read from the readout. If the
+   probe reads motion at 5 s, B is not planned: record that and shoot A against N only.
+3. **Order N, A1, B1, B2, A2.**
+   - N first, short (about 2 minutes), takes the worst of the early drift. Night 5's subject moved 4.6 px in its
+     first 4 minutes and 0.8 px in 8 minutes later.
+   - A B B A cancels a steady drift for the pair better than A B A B.
+   - A3 and B3 after, if time allows.
+4. P (the product path, last) only if time remains: night 5 put it within 1 to 3 % of the assembled arms.
+
+**Drop:** N-full. It does not bear on "is B better than A".
+
+**Missing:**
+- The calibration itself (A and B must be the product's, not derived).
+- A lamp check before the first arm.
+- If A comes out near 8 s, a smear verdict on A as much as on B.
+
+**Time.** With A at about 8 s (22 planes, about 14 minutes) and B at 5 s (17 planes, about 8 minutes): calibration
+10, probe 1, N 2, A1 14, B1 8, B2 8, A2 14 makes about 57 minutes. That is within the hold's 75 without A3, B3 and
+P. DERIVED from the camera's cadence.
+
+The analysis section of the record (three renders per arm, a scratch store per render, smear per arm, places by
+rule, Web emulation) stands as written.
