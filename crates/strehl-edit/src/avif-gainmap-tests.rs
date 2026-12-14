@@ -57,6 +57,43 @@ fn items(b: &[u8]) -> std::collections::BTreeMap<u16, Vec<u8>> {
     out
 }
 
+/// The checks a strict reader makes of a `tmap` payload (the review's fuzz
+/// found that libavif 1.4.2 and Edge 159 refuse the whole image, not only its
+/// HDR side, when one fails): version 0, the exact length, no zero
+/// denominator, gamma above 0, min not above max, the two headrooms apart.
+/// Written from ISO 21496-1's field list, not from the writer's code.
+fn check_tmap(p: &[u8]) {
+    assert_eq!(p[0], 0, "tmap version");
+    assert_eq!(
+        (be16(p, 1), be16(p, 3)),
+        (0, 0),
+        "minimum and writer version"
+    );
+    let channels = if p[5] & 0x80 != 0 { 3 } else { 1 };
+    assert_eq!(p[5] & 0x3f, 0, "reserved bits");
+    assert_eq!(p.len(), 6 + 16 + channels * 40, "payload length");
+    let rat = |o: usize, signed: bool| {
+        let d = be32(p, o + 4);
+        assert_ne!(d, 0, "zero denominator at {o}");
+        let n = be32(p, o);
+        if signed {
+            f64::from(n as i32) / f64::from(d)
+        } else {
+            f64::from(n) / f64::from(d)
+        }
+    };
+    let (base, alt) = (rat(6, false), rat(14, false));
+    assert!(base != alt, "equal headrooms");
+    for c in 0..channels {
+        let o = 22 + c * 40;
+        let (min, max, gamma) = (rat(o, true), rat(o + 8, true), rat(o + 16, false));
+        assert!(min <= max, "channel {c}: min {min} above max {max}");
+        assert!(gamma > 0.0, "channel {c}: gamma {gamma}");
+        let (bo, ao) = (rat(o + 24, true), rat(o + 32, true));
+        assert!(bo.is_finite() && ao.is_finite() && bo >= 0.0 && ao >= 0.0);
+    }
+}
+
 fn scene(width: u32, height: u32) -> LinearImage {
     // A black ground with a lit subject in the middle and a few glints far
     // above white; placed like the owner's masters (a baseline with a shoulder).
@@ -119,7 +156,7 @@ fn export(dir: &Path, name: &str, image: &LinearImage, s: &ExportSettings) -> Ve
 
 #[test]
 fn no_change_is_an_exact_code_and_the_range_is_covered() {
-    for gamma in [1, GROUND_GAMMA] {
+    for gamma in [1, 4] {
         for (lo, hi) in [
             (-1.73, 2.48),
             (-0.1, 0.33),
@@ -134,6 +171,7 @@ fn no_change_is_an_exact_code_and_the_range_is_covered() {
                 min: [a; 3],
                 max: [b; 3],
                 gamma: [gamma; 3],
+                offset: 0,
                 base_headroom: 0,
                 alternate_headroom: 1,
             };
@@ -147,7 +185,7 @@ fn no_change_is_an_exact_code_and_the_range_is_covered() {
             assert!(i64::from(b) - i64::from(a) > 0);
             // Near "no change" a code step stays small (the reason for gamma 4
             // on a channel that reaches the ground's 24 stops).
-            if (gamma == GROUND_GAMMA || hi - lo < 10.0) && k > 0 && k < 1023 {
+            if (gamma == 4 || hi - lo < 10.0) && k > 0 && k < 1023 {
                 let step = meta.gain(0, k + 1) - meta.gain(0, k);
                 assert!(step < 0.02, "{lo}..{hi} gamma {gamma}: step {step}");
             }
@@ -157,22 +195,41 @@ fn no_change_is_an_exact_code_and_the_range_is_covered() {
 
 #[test]
 fn black_stays_black_whatever_the_map_code() {
-    // The owner's ground: base black, HDR black. With zero offsets every map
-    // code, including codes a lossy coder could produce, decodes to zero.
+    // The owner's ground: base black, HDR black. The ground takes the lowest
+    // code; with equal offsets k, a viewer computes (0 + k) 2^g - k, which is
+    // 0 at g = 0 and negative (shown as 0) below it.
+    let design = GainMapDesign::default();
     let sdr = vec![0.0f32; 3 * 4];
     let hdr = vec![0.0f32; 3 * 4];
-    let map = compute_map(&sdr, &hdr, OutputColorSpace::Rec2020, 1000.0);
-    // The ground's gain is the lowest code: 24 stops down, with gamma 4.
+    let map = compute_map(&sdr, &hdr, OutputColorSpace::Rec2020, 1000.0, design);
     assert!(map.codes.iter().all(|c| *c == 0));
-    assert!((map.meta.gain(0, 0) - GROUND_GAIN_STOPS).abs() < 1e-4);
-    assert_eq!(map.meta.gamma, [GROUND_GAMMA; 3]);
-    for code in 0..=1023u16 {
+    assert!((map.meta.gain(0, 0) - design.ground_gain).abs() < 1e-4);
+    // Gamma 1 everywhere: a reader that ignores the gamma field reads it right.
+    assert_eq!(map.meta.gamma, [1; 3]);
+    for code in 0..=map.zero_code[0] {
         let out = apply_map([0.0; 3], [code; 3], &map.meta, OutputColorSpace::Rec2020);
         assert_eq!(out, [0.0; 3], "code {code}");
     }
-    // The control: a non-zero offset (libavif's 1/64) lifts black by a code error.
-    let lifted = (0.0 + 1.0 / 64.0) * (map.meta.gain(0, map.zero_code[0] + 1)).exp2() - 1.0 / 64.0;
-    assert!(lifted > 0.0);
+    // What a coder may leave on the ground: a few codes of ringing in the
+    // base and a few in the map. Still black.
+    for ringing in [1.0f32, 3.0, 12.0] {
+        for code in 0..=6u16 {
+            let out = apply_map(
+                [ringing / 1023.0; 3],
+                [code; 3],
+                &map.meta,
+                OutputColorSpace::Rec2020,
+            );
+            assert_eq!(out, [0.0; 3], "ringing {ringing} codes, map code {code}");
+        }
+    }
+    // The control: with zero offsets the same ringing is not cut at this gain.
+    let zero = GainMapMetadata {
+        offset: 0,
+        ..map.meta.clone()
+    };
+    let lifted = apply_map([3.0 / 1023.0; 3], [0; 3], &zero, OutputColorSpace::Rec2020);
+    assert!(lifted[1] > 0.0);
 }
 
 #[test]
@@ -200,19 +257,19 @@ fn the_map_gives_back_the_hdr_rendition() {
         sdr.extend_from_slice(&p);
         hdr.extend(lin.map(|v| v * SDR_WHITE_NITS * boost));
     }
-    let map = compute_map(&sdr, &hdr, space, 1000.0);
+    let map = compute_map(&sdr, &hdr, space, 1000.0, GainMapDesign::default());
+    let k = map.meta.offset_linear() * 203.0;
     for i in 0..200 {
         let s = [sdr[3 * i], sdr[3 * i + 1], sdr[3 * i + 2]];
         let codes = [map.codes[3 * i], map.codes[3 * i + 1], map.codes[3 * i + 2]];
         let out = apply_map(s, codes, &map.meta, space);
         for c in 0..3 {
             let want = f64::from(hdr[3 * i + c]);
-            let code = codes[c];
-            let step = (map.meta.gain(c, code.saturating_add(1).min(1023))
-                - map.meta.gain(c, code.saturating_sub(1)))
-                / 2.0;
-            // half a code step of gain, plus the regulariser's pull near black
-            let tol = want * ((step / 2.0).exp2() - 1.0) + f64::from(REGULARISER) * 203.0 * 4.0;
+            // one code step (gamma 1: uniform)
+            assert_eq!(map.meta.gamma[c], 1);
+            let step = (map.meta.max_stops(c) - map.meta.min_stops(c)) / LEVELS;
+            // half a code step of gain, on the light plus the offset
+            let tol = (want + k) * ((step / 2.0).exp2() - 1.0) + 1e-9;
             assert!(
                 (out[c] - want).abs() <= tol,
                 "pixel {i} channel {c}: {} against {want}",
@@ -230,10 +287,12 @@ fn the_tmap_payload_is_iso_21496_1_with_three_channels_and_zero_offsets() {
         min: [-5, -6, -7],
         max: [100, 200, 300],
         gamma: [1, 4, 1],
+        offset: 1 << 18,
         base_headroom: 0,
         alternate_headroom: 3 << 23,
     };
     let p = meta.payload();
+    check_tmap(&p);
     // the same length libavif 1.4.2 writes for three channels
     assert_eq!(p.len(), 142);
     assert_eq!(&p[..6], &[0, 0, 0, 0, 0, 0b1000_0000]);
@@ -241,13 +300,13 @@ fn the_tmap_payload_is_iso_21496_1_with_three_channels_and_zero_offsets() {
     assert_eq!(be32(&p, 10), 1);
     assert_eq!(be32(&p, 14), 3 << 23);
     assert_eq!(be32(&p, 18), 1 << 24);
-    // channel 1: min -6 / 2^24, max 200 / 2^24, gamma 4/1, offsets 0/1
+    // channel 1: min -6 / 2^24, max 200 / 2^24, gamma 4/1, offsets 1/64
     let c = 22 + 40;
     assert_eq!(be32(&p, c) as i32, -6);
     assert_eq!(be32(&p, c + 8) as i32, 200);
     assert_eq!((be32(&p, c + 16), be32(&p, c + 20)), (4, 1));
-    assert_eq!((be32(&p, c + 24), be32(&p, c + 28)), (0, 1));
-    assert_eq!((be32(&p, c + 32), be32(&p, c + 36)), (0, 1));
+    assert_eq!((be32(&p, c + 24), be32(&p, c + 28)), (1 << 18, 1 << 24));
+    assert_eq!((be32(&p, c + 32), be32(&p, c + 36)), (1 << 18, 1 << 24));
 }
 
 #[test]
@@ -312,6 +371,7 @@ fn the_file_has_the_items_references_and_group_of_avif_1_2() {
     );
     let it = items(&b);
     assert_eq!(it[&2].len(), 142);
+    check_tmap(&it[&2]);
     assert_eq!(&it[&4][..4], &[0, 0, 0, 0]);
 }
 
@@ -378,7 +438,7 @@ fn the_ground_of_an_export_stays_black_on_the_hdr_side() {
                 .map(|v| (v * recipe.hdr.reference_white_nits).clamp(0.0, recipe.hdr.peak_nits)),
         );
     }
-    let map = compute_map(&sdr, &hdr, space, 1000.0);
+    let map = compute_map(&sdr, &hdr, space, 1000.0, GainMapDesign::default());
     let mut ground = 0;
     for i in 0..w * h {
         if hdr[3 * i..3 * i + 3].iter().all(|v| *v == 0.0) {
@@ -522,6 +582,7 @@ fn write_swapped_fixture() {
         min: [a; 3],
         max: [b; 3],
         gamma: [gamma; 3],
+        offset: 0,
         base_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
         alternate_headroom: 0,
     };
@@ -578,5 +639,30 @@ fn write_swapped_fixture() {
         exif: None,
     })
     .unwrap();
+    check_tmap(&tmap);
     std::fs::write(path, file).unwrap();
+}
+
+#[test]
+fn the_strict_tmap_check_refuses_what_readers_refuse() {
+    // The review's fuzz (libavif 1.4.2 and Edge 159 lose the whole image):
+    // gamma 0, a zero denominator, a payload cut short.
+    let good = GainMapMetadata {
+        min: [-100, -100, -100],
+        max: [100, 100, 100],
+        gamma: [1; 3],
+        offset: 1 << 18,
+        base_headroom: 0,
+        alternate_headroom: 1 << 24,
+    }
+    .payload();
+    check_tmap(&good);
+    let mut gamma0 = good.clone();
+    gamma0[22 + 16..22 + 20].copy_from_slice(&0u32.to_be_bytes());
+    let mut zero_d = good.clone();
+    zero_d[22 + 4..22 + 8].copy_from_slice(&0u32.to_be_bytes());
+    let short = good[..100].to_vec();
+    for bad in [gamma0, zero_d, short] {
+        assert!(std::panic::catch_unwind(|| check_tmap(&bad)).is_err());
+    }
 }

@@ -47,15 +47,40 @@ use std::{io::Write, path::Path, sync::Arc};
 
 /// The light a viewer gives the base's white on a PQ display (BT.2408).
 pub(crate) const SDR_WHITE_NITS: f32 = 203.0;
-/// Added to both sides of the ratio when the map is computed (about one
-/// 10-bit code of the base near black); never written to the file.
+/// Added to both sides of the ratio when the map is computed with zero
+/// offsets (about one 10-bit code of the base near black); never written.
 pub(crate) const REGULARISER: f32 = 1.0 / 16384.0;
 /// The lowest gain a channel's content may have, in stops.
 pub(crate) const MIN_GAIN_STOPS: f64 = -8.0;
-/// The gain of a channel whose HDR value is 0 (the ground), in stops.
-pub(crate) const GROUND_GAIN_STOPS: f64 = -24.0;
-/// The map gamma of a channel with ground (gamma 1 otherwise).
-pub(crate) const GROUND_GAMMA: u32 = 4;
+/// The lowest gain any channel may have, in stops.
+pub(crate) const FLOOR_GAIN_STOPS: f64 = -64.0;
+
+/// How the map is made (lane d6-gainmap). The export uses
+/// [`GainMapDesign::default`]; other designs are for experiments only.
+#[doc(hidden)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GainMapDesign {
+    /// The base and alternate offsets of ISO 21496-1, in linear light where 1
+    /// is SDR white; 0 for none. The map is `log2((hdr + k) / (sdr + k))` with
+    /// `k` this offset (or [`REGULARISER`] when it is 0), so a viewer's
+    /// `(sdr + k) 2^g - k` gives the HDR rendition back.
+    pub offset: f32,
+    /// The gain of a channel whose HDR rendition is 0 (the ground): the
+    /// channel's lowest code, in stops.
+    pub ground_gain: f64,
+    /// The map gamma of a channel that has ground; other channels have 1.
+    pub ground_gamma: u32,
+}
+
+impl Default for GainMapDesign {
+    fn default() -> Self {
+        Self {
+            offset: 1.0 / 64.0,
+            ground_gain: -6.0,
+            ground_gamma: 1,
+        }
+    }
+}
 /// The map's bit depth and its highest code.
 pub(crate) const MAP_BITS: usize = 10;
 pub(crate) const LEVELS: f64 = 1023.0;
@@ -77,8 +102,9 @@ pub struct GainMapReport {
     pub zero_code: [u16; 3],
 }
 
-/// ISO 21496-1 metadata as this writer uses it: three channels, offsets zero,
-/// an integer gamma per channel, the map in the alternate's colour space.
+/// ISO 21496-1 metadata as this writer uses it: three channels, one offset for
+/// base and alternate, an integer gamma per channel, the map in the
+/// alternate's colour space.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GainMapMetadata {
     /// Numerators over [`DENOMINATOR`].
@@ -86,6 +112,8 @@ pub(crate) struct GainMapMetadata {
     pub max: [i32; 3],
     /// Per channel; the stored map value is `((g - min) / (max - min))^gamma`.
     pub gamma: [u32; 3],
+    /// Base and alternate offset, numerator over [`DENOMINATOR`].
+    pub offset: i32,
     /// Numerator over [`DENOMINATOR`]; zero for an SDR base.
     pub base_headroom: u32,
     pub alternate_headroom: u32,
@@ -103,6 +131,12 @@ impl GainMapMetadata {
     pub fn gain(&self, c: usize, code: u16) -> f64 {
         let (lo, hi) = (self.min_stops(c), self.max_stops(c));
         lo + (hi - lo) * (f64::from(code) / LEVELS).powf(1.0 / f64::from(self.gamma[c]))
+    }
+
+    /// The offset in linear light (1 = SDR white).
+    #[cfg(test)]
+    pub fn offset_linear(&self) -> f64 {
+        f64::from(self.offset) / f64::from(DENOMINATOR)
     }
 
     /// The nearest code to a gain.
@@ -138,10 +172,16 @@ impl GainMapMetadata {
             p.extend_from_slice(&DENOMINATOR.to_be_bytes());
             p.extend_from_slice(&self.gamma[c].to_be_bytes()); // gamma
             p.extend_from_slice(&1u32.to_be_bytes());
-            p.extend_from_slice(&0i32.to_be_bytes()); // base offset
-            p.extend_from_slice(&1u32.to_be_bytes());
-            p.extend_from_slice(&0i32.to_be_bytes()); // alternate offset
-            p.extend_from_slice(&1u32.to_be_bytes());
+            let offset = if self.offset == 0 {
+                (0, 1)
+            } else {
+                (self.offset, DENOMINATOR)
+            };
+            for (n, d) in [offset, offset] {
+                // base offset, then alternate offset
+                p.extend_from_slice(&n.to_be_bytes());
+                p.extend_from_slice(&d.to_be_bytes());
+            }
         }
         p
     }
@@ -162,10 +202,10 @@ fn base_linear(p: [f32; 3]) -> [f32; 3] {
 
 /// Range of one channel with "no change" (0 stops) an exact code, for a map
 /// gamma: returns the numerators of min and max over [`DENOMINATOR`] and the
-/// zero code. `lo` may reach [`GROUND_GAIN_STOPS`].
+/// zero code. `lo` may reach [`FLOOR_GAIN_STOPS`].
 pub(crate) fn channel_range(lo: f64, hi: f64, gamma: u32) -> (i32, i32, u16) {
     let gamma = f64::from(gamma.max(1));
-    let lo = lo.clamp(GROUND_GAIN_STOPS, 0.0);
+    let lo = lo.clamp(FLOOR_GAIN_STOPS, 0.0);
     let hi = hi
         .max(0.0)
         .min(f64::from(i32::MAX) / f64::from(DENOMINATOR) / 2.0);
@@ -191,9 +231,23 @@ pub(crate) fn channel_range(lo: f64, hi: f64, gamma: u32) -> (i32, i32, u16) {
 /// The gain map from the two renditions at the output size: `sdr` the base's
 /// sRGB-coded values, `hdr` the HDR export's light in nits in `alt`'s
 /// primaries; both row-major RGB.
-pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak: f32) -> GainMap {
+pub(crate) fn compute_map(
+    sdr: &[f32],
+    hdr: &[f32],
+    alt: OutputColorSpace,
+    peak: f32,
+    design: GainMapDesign,
+) -> GainMap {
     assert_eq!(sdr.len(), hdr.len());
     let n = sdr.len() / 3;
+    // The offset as written (a rational), so the map is computed with it.
+    let offset = (f64::from(design.offset.max(0.0)) * f64::from(DENOMINATOR)).round() as i32;
+    let k = if offset > 0 {
+        (f64::from(offset) / f64::from(DENOMINATOR)) as f32
+    } else {
+        REGULARISER
+    };
+    // NaN marks a ground channel: it takes the channel's lowest code.
     let gains: Vec<f32> = (0..n)
         .flat_map(|i| {
             let s = alt.convert_from_linear_srgb(base_linear([
@@ -204,34 +258,40 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
             let h = [hdr[3 * i], hdr[3 * i + 1], hdr[3 * i + 2]].map(|v| v / SDR_WHITE_NITS);
             [0, 1, 2].map(|c| {
                 if h[c] <= 0.0 {
-                    GROUND_GAIN_STOPS as f32
+                    f32::NAN
                 } else {
-                    ((h[c] + REGULARISER) / (s[c].max(0.0) + REGULARISER))
+                    ((h[c] + k) / (s[c].max(0.0) + k))
                         .log2()
                         .max(MIN_GAIN_STOPS as f32)
                 }
             })
         })
         .collect();
-    let mut lo = [f64::INFINITY; 3];
-    let mut hi = [f64::NEG_INFINITY; 3];
+    let mut lo = [0.0f64; 3];
+    let mut hi = [0.0f64; 3];
+    let mut ground = [false; 3];
     for (i, g) in gains.iter().enumerate() {
         let c = i % 3;
-        lo[c] = lo[c].min(f64::from(*g));
-        hi[c] = hi[c].max(f64::from(*g));
+        if g.is_nan() {
+            ground[c] = true;
+        } else {
+            lo[c] = lo[c].min(f64::from(*g));
+            hi[c] = hi[c].max(f64::from(*g));
+        }
     }
     let mut min = [0i32; 3];
     let mut max = [0i32; 3];
     let mut zero_code = [0u16; 3];
     let mut gamma = [1u32; 3];
     for c in 0..3 {
-        if lo[c] <= GROUND_GAIN_STOPS {
-            gamma[c] = GROUND_GAMMA;
+        if ground[c] {
+            lo[c] = lo[c].min(design.ground_gain.max(FLOOR_GAIN_STOPS));
+            gamma[c] = design.ground_gamma.max(1);
         }
-        let (a, b, k) = channel_range(lo[c], hi[c], gamma[c]);
+        let (a, b, z) = channel_range(lo[c], hi[c], gamma[c]);
         min[c] = a;
         max[c] = b;
-        zero_code[c] = k;
+        zero_code[c] = z;
     }
     let headroom = (f64::from(peak.max(SDR_WHITE_NITS)) / f64::from(SDR_WHITE_NITS))
         .log2()
@@ -240,13 +300,20 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
         min,
         max,
         gamma,
+        offset,
         base_headroom: 0,
         alternate_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
     };
     let codes = gains
         .iter()
         .enumerate()
-        .map(|(i, g)| meta.code(i % 3, f64::from(*g)))
+        .map(|(i, g)| {
+            if g.is_nan() {
+                0
+            } else {
+                meta.code(i % 3, f64::from(*g))
+            }
+        })
         .collect();
     GainMap {
         codes,
@@ -256,7 +323,8 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
 }
 
 /// The HDR side as a viewer computes it at full headroom, in nits, from the
-/// base's coded values and a map's codes: `sdr * 2^g * 203`.
+/// base's coded values and a map's codes: `((sdr + k) 2^g - k) 203`, with a
+/// negative result shown as 0.
 #[cfg(test)]
 pub(crate) fn apply_map(
     sdr: [f32; 3],
@@ -265,7 +333,11 @@ pub(crate) fn apply_map(
     alt: OutputColorSpace,
 ) -> [f64; 3] {
     let s = alt.convert_from_linear_srgb(base_linear(sdr));
-    [0, 1, 2].map(|c| f64::from(s[c]) * meta.gain(c, codes[c]).exp2() * f64::from(SDR_WHITE_NITS))
+    let k = meta.offset_linear();
+    [0, 1, 2].map(|c| {
+        ((f64::from(s[c]) + k) * meta.gain(c, codes[c]).exp2() - k).max(0.0)
+            * f64::from(SDR_WHITE_NITS)
+    })
 }
 
 /// Codes an RGB image with rav1e at the export's speed, quality and tiles:
@@ -581,6 +653,7 @@ pub(crate) fn export_gainmap_avif_job(
     path: &Path,
     job: &Job<'_>,
     sdr_knee: crate::GamutKnee,
+    design: GainMapDesign,
 ) -> Result<(
     HdrExportReport,
     Option<StageReport>,
@@ -608,7 +681,13 @@ pub(crate) fn export_gainmap_avif_job(
         (Some(s), Some(h)) => (s, h),
         _ => bail!("gain-map export lost a rendition"),
     };
-    let map = compute_map(sdr_values, hdr_values, settings.color_space, hdr.max_light);
+    let map = compute_map(
+        sdr_values,
+        hdr_values,
+        settings.color_space,
+        hdr.max_light,
+        design,
+    );
     let (map_av1, map_av1c) = encode_rgb(
         settings,
         (width, height, MAP_BITS),

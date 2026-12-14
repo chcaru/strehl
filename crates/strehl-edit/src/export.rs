@@ -220,6 +220,42 @@ pub fn export_image_with(
     extras: &ExportExtras<'_>,
     cancel: &AtomicBool,
 ) -> Result<ExportReport> {
+    export_image_inner(path, image, recipe, settings, extras, cancel, None)
+}
+
+/// [`export_image`] with a gain-map design other than the export's own. For
+/// experiments that compare designs (lane d6-gainmap); the product does not
+/// call it.
+#[doc(hidden)]
+pub fn export_image_with_gain_map_design(
+    path: &Path,
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    settings: &ExportSettings,
+    design: crate::GainMapDesign,
+) -> Result<ExportReport> {
+    let cancel = AtomicBool::new(false);
+    let extras = ExportExtras::default();
+    export_image_inner(
+        path,
+        image,
+        recipe,
+        settings,
+        &extras,
+        &cancel,
+        Some(design),
+    )
+}
+
+fn export_image_inner(
+    path: &Path,
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    settings: &ExportSettings,
+    extras: &ExportExtras<'_>,
+    cancel: &AtomicBool,
+    design: Option<crate::GainMapDesign>,
+) -> Result<ExportReport> {
     check_cancel(cancel)?;
     settings.validate()?;
     image.validate()?;
@@ -275,8 +311,12 @@ pub fn export_image_with(
         if settings.format == ExportFormat::Avif && settings.gain_map {
             // The base's knee is the plain SDR export's: sRGB, from the master.
             let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
-            let (report, staged, written, gain) =
-                crate::avif_gainmap::export_gainmap_avif_job(path, &job, sdr_knee)?;
+            let (report, staged, written, gain) = crate::avif_gainmap::export_gainmap_avif_job(
+                path,
+                &job,
+                sdr_knee,
+                design.unwrap_or_default(),
+            )?;
             gain_map = Some(gain);
             (Some(report), staged, written)
         } else if settings.format == ExportFormat::Avif {
