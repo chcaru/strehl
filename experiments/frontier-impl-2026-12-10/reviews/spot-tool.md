@@ -343,3 +343,55 @@ Answers to the root's questions:
 
 Scratch and the recreated `target` deleted; every instance started here was shut down and its process
 seen gone.
+
+## Round 5: a queued Start carries the photograph's edits (code e6ea31e6f, record a26ed4473)
+
+Merged into `impl/review-spot` (`de3639ff4`). Evidence in `reviews/spot-tool/round5/`.
+
+**Verdict: not fit to merge as an on-by-default bug fix, as it stands.** The failing case is a Start
+pressed while another stack renders, with the stack's photograph open. Its run now sends the
+photograph's edits to the engine as `--region-recipe`. On a pixel-shift stack the engine then turns
+colour carry off ("region repair is on"), and optical restoration with it. Today's queued Start
+renders with both. The edits come back, and the picture loses the colour carry and restoration the
+owner gets now.
+
+The cause is older than this lane. `jobs.rs` `render_command` passes `--region-recipe` whenever the
+request has a recipe, although its comment says a development-only recipe is saved "without sending
+an inert repair argument". `colour-carry.rs` and `optical-restore.rs` treat any `--region-recipe` as
+region repair. So an idle Start from Develop has always rendered this way. This round extends it to
+the queued Start.
+
+The fix belongs in `jobs.rs`: send `--region-recipe` only when an enabled region has a
+`source_range`. With that fix, this round is fine as far as I could test it. The fix also mends
+every Develop re-stack, so it may overlap lane restore-short.
+
+What I ran:
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui` | exit 0, 1848 passed, 60 ignored; clippy `-D warnings` and fmt exit 0; release build exit 0 (desktop `d982a3b8d56b0c0e`) |
+| Real renders (`restack.py`): a headless desktop with scratch state, catalog, output and capture settings; the kept four-shot capture `stack-1796900092655-8919` (dense-f8, chunk 1; 31 planes), read only (listing hash unchanged); two Starts under the GPU lock | No photograph open: no `region-recipe.json`; engine "colour carry: ON (default for pixel-shift stacks)", optical restoration on by default (not applied here: 1 usable tile of 8). Photograph open with one look edit: `region-recipe.json` written; "colour carry: off for this render ... region repair is on"; "optical restore: off ... colour carry is off". `result.tiff` `25ac6317b6ae5b64` against `6bd1377e70c4b94a` (MEASURED, `restack.json`) |
+| The queued request has the same shape | The lane's test shows the queued run's request carries the editor's recipe. `jobs.rs` test `editing_master_and_recipe_are_explicit_arguments_in_the_reserved_run` shows any recipe adds `--region-recipe` (VERIFIED). A queued Start could not be pressed through the helper: `start_stack` is refused while a render runs |
+| My neighbour tests (`review-r5-tests.rs`, appended to `app-activities-tests.rs` only to run, then restored) | 4 passed. Another photograph open when the run begins: the queued run takes its own photograph's saved edits, never the open one's. Edits file deleted while waiting: the frozen copy is used and the dots file is untouched. Unreadable dots file: edits without dots, file untouched. Two queued Starts of one photograph: each takes the edits as they stand (the second from the file the first launch saved) |
+| Rule 56, the queue (`queue-old-review.py`, the lane's driver pointed at my helper; library from the lane's ignored test) | Candidates 7 and 10 each listed both queued Starts, moved one and saved. `activities.ground-spots` byte-identical. This build then read both in the new order, the first still with its photograph, crop, heal, look and dot (MEASURED, `queue-c7.log`, `queue-c10.log`) |
+
+Other points:
+
+- **A queued Start of a photograph with no edits.** With the photograph open, the request carries
+  the editor's recipe, so the run gets `--region-recipe` and differs from today's queued Start (the
+  failing case above). With no photograph open, both carry nothing, as today (the lane's test).
+- **The activity file now holds a full development recipe.** It is a strict file that older builds
+  read. Today every field in it is one candidates 7 and 10 know. A later recipe field would make an
+  older build unable to read the activity file. Its next save would then replace the queue and the
+  history. Rule 56 suggests keeping the recipe in the extras file, beside the photograph's path
+  (ARGUED).
+- **The size guard and a re-stack that changes the size.** A re-stack of the same capture keeps the
+  master's size, so in normal use the guard does not fire (ARGUED). If a size ever changes, the new
+  photograph holds the copied dots, which is safe. But clearing stays off there, with no way in the
+  app to drop the held dots short of deleting their file. That is a dead end for the owner. A
+  "discard these dots" action would remove it.
+- **Unsaved edits when the editor closes.** Every close saves first. A failed save keeps the edits
+  in recovery, and the queued run then reads the older saved edits: nothing lost (ARGUED from
+  `flush`).
+
+Scratch and `target` deleted; every instance started here was shut down and its process seen gone.

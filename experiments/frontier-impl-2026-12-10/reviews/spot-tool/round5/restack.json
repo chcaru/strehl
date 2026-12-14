@@ -1,0 +1,26 @@
+{
+  "no photograph open": {
+    "run": "strehl-1797286740932-94104-0",
+    "region_recipe": false,
+    "edits_file": false,
+    "result_sha256": "25ac6317b6ae5b64",
+    "engine": [
+      "optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes",
+      "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+      "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+      "optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)",
+      "optical restore : NOT APPLIED -- on by default, but optical restoration: only 1 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used nor stored), and no stored fit can stand in: none of 0 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/8.0 (diffraction) within 1000 focus units of 56230; writing the unrestored image"
+    ]
+  },
+  "photograph open, one edit": {
+    "run": "strehl-1797286776317-94104-1",
+    "region_recipe": true,
+    "edits_file": true,
+    "result_sha256": "6bd1377e70c4b94a",
+    "engine": [
+      "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+      "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+      "optical restore : off for this render -- on by default for pixel-shift stacks, but colour carry is off (single-shot colour cannot show the lens's cutoff) (STREHL_OPTICAL_RESTORE=on makes that an error)"
+    ]
+  }
+}
