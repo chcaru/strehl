@@ -1,0 +1,3 @@
+open snapshot dots 6 dots file 6 exposure 0.0 heals 0 inline spots in snapshot 0
+adjust 0 {"result": {"state": "applied"}, "revision": 6}
+after snapshot dots 6 dots file 6 exposure 0.10000000149011612 heals 0 inline spots in snapshot 0

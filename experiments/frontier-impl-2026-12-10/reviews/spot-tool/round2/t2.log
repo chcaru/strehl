@@ -1,0 +1,6 @@
+launch 0 {"data":{"state":"session_published","pid":90236,"session_file":"C:\\strehl-scratch\\impl\\review-spot\\t2\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\review-spot\\t2\\agent-sessions\\session-2a0f1c98e9750b08af6167fbb2b0b02c8486b697217ba622e8f642d9c9586d2d\\session.json","build":"deskto 
+['snapshot', 'old-open']
+adjust  0 {"result": {"state": "applied"}, "revision": 5}
+['snapshot', 'old-after']
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":6}} 
+process 90236 gone

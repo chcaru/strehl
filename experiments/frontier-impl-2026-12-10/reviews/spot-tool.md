@@ -207,3 +207,52 @@ Checked by reading and by using every one of them here.
 
 Scratch `C:\strehl-scratch\impl\review-spot\` deleted; every instance started here was shut down and its
 process seen gone; no process of the lane was running.
+
+## Round 2: the dots in their own file (head 69ef712de, code ed7d4f96f)
+
+Merged into `impl/review-spot` (`ea39031d6`). Evidence in `reviews/spot-tool/round2/`.
+
+**Verdict: fit to install, yes.** The rollback blocker is gone. One weakness remains for later builds
+(finding R1).
+
+Checks, same settings as before: `cargo test --locked -p strehl-edit` exit 0 (lib 116 passed);
+`cargo test --locked -p strehl-ui` exit 0 (1832 passed, 58 ignored); clippy `-D warnings` on both exit 0;
+`cargo fmt --check` exit 0; "Compiling strehl-edit" and "Compiling strehl-ui" seen. Release desktop
+sha256 `badd50d162f7cc73`, `spot-export` `97c14414724c38d9`, base `spot-export` `eb9bdd38cacfa11b`
+(from `git archive ebebedd52`), candidate 7 `0ca9c8cfa6ce96c4`.
+
+| Check | Result |
+| --- | --- |
+| No dots, every format, the four round-1 cases (`same2.py`) | 28 of 28 files identical (MEASURED, `same2-r2.log`) |
+| Crop, straighten, reduced, SDR and HDR (`geo.py`) | unchanged from round 1: every changed pixel inside a dot's mask; dots 0 or 1 after (MEASURED, `geo-r2.log`) |
+| The new test against removal of the final write of 0 | fails without it, 6 others pass (VERIFIED, `mut-no-black.txt`) |
+| New build: 6 dots, a version saved | edits file holds no `ground_spots`; `result.strehl-ground-spots.json` (format 1, 6 dots); the version has `<id>.ground-spots` beside it (`t1-steps.txt`) |
+| Candidate 7 opens, edits exposure, saves | opened with the ground key, heals, scale bar and look; the edits file changed only in `global.exposure`; the dots file byte-identical (`rollback.txt`, `t2-steps.txt`) |
+| New build reopens | 6 dots on the same master pixels (file content equal), exposure 0.3 kept |
+| Restore all, undo, redo, undo, each saved | dots file removed, back (6), removed, back (6); identical to before (`t3-steps.txt`) |
+
+Attacks:
+
+- **R1. A dots file this build cannot read is deleted by the next edit (MEASURED).** A truncated file and a
+  file in `format: 2` with an extra field: the photograph opens with every other edit and 0 dots (the
+  loader adds the warning "The cleared dust dots could not be read"); one exposure change then removes
+  the file (`save_ground_spots` with an empty list deletes it). Today only format 1 exists, so nothing is
+  lost now. But a later build that writes format 2 recreates the rollback trap for the dots alone: roll
+  back, edit once, the dots are gone. Suggested before any format change: never remove a dots file that
+  failed to load (`t4a-steps.txt`, `t4b-steps.txt`).
+- **R2. A version beside an unreadable dots file cannot be restored or previewed** (ARGUED:
+  `read_preview_recipe` returns the load error, and `read_version` calls it). The photograph still opens.
+- **R3. Orphan dots return (MEASURED).** With the edits file deleted by hand and the dots file left,
+  the photograph opens with the baked recipe, the seeded key and all 6 dots active (`t4c-steps.txt`).
+  Deleting the edits file no longer resets a photograph. An Archive export whose name matches a
+  leftover dots file either picks up those dots (no dots of its own) or fails after writing its recipe
+  (`create_new`), ARGUED from `run_batch`; unlikely in practice.
+- **Two versions or recoveries sharing a file:** no. Version files take the version's unique id and are
+  created with `create_new`; a recovery file follows its record and is removed with it (ARGUED).
+- **Crash between the two writes:** the dots file is written first, atomically, then the edits file. A
+  crash between leaves new dots with old edits: nothing lost (ARGUED).
+- **Gap (3), a queued re-stack across a restart:** the new run opens without dots and nothing says so.
+  The original photograph keeps its dots file. Not lost, not carried, silent (ARGUED from
+  `activity-queue.rs`, which stores the recipe).
+
+Scratch deleted; every instance started here was shut down and its process seen gone.

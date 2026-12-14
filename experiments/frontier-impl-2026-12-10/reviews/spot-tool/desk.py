@@ -83,6 +83,23 @@ def development(exe, work):
     return json.loads(out)["data"]["result"].get("development")
 
 
+def dots_file(path):
+    """The dots file's count, None when absent, its first bytes when unreadable."""
+    if not path.exists():
+        return None
+    text = path.read_text(encoding="utf-8", errors="replace")
+    try:
+        return len(json.loads(text)["ground_spots"])
+    except (ValueError, KeyError, TypeError):
+        return "unreadable: " + text[:40]
+
+
+def spot_count(exe, work):
+    code, out, err = ctl(exe, work, "snapshot")
+    assert code == 0, (code, err)
+    return json.loads(out)["data"]["result"].get("ground_spots")
+
+
 def main():
     exe, work, run_dir, plan = (Path(a).resolve() for a in sys.argv[1:5])
     plan = json.loads(plan.read_text(encoding="utf-8"))
@@ -121,7 +138,10 @@ def main():
             elif kind == "version":
                 cmds = [{"operation": "save_edit_version", "name": step[1]}]
             elif kind == "snapshot":
-                replies.append({"step": step, "development": development(exe, work)})
+                dots = run_dir / "result.strehl-ground-spots.json"
+                replies.append({"step": step, "development": development(exe, work),
+                                "ground_spots": spot_count(exe, work),
+                                "dots_file": dots_file(dots)})
                 print(step, flush=True)
                 continue
             elif kind == "wait":
