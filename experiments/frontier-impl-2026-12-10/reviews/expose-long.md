@@ -281,3 +281,187 @@ replace D2 with D3, 5 s, step 20, the same 8 planes, 1.6 s rung on every second 
 about 45). Render every capture with a copy of the owner's store and with a fresh cache, and record each
 restoration line (own or stored fit), so the matte-subject asymmetry is read, not assumed. Keep the drop order,
 with D3 after C2.
+
+## Night 5: review of the lane's section 11 (lane head 822b20052)
+
+Read in place: the lane's 20 kept masters and logs (`C:\strehl-scratch\impl\expose-long\n5\out\`), its assembled
+arms, the night's capture journals (`caps\night5\`, read only) and `rig-night5.md` (impl/rig-day2). Binary: the
+installed candidate 10 CLI, a scratch copy, SHA-256 `8cb96750786e...`, equal to the package; "strehl 0.1.0-alpha.6
+(desktop-4d02a6766be6b4b2)". Store: a copy of the owner's store and choices (SHA-256 `e5fb8436...` and `c67b6a05...`,
+unchanged since night 3). Three GPU renders under the lock and the 35 GB floor, every exit 0, arm listings unchanged
+(`scripts/queue-n5.sh`, `results/night5/renders.txt`): A2 and B2 as installed, display result kept, and B2 restored
+at A2's own fitted cutoff (`STREHL_OPTICAL_RESTORE_CUTOFF=0.421,0.472,0.543`, "n5-B2c"). Scripts
+`scripts/n5_measure.py`, `n5_hat_within.py`, `n5_flatcheck.py`, `n5_crops.py`; logs `results/night5-*.log`; crops
+`pictures/night5/`.
+
+### Verdict
+
+**The recommendation stands, with conditions, and its noise figure does not.** In the same capture time, 3.2 s at
+step 20 gives the same detail as 1 s at step 9 and less noise with the restoration off. As installed, the extra
+light goes into sharper fine detail, not lower noise. At the owner's Web size the two cannot be told apart. At full
+size B is slightly crisper. The lane's "0.52 to 0.59 of the noise power" is one estimator's reading. Two other
+estimators read 0.76 to 0.80 on the subject's low-signal tiles. **Failing case:** a subject with broad specular areas
+(the green scarab's elytra) and no stored fit within 1 000 focus units. There a longer base makes the restoration's
+tiles hot. The scarab's 3.2 s head already had 6 of 7 planned tiles hot. The stack then loses the restoration,
+which rungs do not give back. That picture is worse, not better.
+
+### 1. Masters and restoration, per arm (VERIFIED)
+
+A2 and B2 rebuilt equal to the lane's (`6c1f8088`, `785a54e6`). From the logs of this night's renders on the
+installed build (the lane's, and this review's for A2, B2, B2c):
+
+| Arm | Exposure, step, planes | Restored? | Why, in the planner's terms |
+| --- | --- | --- | --- |
+| A1 to A3 | 1 s, 9, 32 | yes, own fit, green 0.472 to 0.476 | 79 to 107 tiles planned, 0 near clipping |
+| B1 to B3 | 3.2 s, 20, 15 | yes, own fit, green 0.424 to 0.440 | 83 to 106 planned, 5 to 8 near clipping |
+| C1, C2 | 3.2 s, 23, 13, rungs every second plane | yes, own fit, green 0.416 to 0.420 | 68 to 73 planned, 6 to 7 near clipping |
+| D1, D3 | 5 s, 20, 8 (the middle 140 units) | **no**: "0 usable in-focus tiles (0 planned, ... 0 near clipping)" | no tile had half its depth cells confident |
+| P (product D1) | 5 s, 20, 8 | **no**: "only 3908 of 235224 cells show a focus peak" | depth failed; the render ran again unrestored |
+
+(b) **The rung comparison and claim 5 were made on unrestored pictures.** D1 against D3, fused and not, and P against
+both, are all unrestored. For the rungs this does not change the conclusion. C1 against C1-off is the same
+comparison on a restored stack (3.2 s) and reads the same: 891 pixels moved, detail 0.985 to 1.000. For claim 5 it
+removes a candidate cause. P's restoration was not on to lift it, so the excess is not the restoration (finding 6
+below).
+
+(c) **The boundary is not where the root's question puts it.** On the beetle the 5 s stacks lost the restoration
+before clipping came into it: 0 tiles were refused as near clipping. Their 8 planes covered only half the span, and
+the planner found no tile whose depth cells were confident (P: 1.7 % of cells peaked). That is the plan's plane
+count and span, not the exposure. Night 5 therefore does not show where exposure ends the restoration on the
+beetle. 3.2 s works; 5 s is untested at full span. On the scarab the boundary is set by glints and by the store:
+- At 1 s it already had only 7 usable tiles (short of 8).
+- At 3.2 s it had 1 to 2, with 6 of 7 planned tiles hot.
+- Both are restored only because the owner's store holds a screened fit 90 units away (`STREHL_RESTORE_STORED_WHEN_SHORT`).
+- At a focus with no such fit, neither is restored.
+
+In the planner's own terms, the restoration needs 8 usable tiles, or a screened stored fit within 1 000 focus
+units:
+- A tile must first be planned: at least half its depth cells confident, which needs enough planes across the
+  subject's depth.
+- A planned tile is then usable unless member 1 of its base nears clipping (hot). Rungs do not change that.
+
+A longer base therefore costs the restoration where clipping is broad enough to make tiles hot (glinting, specular
+subjects). Plans with too few planes lose it at any exposure. ARGUED from the code and the logs above; MEASURED
+counts.
+
+### 2. Why the 3.2 s stacks fit a lower cutoff
+
+The fitted cutoff falls with the step, not with the light:
+- green 0.472 to 0.476 at step 9 (1 s);
+- 0.424 to 0.440 at step 20 (3.2 s);
+- 0.416 to 0.420 at step 23 (3.2 s, the same exposure as B).
+
+The fit measures the system from "the two frames at each tile's focus". At a coarser step those frames lie further
+from a tile's true focus (up to 10 units at step 20, 4.5 at step 9), so the fitted system includes more defocus.
+Hot tiles are too few to move it (5 to 8 of about 90). MEASURED (the values); ARGUED (the cause; C against B is the
+only same-exposure, different-step comparison).
+
+Whether the fit is right is not settled here: the derived diffraction cutoff (0.38 to 0.40) is below both. What
+it does is clear. B as installed carries 1.03 to 1.05 of A's detail in B2 and 1.09 to 1.15 in B3. Restored at A2's
+own cutoff, B2 carries 1.006 / 1.000, today's look (`results/night5-detail.log`). MEASURED.
+
+### 3. Noise, three ways (subject tiles, restoration off unless said)
+
+| Estimator | B2 (0.15-0.30) | B3 (0.30-0.41) | Its null | How it can be fooled |
+| --- | --- | --- | --- | --- |
+| Lane: half a repeat difference within an arm | not readable (drift) | 0.52 to 0.59 | B3 within 10 % | patterns a repeat shares (sensor- or plan-locked) cancel and are not counted |
+| Three-cornered, partners from the same arm, 135 low-signal tiles | 0.80 [0.70, 0.87] | 0.76 to 0.79 [0.70, 0.90] | A and B captures 0.85 to 1.10 in B2, 0.91 to 1.11 in B3 | the same, partly |
+| Three-cornered, A partners for B | 0.95 to 1.10 | 0.79 to 0.88 | as above | anything B does not share with A counts as B's noise: an upper bound |
+| Own power on noise-dominated tiles | (12 tiles, all on the dim upper edge near the ground) | | | not used for the subject |
+| As installed, same-arm three-cornered | 0.86 to 0.90 | 0.88 to 0.90 | | |
+
+**B is cleaner with the restoration off. The gain is 20 to 45 % of the power depending on the estimator, not
+reliably 45 %.** As installed, B is at most about 10 % cleaner, and by the cross-arm reading slightly noisier.
+B1 is not readable by any of them, because of drift. The light alone predicts 0.67; the read noise on this dark
+subject would push it lower. MEASURED (each estimator); ARGUED (which is nearer the truth).
+
+### 4. What the owner sees (crops: `pictures/night5/`; one transform, native, A2 | B2 | B2 at A2's cutoff)
+
+Places were chosen by rule before any crop was looked at (`results/night5/places.json`):
+- `full-mid.png`: the textured tile at the median level. Alike; B a little crisper on the setae.
+- `full-shadow.png`: the 3rd-percentile subject level. Defocused in both, no grain to see. B renders a few
+  defocused blobs differently (its planes sample the depth differently).
+- `full-glint.png`: B2's hottest glint, a seta. **A shows a pale envelope round the glinting seta that B does not.**
+  B's seta is clean. Cause not separated: the fold of more planes near it, or the restoration.
+- `full-depth.png`: the textured tile 10 units from B's nearest plane, the worst depth. No gap visible; the setae
+  are as sharp in B.
+- `web-*.png`: an SDR emulation of the Web preset (2546 px, Mitchell in linear light, the export's sharpening).
+  **A, B and B at A's cutoff cannot be told apart in any of the four places.** At 3.7 times smaller, only band B1
+  survives, where detail is level.
+
+For the owner: `pictures/night5/owner-mid-A2-B2.png` and `pictures/night5/owner-glint-A2-B2.png` (A2 left, B2 right,
+as installed, the desktop's own rendering, 384 px, unresized).
+
+### 5. Capture time, drift and depth
+
+- **Time** (journals, first focus to last group): A1 to A3 230.6 to 232.5 s, B1 to B3 239.7 to 239.8 s. B is 3 to 4 %
+  longer. On the product path the error-correction checks add about 0.3 s a group, more for 32 planes than for 15.
+  DERIVED from P's gaps, 0.40 against 0.11 s.
+- **Drift:** the drift-affected first captures read 2.5 to 4.5 % less detail in B3 than the settled 1 s pair (A1
+  0.968, B1 0.955). The settled B2 reads 0.987. So drift biases each arm's early capture alike, by up to about 4 %.
+  The arms alternate, so the settled comparison is fair. In B2, the band the eye reads at full size, detail is
+  repeatable within 2.5 %, and noise only to about 15 %. MEASURED.
+- **Depth:** at the worst half step no gap is visible at native scale (`full-depth.png`). The lane's 3 % stands as a
+  bound on this subject.
+
+### 6. Claim 5, the product path
+
+Against the settled 1 s pair, all unrestored:
+- P reads 0.998 / 0.984 / 0.948;
+- D1 reads 0.997 / 0.974 / 0.935;
+- D3 reads 0.991 / 0.962 / 0.923.
+
+P over D1 is 1.01 in B2 and B3, and P over D3 1.02 to 1.03; D1 against D3 differ by 1 to 2.5 %. **The "2 to 8 %"
+does not reproduce beyond repeat size.** The lane read it through A1 and A2 as partners, A1 drift-affected; through
+the settled pair it is 1 to 3 %. The capture paths do differ:
+- identical focus readbacks and settles;
+- error-correction gaps of 0.40 against 0.11 s;
+- P shot last, when the drift was slowest.
+
+None of these is separated. The assembled arms do not understate the product by more than about 3 %. MEASURED.
+
+### 7. Rungs, and the policy this review would sign
+
+- On both subjects, rungs changed nothing visible where the base clipped isolated sites. Fused or not, on every
+  plane or every second plane, at most 7 395 of 60 million pixels moved.
+- Beside the brightest glints at 3.2 s without rungs there is no colour fringe or halo in B (`full-glint.png`).
+- The scarab's cores were white in the desktop's rendering either way (first part of this review).
+
+The policy this review would sign:
+- **None when the survey finds only isolated clipped sites.**
+- **Every second plane when it finds clipped areas.** On the 2 s scarab stack D, rungs at that rate brought back
+  the cores' colour.
+- **Every plane: not until a subject with clipped body areas shows a loss at every second plane.**
+
+It is safe for the scarab's elytra only together with one more rule. A longer base must not be chosen where the
+survey's clipping would leave the restoration short (fewer than 8 unclipped planned tiles and no stored fit within
+1 000 units). Rungs recover colour, not the restoration's tiles.
+
+### 8. The recommendation, in words for the capture screen
+
+"On a still stand (heating hold settled, furnace off), at a base of about 1 s, set the shutter to 3.2 s and the
+step to 20 (or the step Calibrate measures). Same capture time, same detail, and the picture comes out a little
+crisper at full size; at Web size it looks the same.
+- Check that the render's Checks line says the restoration was applied. If it was not, go back to the shorter
+  exposure.
+- On shiny subjects that clip over areas, not just pinpoint glints, keep the shorter exposure.
+- Do not use fewer than about 15 planes across the subject.
+- From a base near 2 s it is not worth changing: the light gained is about 11 % (DERIVED from the camera's cadence,
+  not measured)."
+
+### Labels (night 5)
+
+| Claim | Lane | Review |
+| --- | --- | --- |
+| 1. Detail 0.97 to 1.00 at equal time, restoration off | MEASURED | MEASURED: 0.96 to 1.00 |
+| 1. Noise 0.52 to 0.59 | MEASURED | one estimator; others 0.76 to 0.80 (MEASURED). Range 0.55 to 0.80 |
+| 1. Step 20 costs at most 3 %, no gap visible | MEASURED / ARGUED | agreed (crop at 10 units) |
+| 2. Installed: sharper, not cleaner; cutoff 10 % lower | MEASURED | MEASURED; the cutoff falls with the step (ARGUED); at A's cutoff B matches A's detail |
+| 3. Recommendation | | stands with conditions (section 8); "not over 2 s" is DERIVED only |
+| 4. Rungs did nothing visible | MEASURED / ARGUED | agreed, on matte or isolated-glint subjects; also on a restored stack (C) |
+| 5. Product D1 2 to 8 % more detail | MEASURED | not reproduced: 1 to 3 %, repeat size |
+| 6. Planner change not ready (rung on every plane) | | agreed; it also needs the hot-tile limit of section 7 |
+| 5 s ends the restoration | (root's question) | not shown: the 5 s arms failed on plan span and depth, not clipping |
+
+Scratch `C:\strehl-scratch\impl\review-expose\` (at most 6 GB: tiles, three display results) deleted at the end.
+The lane's kept renders were read, not changed. No process of this review is left; no timings.
