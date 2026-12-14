@@ -2366,7 +2366,7 @@ range. `auto` is the switch unset (the new default), `off` the old behaviour on 
 | A checker, a plane | A1 | 0.276 s | 0.287 s | +0.011 s (+4.0 %) (the measure itself 0.0107 s) | +0.012 s | | |
 | A checker, whole | S-on, 16 planes | 4.61 s | 4.61 s | +0.19 s (+4.1 %; -0.01 to +0.40) | 0.00 s | 2.8 / 2.6 GB | - |
 | A checker, a plane | S-on | 0.267 s | 0.279 s | +0.013 s (+4.8 %) (measure 0.0106 s) | +0.009 s | | |
-| B render | A1, GPU: pass 1 / pass 2 | 5.9 / 13.0 s | 5.9 / 13.0 s | -0.1 / -0.1 s (-1.7 / -0.8 %) | -2.6 / -0.2 s | 30.6 / 15.0 GB | `4a6aeac4` |
+| B render | A1, GPU: pass 1 / pass 2 | 6.0 / 13.2 s (corrected after the review: first written 5.9 / 13.0) | 5.9 / 13.0 s | -0.1 / -0.1 s (-1.7 / -0.8 %) | -2.6 / -0.2 s | 30.6 / 15.0 GB | `4a6aeac4` |
 | B render | A1, CPU: pass 1 / pass 2 | 11.9 / 47.6 s | 11.9 / 47.4 s | 0.0 / -0.1 s (0.0 / -0.2 %) | -0.1 / -0.1 s | 31.5 / 30.3 GB | `4a6aeac4` |
 | B render | S-on, GPU: pass 1 / pass 2 | 7.6 / 11.6 s | 7.5 / 11.4 s | -0.1 / 0.0 s (-1.3 / 0.0 %) | -0.1 / -0.2 s | 30.7 / 15.5 GB | `ea7e9cea` |
 | B render | S-on, CPU: pass 1 / pass 2 (off 2 of 3) | 14.1 / 31.2 s | 14.2 / 30.6 s | +0.1 / -0.6 s (+0.7 / -1.9 %) | -0.1 / -1.0 s | 28.6 / 27.8 GB | `ea7e9cea` |
@@ -2414,7 +2414,8 @@ range. `auto` is the switch unset (the new default), `off` the old behaviour on 
     spread (about 31 GB private on the GPU fold, 28 to 32 GB on the CPU fold, in every arm).
   - The desktop: 2 to 8 ms once at the checker's end, off the UI thread; smoothness no regression.
 
-**Kept for the review (rule 55):** `C:\strehl-scratch\impl\frame-blur\timing-r16\` (5.3 GB: every render's log and
+**Kept for the review (rule 55), deleted after it re-read them (review `4f29d757c`); every render log, the cell A
+logs, the smoothness results and the console are in `results/r16/timing/`:** `C:\strehl-scratch\impl\frame-blur\timing-r16\` (5.3 GB: every render's log and
 fold trace, the cell A logs, D's five smoothness folders with their traces and screenshots, `results.jsonl`) and
 the executables in `C:\strehl-scratch\impl\frame-blur\bin\`. The captures were only read, and their listings were
 unchanged.
