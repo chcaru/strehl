@@ -46,3 +46,26 @@ scripts in [rig-night/](rig-night/), scratch `C:\strehl-scratch\impl\rig-night5\
 - **First connect** 02:27:27, ready in 8 s. A smoke group of 4 RAWs reached the new receiver ("RAW verified and saved
   on PC") and was deleted by its id (`stack-1797244055217-52011`, started 02:27:34 this session). The owner's settings
   were sent again (the deploy had restarted the host).
+
+## Part 2: the hold, checked as the owner will use it (MEASURED; `d3log.txt`, `thermostat.jsonl`)
+
+Test desktop S (pid 48260) on scratch Capture settings with a copy of the owner's `holds.json`.
+
+| Line | Result | Fact |
+| --- | --- | --- |
+| The deploy is not blocked by a stale released standing record | **pass** | 02:24:43, with night 4's `released` record listed: deployed (above) |
+| …and is refused while a stand is applied, changing nothing | **pass** | Stand on, camera disconnected, 02:29:1x: "refused": "holds are applied (Heating): release them first", exit 2, host MainPID unchanged (52011). With the camera connected it refused first for that ("the camera is connected: disconnect it first") |
+| A stand goes on; the state shows the 900 s settle counting down | **pass** | 02:28:42 stand: host `settle_until` 15 min on, cap 90 min on; desktop "Heating held until 03:58 (90 min left); the next capture keeps it, and leaving Capture releases it; settling for 888 s more" |
+| A Start during the settle takes the stand over and waits the remainder | **partly seen** | Start 02:29:37 (warm camera not yet: "Warming the camera … about 12 min"). The run's journal counts the stand as its hold from the Start (`holds` event `held: true`). The host's list kept showing it `standing` with the settle counting down. The remainder wait itself was not reached: the camera's warm-up came first |
+| Pause does not count | **noted** | Paused 02:30:01 to 02:30:28: "Paused · current operation completed; no further exposures". The stand stayed held, and its settle **kept counting down** through the pause (821 -> 794 s): the settle is wall-clock |
+| Stop during the settle stops at once and leaves the stand as it was | **FAIL, safe side** | Stop 02:30:40: stopped in about 6 s ("Stopped · 0 planes / 0 RAWs"). **The stand was released**: `releasing` at 02:30:42, gone at 02:30:46; journal `hold_released`, `ended: capture_end`, never settled. Heater back to Heat 21, **furnace on** by 02:30:55. Nothing was left held and no stack was called held that was not, so the session went on. Stand applied again at 02:31:08 (settle to 02:46:08, cap 04:01:08) |
+| The real check's times, six reads | **pass** | 1.48, 1.43, 1.42, 1.50, 1.46, 1.50 s (`heating-hold.py check`, a thermostat read only) |
+
+**Confirmed (the root's condition 1):** a Start takes a stand over, and that capture's end releases it.
+- The code (candidate 10's `hold.rs`): `adopt` sets `standing = false` and ties the hold to the run, and `end`
+  releases every hold of the run (`Ended::CaptureEnd`).
+- The rig: the stopped Start of 02:29:37 released the stand at its end, journal `ended: capture_end`.
+- **Product finding: an owner shooting several stacks in a row pays the 15-minute settle each time.** The desktop's
+  words "the next capture keeps it" do not say that the capture also ends it.
+- So tonight's arms are survey-kind runs under one stand (the root's ruling (a)). Survey runs take no holds, so the
+  stand stays; they run without error correction or retakes.
