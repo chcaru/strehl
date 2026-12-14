@@ -1,0 +1,40 @@
+{
+ "tiles": 1457,
+ "fine_power_exact_over_default": {
+  "p5": 0.9252067229739106,
+  "median": 0.9863192332578785,
+  "p95": 1.0082857123507185
+ },
+ "dim_tiles_fine_power_median": 0.9820486250426428,
+ "lum_rms_codes_max": 0.7145317436097431,
+ "chroma_rms_x100_max": 0.22472562688327802,
+ "picks": {
+  "lum": {
+   "x": 8900,
+   "y": 4900,
+   "tile_lum_rms_codes": 0.7145317436097431,
+   "tile_chroma_rms_x100": 0.16442373889381146,
+   "tile_fine_power_exact_over_default": 0.9693597942819666,
+   "tile_level_codes": 126.0928653696498,
+   "panel": "C:\\strehl-scratch\\impl\\review-screen\\crops\\p4-son-default-vs-son-exact-lum-full-x8900-y4900-s400.png"
+  },
+  "chroma": {
+   "x": 6100,
+   "y": 2900,
+   "tile_lum_rms_codes": 0.50374285922221,
+   "tile_chroma_rms_x100": 0.22472562688327802,
+   "tile_fine_power_exact_over_default": 1.0160818672390455,
+   "tile_level_codes": 96.67176134889753,
+   "panel": "C:\\strehl-scratch\\impl\\review-screen\\crops\\p4-son-default-vs-son-exact-chroma-full-x6100-y2900-s400.png"
+  },
+  "dim": {
+   "x": 0,
+   "y": 5500,
+   "tile_lum_rms_codes": 0.07706965791426097,
+   "tile_chroma_rms_x100": 0.1074994311037929,
+   "tile_fine_power_exact_over_default": 1.0135860545371296,
+   "tile_level_codes": 4.169607846952011,
+   "panel": "C:\\strehl-scratch\\impl\\review-screen\\crops\\p4-son-default-vs-son-exact-dim-full-x0-y5500-s400.png"
+  }
+ }
+}
