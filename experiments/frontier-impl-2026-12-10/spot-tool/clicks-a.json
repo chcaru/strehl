@@ -1,0 +1,1262 @@
+[
+  {
+    "at": [
+      0.058659511784511786,
+      0.019649621212121212
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 1,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 135 px \u00b7 1 cleared",
+          "state": "applied"
+        },
+        "revision": 6
+      }
+    }
+  },
+  {
+    "at": [
+      0.24994739057239057,
+      0.47403724747474746
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 2,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 158 px \u00b7 2 cleared",
+          "state": "applied"
+        },
+        "revision": 8
+      }
+    }
+  },
+  {
+    "at": [
+      0.7773042929292929,
+      0.4443655303030303
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 3,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 258 px \u00b7 3 cleared",
+          "state": "applied"
+        },
+        "revision": 10
+      }
+    }
+  },
+  {
+    "at": [
+      0.19618055555555555,
+      0.5701546717171717
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 4,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 160 px \u00b7 4 cleared",
+          "state": "applied"
+        },
+        "revision": 12
+      }
+    }
+  },
+  {
+    "at": [
+      0.6944970538720538,
+      0.4857165404040404
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 5,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 57 px \u00b7 5 cleared",
+          "state": "applied"
+        },
+        "revision": 14
+      }
+    }
+  },
+  {
+    "at": [
+      0.23921506734006734,
+      0.44641729797979796
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 6,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 181 px \u00b7 6 cleared",
+          "state": "applied"
+        },
+        "revision": 16
+      }
+    }
+  },
+  {
+    "at": [
+      0.4439709595959596,
+      0.09272411616161616
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 7,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 290 px \u00b7 7 cleared",
+          "state": "applied"
+        },
+        "revision": 18
+      }
+    }
+  },
+  {
+    "at": [
+      0.4411300505050505,
+      0.09367108585858586
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 8,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 123 px \u00b7 8 cleared",
+          "state": "applied"
+        },
+        "revision": 20
+      }
+    }
+  },
+  {
+    "at": [
+      5.260942760942761e-05,
+      0.43458017676767674
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 9,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 16 px \u00b7 9 cleared",
+          "state": "applied"
+        },
+        "revision": 22
+      }
+    }
+  },
+  {
+    "at": [
+      0.5326704545454546,
+      0.08357007575757576
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 10,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 67 px \u00b7 10 cleared",
+          "state": "applied"
+        },
+        "revision": 24
+      }
+    }
+  },
+  {
+    "at": [
+      0.10769149831649831,
+      0.252761994949495
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 11,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 18 px \u00b7 11 cleared",
+          "state": "applied"
+        },
+        "revision": 26
+      }
+    }
+  },
+  {
+    "at": [
+      0.24195075757575757,
+      0.455886994949495
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 12,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 295 px \u00b7 12 cleared",
+          "state": "applied"
+        },
+        "revision": 28
+      }
+    }
+  },
+  {
+    "at": [
+      0.75552398989899,
+      0.8256786616161617
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 12,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 29
+      }
+    }
+  },
+  {
+    "at": [
+      0.4750105218855219,
+      0.07757260101010101
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 12,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 30
+      }
+    }
+  },
+  {
+    "at": [
+      0.33464856902356904,
+      0.41169507575757575
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 13,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 92 px \u00b7 13 cleared",
+          "state": "applied"
+        },
+        "revision": 32
+      }
+    }
+  },
+  {
+    "at": [
+      0.7280618686868687,
+      0.8340435606060606
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 14,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 257 px \u00b7 14 cleared",
+          "state": "applied"
+        },
+        "revision": 34
+      }
+    }
+  },
+  {
+    "at": [
+      0.7221696127946128,
+      0.36655618686868685
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 15,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 20 px \u00b7 15 cleared",
+          "state": "applied"
+        },
+        "revision": 36
+      }
+    }
+  },
+  {
+    "at": [
+      0.2369002525252525,
+      0.4371054292929293
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 16,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 58 px \u00b7 16 cleared",
+          "state": "applied"
+        },
+        "revision": 38
+      }
+    }
+  },
+  {
+    "at": [
+      0.49279250841750843,
+      0.07694128787878787
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 16,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 39
+      }
+    }
+  },
+  {
+    "at": [
+      0.3435921717171717,
+      0.3480902777777778
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 16,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 40
+      }
+    }
+  },
+  {
+    "at": [
+      0.24910563973063973,
+      0.3899147727272727
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 16,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 41
+      }
+    }
+  },
+  {
+    "at": [
+      0.5001578282828283,
+      0.9678819444444444
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 13 px \u00b7 17 cleared",
+          "state": "applied"
+        },
+        "revision": 43
+      }
+    }
+  },
+  {
+    "at": [
+      0.32749368686868685,
+      0.33909406565656564
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 44
+      }
+    }
+  },
+  {
+    "at": [
+      0.333175505050505,
+      0.3506155303030303
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 45
+      }
+    }
+  },
+  {
+    "at": [
+      0.6258943602693603,
+      0.3914930555555556
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 44 px \u00b7 18 cleared",
+          "state": "applied"
+        },
+        "revision": 47
+      }
+    }
+  },
+  {
+    "at": [
+      0.7776199494949495,
+      0.4419981060606061
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "dot restored \u00b7 17 cleared",
+          "state": "applied"
+        },
+        "revision": 49
+      }
+    }
+  },
+  {
+    "at": [
+      0.2534196127946128,
+      0.45020517676767674
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 50
+      }
+    }
+  },
+  {
+    "at": [
+      0.7453177609427609,
+      0.4737215909090909
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 51
+      }
+    }
+  },
+  {
+    "at": [
+      0.24626473063973064,
+      0.6803188131313131
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 52
+      }
+    }
+  },
+  {
+    "at": [
+      0.7251157407407407,
+      0.8542455808080808
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 53
+      }
+    }
+  },
+  {
+    "at": [
+      0.4792192760942761,
+      0.07820391414141414
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 54
+      }
+    }
+  },
+  {
+    "at": [
+      0.5078388047138047,
+      0.07962436868686869
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 55
+      }
+    }
+  },
+  {
+    "at": [
+      0.5233059764309764,
+      0.08435921717171717
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 56
+      }
+    }
+  },
+  {
+    "at": [
+      0.4571233164983165,
+      0.08940972222222222
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 57
+      }
+    }
+  },
+  {
+    "at": [
+      0.5546611952861953,
+      0.08814709595959595
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 58
+      }
+    }
+  },
+  {
+    "at": [
+      0.4609111952861953,
+      0.09019886363636363
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 59
+      }
+    }
+  },
+  {
+    "at": [
+      0.5344591750841751,
+      0.09098800505050506
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "cleared a dot of 33 px \u00b7 18 cleared",
+          "state": "applied"
+        },
+        "revision": 61
+      }
+    }
+  },
+  {
+    "at": [
+      0.55697601010101,
+      0.09130366161616162
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 62
+      }
+    }
+  },
+  {
+    "at": [
+      0.5619212962962963,
+      0.10882260101010101
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 63
+      }
+    }
+  },
+  {
+    "at": [
+      0.5502420033670034,
+      0.1291824494949495
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 64
+      }
+    }
+  },
+  {
+    "at": [
+      0.5524515993265994,
+      0.13517992424242425
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 65
+      }
+    }
+  },
+  {
+    "at": [
+      0.4197706228956229,
+      0.1640625
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 66
+      }
+    }
+  },
+  {
+    "at": [
+      0.5616056397306397,
+      0.1676925505050505
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 67
+      }
+    }
+  },
+  {
+    "at": [
+      0.5626578282828283,
+      0.16927083333333334
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 68
+      }
+    }
+  },
+  {
+    "at": [
+      0.5867529461279462,
+      0.1972064393939394
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 69
+      }
+    }
+  },
+  {
+    "at": [
+      0.6061132154882155,
+      0.27485795454545453
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 70
+      }
+    }
+  },
+  {
+    "at": [
+      0.6569339225589226,
+      0.30863320707070707
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 71
+      }
+    }
+  },
+  {
+    "at": [
+      0.3264414983164983,
+      0.340988005050505
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 72
+      }
+    }
+  },
+  {
+    "at": [
+      0.7105955387205387,
+      0.34540719696969696
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 73
+      }
+    }
+  },
+  {
+    "at": [
+      0.655881734006734,
+      0.35282512626262624
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 74
+      }
+    }
+  },
+  {
+    "at": [
+      0.6583017676767676,
+      0.35282512626262624
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 75
+      }
+    }
+  },
+  {
+    "at": [
+      0.6879734848484849,
+      0.3551925505050505
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 76
+      }
+    }
+  },
+  {
+    "at": [
+      0.6775568181818182,
+      0.3578756313131313
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 77
+      }
+    }
+  },
+  {
+    "at": [
+      0.2690972222222222,
+      0.3687657828282828
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 78
+      }
+    }
+  },
+  {
+    "at": [
+      0.27162247474747475,
+      0.36845012626262624
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 79
+      }
+    }
+  },
+  {
+    "at": [
+      0.2672032828282828,
+      0.38012941919191917
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 80
+      }
+    }
+  },
+  {
+    "at": [
+      0.7139625420875421,
+      0.3845486111111111
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 18,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 81
+      }
+    }
+  },
+  {
+    "at": [
+      0.6256839225589226,
+      0.39070391414141414
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "dot restored \u00b7 17 cleared",
+          "state": "applied"
+        },
+        "revision": 83
+      }
+    }
+  },
+  {
+    "at": [
+      0.34674873737373735,
+      0.4020675505050505
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 84
+      }
+    }
+  },
+  {
+    "at": [
+      0.29035143097643096,
+      0.4104324494949495
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 85
+      }
+    }
+  },
+  {
+    "at": [
+      0.7682554713804713,
+      0.4121685606060606
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 86
+      }
+    }
+  },
+  {
+    "at": [
+      0.3536931818181818,
+      0.41279987373737376
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 87
+      }
+    }
+  },
+  {
+    "at": [
+      0.710385101010101,
+      0.4277935606060606
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 88
+      }
+    }
+  },
+  {
+    "at": [
+      0.3505366161616162,
+      0.4342645202020202
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 89
+      }
+    }
+  },
+  {
+    "at": [
+      0.7235374579124579,
+      0.4491003787878788
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 90
+      }
+    }
+  },
+  {
+    "at": [
+      0.7241687710437711,
+      0.4508364898989899
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 91
+      }
+    }
+  },
+  {
+    "at": [
+      0.28824705387205385,
+      0.45983270202020204
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 92
+      }
+    }
+  },
+  {
+    "at": [
+      0.7398463804713805,
+      0.47040719696969696
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 93
+      }
+    }
+  },
+  {
+    "at": [
+      0.2393202861952862,
+      0.4801925505050505
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 94
+      }
+    }
+  },
+  {
+    "at": [
+      0.7439499158249159,
+      0.5076546717171717
+    ],
+    "exit": 0,
+    "reply": {
+      "data": {
+        "result": {
+          "ground_spots": 17,
+          "operation": "clear_ground_spot",
+          "result": "part of the subject (lit beyond 48 px): left as it is",
+          "state": "applied"
+        },
+        "revision": 95
+      }
+    }
+  }
+]
