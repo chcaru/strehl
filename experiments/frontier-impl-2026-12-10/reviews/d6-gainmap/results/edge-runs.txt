@@ -1,0 +1,3 @@
+edge-default.png pid 89044 exit 0 exists True extra [] leftover []
+edge-hdr10.png pid 30732 exit 0 exists True extra ['--force-color-profile=hdr10'] leftover []
+ownerpage-sdr-headless.png pid 93572 exit 0 exists True extra [] leftover []
