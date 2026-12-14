@@ -648,3 +648,39 @@ the golden beetle and weevil kind of stack. With the 5-frame rule read from the 
 worth offering on its own (18 to 41 % where it changes anything), with no engine change. The engine change (the
 peak test in focus distance, not frames) would let the planner drop the 5-frame rule and the step-counted travel
 altogether; it is the cleaner end state, not a precondition.
+
+## Delta read: the five-frame rule on measured focus curves (aa0a35172..5101d7430)
+
+Merged (c44230d1d). `cargo test --locked -p strehl-ui --bin strehl-ui` 1858 passed, 0 failed ("Compiling
+strehl-ui"); clippy `-D warnings` and fmt exit 0. The switch-off tests are untouched (the diff adds only helpers,
+`fits` and `owner_stacks`). VERIFIED.
+
+**Fit to merge behind `plan.step`, off: yes. Sound as a guard: yes, on the owner's four stacks, conditional on one
+ARGUED premise** (the engine's peak curve at least as wide as the estimator's tile curve), which restore-short is
+measuring.
+
+- **The quantity.** My earlier 6-or-7 frames were computed on the narrowest single tile, not the 10th percentile.
+  The lane's 10th percentile is the third narrowest of 20 to 24 tiles, 0.3 to 4.5 units wider. On these stacks it
+  does not matter: the rule caps the step at 18 to 22 units, above 0.6 of W3 (10 to 12), so 0.6 of the width plans
+  every step. At the planned step the worst single tile has 7, 7, 6 and 6 frames above 30 % (butterfly, scarab,
+  golden beetle, weevil); none of the 92 fitted tiles falls under 5. MEASURED widths, DERIVED frames
+  (`p10.py`). These are 20 to 24 sampled tiles, not the restoration's own count; the restore-short review measured
+  that count at every second plane, 15 to 117 against 8.
+- **Fallback `W / sqrt 2`: cautious.** 12.9 to 14.9 units against measured tenth percentiles of 23.5 to 28.6, about
+  half. It would cap the step at 10 to 11 (one unit under 0.6 W on three stacks). DERIVED.
+- **Fewer than 10 fitted tiles:** the estimator offers no step below its own 10-tile floor, so the planner refuses
+  earlier and today's plan stands; the branch is reachable only through a record without `tile_fits` (an older
+  survey), where it falls back to the cautious width. Failing input it does not catch: a subject whose tiles are
+  mostly steep relief, which broadens even the tenth percentile while the engine's small cells stay narrow. Then the
+  0.6 W cap is the only guard, and on a curve as narrow as `W / sqrt 2` it leaves 4 frames at the worst phase, the
+  engine's bare minimum. ARGUED.
+- **Wording, as the owner reads it:** "held to 9 so the restoration can still find where each surface is sharpest"
+  and "Step N kept: step M needs Start at L or lower and End at H or higher" (the template): plain, true, short.
+- **The night 5 beetle at step 25.** That is 0.6 of its W3 of 43.1, rounded down, so the five-frame rule is not what
+  sets it; last round's 23 came from the ring rule. It does worry me somewhat: 25 is close to the 27 at which the
+  engine kept 4 tiles, and on the beetle nothing has measured the engine's own curve. With full travel I still expect
+  it to keep enough (section on the sixth round), but it is the case to check, not to argue.
+- **Before the owner is offered the switch, the rig night must show:** usable restoration tiles, counted by the
+  engine, on a full-travel arm at 0.6 of the width, at least twice the 8 needed, on the owner's own staging and on
+  one closest-focus subject like the night 5 beetle; and restore-short's measured engine curve widths at least as
+  wide as the estimator's tenth percentile.
