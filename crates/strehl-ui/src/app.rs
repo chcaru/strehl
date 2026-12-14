@@ -853,10 +853,7 @@ impl StrehlApp {
             worker_threads: Some(self.controls.workers),
             settings: self.controls.settings.clone(),
             retain_master: true,
-            recipe: (self.controls.settings.session.is_none()
-                && self.editor.loaded.is_some()
-                && self.editor.path == self.result)
-                .then(|| self.editor.recipe.clone()),
+            recipe: self.start_edits().map(|(_, recipe)| recipe),
         };
         self.launch_render(request);
     }

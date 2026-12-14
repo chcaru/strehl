@@ -319,3 +319,17 @@ fn a_queued_requests_dust_dots_survive_a_restart() {
         .collect();
     assert_eq!(spots, vec![Vec::new(), vec![spot]]);
 }
+
+/// Lane spot-tool, round 5: a queue without dots never removes a queue dots
+/// file this session did not read (another build's, or a damaged one).
+#[test]
+fn a_queue_save_without_dots_keeps_a_queue_dots_file_it_did_not_read() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("activities.json");
+    let dots = strehl_edit::ground_spots_path(&path);
+    for foreign in [b"{".to_vec(), br#"{"format":2,"items":[]}"#.to_vec()] {
+        std::fs::write(&dots, &foreign).unwrap();
+        save(&path, &queue_of(1), &VecDeque::new()).unwrap();
+        assert_eq!(std::fs::read(&dots).unwrap(), foreign);
+    }
+}

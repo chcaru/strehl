@@ -104,6 +104,11 @@ pub(crate) struct QueuedStack {
     /// From the stack's previous render, when known (seconds).
     #[serde(default)]
     pub estimate_seconds: Option<f64>,
+    /// The photograph whose edits a queued Start carries, read when its run
+    /// begins (lane spot-tool). Kept in the queue's extras file, never in the
+    /// activity file an older build reads.
+    #[serde(skip)]
+    pub photo: Option<PathBuf>,
 }
 
 /// What a queued stack is, apart from its frozen request and run record.
@@ -138,6 +143,18 @@ pub(crate) struct StackQueue {
     pub paused: bool,
     next_id: u64,
     revision: u64,
+    /// What this session read or wrote of the queue's extras file.
+    extras: std::cell::RefCell<ExtrasBasis>,
+}
+
+/// The queue's extras file as this session knows it: a save removes or
+/// replaces it only when it holds what was read or written here.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+enum ExtrasBasis {
+    #[default]
+    Unknown,
+    Absent,
+    Read(String),
 }
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -203,6 +220,7 @@ impl StackQueue {
             queued: unix,
             planes,
             estimate_seconds,
+            photo: None,
         });
         self.touch();
         Ok(id)
@@ -383,21 +401,45 @@ struct StoredActivities {
     history: Vec<HistoryEntry>,
 }
 
-/// Queued requests' dust dots, beside the activity file (whose strict format
-/// an older build reads), each matched by queue id and the stored request.
+/// Queued requests' extras beside the activity file (whose strict format an
+/// older build reads): the photograph a queued Start reads its edits from and
+/// the dust dots of its request, each matched by queue id and the stored
+/// request, so an id an older build reuses never takes them.
 #[derive(Serialize, Deserialize)]
-struct QueuedDots {
+struct QueuedExtras {
     format: u32,
-    items: Vec<(u64, String, Vec<strehl_edit::GroundSpot>)>,
+    items: Vec<QueuedExtra>,
 }
 
-fn request_hash(request: &FrozenRequest) -> String {
+#[derive(Serialize, Deserialize)]
+struct QueuedExtra {
+    id: u64,
+    request: String,
+    #[serde(default)]
+    photo: Option<PathBuf>,
+    #[serde(default)]
+    ground_spots: Vec<strehl_edit::GroundSpot>,
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
     use sha2::Digest as _;
-    let bytes = serde_json::to_vec(request).unwrap_or_default();
-    sha2::Sha256::digest(&bytes)
+    sha2::Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
+}
+
+fn request_hash(request: &FrozenRequest) -> String {
+    sha256_hex(&serde_json::to_vec(request).unwrap_or_default())
+}
+
+impl StackQueue {
+    /// The photograph whose edits the queued stack `id` carries.
+    pub(crate) fn set_photo(&mut self, id: u64, photo: PathBuf) {
+        if let Some(item) = self.items.iter_mut().find(|i| i.id == id) {
+            item.photo = Some(photo);
+        }
+    }
 }
 
 /// The file's contents, or why they could not be read (then everything
@@ -421,16 +463,25 @@ pub(crate) fn load(path: &Path) -> (StackQueue, VecDeque<HistoryEntry>, Option<S
     })();
     match read {
         Ok(mut stored) => {
-            let dots = std::fs::read(strehl_edit::ground_spots_path(path))
-                .ok()
-                .and_then(|bytes| serde_json::from_slice::<QueuedDots>(&bytes).ok())
-                .filter(|dots| dots.format == 1);
-            for (id, hash, spots) in dots.map(|d| d.items).unwrap_or_default() {
-                if let Some(item) = stored.queue.iter_mut().find(|i| i.id == id)
-                    && request_hash(&item.request) == hash
-                    && let Some(recipe) = item.request.recipe.as_mut()
+            let file = std::fs::read(strehl_edit::ground_spots_path(path)).ok();
+            let extras = file
+                .as_ref()
+                .and_then(|bytes| serde_json::from_slice::<QueuedExtras>(bytes).ok())
+                .filter(|extras| extras.format == 1);
+            // A file this build cannot read is never ours to replace.
+            let basis = match (&file, &extras) {
+                (None, _) => ExtrasBasis::Absent,
+                (Some(bytes), Some(_)) => ExtrasBasis::Read(sha256_hex(bytes)),
+                (Some(_), None) => ExtrasBasis::Unknown,
+            };
+            for extra in extras.map(|e| e.items).unwrap_or_default() {
+                if let Some(item) = stored.queue.iter_mut().find(|i| i.id == extra.id)
+                    && request_hash(&item.request) == extra.request
                 {
-                    recipe.ground_spots = spots;
+                    item.photo = extra.photo;
+                    if let Some(recipe) = item.request.recipe.as_mut() {
+                        recipe.ground_spots = extra.ground_spots;
+                    }
                 }
             }
             let next_id = stored.queue.iter().map(|i| i.id).max().unwrap_or(0);
@@ -440,6 +491,7 @@ pub(crate) fn load(path: &Path) -> (StackQueue, VecDeque<HistoryEntry>, Option<S
                 paused: stored.paused,
                 next_id,
                 revision: 0,
+                extras: std::cell::RefCell::new(basis),
             };
             let history = stored.history.into_iter().take(MAX_HISTORY).collect();
             (queue, history, None)
@@ -472,20 +524,7 @@ pub(crate) fn save(
     );
     let parent = path.parent().context("The activity file has no folder")?;
     std::fs::create_dir_all(parent)?;
-    let items: Vec<_> = queue
-        .items
-        .iter()
-        .filter_map(|item| {
-            let spots = &item.request.recipe.as_ref()?.ground_spots;
-            (!spots.is_empty()).then(|| (item.id, request_hash(&item.request), spots.clone()))
-        })
-        .collect();
-    let dots = strehl_edit::ground_spots_path(path);
-    if items.is_empty() {
-        let _ = std::fs::remove_file(&dots);
-    } else {
-        std::fs::write(&dots, serde_json::to_vec(&QueuedDots { format: 1, items })?)?;
-    }
+    save_extras(path, queue)?;
     let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
     let result = (|| -> Result<()> {
         let mut file = std::fs::File::create(&temporary)?;
@@ -499,6 +538,64 @@ pub(crate) fn save(
         let _ = std::fs::remove_file(&temporary);
     }
     result
+}
+
+/// The queue's extras file: written, replaced or removed only when the file
+/// on disk is the one this session read or wrote (or holds what is written).
+fn save_extras(path: &Path, queue: &StackQueue) -> Result<()> {
+    let items: Vec<QueuedExtra> = queue
+        .items
+        .iter()
+        .filter_map(|item| {
+            let ground_spots = item
+                .request
+                .recipe
+                .as_ref()
+                .map(|r| r.ground_spots.clone())
+                .unwrap_or_default();
+            (item.photo.is_some() || !ground_spots.is_empty()).then(|| QueuedExtra {
+                id: item.id,
+                request: request_hash(&item.request),
+                photo: item.photo.clone(),
+                ground_spots,
+            })
+        })
+        .collect();
+    let want = if items.is_empty() {
+        None
+    } else {
+        Some(serde_json::to_vec(&QueuedExtras { format: 1, items })?)
+    };
+    let file = strehl_edit::ground_spots_path(path);
+    let current = std::fs::read(&file).ok();
+    let mut basis = queue.extras.borrow_mut();
+    let ours = match (&*basis, &current) {
+        (_, None) => true,
+        (ExtrasBasis::Read(hash), Some(bytes)) => *hash == sha256_hex(bytes),
+        (_, Some(bytes)) => want.as_ref() == Some(bytes),
+    };
+    if !ours {
+        anyhow::ensure!(
+            want.is_none(),
+            "The queued edits were not saved: their file on disk is not the one this session read"
+        );
+        return Ok(());
+    }
+    match want {
+        None => {
+            if current.is_some() {
+                std::fs::remove_file(&file)?;
+            }
+            *basis = ExtrasBasis::Absent;
+        }
+        Some(bytes) => {
+            if current.as_ref() != Some(&bytes) {
+                std::fs::write(&file, &bytes)?;
+            }
+            *basis = ExtrasBasis::Read(sha256_hex(&bytes));
+        }
+    }
+    Ok(())
 }
 
 /// Saves when the queue or the history changed since the last save.

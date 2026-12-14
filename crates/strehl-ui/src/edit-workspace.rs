@@ -370,6 +370,7 @@ impl EditorState {
         {
             save_recipe_for(&self.spot_bases, &recipe_path(&path), &self.recipe)?;
             self.saved_revision = Some(self.revision);
+            self.clear_save_error();
             self.forget_recovery(&path);
         }
         let mut failed = None;
@@ -508,7 +509,13 @@ impl EditorState {
                 }
             };
             let mut recipe = recipe;
-            let spots = open_ground_spots(&sidecar, edits_read, &mut recipe, &mut warnings);
+            let spots = open_ground_spots(
+                &sidecar,
+                edits_read,
+                [image.width, image.height],
+                &mut recipe,
+                &mut warnings,
+            );
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -519,6 +526,17 @@ impl EditorState {
                 spots,
             })
         }));
+    }
+
+    /// A save succeeded: the line a refused or failed save left goes.
+    fn clear_save_error(&mut self) {
+        if self
+            .error
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Saving edits"))
+        {
+            self.error = None;
+        }
     }
 
     /// Start measuring the ground key of the open photograph on a worker.
@@ -833,6 +851,7 @@ impl EditorState {
             match result {
                 Ok(revision) => {
                     self.saved_revision = Some(revision);
+                    self.clear_save_error();
                     if revision == self.revision
                         && let Some(path) = self.path.clone()
                     {
@@ -1543,6 +1562,39 @@ pub(crate) const ORPHAN_SPOTS_WARNING: &str = "Cleared dust dots were found besi
      without its edits file (removed, or unreadable). They are kept on disk as they are and not \
      applied, and no dot can be cleared here; put the edits file back to use them.";
 
+/// The load warning when the dots were made on a picture of another size.
+pub(crate) const SIZE_SPOTS_WARNING: &str = "Cleared dust dots were found beside this photograph that \
+     were made on a picture of another size. They are kept on disk as they are and not applied, and \
+     no dot can be cleared here.";
+
+/// The tool's words while the dots were made on a picture of another size.
+pub(crate) const SIZE_SPOTS_STATUS: &str = "this photograph's dots were made on a picture of another \
+     size: they are kept and not applied, so clearing is off";
+
+/// A photograph's saved edits with their dots, read without opening it (a
+/// queued Start whose photograph is not open). `None` when the edits file is
+/// missing or unreadable; an unreadable dots file is left out. Their size is
+/// checked when the new run's photograph opens.
+pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
+    let edits = recipe_path(photo);
+    let mut recipe: DevelopmentRecipe =
+        serde_json::from_slice(&read_bounded(&edits, 2 * 1024 * 1024).ok()?).ok()?;
+    recipe.validate().ok()?;
+    let mut warnings = Vec::new();
+    let frame = recipe
+        .ground_spots
+        .first()
+        .map(|s| s.frame)
+        .or_else(|| {
+            let file = std::fs::read(strehl_edit::ground_spots_path(&edits)).ok()?;
+            let file: strehl_edit::GroundSpotsFile = serde_json::from_slice(&file).ok()?;
+            file.ground_spots.first().map(|s| s.frame)
+        })
+        .unwrap_or_default();
+    open_ground_spots(&edits, true, frame, &mut recipe, &mut warnings);
+    Some(recipe)
+}
+
 /// The tool's words while the photograph's dots have no edits file.
 pub(crate) const ORPHAN_SPOTS_STATUS: &str =
     "this photograph's dots have no edits file: they are kept and not applied, so clearing is off";
@@ -1552,6 +1604,7 @@ pub(crate) const ORPHAN_SPOTS_STATUS: &str =
 fn open_ground_spots(
     edits: &Path,
     edits_read: bool,
+    frame: [u32; 2],
     recipe: &mut DevelopmentRecipe,
     warnings: &mut Vec<String>,
 ) -> SpotsLoad {
@@ -1582,6 +1635,11 @@ fn open_ground_spots(
             recipe.ground_spots.clear();
             warnings.push(ORPHAN_SPOTS_WARNING.into());
             held(ORPHAN_SPOTS_STATUS)
+        }
+        Ok((spots, _)) if spots.iter().any(|s| s.frame != frame) => {
+            recipe.ground_spots.clear();
+            warnings.push(SIZE_SPOTS_WARNING.into());
+            held(SIZE_SPOTS_STATUS)
         }
         Ok((spots, hash)) => {
             recipe.ground_spots = spots;
