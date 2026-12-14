@@ -1,0 +1,80 @@
+== 1. F-on 1 as the report saw it (rig lane replay, switch on)
+   planes judged 8; with a flagged member 7 (0.88); members flagged 16 of 32
+   member scores: 0.94 0.92 0.86 1.00 0.91 0.99 0.93 0.94 0.99 0.97 0.88 0.89 1.00 0.87 0.75 0.78 0.97 0.96 0.96 0.98 0.92 0.91 0.95 1.00 0.94 1.00 0.91 0.78 0.96 0.79 0.99 0.95
+   member anisotropy: 0.96 0.94 0.88 1.00 0.92 0.99 0.95 0.95 0.99 0.97 0.90 0.92 1.00 0.93 0.80 0.82 0.97 0.97 0.97 0.98 0.96 0.94 0.96 1.00 0.95 1.00 0.92 0.79 0.97 0.84 0.99 0.97
+   kept silent by: fewer than 16 judged planes
+   four-shot check: 7 of 8 groups refused for motion (offsets [(0, -1), (1, -1), (1, 1)] do no; offsets [(0, -1), (1, -1), (2, 0)] do no; pass; witness tiles disagree locally by 0.61 p; witness tiles disagree locally by 0.66 p; witness tiles disagree locally by 0.67 p; witness tiles disagree locally by 0.86 p; witness tiles disagree locally by 0.94 p)
+== 2. The same frames by the rows: absolute Qa (against C7) and in-group Qg, per group
+   plane 1: Qa 0.39 0.32 0.22 0.44 | Qg 1.16 0.88 0.58 1.37 | Qa spread in the group 0.22
+   plane 2: Qa 0.29 0.35 0.25 0.32 | Qg 0.92 1.21 0.79 1.06 | Qa spread in the group 0.09
+   plane 3: Qa 0.44 0.45 0.32 0.32 | Qg 1.19 1.23 0.77 0.79 | Qa spread in the group 0.13
+   plane 4: Qa 0.49 0.41 0.30 0.31 | Qg 1.42 1.08 0.72 0.77 | Qa spread in the group 0.19
+   plane 5: Qa 0.42 0.40 0.41 0.40 | Qg 1.04 0.98 1.01 0.97 | Qa spread in the group 0.02
+   plane 6: Qa 0.32 0.29 0.37 0.44 | Qg 0.87 0.76 1.04 1.32 | Qa spread in the group 0.15
+   plane 7: Qa 0.47 0.51 0.44 0.26 | Qg 1.12 1.27 1.02 0.54 | Qa spread in the group 0.25
+   plane 8: Qa 0.46 0.27 0.48 0.45 | Qg 1.10 0.59 1.19 1.06 | Qa spread in the group 0.21
+   Qa spread within a group (against n1, the one reference every block has): C7 median 0.021; F-on 1 0.174
+== 3. Gates on every block and stack
+   proxy (any member Qg < 0.978) against rule 2, per group:
+     C7.json: proxy flags 0, rule 2 flags 0, agree on 8 of 8 groups
+     Fon1.json: proxy flags 8, rule 2 flags 7, agree on 7 of 8 groups
+     Fon2_1.json: proxy flags 24, rule 2 flags 20, agree on 20 of 24 groups
+   block      kind                               flags  judged flagged today     8 planes, 3/4  motion refusals
+   C7         still                              rule 2      8       0 -         -              0 of 8
+   item 4     still, GPU load                    rule 2     40      11 -         -              2 of 40
+   F-on 1     furnace running                    rule 2      8       7 -         speaks         7 of 8
+   F-on 2     furnace running                    rule 2     24      20 speaks    speaks         12 of 24
+   n1         still                              rule 2     32       0 -         -              2 of 32
+   n2         shaken                             rule 2     32      29 speaks    speaks         1 of 32
+   n3         shaken                             rule 2     32      32 speaks    speaks         0 of 32
+   n4         shaken                             rule 2     32      25 speaks    speaks         4 of 32
+   held       still                              rule 2     20       0 -         -              1 of 20
+   furn       furnace running                    rule 2     20       1 -         -              2 of 20
+   dense2     still                              rule 2     38       0 -         -              1 of 38
+   product    still                              rule 2     52       0 -         -              17 of 52
+   B1         still                              rule 2     32       0 -         -              5 of 32
+   B5         still                              rule 2     32       0 -         -              8 of 32
+   B7         still                              rule 2     15       0 -         -              4 of 15
+   nstack2    held, furnace late                 rule 2     46       1 -         -              6 of 46
+   g          unknown                            rule 2     20       3 -         -              0 of 20
+   nstack1    furnace running                    rule 2     46       9 -         -              11 of 46
+   A          shaken (after a run, lamp new) (Qa 0.86 n1) proxy      24      23 speaks    speaks         -
+   A2_1       still (Qa 0.99 C7)                 proxy      24       8 -         -              -
+   B_1        still, GPU load (Qa 0.99 C7)       proxy      24      11 -         -              -
+   A3_1       borderline (Qa 0.98 C7)            proxy      24      18 speaks    speaks         -
+   D_1        still (Qa 1.01 C7)                 proxy      24      14 speaks    speaks         -
+   E_1        still (Qa 1.03 C7)                 proxy      24       9 -         -              -
+   C1         decay (Qa 0.87 n1)                 proxy       8       8 -         speaks         -
+   C2         decay (Qa 0.92 n1)                 proxy       8       3 -         -              -
+   C3         decay (Qa 0.91 n1)                 proxy       8       4 -         -              -
+   C4         decay (Qa 0.92 n1)                 proxy       8       2 -         -              -
+   C5         decay (Qa 0.91 n1)                 proxy       8       4 -         -              -
+   C6         decay (Qa 0.91 n1)                 proxy       8       4 -         -              -
+   Foff1      decay (Qa 0.97 C7)                 proxy       8       7 -         speaks         -
+   Foff2      decay (Qa 0.94 C7)                 proxy       8       8 -         speaks         -
+   Foff3      decay (Qa 0.94 C7)                 proxy       8       8 -         speaks         -
+   Foff4      decay (Qa 1.02 C7)                 proxy       8       5 -         -              -
+   Foff5      decay (Qa 1.01 C7)                 proxy       8       4 -         -              -
+   Foff6      decay (Qa 1.02 C7)                 proxy       8       0 -         -              -
+   Foff7      decay (Qa 1.03 C7)                 proxy       8       1 -         -              -
+== 4. Short-stack risk of gate (b): the largest flagged share in 8 consecutive planes of the still stacks
+   C7        8 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   item 4   40 planes: most flagged in 8 consecutive planes 4 of 8; flagged planes [2, 5, 14, 16, 17, 19, 27, 29, 30, 35, 38]
+   n1       32 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   held     20 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   dense2   38 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   product  52 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   B1       32 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   B5       32 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   B7       15 planes: most flagged in 8 consecutive planes 0 of 8; flagged planes []
+   g        20 planes: most flagged in 8 consecutive planes 2 of 8; flagged planes [1, 7, 13]
+   nstack2  46 planes: most flagged in 8 consecutive planes 1 of 8; flagged planes [28]
+   binomial, 8 planes, at least 6 flagged, independent planes: p 0.05 -> 0.00000; 0.17 -> 0.0005; 0.28 -> 0.008
+   the same for today's rule at 16 planes, at least 8: p 0.17 -> 0.0024; 0.28 -> 0.051
+== 5. Recall of gate (b) on 8 consecutive planes of the shaken stacks (as if each window were a short stack)
+   F-on 2   24 planes, 17 windows: windows with 6 or more of 8 flagged 17 (1.00); fewest flagged in a window 6
+   n2       32 planes, 25 windows: windows with 6 or more of 8 flagged 25 (1.00); fewest flagged in a window 6
+   n3       32 planes, 25 windows: windows with 6 or more of 8 flagged 25 (1.00); fewest flagged in a window 8
+   n4       32 planes, 25 windows: windows with 6 or more of 8 flagged 25 (1.00); fewest flagged in a window 6
+   nstack1  46 planes, 39 windows: windows with 6 or more of 8 flagged 0 (0.00); fewest flagged in a window 0
+   furn     20 planes, 13 windows: windows with 6 or more of 8 flagged 0 (0.00); fewest flagged in a window 0

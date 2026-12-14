@@ -1,0 +1,38 @@
+{
+ "sdr": {
+  "full_median": 1.0,
+  "full_at_peak_share": 1.0,
+  "today": 0.9694,
+  "today mean": 0.01788,
+  "new": 0.9908,
+  "new mean": 0.0179,
+  "ref-scene": 0.9902,
+  "ref-scene mean": 0.01785,
+  "ref-display": 0.9739,
+  "ref-display mean": 0.01788,
+  "ref-tent": 0.9898,
+  "ref-tent mean": 0.01785,
+  "fool-nearest": 1.0,
+  "fool-nearest mean": 0.01789,
+  "fool-sharpened-display": 1.0687,
+  "fool-sharpened-display mean": 0.0184
+ },
+ "hdr": {
+  "full_median": 897.9532470703125,
+  "full_at_peak_share": 0.005,
+  "today": 857.66,
+  "today mean": 4.33492,
+  "new": 850.8655,
+  "new mean": 4.3508,
+  "ref-scene": 864.3357,
+  "ref-scene mean": 4.32702,
+  "ref-display": 864.3739,
+  "ref-display mean": 4.33644,
+  "ref-tent": 849.256,
+  "ref-tent mean": 4.32887,
+  "fool-nearest": 881.0071,
+  "fool-nearest mean": 4.33537,
+  "fool-sharpened-display": 1036.2061,
+  "fool-sharpened-display mean": 4.45862
+ }
+}

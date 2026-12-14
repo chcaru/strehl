@@ -1,0 +1,51 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/full/scarab\\full-s.png",
+    "name": "full-s",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 104359268,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "width": 9504
+    },
+    "seconds": 4.7395749
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/full/scarab\\full-h.avif",
+    "name": "full-h",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 34620954,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 3,
+        "bit_depth": 10,
+        "bytes": 34620954,
+        "clipped_samples": 1662166,
+        "color_primaries": "Rec.2020",
+        "height": 6336,
+        "max_content_light_nits": 1000,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 9504
+      },
+      "height": 6336,
+      "metadata": [
+        "exif"
+      ],
+      "width": 9504
+    },
+    "seconds": 13.7062024
+  }
+]

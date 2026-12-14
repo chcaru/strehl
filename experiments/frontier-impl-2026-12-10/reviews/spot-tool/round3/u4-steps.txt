@@ -1,0 +1,8 @@
+open | snapshot dots 0 | dots file unreadable: {"format":1,"ground_spots":[{"frame":[95 | exposure 0.4 | heals 2 | key ground
+click 0 {"result": {"ground_spots": 0, "operation": "clear_ground_spot", "result": "this photograph's dots file could not be read and is kept as it was: clearing is off", "state"
+restore_all 0 {"result": {"state": "applied"}, "revision": 5}
+after-clicks | snapshot dots 0 | dots file unreadable: {"format":1,"ground_spots":[{"frame":[95 | exposure 0.4 | heals 2 | key ground
+adjust 0 {"result": {"state": "applied"}, "revision": 6}
+undo 1 {}
+redo 1 {}
+after-edits | snapshot dots 0 | dots file unreadable: {"format":1,"ground_spots":[{"frame":[95 | exposure 0.4 | heals 2 | key ground

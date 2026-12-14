@@ -139,6 +139,7 @@ fn decide_on(
         depth: None,
         conditions: here(),
         now_unix_ms: NOW_MS,
+        stored_fit: None,
     })
 }
 
@@ -1062,6 +1063,7 @@ fn the_rule_keeps_the_items_detail_line() {
         depth: None,
         conditions: here(),
         now_unix_ms: NOW_MS,
+        stored_fit: None,
     })
     .unwrap();
     assert_eq!(c.chosen.shutter, code(1, 1));
@@ -1141,6 +1143,7 @@ fn the_plan_says_what_the_choice_costs_in_time() {
             depth,
             conditions: here(),
             now_unix_ms: NOW_MS,
+            stored_fit: None,
         })
     };
     let depth = |step: u16, width: Option<f64>| Depth {
@@ -1343,6 +1346,7 @@ fn an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus() {
             depth: None,
             conditions: other.clone(),
             now_unix_ms: NOW_MS,
+            stored_fit: None,
         })
         .unwrap();
         assert!(
@@ -1601,5 +1605,314 @@ fn a_users_camera_profile_that_does_not_read_is_never_used() {
         assert_eq!(error, None, "{model:?}");
         assert!(matches!(p.from, ProfileFrom::ByHand(_)), "{model:?}");
         assert_eq!(p.exposure.cadence.overhead_s_per_shot, 0.5);
+    }
+}
+
+/// Lane expose-long, the root's ruling of 2026-12-14 (rules 1 to 3): a stand
+/// measured still to 16 s, so the stillness cap does not decide.
+fn long_stand() -> super::super::stand::StandData {
+    let mut v = probe_se(16.0, 2.0, 1.0, 0.005);
+    v["captured_unix_ms"] = json!(500_000u64);
+    let mut stand = super::super::stand::StandData::default();
+    assert!(stand.record(&v, &here()));
+    stand
+}
+
+fn decide_past(survey: &Value, depth: Depth, stored_fit: Option<bool>) -> Choice {
+    let sh = shutters();
+    let p = a7cr();
+    decide(&Inputs {
+        survey,
+        shutters: &sh,
+        isos: &ISOS,
+        iso_now: Some(100),
+        shots: 4,
+        profile: &p,
+        probe: None,
+        stand: &long_stand(),
+        depth: Some(depth),
+        conditions: here(),
+        now_unix_ms: NOW_MS,
+        stored_fit,
+    })
+    .unwrap()
+}
+
+/// The planted survey: long frames 1 s, full exposure 1 s, body-first
+/// ceiling 4 s; green's census 0.20 / `p9999` / 0.9 at 1 s, red and blue far
+/// under; `tiles` 64 px tiles with a measured width.
+fn planted(p9999: f64, tiles: f64) -> Value {
+    let c = |p999: f64, p9999: f64, max: f64| json!({"p999": p999, "p9999": p9999, "max": max});
+    json!({
+        "advice": {"accept": {"s": 1.0, "code": code(1, 1)}, "body_first": {"s": 4.0},
+                   "suggested": "accept"},
+        "shutters": {"iso": 100, "long_effective_s": 1.0},
+        "levels": [512.0, 15360.0],
+        "body": {"g": {"p25": 0.02, "p50": 0.05}},
+        "census": {"r": c(0.05, 0.06, 0.1), "g": c(0.20, p9999, 0.9), "b": c(0.05, 0.06, 0.1)},
+        "step": {"tiles": tiles},
+    })
+}
+
+/// The beetle's span on night 5, today's step 9, the step from a measured
+/// width of 60 units: 23 (13 planes), which holds today's capture time.
+fn beetle_depth(step: u16) -> Depth {
+    Depth {
+        bounds: (62_599, 62_878),
+        step,
+        today_step: 9,
+        width: Some(60.0),
+    }
+}
+
+/// The census read as shares of the subject's sites, and the two classes'
+/// line, each with the input on the other side of it.
+#[test]
+fn the_census_says_isolated_glints_or_areas() {
+    let s = planted(0.30, 400.0);
+    // Shares at the census's own points: 1e-3 at the 99.9th percentile,
+    // 1e-4 at the 99.99th, 0 past the brightest site.
+    let at = |l: f64| share_above(&s, l).unwrap()[1];
+    assert!((at(0.20) - 1e-3).abs() < 1e-12 && (at(0.30) - 1e-4).abs() < 1e-12);
+    assert_eq!(at(0.95), 0.0);
+    assert!(at(0.25) < 1e-3 && at(0.25) > 1e-4 && at(0.6) < 1e-4);
+    // No site reaches full scale at 1 s: clear.
+    assert_eq!(clip_class(&s, 1.0), Some(ClipClass::Clear));
+    // Full scale at 3.2 s is 0.3125 at 1 s: just over the 99.99th
+    // percentile (0.30), so fewer than 1 in 10 000: isolated...
+    assert_eq!(clip_class(&s, 3.2), Some(ClipClass::Isolated));
+    // ...and with the 99.99th percentile at 0.32 instead, areas.
+    assert_eq!(
+        clip_class(&planted(0.32, 400.0), 3.2),
+        Some(ClipClass::Areas)
+    );
+    // No census: nothing is said.
+    let mut none = s.clone();
+    none.as_object_mut().unwrap().remove("census");
+    assert_eq!(clip_class(&none, 3.2), None);
+    // The restoration's tiles: 100 of the survey's 400 in its size; nearly
+    // all clear at 1.3 s, none once areas pass its near-clip level.
+    let n = usable_tiles_estimate(&s, 1.3).unwrap();
+    assert!(n > 95.0 && n <= 100.0, "{n}");
+    assert!(usable_tiles_estimate(&s, 8.0).unwrap() < 1.0);
+}
+
+/// Rule 1 (no rung for isolated glints) against rule 2 (a rung on every
+/// second plane where areas clip), on the planted survey.
+#[test]
+fn rungs_only_where_areas_clip_and_on_every_second_plane() {
+    // Rule 3 is held aside here (a stored fit near the focus): at 3.2 s the
+    // planted census puts some sites over the restoration's near-clip level.
+    // Isolated at 3.2 s: chosen, no highlight groups, and the plan says why.
+    let c = decide_past(&planted(0.30, 400.0), beetle_depth(23), Some(true));
+    assert!(c.chosen.past_full, "{:?}", c.chosen);
+    assert_eq!(c.chosen.shutter, code(32, 10));
+    assert_eq!(
+        (c.chosen.clip, c.highlight, c.chosen.rungs_s),
+        (Some(ClipClass::Isolated), None, 0.0)
+    );
+    assert_eq!(c.every, EVERY);
+    let w = c.base_words.clone().unwrap();
+    assert!(
+        w.contains("only isolated glints clip at it") && w.contains("no highlight groups"),
+        "{w}"
+    );
+    assert!(c.line(0).contains(&w), "{}", c.line(0));
+    assert!(
+        c.words().contains("without highlight groups"),
+        "{}",
+        c.words()
+    );
+    // Areas at 3.2 s (the 99.99th percentile raised to 0.35): 3.2 s would pay
+    // a rung every second plane, so the longest still-isolated base wins.
+    let c = decide_past(&planted(0.35, 400.0), beetle_depth(23), Some(true));
+    assert!(
+        c.chosen.past_full && c.chosen.seconds < 3.0,
+        "{:?}",
+        c.chosen
+    );
+    assert_eq!(c.chosen.clip, Some(ClipClass::Isolated));
+    // With areas everywhere past the full exposure: the rung on every second
+    // plane, the cheapest that carries them first, paid at half its cost.
+    let mut areas = planted(0.30, 400.0);
+    areas["census"]["g"] = json!({"p999": 0.5, "p9999": 0.98, "max": 1.2});
+    assert_eq!(clip_class(&areas, 1.3), Some(ClipClass::Areas));
+    let c = decide_past(&areas, beetle_depth(23), Some(true));
+    assert!(c.chosen.past_full, "{:?}", c.chosen);
+    assert_eq!(c.chosen.clip, Some(ClipClass::Areas));
+    assert_eq!((c.highlight, c.every), (Some(code(1, 3)), EVERY));
+    assert!(
+        (c.chosen.rungs_s - 4.6 / 2.0).abs() < 1e-9,
+        "{}",
+        c.chosen.rungs_s
+    );
+    let t = c.chosen.seconds;
+    assert!((c.chosen.duty - 4.0 * t / (4.0 * t + 3.12 + 2.3)).abs() < 1e-9);
+    assert!(
+        c.base_words
+            .unwrap()
+            .contains("bright areas clip at it, so highlight groups on every second plane")
+    );
+}
+
+/// Rule 3: never past the full exposure where the restoration would be left
+/// with fewer than 8 usable tiles, as far as the plan can know them, and no
+/// stored lens fit near the focus; a stored fit lifts it; a store that could
+/// not be read does not.
+#[test]
+fn never_past_the_full_exposure_where_the_restoration_would_be_short() {
+    // 20 of the survey's tiles are 5 of the restoration's: short.
+    let few = planted(0.30, 20.0);
+    for stored in [None, Some(false)] {
+        let c = decide_past(&few, beetle_depth(23), stored);
+        assert!(
+            !c.chosen.past_full && c.chosen.shutter == code(1, 1),
+            "{:?}",
+            c.chosen
+        );
+        assert!(
+            c.excluded_by_restoration >= 5,
+            "{}",
+            c.excluded_by_restoration
+        );
+        let w = c.base_words.clone().unwrap();
+        assert!(
+            w.starts_with("The base was not lengthened past the full exposure (1.0 s)")
+                && w.contains("about 5 clear in-focus tiles of the 8 it needs"),
+            "{w}"
+        );
+        let store_words = if stored.is_none() {
+            "the store of lens fits could not be read"
+        } else {
+            "no stored lens fit lies near this focus"
+        };
+        assert!(w.ends_with(store_words), "{w}");
+        assert!(
+            c.line(0).contains("The base was not lengthened"),
+            "{}",
+            c.line(0)
+        );
+    }
+    // A stored fit near the focus stands in: lengthened as with many tiles.
+    let c = decide_past(&few, beetle_depth(23), Some(true));
+    assert!(
+        c.chosen.past_full && c.chosen.shutter == code(32, 10),
+        "{:?}",
+        c.chosen
+    );
+    assert_eq!(c.excluded_by_restoration, 0);
+    // Areas take the restoration's tiles whatever the survey measured.
+    let mut areas = planted(0.30, 4000.0);
+    areas["census"]["g"] = json!({"p999": 0.5, "p9999": 0.98, "max": 1.2});
+    let c = decide_past(&areas, beetle_depth(23), Some(false));
+    assert!(!c.chosen.past_full, "{:?}", c.chosen);
+    assert!(c.base_words.unwrap().contains("bright areas would clip at"));
+}
+
+/// The store's fit counts only for this camera, lens and converter (by
+/// name), aperture, a focus within 1 000 units, and a passed screen.
+#[test]
+fn a_stored_fit_counts_only_for_its_own_gear_and_focus() {
+    let fit = json!({"camera": "ILCE-7CR", "lens_model": "FE 100mm F2.8 Macro GM OSS + 2X Teleconverter",
+                     "f_number": 8.0, "focus": 56_270.0, "screen": {"version": 1, "pass": true}});
+    let store = |f: Value| json!({"schema": "strehl.optical-cutoffs.v1", "fits": [f]});
+    let lens = Some("FE 100mm F2.8 Macro GM OSS + 2X Teleconverter");
+    let near =
+        |f: Value, focus: f64| stored_fit_near(&store(f), Some("ILCE-7CR"), lens, Some(800), focus);
+    assert!(near(fit.clone(), 56_360.0));
+    assert!(near(fit.clone(), 57_270.0));
+    assert!(!near(fit.clone(), 57_271.0));
+    let mut other = fit.clone();
+    other["lens_model"] = json!("FE 100mm F2.8 Macro GM OSS");
+    assert!(!near(other, 56_360.0));
+    let mut wide = fit.clone();
+    wide["f_number"] = json!(5.6);
+    assert!(!near(wide, 56_360.0));
+    let mut unscreened = fit.clone();
+    unscreened["screen"]["pass"] = json!(false);
+    assert!(!near(unscreened.clone(), 56_360.0));
+    unscreened.as_object_mut().unwrap().remove("screen");
+    assert!(!near(unscreened, 56_360.0));
+    assert!(!stored_fit_near(
+        &store(fit),
+        None,
+        lens,
+        Some(800),
+        56_360.0
+    ));
+}
+
+/// The two subjects. Night 5's beetle (`results/night5/fixture-beetle-survey.json`,
+/// a survey-shaped reading of arm A1's RAWs): its full exposure is 7.5 s, so
+/// 3.2 s was never past it, and every offered base past it clips areas (its
+/// body's top tenth of a percent is what sets the full exposure). With no
+/// stored fit near its focus the plan keeps today's and says why; with one,
+/// light per capture second decides (a base of 8 s or more gains little).
+/// The scarab (the recorded pronotum survey, broad specular sheen, the
+/// survey's own; a body-first ceiling of two stops added as the survey would
+/// write it): areas at every base past its 2.24 s, so without a stored fit
+/// it is never lengthened; with one, the rung goes on every second plane.
+#[test]
+fn the_beetle_and_the_scarab_plans() {
+    let beetle: Value = serde_json::from_str(include_str!(
+        "../../../experiments/frontier-impl-2026-12-10/expose-long/results/night5/fixture-beetle-survey.json"
+    ))
+    .unwrap();
+    let mut beetle = beetle;
+    beetle["advice"]["accept"]["code"] = json!(code(8, 1));
+    let full = beetle["advice"]["accept"]["s"].as_f64().unwrap();
+    assert!((full - 7.49).abs() < 0.01, "{full}");
+    assert_eq!(clip_class(&beetle, 3.2), Some(ClipClass::Isolated));
+    assert_eq!(clip_class(&beetle, 10.0), Some(ClipClass::Areas));
+    let depth = || Depth {
+        bounds: (62_599, 62_878),
+        step: 23,
+        today_step: 9,
+        width: Some(60.0),
+    };
+    let c = decide_past(&beetle, depth(), Some(false));
+    println!("beetle, no stored fit: {}", c.line(0));
+    assert_eq!(c.chosen.shutter, code(8, 1), "{:?}", c.chosen);
+    assert!(c.excluded_by_restoration > 0);
+    let w = c.base_words.clone().unwrap();
+    assert!(
+        w.contains("bright areas would clip at 10") && w.contains("no stored lens fit"),
+        "{w}"
+    );
+    let c = decide_past(&beetle, depth(), Some(true));
+    println!("beetle, a stored fit: {}", c.line(0));
+    assert_eq!(c.excluded_by_restoration, 0);
+    assert_eq!(c.chosen.shutter, code(8, 1), "{:?}", c.chosen);
+
+    let mut scarab = recorded();
+    scarab["advice"]["body_first"] = json!({"s": 4.0 * 2.236});
+    assert_eq!(clip_class(&scarab, 2.5), Some(ClipClass::Areas));
+    let depth = || Depth {
+        bounds: (30_000, 30_279),
+        step: 32,
+        today_step: 10,
+        width: Some(72.3),
+    };
+    let c = decide_past(&scarab, depth(), Some(false));
+    println!("scarab, no stored fit: {}", c.line(0));
+    assert!(
+        !c.chosen.past_full && c.chosen.shutter == code(2, 1),
+        "{:?}",
+        c.chosen
+    );
+    let w = c.base_words.clone().unwrap();
+    assert!(
+        w.starts_with("The base was not lengthened past the full exposure (2.2 s): bright areas would clip at 2.5 s"),
+        "{w}"
+    );
+    let c = decide_past(&scarab, depth(), Some(true));
+    println!("scarab, a stored fit: {}", c.line(0));
+    if c.chosen.past_full {
+        assert_eq!(c.chosen.clip, Some(ClipClass::Areas));
+        assert_eq!(c.every, EVERY);
+        assert_eq!(c.highlight, Some(code(1, 3)));
+        assert!(c.ladder.contains(&code(1, 25)), "{:?}", c.ladder);
+        let t = c.time.clone().unwrap();
+        assert!(t.seconds <= t.today_seconds.unwrap() * TIME_HELD, "{t:?}");
     }
 }

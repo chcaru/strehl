@@ -308,6 +308,7 @@ impl StrehlApp {
         // station the owner last used.
         let launch_route = launch.route;
         let launch_depth_brush = launch.depth_brush;
+        let launch_clear_to_ground = launch.clear_to_ground;
         let launch_develop_split = launch.develop_split;
         let launch_subject = launch.route_subject.clone();
         let launch_overlay = launch.overlay.clone();
@@ -331,6 +332,14 @@ impl StrehlApp {
                 .or_else(crate::workspace_history::default_path),
         );
         let shell = studio_shell::Shell::new(&launch, catalog.path.as_deref());
+        // Lane frame-blur: the library copy of capture verdicts, beside the
+        // catalog (used only with `STREHL_FOLLOW_SMEAR` on).
+        crate::capture_checks::set_store(
+            catalog
+                .path
+                .as_deref()
+                .and_then(crate::capture_checks::path_beside),
+        );
         let mut catalog = catalog;
         let activity_hub = activities::ActivityHub::load(&mut catalog, &launch);
         let mut app = Self {
@@ -582,6 +591,10 @@ impl StrehlApp {
         }
         if launch_depth_brush {
             app.editor.develop.tool = crate::develop_station::DevelopTool::DepthBrush;
+        }
+        if launch_clear_to_ground {
+            app.editor.develop.tool = crate::develop_station::DevelopTool::Heal;
+            app.editor.develop.heal_mode = crate::develop_station::HealMode::Ground;
         }
         if let Some(split) = launch_develop_split {
             app.editor.develop.compare = crate::develop_station::Compare::Split;

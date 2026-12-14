@@ -2738,6 +2738,32 @@ impl CaptureWorkspace {
         } else {
             s.host.shots()
         };
+        let depth = exposure_rule::depth_for(
+            survey,
+            s.host.bounds_set().then(|| s.host.plan_bounds()),
+            self.held,
+            s.host.plan.as_ref().map(|p| (p.start, p.end, p.step)),
+            self.plan_settings.coherent_step(),
+        );
+        // Lane expose-long, rule 3: whether the engine's store (read only)
+        // holds a screened lens fit near the plan's focus. No store yet: no
+        // fit; a store that does not read: not known.
+        let stored_fit = depth.as_ref().and_then(|d| {
+            let path = strehl_cli::default_cache_root().join("optical-cutoffs.json");
+            let store = match std::fs::read(&path) {
+                Ok(bytes) => serde_json::from_slice::<serde_json::Value>(&bytes).ok()?,
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(false),
+                Err(_) => return None,
+            };
+            let focus = (f64::from(d.bounds.0) + f64::from(d.bounds.1)) / 2.0;
+            Some(exposure_rule::stored_fit_near(
+                &store,
+                s.host.camera_model.as_deref(),
+                s.host.lens_travel.lens.as_deref(),
+                e.and_then(|e| e.f_number),
+                focus,
+            ))
+        });
         let mut result = exposure_rule::decide(&exposure_rule::Inputs {
             survey,
             shutters: &shutters,
@@ -2751,13 +2777,8 @@ impl CaptureWorkspace {
             now_unix_ms: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_millis() as u64),
-            depth: exposure_rule::depth_for(
-                survey,
-                s.host.bounds_set().then(|| s.host.plan_bounds()),
-                self.held,
-                s.host.plan.as_ref().map(|p| (p.start, p.end, p.step)),
-                self.plan_settings.coherent_step(),
-            ),
+            depth,
+            stored_fit,
         });
         if let (Ok(choice), Some(error)) = (&mut result, error) {
             choice.notes.push(error);

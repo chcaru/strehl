@@ -1,0 +1,40 @@
+{
+ "crossing_px": 175,
+ "crossing_F_px": 123,
+ "lost_px": 49,
+ "crossings": 7,
+ "breaks": 2,
+ "records": [
+  {
+   "px": 10,
+   "cy": 138,
+   "cx": 340,
+   "kr": 83,
+   "jb": 72,
+   "cf": 0.7809957265853882,
+   "cb": 0.34412866830825806,
+   "slope_rel": 0.395074725151062
+  },
+  {
+   "px": 6,
+   "cy": 97,
+   "cx": 139,
+   "kr": 79,
+   "jb": 68,
+   "cf": 0.8807417750358582,
+   "cb": 0.570670485496521,
+   "slope_rel": 0.43597298860549927
+  }
+ ],
+ "s_ref": 1.0693235397338867,
+ "planted_break": [
+  0,
+  0,
+  2
+ ],
+ "planted_whole": [
+  2,
+  2
+ ],
+ "line": "bfly8 n06-x4416-y5568 | crossings 7, breaks 2 | crossing px whole 70 % lost 28 % | s_ref 1.07 | planted break found 0 / 0 (skipped 2) | planted whole still flagged 2 / 2"
+}

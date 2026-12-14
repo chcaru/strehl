@@ -544,6 +544,13 @@ pub(crate) fn tool_definitions() -> Value {
             &["center", "zoom"],
         ),
         command(
+            "clear_ground_spot",
+            json!({"at":point(),"reach_px":{"type":"integer","minimum":1,"maximum":256,
+                "description":"How far from at, in the photograph's pixels, the dust dot may lie; 8 when omitted."}}),
+            &["at"],
+        ),
+        command("restore_ground_spots", json!({}), &[]),
+        command(
             "inspect_session_diagnostic",
             json!({
                 "map":{"anyOf":[{"type":"null"},{"type":"string","maxLength":256}],"description":"Exact saved_diagnostics.available name; null returns to photograph only."},

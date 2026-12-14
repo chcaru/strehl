@@ -1,0 +1,7 @@
+base-s2293 -> v4-on-s2293 ground: 6 -> 4, gone 2, new 0
+    gone (3407, 358) G +80.6 codes
+    gone (6571, 1060) G +10.6 codes
+base-s2293 -> v4-on-s2293 dark  : 2043 -> 2042, gone 1, new 0
+    gone (3276, 3598) B +19.6 codes
+base-s2293 -> v4-on-s2293 lit   : 28221 -> 28221, gone 10, new 11
+ground specks kept in v4-on-s2293: (3306, 2625) G +44.6, (2304, 5124) G +14.1, (6922, 5144) G +8.1, (4779, 6147) G +33.1

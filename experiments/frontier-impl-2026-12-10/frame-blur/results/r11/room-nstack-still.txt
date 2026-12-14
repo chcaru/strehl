@@ -1,0 +1,27 @@
+line: one in five of the members
+   8 planes: line  7 of 32; still most  7 (nstack1 from 8); shaken fewest  9 (n2 from 13); room below -1, above 2
+   9 planes: line  8 of 36; still most  7 (nstack1 from 9); shaken fewest 10 (n2 from 15); room below 0, above 2
+  10 planes: line  8 of 40; still most  8 (nstack1 from 8); shaken fewest 12 (n2 from 13); room below -1, above 4
+  11 planes: line  9 of 44; still most  8 (nstack1 from 8); shaken fewest 12 (n4 from 1); room below 0, above 3
+  12 planes: line 10 of 48; still most  8 (nstack1 from 8); shaken fewest 14 (n4 from 1); room below 1, above 4
+  13 planes: line 11 of 52; still most  8 (nstack1 from 8); shaken fewest 15 (n4 from 1); room below 2, above 4
+  14 planes: line 12 of 56; still most  8 (nstack1 from 8); shaken fewest 17 (n4 from 1); room below 3, above 5
+  15 planes: line 12 of 60; still most  9 (nstack1 from 3); shaken fewest 17 (n4 from 1); room below 2, above 5
+line: two in nine of the members
+   8 planes: line  8 of 32; still most  7 (nstack1 from 8); shaken fewest  9 (n2 from 13); room below 0, above 1
+   9 planes: line  8 of 36; still most  7 (nstack1 from 9); shaken fewest 10 (n2 from 15); room below 0, above 2
+  10 planes: line  9 of 40; still most  8 (nstack1 from 8); shaken fewest 12 (n2 from 13); room below 0, above 3
+  11 planes: line 10 of 44; still most  8 (nstack1 from 8); shaken fewest 12 (n4 from 1); room below 1, above 2
+  12 planes: line 11 of 48; still most  8 (nstack1 from 8); shaken fewest 14 (n4 from 1); room below 2, above 3
+  13 planes: line 12 of 52; still most  8 (nstack1 from 8); shaken fewest 15 (n4 from 1); room below 3, above 3
+  14 planes: line 13 of 56; still most  8 (nstack1 from 8); shaken fewest 17 (n4 from 1); room below 4, above 4
+  15 planes: line 14 of 60; still most  9 (nstack1 from 3); shaken fewest 17 (n4 from 1); room below 4, above 3
+line: one in four of the members
+   8 planes: line  8 of 32; still most  7 (nstack1 from 8); shaken fewest  9 (n2 from 13); room below 0, above 1
+   9 planes: line  9 of 36; still most  7 (nstack1 from 9); shaken fewest 10 (n2 from 15); room below 1, above 1
+  10 planes: line 10 of 40; still most  8 (nstack1 from 8); shaken fewest 12 (n2 from 13); room below 1, above 2
+  11 planes: line 11 of 44; still most  8 (nstack1 from 8); shaken fewest 12 (n4 from 1); room below 2, above 1
+  12 planes: line 12 of 48; still most  8 (nstack1 from 8); shaken fewest 14 (n4 from 1); room below 3, above 2
+  13 planes: line 13 of 52; still most  8 (nstack1 from 8); shaken fewest 15 (n4 from 1); room below 4, above 2
+  14 planes: line 14 of 56; still most  8 (nstack1 from 8); shaken fewest 17 (n4 from 1); room below 5, above 3
+  15 planes: line 15 of 60; still most  9 (nstack1 from 3); shaken fewest 17 (n4 from 1); room below 5, above 2

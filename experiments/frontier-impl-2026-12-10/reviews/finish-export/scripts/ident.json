@@ -1,0 +1,121 @@
+[
+ {
+  "name": "r-avif-sdr-srgb",
+  "settings": {
+   "format": "avif",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 90,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   }
+  }
+ },
+ {
+  "name": "r-avif-sdr-p3-sh",
+  "settings": {
+   "format": "avif",
+   "color_space": "display_p3",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "r-avif-hdr-sh",
+  "settings": {
+   "format": "avif",
+   "color_space": "rec2020",
+   "hdr": true,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "r-tiff-p3",
+  "settings": {
+   "format": "tiff",
+   "color_space": "display_p3",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   }
+  }
+ },
+ {
+  "name": "r-tiff-2020-linear",
+  "settings": {
+   "format": "tiff",
+   "color_space": "rec2020",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "linear": true
+  }
+ },
+ {
+  "name": "r-png-lanczos-sh",
+  "settings": {
+   "format": "png",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 1188,
+    "filter": "lanczos3"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "r-jpeg-sh",
+  "settings": {
+   "format": "jpeg",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 90,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ }
+]

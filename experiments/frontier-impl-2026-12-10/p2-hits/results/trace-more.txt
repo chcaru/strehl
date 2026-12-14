@@ -1,0 +1,17 @@
+base-scarab (2858, 2966): 728 frames, coverage 0.99050; per-frame maximum within 4 px: median 25 DN, 99th pct 975, largest 1396
+  plane  93 member 3 frame-000584.ARW: 1396 DN at sensor (2877, 2968) G, neighbourhood median 30
+  plane  92 member 2 frame-000575.ARW: 1279 DN at sensor (2877, 2968) G, neighbourhood median 23
+  plane  93 member 1 frame-000582.ARW: 1194 DN at sensor (2876, 2967) G, neighbourhood median 30
+  plane  92 member 0 frame-000573.ARW: 1138 DN at sensor (2876, 2969) G, neighbourhood median 22
+  plane  91 member 2 frame-000571.ARW: 1005 DN at sensor (2877, 2968) G, neighbourhood median 22
+  plane  91 member 0 frame-000569.ARW: 998 DN at sensor (2876, 2969) G, neighbourhood median 25
+  plane  91 member 1 frame-000570.ARW: 991 DN at sensor (2877, 2968) G, neighbourhood median 25
+  plane  94 member 3 frame-000588.ARW: 983 DN at sensor (2877, 2968) G, neighbourhood median 24
+  plane  94 member 1 frame-000586.ARW: 952 DN at sensor (2876, 2967) G, neighbourhood median 25
+  plane  90 member 3 frame-000560.ARW: 922 DN at sensor (2878, 2969) G, neighbourhood median 17
+  plane  90 member 1 frame-000558.ARW: 919 DN at sensor (2877, 2968) G, neighbourhood median 22
+  plane  91 member 3 frame-000572.ARW: 877 DN at sensor (2878, 2969) G, neighbourhood median 22
+base-s2293 (3407, 358): 540 frames, coverage 0.99050; per-frame maximum within 4 px: median 4 DN, 99th pct 19, largest 1062
+  plane 112 member 1 frame-000898.ARW: 1062 DN at sensor (3415, 372) G, neighbourhood median 1
+base-s650 (557, 124): 540 frames, coverage 0.99070; per-frame maximum within 4 px: median 4 DN, 99th pct 19, largest 1108
+  plane  26 member 0 frame-000157.ARW: 1108 DN at sensor (613, 164) G, neighbourhood median 1

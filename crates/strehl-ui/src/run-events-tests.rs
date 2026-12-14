@@ -210,3 +210,20 @@ fn a_hold_put_on_over_an_unsettled_one_is_worded() {
         "{texts:?}"
     );
 }
+
+/// Sixteenth reading: a hold whose check could not say is a line to look
+/// at, not a note.
+#[test]
+fn a_hold_whose_check_could_not_say_is_looked_at() {
+    let lines = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","on":"desktop","held_at_unix_ms":1500,"outcome":"unknown","on_fail":"continue"}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&lines));
+    let e = record
+        .events
+        .iter()
+        .find(|e| e.text.contains("could not say whether it held"))
+        .expect("the line");
+    assert!(matches!(e.weight, Weight::Look), "{:?}", e.weight);
+}

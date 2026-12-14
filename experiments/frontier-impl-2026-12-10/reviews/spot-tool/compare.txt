@@ -1,0 +1,37 @@
+A/A B0: 8 of 12 comparisons fail
+    00-B0 -> 12-B0 exit 1: REGRESSED zoom     frame_time       p99     2.36 ->     4.44 (limit 3.59)
+    09-B0 -> 10-B0 exit 1: REGRESSED zoom     frame_time       p99     1.50 ->     3.09 (limit 2.65)
+    09-B0 -> 12-B0 exit 1: REGRESSED zoom     frame_time       p95     1.13 ->     2.26 (limit 2.25) | REGRESSED zoom     frame_time       p99     1.50 ->     4.44 (limit 2.65)
+    10-B0 -> 09-B0 exit 1: REGRESSED zoom     latency          p95    17.71 ->    21.34 (limit 20.48)
+    10-B0 -> 12-B0 exit 1: REGRESSED zoom     frame_time       p99     3.09 ->     4.44 (limit 4.40)
+    12-B0 -> 00-B0 exit 1: REGRESSED zoom     latency          p99    24.42 ->    46.27 (limit 27.87)
+    12-B0 -> 09-B0 exit 1: REGRESSED zoom     latency          p95    17.76 ->    21.34 (limit 20.54) | REGRESSED zoom     latency          p99    24.42 ->    46.75 (limit 27.87)
+    12-B0 -> 10-B0 exit 1: REGRESSED zoom     latency          p99    24.42 ->    48.27 (limit 27.87)
+A/A M0: 7 of 12 comparisons fail
+    01-M0 -> 13-M0 exit 1: REGRESSED zoom     frame_time       p95     1.33 ->     3.01 (limit 2.46) | REGRESSED zoom     frame_time       p99     2.01 ->     4.16 (limit 3.21)
+    08-M0 -> 13-M0 exit 1: REGRESSED zoom     frame_time       p95     1.35 ->     3.01 (limit 2.49) | REGRESSED zoom     frame_time       p99     2.11 ->     4.16 (limit 3.32)
+    11-M0 -> 01-M0 exit 1: REGRESSED zoom     latency          p99    23.99 ->    46.70 (limit 27.39)
+    11-M0 -> 08-M0 exit 1: REGRESSED zoom     latency          p99    23.99 ->    47.74 (limit 27.39)
+    11-M0 -> 13-M0 exit 1: REGRESSED zoom     latency          p99    23.99 ->    33.66 (limit 27.39) | REGRESSED zoom     frame_time       p95     1.50 ->     3.01 (limit 2.65) | REGRESSED zoom     frame_time       p99     2.66 ->     4.16 (limit 3.92) | REGRESSED zoom     interval         p95    50.63 ->    57.58 (limit 56.70) | REGRESSED zoom     interval         p99    50.63 ->    57.58 (limit 56.70)
+    13-M0 -> 01-M0 exit 1: REGRESSED zoom     latency          p99    33.66 ->    46.70 (limit 38.02)
+    13-M0 -> 08-M0 exit 1: REGRESSED zoom     latency          p95    16.72 ->    20.91 (limit 19.39) | REGRESSED zoom     latency          p99    33.66 ->    47.74 (limit 38.02)
+B0 -> M0: 8 of 16 comparisons fail
+    00-B0 -> 13-M0 exit 1: REGRESSED zoom     frame_time       p95     1.38 ->     3.01 (limit 2.52) | REGRESSED zoom     frame_time       p99     2.36 ->     4.16 (limit 3.59)
+    09-B0 -> 11-M0 exit 1: REGRESSED zoom     frame_time       p99     1.50 ->     2.66 (limit 2.65)
+    09-B0 -> 13-M0 exit 1: REGRESSED zoom     frame_time       p95     1.13 ->     3.01 (limit 2.25) | REGRESSED zoom     frame_time       p99     1.50 ->     4.16 (limit 2.65)
+    10-B0 -> 08-M0 exit 1: REGRESSED zoom     latency          p95    17.71 ->    20.91 (limit 20.48)
+    10-B0 -> 13-M0 exit 1: REGRESSED zoom     frame_time       p95     1.68 ->     3.01 (limit 2.85)
+    12-B0 -> 01-M0 exit 1: REGRESSED zoom     latency          p99    24.42 ->    46.70 (limit 27.87)
+    12-B0 -> 08-M0 exit 1: REGRESSED zoom     latency          p95    17.76 ->    20.91 (limit 20.54) | REGRESSED zoom     latency          p99    24.42 ->    47.74 (limit 27.87)
+    12-B0 -> 13-M0 exit 1: REGRESSED zoom     latency          p99    24.42 ->    33.66 (limit 27.87) | REGRESSED zoom     interval         p95    50.72 ->    57.58 (limit 56.80) | REGRESSED zoom     interval         p99    50.72 ->    57.58 (limit 56.80)
+B0 -> M0t: 2 of 8 comparisons fail
+    12-B0 -> 02-M0t exit 1: REGRESSED zoom     latency          p99    24.42 ->    47.23 (limit 27.87)
+    12-B0 -> 07-M0t exit 1: REGRESSED zoom     latency          p99    24.42 ->    43.47 (limit 27.87)
+B0 -> M8t: 2 of 8 comparisons fail
+    12-B0 -> 03-M8t exit 1: REGRESSED zoom     latency          p99    24.42 ->    47.29 (limit 27.87)
+    12-B0 -> 06-M8t exit 1: REGRESSED zoom     latency          p99    24.42 ->    32.21 (limit 27.87)
+B0 -> M50t: 2 of 8 comparisons fail
+    12-B0 -> 04-M50t exit 1: REGRESSED zoom     latency          p99    24.42 ->    30.64 (limit 27.87)
+    12-B0 -> 05-M50t exit 1: REGRESSED zoom     latency          p99    24.42 ->    29.80 (limit 27.87)
+M0t -> M8t: 0 of 4 comparisons fail
+M0t -> M50t: 0 of 4 comparisons fail

@@ -1,0 +1,13 @@
+D1     over D3     through A1, textured, B1/B2/B3: 0.994 [0.990, 0.998]  0.990 [0.983, 0.997]  1.009 [0.999, 1.019]
+D1     over D3     through A2, textured, B1/B2/B3: 0.994 [0.989, 0.998]  0.984 [0.976, 0.992]  1.001 [0.984, 1.015]
+P      over D1     through A1, textured, B1/B2/B3: 1.022 [1.014, 1.031]  1.052 [1.032, 1.071]  1.069 [1.043, 1.091]
+P      over D1     through A2, textured, B1/B2/B3: 1.023 [1.014, 1.032]  1.057 [1.036, 1.078]  1.064 [1.035, 1.094]
+P      over D3     through A1, textured, B1/B2/B3: 1.016 [1.011, 1.021]  1.041 [1.028, 1.053]  1.079 [1.054, 1.100]
+P      over D3     through A2, textured, B1/B2/B3: 1.016 [1.010, 1.022]  1.040 [1.026, 1.053]  1.066 [1.042, 1.089]
+C1     over C1-off through A1, textured, B1/B2/B3: 1.000 [1.000, 1.000]  1.000 [0.999, 1.001]  0.997 [0.994, 1.000]
+C1     over C1-off through B2, textured, B1/B2/B3: 1.000 [1.000, 1.000]  0.997 [0.993, 1.000]  0.985 [0.969, 0.997]
+D1     over D1-off through A2, textured, B1/B2/B3: 1.000 [0.999, 1.000]  0.997 [0.990, 1.001]  0.991 [0.971, 1.003]
+D3     over D3-off through A2, textured, B1/B2/B3: 1.000 [0.999, 1.000]  0.997 [0.991, 1.001]  0.991 [0.965, 1.008]
+D1 against D1-off: 7395 of 60217344 pixels differ by more than 0.01 (master units), largest 1.253
+D3 against D3-off: 5188 of 60217344 pixels differ by more than 0.01 (master units), largest 1.089
+C1 against C1-off: 891 of 60217344 pixels differ by more than 0.01 (master units), largest 0.968

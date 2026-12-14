@@ -1,0 +1,87 @@
+Joint green fit: shipped (RGB) / without blue (RG) / without red (GB) / green alone (G) / rule S / rule Z;
+each against the DERIVED physical cutoff (lower-upper). Per channel: own fit, cube-root zero, S/N in
+0.20-0.30 / 0.30-0.40 / 0.40-0.47 and past its own scaled cutoff, and the scaled cutoff from green's own fit.
+
+product    focus 56270,  33 tiles, DERIVED physical green 0.410-0.430
+  joint: RGB 0.464 (1.08-1.13) | RG 0.464 (1.08-1.13) | GB 0.448 | G 0.436 | rule S RGB 0.464 | rule Z RG 0.464
+  R: own 0.424, zero 0.419, scaled 0.389 | S/N 5.89 / 0.74 / -0.09 | 0.30-0.47 0.45 | past own cutoff -0.10
+  G: own 0.436, zero 0.431, scaled 0.436 | S/N 18.96 / 13.25 / 0.14 | 0.30-0.47 10.36 | past own cutoff -0.07
+  B: own 0.544, zero 0.622, scaled 0.502 | S/N 10.08 / 2.74 / 0.29 | 0.30-0.47 1.90 | past own cutoff - (cutoff past 0.47)
+
+butterfly  focus 22657,  53 tiles, DERIVED physical green 0.410-0.430
+  joint: RGB 0.632 (1.47-1.54) | RG 0.624 (1.45-1.52) | GB 0.604 | G 0.600 | rule S RGB 0.632 | rule Z G 0.600
+  R: own 0.568, zero 0.552, scaled 0.535 | S/N 29.63 / 7.83 / 1.53 | 0.30-0.47 5.66 | past own cutoff - (cutoff past 0.47)
+  G: own 0.600, zero 0.582, scaled 0.600 | S/N 45.22 / 14.79 / 3.68 | 0.30-0.47 10.98 | past own cutoff - (cutoff past 0.47)
+  B: own 0.708, zero -, scaled 0.690 | S/N 15.85 / 4.52 / 1.18 | 0.30-0.47 3.19 | past own cutoff - (cutoff past 0.47)
+
+g          focus 56490,  13 tiles, DERIVED physical green 0.409-0.429
+  joint: RGB 0.452 (1.05-1.10) | RG 0.456 (1.06-1.11) | GB 0.416 | G 0.432 | rule S RGB 0.452 | rule Z RGB 0.452
+  R: own 0.412, zero 0.411, scaled 0.385 | S/N 4.66 / 0.65 / -0.07 | 0.30-0.47 0.39 | past own cutoff -0.07
+  G: own 0.432, zero 0.424, scaled 0.432 | S/N 19.24 / 3.65 / -0.01 | 0.30-0.47 2.10 | past own cutoff -0.04
+  B: own 0.444, zero 0.437, scaled 0.497 | S/N 9.03 / 1.79 / -0.02 | 0.30-0.47 1.00 | past own cutoff - (cutoff past 0.47)
+
+B1         focus 56360,   8 tiles, DERIVED physical green 0.410-0.430
+  joint: RGB 0.512 (1.19-1.25) | RG 0.528 (1.23-1.29) | GB 0.432 | G 0.440 | rule S RGB 0.512 | rule Z GB 0.432
+  R: own 0.520, zero 0.512, scaled 0.392 | S/N 3.69 / 0.99 / 0.24 | 0.30-0.47 0.82 | past own cutoff 0.03
+  G: own 0.440, zero 0.434, scaled 0.440 | S/N 76.40 / 6.82 / 0.01 | 0.30-0.47 3.97 | past own cutoff - (cutoff past 0.47)
+  B: own 0.476, zero 0.479, scaled 0.506 | S/N 14.31 / 2.32 / 0.10 | 0.30-0.47 1.47 | past own cutoff - (cutoff past 0.47)
+
+B5         focus 56360,   8 tiles, DERIVED physical green 0.410-0.430
+  joint: RGB 0.572 (1.33-1.40) | RG 0.580 (1.35-1.42) | GB 0.504 | G 0.500 | rule S RGB 0.572 | rule Z G 0.500
+  R: own 0.612, zero -, scaled 0.421 | S/N 4.72 / 0.94 / 0.27 | 0.30-0.47 0.76 | past own cutoff - (cutoff past 0.47)
+  G: own 0.472, zero 0.504, scaled 0.472 | S/N 72.69 / 6.65 / 0.35 | 0.30-0.47 4.08 | past own cutoff - (cutoff past 0.47)
+  B: own 0.544, zero -, scaled 0.543 | S/N 12.70 / 2.05 / 0.30 | 0.30-0.47 1.45 | past own cutoff - (cutoff past 0.47)
+
+B6         focus 56360,   8 tiles, DERIVED physical green 0.410-0.430
+  joint: RGB 0.480 (1.12-1.17) | RG 0.488 (1.14-1.19) | GB 0.420 | G 0.436 | rule S RGB 0.480 | rule Z RGB 0.480
+  R: own 0.452, zero 0.442, scaled 0.389 | S/N 3.02 / 0.73 / -0.03 | 0.30-0.47 0.51 | past own cutoff -0.08
+  G: own 0.436, zero 0.426, scaled 0.436 | S/N 62.08 / 8.00 / -0.05 | 0.30-0.47 4.54 | past own cutoff - (cutoff past 0.47)
+  B: own 0.456, zero 0.452, scaled 0.502 | S/N 13.29 / 2.18 / 0.04 | 0.30-0.47 1.35 | past own cutoff - (cutoff past 0.47)
+
+held       focus 59814,  65 tiles, DERIVED physical green 0.394-0.414
+  joint: RGB 0.436 (1.05-1.11) | RG 0.428 (1.03-1.09) | GB 0.436 | G 0.416 | rule S RGB 0.436 | rule Z RG 0.428
+  R: own 0.400, zero 0.393, scaled 0.360 | S/N 21.75 / 1.09 / 0.01 | 0.30-0.47 0.67 | past own cutoff 0.01
+  G: own 0.404, zero 0.414, scaled 0.404 | S/N 59.51 / 13.64 / 0.04 | 0.30-0.47 10.58 | past own cutoff 0.00
+  B: own 0.520, zero 0.581, scaled 0.465 | S/N 16.21 / 1.85 / 0.24 | 0.30-0.47 1.23 | past own cutoff - (cutoff past 0.47)
+
+furnace    focus 59814,  64 tiles, DERIVED physical green 0.394-0.414
+  joint: RGB 0.436 (1.05-1.11) | RG 0.424 (1.03-1.08) | GB 0.436 | G 0.412 | rule S RGB 0.436 | rule Z RG 0.424
+  R: own 0.400, zero 0.393, scaled 0.357 | S/N 20.89 / 1.02 / 0.02 | 0.30-0.47 0.63 | past own cutoff 0.02
+  G: own 0.400, zero 0.412, scaled 0.400 | S/N 60.94 / 13.29 / 0.03 | 0.30-0.47 9.98 | past own cutoff 0.01
+  B: own 0.520, zero 0.592, scaled 0.460 | S/N 15.83 / 1.90 / 0.28 | 0.30-0.47 1.26 | past own cutoff - (cutoff past 0.47)
+
+dense 1    focus 59598,  19 tiles, DERIVED physical green 0.395-0.415
+  joint: RGB 0.436 (1.05-1.11) | RG 0.424 (1.02-1.07) | GB 0.448 | G 0.420 | rule S RGB 0.436 | rule Z RG 0.424
+  R: own 0.400, zero 0.379, scaled 0.364 | S/N 35.03 / 0.96 / -0.12 | 0.30-0.47 0.57 | past own cutoff -0.11
+  G: own 0.408, zero 0.417, scaled 0.408 | S/N 298.86 / 23.59 / 0.08 | 0.30-0.47 16.23 | past own cutoff 0.02
+  B: own 0.544, zero 0.688, scaled 0.469 | S/N 29.79 / 2.84 / 0.53 | 0.30-0.47 1.92 | past own cutoff - (cutoff past 0.47)
+
+dense 2    focus 59750,  17 tiles, DERIVED physical green 0.394-0.414
+  joint: RGB 0.440 (1.06-1.12) | RG 0.428 (1.03-1.09) | GB 0.444 | G 0.416 | rule S RGB 0.440 | rule Z RG 0.428
+  R: own 0.400, zero 0.396, scaled 0.360 | S/N 79.91 / 1.64 / 0.05 | 0.30-0.47 1.03 | past own cutoff 0.05
+  G: own 0.404, zero 0.416, scaled 0.404 | S/N 271.62 / 20.21 / 0.08 | 0.30-0.47 15.21 | past own cutoff 0.02
+  B: own 0.544, zero 0.666, scaled 0.465 | S/N 38.88 / 3.10 / 0.51 | 0.30-0.47 1.99 | past own cutoff - (cutoff past 0.47)
+
+dense 3    focus 59902,  22 tiles, DERIVED physical green 0.393-0.413
+  joint: RGB 0.444 (1.07-1.13) | RG 0.428 (1.04-1.09) | GB 0.448 | G 0.416 | rule S RGB 0.444 | rule Z RG 0.428
+  R: own 0.400, zero 0.395, scaled 0.360 | S/N 53.26 / 1.42 / 0.03 | 0.30-0.47 0.90 | past own cutoff 0.03
+  G: own 0.404, zero 0.416, scaled 0.404 | S/N 320.36 / 22.95 / 0.07 | 0.30-0.47 16.36 | past own cutoff 0.02
+  B: own 0.556, zero 0.766, scaled 0.465 | S/N 40.27 / 3.78 / 0.82 | 0.30-0.47 2.58 | past own cutoff - (cutoff past 0.47)
+
+dense 4    focus 60052,  20 tiles, DERIVED physical green 0.392-0.412
+  joint: RGB 0.448 (1.09-1.14) | RG 0.432 (1.05-1.10) | GB 0.444 | G 0.416 | rule S RGB 0.448 | rule Z RG 0.432
+  R: own 0.400, zero 0.399, scaled 0.360 | S/N 47.80 / 1.28 / 0.05 | 0.30-0.47 0.79 | past own cutoff 0.05
+  G: own 0.404, zero 0.412, scaled 0.404 | S/N 285.10 / 21.37 / 0.07 | 0.30-0.47 16.13 | past own cutoff 0.03
+  B: own 0.552, zero 0.715, scaled 0.465 | S/N 39.41 / 3.54 / 0.74 | 0.30-0.47 2.42 | past own cutoff - (cutoff past 0.47)
+
+beetle n1  focus 62738, 135 tiles, DERIVED physical green 0.380-0.400
+  joint: RGB 0.468 (1.17-1.23) | RG 0.436 (1.09-1.15) | GB 0.472 | G 0.420 | rule S GB 0.472 | rule Z RG 0.436
+  R: own 0.400, zero 0.406, scaled 0.375 | S/N 2.24 / 0.04 / 0.00 | 0.30-0.47 0.02 | past own cutoff 0.00
+  G: own 0.420, zero 0.419, scaled 0.420 | S/N 11.17 / 0.53 / 0.00 | 0.30-0.47 0.32 | past own cutoff - (cutoff past 0.47)
+  B: own 0.720, zero -, scaled 0.483 | S/N 3.50 / 0.56 / 0.15 | 0.30-0.47 0.39 | past own cutoff - (cutoff past 0.47)
+
+beetle n4  focus 62738,  99 tiles, DERIVED physical green 0.380-0.400
+  joint: RGB 0.472 (1.18-1.24) | RG 0.448 (1.12-1.18) | GB 0.460 | G 0.420 | rule S GB 0.460 | rule Z G 0.420
+  R: own 0.412, zero 0.493, scaled 0.360 | S/N 3.17 / 0.05 / 0.02 | 0.30-0.47 0.04 | past own cutoff 0.01
+  G: own 0.404, zero 0.399, scaled 0.404 | S/N 14.22 / 0.48 / 0.01 | 0.30-0.47 0.29 | past own cutoff - (cutoff past 0.47)
+  B: own 0.756, zero -, scaled 0.465 | S/N 4.80 / 0.82 / 0.23 | 0.30-0.47 0.56 | past own cutoff - (cutoff past 0.47)

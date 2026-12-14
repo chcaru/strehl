@@ -1611,6 +1611,8 @@ pub(crate) struct BatchDone {
 pub(crate) struct BatchContext {
     pub job: crate::development_job::DevelopmentJob,
     pub recipe_json: Vec<u8>,
+    /// Written beside an archive's recipe in their own file (lane spot-tool).
+    pub ground_spots: Vec<strehl_edit::GroundSpot>,
     pub um_per_px: Option<f64>,
     pub date: Option<ExportDateTime>,
     /// The version every image file is recorded against.
@@ -1667,6 +1669,7 @@ pub(crate) fn run_batch(
                         })?;
                     out.write_all(&context.recipe_json)?;
                     out.sync_all()?;
+                    crate::edit_workspace::write_new_ground_spots(recipe, &context.ground_spots)?;
                     Ok(None)
                 }
             }

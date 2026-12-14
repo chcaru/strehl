@@ -12,6 +12,7 @@ Lane additions:
   the render, so the render reads exactly that store. After the render the cache's store (if any) is copied to
   <out>/store-after.json. The cache is deleted after.
 - KEEP_MASTER=1 keeps master.tiff; otherwise it is deleted after hashing.
+- CACHE_FROM=<dir> (round 10): the fresh cache starts as a copy of <dir> (a checker's cache, its journal included).
 - Waits (polling once a minute) while C:/strehl-scratch/impl/locks/quiet.flag exists.
 - If Wow.exe runs at start, the render is forced to the CPU fold and CPU convolution (STREHL_GPU_FOLD=off,
   STREHL_RESTORE_DEVICE=off) and takes no GPU lock; the log says so.
@@ -38,12 +39,15 @@ tag, exe, capture = sys.argv[1], sys.argv[2], sys.argv[3]
 envs = []
 store_in = None
 keep = False
+cache_from = None
 for kv in sys.argv[4:]:
     k, v = kv.split('=', 1)
     if k == 'STORE_IN':
         store_in = pathlib.Path(v)
     elif k == 'KEEP_MASTER':
         keep = v == '1'
+    elif k == 'CACHE_FROM':
+        cache_from = pathlib.Path(v)
     else:
         envs.append((k, v))
 
@@ -52,7 +56,10 @@ out.mkdir(parents=True, exist_ok=True)
 cache = out / 'cache'
 if cache.exists():
     shutil.rmtree(cache)
-cache.mkdir()
+if cache_from is not None:
+    shutil.copytree(cache_from, cache)
+else:
+    cache.mkdir()
 if store_in is not None:
     shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
 (out / 'store-after.json').unlink(missing_ok=True)

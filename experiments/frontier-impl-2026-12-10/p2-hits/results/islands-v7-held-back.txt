@@ -1,0 +1,17 @@
+limits: box <= 40 px, area <= 1256 px, fill >= 0.5, peak <= 0.1 white, no other kept pixel within 32 px
+scarab (818, 3001): kept component 836 px, box 33x33, nearest other kept pixel 5 px -> held by: gap 5 px
+scarab (5752, 5150): kept component 19146418 px, box 8354x5902, nearest other kept pixel 4 px -> held by: joined to the subject in the 16-bit key
+scarab (820, 3048): kept component 351 px, box 22x22, nearest other kept pixel 19 px -> held by: gap 19 px
+scarab (5159, 5878): kept component 19146418 px, box 8354x5902, nearest other kept pixel 4 px -> held by: joined to the subject in the 16-bit key
+s650 (1864, 3612): kept component 15776157 px, box 5684x5893, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s650 (7385, 2817): kept component 15776157 px, box 5684x5893, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s650 (4192, 593): kept component 15776157 px, box 5684x5893, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s650 (5062, 529): kept component 480 px, box 26x25, nearest other kept pixel 21 px -> held by: gap 21 px
+s650 (2298, 2889): kept component 15776157 px, box 5684x5893, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s650 (2140, 5175): kept component 15776157 px, box 5684x5893, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s2293 (2384, 3017): kept component 15718752 px, box 5673x5892, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key
+s2293 (1875, 3628): kept component 651 px, box 29x30, nearest other kept pixel 4 px -> held by: gap 4 px
+s2293 (7393, 2829): kept component 851 px, box 33x34, nearest other kept pixel 3 px -> held by: gap 3 px
+s2293 (4199, 603): kept component 598 px, box 29x28, nearest other kept pixel 2 px -> held by: gap 2 px
+s2293 (5069, 539): kept component 423 px, box 24x24, nearest other kept pixel 28 px -> held by: gap 28 px
+s2293 (2154, 5199): kept component 15718752 px, box 5673x5892, nearest other kept pixel 2 px -> held by: joined to the subject in the 16-bit key

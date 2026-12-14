@@ -1,0 +1,51 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/full/bfly8\\full-s.png",
+    "name": "full-s",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 318512785,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "width": 9504
+    },
+    "seconds": 2.3066077
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/full/bfly8\\full-h.avif",
+    "name": "full-h",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 83025644,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 12,
+        "bit_depth": 10,
+        "bytes": 83025644,
+        "clipped_samples": 1315900,
+        "color_primaries": "Rec.2020",
+        "height": 6336,
+        "max_content_light_nits": 1000,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 9504
+      },
+      "height": 6336,
+      "metadata": [
+        "exif"
+      ],
+      "width": 9504
+    },
+    "seconds": 24.6360099
+  }
+]

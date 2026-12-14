@@ -1,0 +1,43 @@
+stack                    kind               planes flagged | most in 8..15 (k of n) | most share, 16 or more | speaks: built / proposed
+C7                       still                   8       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+item 4                   still (mild y)         40      11 | 4 of 8 from 12         | 0.412 (17 from 14)     | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+F-on 1                   shaken                  8       7 | 7 of 8 from 1          | -                      | whole no / yes; any stretch no / yes; prefixes speaking 0 / 1
+F-on 2                   shaken                 24      20 | 8 of 8 from 7          | 1.000 (16 from 7)      | whole yes / yes; any stretch yes / yes; prefixes speaking 9 / 17
+n1                       still                  32       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+n2                       shaken                 32      29 | 8 of 8 from 1          | 1.000 (16 from 1)      | whole yes / yes; any stretch yes / yes; prefixes speaking 17 / 25
+n3                       shaken                 32      32 | 8 of 8 from 1          | 1.000 (16 from 1)      | whole yes / yes; any stretch yes / yes; prefixes speaking 17 / 25
+n4                       shaken                 32      25 | 8 of 8 from 16         | 0.895 (19 from 5)      | whole yes / yes; any stretch yes / yes; prefixes speaking 17 / 23
+held                     still                  20       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+furn                     furnace, alike         20       1 | 1 of 8 from 1          | 0.062 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+dense2                   still                  38       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+product                  still                  52       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B1                       still                  32       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B5                       still                  32       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B7                       still                  15       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+nstack2                  still to plane 25      46       1 | 1 of 8 from 21         | 0.062 (16 from 13)     | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+g                        unknown                20       3 | 2 of 8 from 1          | 0.188 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+nstack1                  furnace, alike         46       9 | 4 of 8 from 8          | 0.375 (16 from 2)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+slide1                   still (slide)           0       0 | -                      | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+slide2                   still (slide)           1       0 | -                      | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+n3a-2b                   out of focus            6       0 | -                      | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+n3a-4                    out of focus           36       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+n3a-5                    out of focus            6       0 | -                      | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+butterfly                library                16       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+gscarab                  library                15       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+scarab-old               library                15       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+weevil                   library                16       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B2                       still                  15       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B3                       still                  21       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B4                       still                  21       0 | 0 of 8 from 1          | 0.000 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+B6                       still                  32       2 | 2 of 8 from 6          | 0.125 (16 from 1)      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1794689780304-11226  library                 9       1 | 1 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1794786793543-11226  library                12       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1795476520452-8651   library                12       1 | 1 of 8 from 5          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1795478933629-8651   library                12       1 | 1 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1795860804269-14989  library                12       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1795947971615-23060  library                12       1 | 1 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1796516720085-650    library                12       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1796555766941-2293   library                12       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1796590004308-2293   library                12       1 | 1 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1796648455445-2293   library                12       0 | 0 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0
+lib 1796815577662-6379   library                12       1 | 1 of 8 from 1          | -                      | whole no / no; any stretch no / no; prefixes speaking 0 / 0

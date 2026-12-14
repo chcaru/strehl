@@ -122,6 +122,20 @@ impl DevelopTool {
     }
 }
 
+/// What a click does with the Heal tool: a clone-and-match heal, or (lane
+/// spot-tool) the dust dot under the pointer cleared to the ground key's
+/// black.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum HealMode {
+    #[default]
+    Heal,
+    Ground,
+}
+
+/// How far from the pointer, in screen points, a click looks for a dust dot
+/// or for a cleared one.
+pub(crate) const GROUND_CLICK_REACH: f32 = 6.0;
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum InspectorTab {
     #[default]
@@ -429,6 +443,8 @@ pub(crate) struct DevelopView<'a> {
     /// The measured key's region rule: every pocket of ground (the render
     /// settings' "Find the ground in every pocket").
     pub ground_robust: bool,
+    /// What the last click of the ground-spot tool did, in its words.
+    pub spot_status: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -476,6 +492,17 @@ pub(crate) enum DevelopIntent {
     SubjectRegion,
     StartRepair,
     AddHeal(Heal),
+    /// The Heal tool's click: heal, or clear to ground.
+    SetHealMode(HealMode),
+    /// Clear the dust dot at `at` (normalized) to the ground key's black,
+    /// or restore a cleared one there. `reach_px` is the click's reach in
+    /// the photograph's pixels.
+    ClearGround {
+        at: [f32; 2],
+        reach_px: u32,
+    },
+    /// Restore every cleared dust dot.
+    RestoreAllGround,
     SetBackdrop(Option<Backdrop>),
     /// Measure the ground key from the master on a worker; it arrives as
     /// the backdrop.
@@ -655,6 +682,46 @@ pub(crate) fn view_shortcuts(ctx: &egui::Context, canvas: &DevelopCanvas) -> Vec
 
 // -------------------------------------------------------------- control strip
 
+/// The Heal tool's "Clear to ground" controls: what a click does, the size
+/// limit, the count with "Restore all", and what the last click did.
+fn ground_spot_controls(ui: &mut Ui, view: &DevelopView<'_>, intents: &mut Vec<DevelopIntent>) {
+    let pal = view.palette;
+    if !view.recipe.ground_key_on() {
+        style::text(
+            ui,
+            "needs the measured ground key (Backdrop)",
+            12.5,
+            pal.warn,
+        );
+    } else {
+        let limit = strehl_edit::ground_spot_limit_px(view.image_size[0].max(view.image_size[1]));
+        style::text(
+            ui,
+            &format!("ground only, not the subject · up to {limit} px"),
+            12.5,
+            pal.ink_2,
+        )
+        .on_hover_text(
+            "Click a dust dot on the ground: it becomes the ground's black. A lit area larger \
+             than the limit is part of the subject and is left as it is; for dust on the subject \
+             use Heal. Click a cleared dot again to restore it.",
+        );
+    }
+    let spots = view.recipe.ground_spots.len();
+    if spots > 0 {
+        style::strong(ui, &format!("{spots} cleared"), 12.5, pal.ink);
+        if style::link(ui, pal, "Restore all", false)
+            .on_hover_text("Bring back every cleared dot")
+            .clicked()
+        {
+            intents.push(DevelopIntent::RestoreAllGround);
+        }
+    }
+    if let Some(status) = &view.spot_status {
+        style::text(ui, status, 12.5, pal.ink_3);
+    }
+}
+
 /// The 36 px strip above the canvas, drawn into the shell's row (a
 /// left-to-right layout already inset): the tool's options at the left, the
 /// view controls (compare, surround, HDR, clipping) at the right.
@@ -754,20 +821,36 @@ pub(crate) fn control_strip(
             );
         }
         DevelopTool::Heal => {
-            style::text(ui, "Size", 12.5, pal.ink_2);
-            let size = style::inline_slider(ui, pal, canvas.heal_px, 4.0..=200.0, 80.0);
-            if let Some(value) = size.value {
-                intents.push(DevelopIntent::SetBrush {
-                    size_px: value.round(),
-                    feather: canvas.brush_feather,
-                });
-            }
-            style::text(
+            if let Some(i) = style::seg(
                 ui,
-                "click a spot · its source is taken beside it",
-                12.5,
-                pal.ink_3,
-            );
+                pal,
+                &["Heal", "Clear to ground"],
+                Some(usize::from(canvas.heal_mode == HealMode::Ground)),
+            ) {
+                intents.push(DevelopIntent::SetHealMode(if i == 1 {
+                    HealMode::Ground
+                } else {
+                    HealMode::Heal
+                }));
+            }
+            if canvas.heal_mode == HealMode::Ground {
+                ground_spot_controls(ui, view, &mut intents);
+            } else {
+                style::text(ui, "Size", 12.5, pal.ink_2);
+                let size = style::inline_slider(ui, pal, canvas.heal_px, 4.0..=200.0, 80.0);
+                if let Some(value) = size.value {
+                    intents.push(DevelopIntent::SetBrush {
+                        size_px: value.round(),
+                        feather: canvas.brush_feather,
+                    });
+                }
+                style::text(
+                    ui,
+                    "click a spot · its source is taken beside it",
+                    12.5,
+                    pal.ink_3,
+                );
+            }
         }
         DevelopTool::Backdrop => {
             let current = view.recipe.backdrop.unwrap_or(Backdrop {
@@ -1917,6 +2000,8 @@ pub(crate) struct DevelopCanvas {
     pub brush_px: f32,
     pub brush_feather: f32,
     pub heal_px: f32,
+    /// The Heal tool's click: heal or clear to ground. Kept across photographs.
+    pub heal_mode: HealMode,
     /// Planes for the next depth repair, zero-based inclusive.
     pub repair_range: Option<(usize, usize)>,
     /// The Region tool's current shape (see `DevelopIntent::RegionDrawing`).
@@ -1943,6 +2028,7 @@ impl Default for DevelopCanvas {
             brush_px: 40.0,
             brush_feather: 0.5,
             heal_px: 24.0,
+            heal_mode: HealMode::Heal,
             repair_range: None,
             region_drawing: 1,
             stroke: Vec::new(),
@@ -2081,6 +2167,9 @@ impl DevelopCanvas {
                 }
             }
             DevelopTool::DepthBrush => self.brush_gesture(ui, painter, &response, image, view),
+            DevelopTool::Heal if self.heal_mode == HealMode::Ground => {
+                self.ground_gesture(ui, painter, &response, image, view);
+            }
             DevelopTool::Heal => {
                 if let Some(at) = response.hover_pos() {
                     painter.circle_stroke(
@@ -2109,6 +2198,63 @@ impl DevelopCanvas {
                 }
             }
             _ => {}
+        }
+    }
+
+    /// Clear to ground: a crosshair; each cleared dot ruled in a square (the
+    /// one under the pointer in accent, as a click restores it); a click
+    /// clears the dot under the pointer or restores a cleared one.
+    fn ground_gesture(
+        &mut self,
+        ui: &mut Ui,
+        painter: &egui::Painter,
+        response: &Response,
+        image: Rect,
+        view: &CanvasView<'_>,
+    ) {
+        let size = view.image_size.map(|v| v.max(1));
+        // Photograph pixels per screen point.
+        let scale = size[0] as f32 / image.width().max(1e-3);
+        let reach_px = (GROUND_CLICK_REACH * scale).ceil().max(1.0) as u32;
+        let hover = response.hover_pos().map(|at| uv_of(image, at));
+        let under = hover.and_then(|at| view.recipe.ground_spot_at(at, f64::from(reach_px)));
+        for (i, spot) in view.recipe.ground_spots.iter().enumerate() {
+            let [min, max] = spot.bounds_uv();
+            let rect = Rect::from_min_max(
+                egui::pos2(
+                    image.left() + min[0] * image.width(),
+                    image.top() + min[1] * image.height(),
+                ),
+                egui::pos2(
+                    image.left() + max[0] * image.width(),
+                    image.top() + max[1] * image.height(),
+                ),
+            )
+            .expand(3.0);
+            let ink = if Some(i) == under {
+                view.palette.accent
+            } else if spot.enabled {
+                Color32::WHITE.gamma_multiply(0.7)
+            } else {
+                Color32::WHITE.gamma_multiply(0.3)
+            };
+            painter.rect_stroke(
+                rect,
+                CornerRadius::ZERO,
+                Stroke::new(1.0_f32, ink),
+                StrokeKind::Outside,
+            );
+        }
+        if response.hovered() {
+            ui.ctx().set_cursor_icon(egui::CursorIcon::Crosshair);
+        }
+        if response.clicked()
+            && let Some(at) = response.interact_pointer_pos()
+        {
+            self.outbox.push(DevelopIntent::ClearGround {
+                at: uv_of(image, at),
+                reach_px,
+            });
         }
     }
 

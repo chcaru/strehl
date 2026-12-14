@@ -12,6 +12,8 @@ pub(crate) enum LayerId {
     Region(String),
     Heals,
     Backdrop,
+    /// The dust dots cleared to the ground key's black (lane spot-tool).
+    GroundSpots,
     ScaleBar,
 }
 
@@ -22,6 +24,7 @@ pub(crate) enum LayerKind {
     Note,
     Heal,
     Backdrop,
+    GroundSpots,
     ScaleBar,
 }
 
@@ -33,12 +36,16 @@ impl LayerKind {
             Self::Note => Icon::Note,
             Self::Heal => Icon::Heal,
             Self::Backdrop => Icon::Backdrop,
+            Self::GroundSpots => Icon::Heal,
             Self::ScaleBar => Icon::Ruler,
         }
     }
 
     pub(crate) fn finishing(self) -> bool {
-        matches!(self, Self::Heal | Self::Backdrop | Self::ScaleBar)
+        matches!(
+            self,
+            Self::Heal | Self::Backdrop | Self::GroundSpots | Self::ScaleBar
+        )
     }
 }
 
@@ -183,6 +190,26 @@ pub(crate) fn layer_rows(
             pending: false,
         });
     }
+    if !recipe.ground_spots.is_empty() {
+        let spots = recipe.ground_spots.len();
+        rows.push(LayerRow {
+            id: LayerId::GroundSpots,
+            kind: LayerKind::GroundSpots,
+            title: "Ground spots".into(),
+            detail: format!(
+                "{spots} dust dot{} cleared to black{}",
+                if spots == 1 { "" } else { "s" },
+                if recipe.ground_key_on() {
+                    ""
+                } else {
+                    " · needs the ground key"
+                }
+            ),
+            visible: recipe.ground_spots.iter().any(|s| s.enabled),
+            movable: false,
+            pending: false,
+        });
+    }
     if let Some(bar) = recipe.scale_bar {
         let corner = match bar.corner {
             strehl_edit::ScaleBarCorner::TopLeft => "top left",
@@ -229,6 +256,10 @@ pub(crate) fn apply_layer_intent(
                     .enabled = *visible;
             }
             LayerId::Heals => next.heals.iter_mut().for_each(|h| h.enabled = *visible),
+            LayerId::GroundSpots => next
+                .ground_spots
+                .iter_mut()
+                .for_each(|s| s.enabled = *visible),
             LayerId::Backdrop => {
                 if let Some(b) = &mut next.backdrop {
                     b.enabled = *visible;
@@ -246,6 +277,7 @@ pub(crate) fn apply_layer_intent(
                     .ok_or_else(|| anyhow::anyhow!("This layer no longer exists"))?;
             }
             LayerId::Heals => next.heals.clear(),
+            LayerId::GroundSpots => next.ground_spots.clear(),
             LayerId::Backdrop => next.backdrop = None,
             LayerId::ScaleBar => next.scale_bar = None,
         },

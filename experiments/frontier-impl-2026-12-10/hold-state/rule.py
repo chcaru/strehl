@@ -85,7 +85,46 @@ def scenario(bins, out, name, checked):
     steps = []
     try:
         h.until('A', lambda s: any(x.get('desktop_connected') for x in s['holds']['entries']))
-        if '-window-' in name:
+        if name.startswith('silent-'):
+            # Thirteenth reading: A's standing hold; its check then never
+            # answers within its limit (10 s). At Start the hold is held
+            # again: through A (alive), through B (A dead), or it fails
+            # (this host goes on when a hold fails: marked, with a notice).
+            h.command({'op': 'hold_stand', 'names': []})
+            h.until('standing', lambda s: (heating(s) or {}).get('state') == 'held', 60)
+            time.sleep(1)
+            with open(st + '.slow-check', 'w') as f:
+                f.write('60')
+            if name == 'silent-dead':
+                b = c8a.start_agent(bins, h, folder)
+                h.until('B', lambda s: sum(1 for x in s['holds']['entries'] if x.get('desktop_connected')) >= 1, 60)
+                time.sleep(2)
+                a.kill(); a.wait()
+            if name == 'silent-fail':
+                open(st + '.fail-hold', 'w').close()
+            h.command({'op': 'connect'})
+            s = h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'])
+            here = s['position']
+            h.command({'op': 'mark', 'start': True})
+            h.command({'op': 'focus', 'target': here + 399})
+            h.until('moved', lambda s: s['position'] == here + 399 and not s['busy'], 60)
+            h.command({'op': 'mark', 'start': False})
+            t = time.time()
+            h.command({'op': 'start'})
+            if name == 'silent-fail':
+                s = h.until('going on unheld', lambda s: s['completed'] >= 2, 180)
+                steps.append(('went on after holding again failed', round(time.time() - t, 1), read(st), notices(s)))
+            else:
+                # Without a check nothing is silent: a living holder's hold is
+                # taken over (one `hold`); A dead, it goes on again through B.
+                again = 2 if (checked or name == 'silent-dead') else 1
+                h.until('held again', lambda s: read(st + '.log').count('hold was=') >= again and read(st) == 'held', 180)
+                steps.append(('held again', round(time.time() - t, 1), read(st)))
+                h.until('shooting', lambda s: s['completed'] >= 2, 180)
+                steps.append(('first planes', round(time.time() - t, 1), read(st)))
+            h.command({'op': 'stop'})
+            h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
+        elif '-window-' in name:
             # Tenth reading (the review's case): A's standing hold; B already
             # connected; A killed; N s later (before the host's 15 s) B is
             # asked for the hold. It must go on through B, not be taken as on.
@@ -261,7 +300,8 @@ def scenario(bins, out, name, checked):
                 steps.append(('A woke mid-capture', read(st)))
             time.sleep(20)
             steps.append(('20 s later', read(st), (heating(h.state()) or {}).get('state')))
-        if not name.startswith('night3') and not name.endswith('-over-lost') and '-window-' not in name:
+        if not name.startswith('night3') and not name.endswith('-over-lost') and '-window-' not in name \
+                and not name.startswith('silent-'):
             h.command({'op': 'stop'})
             h.until('stopped', lambda s: s['phase'] == 'stopped' and not s['busy'], 120)
         h.until('every hold ended', settled, 120)
@@ -298,7 +338,8 @@ def scenario(bins, out, name, checked):
 
 ALL = ['plain', 'release-now', 'dismiss', 'dismiss-kill', 'restart', 'restart-kill', 'night3', 'night3n',
        'two-pcs-kill', 'two-pcs-kill-normal', 'stand-over-lost', 'capture-over-lost',
-       *[f'{what}-window-{n}' for what in ('stand', 'capture', 'release', 'back') for n in (0, 1, 3, 10)]]
+       *[f'{what}-window-{n}' for what in ('stand', 'capture', 'release', 'back') for n in (0, 1, 3, 10)],
+       'silent-live', 'silent-dead', 'silent-fail']
 # Every case runs with the desktop's `check` and without one (eleventh
 # reading: the window cases too; they ran with a check only before).
 

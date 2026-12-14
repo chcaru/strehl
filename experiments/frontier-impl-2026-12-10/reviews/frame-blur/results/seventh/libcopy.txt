@@ -1,0 +1,1 @@
+{"key": "stack-1797078314399-12054", "words": "Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.", "planes": 32}

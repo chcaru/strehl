@@ -1,0 +1,20 @@
+{
+ "leak": {
+  "no glints": {
+   "n": 76,
+   "below_cutoff": 1.0000002074110794,
+   "past_cutoff": 1.000000048175103
+  },
+  "with glints": {
+   "n": 97,
+   "below_cutoff": 1.7298388297963718,
+   "past_cutoff": 1.145079496660171
+  }
+ },
+ "ring": {
+  "cores": 6540,
+  "annulus": 57849,
+  "darkened_half": 0.001089042161489395,
+  "median_change_over_body": 0.0025366300251334906
+ }
+}

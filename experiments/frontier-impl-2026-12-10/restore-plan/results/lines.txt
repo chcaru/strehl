@@ -1,0 +1,58 @@
+== rp2-e1
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 200 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 83 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x4.00 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 117 of 200 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 5 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.6 s; 4.2 slot-seconds, 1.8 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.18 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.389/0.436/0.502: one aperture fitted to all three reference channels (relative residual 0.0192; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-gear\out\rp2-e1\cache\optical-cutoffs.json); screened: 72.0 effective tiles, red 0.98 x green, green signal past the cutoff 0.00; highli
+== rp-e1-off
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 200 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (200 planned, 0 missing a reference frame, 200 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+== rp2-b7
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 5 of 7 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 2 cool in member 1 and 1 in the merged planes, fewer than 8 either way: member 1's verdicts kept
+reference tiles : 2 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.4 s; 0.2 slot-seconds, 0.1 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.10 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its ow
+== rp-ld
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 84 of 200 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 10 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.6 s; 0.9 slot-seconds, 0.4 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.55 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.55 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.62
+                  cutoffs R/G/B 0.685/0.768/0.884: STORED fit of stack-1795371396674-6430 (focus 16120, this stack 23023; 190 tiles, relative residual 0.0005; seed: the owner's render log of this capture), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.900/0.900/0.900); highlight 
+== rp-dn1
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 0 of 8 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 8 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.6 s; 0.8 slot-seconds, 0.4 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x9.57 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.392/0.440/0.506: one aperture fitted to all three reference channels (relative residual 0.0228; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (7.4 effective tiles by power (fewer than 8); 7.4 effective tiles, red 0.98 x green, green signal past the cutoff 0.01); highlight guard covers 0.00% of the frame (around the 0.
+== rp-held
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 2 of 65 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x9.50 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.389/0.436/0.502: one aperture fitted to all three reference channels (relative residual 0.0203; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-gear\out\rp-held\cache\optical-cutoffs.json); screened: 53.8 effective tiles, red 0.99 x green, green signal past the cutoff 0.00; highl
+== rp2-prod
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 5 of 40 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 21 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.7 s; 4.4 slot-seconds, 2.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.27 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.410/0.460/0.529: one aperture fitted to all three reference channels (relative residual 0.0029; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-gear\out\rp2-prod\cache\optical-cutoffs.json); screened: 22.0 effective tiles, red 0.95 x green, green signal past the cutoff -0.03; hig
+== rp2-n1
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 0 of 106 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : 18 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 3.1 slot-seconds, 2.0 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x3.35 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.414/0.464/0.534: one aperture fitted to all three reference channels (relative residual 0.0237; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-gear\out\rp2-n1\cache\optical-cutoffs.json); screened: 84.7 effective tiles, red 0.95 x green, green signal past the cutoff -0.01; highl

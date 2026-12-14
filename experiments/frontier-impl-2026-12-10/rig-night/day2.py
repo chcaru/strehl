@@ -47,8 +47,12 @@ def plug(role, op='read'):
 
 
 def subject():
-    m = json.loads(SUBJECT_FROM.read_text())
-    s = m['plan']['subject']
+    # 2026-12-14: the manifest this was read from was deleted (caps disposal); the session's as-found read
+    # (found.json, taken before any change) carries the same outline.
+    if SUBJECT_FROM.exists():
+        s = json.loads(SUBJECT_FROM.read_text())['plan']['subject']
+    else:
+        s = json.loads((nl.SCR / 'found.json').read_text())['plan']['subject']
     assert s['reference_focus'] == TARGET['reference_focus']
     return s
 

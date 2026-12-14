@@ -1,0 +1,11 @@
+{
+ "origin_x": 5431,
+ "origin_y": 1838,
+ "px": 400,
+ "white": 3.1463518142700195,
+ "panels": {
+  "A": "C:\\strehl-scratch\\impl\\review-plan\\out\\rv-e1-off\\master.tiff",
+  "B": "C:\\strehl-scratch\\impl\\review-plan\\out\\rv-e1-on\\master.tiff",
+  "C": "C:\\strehl-scratch\\impl\\review-plan\\out\\rv-e1-wit\\master.tiff"
+ }
+}

@@ -13,10 +13,10 @@ in their sources, not necessarily the current default.
 | Work | Original rules |
 | --- | --- |
 | RAW, merge, noise, geometry | 1–7, 10, 15, 23, 32, 34 |
-| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39, 54–55 |
+| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39, 54–55, 57–58 |
 | Corpus citations and folds | 25, 28–29, 31, 31b, 37–38, 44 |
 | Prior work and allocation | 40–41, 43 |
-| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–53 |
+| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–53, 56 |
 
 ## How to read older operational advice
 
@@ -1146,3 +1146,68 @@ is the identity source referred to below.
     ([review](../../experiments/frontier-impl-2026-12-10/reviews/frame-blur.md),
     sixth pass, section 7; [rig-night4.md](../../experiments/frontier-impl-2026-12-10/rig-night4.md),
     Part 3).
+
+    Scope: see [rule 58](#rule-58) for renders of kept captures.
+
+### Rule 56
+
+56. **A saved format that rejects unknown fields turns any new field into a
+    data-loss trap after a rollback.** New per-photograph state goes in its
+    own file, or the loader of the format is made tolerant first, in a release
+    that ships before the new field does. A file the running build cannot read
+    is never deleted or overwritten by its next save. A round trip through the
+    installed build (open, edit, save, reopen in the new build) is part of the
+    acceptance of any change to a saved format.
+
+    Incident (2026-12-13, lane spot-tool). The first version kept the cleared
+    dust dots inside the edit recipe, a `serde` type with
+    `deny_unknown_fields`. The review opened such a photograph in the installed
+    build (`desktop-fcd97557e3ccd700`, candidate 7). It refused the recipe and
+    showed the master's baked one ("The saved edit recipe could not be read").
+    One exposure change then saved over the file: the heals, scale bar, ground
+    key, dots, look and spatial settings were gone (MEASURED by the review). The
+    fix (ed7d4f96f) moved the dots to `<name>.strehl-ground-spots.json`; the
+    installed build then changed only the exposure and left the dots file as
+    it was. The review's next round found the same trap one level down: a dots
+    file this build cannot read was deleted by the next edit
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/spot-tool.md),
+    finding 1 and round 2, R1; fixed in round 3).
+
+### Rule 57
+
+57. **Show it in a finished picture before building it into the engine.**
+    Before an item's code enters the engine, its defect or its gain is shown
+    at native scale in a finished picture, at the owner's real settings and
+    export sizes, with the same display transform on both sides. A figure that
+    is measurable and not visible is a reason to stop, not to build.
+
+    Incident (2026-12-13, the image-quality plan's evening). Five items were
+    measurable and not visible in a finished picture
+    ([plan](../proposals/2026-12-image-quality-frontier.md), section 14.6):
+    - D5: at the owner's only reduced preset the linear-first copy's glints
+      were dimmer than today's, so its gain did not exist there (row 37);
+    - P2: ground specks 11 to 7 on the scarab, its crops shown enlarged six
+      times (row 39);
+    - F3: red detail measurable, "at the edge of what can be seen" in native
+      crops (row 41);
+    - F4: the broken hair seen only at 3x with a gain of 4 (row 42);
+    - the long exposure's glint loss: clipped cores in the data, white in both
+      arms on the desktop's display (row 36).
+
+    Three of them (D5, P2, F3) had engine code built behind switches first.
+
+### Rule 58
+
+58. **Rule 55 keeps captures, not renders.** A deterministic render of a kept
+    capture may be deleted and replaced in the record by its command, its build
+    identity and its output's SHA-256, when no review of it is scheduled; the
+    record says so. Captures, and renders that a scheduled review will read,
+    are kept.
+
+    Occasion (2026-12-13). Lanes restore-gear (R3), p2-hits, f3-focus and
+    f4-proto deleted their measured renders on the coordinator's word, each
+    recording how to rebuild them (for R3 about 9 GB: `scripts/r8.sh`, build
+    `0feb039fe685`, the masters' hashes in `results/round8/renders.txt`), while
+    lane restore-plan kept its two renders for its review
+    ([restore-gear.md](../../experiments/frontier-impl-2026-12-10/restore-gear.md),
+    R11).

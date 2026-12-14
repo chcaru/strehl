@@ -1,0 +1,245 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-avif-sdr-srgb.avif",
+    "name": "r-avif-sdr-srgb",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 2248677,
+      "color_space": "srgb",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "avif",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "width": 2546
+    },
+    "seconds": 1.5053078
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-avif-sdr-p3-sh.avif",
+    "name": "r-avif-sdr-p3-sh",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 5711475,
+      "color_space": "display_p3",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "avif",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 1.7772424999999998
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-avif-hdr-sh.avif",
+    "name": "r-avif-hdr-sh",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 4614231,
+      "color_space": "rec2020",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 13,
+        "bit_depth": 10,
+        "bytes": 4614231,
+        "clipped_samples": 131597,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 711,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 2.0531194
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-tiff-p3.tiff",
+    "name": "r-tiff-p3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25926629,
+      "color_space": "display_p3",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "width": 2546
+    },
+    "seconds": 1.8039363000000002
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-tiff-2020-linear.tiff",
+    "name": "r-tiff-2020-linear",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25924569,
+      "color_space": "rec2020",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "width": 2546
+    },
+    "seconds": 1.3781975
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-png-lanczos-sh.png",
+    "name": "r-png-lanczos-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 3662618,
+      "color_space": "srgb",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 792,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "sharpened": true,
+      "width": 1188
+    },
+    "seconds": 0.918778
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/junk1/weevil-turned\\r-jpeg-sh.jpg",
+    "name": "r-jpeg-sh",
+    "report": {
+      "bit_depth": 8,
+      "bytes": 1540235,
+      "color_space": "srgb",
+      "crop": {
+        "angle_deg": 3.5,
+        "max": [
+          0.8500000238418579,
+          0.8500000238418579
+        ],
+        "min": [
+          0.15000000596046448,
+          0.15000000596046448
+        ]
+      },
+      "format": "jpeg",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif",
+        "xmp"
+      ],
+      "resized_from": [
+        6653,
+        4435
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 1.2440657
+  }
+]

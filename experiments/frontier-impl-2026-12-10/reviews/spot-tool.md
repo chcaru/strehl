@@ -1,0 +1,295 @@
+# Review of lane spot-tool (clear a dust dot on the black ground by hand)
+
+Reviewer: independent, did not write the code. Worktree `C:\strehl-scratch\impl\wt\review-spot`, branch
+`impl/review-spot`, reviewed head `9958fb582` (code `823432a7d`, base `ebebedd52`). Brief
+`briefs/spot-tool.md`, record `spot-tool.md`. Every file cited below is in `reviews/spot-tool/` unless a
+path says otherwise.
+
+## Verdict
+
+**ACCEPT. Fit to install on the owner's PC: yes.** No failing case was found in the lane's code. Two
+things the owner should know before it goes in: a rollback to the installed build loses every edit of a
+photograph the moment it is edited there (below, "Saved state"), and the tool will clear any lit piece
+under 48 px that is not joined to the subject, which includes a detached bristle tip.
+
+Findings, in order of weight:
+
+1. **Rollback (MEASURED, not a defect of this lane).** The installed build (`desktop-fcd97557e3ccd700`,
+   the same as the packaged candidate 7) refuses a recipe that holds `ground_spots`, as it refuses any
+   field newer than it. It opens the photograph with the master's baked recipe and the line "The saved
+   edit recipe could not be read. Original pixels are intact." Opening alone leaves the file untouched. One
+   edit there (an exposure change) saves over it: the heals, scale bar, ground key, dots, look (contrast
+   +20, highlights -30, vibrance +50, saturation +10) and spatial settings are gone. `rollback.txt`,
+   `review-old-build-panel.png`.
+2. **A detached piece of the subject under the limit is cleared (MEASURED, by design).** A bristle whose
+   middle falls below the key leaves its tip as its own lit island; a click on the tip clears it (166 px,
+   30 x 7). With the photograph fitted, the click reaches about 50 master pixels, so a click on bare ground
+   30 px past the tip clears it too. The strip says "ground only, not the subject · up to 48 px", which an
+   owner may read as a promise the tool cannot keep. Undo and a second click bring it back. `syn.log`
+   bay 10.
+3. **Test gap (MEASURED).** Removing the stage's final "write 0 over the dot" leaves all six ground-spot
+   tests passing. The write is load-bearing: without it 18 of 34 dot pixels stay lit beside a synthetic
+   bristle, and 3 and 5 pixels on two of the lane's real spots. The lane's tests place every dot where no
+   other kept disc reaches it. A test with a dot inside a bristle's kept disc would close it. Not fixed
+   here. `mut-no-black.txt`, `syn.log` versus the no-fill run in the table below.
+4. **Minor.** A dot's faint rim can stay visible by up to 5 codes (8-bit, exposure +4 EV) where a
+   bristle's kept ground covers it (`review-synthetic-bay02.png`, the small notch). The edits file grows
+   about 3.7 KB per dot as saved (6 dots: 138 950 to 161 502 bytes); the 2 MiB recipe limit would refuse
+   a click only after a few hundred dots, and it refuses cleanly. The strip keeps "cleared N px" after an
+   undo.
+
+## What was run
+
+Builds with `CARGO_TARGET_DIR=C:\strehl-scratch\impl\wt\spot-tool\target`, `CARGO_BUILD_JOBS=8`,
+`CARGO_INCREMENTAL=0`, line-tables-only debug, `--locked`, never `-q`. Other lanes were building beside
+this review; host CPU load is given beside each timing.
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` | exit 0; "Compiling strehl-edit"; lib 115 passed, 2 ignored; every integration test passed (export-freeze 2) |
+| `cargo test --locked -p strehl-ui` | exit 0; "Compiling strehl-ui"; 1831 passed, 58 ignored |
+| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0; "Checking strehl-edit", "Compiling strehl-ui" |
+| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 0 |
+| `cargo build --locked --release -p strehl-ui --bin strehl-ui` | exit 0; `strehl-ui.exe` sha256 `96bff421d42d5e91` |
+| `cargo build --locked --release -p strehl-edit --example spot-export` (this branch) | exit 0; sha256 `21e254f290965994` |
+| the same in `git archive ebebedd52` plus the example file (base) | exit 0; "Compiling strehl-edit ... basesrc"; sha256 `f81495c1329ced54` |
+| base desktop: `C:\strehl-scratch\impl\integration\c7\package\Strehl.exe`, copied | sha256 `0ca9c8cfa6ce96c4` (matches its `desktop-package.json`) |
+
+## 1. No dots, no change (MEASURED)
+
+`same2.py` runs both builds of `spot-export` on owner masters the lane did not use, read in place, with
+recipes the lane did not try: the photograph's own edits; heals with a scale bar and the dark key; the
+same heals with the measured ground key; a saved ground key with a 6.5 degree crop and two heals. Every
+format: JPEG, PNG, 16-bit TIFF, SDR AVIF, HDR AVIF, a TIFF reduced to 2400 px, and the recipe written.
+
+`python -I same2.py spot-export-base.exe spot-export.exe recipes same2`: exit 0, **28 of 28 files equal by
+SHA-256** (`same2.log`, `same2.json`). The JSON the recipe serializer writes is byte-equal to the owner's
+sidecar for the heals case (`ed0d1cf795a0d741` both). Control: the same export with dots differs
+(section 4: 1470 changed pixels). The code reads the same way: with no enabled dot, `PreparedSpots::new`
+returns `None` and neither masking branch runs; the split of `ground_key` into `ground_blurred` keeps
+the same halo and tap order.
+
+## 2. Saved state both ways (MEASURED)
+
+- An old file without the field: every case above opened and exported unchanged; the desktop opened the
+  owner's heals photograph (dark key) and saved it back byte-identical (`ed0d1cf7...` before and after).
+- A file with dots in the installed build: see finding 1. The old build neither fails nor drops only the
+  field: it shows the baked recipe, and its first save replaces the whole file. A saved version holding
+  dots is a separate file; the old build's version reader uses the same strict recipe type, so it cannot
+  restore that version (ARGUED from `photo-history.rs`, not run).
+- **What the owner would lose after a rollback:** on any photograph with cleared dots, opening it shows
+  none of its edits; touching any control in the old build erases all of them for good (crop, heals,
+  ground key, dots, look, regions, scale bar). Leaving it unedited keeps everything for the newer build.
+
+## 3. Can a click take part of the subject? (MEASURED)
+
+`probe.rs synthetic`: a 9504 px wide scene, so blur, disc and 48 px limit are the real ones. Ground at the
+lane's measured pedestal and threshold with noise; a soft-edged subject; bristles (sigma 1 and 2.5 px)
+with a dust dot 8 to 20 px off the axis; a bristle with a dim middle; a rim glint. Exit 0, `syn.log`.
+
+| Attack | Result |
+| --- | --- |
+| Dot 8 to 12 px from a bristle (lit areas joined through the fringe) | refused, "part of the subject" (5 of 10 bays) |
+| Dot 12 to 20 px from a bristle | cleared; outside the dot no pixel dimmer than the picture without the dot by 2 codes or more; bristle pixels within 2 px of the axis unchanged |
+| Click on the bristle tip joined to the subject, rim glint, subject rim at reach 1 and 50, ground 12 px off the rim at reach 50 | refused or "nothing lit here", every bay |
+| Bristle tip cut off by a dim middle (30 px island) | **cleared** at reach 1, 8 and from 30 px away at reach 50 (finding 2) |
+
+On real photographs, `probe.rs real` develops windows round each dot three ways: no dots; with dots; and
+the master with the dot's lit pixels set to the pedestal (the photograph without the dot). Lane master
+`30520` with its 17 dots (`realA.log`) and master `76572` with 7 dots cleared in the desktop
+(`realH.log`): every lit pixel black; **no pixel outside the dot was more than 2 codes dimmer than the
+photograph without the dot, and no visible pixel (code 8 or more) dimmed by 3 or more.** In the desktop,
+60 clicks on the brightest visible islands of master `76572`: 7 cleared, 52 refused as the subject, 1
+restored (`clicks-h.json`). One of the 7 was a faint 448 px area (code 2) beside a hair; cleared, it
+looks as the master without it would (`review-faint-area-x8.png`, brightened 8 times).
+
+Direction the measure can be fooled: the reference "without the dot" keeps the dot's faint rim, so it
+cannot see damage smaller than that rim; a subject piece that is itself under the limit is invisible to
+it (finding 2).
+
+## 4. Geometry: crop, straighten, reduced, SDR and HDR (VERIFIED)
+
+`geo.py` exports master `30520` with a 6.5 degree crop, without and with the 17 dots, every format, and
+maps each changed pixel back through the crop's corners into master pixels. Exit 0 (`geo.log`,
+`geo.json`): 1470 changed pixels in the full TIFF and 194 in the 2400 px TIFF, **all inside a dot's mask
+bounds** (largest distance 0 px). At each dot's mapped centre, before and after: full TIFF 32 to 2 down to
+0; reduced 18 to 1 down to 0; JPEG and SDR AVIF down to 0; HDR AVIF 52 to 17 down to 0 or 1.
+
+The ruled squares are drawn only by `ground_gesture` through the canvas painter; no export or saved
+version path touches the canvas (ARGUED from the code; the export above has no square).
+
+## 5. Undo, redo, versions, modes (VERIFIED in the desktop, scratch instance)
+
+`desk.py` with the lane's build on a scratch copy of run `76572`: 6 dots after the clicks; undo brought
+back the 7th (the one a nearby click restored); redo removed it; a version saved with the dots (its file
+holds `ground_spots`); Restore all gave 0; its undo gave 6 again; the saved file held 6 dots and the 2
+heals. The mode switch is not an edit (the lane's UI test checks the revision). Before develops the
+default recipe (`development_job`), so it shows the dots as captured, like every other edit; the squares
+stay drawn over it while the tool is out (ARGUED from the code, not screenshot).
+
+## 6. Ground key off or not measured (VERIFIED)
+
+On the owner's photograph with the dark key, two clicks replied "needs the measured ground key" and the
+file stayed byte-identical. The strip says "needs the measured ground key (Backdrop)" in the warning
+colour (`review-key-off-strip.png`). Dots kept while the key is off are inert; the Layers row adds
+"needs the ground key".
+
+## 7. Smoothness (MEASURED)
+
+`frames.py` through `smooth.py` (the unchanged `check-smoothness.py` plus a scratch `--capture-settings`),
+offscreen 1680 x 1050, Develop, the lane's zoom (32 events) then pan (240 events) script, run `76572`,
+under the GPU lock. Arms in order, reversed, then B0, M0, B0, M0. B0 is the packaged installed build;
+M is the lane's build; t is the tool out; 0, 8, 50 dots (7 real, the rest copies on bare ground).
+Host CPU load at start and end of each run 0 to 32 % (other lanes). Frame time, begin to GPU done, ms:
+
+| Arm (runs) | zoom p50 | zoom p95 | pan p50 | pan p95 | worst frame |
+| --- | --- | --- | --- | --- | --- |
+| B0 (4) | 0.70 to 0.74 | 1.13 to 2.26 | 0.62 to 0.72 | 0.89 to 1.10 | 4.44 |
+| M0 (4) | 0.71 to 0.83 | 1.33 to 3.01 | 0.70 to 0.83 | 0.86 to 1.34 | 4.16 |
+| M0t (2) | 0.64, 0.80 | 1.01, 1.25 | 0.69, 0.77 | 1.00, 1.20 | 1.75 |
+| M8t (2) | 0.83, 0.91 | 1.21, 1.23 | 0.72, 0.81 | 1.04, 1.17 | 1.60 |
+| M50t (2) | 0.74, 0.76 | 1.05, 1.11 | 0.68, 0.69 | 0.95, 1.03 | 1.37 |
+
+No frame over 16.7 ms. **The gate that tripped is noise:** `check-smoothness.py compare` fails **8 of 12
+base-against-base pairs and 7 of 12 M0-against-M0 pairs**, always on the zoom phase (frame time p95/p99
+or latency p95/p99 of 32 events); base against M0 fails 8 of 16, base against any spot arm 2 of 8 (both
+against one base run). The pan phase passes in every pair. Dots and squares cost nothing measurable
+(`frames.log`, `compare.txt`). The click's own cost on the UI thread was not timed (UNVERIFIED; the
+argument is a window of about 120 to 230 px).
+
+## 8. Look and words (VERIFIED by screenshot, owner to judge)
+
+Offscreen screenshots with the helper (`shot.py`, scratch catalog and capture settings, GPU lock):
+`review-tool-100pct.png` (the strip and a cleared dot at 100 %). The mode is the same square segmented
+control as After/Before/Split; the dot is a thin square with no rounding; the strip reads "ground only,
+not the subject · up to 48 px · 6 cleared · RESTORE ALL". Plain and short. At fitted view the squares mark
+each dot clearly. Nothing rounded or generic.
+
+## 9. Tests, controls, docs (VERIFIED)
+
+`mutate.sh` breaks one property at a time, runs the ground-spot tests, restores the file:
+
+| Mutation | Tests |
+| --- | --- |
+| dot's light left in the key | 3 of 6 fail (`mut-key-keeps-dot.txt`) |
+| no size limit | the subject test fails (`mut-no-limit.txt`) |
+| dot not written black | **all pass** (finding 3, `mut-no-black.txt`) |
+
+`docs/desktop-control.md` documents `clear_ground_spot`, `restore_ground_spots`, `launch --open-run`,
+`screenshot --clear-to-ground` and `--photo-scale`; `crates/strehl-ui/README.md` describes the tool.
+Checked by reading and by using every one of them here.
+
+## Labels for the lane's headline claims
+
+| Claim | Label |
+| --- | --- |
+| No dots: byte-identical exports, every format | VERIFIED (28 more files, new masters, heals and crop) |
+| Preview equals export; reduced exports clear the same place | VERIFIED |
+| A click never takes the subject | VERIFIED for joined parts; detached parts under 48 px are taken (finding 2) |
+| Old build "does not show them; the edits are not lost" | MEASURED as stated only while nothing is edited (finding 1) |
+| Frame times unchanged with 0, 8, 50 dots | MEASURED; the tripped gate is noise (A/A fails 8 of 12) |
+| HDR AVIF residue 0 to 11 is the codec's | UNVERIFIED; at dot centres the residue is 0 or 1 here |
+
+## For the owner to decide
+
+- Rollback: accept that editing a photograph with dots in an older build erases its edits, or keep dots
+  in a file of their own so an older build reads the rest (a file-format choice).
+- The words "ground only, not the subject": keep, or say what the tool really checks ("lit areas up to
+  48 px; a cut-off bristle tip counts as dust").
+- The size limit (48 px) and the click reach at fitted view (about 50 master px).
+- A click near a cleared dot restores it (now), or only a click on it.
+
+## Not done
+
+- No native window or real pointer (offscreen and headless, by the contract).
+- The lane's own three masters were not re-run (`same.json` stands as theirs).
+- The old build restoring a saved version with dots was not run.
+
+Scratch `C:\strehl-scratch\impl\review-spot\` deleted; every instance started here was shut down and its
+process seen gone; no process of the lane was running.
+
+## Round 2: the dots in their own file (head 69ef712de, code ed7d4f96f)
+
+Merged into `impl/review-spot` (`ea39031d6`). Evidence in `reviews/spot-tool/round2/`.
+
+**Verdict: fit to install, yes.** The rollback blocker is gone. One weakness remains for later builds
+(finding R1).
+
+Checks, same settings as before: `cargo test --locked -p strehl-edit` exit 0 (lib 116 passed);
+`cargo test --locked -p strehl-ui` exit 0 (1832 passed, 58 ignored); clippy `-D warnings` on both exit 0;
+`cargo fmt --check` exit 0; "Compiling strehl-edit" and "Compiling strehl-ui" seen. Release desktop
+sha256 `badd50d162f7cc73`, `spot-export` `97c14414724c38d9`, base `spot-export` `eb9bdd38cacfa11b`
+(from `git archive ebebedd52`), candidate 7 `0ca9c8cfa6ce96c4`.
+
+| Check | Result |
+| --- | --- |
+| No dots, every format, the four round-1 cases (`same2.py`) | 28 of 28 files identical (MEASURED, `same2-r2.log`) |
+| Crop, straighten, reduced, SDR and HDR (`geo.py`) | unchanged from round 1: every changed pixel inside a dot's mask; dots 0 or 1 after (MEASURED, `geo-r2.log`) |
+| The new test against removal of the final write of 0 | fails without it, 6 others pass (VERIFIED, `mut-no-black.txt`) |
+| New build: 6 dots, a version saved | edits file holds no `ground_spots`; `result.strehl-ground-spots.json` (format 1, 6 dots); the version has `<id>.ground-spots` beside it (`t1-steps.txt`) |
+| Candidate 7 opens, edits exposure, saves | opened with the ground key, heals, scale bar and look; the edits file changed only in `global.exposure`; the dots file byte-identical (`rollback.txt`, `t2-steps.txt`) |
+| New build reopens | 6 dots on the same master pixels (file content equal), exposure 0.3 kept |
+| Restore all, undo, redo, undo, each saved | dots file removed, back (6), removed, back (6); identical to before (`t3-steps.txt`) |
+
+Attacks:
+
+- **R1. A dots file this build cannot read is deleted by the next edit (MEASURED).** A truncated file and a
+  file in `format: 2` with an extra field: the photograph opens with every other edit and 0 dots (the
+  loader adds the warning "The cleared dust dots could not be read"); one exposure change then removes
+  the file (`save_ground_spots` with an empty list deletes it). Today only format 1 exists, so nothing is
+  lost now. But a later build that writes format 2 recreates the rollback trap for the dots alone: roll
+  back, edit once, the dots are gone. Suggested before any format change: never remove a dots file that
+  failed to load (`t4a-steps.txt`, `t4b-steps.txt`).
+- **R2. A version beside an unreadable dots file cannot be restored or previewed** (ARGUED:
+  `read_preview_recipe` returns the load error, and `read_version` calls it). The photograph still opens.
+- **R3. Orphan dots return (MEASURED).** With the edits file deleted by hand and the dots file left,
+  the photograph opens with the baked recipe, the seeded key and all 6 dots active (`t4c-steps.txt`).
+  Deleting the edits file no longer resets a photograph. An Archive export whose name matches a
+  leftover dots file either picks up those dots (no dots of its own) or fails after writing its recipe
+  (`create_new`), ARGUED from `run_batch`; unlikely in practice.
+- **Two versions or recoveries sharing a file:** no. Version files take the version's unique id and are
+  created with `create_new`; a recovery file follows its record and is removed with it (ARGUED).
+- **Crash between the two writes:** the dots file is written first, atomically, then the edits file. A
+  crash between leaves new dots with old edits: nothing lost (ARGUED).
+- **Gap (3), a queued re-stack across a restart:** the new run opens without dots and nothing says so.
+  The original photograph keeps its dots file. Not lost, not carried, silent (ARGUED from
+  `activity-queue.rs`, which stores the recipe).
+
+Scratch deleted; every instance started here was shut down and its process seen gone.
+
+## Round 3: an unread dots file is kept (head b85dd01e8)
+
+Merged into `impl/review-spot` (`28f152bee`). Evidence in `reviews/spot-tool/round3/`.
+
+**Verdict: fit to install, yes.** Finding R1 is fixed.
+
+Code read: `save_ground_spots` keeps a file it cannot read (removing nothing, writing no dots over it).
+Opening sets `spots_unread`, and while that holds, a click and Restore all change nothing and say why.
+A readable file goes through the old path. Checks: `cargo test --locked -p strehl-ui` exit 101 once
+(`photo_viewport::tests::a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones`, 5 against 4;
+this lane never touches that file; 5 runs alone and a full rerun pass: 1834 passed, 58 ignored, exit 0).
+Both new tests pass. clippy `-D warnings` exit 0, fmt exit 0. Desktop sha256 `8fdc1a3a61bc07d3`.
+
+Desktop run on a scratch copy of run `76572` (MEASURED, sha256 prefixes):
+
+| Step | Dots file | Edits |
+| --- | --- | --- |
+| u1: 6 dots cleared | readable `0620ef6ebc314ef3` | `4e74fc4b5b536a6e` |
+| made `format: 2` with an extra field | `4f3bf35e6ec0f853` | |
+| u2: open (0 dots, heals and key shown); click and Restore all reply "...is kept as it was: clearing is off"; exposure +0.4, undo, redo, save, close | `4f3bf35e6ec0f853` unchanged | `a807efda882d6a6d` (exposure 0.4 saved) |
+| u3: reopen | unchanged | unchanged, exposure 0.4 |
+| made damaged (truncated) | `3674b4b4d43668fe` | |
+| u7: open, click, Restore all, exposure 0.2, undo, redo, save, close | unchanged | `e679c44ffb8d5dc5` (exposure 0.2 saved) |
+| u5: reopen | unchanged | unchanged |
+| readable file put back | `0620ef6ebc314ef3` | |
+| u6: reopen | used: 6 dots | kept, exposure 0.4 |
+
+(u4 repeated u2 on the damaged file, but its exposure equalled the saved one, so it changed nothing.
+u7 is the valid run.)
+
+ARGUED, minor: `spots_unread` is read only on opening. If the file became readable while the photograph
+stayed open, the next save would see a readable file and an empty list and remove it. That needs another
+build to rewrite the file during the session. The queued re-stack across a restart remains open
+(round 2, gap 3).
+
+Scratch deleted; every instance started here was shut down and its process seen gone.

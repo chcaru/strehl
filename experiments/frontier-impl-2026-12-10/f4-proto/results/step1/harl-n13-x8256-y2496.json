@@ -1,0 +1,19 @@
+{
+ "crossing_px": 485,
+ "crossing_F_px": 483,
+ "lost_px": 2,
+ "crossings": 30,
+ "breaks": 0,
+ "records": [],
+ "s_ref": 0.9479238390922546,
+ "planted_break": [
+  7,
+  8,
+  0
+ ],
+ "planted_whole": [
+  0,
+  0
+ ],
+ "line": "harl n13-x8256-y2496 | crossings 30, breaks 0 | crossing px whole 100 % lost 0 % | s_ref 0.95 | planted break found 7 / 8 (skipped 0) | planted whole still flagged 0 / 0"
+}

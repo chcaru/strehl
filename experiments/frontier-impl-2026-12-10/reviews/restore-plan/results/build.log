@@ -1,0 +1,9 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-core)
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-raw-codec)
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-cli)
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-edit)
+   Compiling strehl-plugin v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-plugin)
+   Compiling strehl-gpu v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-gpu)
+   Compiling strehl-raw v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-plan\crates\strehl-raw)
+    Finished `release` profile [optimized] target(s) in 4m 37s
+exit 0

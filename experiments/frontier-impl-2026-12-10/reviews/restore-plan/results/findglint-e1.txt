@@ -1,0 +1,6 @@
+rv-e1-on over rv-e1-off: 4000 glints, darkened share of the annulus 3.01 %
+window origin y 1838 x 5431: 284 darkened samples (worst glint 31 at y 2038 x 5631)
+window origin y 2941 x 5431: 243 darkened samples (worst glint 28 at y 3141 x 5631)
+window origin y 2589 x 5881: 146 darkened samples (worst glint 28 at y 2789 x 6081)
+rv-e1-wit over rv-e1-off: 4000 glints, darkened share of the annulus 3.76 %
+window origin y 1838 x 5431: 340 darkened samples (worst glint 35 at y 2038 x 5631)

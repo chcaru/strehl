@@ -1,0 +1,37 @@
+[
+ {
+  "name": "f-tiff-srgb",
+  "settings": {
+   "format": "tiff",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10
+  }
+ },
+ {
+  "name": "f-png-sh",
+  "settings": {
+   "format": "png",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "f-jpeg",
+  "settings": {
+   "format": "jpeg",
+   "color_space": "display_p3",
+   "hdr": false,
+   "quality": 90,
+   "speed": 10
+  }
+ }
+]

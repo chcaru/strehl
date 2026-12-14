@@ -1,0 +1,3 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-blur\crates\strehl-cli)
+    Finished `release` profile [optimized] target(s) in 3m 48s
+exit 0

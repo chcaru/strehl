@@ -1,0 +1,185 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-avif-sdr.avif",
+    "name": "r-avif-sdr",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 3832272,
+      "color_space": "srgb",
+      "format": "avif",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 0.9690479
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-avif-hdr-sh.avif",
+    "name": "r-avif-hdr-sh",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 7976496,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 13,
+        "bit_depth": 10,
+        "bytes": 7976496,
+        "clipped_samples": 58094,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 1000,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 1.3253216
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-tiff-p3.tiff",
+    "name": "r-tiff-p3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25926629,
+      "color_space": "display_p3",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 0.2487481
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-png-sh.png",
+    "name": "r-png-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 5471241,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 792,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "sharpened": true,
+      "width": 1188
+    },
+    "seconds": 0.1200419
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-jpeg.jpg",
+    "name": "r-jpeg",
+    "report": {
+      "bit_depth": 8,
+      "bytes": 2358177,
+      "color_space": "srgb",
+      "format": "jpeg",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 0.3267115
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\r-tiff-l3.tiff",
+    "name": "r-tiff-l3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25926608,
+      "color_space": "srgb",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 0.2686886
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\f-tiff-p3.tiff",
+    "name": "f-tiff-p3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 361309929,
+      "color_space": "display_p3",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "width": 9504
+    },
+    "seconds": 1.416908
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-on/bfly8\\f-png-sh.png",
+    "name": "f-png-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 319004435,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "sharpened": true,
+      "width": 9504
+    },
+    "seconds": 2.7543376999999998
+  }
+]

@@ -1,0 +1,96 @@
+{
+ "subject_tiles": 770,
+ "tiles": 770,
+ "finish": false,
+ "rect": [
+  256,
+  256,
+  9248,
+  6080
+ ],
+ "bands": {
+  "RB1": {
+   "tiles": 770,
+   "amplitude": 0.9820343496922036,
+   "amplitude_q16_84": [
+    0.9786506777515012,
+    0.986147843693579
+   ],
+   "noise_power": 0.945344721079713
+  },
+  "RB2": {
+   "tiles": 770,
+   "amplitude": 0.94059474677118,
+   "amplitude_q16_84": [
+    0.9221980246629845,
+    0.9575108474112205
+   ],
+   "noise_power": 0.7988883615067137
+  },
+  "RB3": {
+   "tiles": 21,
+   "amplitude": 0.8488540499416983,
+   "amplitude_q16_84": [
+    0.8185625200573472,
+    0.8680236282633466
+   ],
+   "noise_power": 0.4833695692978257
+  },
+  "GB1": {
+   "tiles": 770,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  },
+  "GB2": {
+   "tiles": 770,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  },
+  "GB3": {
+   "tiles": 768,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  },
+  "BB1": {
+   "tiles": 770,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  },
+  "BB2": {
+   "tiles": 770,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  },
+  "BB3": {
+   "tiles": 665,
+   "amplitude": 1.0,
+   "amplitude_q16_84": [
+    1.0,
+    1.0
+   ],
+   "noise_power": 1.0
+  }
+ },
+ "false_colour_amplitude": 1.1289078873848644,
+ "false_colour_tiles": 770
+}

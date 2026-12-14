@@ -1,0 +1,56 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/base/wing-full\\f-tiff-srgb.tiff",
+    "name": "f-tiff-srgb",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 361309908,
+      "color_space": "srgb",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "width": 9504
+    },
+    "seconds": 1.1059218
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/base/wing-full\\f-png-sh.png",
+    "name": "f-png-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 92823503,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "sharpened": true,
+      "width": 9504
+    },
+    "seconds": 1.620018
+  },
+  {
+    "file": "C:/strehl-scratch/impl/review-finish/ident/base/wing-full\\f-jpeg.jpg",
+    "name": "f-jpeg",
+    "report": {
+      "bit_depth": 8,
+      "bytes": 6403072,
+      "color_space": "display_p3",
+      "format": "jpeg",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "exif",
+        "xmp"
+      ],
+      "width": 9504
+    },
+    "seconds": 2.2624166
+  }
+]

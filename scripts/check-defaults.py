@@ -3967,6 +3967,20 @@ REGISTRY: dict[str, Declared] = {
         evidence="merge_cmd/optical-restore.rs noise_gate(): NOISE_GATE_SIGMA_ENV parsed, 0.5 to 8 accepted, unwrap NOISE_GATE_SIGMA.",
         note="Edges lane experiment knob.",
     ),
+    "STREHL_RESTORE_MEMBER_FALLBACK": Declared(
+        kind="quality",
+        default="on (a windows-first member-1 plan leaving fewer than 8 cool tiles is judged on the merged planes)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/optical-restore.rs member_fallback() and refuse_hot_tiles_in(): under windows-first the "
+            "near-clip verdicts are member 1's at the base's range; when they leave fewer than MIN_TILES (8) tiles "
+            "cool and the merged planes at STREHL_RESTORE_CLIP's level leave 8 or more, `on` clears the member-1 "
+            "plan and judges the same tiles there, as the witness path does; otherwise member 1's verdicts; `off` "
+            "keeps them always (lane restore-plan, 2026-12-13: E1 restored again)."
+        ),
+        note="Lane restore-plan: the restoration lost on highlight-ladder stacks under windows-first, restored.",
+    ),
     "STREHL_RESTORE_CLIP": Declared(
         kind="quality",
         default="step (the base's range unless it leaves fewer than MIN_TILES tiles, then the next fused ceiling)",

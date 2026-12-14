@@ -1,0 +1,50 @@
+{
+ "off": {
+  "exit_code": 0,
+  "png": "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\off\\export-station.png",
+  "command": [
+   "C:\\Users\\chris\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+   "-I",
+   "C:\\strehl-scratch\\impl\\wt\\finish-export\\scripts\\strehl-control.py",
+   "--exe",
+   "C:\\strehl-scratch\\impl\\wt\\finish-export\\target\\release\\strehl-ui.exe",
+   "screenshot",
+   "--open-run",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\off\\fixture",
+   "--catalog",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\off\\state\\Strehl\\projects.json",
+   "--capture-settings",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\off\\capture\\capture.json",
+   "--route",
+   "export",
+   "--size",
+   "1680x1050",
+   "--png",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\off\\export-station.png"
+  ]
+ },
+ "linear-first": {
+  "exit_code": 0,
+  "png": "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\linear-first\\export-station.png",
+  "command": [
+   "C:\\Users\\chris\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+   "-I",
+   "C:\\strehl-scratch\\impl\\wt\\finish-export\\scripts\\strehl-control.py",
+   "--exe",
+   "C:\\strehl-scratch\\impl\\wt\\finish-export\\target\\release\\strehl-ui.exe",
+   "screenshot",
+   "--open-run",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\linear-first\\fixture",
+   "--catalog",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\linear-first\\state\\Strehl\\projects.json",
+   "--capture-settings",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\linear-first\\capture\\capture.json",
+   "--route",
+   "export",
+   "--size",
+   "1680x1050",
+   "--png",
+   "C:\\strehl-scratch\\impl\\finish-export\\desk\\shots2\\linear-first\\export-station.png"
+  ]
+ }
+}
