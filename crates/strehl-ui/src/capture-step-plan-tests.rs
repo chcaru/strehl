@@ -12,8 +12,8 @@ fn code(n: u64, d: u64) -> u64 {
 
 /// A survey's `step.coherent` as the estimator writes it: the estimator's
 /// three bands, the finest with signal `finest`, widths per band (`None`: not
-/// fitted). Its rings are set twice as wide as their band, so the five-frame
-/// bound does not act unless a test sets rings of its own.
+/// fitted). Its 12 fitted tiles' energy widths are twice the finest width,
+/// so the five-frame bound does not act unless a test sets fits of its own.
 fn coherent(finest: Option<usize>, widths: [Option<f64>; 3], offered: Option<u32>) -> Value {
     let edges = [(0.06, 0.12), (0.12, 0.18), (0.18, 0.26)];
     let bands: Vec<Value> = widths
@@ -24,13 +24,10 @@ fn coherent(finest: Option<usize>, widths: [Option<f64>; 3], offered: Option<u32
             json!({"lo": lo, "hi": hi, "width": w, "signal": finest.is_some_and(|f| b <= f)})
         })
         .collect();
-    let rings: Vec<Value> = widths
-        .iter()
-        .zip(edges)
-        .filter_map(|(w, (lo, hi))| w.map(|w| json!([0.5 * (lo + hi), 2.0 * w])))
-        .collect();
+    let w = finest.and_then(|f| widths[f]).unwrap_or(10.0);
+    let fits: Vec<Value> = (0..12).map(|_| json!({"energy_sigma": 2.0 * w})).collect();
     json!({"positions": 40, "tiles": 20, "bands": bands, "finest_band": finest,
-           "width": finest.and_then(|f| widths[f]), "step_offered": offered, "rings": rings,
+           "width": finest.and_then(|f| widths[f]), "step_offered": offered, "tile_fits": fits,
            "notes": []})
 }
 
@@ -141,39 +138,120 @@ fn plain() -> PlanIntent {
 }
 
 /// The night 5 beetle near focus 62 700 (lane restore-short): W3 43.1 units
-/// with rings 44.6 / 42.5 / 41.9 / 42.2 at 0.19 to 0.25 cycles/px (the dense
-/// f/8 cluster, lane c3c2), today's step 9.
+/// (the dense f/8 cluster, lane c3c2), tile energy widths 43 to 73 units (the
+/// review's reading of its real curves), today's step 9.
 fn beetle() -> Value {
     let mut c = coherent(Some(2), [Some(70.8), Some(48.2), Some(43.1)], Some(19));
-    c["rings"] = json!([[0.19, 44.6], [0.21, 42.5], [0.23, 41.9], [0.25, 42.2]]);
+    c["tile_fits"] = fits(&[
+        43.0, 45.0, 47.0, 50.0, 52.0, 55.0, 58.0, 61.0, 64.0, 67.0, 70.0, 73.0,
+    ]);
     c
+}
+
+fn fits(e: &[f64]) -> Value {
+    json!(
+        e.iter()
+            .map(|e| json!({"energy_sigma": e}))
+            .collect::<Vec<_>>()
+    )
+}
+
+/// The owner's four stacks as their own coherent widths read them (lane
+/// step-thin, `strehl coherent-width` on each stack, `results/logs/*.json`):
+/// bands, today's step, span, and every fitted tile's energy width.
+/// (name, band widths, today's step, span, tile energy widths)
+type OwnerStack = (&'static str, [f64; 3], u16, u16, Vec<f64>);
+
+fn owner_stacks() -> [OwnerStack; 4] {
+    [
+        (
+            "butterfly",
+            [41.6, 27.0, 21.1],
+            8,
+            780,
+            vec![
+                32.6, 30.3, 29.8, 29.7, 30.9, 35.8, 34.9, 29.4, 59.4, 39.6, 33.6, 28.8, 29.2, 28.3,
+                26.1, 32.0, 33.2, 58.1, 37.4, 31.9, 32.2, 29.1, 31.6, 28.6,
+            ],
+        ),
+        (
+            "scarab",
+            [32.6, 22.6, 18.2],
+            6,
+            801,
+            vec![
+                23.7, 26.1, 25.3, 32.5, 23.4, 32.1, 23.4, 29.6, 31.3, 27.4, 65.3, 39.6, 29.0, 29.8,
+                27.3, 30.3, 72.0, 56.9, 39.9, 52.2,
+            ],
+        ),
+        (
+            "golden beetle",
+            [33.7, 25.5, 21.0],
+            7,
+            1267,
+            vec![
+                26.2, 26.6, 25.9, 21.6, 26.1, 27.3, 23.2, 26.4, 28.8, 32.4, 26.3, 26.0, 26.4, 25.9,
+                24.6, 36.3, 34.3, 25.8, 23.5, 24.7, 24.6, 36.7, 43.8, 23.9,
+            ],
+        ),
+        (
+            "weevil",
+            [38.3, 26.4, 20.4],
+            7,
+            1384,
+            vec![
+                30.7, 25.9, 24.5, 29.9, 29.9, 27.5, 29.8, 32.2, 29.3, 24.3, 26.4, 29.4, 37.8, 30.2,
+                30.4, 27.3, 28.3, 30.7, 28.2, 28.6, 40.0, 28.3, 32.6, 25.8,
+            ],
+        ),
+    ]
 }
 
 #[test]
 fn five_frames_above_thirty_percent_bound_the_step() {
-    assert_eq!(RUN_FRAMES, 5.0);
-    // 5 frames at the worst phase need step <= 0.559 s.
-    assert!((run_step(1.0) - 0.559).abs() < 0.001, "{}", run_step(1.0));
-    // The butterfly: 0.6 x 21.1 = 12, but its narrowest ring (18.8 units at
-    // 0.25 cycles/px) allows 10.
+    assert_eq!((RUN_FRAMES, FIT_PERCENTILE, MIN_FITS), (5.0, 0.10, 10));
+    // 5 frames at the worst phase need step <= 0.792 energy sigmas.
+    assert!((run_step(1.0) - 0.792).abs() < 0.001, "{}", run_step(1.0));
+    // The owner's four stacks: their measured curves allow 0.6 of the width.
+    for (name, b, today, span, e) in owner_stacks() {
+        let mut c = coherent(Some(2), [Some(b[0]), Some(b[1]), Some(b[2])], Some(9));
+        c["tile_fits"] = fits(&e);
+        let s = choose(&c, today, Some(span)).unwrap();
+        assert_eq!(
+            (s.step, s.run),
+            ((0.6 * b[2]).floor() as u16, None),
+            "{name}"
+        );
+    }
+    // One noisy tile cannot decide: the 10th percentile of 12 is the second.
     let mut c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], Some(9));
-    c["rings"] = json!([[0.19, 22.7], [0.21, 20.8], [0.23, 20.0], [0.25, 18.8]]);
+    c["tile_fits"] = fits(&[
+        5.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0,
+    ]);
+    assert_eq!(curve_width(&c, 21.1), (30.0, true));
+    assert_eq!(choose(&c, 8, Some(780)).unwrap().step, 12);
+    // ... but narrow curves do: 12 tiles at 12 units hold the step to 9.
+    c["tile_fits"] = fits(&[12.0; 12]);
     let s = choose(&c, 8, Some(780)).unwrap();
-    assert_eq!((s.step, s.run), (10, Some(18.8)));
-    // No rings recorded: 0.85 of the width, the cautious share.
-    let mut c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], Some(9));
-    c["rings"] = Value::Null;
-    let s = choose(&c, 8, Some(780)).unwrap();
-    assert_eq!(s.step, (run_step(RING_SHARE * 21.1)).floor() as u16);
-    // The beetle: 0.6 x 43.1 = 25 fails it; the coarsest step that passes is 23.
-    let s = choose(&beetle(), 9, Some(420)).unwrap();
-    assert_eq!((s.step, s.run), (23, Some(41.9)));
-    // The line says so.
-    let w = line(&s, Some((420, 420)), &[plain()], Some(2), false, Some(PACE));
+    assert_eq!((s.step, s.run), (9, Some(12.0)));
+    let w = line(&s, Some((780, 780)), &[plain()], Some(2), false, Some(PACE));
     assert!(
-        w.contains("held to 23 so a sharp surface stays above 30 % of its peak over 5 frames (finest detail sharp over 42 units)"),
+        w.contains(", held to 9 so the restoration can still find where each surface is sharpest;"),
         "{w}"
     );
+    assert!(!w.contains('%') && !w.contains("ring"), "{w}");
+    // Fewer than 10 fitted tiles: the band's own energy width, W / sqrt 2.
+    c["tile_fits"] = fits(&[30.0; 9]);
+    assert_eq!(
+        curve_width(&c, 21.1),
+        (21.1 / std::f64::consts::SQRT_2, false)
+    );
+    assert_eq!(choose(&c, 8, Some(780)).unwrap().step, 11);
+    c["tile_fits"] = Value::Null;
+    assert_eq!(choose(&c, 8, Some(780)).unwrap().step, 11);
+    // The beetle's measured curves allow 0.6 of its width: 25.
+    let s = choose(&beetle(), 9, Some(420)).unwrap();
+    assert_eq!((s.step, s.run), (25, None));
 }
 
 #[test]
@@ -182,7 +260,7 @@ fn the_subjects_ends_need_three_steps_and_one_and_a_half_widths_of_travel() {
     // The failing input (lane restore-short, night 5's D1 and P): Start and
     // End inside the subject (a 140-unit middle of a beetle in focus from
     // 62 500 to 62 900). With the owner's marks the plan keeps today's step
-    // and says how far out to set them: 3 x 23 = 69 past each end.
+    // and says how far out to set them: 3 x 25 = 75 past each end.
     let survey = subject(62_500.0, 62_900.0);
     let c = choose(&beetle(), 9, Some(140)).unwrap();
     let mut i = vec![PlanIntent::SetStep(c.step), plain()];
@@ -197,7 +275,7 @@ fn the_subjects_ends_need_three_steps_and_one_and_a_half_widths_of_travel() {
     .unwrap();
     assert_eq!(
         k,
-        "Step 9 kept, with today's highlight groups: step 23 needs Start at or below 62431 and End at or above 62969 for the subject's ends to be seen in focus; set them further out to use it"
+        "Step 9 kept: step 25 needs Start at 62425 or lower and End at 62975 or higher"
     );
     assert_eq!(i, vec![PlanIntent::SetStep(9), plain()]);
     // 1.5 widths when they are more than 3 steps: step 12, width 18.2 -> 36;
@@ -448,7 +526,7 @@ fn twenty_planes_over_171_units_inside_the_subject_are_refused() {
         Some(PACE),
     ))
     .unwrap();
-    assert!(k.contains("step 9 needs Start at or below"), "{k}");
+    assert!(k.contains("step 9 needs Start at"), "{k}");
     assert_eq!(i[0], PlanIntent::SetStep(6));
 }
 
@@ -459,15 +537,15 @@ fn twenty_planes_over_171_units_inside_the_subject_are_refused() {
 fn the_night_5_beetle_with_full_travel_at_six_tenths() {
     let survey = subject(62_600.0, 62_870.0);
     let c = choose(&beetle(), 9, Some(420)).unwrap();
-    // 0.6 x 43.1 = 25 fails the five frames; 23 is planned instead.
-    assert_eq!(c.step, 23);
+    // Its measured curves (43 to 73 units) pass the five frames at 25.
+    assert_eq!(c.step, 25);
     let base = PlanIntent::UseAdvice {
         shutter: code(1, 1),
         highlight: None,
         ladder: Vec::new(),
         every: 2,
     };
-    let mut i = vec![PlanIntent::SetStep(23), base.clone()];
+    let mut i = vec![PlanIntent::SetStep(25), base.clone()];
     let d = decide(
         &c,
         &survey,
@@ -476,15 +554,28 @@ fn the_night_5_beetle_with_full_travel_at_six_tenths() {
         Some(2),
         Some(PACE),
     );
-    // Travel 75 >= max(3 x 23, 1.5 x 43.1) = 69: planned at 23 (between the
-    // 18 that kept 19 tiles and the 27 that kept 4 on that night).
+    // Travel 75 >= max(3 x 25, 1.5 x 43.1) = 75: planned at 25 (between the
+    // 18 that kept 19 tiles and the 27 that kept 4, both without travel).
     assert_eq!(
         d,
         Decision::Planned {
             spans: Some((420, 420))
         }
     );
-    assert_eq!(i[0], PlanIntent::SetStep(23));
+    assert_eq!(i[0], PlanIntent::SetStep(25));
+    // One unit less travel at the far end: the owner's marks are short.
+    let mut i = vec![PlanIntent::SetStep(25), base];
+    assert!(
+        kept(decide(
+            &c,
+            &survey,
+            bounds(62_525, 62_944, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
 }
 
 fn advice(every: u16) -> PlanIntent {
@@ -553,11 +644,11 @@ fn highlight_groups_are_spaced_no_wider_in_focus_than_today() {
     assert!(matches!(i[0], PlanIntent::UseExposure { every: 1, .. }));
 }
 
-/// The scarab's coherent width (its own stack, lane step-thin): W3 18.2 with
-/// rings 18.4 / 17.2 / 16.3 at 0.21 to 0.25 cycles/px.
+/// The scarab's coherent width (its own stack, lane step-thin): W3 18.2 and
+/// its 20 fitted tiles' energy widths.
 fn scarab_coherent() -> Value {
     let mut c = coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8));
-    c["rings"] = json!([[0.21, 18.4], [0.23, 17.2], [0.25, 16.3]]);
+    c["tile_fits"] = fits(&owner_stacks()[1].4);
     c
 }
 
@@ -599,15 +690,15 @@ fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
         None,
         Some(PACE),
     );
-    assert!(intents.contains(&PlanIntent::SetStep(9)), "{intents:?}");
+    assert!(intents.contains(&PlanIntent::SetStep(10)), "{intents:?}");
     assert!(intents.contains(&advice(1)), "{intents:?}");
     let line = set.iter().find(|w| w.starts_with("Step ")).unwrap();
-    let (new, old) = (planes(801, 9), planes(801, today));
+    let (new, old) = (planes(801, 10), planes(801, today));
     let before = stack_seconds(old, code(2, 5), &[code(1, 15)], 2, PACE).unwrap();
     let after = stack_seconds(new, code(2, 5), &[code(1, 15)], 1, PACE).unwrap();
     assert!(before > after + 30.0, "{before} {after}");
     let words = format!(
-        "Step 9 instead of {today}, from how deep the finest detail stays sharp here (18 units), held to 9 so a sharp surface stays above 30 % of its peak over 5 frames (finest detail sharp over 16 units); {new} planes instead of {old}, about {:.0} minutes less; highlight groups on every plane",
+        "Step 10 instead of {today}, from how deep the finest detail stays sharp here (18 units); {new} planes instead of {old}, about {:.0} minutes less; highlight groups on every plane",
         (before - after) / 60.0
     );
     assert_eq!(line, &words);
@@ -617,7 +708,7 @@ fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
     assert!(intents.contains(&PlanIntent::SetStep(today)) && intents.contains(&advice(2)));
     assert!(
         set.contains(&format!(
-            "Step {today} kept, with today's highlight groups: the time step 9 would save could not be worked out"
+            "Step {today} kept, with today's highlight groups: the time step 10 would save could not be worked out"
         )),
         "{set:?}"
     );
@@ -640,7 +731,7 @@ fn with_the_exposure_held_the_line_says_what_to_do_about_its_groups() {
             .iter()
             .any(|i| matches!(i, PlanIntent::UseAdvice { .. }))
     );
-    let line = set.iter().find(|w| w.starts_with("Step 9")).unwrap();
+    let line = set.iter().find(|w| w.starts_with("Step 10")).unwrap();
     assert!(line.contains("minutes less"), "{line}");
     assert!(
         line.ends_with(
@@ -1000,5 +1091,5 @@ fn todays_plan_stands_unless_the_planned_one_saves_ten_percent() {
         None,
         Some(PACE),
     );
-    assert!(intents.contains(&PlanIntent::SetStep(9)) && intents.contains(&advice(1)));
+    assert!(intents.contains(&PlanIntent::SetStep(10)) && intents.contains(&advice(1)));
 }

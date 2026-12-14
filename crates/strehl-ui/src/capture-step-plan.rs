@@ -24,17 +24,24 @@
 //!     and at least [`PAST_WIDTHS`] (1.5) measured widths, whichever is more
 //!     ([`ends`]); and
 //!   - at least [`RUN_FRAMES`] (5) frames above 30 % of a surface's peak at the
-//!     worst phase ([`run_step`]), from the calibration's own ring widths.
-//!     The planner has the coherent width per 0.02 cycles/px ring, the sigma of
-//!     a detail's amplitude through focus; the energy the engine smooths is its
-//!     square (sigma `s / sqrt 2`), and two 1-2-1 passes add 1 frame squared of
-//!     variance. Above 30 % of the peak lies `2 sqrt(2 ln(1 / 0.3))` = 3.10
-//!     smoothed sigmas; at the worst phase an interval of `L` frames holds
-//!     `floor(L)` of them, so 5 frames need `step <= 0.559 s`. The narrowest
-//!     ring in the band used is taken (on the owner's stacks 0.89 to 0.91 of
-//!     the band's width), or 0.85 of the width when no rings are recorded. If
-//!     0.6 of the width fails this, the coarsest step that passes is planned and
-//!     the line says so; the 10 % rule then applies to it.
+//!     worst phase ([`run_step`]), on the calibration's own measured focus
+//!     curves: the estimator's per-tile energy widths (`step.coherent.
+//!     tile_fits[].energy_sigma`, the sigma of each tile's through-focus
+//!     energy in 0.06 to 0.30 cycles/px, lens units). The engine's two 1-2-1
+//!     passes add 1 frame squared of variance; above 30 % of the peak lies
+//!     `2 sqrt(2 ln(1 / 0.3))` = 3.10 smoothed sigmas; at the worst phase a run
+//!     of `L` frames holds `floor(L)`; so 5 frames need `step <= 0.792 x` the
+//!     energy sigma. The narrow end is taken robustly: the 10th percentile of
+//!     the fitted tiles ([`FIT_PERCENTILE`], with at least [`MIN_FITS`] tiles,
+//!     so the index is never the single narrowest), so one noisy tile cannot
+//!     decide a plan and no single ring is used at all. Without enough fitted
+//!     tiles the fallback is the band's own energy width, `W / sqrt 2`
+//!     (narrower than any measured tile curve on the owner's stacks, which are
+//!     1.0 to 1.3 W3 at the narrowest), which holds the step to about 0.56 W.
+//!     ARGUED, not measured: that the engine's own peak curve (its depth
+//!     guide's finest band) is at least as wide as the estimator's fitted
+//!     tile curve. If 0.6 of the width fails this, the coarsest step that
+//!     passes is planned and the line says so; the 10 % rule then applies.
 //!
 //!   The subject's ends are the calibration's readout (`depth.in_focus_first`
 //!   and `_last`) widened by half the sweep's outward spacing. A side with no
@@ -73,20 +80,41 @@ pub(crate) const PAST_STEPS: f64 = 3.0;
 pub(crate) const PAST_WIDTHS: f64 = 1.5;
 /// Frames above 30 % of a surface's peak at the new step (the engine needs 4).
 pub(crate) const RUN_FRAMES: f64 = 5.0;
-/// When no ring widths are recorded: the narrowest ring's share of the band's
-/// width, cautious (0.89 to 0.91 on the owner's four stacks).
-pub(crate) const RING_SHARE: f64 = 0.85;
+/// The narrow end of the measured focus curves: this percentile of the
+/// fitted tiles' energy widths.
+pub(crate) const FIT_PERCENTILE: f64 = 0.10;
+/// Fewest fitted tiles for it (the estimator's own floor for a step); fewer:
+/// the fallback, the band's energy width `W / sqrt 2`.
+pub(crate) const MIN_FITS: usize = 10;
 
 /// The coarsest step (lens units, unrounded) that keeps [`RUN_FRAMES`] frames
-/// above 30 % of the peak of a curve whose amplitude sigma is `s`: the energy's
-/// sigma `s / sqrt 2`, plus 1 frame squared from the engine's two 1-2-1
-/// passes; above 30 % lies 3.10 smoothed sigmas; at the worst phase `floor(L)`
-/// frames fall in a run of `L`.
-pub(crate) fn run_step(s: f64) -> f64 {
+/// above 30 % of the peak of an energy curve of sigma `e` (lens units): plus 1
+/// frame squared from the engine's two 1-2-1 passes; above 30 % lies 3.10
+/// smoothed sigmas; at the worst phase `floor(L)` frames fall in a run of `L`.
+pub(crate) fn run_step(e: f64) -> f64 {
     let half = (2.0 * (1.0f64 / 0.3).ln()).sqrt();
     let smoothed = RUN_FRAMES / (2.0 * half);
-    let energy = (smoothed * smoothed - 1.0).max(1e-9).sqrt();
-    s / (std::f64::consts::SQRT_2 * energy)
+    let frames = (smoothed * smoothed - 1.0).max(1e-9).sqrt();
+    e / frames
+}
+
+/// The energy width the five-frame rule is read from: the [`FIT_PERCENTILE`]
+/// of the fitted tiles' `energy_sigma` when at least [`MIN_FITS`] were fitted,
+/// else the band's own energy width `width / sqrt 2`. Returns the width and
+/// whether it was measured.
+pub(crate) fn curve_width(coherent: &Value, width: f64) -> (f64, bool) {
+    let mut e: Vec<f64> = coherent["tile_fits"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|t| t["energy_sigma"].as_f64())
+        .filter(|e| e.is_finite() && *e > 0.0)
+        .collect();
+    if e.len() < MIN_FITS {
+        return (width / std::f64::consts::SQRT_2, false);
+    }
+    e.sort_by(f64::total_cmp);
+    (e[(FIT_PERCENTILE * e.len() as f64).floor() as usize], true)
 }
 /// The least share of today's capture time a changed plan must save, by the
 /// fixed timing model, else today's plan stands (the coordinator's ruling:
@@ -128,8 +156,8 @@ pub(crate) struct StepChoice {
     pub fallback: bool,
     pub finer: Option<f64>,
     pub bound: Option<Bound>,
-    /// Held to keep [`RUN_FRAMES`] frames above 30 % of a peak: the narrowest
-    /// ring width it was read from.
+    /// Held to keep [`RUN_FRAMES`] frames above 30 % of a peak: the energy
+    /// width it was read from ([`curve_width`]).
     pub run: Option<f64>,
     /// Held to keep [`MIN_FRAMES`] base planes from Start to End.
     pub floor: bool,
@@ -190,20 +218,8 @@ pub(crate) fn choose(
             }
         }
     }
-    // Five frames above 30 % of a peak: the narrowest ring in the band used.
-    let (lo_f, hi_f) = (
-        coherent["bands"][band]["lo"].as_f64().unwrap_or(0.0),
-        coherent["bands"][band]["hi"].as_f64().unwrap_or(1.0),
-    );
-    let narrowest = coherent["rings"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|r| Some((r[0].as_f64()?, r[1].as_f64()?)))
-        .filter(|(f, w)| *f >= lo_f && *f < hi_f && *w > 0.0)
-        .map(|(_, w)| w)
-        .fold(None, |m: Option<f64>, w| Some(m.map_or(w, |m| m.min(w))))
-        .unwrap_or(RING_SHARE * width);
+    // Five frames above 30 % of a peak, on the measured focus curves.
+    let (narrowest, _) = curve_width(coherent, width);
     let mut run = None;
     let most = run_step(narrowest)
         .floor()
@@ -479,13 +495,15 @@ pub(crate) fn decide(
             );
         }
         Ok((lo, hi)) if (lo != b.lo && b.lo_owner) || (hi != b.hi && b.hi_owner) => {
-            return kept(
-                intents,
-                format!(
-                    "step {} needs Start at or below {lo} and End at or above {hi} for the subject's ends to be seen in focus; set them further out to use it",
-                    c.step
-                ),
-            );
+            for i in intents.iter_mut() {
+                if let PlanIntent::SetStep(s) = i {
+                    *s = c.today;
+                }
+            }
+            return Decision::Kept(format!(
+                "Step {} kept: step {} needs Start at {lo} or lower and End at {hi} or higher",
+                c.today, c.step
+            ));
         }
         Ok((lo, hi)) => {
             if (lo, hi) != (b.lo, b.hi) {
@@ -555,9 +573,9 @@ pub(crate) fn line(
             "{what}, from how deep coarser detail stays sharp here ({w:.0} units), as the finest could not be read well"
         ),
     };
-    if let Some(r) = c.run {
+    if c.run.is_some() {
         out.push_str(&format!(
-            ", held to {} so a sharp surface stays above 30 % of its peak over {RUN_FRAMES:.0} frames (finest detail sharp over {r:.0} units)",
+            ", held to {} so the restoration can still find where each surface is sharpest",
             c.step
         ));
     }
