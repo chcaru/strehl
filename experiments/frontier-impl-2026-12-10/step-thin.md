@@ -461,6 +461,43 @@ cap, schedule or warning threshold reads it). The one deciding use is the new ru
 built on the fixed figure. So the fix has no off value and is not declared in `scripts/check-defaults.py`.
 ARGUED from the source read; VERIFIED that no host file calls it.
 
+**Fifth round: the restoration's guard is the travel past the subject, not a plane count** (review of lane
+restore-short: 20 planes over 171 units planned no tiles; on the night 5 beetle steps 9, 18, 27, 36 planned 79, 19,
+4, 0). ~~The 20-plane floor~~ is replaced:
+- **What the engine needs** (`crates/strehl-cli/src/merge_cmd/axial-colour.rs` `peak`, read): a curve of at least 7
+  frames; after two [1 2 1] smoothings, the peak frame `kstar` with `kstar >= 2` and `kstar + 3 <= n` (at least 2
+  frames before it and 2 after it, so no later than the third frame from the last); at least 4 contiguous frames
+  above 30 % of the peak; the peak at least its floor above the floor; and for the depth map's confident cells a
+  contrast of at least 5 (`depth-guide.rs`). So a surface at the subject's end is read only with **2 frames of
+  travel past it at the plan's step** (`step_plan::PAST_FRAMES`). Start at or below the subject's first surface less
+  2 steps and End at or above its last plus 2 steps is sufficient for the positions `Plan::positions` gives (its
+  third frame from the last is then at or beyond the last surface). DERIVED from the code. The step stays at most 0.6
+  of the width (the rule), which keeps about 4 frames above 30 % of the peak.
+- **Where the subject ends:** the planner knows only the calibration's readout, `depth.in_focus_first` and `_last`
+  (the first and last sweep frames holding the subject in focus). The most cautious reading widens each by half the
+  sweep's spacing on its outward side (a surface may lie that far beyond). Where the subject reaches past the sweep
+  (`reaches_first` or `reaches_last`) or there is no readout, the planner cannot check: today's plan stands.
+- **What it does** (`step_plan::ends`, `decide`): when the calibration fills Start and End itself (the bounds are not
+  held), it widens its own bounds to what the new step needs, and the 10 % rule then counts the wider span (the line
+  says "Start and End N units further out so the subject's ends are seen in focus"). When Start and End are the
+  owner's marks it never moves them: today's plan stands and the line says, in one sentence, how far out to set
+  them ("Step 9 kept, with today's highlight groups: step 20 needs Start at or below 62460 and End at or above 62940
+  for the subject's ends to be seen in focus; set them further out to use it").
+- **Last resort:** at least 7 base planes (`MIN_FRAMES`), because the engine's focus test refuses a curve of fewer
+  frames and the depth map needs 7 placed frames. It is not the restoration's guard.
+- **Tests** (`the_subjects_ends_need_two_steps_of_travel_at_the_new_step`): the failing input (night 5's D1 and P: a
+  140-unit middle of a beetle in focus from 62 500 to 62 900, owner's marks, step 9 to 20: kept, with the sentence
+  above); enough travel with the owner's marks (planned, marks untouched); the calibration's own bounds too narrow
+  (widened 1 090 to 1 710 into 1 076 to 1 724, planned, 55 planes instead of 105); the subject reaching past the
+  sweep and no readout (kept); the cautious reading of the sweep's spacing. The floor test now checks 7. The 10 %
+  tests run with a subject well inside their bounds. The switch-off tests are unchanged and pass. `cargo test
+  --locked -p strehl-ui --bin strehl-ui` exit 0, 1854 passed, 58 ignored; clippy ("Checking strehl-ui") and fmt exit
+  0.
+- **Not known:** what this does on the owner's four stacks, because their calibration readouts were deleted at Start
+  (the surveys are not kept). The calibration's own bounds pad the in-focus range by the larger of half the sharp
+  width and half the sweep's spacing; where that is under 2 steps of the new step (20 to 24 units here) the planner
+  widens them by the difference, a few planes. UNVERIFIED until a calibration on the rig.
+
 ## Labels
 
 | Claim | Label |

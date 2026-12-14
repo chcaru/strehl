@@ -12,14 +12,27 @@
 //!   a fitted width at all, else the calibration's own step: a coarser band's
 //!   width is wider, and 0.6 of it is untested (review hardening: not only the
 //!   next band up).
-//! - A coarser step than the calibration's keeps at least [`MIN_PLANES`] (20)
-//!   base planes from Start to End. That is a floor, not a guarantee of the
-//!   restoration: it needs 8 usable in-focus tiles, and how many a plan leaves
-//!   depends on the subject's in-focus area per plane, which nothing before the
-//!   render measures. The one failing case, the halved weevil window, kept 5
-//!   from 11 planes (about 0.45 a plane, so about 18 planes for 8); 20 sits
-//!   above it. The engine needs 7 placed frames for its depth map at all. Left
-//!   for the rig check.
+//! - The restoration's guard is the travel past the subject, not a plane count
+//!   (review of lane restore-short: 20 planes over 171 units planned no tiles;
+//!   on the night 5 beetle steps 9, 18, 27, 36 planned 79, 19, 4, 0). The
+//!   engine's focus test (`merge_cmd/axial-colour.rs` `peak`) counts frames: a
+//!   cell's peak must lie at least 2 frames from the first and no later than
+//!   the third frame from the last (`kstar >= 2`, `kstar + 3 <= n`), with at
+//!   least 4 frames above 30 % of the peak and the peak at least 5 times the
+//!   curve's lowest value (`depth-guide.rs`). So a coarser step needs Start at
+//!   or below the subject's first in-focus surface less [`PAST_FRAMES`] (2)
+//!   steps, and End at or above its last plus 2 steps ([`ends`]). The
+//!   subject's ends are the calibration's readout (`depth.in_focus_first` and
+//!   `_last`) widened by half the sweep's spacing there, the most cautious
+//!   reading; where the subject reaches past the sweep, or no readout exists,
+//!   the coarser step is not planned. When the calibration fills Start and End
+//!   itself, it widens its own bounds to that; when they are the owner's marks
+//!   it never moves them: today's plan stands and the line says how far out to
+//!   set them. The step is also never above 0.6 of the width (the rule above),
+//!   which keeps the peak over about 4 frames above 30 %.
+//! - Last resort: at least [`MIN_FRAMES`] (7) base planes, because the engine's
+//!   focus test refuses a curve of fewer frames outright and the depth map
+//!   needs 7 placed frames.
 //! - Highlight groups at a coarser step are spaced no wider in focus than
 //!   today's: `every = max(1, floor(every_today x today / step))`. What mattered
 //!   on the scarab was how far in focus a plane's borrowed group lies: every 12
@@ -35,8 +48,14 @@ use super::plan::PlanIntent;
 
 /// The step's share of the measured width.
 pub(crate) const SHARE: f64 = 0.6;
-/// The fewest base planes from Start to End a coarser step may leave.
-pub(crate) const MIN_PLANES: usize = 20;
+/// The fewest base planes from Start to End a coarser step may leave: the
+/// engine's focus test refuses a curve of fewer frames (a last resort; the
+/// guard is the travel past the subject, [`PAST_FRAMES`]).
+pub(crate) const MIN_FRAMES: usize = 7;
+/// Frames the engine's focus test needs past a surface at each end: its peak
+/// at least 2 frames from the first and no later than the third from the
+/// last (`axial-colour.rs` `peak`).
+pub(crate) const PAST_FRAMES: u16 = 2;
 /// The least share of today's capture time a changed plan must save, by the
 /// fixed timing model, else today's plan stands (the coordinator's ruling:
 /// the switch never plans a capture longer than today's). 10 %, not 5: the
@@ -77,7 +96,7 @@ pub(crate) struct StepChoice {
     pub fallback: bool,
     pub finer: Option<f64>,
     pub bound: Option<Bound>,
-    /// Held to keep [`MIN_PLANES`] base planes from Start to End.
+    /// Held to keep [`MIN_FRAMES`] base planes from Start to End.
     pub floor: bool,
 }
 
@@ -139,9 +158,9 @@ pub(crate) fn choose(
     let mut floor = false;
     if let Some(span) = span
         && step > today
-        && planes(span, step) < MIN_PLANES
+        && planes(span, step) < MIN_FRAMES
     {
-        let most = (span / (MIN_PLANES as u16 - 1)).max(1);
+        let most = (span / (MIN_FRAMES as u16 - 1)).max(1);
         step = most.max(today);
         floor = true;
     }
@@ -252,7 +271,7 @@ pub(crate) fn stack_seconds(
 /// highlight groups, at `every_before` today and the intent's spacing now.
 pub(crate) fn times(
     c: &StepChoice,
-    span: u16,
+    spans: (u16, u16),
     intents: &[PlanIntent],
     every_before: Option<u16>,
     pace: Option<Pace>,
@@ -265,58 +284,173 @@ pub(crate) fn times(
     let (hl, every_now) = exp.as_ref().map_or((Vec::new(), 1), |e| (e.1.clone(), e.2));
     let p = pace?;
     let before = stack_seconds(
-        planes(span, c.today),
+        planes(spans.0, c.today),
         shutter,
         &hl,
         every_before.unwrap_or(every_now),
         p,
     )?;
-    let after = stack_seconds(planes(span, c.step), shutter, &hl, every_now, p)?;
+    let after = stack_seconds(planes(spans.1, c.step), shutter, &hl, every_now, p)?;
     Some((before, after))
 }
 
-/// The planned step and its groups, or today's plan unchanged when the
-/// planned one would not save at least [`MIN_SAVING`] of the capture time
-/// (or that cannot be worked out). Returns the owner's line when today's
-/// plan stands; then `intents` are left as the calibration filled them
-/// except the step, which is put back to today's.
+/// Start and End as the plan will use them, and whose they are.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Bounds {
+    pub lo: u16,
+    pub hi: u16,
+    /// The owner's marks (never moved), not the calibration's own bounds.
+    pub owner: bool,
+}
+
+/// The subject's first and last in-focus surfaces, from the calibration's
+/// readout, widened by half the sweep's spacing at each end (a surface may
+/// lie up to that far beyond the first sweep frame that holds it in focus),
+/// on the outward side of each end.
+pub(crate) fn subject_ends(survey: &Value) -> Result<(f64, f64), String> {
+    let d = &survey["depth"];
+    if d["reaches_first"] == true || d["reaches_last"] == true {
+        return Err("the subject reaches past the calibration's sweep".into());
+    }
+    let (Some(first), Some(last)) = (d["in_focus_first"].as_f64(), d["in_focus_last"].as_f64())
+    else {
+        return Err("the calibration did not read where the subject is in focus".into());
+    };
+    let pos: Vec<f64> = d["per_position"]
+        .as_array()
+        .map(|a| a.iter().filter_map(|p| p[0].as_f64()).collect())
+        .unwrap_or_default();
+    // Half the sweep's spacing on the outward side of an end (the inward
+    // side when the sweep has no frame beyond it).
+    let half_gap = |at: f64, outward: isize| {
+        let Some(i) =
+            (0..pos.len()).min_by(|a, b| (pos[*a] - at).abs().total_cmp(&(pos[*b] - at).abs()))
+        else {
+            return 0.0;
+        };
+        let at_offset = |o: isize| {
+            let j = i as isize + o;
+            (0..pos.len() as isize)
+                .contains(&j)
+                .then(|| (pos[j as usize] - pos[i]).abs())
+        };
+        0.5 * at_offset(outward).or(at_offset(-outward)).unwrap_or(0.0)
+    };
+    Ok((first - half_gap(first, -1), last + half_gap(last, 1)))
+}
+
+/// The Start and End a plan at `step` needs for the engine's focus test to
+/// see the subject's ends: at least [`PAST_FRAMES`] steps past each.
+pub(crate) fn ends(survey: &Value, step: u16, b: Bounds) -> Result<(u16, u16), String> {
+    let (first, last) = subject_ends(survey)?;
+    let past = f64::from(PAST_FRAMES) * f64::from(step);
+    let lo = (first - past).floor().clamp(0.0, 65535.0) as u16;
+    let hi = (last + past).ceil().clamp(0.0, 65535.0) as u16;
+    Ok((b.lo.min(lo), b.hi.max(hi)))
+}
+
+/// What the planner does with a step that differs from today's.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Decision {
+    /// Planned: today's span and the planned one (wider when the calibration
+    /// widened its own bounds for the ends).
+    Planned { spans: Option<(u16, u16)> },
+    /// Today's plan stands; the owner's line says why.
+    Kept(String),
+}
+
+/// The planned step and its groups, or today's plan unchanged (step, groups
+/// and bounds) when the subject's ends would not be seen in focus at the new
+/// step with the owner's marks, cannot be checked, or the planned plan would
+/// not save at least [`MIN_SAVING`] of the capture time (or that cannot be
+/// worked out).
 pub(crate) fn decide(
     c: &StepChoice,
-    span: Option<u16>,
+    survey: &Value,
+    bounds: Option<Bounds>,
     intents: &mut Vec<PlanIntent>,
     every_before: Option<u16>,
     pace: Option<Pace>,
-) -> Option<String> {
+) -> Decision {
+    let span = bounds.map(|b| b.hi.abs_diff(b.lo));
     if c.step == c.today {
         group_spacing(c, every_before.unwrap_or(1), intents);
-        return None;
+        return Decision::Planned {
+            spans: span.map(|s| (s, s)),
+        };
     }
+    let kept = |intents: &mut Vec<PlanIntent>, why: String| {
+        for i in intents.iter_mut() {
+            if let PlanIntent::SetStep(s) = i {
+                *s = c.today;
+            }
+        }
+        Decision::Kept(format!(
+            "Step {} kept, with today's highlight groups: {why}",
+            c.today
+        ))
+    };
+    let Some(b) = bounds else {
+        return kept(
+            intents,
+            format!(
+                "the time step {} would save could not be worked out",
+                c.step
+            ),
+        );
+    };
     let mut trial = intents.clone();
+    let (lo, hi) = match ends(survey, c.step, b) {
+        Err(why) => {
+            return kept(
+                intents,
+                format!(
+                    "{why}, so step {} cannot be checked against the subject's ends",
+                    c.step
+                ),
+            );
+        }
+        Ok((lo, hi)) if (lo, hi) != (b.lo, b.hi) && b.owner => {
+            return kept(
+                intents,
+                format!(
+                    "step {} needs Start at or below {lo} and End at or above {hi} for the subject's ends to be seen in focus; set them further out to use it",
+                    c.step
+                ),
+            );
+        }
+        Ok((lo, hi)) => {
+            for i in trial.iter_mut() {
+                if let PlanIntent::UseSubjectBounds(a, z) = i {
+                    *a = lo;
+                    *z = hi;
+                }
+            }
+            (lo, hi)
+        }
+    };
     group_spacing(c, every_before.unwrap_or(1), &mut trial);
-    let saving = span
-        .and_then(|span| times(c, span, &trial, every_before, pace))
-        .map(|(before, after)| 1.0 - after / before);
+    let spans = (b.hi.abs_diff(b.lo), hi.abs_diff(lo));
+    let saving =
+        times(c, spans, &trial, every_before, pace).map(|(before, after)| 1.0 - after / before);
     if saving.is_some_and(|f| f >= MIN_SAVING) {
         *intents = trial;
-        return None;
+        return Decision::Planned { spans: Some(spans) };
     }
-    for i in intents.iter_mut() {
-        if let PlanIntent::SetStep(s) = i {
-            *s = c.today;
-        }
-    }
-    Some(match saving {
-        Some(_) => format!(
-            "Step {} kept, with today's highlight groups: step {} would not save at least {:.0} % of the capture time",
-            c.today,
-            c.step,
-            MIN_SAVING * 100.0
-        ),
-        None => format!(
-            "Step {} kept, with today's highlight groups: the time step {} would save could not be worked out",
-            c.today, c.step
-        ),
-    })
+    kept(
+        intents,
+        match saving {
+            Some(_) => format!(
+                "step {} would not save at least {:.0} % of the capture time",
+                c.step,
+                MIN_SAVING * 100.0
+            ),
+            None => format!(
+                "the time step {} would save could not be worked out",
+                c.step
+            ),
+        },
+    )
 }
 
 /// The readout's line, in words for the capture screen: the step chosen
@@ -324,7 +458,7 @@ pub(crate) fn decide(
 /// `every_before` is the highlight groups' spacing the calibration planned.
 pub(crate) fn line(
     choice: &StepChoice,
-    span: Option<u16>,
+    spans: Option<(u16, u16)>,
     intents: &[PlanIntent],
     every_before: Option<u16>,
     exposure_held: bool,
@@ -353,13 +487,19 @@ pub(crate) fn line(
     };
     if c.floor {
         out.push_str(&format!(
-            ", held to keep {MIN_PLANES} base planes from Start to End"
+            ", held to keep {MIN_FRAMES} base planes from Start to End"
         ));
     }
-    if let Some(span) = span {
-        let (new, old) = (planes(span, c.step), planes(span, c.today));
+    if let Some((before, after)) = spans {
+        let (new, old) = (planes(after, c.step), planes(before, c.today));
+        if after > before {
+            out.push_str(&format!(
+                "; Start and End {} units further out so the subject's ends are seen in focus",
+                after - before
+            ));
+        }
         out.push_str(&format!("; {new} planes instead of {old}"));
-        let minutes = times(c, span, intents, every_before, pace).map(|(b, a)| b - a);
+        let minutes = times(c, (before, after), intents, every_before, pace).map(|(b, a)| b - a);
         match minutes {
             Some(m) if m >= 30.0 => out.push_str(&format!(", about {:.0} minutes less", m / 60.0)),
             Some(m) if m <= -30.0 => {

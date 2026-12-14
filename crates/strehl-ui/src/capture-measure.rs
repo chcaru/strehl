@@ -633,7 +633,10 @@ fn plan_step(
     marks: Option<(u16, u16)>,
     intents: &mut [super::plan::PlanIntent],
     set: &mut Vec<String>,
-) -> Option<(super::step_plan::StepChoice, Option<u16>)> {
+) -> Option<(
+    super::step_plan::StepChoice,
+    Option<super::step_plan::Bounds>,
+)> {
     use super::plan::PlanIntent;
     if held.step {
         return None;
@@ -642,14 +645,20 @@ fn plan_step(
         PlanIntent::SetStep(s) => Some(*s),
         _ => None,
     })?;
-    let span = intents
+    // The calibration's own bounds when it sets them, else the owner's marks.
+    let bounds = intents
         .iter()
         .find_map(|i| match i {
-            PlanIntent::UseSubjectBounds(lo, hi) => Some((*lo, *hi)),
+            PlanIntent::UseSubjectBounds(lo, hi) => Some((*lo, *hi, false)),
             _ => None,
         })
-        .or(marks)
-        .map(|(a, b)| a.abs_diff(b));
+        .or(marks.map(|(a, b)| (a, b, true)))
+        .map(|(a, b, owner)| super::step_plan::Bounds {
+            lo: a.min(b),
+            hi: a.max(b),
+            owner,
+        });
+    let span = bounds.map(|b| b.hi - b.lo);
     match super::step_plan::choose(&survey["step"]["coherent"], today, span) {
         Ok(choice) => {
             for i in intents.iter_mut() {
@@ -657,7 +666,7 @@ fn plan_step(
                     *s = choice.step;
                 }
             }
-            Some((choice, span))
+            Some((choice, bounds))
         }
         Err(why) => {
             set.push(format!("step not from the coherent width: {why}"));
@@ -1269,7 +1278,7 @@ pub(crate) fn plan_fill(
         }
     }
     // C2's highlight groups and its line, once the exposure is final.
-    if let Some((choice, span)) = planned {
+    if let Some((choice, bounds)) = planned {
         use super::plan::PlanIntent;
         let every_before = intents.iter().find_map(|i| match i {
             PlanIntent::UseAdvice { every, .. } | PlanIntent::UseExposure { every, .. } => {
@@ -1278,11 +1287,19 @@ pub(crate) fn plan_fill(
             _ => None,
         });
         // Today's plan stands unless the planned one saves at least
-        // `step_plan::MIN_SAVING` (10 %).
-        let line = match super::step_plan::decide(&choice, span, &mut intents, every_before, pace) {
-            Some(kept) => kept,
-            None => {
-                super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace)
+        // `step_plan::MIN_SAVING` (10 %) and, at a coarser step, the
+        // subject's ends are seen in focus.
+        let line = match super::step_plan::decide(
+            &choice,
+            survey,
+            bounds,
+            &mut intents,
+            every_before,
+            pace,
+        ) {
+            super::step_plan::Decision::Kept(kept) => kept,
+            super::step_plan::Decision::Planned { spans } => {
+                super::step_plan::line(&choice, spans, &intents, every_before, held.exposure, pace)
             }
         };
         match set.iter_mut().find(|w| w.starts_with("Step ")) {
@@ -2016,7 +2033,8 @@ mod tests {
         use super::super::plan::PlanIntent;
         let survey = json!({"step":{"width":48.0,
             "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
-                "finest_band":2,"width":44.0,"step_offered":19}}});
+                "finest_band":2,"width":44.0,"step_offered":19}},
+            "depth":{"in_focus_first":1100.0,"in_focus_last":2900.0}});
         // Off (the caller does not call it): the fill is as it was.
         let (intents, _, _) = fill(&survey, Held::default(), None);
         assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
