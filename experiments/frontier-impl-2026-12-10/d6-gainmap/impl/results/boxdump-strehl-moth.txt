@@ -1,0 +1,37 @@
+== web/moth/web-gm.avif
+ftyp major avif minor 0 compatible ['avif', 'mif1', 'miaf', 'tmap']
+meta
+  hdlr pict
+  pitm 1
+  iloc v0 offset_size 4 length_size 4 base_offset_size 0
+    item 1 construction 0 extents [(578, 8802269)]
+    item 2 construction 0 extents [(8802847, 142)]
+    item 3 construction 0 extents [(8802989, 4379569)]
+    item 4 construction 0 extents [(13182558, 38)]
+  iinf 4 entries
+    infe v2 flags 0 id 1 type av01 name 'Color'
+    infe v2 flags 0 id 2 type tmap name 'GMap'
+    infe v2 flags 1 id 3 type av01 name 'GMap'
+    infe v2 flags 0 id 4 type Exif name 'Exif'
+  iref
+    dimg from 2 to [1, 3]
+    cdsc from 4 to [1]
+  ipco
+    [1] ispe 2546x1697
+    [2] pixi [10, 10, 10]
+    [3] av1C 813f4000
+    [4] colr nclx 1/13/1 full 1
+    [5] colr nclx 9/16/9 full 1
+    [6] pixi [10, 10, 10]
+    [7] av1C 813f4000
+    [8] colr nclx 2/2/0 full 1
+    [9] pixi [10, 10, 10]
+    [10] clli 1000,13
+  ipma
+    item 1: ['1', '2', '!3', '4']
+    item 2: ['1', '9', '5', '10']
+    item 3: ['1', '6', '!7', '8']
+  grpl
+    altr group 5 entities [2, 1]
+mdat 13182026 B at 570
+tmap payload: {'version': 0, 'minimum_version': 0, 'writer_version': 0, 'is_multichannel': 1, 'use_base_colour_space': 0, 'base_headroom': 0.0, 'alternate_headroom': 2.3004483580589294, 'channels': [{'min': -24.024518728256226, 'max': 3.794739007949829, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.0, 'max': 2.9542596340179443, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.0, 'max': 5.519110679626465, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}], 'bytes': 142, 'trailing': 0}

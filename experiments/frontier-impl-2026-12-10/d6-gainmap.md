@@ -412,3 +412,321 @@ Dates are those of the page or the release.
 19. libvips 8.18, 2025-12-04, https://www.libvips.org/2025/12/04/What's-new-in-8.18.html
 20. sharp issue 4314 (v0.35.0, 2026-06-10), https://github.com/lovell/sharp/issues/4314
 21. Cloudflare Images documentation, https://developers.cloudflare.com/images/llms-full.txt
+
+## 2026-12-14, afternoon: the review's corrections, accepted
+
+The review ([reviews/d6-gainmap.md](reviews/d6-gainmap.md) on `impl/review-screen` d0d3653a9) was read in full. Its
+four corrections are accepted. Where they disagree with the sections above, they replace them:
+
+1. **The support table.** Read each cell as the review's section 2 has it.
+   - Edge has no Microsoft source; its only source is a user comment in a Mozilla bug.
+   - Safari's AVIF gain maps rest on a third-party review, and WebKit bug 295354 is not marked fixed.
+   - Android's AVIF gain maps are secondary.
+   - Apple's system viewers name gain maps in JPEG and HEIC, not AVIF.
+   - Chromium's tone map for PQ without a map is Skia's reference-white curve (`ui/gfx/tone_map_util.cc`), not
+     Reinhard.
+   - Edge 159 applying an AVIF map is now VERIFIED (the review's fixture, and section B below).
+2. **The JPEG finding** came from libultrahdr's settings (the map in BT.709, 1e-7 offsets, about 22 stops over
+   8 bits), not from JPEG. For files sent to phones JPEG still reaches more viewers; "AVIF first" holds for the
+   Web preset and the site only.
+3. **The 0.5-code target was the wrong bar.** The bar is the review's: the HDR side as close to the HDR
+   rendition as today's HDR Web file is, by deltaE ITP (BT.2124) per luminance band.
+4. **The prototype lifted the black ground** on the HDR side (libavif's 1/64 offsets). The build below fixes
+   that.
+
+## 2026-12-14, afternoon: built in Strehl behind a switch
+
+Branch `impl/d6-gainmap`, after merging main b3d76ea8c (d8c242053). Code commits:
+- 74a81c453: the engine, the command line, tests and the switch's declaration;
+- 87c1a9c1b: the ground's 24-stop gain with map gamma 4, and the map computed against the plain base.
+
+Scratch `C:\strehl-scratch\impl\d6-gainmap\`. Scripts, numbers, fixtures and pictures of this section are in
+[d6-gainmap/impl/](d6-gainmap/impl/). No GPU work was needed: exports run on the CPU, so the GPU lock was not
+taken.
+
+### What was built
+
+- **`ExportSettings.gain_map: bool`** (`crates/strehl-edit/src/export.rs`). Off by default, and left out of the
+  JSON when off. It is valid only with `format: avif` and `hdr: true`; `validate` refuses it otherwise.
+  `ExportReport` gains `gain_map: Option<GainMapReport>`, also left out when absent. `GainMapReport` holds:
+  - the base's and the map's AV1 bytes;
+  - the alternate headroom;
+  - the per-channel minimum and maximum gain;
+  - the "no change" code.
+- **`crates/strehl-edit/src/avif-gainmap.rs`** (new).
+  - `export_gainmap_avif_job` develops both renditions in one job (`renditions`), computes the map
+    (`compute_map`), codes it with rav1e (`encode_rgb`) and writes the container (`write_file`).
+  - The plain AVIF export's pixel loop moved unchanged from `export_avif_job` into `avif::color_pass`, which
+    both writers call. A pass can also keep its values and can skip coding.
+- **The switch `STREHL_GAIN_MAP`** (`finish-switches.rs`, `gain_map_offered()`, default off). It is declared in
+  `scripts/check-defaults.py` as a control switch. It gates the command line and, later, the desktop, not the
+  engine: the engine writes a map only when the setting asks.
+- **The command line.** `strehl-cli develop --gain-map` implies `--hdr`. It is refused with "--gain-map is
+  behind STREHL_GAIN_MAP=on" unless the switch is on.
+- **For reviews only:**
+  - `gain_map_renditions()` (hidden, public) returns the two uncoded renditions at the output size. Experiments
+    measure decoded files against it; the product does not call it.
+  - `crates/strehl-edit/examples/gainmap-web.rs` runs one photograph through the owner's Web preset (AVIF,
+    Rec.2020, HDR, quality 100, speed 0, Mitchell to 2546 px, sharpening 0.5 / 0.8 / 0.016) three ways (today's
+    HDR file, the plain SDR AVIF, the gain-map AVIF). It also writes the renditions.
+
+### The file
+
+- **Primary item: the SDR base.** sRGB (nclx 1/13/1), 10-bit 4:4:4. It is made by `color_pass` with the plain
+  SDR AVIF export's own settings (`hdr: false`, `color_space: srgb`, the photograph's sRGB knee taken from the
+  master, the same quality, speed and tiles). So its AV1 bytes are the SDR export's, and it is pixel for pixel
+  what that export decodes to.
+- **The `tmap` item.** Its payload is ISO 21496-1 metadata (142 bytes: version 0, three channels,
+  `use_base_colour_space` 0, offsets 0, base headroom 0, alternate headroom log2(MaxCLL / 203)). It carries:
+  - nclx with the HDR export's primaries, PQ and its matrix (9/16/9 for Rec.2020);
+  - `clli` from the HDR pass, computed as the HDR export computes it;
+  - `pixi` 10.
+- **The gain map.** A hidden `av01` item, full size, three channels, 10-bit 4:4:4, identity matrix (nclx
+  2/2/0).
+- **Exif item**, as in every AVIF export.
+- **Links:** `dimg` 2 -> [1, 3], `cdsc` 4 -> [1], `altr` group [2, 1], brand `tmap`.
+
+The map:
+- **The gain.** Per pixel and channel, in the HDR primaries and linear light:
+  `g = log2((hdr/203 + d) / (sdr + d))`, with `d` = 2^-14 used only in this computation. Each channel's range
+  is its content, clamped at -8 stops, with "no change" an exact code.
+- **The ground.** Where a channel of the HDR rendition is exactly 0 (the keyed ground), its gain is 24 stops
+  down. Such a channel's map is stored with ISO gamma 4: codes crowd towards "no change" (a step near 0.01 stop
+  there) and the long way down costs few codes. Other channels have gamma 1. With zero offsets, a viewer
+  computes `sdr x 2^g`. The base's coding ringing and any SDR sharpening halo on the ground are therefore cut
+  24 stops, so the ground decodes to black.
+- **The map's quality** is the colour image's quality, the same rav1e quantizer. The review measured a map at
+  quality 80 with three times the candidate's error (deltaE ITP median 5.2 against 1.8 above 203 nits on the
+  moth), so a cheaper map is not offered.
+
+### How it is written: Strehl's own boxes, not a fork
+
+`avif-serialize` 0.8.9 (BSD-3) has no `tmap`, `altr`, `grpl` or `dimg` (VERIFIED, grep of the crate). Strehl
+writes the gain-map file's boxes itself, in about 300 lines of `avif-gainmap.rs`. The reasons:
+- **Licence.** No BSD code is copied, so the file stays MIT OR Apache-2.0 with no notice to carry. libavif's
+  `write.c` (BSD-2) was read for the field order of the metadata only.
+- **Size and upkeep.** A fork or patch would be the same new code inside someone else's single-image API,
+  rebased on each upstream release.
+- **Risk.** The layout follows libavif 1.4.2's own output, compared box by box (`impl/results/boxdump-*.txt`). It
+  is checked by libavif's parser and by Edge (below).
+
+No C library was added. The encoder is the export's rav1e.
+
+### A. With the switch off, every export is byte-identical (requirement 1)
+
+MEASURED (`impl/scripts/byteident.py`, `impl/results/byteident-74a81c453.txt`). The harlequin's master and saved recipe
+went through `develop` in every format the command line writes: HDR AVIF (quality 90, speed 10), SDR AVIF,
+TIFF, PNG and JPEG. Each format was run three times:
+- candidate 10's installed command line (`8cb96750...`);
+- this branch's (`5c063c59...`, built from 74a81c453);
+- this branch's with `STREHL_GAIN_MAP=on` but no `--gain-map`.
+
+All 15 runs exit 0, and the three hashes are equal in every format ("ALL IDENTICAL: True").
+`tests/export-freeze.rs` (option-free exports frozen to the pre-P7 build) passes too.
+87c1a9c1b changed only `avif-gainmap.rs` and its tests, which the off path does not call. The check was rerun on
+its build (`a5dabcc7...`): all 15 runs exit 0, and all hashes are again equal
+(`impl/results/byteident-87c1a9c1b.txt`; the first run is `byteident-74a81c453.txt`).
+
+### B. The map is read and applied: fixtures in Edge 159 and libavif
+
+The review's test, roles turned:
+- the base is HDR (PQ, horizontal bars, 1000 and 20 nits, base headroom 2.3);
+- the alternate is SDR (vertical bars, headroom 0).
+
+At headroom 0, a viewer that applies the map shows vertical bars; one that ignores it shows horizontal bars.
+Strehl's container was written by the ignored test `write_swapped_fixture` with three maps: 10-bit (as the
+export writes it), 8-bit, and 10-bit with gamma 4 (as a channel with ground is stored). Green codes at four
+points; the alternate is 231 / 63 / 231 / 63 (`impl/results/edge-fixtures.json`, MEASURED):
+
+| File | libavif tonemap at headroom 0 | headless Edge 159 |
+| --- | --- | --- |
+| the review's libavif file | vertical | vertical, 231 / 63 / 232 / 63 |
+| Strehl, 10-bit map | vertical, 231 / 63 / 231 / 63 | vertical, 231 / 63 / 231 / 63 |
+| Strehl, 8-bit map | vertical | vertical, 232 / 63 / 231 / 63 |
+| Strehl, 10-bit map, gamma 4 | vertical | vertical, 231 / 63 / 232 / 63 |
+| plain PQ file of the base (control) | | horizontal |
+
+Two controls:
+- Read with gamma ignored, the gamma-4 file would give 255 / 63 / 232 / 212 (DERIVED from its extracted map).
+  So Edge honours the gamma.
+- The first version of this fixture stored the map with the wrong sign, and libavif showed horizontal bars
+  (MEASURED). ISO 21496-1 stores log2(HDR / SDR) whichever image is the base, and a viewer applies it with
+  weight -1 when the base is HDR (libavif `gainmap.c`). The fixture was corrected. The export's SDR-base map had
+  the right sign throughout.
+
+### C. The three pictures through the owner's Web preset (requirements 2 to 4, 8)
+
+Run with `gainmap-web` built from the tree committed as 87c1a9c1b (its hash and the inputs' are in
+`impl/results/web-identity.txt`). Masters and recipes were read only. Each file was decoded by libavif 1.4.2
+(`avifgainmaputil`, `avifdec`) and by libavif 1.4.0 in imagecodecs (`impl/scripts/roundtrip.py`), and measured
+against the uncoded renditions from `gain_map_renditions` (`impl/results/roundtrip-<tag>.json`). MEASURED
+throughout.
+
+**The base** (requirement 2):
+- libavif decodes the gain-map file's primary image to arrays equal to the plain SDR AVIF export's, on all three
+  pictures. The unit test `the_base_is_the_plain_sdr_avif_exports_coding` finds the same AV1 bytes.
+- Against the uncoded SDR rendition: mean 0.05 to 0.16 8-bit codes, at most 2 to 4, light 1.000.
+- libavif's own tone map at headroom 0 (an SDR screen) is the base to 0.14 to 0.41 codes mean.
+
+**The ground** (requirement 3): where the HDR rendition is black in all three channels, here are the decoded
+10-bit PQ codes. The scarab's keyed ground is 68 % of the picture; the harlequin and the moth have only scattered
+black pixels beside the subject.
+
+| Picture | gain-map file: max code, pixels not 0 | today's HDR Web file: max code, pixels not 0 |
+| --- | --- | --- |
+| harlequin | 0, none | 4 (0.0004 nits), 39 % of them |
+| moth | 0, none | 3 (0.0003 nits), 41 % |
+| scarab | 0, none | 5 (0.0006 nits), 0.14 % |
+
+The gain-map file's ground is exactly black; today's file is not, quite. With an 8-stop cut and gamma 1 (the
+build before 87c1a9c1b), five of the scarab's ground pixels decoded to up to 0.019 nits (code 30;
+`impl/results/prev-ground8/roundtrip-scarab.stdout`), hence the 24 stops. Two unit tests guard this:
+- `black_stays_black_whatever_the_map_code`: every map code on a black base decodes to 0;
+- `the_ground_of_an_export_stays_black_on_the_hdr_side`: the export's renditions; map codes off by 3 still give
+  0, and a base with 3 codes of ringing stays under 0.0005 nits.
+
+**The HDR side** (requirement 4): libavif applies the map at the file's alternate headroom (2.30, or 0.13 for the
+harlequin). Measured with the review's measure, deltaE ITP median / 99th percentile per band of the rendition's
+luminance. Today's HDR Web file (the product's own, same preset) is the bar:
+
+| Picture, band (share of pixels) | gain-map file | today's HDR Web file |
+| --- | --- | --- |
+| harlequin, 1 to 203 nits (34 %) | 0.77 / 1.90 | 0.81 / 2.58 |
+| harlequin, above 203 nits (1 pixel) | 1.02 | 0.91 |
+| moth, 1 to 203 nits (61 %) | 0.81 / 2.06 | 0.83 / 2.62 |
+| moth, above 203 nits (0.9 %) | 0.64 / 1.70 | 0.77 / 2.49 |
+| scarab, 1 to 203 nits (16 %) | 0.82 / 2.20 | 0.81 / 2.63 |
+| scarab, above 203 nits (0.13 %) | 0.58 / 1.65 | 0.75 / 2.64 |
+| harlequin, under 1 nit (67 %) | 3.51 / 8.92 | 0.67 / 2.14 |
+| moth, under 1 nit (38 %) | 1.38 / 8.00 | 0.74 / 2.27 |
+| scarab, under 1 nit (84 %, mostly the black ground) | 0.00 / 4.14 | 0.00 / 1.83 |
+
+What this shows:
+- **From 1 nit up, the HDR side is as close to the HDR rendition as today's HDR file is,** and closer in the
+  glints. Light per band is within 0.1 % of the rendition.
+- **Under 1 nit it is not.** The base is 10-bit sRGB: near black one code is about 0.015 nits, against about
+  0.002 nits for PQ at 0.1 nit. The map multiplies the base's steps and does not refine them. The harlequin's
+  dark background (67 % of its pixels, 0.1 to 1 nit) shows it most.
+  - Computing the map against the base's rebuilt 10-bit codes corrects this before coding: under 1 nit the
+    harlequin falls to 0.83 and the moth to 0.16 (`impl/scripts/mapvariants.py`, uncoded).
+  - In a coded file most of that was lost (harlequin 2.35), and the map grew from 3.8 to 8.4 MB, so it was
+    dropped.
+  - Whether deltaE ITP 1.4 to 3.5 below 1 nit can be seen on an HDR screen is UNVERIFIED. The SDR export has the
+    same steps on an SDR screen.
+- The map is 10-bit, not 8-bit. Uncoded, 8 bits gave about 1.0 deltaE ITP above 203 nits on the moth and scarab
+  against 0.3 for 10 bits (`impl/results/mapvariants-*.json`).
+
+**Malformed input:**
+- The gain-map file cut in half: `avifdec` exits 1 ("BMFF parsing failed").
+- With the `tmap` version byte set to 1: `printmetadata` exits 1 ("does not contain a gain map"), and `avifdec`
+  exits 0 and shows the base. A viewer that cannot read the metadata falls back to the SDR picture.
+- In Strehl, `a_gain_map_is_refused_outside_hdr_avif_and_on_a_display_master`: JPEG, TIFF, SDR AVIF, a
+  display-referred master and an image under 16 px are refused, and no file is left.
+
+**The SDR side in Edge 159**, as the lane ran it (`impl/scripts/edge.py`; fresh profile, network closed, 7 runs,
+each exit 0, no process left; `impl/results/edge-runs.txt`). Each panel against the SDR rendition at native
+scale (`impl/results/edge-summary.txt`):
+
+| Window | gain-map AVIF | plain SDR AVIF | today's HDR Web file |
+| --- | --- | --- | --- |
+| harlequin, glints / colour | light 0.999, mean 0.45 / 0.52, max 2 / 3 codes | identical | light 0.966 |
+| moth, glints / colour | light 1.000 / 0.998, mean 0.52, max 2 / 3 | identical | light 0.614 / 0.533 |
+| scarab, glints (the colour pick is the same window) | light 1.000, mean 0.52, max 3 | identical | light 0.544 |
+
+The control is the SDR rendition as a PNG panel, which equals the rendition to 0 codes. The gain-map file draws
+exactly the plain SDR AVIF's codes in Edge, within 3 codes of the rendition.
+
+**Sizes and rough times** (requirement 8; single runs of `gainmap-web` at the owner's preset, rav1e speed 0, on a
+machine also building; not timing runs):
+
+| Picture | today's HDR Web file | plain SDR AVIF | gain-map AVIF (of which the map) | export time: today / gain-map |
+| --- | --- | --- | --- | --- |
+| harlequin | 5.64 MB | 4.81 MB | 8.89 MB (+58 %; map 4.08 MB) | 36 s / 70 s |
+| moth | 7.85 MB | 8.80 MB | 13.18 MB (+68 %; map 4.38 MB) | 37 s / 71 s |
+| scarab | 2.57 MB | 2.55 MB | 4.75 MB (+85 %; map 2.20 MB) | 32 s / 59 s |
+
+The gain-map export costs about one more develop and two more encodes than today's: the base, which is the SDR
+export's coding, and the map. Its size is about the SDR file plus a map of half to nine-tenths of it. Bytes saved
+by D2 (one roll-off for both renditions) or by a smaller map are UNVERIFIED; the review measured that a map at
+quality 80 triples the error.
+
+Pictures (native 400 px panels; the origin is in the name; `impl/pictures/`):
+- SDR rendition | today's HDR Web file | gain-map AVIF, as headless Edge drew them, for each picture's glint and
+  colour windows (`d6g-impl-edge159-<tag>-<region>-x..-y..-s400-sdr-vs-today-vs-gainmap.png`);
+- the HDR side as nits / 1000 (one transform): rendition | today's file | gain-map file with the map applied, at
+  the scarab's glints (`d6g-impl-hdrside-scarab-x1350-y650-...`), and at its ground beside the subject with a
+  gain of 64 (`d6g-impl-hdrside-scarab-ground-x1050-y150-...-gain64.png`). All three grounds are black.
+
+### D. Tests, checks and the commands run
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` | exit 0; 238 passed, 0 failed, 3 ignored, including the 9 `avif_gainmap` tests and `option_free_exports_are_byte_identical_to_the_pre_p7_build`; "Compiling strehl-edit" seen |
+| `cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings` | exit 0; "Checking strehl-edit" seen |
+| `cargo fmt -p strehl-edit -- --check` | exit 0 |
+| `rustfmt --edition 2024 --check crates/strehl-cli/src/develop_cmd.rs` | exit 0 |
+| `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` | exit 101 on lints in files this lane did not touch (8 in the library, 33 with the test targets) (`image_out.rs`, `merge_cmd.rs` and others, with toolchain 1.98); none in `develop_cmd.rs`. `cargo fmt -p strehl-cli` would also rewrite nine untouched files; they were restored |
+| `strehl-cli` tests | not run; the change is the flag and its gate, exercised by `byteident.py` and the smoke test below |
+| `python scripts/check-defaults.py` | exit 1 here and on main: 33 undeclared switches on this branch, 34 on main (the difference is `STREHL_GAIN_MAP`, declared here) |
+
+Command-line smoke test of 87c1a9c1b's build (`impl/results/cli-smoke.txt`), on the harlequin at full size,
+quality 90, speed 10:
+- `develop --gain-map` without the switch exits 1 with the gate's message and leaves no file;
+- with `STREHL_GAIN_MAP=on` it exits 0 and writes a gain-map AVIF that libavif's `printmetadata` reads.
+
+At full size the map is 38.9 MB of the 51.2 MB file, about three times the base, against about nine-tenths at
+the Web size. Why the full-size map codes so poorly (fine noise in the ratio, at quality 90) is UNVERIFIED.
+The Web preset is the use this lane measured.
+
+### E. Where the owner would choose it (a proposal; not built)
+
+The desktop's export pane (`crates/strehl-ui/src/app-export.rs`) has a "Dynamic range" row with two buttons,
+HDR and SDR, enabled for AVIF from a RAW-derived master. With `STREHL_GAIN_MAP=on` only, a third button
+**"Both"** would sit beside them. Its hover text: "One file: SDR screens see the SDR picture, HDR screens the
+HDR one." It sets `hdr: true` and `gain_map: true`.
+- **No new setting.** Quality, speed, size, sharpening and the colour space (the HDR side's) are the existing
+  rows. The base is always sRGB, and the map follows the quality.
+- **The information rows** say "10-bit · full color (4:4:4) · gain map" and "sRGB base · PQ gain map".
+- **Size.** The export station's size estimate adds the map.
+- With the switch off, nothing new is shown.
+
+Before it ships, rule 56 applies. `ExportSettings` refuses unknown fields, and the presets file and the export
+history store it. A preset saved with `gain_map: true` would stop an older build from reading the presets file.
+So the loaders must be made tolerant first, in a release that ships before the field is written, or the choice
+must live in its own file. A round trip through the installed build is part of that acceptance. Rule 51 applies
+too: the gain-map export is about twice today's export time here, and must be timed by the timing lane before it
+is on by default or reachable from an installed build.
+
+### Acceptance lines of the coordinator's request
+
+| Line | Result |
+| --- | --- |
+| 1. Switch off, every export byte-identical, one photograph in each format | **Pass** (A) |
+| 2. Base pixel for pixel the plain SDR AVIF export; full-size three-channel map; `tmap`, colour and light-level boxes; the map's quality stated | **Pass** (C, "The file") |
+| 3. The ground black on the HDR side, with a test | **Pass**: decoded PQ code 0 on every black pixel of all three pictures; two unit tests |
+| 4. HDR side as close to the HDR rendition as today's HDR Web file, review's measure, three pictures | **Pass from 1 nit up**, closer in the glints; **fail under 1 nit** (1.4 to 3.5 against 0.7 median, harlequin and moth); the cause is the sRGB base's steps |
+| 5. Extend the crate or write the boxes, with reasons | Boxes written in Strehl (above) |
+| 6. Independent round trip (base, HDR side); the review's fixture; malformed input; Edge on the three pictures | **Pass** (B, C) |
+| 7. Engine and command line built; desktop proposed, not built | Done (E) |
+| 8. Sizes and rough times against today's Web file | Done (C): +58 to +85 %, about twice the export time |
+
+### Not verified
+
+- Any HDR screen. Headless Edge composites for SDR; the fixtures show it reads and applies Strehl's map, but not
+  how the HDR side looks on the owner's display.
+- Safari, Firefox, Android and Windows Photos with Strehl's file.
+- Whether a viewer other than libavif and Chromium honours map gamma 4 and a 10-bit identity-matrix map. ISO
+  21496-1 allows both; libavif and Edge do.
+- Timings (none were run) and the desktop.
+
+### Scratch
+
+`C:\strehl-scratch\impl\d6-gainmap\` held the copied command lines, libavif 1.4.2's binaries, the libavif
+sources read for the field order, the exports, decodes, the Edge profile and screenshots. Its subfolders were
+deleted at the end, one `Remove-Item -LiteralPath` each, except `for-owner\`, which the review keeps for the
+owner. Under rule 58, the exports are replaced by:
+- their command (`impl/scripts/run-web.sh` with `gainmap-web`);
+- the build and input identities;
+- the files' SHA-256 (`impl/results/web-identity.txt`).
+
+The fixtures (a few kB) are kept in `impl/fixtures/`.

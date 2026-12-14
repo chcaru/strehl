@@ -1,0 +1,33 @@
+== ref/small/gm.avif
+ftyp major avif minor 0 compatible ['avif', 'mif1', 'miaf', 'MA1A', 'tmap']
+meta
+  hdlr pict
+  pitm 1
+  iloc v0 offset_size 4 length_size 4 base_offset_size 0
+    item 1 construction 0 extents [(704, 69)]
+    item 2 construction 0 extents [(513, 142)]
+    item 3 construction 0 extents [(655, 49)]
+  iinf 3 entries
+    infe v2 flags 0 id 1 type av01 name 'Color'
+    infe v2 flags 0 id 2 type tmap name 'GMap'
+    infe v2 flags 1 id 3 type av01 name 'GMap'
+  iref
+    dimg from 2 to [1, 3]
+  ipco
+    [1] ispe 96x64
+    [2] pixi [10, 10, 10]
+    [3] av1C 81204000
+    [4] colr nclx 1/13/1 full 1
+    [5] colr nclx 9/16/9 full 1
+    [6] clli 1000,100
+    [7] pixi [8, 8, 8]
+    [8] av1C 81200000
+    [9] colr nclx 2/2/2 full 1
+  ipma
+    item 1: ['1', '2', '!3', '4']
+    item 2: ['1', '2', '5', '6']
+    item 3: ['1', '7', '!8', '9']
+  grpl
+    altr group 4 entities [2, 1]
+mdat 268 B at 505
+tmap payload: {'version': 0, 'minimum_version': 0, 'writer_version': 0, 'is_multichannel': 1, 'use_base_colour_space': 0, 'base_headroom': 0.0, 'alternate_headroom': 1.611525535583496, 'channels': [{'min': 0.0, 'max': 2.6125543117523193, 'gamma': 1.0, 'base_offset': 0.015625, 'alternate_offset': 0.015625}, {'min': 0.0, 'max': 2.452495813369751, 'gamma': 1.0, 'base_offset': 0.015625, 'alternate_offset': 0.015625}, {'min': 0.0, 'max': 2.6763687133789062, 'gamma': 1.0, 'base_offset': 0.015625, 'alternate_offset': 0.015625}], 'bytes': 142, 'trailing': 0}
