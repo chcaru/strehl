@@ -1,0 +1,1 @@
+open | snapshot dots 0 | dots file unreadable: {"format":1,"ground_spots":[{"frame":[95 | exposure 0.4 | heals 2 | key ground
