@@ -216,11 +216,14 @@ fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
         (before - after) / 60.0
     );
     assert_eq!(line, &words);
-    // Without a pace or a shutter the minutes are not guessed.
-    let (_, set, _) = measure::plan_fill(&survey, Held::default(), None, None, &on(), None, None);
+    // Without a pace the time cannot be worked out: today's plan stands.
+    let (intents, set, _) =
+        measure::plan_fill(&survey, Held::default(), None, None, &on(), None, None);
+    assert!(intents.contains(&PlanIntent::SetStep(today)) && intents.contains(&advice(2)));
     assert!(
-        set.iter()
-            .any(|w| w.contains("(minutes not known: no shutter)")),
+        set.contains(&format!(
+            "Step {today} kept, with today's highlight groups: the time step 10 would save could not be worked out"
+        )),
         "{set:?}"
     );
 }
@@ -419,7 +422,12 @@ fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
     let s = ws.snapshot_typed();
     let v = ws.pass_view(&s, now);
     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-    let step = planned(&survey, marks).unwrap();
+    let step = ws.planned_step(&s, &survey).unwrap();
+    assert_eq!(
+        Some(step),
+        planned(&survey, marks),
+        "the fixture's plan saves time"
+    );
     assert_ne!(Some(step), today, "the fixture must show a change");
     assert_eq!(v.values.step, Some(step));
     let row = v.rows.iter().find(|r| r[0] == "Coherent width").unwrap();
@@ -427,4 +435,75 @@ fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
         row[1].contains(&format!("step {step} ({SHARE:.1} of it)")),
         "{row:?}"
     );
+}
+
+/// The coordinator's ruling: the switch never plans a capture longer than
+/// today's. A plan that saves under 5 % by the timing model leaves today's
+/// step and groups as they were, and says so in one sentence.
+#[test]
+fn todays_plan_stands_unless_the_planned_one_saves_five_percent() {
+    let base = code(2, 5);
+    // 7 to 8 with groups every second plane today: every plane at 8 (16
+    // units would be wider than today's 14), and that takes longer.
+    let c = choice(7, 8);
+    let mut i = vec![PlanIntent::SetStep(8), advice(2)];
+    let (before, after) = {
+        let mut t = i.clone();
+        group_spacing(&c, 2, &mut t);
+        times(&c, 801, &t, Some(2), Some(PACE)).unwrap()
+    };
+    assert!(after > before, "{before} {after}");
+    let kept = decide(&c, Some(801), &mut i, Some(2), Some(PACE)).unwrap();
+    assert_eq!(
+        kept,
+        "Step 7 kept, with today's highlight groups: step 8 would not save at least 5 % of the capture time"
+    );
+    assert_eq!(i, vec![PlanIntent::SetStep(7), advice(2)]);
+    // The same step without highlight groups saves 12 %: planned.
+    let plain = PlanIntent::UseAdvice {
+        shutter: base,
+        highlight: None,
+        ladder: Vec::new(),
+        every: 2,
+    };
+    let mut i = vec![PlanIntent::SetStep(8), plain.clone()];
+    assert_eq!(decide(&c, Some(801), &mut i, Some(2), Some(PACE)), None);
+    assert_eq!(i, vec![PlanIntent::SetStep(8), plain.clone()]);
+    // Either side of the line, no groups: 20 to 21 over 800 units saves
+    // under 5 % (41 to 39 planes); 19 to 20 saves over it (44 to 41).
+    let saving = |c: &StepChoice| {
+        let (b, a) = times(c, 800, std::slice::from_ref(&plain), Some(2), Some(PACE)).unwrap();
+        1.0 - a / b
+    };
+    let under = choice(20, 21);
+    assert!(saving(&under) < MIN_SAVING, "{}", saving(&under));
+    let mut i = vec![PlanIntent::SetStep(21), plain.clone()];
+    assert!(decide(&under, Some(800), &mut i, Some(2), Some(PACE)).is_some());
+    assert_eq!(i[0], PlanIntent::SetStep(20));
+    let over = choice(19, 20);
+    assert!(saving(&over) >= MIN_SAVING, "{}", saving(&over));
+    let mut i = vec![PlanIntent::SetStep(20), plain.clone()];
+    assert_eq!(decide(&over, Some(800), &mut i, Some(2), Some(PACE)), None);
+    assert_eq!(i[0], PlanIntent::SetStep(20));
+    // A finer step than today's takes longer: today's stands.
+    let mut i = vec![PlanIntent::SetStep(6), plain.clone()];
+    assert!(decide(&choice(8, 6), Some(800), &mut i, Some(2), Some(PACE)).is_some());
+    assert_eq!(i[0], PlanIntent::SetStep(8));
+    // No Start and End: not worked out, today's stands.
+    let mut i = vec![PlanIntent::SetStep(12), advice(2)];
+    let kept = decide(&choice(8, 12), None, &mut i, Some(2), Some(PACE)).unwrap();
+    assert!(kept.ends_with("could not be worked out"), "{kept}");
+    assert_eq!(i, vec![PlanIntent::SetStep(8), advice(2)]);
+    // Through the fill: the scarab at 0.6 of its width saves well over 5 %.
+    let survey = scarab_survey(12.0);
+    let (intents, _, _) = measure::plan_fill(
+        &survey,
+        Held::default(),
+        None,
+        None,
+        &on(),
+        None,
+        Some(PACE),
+    );
+    assert!(intents.contains(&PlanIntent::SetStep(10)) && intents.contains(&advice(1)));
 }

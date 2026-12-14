@@ -716,13 +716,17 @@ impl CaptureWorkspace {
             // On: the row states the planner's step and margin
             // (`step_plan::SHARE`), not the estimator's own 0.45.
             let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-            if let Some(row) = step_plan::planned(survey, marks).and_then(|step| {
+            if let Some(mut row) = step_plan::planned(survey, marks).and_then(|step| {
                 measure::coherent_row(
                     survey,
                     measure::measured_bounds(survey, None),
                     Some((step, step_plan::SHARE)),
                 )
             }) {
+                // Today's plan stands when the measured step saves too little.
+                if step_plan::planned(survey, marks) != self.planned_step(s, survey) {
+                    row[1].push_str("; today's plan kept: it would save too little time");
+                }
                 for r in v.rows.iter_mut().filter(|r| r[0] == "Coherent width") {
                     *r = row.clone();
                 }
@@ -752,8 +756,7 @@ impl CaptureWorkspace {
             // C2, behind its switch: the column's step marker is the step
             // the pass sets (`step_plan`).
             if self.plan_settings.coherent_step()
-                && let Some(step) =
-                    step_plan::planned(survey, s.host.bounds_set().then(|| s.host.plan_bounds()))
+                && let Some(step) = self.planned_step(s, survey)
                 && v.values.step.is_some()
             {
                 v.values.step = Some(step);
@@ -826,6 +829,29 @@ impl CaptureWorkspace {
     }
     /// Fix round 2026-12-09: what "Body first" needs from the camera and
     /// the stillness check when a calibration fills; `None` while it is off.
+    /// The step a finished pass sets with the planner's switches as they are
+    /// (C2's 5 % rule included), for the column's step marker: the fill with
+    /// the step not held.
+    pub(crate) fn planned_step(&self, s: &Snapshot, survey: &serde_json::Value) -> Option<u16> {
+        let held = measure::Held {
+            step: false,
+            ..self.held
+        };
+        let (intents, _, _) = measure::plan_fill(
+            survey,
+            held,
+            s.host.bounds_set().then(|| s.host.plan_bounds()),
+            self.body_first_fill(s),
+            &self.plan_settings,
+            self.pass.facts.exposure_rule.as_ref(),
+            Some(step_plan_pace(s)),
+        );
+        intents.iter().find_map(|i| match i {
+            plan::PlanIntent::SetStep(x) => Some(*x),
+            _ => None,
+        })
+    }
+
     pub(crate) fn body_first_fill(&self, s: &Snapshot) -> Option<measure::BodyFirstFill> {
         self.body_first_on.then(|| measure::BodyFirstFill {
             offered: s

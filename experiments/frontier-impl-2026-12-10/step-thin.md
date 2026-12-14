@@ -412,6 +412,27 @@ saving. Whether every second plane of the coarse
 plan would do for the groups (the review measured a visible fringe only at the brightest glints, and nothing at
 Web size) is the owner's choice of look against time; the planner as asked puts them on every plane.
 
+**Third round: today's plan stands unless the planned one saves 5 %** (the coordinator's ruling: the switch never
+plans a capture longer than today's). `step_plan::decide`, called by `plan_fill` after the groups are spaced: when
+the step differs from today's and the fixed timing model (`times`: the exposure intent's shutter, else the camera's
+now; its highlight groups at today's spacing and at the planned one) gives a saving under `MIN_SAVING` (5 %), or
+cannot work it out (no Start and End, no shutter or no pace), the step is put back to today's and the groups are
+left as the calibration filled them; the owner's line is then one sentence: "Step 7 kept, with today's highlight
+groups: step 8 would not save at least 5 % of the capture time" (or "... the time step 8 would save could not be
+worked out"). A finer step than today's always takes longer and is never planned. The column's step marker now
+reads the step the fill sets (`CaptureWorkspace::planned_step`), and with the switch on the "Coherent width" row adds
+"today's plan kept: it would save too little time" when that happens. Test
+`todays_plan_stands_unless_the_planned_one_saves_five_percent`: the 7 to 8 case with groups (every plane at 8 takes
+longer: kept, step and groups unchanged), the same without groups (12 % saved: planned), either side of the line
+without groups (20 to 21 over 800 units saves under 5 %: kept; 19 to 20 saves over it: planned), a finer step
+(kept), no Start and End (kept), and the scarab through the fill (planned). The old C2 test's "on" part now gives
+marks and a shutter. `cargo test --locked -p strehl-ui --bin strehl-ui` exit 0, 1853 passed, 58 ignored; clippy
+("Checking strehl-ui") and fmt exit 0.
+
+Final plans on the owner's four stacks (0.6 of W3; saving by the journals, by the fixed model in brackets): butterfly
+step 12, groups on every plane, 8 % (6 %): planned, near the line; scarab step 10, groups on every plane, 18 % (18 %);
+golden beetle step 12, groups on every plane, 31 % (32 %); weevil step 12, no groups, 41 % (41 %). DERIVED.
+
 ## Labels
 
 | Claim | Label |

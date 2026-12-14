@@ -37,6 +37,10 @@ use super::plan::PlanIntent;
 pub(crate) const SHARE: f64 = 0.6;
 /// The fewest base planes from Start to End a coarser step may leave.
 pub(crate) const MIN_PLANES: usize = 20;
+/// The least share of today's capture time a changed plan must save, by the
+/// fixed timing model, else today's plan stands (the coordinator's ruling:
+/// the switch never plans a capture longer than today's).
+pub(crate) const MIN_SAVING: f64 = 0.05;
 
 /// What the plan's time is estimated from: the plan's settle, the shots a
 /// plane, and the camera's shutter now (used when the fill sets none).
@@ -240,6 +244,78 @@ pub(crate) fn stack_seconds(
     Some(total.as_secs_f64())
 }
 
+/// Seconds of today's plan and of the planned one over `span`, by the host's
+/// timing: the exposure intent's shutter (else the camera's now) and its
+/// highlight groups, at `every_before` today and the intent's spacing now.
+pub(crate) fn times(
+    c: &StepChoice,
+    span: u16,
+    intents: &[PlanIntent],
+    every_before: Option<u16>,
+    pace: Option<Pace>,
+) -> Option<(f64, f64)> {
+    let exp = exposure(intents);
+    let shutter = exp
+        .as_ref()
+        .map(|e| e.0)
+        .or(pace.and_then(|p| p.shutter_now))?;
+    let (hl, every_now) = exp.as_ref().map_or((Vec::new(), 1), |e| (e.1.clone(), e.2));
+    let p = pace?;
+    let before = stack_seconds(
+        planes(span, c.today),
+        shutter,
+        &hl,
+        every_before.unwrap_or(every_now),
+        p,
+    )?;
+    let after = stack_seconds(planes(span, c.step), shutter, &hl, every_now, p)?;
+    Some((before, after))
+}
+
+/// The planned step and its groups, or today's plan unchanged when the
+/// planned one would not save at least [`MIN_SAVING`] of the capture time
+/// (or that cannot be worked out). Returns the owner's line when today's
+/// plan stands; then `intents` are left as the calibration filled them
+/// except the step, which is put back to today's.
+pub(crate) fn decide(
+    c: &StepChoice,
+    span: Option<u16>,
+    intents: &mut Vec<PlanIntent>,
+    every_before: Option<u16>,
+    pace: Option<Pace>,
+) -> Option<String> {
+    if c.step == c.today {
+        group_spacing(c, every_before.unwrap_or(1), intents);
+        return None;
+    }
+    let mut trial = intents.clone();
+    group_spacing(c, every_before.unwrap_or(1), &mut trial);
+    let saving = span
+        .and_then(|span| times(c, span, &trial, every_before, pace))
+        .map(|(before, after)| 1.0 - after / before);
+    if saving.is_some_and(|f| f >= MIN_SAVING) {
+        *intents = trial;
+        return None;
+    }
+    for i in intents.iter_mut() {
+        if let PlanIntent::SetStep(s) = i {
+            *s = c.today;
+        }
+    }
+    Some(match saving {
+        Some(_) => format!(
+            "Step {} kept, with today's highlight groups: step {} would not save at least {:.0} % of the capture time",
+            c.today,
+            c.step,
+            MIN_SAVING * 100.0
+        ),
+        None => format!(
+            "Step {} kept, with today's highlight groups: the time step {} would save could not be worked out",
+            c.today, c.step
+        ),
+    })
+}
+
 /// The readout's line, in words for the capture screen: the step chosen
 /// against the calibration's own, why, and the planes and minutes it saves.
 /// `every_before` is the highlight groups' spacing the calibration planned.
@@ -280,17 +356,7 @@ pub(crate) fn line(
     if let Some(span) = span {
         let (new, old) = (planes(span, c.step), planes(span, c.today));
         out.push_str(&format!("; {new} planes instead of {old}"));
-        let exp = exposure(intents);
-        let shutter = exp
-            .as_ref()
-            .map(|e| e.0)
-            .or(pace.and_then(|p| p.shutter_now));
-        let (hl, every_now) = exp.as_ref().map_or((Vec::new(), 1), |e| (e.1.clone(), e.2));
-        let minutes = pace.zip(shutter).and_then(|(p, sh)| {
-            let after = stack_seconds(new, sh, &hl, every_now, p)?;
-            let before = stack_seconds(old, sh, &hl, every_before.unwrap_or(every_now), p)?;
-            Some(before - after)
-        });
+        let minutes = times(c, span, intents, every_before, pace).map(|(b, a)| b - a);
         match minutes {
             Some(m) if m >= 30.0 => out.push_str(&format!(", about {:.0} minutes less", m / 60.0)),
             Some(m) if m <= -30.0 => {

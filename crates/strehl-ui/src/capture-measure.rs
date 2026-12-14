@@ -1277,9 +1277,13 @@ pub(crate) fn plan_fill(
             }
             _ => None,
         });
-        super::step_plan::group_spacing(&choice, every_before.unwrap_or(1), &mut intents);
-        let line =
-            super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace);
+        // Today's plan stands unless the planned one saves at least 5 %.
+        let line = match super::step_plan::decide(&choice, span, &mut intents, every_before, pace) {
+            Some(kept) => kept,
+            None => {
+                super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace)
+            }
+        };
         match set.iter_mut().find(|w| w.starts_with("Step ")) {
             Some(w) => *w = line,
             None => set.push(line),
@@ -2016,10 +2020,18 @@ mod tests {
         let (intents, _, _) = fill(&survey, Held::default(), None);
         assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
         // On (lane step-thin's rework, `step_plan`): 0.6 of the finest
-        // band's width replaces it, in the intents and the words.
+        // band's width replaces it, in the intents and the words (marks and a
+        // shutter given: the 5 % rule needs the time, lane step-thin round 3).
         let mut on = super::super::plan_settings::PlanSettings::default();
         on.plan.step = super::super::plan_settings::StepRule::CoherentWidth;
-        let (on_i, on_w, _) = plan_fill(&survey, Held::default(), None, None, &on, None, None);
+        let pace = super::super::step_plan::Pace {
+            settle_ms: 500,
+            shots: 4,
+            shutter_now: Some(code(1, 4)),
+        };
+        let marks = Some((1000, 3000));
+        let (on_i, on_w, _) =
+            plan_fill(&survey, Held::default(), marks, None, &on, None, Some(pace));
         assert!(on_i.contains(&PlanIntent::SetStep(26)), "{on_i:?}");
         assert!(!on_i.contains(&PlanIntent::SetStep(step_for(48.0))));
         assert!(
