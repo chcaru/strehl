@@ -67,16 +67,15 @@ pub(crate) const TIME_HELD: f64 = 1.02;
 /// every body site the longer base clips below the hand-over.
 pub(crate) const COVER: f64 = 0.75 / 0.8;
 
-/// The restoration's near-clip level (`optical-restore.rs`, `CLIP_FRACTION`):
-/// a tile with a sample over 0.8 of the range is refused ("hot").
-pub(crate) const NEAR_CLIP: f64 = 0.8;
-
 /// The restoration measures the lens from at least this many usable in-focus
 /// tiles, else it needs a stored fit (`optical-restore.rs`, `MIN_TILES`).
 pub(crate) const MIN_RESTORE_TILES: f64 = 8.0;
 
-/// The survey's measured-width tiles are 64 px, the restoration's 128 px.
-pub(crate) const SURVEY_TILES_PER_RESTORE_TILE: f64 = 4.0;
+/// The fewest planes over the subject at which night 5's stacks gave the
+/// restoration a depth map and tiles to plan (C: 13 planes at step 23, 68 to
+/// 73 tiles planned). 8 planes over half the span gave none; between 8 and
+/// 13 is untested (lane expose-long, section 13).
+pub(crate) const MIN_DEPTH_PLANES: usize = 13;
 
 /// A stored lens fit counts within this many focus units of the plan
 /// (`restore-gear.rs`, `FOCUS_WINDOW`).
@@ -117,12 +116,15 @@ pub(crate) fn share_above(survey: &Value, level: f64) -> Option<[f64; 3]> {
 /// What a base would clip, from the survey's census scaled to it (the
 /// rung policy, the root's rules 1 and 2). `Clear`: no subject site reaches
 /// full scale. `Isolated`: some do, but fewer than 1 in 10 000 of every
-/// colour (the census's finest percentile, its 99.99th, stays under full
-/// scale). `Areas`: at least 1 in 10 000 of some colour. On night 5's beetle
-/// the 3.2 s base clipped about 2e-7 of its green sites (isolated) and the
-/// scarab's pronotum survey puts over 1e-3 past full scale at its own full
-/// exposure (areas): a decade or more either side of the line (lane
-/// expose-long, section 12).
+/// colour. `Areas`: at least 1 in 10 000 of some colour.
+///
+/// The line is where the census stops resolving (its 99.99th percentile),
+/// not a measured threshold of what the owner sees: nothing between 1e-5 and
+/// 1e-3 has been tied to a picture. The subjects measured sit far from it:
+/// night 5's beetle clipped about 2e-7 of its green sites at 3.2 s, the
+/// scarab's head about 4e-6 (cores white either way), and the scarab's
+/// pronotum survey puts over 1e-4 past full scale already at 1 s (lane
+/// expose-long, section 13).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub(crate) enum ClipClass {
     Clear,
@@ -150,31 +152,29 @@ pub(crate) fn clip_class(survey: &Value, t: f64) -> Option<ClipClass> {
     })
 }
 
-/// Colour sites of one restoration tile's crop (its 128 px core and 4 px
-/// margin), R, G, B: a quarter, a half and a quarter of 136 x 136.
-const TILE_SITES: [f64; 3] = [
-    136.0 * 136.0 / 4.0,
-    136.0 * 136.0 / 2.0,
-    136.0 * 136.0 / 4.0,
-];
+/// The engine's store of lens fits: `optical-cutoffs.json` in its cache,
+/// `STREHL_CACHE_DIR` when set, else the engine's default.
+pub(crate) fn engine_store_path() -> std::path::PathBuf {
+    engine_store_path_in(std::env::var_os("STREHL_CACHE_DIR"))
+}
 
-/// The restoration's usable in-focus tiles a base of `t` seconds would
-/// leave, as far as the plan can know them (the root's rule 3): the survey's
-/// tiles with a measured through-focus width, in the restoration's tile
-/// size, times the chance that a tile's crop holds no site over the
-/// restoration's near-clip level, with the census's share of such sites
-/// spread evenly (`exp(-sum share x sites)`; glints that cluster spare more
-/// tiles, so this errs towards too few). The stack's own count needs its
-/// depth map and member-1 crops: it is known only at render. `None` without
-/// the survey's tiles or census.
-pub(crate) fn usable_tiles_estimate(survey: &Value, t: f64) -> Option<f64> {
-    let long = survey["shutters"]["long_effective_s"]
-        .as_f64()
-        .filter(|s| *s > 0.0)?;
-    let tiles = survey["step"]["tiles"].as_f64()? / SURVEY_TILES_PER_RESTORE_TILE;
-    let share = share_above(survey, NEAR_CLIP * long / t)?;
-    let lambda: f64 = share.iter().zip(TILE_SITES).map(|(s, n)| s * n).sum();
-    Some(tiles * (-lambda).exp())
+/// [`engine_store_path`] for a given `STREHL_CACHE_DIR` value.
+pub(crate) fn engine_store_path_in(cache_dir: Option<std::ffi::OsString>) -> std::path::PathBuf {
+    cache_dir
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(strehl_cli::default_cache_root)
+        .join("optical-cutoffs.json")
+}
+
+/// Why rule 3 left a base past the full exposure out.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) enum Short {
+    /// The plan puts fewer than [`MIN_DEPTH_PLANES`] planes over the subject.
+    Planes(usize),
+    /// No stored lens fit is known near the focus. The plan cannot tell
+    /// whether the restoration keeps its tiles: its estimate from the survey
+    /// read 2.8 to 3.8 times the tiles night 5's renders planned (section 13).
+    NoStore,
 }
 
 /// Whether the engine's store (`optical-cutoffs.json` in its cache) holds a
@@ -1061,7 +1061,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
     let mut candidates = Vec::new();
     // Lane expose-long, the root's rule 3: the bases past the full exposure
     // left out because they would leave the restoration short, and why.
-    let mut short_of_restoration: Vec<(f64, ClipClass, Option<f64>)> = Vec::new();
+    let mut short_of_restoration: Vec<(f64, ClipClass, Short)> = Vec::new();
     let mut no_census = false;
     for (iso, code) in pairs {
         let full = full_at(iso);
@@ -1085,12 +1085,23 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                     no_census = true;
                     continue;
                 };
-                // Rule 3: never past the full exposure where it would leave
-                // the restoration fewer usable tiles than it needs and no
-                // stored lens fit near this focus.
-                let tiles = usable_tiles_estimate(survey, t);
-                if tiles.is_none_or(|n| n < MIN_RESTORE_TILES) && i.stored_fit != Some(true) {
-                    short_of_restoration.push((t, class, tiles));
+                // Rule 3: never past the full exposure where the restoration
+                // could be left short. The plan cannot count its tiles (that
+                // needs the stack's depth map), so it is conservative: it
+                // lengthens only over enough planes for the depth map and
+                // with a stored lens fit near this focus to stand in.
+                let planes = width_step.map_or(0, |d| {
+                    super::plan::plane_count(d.bounds.0, d.bounds.1, d.step)
+                });
+                let short = if planes < MIN_DEPTH_PLANES {
+                    Some(Short::Planes(planes))
+                } else if i.stored_fit != Some(true) {
+                    Some(Short::NoStore)
+                } else {
+                    None
+                };
+                if let Some(why) = short {
+                    short_of_restoration.push((t, class, why));
                     continue;
                 }
                 match class {
@@ -1420,7 +1431,7 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             ),
             _ => format!("{head}: nothing on the subject clips at it, so no highlight groups"),
         })
-    } else if let Some(&(t, class, tiles)) = short_of_restoration
+    } else if let Some(&(t, class, why)) = short_of_restoration
         .iter()
         .min_by(|a, b| a.0.total_cmp(&b.0))
     {
@@ -1429,20 +1440,19 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             _ => "no stored lens fit lies near this focus",
         };
         let what = match class {
-            ClipClass::Areas => format!("bright areas would clip at {}", seconds_words(t)),
-            _ => format!(
-                "at {} bright sites would reach the restoration's limit",
-                seconds_words(t)
-            ),
+            ClipClass::Areas => "bright areas would clip",
+            ClipClass::Isolated => "isolated glints would clip",
+            ClipClass::Clear => "nothing would clip",
         };
-        Some(match tiles {
-            Some(n) => format!(
-                "The base was not lengthened past the full exposure ({}): {what}, leaving the restoration about {n:.0} clear in-focus tiles of the {MIN_RESTORE_TILES:.0} it needs, and {store}",
+        Some(match why {
+            Short::Planes(n) => format!(
+                "The base was not lengthened past the full exposure ({}): the plan puts only {n} planes over the subject, and the restoration's depth map has been seen to need {MIN_DEPTH_PLANES}",
                 seconds_words(full_s)
             ),
-            None => format!(
-                "The base was not lengthened past the full exposure ({}): the survey measured no in-focus tiles to judge the restoration by, and {store}",
-                seconds_words(full_s)
+            Short::NoStore => format!(
+                "The base was not lengthened past the full exposure ({}): at {} {what}, the plan cannot tell whether the restoration would keep the {MIN_RESTORE_TILES:.0} clear in-focus tiles it needs, and {store}",
+                seconds_words(full_s),
+                seconds_words(t)
             ),
         })
     } else if no_census {

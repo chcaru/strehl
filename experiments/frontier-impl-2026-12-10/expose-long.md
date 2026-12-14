@@ -640,6 +640,11 @@ plane can be neither shown nor refuted.
 
 ## 12. Built: the root's three rules for a base past the full exposure (2026-12-14)
 
+**Superseded in part by section 13 (after the delta review):** rule 3's tile estimate below was wrong by two
+factors of 4 and blind to the plane count, and is removed. Rule 3 is now conservative: 13 planes and a stored
+fit. The beetle fixture below (built from RAWs, with a planted "8 s today") is replaced by night 3's real survey.
+The store is read through an injected path. The rest of this section stands.
+
 The root's ruling after the night 5 review: the reviewer's rung policy, plus a limit for the restoration. Built
 in `crates/strehl-ui/src/capture-exposure-rule.rs` (about 300 more lines with their comments) and
 `capture-workspace.rs` (35 lines). Behind `plan.exposure` as before: off, `refresh_exposure_rule` returns at its
@@ -754,6 +759,134 @@ Both 3.2 s arms were within the planner's full exposure: 7.5 s on the beetle and
 hand. The rule matters past that point. There it lengthens only with a stored fit near the focus, or with
 enough clear tiles by its estimate, and with rungs only where areas clip.
 
+## 13. Rule 3 made conservative, the store read isolated, real fixtures (2026-12-14, after the delta review)
+
+The delta review of feeed50c4 (`reviews/expose-long.md` on `impl/review-expose`, abf22d92c, "Delta review") found
+the following. The root ruled a bounded round to fix them. Section 12 stands where this section does not
+overturn it.
+
+- Rule 3's tile estimate was wrong by two factors of 4 and blind to the plan's plane count.
+- Seven tests read the owner's store.
+- The beetle fixture's "today" was planted.
+- `.pyc` files had been committed.
+
+### 1. The store read
+
+- The path is injected. `CaptureWorkspace.exposure_store` is set when the workspace is made:
+  - in the product, `exposure_rule::engine_store_path()`: `optical-cutoffs.json` in `STREHL_CACHE_DIR` when
+    set, else in the engine's default cache;
+  - under `cfg(test)`, a file beside the test's own capture settings, in its temporary folder.
+  So no test reads a product cache. The new test checks the path functions and that a test workspace's store
+  lies inside its own temporary folder.
+- **Shown by running without the owner's store.** With `LOCALAPPDATA` set to an empty scratch folder and
+  `STREHL_CACHE_DIR` to a path that does not exist, `cargo test --locked -p strehl-ui --bins` passed 1 845, 0
+  failed, exit 0. That is the same count as the ordinary run. MEASURED.
+- **Two things for the architect:**
+  - The desktop's renders ignore `STREHL_CACHE_DIR`: `jobs.rs` always sets the engine's default cache. So a
+    desktop started with a private cache now plans from that cache and renders against the default. I did
+    not change `jobs.rs`, as it is not this lane's.
+  - During that run something created an empty `strehl\warpmaps` folder under the scratch `LOCALAPPDATA`. In an
+    ordinary run some existing test creates it in the owner's app data. This predates this lane; which test
+    does it is UNVERIFIED.
+
+### 2. The estimate against the truth, and rule 3
+
+The estimate is removed from the product. Its corrected form is set beside the render logs, per night-5 arm.
+- Estimate: the review's `est.log`, with units corrected. The survey's tiles are 64 sensor px against the
+  restoration's 256, and a crop holds 136 x 136 sites of each of member 1's four planes. Plane-aware: 0 under
+  13 planes.
+- Truth: the review's section 1, read from this lane's render logs before they were deleted. A2 and B2 are
+  exact from the review's own renders.
+
+| Arm (night 5) | Base, step, planes | Estimate | Usable tiles in the render's log | Estimate over truth |
+| --- | --- | --- | --- | --- |
+| A1 to A3 | 1 s, 9, 32 | 300 | 79 to 107 (A2: 107) | 2.8 to 3.8 |
+| B1 to B3 | 3.2 s, 20, 15 | 254 | 75 to 101 (planned 83 to 106, 5 to 8 near clipping; B2: 89) | 2.5 to 3.4 |
+| C1, C2 | 3.2 s, 23, 13 | 254 | 61 to 67 (planned 68 to 73, 6 to 7 near clipping) | 3.8 to 4.2 |
+| D1, D3 | 5 s, 20, 8 over half the span | 0 (plane-aware; 60 without) | 0 | agrees |
+| P (product D1) | 5 s, 20, 8 | 0 (60 without) | 0 (depth failed) | agrees |
+
+- **Worst ratio 4.2 (C), and never within a factor of 2 where tiles exist.** MEASURED (truth) against DERIVED
+  (estimate). The survey counts tiles with a measured through-focus width. The restoration plans fewer: it
+  needs half of a tile's depth cells confident. The scarab stacks reviewed have no survey of their framing (the
+  pronotum survey is another framing and day, never rendered), so they could not be compared.
+- **So rule 3 is now conservative.** A base past the full exposure is taken only when both hold:
+  - the plan puts at least 13 planes over the subject (`MIN_DEPTH_PLANES`: night 5's C, 13 planes, planned 68
+    to 73 tiles; 8 planes over half the span planned none; 9 to 12 untested);
+  - a screened stored lens fit lies within 1 000 focus units (`stored_fit_near`).
+
+  Otherwise the base stays, and the line says why:
+  - "The base was not lengthened past the full exposure (2.2 s): the plan puts only 10 planes over the
+    subject, and the restoration's depth map has been seen to need 13."
+  - "...: at 1.3 s isolated glints would clip, the plan cannot tell whether the restoration would keep the 8
+    clear in-focus tiles it needs, and no stored lens fit lies near this focus" (or "the store of lens fits
+    could not be read").
+
+### 3. Fixtures
+
+- **Night 3's Calibrate survey of the beetle** (`results/night5/survey-beetle-night3.json`). The review wrote
+  it with the installed CLI's `strehl survey --coherent-width` from `caps\night3\survey\stack-1797077356007-12054`
+  (SHA-256 `eee575ba...`). It writes no body-first ceiling, so the new branch never considers a base past its
+  full exposure (8.3 s at ISO 100). Today's plan on it is 1 s at ISO 800 with 1/8 s rungs.
+- **The recorded pronotum survey of the green scarab**, with one edit: the body-first ceiling at two stops,
+  which the survey of its day did not write.
+- **The planted survey** is labelled in the tests as a failing input only.
+- Removed: this lane's RAW-built beetle fixture and its script (`n5_fixture.py`). Its tile count used the wrong
+  factor, so the earlier tests agreed with the bug. Its "8 s today" was planted.
+
+### 4. The 1 in 10 000 line
+
+It is where the census stops resolving: its finest percentile, the 99.99th. It is not a measured threshold of
+what the owner sees; nothing between 1e-5 and 1e-3 has been tied to a picture. The subjects' distances from it:
+
+| Subject | Share of subject sites clipped | Distance from the line |
+| --- | --- | --- |
+| Night 5's beetle at 3.2 s | about 2e-7 of green | about three decades under |
+| The scarab's head at 3.2 s | about 4e-6 (cores white either way) | about one and a half decades under |
+| The real beetle survey at 2 s, ISO 800 | over it | areas |
+| The scarab's pronotum at 1 s | over it, a decade and more | areas |
+
+### 5. Checks (`CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only, `--locked`, NASM on `PATH`)
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui --bins -- exposure_rule` | 33 passed; "Compiling strehl-ui"; exit 0 |
+| The same, all of `strehl-ui` | 1 845 passed, 0 failed, 58 ignored; exit 0 |
+| The same with `LOCALAPPDATA` and `STREHL_CACHE_DIR` pointed at scratch | 1 845 passed; exit 0 |
+| Mutant: rule 3's stored-fit condition off | 2 tests FAILED (exit 101); restored, rebuilt, re-run |
+| Mutant: rule 3's plane condition off | 2 tests FAILED (exit 101); restored, rebuilt, re-run |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | "Checking strehl-ui"; exit 0 |
+| `cargo fmt -p strehl-ui -- --check` | exit 0 |
+| `.pyc` files | removed in 789b400fb (no history rewritten); the root `.gitignore` already ignores them, and this lane no longer adds folders with `-f` |
+
+The existing tests against main are unchanged except for the field `stored_fit: None` in their four `Inputs`
+literals.
+
+## 14. What the switch would plan on the owner's rig, and what has been shot
+
+From `what_the_switch_plans_on_the_real_surveys` (its printed lines), the review's whole-plan table, and night 5's
+record. "Today" is the plan the same survey gives with the switch off. Everything below applies only with
+`plan.exposure` on (and `plan.step` on, unless said).
+
+| State | Subject (real survey) | With the switch | Today | Ever shot? |
+| --- | --- | --- | --- | --- |
+| **No stand record** (the owner's machine now: the cap is the calibration's 1.3 s, so this lane's branch cannot act) | Beetle | 1 s at ISO 100, no rung, step 26, 63 planes, 449 s | 1 s at ISO 800, 1/8 s rungs every second plane, step 19, 86 planes, 1 323 s | **No.** The ISO and step changes are C1's as built and C2's, not this lane's. Night 5 shot 1 s ISO 100 only at step 9 over 32 planes |
+| No stand record | Scarab (pronotum) | 2 s, 1/25 s rung every second plane, step 32, 10 planes, 134 s | 2 s, step 10, 29 planes, 389 s | **No** (step 32 never shot) |
+| **A long stand** (still to 16 s) | Beetle | 5.04 s at ISO 100, 1 s rung every second plane, step 26, 63 planes, 1 691 s (28 min); C1's choice under the full exposure (8.3 s), not past it | as above | **No.** Night 5 shot 5 s only over 8 planes, half the span |
+| A long stand | Scarab, step 32 | 2 s (rule 3: 10 planes, under 13) | as above | **No** (step 32) |
+| A long stand, a stored fit near the focus | Scarab, step 20 | 4 s, 0.8 stops past the full exposure, 1/3 s then 1/25 s rungs every second plane, step 20, 15 planes, 356 s | 2 s, step 10, 29 planes, 389 s | **No** |
+
+- **The list a rig night must cover before the owner is offered the switch:**
+  - the beetle at 1 s, ISO 100, step 26 over the full span (63 planes);
+  - the beetle at 5 s, step 26, with a 1 s rung on every second plane over the full span;
+  - the scarab at 2 s, step 32 (10 planes);
+  - the scarab at 4 s, step 20, with rungs every second plane, against today's 2 s at step 10.
+
+  Each needs renders with the owner's store copy and the restoration lines logged. Rule 3's 13 planes is a
+  floor seen once; one capture between 9 and 12 planes would place it.
+- This change's own branch (a base past the full exposure) acts only in the last row. Every other difference
+  from today in the table comes from C1 and C2 as built.
+
 ## Labels
 
 | Claim | Label |
@@ -779,8 +912,11 @@ enough clear tiles by its estimate, and with rungs only where areas clip.
 | Product-path D1 reads ~~2 to 8 %~~ 1 to 3 % more detail than the assembled D arms (repeat size; the review) | MEASURED |
 | Weaker red on the scarab's 3.2 s stacks comes from few tiles in the Wiener factor | ARGUED (code, pattern); not tested by a render |
 | Rules 1 to 3 built behind `plan.exposure`; off unchanged | VERIFIED (tests, two mutants, `git diff` of the old tests) |
-| The tile estimate's spread assumption matches night 5's hot tiles at 3.2 s (about 5 % against 5 to 8 of 83 to 106) | DERIVED against MEASURED |
-| The beetle's full exposure is 7.5 s; the scarab pronotum's 2.24 s | DERIVED (the survey's rule on a RAW reading) / MEASURED (the recorded survey) |
+| ~~The tile estimate's spread assumption matches night 5's hot tiles at 3.2 s~~ (withdrawn: the estimate read 2.5 to 4.2 times the truth; section 13) | MEASURED (truth) against DERIVED |
+| The beetle's full exposure is 8.3 s at ISO 100 (night 3's real survey; the RAW reading gave 7.5 s); the scarab pronotum's 2.24 s | MEASURED (the surveys) |
+| Rule 3 conservative: 13 planes and a stored fit; worst estimate ratio 4.2 | MEASURED (truth), DERIVED (estimate), VERIFIED (tests, two mutants) |
+| No test reads the owner's store | VERIFIED (suite passes with LOCALAPPDATA and STREHL_CACHE_DIR in scratch) |
+| None of the plans the switch would give on the owner's rig has been shot | VERIFIED against night 5's record |
 
 ## Scratch, processes, queue
 
