@@ -338,3 +338,192 @@ calibration.
    blind A/B at native size picks the coarse picture on fine structure. If only glint tiles fail and C1 (groups on
    every plane) recovers them, recommend 0.6 with groups on every plane of the coarse plan, and restate the time
    saved at that cost.
+
+## Delta review: the planner behind `plan.step` (050a1d76e..9ddee522e)
+
+Merged into this branch (b4b575463) and read: `capture-step-plan.rs`, its tests, the wiring in
+`capture-measure.rs`, `capture-workspace.rs` and `capture-station.rs`, and the record's new sections and time table.
+
+### Verdict
+
+- **Fit to merge behind `plan.step`, off by default: yes.** No failing case on the off path.
+- **Fit for the owner to switch on after a rig night: not yet.** Three things first. The minutes in the owner's
+  line come from a timing model that counts a highlight group at nearly twice what it takes, so it understates the
+  saving; on the butterfly it would say "about the same time" where about 12 % is saved. The fallback branch of
+  the line contradicts itself. The 16-plane floor is below what the one failing case suggests.
+
+### Checks
+
+- **Builds and tests** on the merged head, the lane's target, lean settings: `cargo test --locked -p strehl-ui
+  --bin strehl-ui`, "Compiling strehl-ui" seen, 1851 passed, 0 failed, 58 ignored, exit 0; `cargo clippy --locked
+  -p strehl-ui --all-targets --no-deps -- -D warnings` exit 0 (re-run after touching the new file: "Checking
+  strehl-ui" seen); `cargo fmt -p strehl-ui -- --check` exit 0. VERIFIED.
+- **Off is unchanged where the desktop writes.** The plan's intents and words: with the switch off `plan_fill`
+  returns `fill_with`'s result (nothing new is called; a test asserts equality). The readout: `Pass::rows` builds
+  the coherent row with `planned = None`, the exact old string, and the view drops it as before; the step marker is
+  replaced only inside `coherent_step()`. The only new work off is building `step_plan_pace`, which nothing reads.
+  So the plan, its words and the journal's plan record are the same bytes. VERIFIED by tests (plan) and ARGUED from
+  the code (rows, marker, journal).
+- **No test reads the owner's store or settings.** The new unit tests build their JSON inline; the desktop test
+  writes `capture-plan.json` into a `tempfile` folder and opens the workspace on it. ARGUED (read).
+- **The step rule against its failing inputs.** On the owner's four widths floor(0.6 W) gives 12, 10, 12, 12. The
+  two stacks whose finest band sits at signal over noise 1.3: had that band failed, the estimator would use W2
+  (22.6 scarab, 25.5 golden), 0.6 of which is 13 and 15; the rule holds the step to 0.6 of the finest band's own
+  fitted width (10 and 12), or to today's step when that band has no width. Either way the step stays inside the
+  tested 0.57 to 0.77 of the finest width. DERIVED from the code and the estimator logs. One hardening: when only
+  W1 has signal, the bound is 0.6 of W2, itself without signal; bounding by the finest band with any fitted width
+  would be safer. Not a blocker.
+- **The 16-plane floor** counts base planes from Start to End and binds only when the step is coarser than today's.
+  On the owner's stacks it never binds (66 to 117 planes at 0.6). The one failing case, the halved weevil window,
+  kept 5 usable tiles from 11 planes, about 0.45 a plane; at that rate 8 tiles need about 18 planes. So 16 has no
+  evidence behind it and sits slightly under the only data point. DERIVED, from one case. I would raise it to 20,
+  or not coarsen a plan whose span gives under 40 planes at today's step, until the rig counts usable tiles.
+- **The time model against the owner's journals** (`journal_time.py`, read only, event to event):
+
+  | Stack | Journal, first focus to last group | Model (lane) | Model error | Base plane, measured | Highlight group, measured | Highlight group, model |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | Butterfly, 99 planes, 100 groups | 19.2 min | 23.4 | +22 % | 7.7 s | 3.8 s | 7.1 / 6.7 s |
+  | Scarab, 135 planes, 68 groups | 16.6 | 18.7 | +13 % | 5.3 | 4.0 | 7.0 |
+  | Golden beetle, 182 planes, 91 groups, 8 retakes | 49.3 | 50.4 | +2 % | 14.2 (retakes in) | 4.1 | 6.8 |
+  | Weevil, 199 planes, no groups (11-23) | 21.4 | 14.3 | -33 % | 6.5 | | |
+
+  The model fails the 10 % test on three of four. Base groups are modelled well (butterfly 7.2 s modelled, 7.2 s
+  from intent to last RAW). The error is `timing::highlight_group`: 6 s of overhead a group, measured on
+  2026-11-24; the owner's captures since 12-02 take 3.8 to 4.1 s a group. The weevil was shot on 11-23, before the
+  capture's speed-ups of 11-24, so its journal cannot test today's model. MEASURED (journals); DERIVED (base plane
+  plus groups a plane times group time reproduces each journal within 1 %). My capture list above used the same
+  6 s figure, so its minutes are on the safe side.
+- **The savings with measured costs** (0.6 of W3; DERIVED from each journal's own costs):
+
+  | Stack | Today | Groups every 2nd plane | Groups every plane | Lane's figure, every plane |
+  | --- | --- | --- | --- | --- |
+  | Butterfly | 19.1 min | 12.7 (33 %) | 16.9 (12 %) | 1 % |
+  | Scarab | 16.5 | 10.0 (39 %) | 12.7 (23 %) | 14 % |
+  | Golden beetle | 49.3 | 29.0 (41 %) | 32.6 (34 %) | 29 % |
+  | Weevil | 21.4 | 12.6 (41 %) | 12.6 (41 %) | 41 % |
+
+  So "groups on every plane take back most of the saving" is overstated: they take back between a sixth and two
+  thirds of it on these stacks.
+- **The owner's line, branch by branch** (read from `line`):
+  - Ordinary: "Step 10 instead of 6: 0.6 of the depth this subject's finest detail stays sharp over (18 units,
+    measured); 82 planes instead of 135, about 3 minutes less; highlight groups on every plane". True in planes;
+    the minutes understate (about 4 by the journal). "0.6 of the depth ... stays sharp over" is near enough true
+    (the width is a sigma, not a sharp depth) but not plain: "Step 10 instead of 6, from how deep the finest detail
+    stays sharp here (18 units)" would be plainer.
+  - Fallback: the first clause gives the coarser band's width as "the depth this subject's finest detail stays
+    sharp over", then says the finest detail had too little signal. Untrue, and it contradicts itself. The width
+    named should be the one the step was held to.
+  - Held to today's step: "Step 6 kept: ...; so held to the calibration's step". True.
+  - Plane floor: "held to keep 16 planes". True.
+  - Exposure held: "if it has highlight groups, put them on every plane". True and plain, but it asks the owner to
+    do by hand what the planner otherwise does.
+  - Minutes: on the butterfly the model gives 23.4 before and 23.1 after, so the line would say "about the same
+    time"; by the journal's costs it is 19.1 against 16.9, about 2 minutes (12 %) less. Untrue for the owner.
+- Not checked: C1's `depth_for` still reads the estimator's 0.45 step when both switches are on (the lane says
+  so); two rules disagreeing, both off by default.
+
+### The design question: a policy between every plane and every second
+
+- **What the evidence supports.** What mattered was how far in focus a plane's borrowed group lies: groups every
+  12 units (every plane of the coarse plan) kept 0.994 on glints, every 24 units 0.978 with a fringe (window).
+  Today's plans put them every 12 to 16 units. Nothing between 12 and 24 was tested. So the supported rule is about
+  spacing in lens units, not "every plane": keep the groups no further apart than today,
+  `every = max(1, floor(2 x today's step / new step))`. On the owner's stacks that is still every plane (12/10,
+  16/12, 14/12), so it saves nothing there; it stops the planner moving groups to every plane when the step is only
+  a little coarser (7 to 8 would otherwise take longer than today).
+- **A depth-banded policy is promising, not shown.** The renders say "17 planes fused" for the whole scarab's 68
+  highlight groups, and 9 for the halved plan's 34: most groups seem to add nothing, because nothing clips where
+  they are in focus. Groups only in the depth range where clipping is in focus, on every plane there, could keep
+  the glints and most of the saving. ARGUED from the log lines; what "planes fused" counts is UNVERIFIED.
+- **Does the fringe come with any thinning?** At 24 units yes, at 12 no, between unknown. It was visible only at
+  the brightest clipped glint, at 100 %.
+- **What rig night 6's C1, rendered three ways, can tell:** with identical frames, whether groups on every second
+  plane of the coarse plan (C1-g2) differ from every plane (C1) beyond the F1 to F2 null, at glints and elsewhere,
+  and how much the groups matter at all (C1-g0). Rendered a fourth way, with groups dropped where C1's highlight
+  report shows nothing fused, it tests the depth-banded policy on the same frames. **What it cannot tell:** any
+  spacing other than C and 2C (10 and 20 units on the scarab); whether a planner could predict the fused depth range
+  from the calibration before the capture (that needs the survey's highlight map compared with the render's
+  report); and the time of a plan with fewer groups (only C1's own capture is timed; the rest is derived from
+  per-group costs, now measured at about 4 s).
+
+## Last read: the lane's third round (9ddee522e..309ae0d64)
+
+Merged into this branch (261070dde) and read: `ad1ac8d9c` (timing), `577fef680` (minutes, wording, floor, spacing),
+`309ae0d64` (the 5 % rule), the record's newest sections and `journal-cadence.json`.
+
+### Verdict
+
+- **Fit to merge behind `plan.step`, off: yes.** One thing is not behind the switch, and is right: the timing fix
+  and the ladder fix change the desktop's time estimates for everyone (below).
+- **Fit for the owner to switch on after a rig night confirms the picture: yes, with two conditions.** Move the
+  saving threshold from 5 % to 10 % (below), and have the rig night also time C1 and count the restoration's usable
+  tiles on the coarse arm.
+
+### Checks
+
+- **Builds and tests** on the merged head, the lane's target, lean settings: `cargo test --locked -p strehl-capture
+  --lib timing` 5 passed ("Compiling strehl-capture"); `cargo test --locked -p strehl-ui --bin strehl-ui` 1853
+  passed, 0 failed, 58 ignored ("Compiling strehl-ui"); clippy on both crates with `-D warnings` exit 0; fmt exit
+  0. VERIFIED. The switch-off row and marker are tested
+  (`the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch`, off and on). VERIFIED.
+- **No host binary calls `timing::highlight_group`.** Callers: `strehl-ui` only (`capture-plan.rs`
+  `stack_seconds_at` and the highlight row, `capture-step-plan.rs`). `strehl-capture`'s host side uses
+  `timing::initial_plane`, `initial_setup`, `initial_cycle` and `RunTiming` (`worker.rs`, `session.rs`, `app.rs`);
+  `worker.rs` has its own private `fn highlight_group`, a capture routine, not the timing one. So the Pi's estimates
+  do not change and no deploy is needed. The Pi's initial estimate counts no highlight groups at all and is replaced
+  by measured cycles; that is older than this change. VERIFIED (call graph, `git grep`).
+- **Not behind the switch:** the 4.1 s overhead and the ladder fix (every group of a ladder counted, not the first)
+  change every place the desktop estimates a stack's time: the plan summary's minutes, the guide's settle and
+  warm-up rows, the rig settings' plan time and the schedule dialog's end time. They do not change plans or
+  journals. They are corrections (the three journals now model within 6 %, against 13 to 22 % long before), but the
+  coordinator should know the owner will see different minutes with the switch off. ARGUED (read).
+- **Fallback:** bounded by the finest band above the band used that has a fitted width; wording one sentence per
+  case, each true. **Floor:** 20 base planes from Start to End, above the one failing case's 18. **Spacing:**
+  `max(1, floor(every_today x today / step))`. VERIFIED (read; tests pass).
+- **A correction to my previous section:** I wrote that the spacing rule stops the planner moving groups to every
+  plane when the step is only a little coarser (7 to 8). It does not: floor(2 x 7 / 8) is 1, so any coarser step
+  puts the groups on every plane when today's are every second. What stops a longer capture is the lane's new
+  saving rule. My error.
+
+### Which savings are right
+
+**The lane's.** I priced a highlight group at its intent-to-last-RAW time (3.8 to 4.1 s) and assumed the rest of
+each plane, so my split of each journal into base and groups was circular: any group cost would have summed to the
+total. The direct measure is the difference between planes with and without groups in the same journal. I re-ran
+it myself from the journals (`cadence.py`, medians): 4.37 s a group on the butterfly (two-group ladder), 4.99 s on
+the scarab, 4.74 s on the golden beetle (the lane's means: 4.43, 5.08, 5.69; the golden beetle's mean carries its
+retakes). Base planes without groups: 7.20, 4.82, 13.16 s. These reproduce each journal's total. MEASURED.
+
+**The one table for the owner.** Basis, in a sentence: each stack's own journal, with a plane costing what its
+planes without highlight groups took and each group what it added to the planes that had one, at 0.6 of the
+measured width and with the groups no further apart in focus than today's.
+
+| Stack | Today | At 0.6 of the width | Saved |
+| --- | --- | --- | --- |
+| Butterfly (step 8 to 12, groups on every plane) | 19.2 min | 17.6 min | 8 % |
+| Scarab (step 6 to 10, groups on every plane) | 16.6 min | 13.5 min | 18 % |
+| Golden beetle (step 7 to 12, groups on every plane) | 49.3 min | 33.6 min | 31 % |
+| Weevil (step 7 to 12, no groups; its 11-23 pace) | 21.4 min | 12.6 min | 41 % |
+
+DERIVED. My earlier 12, 23, 34 % are withdrawn.
+
+### The 5 % rule
+
+- On the butterfly the fixed model reads 6 % against 8 % by the journal: the model charges each group of a ladder
+  its full overhead, while the journal shows a two-group ladder costing 4.4 s a group against 5.1 s for a single
+  group. So the decision there turns on a 2-point difference between model and capture. Not sound as a line: the
+  choice should not flip on the model's own error, which the lane's test allows up to 10 % and measures up to 6 %.
+- What is at stake at the line is small either way: about 1 to 1.5 minutes on a 19-minute capture, against a
+  coarser step whose cost was measured as small but real (every third plane outside the null; glints held only by
+  denser groups).
+- **I would set it at 10 %.** On the four stacks that gives butterfly today's plan (model 6, journal 8), and the
+  scarab (18 to 19), golden beetle (31) and weevil (41) the coarse plan, none of them within 2 points of the line by
+  either model or journal. A change worth asking the owner to accept should be one the model can resolve. DERIVED.
+
+### Still missing before the owner switches it on
+
+1. The rig night's picture verdict (section "Capture list for rig night 6").
+2. From the same night: C1's own capture time against the model with groups on every plane (the only measured
+   capture of the planned group spacing), and the number of usable in-focus tiles the restoration finds on C1 and on
+   P against 8.
+3. The threshold at 10 %.
