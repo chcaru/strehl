@@ -50,21 +50,25 @@ fn a_fallback_band_is_bounded_by_the_finer_band_or_today() {
     let c = coherent(Some(1), [Some(41.6), Some(27.0), Some(21.1)], Some(12));
     let s = choose(&c, 8, Some(780)).unwrap();
     assert!(s.fallback);
-    assert_eq!(s.step, 12);
+    assert_eq!((s.step, s.finer), (12, Some(21.1)));
     assert_eq!(s.bound, Some(Bound::FinerBand { width: 21.1 }));
     // W3 not fitted at all: never coarser than today's step.
     let c = coherent(Some(1), [Some(41.6), Some(27.0), None], Some(12));
     let s = choose(&c, 8, Some(780)).unwrap();
-    assert_eq!((s.step, s.bound.clone()), (8, Some(Bound::Today)));
+    assert_eq!(
+        (s.step, s.bound.clone(), s.finer),
+        (8, Some(Bound::Today), None)
+    );
     // ... and a finer step than today's from the fallback band stands.
     let c = coherent(Some(1), [Some(20.0), Some(10.0), None], Some(4));
     assert_eq!(choose(&c, 8, None).unwrap().step, 6);
-    // Only W1 with signal: bounded by W2's width.
+    // Only W1 with signal: bounded by the finest fitted width above it (W3),
+    // not only the next band (review hardening).
     let c = coherent(Some(0), [Some(41.6), Some(27.0), Some(21.1)], Some(18));
     let s = choose(&c, 8, None).unwrap();
     assert_eq!(
         (s.step, s.bound),
-        (16, Some(Bound::FinerBand { width: 27.0 }))
+        (12, Some(Bound::FinerBand { width: 21.1 }))
     );
 }
 
@@ -79,17 +83,22 @@ fn the_estimators_refusal_and_a_missing_width_keep_todays_step() {
 }
 
 #[test]
-fn a_coarser_step_keeps_at_least_sixteen_planes() {
-    // 150 units at 0.6 x 40 = 24 would be 8 planes: held to 10 (16 planes).
+fn a_coarser_step_keeps_at_least_twenty_base_planes() {
+    assert_eq!(MIN_PLANES, 20);
+    // 190 units at 0.6 x 40 = 24 would be 9 base planes: held to 10 (20).
     let c = coherent(Some(2), [Some(80.0), Some(55.0), Some(40.0)], Some(18));
-    let s = choose(&c, 6, Some(150)).unwrap();
-    assert_eq!((s.step, s.bound.clone()), (10, Some(Bound::Planes)));
-    assert_eq!(planes(150, s.step), MIN_PLANES);
-    // Never finer than today's for the floor: today 12 already gives 14.
-    let s = choose(&c, 12, Some(150)).unwrap();
-    assert_eq!((s.step, s.bound), (12, Some(Bound::Planes)));
+    let s = choose(&c, 6, Some(190)).unwrap();
+    assert_eq!((s.step, s.floor), (10, true));
+    assert_eq!(planes(190, s.step), MIN_PLANES);
+    // Never finer than today's for the floor: today 12 already gives 17.
+    let s = choose(&c, 12, Some(190)).unwrap();
+    assert_eq!((s.step, s.floor), (12, true));
     // Enough planes: no floor.
-    assert_eq!(choose(&c, 6, Some(2000)).unwrap().bound, None);
+    assert!(!choose(&c, 6, Some(2000)).unwrap().floor);
+    // The weevil window that lost its restoration: 11 planes would now be 20.
+    let c = coherent(Some(2), [Some(38.3), Some(26.4), Some(20.4)], Some(9));
+    let s = choose(&c, 7, Some(147)).unwrap();
+    assert!(s.floor && planes(147, s.step) >= MIN_PLANES, "{s:?}");
 }
 
 fn advice(every: u16) -> PlanIntent {
@@ -101,26 +110,39 @@ fn advice(every: u16) -> PlanIntent {
     }
 }
 
-#[test]
-fn highlight_groups_go_on_every_plane_only_when_the_step_is_coarser() {
-    let coarser = StepChoice {
-        step: 10,
-        today: 6,
+fn choice(today: u16, step: u16) -> StepChoice {
+    StepChoice {
+        step,
+        today,
         width: 18.2,
         band: 2,
         fallback: false,
+        finer: None,
         bound: None,
-    };
-    let mut i = vec![PlanIntent::SetStep(10), advice(2)];
-    assert!(every_plane(&coarser, &mut i));
-    assert_eq!(i[1], advice(1));
-    // Not coarser: as planned.
-    let same = StepChoice {
-        step: 6,
-        ..coarser.clone()
-    };
+        floor: false,
+    }
+}
+
+#[test]
+fn highlight_groups_are_spaced_no_wider_in_focus_than_today() {
+    // The owner's stacks (today every 2nd plane): butterfly 8 -> 12, scarab
+    // 6 -> 10, golden beetle 7 -> 12: every plane, as "every plane" gave.
+    for (today, step) in [(8, 12), (6, 10), (7, 12)] {
+        let mut i = vec![PlanIntent::SetStep(step), advice(2)];
+        assert_eq!(group_spacing(&choice(today, step), 2, &mut i), Some(1));
+        assert_eq!(i[1], advice(1));
+    }
+    // A little coarser (7 -> 8): every 2nd plane would be 16 units apart
+    // against 14 today, so every plane.
     let mut i = vec![advice(2)];
-    assert!(!every_plane(&same, &mut i));
+    assert_eq!(group_spacing(&choice(7, 8), 2, &mut i), Some(1));
+    // Today every 4th plane at 6 (24 units): at 8, every 3rd (24 units).
+    let mut i = vec![advice(4)];
+    assert_eq!(group_spacing(&choice(6, 8), 4, &mut i), Some(3));
+    assert_eq!(i[0], advice(3));
+    // Not coarser: as planned.
+    let mut i = vec![advice(2)];
+    assert_eq!(group_spacing(&choice(6, 6), 2, &mut i), None);
     assert_eq!(i[0], advice(2));
     // No highlight groups: nothing to move.
     let plain = PlanIntent::UseAdvice {
@@ -130,7 +152,7 @@ fn highlight_groups_go_on_every_plane_only_when_the_step_is_coarser() {
         every: 2,
     };
     let mut i = vec![plain.clone()];
-    assert!(!every_plane(&coarser, &mut i));
+    assert_eq!(group_spacing(&choice(6, 10), 2, &mut i), None);
     assert_eq!(i[0], plain);
     // C1's intent too.
     let mut i = vec![PlanIntent::UseExposure {
@@ -140,7 +162,7 @@ fn highlight_groups_go_on_every_plane_only_when_the_step_is_coarser() {
         ladder: vec![code(1, 100)],
         every: 2,
     }];
-    assert!(every_plane(&coarser, &mut i));
+    assert_eq!(group_spacing(&choice(8, 12), 2, &mut i), Some(1));
     assert!(matches!(i[0], PlanIntent::UseExposure { every: 1, .. }));
 }
 
@@ -190,7 +212,7 @@ fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
     let after = stack_seconds(new, code(2, 5), &[code(1, 15)], 1, PACE).unwrap();
     assert!(before > after + 30.0, "{before} {after}");
     let words = format!(
-        "Step 10 instead of {today}: 0.6 of the depth this subject's finest detail stays sharp over (18 units, measured); {new} planes instead of {old}, about {:.0} minutes less; highlight groups on every plane",
+        "Step 10 instead of {today}, from how deep the finest detail stays sharp here (18 units); {new} planes instead of {old}, about {:.0} minutes less; highlight groups on every plane",
         (before - after) / 60.0
     );
     assert_eq!(line, &words);
@@ -223,7 +245,9 @@ fn with_the_exposure_held_the_line_says_what_to_do_about_its_groups() {
     let line = set.iter().find(|w| w.starts_with("Step 10")).unwrap();
     assert!(line.contains("minutes less"), "{line}");
     assert!(
-        line.ends_with("the exposure is held: if it has highlight groups, put them on every plane"),
+        line.ends_with(
+            "the exposure is held: if it has highlight groups, space them no further apart in focus than today's"
+        ),
         "{line}"
     );
 }
@@ -285,9 +309,33 @@ fn a_held_step_is_not_touched_and_a_fallback_is_said() {
     );
     let line = set.iter().find(|w| w.starts_with("Step ")).unwrap();
     assert!(
-        line.starts_with(&format!("Step {today} kept"))
-            && line.contains("too little signal")
-            && line.contains("held to the calibration's step"),
+        line.starts_with(&format!(
+            "Step {today} kept: the finest detail's sharp depth could not be read here;"
+        )),
+        "{line}"
+    );
+    // A fallback held to the finest fitted width: one sentence naming the
+    // width the step was held to, and nothing that contradicts it.
+    let mut survey = scarab_survey(12.0);
+    survey["step"]["coherent"] = coherent(Some(1), [Some(32.6), Some(22.6), Some(18.2)], Some(10));
+    let (_, set, _) = measure::plan_fill(
+        &survey,
+        Held::default(),
+        None,
+        None,
+        &on(),
+        None,
+        Some(PACE),
+    );
+    let line = set.iter().find(|w| w.starts_with("Step ")).unwrap();
+    assert!(
+        line.starts_with(&format!(
+            "Step 10 instead of {today}: the finest detail's sharp depth could only be read roughly here (18 units), so the step is 0.6 of that;"
+        )),
+        "{line}"
+    );
+    assert!(
+        !line.contains("23 units") && !line.contains("stays sharp here (23"),
         "{line}"
     );
 }
@@ -342,7 +390,9 @@ fn fixture(
 #[test]
 fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
     let now = std::time::Instant::now();
-    // Off: no row (ruling 2), the marker the calibration's own step.
+    // Off: no row (ruling 2), the marker the calibration's own step, and the
+    // pass's own readout row built exactly as before the planner existed
+    // (the estimator's step and "0.45", counted as before).
     let (_d, ws) = fixture(None);
     let s = ws.snapshot_typed();
     let v = ws.pass_view(&s, now);
@@ -351,6 +401,19 @@ fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
     let today = measure::calibrated(&survey, marks).step;
     assert_eq!(v.values.step, today);
+    let c = &survey["step"]["coherent"];
+    let (w, offered) = (
+        c["width"].as_f64().unwrap(),
+        c["step_offered"].as_u64().unwrap(),
+    );
+    let (lo, hi) = measure::measured_bounds(&survey, None).unwrap();
+    let old = format!(
+        "{w:.0} units: step {offered} (0.45 of it), {} planes over Start to End",
+        u64::from(hi - lo) / offered + 1
+    );
+    let rows = ws.pass.rows();
+    let row = rows.iter().find(|r| r[0] == "Coherent width").unwrap();
+    assert_eq!(row[1], old);
     // On: the row states 0.6 and the planner's step; the marker is that step.
     let (_d, ws) = fixture(Some(r#"{"plan":{"step":"coherent-width"}}"#));
     let s = ws.snapshot_typed();

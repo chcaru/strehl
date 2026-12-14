@@ -1277,7 +1277,7 @@ pub(crate) fn plan_fill(
             }
             _ => None,
         });
-        super::step_plan::every_plane(&choice, &mut intents);
+        super::step_plan::group_spacing(&choice, every_before.unwrap_or(1), &mut intents);
         let line =
             super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace);
         match set.iter_mut().find(|w| w.starts_with("Step ")) {

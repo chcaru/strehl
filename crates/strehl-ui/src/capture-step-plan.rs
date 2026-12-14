@@ -8,22 +8,25 @@
 //!   planes than the calibration's own step, inside the range the lane and its
 //!   review tested (0.57 to 0.77 of the finest width).
 //! - When the estimator fell back to a coarser band (the finest had too little
-//!   signal), the step never exceeds 0.6 of the next finer band's width when
-//!   that width was fitted at all, else the calibration's own step: a coarser
-//!   band's width is wider, and 0.6 of it is untested.
-//! - It keeps at least [`MIN_PLANES`] planes over Start to End when it is
-//!   coarser than the calibration's step. That is a floor, not a guarantee of
-//!   the restoration: the restoration needs 8 usable in-focus tiles, and how
-//!   many a plan leaves depends on the subject's in-focus area per plane, which
-//!   nothing before the render measures (the halved weevil window kept 5 at 11
-//!   planes; the butterfly's every-third window kept enough at 10). The engine
-//!   needs at least 7 placed frames for its depth map at all. Left for the rig
-//!   check.
-//! - When the step is coarser than the calibration's and highlight groups are
-//!   planned, they go on every plane: at every second plane of a coarser plan a
-//!   plane borrows its group from a neighbour twice as far in focus, which lost
-//!   2.5 % of mid-band detail at glints and drew a crenellated fringe on the
-//!   scarab (review of lane step-thin, section 3); on every plane it was 0.994.
+//!   signal), the step never exceeds 0.6 of the finest band above it that has
+//!   a fitted width at all, else the calibration's own step: a coarser band's
+//!   width is wider, and 0.6 of it is untested (review hardening: not only the
+//!   next band up).
+//! - A coarser step than the calibration's keeps at least [`MIN_PLANES`] (20)
+//!   base planes from Start to End. That is a floor, not a guarantee of the
+//!   restoration: it needs 8 usable in-focus tiles, and how many a plan leaves
+//!   depends on the subject's in-focus area per plane, which nothing before the
+//!   render measures. The one failing case, the halved weevil window, kept 5
+//!   from 11 planes (about 0.45 a plane, so about 18 planes for 8); 20 sits
+//!   above it. The engine needs 7 placed frames for its depth map at all. Left
+//!   for the rig check.
+//! - Highlight groups at a coarser step are spaced no wider in focus than
+//!   today's: `every = max(1, floor(every_today x today / step))`. What mattered
+//!   on the scarab was how far in focus a plane's borrowed group lies: every 12
+//!   units kept 0.994 at glints, every 24 units 0.978 with a crenellated fringe
+//!   (review of lane step-thin, section 3). On the owner's four stacks this is
+//!   every plane. Groups only where the clipping is in focus are not built: they
+//!   wait for the rig night.
 //!
 //! Off, nothing here is called and the fill is exactly `measure::fill_with`.
 use serde_json::Value;
@@ -32,8 +35,8 @@ use super::plan::PlanIntent;
 
 /// The step's share of the measured width.
 pub(crate) const SHARE: f64 = 0.6;
-/// The fewest planes over Start to End a coarser step may leave.
-pub(crate) const MIN_PLANES: usize = 16;
+/// The fewest base planes from Start to End a coarser step may leave.
+pub(crate) const MIN_PLANES: usize = 20;
 
 /// What the plan's time is estimated from: the plan's settle, the shots a
 /// plane, and the camera's shutter now (used when the fill sets none).
@@ -44,15 +47,13 @@ pub(crate) struct Pace {
     pub shutter_now: Option<u64>,
 }
 
-/// What held the step below 0.6 of the width it was read from.
+/// What held a fallback's step below 0.6 of the width it was read from.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Bound {
-    /// 0.6 of the next finer band's width (the band used was a fallback).
+    /// 0.6 of the finest fitted width above the band used.
     FinerBand { width: f64 },
-    /// The calibration's own step (a fallback with no finer width known).
+    /// The calibration's own step (no finer width fitted).
     Today,
-    /// At least [`MIN_PLANES`] planes over Start to End.
-    Planes,
 }
 
 /// The planned step and why.
@@ -64,9 +65,13 @@ pub(crate) struct StepChoice {
     /// The width the step was read from (lens units) and its band's index.
     pub width: f64,
     pub band: usize,
-    /// The finest band had too little signal: `band` is a coarser one.
+    /// The finest band had too little signal: `band` is a coarser one, and
+    /// `finer` the finest width fitted above it (if any).
     pub fallback: bool,
+    pub finer: Option<f64>,
     pub bound: Option<Bound>,
+    /// Held to keep [`MIN_PLANES`] base planes from Start to End.
+    pub floor: bool,
 }
 
 /// Planes `Plan::positions()` gives over a span at a step.
@@ -105,15 +110,15 @@ pub(crate) fn choose(
     let mut step = share(width);
     let mut bound = None;
     let fallback = band + 1 < bands;
+    let finer = (band + 1..bands)
+        .rev()
+        .find_map(|b| coherent["bands"][b]["width"].as_f64().filter(|w| *w > 0.0));
     if fallback {
-        match coherent["bands"][band + 1]["width"]
-            .as_f64()
-            .filter(|w| *w > 0.0)
-        {
-            Some(finer) => {
-                if step > share(finer) {
-                    step = share(finer);
-                    bound = Some(Bound::FinerBand { width: finer });
+        match finer {
+            Some(f) => {
+                if step > share(f) {
+                    step = share(f);
+                    bound = Some(Bound::FinerBand { width: f });
                 }
             }
             None => {
@@ -124,13 +129,14 @@ pub(crate) fn choose(
             }
         }
     }
+    let mut floor = false;
     if let Some(span) = span
         && step > today
         && planes(span, step) < MIN_PLANES
     {
         let most = (span / (MIN_PLANES as u16 - 1)).max(1);
         step = most.max(today);
-        bound = Some(Bound::Planes);
+        floor = true;
     }
     Ok(StepChoice {
         step,
@@ -138,7 +144,9 @@ pub(crate) fn choose(
         width,
         band,
         fallback,
+        finer: if fallback { finer } else { None },
         bound,
+        floor,
     })
 }
 
@@ -178,13 +186,21 @@ fn exposure(intents: &[PlanIntent]) -> Option<(u64, Vec<u64>, u16)> {
     })
 }
 
-/// Highlight groups on every plane when the step is coarser than today's:
-/// true when an exposure intent's groups were moved from every second plane.
-pub(crate) fn every_plane(choice: &StepChoice, intents: &mut [PlanIntent]) -> bool {
+/// Highlight groups at a coarser step: spaced no wider in focus than
+/// `every_today` planes at today's step, so every
+/// `max(1, floor(every_today x today / step))` planes. Returns the spacing
+/// set, when an exposure intent with groups was changed.
+pub(crate) fn group_spacing(
+    choice: &StepChoice,
+    every_today: u16,
+    intents: &mut [PlanIntent],
+) -> Option<u16> {
     if choice.step <= choice.today {
-        return false;
+        return None;
     }
-    let mut moved = false;
+    let spaced = ((u32::from(every_today) * u32::from(choice.today)) / u32::from(choice.step))
+        .clamp(1, u32::from(every_today)) as u16;
+    let mut set = None;
     for i in intents.iter_mut() {
         if let PlanIntent::UseAdvice {
             highlight: Some(_),
@@ -196,13 +212,13 @@ pub(crate) fn every_plane(choice: &StepChoice, intents: &mut [PlanIntent]) -> bo
             every,
             ..
         } = i
-            && *every > 1
+            && *every != spaced
         {
-            *every = 1;
-            moved = true;
+            *every = spaced;
+            set = Some(spaced);
         }
     }
-    moved
+    set
 }
 
 /// Seconds a plan takes by the host's own timing (base groups, highlight
@@ -241,22 +257,26 @@ pub(crate) fn line(
     } else {
         format!("Step {} instead of {}", c.step, c.today)
     };
-    let mut why = format!(
-        "{:.1} of the depth this subject's finest detail stays sharp over ({:.0} units, measured)",
-        SHARE, c.width
-    );
-    if c.fallback {
-        why.push_str("; the finest detail had too little signal to measure");
+    let w = c.width;
+    let mut out = match (c.fallback, c.finer, &c.bound) {
+        (false, _, _) => {
+            format!("{what}, from how deep the finest detail stays sharp here ({w:.0} units)")
+        }
+        (true, Some(f), Some(Bound::FinerBand { .. })) => format!(
+            "{what}: the finest detail's sharp depth could only be read roughly here ({f:.0} units), so the step is {SHARE:.1} of that"
+        ),
+        (true, None, Some(Bound::Today)) => {
+            format!("{what}: the finest detail's sharp depth could not be read here")
+        }
+        (true, _, _) => format!(
+            "{what}, from how deep coarser detail stays sharp here ({w:.0} units), as the finest could not be read well"
+        ),
+    };
+    if c.floor {
+        out.push_str(&format!(
+            ", held to keep {MIN_PLANES} base planes from Start to End"
+        ));
     }
-    match &c.bound {
-        Some(Bound::FinerBand { width }) => why.push_str(&format!(
-            ", so held to {SHARE:.1} of its rough width ({width:.0} units)"
-        )),
-        Some(Bound::Today) => why.push_str(", so held to the calibration's step"),
-        Some(Bound::Planes) => why.push_str(&format!(", held to keep {MIN_PLANES} planes")),
-        None => {}
-    }
-    let mut out = format!("{what}: {why}");
     if let Some(span) = span {
         let (new, old) = (planes(span, c.step), planes(span, c.today));
         out.push_str(&format!("; {new} planes instead of {old}"));
@@ -281,19 +301,16 @@ pub(crate) fn line(
         }
     }
     if c.step > c.today {
-        if exp_has_highlights(intents) {
-            out.push_str("; highlight groups on every plane");
-        } else if exposure_held {
-            out.push_str(
-                "; the exposure is held: if it has highlight groups, put them on every plane",
-            );
+        match exposure(intents).filter(|e| !e.1.is_empty()).map(|e| e.2) {
+            Some(1) => out.push_str("; highlight groups on every plane"),
+            Some(n) => out.push_str(&format!("; highlight groups every {n} planes")),
+            None if exposure_held => out.push_str(
+                "; the exposure is held: if it has highlight groups, space them no further apart in focus than today's",
+            ),
+            None => {}
         }
     }
     out
-}
-
-fn exp_has_highlights(intents: &[PlanIntent]) -> bool {
-    exposure(intents).is_some_and(|e| !e.1.is_empty())
 }
 
 #[cfg(test)]
