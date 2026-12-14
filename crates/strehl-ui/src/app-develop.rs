@@ -1448,21 +1448,22 @@ impl StrehlApp {
                 HistoryRow {
                     id: e.id.clone(),
                     path: e.path.clone(),
-                    preset: format!(
-                        "{} {}{}",
-                        match e.settings.format {
-                            strehl_edit::ExportFormat::Avif => "AVIF",
-                            strehl_edit::ExportFormat::Tiff => "TIFF",
-                            strehl_edit::ExportFormat::Png => "PNG",
-                            strehl_edit::ExportFormat::Jpeg => "JPEG",
-                        },
-                        e.settings.color_space.label(),
-                        if one_file {
-                            " · SDR and HDR in one file"
-                        } else {
-                            ""
-                        }
-                    ),
+                    // The history's column is narrow: the colour space gives
+                    // way to the words a one-file export needs.
+                    preset: if one_file {
+                        "AVIF · both in one file".to_owned()
+                    } else {
+                        format!(
+                            "{} {}",
+                            match e.settings.format {
+                                strehl_edit::ExportFormat::Avif => "AVIF",
+                                strehl_edit::ExportFormat::Tiff => "TIFF",
+                                strehl_edit::ExportFormat::Png => "PNG",
+                                strehl_edit::ExportFormat::Jpeg => "JPEG",
+                            },
+                            e.settings.color_space.label(),
+                        )
+                    },
                     size: exporting::human_bytes(e.bytes),
                     version: version.name.clone(),
                     when: when_text(e.created),
