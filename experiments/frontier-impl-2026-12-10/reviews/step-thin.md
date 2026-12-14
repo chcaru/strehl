@@ -1,0 +1,259 @@
+# Review of lane step-thin
+
+Independent review of [step-thin.md](../step-thin.md) at 050a1d76e (branch `impl/step-thin`), against its brief
+[briefs/step-thin.md](../briefs/step-thin.md). Worktree `C:\strehl-scratch\impl\wt\review-step`, branch
+`impl/review-step`. No product code changed. Pictures, scripts and logs in [step-thin/](step-thin/).
+
+Read: the brief, the record, its scripts and logs, Strehl's `AGENTS.md`, ledger rules 51 to 58, the expose-long
+review (night 5 and the last pass), `c3c2.md`, `step-gap.md`, `coherent-width.rs` and the desktop's
+`coherent_step`.
+
+Re-run: the lane's kept extracts re-measured on small tiles at adversarial places; 12 new renders of the glossiest
+stack (the scarab, `stack-1796516720085-650`), including the halved plan **at full depth with its highlight groups
+placed as a real halved plan would place them**. The installed CLI, copied to scratch (SHA-256 `8cb96750786e...`,
+equal to the lane's and to `integration\c10\package\strehl-cli.exe`). The whole scarab rendered here reproduces the
+lane's `sWh-r` master byte for byte (`088a4d76...`, VERIFIED).
+
+## Verdict
+
+- **The direction stands, the margin does not.** Every second plane holds on the lane's rung-free windows, and
+  I could not find a visible loss at native size in the places most likely to show one. But 0.7 is not a margin
+  with room to spare: after rounding down it gives exactly the tested step on three of the four stacks, and the
+  estimator falls back to a coarser band whenever its finest band lacks signal (two of the four stacks sit at
+  signal-over-noise 1.3 against a floor of 1.0), which would plan 0.81 to 0.88 of the finest width: untested.
+- **I would sign 0.6 of the finest band's width** (steps 10 to 12 on these stacks; 33 to 42 % fewer planes;
+  capture about 19 to 13 min, 17 to 10, 49 to 29, 21 to 13). With the fallback band it still plans 0.72 to 0.77 of
+  the finest width, inside what was tested. The first margin with a measured loss outside the phase spread is
+  about 1.0 (every third plane); the first with a visible loss is about 2 (every sixth, at 2x).
+- **Highlight groups at the coarser step cost something the lane's arms do not show.** At full depth, with
+  highlight groups every second plane of the halved plan (every fourth plane of the capture), the scarab's subject
+  keeps 0.975 of the whole's mid-band detail as installed (10th percentile 0.886), against 0.993 (0.940) with the
+  groups left out. At native size the only difference I can see is a slightly crenellated green fringe along a
+  clipped glint's edge; at Web size nothing. The loss sits in tiles with highlight-level samples (0.968 to
+  0.976); tiles without them keep 0.991. In a window, highlight groups on every plane of the halved plan bring the
+  glint tiles back (0.994 against 0.978, restoration off); that costs back part of the time saved.
+- **Two of the lane's three owner crops should not be shown as they are**: they are rung-free, and the butterfly
+  wing's look depends on its highlight groups (section 8). Replacement crops with highlight groups are below.
+
+## Claim by claim
+
+| # | Lane's claim | Review | Label |
+| --- | --- | --- | --- |
+| 1 | Every 2nd plane: nothing visible; B2 0.989 to 1.002 (median tile, restoration off) | Holds for rung-free windows, also on worst small tiles. Not the figure the owner gets: with highlight groups at full depth 0.975 installed, 0.958 off | MEASURED |
+| 2 | Every 3rd loses 1 to 4 %, "within the null" | Loss confirmed; "within the null" overturned: the null used is set by noise the two arms do not share; the right spread is 0.3 to 1.1 %, and every third falls outside it on every stack | MEASURED / DERIVED |
+| 2b | Every 6th first visible, only at 2x; nothing at Web size | Not contradicted; at Web size the halved scarab with highlight groups is also indistinguishable | MEASURED / ARGUED |
+| 3 | Noise 1.6 to 2.0x in defocused areas at every 2nd, not visible | Confirmed in the product's own display: 0.35 to 0.45 levels rms high-pass in a defocused mid-tone | MEASURED |
+| 4 | Windows stand for whole stacks | Medians agree; the window's ends do not (section 2); the record leaves out its own window-against-whole row for every 2nd (0.979) | MEASURED |
+| 5 | Thinner arms get a crisper restoration | Confirmed (target 0.50 to 0.47 px at full depth); it hides about 1.7 % of the loss | MEASURED |
+| 6 | Rungs at every 2nd unverified; whole-depth halved render not done | Both done here on the scarab (section 3) | MEASURED |
+| 7 | Margin 0.7; times halve | 0.7 at the tested edge with no room; sign 0.6 | DERIVED / ARGUED |
+
+## 1. Worst places, not median tiles
+
+`small_tiles.py`: 64 px tiles on a 32 px grid of the lane's kept ROI extracts, green, the lane's placement, the
+B2 transfer `T2 = Re sum C(W, X) / sum P(W)`. A tile counts when W's B2 power is over 100 times a level-dependent
+noise floor (the 10th percentile of tile power in each of 20 level bins), and, for windows, its focus lies at
+least 40 units inside. Logs: `step-thin/logs/small-*.log`.
+
+Control first: a floor of 30 times the plain 5th percentile kept defocused dark tiles, whose "worst" transfers of
+0.1 were noise (crops looked identical, black-green blur). The level floor removed them.
+
+| Stack (window, as installed unless said) | Every 2nd: median, 1st percentile, worst | Every 3rd (a) | Every 6th |
+| --- | --- | --- | --- |
+| Scarab elytra | 1.003, 0.942, 0.831 | 1.007, 0.873, 0.626 | 0.774, 0.542, 0.318 |
+| Scarab second ROI | 1.003, 0.645, 0.547 | 1.006, 0.473, 0.302 | 0.799, 0.327, 0.083 |
+| Butterfly scales | 1.004, 0.761, 0.683 | 0.970, 0.841, 0.741 | |
+| Butterfly hair | 1.006, 0.698, 0.630 | 0.959, 0.823, 0.761 | |
+| Golden elytra | 0.999, 0.949, 0.810 | 0.998, 0.882, 0.841 | 0.880, 0.406, 0.078 |
+| Golden legs | 1.001, 0.837, 0.772 | 1.001, 0.782, 0.726 | 0.978, 0.475, 0.320 |
+| Weevil (restoration off, no depth filter) | 0.999, 0.693, 0.416 | 1.000, 0.918, 0.408 | 0.922, 0.190, 0.020 |
+
+What the eye sees at the worst tiles, 2x by pixel repetition, one display transform (MEASURED places; ARGUED eye):
+- **Scarab and golden beetle:** the worst every-second tiles are defocused dark leg areas or glint sparkle;
+  whole and every second plane cannot be told apart at 2x.
+- **Butterfly and weevil:** every second plane's tail is *worse* than every third's, which the step cannot
+  explain. The worst butterfly tiles (hair ROI, rows 1296 to 1328) are visibly softer at 2x. They are a window
+  artefact, not a step effect: their focus reads 22 686 to 22 692, against the window's last plane at 22 737. The
+  window's own whole is soft there too, while the full-depth whole, every 3rd and every 4th planes are crisp
+  ([1-butterfly-window-end-2x.png](step-thin/1-butterfly-window-end-2x.png): full-depth whole | window whole |
+  window every 2nd | full-depth every 3rd | full-depth every 4th). Every third keeps the window's last plane on
+  the butterfly (33 + 27 = 60) and the weevil (116 + 21 = 137); every second does not. On the scarab it is the
+  other way round (79 + 40 = 119 kept by every second, not by every third), and there every second has the
+  better tail. MEASURED (probe at those tiles: full-depth every 3rd 0.96 to 1.03, every 4th 0.93 to 1.00 against
+  the full-depth whole; window every 2nd against window whole 0.63 to 0.69).
+
+So the median tile did not hide a step loss in the windows; it hid a window-edge artefact that makes the worst
+tiles meaningless there. The worst-tile question is answered only at full depth (section 3).
+
+## 2. Windows against whole stacks
+
+- The window's depth map can only report focus inside the window, so a tile focused beyond its end reads near
+  the end, and the "40 units inside" filter does not remove it. The lane's medians are hardly moved by this; its
+  worst-tile places and crops can be. ARGUED from section 1's picture.
+- A window render is not the same picture as the whole stack's render of the same planes. The lane's own logs:
+  every third, the same planes, window against full depth, B2 0.970 [0.948], B3 0.858 (`pairs.log`,
+  `bK3a-nr vs bK3ah-nr`). And every 2nd over planes 27 to 66 against the full-depth whole reads B2 0.979 [0.939],
+  B3 0.863 (`bK2-nr vs bW0-nr`), against 0.989 [0.969] window against window. That row is in the lane's log and
+  not in its table. Window comparisons are therefore good for ordering arms, not for 1 to 2 % absolute figures.
+  MEASURED.
+- **Whole-depth halved render, done here** on the scarab (smallest stack, 20.8 GB; the arm 11.2 GB copied, rendered,
+  deleted). Rung-free (both renders with highlight fusion off, restoration as installed), on one fixed set of 739
+  non-glint subject tiles of 64 px: T2 0.993 [p10 0.940, p1 0.830], T3 0.952. The lane's window gave 1.004 on my
+  small-tile measure. So for the step alone the window stood for the whole depth to about 1 %. MEASURED
+  (`sameset.log`).
+
+## 3. The halved plan at full depth, with its highlight groups
+
+The question: in a real capture at twice the step the highlight groups thin too. The planner puts them on every
+second plane of its own plan, so on every fourth plane of today's. The lane's arms have none.
+
+Arm `sK2h`: planes 1, 3, ..., 135 of the scarab (step 12, 0.66 of its width), highlight groups kept on every second
+arm plane (planes 1, 5, 9, ...: 34 of 68), `make_arm.py` rule `every2` as the lane wrote it. Three renders of the
+arm and three of the whole stack in place: as installed, restoration off, highlight fusion off. One tile set fixed
+on the whole as installed: 755 subject tiles of 64 px over the level floor; glint tiles are the 16 where the whole
+with and without highlight fusion differ most (top 2 %). `sameset.py`, `sameset.log`.
+
+| Reading | Glint tiles T2 [p10] | Other subject tiles T2 [p10, p1] | T3 other |
+| --- | --- | --- | --- |
+| As installed, highlight groups fused (what the owner gets) | 0.969 [0.937] | 0.975 [0.886, 0.720] | 0.921 |
+| Restoration off, highlight groups fused | 0.962 [0.921] | 0.958 [0.781, 0.481] | 0.860 |
+| As installed, highlight fusion off (the lane's setting) | 0.993 [0.950] | 0.993 [0.940, 0.830] | 0.952 |
+
+- MEASURED: with highlight groups, the halved plan loses about 2.5 % of mid-band detail as installed and 4 % with
+  restoration off, against 0.7 % without them; the 10th percentile drops from 0.94 to 0.89 (0.78 off). Placement
+  between arm and whole 0.06 px rms.
+- What the eye sees (ARGUED): at native size the whole and the halved plan are alike in detail areas
+  ([4-scarab-halved-rungs-detail-native.png](step-thin/4-scarab-halved-rungs-detail-native.png)). At the worst
+  glint the halved plan's green fringe along the clipped band is crenellated where the whole's is smooth
+  ([2-scarab-halved-rungs-glint-native.png](step-thin/2-scarab-halved-rungs-glint-native.png), native;
+  [3-scarab-halved-rungs-glint-2x.png](step-thin/3-scarab-halved-rungs-glint-2x.png), whole | halved | whole
+  without highlight fusion, 2x). Restoration off, one saturated glint gains a thin blue-magenta ring at 2x. Both
+  are visible only to someone looking for them at 100 % on the brightest glints. At Web size the two are
+  indistinguishable ([5-scarab-halved-rungs-web.png](step-thin/5-scarab-halved-rungs-web.png), the lane's SDR
+  emulation of the preset).
+- The highlight groups matter far more than the step: without fusion the same glint is a flat white band with
+  magenta fringes (third panel of picture 3). So a rung-free comparison is not a fair stand-in on glossy subjects.
+- Part of the drop may be rung noise rather than lost detail: the short groups are noisy, and the whole fuses 17
+  planes against the halved plan's 9 (`highlights` lines of the logs), so noise the whole carries and the arm does
+  not lowers T. Not separated. UNVERIFIED.
+- **Where the loss sits** (`by_bright.py`, `by-bright.log`, same tile set split by the tile's brightest green
+  sample in the whole): as installed, tiles with no sample over 1 (relative units; the box's 99.5th percentile is
+  0.40) keep 0.991 [0.906]; tiles with samples from 1 to 3 keep 0.976 [0.871]; over 3, 0.968 [0.898]. Restoration
+  off: 0.990, 0.902, 0.961. Highlight fusion off: 1.003, 0.996, 0.990. So the cost is where highlight fusion acts.
+  MEASURED.
+- **The highlight groups' spacing is the cause, and putting them on every plane cures it** (window, planes 79 to
+  119, 41 planes, three copied arms each rendered as installed and restoration off; `window_rungs.py`; tile set
+  fixed on the whole, focus at least 40 units inside the window; glint tiles the 5 % with the brightest sample):
+
+  | Window arm against the window's whole (groups every second plane, as captured) | Glint T2 [p10] off / installed | Other T2 off / installed |
+  | --- | --- | --- |
+  | Every 2nd plane, groups on every 2nd arm plane (as a halved plan places them) | 0.978 [0.941] / 0.990 [0.960] | 0.994 / 1.011 |
+  | Every 2nd plane, groups on every arm plane | 0.994 [0.970] / 1.002 [0.981] | 0.995 / 1.011 |
+
+  MEASURED. At the window's worst glint the three are alike at 2x
+  ([7-scarab-window-glint-groups-2x.png](step-thin/7-scarab-window-glint-groups-2x.png): whole | groups every
+  second arm plane | groups every arm plane). ARGUED (eye). The full-depth loss is larger than the window's
+  (the window's whole carries only 21 groups); the cure was shown in the window only. UNVERIFIED at full depth.
+- Cost of the cure: a halved plan with groups on every plane keeps today's number of highlight groups, so it saves
+  less time; the lane's estimate for the butterfly is about 25 % instead of 45 % (its section 5, DERIVED there, not
+  re-derived here).
+
+## 4. The null
+
+- The lane's null is two every-third arms against each other (phases a and b). They share no frames, so each
+  carries noise the other does not, and the transfer is lowered by noise as well as by depth sampling. It ranks
+  the stacks by noise: the weevil, 2.2 stops under, reads lowest (0.959), the scarab highest (0.990). Every arm
+  against the whole shares frames with it and is not lowered that way. The two are not like quantities. ARGUED.
+- The like quantity is the spread of the same estimator between phases: (3rd a against whole) minus (3rd b against
+  whole), restoration off, median B2: butterfly 1.0 / 0.7 %, scarab 0.4 / 0.4 %, golden 1.1 %, weevil 0.3 %.
+  MEASURED from the lane's `pairs.log`.
+- Against that spread, every third plane's loss (butterfly 2.5 to 3.6 %, scarab 2.1 %, golden 2.0 %, weevil 1.0 %)
+  is outside it on every stack: a small real loss, not noise. Every sixth (5.7 to 11.5 %) is far outside, not "at
+  its edge" on the golden beetle and weevil. Every second (−0.2 to 1.1 %) is inside it. DERIVED.
+- Claim 2 as written ("within the null") is overturned; the lane's other wording, "measurable", is right.
+
+## 5. Noise in defocused areas
+
+- Where they are: soft legs, antennae and body behind or before the focus range, and depth edges. On the weevil
+  they are bright cyan mid-tones, not shadow (lane ROI 1).
+- In the product's own display rendering (the lane's `result-roi1.png`, what the owner sees), a defocused mid-tone
+  (level 136 of 255) carries 0.35 levels rms of 2 px high-pass noise in the whole, 0.45 at every second plane and
+  0.49 at every third (restoration off: the same). Under half a level: invisible, also at 2x
+  ([6-weevil-defocused-product-2x.png](step-thin/6-weevil-defocused-product-2x.png)). MEASURED (`pngcrop.py`).
+- The Web export averages about 3.7 by 3.7 pixels into one, and its sharpening ignores detail under 0.016
+  (about 4 levels), so the extra noise cannot show there. ARGUED. Deep shadow: the ground is keyed to black, and
+  the lane's dark scarab leg area showed nothing at 2x in my crops. Claim 3 stands.
+
+## 6. The restoration
+
+- On the full-depth halved scarab the restoration chose target 0.47 px against 0.50 for the whole; the cutoff was
+  the same stored fit for both (from the butterfly stack `...4308-2293`: the scarab, golden beetle and weevil
+  cannot measure their own and all use it). So for these three stacks "at the whole's cutoff" is the installed
+  reading. As installed hides about 1.7 % of the loss (0.958 to 0.975). The owner gets the installed picture:
+  slightly crisper restoration of slightly less detail. MEASURED.
+- The lane's scarab cutoff renders (`-c`) did not fail in the incident: the CLI refused the blue cutoff 1.008
+  ("expected r,g,b cutoffs in 0.2-1.0"), `out\sK2w-c\log.txt`. The record attributes the lost strength renders to
+  the incident. MEASURED.
+- A risk the record dismisses: the weevil's halved window lost the restoration entirely (5 usable in-focus tiles,
+  under the 8 needed, and no screened stored fit), reading 0.869 against its restored whole as installed. The lane
+  calls it the window's fault. For a small subject at full depth, halving the planes could bring the count under 8
+  the same way. Not tested at full depth. UNVERIFIED.
+
+## 7. The margin
+
+- **Where 0.45 comes from:** C2 spec 2, `coherent-width.rs`: the worst election error, half a step, keeps
+  `exp(-(step / 2 s)^2 / 2)` = 98 % of the finest band's amplitude. A theoretical margin with no fold blending.
+- **What the width is:** the through-focus sigma of the green 0.18 to 0.26 cycles/px band (W3), in lens units,
+  measured from one RAW per plane at the subject's own focus positions. The unit is not uniform along the lens's
+  travel (43 units near 56 500 on night 5, 18 to 21 near 19 500 to 25 400 here), but a Calibrate survey measures at
+  the subject's own positions, so that is handled. The finer B2 and B3 bands the picture is judged on have
+  narrower widths (the rings fall to 16.3 at 0.25 cycles/px on the scarab).
+- **Tested range:** every second plane is 0.66 to 0.76 of W3 (scarab 12 / 18.2, golden 14 / 21.0, weevil 14 / 20.4,
+  butterfly 16 / 21.1); every third is 0.99 to 1.14. Nothing between.
+- **0.7 after rounding down** gives 12, 14, 14 and 14: exactly the tested step on three stacks, 2 units under it on
+  the butterfly. No room for the width's own error. W3's signal over noise is 1.3 on the scarab and the golden
+  beetle against a threshold of 1.0. When it fails, the step comes from W2 (22.6 to 27.0 units): 0.7 of it is 15 to
+  18, which is 0.81 to 0.88 of W3. Untested. DERIVED.
+- **0.6** gives 12, 10, 12, 12 (0.57 to 0.60 of W3), and on the W2 fallback 13 to 16 (0.72 to 0.77 of W3): inside
+  the tested range either way. Capture: butterfly 66 planes, about 12.8 min (from 19.2, 33 % saved); scarab 81,
+  about 10.0 (from 16.6, 40 %); golden 106, about 28.6 (from 49.3, 42 %); weevil 116, about 12.6 (from 21.4, 42 %).
+  DERIVED, the lane's per-plane times.
+- **The first margin that fails:** measured loss outside the phase spread at about 1.0 of W3 (every third); a
+  visible loss at about 2 (every sixth, 2x). Between 0.76 and 0.99 nothing is measured.
+- **I would sign 0.6, applied to whichever band the estimator uses.** 0.7 is defensible only with the finest band
+  required (no fallback) and accepts the highlight-group cost of section 3 as it is.
+
+## 8. The lane's three owner crops
+
+- **owner-1 (butterfly scales) and owner-3 (scarab): not fair to show as they are.** Both are rung-free and from
+  windows. The butterfly's glinting wing changes by 16 levels rms between highlight fusion on and off (the lane's
+  own figure), so the owner would be judging a picture they never get, and the coarser plan's real cost sits
+  exactly at the glints. Owner-1's place may also lie near the window's end (section 1).
+- **owner-2 (butterfly hair): fair**, with the caveat that it too is rung-free (the hair changes by 0.9 levels
+  with fusion, so little).
+- **Replacements, with highlight groups, full depth, as installed:**
+  [2-scarab-halved-rungs-glint-native.png](step-thin/2-scarab-halved-rungs-glint-native.png) (the worst glint) and
+  [4-scarab-halved-rungs-detail-native.png](step-thin/4-scarab-halved-rungs-detail-native.png) (sculpted elytra),
+  whole on the left. A butterfly with highlight groups at full depth needs about 17 GB of copied frames, over this
+  review's budget; not done.
+
+## 9. A rig night to confirm on a real capture (shortest version)
+
+One glossy subject at f/8 with the owner's exposure and highlight groups, after the warm-up rule:
+1. Calibrate once; keep the survey's `step.coherent` (W3, its signal over noise, and whether W2 was used).
+2. Capture the same Start/End at the owner's step (6 to 8) and at 0.6 of W3, highlight groups every second plane of
+   each plan, back to back.
+3. If time allows, a second capture at the owner's step: the repeat is the only true null.
+4. Render all as installed; compare native crops at the brightest glints and on hairs; record capture times.
+
+## Method and disk
+
+- Renders: `scripts/render.py` (the lane's with review paths; a fresh `STREHL_CACHE_DIR` per render seeded from the
+  owner's store, SHA-256 equal to `%LOCALAPPDATA%\strehl\warpmaps` at the start; quiet flag, game check, GPU lock,
+  35 GB memory floor; capture listing compared before and after: unchanged on every render). Masters kept as float16
+  of the subject box (rows 256 to 6144, columns 1984 to 7344), master hashes in `logs/renders.txt`.
+- Arms (`scripts/make_arm.py`, the lane's plus a rung rule `all`) copied one at a time and deleted after their
+  renders. Free space stayed over 124 GB on C: throughout. Peak scratch about 11.5 GB (2^30 B) during the halved
+  arm (10.5 for the arm). Scratch deleted at the end.
+- No timings. No capture folder written; no links made.
+- Every render exit 0 (`logs/renders.txt`).

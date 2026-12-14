@@ -1,0 +1,14 @@
+dry: arm 10.47 GB, C: free 135.41 GB, after arm and 1.5 GB of outputs 123.44 GB (floor 107; GB = 2^30 B)
+arm sK2h planes 68 [1, 3, 5, 7, 9, 11] ... targets 22621 .. 23422 step 12 rung planes 34 files 408 GB 11.24
+make_arm exit 0
+sK2h-r C: free 124.9 GB
+sK2h-r free 34.8 GB under 35; waiting
+sK2h-r exit 0 master cb2a91984b2e95782ff2d7649a9eb7bb9889c82f72ce5b805a4f64cc1421b18d capture-unchanged True
+render sK2h-r exit 0
+sK2h-nr C: free 124.6 GB
+sK2h-nr exit 0 master 125022907c14cd9aeab80ad2efaea5411c53fbf686779afbfa1e3c0164179c62 capture-unchanged True
+render sK2h-nr exit 0
+sK2h-f C: free 124.4 GB
+sK2h-f exit 0 master a0ce2b15d4dca0953fa2cf8cfbba4e3779a8b25d27c7743eddb911d1802f5772 capture-unchanged True
+render sK2h-f exit 0
+arm deleted: True
