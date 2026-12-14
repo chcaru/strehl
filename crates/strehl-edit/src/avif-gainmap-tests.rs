@@ -542,6 +542,18 @@ fn write_swapped_fixture() {
     let Ok(path) = std::env::var("STREHL_GAINMAP_FIXTURE") else {
         return;
     };
+    // The offsets: 0, or STREHL_GAINMAP_FIXTURE_OFFSET (linear, 1 = SDR white),
+    // so a viewer's reading of non-zero offsets can be seen.
+    let offset_linear: f64 = std::env::var("STREHL_GAINMAP_FIXTURE_OFFSET")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0.0);
+    let offset = (offset_linear * f64::from(DENOMINATOR)).round() as i32;
+    let k = if offset > 0 {
+        (f64::from(offset) / f64::from(DENOMINATOR)) as f32
+    } else {
+        REGULARISER
+    };
     let (w, h) = (512usize, 256usize);
     let pq = |nits: f32| crate::avif::pq_encode(nits);
     let mut base_codes = Vec::with_capacity(w * h * 3);
@@ -554,7 +566,7 @@ fn write_swapped_fixture() {
             let base_lin = nits / SDR_WHITE_NITS;
             // ISO 21496-1 stores log2(HDR / SDR) whichever is the base; with
             // the base the HDR side, a viewer applies it with weight -1.
-            let g = ((base_lin + REGULARISER) / (alt + REGULARISER)).log2();
+            let g = ((base_lin + k) / (alt + k)).log2();
             for _ in 0..3 {
                 base_codes.push(code);
                 gains.push(g);
@@ -582,7 +594,7 @@ fn write_swapped_fixture() {
         min: [a; 3],
         max: [b; 3],
         gamma: [gamma; 3],
-        offset: 0,
+        offset,
         base_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
         alternate_headroom: 0,
     };
