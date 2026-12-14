@@ -24,24 +24,26 @@
 //!     and at least [`PAST_WIDTHS`] (1.5) measured widths, whichever is more
 //!     ([`ends`]); and
 //!   - at least [`RUN_FRAMES`] (5) frames above 30 % of a surface's peak at the
-//!     worst phase ([`run_step`]), on the calibration's own measured focus
-//!     curves: the estimator's per-tile energy widths (`step.coherent.
-//!     tile_fits[].energy_sigma`, the sigma of each tile's through-focus
-//!     energy in 0.06 to 0.30 cycles/px, lens units). The engine's two 1-2-1
-//!     passes add 1 frame squared of variance; above 30 % of the peak lies
-//!     `2 sqrt(2 ln(1 / 0.3))` = 3.10 smoothed sigmas; at the worst phase a run
-//!     of `L` frames holds `floor(L)`; so 5 frames need `step <= 0.792 x` the
-//!     energy sigma. The narrow end is taken robustly: the 10th percentile of
-//!     the fitted tiles ([`FIT_PERCENTILE`], with at least [`MIN_FITS`] tiles,
-//!     so the index is never the single narrowest), so one noisy tile cannot
-//!     decide a plan and no single ring is used at all. Without enough fitted
-//!     tiles the fallback is the band's own energy width, `W / sqrt 2`
-//!     (narrower than any measured tile curve on the owner's stacks, which are
-//!     1.0 to 1.3 W3 at the narrowest), which holds the step to about 0.56 W.
-//!     ARGUED, not measured: that the engine's own peak curve (its depth
-//!     guide's finest band) is at least as wide as the estimator's fitted
-//!     tile curve. If 0.6 of the width fails this, the coarsest step that
-//!     passes is planned and the line says so; the 10 % rule then applies.
+//!     worst phase ([`run_step`]), on a focus curve of energy sigma `W / sqrt 2`
+//!     ([`curve_width`]): the square of the finest band's amplitude curve. The
+//!     engine's two 1-2-1 passes add 1 frame squared of variance; above 30 % of
+//!     the peak lies `2 sqrt(2 ln(1 / 0.3))` = 3.10 smoothed sigmas; at the
+//!     worst phase a run of `L` frames holds `floor(L)`; so 5 frames need
+//!     `step <= 0.792 x W / sqrt 2 = 0.56 W`. MEASURED (lane restore-short and
+//!     its review): the engine's own curve at the narrowest tile has an energy
+//!     sigma of 0.72 W (weevil) and 0.77 W (beetle), so `W / sqrt 2` (0.71 W)
+//!     sits just under it; the estimator's tile fits (`tile_fits[].
+//!     energy_sigma`) are 20 to 36 % wider than the engine's curve and are not
+//!     used (they could only make the rule less cautious). If 0.6 of the width
+//!     fails this, the coarsest step that passes is planned and the line says
+//!     so; the 10 % rule then applies.
+//!   - a span from Start to End, after any widening, of at least
+//!     [`MIN_SPAN_WIDTHS`] (20) measured widths. The engine's contrast test (a
+//!     peak at least twice the curve's lowest sample in the stack) fails on a
+//!     shallow stack and the calibration cannot see contrast; everything that
+//!     lost the restoration spanned 8 widths or less, everything at 10 or more
+//!     kept it, the owner's stacks span 37 to 68 (review of lane restore-short,
+//!     second pass: ARGUED from eight cases).
 //!
 //!   The subject's ends are the calibration's readout (`depth.in_focus_first`
 //!   and `_last`) widened by half the sweep's outward spacing. A side with no
@@ -80,12 +82,8 @@ pub(crate) const PAST_STEPS: f64 = 3.0;
 pub(crate) const PAST_WIDTHS: f64 = 1.5;
 /// Frames above 30 % of a surface's peak at the new step (the engine needs 4).
 pub(crate) const RUN_FRAMES: f64 = 5.0;
-/// The narrow end of the measured focus curves: this percentile of the
-/// fitted tiles' energy widths.
-pub(crate) const FIT_PERCENTILE: f64 = 0.10;
-/// Fewest fitted tiles for it (the estimator's own floor for a step); fewer:
-/// the fallback, the band's energy width `W / sqrt 2`.
-pub(crate) const MIN_FITS: usize = 10;
+/// The shallowest Start to End, in measured widths, a coarser step may plan.
+pub(crate) const MIN_SPAN_WIDTHS: f64 = 20.0;
 
 /// The coarsest step (lens units, unrounded) that keeps [`RUN_FRAMES`] frames
 /// above 30 % of the peak of an energy curve of sigma `e` (lens units): plus 1
@@ -98,24 +96,13 @@ pub(crate) fn run_step(e: f64) -> f64 {
     e / frames
 }
 
-/// The energy width the five-frame rule is read from: the [`FIT_PERCENTILE`]
-/// of the fitted tiles' `energy_sigma` when at least [`MIN_FITS`] were fitted,
-/// else the band's own energy width `width / sqrt 2`. Returns the width and
-/// whether it was measured.
-pub(crate) fn curve_width(coherent: &Value, width: f64) -> (f64, bool) {
-    let mut e: Vec<f64> = coherent["tile_fits"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|t| t["energy_sigma"].as_f64())
-        .filter(|e| e.is_finite() && *e > 0.0)
-        .collect();
-    if e.len() < MIN_FITS {
-        return (width / std::f64::consts::SQRT_2, false);
-    }
-    e.sort_by(f64::total_cmp);
-    (e[(FIT_PERCENTILE * e.len() as f64).floor() as usize], true)
+/// The energy width the five-frame rule is read from: the band's own energy
+/// width `width / sqrt 2`, just under the engine's measured curve at its
+/// narrowest tile (0.72 to 0.77 W).
+pub(crate) fn curve_width(width: f64) -> f64 {
+    width / std::f64::consts::SQRT_2
 }
+
 /// The least share of today's capture time a changed plan must save, by the
 /// fixed timing model, else today's plan stands (the coordinator's ruling:
 /// the switch never plans a capture longer than today's). 10 %, not 5: the
@@ -219,7 +206,7 @@ pub(crate) fn choose(
         }
     }
     // Five frames above 30 % of a peak, on the measured focus curves.
-    let (narrowest, _) = curve_width(coherent, width);
+    let narrowest = curve_width(width);
     let mut run = None;
     let most = run_step(narrowest)
         .floor()
@@ -517,6 +504,13 @@ pub(crate) fn decide(
             (lo, hi)
         }
     };
+    // Too shallow a stack for a coarser step: the engine's contrast test.
+    if f64::from(hi.abs_diff(lo)) < MIN_SPAN_WIDTHS * c.width {
+        return kept(
+            intents,
+            "Start to End is too shallow for a coarser step".into(),
+        );
+    }
     group_spacing(c, every_before.unwrap_or(1), &mut trial);
     let spans = (b.hi.abs_diff(b.lo), hi.abs_diff(lo));
     let saving =
