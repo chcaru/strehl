@@ -193,3 +193,146 @@ Deleted: develops, renditions, files, decodes, libavif binaries, the Edge profil
 commands (`scripts/develop.py`, `scripts/proto.py` with paths changed, `scripts/mapq.py`, `scripts/errmap.py`,
 `scripts/maptest.py`) and the hashes above. Kept: `C:\strehl-scratch\impl\d6-gainmap\for-owner\` (9 files and
 the page, about 44 MB).
+
+## Review of the build (impl/d6-gainmap 7710e5465)
+
+Code: 9 files, +1631 / -78, no dependency added. Built with the lane's target from its worktree (`cargo build
+--locked --release`, "Compiling strehl-cli" and "strehl-edit" seen). The three pictures were exported at the
+owner's Web preset by the lane's `gainmap-web` example. It calls the same `export_image` as the command line; the
+command line has no reduced export. All nine files are byte-identical to the lane's (VERIFIED,
+`build/results/checks.txt`). Scratch `C:\strehl-scratch\impl\review-d6b\`, deleted at the end. Numbers are in
+`d6-gainmap/build/results/`.
+
+### Verdict
+
+**Fit to merge behind its switch: yes.**
+- Off is byte-identical.
+- The switch gates the command line.
+- The tests pass.
+- Nothing in the desktop can write the field.
+
+**Fit to offer the owner as a default or a desktop choice: not yet.**
+- In deep shadows the HDR side is worse than today's HDR file (claim 5).
+- The file depends on viewers honouring map gamma 4: every one of the three pictures uses it on all three
+  channels. A viewer that ignores the gamma shows the HDR side at 1 to 16 % of its light.
+- The rule 56 trap reaches the whole export history, not only presets.
+
+It is fit to show the owner on the check page.
+
+### Claims checked
+
+- **1, off unchanged.** VERIFIED. On the harlequin, the HDR AVIF and the JPEG are byte-identical across three
+  arms: candidate 10, this build, and this build with `STREHL_GAIN_MAP=on` and no `--gain-map`.
+  `develop --gain-map` without the switch exits 1 with the gate's message and leaves no file.
+  `cargo test --locked -p strehl-edit`: 238 passed, 0 failed, including the export freeze.
+- **2, the file.** Read against AVIF 1.2.0 and the ISO 21496-1 field order:
+  - primary `av01` base;
+  - `tmap` item with `ispe`, `pixi`, nclx and `clli`;
+  - hidden `av01` map;
+  - `dimg` 2 -> [1, 3];
+  - `altr` group [2, 1] with a group id clear of the item ids;
+  - `hdlr` first;
+  - metadata version 0, multichannel, the alternate's colour space, rationals over 2^24, offsets 0/1, base
+    headroom 0/1.
+
+  Nothing was found that a conforming reader should reject (ARGUED: the ISO text was not at hand; the field
+  order is libavif's). The fuzz section below says what a reader does when it does reject.
+- **3, ground black.** VERIFIED at full headroom: every pixel black in the HDR rendition decodes to PQ code 0.
+  - At 1 stop of headroom, a few ground pixels reach code 12 (moth) and 22 (scarab), about 0.003 and 0.010 nits in
+    one channel; at 2 stops, code 1. Effectively black (ARGUED).
+  - A viewer that clamps the gain at -8 stops shows the ground at up to 0.015 nits in its worst pixel (scarab);
+    the 99th percentile is 0.
+- **4, from 1 nit up.** Reproduced: deltaE ITP median 0.42 to 0.56 by the specification's formula on the file's
+  own base and map, which matches libavif's tone map to 0.14 to 0.48 PQ codes rms.
+- **5, under 1 nit: confirmed, and what it is.** See below.
+- **Partial headroom.** At 1 and 2 stops the picture stays between the SDR and HDR renditions on all three. Lit
+  pixels outside that interval by more than 3 % and 0.05 nit: 0 to 0.002 %. The ground is as in claim 3.
+
+### Claim 5: what the deep-shadow error is
+
+Full headroom; pixels whose HDR rendition is under 1 nit, against the rendition (MEASURED, `hdrside.py`):
+
+| Picture (share of pixels; median level) | deltaE ITP median / p90: gain-map / today | Error in 12-bit PQ steps, median: gain-map / today | Signed mean | Structure (low-pass rms over raw): gain-map / today |
+| --- | --- | --- | --- | --- |
+| harlequin (66 %; 0.027 nit) | 3.51 / 5.60 against 0.67 / 1.36 | 5.8 against 1.1 | -2.7 steps (darker) | 0.58 against 0.13 |
+| moth (38 %; 0.40 nit) | 1.38 / 4.47 against 0.74 / 1.45 | 2.6 against 1.1 | -1.7 | 0.80 against 0.21 |
+| scarab (16 %; 0.38 nit) | 1.31 / 3.06 against 0.76 / 1.53 | 2.3 against 1.1 | -0.4 | 0.16 against 0.09 |
+
+**What it is.**
+- Where: the harlequin's backdrop, at 0.02 to 0.4 nit, and the dark edges beside the moth's body.
+- How large: an absolute error of 0.004 nit median and 0.01 nit at the 90th percentile.
+- What kind: biased darker and spatially structured. It is blotches and crushed patches, not grain. Today's
+  error is grain.
+- At 0.03 nit, 5.8 twelve-bit PQ steps is several just-noticeable steps on paper. In practice it sits under the
+  black level of most screens. It could show only on an OLED in a dark room, as a blotchy, slightly purple
+  backdrop (ARGUED).
+- The diagnostic crop ([harlequin](d6-gainmap/build/pictures/diag-harl-sub1nit-x0-y1112-s300-rendition-gainmap-today-lift203x.png),
+  rendition, gain-map file, today's file) shows 1 nit as white: a lift of 7.7 stops over 203 nits that no eye sees.
+  Under that lift the gain-map file's backdrop is flat, darker and posterised, with crushed black patches, where
+  the others are smooth navy with grain.
+- On the SDR side the base is the same as the SDR export, so nothing changes there.
+
+**Cures tried, cheapest first.**
+- **Offsets equal to the regulariser:** a metadata change only. Simulated on the same base and map codes, it does
+  not help (harlequin 3.27 against 3.30) (`offsets.py`). So the bias is not the regulariser.
+- **A 12-bit base:** libavif stand-in, same renditions, 10-bit against 12-bit base. Under 1 nit the median
+  barely moves: harlequin 1.95 to 1.80, moth 1.96 to 1.86 (`base12.py`). The floor is the base's AV1 coding in
+  deep shadows, not its bit depth (ARGUED from that).
+- **Non-zero offsets with the ground's 24-stop cut kept:** the same libavif stand-in, with its 1/64 offsets,
+  reads 1.95 on the harlequin against Strehl's 3.51. With zero offsets the map has to carry wild gains where the
+  base is a code or two; with an offset it stays smooth. With the 24-stop cut the ground would stay black. Not
+  isolated: a different encoder and map. It is the one candidate worth an experiment (ARGUED).
+- **Dither in the base:** would turn the blotches into grain without reducing their size. The base would then no
+  longer be the SDR export's bytes. Not tried.
+
+**No cheap cure closes the gap to today's 0.7.**
+
+### The ground's 24-stop cut with gamma 4
+
+- ISO 21496-1 allows a rational gamma and any gain range, and libavif and Edge honour them (the lane's fixtures).
+- In practice gamma 4 is not confined to the ground: one black pixel in a channel sets it. All three channels
+  of all three pictures carry it (`build/results/<tag>-tmap-metadata.json`).
+- Simulated viewers, on the files' own base and map (`hdrside.py`):
+  - **Gamma ignored:** the HDR side shows 1.4 % (moth), 2.4 % (scarab) and 16 % (harlequin) of its light: nearly
+    black, deltaE ITP 100 to 155. The ground stays black.
+  - **Gain clamped at -8 stops:** the same as the specification, ground up to 0.015 nit.
+- Such a viewer's SDR side is unaffected, because the weight is 0 there.
+- Which viewers ignore the gamma is not known. Ultra HDR and Apple's gain maps both define a gamma. This is the
+  failure mode to test first on any new viewer.
+
+### Fuzz of the readers
+
+The scarab's file, 19 variants, read by libavif 1.4.2 and by headless Edge 159 (`fuzz.py`, `fuzzedge.py`,
+`build/results/fuzz*.json`):
+- **Truncation anywhere in `meta` or `mdat`:** libavif fails cleanly (exit 1), and Edge shows nothing (a broken
+  image). Edge shows the file cut by its last byte; libavif refuses it.
+- **Valid reorderings:** both read them. These are `iprp` before `iloc`, `meta`'s children reversed after `hdlr`,
+  and `mdat` before `meta` with the offsets rewritten. `grpl` before `hdlr` is invalid and refused by both.
+- **`grpl` removed, or `tmap` version 1:** both show the base.
+- **A malformed `tmap` payload** (gamma 0, a zero denominator, the payload cut short): both refuse **the whole
+  image**. Neither falls back to the base.
+
+So the writer has no margin. Any field a reader considers invalid loses the picture, not only its HDR side. The
+unit test checks the payload's layout; a test against a second reader's stricter checks would be worth having.
+
+### Rule 56
+
+`ExportSettings` has `deny_unknown_fields`. It is stored in each export of the workspace history
+(`photo-history.rs`, `PhotoExport.settings`, also `deny_unknown_fields`, in `workspace-history.rs`'s
+`photo_exports` list) as well as in presets.
+- An export made with `gain_map: true` and read by candidate 10 would fail that entry. As the vectors are
+  declared, it would fail the whole history file, not just a preset (ARGUED from the types; not run).
+- Not reachable in this build: no desktop path or agent request can set the field (VERIFIED by reading
+  `strehl-ui`).
+- The lane names the trap for presets only. The desktop "Both" button must wait for tolerant loaders in an earlier
+  release.
+
+### The owner's page, refreshed
+
+`C:\strehl-scratch\impl\d6-gainmap\for-owner\index.html` now holds this build's own Web exports: today's HDR file,
+the SDR export and the gain-map file, 2546 px, quality 100. Same layout, no network reference, hashes in
+`build/results/sha256.txt`.
+- **What the owner should look for, now:** as before (with HDR on, glints as bright as today's file; with HDR off,
+  identical to the SDR export; the ground black).
+- **Plus one new check:** in a dark room, the darkest backdrop (the harlequin's lower left, the moth's lower edge)
+  may look darker or blotchier in the new file than in today's.

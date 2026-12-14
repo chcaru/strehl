@@ -1,0 +1,113 @@
+{
+ "tag": "scarab",
+ "meta": {
+  "multichannel": true,
+  "use_base_colour_space": false,
+  "base_headroom": 0.0,
+  "alternate_headroom": 2.3004483580589294,
+  "channels": [
+   {
+    "min": -24.0,
+    "max": 2.416298031806946,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   },
+   {
+    "min": -24.0,
+    "max": 2.4734559059143066,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   },
+   {
+    "min": -24.03613555431366,
+    "max": 5.005645275115967,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   }
+  ],
+  "payload_bytes": 142
+ },
+ "gain-map under 1 nit": {
+  "share_px": 0.15897399458681533,
+  "dE_ITP_p50_p90_p99": [
+   1.3116755067532841,
+   3.0582502444962336,
+   8.65854048565183
+  ],
+  "pq12_steps_abs_p50_p90": [
+   2.294360101321282,
+   7.422425274359126
+  ],
+  "signed_error_pq12_mean": -0.4054357243700773,
+  "structure_rms_lowpass_over_raw": 0.15794030658271704,
+  "abs_error_nits_p50_p90": [
+   0.004948619161108114,
+   0.012685481849322847
+  ],
+  "rendition_level_nits_p10_p50_p90": [
+   0.06798500696212055,
+   0.379038089120388,
+   0.829813393958509
+  ]
+ },
+ "today under 1 nit": {
+  "share_px": 0.15897399458681533,
+  "dE_ITP_p50_p90_p99": [
+   0.7642424690333427,
+   1.5296934842703998,
+   2.51781836334933
+  ],
+  "pq12_steps_abs_p50_p90": [
+   1.1086083900396877,
+   2.6560542731361125
+  ],
+  "signed_error_pq12_mean": 0.030962320702488944,
+  "structure_rms_lowpass_over_raw": 0.09460498690708025,
+  "abs_error_nits_p50_p90": [
+   0.00218433814011465,
+   0.007521661167648697
+  ],
+  "rendition_level_nits_p10_p50_p90": [
+   0.06798500696212055,
+   0.379038089120388,
+   0.829813393958509
+  ]
+ },
+ "base_step_near_black_nits": 0.015358821410953639,
+ "partial h1": {
+  "share_lit_outside_envelope": 1.038560721010395e-06,
+  "mean_light_over_sdr": 1.0231220530678042,
+  "mean_light_over_hdr": 0.9516324970719497,
+  "ground_px": 2929665,
+  "ground_max_code10": 22
+ },
+ "partial h2": {
+  "share_lit_outside_envelope": 1.038560721010395e-06,
+  "mean_light_over_sdr": 1.0609806399209356,
+  "mean_light_over_hdr": 0.9868457557781161,
+  "ground_px": 2929665,
+  "ground_max_code10": 1
+ },
+ "spec formula (control)": {
+  "light_over_hdr_rendition": 0.9999193575513278,
+  "dE_ITP_p50_from_1_nit": 0.5550665620497458,
+  "ground_max_nits": 5.71156647547243e-06,
+  "ground_p99_nits": 0.0,
+  "vs_libavif_tonemap_pq10_rms": 0.14499870825881506
+ },
+ "gamma ignored": {
+  "light_over_hdr_rendition": 0.024185595894046244,
+  "dE_ITP_p50_from_1_nit": 127.1526136843483,
+  "ground_max_nits": 2.3340022084085656e-07,
+  "ground_p99_nits": 0.0
+ },
+ "gain clamped at -8 stops": {
+  "light_over_hdr_rendition": 0.9999293671070815,
+  "dE_ITP_p50_from_1_nit": 0.5599453048703684,
+  "ground_max_nits": 0.015224521460345593,
+  "ground_p99_nits": 0.0
+ }
+}

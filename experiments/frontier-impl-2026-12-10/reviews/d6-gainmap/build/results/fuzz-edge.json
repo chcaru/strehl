@@ -1,0 +1,102 @@
+{
+ "original": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "grpl-removed": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "mdat-before-meta-offsets-fixed": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "reorder-meta-grpl-first": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "reorder-meta-iprp-before-iloc": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "reorder-meta-reversed-after-hdlr": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "tmap-cut-short": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "tmap-denominator-0-ch0-min": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "tmap-gamma-0-ch0": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "tmap-version-1": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "trunc-in-grpl": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-hdlr": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-iinf": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-iloc": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-iprp": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-iref": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-in-pitm": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-last-byte": {
+  "shot": true,
+  "mean_code": 8.5,
+  "share_grey90": 0.0
+ },
+ "trunc-mdat-half": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ },
+ "trunc-mdat-start": {
+  "shot": true,
+  "mean_code": 91.5,
+  "share_grey90": 0.985
+ }
+}
