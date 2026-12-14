@@ -293,3 +293,53 @@ build to rewrite the file during the session. The queued re-stack across a resta
 (round 2, gap 3).
 
 Scratch deleted; every instance started here was shut down and its process seen gone.
+
+## Round 4: the three open defects (code a65afe25f, record c254ac1cf)
+
+The branch fast-forwarded to `c254ac1cf`, which sits on main `58123f626`. Evidence in
+`reviews/spot-tool/round4/`.
+
+**Verdict: fit to merge, default on as now: yes.** No run deleted or silently overwrote a dots file.
+
+Checks: `cargo test --locked -p strehl-ui` exit 0 (1843 passed, 58 ignored); clippy `-D warnings` on
+strehl-ui and strehl-edit exit 0; fmt exit 0; release build exit 0 (NASM had to be put on `PATH` for the
+fresh target). Desktop sha256 `cddbcf15e582f381`, candidate 7 `0ca9c8cfa6ce96c4`, candidate 10
+`04b27bf65330294e`. The code commit touches only `strehl-ui`, so the export library is unchanged; I
+did not rerun the no-dot exports (ARGUED; the lane measured 7 of 7).
+
+Desktop runs on a scratch copy of run `76572`, scratch state, catalog and capture settings (MEASURED):
+
+| Run | What | Result |
+| --- | --- | --- |
+| v1 | 6 dots cleared | dots `0620ef6ebc314ef3`, edits `4e74fc4b5b536a6e` |
+| v2 | after opening, another program replaces the dots file (5 dots); a 7th dot, an exposure edit, Restore all | the replaced file kept byte-identical (`8b30270f9a808711`); each save refused with "The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"; after Restore all the edits saved (exposure 0.3). The error line stays shown after the save succeeds (cosmetic) |
+| v2b | the same, left unresolved, then shut down | shutdown accepted with "Edits retained in application recovery ..."; recovery holds the record and its `.ground-spots`; files on disk untouched |
+| v3 | edits file deleted, dots file left | opens with the baked recipe and no dots; click and Restore all say "...kept and not applied, so clearing is off"; an exposure edit saves a new edits file; dots file untouched |
+| v4 | reopen | the 6 dots are applied again (the lane's stated limit) |
+| c7, c10 | candidates 7 and 10, the photograph with 6 dots: open, exposure edit, save | each changed only `global.exposure`; dots file byte-identical; the new build reopened 6 dots |
+| o7, o10, v0 | a truncated `activities.ground-spots` in scratch `LOCALAPPDATA`; candidates 7 and 10, and the new build, start and stop | all three start and stop; the file stays byte-identical (no queue save happened) |
+
+Answers to the root's questions:
+
+1. **Queued re-stacks.** Every queue path builds its request with `recipe: None`
+   (`app-activities.rs` `queue_stack`), so the new `activities.ground-spots` code never stores
+   anything today (ARGUED). The owner can meet the missing edits. `queue_while_running` turns
+   Start, pressed while another stack renders, into a queued stack, and that re-render opens without
+   the photograph's crop, heals, look and dots. Start pressed when idle carries them (`app.rs`, the
+   request's `recipe` when the open photograph is this stack's result). Nothing is lost (the
+   original keeps its files), but the outcome depends on whether another stack was running. This is
+   older than this lane: a queue defect, not a dots defect. Minor: a queue save with no dotted
+   items removes `activities.ground-spots` without reading it (`let _ = remove_file`), the R1
+   pattern again. Only a later build could have written such a file (ARGUED).
+2. **Orphan dots.** They are safe on the photograph they were made for. They can land on a different
+   picture only if the image at that path is replaced by another one with the same name. Examples: an
+   external TIFF overwritten, or an Archive export that reuses a name whose old dots file was left
+   behind. `available_path` checks the image path, not the dots path. Nothing compares a dot's
+   `frame` with the image's size, and a different size maps the dots by proportion (ARGUED). Heals
+   follow the same path-only contract. A cheap guard would hold dots whose `frame` differs from the
+   image.
+3. **Saves.** VERIFIED above: a file changed by another program is never removed or overwritten; the
+   refusal is loud and the other edits are retained in recovery until it is resolved.
+
+Scratch and the recreated `target` deleted; every instance started here was shut down and its process
+seen gone.

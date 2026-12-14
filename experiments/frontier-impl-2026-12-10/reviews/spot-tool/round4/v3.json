@@ -1,0 +1,1 @@
+[["wait", 8], ["snapshot", "open"], ["click", 0.17019149831649832, 0.7068339646464646, 8], ["restore_all"], ["adjust", {"exposure": 0.2}], ["wait", 4], ["snapshot", "after"]]
