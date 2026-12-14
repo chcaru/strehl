@@ -1,0 +1,18 @@
+stack                      planes | G of 8 min-max M of 32 min-max W min-max       
+F-on 1 (shaken)                 8 |  7 -  7        16 - 16        0.869 - 0.869
+F-on 2 (shaken)                24 |  6 -  8        10 - 14        0.831 - 0.925
+C7 (still)                      8 |  0 -  0         0 -  0        0.973 - 0.973
+item 4 (still?)                40 |  0 -  4         0 -  4        0.944 - 0.964
+n1 (still)                     32 |  0 -  0         0 -  0        0.980 - 0.985
+n2 (shaken)                    32 |  6 -  8         9 - 15        0.882 - 0.917
+n3 (shaken)                    32 |  8 -  8        13 - 18        0.787 - 0.851
+n4 (shaken)                    32 |  6 -  8         9 - 14        0.885 - 0.932
+held (still)                   20 |  0 -  0         0 -  0        0.977 - 0.985
+furn (furnace, alike)          20 |  0 -  1         0 -  2        0.952 - 0.970
+dense (still)                  38 |  0 -  0         0 -  0        0.975 - 0.982
+nstack2 (held then furnace)     46 |  0 -  2         0 -  2        0.920 - 0.956
+product (still)                52 |  0 -  0         0 -  0        0.952 - 0.976
+B5 (still)                     32 |  0 -  0         0 -  0        0.944 - 0.959
+G: shaken windows at least 6; still or unknown windows at most 4; gap 2
+M: shaken windows at least 9; still or unknown windows at most 4; gap 5
+W: shaken windows at most 0.932; still or unknown windows at least 0.944; gap 0.012

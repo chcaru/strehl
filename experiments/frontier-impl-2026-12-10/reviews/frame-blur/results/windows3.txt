@@ -1,0 +1,8 @@
+ 8 planes: line  8 frames | still busiest 4 (room 4) | N-stack busiest 7 (room 1) | shaken quietest 9 (room 1)
+ 9 planes: line  9 frames | still busiest 5 (room 4) | N-stack busiest 8 (room 1) | shaken quietest 10 (room 1)
+10 planes: line 10 frames | still busiest 5 (room 5) | N-stack busiest 8 (room 2) | shaken quietest 12 (room 2)
+11 planes: line 11 frames | still busiest 5 (room 6) | N-stack busiest 8 (room 3) | shaken quietest 12 (room 1)
+12 planes: line 12 frames | still busiest 6 (room 6) | N-stack busiest 8 (room 4) | shaken quietest 14 (room 2)
+13 planes: line 13 frames | still busiest 6 (room 7) | N-stack busiest 8 (room 5) | shaken quietest 15 (room 2)
+14 planes: line 14 frames | still busiest 6 (room 8) | N-stack busiest 8 (room 6) | shaken quietest 17 (room 3)
+15 planes: line 15 frames | still busiest 7 (room 8) | N-stack busiest 9 (room 6) | shaken quietest 17 (room 2)

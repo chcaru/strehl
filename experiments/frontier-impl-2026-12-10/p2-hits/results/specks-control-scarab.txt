@@ -1,0 +1,16 @@
+ground tile (0, 0): 0 specks unplanted
+  30 lone one-primary pixels planted (+24 codes): 30 found at their place, total 30
+  30 white glints sigma 1 planted (+120 codes): 0 counted as specks, total 0
+  30 green glints sigma 1 planted (+120 codes): 0 counted as specks, total 0
+  30 white glints sigma 0.6 planted (+120 codes): 0 counted as specks, total 0
+dark tile (7168, 2560): 1756 specks unplanted
+  30 lone one-primary pixels planted (+24 codes): 25 found at their place, total 1781
+  30 white glints sigma 1 planted (+120 codes): 2 counted as specks, total 1757
+  30 green glints sigma 1 planted (+120 codes): 2 counted as specks, total 1760
+  30 white glints sigma 0.6 planted (+120 codes): 1 counted as specks, total 1758
+lit tile (5120, 2560): 4246 specks unplanted
+  30 lone one-primary pixels planted (+24 codes): 8 found at their place, total 4252
+  30 white glints sigma 1 planted (+120 codes): 8 counted as specks, total 4247
+  30 green glints sigma 1 planted (+120 codes): 10 counted as specks, total 4253
+  30 white glints sigma 0.6 planted (+120 codes): 7 counted as specks, total 4250
+CONTROL PASS

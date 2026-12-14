@@ -1,0 +1,5 @@
+main-off exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env  store_in None
+head-off exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env  store_in None
+head-record-switch-off exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env  store_in None
+lib-same exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env STREHL_CAPTURE_CHECKS=C:/strehl-scratch/impl/review-blur/lib/capture-checks.json store_in None
+lib-renamed exit 0 master 78d9043ff4254a43cef19d6a7a9b2db9de945a3e34ff2e7c1c856109b836e3b8 capture-unchanged True wow False env STREHL_CAPTURE_CHECKS=C:/strehl-scratch/impl/review-blur/lib/capture-checks.json store_in None

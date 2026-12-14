@@ -89,6 +89,11 @@ impl GroundKernel {
     pub(crate) fn halo(&self) -> usize {
         self.reach + self.radius
     }
+
+    /// The blur's reach: taps either side of a sample.
+    pub(crate) fn reach(&self) -> usize {
+        self.reach
+    }
 }
 
 /// Glints (plan GT2): the engine's GR1 split at develop time. Per channel,
@@ -140,6 +145,8 @@ pub struct Neighbourhood<'a> {
     heals: Vec<PreparedHeal>,
     backdrop: Option<PreparedBackdrop>,
     glints: Option<Glints>,
+    /// Cleared dots on the ground key's ground; only with the ground key.
+    spots: Option<crate::ground_spots::PreparedSpots>,
 }
 
 impl<'a> Neighbourhood<'a> {
@@ -163,11 +170,20 @@ impl<'a> Neighbourhood<'a> {
         });
         let glints = (recipe.glints() != 1.0)
             .then(|| Glints::new(recipe.glints(), image.width.max(image.height)));
+        let spots = match backdrop {
+            Some(PreparedBackdrop::Ground(..)) => crate::ground_spots::PreparedSpots::new(
+                &recipe.ground_spots,
+                image.width,
+                image.height,
+            ),
+            _ => None,
+        };
         Self {
             image,
             heals,
             backdrop,
             glints,
+            spots,
         }
     }
 
@@ -382,63 +398,15 @@ impl<'a> Neighbourhood<'a> {
         pedestal: f32,
         kernel: &GroundKernel,
     ) -> Vec<f32> {
-        let (reach, r) = (kernel.reach, kernel.radius);
-        let halo = reach + r;
-        let ew = size[0] + 2 * halo;
-        let eh = size[1] + 2 * halo;
-        let ex = origin[0] - halo as i64;
-        let ey = origin[1] - halo as i64;
-        let mut light = vec![0.0f32; ew * eh];
-        light
-            .par_chunks_mut(ew)
-            .enumerate()
-            .for_each(|(row, line)| {
-                for (col, l) in line.iter_mut().enumerate() {
-                    let v = luma(self.healed(ex + col as i64, ey + row as i64)) - pedestal;
-                    *l = if v.is_finite() { v.max(0.0) } else { 0.0 };
-                }
-            });
-        // Separable blur, across then down, taps in a fixed order.
+        let r = kernel.radius;
         let bw = size[0] + 2 * r;
         let bh = size[1] + 2 * r;
-        let mut across = vec![0.0f32; bw * eh];
-        across
-            .par_chunks_mut(bw)
-            .enumerate()
-            .for_each(|(row, line)| {
-                let src = &light[row * ew..(row + 1) * ew];
-                for (col, o) in line.iter_mut().enumerate() {
-                    let mut acc = 0.0f32;
-                    for (j, w) in kernel.weights.iter().enumerate() {
-                        acc += w * src[col + j];
-                    }
-                    *o = acc;
-                }
-            });
-        drop(light);
-        let (width, height) = (i64::from(self.image.width), i64::from(self.image.height));
-        let (bx, by) = (origin[0] - r as i64, origin[1] - r as i64);
-        let mut blurred = vec![0.0f32; bw * bh];
-        blurred
-            .par_chunks_mut(bw)
-            .enumerate()
-            .for_each(|(row, line)| {
-                for (j, w) in kernel.weights.iter().enumerate() {
-                    let src = &across[(row + j) * bw..(row + j + 1) * bw];
-                    for (o, s) in line.iter_mut().zip(src) {
-                        *o += w * s;
-                    }
-                }
-                // Outside the photograph: not part of any disc.
-                let y = by + row as i64;
-                for (col, o) in line.iter_mut().enumerate() {
-                    let x = bx + col as i64;
-                    if !(0..width).contains(&x) || !(0..height).contains(&y) {
-                        *o = f32::NEG_INFINITY;
-                    }
-                }
-            });
-        drop(across);
+        let blurred = self.ground_blurred(
+            [origin[0] - r as i64, origin[1] - r as i64],
+            [bw, bh],
+            pedestal,
+            kernel,
+        );
         // Per row, the running maximum over each half width the disc uses.
         let n = kernel.widths.len();
         let mut spans = vec![0.0f32; bw * bh * n];
@@ -482,6 +450,91 @@ impl<'a> Neighbourhood<'a> {
         key
     }
 
+    /// The ground key's blurred light over the rectangle at `origin` of
+    /// `size`, row major: the healed luminance over `pedestal` (never below
+    /// zero, and zero on a ground spot), blurred. Positions outside the
+    /// photograph are read at its edge for the blur and are `NEG_INFINITY`
+    /// in the result.
+    pub(crate) fn ground_blurred(
+        &self,
+        origin: [i64; 2],
+        size: [usize; 2],
+        pedestal: f32,
+        kernel: &GroundKernel,
+    ) -> Vec<f32> {
+        let reach = kernel.reach;
+        let (bw, bh) = (size[0], size[1]);
+        let ew = bw + 2 * reach;
+        let eh = bh + 2 * reach;
+        let ex = origin[0] - reach as i64;
+        let ey = origin[1] - reach as i64;
+        let mut light = vec![0.0f32; ew * eh];
+        light
+            .par_chunks_mut(ew)
+            .enumerate()
+            .for_each(|(row, line)| {
+                for (col, l) in line.iter_mut().enumerate() {
+                    let v = luma(self.healed(ex + col as i64, ey + row as i64)) - pedestal;
+                    *l = if v.is_finite() { v.max(0.0) } else { 0.0 };
+                }
+            });
+        // A cleared spot's light is ground's: it keeps nothing.
+        if let Some(mask) = self
+            .spots
+            .as_ref()
+            .and_then(|s| s.window([ex, ey], [ew, eh], false))
+        {
+            light
+                .par_iter_mut()
+                .zip(mask.par_iter())
+                .for_each(|(l, &m)| {
+                    if m {
+                        *l = 0.0;
+                    }
+                });
+        }
+        // Separable blur, across then down, taps in a fixed order.
+        let mut across = vec![0.0f32; bw * eh];
+        across
+            .par_chunks_mut(bw)
+            .enumerate()
+            .for_each(|(row, line)| {
+                let src = &light[row * ew..(row + 1) * ew];
+                for (col, o) in line.iter_mut().enumerate() {
+                    let mut acc = 0.0f32;
+                    for (j, w) in kernel.weights.iter().enumerate() {
+                        acc += w * src[col + j];
+                    }
+                    *o = acc;
+                }
+            });
+        drop(light);
+        let (width, height) = (i64::from(self.image.width), i64::from(self.image.height));
+        let (bx, by) = (origin[0], origin[1]);
+        let mut blurred = vec![0.0f32; bw * bh];
+        blurred
+            .par_chunks_mut(bw)
+            .enumerate()
+            .for_each(|(row, line)| {
+                for (j, w) in kernel.weights.iter().enumerate() {
+                    let src = &across[(row + j) * bw..(row + j + 1) * bw];
+                    for (o, s) in line.iter_mut().zip(src) {
+                        *o += w * s;
+                    }
+                }
+                // Outside the photograph: not part of any disc.
+                let y = by + row as i64;
+                for (col, o) in line.iter_mut().enumerate() {
+                    let x = bx + col as i64;
+                    if !(0..width).contains(&x) || !(0..height).contains(&y) {
+                        *o = f32::NEG_INFINITY;
+                    }
+                }
+            });
+        drop(across);
+        blurred
+    }
+
     fn ground_band(
         &self,
         out: &mut [f32],
@@ -508,6 +561,20 @@ impl<'a> Neighbourhood<'a> {
                     }
                 }
             });
+        // A cleared spot is ground: pure black.
+        if let Some(mask) = self
+            .spots
+            .as_ref()
+            .and_then(|s| s.window(origin, size, true))
+        {
+            out.par_chunks_mut(3)
+                .zip(mask.par_iter())
+                .for_each(|(o, &m)| {
+                    if m {
+                        o.fill(0.0);
+                    }
+                });
+        }
     }
 
     fn backdrop_band(

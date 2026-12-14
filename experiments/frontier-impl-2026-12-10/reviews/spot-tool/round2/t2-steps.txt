@@ -1,0 +1,3 @@
+old-open snapshot dots None dots file None exposure 0.0 heals 2 inline spots in snapshot 0
+adjust 0 {"result": {"state": "applied"}, "revision": 5}
+old-after snapshot dots None dots file None exposure 0.30000001192092896 heals 2 inline spots in snapshot 0

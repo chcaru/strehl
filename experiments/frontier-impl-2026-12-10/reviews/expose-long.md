@@ -1,0 +1,283 @@
+# Review: lane expose-long (3.2 s at step 20 against 1 s at step 9)
+
+Reviewer's worktree `C:\strehl-scratch\impl\wt\review-expose`, branch `impl/review-expose`, from the lane's head
+89b2e77dd (base e460c0ab6). The lane changed no product code, so there is no switch, diff or byte check to review:
+this is a review of its measurements and conclusions. Scripts, logs and crops are in
+[expose-long/](expose-long/) (`scripts/`, `results/`, `pictures/`). Scratch was
+`C:\strehl-scratch\impl\review-expose\` (at most 5.5 GB), deleted at the end.
+
+## Verdict
+
+**The answer stands, with limits.** On this pair, today's build, 3.2 s at step 20 is no softer than 1 s at step 9
+and carries about 0.70 of its noise power at equal capture time. Three of the lane's statements are corrected below:
+the detail gain is 0.99 to 1.01, not 1.02 to 1.05; the glint loss does not show in the picture the desktop renders;
+and with the rungs the long arm needs, the noise gain at truly equal time is about 0.82 to 0.88, not 0.70.
+
+**The sentence for the owner.** "On the scarab, changing from 1 s at step 9 to 3.2 s at step 20 keeps the same
+detail and takes away about 30 % of the grain's power (about 16 % of its visible amplitude) for the same capture
+time. It costs about 30 green photosites a frame that clip in the glints. The desktop's picture shows those cores
+white either way; the true colour is gone only if you pull the highlights down later. Rungs on every second plane
+would keep the colour for about 16 % more capture time, and then the saving shrinks to 12 to 18 % of the grain's
+power (6 to 9 % of its amplitude). From a 2 s base it is hardly worth it."
+
+## Findings, in order of weight
+
+1. **Detail is level, not better** (lane: 1.02 to 1.05; reviewer: 0.99 to 1.01). With the restoration off on both
+   arms B7 reads 1.002 / 0.995 / 0.991 of the 1 s pair (bands B1 / B2 / B3); as installed 1.011 / 1.003 / 1.009.
+   The installed figure is higher only because the restoration lifts B7's texture 1 to 3 % more than the 1 s stacks'
+   in every channel (same capture, on over off). The lane's own `-nr` row (1.003 / 1.005) says the same. "No longer
+   softer" stands; "more detail" is not shown. MEASURED.
+2. **The old third is explained, now shown and not only told.** The same captures rendered on today's binary with
+   `STREHL_PIXEL_SHIFT_OFFSETS=witness` (the gate before 2026-12-12), restoration off: B6 folds 7 groups as one
+   shot and B5 10 (lane pair's counts exactly), and their noise power rises 1.7 to 2.3 times; B7 hardly moves
+   (1.01 to 1.03). B7 over B6 under the old gate reads **0.32 / 0.37** (bands B2 / B3), the 0.32 to 0.36 of
+   `pair.md`. Two of these masters are byte-identical to the restoration-off masters `pair.md` cites from an older
+   build (B6 `c1c660e7`, B5 `22ce54cb`). MEASURED / VERIFIED.
+3. **The glint loss is in the data, not in the desktop's picture.** In the glint window, the linear masters show the
+   lane's loss: B7's brightest green is capped at 0.40 in 1 s units against 0.91, and its 20 brightest green sites
+   are grey (green over red 1.00 against 2.09). But the product's own display rendering (`--srgb`, what the desktop
+   shows) puts the cores at the top code in both arms alike: 2 249 against 2 255 pixels white in all three channels,
+   3 669 against 3 700 with any channel at the top. The lane's glint crop is shown eight times darker than normal
+   display, which is where the difference appears. MEASURED.
+4. **Rungs recover the colour, shown on a 2 s stack, not on a 3.2 s one.** No 3.2 s stack with rungs exists for this
+   pair. The same session's 2 s, step 20 stack with a 0.2 s rung on every second plane (`stack-1796949550043-8919`,
+   "D") rendered with and without its rungs: without, the cores are grey (green over red 0.99); with, green again
+   (2.83), as at 1 s. The display rendering is again white in both (1 737 against 1 787 pixels). The fusion used 19
+   of its planes at zero shift (`STREHL_HIGHLIGHT_SHIFT=fallback`) and 7 shifts failed the structure test. MEASURED.
+5. **Equal time with rungs.** From the journals: a 1 s group takes 7.02 s, a 3.2 s group 15.69 s, a 0.2 s rung group
+   4.44 s plus about 0.2 s more between groups (the 2 s product stacks). B5 and B6 took 230.2 and 230.6 s, B7 239.1 s
+   (1.04 times). Eight rungs on B7 would add about 37 s (+16 %; the lane said 15 %). At truly equal time the noise
+   ratio becomes about 0.82 to 0.85 (the 1 s arm given the same 277 s) or 0.84 to 0.88 (the long arm cut to 231 s,
+   about 12 planes, a step near 25). If the owner's ladder stays on for both arms, as his settings have it, the 1 s
+   arm pays 16 rungs and the long arm only 8: the ratio then falls to about 0.63. DERIVED from MEASURED times.
+6. **The owner's install renders these stacks exactly as the seeded scratch.** B6 and B7 rendered with a copy of the
+   owner's store and choices (7 fits, B7 pinned to 0.464 from night 3) give the `-d` bytes. The 56490 fits in his
+   store are not screened and `nearest_screened` ignores them. Limit: B5, B6 and B1 are not pinned; a screened fit
+   recorded later between 56270 and 56360 would move them and not B7. VERIFIED (hashes; code read).
+7. **The render's report describes a red and blue restoration that the masters do not show.** The `-d` reports
+   design red to 0.28 at 0.3 cycles/px on the 3.2 s stacks against 0.40 on the 1 s stacks (blue 0.39 against 0.41);
+   the lane's "same lift within 1 %" did not mention this. Measured on texture, the delivered red and blue lifts
+   differ by 1 to 3 %, in the long arm's favour. Either the report line is not what is applied (colour carry is
+   one candidate) or it applies somewhere this instrument does not look. Not a picture problem on this pair; a
+   reporting question for the restoration's owner. MEASURED (both readings) / UNVERIFIED (why).
+8. **Movement.** On this pair the long arm shows no one-axis smear against the 1 s pair: detail along y over along x
+   0.994 / 0.997 (B2 / B3), where a [1 2 1] blur along y reads 0.863 / 0.663 and the 1 s pair against itself
+   1.004 / 1.011. The furnace had been off 20 to 28 minutes for session 2 (the record's heater log). The long
+   groups' members wander a little more between shots (0.24 to 0.30 / 0.17 to 0.19 photosite rms against 0.22 to
+   0.24 / 0.13 to 0.16 at 1 s), which the gate absorbs (3 and 7 rebuilt of 15). "No more than the short one" holds
+   on a quiet stand here; under the furnace it rests on `capture.md`'s probes (0.89 at 1 s, 0.91 at 3.2 s) and on
+   the beetle, not on this pair. On a quiet stand those probes keep 0.987 at 1 s and 0.982 at 3.2 s: the long frame
+   loses 0.5 % more, not nothing. MEASURED (this pair) / ARGUED (furnace).
+9. **Hygiene.** The lane deleted its masters before review, against its brief ("keep every frame you measure until
+   the review has re-measured it", rule 55). Every master was rebuilt here byte for byte, so nothing was lost; the
+   rule was still broken. Its `measure.json` step exited 1 and the record rests on the log printed before the
+   failure. Its "dark texture" crop is not dark (a lit, defocused green area at gain 4) and its glint crop is at an
+   eighth of normal display: both are fine as technical records and misleading as owner pictures without that
+   label.
+
+## 1. Rebuilt masters
+
+Binary: the packaged candidate 7 CLI, copied to scratch. `strehl-cli.exe` SHA-256
+`a25a492891da8aee08861d8a84d606359cd70828ad2a6f986f0621771f04d2ed`, `--version` "strehl 0.1.0-alpha.6
+(desktop-fcd97557e3ccd700)", exit 0. No build. `git diff --stat ad23627cc e460c0ab6 -- crates` touches only
+`crates/strehl-ui/README.md`, so the lane's binary and this one run the same code.
+
+Renders: `scripts/render.py` (the lane's, with the scratch path, the queue ticket and two seeds added), the desktop's
+four-shot environment, a fresh private cache per render, GPU lock and queue, 35 GB free memory checked first,
+below-normal priority. `sh scripts/queue.sh B6-d B7-d B5-d B6-nr B7-nr B5-nr B6-wnr B7-wnr B5-wnr B7-o B6-o` and
+`sh scripts/queue2.sh`, 14 renders, every exit 0, every capture listing unchanged (`results/renders.txt`,
+`queue1.log`, `queue2.log`). Wall 17 to 47 s with other lanes interleaved; not timings.
+
+| Render | What | Master SHA-256 (first 8) | Against the lane's |
+| --- | --- | --- | --- |
+| B6-d, B7-d, B5-d | seeded with the lane's store | `08dde7c0`, `58876af3`, `0be77f7a` | equal |
+| B6-nr, B7-nr, B5-nr | restoration off | `045c6841`, `d707fdb5`, `7bda0bb1` | equal |
+| B6-d2 | B6-d again (repeat; display result kept) | `08dde7c0` | equal |
+| B7-o, B6-o | seeded with a copy of the owner's store and choices (copied about 12:45 today) | `58876af3`, `08dde7c0` | equal to `-d` |
+| B6-wnr, B5-wnr, B7-wnr | old gate (`witness`), restoration off | `c1c660e7`, `22ce54cb`, `6ce78e72` | B6 and B5 equal `pair.md`'s older `-nr` masters |
+| D-f, D-fo | stack D (2 s, step 20, 0.2 s rungs), fresh cache, fusion on / off | `e9f0e0f9`, `adcf26d7` | new |
+
+VERIFIED. The lane's hashes are reproducible from its scripts and its seed, as its record says.
+
+Restoration, from each render's own report (`results/lines.txt`): every `-d` and `-o` render of B5, B6 and B7 reads
+"cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360 ...)" with
+blend transfer 1. D measured its own (0.407 / 0.456 / 0.525). VERIFIED.
+
+## 2. Noise, measured another way
+
+**The estimator.** Not the lane's repeat-difference or capture-level residual. On noise-dominated tiles, each
+render's own power in a band, per channel, at matched tone (divided by its exposure scale against B6: 3.170 /
+3.174 / 3.190 for B7), over the mean of the two 1 s renders of the same kind. No registration enters. A tile is
+noise-dominated when the 1 s pair's shared (cross) power is under 5 % of its noise in B2 and in B3: 467 of 658
+subject tiles, 234 of them the darker half (`scripts/measure.py select`, chosen on B5-nr and B6-nr before any ratio).
+Matched transfer: the restoration-off renders; and on these tiles the restoration changes nothing (`-d` over `-nr`
+1.000 in every band and channel), so the installed renders are at matched transfer too.
+
+**Controls, run first** (`python measure.py report ...`, exit 0, `results/measure.log`):
+
+| Control | Must read | Reads (B1 / B2 / B3) | Verdict |
+| --- | --- | --- | --- |
+| Flat-ROI null, B6-nr over B5-nr | 1 | 0.991 / 0.982 / 0.972 | within 3 %. MEASURED |
+| Own power over half the repeat difference, flat tiles | 1 | 0.928 / 0.990 / 0.984 | noise-dominated in B2, B3; B1 holds 7 % signal |
+| The same on textured tiles (failing input) | far over 1 | 146 / 108 / 22 | fails as it must. MEASURED |
+| White noise plant on B6-nr | 1.120 / 1.469 / 1.908 | 1.121 / 1.468 / 1.904 | pass |
+| [1 2 1] blur plant (the estimator reads a softer transfer as less noise) | `|H|^2` 0.77 / 0.33 / 0.05 | 0.81 / 0.38 / 0.06 | fooled as expected, so transfer must match |
+| A second estimator, MAD of a 4-neighbour residual | 1 on the null | **0.80 to 0.84** | **fails its null: discarded** (float16 steps and pixel-scale structure dominate it) |
+| float16 copies against the float32 master (`scripts/f16check.py`, exit 0) | 1 | raw up to 1.025 (green, B3); corrected 0.9998 to 1.0006 | the rounding's power is taken off in every reading |
+
+**The pair** (flat tiles; dark tiles within 0.005):
+
+| Reading | B1 | B2 | B3 |
+| --- | --- | --- | --- |
+| B7 over (B5, B6), restoration off | 0.752 | **0.706** | **0.677** |
+| B7 over (B5, B6), as installed | 0.753 | 0.706 | 0.677 |
+| per channel, installed, R / G / B | 0.69 / 0.77 / 0.77 | 0.70 / 0.71 / 0.71 | 0.68 / 0.68 / 0.67 |
+| Light per capture second, DERIVED from the journals | 0.699 at equal time; 0.667 in the times actually spent | | |
+| Old gate: B7 over B6, both `witness` | 0.437 | **0.323** | **0.369** |
+| Old gate on the 1 s side alone: B6-wnr over B6-nr | 1.78 | 2.25 | 1.93 |
+
+So the lane's 0.69 to 0.79 (capture level) and 0.72 to 0.75 (arm level) are confirmed, at the lower end: 0.68 to
+0.71 in B2 and B3 with a null of 0.97 to 0.98, which allows 0.68 to 0.73. B1 reads 0.75, where 7 % of the power is
+still signal. The ratio is the light's share and nothing more. MEASURED.
+
+## 3. Detail
+
+Capture level, against the 1 s pair of the same kind, on the 35 tiles whose shared power is over 10 times their
+noise in B2; each tile registered by sub-pixel phase correlation before the cross power.
+
+| B7 against (B5, B6) | B1 | B2 | B3 |
+| --- | --- | --- | --- |
+| restoration off | 1.002 [1.000, 1.004] | 0.995 [0.992, 0.998] | 0.991 [0.985, 1.007] |
+| as installed | 1.011 [1.006, 1.015] | 1.003 [0.996, 1.009] | 1.009 [0.991, 1.015] |
+| restoration's lift on B7 over its lift on the 1 s stacks, R / G / B (`scripts/lift.py`) | 1.03 / 1.01 / 1.02 | 1.01 / 1.01 / 1.02 | 1.03 / 1.03 / 1.03 |
+
+At matched transfer (off) the arms are level within 1 %. At matched noise: the restoration adds no noise on flat
+tiles and the arms' detail is level, so the long arm's detail over noise is about 1 / 0.70 = 1.4 times in B2 and B3
+(DERIVED). The lane's 1.02 to 1.05 used 32 to 66 tiles of lane pair's classes and included the B2 / B1 replicate,
+which this review did not render; the difference from 1.00 to 1.01 is within both nulls. MEASURED (here) / not
+reproduced (the lane's +2 to +5 %).
+
+## 4. Capture time (`scripts/journal_time.py`, exit 0, `results/journal-time.log`)
+
+| Stack | First focus to last group | Groups | Group time |
+| --- | --- | --- | --- |
+| B5, B6 (1 s, step 9) | 230.2 s, 230.6 s | 32 | 7.02 s |
+| B7, B2 (3.2 s, step 20) | 239.1 s, 239.3 s | 15 | 15.69 s |
+| B1 (1 s, slowed) | 328.6 s | 32 | 6.96 to 14.07 s |
+| D, product (2 s, step 20, 0.2 s rung every second plane) | 716.4 s | 52 + 26 | 11.10 s; rung 4.44 s |
+
+Rung cost on B7's plan: 8 rung groups, about 37 s (+16 %). What is left of the gain at equal time is in finding 5.
+The lane's 0.89 from a 2 s base agrees with the duty cycles (8 / 11.10 against 12.8 / 15.69: 0.88). DERIVED.
+
+## 5. Glints
+
+`scripts/glint_stats.py` and `scripts/crops.py` (exit 0, `results/glint-stats.log`). The window is the lane's
+(`3-glints`), centre (1217, 6335) on B6's grid.
+
+| Render | Linear green peak (1 s units) | Green over red, 20 brightest green sites | Display: all three channels at the top code | Any channel at the top |
+| --- | --- | --- | --- | --- |
+| B6-d (1 s) | 0.91 | 2.09 | 2 249 | 3 669 |
+| B7-d (3.2 s) | 0.40 | 1.00 | 2 255 | 3 700 |
+| D-fo (2 s, rungs not fused) | 0.57 | 0.99 | 1 737 | 2 893 |
+| D-f (2 s, rungs fused) | 0.62 | 2.83 | 1 787 | 2 941 |
+
+The lane's clip count (about 30 green sites a frame at 3.2 s) agrees with the rig record's own reading of the same
+captures (`rig.md`, "under one site in a million clips"); not re-counted here. A capture that would show the rungs
+at 3.2 s: section 7.
+
+## 6. Movement
+
+Section "Findings", item 8 (`scripts/balance.py`, exit 0, `results/balance.log`). The pair says nothing about a
+running furnace: session 1 began 13 to 15 minutes after the furnace was last seen running, session 2 at least 20.
+
+## 7. What one subject and one night do not cover, and the capture that would settle it
+
+Not covered: a matte subject where the 1 s stack has 8 or more usable tiles and measures its own cutoff while the
+3.2 s stack does not (the asymmetric case the lane names); a store whose nearest screened fit moves one arm and not
+the other (finding 6); red or brown subjects, where red detail counts more; any base other than 1 s held by hand;
+the furnace; a 3.2 s stack with its rungs (the glint colour at 3.2 s, and the rung's real time).
+
+**Tonight on the beetle** (matte; furnace off at least 15 minutes, heater held, lamp settled, f/8, ISO 100,
+four-shot, one slab, back to back): (1) 1 s, step 9, no ladder; (2) 3.2 s, step 20, 0.2 s rung on every second
+plane; (3) 1 s, step 9 again; (4) 3.2 s, step 20 with the same rungs again. Render each with the owner's store copy
+and fresh; read each restoration line (own fit or stored), the journals' times, the glint colour with rungs fused and
+not, and noise and detail as in this review. The scarab's glint question is settled only by the same pair on the
+scarab with rungs.
+
+## 8. The crops
+
+Lane's crops: the same region (origins within 1 to 2 px of the affine placement), one display transform, native
+384 px, exposure divided per channel by the median scale over lit tiles: fair. Not the product's display, and the
+labels mislead (finding 9). For the owner, this review adds the product's own display rendering, native, both arms
+side by side, 1 s on the left:
+
+- `expose-long/pictures/glints-display.png`: the glinting band. Both cores white; hard to tell apart.
+- `expose-long/pictures/texture-display.png`: the head's scale dots. Alike.
+- `expose-long/pictures/dark-display.png`: the defocused right half. Grain is hardly visible in either at normal
+  display on this subject.
+- `expose-long/pictures/glints-linear.png` (the lane's transform at gain 0.125): B6, B7, D without rungs, D with
+  rungs. The grey cores of B7 and D without rungs, and the colour back with rungs. D's depth span differs, so only
+  its two panels compare with each other.
+- `expose-long/pictures/glints-display-ladder.png`: D without and with rungs in the product's display. Alike.
+
+Fit to show the owner: the three display crops and `glints-linear.png` with its label. The lane's `3-glints.png`
+alone is not.
+
+## Labels
+
+| Claim | Lane's label | Reviewer's label |
+| --- | --- | --- |
+| Masters reproducible from scripts and recorded hashes | VERIFIED | VERIFIED (6 of the lane's 15 hashes rebuilt equal; 3 repeats; 2 of `pair.md`'s) |
+| All five stacks restored on the same stored fit; the owner's install does the same | MEASURED / ARGUED | VERIFIED (render reports; owner's store copy gives equal bytes) |
+| Detail 1.02 to 1.05 of the 1 s arm | MEASURED | not reproduced: 0.99 to 1.01 (MEASURED); "not softer" stands |
+| Noise power 0.69 to 0.79 | MEASURED | MEASURED: 0.68 to 0.71 (B2, B3), the light's share |
+| The old 0.32 to 0.36 came from one-shot folding at 1 s | ARGUED | MEASURED (old gate re-rendered: 0.32 / 0.37) |
+| About 30 green sites a frame clip at 3.2 s | MEASURED | not re-measured; agrees with `rig.md` |
+| Glint cores capped and pale | ARGUED from crops | MEASURED in the data; not visible in the desktop's display |
+| A rung every second plane costs about 15 % | DERIVED | DERIVED from MEASURED rung groups: 16 % |
+| Gain at equal time with rungs | not given | DERIVED: 0.82 to 0.88 |
+| Rungs recover the glints | ARGUED | MEASURED at 2 s (colour back); not shown at 3.2 s |
+| From a 2 s base about 0.89 | DERIVED | DERIVED: 0.88 |
+| Movement: no more loss at 3.2 s | ARGUED | MEASURED on this quiet pair (no one-axis loss); ARGUED under the furnace |
+| Far tiles keep 0.98 | MEASURED | not re-measured |
+
+## Scratch, processes, queue
+
+Scratch `C:\strehl-scratch\impl\review-expose\` (masters as float16 copies, tile extracts, display results, at most
+5.5 GB) was deleted at the end with one `Remove-Item -LiteralPath`; float16 masters were deleted once their tiles
+were extracted, so the extracts, not the masters, were what was measured. Every render went through the GPU lock and
+queue; none ran during `quiet.flag`. No process of this review is left. No timings, no rig, no desktop.
+
+## Follow-up (the root's two questions): the planner change f0b5a15cf and tonight's list
+
+Read, not merged or built: `git diff 89b2e77dd f0b5a15cf -- crates`, record section 10, `results/test-mutant.log`.
+
+**Off.** `refresh_exposure_rule` returns at its first line when `plan.exposure` is off, so the rule never runs and
+plans and journals cannot change. With the switch on and no body-first ceiling in the survey, no candidate is past
+the full exposure and the choice is as before (the lane's test). VERIFIED by reading.
+
+**When it lengthens.** Only at the survey's ISO, past 1.02 times the full exposure, up to the survey's body-first
+ceiling and the stillness cap, with the step from the measured width, and only if the capture at that step stays
+within 1.02 times today's (today paying its rungs on every second plane). **Its tests can fail**: the lane's
+mutant (past-full candidates removed) fails at the first assertion, exit 101. The cases are synthetic surveys; no
+real survey with a ceiling and a measured width exists.
+
+**The rung policy is the weak point.** A past-full candidate pays a covering rung plus the survey's shorter rungs
+on every plane, against today's every second plane. The reason given is DERIVED (a rung one step from focus keeps
+0.90 of the finest band at the clipped sites), never measured, and it applies only to the clipped sites. On the
+scarab those are about 30 green sites a frame, white in the desktop's display either way, and the every-plane
+price (in the lane's own test, 3 of 3 longer bases refused for time) throws away a measured 0.70 in noise power
+to protect them. **Failing case:** a subject whose clipping is sparse glints (the scarab): the rule keeps 1 s.
+The policy this review would defend: rungs every second plane by default (colour recovery shown on stack D at
+that rate, cost measured at 16 %); none when the survey shows clipping only in isolated cores; every plane only
+where the clipped share of the body is large enough to see at native scale, and only once a measurement shows
+every second plane losing detail there. What would choose: the same base and step shot with rungs on every plane
+and on every second plane, both rendered fused and not, read at native scale on the clipped body regions.
+
+**Tonight's list (section 9a).** It covers the matte subject, the equal-time pair with rung time counted (A
+against C), repeats for the null and stillness per capture. It does not test the rung policy: no pair differs only
+in rung frequency, and D2 (no rungs) adds nothing a fusion-off render of D1's own frames cannot give. **Change:**
+replace D2 with D3, 5 s, step 20, the same 8 planes, 1.6 s rung on every second plane (about 3.7 minutes, total
+about 45). Render every capture with a copy of the owner's store and with a fresh cache, and record each
+restoration line (own or stored fit), so the matte-subject asymmetry is read, not assumed. Keep the drop order,
+with D3 after C2.

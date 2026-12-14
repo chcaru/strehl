@@ -1,0 +1,85 @@
+r1-26336 base exit 0 31 s
+export.jpg	2.6 s	55505956 bytes
+export.png	1.7 s	302929679 bytes
+export.tiff	1.9 s	361309908 bytes
+export-sdr.avif	9.7 s	88215916 bytes
+export-hdr.avif	13.1 s	79848137 bytes
+export-reduced.tiff	1.1 s	23043212 bytes
+r1-26336 mine exit 0 30 s
+export.jpg	2.8 s	55505956 bytes
+export.png	2.5 s	302929679 bytes
+export.tiff	1.1 s	361309908 bytes
+export-sdr.avif	9.4 s	88215916 bytes
+export-hdr.avif	12.7 s	79848137 bytes
+export-reduced.tiff	1.0 s	23043212 bytes
+r1-26336 export-hdr.avif        base 98d1445a05ffef34 mine 98d1445a05ffef34 SAME
+r1-26336 export-reduced.tiff    base bc8a054ff505050b mine bc8a054ff505050b SAME
+r1-26336 export-sdr.avif        base ab9d2c57a0f83e5a mine ab9d2c57a0f83e5a SAME
+r1-26336 export.jpg             base 7eb124b79d5e87c6 mine 7eb124b79d5e87c6 SAME
+r1-26336 export.png             base b9e34a029a3739d9 mine b9e34a029a3739d9 SAME
+r1-26336 export.tiff            base c3ebc456b3abefe7 mine c3ebc456b3abefe7 SAME
+r1-26336 recipe-used.json       base 8c2a293acb2e9834 mine 8c2a293acb2e9834 SAME
+r2-76572-heals-dark base exit 0 19 s
+export.jpg	1.8 s	21876124 bytes
+export.png	1.5 s	114369281 bytes
+export.tiff	2.1 s	361309908 bytes
+export-sdr.avif	5.1 s	33489634 bytes
+export-hdr.avif	7.7 s	28358202 bytes
+export-reduced.tiff	0.8 s	23043212 bytes
+r2-76572-heals-dark mine exit 0 20 s
+export.jpg	1.9 s	21876124 bytes
+export.png	1.2 s	114369281 bytes
+export.tiff	1.2 s	361309908 bytes
+export-sdr.avif	6.1 s	33489634 bytes
+export-hdr.avif	8.7 s	28358202 bytes
+export-reduced.tiff	1.0 s	23043212 bytes
+r2-76572-heals-dark export-hdr.avif        base fea6b8c78c7b8161 mine fea6b8c78c7b8161 SAME
+r2-76572-heals-dark export-reduced.tiff    base 230fbcaf97d53c40 mine 230fbcaf97d53c40 SAME
+r2-76572-heals-dark export-sdr.avif        base 3f7708c9e138d7fd mine 3f7708c9e138d7fd SAME
+r2-76572-heals-dark export.jpg             base 6f8389c4332fde0d mine 6f8389c4332fde0d SAME
+r2-76572-heals-dark export.png             base 260b389358ab2d98 mine 260b389358ab2d98 SAME
+r2-76572-heals-dark export.tiff            base d90652c378223f4d mine d90652c378223f4d SAME
+r2-76572-heals-dark recipe-used.json       base ed0d1cf795a0d741 mine ed0d1cf795a0d741 SAME
+r3-76572-heals-ground base exit 0 23 s
+export.jpg	2.1 s	21965457 bytes
+export.png	1.4 s	118111513 bytes
+export.tiff	2.2 s	361309908 bytes
+export-sdr.avif	6.1 s	33790335 bytes
+export-hdr.avif	8.9 s	29862261 bytes
+export-reduced.tiff	1.0 s	23043212 bytes
+r3-76572-heals-ground mine exit 0 23 s
+export.jpg	2.7 s	21965457 bytes
+export.png	1.4 s	118111513 bytes
+export.tiff	1.2 s	361309908 bytes
+export-sdr.avif	6.2 s	33790335 bytes
+export-hdr.avif	9.3 s	29862261 bytes
+export-reduced.tiff	1.0 s	23043212 bytes
+r3-76572-heals-ground export-hdr.avif        base 79a5165f4807426f mine 79a5165f4807426f SAME
+r3-76572-heals-ground export-reduced.tiff    base 39893142880b5d12 mine 39893142880b5d12 SAME
+r3-76572-heals-ground export-sdr.avif        base dff124c0087d21bd mine dff124c0087d21bd SAME
+r3-76572-heals-ground export.jpg             base 36cd0fbeb888bc2c mine 36cd0fbeb888bc2c SAME
+r3-76572-heals-ground export.png             base 0527c2cf4bb86299 mine 0527c2cf4bb86299 SAME
+r3-76572-heals-ground export.tiff            base 1f0a39b8f82fe5ea mine 1f0a39b8f82fe5ea SAME
+r3-76572-heals-ground recipe-used.json       base 4e74fc4b5b536a6e mine 4e74fc4b5b536a6e SAME
+r4-8236-crop-heals base exit 0 19 s
+export.jpg	2.0 s	15876248 bytes
+export.png	1.4 s	97963270 bytes
+export.tiff	1.3 s	231112524 bytes
+export-sdr.avif	5.4 s	30573931 bytes
+export-hdr.avif	7.4 s	31620135 bytes
+export-reduced.tiff	1.0 s	24224028 bytes
+r4-8236-crop-heals mine exit 0 17 s
+export.jpg	1.8 s	15876248 bytes
+export.png	1.4 s	97963270 bytes
+export.tiff	1.0 s	231112524 bytes
+export-sdr.avif	5.5 s	30573931 bytes
+export-hdr.avif	6.5 s	31620135 bytes
+export-reduced.tiff	0.8 s	24224028 bytes
+r4-8236-crop-heals export-hdr.avif        base 88930794e3359689 mine 88930794e3359689 SAME
+r4-8236-crop-heals export-reduced.tiff    base 710227c0c193e170 mine 710227c0c193e170 SAME
+r4-8236-crop-heals export-sdr.avif        base ac44d3936d6a612f mine ac44d3936d6a612f SAME
+r4-8236-crop-heals export.jpg             base a6e62d2258c9b033 mine a6e62d2258c9b033 SAME
+r4-8236-crop-heals export.png             base 47a72974a62564e9 mine 47a72974a62564e9 SAME
+r4-8236-crop-heals export.tiff            base e7e2b9c107f1a064 mine e7e2b9c107f1a064 SAME
+r4-8236-crop-heals recipe-used.json       base bb6e49d73e46b22e mine bb6e49d73e46b22e SAME
+all same: True

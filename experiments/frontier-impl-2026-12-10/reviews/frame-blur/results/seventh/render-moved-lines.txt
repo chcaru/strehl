@@ -1,0 +1,5 @@
+main-off: 0 | 
+head-off: 0 | 
+head-record-switch-off: 1 | moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+lib-same: 1 | moved           : Moved while shooting: 29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced.
+lib-renamed: 0 | 

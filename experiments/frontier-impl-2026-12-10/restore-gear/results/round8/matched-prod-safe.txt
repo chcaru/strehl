@@ -1,0 +1,12 @@
+1. Flat-ROI control: r8-prod-ap over r8-prod-today, amplitude per ring (median [95 %])
+  smooth    n  219  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  dark      n  219  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  ground    n  114  0.993 [0.991, 0.996]  0.990 [0.986, 0.993]  0.992 [0.988, 0.996]  0.993 [0.982, 0.997]
+  textured  n   66  0.851 [0.842, 0.858]  0.769 [0.768, 0.772]  0.714 [0.711, 0.716]  0.553 [0.546, 0.556]
+  failing input (today through an ungated mask, k 0.5), smooth: 1.089 [1.088, 1.090]  1.266 [1.265, 1.266]  1.412 [1.411, 1.412]  1.483 [1.483, 1.483]
+2. Matched transfer on textured tiles: the new render masked (k 0.509) to equal ring-3 amplitude (unmatched new/today 0.714)
+  ring 1: amplitude new/today 0.921 [0.915, 0.927] | power 0.849 [0.837, 0.859]
+  ring 2: amplitude new/today 0.984 [0.980, 0.987] | power 0.969 [0.961, 0.973]
+  ring 3: amplitude new/today 1.000 [0.998, 1.003] | power 1.000 [0.995, 1.006]
+  ring 4: amplitude new/today 0.817 [0.806, 0.821] | power 0.668 [0.650, 0.675]
+  failing input (white noise at the ring-4 level added to today), power: 1.005 [1.004, 1.009]  1.010 [1.007, 1.018]  1.050 [1.037, 1.074]  2.000 [1.663, 2.464]

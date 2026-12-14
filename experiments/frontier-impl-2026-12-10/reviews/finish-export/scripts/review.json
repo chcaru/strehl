@@ -1,0 +1,87 @@
+[
+ {
+  "name": "s2546",
+  "settings": {
+   "format": "png",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   }
+  }
+ },
+ {
+  "name": "s2546-sh",
+  "settings": {
+   "format": "png",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "h2546",
+  "settings": {
+   "format": "avif",
+   "color_space": "rec2020",
+   "hdr": true,
+   "quality": 100,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   }
+  }
+ },
+ {
+  "name": "web",
+  "settings": {
+   "format": "avif",
+   "color_space": "rec2020",
+   "hdr": true,
+   "quality": 100,
+   "speed": 0,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ },
+ {
+  "name": "j2546-sh",
+  "settings": {
+   "format": "jpeg",
+   "color_space": "srgb",
+   "hdr": false,
+   "quality": 90,
+   "speed": 10,
+   "resize": {
+    "long_edge": 2546,
+    "filter": "mitchell"
+   },
+   "sharpen": {
+    "amount": 0.5,
+    "radius_px": 0.8,
+    "threshold": 0.016
+   }
+  }
+ }
+]

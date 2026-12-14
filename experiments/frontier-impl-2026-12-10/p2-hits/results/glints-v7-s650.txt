@@ -1,0 +1,16 @@
+base-s650 -> v7-on-s650: 200 brightest glints (luma 8.125 to 6.843): 53 fell, worst relative drop 3.18e-06; 141 rose, largest relative rise 2.08e-05
+  largest absolute change of a peak: drop 2.19e-05, rise 0.000148 master units = 0.35 / 2.35 DN of the base exposure (x 15 871)
+  fell at (5150, 2765): luma 7.95738 -> 7.95738
+  fell at (5139, 2815): luma 7.68886 -> 7.68886
+  fell at (4647, 2113): luma 7.64099 -> 7.64098
+  fell at (4939, 4692): luma 7.62624 -> 7.62624
+  fell at (4660, 2123): luma 7.46124 -> 7.46124
+  fell at (5080, 2949): luma 7.37108 -> 7.37108
+  fell at (4191, 2546): luma 7.29116 -> 7.29116
+  fell at (5149, 2737): luma 7.24421 -> 7.24421
+  fell at (4319, 4569): luma 7.23154 -> 7.23154
+  fell at (4841, 2167): luma 7.19407 -> 7.19407
+ground (keyed to black in base-s650): 0.7379 of the picture
+  off master on the ground: mean [5.059277e-05 4.129900e-05 1.000713e-04], median [8.027206e-05 4.531039e-05 1.610204e-04]
+  on master on the ground: mean [5.058882e-05 4.128694e-05 1.000688e-04], median [8.022977e-05 4.530857e-05 1.610043e-04]
+changed pixels: 58309218 (43105641 on the ground); luma change: largest drop 0.03533, largest rise 0.001702; |change| over |luma| at changed pixels: median 2.22e-06, 99.9th pct 0.0588; pixels changed by more than 1e-3 of their luma and more than 1e-4 absolute: 1031

@@ -1,0 +1,33 @@
+B6-d free 23.3 GB under 35; waiting
+B6-d exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 capture-unchanged True
+B6-d rc=0
+B7-d exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf capture-unchanged True
+B7-d master (6336, 9504, 3) float32
+B7-d rc=0
+B5-d exit 0 master 0be77f7abe6b551b052fe0d704eb13e88fbdc21a1fc3f484623e5017e7532958 capture-unchanged True
+B5-d master (6336, 9504, 3) float32
+B5-d rc=0
+B6-nr exit 0 master 045c6841f11f0caded461dbbdc65631d97e3eed7e6ed74a4a1abd1737dc041e7 capture-unchanged True
+B6-nr master (6336, 9504, 3) float32
+B6-nr rc=0
+B7-nr exit 0 master d707fdb512a50776bef62e5dac7a2c112096d0e8bea724bbd555b644a442bad0 capture-unchanged True
+B7-nr master (6336, 9504, 3) float32
+B7-nr rc=0
+B5-nr exit 0 master 7bda0bb1f01cd31c5be40f7660847e49d9c50d29fa9d3b35b6291e108bed8ec8 capture-unchanged True
+B5-nr master (6336, 9504, 3) float32
+B5-nr rc=0
+B6-wnr exit 0 master c1c660e77db97c8c10e11758578ed7b1841cb75cffa740d897e93afe8c4d7f93 capture-unchanged True
+B6-wnr master (6336, 9504, 3) float32
+B6-wnr rc=0
+B7-wnr exit 0 master 6ce78e721d7e42a6c6f38ede659ce5c99da2b097312226fb67dfccde4f133fc7 capture-unchanged True
+B7-wnr master (6336, 9504, 3) float32
+B7-wnr rc=0
+B5-wnr exit 0 master 22ce54cbc87d7ec6f0d4ae7a98ec65cee607a09e24cb99259c921a66e002b76a capture-unchanged True
+B5-wnr master (6336, 9504, 3) float32
+B5-wnr rc=0
+B7-o exit 0 master 58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf capture-unchanged True
+B7-o master (6336, 9504, 3) float32
+B7-o rc=0
+B6-o exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 capture-unchanged True
+B6-o master (6336, 9504, 3) float32
+B6-o rc=0

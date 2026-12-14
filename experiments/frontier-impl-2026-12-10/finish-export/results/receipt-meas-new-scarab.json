@@ -1,0 +1,169 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\s2546.png",
+    "name": "s2546",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 8029474,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 2.9607754
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\s2546-sh.png",
+    "name": "s2546-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 8002513,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 4.9883968
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\s1188.png",
+    "name": "s1188",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 1877923,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 792,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 1188
+    },
+    "seconds": 5.0050814
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\s2376.png",
+    "name": "s2376",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 7032095,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1584,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2376
+    },
+    "seconds": 3.0770159
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\h2546.avif",
+    "name": "h2546",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 2956120,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 3,
+        "bit_depth": 10,
+        "bytes": 2956120,
+        "clipped_samples": 98011,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 908,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 2546
+    },
+    "seconds": 5.6950361
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/meas-new/scarab\\h1188.avif",
+    "name": "h1188",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 794156,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 4,
+        "bit_depth": 10,
+        "bytes": 794156,
+        "clipped_samples": 17603,
+        "color_primaries": "Rec.2020",
+        "height": 792,
+        "max_content_light_nits": 531,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 1188
+      },
+      "height": 792,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "resized_linear_first": true,
+      "width": 1188
+    },
+    "seconds": 3.0314043
+  }
+]

@@ -1192,6 +1192,33 @@ impl Lease {
     }
 }
 
+/// Sixteenth reading: [`undo`] for a `command` record, also saying whether
+/// its `check` read the appliance released afterwards (`true`), as opposed
+/// to having no check or one that could not say (`false`).
+pub(crate) fn undo_read(record: &Record) -> std::result::Result<bool, String> {
+    match &record.undo {
+        Undo::Command {
+            release,
+            check,
+            timeout_s,
+        } => {
+            let timeout = Duration::from_secs(u64::from(*timeout_s));
+            let ran = run_program(release, Some(&record.token), Some(&record.token), timeout);
+            if !ran.ok() {
+                return Err(ran.describe("release", timeout));
+            }
+            if check.is_empty() {
+                return Ok(false);
+            }
+            match reading(&run_program(check, None, Some(&record.token), timeout)) {
+                Reading::Held => Err("`check` still reads held after `release`".into()),
+                Reading::Released => Ok(true),
+                Reading::Unknown => Ok(false),
+            }
+        }
+        _ => undo(record).map(|()| false),
+    }
+}
 /// Releases what a record says; `Err` says why it did not.
 pub fn undo(record: &Record) -> std::result::Result<(), String> {
     undo_with(record, None)
@@ -1831,10 +1858,6 @@ struct Active {
     /// ran but no `check` read the appliance released afterwards: shown
     /// `release_run`, not `released`.
     release_run: bool,
-    /// Twelfth reading: a standing hold whose holder was alive but whose
-    /// check did not answer when a start confirmed it. Taken over, but the
-    /// stack is not called held by it.
-    unconfirmed: bool,
     /// `Releasing` for a retry of a failed release (not an applied hold).
     retrying: bool,
     /// The capture (or retakes) that applied it: [`Holds::end`] reports
@@ -1937,6 +1960,11 @@ struct Unsettled {
     /// Its "may not be as it was" notice was raised: Dismiss settles it.
     noticed: bool,
     asked: Option<Instant>,
+    /// Sixteenth reading: its release ran without a check (after a silent
+    /// one) and nothing confirmed it. Any later hold of the name is put on
+    /// over it, its own desktop's too, and that desktop is not asked (it may
+    /// hold the new hold).
+    any: bool,
 }
 /// Tenth reading: how long a holder has to confirm a standing hold before
 /// it is taken as lost (a desktop reads the host's state about twice a
@@ -1949,7 +1977,7 @@ fn unsettled_path(config: &HoldsConfig) -> PathBuf {
 }
 fn stacked_message(name: &str) -> String {
     format!(
-        "{name} was applied while an earlier hold on it had not been confirmed put back (its desktop was lost). Each release puts back what its hold found, so {name} may now be as that earlier hold left it, not as it was before. Check {name} by hand, then dismiss this. It clears on its own if that desktop reports it put {name} back after this hold."
+        "{name} was applied while an earlier hold on it had not been confirmed put back. Each release puts back what its hold found, so {name} may now be as that earlier hold left it, not as it was before. Check {name} by hand, then dismiss this. It clears on its own if that desktop reports it put {name} back after this hold."
     )
 }
 fn unplaced_message(name: &str) -> String {
@@ -2044,7 +2072,7 @@ struct DesktopLink {
     replies: HashMap<u64, DesktopReply>,
     /// Twelfth reading: desktops set aside because they did not answer in
     /// time (alive a moment ago), with the holds they run and when.
-    silent: HashMap<String, (Vec<String>, Instant)>,
+    silent: HashMap<String, (Vec<String>, Instant, bool)>,
 }
 /// A desktop's id: what its agent chose, 1 to 80 letters, digits or `-`
 /// (an agent that sent none is `""`).
@@ -2075,8 +2103,18 @@ impl Inner {
                 stacked: false,
                 noticed: false,
                 asked: None,
+                any: false,
             });
         }
+    }
+    /// Seventeenth reading (the review of b14a5c479): `name` was held again
+    /// after a silent check, and its check then read it held. The release
+    /// run without its check (unsettled for any later hold) is settled: the
+    /// hold reads held, the stack is not marked, and nothing is said.
+    /// Not covered (listed in the record): a release that did nothing then
+    /// leaves the hold put on again holding "was held".
+    fn settle_release_run(&mut self, name: &str) {
+        self.unsettled.retain(|u| !(u.any && u.name == name));
     }
     /// The hold just pushed was applied: over an unsettled one of its name
     /// (another desktop's)?
@@ -2097,7 +2135,7 @@ impl Inner {
         for u in self
             .unsettled
             .iter_mut()
-            .filter(|u| u.name == name && Some(&u.desktop) != desktop.as_ref())
+            .filter(|u| u.name == name && (u.any || Some(&u.desktop) != desktop.as_ref()))
         {
             u.stacked = true;
             over = true;
@@ -2185,6 +2223,12 @@ struct Inner {
     persisted: Option<Value>,
     /// This run's shots as journalled (when, plane), for marks dated back.
     shots: Vec<(Instant, usize)>,
+    /// Sixteenth reading (d): how long a start waits for a stand being
+    /// applied (a minute; tests shorten it).
+    stand_wait: Duration,
+    /// Thirteenth reading: standing holds released to be held again because
+    /// their check did not answer.
+    reapplying: Vec<String>,
     /// What the start-up sweep did with a managed-power record a previous
     /// run left, in words.
     power_at_start: Option<String>,
@@ -2209,9 +2253,13 @@ impl Inner {
             || self.alerts.iter().any(|a| a.name == name && !a.unknown && !a.info)
     }
 }
+/// Thirteenth reading: says a start's progress ([`Holds::set_progress`]).
+pub type Progress = Box<dyn Fn(&str) + Send + Sync>;
 /// The capture host's holds: settings, the sequence's steps, release with
 /// retries and alerts, the desktop link and the public state.
 pub struct Holds {
+    /// Thirteenth reading: [`Holds::set_progress`].
+    progress: Mutex<Option<Progress>>,
     config: HoldsConfig,
     inner: Mutex<Inner>,
     desktop: Mutex<DesktopLink>,
@@ -2390,6 +2438,7 @@ impl Holds {
                 stacked: v["stacked"] == true,
                 noticed: false,
                 asked: None,
+                any: v["any"] == true,
             });
             if !alerts.iter().any(|al: &Alert| al.name == name) {
                 alerts.push(Alert {
@@ -2460,8 +2509,11 @@ impl Holds {
                 over: Vec::new(),
                 persisted: None,
                 shots: Vec::new(),
+                stand_wait: Duration::from_secs(60),
+                reapplying: Vec::new(),
             }),
             desktop: Mutex::new(DesktopLink::default()),
+            progress: Mutex::new(None),
             replied: Condvar::new(),
             plugs,
             config,
@@ -2655,7 +2707,7 @@ impl Holds {
         ensure!(
             matches!(
                 outcome,
-                "held" | "released" | "release_run" | "unknown" | "failed"
+                "held" | "released" | "release_run" | "unknown" | "failed" | "refused"
             ),
             "Unknown hold outcome"
         );
@@ -2754,14 +2806,28 @@ impl Holds {
     /// that state: one that holds it was set aside a moment ago for not
     /// answering in time, or none is connected.
     fn no_desktop_words(&self, name: &str) -> String {
+        // Thirteenth reading: words for the state. Still calling while it
+        // did not answer: stalled, and trying again can help. Not calling
+        // since: it may have stopped, or not called yet; say only what is
+        // known.
         let d = self.desktop.lock().unwrap();
-        let silent = d.silent.values().any(|(names, at)| {
-            at.elapsed() < Duration::from_secs(120) && names.iter().any(|n| n == name)
-        });
-        if silent {
-            "the desktop that runs this hold did not answer in time; try again".into()
-        } else {
-            "no desktop that runs this hold is connected".into()
+        let silent = d
+            .silent
+            .values()
+            .filter(|(names, at, _)| {
+                at.elapsed() < Duration::from_secs(120) && names.iter().any(|n| n == name)
+            })
+            .map(|(_, _, calling)| *calling)
+            .max();
+        match silent {
+            Some(true) => {
+                "the desktop that runs this hold is connected but did not answer in time; try again"
+                    .into()
+            }
+            Some(false) => {
+                "the desktop that runs this hold did not answer and has not called since; if Strehl is still running on it, try again; if not, start it again".into()
+            }
+            None => "no desktop that runs this hold is connected".into(),
         }
     }
     /// Puts a request for `desktop`; its id.
@@ -2833,7 +2899,18 @@ impl Holds {
                 }
             }
             RouteKind::Command if entry.on == Side::Desktop => {
-                let (r, desktop) = self.desktop_call(entry, "hold", None);
+                let unchecked = self.inner.lock().unwrap().reapplying.contains(&entry.name);
+                let action = if unchecked { "hold_unchecked" } else { "hold" };
+                let (r, desktop) = self.desktop_call(entry, action, None);
+                // Thirteenth reading: "refused" (that desktop still holds an
+                // earlier hold of it) ran nothing: not applied, so nothing
+                // is asked of that desktop at the end (the review: Dismiss
+                // could leave a failed release alert only Retry cleared).
+                let desktop = if r.outcome == "refused" {
+                    None
+                } else {
+                    desktop
+                };
                 let (outcome, failure) = match r.outcome.as_str() {
                     "held" => ("held", None),
                     "unknown" => ("unknown", r.detail),
@@ -3148,6 +3225,7 @@ impl Holds {
         self.desktops_lost();
         self.keep_watchdog();
         self.settle_unsettled();
+        self.drop_released_standing();
         self.confirm_unknown();
         if self.power_debt_due() {
             self.in_background("capture-power-debt", |h| {
@@ -3335,20 +3413,79 @@ impl Holds {
     /// `stop` failure releases what was applied and says why the capture
     /// does not start.
     pub fn begin(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
-        self.begin_run(shutter_s, false, log)
+        self.begin_run(shutter_s, false, log, &|| false)
+    }
+    /// [`Holds::begin`], whose wait for a stand being applied ends at once
+    /// when `stopped` says so (the capture's Stop; sixteenth reading, d).
+    pub fn begin_cancellable(
+        &self,
+        shutter_s: Option<f64>,
+        log: &mut Journal,
+        stopped: &dyn Fn() -> bool,
+    ) -> Result<Begun> {
+        self.begin_run(shutter_s, false, log, stopped)
     }
     /// [`Holds::begin`] for retakes or a pass after a capture: every frame
     /// that ends up in a stack is taken under its holds (R3). Its summary
     /// says `followup`.
     pub fn begin_followup(&self, shutter_s: Option<f64>, log: &mut Journal) -> Result<Begun> {
-        self.begin_run(shutter_s, true, log)
+        self.begin_run(shutter_s, true, log, &|| false)
     }
     fn begin_run(
         &self,
         shutter_s: Option<f64>,
         followup: bool,
         log: &mut Journal,
+        stopped: &dyn Fn() -> bool,
     ) -> Result<Begun> {
+        let refused = |why: &str| {
+            Ok(Begun {
+                refused: Some(why.to_owned()),
+                ..Begun::default()
+            })
+        };
+        // Fifteenth reading: a stand still being applied (it confirms its
+        // holds first, which may run a check) is waited for, up to a minute,
+        // rather than refused: a start right after a stand is the normal way.
+        let wait = self.inner.lock().unwrap().stand_wait;
+        let until = Instant::now() + wait;
+        while self.inner.lock().unwrap().standing_applying && Instant::now() < until {
+            // Sixteenth reading (d): Stop ends the wait at once.
+            if stopped() {
+                return refused(
+                    "Stopped while a stand's holds were still going on; nothing was started",
+                );
+            }
+            thread::sleep(Duration::from_millis(50));
+        }
+        // Fifteenth reading (the review, by reading): the refusals below come
+        // first, so a start that is refused has confirmed, released or
+        // re-applied no standing hold; they are checked again under the lock.
+        {
+            let inner = self.inner.lock().unwrap();
+            if inner.testing() {
+                return Ok(Begun {
+                    refused: Some(
+                        "A hold is being tested; start again when its test is done".into(),
+                    ),
+                    ..Begun::default()
+                });
+            }
+            // Sixteenth reading (d): refusals in plain words, not errors
+            // (an error here faulted the worker, and the owner had to
+            // reconnect).
+            if inner.standing_applying {
+                return refused(
+                    "A stand is still being applied: its holds are going on; start again when they are on",
+                );
+            }
+            if Self::any_active_but_standing(&inner) {
+                return refused(
+                    "A hold from an earlier capture or test is still applied or coming off; start again when it has come off",
+                );
+            }
+        }
+        self.inner.lock().unwrap().reapplying.clear();
         // Tenth reading (MEASURED: a capture begun 3 s after a standing
         // hold's desktop was killed took that hold over, and shot 46 planes
         // unheld and unmarked): a standing hold is taken over only when its
@@ -3381,10 +3518,16 @@ impl Holds {
             if !next.valid() {
                 next.confirmed.clear();
             }
-            ensure!(
-                !Self::any_active_but_standing(&inner) && !inner.standing_applying,
-                "A hold from an earlier capture or test is still applied; release it first"
-            );
+            if inner.standing_applying {
+                return refused(
+                    "A stand is still being applied: its holds are going on; start again when they are on",
+                );
+            }
+            if Self::any_active_but_standing(&inner) {
+                return refused(
+                    "A hold from an earlier capture or test is still applied or coming off; start again when it has come off",
+                );
+            }
             // Rig (candidate 3): a lost standing hold is not taken over.
             let names: Vec<String> = inner.active.iter().map(|a| a.entry.name.clone()).collect();
             Self::supersede_lost(&mut inner, &names);
@@ -3438,16 +3581,13 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
-            if let Some((held_at, settle_until, outcome, unconfirmed)) = self.adopt(&entry.name) {
+            if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
                 // Held already (standing): no reminder to put it back.
                 self.forget_reminder(&entry.name);
                 let mut data = json!({
                     "name": entry.name, "route": entry.route.name(), "held_at_unix_ms": held_at,
                     "outcome": outcome, "on_fail": entry.on_fail, "adopted": true,
                 });
-                if unconfirmed {
-                    data["confirmed"] = json!(false);
-                }
                 if entry.route == RouteKind::Command {
                     data["on"] = json!(entry.on);
                 }
@@ -3486,6 +3626,32 @@ impl Holds {
             log.record("hold_applied", data)?;
             let failed = outcome == "failed";
             let applied = lease.is_some() || desktop.is_some();
+            // Thirteenth reading: held again because its check did not answer,
+            // and that failed: said plainly (the stack is marked by the failed
+            // hold, and the start goes by its failure setting).
+            let reapplied = {
+                let mut inner = self.inner.lock().unwrap();
+                let was = inner.reapplying.contains(&entry.name);
+                inner.reapplying.retain(|n| *n != entry.name);
+                was
+            };
+            if failed && reapplied && entry.on_fail == OnFail::Continue {
+                let name = entry.name.clone();
+                let mut inner = self.inner.lock().unwrap();
+                inner.alerts.retain(|al| !(al.info && al.name == name));
+                inner.alerts.push(Alert {
+                    message: format!(
+                        "{name}: its check did not answer when this capture started, and holding it again failed, so the stack is not called held by it. Check {name} by hand."
+                    ),
+                    name,
+                    unknown: false,
+                    entry: None,
+                    desktop: None,
+                    stacked: false,
+                    info: true,
+                });
+            }
+            let confirmed = reapplied && outcome == "held";
             if !failed {
                 // Applied again: "you can put it back now" no longer holds
                 // (acceptance lane: the reminder stood through the next
@@ -3514,7 +3680,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -3527,6 +3692,9 @@ impl Holds {
                 active.id = inner.ids;
                 active.run = inner.run;
                 inner.active.push(active);
+                if confirmed {
+                    inner.settle_release_run(&entry.name);
+                }
                 inner.mark_over_last();
                 if failed && !applied && entry.route != RouteKind::Ask {
                     // Nothing was put into a quiet state: nothing to release.
@@ -3562,6 +3730,35 @@ impl Holds {
             }
         }
         if begun.refused.is_none() {
+            // Sixteenth reading: a hold whose check could not say whether it
+            // held (outcome "unknown"): one plain notice, as the capture goes
+            // on with it (its row and the journal say so too).
+            {
+                let mut inner = self.inner.lock().unwrap();
+                let run = inner.run;
+                let unknown: Vec<String> = inner
+                    .active
+                    .iter()
+                    .filter(|a| {
+                        a.run == run && !a.test && a.phase == Phase::Held && a.outcome == "unknown"
+                    })
+                    .map(|a| a.entry.name.clone())
+                    .collect();
+                for name in unknown {
+                    inner.alerts.retain(|al| !(al.info && al.name == name));
+                    inner.alerts.push(Alert {
+                        message: format!(
+                            "{name}: its check could not say whether it held when this capture started, so the stack is not called held by it. Check {name} by hand."
+                        ),
+                        name,
+                        unknown: false,
+                        entry: None,
+                        desktop: None,
+                        stacked: false,
+                        info: true,
+                    });
+                }
+            }
             // Review of hold-state (rig night 3): a hold put on over one never
             // confirmed put back (its desktop lost) can be undone under the
             // capture at any moment by that desktop's own watchdog, with no
@@ -3766,7 +3963,7 @@ impl Holds {
 
     /// Takes over the standing hold `name` for the run being begun: its
     /// held time, the end of its settle and its outcome.
-    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str, bool)> {
+    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str)> {
         let mut inner = self.inner.lock().unwrap();
         let run = inner.run;
         let a = inner
@@ -3775,31 +3972,7 @@ impl Holds {
             .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)?;
         a.standing = false;
         a.run = run;
-        let found = (a.held_at, a.settle_until, a.outcome, a.unconfirmed);
-        if found.3 {
-            // Twelfth reading (MEASURED by the review: a silent check and the
-            // heater changed by hand; the stack shot unheld and journalled
-            // held): marked from the first shot, and one plain notice.
-            inner.marks.push(Mark {
-                name: name.to_owned(),
-                reason: "unconfirmed",
-                failure: None,
-                since: None,
-            });
-            inner.alerts.retain(|al| !(al.info && al.name == name));
-            inner.alerts.push(Alert {
-                name: name.to_owned(),
-                message: format!(
-                    "{name}: its check did not answer when this capture started, so the stack is not called held by it. Check {name} by hand."
-                ),
-                unknown: false,
-                entry: None,
-                desktop: None,
-                stacked: false,
-                info: true,
-            });
-        }
-        Some(found)
+        Some((a.held_at, a.settle_until, a.outcome))
     }
 
     // ----- standing holds (lane c8b, steps 6 and 8) -----
@@ -3924,6 +4097,7 @@ impl Holds {
                 // one read of the host's state by the desktop, not two
                 // (MEASURED by the review: +1.1 s with an instant check).
                 let fresh = self.desktop_fresh(d);
+                let asked = Instant::now();
                 let (alive, confirm) = if fresh {
                     let confirm = self.desktop_send(&entry, "confirm", d);
                     let alive = self.desktop_send(&entry, "alive", d);
@@ -3940,6 +4114,7 @@ impl Holds {
                 };
                 match alive.outcome.as_str() {
                     "held" if alive.detail.as_deref() == Some("check") => {
+                        let changed = |h: &Self| h.end_changed(id, &entry, d, false);
                         let r = confirmed(self).unwrap_or(DesktopReply {
                             outcome: "failed".into(),
                             detail: None,
@@ -3947,17 +4122,26 @@ impl Holds {
                         if r.outcome == "released" {
                             // Changed while held (by hand): that desktop lets
                             // its hold go, and the hold goes on again.
-                            return self.end_changed(id, &entry, d);
+                            return changed(self);
                         }
-                        // Twelfth reading: its check did not answer (or
-                        // could not tell). The record stands (a living
-                        // holder), but it is not confirmed: the stack it is
-                        // taken over by is not called held. Review of
-                        // hold-state (ef3d8a050): set from this answer, so a
-                        // later confirmation clears an earlier silence.
-                        let mut inner = self.inner.lock().unwrap();
-                        if let Some(a) = inner.active.iter_mut().find(|a| a.id == id) {
-                            a.unconfirmed = r.outcome != "held";
+                        if r.outcome != "held" {
+                            // Thirteenth reading (the architect's answer):
+                            // its check did not answer (or could not tell).
+                            // Its desktop releases its record and the hold is
+                            // put on again, with its full settle, by its own
+                            // failure setting. If the old record cannot be
+                            // released it is lost, and the new hold goes on
+                            // over it.
+                            self.progress(&format!(
+                                "{}: its check did not answer; holding it again",
+                                entry.name
+                            ));
+                            self.inner
+                                .lock()
+                                .unwrap()
+                                .reapplying
+                                .push(entry.name.clone());
+                            return self.end_changed(id, &entry, d, true);
                         }
                         true
                     }
@@ -3999,7 +4183,11 @@ impl Holds {
                             link.requests.retain(|r| r.id != c);
                         }
                         if let Some(seen) = link.desktops.remove(d.as_str()) {
-                            link.silent.insert(d.clone(), (seen.names, Instant::now()));
+                            // Thirteenth reading: whether it still called
+                            // while it did not answer (stalled), or not.
+                            let calling = seen.last > asked;
+                            link.silent
+                                .insert(d.clone(), (seen.names, Instant::now(), calling));
                         }
                         false
                     }
@@ -4037,8 +4225,15 @@ impl Holds {
     /// which is what the hand set too, or near it), the hold ends by hand,
     /// and the caller puts it on again: a stand or a capture holds it anew.
     /// Nothing else is told: it is journalled by the new hold.
-    fn end_changed(&self, id: u64, entry: &HoldEntry, desktop: &str) -> bool {
-        let (r, _) = self.desktop_call(entry, "release", Some(desktop));
+    fn end_changed(&self, id: u64, entry: &HoldEntry, desktop: &str, unchecked: bool) -> bool {
+        // Fifteenth reading: with a silent check, its release is not checked
+        // (it would wait the check's whole limit again).
+        let action = if unchecked {
+            "release_unchecked"
+        } else {
+            "release"
+        };
+        let (r, _) = self.desktop_call(entry, action, Some(desktop));
         let mut inner = self.inner.lock().unwrap();
         let Some(a) = inner
             .active
@@ -4047,18 +4242,76 @@ impl Holds {
         else {
             return true;
         };
-        if matches!(r.outcome.as_str(), "released" | "unknown") {
+        if r.outcome == "release_run" {
+            // Sixteenth reading: its release ran without a check (after a
+            // silent one); nothing confirmed it. Ended, but unsettled: the
+            // hold put on again is put on over it, and the owner is told at
+            // its end unless a check settles it (a broken release would
+            // otherwise leave the appliance held, untold).
+            a.phase = Phase::Released;
+            a.ended = Some(Ended::ByHand);
+            a.released_at = Some(unix_ms());
+            let entry = a.entry.clone();
+            inner.unsettle(&entry, desktop);
+            if let Some(u) = inner
+                .unsettled
+                .iter_mut()
+                .find(|u| u.name == entry.name && u.desktop == desktop)
+            {
+                u.any = true;
+            }
+        } else if matches!(r.outcome.as_str(), "released" | "unknown") {
             a.phase = Phase::Released;
             a.ended = Some(Ended::ByHand);
             a.released_at = Some(unix_ms());
         } else {
-            // Its release did not run: as a lost hold, so the hold goes on
-            // over it and the owner is told it is unsettled.
-            a.lost = true;
+            // Fifteenth reading (the review, MEASURED): its release failed,
+            // its desktop connected. An ordinary failing release: retried,
+            // then a notice with Retry; the hold is not put on again over it
+            // (it reads "its earlier release has not succeeded yet"). Before,
+            // it read as a lost desktop.
+            a.phase = Phase::Failing;
+            a.ended = Some(Ended::ByHand);
+            a.release_failure = Some(
+                r.detail
+                    .unwrap_or_else(|| "the desktop could not release it".into()),
+            );
+            a.retries_left = self.config.retries;
+            a.next_retry = Some(Instant::now() + self.config.retry_every);
             let name = a.entry.name.clone();
-            Self::supersede_lost(&mut inner, &[name]);
+            inner.reapplying.retain(|n| *n != name);
         }
         true
+    }
+    /// Fifteenth reading (rig trap): a standing hold released (or refused)
+    /// leaves the list 10 minutes after it ended, so the screen shows the
+    /// release for a while and nothing lists it for ever. Kept: a hold whose
+    /// state is unknown (its desktop lost, unconfirmed), which has its
+    /// notice.
+    fn drop_released_standing(&self) {
+        self.drop_released_standing_at(unix_ms());
+    }
+    /// [`Holds::drop_released_standing`] by the clock `now` (Unix ms): gone
+    /// at 10 minutes after it ended.
+    pub(crate) fn drop_released_standing_at(&self, now: u64) {
+        self.inner.lock().unwrap().active.retain(|a| {
+            !(a.standing
+                && a.phase == Phase::Released
+                && a.released_at
+                    .or(Some(a.held_at))
+                    .is_some_and(|t| now.saturating_sub(t) >= 10 * 60 * 1000)
+                && !(a.ended == Some(Ended::DesktopLost) && a.released_at.is_none()))
+        });
+    }
+    /// Thirteenth reading: where a start's progress is said (the capture's
+    /// message), when one is attached.
+    pub fn set_progress(&self, say: Progress) {
+        *self.progress.lock().unwrap() = Some(say);
+    }
+    fn progress(&self, words: &str) {
+        if let Some(say) = self.progress.lock().unwrap().as_ref() {
+            say(words);
+        }
     }
     /// The standing holds a start will confirm with their holders first.
     pub fn standing_names(&self) -> Vec<String> {
@@ -4130,6 +4383,10 @@ impl Holds {
             }
             let cap = Duration::from_secs(u64::from(entry.max_minutes) * 60);
             let mut inner = self.inner.lock().unwrap();
+            if inner.reapplying.contains(&entry.name) && outcome == "held" {
+                inner.settle_release_run(&entry.name);
+            }
+            inner.reapplying.retain(|n| *n != entry.name);
             inner.ids += 1;
             let id = inner.ids;
             inner.active.push(Active {
@@ -4163,7 +4420,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: true,
@@ -4728,7 +4984,7 @@ impl Holds {
         let due: Vec<(HoldEntry, String)> = {
             let mut inner = self.inner.lock().unwrap();
             let mut due = Vec::new();
-            for u in inner.unsettled.iter_mut() {
+            for u in inner.unsettled.iter_mut().filter(|u| !u.any) {
                 if u.asked
                     .is_some_and(|t| t.elapsed() < Duration::from_secs(10))
                 {
@@ -4857,12 +5113,9 @@ impl Holds {
             })
             .map(|a| json!({"name": a.entry.name, "desktop": a.desktop}))
             .collect();
-        now.extend(
-            inner
-                .unsettled
-                .iter()
-                .map(|u| json!({"name": u.name, "desktop": u.desktop, "stacked": u.stacked})),
-        );
+        now.extend(inner.unsettled.iter().map(
+            |u| json!({"name": u.name, "desktop": u.desktop, "stacked": u.stacked, "any": u.any}),
+        ));
         let now = Value::Array(now);
         if inner.persisted.as_ref() != Some(&now) {
             let path = unsettled_path(&self.config);
@@ -5004,7 +5257,6 @@ impl Holds {
                 lost: false,
                 dismissed: false,
                 release_run: false,
-                unconfirmed: false,
                 retrying: false,
                 run: 0,
                 standing: false,
@@ -5253,7 +5505,7 @@ impl Holds {
                     json!(a.phase)
                 };
                 json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
-                    "desktop_lost": a.lost, "dismissed": a.dismissed, "unconfirmed": a.unconfirmed,
+                    "desktop_lost": a.lost, "dismissed": a.dismissed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
                     "until_unix_ms": (a.entry.route != RouteKind::Ask && a.cap_unix_ms > 0).then_some(a.cap_unix_ms),
@@ -5282,6 +5534,9 @@ impl Holds {
             // after a crash is not guaranteed (a standing notice).
             // Lane linux: the same notice when the watchdog is the timer and
             // no pass of it was seen, while a hold of this host needs it.
+            // Sixteenth reading (d): a stand being applied (for the deploy
+            // tool, which refuses then as for an applied hold).
+            "applying": inner.standing_applying,
             "watchdog_warning": if inner.watchdog_in_job {
                 Some(WATCHDOG_IN_JOB)
             } else {

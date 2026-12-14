@@ -275,6 +275,18 @@ fn the_moved_row_comes_from_the_render_log_and_is_absent_without_it() {
         "29 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced."
     );
     assert_eq!(row.mark, Some(w::Mark::Look));
+    // Round 12: a short stack's line states smeared frames; the row shows
+    // it as the render printed it.
+    let mut short = PipelineProgress::default();
+    short.ingest("moved           : Moved while shooting: 9 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced.\n");
+    let rows = checks_of(&short, 8, &DepthRail::default());
+    assert_eq!(
+        rows.iter()
+            .find(|c| c.title == "Moved while shooting")
+            .expect("the row")
+            .fact,
+        "9 of the 32 frames in 8 planes are smeared along one direction. Fine detail is likely reduced."
+    );
     let old = PipelineProgress::default();
     assert!(
         checks_of(&old, 32, &DepthRail::default())

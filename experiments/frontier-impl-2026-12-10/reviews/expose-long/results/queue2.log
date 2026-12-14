@@ -1,0 +1,8 @@
+B6-d2 exit 0 master 08dde7c016f681d2b985ba824b8fdc12258701c8ad3388ed352512e1249298d9 capture-unchanged True
+B6-d2 rc=0
+D-f exit 0 master e9f0e0f99759174599f4a35b5b5dc39429d37f579731b083e99ff37a746b100f capture-unchanged True
+D-f master (6336, 9504, 3) float32
+D-f rc=0
+D-fo exit 0 master adcf26d7b1b306b33768716f4e480f9a81fa18003ee6135216f6a4e4e4aecdca capture-unchanged True
+D-fo master (6336, 9504, 3) float32
+D-fo rc=0

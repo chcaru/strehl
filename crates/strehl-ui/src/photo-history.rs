@@ -209,6 +209,9 @@ pub(crate) fn save_version(
     );
     fs::create_dir_all(root)?;
     let destination = payload_path(root, &version.id)?;
+    // The dots beside the payload, before it is published; never in it, so
+    // an older build still reads this version.
+    crate::edit_workspace::write_new_ground_spots(&destination, &recipe.ground_spots)?;
     let temporary = root.join(format!("{}.pending", version.id));
     write_version_payload(&temporary, &destination, &body, cancelled)?;
     // The immutable recipe is already safe. A small navigation derivative is
@@ -369,7 +372,12 @@ pub(crate) fn read_preview_recipe(root: &Path, record: &PhotoVersion) -> Result<
         "Photograph version provenance does not match the library"
     );
     saved.recipe.validate()?;
-    Ok(saved.recipe)
+    let mut recipe = saved.recipe;
+    if recipe.ground_spots.is_empty() {
+        recipe.ground_spots =
+            crate::edit_workspace::load_ground_spots(&payload_path(root, &record.id)?)?;
+    }
+    Ok(recipe)
 }
 
 pub(crate) fn record_export(

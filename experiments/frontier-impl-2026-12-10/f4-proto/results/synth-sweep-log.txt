@@ -1,0 +1,91 @@
+== gap 8 bg n13-x4992-y5760
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n13-x4992-y5760 window (180, 0), sharp plane 79, placed at 18 (gap 8, shift 61); hair gain 2.28
+stand-in   rms on hairs 0.243, hair zone 0.234, far 0.124 (truth rms units) | fine band rms on hairs 0.489, zone 0.462 (truth fine rms on hairs) | breaks 0, lost px 0 of 36 crossing
+rule       rms on hairs 0.247, hair zone 0.236, far 0.124 (truth rms units) | fine band rms on hairs 0.493, zone 0.465 (truth fine rms on hairs) | breaks 0, lost px 0 of 36 crossing
+placebo-8  rms on hairs 0.246, hair zone 0.238, far 0.127 (truth rms units) | fine band rms on hairs 0.494, zone 0.470 (truth fine rms on hairs) | breaks 0, lost px 5 of 36 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 0, lost px 3 of 36 crossing
+broken     rms on hairs 0.132, hair zone 0.142, far 0.036 (truth rms units) | fine band rms on hairs 0.272, zone 0.274 (truth fine rms on hairs) | breaks 1, lost px 31 of 36 crossing
+rule-on-broken rms on hairs 0.126, hair zone 0.126, far 0.036 (truth rms units) | fine band rms on hairs 0.234, zone 0.232 (truth fine rms on hairs) | breaks 1, lost px 19 of 36 crossing
+placebo-on-broken rms on hairs 0.129, hair zone 0.136, far 0.042 (truth rms units) | fine band rms on hairs 0.250, zone 0.257 (truth fine rms on hairs) | breaks 1, lost px 29 of 36 crossing
+truth with a planted break: found 1 / 1
+== gap 12 bg n13-x4992-y5760
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n13-x4992-y5760 window (180, 0), sharp plane 79, placed at 14 (gap 12, shift 65); hair gain 2.28
+stand-in   rms on hairs 0.266, hair zone 0.253, far 0.125 (truth rms units) | fine band rms on hairs 0.541, zone 0.503 (truth fine rms on hairs) | breaks 0, lost px 3 of 72 crossing
+rule       rms on hairs 0.283, hair zone 0.263, far 0.125 (truth rms units) | fine band rms on hairs 0.555, zone 0.513 (truth fine rms on hairs) | breaks 0, lost px 2 of 72 crossing
+placebo-8  rms on hairs 0.281, hair zone 0.270, far 0.127 (truth rms units) | fine band rms on hairs 0.570, zone 0.540 (truth fine rms on hairs) | breaks 1, lost px 22 of 72 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 0, lost px 6 of 72 crossing
+broken     rms on hairs 0.223, hair zone 0.225, far 0.015 (truth rms units) | fine band rms on hairs 0.435, zone 0.421 (truth fine rms on hairs) | breaks 4, lost px 54 of 72 crossing
+rule-on-broken rms on hairs 0.210, hair zone 0.204, far 0.019 (truth rms units) | fine band rms on hairs 0.392, zone 0.379 (truth fine rms on hairs) | breaks 0, lost px 21 of 72 crossing
+placebo-on-broken rms on hairs 0.226, hair zone 0.230, far 0.025 (truth rms units) | fine band rms on hairs 0.459, zone 0.452 (truth fine rms on hairs) | breaks 3, lost px 55 of 72 crossing
+truth with a planted break: found 4 / 4
+== gap 20 bg n13-x4992-y5760
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n13-x4992-y5760 window (180, 0), sharp plane 79, placed at 6 (gap 20, shift 73); hair gain 2.28
+stand-in   rms on hairs 0.281, hair zone 0.265, far 0.131 (truth rms units) | fine band rms on hairs 0.571, zone 0.514 (truth fine rms on hairs) | breaks 0, lost px 4 of 74 crossing
+rule       rms on hairs 0.284, hair zone 0.267, far 0.131 (truth rms units) | fine band rms on hairs 0.574, zone 0.515 (truth fine rms on hairs) | breaks 0, lost px 0 of 74 crossing
+placebo-8  rms on hairs 0.285, hair zone 0.269, far 0.131 (truth rms units) | fine band rms on hairs 0.579, zone 0.521 (truth fine rms on hairs) | breaks 1, lost px 31 of 74 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 0, lost px 10 of 74 crossing
+broken     rms on hairs 0.125, hair zone 0.096, far 0.000 (truth rms units) | fine band rms on hairs 0.263, zone 0.205 (truth fine rms on hairs) | breaks 4, lost px 60 of 74 crossing
+rule-on-broken rms on hairs 0.120, hair zone 0.091, far 0.006 (truth rms units) | fine band rms on hairs 0.233, zone 0.177 (truth fine rms on hairs) | breaks 1, lost px 30 of 74 crossing
+placebo-on-broken rms on hairs 0.131, hair zone 0.103, far 0.005 (truth rms units) | fine band rms on hairs 0.278, zone 0.220 (truth fine rms on hairs) | breaks 4, lost px 62 of 74 crossing
+truth with a planted break: found 4 / 5
+== gap 8 bg n05-x4032-y5376
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n05-x4032-y5376 window (160, 0), sharp plane 70, placed at 18 (gap 8, shift 52); hair gain 4.36
+stand-in   rms on hairs 0.273, hair zone 0.269, far 0.278 (truth rms units) | fine band rms on hairs 0.463, zone 0.456 (truth fine rms on hairs) | breaks 0, lost px 9 of 60 crossing
+rule       rms on hairs 0.278, hair zone 0.271, far 0.282 (truth rms units) | fine band rms on hairs 0.468, zone 0.458 (truth fine rms on hairs) | breaks 0, lost px 5 of 60 crossing
+placebo-8  rms on hairs 0.278, hair zone 0.276, far 0.286 (truth rms units) | fine band rms on hairs 0.474, zone 0.471 (truth fine rms on hairs) | breaks 0, lost px 11 of 60 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 0, lost px 7 of 60 crossing
+broken     rms on hairs 0.165, hair zone 0.201, far 0.041 (truth rms units) | fine band rms on hairs 0.310, zone 0.373 (truth fine rms on hairs) | breaks 1, lost px 33 of 60 crossing
+rule-on-broken rms on hairs 0.155, hair zone 0.184, far 0.060 (truth rms units) | fine band rms on hairs 0.269, zone 0.332 (truth fine rms on hairs) | breaks 1, lost px 19 of 60 crossing
+placebo-on-broken rms on hairs 0.164, hair zone 0.197, far 0.074 (truth rms units) | fine band rms on hairs 0.310, zone 0.371 (truth fine rms on hairs) | breaks 1, lost px 32 of 60 crossing
+truth with a planted break: found 2 / 3
+== gap 12 bg n05-x4032-y5376
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n05-x4032-y5376 window (160, 0), sharp plane 70, placed at 14 (gap 12, shift 56); hair gain 4.36
+stand-in   rms on hairs 0.301, hair zone 0.286, far 0.276 (truth rms units) | fine band rms on hairs 0.522, zone 0.494 (truth fine rms on hairs) | breaks 2, lost px 20 of 112 crossing
+rule       rms on hairs 0.308, hair zone 0.290, far 0.279 (truth rms units) | fine band rms on hairs 0.531, zone 0.499 (truth fine rms on hairs) | breaks 1, lost px 8 of 112 crossing
+placebo-8  rms on hairs 0.322, hair zone 0.299, far 0.283 (truth rms units) | fine band rms on hairs 0.558, zone 0.519 (truth fine rms on hairs) | breaks 2, lost px 42 of 112 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 1, lost px 12 of 112 crossing
+broken     rms on hairs 0.243, hair zone 0.211, far 0.038 (truth rms units) | fine band rms on hairs 0.462, zone 0.400 (truth fine rms on hairs) | breaks 7, lost px 77 of 112 crossing
+rule-on-broken rms on hairs 0.226, hair zone 0.197, far 0.053 (truth rms units) | fine band rms on hairs 0.414, zone 0.365 (truth fine rms on hairs) | breaks 3, lost px 51 of 112 crossing
+placebo-on-broken rms on hairs 0.253, hair zone 0.217, far 0.070 (truth rms units) | fine band rms on hairs 0.479, zone 0.414 (truth fine rms on hairs) | breaks 7, lost px 79 of 112 crossing
+truth with a planted break: found 6 / 8
+== gap 20 bg n05-x4032-y5376
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background n05-x4032-y5376 window (160, 0), sharp plane 70, placed at 6 (gap 20, shift 64); hair gain 4.36
+stand-in   rms on hairs 0.328, hair zone 0.303, far 0.265 (truth rms units) | fine band rms on hairs 0.578, zone 0.519 (truth fine rms on hairs) | breaks 1, lost px 6 of 83 crossing
+rule       rms on hairs 0.331, hair zone 0.304, far 0.265 (truth rms units) | fine band rms on hairs 0.584, zone 0.522 (truth fine rms on hairs) | breaks 0, lost px 0 of 83 crossing
+placebo-8  rms on hairs 0.332, hair zone 0.307, far 0.266 (truth rms units) | fine band rms on hairs 0.581, zone 0.526 (truth fine rms on hairs) | breaks 2, lost px 31 of 83 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 2, lost px 31 of 83 crossing
+broken     rms on hairs 0.140, hair zone 0.105, far 0.000 (truth rms units) | fine band rms on hairs 0.266, zone 0.203 (truth fine rms on hairs) | breaks 5, lost px 71 of 83 crossing
+rule-on-broken rms on hairs 0.129, hair zone 0.098, far 0.005 (truth rms units) | fine band rms on hairs 0.208, zone 0.164 (truth fine rms on hairs) | breaks 3, lost px 33 of 83 crossing
+placebo-on-broken rms on hairs 0.144, hair zone 0.114, far 0.015 (truth rms units) | fine band rms on hairs 0.272, zone 0.217 (truth fine rms on hairs) | breaks 5, lost px 71 of 83 crossing
+truth with a planted break: found 5 / 6
+== gap 8 bg c-wing-x800-y1600
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background c-wing-x800-y1600 window (200, 180), sharp plane 18, placed at 18 (gap 8, shift 0); hair gain 1.52
+stand-in   rms on hairs 0.325, hair zone 0.323, far 0.188 (truth rms units) | fine band rms on hairs 0.488, zone 0.569 (truth fine rms on hairs) | breaks 0, lost px 4 of 114 crossing
+rule       rms on hairs 0.327, hair zone 0.326, far 0.193 (truth rms units) | fine band rms on hairs 0.490, zone 0.568 (truth fine rms on hairs) | breaks 0, lost px 2 of 114 crossing
+placebo-8  rms on hairs 0.338, hair zone 0.338, far 0.198 (truth rms units) | fine band rms on hairs 0.514, zone 0.598 (truth fine rms on hairs) | breaks 1, lost px 16 of 114 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 0, lost px 7 of 114 crossing
+broken     rms on hairs 0.187, hair zone 0.230, far 0.085 (truth rms units) | fine band rms on hairs 0.388, zone 0.453 (truth fine rms on hairs) | breaks 2, lost px 45 of 114 crossing
+rule-on-broken rms on hairs 0.180, hair zone 0.217, far 0.081 (truth rms units) | fine band rms on hairs 0.356, zone 0.420 (truth fine rms on hairs) | breaks 0, lost px 32 of 114 crossing
+placebo-on-broken rms on hairs 0.205, hair zone 0.240, far 0.096 (truth rms units) | fine band rms on hairs 0.414, zone 0.470 (truth fine rms on hairs) | breaks 3, lost px 49 of 114 crossing
+truth with a planted break: found 3 / 6
+== gap 12 bg c-wing-x800-y1600
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background c-wing-x800-y1600 window (200, 180), sharp plane 18, placed at 14 (gap 12, shift 4); hair gain 1.52
+stand-in   rms on hairs 0.354, hair zone 0.340, far 0.180 (truth rms units) | fine band rms on hairs 0.547, zone 0.615 (truth fine rms on hairs) | breaks 2, lost px 18 of 169 crossing
+rule       rms on hairs 0.366, hair zone 0.351, far 0.185 (truth rms units) | fine band rms on hairs 0.566, zone 0.626 (truth fine rms on hairs) | breaks 1, lost px 11 of 169 crossing
+placebo-8  rms on hairs 0.373, hair zone 0.352, far 0.187 (truth rms units) | fine band rms on hairs 0.579, zone 0.641 (truth fine rms on hairs) | breaks 5, lost px 58 of 169 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 3, lost px 34 of 169 crossing
+broken     rms on hairs 0.242, hair zone 0.252, far 0.071 (truth rms units) | fine band rms on hairs 0.514, zone 0.541 (truth fine rms on hairs) | breaks 8, lost px 104 of 169 crossing
+rule-on-broken rms on hairs 0.249, hair zone 0.251, far 0.077 (truth rms units) | fine band rms on hairs 0.492, zone 0.511 (truth fine rms on hairs) | breaks 6, lost px 75 of 169 crossing
+placebo-on-broken rms on hairs 0.265, hair zone 0.266, far 0.084 (truth rms units) | fine band rms on hairs 0.539, zone 0.563 (truth fine rms on hairs) | breaks 7, lost px 103 of 169 crossing
+truth with a planted break: found 7 / 8
+== gap 20 bg c-wing-x800-y1600
+hair window crop (0, 200), k_h 26 (planes 25..29 over hair px 10..90 %); background c-wing-x800-y1600 window (200, 180), sharp plane 18, placed at 6 (gap 20, shift 12); hair gain 1.52
+stand-in   rms on hairs 0.371, hair zone 0.343, far 0.171 (truth rms units) | fine band rms on hairs 0.621, zone 0.643 (truth fine rms on hairs) | breaks 0, lost px 1 of 211 crossing
+rule       rms on hairs 0.375, hair zone 0.354, far 0.171 (truth rms units) | fine band rms on hairs 0.642, zone 0.665 (truth fine rms on hairs) | breaks 1, lost px 9 of 211 crossing
+placebo-8  rms on hairs 0.397, hair zone 0.358, far 0.172 (truth rms units) | fine band rms on hairs 0.661, zone 0.675 (truth fine rms on hairs) | breaks 5, lost px 82 of 211 crossing
+truth      rms on hairs 0.000, hair zone 0.000, far 0.000 (truth rms units) | fine band rms on hairs 0.000, zone 0.000 (truth fine rms on hairs) | breaks 6, lost px 76 of 211 crossing
+broken     rms on hairs 0.233, hair zone 0.195, far 0.000 (truth rms units) | fine band rms on hairs 0.466, zone 0.429 (truth fine rms on hairs) | breaks 6, lost px 131 of 211 crossing
+rule-on-broken rms on hairs 0.210, hair zone 0.203, far 0.009 (truth rms units) | fine band rms on hairs 0.364, zone 0.379 (truth fine rms on hairs) | breaks 4, lost px 42 of 211 crossing
+placebo-on-broken rms on hairs 0.270, hair zone 0.221, far 0.020 (truth rms units) | fine band rms on hairs 0.516, zone 0.478 (truth fine rms on hairs) | breaks 6, lost px 147 of 211 crossing
+truth with a planted break: found 5 / 8
+exit 0

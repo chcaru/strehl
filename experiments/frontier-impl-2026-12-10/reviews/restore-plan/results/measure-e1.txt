@@ -1,0 +1,29 @@
+tiles {'textured': 77, 'smooth': 257, 'ground': 0}
+control a (noise 0.00476 on smooth tiles): measured 1.000 1.001 1.011 1.170, predicted 1.000 1.001 1.011 1.167
+control b (Gaussian 0.8 px): textured 0.901 0.654 0.379 0.130 smooth 0.901 0.655 0.382 0.138; Gaussian at ring centres 0.881 0.603 0.321 0.102
+control c (blind lift 1 + 0.25 (1 - G1.0)): textured 1.038 1.122 1.196 1.241 smooth 1.038 1.122 1.195 1.240
+control c (blind lift 1 + 0.40 (1 - G1.0)): textured 1.061 1.195 1.314 1.385 smooth 1.061 1.195 1.312 1.384
+control c (blind lift 1 + 0.60 (1 - G1.0)): textured 1.092 1.294 1.470 1.578 smooth 1.093 1.293 1.469 1.576
+glints 4000
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\fromnumeric.py:3824: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\site-packages\numpy\_core\_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+== rv-e1-on over rv-e1-off
+  textured          1.242 1.390 1.661 1.539
+  smooth            1.292 1.568 1.960 1.805
+  ground            nan nan nan nan
+  detail_over_noise 0.962 0.886 0.847 0.853
+  outline d: median / p1 / p99 of (X - base) / level
+   -4:-0.002/-0.158/+1.006 -3:+0.000/-0.147/+0.900 -2:+0.000/-0.135/+0.660 -1:-0.003/-0.123/+0.305 +1:-0.011/-0.107/+0.072 +2:-0.005/-0.075/+0.039 +3:-0.001/-0.056/+0.038 +4:-0.000/-0.047/+0.036 +5:-0.000/-0.031/+0.031 +6:+0.000/-0.024/+0.033
+  glint profile r=0..10 (median): +1.015 +0.862 +0.552 +0.292 +0.141 +0.081 +0.051 +0.039 +0.034 +0.029 +0.027
+  glint profile r=0..10 (10th pc): +0.948 +0.754 +0.429 +0.167 +0.059 +0.026 +0.010 +0.006 +0.006 +0.004 +0.004
+== rv-e1-wit over rv-e1-off
+  textured          1.245 1.408 1.744 1.572
+  smooth            1.293 1.592 2.053 1.855
+  ground            nan nan nan nan
+  detail_over_noise 0.963 0.884 0.850 0.848
+  outline d: median / p1 / p99 of (X - base) / level
+   -4:-0.002/-0.171/+1.038 -3:-0.000/-0.159/+0.932 -2:+0.000/-0.144/+0.685 -1:-0.003/-0.130/+0.315 +1:-0.010/-0.112/+0.074 +2:-0.004/-0.076/+0.042 +3:-0.001/-0.056/+0.042 +4:-0.000/-0.045/+0.039 +5:-0.000/-0.030/+0.033 +6:-0.000/-0.024/+0.035
+  glint profile r=0..10 (median): +1.013 +0.866 +0.558 +0.295 +0.142 +0.082 +0.051 +0.040 +0.034 +0.029 +0.027
+  glint profile r=0..10 (10th pc): +0.940 +0.756 +0.434 +0.168 +0.059 +0.026 +0.010 +0.005 +0.006 +0.004 +0.004

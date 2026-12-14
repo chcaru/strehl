@@ -1375,3 +1375,209 @@ the installed candidate. Outside `experiments/` only `docs/agents/milestone-ledg
 
 **Doc checks** on the 79 files the merges brought: no merge markers, and every Markdown file (8) ends with
 exactly one newline.
+
+## Candidate 8 (2026-12-13): the hold rework at b14a5c479 and frame-blur rounds 9 to 13 (payloads held)
+
+These merges were made on `impl/integration`, fast-forwarded to main be54380fd, in this order. None conflicted and nothing was edited:
+- `impl/hold-state` b14a5c479 (8b6ccf967; code head 0eb8f937c, with `impl/review-day2` to 542854f66).
+- `impl/frame-blur` 53b14a481 (ee2341eab).
+- `impl/review-day2` 2ad2b2d7f (c09a646bb).
+- `impl/review-blur` 256f4b936 (257030257).
+- `impl/review-day2` 339515344 (5858b4e8e, records only).
+
+The code against be54380fd:
+- **hold-state:** `strehl-capture` (`hold*.rs`, `worker.rs`, `web/app.js`, the fixture), `strehl-ui`
+  (`capture-holds*`, `run-events*`) and `tools/sony-control/pi-install.py` with `test-pi-install-holds.py`.
+- **frame-blur:** `strehl-cli` (`follow-cmd.rs`, `follow-smear*.rs`) and `strehl-ui` (`capture-checks*`,
+  `capture-follow.rs`, `app.rs`, `jobs.rs`, `main.rs`, `run-record-tests.rs`).
+
+No file is touched by both lanes. `strehl-core` is not touched, so no core suite.
+
+**Test names** (`testnames.py`, against be54380fd and both lanes). Every name is present except six that a lane
+removed on purpose:
+- The hold lane removed `a_hold_whose_check_did_not_answer_is_not_called_held`.
+- Frame-blur reworked three `capture-follow.rs` desktop tests and `the_stack_speaks_only_over_sixteen_planes_and_half_flagged`.
+- `the_switch_parses_and_defaults_to_witness` is only on the hold lane's older base; candidate 4's flip replaced it.
+
+**Checks** (MEASURED at 257030257, the code of 5858b4e8e). Load: the hold reviewer's suites and the picture
+lanes' builds ran alongside; the CPU read 94 % at one point.
+
+| Check | Result |
+| --- | --- |
+| host, `--no-default-features` | **264** |
+| host, default | three full runs: 263 (`a_stalled_holder_is_told_truly` failed), 263 (`a_hold_whose_check_did_not_answer_is_held_again`, 10.3 s), 262 (that one and `the_desktop_releases_a_hold_its_host_no_longer_asks_for`, CPU 94 %). Each passed alone every time: 5 of 5, 5 of 5, 3 of 3 and 3 of 3 |
+| desktop (GPU lock) | **1835**: candidate 7's 1829, plus 3 from the hold lane, plus frame-blur's 6 new, minus the 3 it replaced |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib **657** passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `hold-state/rule.py` | **62 of 62**, exit 0. `two-pcs-kill` (both) ends held and told |
+| `tools/sony-control/test-pi-install-holds.py` | 5 tests OK |
+| `scripts/check-defaults.py` | exit 1 as on main. Main's own tree, run the same way, has 30 undeclared switches; this one has 31. The new one is `STREHL_CAPTURE_CHECKS` (frame-blur round 10, `follow-smear.rs` `LIBRARY_ENV`) |
+
+**Smoke masters** (release `strehl` built at 5858b4e8e, `0.1.0-alpha.6 (5858b4e8e644)`, sha256 `a9acfd4e...`;
+`render-gear8.py`; a fresh private cache; GPU fold; the GPU lock; 37 and 41 GB of free memory at the start):
+- `STREHL_FOLLOW_SMEAR` unset, default: `dbbd6f27`.
+- With `STREHL_PIXEL_SHIFT_OFFSETS=witness`: `8a3fde3a`.
+
+Both equal candidate 7's. Neither render log has a "moved" line.
+
+**Checker replays** (`replay.py`, isolated caches, the GPU lock, the capture listings unchanged):
+- **C7** (`night4\stack-1797160264562-33580`, still, 8 planes), switch on: silent. The line was "nothing to
+  report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the
+  planes from 16; a smear alike in every frame is not seen)".
+- **F-on 2** (`night4\stack-1797164725806-33580`, furnace on, 24 planes), switch on: "Moved while shooting: 20
+  of 24 planes have a frame smeared along one direction. Fine detail is likely reduced." That is the lane's
+  "20 of 24".
+- **F-on 2, switch unset**, by this engine and by candidate 7's:
+  - no "moved" line and no `smear` field;
+  - the plane journals (24 lines) are equal once the timing fields are masked;
+  - the other 26 cache files are identical in name, size and SHA-256.
+
+The Pi and desktop payloads are not built yet, as the root asked.
+
+### Candidate 8 at the hold lane's final head: payloads (2026-12-13)
+
+These merges sit on f5a934219: `impl/hold-state` ba9b7af95 (4671ceb23; product change 576b37ee2 in `hold.rs`, plus
+tests, the fixture and the record) and `impl/review-day2` 77c3147b0 (cf11531fb, records only: the hold review's
+final verdict, fit to install). Neither conflicted. The payloads were built at cf11531fb, whose code is the code
+of 4671ceb23.
+
+**Checks** (MEASURED at 4671ceb23; the hold reviewer's and the picture lanes' work ran alongside, and so did the
+package build):
+
+| Check | Result |
+| --- | --- |
+| host, default | **266** passed |
+| host, `--no-default-features` | The first run did not build: `Access is denied` on `examples\hold-desktop-agent.exe`, which `rule.py` was running. Two runs after the rule: 265 passed, 1 failed, `the_desktop_releases_a_hold_its_host_no_longer_asks_for` ("unreachable: 4.54 s", then 4.12 s, against its 4 s bound). Alone it passed 3 of 3. This is the load-sensitive test the root named |
+| desktop (GPU lock) | first run 1834 passed, 1 failed: `frame_trace::...writes_once` (the package build ran alongside). Alone it passed 3 of 3. The whole suite again: **1835** |
+| clippy host (both) and desktop; fmt both | clean |
+| `hold-state/rule.py` | **62 of 62**, exit 0; `two-pcs-kill` (both) ends held and told |
+| the Pi configuration; the Linux cross-build | exit 0, no warning, **Compiling strehl-capture** |
+| `scripts/check-defaults.py` | not rerun. The one more undeclared switch, `STREHL_CAPTURE_CHECKS`, is recorded above |
+
+**Masters from the packaged `strehl-cli.exe`** (GPU fold, `STREHL_FOLLOW_SMEAR` unset, a fresh private cache, the
+GPU lock, 40 GB of free memory at the start): default `dbbd6f27`, `STREHL_PIXEL_SHIFT_OFFSETS=witness`
+`8a3fde3a`. Neither log has a "moved" line.
+
+**The payloads**, kept for the rig lane (not installed):
+- **Pi:** `C:\strehl-scratch\impl\integration\c8\pi\`, with its hashes in `SHA256SUMS.txt`.
+  - `strehl-capture-headless` `bc2bffff56ac52845ea972e5e9daf0bba8c5ae0b48667030b927d80e17f86daf`. This
+    **changed** from candidate 7's `dd3dceab...`.
+  - `strehl-sony-ptp` (the bridge) `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501`,
+    unchanged.
+  - `deploy\` holds `deploy-pi.py`, `pi-install.py` and `systemd/`.
+- **What differs in the install:** `pi-install.py` changed (`e2a14bc4...`, was `9dafd7b3...`). The deploy now
+  refuses while any hold may be on: held, releasing, failing, unknown, or a stand being applied. Before, it
+  refused only while any active hold record existed, and the refusal now names the holds. The command is
+  unchanged: `python deploy\deploy-pi.py HOST install <c8\pi>`. `deploy-pi.py` and the units are unchanged.
+- **Desktop:** `C:\strehl-scratch\impl\integration\c8\package\`, from `scripts/package-desktop.ps1` at cf11531fb.
+  The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+  - Build **`desktop-969ad5691e3f69f9`**. The version line of both binaries is
+    `strehl 0.1.0-alpha.6 (desktop-969ad5691e3f69f9)`.
+  - `Strehl.exe` `0a17e2996caac3fff447aa525831886b9e7d356f2f5019b78619bb9a64bbc14d`.
+  - `strehl-cli.exe` `c1289bd1d017cfa539e8b3502ce682f616fc7d39103080da9fbe36c13b53897c`.
+  - `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c8\strehl-raw-archive.exe` `aab57bf8...`,
+    unchanged.
+
+## Candidate 9 (2026-12-13, evening): candidate 8 and the restoration's member-1 fallback
+
+On bacaf2e9c (candidate 8): `impl/restore-plan` d3fc5c885 (edbbf5f41; code 741fca247) and its review
+`impl/review-plan` 2cf52b74d (0c7610aa3: fit to install as part of candidate 9). `impl/review-day2` 77c3147b0 was
+already in. Neither merge conflicted. `git diff --stat bacaf2e9c..HEAD` outside `experiments/`:
+- `crates/strehl-cli/src/merge_cmd/optical-restore.rs` (+203/-6): `STREHL_RESTORE_MEMBER_FALLBACK`, on by
+  default, where `off` is candidate 8.
+- `scripts/check-defaults.py` (+14): its declaration.
+- `docs/agents/milestone-ledger.md` (+5).
+
+`strehl-capture`, `strehl-ui` and `tools/` are untouched, so their suites were not rerun.
+
+**Checks** (MEASURED at 0c7610aa3, after the quiet window):
+- **strehl-cli `--lib --bins --tests`** (GPU lock): lib **659** passed, 13 failed (the base line's set
+  exactly), 31 ignored. That is candidate 8's 657 plus the lane's 2. The lane's 650 is on its own base, without
+  frame-blur's rounds 9 to 13. The test targets passed 7, and doc failed 1 as in the base line.
+- **clippy and fmt** on strehl-cli: 32 findings, the base line's list exactly; fmt shows the base line's files.
+- **`scripts/check-defaults.py`**: exit 1 as on main. 31 undeclared, the same as candidate 8, because
+  `STREHL_RESTORE_MEMBER_FALLBACK` is declared.
+- **Pi:** the Linux cross-build had nothing to compile and no warning. `strehl-capture-headless` is still
+  `bc2bffff56ac...` and the bridge `fa00af42953c...`, so **candidate 8's Pi payload (`c8\pi\`) serves for both**.
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one render at a time, a fresh private cache each,
+39 to 41 GB of free memory before each, `STREHL_FOLLOW_SMEAR` unset; no log has a "moved" line):
+- product, default: `dbbd6f27`;
+- product, `STREHL_PIXEL_SHIFT_OFFSETS=witness`: `8a3fde3a`;
+- E1 (`D:\StrehlCaptures\stack-1796817766087-6379`), default: **`dcc1f031`**. The log reads "only 0 cool in
+  member 1, fewer than the 8 the cutoff fit needs, and 83 in the merged planes: judged on the merged planes
+  instead";
+- E1 with `STREHL_RESTORE_MEMBER_FALLBACK=off`: **`8cb6bcf1`**.
+
+All four are as expected.
+
+**The desktop payload**, kept for the rig lane: `C:\strehl-scratch\impl\integration\c9\package\`, from
+`scripts/package-desktop.ps1` at 0c7610aa3. The source snapshot equals the head's `crates`. The receipt is
+`desktop-package.json`.
+- Build **`desktop-95725114ca9a2236`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-95725114ca9a2236)`.
+- `Strehl.exe` `d0be5797989c112f56e9978968f4177f9d51202ce3dda077ebeb8cc2eff46d9e`.
+- `strehl-cli.exe` `a8df4c2876281c5066ca4c44d8a8bd4b5ab876a31179456f18f3ee62fd86be43`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c9\strehl-raw-archive.exe` `aab57bf8...`, unchanged.
+- The Pi payload is `C:\strehl-scratch\impl\integration\c8\pi\`, with the same install step as candidate 8.
+
+## Candidate 10 (2026-12-13, evening): candidate 9 and the dust spot tool
+
+On 0bb0ddede (candidate 9) these merges went in; none conflicted and nothing was edited:
+- `impl/spot-tool` b85dd01e8 (7369ff7b0).
+- `impl/review-spot` 097794a85 (010b50dab).
+- `impl/review-spot` 02a49a935 (d3ac2903f, records only: the last read, fit to install).
+
+The payload was built at d3ac2903f, whose code is the code of 010b50dab. Outside `experiments/`, the change against
+0bb0ddede is:
+- `crates/strehl-edit`: 6 files (`ground-spots.rs` and its tests, `neighbourhood.rs`, `recipe.rs`, `lib.rs`, the
+  `spot-export` example);
+- `crates/strehl-ui`: 17 files;
+- `scripts/strehl-control.py`, `scripts/check-smoothness.py`, `docs/desktop-control.md` and the ledger.
+
+`strehl-capture`, `strehl-cli`, `strehl-core` and `tools/` are untouched, so no capture suite. `strehl-cli`
+depends on `strehl-edit`, though, so the CLI suite was run.
+
+**Where it meets frame-blur and hold-state in `strehl-ui`:** the spot tool edits `app.rs`, `jobs.rs` and
+`main.rs`, which frame-blur also touched, in other hunks. It edits no hold file. Every test name of both sides is
+present except frame-blur's three replaced `capture-follow.rs` tests, which were still on the spot lane's base.
+
+**Checks** (MEASURED at 010b50dab, **Compiling** each crate):
+
+| Check | Result |
+| --- | --- |
+| strehl-edit | **229** passed, 2 ignored; the library **116**, as the lane says |
+| strehl-ui (GPU lock) | **1840**: candidate 9's 1835 plus 5 net (the lane's 1834 is on its own base, before frame-blur's and the hold lane's desktop tests). The viewport test the reviewer saw fail once did not fail |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib 659 passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed; doc 1 failed as in the base line |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| Pi | the cross-build had nothing to compile and no warning. `strehl-capture-headless` is still `bc2bffff56ac...`, so **`c8\pi\` serves** |
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one at a time, a fresh private cache, 40 GB of
+free memory each): product default `dbbd6f27`, `witness` `8a3fde3a`, E1 `dcc1f031`. All as candidate 9.
+
+**Exports without dots, byte-identical to candidate 9's.** `exp.py` in the scratch folder drove each packaged
+desktop, candidate 9's and this one, headless:
+- Setup: its own scratch `LOCALAPPDATA`, catalog, output folder and dead-end `--capture-settings`, and a fresh
+  copy of the owner's run `strehl-1796517716087-30520-0` with his edits (read only at the source, no dots).
+- Exports through the control interface: JPEG, PNG, TIFF, AVIF HDR and AVIF SDR. Then an orderly shutdown,
+  with the process checked gone.
+- Result: the 5 files are equal by SHA-256 (`c10x/c9/exports.json`, `c10x/c10/exports.json`).
+- The run's `result.strehl-edits.json` is the same as the owner's after both sessions.
+- Candidate 10 reported `ground_spots` 0 and wrote no `.strehl-ground-spots.json`.
+
+The run copies and the exports were deleted afterwards.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c10\package\`, from `scripts/package-desktop.ps1` at
+d3ac2903f. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+- Build **`desktop-4d02a6766be6b4b2`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-4d02a6766be6b4b2)`.
+- `Strehl.exe` `04b27bf65330294e349700ddab579ce77027e52064fb254caa326913a176878c`.
+- `strehl-cli.exe` `8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3`.
+- `strehl-raw-archive`: `C:\strehl-scratch\impl\integration\c10\strehl-raw-archive.exe` `aab57bf8...`,
+  unchanged.
+- The Pi payload is `c8\pi\`, unchanged.
+
+**For the install notes:** cleared dots are stored in `<name>.strehl-ground-spots.json` beside a photograph's
+edits, never inside them. So after a rollback an older build keeps every edit, and only the dots are not shown.

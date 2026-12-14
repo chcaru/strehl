@@ -324,6 +324,7 @@ def run(args):
             raise SystemExit(f"--env takes STREHL_NAME=VALUE, not {item!r}")
         env[key] = value
     receipt["env"] = list(args.env or [])
+    receipt["clear_to_ground"] = bool(args.clear_to_ground)
     protected = {}
     if args.run is not None:
         if args.catalog is None:
@@ -335,6 +336,8 @@ def run(args):
         fixture, state, protected = audit.prepare_fixture(args.run.resolve(), copied_from, out)
         catalog = state / "Strehl" / "projects.json"
         target = ["--open-run", str(fixture), "--route", args.route or "stack"]
+        if args.clear_to_ground:
+            target.append("--clear-to-ground")
         receipt["fixture"] = {"run": str(args.run.resolve()), "copied_inputs_sha256": protected}
     else:
         state = out / "state"
@@ -395,6 +398,8 @@ def main(argv=None):
                     help="plan, flight or glance, optionally with a +variant (plan+program)")
     go.add_argument("--route", help="station to open (default stack for --run, capture for a fixture)")
     go.add_argument("--size", default="1680x1050")
+    go.add_argument("--clear-to-ground", action="store_true",
+                    help="Develop with the Heal tool's Clear to ground mode out (its dots ruled)")
     go.add_argument("--script", type=Path, help="input script JSON (default: the built-in scrub, zoom, pan)")
     go.add_argument("--window", action="store_true", help="open a real native window (owed on an idle PC)")
     go.add_argument("--env", action="append", metavar="STREHL_NAME=VALUE",

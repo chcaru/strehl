@@ -1,0 +1,11 @@
+{
+ "origin_x": 6072,
+ "origin_y": 952,
+ "px": 400,
+ "white": 0.2738173305988312,
+ "panels": {
+  "A": "C:/strehl-scratch/impl/restore-gear/out/r8-prod-today/master.tiff",
+  "B": "C:/strehl-scratch/impl/restore-gear/out/r8-prod-ap/master.tiff",
+  "C": "C:/strehl-scratch/impl/restore-gear/out/r8-prod-ap-crisp/master.tiff"
+ }
+}

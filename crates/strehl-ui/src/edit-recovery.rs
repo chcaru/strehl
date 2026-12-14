@@ -45,6 +45,7 @@ impl EditorState {
         if let Some(file) = self.recovery_files.remove(path) {
             // A failed cleanup cannot lose edits: the sidecar has already been
             // saved and startup offers any leftover record explicitly.
+            let _ = std::fs::remove_file(strehl_edit::ground_spots_path(&file));
             let _ = std::fs::remove_file(file);
         }
     }
@@ -67,6 +68,9 @@ impl EditorState {
             let mut hasher = std::collections::hash_map::DefaultHasher::new();
             photograph.hash(&mut hasher);
             let file = directory.join(format!("photo-{:016x}.json", hasher.finish()));
+            // The dots beside the record, never in it: an older build reads
+            // these records too.
+            save_ground_spots(&file, &recipe.ground_spots).context("Saving recovered dust dots")?;
             let record = Record {
                 version: 1,
                 photograph,
@@ -123,7 +127,10 @@ impl EditorState {
                     total <= MAX_RECOVERY_BYTES,
                     "Retained edits exceed the startup read budget"
                 );
-                let record: Record = serde_json::from_slice(&bytes)?;
+                let mut record: Record = serde_json::from_slice(&bytes)?;
+                if record.recipe.ground_spots.is_empty() {
+                    record.recipe.ground_spots = load_ground_spots(&entry.path())?;
+                }
                 ensure!(
                     record.version == 1 && record.photograph.is_absolute(),
                     "Invalid recovery record"

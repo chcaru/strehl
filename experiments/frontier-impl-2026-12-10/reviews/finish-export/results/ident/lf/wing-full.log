@@ -1,0 +1,5 @@
+STREHL_RESIZE_ORDER=Some("linear-first")
+loaded 9504x6336 in 0.66 s
+f-tiff-srgb 1.52 s
+f-png-sh 3.41 s
+f-jpeg 3.17 s

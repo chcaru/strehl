@@ -1,0 +1,19 @@
+stack    kind                four  flags disagree  slip either  disagree px (sorted)                    
+C7       still                  8      0        0     0 0       
+item 4   still, GPU load       40     11        0     2 12      
+F-on 1   furnace running        8      7        5     2 8       0.61 0.66 0.67 0.86 0.94
+F-on 2   furnace running       24     20        9     3 21      0.52 0.52 0.54 0.54 0.60 0.65 0.65 0.69 0.98
+n1       still                 32      0        0     2 2       
+n2       shaken                32     29        0     1 29      
+n3       shaken                32     32        0     0 32      
+n4       shaken                32     25        0     4 25      
+held     still                 20      0        0     1 1       
+furn     furnace running       20      1        1     1 2       0.61
+dense2   still                 38      0        0     1 1       
+product  still                 52      0        2    15 17      0.56 0.87
+B1       still                 32      0        0     5 5       
+B5       still                 32      0        1     7 8       0.70
+B7       still                 15      0        0     4 4       
+nstack2  held, furnace late    46      1        1     5 6       0.64
+g        unknown               20      3        0     0 3       
+nstack1  furnace running       46      9        8     3 16      0.58 0.63 0.74 0.80 0.80 1.37 1.74 1.97

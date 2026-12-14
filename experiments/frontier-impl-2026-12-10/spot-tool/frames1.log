@@ -1,0 +1,31 @@
+0 B0 exit 0 cpu load % before/after: 6 / 4
+   zoom: valid True frame_time p50 0.874 p95 1.56 p99 2.723 max 2.723; latency p50 10.505 p95 17.491
+   pan: valid True frame_time p50 0.787 p95 0.98 p99 1.067 max 1.2; latency p50 13.281 p95 16.946
+1 M0 exit 0 cpu load % before/after: 0 / 4
+   zoom: valid True frame_time p50 0.821 p95 1.167 p99 2.249 max 2.249; latency p50 10.53 p95 20.598
+   pan: valid True frame_time p50 0.75 p95 1.204 p99 1.478 max 1.526; latency p50 13.11 p95 17.072
+2 M0t exit 0 cpu load % before/after: 17 / 1
+   zoom: valid True frame_time p50 0.733 p95 1.014 p99 1.216 max 1.216; latency p50 10.571 p95 17.338
+   pan: valid True frame_time p50 0.851 p95 1.073 p99 1.236 max 1.257; latency p50 13.594 p95 17.231
+3 M8t exit 0 cpu load % before/after: 0 / 2
+   zoom: valid True frame_time p50 0.782 p95 0.983 p99 1.362 max 1.362; latency p50 10.457 p95 17.601
+   pan: valid True frame_time p50 0.871 p95 1.142 p99 1.237 max 1.253; latency p50 13.266 p95 17.178
+4 M50t exit 0 cpu load % before/after: 0 / 0
+   zoom: valid True frame_time p50 0.821 p95 1.042 p99 1.368 max 1.368; latency p50 10.413 p95 17.248
+   pan: valid True frame_time p50 0.828 p95 1.052 p99 1.177 max 1.286; latency p50 13.397 p95 17.14
+5 M50t exit 0 cpu load % before/after: 1 / 0
+   zoom: valid True frame_time p50 0.947 p95 1.171 p99 1.438 max 1.438; latency p50 10.684 p95 17.669
+   pan: valid True frame_time p50 0.854 p95 1.075 p99 1.227 max 1.231; latency p50 13.437 p95 17.078
+6 M8t exit 0 cpu load % before/after: 0 / 1
+   zoom: valid True frame_time p50 0.732 p95 0.969 p99 1.342 max 1.342; latency p50 10.276 p95 17.201
+   pan: valid True frame_time p50 0.71 p95 0.961 p99 1.117 max 1.121; latency p50 13.36 p95 16.995
+7 M0t exit 0 cpu load % before/after: 5 / 2
+   zoom: valid True frame_time p50 0.745 p95 1.021 p99 1.418 max 1.418; latency p50 11.055 p95 17.583
+   pan: valid True frame_time p50 0.701 p95 0.933 p99 1.152 max 1.263; latency p50 13.347 p95 17.146
+8 M0 exit 0 cpu load % before/after: 1 / 2
+   zoom: valid True frame_time p50 0.754 p95 1.851 p99 2.407 max 2.407; latency p50 10.549 p95 18.821
+   pan: valid True frame_time p50 0.747 p95 1.02 p99 1.195 max 1.336; latency p50 13.254 p95 17.064
+9 B0 exit 0 cpu load % before/after: 7 / 1
+   zoom: valid True frame_time p50 0.732 p95 1.478 p99 2.233 max 2.233; latency p50 10.596 p95 18.3
+   pan: valid True frame_time p50 0.677 p95 0.917 p99 1.025 max 1.044; latency p50 13.13 p95 16.957
+EXIT=0

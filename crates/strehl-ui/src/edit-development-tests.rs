@@ -327,3 +327,97 @@ fn split_before_half_shows_native_tiles_left_of_the_line() {
     assert_eq!(state.before_view.stats()["tiles_cached"], 0);
     assert!(state.before_paint().is_none());
 }
+
+/// Lane spot-tool, round 2: the dust dots live beside the recipe file, which
+/// stays the bytes an older build writes; an older build's save leaves them.
+#[test]
+fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
+    let root = tempfile::tempdir().unwrap();
+    let photo = root.path().join("result.tiff");
+    let edits = recipe_path(&photo);
+    let spots_file = strehl_edit::ground_spots_path(&edits);
+    assert_eq!(
+        spots_file.file_name().unwrap(),
+        "result.strehl-ground-spots.json"
+    );
+    let spot = strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3], [1, 0, 4]],
+        edge: vec![[2, 1, 3]],
+        enabled: true,
+    };
+    let mut recipe = DevelopmentRecipe::default();
+    recipe.global.exposure = 0.5;
+    let without = recipe.clone();
+    recipe.ground_spots = vec![spot.clone()];
+    save_recipe(&edits, &recipe).unwrap();
+    // The edits file is exactly what is written without the dots.
+    assert_eq!(
+        std::fs::read(&edits).unwrap(),
+        serde_json::to_vec_pretty(&without).unwrap()
+    );
+    assert_eq!(load_ground_spots(&edits).unwrap(), vec![spot.clone()]);
+    // An older build rewrites the edits file alone: the dots stay.
+    let mut older = without.clone();
+    older.global.contrast = 12.0;
+    std::fs::write(&edits, serde_json::to_vec_pretty(&older).unwrap()).unwrap();
+    let read: DevelopmentRecipe = serde_json::from_slice(&std::fs::read(&edits).unwrap()).unwrap();
+    assert_eq!(read, older);
+    assert_eq!(load_ground_spots(&edits).unwrap(), vec![spot.clone()]);
+    // No dots: the file goes; none is read.
+    save_recipe(&edits, &without).unwrap();
+    assert!(!spots_file.exists());
+    assert!(load_ground_spots(&edits).unwrap().is_empty());
+    // A copy never replaces a file, and writes nothing without dots.
+    let copy = root.path().join("copy.strehl-edits.json");
+    write_new_ground_spots(&copy, &[]).unwrap();
+    assert!(!strehl_edit::ground_spots_path(&copy).exists());
+    write_new_ground_spots(&copy, std::slice::from_ref(&spot)).unwrap();
+    assert!(write_new_ground_spots(&copy, std::slice::from_ref(&spot)).is_err());
+    // A damaged dots file is an error the loader reports, not a lost recipe.
+    std::fs::write(&spots_file, b"{").unwrap();
+    assert!(load_ground_spots(&edits).is_err());
+}
+
+/// Lane spot-tool, round 3: a dots file this build cannot read (damaged, or a
+/// later build's format) stays on disk as it was, whatever is saved.
+#[test]
+fn an_unread_ground_spots_file_is_never_deleted_or_replaced() {
+    let root = tempfile::tempdir().unwrap();
+    let edits = recipe_path(&root.path().join("result.tiff"));
+    let spots_file = strehl_edit::ground_spots_path(&edits);
+    let spot = strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3]],
+        edge: Vec::new(),
+        enabled: true,
+    };
+    let newer = serde_json::to_vec(&serde_json::json!({
+        "format": 2,
+        "ground_spots": [],
+        "later": true
+    }))
+    .unwrap();
+    for unread in [b"{".to_vec(), newer] {
+        std::fs::write(&spots_file, &unread).unwrap();
+        assert!(
+            load_ground_spots(&edits).is_err(),
+            "control: it cannot be read"
+        );
+        let mut recipe = DevelopmentRecipe::default();
+        recipe.global.exposure = 0.5;
+        // An edit without dots saves the edits and keeps the file.
+        save_recipe(&edits, &recipe).unwrap();
+        assert_eq!(std::fs::read(&spots_file).unwrap(), unread);
+        assert_eq!(
+            std::fs::read(&edits).unwrap(),
+            serde_json::to_vec_pretty(&recipe).unwrap()
+        );
+        // Dots are never written over it: the save is refused, nothing changes.
+        recipe.ground_spots = vec![spot.clone()];
+        assert!(save_recipe(&edits, &recipe).is_err());
+        assert_eq!(std::fs::read(&spots_file).unwrap(), unread);
+    }
+}

@@ -1,0 +1,24 @@
+2026-12-13T05:29:40 idle_s=13,679 cpu_load_pct=0 wow=0 quiet_flag=False
+
+ProcessName    Id      CPU
+-----------    --      ---
+Code        60744 21009.59
+Code        60556 11216.30
+claude      72604  8849.28
+bun         18600  8233.36
+explorer    10508  5541.72
+Code        19248  3734.44
+
+
+2026-12-13T05:31:08 idle_s=13,767 cpu_load_pct=0 wow=0 quiet_flag=False
+
+ProcessName    Id      CPU
+-----------    --      ---
+Code        60744 21017.38
+Code        60556 11220.28
+claude      72604  8851.06
+bun         18600  8233.38
+explorer    10508  5543.09
+Code        19248  3735.53
+
+

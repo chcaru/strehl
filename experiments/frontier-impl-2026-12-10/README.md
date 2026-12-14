@@ -7,7 +7,146 @@ steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side item
 then a review with the owner. Section 12 of the plan records what the owner granted. The work went on
 from 2026-12-11 to 2026-12-13 with the owner's word on each install and default (below).
 
+## State of the machine and the rig on the evening of 2026-12-13
+
+Read this first. Sources: [integration.md](integration.md), "Candidate 8" to "Candidate 10";
+[rig-night4.md](rig-night4.md), the last section; [briefs/rig-night5.md](briefs/rig-night5.md); the lane
+records named below. The morning's section follows this one and stands as that morning's record.
+
+- **Installed since the night of 2026-12-14: candidate 10** (VERIFIED, [rig-night5.md](rig-night5.md),
+  Part 1). Pi host bc2bffff56ac (02:24), bridge fa00af42953c unchanged; desktop and receiver
+  `desktop-4d02a6766be6b4b2` (02:25). Rollbacks, both candidate 7: Pi
+  `/root/strehl-before-deploy-1797243877`, PC `Strehl-backup-20261214-pre-c10`. Night 4's stale
+  `released` record no longer blocked the deploy. Nothing was installed during 2026-12-13 itself.
+- **The rig, as left at 04:03 on 2026-12-14** (`rig-night5.md`, Part 6): plugs cut and read off, camera
+  and lamp off, thermostat Heat 21 C, no hold and no alert, the camera at ISO 100, 1/4 s, f/8, four-shot;
+  the owner's settings files, store of fits and the Pi's `holds.json` (`settle_s` 900) byte-equal to
+  what the session found. C: 124.7 GB free.
+- **The Heating hold's settle is 900 s** (15 minutes) on the owner's rig since 11:46 on 2026-12-13, on the
+  owner's yes. It lives in the Pi's `/etc/strehl-capture/holds.json` (`settle_s` 120 to 900; backup
+  `holds.json.before-settle-900`); the host reloaded it without a restart (VERIFIED, `rig-night4.md`, last
+  section). The cap stays 90 minutes from the moment the hold goes on, so 75 minutes of capture remain
+  after the settle.
+
+**Candidates built on 2026-12-13** (`integration.md`; checks MEASURED there). Candidate 10, which carries
+8 and 9, was installed on the night of 2026-12-14; 8 and 9 alone were never installed.
+
+| Candidate | Payload built at | What it adds | Desktop build | Checks |
+| --- | --- | --- | --- | --- |
+| 8 | cf11531fb (payloads) | `hold-state` to its final head ba9b7af95 with the reviewer's 77c3147b0; `frame-blur` rounds 9 to 13 (53b14a481) with `review-blur` 256f4b936; `pi-install.py` refuses while any hold may be on | `desktop-969ad5691e3f69f9`; Pi host bc2bffff | host 266 / 265 (one timing test passed alone 3 of 3), desktop 1835, `rule.py` 62 of 62; masters `dbbd6f27` (default) and `8a3fde3a` (`witness`) as candidate 7 |
+| 9 | 0c7610aa3 | `restore-plan` d3fc5c885 (code 741fca247) with `review-plan` 2cf52b74d: the restoration's member-1 fallback | `desktop-95725114ca9a2236`; Pi payload of candidate 8 | CLI lib 659 passed (13 failed, the base set); masters as before; E1 `dcc1f031` (fallback off `8cb6bcf1`) |
+| 10 | d3ac2903f (payload) | `spot-tool` b85dd01e8 with `review-spot` 02a49a935: the dust spot tool | `desktop-4d02a6766be6b4b2`; Pi payload of candidate 8 | strehl-edit 229, desktop 1840, CLI 659 / 13 / 31; masters as before; exports without dots byte-equal to candidate 9's in five formats |
+
+**Candidate 10 (installed) against candidate 7: switches and defaults** (`integration.md`):
+- `STREHL_RESTORE_MEMBER_FALLBACK`, **on by default**; `=off` gives candidate 7's behaviour. When member
+  1 leaves fewer than 8 cool tiles and the merged planes leave 8 or more, the restoration judges its tiles
+  on the merged planes. It restores the highlight-ladder stack E1 again, which the windows-first default
+  had left unrestored since 2026-12-12 (`restore-plan.md`, "The fault" and "The fix").
+- The dust spot tool: no switch. A mode in Develop ("Heal | Clear to ground"); its dots are kept in
+  `<name>.strehl-ground-spots.json` beside the edit recipe; the master is untouched (`spot-tool.md`).
+- `STREHL_FOLLOW_SMEAR` stays **off**; frame-blur rounds 9 to 13 changed what it does when on (a short band
+  of 8 to 15 planes, stored-record wording) and made "off" print nothing. `STREHL_CAPTURE_CHECKS` is new and
+  used only when that switch is on.
+- The hold: no switch. Candidate 8 carries the hold lane's final behaviour (`hold-state.md`, sixteenth to
+  eighteenth readings).
+- Unchanged from candidate 7: `STREHL_PIXEL_SHIFT_OFFSETS` (default windows-first, off value `witness`) and
+  `STREHL_RESTORE_STORED_WHEN_SHORT` (default on, `=off`).
+
+**The final timing** (the gate lane's unattended run for the root, 2026-12-13 16:40 to 16:47; logs
+[gate-windows/root-timing/](gate-windows/root-timing/) `timing-final-summary.txt` and `timing-final.jsonl`).
+Every cell started only after 3 minutes with no input, no game running and the processor under 20 %; a
+render's own load was 50 to 69 % of the machine. A fresh cache for every render (a capture's first
+render). Masters checked against the expected ones. MEASURED, cell by cell:
+
+| Cell | Build or arm | Fold | Repeats (s) | Mean | Peak private | Peak working set |
+| --- | --- | --- | --- | --- | --- | --- |
+| Product stack, first render | 2026-12-09 build (`desktop-bb08ab2446905786`) | GPU | 48.3, 40.1, 40.1 | 42.8 s | 41.4 to 42.9 GB | 23.5 to 24.8 GB |
+| Product stack, first render | candidate 7 (`desktop-fcd97557e3ccd700`) | GPU | 45.1, 45.1, 42.1 | 44.1 s (+3 %) | 41.1 to 43.3 GB | 23.3 to 25.4 GB |
+| Case g, first render | tip 6d62bff771cc, A `witness` | GPU | 26.1, 27.1, 26.1 | 26.4 s | 37.3 to 38.6 GB | 23.5 to 24.7 GB |
+| Case g, first render | tip 6d62bff771cc, B default | GPU | 22.0, 22.1, 22.1 | 22.1 s (-16 %) | 36.2 to 36.8 GB | 18.1 to 18.6 GB |
+| Product stack, first render, repeats 1 and 2 | tip, A and B | CPU | **not run** (4 cells): 40.4 GB of memory available, 45 GB needed | | | |
+| Case g, first render | tip, A and B | CPU | **not run** (6 cells): 40.7 GB available, 45 GB needed | | | |
+
+- So the week's cost on a capture's first render, GPU fold, product stack, is about +3 % against the
+  2026-12-09 build, with the same peak memory. The first 2026-12-09 repeat (48.3 s) was the run's first
+  render. The CPU fold's first render is not measured beyond the one pair of 2026-12-12 (93.5 to 109.8 s,
+  `timing-gate4b-cold.log`) and stays open. Case g on the GPU fold agrees with the cut-4 run (26.2 to
+  22.2 s).
+
+**What protects a picture from the furnace's smear** (`frame-blur.md`, rounds 1 and 3; `rig-night4.md`).
+- Leaving the flagged frames out lifts the beetle stacks' y-detail by 14 to 36 % of the loss, against -16
+  to +23 % for random members, at 1.1 to 2.2 times the noise power (MEASURED, round 1): little.
+- Retaking the better of two whole groups recovers 0.10 / 0.03 of the loss, as a random pick does
+  (MEASURED, round 3). Round 1's retake rules are withdrawn.
+- "The real gain is a still stand": the still stack keeps 1.5 to 2.4 times the y detail (round 1).
+  Frames read still about 10 minutes after the furnace stops (rig night 4, reviewed). The frame-blur
+  record does not test the hold itself; the 900 s settle is the owner's choice on that evidence.
+- The "moved while shooting" report stays report only, off: no retake and no frame left out (round 3).
+
+## For the owner on the evening of 2026-12-13
+
+### Decided on 2026-12-13, in the owner's words
+
+1. The heating hold's settle from 2 to 15 minutes, and the timing run finished: "1. yes. 2. yes, detect
+   idle though. i'll be using my PC most of today. but gone around 4PM for 45m". Then: "btw - push the
+   timing run by 30m, to 4:30pm". Done: settle 900 s (above); the timing ran from 16:40.
+2. The restoration target's crops, tonight's rig session, a click-to-clear dust tool, and a crops-only
+   prototype for hairs at depth edges: "1. i prefer today's in both crops. 2. yep 3. yep 4. yep". So R3
+   is parked and today's strength stays; the rig session runs tonight; the spot tool is built (candidate
+   10); the hair prototype ran (`f4-proto.md`).
+3. The architect's rulings of the day, recorded in the lanes: D5 stopped and D2 not built
+   (`finish-export.md`, "Closed"); F4 not built (`f4-proto.md`); P2, F3 and R3 parked on their branches.
+
+### Open on the evening of 2026-12-13
+
+1. **Rig night 5's captures, being analysed** ([rig-night5.md](rig-night5.md)). Fifteen stacks in
+   `C:\strehl-scratch\impl\rig\caps\night5\`, 58.9 GB, every frame kept for the `expose-long` and
+   `frame-blur` lanes' analyses and their reviews (rule 55): the ten exposure arms under one stand, the
+   product-path D1, the two smear blocks, the ordinary Start and an empty stopped try. Both analyses are
+   running; there is no result yet. The record notes only the checker's replay lines: silent on every arm
+   under the stand; "14 of 16" and "15 of 16" planes on the furnace block and the block 5.7 minutes after
+   it (MEASURED by replay; not scored by the absolute measure).
+2. **The rung policy for long exposures** waits for that analysis of D1 and D3 (`expose-long.md`,
+   section 9a; `reviews/expose-long.md`, "Follow-up").
+3. **The dust spot tool, the owner's choices** (`spot-tool.md`): where it sits, the 48 px limit, the
+   wording, and what a click near a cleared dot does. Open defects, none blocking (`reviews/spot-tool.md`):
+   a queued re-stack that survives a restart does not carry the dots, silently; a version beside an
+   unreadable dots file cannot be restored; orphan dots come back; a detached piece of the subject under
+   48 px can be cleared.
+4. **Detail with real steps** (`restore-gear.md`, R11; ARGUED, nothing built): today's strength as the top
+   step and softer steps below it, since the owner prefers today's.
+5. **F4 by the owner's eye:** `owner-1` and `owner-4` were sent so that the owner has the last word on "not
+   visible" (`f4-proto.md`). No answer is recorded.
+6. **P2's dots:** dust or bristles is the owner's to say (`p2-hits.md`). Dust dots now have the by-hand
+   tool.
+7. **The member-1 fallback's limits** (`reviews/restore-plan.md`): a no-rung stack with 1 to 7 cool tiles
+   in member 1 and 8 or more in the merged planes takes the new branch and changes; none of the stacks
+   tried is in that class. E1's render took about 45 s against 25 s (rough, not a rule 51 timing).
+8. **The CPU fold's first-render cost** is measured once (one pair); the final run could not run it for
+   memory (above).
+9. **The hold, for a later candidate; none started** (`reviews/hold-state.md`, seventeenth reading;
+   `rig-night5.md`, Part 2 and Part 5, MEASURED on the rig):
+   - a release whose check could not say ends as `release_run` with a plain notice (two faults at once);
+   - a Start takes a standing hold over and its end releases it, so several stacks in a row each pay the
+     settle (so night 5's ten arms were shot as survey runs under one stand);
+   - Stop during the settle releases the stand (the safe side);
+   - an ordinary Start's host message stays at "settling 900 s" and does not count down;
+   - the settle keeps counting during Pause.
+10. **Parked code, not on main** (each on its `impl/<lane>` branch, pushed as `frontier-impl/<lane>`):
+    the planner change behind `plan.exposure` (`expose-long`), `STREHL_RESIZE_ORDER` (`finish-export`),
+    `STREHL_SITE_HITS` and `STREHL_GROUND_ISLANDS` (`p2-hits`), `STREHL_COLOUR_FOCUS` (`f3-focus`),
+    `STREHL_RESTORE_TARGET` and `STREHL_RESTORE_JOINT_CHANNELS` (`restore-gear`). None of P2, F3 or R3 is
+    independently reviewed.
+11. **From the morning's list, still open:** items 3 (the smear report's default; rounds 9 to 13 moved it
+    on), 4 (the live-view recorder), 5 (block R), 6 (the late-retake seam), 10 (the stored fit's limits),
+    11 (windows-first leftovers) and 12 (the end wait). Item 7 (the hold after candidate 7) closes with the
+    hold lane (candidate 8); item 8 (restoration round 7) is parked as above; item 9 (the week's first-render
+    cost) is answered for the GPU fold (+3 %).
+
 ## State of the machine and the rig on 2026-12-13 (after rig night 4)
+
+(Evening of 2026-12-13: superseded by "State of the machine and the rig on the evening of 2026-12-13" above;
+kept as the morning's record.)
 
 Read this first. Sources: [rig-night4.md](rig-night4.md), Part 1 and Part 4;
 [rig-day3.md](rig-day3.md); [rig-night3.md](rig-night3.md); [integration.md](integration.md), the
@@ -46,6 +185,7 @@ candidate 7; the rig records' times are used here and the difference is not reco
 | 5 | ea02c5bf1 | `frame-blur`'s report behind its switch, off; on candidate 4 | 2026-12-12 15:52 to 15:56, PC only (`rig-day3.md`, "Candidate 5 installed") | `desktop-2293450d9d4ed076` |
 | 6 | af36fbc88 | the hold rework (32d3885bb) | built, never installed | |
 | 7 | 2be42c75f | the hold rework's twelfth reading (ef3d8a050) and the reviewer's 79205455e | 2026-12-13 02:26 (Pi), 02:27 (PC) (`rig-night4.md`, Part 1) | host dd3dceab09f3; `desktop-fcd97557e3ccd700` |
+| 10 (added 2026-12-14) | d3ac2903f (payload) | candidates 8 and 9 (the hold lane's final head, frame-blur rounds 9 to 13, the member-1 fallback) and the dust spot tool | 2026-12-14 02:24 (Pi), 02:25 (PC) (`rig-night5.md`, Part 1) | host bc2bffff56ac; `desktop-4d02a6766be6b4b2` |
 
 **Defaults that changed since day 2** (both installed and on main):
 - **The four-shot gate measures each group from its own windows first.** `STREHL_PIXEL_SHIFT_OFFSETS`;
@@ -199,30 +339,42 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `pair` | The rendered equal-time pair (1 s at step 9 against 3.2 s at step 20) | 07ddeaac2 | done; NOT independently reviewed; one subject only |
 | `rig` | Day sessions of 2026-12-10 | 8208094be | done |
 | `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done; session 2 stopped at 05:38 at d2 (`rig-session2.md`); the rest of the acceptance ran on day 2 in `rig-day2` |
-| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794) and `impl/docs3` | done to 2026-12-13 |
-| `integrate` | One branch for every reviewed lane | ad23627cc (candidate 7 for main); day 2 8eb96da28 (code at 9f312011b) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the state section |
+| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3` and `impl/docs4` | done to the evening of 2026-12-13 |
+| `integrate` | One branch for every reviewed lane | d717ed2f8 (candidate 10); main ad23627cc (candidate 7) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section, 8 to 10 in the evening's |
 | `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
-| `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ef3d8a050 with the reviewer's 79205455e (candidate 7); day 2 faa993d55 with a6453a463 | twelve readings reviewed (`reviews/hold-state.md`); on main, installed, rig-rechecked on night 4: pass. bb1378353 (thirteenth reading: put on again after a silent check) reviewed "fit for a later candidate" (`impl/review-day2` 3249d2adb), not integrated; the lane went on to f2a4cec86 (fifteenth reading, not reviewed). Day 2's takeover-token case was answered in the fifth to eighth readings (holds come off newest first, each release with its own token) |
+| `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ba9b7af95 (final; code 576b37ee2, tests to dad1ba9c9) | DONE 2026-12-13: seventeen readings reviewed, the last "Yes: fit to install as candidate 8" (`impl/review-day2` 77c3147b0); in candidates 8 to 10, installed with candidate 10 on the night of 2026-12-14. One later-candidate item in the review's last section |
 | `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged. `restore-gear` took the other route (a stored fit for short stacks) |
-| `gate-windows` | Windows-first offsets for the default four-shot gate | 47650b6d8 (the flip); records 6b93fa99a | six review passes, the last "fit to install" (`reviews/gate-windows.md`); default on since the owner's yes of 2026-12-12; candidate 4, installed with candidate 5; on main |
+| `gate-windows` | Windows-first offsets for the default four-shot gate | 47650b6d8 (the flip); records 6b93fa99a | six review passes, the last "fit to install" (`reviews/gate-windows.md`); default on since the owner's yes of 2026-12-12; candidate 4, installed with candidate 5; on main. Final timing of 2026-12-13 (16:40 to 16:47): 12 GPU cells complete, 10 CPU cells not run for memory (state section) |
 | `rig-day2` | Rig recovery, the final build, the rest of the acceptance, the settle curves, the owner's hold | 21c166ed2 (records on main from 636daf3ab and this branch) | done: every case of the acceptance run; d2 and d3 failed, were fixed in `camera-safe` and `hold-state`, and passed on re-test |
 | `hold-picture` | What a heating hold is worth in a finished picture | 7e7716094 | done; NOT independently reviewed |
 | `step-gap` | Whether a coarser step leaves thin structures soft between planes | 20077dd99 | done; NOT independently reviewed |
 | `matched-fusion` | Plan steps 3 and 4, first round: P1, F1, F2 on green | 3dc8bcaa9 | CLOSED, "not now"; reviewed twice (`reviews/matched-fusion.md`); code not merged, record on main (`matched-fusion.md`) |
 | `review-camera` | Review of `camera-safe` | d0878d38d | three passes (`reviews/camera-safe.md`) |
-| `review-day2` | Review of `hold-state` | 3249d2adb (day 2 f57e2cab0) | fourteen readings (`reviews/hold-state.md`); fixes a6453a463 and 79205455e on main; the fourteenth reading is on its branch only |
+| `review-day2` | Review of `hold-state` | 77c3147b0 (day 2 f57e2cab0) | seventeen readings (`reviews/hold-state.md`); fixes a6453a463 and 79205455e on main; the last verdict "fit to install as candidate 8" |
 | `review-restore` | Review of `restore-bright`, round 1 | ae68dee7b | ACCEPT WITH FIXES |
 | `review-gate` | Review of `gate-windows`, rounds 2 to 5 | 88481bf50 (day 2 14776554e) | round 2: the gate ACCEPT, the two downstream fixes REWORK; round 3: ACCEPT; fourth to sixth passes on the one-render rework, the build identity and the flip; sixth: "the tip is fit to install" |
 | `review-fusion` | Review of `matched-fusion`, two passes | f2209cb9d | the first harness not fit; the repaired harness sound with limits; F-A fails; matched fusion not worth engine work now |
 | `capture-fixes` | Error correction went off on a late checker; Start refused only after the warm-ups | 58de44949 | reviewed ACCEPT WITH FIXES (fix f5183c0c7), the rework agreed (`reviews/capture-fixes.md`); candidate 1; on main, installed; rig-checked on night 3 (items 1, 2, 4) and night 4 (item 4) |
 | `review-capture` | Review of `capture-fixes` | 9cbc5cd98 | ACCEPT WITH FIXES; second read "mergeable" |
-| `restore-gear` | R1: the restoration without a cliff; short stacks on a stored, screened fit | 785649051 with 883a319ed (candidate 2); lane a9954a254 | five review passes; default on since the owner's yes of 2026-12-11; on main, installed. Round 7 (`STREHL_RESTORE_JOINT_CHANNELS`, off; outcome "change nothing"; stopped) is on the lane branch only and not reviewed |
+| `restore-gear` | R1: the restoration without a cliff; short stacks on a stored, screened fit; then R3 | 785649051 with 883a319ed (candidate 2); lane 4625da459 | five review passes; the stored fit default on since 2026-12-11, on main, installed. Round 7 (`STREHL_RESTORE_JOINT_CHANNELS`) and R3 (`STREHL_RESTORE_TARGET=aperture`, code 0feb039fe), both off, **code on the branch, not on main**, neither reviewed. R3 parked on the owner's "i prefer today's in both crops". Records on this branch |
 | `review-gear` | Review of `restore-gear`, five passes | 327727684 | fourth pass: mergeable and installable; fifth pass: the beetle (n1 the only still stack) |
-| `frame-blur` | Frames smeared along one direction: a detector, the cost, the cause; a report behind a switch | 40ad3a92d | five review passes, the last "merge behind the switch, yes"; candidate 5; on main, installed, off (`STREHL_FOLLOW_SMEAR`); its default-on conditions only partly met (open list) |
-| `review-blur` | Review of `frame-blur`, six passes | 409c7a2d6 (fifth pass 4acb6d9f5 on main) | every frame of n2 to n4 smeared, not a share; merge behind the switch; conditions for a default; sixth pass (rig night 4's smear result): stands, with stated limits. The sixth pass merges with this round |
+| `frame-blur` | Frames smeared along one direction: a detector, the cost, the cause; a report behind a switch | 53b14a481 (rounds 9 to 13) | rounds 1 to 8 reviewed (merge behind the switch); rounds 9 to 13 (a short band, "off is nothing", stored wording) reviewed in `impl/review-blur` 256f4b936; in candidate 8; off (`STREHL_FOLLOW_SMEAR`); its default-on conditions still partly met |
+| `review-blur` | Review of `frame-blur` | 256f4b936 (sixth pass 409c7a2d6 on main) | every frame of n2 to n4 smeared, not a share; merge behind the switch; the furnace result stands with stated limits; rounds 9 to 13 reviewed for candidate 8 |
 | `rig-night3` | Night of 2026-12-11/12 on `impl/rig-day2`: candidates 1 and 2 installed, the hold and checker cases, the beetle's four stacks | 2f0375b28 (records) | done: items 1, 2, 4, 5 pass; item 3 not run; a stuck standing-hold record found (fixed in candidate 3); the beetle calibrated and four stacks taken |
 | `rig-day3` | 2026-12-12 on `impl/rig-day2`: candidate 3 and its hold cases; candidate 5 (PC); the memory question | 2f0375b28 (records) | done: item 1 the refusal gone with one gap (fixed in candidate 7), items 2 and 3 pass; item 4 moved to night 4 |
 | `rig-night4` | 2026-12-13 on `impl/rig-day2`, under the rig-day3 brief and ledger row: candidate 7, the hold recheck, the smear blocks, item 4 | 2f0375b28 (records) | done: the hold recheck passes; the smear result reviewed "stands, with stated limits" (`reviews/frame-blur.md`, sixth pass); item 4 ran with no retake |
+| `expose-long` | Plan rank 3: 3.2 s at step 20 against 1 s at step 9 on today's build; a planner change behind `plan.exposure` | c7d1263f7 (reviewed 89b2e77dd, follow-up f0b5a15cf) | measured: level detail, noise power about 0.70 (the light's share); the old "third" was the old gate. Review `impl/review-expose` 8c6a7cfa7: "The answer stands, with limits." **Code on the branch, not on main** (off). The rung policy waits for the night of 2026-12-13/14 |
+| `review-expose` | Review of `expose-long` | 8c6a7cfa7 | stands with limits; detail 1.02 to 1.05 corrected to 0.99 to 1.01; glint loss not visible on display |
+| `finish-export` | D5 reduced exports resized in linear light; D2 measured only | ec2fbef6f (reviewed 0c916b651) | D5 stopped, D2 not built (the architect, 2026-12-13). **Code on the branch, not on main** (`STREHL_RESIZE_ORDER`, off) |
+| `review-finish` | Review of `finish-export` | e0ef1a822 | "Fit to merge behind the switch: yes." "Fit to offer the owner as the new behaviour: no, not yet." The plan's 6 to 8 % luminance loss is wrong |
+| `p2-hits` | P2 photosite hits and dust islands; P3 step 0 | 8624fc673 | parked: `STREHL_SITE_HITS`, `STREHL_GROUND_ISLANDS`, both off; **code on the branch, not on main**; not reviewed. P3 step 0 run; P3 not built |
+| `f3-focus` | F3 red and blue at their own focus | cace97928 | parked: `STREHL_COLOUR_FOCUS`, off; **code on the branch, not on main**; not reviewed; three acceptance lines fail |
+| `f4-proto` | F4 hairs crossing detail behind them: prototype and crops only | 04f03e49f | closed: F4 not built (not visible at native scale; needs F1, stopped). No engine code; Python on the branch |
+| `restore-plan` | The restoration's member-1 fallback (a regression since windows-first) | d3fc5c885 (code 741fca247) | reviewed "Fit to install tonight as part of candidate 9: yes" (`impl/review-plan` 2cf52b74d); in candidates 9 and 10, installed with candidate 10 on the night of 2026-12-14; `STREHL_RESTORE_MEMBER_FALLBACK` on, `=off` for before |
+| `review-plan` | Review of `restore-plan` | 2cf52b74d | fit to install; one class of stacks may change (open list) |
+| `spot-tool` | A by-hand dust tool in Develop: a click clears a dust dot on the keyed ground | b85dd01e8 | reviewed three times, the last "fit to install, yes" (`impl/review-spot` 02a49a935); in candidate 10, installed on the night of 2026-12-14; no switch |
+| `review-spot` | Review of `spot-tool`, three rounds | 02a49a935 | round 1 found the rollback data loss (an older build erased every edit); fixed in round 2 (the dots in their own file); round 3 fit to install |
+| `rig-night5` | Night of 2026-12-13/14 on `impl/rig-day2`: candidate 10, the hold with the 900 s settle, ten beetle arms, two smear blocks | 9474e2be1 (records) | done: candidate 10 installed; hold lines passed except Stop during the settle, which released the stand (safe side); fifteen stacks kept (58.9 GB), analyses running. The settle change of 11:46 on 2026-12-13 is in `rig-night4.md`, last section |
 
 Details, from the records:
 
@@ -257,6 +409,8 @@ Specification files are in `docs/proposals/2026-12-image-quality-frontier/`. Eac
 (later lanes were briefed in their prompts).
 
 ## For the owner on 2026-12-13
+
+(Evening of 2026-12-13: superseded by "For the owner on the evening of 2026-12-13" above.)
 
 ### Decided from the night of 2026-12-11 to 2026-12-13
 

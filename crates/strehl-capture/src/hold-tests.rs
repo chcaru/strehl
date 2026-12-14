@@ -2558,20 +2558,21 @@ fn fake_desktop_restoring(
                 .unwrap_or_default()
             {
                 if r["desktop"] == id {
-                    let (outcome, detail) = if r["action"] == "hold" {
-                        holding = true;
-                        ("held", None)
-                    } else if r["action"] == "confirm" || r["action"] == "alive" {
-                        (if holding { "held" } else { "released" }, None)
-                    } else if r["action"] == "restore" || r["action"] == "restore_idle" {
-                        // Runs its release program whatever it holds.
-                        holding = false;
-                        (restore, None)
-                    } else if std::mem::take(&mut holding) {
-                        ("released", None)
-                    } else {
-                        ("released", Some("watchdog".to_owned()))
-                    };
+                    let (outcome, detail) =
+                        if r["action"] == "hold" || r["action"] == "hold_unchecked" {
+                            holding = true;
+                            ("held", None)
+                        } else if r["action"] == "confirm" || r["action"] == "alive" {
+                            (if holding { "held" } else { "released" }, None)
+                        } else if r["action"] == "restore" || r["action"] == "restore_idle" {
+                            // Runs its release program whatever it holds.
+                            holding = false;
+                            (restore, None)
+                        } else if std::mem::take(&mut holding) {
+                            ("released", None)
+                        } else {
+                            ("released", Some("watchdog".to_owned()))
+                        };
                     let _ = h.desktop_reply(id, r["id"].as_u64().unwrap(), outcome, detail);
                 }
             }
@@ -4272,17 +4273,27 @@ fn a_living_holder_with_a_slow_check_is_not_taken_as_lost() {
             let what = format!("alive {alive}, check {check_s} s: {begun:?} {took:?}");
             assert!(begun.refused.is_none(), "{what}");
             if alive {
-                assert!(text.contains("\"adopted\":true"), "{what}: {text}");
-                // Twelfth reading: a check that never answers leaves the hold
-                // taken over but not confirmed, with one plain notice.
+                // Thirteenth reading: a check that never answers has the hold
+                // held again rather than taken over.
+                if check_s < 30.0 {
+                    assert!(text.contains("\"adopted\":true"), "{what}: {text}");
+                } else {
+                    assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
+                }
+                // Sixteenth reading: a check that never answers leaves the
+                // hold put on again "unknown", with one plain notice; a
+                // check that answers in its time leaves none.
                 let alerts = holds.public()["alerts"].clone();
                 let notices = alerts.as_array().unwrap();
                 if check_s >= 30.0 {
                     assert!(
-                        notices.len() == 1 && notices[0]["info"] == true,
+                        notices.iter().any(|a| a["info"] == true
+                            && a["message"]
+                                .as_str()
+                                .unwrap_or_default()
+                                .contains("could not say whether it held")),
                         "{what}: {alerts}"
                     );
-                    assert!(text.contains("\"confirmed\":false"), "{what}: {text}");
                 } else {
                     assert!(notices.is_empty(), "{what}: {alerts}");
                 }
@@ -4355,58 +4366,149 @@ fn a_standing_hold_changed_by_hand_is_held_again_at_the_start() {
     let _ = one.agent.status();
 }
 
-/// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
-/// whose check never answered, the heater changed by hand: the Start took
-/// the hold over and journalled the stack held. It is now taken over but
-/// not confirmed: the journal says so, the stack is marked from its first
-/// shot (not called held), and one plain notice is shown, with Dismiss; it
-/// refuses nothing.
+/// Thirteenth reading (the architect's answer to the twelfth): a living
+/// holder whose check never answers (cut at its 2 s limit), the heater
+/// changed by hand. The start says so, its desktop releases the old record,
+/// and the hold is put on again with its full settle: held and confirmed in
+/// the ordinary way, with no notice. If holding it again fails, the start
+/// goes by the hold's failure setting: "do not start" refuses it with the
+/// ordinary failed-hold words; "go on" goes on, marked, with one plain
+/// notice.
 #[test]
-fn a_hold_whose_check_did_not_answer_is_not_called_held() {
-    let rig =
-        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
-    let holds = Holds::start(rig.config());
-    // A check that never answers, cut at its 2 s limit.
-    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
-    wait_for("desktop one", || holds.desktop_connected("Fan"));
-    holds.stand(&["Fan".into()]).unwrap();
-    let end = Instant::now() + Duration::from_secs(60);
-    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
-        && !holds.inner.lock().unwrap().standing_applying)
-    {
-        assert!(Instant::now() < end, "never stood");
-        thread::sleep(Duration::from_millis(50));
+fn a_hold_whose_check_did_not_answer_is_held_again() {
+    for case in ["held again", "fails, stop", "fails, go on"] {
+        let on_fail = if case == "fails, go on" {
+            "continue"
+        } else {
+            "stop"
+        };
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Fan","route":"command","on":"desktop","on_fail":on_fail,"settle_s":2}),
+            ]
+        });
+        let holds = Holds::start(rig.config());
+        let said = Arc::new(Mutex::new(Vec::<String>::new()));
+        {
+            let said = said.clone();
+            holds.set_progress(Box::new(move |w| said.lock().unwrap().push(w.to_owned())));
+        }
+        let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+        wait_for("desktop one", || holds.desktop_connected("Fan"));
+        holds.stand(&["Fan".into()]).unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying)
+        {
+            assert!(Instant::now() < end, "never stood");
+            thread::sleep(Duration::from_millis(50));
+        }
+        // By hand.
+        std::fs::write(&one.st, "running").unwrap();
+        if case != "held again" {
+            std::fs::write(rig.dir.path().join("one").join("fan.fail-hold"), "").unwrap();
+        }
+        let mut log = fan_journal(&rig, "j");
+        let checks = || {
+            std::fs::read_to_string(rig.dir.path().join("one").join("fan.checks"))
+                .unwrap_or_default()
+                .lines()
+                .count()
+        };
+        let checks_before = checks();
+        let t = Instant::now();
+        let begun = holds.begin(None, &mut log).unwrap();
+        let took = t.elapsed();
+        let checks_during = checks() - checks_before;
+        holds.journal_marks(1, &mut log).unwrap();
+        let text = journal_text(&log);
+        let what = format!("{case}: {begun:?} {took:?} checks {checks_during}");
+        assert!(
+            said.lock()
+                .unwrap()
+                .iter()
+                .any(|w| w == "Fan: its check did not answer; holding it again"),
+            "{what}: {:?}",
+            said.lock().unwrap()
+        );
+        assert!(!text.contains("\"adopted\":true"), "{what}: {text}");
+        let fx_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+        match case {
+            "held again" => {
+                assert!(begun.refused.is_none(), "{what}");
+                // Fifteenth reading: the check is run (and its limit waited)
+                // twice, not four times (confirm, release, before and after
+                // hold): the confirm, and the check after the hold (review
+                // of 91f58e80c: it says whether the hold took). Seventeenth
+                // reading: counted, not timed (a time bound could not tell
+                // the old four waits under load, 9.2 s measured).
+                assert_eq!(checks_during, 2, "{what}");
+                assert_eq!(
+                    begun.settle,
+                    Duration::from_secs(2),
+                    "{what}: the full settle"
+                );
+                assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held", "{what}");
+                assert_eq!(fx_log.matches("hold was=").count(), 2, "{what}: {fx_log}");
+                // Sixteenth reading: its check silent throughout, nothing
+                // confirms the release or the hold put on again: the stack
+                // is marked (not called held) and the owner is told.
+                assert!(text.contains("hold_marked"), "{what}: {text}");
+                assert!(text.contains("\"outcome\":\"unknown\""), "{what}: {text}");
+                assert!(
+                    !holds.public()["alerts"].as_array().unwrap().is_empty(),
+                    "{what}"
+                );
+                holds.end(&mut log).unwrap();
+                assert_eq!(
+                    std::fs::read_to_string(&one.st).unwrap(),
+                    "running",
+                    "{what}"
+                );
+            }
+            "fails, stop" => {
+                let why = begun.refused.clone().unwrap_or_default();
+                assert!(why.contains("Fan"), "{what}");
+                // Fifteenth reading: no capture started, so no notice speaks
+                // of "the stack".
+                let alerts = holds.public()["alerts"].clone();
+                assert!(
+                    !alerts.to_string().contains("the stack"),
+                    "{what}: {alerts}"
+                );
+                holds.end(&mut log).unwrap();
+            }
+            _ => {
+                assert!(begun.refused.is_none(), "{what}");
+                assert!(text.contains("hold_marked"), "{what}: {text}");
+                let alerts = holds.public()["alerts"].clone();
+                assert!(
+                    alerts.as_array().unwrap().iter().any(|a| a["info"] == true
+                        && a["message"]
+                            .as_str()
+                            .unwrap_or_default()
+                            .contains("holding it again failed")),
+                    "{what}: {alerts}"
+                );
+                holds.end(&mut log).unwrap();
+            }
+        }
+        // Nothing left held without a holder: the old record was released,
+        // and a hold that failed put nothing on.
+        assert_eq!(
+            std::fs::read_to_string(&one.st).unwrap(),
+            "running",
+            "{what}"
+        );
+        assert!(
+            holds.public()["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|a| a["state"] != "held"),
+            "{what}"
+        );
     }
-    // By hand.
-    std::fs::write(&one.st, "running").unwrap();
-    let mut log = fan_journal(&rig, "j");
-    let begun = holds.begin(None, &mut log).unwrap();
-    assert!(begun.refused.is_none(), "{begun:?}");
-    holds.journal_marks(1, &mut log).unwrap();
-    let text = journal_text(&log);
-    assert!(text.contains("\"confirmed\":false"), "{text}");
-    assert!(text.contains("\"reason\":\"unconfirmed\""), "{text}");
-    let alerts = holds.public()["alerts"].clone();
-    let notice = alerts
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|a| a["name"] == "Fan")
-        .cloned()
-        .unwrap_or_else(|| panic!("no notice: {alerts}"));
-    assert_eq!(notice["info"], true, "{notice}");
-    assert!(
-        notice["message"]
-            .as_str()
-            .unwrap()
-            .contains("did not answer"),
-        "{notice}"
-    );
-    // It refuses nothing, and Dismiss clears it.
-    assert!(!holds.inner.lock().unwrap().release_pending("Fan"));
-    holds.end(&mut log).unwrap();
-    holds.dismiss("Fan");
-    assert!(holds.public()["alerts"].as_array().unwrap().is_empty());
 }
 
 /// Twelfth reading (MEASURED by the review on 32d3885bb): a living holder
@@ -4437,21 +4539,35 @@ fn a_stalled_holder_is_told_truly() {
     one.paused.store(false, Ordering::Relaxed);
     wait_for("desktop one again", || holds.desktop_connected("Fan"));
     // It still holds its earlier hold, shown as lost: its refusal names
-    // Dismiss, and Dismiss clears it.
+    // Dismiss, and runs nothing, so nothing is asked of it at the end and no
+    // failed release is left (thirteenth reading: such an alert was a real,
+    // narrow path, which only Retry cleared). Dismiss lets it go.
     let mut log = fan_journal(&rig, "j2");
     let begun = holds.begin(None, &mut log).unwrap();
+    holds.end(&mut log).unwrap();
+    let only_notices = || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|a| a["unknown"] == true || a["info"] == true)
+    };
     if let Some(why) = &begun.refused {
         assert!(why.contains("Dismiss"), "{why}");
-        holds.end(&mut log).unwrap();
+        thread::sleep(Duration::from_millis(500));
+        assert!(only_notices(), "{}", holds.public()["alerts"]);
+        // Nothing was asked of it at the end: it still holds its earlier
+        // hold until Dismiss (before, the end asked it to release, which
+        // could fail into an alert only Retry cleared).
+        assert_ne!(one.agent.status()["held"], json!([]), "released at the end");
         holds.dismiss("Fan");
-        thread::sleep(Duration::from_secs(12));
+        wait_for("let go", || one.agent.status()["held"] == json!([]));
         let mut log = fan_journal(&rig, "j3");
         let begun = holds.begin(None, &mut log).unwrap();
         assert!(begun.refused.is_none(), "{begun:?}");
         holds.end(&mut log).unwrap();
-    } else {
-        holds.end(&mut log).unwrap();
     }
+    assert!(only_notices(), "{}", holds.public()["alerts"]);
 }
 
 /// Review of hold-state (ef3d8a050): a start asks a standing hold's holder
@@ -4572,6 +4688,9 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
                     let (outcome, detail) = match r["action"].as_str() {
                         Some("alive") => ("held", Some("check".to_owned())),
                         Some("confirm") if silent.load(Ordering::SeqCst) => ("unknown", None),
+                        // Thirteenth reading: its release is asked before
+                        // the hold goes on again.
+                        Some("release" | "release_unchecked") => ("released", None),
                         _ => ("held", None),
                     };
                     let id = r["id"].as_u64().unwrap();
@@ -4588,8 +4707,21 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
     });
     silent.store(true, Ordering::SeqCst);
     holds.stand(&["Heating".into()]).unwrap();
-    wait_for("unconfirmed", || {
-        standing(&holds, "Heating").is_some_and(|a| a["unconfirmed"] == true)
+    // Thirteenth reading: a silent check on a stand has the hold held again
+    // (released and applied afresh), so it is never left unconfirmed.
+    thread::sleep(Duration::from_millis(300));
+    wait_for("held again", || {
+        holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| {
+                a["name"] == "Heating"
+                    && a["standing"] == true
+                    && a["state"] == "held"
+                    && a["unconfirmed"] != true
+            })
+            && !holds.inner.lock().unwrap().standing_applying
     });
     silent.store(false, Ordering::SeqCst);
     let plan = Plan {
@@ -4615,4 +4747,566 @@ fn a_standing_hold_confirmed_at_the_start_is_not_marked_unconfirmed() {
     assert!(text.contains("\"adopted\":true"), "{text}");
     assert!(!text.contains("\"confirmed\":false"), "{text}");
     assert!(!text.contains("\"unconfirmed\""), "{text}");
+}
+
+/// Thirteenth reading (the review): "try again" was also said for a dead
+/// holder. A holder that stopped calling is told as such.
+#[test]
+fn a_dead_holder_is_not_told_to_try_again() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Fan", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("has not called since"), "{begun:?}");
+    assert!(!why.contains("connected but"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Fifteenth reading (the review, MEASURED: `reapply.py relfail`): a silent
+/// check and a release that fails. The release asked at the start failed,
+/// its desktop connected, and it read as a lost desktop ("the desktop that
+/// applied it was lost") with the agent pointing at Dismiss. It is now an
+/// ordinary failing release: the start is refused by it ("its earlier
+/// release has not succeeded yet; Retry it"), and it is retried, then a
+/// notice with Retry.
+#[test]
+fn a_release_that_fails_at_the_start_is_an_ordinary_failed_release() {
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    std::fs::write(
+        rig.dir.path().join("one").join("fan.fail-release"),
+        "always",
+    )
+    .unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("Retry"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    let text = holds.public()["alerts"].to_string();
+    assert!(!text.contains("was lost"), "{text}");
+    // Retried, then a notice with Retry (not unknown, not a plain notice).
+    wait_for("the failed release notice", || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == "Fan" && a["unknown"] != true && a["info"] != true)
+    });
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+}
+
+/// Fifteenth reading (the review, by reading): a start that is refused (a
+/// hold test running) must leave standing holds as they were: not
+/// confirmed, released or applied again.
+#[test]
+fn a_refused_start_leaves_standing_holds_as_they_were() {
+    let rig = rig_with(|d| {
+        vec![
+            json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"}),
+            command_entry("Lamp", &d.join("lamp"), json!({})),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    // A hold test is running when the start comes: the start is refused.
+    holds.inner.lock().unwrap().test =
+        Some(json!({"name": "Lamp", "state": "testing", "started_unix_ms": unix_ms()}));
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_some(), "{begun:?}");
+    let fan_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+    assert_eq!(fan_log.matches("hold was=").count(), 1, "{fan_log}");
+    assert!(!fan_log.contains("release"), "{fan_log}");
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    assert!(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held"));
+    holds.inner.lock().unwrap().test = None;
+    holds.release_standing().unwrap();
+}
+
+/// Review of hold-state (91f58e80c): after a silent check the hold is put on
+/// again with `hold_unchecked`, which also skipped the check after the hold.
+/// With the check silent throughout, no check ever answered, yet the hold
+/// was journalled `held` and the run called shot held (MEASURED end to end:
+/// a `hold` that exited 0 without switching the appliance gave a stack
+/// called held with the appliance running). The check after the hold is
+/// what says it held; a silent one must leave the hold not called held.
+/// Failed on 91f58e80c.
+#[test]
+fn a_hold_put_on_again_is_not_called_held_when_no_check_answered() {
+    let rig =
+        rig_with(|_| vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop"})]);
+    let holds = Holds::start(rig.config());
+    // Its check takes 30 s against a 2 s limit: it never answers.
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    let text = journal_text(&log);
+    drop(one);
+    let applied = text
+        .lines()
+        .find(|l| l.contains("\"event\":\"hold_applied\""))
+        .unwrap_or_default()
+        .to_owned();
+    assert!(!applied.contains("\"outcome\":\"held\""), "{applied}");
+    assert!(text.contains("\"held\":false"), "{text}");
+}
+
+/// Fifteenth reading (rig trap, point 7): a released standing record leaves
+/// the list 10 minutes after it ended, by the clock given: kept at 9 min
+/// 59 s, gone at 10 min. A record whose state is unknown (its desktop lost,
+/// unconfirmed) or failing is never dropped; a hold released and then held
+/// again is not dropped by the old record's timer. Before and after, the
+/// screen lists what is left and no desktop reads a released record as
+/// wanted.
+#[test]
+fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    let rig = rig_with(|_| {
+        vec![
+            json!({"name":"Heating","route":"command","on":"desktop","max_minutes":90}),
+            json!({"name":"Fan","route":"command","on":"desktop","max_minutes":90}),
+        ]
+    });
+    let holds = Holds::start(rig.config());
+    let alive = Arc::new(AtomicBool::new(true));
+    let d1 = fake_desktop(&holds, "desktop-one", "Heating", alive.clone());
+    wait_for("desktop one", || holds.desktop_connected("Heating"));
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    holds.release_standing().unwrap();
+    wait_for("released", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "released")
+    });
+    let ended = standing(&holds, "Heating").unwrap()["released_at_unix_ms"]
+        .as_u64()
+        .unwrap();
+    // A record whose state is unknown, and one failing, beside it.
+    {
+        let mut inner = holds.inner.lock().unwrap();
+        let entry = inner
+            .active
+            .iter()
+            .find(|a| a.entry.name == "Heating")
+            .map(|a| HoldEntry {
+                name: "Fan".into(),
+                ..a.entry.clone()
+            })
+            .unwrap();
+        let record = |id: u64, phase: super::Phase, desktop: &str, lost: bool| Active {
+            id,
+            entry: entry.clone(),
+            lease: None,
+            phase,
+            outcome: "held",
+            failure: None,
+            held_at: ended - 60_000,
+            settled_at: None,
+            released_at: None,
+            ended: Some(if lost {
+                Ended::DesktopLost
+            } else {
+                Ended::ByHand
+            }),
+            release_failure: None,
+            cap_at: Instant::now(),
+            cap_unix_ms: 0,
+            retries_left: 0,
+            next_retry: None,
+            test: false,
+            desktop: Some(desktop.into()),
+            lost,
+            dismissed: false,
+            release_run: false,
+            retrying: false,
+            run: 0,
+            standing: true,
+            settle_until: None,
+        };
+        let lost = record(900, super::Phase::Released, "desktop-gone", true);
+        let failing = record(901, super::Phase::Failing, "desktop-one", false);
+        inner.active.push(lost);
+        inner.active.push(failing);
+    }
+    let listed = |name: &str, state: &str| {
+        holds.public()["active"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a["name"] == name && a["state"] == state)
+    };
+    let state = json!({"holds": holds.public()});
+    assert!(!super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    holds.drop_released_standing_at(ended + 10 * 60 * 1000 - 1000);
+    assert!(listed("Heating", "released"), "kept at 9 min 59 s");
+    holds.drop_released_standing_at(ended + 10 * 60 * 1000);
+    assert!(!listed("Heating", "released"), "gone at 10 min");
+    assert!(listed("Fan", "unknown"), "an unknown record stays");
+    assert!(listed("Fan", "failing"), "a failing record stays");
+    let state = json!({"holds": holds.public()});
+    assert!(!super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    // Released and held again: the new record is not dropped by the old
+    // timer.
+    holds
+        .inner
+        .lock()
+        .unwrap()
+        .active
+        .retain(|a| a.entry.name != "Fan");
+    holds.stand(&["Heating".into()]).unwrap();
+    wait_for("held again", || {
+        standing(&holds, "Heating").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying
+    });
+    holds.drop_released_standing_at(ended + 60 * 60 * 1000);
+    assert!(listed("Heating", "held"), "the hold held again stays");
+    let state = json!({"holds": holds.public()});
+    assert!(super::desktop::wanted_for_test(
+        &state,
+        "desktop-one",
+        "Heating"
+    ));
+    holds.release_standing().unwrap();
+    alive.store(false, Ordering::SeqCst);
+    d1.join().unwrap();
+}
+
+/// Sixteenth reading (the architect, after 2f8951cea): a hold whose check
+/// could not say whether it held (outcome "unknown") reads so everywhere
+/// while the capture runs and after it: its row (outcome "unknown", not
+/// "held until"), one plain notice when the capture goes on, the journal and
+/// the run summary (not held). Its release still runs at the end.
+#[test]
+fn a_hold_whose_check_could_not_say_reads_unknown() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"continue"})]
+    });
+    let holds = Holds::start(rig.config());
+    // Its check never answers within its 2 s limit, from the start.
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(30.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    let row = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == "Fan")
+        .cloned()
+        .unwrap();
+    assert_eq!(row["outcome"], "unknown", "{row}");
+    let alerts = holds.public()["alerts"].clone();
+    assert!(
+        alerts.as_array().unwrap().iter().any(|a| a["info"] == true
+            && a["message"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("could not say whether it held")),
+        "{alerts}"
+    );
+    holds.end(&mut log).unwrap();
+    let text = journal_text(&log);
+    assert!(text.contains("\"outcome\":\"unknown\""), "{text}");
+    assert!(text.contains("\"held\":false"), "{text}");
+    let fx_log = std::fs::read_to_string(rig.dir.path().join("one").join("fan.log")).unwrap();
+    assert!(fx_log.contains("release"), "its release ran: {fx_log}");
+    drop(one);
+}
+
+/// Sixteenth reading (the mirror of 2f8951cea): after a silent check the
+/// old hold is released without its check. A release that exits 0 without
+/// switching the appliance (a broken script) was called released; the hold
+/// put on again then found it held, kept "was=held", and its release at
+/// the end left the appliance held, with nothing said. The unchecked release
+/// is now "release run": the old hold stays unsettled, the new one is put on
+/// over it, and the owner is told at its end.
+#[test]
+fn an_unchecked_release_that_did_nothing_is_told() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"continue"})]
+    });
+    let holds = Holds::start(rig.config());
+    let one = FedAgent::start(&holds, &rig.dir.path().join("one"), Some(0.1), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    // From now on the check never answers, and the release does nothing.
+    let dir = rig.dir.path().join("one");
+    std::fs::write(dir.join("fan.slow-check"), "30").unwrap();
+    std::fs::write(dir.join("fan.release-noop"), "").unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // The appliance is left held: the owner must be told it may not be as
+    // it was.
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    wait_for("told", || {
+        holds.public()["alerts"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| {
+                a["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("may now be as that earlier hold left it")
+            })
+    });
+    drop(one);
+}
+
+/// Sixteenth reading (d, the review's final on 20d07c5a3): a start while a
+/// stand is still being applied past the wait, or while a hold is still
+/// coming off, faulted the worker ("still applied" as an error), so the
+/// owner had to reconnect. It is now a refusal in plain words, and the next
+/// start works once the holds are on. Stop ends the wait at once.
+#[test]
+fn a_start_during_a_long_stand_is_refused_plainly_and_stop_ends_the_wait() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    holds.inner.lock().unwrap().stand_wait = Duration::from_millis(500);
+    std::fs::write(rig.state("lamp.slow-hold"), "3").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    // Past the wait: refused, not an error.
+    let mut log = fan_journal(&rig, "j1");
+    let begun = holds.begin(None, &mut log).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still being applied"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+    // Stop ends the wait at once.
+    holds.inner.lock().unwrap().stand_wait = Duration::from_secs(60);
+    let t = Instant::now();
+    let mut log = fan_journal(&rig, "j2");
+    let begun = holds
+        .begin_cancellable(None, &mut log, &|| t.elapsed() > Duration::from_millis(200))
+        .unwrap();
+    assert!(t.elapsed() < Duration::from_secs(2), "{:?}", t.elapsed());
+    assert!(begun.refused.unwrap_or_default().contains("Stopped"));
+    holds.end(&mut log).unwrap();
+    // The stand done: the next start works.
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    std::fs::remove_file(rig.state("lamp.slow-hold")).unwrap();
+    let mut log = fan_journal(&rig, "j3");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): a hold still coming off from an earlier capture
+/// refuses a start in plain words, not with an error.
+#[test]
+fn a_start_while_a_hold_is_still_coming_off_is_refused_plainly() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    let mut log = fan_journal(&rig, "j1");
+    assert!(holds.begin(None, &mut log).unwrap().refused.is_none());
+    // Not ended: its hold is still on.
+    let mut log2 = fan_journal(&rig, "j2");
+    let begun = holds.begin(None, &mut log2).unwrap();
+    let why = begun.refused.clone().unwrap_or_default();
+    assert!(why.contains("still applied or coming off"), "{begun:?}");
+    holds.end(&mut log).unwrap();
+}
+
+/// Sixteenth reading (d): the host's state says when a stand is being
+/// applied, for the deploy tool to refuse.
+#[test]
+fn the_state_says_when_holds_are_being_applied() {
+    let rig = rig_with(|d| vec![command_entry("Lamp", &d.join("lamp"), json!({}))]);
+    let holds = Holds::start(rig.config());
+    assert_eq!(holds.public()["applying"], false);
+    std::fs::write(rig.state("lamp.slow-hold"), "2").unwrap();
+    holds.stand(&["Lamp".into()]).unwrap();
+    thread::sleep(Duration::from_millis(200));
+    assert_eq!(holds.public()["applying"], true);
+    wait_for("stood", || !holds.inner.lock().unwrap().standing_applying);
+    assert_eq!(holds.public()["applying"], false);
+    holds.release_standing().unwrap();
+}
+
+/// Seventeenth reading (the review of b14a5c479, MEASURED with reapply.py
+/// `once`): a check silent only once (the common case). The hold is put on
+/// again and its check then confirms it held: it reads held, the stack is
+/// not marked, and nothing is said. Before, the unchecked release left it
+/// unsettled, so the stack was marked from plane 1 with no notice.
+#[test]
+fn a_hold_whose_check_was_silent_once_reads_held_and_is_not_marked() {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":0})]
+    });
+    let holds = Holds::start(rig.config());
+    let dir = rig.dir.path().join("one");
+    let one = FedAgent::start(&holds, &dir, Some(0.0), 2);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    holds.stand(&["Fan".into()]).unwrap();
+    let end = Instant::now() + Duration::from_secs(60);
+    while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+        && !holds.inner.lock().unwrap().standing_applying)
+    {
+        assert!(Instant::now() < end, "never stood");
+        thread::sleep(Duration::from_millis(50));
+    }
+    std::fs::write(dir.join("fan.check-once"), "").unwrap();
+    let mut log = fan_journal(&rig, "j");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.journal_marks(1, &mut log).unwrap();
+    let text = journal_text(&log);
+    let fx_log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    // It was held again (released, then put on).
+    assert_eq!(fx_log.matches("hold was=").count(), 2, "{fx_log}");
+    assert!(!text.contains("hold_marked"), "{text}");
+    assert!(!text.contains("\"outcome\":\"unknown\""), "{text}");
+    let alerts = holds.public()["alerts"].clone();
+    assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
+    let row = holds.public()["active"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["name"] == "Fan" && a["state"] == "held")
+        .cloned();
+    assert_eq!(row.map(|a| a["outcome"].clone()), Some(json!("held")));
+    assert_eq!(std::fs::read_to_string(&one.st).unwrap(), "held");
+    holds.end(&mut log).unwrap();
+    wait_for("released", || {
+        std::fs::read_to_string(&one.st).unwrap() == "running"
+    });
+    let alerts = holds.public()["alerts"].clone();
+    assert!(alerts.as_array().unwrap().is_empty(), "{alerts}");
+}
+
+/// Eighteenth reading (the coordinator's question on the double fault): a
+/// check silent once, together with a release that exits 0 and switches
+/// nothing. The hold put on again finds the appliance still held and records
+/// "was held"; its check confirms it held, so the unchecked release is
+/// settled (seventeenth reading). Is the appliance then left held at the end
+/// with nothing said? The end release runs its check, which reads held, so
+/// the release fails and the owner is told (a failing row with Retry). Both
+/// a release broken once and one broken throughout.
+#[test]
+fn a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end() {
+    for broken in ["once", "throughout"] {
+        let rig = rig_with(|_| {
+            vec![
+                json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":0}),
+            ]
+        });
+        let holds = Holds::start(rig.config());
+        let dir = rig.dir.path().join("one");
+        let one = FedAgent::start(&holds, &dir, Some(0.0), 2);
+        wait_for("desktop one", || holds.desktop_connected("Fan"));
+        holds.stand(&["Fan".into()]).unwrap();
+        let end = Instant::now() + Duration::from_secs(60);
+        while !(standing(&holds, "Fan").is_some_and(|a| a["state"] == "held")
+            && !holds.inner.lock().unwrap().standing_applying)
+        {
+            assert!(Instant::now() < end, "never stood");
+            thread::sleep(Duration::from_millis(50));
+        }
+        std::fs::write(dir.join("fan.check-once"), "").unwrap();
+        std::fs::write(dir.join("fan.release-noop"), "").unwrap();
+        let mut log = fan_journal(&rig, "j");
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{broken}: {begun:?}");
+        if broken == "once" {
+            std::fs::remove_file(dir.join("fan.release-noop")).unwrap();
+        }
+        holds.journal_marks(1, &mut log).unwrap();
+        holds.end(&mut log).unwrap();
+        let told = || {
+            let p = holds.public();
+            let failing = p["active"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["name"] == "Fan" && a["state"] == "failing");
+            let alert = p["alerts"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|a| a["name"] == "Fan" && a["info"] != true && a["unknown"] != true);
+            failing || alert
+        };
+        let end = Instant::now() + Duration::from_secs(30);
+        while !told() && Instant::now() < end {
+            thread::sleep(Duration::from_millis(100));
+        }
+        let text = journal_text(&log);
+        let fx_log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+        eprintln!(
+            "{broken}:\nfixture:\n{fx_log}\njournal:\n{text}\npublic:\n{}",
+            holds.public()
+        );
+        // The appliance is left held (its release put back "held").
+        assert_eq!(
+            std::fs::read_to_string(&one.st).unwrap(),
+            "held",
+            "{broken}"
+        );
+        assert!(told(), "{broken}: nothing said: {}", holds.public());
+    }
 }

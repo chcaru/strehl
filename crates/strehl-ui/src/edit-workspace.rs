@@ -147,6 +147,11 @@ pub(crate) struct EditorState {
     ground: Option<(PathBuf, Task<strehl_edit::GroundKey>)>,
     /// Why the last measurement found no ground key.
     ground_refused: Option<String>,
+    /// What the last click of the ground-spot tool did (lane spot-tool).
+    pub(crate) spot_status: Option<String>,
+    /// The photograph's dots file exists but this build cannot read it: it is
+    /// kept as it was, and the tool clears nothing (lane spot-tool).
+    pub(crate) spots_unread: bool,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -463,6 +468,15 @@ impl EditorState {
                     fallback
                 }
             };
+            // The dots live in their own file; a recipe saved by the lane's
+            // first build may still hold them inline, and those win.
+            let mut recipe = recipe;
+            if recipe.ground_spots.is_empty() {
+                match load_ground_spots(&sidecar) {
+                    Ok(spots) => recipe.ground_spots = spots,
+                    Err(_) => warnings.push(UNREAD_SPOTS_WARNING.into()),
+                }
+            }
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -519,6 +533,52 @@ impl EditorState {
         }
     }
 
+    /// The ground-spot tool's click (lane spot-tool): restore the cleared dot
+    /// under `at`, or clear the dust dot there to the ground key's black. A
+    /// change is one undo step. Returns what happened, in the tool's words.
+    /// The search reads a window of about 130 px of the master around the
+    /// click (on the A7CR's master), so it runs here, on the UI thread.
+    pub(crate) fn clear_ground_at(
+        &mut self,
+        at: [f32; 2],
+        reach_px: u32,
+    ) -> anyhow::Result<String> {
+        let Some(loaded) = &self.loaded else {
+            anyhow::bail!("Open a completed photograph first");
+        };
+        if self.spots_unread {
+            return Ok(UNREAD_SPOTS_STATUS.into());
+        }
+        if let Some(index) = self.recipe.ground_spot_at(at, f64::from(reach_px)) {
+            let mut next = self.recipe.clone();
+            next.ground_spots.remove(index);
+            self.replace(next)?;
+            return Ok("restored".into());
+        }
+        let image = Arc::clone(&loaded.image);
+        Ok(
+            match strehl_edit::find_ground_spot(&image, &self.recipe, at, reach_px) {
+                strehl_edit::SpotFinding::Found(spot) => {
+                    anyhow::ensure!(
+                        self.recipe.ground_spots.len() < strehl_edit::MAX_GROUND_SPOTS,
+                        "at most {} dots can be cleared",
+                        strehl_edit::MAX_GROUND_SPOTS
+                    );
+                    let area = spot.area();
+                    let mut next = self.recipe.clone();
+                    next.ground_spots.push(spot);
+                    self.replace(next)?;
+                    format!("cleared {area} px")
+                }
+                strehl_edit::SpotFinding::Ground => "nothing lit here".into(),
+                strehl_edit::SpotFinding::Subject { limit_px } => {
+                    format!("part of the subject (over {limit_px} px): left as it is")
+                }
+                strehl_edit::SpotFinding::NoKey => "needs the measured ground key".into(),
+            },
+        )
+    }
+
     /// The ground measurement's state, in the control strip's words.
     pub(crate) fn ground_status(&self) -> Option<String> {
         if self.ground.is_some() {
@@ -568,6 +628,7 @@ impl EditorState {
                     self.recipe = recovered.clone().unwrap_or_else(|| loaded.recipe.clone());
                     self.reconcile_selection();
                     self.warnings = loaded.warnings.clone();
+                    self.spots_unread = loaded.warnings.iter().any(|w| w == UNREAD_SPOTS_WARNING);
                     self.loaded = Some(loaded);
                     self.revision = self.revision.wrapping_add(1);
                     self.saved_revision = recovered.is_none().then_some(self.revision);
@@ -1290,6 +1351,22 @@ impl EditorState {
                 next.heals.push(*heal);
                 self.replace(next)?;
             }
+            I::SetHealMode(mode) => {
+                self.develop.heal_mode = *mode;
+                self.spot_status = None;
+            }
+            I::ClearGround { at, reach_px } => {
+                self.spot_status = Some(self.clear_ground_at(*at, *reach_px)?);
+            }
+            I::RestoreAllGround if self.spots_unread => {
+                self.spot_status = Some(UNREAD_SPOTS_STATUS.into());
+            }
+            I::RestoreAllGround => {
+                let mut next = self.recipe.clone();
+                next.ground_spots.clear();
+                self.replace(next)?;
+                self.spot_status = Some("all restored".into());
+            }
             I::PaintStroke {
                 points,
                 radius,
@@ -1408,12 +1485,93 @@ pub(crate) fn seed_ground_key(
     recipe
 }
 
+/// The load warning when the photograph's dots file cannot be read.
+pub(crate) const UNREAD_SPOTS_WARNING: &str = "The cleared dust dots could not be read (a damaged file, or \
+     one from a newer build). The photograph opens with its other edits and without the dots; their \
+     file is kept as it was, and no dot can be cleared here until a build that reads it opens it.";
+
+/// The tool's words while the photograph's dots file cannot be read.
+pub(crate) const UNREAD_SPOTS_STATUS: &str =
+    "this photograph's dots file could not be read and is kept as it was: clearing is off";
+
 pub(crate) fn recipe_path(image: &Path) -> PathBuf {
     image.with_extension("strehl-edits.json")
 }
 
+/// The recipe file, and beside it the ground spots' own file (written first;
+/// removed when there are none). The recipe file never holds the dots, so it
+/// is the bytes an older build writes and reads.
 fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
-    write_json_atomic(path, &recipe_bytes(recipe)?)
+    let bytes = recipe_bytes(recipe)?;
+    save_ground_spots(path, &recipe.ground_spots)?;
+    write_json_atomic(path, &bytes)
+}
+
+/// The ground spots' file contents (lane spot-tool).
+pub(crate) fn ground_spots_bytes(spots: &[strehl_edit::GroundSpot]) -> anyhow::Result<Vec<u8>> {
+    let file = strehl_edit::GroundSpotsFile::new(spots.to_vec());
+    file.validate()?;
+    let bytes = serde_json::to_vec_pretty(&file)?;
+    anyhow::ensure!(
+        bytes.len() <= 2 * 1024 * 1024,
+        "The cleared dust dots exceed the 2 MiB document limit"
+    );
+    Ok(bytes)
+}
+
+/// Replace the ground spots' file beside `recipe_file`, or remove it when
+/// there are no spots.
+pub(crate) fn save_ground_spots(
+    recipe_file: &Path,
+    spots: &[strehl_edit::GroundSpot],
+) -> anyhow::Result<()> {
+    let path = strehl_edit::ground_spots_path(recipe_file);
+    if path.exists() && load_ground_spots(recipe_file).is_err() {
+        // A file this build cannot read is kept as it was, for the build
+        // that can; dots are never written over it.
+        anyhow::ensure!(spots.is_empty(), "{UNREAD_SPOTS_STATUS}");
+        return Ok(());
+    }
+    if spots.is_empty() {
+        return match std::fs::remove_file(&path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+            _ => Ok(()),
+        };
+    }
+    write_json_atomic(&path, &ground_spots_bytes(spots)?)
+}
+
+/// Write the ground spots' file beside a newly written recipe file (a copy:
+/// never replaces a file). Nothing when there are no spots.
+pub(crate) fn write_new_ground_spots(
+    recipe_file: &Path,
+    spots: &[strehl_edit::GroundSpot],
+) -> anyhow::Result<()> {
+    if spots.is_empty() {
+        return Ok(());
+    }
+    let bytes = ground_spots_bytes(spots)?;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(strehl_edit::ground_spots_path(recipe_file))?;
+    std::io::Write::write_all(&mut file, &bytes)?;
+    file.sync_all()?;
+    Ok(())
+}
+
+/// The ground spots saved beside `recipe_file`; none when there is no file.
+pub(crate) fn load_ground_spots(
+    recipe_file: &Path,
+) -> anyhow::Result<Vec<strehl_edit::GroundSpot>> {
+    let path = strehl_edit::ground_spots_path(recipe_file);
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let file: strehl_edit::GroundSpotsFile =
+        serde_json::from_slice(&read_bounded(&path, 2 * 1024 * 1024)?)?;
+    file.validate()?;
+    Ok(file.ground_spots)
 }
 
 fn recipe_bytes(recipe: &DevelopmentRecipe) -> anyhow::Result<Vec<u8>> {

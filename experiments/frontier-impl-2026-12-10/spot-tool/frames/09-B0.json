@@ -1,0 +1,280 @@
+{
+  "schema": 1,
+  "receipt": {
+    "exe": "C:\\strehl-scratch\\impl\\spot-tool\\bin\\strehl-ui-base.exe",
+    "exe_sha256": "9c772faa648fbebfb43dbccec37163467bd227694fb54d0bd57a7fc10222f56c",
+    "harness_sha256": "c8cdc03cb82f8cf781ea764520b2b6b93a7a5578b8442e90c93cd30cd7da6e82",
+    "mode": "offscreen",
+    "size": "1680x1050",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+    "cpu_count": 32,
+    "started": "2026-12-13T17:00:51-0800",
+    "delay_ms": 0,
+    "evidence": "Timings are evidence only on an idle PC.",
+    "env": [],
+    "clear_to_ground": false,
+    "fixture": {
+      "run": "C:\\strehl-scratch\\impl\\spot-tool\\runs\\a",
+      "copied_inputs_sha256": {
+        "C:\\strehl-scratch\\impl\\spot-tool\\runs\\a\\master.tiff": "29aa2e72befefc08ce71e3c704de6fe6b19b3642c293680dfdc5c1427e158249",
+        "C:\\strehl-scratch\\impl\\spot-tool\\runs\\a\\render.log": "fe84e0adec0b588cc272484a647330bf4fd68917a5fcb4651187b3a0b9c34dad",
+        "C:\\strehl-scratch\\impl\\spot-tool\\runs\\a\\result.strehl-edits.json": "08bc416f373b91a51491a560eeb9c64414bf5758c06d6119477b35fa1071019f",
+        "C:\\strehl-scratch\\impl\\spot-tool\\runs\\a\\result.tiff": "f347fdcc533187036b40e50067de9e504a04409a5c8220299983ec4c270f06f7"
+      }
+    },
+    "command": [
+      "C:\\Users\\chris\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "-I",
+      "C:\\strehl-scratch\\impl\\wt\\spot-tool\\scripts\\strehl-control.py",
+      "--exe",
+      "C:\\strehl-scratch\\impl\\spot-tool\\bin\\strehl-ui-base.exe",
+      "screenshot",
+      "--open-run",
+      "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\fixture",
+      "--route",
+      "develop",
+      "--catalog",
+      "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\state\\Strehl\\projects.json",
+      "--size",
+      "1680x1050",
+      "--png",
+      "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\end.png",
+      "--input-script",
+      "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\input-script.json",
+      "--frame-trace",
+      "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\trace.json"
+    ],
+    "exit_code": 0,
+    "copied_inputs_unchanged": true
+  },
+  "trace": "C:\\strehl-scratch\\impl\\spot-tool\\frames1\\09-B0\\trace.json",
+  "summary": {
+    "mode": "offscreen",
+    "frame_out": "gpu_done_ms",
+    "build": "development",
+    "delay_ms": 0.0,
+    "script_sha256": "20ae28f048975f13cfd39dd0fa4a2c2bb5c8de15a439cf7850a10fff25ad741f",
+    "truncated": false,
+    "phases": [
+      {
+        "name": "zoom",
+        "kind": "zoom",
+        "target": "photo",
+        "frames": 92,
+        "frames_out": 92,
+        "input_frames": 25,
+        "events": 25,
+        "valid": true,
+        "problems": [],
+        "latency": {
+          "n": 25,
+          "p50_ms": 10.596,
+          "p95_ms": 18.3,
+          "p99_ms": 28.807,
+          "max_ms": 28.807,
+          "over_16_7ms": 6,
+          "over_33ms": 0
+        },
+        "latency_scanout": {
+          "n": 0,
+          "coverage": 0.0
+        },
+        "frame_time": {
+          "n": 92,
+          "p50_ms": 0.732,
+          "p95_ms": 1.478,
+          "p99_ms": 2.233,
+          "max_ms": 2.233,
+          "over_16_7ms": 0,
+          "over_33ms": 0
+        },
+        "interval": {
+          "n": 0
+        },
+        "stages": {
+          "wait": {
+            "n": 25,
+            "p50_ms": 9.649,
+            "p95_ms": 16.759,
+            "p99_ms": 27.891,
+            "max_ms": 27.891,
+            "over_16_7ms": 2,
+            "over_33ms": 0
+          },
+          "poll": {
+            "n": 92,
+            "p50_ms": 0.034,
+            "p95_ms": 0.061,
+            "p99_ms": 0.327,
+            "max_ms": 0.327,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "update": {
+            "n": 92,
+            "p50_ms": 0.252,
+            "p95_ms": 0.377,
+            "p99_ms": 0.47,
+            "max_ms": 0.47,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "tessellate": {
+            "n": 92,
+            "p50_ms": 0.08,
+            "p95_ms": 0.133,
+            "p99_ms": 0.213,
+            "max_ms": 0.213,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "upload": {
+            "n": 92,
+            "p50_ms": 0.077,
+            "p95_ms": 0.204,
+            "p99_ms": 0.352,
+            "max_ms": 0.352,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "submit": {
+            "n": 92,
+            "p50_ms": 0.15,
+            "p95_ms": 0.251,
+            "p99_ms": 0.439,
+            "max_ms": 0.439,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "gpu": {
+            "n": 92,
+            "p50_ms": 0.129,
+            "p95_ms": 0.717,
+            "p99_ms": 1.638,
+            "max_ms": 1.638,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          }
+        },
+        "spikes": {
+          "count": 0,
+          "by_stage": {},
+          "worst": []
+        }
+      },
+      {
+        "name": "pan",
+        "kind": "pan",
+        "target": "photo",
+        "frames": 152,
+        "frames_out": 152,
+        "input_frames": 117,
+        "events": 243,
+        "valid": true,
+        "problems": [],
+        "latency": {
+          "n": 117,
+          "p50_ms": 13.13,
+          "p95_ms": 16.957,
+          "p99_ms": 17.133,
+          "max_ms": 17.167,
+          "over_16_7ms": 10,
+          "over_33ms": 0
+        },
+        "latency_scanout": {
+          "n": 0,
+          "coverage": 0.0
+        },
+        "frame_time": {
+          "n": 152,
+          "p50_ms": 0.677,
+          "p95_ms": 0.917,
+          "p99_ms": 1.025,
+          "max_ms": 1.044,
+          "over_16_7ms": 0,
+          "over_33ms": 0
+        },
+        "interval": {
+          "n": 116,
+          "p50_ms": 16.66,
+          "p95_ms": 17.169,
+          "p99_ms": 17.365,
+          "max_ms": 18.152,
+          "over_16_7ms": 58,
+          "over_33ms": 0
+        },
+        "stages": {
+          "wait": {
+            "n": 117,
+            "p50_ms": 12.465,
+            "p95_ms": 16.252,
+            "p99_ms": 16.444,
+            "max_ms": 16.495,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "poll": {
+            "n": 152,
+            "p50_ms": 0.027,
+            "p95_ms": 0.042,
+            "p99_ms": 0.15,
+            "max_ms": 0.243,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "update": {
+            "n": 152,
+            "p50_ms": 0.19,
+            "p95_ms": 0.286,
+            "p99_ms": 0.32,
+            "max_ms": 0.323,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "tessellate": {
+            "n": 152,
+            "p50_ms": 0.071,
+            "p95_ms": 0.102,
+            "p99_ms": 0.185,
+            "max_ms": 0.193,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "upload": {
+            "n": 152,
+            "p50_ms": 0.093,
+            "p95_ms": 0.143,
+            "p99_ms": 0.204,
+            "max_ms": 0.239,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "submit": {
+            "n": 152,
+            "p50_ms": 0.127,
+            "p95_ms": 0.164,
+            "p99_ms": 0.186,
+            "max_ms": 0.228,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          },
+          "gpu": {
+            "n": 152,
+            "p50_ms": 0.155,
+            "p95_ms": 0.217,
+            "p99_ms": 0.31,
+            "max_ms": 0.327,
+            "over_16_7ms": 0,
+            "over_33ms": 0
+          }
+        },
+        "spikes": {
+          "count": 0,
+          "by_stage": {},
+          "worst": []
+        }
+      }
+    ]
+  }
+}

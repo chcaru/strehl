@@ -1,0 +1,9 @@
+STREHL_RESIZE_ORDER=Some("linear-first")
+loaded 9504x6336 in 0.63 s
+r-avif-sdr-srgb 2.71 s
+r-avif-sdr-p3-sh 2.77 s
+r-avif-hdr-sh 2.81 s
+r-tiff-p3 1.55 s
+r-tiff-2020-linear 1.37 s
+r-png-lanczos-sh 1.24 s
+r-jpeg-sh 0.97 s
