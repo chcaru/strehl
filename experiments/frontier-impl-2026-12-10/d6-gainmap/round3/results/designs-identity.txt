@@ -1,0 +1,37 @@
+a179f4d744a2f1242bd60e45e0837bb6a376c7b5f3a996c7b45f8c802a1fb9f0 */c/strehl-scratch/impl/d6-gainmap/bin/gainmap-web.exe
+f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d */c/Users/chris/Pictures/Strehl/strehl-1795373067952-16708-0/master.tiff
+efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303 */c/strehl-scratch/impl/d6-gainmap/web/d1-harl/recipe.json
+d1 harl exit 0
+d0 harl exit 0
+d2 harl exit 0
+d3 harl exit 0
+01f22a79fa227cec11317d8af2ed9125613437a8f6cbf07edf3f5eec9cd5506e */c/Users/chris/Pictures/Strehl/strehl-1796662060204-26336-0/master.tiff
+2528063f77e83550eec117a1d2801d703117ed7e126e37b4d03ccc0ffaba1689 */c/strehl-scratch/impl/d6-gainmap/web/d1-moth/recipe.json
+d1 moth exit 0
+d0 moth exit 0
+d2 moth exit 0
+d3 moth exit 0
+13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad */c/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff
+e3bed4e56ef8b1e52f29b8528cb588265e8558b186cc8d8c1fd75fbc428cdf06 */c/strehl-scratch/impl/d6-gainmap/web/d1-scarab/recipe.json
+d1 scarab exit 0
+d0 scarab exit 0
+d2 scarab exit 0
+d3 scarab exit 0
+5e6f9e5dcb771036c13a65288dca7f89a31b0a764c41775c1015772094259cd6 */c/strehl-scratch/impl/d6-gainmap/web/d0-harl/web-gm.avif
+e5cae453cf7ab46d9dde96f7c1038093934d87fa8f7ff8b41e2c06e9f32d2c99 */c/strehl-scratch/impl/d6-gainmap/web/d0-moth/web-gm.avif
+f4375e718a2dc0321d5d427b84c31bc3f7bb4ff89d6f8d12bf3669a5d0838c1b */c/strehl-scratch/impl/d6-gainmap/web/d0-scarab/web-gm.avif
+cf99685df77b5b57eb3f32c72dc724601a9ef0667b280d542b40581c4887a565 */c/strehl-scratch/impl/d6-gainmap/web/d1-harl/web-gm.avif
+a8a3a6843335105be503c3a067618ce9c4f66ac29865d7e83c1626b2fa8caf7e */c/strehl-scratch/impl/d6-gainmap/web/d1-moth/web-gm.avif
+ac265c02518d571a2f2d4f662392c2d3a4162ca282f4371c6a84b8f3441d92a9 */c/strehl-scratch/impl/d6-gainmap/web/d1-scarab/web-gm.avif
+155f5250a1a3abba5c8bc054b7a90400f2ec6d647b0b91388fc1a28ca6e3e37d */c/strehl-scratch/impl/d6-gainmap/web/d2-harl/web-gm.avif
+90caa593727ac3210fec8946c29d469487c9c80cb1abe1e7830964f336f4af07 */c/strehl-scratch/impl/d6-gainmap/web/d2-moth/web-gm.avif
+a82f640af731d6b0746b20f6831e1f05b52b0dce2544a48dc51e4af9fe084eba */c/strehl-scratch/impl/d6-gainmap/web/d2-scarab/web-gm.avif
+d03d9e21543d167beb83009f4aead94f3695823eee89f8c534ce83e2c4b525cd */c/strehl-scratch/impl/d6-gainmap/web/d3-harl/web-gm.avif
+77db135b91c86608714ef47420f2de6c2328e7dbb692a761f798dea78add07f4 */c/strehl-scratch/impl/d6-gainmap/web/d3-moth/web-gm.avif
+0b230f765cfab0dab10c020c8f1ac9fa211ec03598a9490da8b5a5548ebbdb6b */c/strehl-scratch/impl/d6-gainmap/web/d3-scarab/web-gm.avif
+801a20ea62ed483d003909f741abee4b8cec803a8662da99416498c52c8309f4 */c/strehl-scratch/impl/d6-gainmap/web/d1-harl/web-hdr.avif
+4ab88a3b7224ca67d422af608c0ed6663c387af860a8a3ff164bab0bf4c6dae4 */c/strehl-scratch/impl/d6-gainmap/web/d1-moth/web-hdr.avif
+58c0d6ea91276d5ca6d62f6dbe6f47756466e4112ddccb0ace8a543b764d426b */c/strehl-scratch/impl/d6-gainmap/web/d1-scarab/web-hdr.avif
+105337491b2a0a8dca8fa4648472530169b7833dfba05f61e852bff57f788c1b */c/strehl-scratch/impl/d6-gainmap/web/d1-harl/web-sdr.avif
+cd5a79545e4fabae5cc196b795a3ac8581355a692625c1d7471961f574bd9c13 */c/strehl-scratch/impl/d6-gainmap/web/d1-moth/web-sdr.avif
+a2af6cbca64cff9a6f8f7b3204703e5302afb7a091ff8096dcef3bd9b134aa1a */c/strehl-scratch/impl/d6-gainmap/web/d1-scarab/web-sdr.avif

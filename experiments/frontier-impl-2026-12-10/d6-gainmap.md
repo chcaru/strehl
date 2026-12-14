@@ -730,3 +730,207 @@ owner. Under rule 58, the exports are replaced by:
 - the files' SHA-256 (`impl/results/web-identity.txt`).
 
 The fixtures (a few kB) are kept in `impl/fixtures/`.
+
+## 2026-12-14, evening: round 3, after the review of the build
+
+The review of the build ([reviews/d6-gainmap.md](reviews/d6-gainmap.md) on `impl/review-screen` ddd1bf3eb,
+"Review of the build") was read in full. Its verdict: fit to merge behind the switch; not yet fit to offer the
+owner. Three reasons were given for one bounded round, plus a note on fuzzing.
+
+Code: 6da67a993 (the design as a value, and the new default); 0b7ccb032 (module comment); 5941ecd10 (the fixture
+can carry offsets). Scratch `C:\strehl-scratch\impl\d6-gainmap\`. Scripts and numbers are in
+[d6-gainmap/round3/](d6-gainmap/round3/).
+
+### The map's design, and the new default
+
+The map is now made by a `GainMapDesign` value with three fields:
+- `offset`: the ISO 21496-1 base and alternate offset, both equal;
+- `ground_gain`: the lowest code of a channel whose HDR rendition is 0;
+- `ground_gamma`.
+
+The export uses `GainMapDesign::default()`. The hidden `export_image_with_gain_map_design` lets an experiment
+compare designs through the product's own export; the example `gainmap-web` takes a design (`gm-only`).
+
+**The new default: offsets 1/64, ground 6 stops down, gamma 1 on every channel.**
+- The map is `g = log2((hdr/203 + k) / (sdr + k))`, with `k` = 1/64 (3.2 nits). A viewer computes
+  `(sdr + k) 2^g - k`.
+- On the ground, `(sdr + k) 2^-6 - k` is 0 or below for any base value up to 63 k. So the coder's ringing and an
+  SDR sharpening halo on the ground decode to black, and no gamma is needed.
+- The build the review checked (offsets 0, ground 24 stops down, gamma 4) is design d0 below.
+
+### 1. Below 1 nit
+
+**The offsets alone, on all three pictures** (MEASURED). The product's export at the owner's Web preset (rav1e
+speed 0, quality 100) wrote four designs. libavif 1.4.2 applied each map at full headroom, measured as before
+(`round3/scripts/run-designs.sh`, `roundtrip.py`, `designs-table.py`; `round3/results/designs-table.md`):
+
+| Picture | Design | Size against today's HDR Web file (of which the map) | Under 1 nit: deltaE ITP median / p90 | 1 to 203 nits, median | Above 203 nits, median | Ground |
+| --- | --- | --- | --- | --- | --- | --- |
+| harlequin | d0, as reviewed | 8.89 MB, +58 % (4.08) | 3.51 / 5.60 | 0.77 | 1.02 | code 0 |
+| harlequin | **d1, offsets 1/64** | **6.91 MB, +22 % (2.09)** | 3.54 / 5.76 | 0.77 | 0.91 | code 0 |
+| harlequin | d2, offsets 1/256 | 7.24 MB, +28 % | 3.50 / 5.62 | 0.77 | 1.02 | code 0 |
+| harlequin | d3, offsets 1/1024 | 7.80 MB, +38 % | 3.47 / 5.52 | 0.77 | 0.91 | code 0 |
+| harlequin | today's HDR file | 5.64 MB | 0.67 / 1.36 | 0.81 | 0.91 | code 4 |
+| moth | d0 | 13.18 MB, +68 % (4.38) | 1.38 / 4.47 | 0.81 | 0.64 | code 0 |
+| moth | **d1** | **12.47 MB, +59 % (3.67)** | 1.43 / 4.50 | 0.84 | 0.64 | code 0 |
+| moth | today's HDR file | 7.85 MB | 0.74 / 1.45 | 0.83 | 0.77 | code 3 |
+| scarab | d0 | 4.75 MB, +85 % (2.20) | 0.00 / 1.26 | 0.82 | 0.58 | code 0 |
+| scarab | **d1** | **4.29 MB, +67 % (1.74)** | 0.00 / 1.38 | 0.89 | 0.59 | code 0 |
+| scarab | today's HDR file | 2.57 MB | 0.00 / 0.74 | 0.81 | 0.75 | code 5 |
+
+(The d2 and d3 rows for the moth and scarab are in the results file; they sit between d0 and d1.)
+
+What the table shows:
+- **No offset closes the gap below 1 nit.** It stays at 3.5 (harlequin) and 1.4 (moth) whatever the offset.
+  Bias and structure are unchanged too (`designs-table.md`).
+- **The offsets shrink the map by a sixth to a half,** because with them the map stays smooth near black. The
+  file falls from +58 / +68 / +85 % to +22 / +59 / +67 % against today's HDR file.
+- **The ground stays at PQ code 0** on every pixel.
+- **From 1 nit up nothing is lost.**
+- So d1 is the new default. The review's libavif stand-in reading 1.95 came from a different encoder for base and
+  map, not from the offsets.
+
+**What the deep-shadow error is.** The error is the base's own coding loss in deep shadows (MEASURED,
+`round3/scripts/closedloop.py`, harlequin):
+- the base alone, scaled to 203 nits: deltaE ITP 3.0 under 1 nit;
+- the open-loop map applied unquantised: 2.8;
+- the same with the map computed against the decoded base: 0.0.
+
+The map cannot correct what it does not see. It is computed from the uncoded SDR rendition, and the base it
+multiplies is rav1e's coding of that rendition. This is the SDR export's own error, shown on an SDR screen too.
+
+**A cure that closes the gap: a closed loop** (MEASURED, a stand-in). libavif decodes the base; the map is
+computed against the decoded base, quantised to 10 bits, coded by libavif's aom at several qualities (Strehl's
+coder would be rav1e), decoded and applied. `round3/results/closedloop-d1-<tag>.json`:
+
+| Picture | Offset, map quality | Map (aom) | Under 1 nit median | 1 to 203 | Above 203 |
+| --- | --- | --- | --- | --- | --- |
+| harlequin | 1/4096, q99 | 7.08 MB | 0.22 | 0.41 | 0.38 |
+| harlequin | 1/4096, q95 | 4.77 MB | 0.39 | 0.65 | 1.14 |
+| harlequin | 1/64, q99 | 2.01 MB | 7.13 | 0.50 | 0.47 |
+| moth | 1/4096, q99 | 5.18 MB | 0.39 | 0.57 | 0.80 |
+| moth | 1/4096, q95 | 3.02 MB | 0.61 | 0.87 | 1.37 |
+| today's HDR file (harlequin / moth) | | | 0.67 / 0.74 | 0.81 / 0.83 | 0.91 / 0.77 |
+
+What it shows:
+- **The best point meets today's file below 1 nit and stays as good above it:** a closed loop with offset 1/4096
+  and the map at quality 99.
+- **Its cost is a map of 5 to 7 MB in this stand-in,** about twice d1's: the file would be roughly +110 %
+  (harlequin) and +78 % (moth) against today's.
+- A large offset defeats the closed loop. With 1/64 the map's 10-bit step, multiplied by the offset, is coarser
+  than the correction itself (7.1 below 1 nit).
+- At map quality 95 the shadows still beat today's, but the glints fall behind (1.1 to 1.4 above 203 nits against
+  0.8 to 0.9).
+
+**What a closed loop would need:** an AV1 decoder inside Strehl to see the base as a viewer does.
+- rav1e only encodes.
+- dav1d is a C library, ruled out.
+- rav1d is a Rust port of dav1d under BSD-2; it would be a new dependency, about the size of rav1e, with
+  assembly by default.
+- That is a dependency decision for the architect, not made here.
+- The closed loop was not built, and not run on the scarab, whose shadows are mostly ground already at 0.
+
+### 2. Gamma 1 on every channel
+
+d1 keeps the ground at 0 with gamma 1, through the offsets and a ground gain inside the map's normal range.
+Simulated readers on d1's own base and map, against the HDR rendition (DERIVED, `round3/scripts/readers.py`,
+`round3/results/readers.json`):
+
+| Reader | harlequin | moth | scarab |
+| --- | --- | --- | --- |
+| as specified | light 1.000; ground 0 | light 1.000; ground 0 | light 1.000; ground 0 |
+| ignores gamma | the same as specified (gamma is 1) | the same | the same |
+| ignores the offsets (reads 0) | light 0.999; ground up to code 9 (0.002 nit) | light 0.995; up to code 41 (0.04 nit, 45 px) | light 0.999; up to code 55 (0.07 nit, 34 px) |
+| d0, the reviewed build, ignoring gamma (control) | | light 0.014 | |
+
+So a gamma-ignoring reader now shows the HDR side right. One that ignores the offsets degrades gently: half a
+percent of light, and a few ground pixels near the subject a few hundredths of a nit up.
+
+Edge and libavif read Strehl's offsets (MEASURED). The fixture with roles turned was written with offsets of 1/64
+(`strehl-swapped-map10-offset64.avif`). Both show the alternate at 231 / 63 / 231 / 63. Read with the offsets
+ignored, the dark bars would be 72, not 63 (DERIVED).
+
+### 3. Rule 56: where the choice is stored (a design; not built)
+
+Where `ExportSettings` (with `deny_unknown_fields`) is written to disk, read from the code at 5941ecd10:
+- **The presets file**: `%LOCALAPPDATA%\Strehl\export-presets.json`, `ExportPreset.output.settings`;
+  `export-presets.rs` denies unknown fields at three levels.
+- **The export history**: `Catalog.photo_exports: Vec<PhotoExport>` in `projects.json` / `workspace.json`
+  (`workspace-history.rs`). `PhotoExport` denies unknown fields (`photo-history.rs`). One unknown field fails the
+  whole catalog file in candidate 10, not one entry (the review, ARGUED from the types).
+- **The catalog's recovery copies** (`projects-recovery-*.json`), which are the same type.
+- Not on disk: the agent interface's replies, the export station's requests and the command line's report.
+
+The design:
+1. **`ExportSettings.gain_map` is never written.** It changes from `skip_serializing_if = "is_false"` to
+   `#[serde(default, skip_serializing)]`.
+   - Every file above is then exactly what candidate 10 writes, and candidate 10 and 11 read it unchanged.
+   - A file that already holds `gain_map` (none exists outside scratch) is still read.
+2. **The choice lives in a sidecar** beside each store, following the dust tool's `.strehl-ground-spots.json`
+   (spot-tool.md, rounds 2 and 3):
+   - `export-presets.gain-map.json` beside the presets: `{format: 1, presets: [<preset id>, ...]}`;
+   - `projects.export-extras.json` beside the catalog: `{format: 1, gain_map_exports: [<PhotoExport id>, ...]}`.
+
+   Both ignore unknown fields.
+3. **Life of the sidecars:**
+   - Written with every save, sidecar first and then the main file. Removed when empty.
+   - Read after the main file, setting `gain_map` on the matching ids. An id whose entry no longer exists is
+     dropped on the next save.
+   - The recovery copies need no sidecar: a recovered entry loses only the mark, and re-exporting it gives a plain
+     HDR AVIF, which is safe.
+4. **An unreadable sidecar** (damaged, or a later format) is never deleted or replaced, as round 3 of the dust tool
+   requires.
+   - The presets open as plain HDR.
+   - The pane says the gain-map choices could not be read and are kept.
+   - Choosing "Both" is refused until a build that reads the sidecar opens it.
+5. **What candidate 10 sees and does:**
+   - A "Both" preset reads as HDR AVIF, `hdr: true`, the same colour space.
+   - An export history entry of a gain-map file reads as an HDR export of that path.
+   - Candidate 10 rewrites the presets and the catalog without the sidecars, and never touches them. When the new
+     build opens again, every preset and export whose id survives keeps its mark.
+6. **Acceptance when built:**
+   - **The rollback round trip with the packaged candidate 10:** scratch `LOCALAPPDATA` and catalog, a "Both"
+     preset and a gain-map export made by the new build, then candidate 10 opens, edits a preset and exports, and
+     the new build reopens. Candidate 10 loads both files without an error; every unmarked field is byte-equal
+     after its save; the new build finds the mark on the surviving ids.
+   - **A unit test per store:** a file written with the mark is read by a copy of candidate 10's types.
+
+### The review's fuzz result, and the tests
+
+The review's fuzz found something the record had missed. A malformed `tmap` payload (gamma 0, a zero
+denominator, a payload cut short) makes libavif 1.4.2 and Edge 159 refuse the whole image, with no fall back to
+the base. So every path that writes a gain map must have its output checked by a parser that does not share the
+writer's code:
+- **In the tests:** `check_tmap`, written from ISO 21496-1's field list and not from the writer, runs on every
+  payload the tests produce:
+  - the export's file;
+  - the payload layout test;
+  - the browser fixtures (every depth, gamma and offset).
+
+  Its control (`the_strict_tmap_check_refuses_what_readers_refuse`) shows it refuses the three payloads the
+  review's readers refused.
+- **In the experiment:** every file of every design went through libavif's own parser (`printmetadata`,
+  `tonemap`, `avifdec`, exit 0) and through headless Edge (each shown).
+
+The only path that writes a gain map is `export_gainmap_avif_job`, which the export test covers.
+
+A side finding: libavif 1.4.2's `printmetadata` prints channel 0's min and max on all three channels of
+Strehl's three-channel payload. The file holds three different ranges (`boxdump.py`), and libavif's tone map
+applies them per channel, as the measured colour shows. So `readers.py` reads the metadata from the bytes. The
+cause was not looked into (UNVERIFIED).
+
+### Checks of round 3
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` at 5941ecd10 | exit 0; 239 passed, 0 failed, 3 ignored |
+| clippy (`-D warnings`) and `cargo fmt --check`, strehl-edit | exit 0, exit 0 |
+| Off is byte-identical, 0b7ccb032's command line (`8c3713a8...`), harlequin, five formats, three arms | all 15 runs exit 0, all identical (`round3/results/byteident-0b7ccb032.txt`). 5941ecd10 changed only a test |
+| The gate | `develop --gain-map` without the switch exits 1 and leaves no file; with it, exits 0, offsets 1/64 and gamma 1 in the file (`round3/results/cli-smoke.txt`) |
+| Edge 159, d1 files | each shown; SDR side identical to the plain SDR AVIF; 8 runs, exit 0, no process left (`round3/results/edge-*.json`, `edge-runs.txt`) |
+
+### Not done, and for the architect
+
+- **The closed loop** needs an AV1 decoder in Strehl (rav1d, BSD-2, Rust). This is a dependency decision.
+- **The rule 56 sidecars** are designed, not built.
+- **No HDR screen** has seen any of this. The owner's check page still shows the reviewed build's files, not d1's.
