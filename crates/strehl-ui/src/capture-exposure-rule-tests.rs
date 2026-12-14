@@ -1694,11 +1694,12 @@ fn the_census_says_isolated_glints_or_areas() {
     assert_eq!(clip_class(&none, 3.2), None);
 }
 
-/// Rule 1 (no rung for isolated glints) against rule 2 (a rung on every
-/// second plane where areas clip). Rule 3 is met throughout (13 planes, a
-/// stored fit).
+/// Rule 1 (no rung where nothing or isolated glints clip) and the root's
+/// ruling of 2026-12-14 on areas: never lengthened past the full exposure,
+/// stored fit or not. The other conditions of rule 3 are met throughout (13
+/// planes, a stored fit).
 #[test]
-fn rungs_only_where_areas_clip_and_on_every_second_plane() {
+fn isolated_glints_take_no_rung_and_areas_are_never_lengthened() {
     let c = decide_past(&planted(0.30), span(23), Some(true));
     assert!(c.chosen.past_full, "{:?}", c.chosen);
     assert_eq!(c.chosen.shutter, code(32, 10));
@@ -1717,7 +1718,7 @@ fn rungs_only_where_areas_clip_and_on_every_second_plane() {
         "{}",
         c.words()
     );
-    // Areas at 3.2 s: it would pay a rung, so the longest isolated base wins.
+    // Areas at 3.2 s: left out; the longest base still isolated is taken.
     let c = decide_past(&planted(0.35), span(23), Some(true));
     assert!(
         c.chosen.past_full && c.chosen.seconds < 3.0,
@@ -1725,26 +1726,23 @@ fn rungs_only_where_areas_clip_and_on_every_second_plane() {
         c.chosen
     );
     assert_eq!(c.chosen.clip, Some(ClipClass::Isolated));
-    // Areas everywhere past the full exposure: the cheapest covering rung
-    // first, on every second plane, at half its cost.
+    assert!(c.excluded_by_restoration > 0);
+    // Areas at every base past the full exposure: never lengthened, though a
+    // stored fit lies near the focus; the line says why.
     let mut areas = planted(0.30);
     areas["census"]["g"] = json!({"p999": 0.5, "p9999": 0.98, "max": 1.2});
     assert_eq!(clip_class(&areas, 1.3), Some(ClipClass::Areas));
     let c = decide_past(&areas, span(23), Some(true));
-    assert!(c.chosen.past_full, "{:?}", c.chosen);
-    assert_eq!(c.chosen.clip, Some(ClipClass::Areas));
-    assert_eq!((c.highlight, c.every), (Some(code(1, 3)), EVERY));
     assert!(
-        (c.chosen.rungs_s - 4.6 / 2.0).abs() < 1e-9,
-        "{}",
-        c.chosen.rungs_s
+        !c.chosen.past_full && c.chosen.shutter == code(1, 1),
+        "{:?}",
+        c.chosen
     );
-    let t = c.chosen.seconds;
-    assert!((c.chosen.duty - 4.0 * t / (4.0 * t + 3.12 + 2.3)).abs() < 1e-9);
+    let w = c.base_words.unwrap();
     assert!(
-        c.base_words
-            .unwrap()
-            .contains("bright areas clip at it, so highlight groups on every second plane")
+        w.starts_with("The base was not lengthened past the full exposure (1.0 s): bright areas would clip at 1.3 s")
+            && w.contains("the restoration loses the tiles they clip"),
+        "{w}"
     );
 }
 
@@ -1791,7 +1789,9 @@ fn never_past_the_full_exposure_where_the_restoration_could_be_short() {
         "{:?}",
         c.chosen
     );
-    assert_eq!(c.excluded_by_restoration, 0);
+    // Only 4 s is left out: areas clip there (full scale at 0.25 of
+    // the 1 s frame, under the 99.99th percentile, 0.30).
+    assert_eq!(c.excluded_by_restoration, 1);
     // Too few planes for the depth map, a stored fit or not: night 5's
     // 8-plane stacks planned no tile.
     let c = decide_past(&s, span(40), Some(true));
@@ -1804,19 +1804,15 @@ fn never_past_the_full_exposure_where_the_restoration_could_be_short() {
     assert!(w.contains("has been seen to need 13"), "{w}");
 }
 
-/// The store: found in the engine's cache, `STREHL_CACHE_DIR` honoured; a
+/// The store: the engine cache the desktop's renders use (one source); a
 /// fit counts only for its own camera, lens and converter (by name),
 /// aperture, focus within 1 000 units and a passed screen; and no test's
 /// workspace reads a product cache.
 #[test]
 fn the_store_is_the_engines_and_a_fit_counts_only_for_its_own_gear() {
-    let private = std::ffi::OsString::from("Z:/scratch-cache");
+    // One source for the plan and the renders: the cache the render jobs set.
     assert_eq!(
-        engine_store_path_in(Some(private)),
-        Path::new("Z:/scratch-cache").join("optical-cutoffs.json")
-    );
-    assert_eq!(
-        engine_store_path_in(None),
+        engine_store_path(),
         strehl_cli::default_cache_root().join("optical-cutoffs.json")
     );
     let dir = tempfile::tempdir().unwrap();
@@ -1923,8 +1919,8 @@ fn what_the_switch_plans_on_the_real_surveys() {
         "{:?}",
         c.chosen
     );
-    // A long stand: step 32 puts 10 planes over the span, under 13, so it is
-    // never lengthened, stored fit or not.
+    // A long stand: areas clip at every base past 2.24 s, so it is never
+    // lengthened, stored fit or not (step 32's 10 planes would also refuse).
     for stored in [Some(false), Some(true)] {
         let c = decide_on_stand(&long, &scarab, sdepth(), stored, 100);
         show(&format!("scarab, a long stand, stored fit {stored:?}"), &c);
@@ -1933,20 +1929,27 @@ fn what_the_switch_plans_on_the_real_surveys() {
             "{:?}",
             c.chosen
         );
-        assert!(c.base_words.unwrap().contains("only 10 planes"));
+        assert!(
+            c.base_words
+                .unwrap()
+                .contains("bright areas would clip at 2.5 s")
+        );
     }
-    // At step 20 (14 planes) and with a stored fit, it is lengthened, with
-    // rungs on every second plane (areas clip at every base past 2.24 s).
+    // At step 20 (14 planes) and with a stored fit it is still never
+    // lengthened: areas clip at every base past its 2.24 s (the ruling).
     let step20 = Depth {
         step: 20,
         ..sdepth()
     };
     let c = decide_on_stand(&long, &scarab, step20.clone(), Some(true), 100);
     show("scarab, a long stand, step 20, stored fit", &c);
-    if c.chosen.past_full {
-        assert_eq!((c.chosen.clip, c.every), (Some(ClipClass::Areas), EVERY));
-        assert_eq!(c.highlight, Some(code(1, 3)));
-    }
+    assert!(!c.chosen.past_full, "{:?}", c.chosen);
+    assert!(
+        c.base_words
+            .clone()
+            .unwrap()
+            .contains("bright areas would clip at 2.5 s")
+    );
     let c = decide_on_stand(&long, &scarab, step20, Some(false), 100);
     assert!(!c.chosen.past_full, "{:?}", c.chosen);
 }

@@ -862,6 +862,31 @@ what the owner sees; nothing between 1e-5 and 1e-3 has been tied to a picture. T
 The existing tests against main are unchanged except for the field `stored_fit: None` in their four `Inputs`
 literals.
 
+### 6. Two changes after the re-read (2026-12-14, the root's rulings)
+
+The re-read of b50418cb7 (`impl/review-expose`, fcc9e70ef) found it fit to merge behind the switch, with one
+failing case: a stored fit restores nothing where no tile is usable. Two changes followed.
+
+- **Areas are never lengthened past the full exposure, stored fit or not** (`Short::Areas`, checked first). A
+  base past the full exposure is now taken only when nothing or isolated glints clip at it, the plan has at
+  least 13 planes over the subject, and a screened stored lens fit lies near the focus. I kept the stored-fit
+  condition for clear and isolated bases. The plan still cannot count the restoration's tiles, and isolated
+  glints can sit on the few in-focus tiles: the scarab's head at 3.2 s was isolated by share, yet 6 of its 7
+  planned tiles were hot. Dropping that condition is the root's choice. With areas out, no base past the full
+  exposure takes highlight groups, so the covering rung and its code are removed. The owner reads: "The base
+  was not lengthened past the full exposure (2.2 s): bright areas would clip at 2.5 s, and the restoration
+  loses the tiles they clip, which highlight groups do not give back."
+- **One store for the plan and the renders.** `engine_store_path()` is now
+  `strehl_cli::default_cache_root()/optical-cutoffs.json`, the same call the render jobs use to set
+  `STREHL_CACHE_DIR` (`jobs.rs`). So the plan and the renders read the same store on every machine, and
+  `STREHL_CACHE_DIR` is no longer read by the planner. Tests keep their injected file beside their own
+  settings.
+
+Checks (lean settings, `--locked`):
+- `exposure_rule`: 33 passed; the full suite as below.
+- Mutant: the areas refusal off fails the tests (below).
+- clippy and fmt: exit 0.
+
 ## 14. What the switch would plan on the owner's rig, and what has been shot
 
 From `what_the_switch_plans_on_the_real_surveys` (its printed lines), the review's whole-plan table, and night 5's
@@ -874,18 +899,105 @@ record. "Today" is the plan the same survey gives with the switch off. Everythin
 | No stand record | Scarab (pronotum) | 2 s, 1/25 s rung every second plane, step 32, 10 planes, 134 s | 2 s, step 10, 29 planes, 389 s | **No** (step 32 never shot) |
 | **A long stand** (still to 16 s) | Beetle | 5.04 s at ISO 100, 1 s rung every second plane, step 26, 63 planes, 1 691 s (28 min); C1's choice under the full exposure (8.3 s), not past it | as above | **No.** Night 5 shot 5 s only over 8 planes, half the span |
 | A long stand | Scarab, step 32 | 2 s (rule 3: 10 planes, under 13) | as above | **No** (step 32) |
-| A long stand, a stored fit near the focus | Scarab, step 20 | 4 s, 0.8 stops past the full exposure, 1/3 s then 1/25 s rungs every second plane, step 20, 15 planes, 356 s | 2 s, step 10, 29 planes, 389 s | **No** |
+| A long stand, a stored fit near the focus | Scarab, step 20 | ~~4 s, 0.8 stops past the full exposure, rungs every second plane~~; since section 13.6: 2 s, not lengthened (areas clip at every base past 2.24 s), step 20, 15 planes, 201 s | 2 s, step 10, 29 planes, 389 s | **No** (step 20 at 2 s on the scarab's pronotum) |
 
 - **The list a rig night must cover before the owner is offered the switch:**
   - the beetle at 1 s, ISO 100, step 26 over the full span (63 planes);
   - the beetle at 5 s, step 26, with a 1 s rung on every second plane over the full span;
   - the scarab at 2 s, step 32 (10 planes);
-  - the scarab at 4 s, step 20, with rungs every second plane, against today's 2 s at step 10.
+  - ~~the scarab at 4 s, step 20, with rungs every second plane~~ (no longer planned since section 13.6; the
+    scarab at 2 s, step 20, against today's 2 s at step 10 takes its place).
 
   Each needs renders with the owner's store copy and the restoration lines logged. Rule 3's 13 planes is a
   floor seen once; one capture between 9 and 12 planes would place it.
-- This change's own branch (a base past the full exposure) acts only in the last row. Every other difference
+- This change's own branch (a base past the full exposure) acted only in the last row, and since section 13.6 it does not act there either: on these two subjects it never lengthens. Every other difference
   from today in the table comes from C1 and C2 as built.
+
+## 15. Capture list for rig night 6: today's plan against the long-stand plan, on the beetle
+
+For the rig lane, if the owner agrees. This lane does not touch the rig. The design is the review's (re-read,
+"The rig plan"), with the root's arms. The question is the owner's: on this subject, is the plan the switch
+would make on a long stand better than what the rig shoots today? The analysis below then says why.
+
+**Setting, the same for every arm:**
+- The beetle as loaded (night 5's framing), f/8, ISO 100 fixed for the session and recorded, four shots.
+- One standing heating hold, settled once (15 minutes), the furnace off, the lamp on and settled.
+- Survey-kind runs at the listed planes, as on night 5, so the hold stands throughout. The product path is
+  used only for the last capture.
+- **The same bounds in every arm:** a slab of 400 focus units around the busiest focus of night 3's survey
+  (62 685): 62 480 to 62 880.
+
+Times use the camera profile's cadence (4 T + 3.12 s a group; 7.12 s for a 4 x 1 s rung group). DERIVED;
+night 5's arms took 1 to 4 % longer than this.
+
+| # | Arm | Shutter, ISO, f | Step | Planes | Rungs | Minutes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Stillness probe | the desktop's probe: 4 x 5 s against 4 x 1/2 s at the slab's middle | - | 1 | - | 1.0 |
+| 1 | A1 | 1.3 s, ISO 100, f/8 | 19 | 23 | 4 x 1 s on every second plane (12 groups) | 4.6 |
+| 2 | B1 | 5 s, ISO 100, f/8 | 26 | 17 | 4 x 1 s on every second plane (9 groups) | 7.7 |
+| 3 | A2 | as A1 | | | | 4.6 |
+| 4 | B2 | as B1 | | | | 7.7 |
+| 5 | N | 1 s, ISO 100, f/8 (the switch's plan with no stand record) | 26 | 17 | none | 2.0 |
+| 6 | A3 | as A1 | | | | 4.6 |
+| 7 | B3 | as B1 | | | | 7.7 |
+| 8 | N-full | as N, over the subject's whole span (61 501 to 63 031, the review's plan) | 26 | 60 | none | 7.1 |
+| 9 | P | B1 through the product's Start, with the owner's error correction, last: it takes the stand over and ends the hold | 26 | 17 | as B1 | 7.9 |
+
+- **What each arm is.**
+  - **A** is what the rig shoots on this subject today at the camera's ISO: the survey's exposure capped at the
+    calibration's 1.3 s, the calibration's step (19), and the highlight pass the survey writes. Its rung is
+    night 3's 1/8 s at ISO 800, mapped to ISO 100: 1 s. At 1.3 s nothing should clip (the census's brightest
+    site reaches about 0.5 of full scale; DERIVED). So A's rungs are what the product would shoot, not a need.
+  - **B** is what the existing rule plans on a stand recorded still to 5 s or more: 5 s (5.04 s effective), the
+    step from the measured width (26), and the 1 s rung on every second plane that its ladder places. It is
+    under the full exposure (8.3 s at ISO 100), so the new branch past the full exposure is not involved.
+  - **N** is what the switch plans on the owner's machine today, with no stand record.
+- **Order.** A1 B1 A2 B2 N A3 B3 puts each arm on both sides of the middle, so a steady drift cancels between
+  repeats, and each arm's repeats are its null. The probe comes first, so that B is planned the way the switch
+  would plan it.
+- **Total:** about 54.9 minutes shooting, about 59 with moves, against the hold's 75 minutes after the settle.
+- **Drop first if time runs short:**
+  1. 8 (N-full);
+  2. 9 (P, the product check);
+  3. 6 and 7 (the third repeats).
+- **The minimum that still decides it:** 0 to 5 (about 27.6 minutes, 30 with moves). A against B with a repeat
+  of each, and N.
+- **Do not fit, and wait for another night:**
+  - B over the subject's whole span (60 planes, about 27 minutes);
+  - the scarab's plans (section 14): they need the scarab on the stage.
+
+### The analysis the capture must serve
+
+- **Inputs and isolation.** Each arm assembled as night 5's (`scripts/n5_arm.py`, hard links, the rungs
+  marked as highlight groups), its listing checked unchanged. Each render gets a fresh copy of the owner's
+  store, and no render writes back. A long stack would otherwise store its own fit near the beetle's focus, and
+  later short stacks would take it.
+- **Three renders of every arm:**
+  - as installed;
+  - with the restoration off;
+  - B (and N) restored at A's own fitted cutoff (`STREHL_OPTICAL_RESTORE_CUTOFF` from A's log), because a coarser
+    step fits a lower cutoff and sharpens harder (night 5: 0.474 at step 9, 0.43 at 20, 0.42 at 23).
+
+  B is also rendered with the highlight fusion off, to see what its rungs carry. Each render's restoration line
+  is logged: usable, planned and near-clip tiles, the cutoffs and where they came from.
+- **The smear report on every arm** (`strehl follow` with `STREHL_FOLLOW_SMEAR=on`, replayed as on night 5), and
+  the drift between captures from the affine fits. An arm pair whose stillness differs is not read for exposure.
+- **Measures**, on tiles chosen once on the mean of all A and B renders before any ratio:
+  - noise by three estimators: half a repeat difference within an arm, three-cornered within an arm, and
+    three-cornered with the other arm's partners;
+  - detail by cross power;
+  - signal over noise;
+  - the null each time first.
+  Bands B1 to B3, B3 cut below the beetle's cutoff (0.38).
+- **The rungs.** Glints fused against not fused on B, and the restoration's near-clip count per capture: the
+  failing case of the re-read.
+- **What the owner will be shown.** Places chosen by rule before any crop is looked at:
+  - the deepest shadow (the 3rd-percentile subject tile);
+  - mid tones (the median textured tile);
+  - beside glints (B's hottest glint).
+
+  Native crops of at most 400 px, A | B | B at A's cutoff, one display transform. The same three places at the
+  Web preset's size (the review's emulation). At Web size night 5's arms could not be told apart.
 
 ## Labels
 
@@ -915,6 +1027,8 @@ record. "Today" is the plan the same survey gives with the switch off. Everythin
 | ~~The tile estimate's spread assumption matches night 5's hot tiles at 3.2 s~~ (withdrawn: the estimate read 2.5 to 4.2 times the truth; section 13) | MEASURED (truth) against DERIVED |
 | The beetle's full exposure is 8.3 s at ISO 100 (night 3's real survey; the RAW reading gave 7.5 s); the scarab pronotum's 2.24 s | MEASURED (the surveys) |
 | Rule 3 conservative: 13 planes and a stored fit; worst estimate ratio 4.2 | MEASURED (truth), DERIVED (estimate), VERIFIED (tests, two mutants) |
+| Areas never lengthened past the full exposure, stored fit or not; one store path for plan and renders | VERIFIED (tests, mutant, suite with the owner's app data out of reach) |
+| Rig night 6's list fits the hold's 75 minutes (about 59 with moves) | DERIVED (camera cadence) |
 | No test reads the owner's store | VERIFIED (suite passes with LOCALAPPDATA and STREHL_CACHE_DIR in scratch) |
 | None of the plans the switch would give on the owner's rig has been shot | VERIFIED against night 5's record |
 

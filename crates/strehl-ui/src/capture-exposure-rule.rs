@@ -61,12 +61,6 @@ pub(crate) const EVERY: u16 = 2;
 /// from the measured width (`plan.step`) is what holds it.
 pub(crate) const TIME_HELD: f64 = 1.02;
 
-/// The body's top sits at 0.8 of full scale at the full exposure; the
-/// highlight fusion reads a rung from 0.75 (`strehl survey`'s
-/// `LADDER_HANDOVER`). A rung at most this share of the full exposure reads
-/// every body site the longer base clips below the hand-over.
-pub(crate) const COVER: f64 = 0.75 / 0.8;
-
 /// The restoration measures the lens from at least this many usable in-focus
 /// tiles, else it needs a stored fit (`optical-restore.rs`, `MIN_TILES`).
 pub(crate) const MIN_RESTORE_TILES: f64 = 8.0;
@@ -152,23 +146,22 @@ pub(crate) fn clip_class(survey: &Value, t: f64) -> Option<ClipClass> {
     })
 }
 
-/// The engine's store of lens fits: `optical-cutoffs.json` in its cache,
-/// `STREHL_CACHE_DIR` when set, else the engine's default.
+/// The engine's store of lens fits the desktop's renders read and write:
+/// `optical-cutoffs.json` in `strehl_cli::default_cache_root()`, the one
+/// source the render jobs set `STREHL_CACHE_DIR` to (`jobs.rs`), so the plan
+/// and the renders read the same store on every machine.
 pub(crate) fn engine_store_path() -> std::path::PathBuf {
-    engine_store_path_in(std::env::var_os("STREHL_CACHE_DIR"))
-}
-
-/// [`engine_store_path`] for a given `STREHL_CACHE_DIR` value.
-pub(crate) fn engine_store_path_in(cache_dir: Option<std::ffi::OsString>) -> std::path::PathBuf {
-    cache_dir
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(strehl_cli::default_cache_root)
-        .join("optical-cutoffs.json")
+    strehl_cli::default_cache_root().join("optical-cutoffs.json")
 }
 
 /// Why rule 3 left a base past the full exposure out.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) enum Short {
+    /// Areas would clip: their tiles are lost to the restoration (judged on
+    /// member 1 of the base, which rungs do not change), and a stored fit
+    /// restores nothing where no tile is usable (the scarab's head at 3.2 s
+    /// had 6 of 7 planned tiles hot). Never lengthened, stored fit or not.
+    Areas,
     /// The plan puts fewer than [`MIN_DEPTH_PLANES`] planes over the subject.
     Planes(usize),
     /// No stored lens fit is known near the focus. The plan cannot tell
@@ -642,10 +635,9 @@ pub(crate) struct Candidate {
     pub read: f64,
     pub q: f64,
     /// A base past the full exposure, up to the survey's body-first ceiling
-    /// (lane expose-long): what it clips (`clip`) decides its highlight
-    /// groups. Isolated glints or nothing: none. Areas: the rung that
-    /// carries the clipped sites first, then the survey's shorter ones, on
-    /// every second plane, paid for in `rungs_s`.
+    /// (lane expose-long): taken only where nothing or isolated glints clip
+    /// (`clip`), and then without highlight groups (`rungs` stays empty;
+    /// kept for the plan's form).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub past_full: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1012,18 +1004,6 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             .map(|r| p.cadence.seconds(r, shots))
             .sum()
     };
-    let cover_at = |full: f64| -> Option<(u64, f64)> {
-        i.shutters
-            .iter()
-            .filter_map(|&c| Some((c, effective(c)?)))
-            .filter(|&(_, r)| r <= full * COVER)
-            .min_by(|a, b| {
-                p.cadence
-                    .seconds(a.1, shots)
-                    .total_cmp(&p.cadence.seconds(b.1, shots))
-                    .then(b.1.total_cmp(&a.1))
-            })
-    };
     // The as-today plan's capture time (its exposure at its step), and
     // whether a candidate at the plan's step holds it.
     let today_capture = |d: &Depth| -> Option<f64> {
@@ -1093,7 +1073,9 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                 let planes = width_step.map_or(0, |d| {
                     super::plan::plane_count(d.bounds.0, d.bounds.1, d.step)
                 });
-                let short = if planes < MIN_DEPTH_PLANES {
+                let short = if class == ClipClass::Areas {
+                    Some(Short::Areas)
+                } else if planes < MIN_DEPTH_PLANES {
                     Some(Short::Planes(planes))
                 } else if i.stored_fit != Some(true) {
                     Some(Short::NoStore)
@@ -1104,21 +1086,9 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
                     short_of_restoration.push((t, class, why));
                     continue;
                 }
-                match class {
-                    // Rule 1: nothing or isolated glints clip: no rung.
-                    ClipClass::Clear | ClipClass::Isolated => (Vec::new(), 0.0, Some(class)),
-                    // Rule 2: areas clip: the rung that carries them, then
-                    // the survey's shorter ones, on every second plane.
-                    ClipClass::Areas => {
-                        let Some((cover, r)) = cover_at(full) else {
-                            continue;
-                        };
-                        let mut rungs = vec![cover];
-                        rungs.extend(rungs_at(iso, r));
-                        let s = rung_cost(&rungs) / f64::from(EVERY);
-                        (rungs, s, Some(class))
-                    }
-                }
+                // Rule 1: nothing or isolated glints clip: no rung (areas
+                // were left out above).
+                (Vec::new(), 0.0, Some(class))
             } else {
                 (
                     Vec::new(),
@@ -1423,9 +1393,6 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             seconds_words(full_s)
         );
         Some(match chosen.clip {
-            Some(ClipClass::Areas) => format!(
-                "{head}: bright areas clip at it, so highlight groups on every second plane carry them"
-            ),
             Some(ClipClass::Isolated) => format!(
                 "{head}: only isolated glints clip at it (under 1 in 10 000 subject sites), so no highlight groups"
             ),
@@ -1440,11 +1407,15 @@ pub(crate) fn decide(i: &Inputs<'_>) -> Result<Choice, String> {
             _ => "no stored lens fit lies near this focus",
         };
         let what = match class {
-            ClipClass::Areas => "bright areas would clip",
             ClipClass::Isolated => "isolated glints would clip",
-            ClipClass::Clear => "nothing would clip",
+            _ => "nothing would clip",
         };
         Some(match why {
+            Short::Areas => format!(
+                "The base was not lengthened past the full exposure ({}): bright areas would clip at {}, and the restoration loses the tiles they clip, which highlight groups do not give back",
+                seconds_words(full_s),
+                seconds_words(t)
+            ),
             Short::Planes(n) => format!(
                 "The base was not lengthened past the full exposure ({}): the plan puts only {n} planes over the subject, and the restoration's depth map has been seen to need {MIN_DEPTH_PLANES}",
                 seconds_words(full_s)
