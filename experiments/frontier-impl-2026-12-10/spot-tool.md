@@ -346,3 +346,56 @@ Open (not small, so left): a queued re-stack that survives a restart does not ca
 file's queued request is `deny_unknown_fields`, so the dots cannot go into it without the same trap for
 older builds; a file of their own keyed by queue item would need care because an older build can reuse
 queue ids. About 40 to 60 lines with the id question settled.
+
+## Round 4, 2026-12-14: the review's three open defects
+
+Base: main `58123f626` (candidate 10's code and the review's record). Code `a65afe25f`. Tests were written first
+against main's interfaces; on main all three failed (`spot-tool/r4-tests-on-main.txt`, VERIFIED), and all
+three pass with the fix.
+
+**1. A queued re-stack across a restart.** The test (`activity-queue-tests.rs`,
+`a_queued_requests_dust_dots_survive_a_restart`) saves a queue whose second request carries a dot and loads
+it: on main the dot was gone. The activity file's queued request is `deny_unknown_fields`, so the dots cannot
+go into it (an older build would refuse the file). They now go into `activities.ground-spots` beside it,
+each entry matched by queue id and the SHA-256 of the stored request, so an id an older build reuses for a
+different request never takes them. A queue without dots writes no such file. Found while fixing it
+(VERIFIED in code): no queued stack carries a recipe today. `queue_stack` builds its request with
+`recipe: None`, so a stack run from the queue gets neither the photograph's edits nor its dots, with or
+without a restart. The persistence now keeps dots for any queued request that carries a recipe; giving
+queued stacks the photograph's edits is a separate question for the architect.
+
+**2. Dots whose edits file was deleted by hand.** Decision: the dots are the owner's work, so they are never
+deleted, and they belong to the edits they were made with, so they are not applied to the baked recipe.
+When the edits file is missing or unreadable and a dots file exists, the photograph opens without dots, the
+warning says "Cleared dust dots were found beside this photograph without its edits file (removed, or
+unreadable). They are kept on disk as they are and not applied, and no dot can be cleared here; put the
+edits file back to use them.", and a click says "this photograph's dots have no edits file: they are kept
+and not applied, so clearing is off". Saves leave the file alone. The test
+(`dots_whose_edits_file_was_deleted_are_kept_and_not_applied`, through a real opening of a saved master)
+failed on main (the dots were applied). Limit: once the owner saves new edits beside them, the next opening
+finds edits and dots together and applies the dots again (same master pixels); the warning in the session
+that made the new edits said they were there. Whether that is right is for the owner.
+
+**3. A save never deletes a dots file it did not read.** Each edits file now has a basis kept for the
+session: absent, read (the SHA-256 of the bytes read or last written), held (unreadable or orphaned at
+opening) or unknown. Before a save removes or writes the dots file it reads the file on disk: it touches it
+only when the file is the one the basis knows (or already holds what would be written); otherwise it keeps
+it, and refuses to write dots over it. The test (`a_dots_file_unread_at_opening_is_not_deleted_when_it_becomes_readable`:
+opened unreadable, made readable by another writer, then an edit saved) failed on main (the file was
+deleted) and passes. The earlier round-2 and round-3 tests keep passing.
+
+Checks at `a65afe25f`: `cargo test --locked -p strehl-ui` exit 0 (1843 passed, 58 ignored; "Compiling
+strehl-ui"); clippy `-D warnings` exit 0 ("Checking strehl-ui"); `cargo fmt --check` exit 0. `strehl-edit`
+untouched. Release desktop `023cb1b8a6d19fc7`; `spot-export` `e6c95a566612beb0`, base `cd83cc71ad070bb2`
+(from `git archive ebebedd52`).
+
+No dots, master `a`, base against this head (`spot-tool/same-r4.txt`): JPEG, PNG, TIFF, SDR and HDR AVIF,
+reduced TIFF and the recipe written back: 7 of 7 identical (MEASURED).
+
+Rollback round trip with the packaged candidate 7 (`0ca9c8cfa6ce96c4`), rerun with `oldbuild.py` on a
+scratch copy, scratch settings and library (`spot-tool/rollback-report-r4.json`, `rollback-check-r4.txt`,
+MEASURED): this head cleared the 17 dots and a crop (edits `d10527c5bff24ca9`, dots `89a4ac847bfd0f4f`, the
+same bytes as round 2); candidate 7 opened it with the crop and the key, exported all 14 dots inside the
+crop visible, saved an exposure edit (edits `a805526253932889`, dots unchanged); this head reopened it with
+17 dots and exposure 0.25, and its export has all 14 at code 0. Every instance was shut down and its process
+seen gone.
