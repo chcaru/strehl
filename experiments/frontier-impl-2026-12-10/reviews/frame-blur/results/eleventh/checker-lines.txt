@@ -1,0 +1,10 @@
+f-auto-A1.txt: moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=auto) moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not 
+f-auto-SON.txt: moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=auto) moved           : Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced. exit 0 
+f-n3-auto.txt: moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=auto) moved           : Moved while shooting: 32 of 32 planes have a frame smeared along one direction. Fine detail is likely reduced. exit 0 
+f-off-A1.txt: exit 0 
+f-off-SON.txt: exit 0 
+f-old-A1.txt: exit 0 
+f-old-SON.txt: exit 0 
+f-p15-auto.txt: moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=auto) moved           : nothing to report (fewer than 16 judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not 
+f-p15-on.txt: moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on) moved           : Moved while shooting: 30 of the 60 frames in 15 planes are smeared along one direction. Fine detail is likely reduced. exit 0 
+f-typo-SON.txt: moved           : STREHL_FOLLOW_SMEAR="1" is not auto, on or off: the smear check is off for this capture; every other check runs as usual exit 0 

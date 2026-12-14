@@ -1,0 +1,4 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s
+exit 0

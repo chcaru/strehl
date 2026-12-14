@@ -1,0 +1,4 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-ui)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-capture)
+    Finished `release` profile [optimized] target(s) in 8m 08s
+exit 0

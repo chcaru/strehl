@@ -1,0 +1,11 @@
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-core)
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-raw-codec)
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-edit)
+   Compiling strehl-raw v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-raw)
+   Compiling strehl-gpu v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-gpu)
+   Compiling strehl-plugin v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-plugin)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-ui)
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-capture)
+    Finished `release` profile [optimized] target(s) in 7m 43s
+exit 0

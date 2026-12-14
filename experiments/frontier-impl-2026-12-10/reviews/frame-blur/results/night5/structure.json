@@ -1,0 +1,191 @@
+[
+ {
+  "folder": "stack-1794683631859-11226",
+  "plane": 4,
+  "frame": "frame-000017.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.7112445450283298,
+  "dominant": "x",
+  "dominant_share": 0.3125
+ },
+ {
+  "folder": "stack-1794683752817-11226",
+  "plane": 4,
+  "frame": "frame-000017.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.7542578810618648,
+  "dominant": "x",
+  "dominant_share": 0.3125
+ },
+ {
+  "folder": "stack-1794689780304-11226",
+  "plane": 53,
+  "frame": "frame-000213.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 4.576710452574848,
+  "dominant": "y",
+  "dominant_share": 0.6875
+ },
+ {
+  "folder": "stack-1794786793543-11226",
+  "plane": 98,
+  "frame": "frame-000393.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 4.133998394210003,
+  "dominant": "y",
+  "dominant_share": 0.75
+ },
+ {
+  "folder": "stack-1795300522964-6430",
+  "plane": 105,
+  "frame": "frame-000429.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.1063669100969284,
+  "dominant": "y",
+  "dominant_share": 0.8125
+ },
+ {
+  "folder": "stack-1795371396674-6430",
+  "plane": 81,
+  "frame": "frame-000341.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 6.0484987191021,
+  "dominant": "45",
+  "dominant_share": 0.5625
+ },
+ {
+  "folder": "stack-1795433406862-8651",
+  "plane": 68,
+  "frame": "frame-000365.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.113481509589572,
+  "dominant": "x",
+  "dominant_share": 0.4375
+ },
+ {
+  "folder": "stack-1795460665629-8651",
+  "plane": 99,
+  "frame": "frame-000397.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.0942488279235723,
+  "dominant": "y",
+  "dominant_share": 0.75
+ },
+ {
+  "folder": "stack-1795476520452-8651",
+  "plane": 76,
+  "frame": "frame-000393.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.2225606668100477,
+  "dominant": "y",
+  "dominant_share": 0.5625
+ },
+ {
+  "folder": "stack-1795478933629-8651",
+  "plane": 12,
+  "frame": "frame-000157.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.093558854592763,
+  "dominant": "y",
+  "dominant_share": 0.5625
+ },
+ {
+  "folder": "stack-1795583186775-12502",
+  "plane": 4,
+  "frame": "frame-000025.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.09299793106079,
+  "dominant": "y",
+  "dominant_share": 0.5625
+ },
+ {
+  "folder": "stack-1795649995211-14989",
+  "plane": 5,
+  "frame": "frame-000041.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 2.389730605115089,
+  "dominant": "135",
+  "dominant_share": 0.5
+ },
+ {
+  "folder": "stack-1795713444768-14989",
+  "plane": 75,
+  "frame": "frame-000469.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.8685431589508923,
+  "dominant": "x",
+  "dominant_share": 0.3125
+ },
+ {
+  "folder": "stack-1795860804269-14989",
+  "plane": 108,
+  "frame": "frame-000817.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.7305599354271406,
+  "dominant": "x",
+  "dominant_share": 0.5625
+ },
+ {
+  "folder": "stack-1795947971615-23060",
+  "plane": 108,
+  "frame": "frame-000649.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.9126482128929503,
+  "dominant": "x",
+  "dominant_share": 0.375
+ },
+ {
+  "folder": "stack-1796268703331-23913",
+  "plane": 91,
+  "frame": "frame-000569.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.6644229431476447,
+  "dominant": "y",
+  "dominant_share": 0.8125
+ },
+ {
+  "folder": "stack-1796516720085-650",
+  "plane": 67,
+  "frame": "frame-000405.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.13094444071058,
+  "dominant": "y",
+  "dominant_share": 0.9375
+ },
+ {
+  "folder": "stack-1796555766941-2293",
+  "plane": 67,
+  "frame": "frame-000541.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 1.1062402045108402,
+  "dominant": "y",
+  "dominant_share": 0.9375
+ },
+ {
+  "folder": "stack-1796590004308-2293",
+  "plane": 49,
+  "frame": "frame-000405.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 5.58103357511475,
+  "dominant": "45",
+  "dominant_share": 0.6875
+ },
+ {
+  "folder": "stack-1796648455445-2293",
+  "plane": 49,
+  "frame": "frame-000397.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 7.3197705316460375,
+  "dominant": "45",
+  "dominant_share": 0.75
+ },
+ {
+  "folder": "stack-1796815577662-6379",
+  "plane": 15,
+  "frame": "frame-000125.ARW.straw",
+  "tiles": 16,
+  "anisotropy": 2.620358069100498,
+  "dominant": "y",
+  "dominant_share": 1.0
+ }
+]

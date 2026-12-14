@@ -1950,3 +1950,472 @@ The coordinator's answer to round 12: change the line to one in four, behind the
   - strehl-ui: 1 832 passed, 58 ignored.
   - Clippy on strehl-cli: base lints only.
   - rustfmt clean.
+
+## Round 14: night 5, the case for default on, and the settle time
+
+Night 5 (`rig-night5.md` on `impl/rig-day2` at 9474e2be1): two furnace blocks and twelve still stacks on the beetle,
+every frame kept. This round reads them and the owner's library. Read only; no render; no timings. Scripts
+`frame-blur/scripts/r14_*.py`, results `frame-blur/results/r14/`, crop `frame-blur/crops/r14/`. The checker is the
+installed candidate 10 (`C:\strehl-scratch\impl\integration\c10\package\strehl-cli.exe`, `strehl 0.1.0-alpha.6
+(desktop-4d02a6766be6b4b2)`), switch on, each replay into a fresh private cache that is deleted after it
+(`r5_replay.py`). Every capture's listing was the same after its replay as before. Host: the expose-long lane was
+rendering the same captures; no figure below is a timing.
+
+### 1. True cases: the two furnace blocks (MEASURED)
+
+**The report, reproduced:**
+- S-on (furnace running): "Moved while shooting: 14 of 16 planes have a frame smeared along one direction."
+- S-after (started 5.7 min after the stop): "15 of 16 planes".
+- Night 4's F-on 2, replayed again: "20 of 24 planes".
+- The in-group detector names the axis: S-on's flagged members 29 along y, 3 along 45 degrees; S-after's 29 along y,
+  1 along 135. The lowest member score is 0.26 in S-on and 0.69 in S-after.
+
+**In the frames, absolutely** ([r14_abs.py](frame-blur/scripts/r14_abs.py), `abs-summary.txt`):
+- Both blocks are A1's planes 1 to 16, so each plane has a still reference at the same focus: member 1 of A1 and of
+  A3, shot 15 to 48 min after the furnace stopped under the standing hold.
+- The measure is the blur reviewer's Qa, his code imported unchanged: detail along y against x, relative to the
+  reference, median over the four colour planes; under 0.970 is smeared.
+- A2 is the still null, not in the reference.
+
+| Block | Frames | Qa median (p10, min) | Under 0.970 | Direction of the loss |
+| --- | --- | --- | --- | --- |
+| S-on, planes 1 to 8 | 32 | 0.832 (0.624, 0.396) | 32 of 32 | 73 degrees |
+| S-on, planes 9 to 16 | 32 | 0.415 (0.259, 0.148) | 32 of 32 | 75 degrees |
+| S-after (5.9 to 7.7 min after the stop) | 64 | 0.929 (0.851, 0.796) | 48 of 64 | 63 degrees |
+| A2, still null | 64 | 1.017 (0.994, 0.954) | 1 of 64 | - |
+| The ordinary Start (15 min settle) | 36 | 0.986 (0.862, 0.598) | 16 of 36: planes 1 and 2 only | 68 degrees |
+
+- S-on's second half (from about 03:33:55, a minute into the forced call) is as deep as night 4's running furnace
+  (0.37 to 0.40). Its first half is milder.
+- **Length.** The blur reviewer's point measure (rb_n4points' functions, unchanged) has a floor of about 4 photosites
+  here (A2: 3.9, p10 3.3, p90 4.3), against 0.95 on night 4's fixed-focus blocks. The reference here is the mean of
+  two frames at each plane, not the median of eight at one plane. So it cannot size the smear on these through-focus
+  blocks. Over that floor, S-on's second half reads 5.2 photosites (p90 8.6), and the crop's frame 8.7 at 71
+  degrees. Night 4's 7.1 photosites along 87 degrees (the review's sixth pass) remains the length on record.
+  MEASURED, with that limit.
+- **Crop** ([crops/r14/still-A1-vs-furnace-S-on-plane12.png](frame-blur/crops/r14/still-A1-vs-furnace-S-on-plane12.png);
+  `crop.json`):
+  - plane 12 (focus 62 698), chosen by hand as the middle of S-on's forced half;
+  - left, A1 member 1 (`frame-000045`); right, S-on member 1 (`frame-000045`, Qa 0.35);
+  - native first-green lattice, 400 x 400, origin (y 2000, x 1800) in A1, (2003, 1798) in S-on (its integer shift);
+  - the window chosen on A1 alone (the most detail along y);
+  - one transform: linear over A1's 99.9th percentile (1 945 DN), the sRGB curve.
+  The setae, sharp on the left, are drawn out into streaks on the right.
+
+### 2. False cases: every still stack reachable (MEASURED; `summary.txt`)
+
+Every stack replayed through candidate 10 with the switch on ([r14_summary.py](frame-blur/scripts/r14_summary.py)
+over the replays' journals; earlier stacks from their stored replays):
+
+| Set | Stacks | Lines spoken | Largest share the rule reads (whole stack) |
+| --- | --- | --- | --- |
+| Night 5, still: A1 to A3, B1 to B3, C1, C2, D1, D3, the product D1, the ordinary Start | 12 | 0 | A3: 10 of 32 planes (0.31); the 8-plane ones by members, at most 4 of 32 (the ordinary Start) |
+| Night 4, still: C7 (frames kept); item 4 (stored replay) | 2 | 0 | item 4: 0.28 |
+| The owner's four-shot captures in `D:\StrehlCaptures` with 8 or more four-shot planes (23 of the 154 capture folders; 596 GB read) | 23 | 0 | 0.25 (an 8-plane capture, 2 planes); the largest stacks 0.00 to 0.14 |
+| Earlier: night 3's n1, day 2's held, dense and furnace stacks, the product, B1, B5, B7, night 2's N-stack and N-stack-2, g | 11 | 0 | 0.20 (night 2's N-stack, shot with the furnace running, not shown shaken) |
+| Furnace running or after (night 3's n2 to n4, night 4's F-on 1 and 2, night 5's S-on and S-after) | 7 | 7 | 0.78 to 1.00 of the planes |
+
+- **No owner's capture makes the report speak.**
+  - Two of them (`stack-1796817766087-6379`, `-1796854665711-8919`) have no judged plane: their four-shot groups
+    gave no witness tiles, so the report cannot speak there.
+  - One has a stretch the rule would speak on if it were a capture by itself: `stack-1795947971615-23060` (2026-11-29,
+    02:26 to 03:22, 216 planes). Its planes 23 to 73 (02:32 to 02:45) hold 26 of the stack's 30 flagged planes. A
+    16-plane run inside them has 12 flagged (0.75). Whole, 30 of 216 (0.14): silent.
+  - Its flagged members lose detail mostly along 45 degrees, not the beetle's y. The four-shot check refused groups
+    for motion all through that capture (7 of 22 planes before the stretch, 34 of 51 in it, 64 of 143 after), so
+    that does not confirm it.
+  - There is no still frame at the same focus to score it against. Whether that stretch moved is **not shown**.
+    UNVERIFIED.
+
+### 3. The margin, and a failing input each way
+
+**From 16 planes (the rule a default would carry):** half the planes with a smeared frame.
+
+| | Share of planes |
+| --- | --- |
+| Weakest true case, whole stack | 0.78 (night 3's n4, 25 of 32) |
+| Strongest still case, whole stack | 0.31 (night 5's A3, 10 of 32); 0.28 (item 4) |
+| The line | 0.50 |
+| Strongest stretch of 16 or more inside a still stack | 0.44 (A3), 0.41 (item 4) |
+| Strongest stretch of 16 or more inside an owner's capture, unconfirmed | 0.75 (above) |
+
+So whole stacks have 0.19 below the line and 0.28 above it. A stack whose movement starts or ends partway can sit
+anywhere in between.
+
+**From 8 to 15 planes:** one in four of the frames. The weakest true case is F-on 1 at 16 of 32. The strongest
+still case is the ordinary Start at 4 of 32 (the 8-plane line is 8). Round 13's one frame of room against night
+2's N-stack still stands.
+
+**A failing input for the report, each way:**
+- **A miss.** A shake that smears all four frames of a group alike. Plane 5 of F-on 1 (four frames at Qa 0.40 to
+  0.42, not flagged) and the synthetic test `every_member_smeared_alike_is_not_seen` show it. So does a mild
+  softness like A3's or item 4's, which flags a third of the planes or less. Also S-on's first half: Qa 0.83 against
+  the still frames, but members smeared alike flag fewer of its planes. The report speaks there only because the
+  second half is deep.
+- **A false alarm.** A still stack whose four frames differ along one axis in half its planes for a reason other
+  than movement. The candidate, never shown: fine periodic structure along one axis (a grating or a scale row)
+  that the four pixel-shift positions render differently. No stored capture does it. A slide with a ruled
+  grating, 16 planes, would test it.
+
+### 4. The settle time
+
+Smear against the minutes since the furnace stopped (Qa against still frames at the same focus; night 4 from the
+review's `timeline.txt`, night 5 from this round):
+
+| Minutes after the stop | Block | Median Qa | Share under 0.970 |
+| --- | --- | --- | --- |
+| running | night 4 F-on 1, F-on 2; night 5 S-on | 0.40, 0.37; 0.55 (0.83 and 0.42 by half) | all |
+| 1.8 | night 4 A (after a 1-min run) | 0.94 (against n1) | 0.81 |
+| 2.7 | F-off 1 | 0.970 | 0.53 |
+| 5.3 | F-off 2 | 0.940 | 0.69 |
+| 5.9 to 7.7 | night 5 S-after (after a 4.7-min run) | 0.93 (0.85 at 6 min, about 0.95 at 7.5) | 0.75 |
+| 8.0 | F-off 3 | 0.938 | 0.66 |
+| 9.2 | C1 (after a 1-min run) | 0.951 (against n1) | 0.69 |
+| 10.6, 11.1, 11.8 | F-off 4, E, C2 | 1.019, 1.025, 1.000 | 0.03, 0.00, 0.09 |
+| 13 to 25 | F-off 5 to 7, C3 to C7, D | 0.994 to 1.029 | 0.00 to 0.16 |
+| 15 to 48 | night 5's arms under the stand | A2 1.017 | 0.02 |
+
+- **What it says.** Every block within 9.2 minutes of a stop is soft, and every block from 10.6 minutes on reads
+  still, on runs of 1 to 6 minutes, over two nights. Nothing was shot between 9.2 and 10.6 minutes, nor on night 5
+  between 7.7 and 15. So the data put the end between about 9 and 11 minutes. A 12-minute settle would have
+  covered every case seen. Shortening below 15 is not yet shown: one series a run length, one boundary.
+  MEASURED / DERIVED.
+- **Softness that is not the furnace.**
+  - Night 4's A3, 53 minutes after a run: a third of its frames.
+  - Item 4: mild, along y.
+  - The ordinary Start of night 5, 15 minutes after its hold went on (23.5 after the long run): its planes 1 and 2
+    (Qa 0.60 to 0.94), then still from plane 3, and plane 1 retaken for motion. Something in its first 30 seconds,
+    perhaps the start itself (the focus approach, the camera's first exposures). UNVERIFIED.
+  A shorter settle would not touch those.
+- **The probe that would decide** (not run; about 25 minutes of rig time):
+  1. One still block first, 8 groups at one plane, 1 s, after 30 minutes held. This is the reference.
+  2. Force the furnace for 5 minutes, then stand the hold.
+  3. From 7 to 15 minutes after the stop, 8-group blocks at the same plane back to back (about one a minute).
+  4. Score each absolutely against the reference, with the report on.
+  The answer is the first minute after which every block reads still. The settle would be that plus 2 minutes.
+  A second call of 1 minute, the same way, would show whether a shorter run settles sooner: 20 minutes more.
+- **The cost the owner pays today** is the settle on every stack. Round 4's (a) (a hold that stands between stacks)
+  would pay it once a session (the rig lane's product finding). That removes more waiting than any shortening.
+
+### 5. Rule 51: what is known and what is owed
+
+- **Known.**
+  - The checker's measure: 11 ms a plane on one core's worth of work, measured on a quiet host in round 10 (night 3's
+    n1 and n3: +10 and +13 ms a plane, 4 to 5 % of the check).
+  - Tonight's replays recorded 6 to 26 ms a plane (median) in their journals, but the host was shared with the
+    expose-long renders, so those are not timings.
+  - The render does no smear work. It reads the checker's journal and, only when a record stands, the capture's
+    `events.jsonl` and receipts, once a render pass. That is milliseconds against minutes (DERIVED, the review's
+    eighth pass), never timed.
+- **Owed** (rule 51; none run here):
+  1. The checker, off and on, default workers, quiet host: a typical stack (night 5's A1, 32 planes) and one that
+     flags everywhere (S-on), with peak memory (rule 53). Round 10's figures are on an older build and have no
+     memory figure.
+  2. The render, off and on, both passes, GPU fold and CPU fold, `STREHL_FOLD_TRACE=1`: the same two stacks (the CPU
+     fold on a full stack in a quiet window, not tonight).
+  3. The desktop: interaction smoothness at a checker's end, off and on (the record is read and kept on the journal
+     reader's thread, once).
+
+### 6. Default on?
+
+**Yes for the long band, after the owed timing cells; no short band.**
+- From 16 judged planes, on by default.
+- The short band (8 to 15) stays behind the switch, as round 13 said.
+
+**The evidence:**
+- The report spoke on all 7 furnace-running or just-stopped stacks, at 0.78 to 1.00 of the planes. The frames are
+  smeared by the absolute measure: Qa 0.37 to 0.55 while the furnace runs, 0.93 within 8 minutes after.
+- It stayed silent on all 48 other stacks, the owner's 23 among them, whole stack.
+
+**The limits:**
+- Every true case is the beetle and the furnace.
+- Stillness is absolute only on the beetle (night 4's C7, night 5's arms). The owner's captures are silent, not
+  scored.
+- One owner's stretch is unconfirmed (section 2).
+- The report misses a shake alike in every frame and mild softness.
+- It speaks only from 16 planes.
+
+**The words the owner would read** (unchanged from round 12; the Checks row and the capture's summary):
+> Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced.
+
+A proposal, not built: add what to do.
+> Moved while shooting: 14 of 16 planes have a frame smeared along one direction, so fine detail is likely
+> softer. Re-shoot when the stand is still, for example with the heating held and settled.
+
+### Labels (round 14)
+
+| Claim | Label |
+| --- | --- |
+| The report speaks on S-on (14 of 16), S-after (15 of 16), F-on 2 (20 of 24), reproduced | MEASURED |
+| S-on and S-after are smeared against still frames at the same focus (Qa 0.55 and 0.93; A2 1.017) | MEASURED |
+| The point measure cannot size the smear on night 5's through-focus blocks (a floor of about 4 photosites) | MEASURED |
+| Silent on 12 still stacks of night 5, 2 of night 4, 23 owner's captures and 10 earlier stacks | MEASURED |
+| The owner's 02:32 to 02:45 stretch on 2026-11-29 moved | UNVERIFIED |
+| Whole-stack margin: 0.31 still, 0.50 line, 0.78 true | MEASURED (one subject's true cases) |
+| The furnace's smear ends between about 9 and 11 min after a stop | MEASURED (two nights) / DERIVED |
+| The render's added reads are small | DERIVED (not timed) |
+| Default on for the long band | ARGUED, pending the owed rule 51 cells |
+
+## Round 15: the report on by default from 16 planes, prepared for install
+
+The review of round 14 (`impl/review-blur` at 957331027, merged): the default-on case for 16 planes or more stands,
+and no failing case was found. The settle stays at 15 minutes until the probe runs. The owner's 2026-11-29 stretch
+did move. Main 28e5c599d (candidate 10's code) merged first. Code `b4bf4cd92`.
+
+### 1. The switch
+
+`STREHL_FOLLOW_SMEAR` now accepts:
+
+| Value | What happens |
+| --- | --- |
+| unset, empty or `auto` (**the default**) | `strehl follow` measures every four-shot group; the line is given from 16 judged planes (half with a smeared frame) |
+| `on` | the same, and from 8 to 15 planes (one smeared frame in four), as the switch's `on` did before |
+| `off` | nothing measured, recorded, read or said: the behaviour before this change |
+| anything else | said once ("... is not auto, on or off: the smear check is off for this capture; every other check runs as usual"), then as `off` |
+
+- The desktop strips every inherited `STREHL_*` from a render. Unset would then read as the default, so the
+  desktop now tells each render its own mode, `off` included (`capture_checks::render_env`). The checker still
+  gets the desktop's value as it was set.
+- Declared in `scripts/check-defaults.py` with `STREHL_CAPTURE_CHECKS` (kind `control`, `verified="code"`). The
+  script's undeclared count goes from 31 to 29. It still fails on the base's other 29 and on its own partition sum,
+  as it did before this change.
+- **No pixel changes.** The report only reads and prints. Smoke masters from this build with the switch unset are
+  in section 5.
+
+### 2. The second sentence, only where it is true
+
+From the capture's own record of its holds (`events.jsonl`: `hold_applied`, `holds_settled`, and the end's `holds`
+summary with the host's `held` verdict):
+
+| What the record shows | The line |
+| --- | --- |
+| Every hold applied was held and settled for every shot | the line as today, nothing added |
+| A hold was applied and failed, was never settled, or was released or marked before the last shot (the host's `held: false`), or the capture stopped before its summary with a hold failed | the line, then "Heating was not held and settled for this capture and is the likely cause: re-shoot with it held and settled." (the hold's own name; several are listed with "were ... are") |
+| No hold event at all | the line as today, nothing added |
+
+- **What the record cannot tell apart.** A capture with no hold event may come from a rig that defines no hold,
+  from a defined hold that was switched off or does not apply at that exposure (the host journals only the holds
+  it applies), or from a survey-kind run (which takes no holds). So the second sentence is left out in all three.
+  Night 5's furnace blocks were survey runs: they would read the line alone.
+- Tests: `the_hold_sentence_names_a_hold_that_was_not_held_and_settled` covers held and settled, no hold, failed,
+  not settled, marked, a stopped capture, and the owner's whole line.
+- The sentence is added wherever the line is read: the render (`recorded_words`), the checker's own output, and the
+  desktop's end of checking (`settle_in`).
+
+### 3. Where the owner sees it
+
+- **Capture, the checker's activity.** When the capture's checking finishes, its summary in the Checks activity
+  ends "... · Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely
+  reduced." (`activity.rs`, from `Progress::smear_words`, set once at the checker's end).
+- **Stack, Checks.** A row "Moved while shooting" with the fact after it, marked Look (`run_record::checks_of`,
+  from the render's `moved` line).
+- **Library.** The same row in each render's stored record: the subject page's render rows, the Library's cards,
+  Export's checks.
+- **Below 16 judged planes, without `on`:** none of these. The checker's end reads the record under the default and
+  gets nothing. The render prints no line, so there is no row. Tests:
+  `by_default_only_a_stack_of_sixteen_planes_or_more_speaks` (engine and desktop).
+
+### 4. Tests and checks (MEASURED)
+
+- strehl-cli lane tests 26 passed, 1 ignored. strehl-ui 1 841 passed, 58 ignored.
+- New tests:
+  - the default from 16 planes, and the short band only with `on` (engine and desktop);
+  - off reads nothing, and the render is told `off`;
+  - the switch's values;
+  - the three hold cases and their variants.
+- Clippy: strehl-ui exit 0; strehl-cli the base's 37 error lines only, none in the lane's files.
+- rustfmt clean on the touched files.
+
+### 5. No pixel changed; the default end to end (MEASURED)
+
+**Build.** `strehl 0.1.0-alpha.6 (b4bf4cd92…)`, release, with "Compiling strehl-cli" in its log. A copy is kept at
+`C:\strehl-scratch\impl\frame-blur\bin\strehl-cli-r15.exe` (the desktop beside it, `strehl-desktop-r15.exe`) for the timing script.
+
+**Smoke masters.** The product stack under the desktop's default four-shot settings, GPU fold, GPU lock, a fresh
+private cache, `STREHL_FOLLOW_SMEAR` unset (the new default), 36.8 GB free before:
+
+| Arm | Master | `moved` lines |
+| --- | --- | --- |
+| default | `dbbd6f27…` | 0 |
+| `STREHL_PIXEL_SHIFT_OFFSETS=witness` | `8a3fde3a…` | 0 |
+
+Both equal candidate 10's. The capture was unchanged.
+
+**The default, by `strehl follow` with the switch unset** (fresh private caches; captures unchanged):
+- S-on: "Moved while shooting: 14 of 16 planes ...".
+- F-on 2: "20 of 24 planes ...".
+- C7 (8 still planes): "nothing to report (fewer than 16 judged four-shot planes, or under half of them with a
+  smeared frame; ...; STREHL_FOLLOW_SMEAR=on also judges stacks from 8 planes)".
+
+**Off.** F-on 2 with `off`: no `moved` line, and no `smear` field in the journal.
+
+### 6. The timing script (written, not run)
+
+[r15_timing.py](frame-blur/scripts/r15_timing.py), one command:
+`python -I r15_timing.py` (`--reps 3` by default; `--only A,B,C,D`). It reports cell by cell in `report.md`, with
+every run in `results.jsonl`.
+
+- **Executables.** The copies in `C:\strehl-scratch\impl\frame-blur\bin\` from this build: the engine
+  `strehl-cli-r15.exe`, the desktop `strehl-desktop-r15.exe` and its release test binary
+  `strehl-ui-tests-r15.exe`. The script builds nothing.
+- **Stacks.**
+  - Typical: night 5's A1, 32 planes, silent.
+  - Trigger: S-on, 16 planes, the furnace running; the report speaks.
+  - These are also the CPU fold's stacks. The product stack peaks near 42 GB private on the GPU fold (rule 53's
+    record), against this PC's 62 GB and the 35 GB free floor, so it is not rendered on the CPU fold.
+- **Arms.** `off` against the default (`auto`, unset), alternated off, auto, auto, off, off, auto. Host load, free
+  memory, Wow.exe and the quiet flag are recorded before every run.
+- **Cells:**
+  - A: the checker, wall time, per-plane check and measure, peak private bytes and working set;
+  - B: both render passes, GPU fold (GPU lock) and CPU fold, `STREHL_FOLD_TRACE=1`, peaks, masters compared;
+  - C: one render with a stored verdict (the checker's cache, GPU fold): the line under `auto`, none under `off`,
+    masters equal;
+  - D: the desktop, (1) its added work at a checker's end, timed by the ignored release test
+    `the_checkers_end_timed`, and (2) the Stack station's smoothness on cell C's two saved renders (with and without
+    the row) through `scripts/check-smoothness.py`.
+- **Rule 54.** A cell with fewer repeats than planned is marked INCOMPLETE and never filled from another run.
+- **Not yet shown:** that the desktop opens D(2)'s synthesized one-run catalog. If it does not, the cell reports
+  "not run" with the error.
+
+### Labels (round 15)
+
+| Claim | Label |
+| --- | --- |
+| Default from 16 planes; `on` adds 8 to 15; `off` is the old behaviour | VERIFIED (tests) |
+| The hold sentence only where the capture's record shows a hold not held and settled | VERIFIED (tests) |
+| The record cannot tell "no hold defined" from "a hold switched off" or a survey run | VERIFIED (code: the host journals only holds it applies) |
+| No pixel changes | MEASURED (smoke masters, section 5) |
+| Timing cells | not run (owed, script ready) |
+
+## Round 16: "not confirmed" for an unconfirmed hold; the timing script before it runs
+
+The review's eleventh pass (`impl/review-blur` at 8712d8d65, merged): round 15 fit to install. Two changes.
+
+### 1. The hold sentence
+
+- **Why.** Night 4's item 1 stacks were taken over standing holds that the host could not confirm settled
+  (`hold_marked`, reason `over_unsettled`; summary `held: false`), though they settled before the first frame.
+  Round 15 called that "was not held and settled ... is the likely cause".
+- **Now:**
+  - **Firm** ("... was not held and settled for this capture and is the likely cause: re-shoot with it held and
+    settled."): the record shows the hold failed (applied not held, summary outcome not held, or marked `failed`),
+    or never settled.
+  - **Not confirmed** ("... was not confirmed held and settled for this capture and may be the cause: re-shoot with
+    it held and settled."): the hold was held and settled, but the host marked it for another reason
+    (`over_unsettled`, a lost desktop), a watchdog released it at a time the host does not know, or the summary
+    says `held: false` with no other cause.
+  - Nothing, as before, when every hold was held and settled or the record shows no hold.
+- **Test.** `the_hold_sentence_names_a_hold_that_was_not_held_and_settled` now holds item 1's sequence (an adopted
+  hold, the `over_unsettled` mark, settled, summary `held: false`): it gets "not confirmed ... may be the cause" and
+  not "likely". A mark with reason `failed` stays firm. Round 15's code gives item 1 the firm sentence (the
+  review's eleventh pass, its table of records). That is the failing input; round 15's binary was not run again here.
+- **Checks** (MEASURED): strehl-cli lane tests 26 passed, 1 ignored; strehl-ui 1 841 passed, 59 ignored; clippy:
+  strehl-ui exit 0, strehl-cli the base's 37 error lines only (none in the lane's files); rustfmt clean.
+
+### 2. The timing script, per the review
+
+[r15_timing.py](frame-blur/scripts/r15_timing.py), still one command (`python -I r15_timing.py`), not run.
+- **Candidate 10 as a third arm.** The packaged `strehl-cli.exe` (scratch copy `bin\strehl-cli-c10.exe`), arm
+  `c10`, `--c10-reps` (1) per cell and stack, for rule 53's memory figures and the masters. Candidate 10's desktop
+  is also run once in D (2).
+- **A cold first run** per cell and stack, reported apart, never counted.
+- **The CPU fold** sets `STREHL_RESTORE_DEVICE=off` with `STREHL_GPU_FOLD=off`.
+- **One GPU queue ticket for the whole run.** Each GPU-fold render waits for older tickets and the lock; a lock held
+  over 2 h is reported, never broken.
+- **Load.** CPU load over one second, free memory, Wow.exe and Strehl processes the script did not start are recorded
+  before and after every run. A run is **not counted** when Wow.exe runs, the CPU load exceeds `--load-limit` (10 %
+  by default) before or after, or another Strehl process runs. It is marked and named in the report.
+- **The quiet flag.** If it is absent at the start, the script stops with a message and creates nothing (VERIFIED: run
+  once without the flag).
+- **Peak memory** is the engine process's own; the render and checker spawn no child; D (1) times a test binary.
+- **Executables.** Rebuilt at this round's code and copied to `C:\strehl-scratch\impl\frame-blur\bin\`, hashes in
+  `results/r16/bin-sha256.txt`.
+
+## Round 16, 2026-12-14 06:11 to 06:44: the rule 51 timing (MEASURED)
+
+`r15_timing.py` at 5710db1bf, one command. The engine is round 16's `strehl 0.1.0-alpha.6 (e2ed798cfc22)`; the
+replaced build is candidate 10's packaged engine and desktop (hashes in `results/r16/bin-sha256.txt`).
+
+**Host.** The root's quiet flag was up from 06:11. The owner's input was idle 7 h (25 143 s at the start, 27 064 at
+the end, so no input during the run). CPU load was 1 % at the start; 39.6 GB was available at the start and 35.8 at
+the end; no Wow.exe. The owner's receiver (`Strehl.exe`, pid 23184) was running and idle throughout.
+
+**Not counted:** a run is not counted with Wow.exe, CPU over 10 % before or after, a Strehl process started during
+the run, or more than 1 s of the receiver's CPU during it.
+- A first start (06:11:58) excluded the idle receiver by name, so every run read "not counted". It was stopped by
+  this lane after cell A's first stack and changed to watch the receiver's CPU time. Its console is kept as
+  `results/r16/timing/aborted-first-start.console.txt`. Nothing from it is used.
+- In the run itself, 2 runs were not counted: B, trigger, CPU fold, `off` run 5 (CPU 24 % after), and C, `auto` run
+  3 (CPU 10 % before). So those two cells are **incomplete** at 2 of 3 counted (rule 54), and nothing was filled
+  in. Every other cell has 3 `off`, 3 `auto` and 1 `c10` counted, plus one cold run reported apart.
+
+**Memory rule.** A1 started its CPU fold at 35 GB or more, so B1 was not needed. The CPU fold set
+`STREHL_RESTORE_DEVICE=off`.
+
+Results: `results/r16/timing/report.md` (cell by cell), `analysis.txt` (medians, ranges, differences),
+`results.jsonl` (every run).
+
+### The figures
+
+Seconds are medians of the counted runs; "auto - off" is the median of every pairing of counted runs, with its
+range. `auto` is the switch unset (the new default), `off` the old behaviour on the same build, `c10` candidate 10.
+
+| Cell | Stack, fold | off | auto | auto - off | auto - c10 | Peak private / working set (auto) | Masters, all arms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A checker, whole | A1, 32 planes | 9.23 s | 9.63 s | +0.40 s (+4.3 %; +0.40 to +0.41) | +0.20 s | 3.8 / 3.6 GB | - |
+| A checker, a plane | A1 | 0.276 s | 0.287 s | +0.011 s (+4.0 %) (the measure itself 0.0107 s) | +0.012 s | | |
+| A checker, whole | S-on, 16 planes | 4.61 s | 4.61 s | +0.19 s (+4.1 %; -0.01 to +0.40) | 0.00 s | 2.8 / 2.6 GB | - |
+| A checker, a plane | S-on | 0.267 s | 0.279 s | +0.013 s (+4.8 %) (measure 0.0106 s) | +0.009 s | | |
+| B render | A1, GPU: pass 1 / pass 2 | 6.0 / 13.2 s (corrected after the review: first written 5.9 / 13.0) | 5.9 / 13.0 s | -0.1 / -0.1 s (-1.7 / -0.8 %) | -2.6 / -0.2 s | 30.6 / 15.0 GB | `4a6aeac4` |
+| B render | A1, CPU: pass 1 / pass 2 | 11.9 / 47.6 s | 11.9 / 47.4 s | 0.0 / -0.1 s (0.0 / -0.2 %) | -0.1 / -0.1 s | 31.5 / 30.3 GB | `4a6aeac4` |
+| B render | S-on, GPU: pass 1 / pass 2 | 7.6 / 11.6 s | 7.5 / 11.4 s | -0.1 / 0.0 s (-1.3 / 0.0 %) | -0.1 / -0.2 s | 30.7 / 15.5 GB | `ea7e9cea` |
+| B render | S-on, CPU: pass 1 / pass 2 (off 2 of 3) | 14.1 / 31.2 s | 14.2 / 30.6 s | +0.1 / -0.6 s (+0.7 / -1.9 %) | -0.1 / -1.0 s | 28.6 / 27.8 GB | `ea7e9cea` |
+| C render with a stored verdict | S-on, GPU: pass 1 / pass 2 (auto 2 of 3) | 7.3 / 11.6 s | 7.4 / 11.7 s | +0.05 / +0.05 s (+0.7 / +0.4 %) | +0.2 / -0.35 s | 31.0 / 15.8 GB | `ea7e9cea` |
+
+- **The trace.** Each render's `fold trace` stages are in its `render.log`; the fold's own totals are in
+  `analysis.txt`. Auto against off: -4 to +2 % per pass, within the runs' spread. Nothing in the trace moves with
+  the switch.
+- **The cold runs** (not counted) read their stacks from the drive: A1's checker 9.63 s, its GPU render 28.1 s, its
+  CPU render 68.2 s, against 9.2, 25.1 and 66.0 s warm.
+- **Candidate 10's first GPU pass on A1** read 8.5 s against 5.9: one run, the first c10 run after the r15 runs. The
+  second passes agree (13.2 against 13.0).
+- **Masters.** In every cell the three arms and the cold run share one master: A1 `4a6aeac4…` (GPU and CPU fold
+  alike), S-on `ea7e9cea…`. These are the review's.
+- **`moved` lines.** C's `auto` runs print one; its `off` and `c10` runs none. B prints none in any arm (no stored
+  verdict).
+
+**D, the desktop.**
+1. The checker's end (`settle_in`, five times on each stack's checker cache): off 0.00 ms each time (it returns
+   before any read); auto 3.4 to 8.0 ms (A1) and 2.1 to 6.0 ms (S-on). This runs on the journal reader's thread,
+   not the UI thread.
+2. Smoothness, the Stack station on the trigger stack's two saved renders: round 16's desktop off, auto, auto, off,
+   and candidate 10's desktop once.
+   - All five runs exited 0, and the synthesized one-run catalogue opened.
+   - The auto run's screenshot shows the Checks row "Moved while shooting: 14 of 16 planes have a frame smeared along
+     one direction. Fine detail is likely reduced." with the Look mark (`crops/r16/stack-station-moved-row.png`).
+   - `check-smoothness.py compare`: r15 off against r15 auto, twice, and c10 against r15 auto, exit 0 each (no
+     regression). For example scrub latency p95 17.65 against 17.22 ms, p99 31.89 against 30.18; frame time p99
+     1.30 against 1.72 ms, within the gate.
+
+### Rule 51's answer
+
+- **Switched off, it costs nothing.**
+  - The checker measures nothing: no `smear` field, and A's off runs match c10's (9.23 against 9.43 s, 0.276 against
+    0.276 s a plane).
+  - The render makes no read for it (`recorded_words` returns first) and prints nothing.
+  - The desktop's end returns in 0.00 ms.
+  - Masters are equal to candidate 10's on both folds.
+- **Switched on (the default).**
+  - The checker: +0.011 to +0.013 s a plane (+4.0 to +4.8 %), the measure's own 10.6 to 10.8 ms, the same on the
+    stack that flags everywhere. It runs during capture, between frames, off the render. Its peak memory is up 0.1
+    GB (3.8 against 3.7 GB private).
+  - The render: no measurable change on either pass or fold, with or without a stored verdict (every difference
+    within -2.6 to +0.8 s of the runs' spread, and the medians -1.9 to +0.7 %). Peak memory is within the runs'
+    spread (about 31 GB private on the GPU fold, 28 to 32 GB on the CPU fold, in every arm).
+  - The desktop: 2 to 8 ms once at the checker's end, off the UI thread; smoothness no regression.
+
+**Kept for the review (rule 55), deleted after it re-read them (review `4f29d757c`); every render log, the cell A
+logs, the smoothness results and the console are in `results/r16/timing/`:** `C:\strehl-scratch\impl\frame-blur\timing-r16\` (5.3 GB: every render's log and
+fold trace, the cell A logs, D's five smoothness folders with their traces and screenshots, `results.jsonl`) and
+the executables in `C:\strehl-scratch\impl\frame-blur\bin\`. The captures were only read, and their listings were
+unchanged.

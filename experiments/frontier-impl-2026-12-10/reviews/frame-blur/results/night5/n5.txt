@@ -1,0 +1,16 @@
+planes: A1 32, A2 32, A3 32, S-on 16, S-after 16
+S-on planes at A1 focus positions: True ; S-after: True
+Son   vs lane     median 0.550 p10 0.356 min 0.148 under 0.970 64 of 64
+Son   vs A1A3all  median 0.546 p10 0.345 min 0.148 under 0.970 64 of 64
+Son   vs A1       median 0.566 p10 0.355 min 0.154 under 0.970 64 of 64
+Saft  vs lane     median 0.929 p10 0.851 min 0.796 under 0.970 48 of 64
+Saft  vs A1A3all  median 0.924 p10 0.851 min 0.793 under 0.970 49 of 64
+Saft  vs A1       median 0.926 p10 0.844 min 0.782 under 0.970 42 of 64
+A2    vs lane     median 1.013 p10 0.992 min 0.954 under 0.970 3 of 128
+A2    vs A1A3all  median 1.013 p10 0.992 min 0.949 under 0.970 3 of 128
+A2    vs A1       median 1.009 p10 0.985 min 0.945 under 0.970 5 of 128
+A3    vs A1 only (time alone, 30 min) median 1.004 p10 0.971 min 0.936 under 0.970 12 of 128
+A2 against the lane reference -2 plane (-18 focus units): median 0.995 p10 0.971 min 0.938 under 0.970 11 of 120
+A2 against the lane reference -1 plane (-9 focus units): median 1.005 p10 0.987 min 0.933 under 0.970 4 of 124
+A2 against the lane reference +1 plane (+9 focus units): median 1.024 p10 0.997 min 0.964 under 0.970 1 of 124
+A2 against the lane reference +2 plane (+18 focus units): median 1.039 p10 1.002 min 0.956 under 0.970 1 of 120

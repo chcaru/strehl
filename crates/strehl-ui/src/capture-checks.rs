@@ -15,10 +15,11 @@
 //! moved), and only while it still describes the capture as it is now. So
 //! the render's line, the Checks summary and this copy follow one rule.
 //!
-//! Only with the switch on (`STREHL_FOLLOW_SMEAR`): with it off, nothing is
-//! read, written or passed on, and the render reads no stored verdict (round
-//! 11); stored records stay untouched and are shown again when the switch is
-//! on and they still stand. Never in a capture or run folder.
+//! Round 15: on by default (`STREHL_FOLLOW_SMEAR` unset or `auto`: stacks of
+//! 16 judged planes or more; `on`: from 8). With it `off`, nothing is read,
+//! written or passed on except the switch itself, so that the render reads no
+//! stored verdict; stored records stay untouched and are shown again when the
+//! switch is not off and they still stand. Never in a capture or run folder.
 use anyhow::{Context, Result};
 use serde_json::{Map, Value};
 use std::path::{Path, PathBuf};
@@ -49,28 +50,29 @@ pub(crate) fn store() -> Option<PathBuf> {
     STORE.lock().unwrap().clone()
 }
 
-/// Whether this desktop measures smear (its `STREHL_FOLLOW_SMEAR`, as passed
-/// to the checker; an unknown value is off).
-pub(crate) fn switched_on() -> bool {
-    strehl_cli::follow_smear::enabled_or_warn().0
+/// This desktop's smear switch (its `STREHL_FOLLOW_SMEAR`, as passed to the
+/// checker; unset is the default `auto`; an unknown value is off).
+pub(crate) fn mode() -> strehl_cli::follow_smear::Mode {
+    strehl_cli::follow_smear::mode_or_warn().0
 }
 
-/// What a render this desktop starts is given (round 11: off is nothing).
-/// With the switch on: the switch itself, so that the render reads and
-/// shows a stored verdict, and the library file when it exists. With it
-/// off: nothing, and the render reads no stored verdict.
+/// What a render this desktop starts is given. The desktop strips every
+/// inherited `STREHL_*` from a render, so the render would read the default
+/// (`auto`): it is told this desktop's mode explicitly, `off` included (round
+/// 15: off is nothing), and given the library file when the switch is not off
+/// and the file exists.
 pub(crate) fn render_env() -> Vec<(&'static str, std::ffi::OsString)> {
-    render_env_with(switched_on(), store().as_deref())
+    render_env_with(mode(), store().as_deref())
 }
 
 pub(crate) fn render_env_with(
-    on: bool,
+    mode: strehl_cli::follow_smear::Mode,
     store: Option<&Path>,
 ) -> Vec<(&'static str, std::ffi::OsString)> {
-    if !on {
-        return Vec::new();
+    let mut env = vec![(strehl_cli::follow_smear::ENV, mode.value().into())];
+    if mode == strehl_cli::follow_smear::Mode::Off {
+        return env;
     }
-    let mut env = vec![(strehl_cli::follow_smear::ENV, "on".into())];
     if let Some(store) = store.filter(|p| p.is_file()) {
         env.push((strehl_cli::follow_smear::LIBRARY_ENV, store.into()));
     }
@@ -126,17 +128,23 @@ pub(crate) fn keep(path: &Path, run: &Path, record: &Value) -> Result<()> {
 
 /// When this desktop's checker of `run` has ended: the record that stands
 /// for the capture now (the checker's own, else this library's copy), kept
-/// here when it came from the checker, and its words. Nothing with the switch
-/// off.
+/// here when it came from the checker, and its words under this desktop's
+/// mode, with the capture's hold sentence where it is true (the render's
+/// rule). Nothing with the switch off.
 pub(crate) fn settle(cache: &Path, run: &Path, store: Option<&Path>) -> Option<String> {
-    if !switched_on() {
-        return None;
-    }
-    settle_with(cache, run, store)
+    settle_in(mode(), cache, run, store)
 }
 
-/// [`settle`] without the switch (tests).
-pub(crate) fn settle_with(cache: &Path, run: &Path, store: Option<&Path>) -> Option<String> {
+/// [`settle`] under `mode`.
+pub(crate) fn settle_in(
+    mode: strehl_cli::follow_smear::Mode,
+    cache: &Path,
+    run: &Path,
+    store: Option<&Path>,
+) -> Option<String> {
+    if mode == strehl_cli::follow_smear::Mode::Off {
+        return None;
+    }
     let record = strehl_cli::follow_smear::standing_record(cache, run, store)?;
     if let Some(store) = store {
         let kept = strehl_cli::follow_smear::library_record(store, run);
@@ -149,7 +157,8 @@ pub(crate) fn settle_with(cache: &Path, run: &Path, store: Option<&Path>) -> Opt
             let _ = keep(store, run, &record);
         }
     }
-    strehl_cli::follow_smear::record_words(&record)
+    strehl_cli::follow_smear::record_words_in(&record, mode)
+        .map(|w| strehl_cli::follow_smear::with_hold_sentence(w, run))
 }
 
 #[cfg(test)]

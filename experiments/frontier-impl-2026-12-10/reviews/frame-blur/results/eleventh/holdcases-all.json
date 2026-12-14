@@ -1,0 +1,114 @@
+[
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night3\\stack-1797077710177-12054",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night3\\stack-1797078314399-12054",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night3\\stack-1797078967033-12054",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night3\\stack-1797079348439-12054",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night4\\item4-records",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=True",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night4\\item1-records\\stack-1797158473132-33580",
+  "sentence": "Heating was not held and settled for this capture and is the likely cause: re-shoot with it held and settled.",
+  "facts": [
+   "applied Heating outcome=held adopted=True",
+   "hold_marked {'name': 'Heating', 'reason': 'over_unsettled', 'from_plane': 1}",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=False [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night4\\item1-records\\stack-1797158564015-33580",
+  "sentence": "Heating was not held and settled for this capture and is the likely cause: re-shoot with it held and settled.",
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "hold_marked {'name': 'Heating', 'reason': 'over_unsettled', 'from_plane': 1}",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=False [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night5\\stack-1797244174154-52011",
+  "sentence": null,
+  "facts": [
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'no settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night5\\stack-1797247677323-52011",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=True",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\night5\\stack-1797248726810-52011",
+  "sentence": null,
+  "facts": [
+   "applied Heating outcome=held adopted=None",
+   "settled ['Heating']",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ },
+ {
+  "capture": "C:\\strehl-scratch\\impl\\rig\\caps\\day2\\stack-1797014497191-1156",
+  "sentence": null,
+  "facts": [
+   "applied Test line outcome=held adopted=True",
+   "applied Heating outcome=held adopted=True",
+   "settled ['Test line', 'Heating']",
+   "hold_released {'name': 'Test line', 'ended': 'capture_end'}",
+   "hold_released {'name': 'Heating', 'ended': 'capture_end'}",
+   "summary held=True [('Test line', 'held', 'capture_end', 'settled_at'), ('Heating', 'held', 'capture_end', 'settled_at')]"
+  ]
+ }
+]

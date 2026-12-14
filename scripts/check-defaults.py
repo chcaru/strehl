@@ -505,6 +505,34 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Round-2 performance plan stage Q12 (2026-11-18).",
     ),
+    "STREHL_FOLLOW_SMEAR": Declared(
+        kind="control",
+        default="auto (the smear report on: `strehl follow` measures every four-shot group; the line is given from 16 judged planes)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "follow-smear.rs parse()/switch()/mode_or_warn(): unset, empty or `auto` -> Mode::Auto (the report "
+            "from MIN_PLANES = 16 judged planes); `on` -> Mode::On (also 8 to 15 planes, one flagged frame in four); "
+            "`off` -> Mode::Off (nothing measured, recorded, read or said: the behaviour before 2026-12-14); "
+            "anything else -> a warning, then Off. follow-cmd.rs run() measures only when not Off; "
+            "follow-smear.rs recorded_words() returns before any read when Off (merge_cmd prints the `moved` line); "
+            "strehl-ui capture-checks.rs render_env() tells a render the desktop's mode explicitly. Report only: "
+            "no retake, no frame left out, no pixel changed (lane frame-blur, rounds 5 to 15)."
+        ),
+        note="Lane frame-blur round 15: on by default from 16 planes after the review of rig night 5.",
+    ),
+    "STREHL_CAPTURE_CHECKS": Declared(
+        kind="control",
+        default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "follow-smear.rs LIBRARY_ENV and recorded_words(): a JSON file of stored smear records keyed by "
+            "capture folder name, read only when the engine cache holds no standing record and the switch is not "
+            "off; strehl-ui capture-checks.rs render_env() sets it. Never written by the engine."
+        ),
+        note="Lane frame-blur round 10: the verdict kept with the capture in the library.",
+    ),
     "STREHL_FOLLOW_RETAKE_PLANES": Declared(
         kind="diagnostic",
         default="unset (no plane is forced)",

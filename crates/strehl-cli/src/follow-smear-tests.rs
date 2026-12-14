@@ -196,9 +196,11 @@ fn the_stack_speaks_from_sixteen_planes_at_half_flagged() {
 
 #[test]
 fn the_switch_parses() {
-    assert!(!parse("").unwrap());
-    assert!(!parse("off").unwrap());
-    assert!(parse(" on ").unwrap());
+    // Round 15: empty or `auto` is the default.
+    assert_eq!(parse("").unwrap(), Mode::Auto);
+    assert_eq!(parse("auto").unwrap(), Mode::Auto);
+    assert_eq!(parse("off").unwrap(), Mode::Off);
+    assert_eq!(parse(" on ").unwrap(), Mode::On);
     assert!(parse("yes").is_err());
 }
 
@@ -402,13 +404,14 @@ fn a_journal_without_the_field_gives_no_verdict_and_a_mixed_one_counts_only_judg
 /// correction): it is said once, in plain words, and the smear check is off.
 #[test]
 fn an_unknown_switch_value_is_said_once_and_treated_as_off() {
-    assert_eq!(switch(None), (false, None));
-    assert_eq!(switch(Some("")), (false, None));
-    assert_eq!(switch(Some("off")), (false, None));
-    assert_eq!(switch(Some(" on ")), (true, None));
+    // Round 15: unset is the default, `auto`.
+    assert_eq!(switch(None), (Mode::Auto, None));
+    assert_eq!(switch(Some("")), (Mode::Auto, None));
+    assert_eq!(switch(Some("off")), (Mode::Off, None));
+    assert_eq!(switch(Some(" on ")), (Mode::On, None));
     for typo in ["1", "true", "ON", "yes"] {
-        let (on, words) = switch(Some(typo));
-        assert!(!on, "{typo}");
+        let (mode, words) = switch(Some(typo));
+        assert_eq!(mode, Mode::Off, "{typo}");
         let words = words.expect("the value is said");
         assert!(words.contains(&format!("{typo:?}")), "{words}");
         assert!(
@@ -691,22 +694,155 @@ fn no_stretch_of_a_stored_still_stack_speaks_and_every_shaken_one_does() {
     }
 }
 
-/// Round 11 (the review's seventh pass): off is nothing. With the switch
-/// unset or off, the render reads no stored verdict and says nothing, even
-/// when one stands in the engine cache; records stay on disk untouched.
+/// Round 11 and 15: off is nothing. With the switch `off` the render reads
+/// no stored verdict and says nothing, even when one stands in the engine
+/// cache; records stay on disk untouched and speak again under the default.
 #[test]
 fn with_the_switch_off_a_stored_verdict_is_not_read() {
-    if enabled_or_warn().0 {
-        return; // the test run set STREHL_FOLLOW_SMEAR=on: not this case
-    }
     let (run, parent) = capture("stack-test-off", 16);
     let cache = parent.join("cache");
     checked(&cache, &run, "1111111111110000");
     let journal = crate::follow_cmd::journal_in(&cache, &run).unwrap();
     let before = std::fs::read(&journal).unwrap();
     assert!(words_now(&cache, &run).is_some(), "a verdict stands");
-    assert_eq!(recorded_words(&cache, &run), None);
+    assert_eq!(recorded_words_in_mode(Mode::Off, &cache, &run, None), None);
     assert_eq!(std::fs::read(&journal).unwrap(), before, "untouched");
+    assert_eq!(
+        recorded_words_in_mode(Mode::Auto, &cache, &run, None),
+        words_now(&cache, &run)
+    );
+    std::fs::remove_dir_all(&parent).unwrap();
+}
+
+/// Round 15: by default the report speaks from 16 judged planes; the short
+/// band (8 to 15) only with the switch `on`; nothing when off.
+#[test]
+fn by_default_only_a_stack_of_sixteen_planes_or_more_speaks() {
+    let lines = |f: &str| -> Vec<Value> { members(f).into_iter().map(judged).collect() };
+    let short = lines("23230231"); // F-on 1
+    assert_eq!(stack_line_in(&short, Mode::Auto), None);
+    assert!(stack_line_in(&short, Mode::On).is_some());
+    assert_eq!(stack_line_in(&short, Mode::Off), None);
+    let long = lines("2323023123230231");
+    assert_eq!(
+        stack_line_in(&long, Mode::Auto),
+        stack_line_in(&long, Mode::On)
+    );
+    assert!(stack_line_in(&long, Mode::Auto).is_some());
+    assert_eq!(stack_line_in(&long, Mode::Off), None);
+    // A stored short record says nothing by default.
+    let record = stack_record(&short);
+    assert!(record_words_in(&record[STACK_KEY], Mode::Auto).is_none());
+    assert!(record_words_in(&record[STACK_KEY], Mode::On).is_some());
+    // The CLI's silent words name the band.
+    assert!(silent_words(Mode::Auto).contains("fewer than 16"));
+    assert!(silent_words(Mode::On).contains("fewer than 8"));
+}
+
+/// Round 15: the hold sentence, from the capture's own record, only where it
+/// is true.
+#[test]
+fn the_hold_sentence_names_a_hold_that_was_not_held_and_settled() {
+    let ev = |v: Value| v.to_string();
+    let applied = |outcome: &str| {
+        ev(
+            json!({"event": "hold_applied", "data": {"name": "Heating", "outcome": outcome, "route": "command"}}),
+        )
+    };
+    let settled = ev(json!({"event": "holds_settled", "data": {"holds": ["Heating"]}}));
+    let summary = |held: bool, outcome: &str, settled: bool| {
+        let mut h = json!({"name": "Heating", "outcome": outcome, "ended": "capture_end"});
+        if settled {
+            h["settled_at_unix_ms"] = json!(1);
+        }
+        ev(json!({"event": "holds", "data": {"held": held, "holds": [h]}}))
+    };
+    let other = ev(json!({"event": "capture_buffered", "data": {}}));
+    // Held and settled for every shot: nothing.
+    let good = [
+        applied("held"),
+        settled.clone(),
+        other.clone(),
+        summary(true, "held", true),
+    ];
+    assert_eq!(hold_sentence_in(&good.join("\n")), None);
+    // No hold in the record (a rig that defines none, a hold switched off or
+    // not applicable, or a run that takes no holds): nothing.
+    assert_eq!(hold_sentence_in(&other), None);
+    // A hold that failed to apply: named.
+    let failed = [
+        applied("failed"),
+        other.clone(),
+        summary(false, "failed", false),
+    ];
+    let words = hold_sentence_in(&failed.join("\n")).expect("named");
+    assert_eq!(
+        words,
+        "Heating was not held and settled for this capture and is the likely cause: re-shoot with it held and settled."
+    );
+    // Held but the capture began before it settled: named.
+    let unsettled = [applied("held"), other.clone(), summary(true, "held", false)];
+    assert!(hold_sentence_in(&unsettled.join("\n")).is_some());
+    // Held and settled, but the host's summary says not every shot was held
+    // (a mark): not confirmed, so "may be the cause".
+    let marked = [
+        applied("held"),
+        settled.clone(),
+        other.clone(),
+        summary(false, "held", true),
+    ];
+    assert_eq!(
+        hold_sentence_in(&marked.join("\n")).as_deref(),
+        Some(
+            "Heating was not confirmed held and settled for this capture and may be the cause: re-shoot with it held and settled."
+        )
+    );
+    // Night 4's item 1 (the review's eleventh pass): a takeover the host could
+    // not confirm settled, marked `over_unsettled`, though it settled before
+    // the first frame: not confirmed, not the firm sentence.
+    let item1 = [
+        ev(
+            json!({"event": "hold_applied", "data": {"adopted": true, "name": "Heating", "outcome": "held", "route": "command"}}),
+        ),
+        ev(
+            json!({"event": "hold_marked", "data": {"from_plane": 1, "name": "Heating", "reason": "over_unsettled"}}),
+        ),
+        settled.clone(),
+        other.clone(),
+        summary(false, "held", true),
+    ];
+    let words = hold_sentence_in(&item1.join("\n")).expect("named");
+    assert!(
+        words.contains("not confirmed held and settled") && words.contains("may be the cause"),
+        "{words}"
+    );
+    assert!(!words.contains("likely"), "{words}");
+    // A hold marked failed: firm.
+    let marked_failed = [
+        applied("held"),
+        ev(
+            json!({"event": "hold_marked", "data": {"from_plane": 1, "name": "Heating", "reason": "failed"}}),
+        ),
+        settled.clone(),
+        summary(false, "held", true),
+    ];
+    assert!(
+        hold_sentence_in(&marked_failed.join("\n"))
+            .unwrap()
+            .contains("is the likely cause")
+    );
+    // A capture stopped before its summary, its hold failed: named.
+    assert!(hold_sentence_in(&applied("failed")).is_some());
+    // The owner's line: the words, then the sentence.
+    let (run, parent) = capture("stack-test-hold", 16);
+    let mut events = std::fs::read_to_string(run.join("events.jsonl")).unwrap();
+    events.push_str(&format!("{}\n", failed.join("\n")));
+    std::fs::write(run.join("events.jsonl"), events).unwrap();
+    let line = with_hold_sentence("Moved while shooting: 14 of 16 planes.".into(), &run);
+    assert!(
+        line.starts_with("Moved while shooting: 14 of 16 planes. Heating was not held"),
+        "{line}"
+    );
     std::fs::remove_dir_all(&parent).unwrap();
 }
 

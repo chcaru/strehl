@@ -1,0 +1,6 @@
+old-A1 exit 0 master 4a6aeac406e977a205c0d00542196e8671b6cfa0730863c4eb74ac2e61fd5d6e capture-unchanged True wow False env  store_
+off-A1 exit 0 master 4a6aeac406e977a205c0d00542196e8671b6cfa0730863c4eb74ac2e61fd5d6e capture-unchanged True wow False env STREHL_
+auto-A1 exit 0 master 4a6aeac406e977a205c0d00542196e8671b6cfa0730863c4eb74ac2e61fd5d6e capture-unchanged True wow False env  store
+old-SON exit 0 master ea7e9cea34c02e162a6ccbe9f4b9fdad3f9f3df065ab43302c59154cf4b7a1a7 capture-unchanged True wow False env  store
+off-SON exit 0 master ea7e9cea34c02e162a6ccbe9f4b9fdad3f9f3df065ab43302c59154cf4b7a1a7 capture-unchanged True wow False env STREHL
+auto-SON exit 0 master ea7e9cea34c02e162a6ccbe9f4b9fdad3f9f3df065ab43302c59154cf4b7a1a7 capture-unchanged True wow False env  stor

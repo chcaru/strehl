@@ -1,0 +1,22 @@
+# Rule 51 timing of the smear report (lane frame-blur, round 15)
+
+- Engine r15: `strehl 0.1.0-alpha.6 (e2ed798cfc22)`, SHA-256 `6c7b95d09d946bb97e63edc7107754a322421acb5884376599b88e7bcc1dce31`.
+- Engine c10: `strehl 0.1.0-alpha.6 (desktop-4d02a6766be6b4b2)`, SHA-256 `8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3`.
+- Desktop r15: SHA-256 `d4f8b93dba8c68f50f9886ff2e84b777bdcf96828f45a647fdbaede18d8e6839`.
+- Desktop c10: SHA-256 `04b27bf65330294e349700ddab579ce77027e52064fb254caa326913a176878c`.
+- Desktop tests: SHA-256 `98bcc1657d763cfaea1b3eedba0e12a97b3cdbb76f7fe6c0c283990de3c10a2e`.
+- Host at start: `{"at": "2026-12-14T06:11:58", "cpu_pct": 1.1, "free_gb": 39.6, "wow": false, "quiet_flag": true, "other_strehl": ["Strehl.exe"], "idle_s": 25143}`.
+- Plan per cell and stack: ['cold', 'off', 'auto', 'auto', 'off', 'off', 'auto', 'c10']. A run is not counted under load: Wow.exe, CPU over 10 % before or after, or a Strehl process this script did not start.
+
+## A. The checker (`strehl follow`), default workers
+  - typical A1, cold run (not counted): wall 9.83 s, check 0.2942 s a plane, measure 0.0106 s a plane, peak private 3.83 GB, working set 3.58 GB
+  - typical A1, off: - **INCOMPLETE: 0 of 3 counted**
+  - typical A1, auto: - **INCOMPLETE: 0 of 3 counted**
+  - typical A1, c10: - **INCOMPLETE: 0 of 1 counted**
+  - typical A1, off run 1 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, auto run 2 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, auto run 3 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, off run 4 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, off run 5 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, auto run 6 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']
+  - typical A1, c10 run 7 NOT COUNTED: other Strehl processes before: ['Strehl.exe']; other Strehl processes after: ['Strehl.exe']

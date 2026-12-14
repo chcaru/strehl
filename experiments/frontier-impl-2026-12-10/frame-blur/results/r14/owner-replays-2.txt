@@ -1,0 +1,13 @@
+o-1794786793543-11226 exit 0 capture-unchanged True planes 197 smear-timed 196 median smear 0.013 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 s
+o-1795300522964-6430 exit 0 capture-unchanged True planes 261 smear-timed 260 median smear 0.013 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1795371396674-6430 exit 0 capture-unchanged True planes 208 smear-timed 207 median smear 0.014 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1795433406862-8651 exit 0 capture-unchanged True planes 188 smear-timed 187 median smear 0.013 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1795476520452-8651 exit 0 capture-unchanged True planes 191 smear-timed 190 median smear 0.014 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1795713444768-14989 exit 0 capture-unchanged True planes 239 smear-timed 162 median smear 0.012 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 s
+o-1795860804269-14989 exit 0 capture-unchanged True planes 388 smear-timed 279 median smear 0.012 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 s
+o-1795947971615-23060 exit 0 capture-unchanged True planes 325 smear-timed 216 median smear 0.012 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 s
+o-1796268703331-23913 exit 0 capture-unchanged True planes 282 smear-timed 190 median smear 0.013 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 s
+o-1796555766941-2293 exit 0 capture-unchanged True planes 272 smear-timed 135 median smear 0.012 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1796590004308-2293 exit 0 capture-unchanged True planes 208 smear-timed 107 median smear 0.026 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sm
+o-1796648455445-2293 exit 0 capture-unchanged True planes 200 smear-timed 99 median smear 0.013 s | moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 sme
+Mon, Dec 14, 2026  4:36:05 AM

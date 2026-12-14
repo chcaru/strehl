@@ -729,9 +729,9 @@ fn run_render(
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);
-        // Lane frame-blur: with `STREHL_FOLLOW_SMEAR` on, the switch (the
-        // render shows a stored verdict only then) and the library copy of
-        // capture verdicts; with it off, nothing.
+        // Lane frame-blur: this desktop's smear switch, told explicitly (the
+        // inherited overrides were removed, and unset reads as the default),
+        // and, unless it is off, the library copy of capture verdicts.
         for (key, value) in crate::capture_checks::render_env() {
             command.env(key, value);
         }
