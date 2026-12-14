@@ -1,42 +1,46 @@
 //! Lane restore-short (2026-12-14): a stack the optical restoration skips.
-//! Two switches, both off by default; off, a render's bytes and its log are
-//! those of before.
 //!
-//! * [`SAY_WHY_ENV`] (`on`): when the restoration is on by default and a
-//!   render is written without it, the render also says why in plain words:
-//!   one log line ("optical restore : NOT RESTORED -- ...") and a `plain=`
-//!   field on the desktop's `event=optical-restore state=off` line, which the
-//!   Stack station's checks show in place of the engine's own reason. No
-//!   pixel changes.
-//! * [`STAND_IN_ENV`] (`on`): a stack with 1 to 7 usable tiles that finds no
-//!   screened stored fit within the short path's window, and whose own fit
-//!   cannot measure the cutoff either (the joint fit runs to its ceiling, or
-//!   does not fit and green's own fit runs to its ceiling: the condition under
-//!   which a long stack reads the store), takes the stored fit a long stack
-//!   of the same gear takes then (`stand_in`: the nearest record within
-//!   16 000 focus units, screened or not, the built-in seeds behind it, fits
-//!   over the residual limit dropped). The blend transfer stays the short
-//!   path's (1). MEASURED on the owner's f/5.6 weevil (lane record): its
-//!   11-plane window had 5 usable tiles and an own fit at 0.900; no stored
-//!   f/5.6 fit carries a screen, so the short path could not restore it,
-//!   while the whole stack is restored on a stored f/5.6 fit.
+//! * [`SAY_WHY_ENV`] (on unless `off`; on by default since the root's ruling
+//!   after the review of 2026-12-14): when the restoration is on by default
+//!   and a render is written without it, the render also says why in plain
+//!   words: one log line ("optical restore : NOT RESTORED -- ...") and a
+//!   `plain=` field on the desktop's `event=optical-restore state=off` line,
+//!   which the Stack station's checks show in place of the engine's own
+//!   reason. No pixel changes. `off`: the log and the event are candidate
+//!   10's, byte for byte. Every branch that can skip a defaulted restoration
+//!   gets its own sentence ([`blocked`], [`depth_failed`], [`half_empty`],
+//!   [`too_few_tiles`], [`short_no_stored`], [`unmeasurable_no_stored`], and
+//!   [`engine_error`] for any other failure).
+//! * [`STAND_IN_ENV`] (`on`; off by default and **not offered**): a stack
+//!   with 1 to 7 usable tiles that finds no screened stored fit within the
+//!   short path's window, and whose own fit cannot measure the cutoff either
+//!   (the long path's condition), takes the stored fit a long stack of the
+//!   same gear takes then (`stand_in`). **It reads unscreened values, which
+//!   is unsafe:** an unscreened record may come from a contaminated
+//!   reference, few effective tiles or a grid end, and the short stack can
+//!   check nothing against it, since its own fit cannot measure. The review
+//!   of 2026-12-14 planted an unscreened f/5.6 record of 0.55 beside the
+//!   owner's 0.876; it was taken without a word (designed noise rise x2.07
+//!   against x1.61, the edge undershoot 1.45 times deeper). The test
+//!   `the_stand_in_takes_a_planted_unscreened_value_unchecked` documents it.
 use super::*;
 
 pub(super) const SAY_WHY_ENV: &str = "STREHL_RESTORE_SAY_WHY";
 pub(super) const STAND_IN_ENV: &str = "STREHL_RESTORE_SHORT_STAND_IN";
 
-/// A switch read as `on` or `off`; unset or empty is off.
-fn switch(name: &str) -> Result<bool> {
+/// A switch read as `on` or `off`; unset or empty gives `default`.
+fn switch(name: &str, default: bool) -> Result<bool> {
     match std::env::var(name) {
-        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(std::env::VarError::NotPresent) => Ok(default),
         Err(e) => Err(e).context(name.to_string()),
-        Ok(v) => parse(name, &v),
+        Ok(v) => parse(name, &v, default),
     }
 }
 
-fn parse(name: &str, v: &str) -> Result<bool> {
+fn parse(name: &str, v: &str, default: bool) -> Result<bool> {
     match v.trim() {
-        "" | "off" => Ok(false),
+        "" => Ok(default),
+        "off" => Ok(false),
         "on" => Ok(true),
         other => anyhow::bail!("{name}={other:?} is not on or off"),
     }
@@ -45,28 +49,30 @@ fn parse(name: &str, v: &str) -> Result<bool> {
 /// Both switches read once where the restoration is switched on, so a typo
 /// fails the render there and not where a skipped restoration is reported.
 pub(super) fn check() -> Result<()> {
-    switch(SAY_WHY_ENV)?;
-    switch(STAND_IN_ENV)?;
+    switch(SAY_WHY_ENV, true)?;
+    switch(STAND_IN_ENV, false)?;
     Ok(())
 }
 
-/// [`SAY_WHY_ENV`]; a value [`check`] refused reads as off.
+/// [`SAY_WHY_ENV`], on unless `off`; a value [`check`] refused reads as on.
 pub(super) fn say_why() -> bool {
-    switch(SAY_WHY_ENV).unwrap_or(false)
+    switch(SAY_WHY_ENV, true).unwrap_or(true)
 }
 
-/// [`STAND_IN_ENV`].
+/// [`STAND_IN_ENV`], off unless `on`.
 pub(super) fn stand_in_on() -> Result<bool> {
-    switch(STAND_IN_ENV)
+    switch(STAND_IN_ENV, false)
 }
 
 /// A skipped restoration's error: `detail` is the engine's reason, exactly
 /// as before (its `Display`, so the log does not change); `plain` the
-/// owner's words.
+/// owner's words. `short` marks a short stack no stored fit stood in for,
+/// whose words [`recount`] completes with the tile counts.
 #[derive(Debug)]
 pub(super) struct Skipped {
     detail: String,
     plain: String,
+    short: bool,
 }
 
 impl std::fmt::Display for Skipped {
@@ -78,84 +84,208 @@ impl std::fmt::Display for Skipped {
 impl std::error::Error for Skipped {}
 
 pub(super) fn skipped(detail: String, plain: String) -> anyhow::Error {
-    anyhow::Error::new(Skipped { detail, plain })
+    anyhow::Error::new(Skipped {
+        detail,
+        plain,
+        short: false,
+    })
 }
 
-/// The plain words carried by `e`, if it is a [`Skipped`].
-pub(super) fn plain_of(e: &anyhow::Error) -> Option<&str> {
-    e.downcast_ref::<Skipped>().map(|s| s.plain.as_str())
+/// [`skipped`] for a short stack that no stored fit stood in for.
+pub(super) fn skipped_short(detail: String, used: usize) -> anyhow::Error {
+    anyhow::Error::new(Skipped {
+        detail,
+        plain: short_no_stored(used, used, 0, 0),
+        short: true,
+    })
+}
+
+/// A short stack's words with the render's tile counts, which the cutoff
+/// choice does not know; any other error unchanged.
+pub(super) fn recount(
+    e: anyhow::Error,
+    used: usize,
+    planned: usize,
+    no_ref: usize,
+    hot: usize,
+) -> anyhow::Error {
+    match e.downcast::<Skipped>() {
+        Ok(mut s) if s.short => {
+            s.plain = short_no_stored(used, planned, no_ref, hot);
+            anyhow::Error::new(s)
+        }
+        Ok(s) => anyhow::Error::new(s),
+        Err(e) => e,
+    }
+}
+
+/// The plain words for `e`: its own if it is a [`Skipped`], else
+/// [`engine_error`].
+pub(super) fn plain_of(e: &anyhow::Error) -> String {
+    e.downcast_ref::<Skipped>()
+        .map_or_else(engine_error, |s| s.plain.clone())
 }
 
 /// What every plain reason ends with: what the owner sees in the picture.
 const SOFTER: &str = "Fine detail is softer than in a restored picture.";
-/// The advice for a stack whose planes do not show focus come and go.
-const MORE_PLANES: &str = "More planes, from before the subject's nearest point to past its \
-                           farthest, would let it restore.";
 
-/// The depth could not be measured (`depth_guide`: too few cells with a
-/// focus peak, or too few placed frames).
-pub(super) fn depth_failed() -> String {
-    format!(
-        "too little of the subject came into focus and went out of it again within the stack's \
-         planes to map its depth. {SOFTER} {MORE_PLANES}"
-    )
+/// The restoration not switched on for this render (`activate_if_requested`'s
+/// blockers), by the engine's reason.
+pub(super) fn blocked(why: &str) -> String {
+    let words = if why.starts_with("colour carry is off") {
+        "the frames do not carry full colour from four shots, which the restoration needs."
+    } else if why.starts_with("the output is not --demosaic") {
+        "the output is not a full-colour (demosaicked) picture, which the restoration needs."
+    } else if why.starts_with("region repair") {
+        "region repair is on, and the two do not run together."
+    } else if why.starts_with("STREHL_RESTORE is on") {
+        "the older gather restoration is on, and the two do not run together."
+    } else if why.starts_with("temporal energy") {
+        "temporal energy is on, and the two do not run together."
+    } else {
+        "a setting of this render keeps it off (the render's log names it)."
+    };
+    format!("{words} {SOFTER}")
+}
+
+/// The depth measurement failed; `why` is its error (`depth-guide.rs`), read
+/// for the cause it names.
+pub(super) fn depth_failed(why: &str) -> String {
+    let number_before = |marker: &str| -> Option<usize> {
+        let head = &why[..why.find(marker)?];
+        head.rsplit(|c: char| !c.is_ascii_digit())
+            .find(|s| !s.is_empty())?
+            .parse()
+            .ok()
+    };
+    if why.contains("cells show a focus peak") {
+        let peaked = number_before(" of ");
+        let cells = why
+            .find(" of ")
+            .and_then(|i| why[i + 4..].split(' ').next()?.parse::<usize>().ok());
+        let share = match (peaked, cells) {
+            (Some(p), Some(c)) if c > 0 => {
+                format!(
+                    " ({:.1} % of the picture did; over 2 % is needed)",
+                    100.0 * p as f64 / c as f64
+                )
+            }
+            _ => String::new(),
+        };
+        format!(
+            "too little of the subject came into focus and went out of it again within the stack's \
+             planes to map its depth{share}. {SOFTER} More planes, running past the subject at both \
+             ends, may let it restore."
+        )
+    } else if why.contains("placed frames; a depth map needs at least") {
+        match number_before(" placed frames") {
+            Some(n) => format!(
+                "only {n} frames could be placed, and mapping the subject's depth needs at least 7. \
+                 {SOFTER}"
+            ),
+            None => format!(
+                "too few frames could be placed to map the subject's depth (at least 7 are needed). \
+                 {SOFTER}"
+            ),
+        }
+    } else if why.contains("too small for a depth map") {
+        format!("the picture is too small to map the subject's depth. {SOFTER}")
+    } else {
+        format!(
+            "the subject's depth could not be measured (the render's log has the engine's reason). \
+             {SOFTER}"
+        )
+    }
 }
 
 /// A half-stack folded no frames.
 pub(super) fn half_empty() -> String {
-    format!("too few frames were placed to measure the lens. {SOFTER}")
+    format!(
+        "the frames could not be split into the two halves the lens measurement compares. {SOFTER}"
+    )
 }
 
-/// Fewer usable tiles than the fit needs, and the short path does not apply
-/// (none usable, or [`gear_rules::STORED_WHEN_SHORT_ENV`] off): why, by the
-/// count that ended it.
-pub(super) fn too_few_tiles(used: usize, planned: usize, no_ref: usize, hot: usize) -> String {
-    if planned == 0 {
+/// How the planned areas were spent: "of P areas sharp enough to measure the
+/// lens, H were too bright (near clipping), leaving U of the 8 it needs".
+fn spent(used: usize, planned: usize, no_ref: usize, hot: usize) -> String {
+    let mut lost = Vec::new();
+    if hot > 0 {
+        lost.push(format!("{hot} were too bright (near clipping)"));
+    }
+    if no_ref > 0 {
+        lost.push(format!("{no_ref} lacked the frames to measure them"));
+    }
+    let left = if used == 0 {
+        "none".to_string()
+    } else {
+        format!("{used}")
+    };
+    if lost.is_empty() {
         format!(
-            "no area of the subject came sharply into focus and went out of it again within the \
-             stack's planes, so the lens could not be measured. {SOFTER} {MORE_PLANES}"
-        )
-    } else if used == 0 && hot > 0 && hot >= no_ref {
-        format!(
-            "every area sharp enough to measure the lens is too bright there ({hot} of {planned} \
-             near clipping), so the lens could not be measured. {SOFTER} A shorter base exposure \
-             would keep those areas."
-        )
-    } else if used == 0 {
-        format!(
-            "the frames needed to measure the lens could not be gathered for any of its {planned} \
-             areas. {SOFTER}"
+            "only {planned} areas were sharp enough to measure the lens, {left} of the {} it needs",
+            super::MIN_TILES
         )
     } else {
         format!(
-            "only {used} clean, sharp areas could measure the lens ({hot} of {planned} too \
-             bright), fewer than the {} it needs. {SOFTER}",
+            "of {planned} areas sharp enough to measure the lens, {}, leaving {left} of the {} it \
+             needs",
+            lost.join(" and "),
             super::MIN_TILES
         )
     }
 }
 
-/// A short stack that no stored fit stands in for.
-pub(super) fn short_no_stored(used: usize) -> String {
+/// Fewer usable tiles than the fit needs, and the short path does not apply
+/// (none usable, or [`gear_rules::STORED_WHEN_SHORT_ENV`] off).
+pub(super) fn too_few_tiles(used: usize, planned: usize, no_ref: usize, hot: usize) -> String {
+    if planned == 0 {
+        format!(
+            "no area of the subject came sharply into focus and went out of it again within the \
+             stack's planes, so the lens could not be measured. {SOFTER} More planes, running past \
+             the subject at both ends, may let it restore."
+        )
+    } else if used == 0 {
+        format!(
+            "{}, so the lens could not be measured. {SOFTER}",
+            spent(used, planned, no_ref, hot)
+        )
+    } else {
+        format!(
+            "{}, and using a saved lens value for a short stack is switched off. {SOFTER}",
+            spent(used, planned, no_ref, hot)
+        )
+    }
+}
+
+/// A short stack that no stored fit stands in for: the short path reads
+/// only screened ("checked") values within 1 000 focus units.
+pub(super) fn short_no_stored(used: usize, planned: usize, no_ref: usize, hot: usize) -> String {
     format!(
-        "only {used} clean, sharp areas could measure the lens, fewer than the {} it needs, and \
-         no saved lens value matches this lens, aperture and focus. {SOFTER}",
-        super::MIN_TILES
+        "{}, and no checked lens value is saved for this lens and aperture near this focus. {SOFTER}",
+        spent(used, planned, no_ref, hot)
     )
 }
 
-/// A stack whose cutoff fit fails and no stored fit stands in.
+/// A stack whose cutoff fit fails and no stored fit stands in (the long
+/// path reads every stored value of its gear within 16 000 focus units).
 pub(super) fn unmeasurable_no_stored() -> String {
     format!(
-        "the lens could not be measured on this stack and no saved lens value matches this \
-         lens and aperture. {SOFTER}"
+        "the lens could not be measured on this stack, and no lens value is saved for this lens and \
+         aperture near this focus. {SOFTER}"
     )
+}
+
+/// Any other failure of a defaulted restoration.
+pub(super) fn engine_error() -> String {
+    format!("the restoration stopped on an engine error (the render's log has it). {SOFTER}")
 }
 
 /// Under [`SAY_WHY_ENV`], the plain line in the log; the plain words for
-/// the desktop's event (`None` when off or unknown).
-pub(super) fn say(plain: Option<&str>) -> Option<String> {
-    let plain = plain.filter(|_| say_why())?;
+/// the desktop's event (`None` when off).
+pub(super) fn say(plain: &str) -> Option<String> {
+    if !say_why() {
+        return None;
+    }
     eprintln!("optical restore : NOT RESTORED -- {plain}");
     Some(plain.to_string())
 }
@@ -174,12 +304,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_switches_are_off_unless_on_and_refuse_a_typo() {
-        assert!(!parse("X", "").unwrap());
-        assert!(!parse("X", " off ").unwrap());
-        assert!(parse("X", "on\n").unwrap());
+    fn the_switches_read_their_defaults_and_refuse_a_typo() {
+        assert!(parse("X", "", true).unwrap());
+        assert!(!parse("X", "", false).unwrap());
+        assert!(!parse("X", " off ", true).unwrap());
+        assert!(parse("X", "on\n", false).unwrap());
         for typo in ["1", "ON", "yes", "of"] {
-            assert!(parse("X", typo).is_err(), "{typo}");
+            assert!(parse("X", typo, true).is_err(), "{typo}");
         }
     }
 
@@ -187,44 +318,129 @@ mod tests {
     fn a_skipped_error_prints_its_detail_and_carries_its_plain_words() {
         let e = skipped("optical restoration: 0 usable".into(), "plain".into());
         assert_eq!(format!("{e:#}"), "optical restoration: 0 usable");
-        assert_eq!(plain_of(&e), Some("plain"));
+        assert_eq!(plain_of(&e), "plain");
         let other = anyhow::anyhow!("something else");
-        assert_eq!(plain_of(&other), None);
+        assert_eq!(plain_of(&other), engine_error());
+        // A short stack's words gain the render's counts; the detail stays.
+        let s = recount(skipped_short("detail".into(), 5), 5, 28, 0, 23);
+        assert_eq!(format!("{s:#}"), "detail");
+        assert_eq!(
+            plain_of(&s),
+            "of 28 areas sharp enough to measure the lens, 23 were too bright (near clipping), \
+             leaving 5 of the 8 it needs, and no checked lens value is saved for this lens and \
+             aperture near this focus. Fine detail is softer than in a restored picture."
+        );
+        // Other errors are not recounted.
+        assert_eq!(plain_of(&recount(e, 5, 28, 0, 23)), "plain");
     }
 
+    /// Every branch that can skip a defaulted restoration, with the engine's
+    /// own reason as the code writes it, and the sentence it gets.
     #[test]
-    fn the_plain_reason_follows_the_count_that_ended_it() {
-        assert!(too_few_tiles(0, 0, 0, 0).starts_with("no area of the subject"));
-        let hot = too_few_tiles(0, 200, 0, 200);
-        assert!(hot.contains("200 of 200 near clipping"), "{hot}");
-        assert!(too_few_tiles(0, 5, 5, 0).starts_with("the frames needed"));
-        let short = too_few_tiles(5, 28, 0, 23);
-        assert!(short.starts_with("only 5 clean"), "{short}");
-        assert!(short.contains("23 of 28 too bright"), "{short}");
-        for words in [
-            depth_failed(),
-            half_empty(),
-            too_few_tiles(0, 0, 0, 0),
-            short_no_stored(5),
-            unmeasurable_no_stored(),
-        ] {
+    fn every_skipping_branch_gets_its_own_true_sentence() {
+        let cases: Vec<(String, &str)> = vec![
+            (
+                blocked("colour carry is off (single-shot colour cannot show the lens's cutoff)"),
+                "the frames do not carry full colour",
+            ),
+            (
+                blocked("the output is not --demosaic"),
+                "the output is not a full-colour",
+            ),
+            (blocked("region repair is on"), "region repair is on"),
+            (
+                blocked("STREHL_RESTORE is on"),
+                "the older gather restoration",
+            ),
+            (blocked("temporal energy is on"), "temporal energy is on"),
+            (blocked("something new"), "a setting of this render"),
+            (
+                depth_failed(
+                    "its depth measurement failed: STREHL_FUSION=depth: only 3908 of 235224 cells \
+                     show a focus peak; this stack has no usable depth",
+                ),
+                "too little of the subject came into focus and went out of it again within the \
+                 stack's planes to map its depth (1.7 % of the picture did; over 2 % is needed)",
+            ),
+            (
+                depth_failed(
+                    "its depth measurement failed: STREHL_FUSION=depth: 5 placed frames; a depth map \
+                     needs at least 7",
+                ),
+                "only 5 frames could be placed, and mapping the subject's depth needs at least 7",
+            ),
+            (
+                depth_failed(
+                    "its depth measurement failed: STREHL_FUSION=depth: the frame is too small for a \
+                     depth map",
+                ),
+                "the picture is too small",
+            ),
+            (
+                depth_failed("its depth measurement failed: a read error"),
+                "the subject's depth could not be measured",
+            ),
+            (
+                half_empty(),
+                "the frames could not be split into the two halves",
+            ),
+            (
+                too_few_tiles(0, 0, 0, 0),
+                "no area of the subject came sharply into focus",
+            ),
+            (
+                too_few_tiles(0, 200, 0, 200),
+                "of 200 areas sharp enough to measure the lens, 200 were too bright (near clipping), \
+                 leaving none of the 8 it needs, so the lens could not be measured",
+            ),
+            (
+                too_few_tiles(0, 5, 5, 0),
+                "of 5 areas sharp enough to measure the lens, 5 lacked the frames to measure them, \
+                 leaving none",
+            ),
+            (
+                too_few_tiles(4, 4, 0, 0),
+                "only 4 areas were sharp enough to measure the lens, 4 of the 8 it needs, and using \
+                 a saved lens value for a short stack is switched off",
+            ),
+            (
+                short_no_stored(4, 4, 0, 0),
+                "only 4 areas were sharp enough to measure the lens, 4 of the 8 it needs, and no \
+                 checked lens value is saved",
+            ),
+            (
+                unmeasurable_no_stored(),
+                "the lens could not be measured on this stack",
+            ),
+            (engine_error(), "the restoration stopped on an engine error"),
+        ];
+        for (words, start) in &cases {
+            assert!(
+                words.starts_with(start),
+                "{words}\n  does not start {start:?}"
+            );
+            assert!(words.ends_with('.'), "{words}");
             assert!(words.contains(SOFTER), "{words}");
-            // The desktop shows at most 480 characters (`plain_words`).
-            assert!(words.chars().count() <= 400, "{words}");
             assert!(!words.contains("STREHL_"), "{words}");
             assert!(!words.contains('\u{2014}'), "{words}");
+        }
+        // The longest the counts can make them, against the desktop's 480
+        // (`plain_words`) and the event's 480 (`ui-progress.rs`).
+        for words in [
+            too_few_tiles(7, 200, 200, 200),
+            short_no_stored(7, 200, 200, 200),
+            depth_failed("only 999999 of 999999 cells show a focus peak"),
+            blocked("something new"),
+        ] {
+            assert!(words.chars().count() <= 400, "{} {words}", words.len());
         }
     }
 
     #[test]
     fn the_stand_in_condition_is_the_long_paths() {
-        // The joint fit stands: measured, no store.
         assert!(!own_fit_cannot_measure(0.47, 0.01, 0.47));
-        // The joint fit does not fit, green's own stands: green, no store.
         assert!(!own_fit_cannot_measure(0.47, 0.09, 0.46));
-        // At the ceiling (the weevil's window: 0.900): the store.
         assert!(own_fit_cannot_measure(0.900, 0.01, 0.900));
-        // Does not fit and green's own at its ceiling: the store.
         assert!(own_fit_cannot_measure(0.60, 0.09, 0.90));
     }
 }

@@ -956,7 +956,7 @@ pub(super) fn abandoned_before() -> Option<String> {
 /// measurement failed), saying why; under `short_rules::SAY_WHY_ENV` also in
 /// plain words (lane restore-short).
 pub(super) fn abandon_depth(why: &str) {
-    abandon(why, &short_rules::depth_failed());
+    abandon(why, &short_rules::depth_failed(why));
 }
 
 /// [`abandon_depth`] for a half-stack that folded no frames.
@@ -971,7 +971,7 @@ fn abandon(why: &str, plain: &str) {
     eprintln!(
         "optical restore : off for this render -- on by default for pixel-shift stacks, but {why}"
     );
-    let plain = short_rules::say(Some(plain));
+    let plain = short_rules::say(plain);
     crate::ui_progress::optical_restore_off(why, plain.as_deref());
 }
 
@@ -982,7 +982,7 @@ pub(super) fn not_applied(e: &anyhow::Error) {
     eprintln!(
         "optical restore : NOT APPLIED -- on by default, but {e:#}; writing the unrestored image"
     );
-    let plain = short_rules::say(short_rules::plain_of(e));
+    let plain = short_rules::say(&short_rules::plain_of(e));
     crate::ui_progress::optical_restore_off(&format!("{e:#}"), plain.as_deref());
 }
 
@@ -1276,6 +1276,7 @@ pub(super) fn activate_if_requested(
         Some(true) => {}
         Some(false) => return Ok(None),
         None if crate::pixel_shift_cmd::assembly_requested() => {
+            short_rules::check()?;
             let blockers = [
                 (
                     !colour_carry::active(),
@@ -1294,13 +1295,13 @@ pub(super) fn activate_if_requested(
                     "optical restore : off for this render -- on by default for pixel-shift stacks, \
                      but {why} ({ENV}=on makes that an error)"
                 );
-                crate::ui_progress::optical_restore("state=off", Some(why));
+                let plain = short_rules::say(&short_rules::blocked(why));
+                crate::ui_progress::optical_restore_off(why, plain.as_deref());
                 return Ok(None);
             }
             sigma_t()?;
             Detail::from_env()?;
             cutoff_override()?;
-            short_rules::check()?;
             DEFAULTED.store(true, std::sync::atomic::Ordering::Relaxed);
             *state() = Some(State::default());
             eprintln!(
@@ -2619,7 +2620,8 @@ pub(super) fn restore(
                 past,
             )
         }),
-    )?;
+    )
+    .map_err(|e| short_rules::recount(e, used, st.tiles.len(), no_ref, hot))?;
     // Lane restore-gear, round 4 (`gear_rules::CUTOFF_CHECK_ENV`): checks on
     // the cutoff used; the log and the desktop's report only.
     let check = if gear_rules::cutoff_check_on()? {
@@ -3332,19 +3334,19 @@ fn choose_cutoffs_short(
                             ),
                         })
                     }
-                    Err(also) => Err(short_rules::skipped(
+                    Err(also) => Err(short_rules::skipped_short(
                         format!(
                             "optical restoration: {why}, and no stored fit can stand in: {none}; nor \
                              the fit a long stack would take ({}=on): {also}",
                             short_rules::STAND_IN_ENV
                         ),
-                        short_rules::short_no_stored(n),
+                        n,
                     )),
                 }
             }
-            Err(none) => Err(short_rules::skipped(
+            Err(none) => Err(short_rules::skipped_short(
                 format!("optical restoration: {why}, and no stored fit can stand in: {none}"),
-                short_rules::short_no_stored(n),
+                n,
             )),
         };
     }
@@ -4607,6 +4609,34 @@ mod tests {
         .unwrap()
         .to_string();
         assert!(err.contains("no stored fit can stand in"), "{err}");
+        let _ = std::fs::remove_dir_all(path.parent().unwrap());
+    }
+
+    /// Lane restore-short, the review's planted case: documents why
+    /// `short_rules::STAND_IN_ENV` stays off. The owner's unscreened f/5.6
+    /// record (0.876 at 22 667) and a wrong unscreened one planted near the
+    /// weevil (0.55 at 25 300, as an older build could have written): the
+    /// stand-in's reader takes the planted value, the nearest, with nothing
+    /// to check it against, while the short path's screened reader takes
+    /// neither.
+    #[test]
+    fn the_stand_in_takes_a_planted_unscreened_value_unchecked() {
+        let path = store("planted");
+        let mut source = weevil();
+        source.name = "stack-1796590004308-2293".into();
+        source.focus = Some(22_667.0);
+        let _ = store_fit(Some(&source), "diffraction", 0.876, 0.0021, 63, &path, None);
+        source.name = "stack-planted".into();
+        source.focus = Some(25_300.0);
+        let _ = store_fit(Some(&source), "diffraction", 0.55, 0.002, 63, &path, None);
+        let (fit, _) = stand_in(Some(&weevil()), "diffraction", &path).unwrap();
+        assert_eq!(fit.capture, "stack-planted");
+        assert!((fit.green - 0.55).abs() < 1e-9, "{}", fit.green);
+        assert!(fit.screen.is_none(), "taken although never screened");
+        assert!(stand_in_screened(Some(&weevil()), "diffraction", &path).is_err());
+        // And the stand-in's own condition holds for the weevil's window
+        // (joint 0.900, green's own 0.876), so with the switch on it is used.
+        assert!(short_rules::own_fit_cannot_measure(0.900, 0.0028, 0.876));
         let _ = std::fs::remove_dir_all(path.parent().unwrap());
     }
 

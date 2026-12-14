@@ -1,0 +1,86 @@
+== r2-unset-prod
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env:  store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:18:18 free_gb: 39.2
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.460 tiles=35 planned=40 hot=5 glints=carried
+dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60
+== r2-unset-prod-w
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env: STREHL_PIXEL_SHIFT_OFFSETS=witness store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:19:07 free_gb: 39.1
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=33 planned=40 hot=7 glints=carried
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+== r2-unset-e1
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env:  store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:19:49 free_gb: 38.4
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.436 tiles=83 planned=200 hot=117 glints=carried
+dcc1f031faf81b5530cb273f9d1d3273d74e11a6119430e78e9d929013a23c1a
+== r2-unset-b7
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 env:  store_in: C:\strehl-scratch\impl\wt\restore-short\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in: None exe: C:/strehl-scr
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270 focus=56360 fitted=0.472 why=too-few-tiles tiles=2 planned=7 hot=5 glints=carried
+58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf
+== r2-unset-P
+capture: C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011 env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json 
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: only 3908 of 235224 cells show a focus peak; this stack has no usable depth
+optical restore : NOT RESTORED -- too little of the subject came into focus and went out of it again within the stack's planes to map its depth (1.7 % of the picture did; over 2 % is needed). Fine detail is softer than in a restored picture. More planes, running past the subject at both ends, may let it restore.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=its-depth-measurement-failed:-STREHL_FUSION%3Ddepth:-only-3908-of-235224-cells-show-a-focus-peak%3B-this-stack-has-no-usable-depth plain=too-little-of-the-subject-came-into-focus-and-went-out-of-it-again-within-the-stack%27s-planes-to-map-its-depth-(1.7-%25-of-the-picture-did%3B-over-2-%25-is-needed).-Fine-detail-is-softer-than-in-a-restored-picture.-More-planes,-running-past-the-subject-at-both-ends,-may-let-it-restore.
+99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de
+== r2-off-prod
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env: STREHL_RESTORE_SAY_WHY=off store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:21:05 free_gb: 36.9
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.460 tiles=35 planned=40 hot=5 glints=carried
+dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60
+== r2-off-prod-w
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env: STREHL_RESTORE_SAY_WHY=off STREHL_PIXEL_SHIFT_OFFSETS=witness store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:21:
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.464 tiles=33 planned=40 hot=7 glints=carried
+8a3fde3a14b047e74e51125bc4e36cda9d4965636a3961db4250a59dfa6a2c78
+== r2-off-e1
+capture: D:/StrehlCaptures/stack-1796817766087-6379 env: STREHL_RESTORE_SAY_WHY=off store_in: None choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs2.exe start: 2026-12-14 12:22:39 free_gb: 38.2
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.436 tiles=83 planned=200 hot=117 glints=carried
+dcc1f031faf81b5530cb273f9d1d3273d74e11a6119430e78e9d929013a23c1a
+== r2-off-b7
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 env: STREHL_RESTORE_SAY_WHY=off store_in: C:\strehl-scratch\impl\wt\restore-short\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_i
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270 focus=56360 fitted=0.472 why=too-few-tiles tiles=2 planned=7 hot=5 glints=carried
+58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf
+== r2-off-P
+capture: C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011 env: STREHL_RESTORE_SAY_WHY=off store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\opt
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: only 3908 of 235224 cells show a focus peak; this stack has no usable depth
+STREHL_UI_PROGRESS event=optical-restore state=off reason=its-depth-measurement-failed:-STREHL_FUSION%3Ddepth:-only-3908-of-235224-cells-show-a-focus-peak%3B-this-stack-has-no-usable-depth
+99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de
+== r2-off-b7-cpu
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 env: STREHL_RESTORE_SAY_WHY=off STREHL_GPU_FOLD=off store_in: C:\strehl-scratch\impl\wt\restore-short\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-scr
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270 focus=56360 fitted=0.472 why=too-few-tiles tiles=2 planned=7 hot=5 glints=carried
+58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf
+== r2-unset-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scr
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), and no stored fit can stand in: none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357; writing the unrestored image
+optical restore : NOT RESTORED -- of 28 areas sharp enough to measure the lens, 23 were too bright (near clipping), leaving 5 of the 8 it needs, and no checked lens value is saved for this lens and aperture near this focus. Fine detail is softer than in a restored picture.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-only-5-usable-in%2Dfocus-tiles,-fewer-than-the-8-this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-on%3B-its-own- plain=of-28-areas-sharp-enough-to-measure-the-lens,-23-were-too-bright-(near-clipping),-leaving-5-of-the-8-it-needs,-and-no-checked-lens-value-is-saved-for-this-lens-and-aperture-near-this-focus.-Fine-detail-is-softer-than-in-a-restored-picture.
+fa1dd9e44a13ac109c2572f5e24a69faf6d6b9e150cf834422a9b75e5facd05c
+== r2-off-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env: STREHL_RESTORE_SAY_WHY=off store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choic
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), and no stored fit can stand in: none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357; writing the unrestored image
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-only-5-usable-in%2Dfocus-tiles,-fewer-than-the-8-this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-on%3B-its-own-
+fa1dd9e44a13ac109c2572f5e24a69faf6d6b9e150cf834422a9b75e5facd05c

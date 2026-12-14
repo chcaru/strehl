@@ -124,6 +124,9 @@ copied from the capture and rendered on candidate 10 with a fresh copy of the ow
 
 ## 4. What is built
 
+(Round 2, section 9, supersedes this section where they differ: the plain line is on by default with new wording
+for every branch, and the stand-in stays off and is not offered.)
+
 Commits on `impl/restore-short` (see the end). Two switches, both **off** by default, declared in
 `scripts/check-defaults.py` (its output differs from the parent's only in those two rows and the counts; it exits 1
 before and after on its own bookkeeping line). New file `crates/strehl-cli/src/merge_cmd/restore-short.rs`
@@ -304,9 +307,97 @@ review to re-measure, 4.15 GB in all: the six masters (with their logs) `off-wK2
 lane's `strehl-rs.exe` under `bin\`; the owner's store copy under `owner-store\`. Every capture arm and every other
 render folder was deleted, and the worktree's `target` folder (6.5 GB) too, as the root asked.
 
+Round 2: the six masters, `strehl-rs.exe` and `strehl-1209.exe` were deleted after the review re-measured them
+(one `Remove-Item -LiteralPath` each). Left: `strehl-c10.exe`, this round's `strehl-rs2.exe`, the owner's store copy
+and the round's logs (0.12 GB), kept for the second job.
+
+## 9. Round 2: the review's rulings (2026-12-14)
+
+Review: `reviews/restore-short.md` on `impl/review-short` 528c1c515. Rulings of the root: the plain line ships on by
+default once true in every branch, with `off` giving today's text exactly; the stand-in stays off and is not offered.
+
+### The plain line, on by default
+
+`STREHL_RESTORE_SAY_WHY` is on unless set to `off` (`short_rules::say_why`); `off` gives candidate 10's log and
+event. Declared in `scripts/check-defaults.py` (default on). Every branch that can skip a defaulted restoration, the
+engine's own reason, and the sentence the owner reads after "Not restored: " (each ends "Fine detail is softer than
+in a restored picture."; tested in `every_skipping_branch_gets_its_own_true_sentence`):
+
+| Branch (code) | Engine reason | Plain sentence |
+| --- | --- | --- |
+| Activation blocker (`activate_if_requested`) | "colour carry is off ..." | the frames do not carry full colour from four shots, which the restoration needs |
+| | "the output is not --demosaic" | the output is not a full-colour (demosaicked) picture, which the restoration needs |
+| | "region repair is on" | region repair is on, and the two do not run together |
+| | "STREHL_RESTORE is on" | the older gather restoration is on, and the two do not run together |
+| | "temporal energy is on" | temporal energy is on, and the two do not run together |
+| | any other | a setting of this render keeps it off (the render's log names it) |
+| Depth failed (`abandon_depth`, three call sites) | "only N of M cells show a focus peak" | too little of the subject came into focus and went out of it again within the stack's planes to map its depth (1.7 % of the picture did; over 2 % is needed). ... More planes, running past the subject at both ends, may let it restore. |
+| | "N placed frames; a depth map needs at least 7" | only N frames could be placed, and mapping the subject's depth needs at least 7 |
+| | "the frame is too small for a depth map" | the picture is too small to map the subject's depth |
+| | any other | the subject's depth could not be measured (the render's log has the engine's reason) |
+| A half-stack folded no frames (`abandon_half`) | "a half-stack folded no frames ..." | the frames could not be split into the two halves the lens measurement compares |
+| `restore()`, no tile planned | "0 usable in-focus tiles (0 planned, ...)" | no area of the subject came sharply into focus and went out of it again within the stack's planes, so the lens could not be measured. ... More planes, running past the subject at both ends, may let it restore. |
+| `restore()`, tiles planned, none usable | "0 usable ... (P planned, R missing a reference frame, H near clipping)" | of P areas sharp enough to measure the lens, H were too bright (near clipping) [and R lacked the frames to measure them], leaving none of the 8 it needs, so the lens could not be measured |
+| `restore()`, 1 to 7 usable, short path `off` | the same | of P areas ..., leaving U of the 8 it needs, and using a saved lens value for a short stack is switched off |
+| Short path, no screened value within 1 000 units | "only U usable ..., and no stored fit can stand in: ..." | of P areas sharp enough to measure the lens, H were too bright (near clipping), leaving U of the 8 it needs, and no checked lens value is saved for this lens and aperture near this focus |
+| Long path, fit cannot measure, no stored value within 16 000 units | "the diffraction cutoff is not measurable ..., and no stored fit can stand in" | the lens could not be measured on this stack, and no lens value is saved for this lens and aperture near this focus |
+| Any other error of a defaulted restoration (`not_applied`) | the error's text | the restoration stopped on an engine error (the render's log has it) |
+
+- The weevil's sentence now names its cause and is true about the store: "of 28 areas sharp enough to measure the
+  lens, 23 were too bright (near clipping), leaving 5 of the 8 it needs, and no checked lens value is saved for this
+  lens and aperture near this focus." The owner's f/5.6 value is saved but not checked (screened); "checked" is the
+  word the short path's rule turns on. The counts come from the render (`short_rules::recount`); the cutoff choice
+  alone does not know them.
+- **No sentence is cut.** The engine writes up to 480 characters (`PLAIN_LIMIT`); the desktop decodes up to 480
+  (`plain_words`; the engine's reason keeps its 160). The longest sentence the counts can make is under 400
+  characters (tested). The desktop test feeds the engine's own token for the weevil, character for character as
+  logged, and reads the whole sentence back.
+- **Evidence** (build `strehl 0.1.0-alpha.6 (4b3b9bdf81e2-dirty)`, `strehl-rs2.exe` `1dd04d9dcf246453...`,
+  "Compiling strehl-cli"; [queue4.sh](restore-short/scripts/queue4.sh), lines in
+  [round2-lines.txt](restore-short/results/round2-lines.txt)). MEASURED:
+
+  | Stack | Fold | Switch unset (on) | `off` |
+  | --- | --- | --- | --- |
+  | product, default | GPU | `dbbd6f27` | `dbbd6f27` |
+  | product, `witness` | GPU | `8a3fde3a` | `8a3fde3a` |
+  | E1 | GPU | `dcc1f031` | `dcc1f031` |
+  | B7, seeded | GPU / CPU | `58876af3` | `58876af3` / `58876af3` |
+  | P (depth failed) | GPU | `99695a36` | `99695a36` |
+  | weevil 11-plane window | GPU | `fa1dd9e4` | `fa1dd9e4` |
+
+  With `off`, P's and the weevil window's restoration lines (the "off for this render" or "NOT APPLIED" line and the
+  `event=optical-restore` line) are equal byte for byte to candidate 10's renders of section 1 (`cmp`, exit 0). With
+  the switch unset, the plain line appears as in the table above; the restored stacks print none.
+- Tests: `cargo test --locked -p strehl-cli --lib` 665 passed, 13 failed (the known private-corpus set), 31
+  ignored; `-- short_rules ui_progress optical_restore` 74 passed, "Compiling strehl-cli". `cargo test --locked -p
+  strehl-ui --bins` (empty scratch `LOCALAPPDATA` and `STREHL_CACHE_DIR`) 1 841 passed. Clippy: `strehl-ui` exit 0;
+  `strehl-cli` exit 101 on findings none of which is in the touched files or lines (merge_cmd.rs 2367, 3839, 5140;
+  the rest elsewhere). `cargo fmt --check`: `strehl-ui` clean; `strehl-cli` only files and places not touched.
+  VERIFIED.
+
+### The stand-in: off, not offered
+
+- Left behind its switch, default off. Its documentation line (`restore-short.rs`, and its `check-defaults.py`
+  row) says it reads unscreened values and why that is unsafe. The review's planted case is a test,
+  `the_stand_in_takes_a_planted_unscreened_value_unchecked`: with the owner's unscreened f/5.6 record (0.876 at
+  22 667) and a planted unscreened 0.55 at 25 300, the stand-in's reader takes 0.55 and the screened reader takes
+  neither. VERIFIED (test).
+- **What the right cure would take (not done):**
+  1. Render the owner's f/5.6 source stack, `D:\StrehlCaptures\stack-1796590004308-2293` (focus 22 667, 63 tiles,
+     written 2026-12-06 by a build older than the screen), once with the installed build and the owner's own store.
+     Its fit is then measured again and stored with a screen if it passes; the log says which. This writes the
+     owner's store, so it is the owner's decision. Whether it passes is not known: its joint fit sat 0.004 under the
+     long path's ceiling, and its red-over-green and effective tiles were never recorded. About two minutes of render.
+  2. Even if it passes, it serves short f/5.6 stacks only within 1 000 units of 22 667. The weevil (25 357) is
+     2 690 units away, and its own whole stack cannot be a source: its fit runs to the ceiling (0.900). The weevil
+     would need either an f/5.6 stack near its focus whose fit measures (a calibration capture), or a measured case
+     for a wider f/5.6 window: the cutoff moves 1.4 to 2.6 % per 1 000 units on this lens (restore-gear), about 4 to
+     7 % over 2 700. ARGUED.
+
 ## Commits
 
 - 33f27fe25: the cause record (sections 1 and 2) before anything was built.
 - ccc6b8bc7: the code (both switches, the desktop's plain words, `check-defaults.py`).
-- The commit after it: this record, scripts, results and the three crops.
+- 4b3b9bdf8: this record, scripts, results and the three crops.
+- Round 2: the wording, the default and the stand-in's test (code), then this section.
 

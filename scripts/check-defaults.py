@@ -4108,16 +4108,17 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_RESTORE_SAY_WHY": Declared(
         kind="diagnostic",
-        default="off (a skipped restoration is reported in the engine's words only, as before)",
+        default="on (a picture written without its defaulted restoration says why in plain words; `off`: candidate 10's text)",
         verified="code",
         backend="pyramid",
         evidence=(
-            "merge_cmd/restore-short.rs say() and optical-restore.rs not_applied()/abandon(): `on` adds one log "
-            "line 'optical restore : NOT RESTORED -- <plain words>' and a plain= token on the desktop's "
-            "event=optical-restore state=off line, which the Stack station's checks show in place of the reason; "
-            "changes no pixel. Off: the log and the event are those of before (lane restore-short)."
+            "merge_cmd/restore-short.rs say_why(), on unless `off`, and optical-restore.rs not_applied()/abandon()/"
+            "the activation blockers: one log line 'optical restore : NOT RESTORED -- <plain words>' and a plain= "
+            "token on the desktop's event=optical-restore state=off line, which the Stack station's checks show in "
+            "place of the reason; every skipping branch has its own sentence; changes no pixel. `off`: the log and "
+            "the event are candidate 10's byte for byte (lane restore-short, the root's ruling after its review)."
         ),
-        note="Lane restore-short: the plain line for a picture written without its restoration.",
+        note="Lane restore-short: the plain line for a picture written without its restoration; on by default.",
     ),
     "STREHL_RESTORE_SHORT_STAND_IN": Declared(
         kind="quality",
@@ -4130,7 +4131,10 @@ REGISTRY: dict[str, Declared] = {
             "the cutoff either (the long path's stand-in condition) takes stand_in()'s fit, the one a long stack "
             "of the gear takes then; blend transfer 1. Off byte-identical (lane restore-short)."
         ),
-        note="Lane restore-short: the owner's f/5.6 weevil restored when short as its whole stack is.",
+        note=(
+            "Lane restore-short: NOT OFFERED. It reads unscreened stored values, which is unsafe: the review planted "
+            "an unscreened 0.55 and it was taken silently (designed rise x2.07 against x1.61). Kept off."
+        ),
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",

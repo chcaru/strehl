@@ -2320,15 +2320,15 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
             "the reason is lost: {fact}"
         );
         progress.ingest(&format!(
-            "{today} plain=only-5-clean,-sharp-areas-could-measure-the-lens,-fewer-than-the-8-it-\
-             needs,-and-no-saved-lens-value-matches-this-lens,-aperture-and-focus.-Fine-detail-is-\
-             softer-than-in-a-restored-picture.\n"
+            "{today} plain=of-28-areas-sharp-enough-to-measure-the-lens,-23-were-too-bright-(near-\
+             clipping),-leaving-5-of-the-8-it-needs,-and-no-checked-lens-value-is-saved-for-this-\
+             lens-and-aperture-near-this-focus.-Fine-detail-is-softer-than-in-a-restored-picture.\n"
         ));
         assert_eq!(
             progress.optical_restore.as_ref().unwrap().fact(),
-            "Not restored: only 5 clean, sharp areas could measure the lens, fewer than the 8 it \
-             needs, and no saved lens value matches this lens, aperture and focus. Fine detail is \
-             softer than in a restored picture."
+            "Not restored: of 28 areas sharp enough to measure the lens, 23 were too bright (near \
+             clipping), leaving 5 of the 8 it needs, and no checked lens value is saved for this \
+             lens and aperture near this focus. Fine detail is softer than in a restored picture."
         );
     }
 
