@@ -465,6 +465,18 @@ impl EditorState {
                     fallback
                 }
             };
+            // The dots live in their own file; a recipe saved by the lane's
+            // first build may still hold them inline, and those win.
+            let mut recipe = recipe;
+            if recipe.ground_spots.is_empty() {
+                match load_ground_spots(&sidecar) {
+                    Ok(spots) => recipe.ground_spots = spots,
+                    Err(_) => warnings.push(
+                        "The cleared dust dots could not be read; the photograph opens without them."
+                            .into(),
+                    ),
+                }
+            }
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -1470,8 +1482,74 @@ pub(crate) fn recipe_path(image: &Path) -> PathBuf {
     image.with_extension("strehl-edits.json")
 }
 
+/// The recipe file, and beside it the ground spots' own file (written first;
+/// removed when there are none). The recipe file never holds the dots, so it
+/// is the bytes an older build writes and reads.
 fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
-    write_json_atomic(path, &recipe_bytes(recipe)?)
+    let bytes = recipe_bytes(recipe)?;
+    save_ground_spots(path, &recipe.ground_spots)?;
+    write_json_atomic(path, &bytes)
+}
+
+/// The ground spots' file contents (lane spot-tool).
+pub(crate) fn ground_spots_bytes(spots: &[strehl_edit::GroundSpot]) -> anyhow::Result<Vec<u8>> {
+    let file = strehl_edit::GroundSpotsFile::new(spots.to_vec());
+    file.validate()?;
+    let bytes = serde_json::to_vec_pretty(&file)?;
+    anyhow::ensure!(
+        bytes.len() <= 2 * 1024 * 1024,
+        "The cleared dust dots exceed the 2 MiB document limit"
+    );
+    Ok(bytes)
+}
+
+/// Replace the ground spots' file beside `recipe_file`, or remove it when
+/// there are no spots.
+pub(crate) fn save_ground_spots(
+    recipe_file: &Path,
+    spots: &[strehl_edit::GroundSpot],
+) -> anyhow::Result<()> {
+    let path = strehl_edit::ground_spots_path(recipe_file);
+    if spots.is_empty() {
+        return match std::fs::remove_file(&path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error.into()),
+            _ => Ok(()),
+        };
+    }
+    write_json_atomic(&path, &ground_spots_bytes(spots)?)
+}
+
+/// Write the ground spots' file beside a newly written recipe file (a copy:
+/// never replaces a file). Nothing when there are no spots.
+pub(crate) fn write_new_ground_spots(
+    recipe_file: &Path,
+    spots: &[strehl_edit::GroundSpot],
+) -> anyhow::Result<()> {
+    if spots.is_empty() {
+        return Ok(());
+    }
+    let bytes = ground_spots_bytes(spots)?;
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(strehl_edit::ground_spots_path(recipe_file))?;
+    std::io::Write::write_all(&mut file, &bytes)?;
+    file.sync_all()?;
+    Ok(())
+}
+
+/// The ground spots saved beside `recipe_file`; none when there is no file.
+pub(crate) fn load_ground_spots(
+    recipe_file: &Path,
+) -> anyhow::Result<Vec<strehl_edit::GroundSpot>> {
+    let path = strehl_edit::ground_spots_path(recipe_file);
+    if !path.exists() {
+        return Ok(Vec::new());
+    }
+    let file: strehl_edit::GroundSpotsFile =
+        serde_json::from_slice(&read_bounded(&path, 2 * 1024 * 1024)?)?;
+    file.validate()?;
+    Ok(file.ground_spots)
 }
 
 fn recipe_bytes(recipe: &DevelopmentRecipe) -> anyhow::Result<Vec<u8>> {

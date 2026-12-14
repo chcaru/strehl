@@ -261,3 +261,64 @@ mirror pair passes, and the gate's tolerance is not calibrated with A/A runs her
   refuse the bigger dots (the largest real one cleared here was 26 px tall).
 - The wording: "ground only, not the subject · up to 48 px".
 - A click near a cleared dot: restore it (now), or only an exact hit restores and near clicks clear.
+
+## Round 2, 2026-12-13 evening: the review's two changes
+
+The review (`impl/review-spot` 26ac15e9c, `reviews/spot-tool.md`) accepted the lane and asked for two changes.
+
+**1. Rollback safety.** Mechanism of the failure (VERIFIED in code, `edit-workspace.rs` loader):
+`DevelopmentRecipe` is `#[serde(deny_unknown_fields)]`, so an older build's `serde_json::from_slice` refuses
+a recipe file that holds `ground_spots`; the loader then says "The saved edit recipe could not be read" and
+opens the master's baked recipe instead, and its next save writes that over the file. The same trap waits
+for any later field added to a photograph's edits: `DevelopmentRecipe` and every struct inside it (`Adjustments`,
+`Crop`, `Heal`, `Backdrop`, `ScaleBar`, `RegionAdjustment`, `HdrSettings`, ...) deny unknown fields, and so do
+a saved version's payload (`SavedVersion`) and a recovery record (`Record`). The loader's strictness is not
+changed here.
+
+What changed (commit `ed7d4f96f`):
+
+- `ground_spots` stays in the recipe in memory but is `skip_serializing`: no recipe file, version, recovery
+  record, queued stack, agent snapshot or engine recipe ever holds it. It is still read, so a recipe saved by
+  this lane's first head (`9958fb582`, dots inline) opens with its dots and moves them on the next save.
+- The dots live in their own file, `<name>.strehl-ground-spots.json` beside `<name>.strehl-edits.json`
+  (`GroundSpotsFile {format: 1, ground_spots}`, `ground_spots_path`). It ignores unknown fields, so a later
+  field cannot make an older build refuse it. Beside a version payload or a recovery record the file is
+  `<id>.ground-spots` (no `.json`, so a folder scanned for `*.json` records never meets it).
+- Same life as the edits: written with every save (dots first, then the edits), removed when there are no
+  dots, read when the photograph opens (a damaged file is a warning, the edits still open); written beside a
+  saved version and read when it is restored; beside a recovery record and removed with it; copied with the
+  edits into a re-stacked run and a repair carry; written beside an Archive export's recipe. Run folders are
+  deleted whole, so the file goes with them. Not carried: a queued re-stack that survives a restart (the
+  activity file stores the recipe without the dots).
+- `SetDevelop` keeps the current dots (the wire recipe never carries them); snapshots count them
+  (`ground_spots`).
+
+Shown with the packaged candidate 7 (`C:\strehl-scratch\impl\integration\c7\package\Strehl.exe`, sha256
+`0ca9c8cfa6ce96c4`, copied to scratch; scratch `LOCALAPPDATA`, catalog, output and capture settings; master
+`a` copied), `spot-tool/oldbuild.py`, `rollback-report.json`, `rollback-check.txt` (MEASURED):
+
+| Step | Result |
+| --- | --- |
+| This branch (`2408380ccdf4674c`): a crop, then the 17 dots | 17 cleared; edits `d10527c5bff24ca9`, dots file `89a4ac847bfd0f4f` |
+| The edits file against candidate 7's writer | the base `spot-export` reads it and writes it back byte-identical |
+| Candidate 7 opens it | its snapshot holds the crop and the ground key (the edits loaded); its export (TIFF, cropped 8554 x 5702) equals, pixel for pixel, the base library's export of the same edits without dots; all 14 dots inside the crop visible (codes 2 to 34) |
+| Candidate 7 edits (exposure +0.25) and saves | the edits file differs from before only in `global.exposure` (0.0 to 0.25); the dots file unchanged (`89a4ac847bfd0f4f`) |
+| This branch opens it again | 17 dots; exposure 0.25 and the crop kept; its export has all 14 dots at code 0, on the same master pixels |
+
+Photographs saved with dots by `9958fb582`: only this lane's scratch libraries held any, and they were
+deleted after round 1; the owner's library was never written. No migration is needed; the new build would
+read such a file and move the dots to their own file on its next save.
+
+**2. The test gap.** `a_dot_the_key_still_keeps_is_written_black`: a spot over pixels the key keeps whatever
+their own light (inside the subject's disc). Control (VERIFIED): with the write of 0 over `lit` removed, this
+test fails and the other six pass; restored, all seven pass.
+
+Checks at `ed7d4f96f`: `cargo test --locked -p strehl-edit` exit 0 (lib 116 passed, every target passed;
+"Compiling strehl-edit"); `cargo test --locked -p strehl-ui` exit 0 (1832 passed, 58 ignored; one new test of
+the dots' file: written beside, the edits file byte-equal to one without dots, an older build's rewrite of
+the edits keeps them, removed when empty, a copy never replaces, a damaged file is an error); clippy with
+`-D warnings` on both crates exit 0; `cargo fmt --check` exit 0. Release builds: desktop `2408380ccdf4674c`,
+`spot-export` `b2d96c14553ebdb6`, base `spot-export` `dc674ca6ba5cac54` (from `git archive ebebedd52`).
+
+No-dot byte identity again (`same-r2.json`): masters `a`, `b`, `c`, base against this head, JPEG, PNG,
+TIFF, SDR AVIF, HDR AVIF, reduced TIFF and the recipe written back: 21 of 21 files identical.

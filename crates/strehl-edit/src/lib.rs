@@ -74,8 +74,8 @@ pub use ground_key::{
     robust_region,
 };
 pub use ground_spots::{
-    GROUND_SPOT_LIMIT_FRACTION, GroundSpot, MAX_GROUND_SPOTS, SpotFinding, find_ground_spot,
-    ground_spot_limit_px,
+    GROUND_SPOT_LIMIT_FRACTION, GROUND_SPOTS_FORMAT, GroundSpot, GroundSpotsFile, MAX_GROUND_SPOTS,
+    SpotFinding, find_ground_spot, ground_spot_limit_px, ground_spots_path,
 };
 pub use image::{
     DisplayBaseline, ImageOrigin, LinearImage, highlight_shoulder, load_tiff, load_tiff_thumbnail,
