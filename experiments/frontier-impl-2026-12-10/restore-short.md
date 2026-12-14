@@ -50,9 +50,9 @@ Master of the whole: `b5f74401`, step-thin's `wWh-r`, equal (VERIFIED). Of the w
   confident when the finest band's energy, smoothed over the frames, peaks at least 2 frames from the first and 3
   from the last, stays over 30 % of the peak for at least 4 frames, and the peak is at least 5 times the curve's
   lowest value (`axial-colour.rs` `peak`, `depth-guide.rs` `plan_restoration`). Eight planes at step 20 span 140
-  units, about three through-focus widths at this focus (night 5 measured a width near 43 units). The lowest value
-  over so short a span is still high, so the contrast stays near 1.3 (10th to 90th percentile 1.04 to 2.07) and
-  almost no cell reaches 5. With no confident tile no tile is planned (D1, D3); with under 2 % of cells peaked in the
+  units, a few through-focus widths on this lens (18 to 43 units depending on focus, reviews/step-thin.md section
+  7). The lowest value over so short a span is still high, so the contrast stays near 1.3 (10th to 90th percentile
+  1.04 to 2.07) and almost no cell reaches 5. With no confident tile no tile is planned (D1, D3); with under 2 % of cells peaked in the
   second band the depth map fails altogether (P). MEASURED (depth map pages, [depth-cells.txt](restore-short/results/depth-cells.txt));
   ARGUED (why the contrast is low).
 - **Control for that measure:** on the weevil window the same reading of the depth map gives 28 tiles at least half
@@ -81,6 +81,232 @@ Master of the whole: `b5f74401`, step-thin's `wWh-r`, equal (VERIFIED). Of the w
   clipping); at least 8 are needed to measure the system". For P: "Not restored: its depth measurement failed:
   STREHL_FUSION=depth: only 3908 of 235224 cells show a focus peak; this stack has no usable depth". For the weevil
   window the cut falls before the reason: "Not restored: optical restoration: only 5 usable in-focus tiles, fewer
-  than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own-" (the
-  token as written in the log above). So something is said, in engine words, and in the short-stack case the reason
-  is lost.
+  than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own" (the
+  desktop test `a_skipped_restoration_reads_in_plain_words_when_the_engine_gives_them` decodes the logged token).
+  So something is said, in engine words, and in the short-stack case the reason is lost. Nothing says the picture
+  is softer for it.
+
+## 3. Where the line is (question 2)
+
+Night 5's A1 (1 s, step 9, 32 planes, 62 599 to 62 878, restored on its own fit) thinned and windowed, each arm
+copied from the capture and rendered on candidate 10 with a fresh copy of the owner's store
+([line-a1.sh](restore-short/scripts/line-a1.sh); [line-a1.txt](restore-short/results/line-a1.txt)). MEASURED:
+
+| Arm | Planes, step, span (units) | Cells with a peak / confident | Median contrast | Tiles planned | Restored? |
+| --- | --- | --- | --- | --- | --- |
+| A1 whole | 32, 9, 279 | 27.0 % / 14.0 % | 5.21 | 79 | yes, own fit 0.476 |
+| every 2nd | 16, 18, 270 | 25.3 % / 9.4 % | 3.94 | 19 | yes, own fit 0.408 |
+| every 3rd | 11, 27, 270 | 22.5 % / 6.3 % | 3.32 | 4 | **no**: 4 usable, own fit 0.404, no screened fit within 1 000 units |
+| every 4th | 8, 36, 252 | 17.9 % / 2.0 % | 2.29 | 0 | **no**: 0 planned |
+| middle 16 | 16, 9, 135 | 7.3 % / 0.05 % | 1.33 | 0 | **no**: 0 planned (D1's case at step 9) |
+| middle 20 | 20, 9, 171 | 16.6 % / 1.2 % | 1.88 | 0 | **no**: 0 planned |
+
+- **Span decides first, then step; the plane count alone does not.** Twenty planes over 171 units plan nothing;
+  sixteen over 270 plan 19. A cell is confident only when the stack runs far enough past its focus on both sides
+  for the finest band's energy to fall to a fifth of its peak. MEASURED (the table); ARGUED (why).
+- **At a fixed span, coarser steps lose tiles fast:** 79, 19, 4, 0 at steps 9, 18, 27, 36. The peak rule counts
+  frames (a peak at least 2 frames from the first plane and 3 from the last, and at least 4 frames over 30 % of the
+  peak), so a step that is large against the through-focus width leaves few cells that pass it.
+- **The floor of 20 base planes is not the safe quantity.** On this beetle at this focus `plan.step` offers 20 units
+  at the 0.45 margin and about 27 at 0.6 (width about 45; reviews/expose-long.md, step-thin's review section 7).
+  Over this 270-unit part of the beetle step 27 plans 4 tiles, so a stack of that step is unrestored unless the
+  rest of the subject adds at least 4 more. A full-span plan at step 26 to 27 (expose-long's survey: 63 planes)
+  covers more of the subject and may plan enough; not rendered here. UNVERIFIED.
+- **Which subjects are at risk** (ARGUED from the two subjects measured): high magnification at closest focus
+  (the beetle at 62 700, a wide width in lens units, so the planner's step is large in units and the confident band
+  small); and glinting subjects at any step, where the tiles that are planned are then refused near clipping (the
+  weevil window: 23 of 28; whole: 102 of 200). Near 19 500 to 25 900, where the owner shoots and the width is 18 to
+  21 units, the weevil's window still planned 28 of its 39 tiles at every second plane (step 14, 0.69 of its width
+  20.4): there it was the glints, not the step, that left it short.
+- **A safer floor would count span and step, not planes:** travel well past the subject at each end (so every
+  in-focus surface has a peak to see), and a step small against the width (step 18 of about 45 kept 19 tiles; 27
+  kept 4). ARGUED from one subject; the planner change is not built and its numbers are not measured.
+
+## 4. What is built
+
+Commits on `impl/restore-short` (see the end). Two switches, both **off** by default, declared in
+`scripts/check-defaults.py` (its output differs from the parent's only in those two rows and the counts; it exits 1
+before and after on its own bookkeeping line). New file `crates/strehl-cli/src/merge_cmd/restore-short.rs`
+(module `short_rules` inside `optical_restore`).
+
+### `STREHL_RESTORE_SAY_WHY` (`on` / `off`, default off): the plain line
+
+- When the restoration is on by default and the render is written without it, the render also says why in plain
+  words. One log line, `optical restore : NOT RESTORED -- <words>`, and one more token, `plain=<words>`, on the
+  existing `event=optical-restore state=off` line. Nothing else changes. Off: the log and the event are those of
+  candidate 10 (`optical_restore_off_line(reason, None)` equals the old line, a test).
+- The desktop (`pipeline.rs`) reads `plain=` into `OpticalRestore::Off { reason, plain }` (new field) and the
+  Stack station's "Optical restoration" check then reads "Not restored: <plain words>" in place of the engine's
+  reason, still marked for a look; without `plain=` it reads as before. Plain words are shown up to 480 characters
+  (`plain_words`); the reason keeps its 160.
+- The words, by the stage that ended it (`short_rules`):
+  - depth map failed: "too little of the subject came into focus and went out of it again within the stack's planes
+    to map its depth. Fine detail is softer than in a restored picture. More planes, from before the subject's
+    nearest point to past its farthest, would let it restore." (P, MEASURED in the log of `say-P`)
+  - no tile planned: "no area of the subject came sharply into focus and went out of it again within the stack's
+    planes, so the lens could not be measured." and the same two sentences (beetle every 4th plane, `say-a1-k4`)
+  - every planned tile too bright: "every area sharp enough to measure the lens is too bright there (N of M near
+    clipping), so the lens could not be measured. Fine detail is softer than in a restored picture. A shorter base
+    exposure would keep those areas."
+  - short and no stored fit: "only 5 clean, sharp areas could measure the lens, fewer than the 8 it needs, and no
+    saved lens value matches this lens, aperture and focus. Fine detail is softer than in a restored picture."
+    (weevil window, `say-wK2w`)
+  - a fit that cannot measure and no stored fit; a half-stack with no frames: shorter forms of the same.
+- **Can it ship on by default?** It changes no picture: every master with it on equals candidate 10's (section
+  5). It changes what the owner reads in one check row, and only on a picture written unrestored. ARGUED: yes, on
+  by default, after the owner reads the wording. The owner's choice (wording and default), not made here. It was
+  not exercised in a running desktop: the root's rule for this lane forbids starting one. The desktop's parsing is
+  covered by `a_skipped_restoration_reads_in_plain_words_when_the_engine_gives_them`, which failed first on the
+  desktop's 160-character cut (the words were cut mid-sentence) and passes since `plain_words`.
+
+### `STREHL_RESTORE_SHORT_STAND_IN` (`on` / `off`, default off): the cure for the weevil's class
+
+- A stack with 1 to 7 usable tiles that finds no screened stored fit within the short path's 1 000 units, **and**
+  whose own fit cannot measure the cutoff either, takes the stored fit a long stack of the same gear takes in that
+  case: `stand_in` (the nearest record within 16 000 units, screened or not, fits over the residual limit dropped,
+  the built-in seeds behind). "Cannot measure" is exactly the long path's condition: the joint fit is not under
+  0.88 with a residual at most 0.05, and green's own fit does not stand either (`own_fit_cannot_measure`). The
+  blend transfer stays the short path's, 1 (the long siblings measured 1.02). The choice is not recorded in the
+  choices file (the long path does not record its stand-in either), so off after on reads the same store as before.
+- Log: "STORED fit of <capture> (...; not screened), because only N usable ..., no screened stored fit stands in
+  (...), and its own fit cannot measure the cutoff either (...): the fit a long stack of this gear takes then
+  (STREHL_RESTORE_SHORT_STAND_IN=on); blend transfer 1; not recorded". Event: `state=stored ... why=too-few-tiles
+  stand-in=long-path`, which the desktop already shows as "Restored with a stored lens cutoff ...".
+- A short stack whose own fit stands (an f/8 stack with a real roll-off) is not touched: it stays unrestored
+  unless a screened fit is near, as today (beetle every 3rd plane, own fit 0.404: master unchanged with the switch
+  on).
+- Not a regression fix (the 2026-12-09 build never restored these), so off by default with off identical.
+
+## 5. Evidence
+
+Build: `cargo build --release --locked -p strehl-cli --bin strehl` at 33f27fe25 plus the working changes
+("Compiling strehl-cli", exit 0, no warning; `strehl 0.1.0-alpha.6 (33f27fe250d2-dirty)`, scratch copy
+`strehl-rs.exe` SHA-256 `ba072676...`). After the build only test code and `rustfmt` layout changed in the engine.
+Renders: [queue2.sh](restore-short/scripts/queue2.sh) and [queue3.sh](restore-short/scripts/queue3.sh); lines in
+[cure-lines.txt](restore-short/results/cure-lines.txt); every capture listing unchanged
+([renders.txt](restore-short/results/renders.txt)). No timings.
+
+### Off is candidate 10, and on changes no standing master (MEASURED)
+
+| Stack | Store | Fold | Switches unset | Both switches on | Candidate 10 |
+| --- | --- | --- | --- | --- | --- |
+| product, default | none | GPU | `dbbd6f27` | `dbbd6f27` | `dbbd6f27` |
+| product, `witness` | none | GPU | `8a3fde3a` | `8a3fde3a` | `8a3fde3a` |
+| E1 | none | GPU | `dcc1f031` | `dcc1f031` | `dcc1f031` |
+| B7 | the product's screened seed | GPU | `58876af3` | `58876af3` | `58876af3` |
+| B7 | the same | CPU | `58876af3` | `58876af3` | `58876af3` |
+| P (depth failed) | owner's copy | GPU | `99695a36` | `99695a36` (say only) | `99695a36` |
+| weevil 11-plane window | owner's copy | GPU | `fa1dd9e4` | `fa1dd9e4` with say only; **`5bce05fb`** with the stand-in (CPU fold `5bce05fb` too) | `fa1dd9e4` |
+| weevil 22-plane window | owner's copy | GPU | | `ee4b9f74` | `ee4b9f74` |
+| whole weevil | owner's copy | GPU | | `b5f74401` | `b5f74401` |
+| beetle every 4th / every 3rd | owner's copy | GPU | | `c2bf8853` / `d4dfcd3d` | the same |
+
+### The short window against its long siblings (MEASURED)
+
+Restored on the same stored fit (green 0.876 from `stack-1796590004308-2293`): the short window 5 tiles, target
+0.49 px, designed rise x1.61; the 22-plane window 11 tiles, 0.50 px, x1.67; the whole 98 tiles, 0.50 px, x1.70.
+
+[compare.py](restore-short/scripts/compare.py), green transfer T and own power P per band against the long
+sibling, median [10th percentile] over textured tiles; controls first on the 22-plane window (identity 1.000 in
+every band; a 0.6 px blur reads T 0.939 / 0.758 / 0.471, so the measure sees a softer picture):
+
+| Against the 22-plane window as installed (67 textured tiles, placement 0.11 px rms) | B1 T | B2 T | B3 T | B1 / B2 / B3 P |
+| --- | --- | --- | --- | --- |
+| 11 planes, today (unrestored) | 0.935 [0.913] | 0.902 [0.836] | 0.916 [0.772] | 0.877 / 0.822 / 0.868 |
+| **11 planes, stand-in on** | **1.021 [1.009]** | **1.008 [0.990]** | **0.995 [0.956]** | **1.044 / 1.021 / 1.009** |
+| both restoration off (the thinning alone) | 1.003 [0.994] | 0.999 [0.975] | 0.995 [0.928] | 1.006 / 1.004 / 1.007 |
+
+| Against the whole weevil (11 textured tiles focused 40 units inside the window, placement 0.19 px) | B1 T | B2 T | B3 T | B1 / B2 / B3 P |
+| --- | --- | --- | --- | --- |
+| 11 planes, today | 0.939 | 0.861 | 0.748 | 0.916 / 0.921 / 0.949 |
+| **11 planes, stand-in on** | **1.002** | **0.933** | **0.771** | **1.050 / 1.030 / 1.001** |
+| 22 planes, as installed | 0.992 | 0.924 | 0.773 | 1.019 / 1.017 / 0.995 |
+| 11 planes, restoration off | 0.920 | 0.816 | 0.587 | 0.882 / 0.833 / 0.703 |
+
+- So the cured short window carries what its long sibling carries, within 1 to 2 % in B2 and B3, and 2 to 5 %
+  more power in the coarsest band (B1). Today it carries 8 to 10 % less in B2. The thinning alone costs about
+  nothing here (restoration off on both: 0.995 to 1.003), so the gap today is the missing restoration.
+- **Edges and glints** ([rings.py](restore-short/scripts/rings.py), the restore-plan review's measure; its
+  controls pass: noise 1.276 / 2.123 / 2.929 / 3.471 against 1.282 / 2.113 / 2.931 / 3.479 predicted; blur and
+  blind lifts as expected). Each render over its own capture with the restoration off:
+
+  | | Textured rings 1-4 | Smooth | Outline 1 / 2 / 3 px outside, 1st percentile | Glint peak / 2 px / 3 px (median) |
+  | --- | --- | --- | --- | --- |
+  | 11 planes, stand-in on | 1.080 / 1.141 / 1.122 / 1.252 | 1.000 | -0.040 / -0.034 / -0.031 | 1.100 / 0.416 / 0.231 |
+  | 22 planes, as installed | 1.061 / 1.131 / 1.128 / 1.247 | 1.000 | -0.034 / -0.027 / -0.022 | 1.079 / 0.404 / 0.224 |
+
+  The short one lifts 1 to 2 % more in rings 1 and 2, 0.5 % less in ring 3, and darkens just outside the outline a
+  little more at its worst pixel (0.6 to 0.9 % of the local level). The noise gate holds smooth tiles at 1.000 in
+  both. MEASURED. Not stronger than the long sibling beyond the size of these differences; whether that is
+  "today's strength" is the owner's eye (ARGUED: within the null of lane step-thin, 1 to 4 %).
+- **Crops** (native, 384 px each, one display transform; origins in the JSON beside each): A the 11-plane window as
+  installed, B with the stand-in, C the 22-plane window as installed.
+  - [1-weevil-detail.png](restore-short/pictures/1-weevil-detail.png): the place where B differs most from A.
+  - [2-weevil-outline.png](restore-short/pictures/2-weevil-outline.png): around B's deepest darkening 1 to 3 px
+    outside the subject.
+  - [3-weevil-glint.png](restore-short/pictures/3-weevil-glint.png): the brightest glint.
+  By eye B and C look alike in the scales and the glints; A is softer. No ring beside the glint or the edge in B
+  that C lacks. ARGUED (inspection).
+
+### Tests and checks (VERIFIED)
+
+- `cargo test --locked -p strehl-cli --lib`: 664 passed, 13 failed (the known private-corpus set: gatefloor 2,
+  m194f 5, m194g 6), 31 ignored; "Compiling strehl-cli". After a test-only edit, `-- short_rules ui_progress
+  optical_restore`: 73 passed. New tests: `the_switches_are_off_unless_on_and_refuse_a_typo`,
+  `a_skipped_error_prints_its_detail_and_carries_its_plain_words`, `the_plain_reason_follows_the_count_that_ended_it`,
+  `the_stand_in_condition_is_the_long_paths`, `a_skipped_restoration_line_adds_plain_words_only_when_given`.
+- `cargo test --locked -p strehl-ui --bins` (`LOCALAPPDATA` and `STREHL_CACHE_DIR` pointed at an empty scratch
+  folder): 1 841 passed, 0 failed, 58 ignored; "Compiling strehl-ui". The new desktop test failed on the first run
+  (the 160-character cut) and passes now.
+- Clippy (`--all-targets --no-deps -D warnings`): `strehl-ui` exit 0; `strehl-cli` exit 101 on 33 findings, none in
+  `optical-restore.rs`, `restore-short.rs` or `ui-progress.rs`, and none on the lines changed in `merge_cmd.rs`
+  (its findings are at lines 2367, 3839 and 5140; the rest in `image_out.rs`, `gatefloor.rs`,
+  `measured-assembly.rs`, other files and experiment sources), as on main.
+- `cargo fmt --check`: `strehl-ui` clean; `strehl-cli` reports only files not touched and older places in
+  `merge_cmd.rs`.
+
+## 6. Labels
+
+| Claim | Label |
+| --- | --- |
+| D1, D3: no tile planned (contrast too low over 140 units); P: depth map under its 2 % | MEASURED |
+| Weevil window: 23 of 28 refused near clipping, 5 usable, no screened f/5.6 fit; long siblings on the unscreened fit | MEASURED |
+| The 2026-12-09 build restores none of the four | MEASURED |
+| The owner today reads "Not restored: <engine text cut at 160 characters>" | VERIFIED (code, logs, desktop test) |
+| Span, then step, decides the tile plan; 20 planes is not the safe quantity | MEASURED (one beetle) / ARGUED (in general) |
+| The plain line changes no master | MEASURED |
+| Off is candidate 10 on the four masters, GPU and CPU (B7) | MEASURED |
+| The stand-in restores the weevil window as its long siblings are, within 1 to 2 % (B2, B3) | MEASURED |
+| No visible ring beside edges or glints | ARGUED (crops) |
+| Plain line fit to ship on by default | ARGUED (the owner's choice) |
+
+## 7. What is left
+
+- **D1, D3 and P have no cure here.** With no tile the filter has nothing to be designed from. The cure is in the
+  plan (span past the subject and a step small against the width), which the measured-step planner owns. Not built.
+- **A short f/8 stack whose own few-tile fit stands** (the beetle every 3rd plane: 4 tiles, 0.404) is still
+  unrestored with no screened fit near; making a fit from fewer tiles safe needs its own measurement round. Note the
+  fit falls with the step (0.476, 0.408, 0.404 at steps 9, 18, 27), so a few-tile fit at a coarse step would
+  sharpen harder than the owner's preferred strength.
+- **Unverified:** the stand-in on a second subject or gear; f/8 stacks under the stand-in (an f/8 short stack whose
+  own fit runs to the ceiling would take the nearest unscreened f/8 record within 16 000 units, which the screen
+  was built to keep out; no such stack was tried); the plain line in a running desktop; the beetle at a full-span
+  plan with the 0.6 margin.
+- **An aside, not followed:** a render whose defaulted restoration fails is not the same picture as one with the
+  restoration switched off (`fa1dd9e4` against `0aca035f` on the weevil window: rings 1.02 / 1.08 / 1.06 / 1.20 over
+  the off render, nothing at the outline). Something besides the filter differs between those two paths.
+
+## 8. Scratch
+
+`C:\strehl-scratch\impl\restore-short\` held at most about 11 GB (arms copied one capture at a time). Kept for a
+review to re-measure, 4.15 GB in all: the six masters (with their logs) `off-wK2w`, `cure-wK2w`, `nr-wK2w`,
+`c10-wWw`, `nr-wWw`, `c10-wAll` under `out\`; the reference CLIs `strehl-c10.exe`, `strehl-1209.exe` and this
+lane's `strehl-rs.exe` under `bin\`; the owner's store copy under `owner-store\`. Every capture arm and every other
+render folder was deleted, and the worktree's `target` folder (6.5 GB) too, as the root asked.
+
+## Commits
+
+- 33f27fe25: the cause record (sections 1 and 2) before anything was built.
+- ccc6b8bc7: the code (both switches, the desktop's plain words, `check-defaults.py`).
+- The commit after it: this record, scripts, results and the three crops.
+
