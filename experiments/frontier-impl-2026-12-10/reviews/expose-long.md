@@ -744,3 +744,116 @@ P. DERIVED from the camera's cadence.
 
 The analysis section of the record (three renders per arm, a scratch store per render, smear per arm, places by
 rule, Web emulation) stands as written.
+
+## What the owner shoots, what the product plans, and whether a session is worth running
+
+From records, not models. Script `scripts/owner_headroom.py` (exit 0), output `results/owner/owner-headroom.json`.
+- The owner's captures are the 13 stacks in the desktop library (`%LOCALAPPDATA%\strehl\projects.json`, read only).
+  The rig lanes' captures are not in it.
+- For each, the base exposure comes from its journal. For journals before 2026-11-24, which predate the exposure
+  field, it is the camera's state at the start.
+- The levels come from 6 member-1 base frames per stack, restored from their archives into scratch, decoded and
+  deleted. D: was read only.
+
+### 1. The owner's captures (MEASURED)
+
+| Date | Capture | Base, ISO, f | Step, planes | Rungs (shutter, groups) | Green subject sites, 50th / 99th percentile of full scale | Subject sites clipped (green) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 11-21 | `...6430` | 1/10 s, 100, 5.6 (camera at start) | 7, 211 | none | 0.03 / 0.58 | 0.4 % |
+| 11-22 | `...6430` | 0.6 s, 100, 5.6 (camera) | 5, 162 | none | 0.10 / 0.32 | 0 |
+| 11-23 | `...8651` | 2 s, 100, 5.6 (camera) | 10, 136 | none | 0.09 / 0.27 | 0 |
+| 11-23 | `...8651` | 1/4 s, 100, 5.6 (camera) | 7, 199 | none | 0.04 / 0.13 | 0 |
+| 11-23 | `...8651` | 1/4 s, 100, 5.6 (camera) | 13, 153 | none | 0.03 / 0.06 | 0 |
+| 11-25 | `...14989` (backlit slide) | 1.3 s, 100, 5.6 | 9, 6 | 0.4 s, 3 | 0.10 / 1.00 | 26 % (the lit ground) |
+| 11-25 | `...14989` (slide) | 1.3 s, 100, 5.6 | 9, 5 | 0.4 s, 3 | 0.09 / 1.00 | 26 % |
+| 11-25 | `...14989` (slide) | 2 s, 100, 5.6 | 9, 11 | 0.6 s, 6 | 0.12 / 1.00 | 26 % |
+| 11-26 | `...14989` (slide) | 1.3 s, 100, 5.6 | 8, 151 | 1/40 s, 76 | 0.03 / 1.00 | 3.4 % |
+| 12-02 | `...23913` | 2.5 s, 100, 5.6 | 7, 182 | 1/30 s, 91 | 0.08 / 0.56 | 0.36 % |
+| 12-05 | `...650` | 0.4 s, 100, 5.6 | 6, 135 | 1/15 s, 68 | 0.05 / 1.00 | 1.3 % |
+| 12-06 | `...2293` (butterfly) | 0.5 s, 100, 5.6 | 8, 99 | 1/20 s and 1/200 s, 100 | 0.09 / 0.58 | 0.23 % |
+| 12-07 | `...2293` (butterfly) | 1 s, 100, 8 | 8, 99 | 1/10 s and 1/100 s, 100 | 0.10 / 0.71 | 0.42 % |
+
+- Rungs fall on every second plane in every stack that has them.
+- Whether a plan came from a calibration is not recorded: the survey is deleted at Start. The rung structure from
+  11-25 on (a highlight group every second plane, then a ladder with a shorter rung) is the calibration's fill.
+- Before the calibration existed (11-21 to 11-23) the bases sat 1.3 to 3.7 stops under the survey's "full",
+  judged by the green 99th percentile against 0.8.
+- From 12-02 on, the four insect stacks have:
+  - their bulk at 0.56 to 0.71 of full scale, or clipped (12-05);
+  - 0.2 to 1.3 % of the subject's sites clipped;
+  - those sites carried by the rungs.
+
+**The owner's practice today, MEASURED from the table:** ISO 100 always. A base of 0.4 to 2.5 s set at or just
+past the survey's full exposure for each subject. 0.2 to 1.3 % of the subject's sites left to the highlight groups
+every second plane. Steps 6 to 8, f/5.6 and lately f/8.
+
+### 2. What the product plans (code and a real survey)
+
+**For the owner, in two sentences:**
+- With `plan.exposure` off, the calibration sets the base to the shutter at which the subject's body reaches 0.8 of
+  full scale at the camera's current ISO, with no upper cap (`strehl-cli` `survey-cmd.rs`, the advice's
+  `base_s = t_long x 0.8 / body_top`, taken by `strehl-ui` `capture-measure.rs` `fill_with`, through
+  `calibrated()`). It adds highlight groups every second plane when the subject's highlights stand over twice the
+  body.
+- The 1.3 s limit caps only the calibration's own long test frames (`LONG_MAX_S`), never the plan's base. A
+  stillness hold on the base applies only with "Body first" turned on (`fill_with`, the `body` branch).
+
+**On the beetle:**
+- Night 3's real survey ran at ISO 800, because day 3 had left the camera there. Its plan: 1 s at ISO 800, 1/8 s
+  rungs every second plane, step 19. MEASURED, `results/delta/beetle-survey-n3-cw.json`.
+- **Correction to my earlier wording.** 1 s at ISO 800 has the brightness of 8 s at ISO 100, **not the same
+  light**: it collects three stops fewer photons.
+- A calibration at ISO 100 would plan about 8 s: the long frames capped at 1.3 s, the body's top at about 0.12
+  there. DERIVED from that survey and from night 5's A1 RAWs (body 99.9th at 0.107 at 1 s). Not run.
+
+### 3. Is there an exposure question left?
+
+**Not the one the lanes asked.**
+- The product already exposes the base to full, and the owner's own stacks sit there.
+- Night 5's arms (1 s and 3.2 s at ISO 100) were both two to three stops **under** what a calibration at ISO 100
+  plans on the beetle. Their result says more light helps; the product already takes it.
+- The switch's base past the full exposure would almost never act on the owner's subjects. At their full exposure
+  they already clip 2e-3 to 1e-2 of their sites, far over the 1e-4 line, so any longer base is "areas" and is
+  never lengthened. It can act only on dark matte subjects like the beetle, and only with a stillness record and a
+  stored fit.
+
+**Two questions are left, and only the second is worth a session:**
+1. **The ISO trap.** The calibration inherits the camera's ISO. Night 3's ISO 800 gave a plan with three stops
+   fewer photons than ISO 100 would. No session is needed: tell the owner to calibrate at ISO 100. It is also a
+   product fix: the calibration should set base ISO.
+2. **Whether "full" is worth its cost on a dark subject.** On the beetle it is about 8 s a frame, a 14-minute
+   slab, and frames long enough for sway: the quiet stand kept 0.975 at 4 s and 0.86 at 15 s, 8 s unmeasured.
+   The pair that isolates it: the product's own full plan at ISO 100 against the same plan at ISO 400 with a
+   quarter of the shutter.
+   - Same brightness, step, planes, rungs (scaled) and restoration; only the photons and the frame length differ.
+   - I expect the 8 s plan to be visibly cleaner in the deep shadows at full size, by up to half the noise power,
+     if the stand holds still at 8 s. Not at Web size, where night 5's arms already looked alike.
+   - If sway at 8 s costs fine detail, the 2 s plan wins, and the product should cap the base by stillness.
+
+### 4. The capture list I would sign (optional; for question 2 only)
+
+Beetle as loaded, ISO 100 set before the calibration and recorded, f/8, four shots. One standing heating hold,
+settled once (15 minutes), furnace off, lamp settled. Survey-kind runs for the arms, as night 5.
+
+| # | What | Shutter, ISO, f | Step | Planes (slab 62 480 to 62 880) | Rungs | Minutes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | Lamp check | as the rig's | - | - | - | 1 |
+| 1 | The product's Calibrate at ISO 100; record its plan (switch off) | read from the readout (expect about 8 s, ISO 100) | read (expect 19) | - | read (expect about 1 s every second plane) | 8 to 10 |
+| 2 | Stillness probe at the plan's base against 1/2 s | - | - | 1 | - | 2 |
+| 3 | Q1: the plan at a quarter of the shutter, ISO 400 | about 2 s, 400, f/8 | as 1 | about 22 | rungs a quarter of 1's | 5.5 |
+| 4 | F1: the calibration's plan | about 8 s, 100, f/8 | as 1 | about 22 | as 1 | 14 |
+| 5 | F2: as F1 | | | | | 14 |
+| 6 | Q2: as Q1 | | | | | 5.5 |
+
+- **Order** Q1 F1 F2 Q2. The short arm first takes the early drift. A B B A cancels a steady drift.
+- **Total** about 61 minutes after the settle, within the hold's 75.
+- **Drop first:** Q2, then F2.
+- **Minimum:** 0 to 4 (about 31 minutes).
+- If the probe in step 2 reads motion at the plan's base, say so and shoot Q1 against F1 only: the answer is then
+  already "cap by stillness".
+- **Analysis:** as section 15's (scratch store per render; as installed, restoration off, and F at Q's cutoff;
+  smear per capture; places by rule; full size and Web emulation). Read the smear verdict on F before any
+  comparison.
+
+**What this does not need:** a session for the switch's past-full branch. On the owner's subjects it cannot act,
+and on the beetle "full" is already 8 s.
