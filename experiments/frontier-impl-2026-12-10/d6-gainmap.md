@@ -934,3 +934,70 @@ cause was not looked into (UNVERIFIED).
 - **The closed loop** needs an AV1 decoder in Strehl (rav1d, BSD-2, Rust). This is a dependency decision.
 - **The rule 56 sidecars** are designed, not built.
 - **No HDR screen** has seen any of this. The owner's check page still shows the reviewed build's files, not d1's.
+
+## 2026-12-14, late: the architect's rulings, the owner's page, and the encoder's reconstruction
+
+Rulings recorded:
+- **No AV1 decoder is added now.** The closed loop's worth (+78 to +110 %) is decided after the owner has seen
+  the open-loop file on a real HDR screen in a dark room. If they see nothing wrong below 1 nit, the open loop
+  ships.
+- **The rule 56 sidecar design stands.** It is built only when the desktop control is.
+
+### The owner's page, refreshed
+
+`C:\strehl-scratch\impl\d6-gainmap\for-owner\index.html`, kept by the review, now shows head 4782da4f7's gain-map
+files at the export's default design (offsets 1/64, ground 6 stops down, gamma 1). Scripts and hashes are in
+[d6-gainmap/round3b/](d6-gainmap/round3b/).
+
+- **What was rewritten.** `owner-files.sh` ran the owner's Web preset through `gainmap-web` built at the head
+  (`7a8e22a5...`). Today's HDR file and the SDR export came out byte-identical to the page's, so they stay
+  (VERIFIED, `results/owner-files.txt`). The three `gain-map.avif` files were replaced.
+- **What changed on the page.** Layout and labels are kept; the files line is updated. Under each picture is one
+  plain line saying where its deepest shadows are, with a local link that moves the three windows there.
+- **How the darkest place was chosen** (`darkest.py`, `results/darkest.json`): the 400 px window with the most
+  pixels between 0.02 and 1 nit in the HDR rendition. The words describe what the window shows.
+
+| Picture | Darkest place (2546 x 1697) | Median level there | deltaE ITP median there: new file / today's |
+| --- | --- | --- | --- |
+| harlequin | the dark backdrop at the top edge, above the beetle's left end (x 350 to 750, y 0 to 400) | 0.03 nit | 4.7 / 0.7 |
+| moth | the dark hairy body along the bottom edge, left of the green patch (x 650 to 1050, y 1100 to 1500) | 0.50 nit | 1.1 / 0.8 |
+| scarab | the right end of the body, where the head meets the wing cases (x 1800 to 2200, y 700 to 1100) | 0.45 nit | 1.3 / 0.8 |
+
+Checks on the page:
+- It has no network reference.
+- It renders in headless Edge 159 with a fresh profile: exit 0, no process left (`results/edge-runs.txt`).
+- Nothing was opened on the owner's screen.
+- Hashes are in `results/for-owner-sha256.txt`.
+
+### Does the encoder expose its own reconstruction? Yes
+
+Read in rav1e 0.8.1's source (the version Strehl locks), VERIFIED by reading:
+- `Packet<T>` (`src/api/util.rs`) has a public `rec: Option<Arc<Frame<T>>>`, documented as "The
+  reconstruction of the shown frame". There is also `source`, the input.
+- `receive_packet` fills it for every shown frame, without a configuration switch (`src/api/internal.rs`: `rec`
+  is `Some(frame_data.fs.rec.clone())` when `show_frame`).
+- A still picture is one shown key frame, so the packet that `color_pass` already receives carries the base's
+  reconstruction.
+- That buffer is the one the in-loop filters write: deblocking, CDEF and loop restoration are applied to
+  `fs.rec` in `encode_tile_group` (`src/encoder.rs`). Film grain, which is applied after it, is not used.
+- AV1 decoding is normative, so a conforming decoder rebuilds the same frame (ARGUED). The check, when it is
+  built: compare `rec` with libavif's decode of the same base, sample for sample.
+
+**How the closed loop would be wired, then.**
+- `color_pass` keeps `packet.rec` beside `packet.data` when asked, then reads its visible area (the frame is
+  padded) as 10-bit Y, Cb and Cr.
+- `avif_gainmap` turns those planes into RGB with the same full-range BT.709 coefficients the pass used to make
+  them.
+- `compute_map` then takes those decoded values instead of the uncoded SDR rendition, with the closed loop's small
+  offset (1/4096 in round 3).
+
+No decoder and no new dependency is needed, and the base stays the SDR export's bytes.
+
+**The cost.** Export time adds one pass over the output's pixels to convert the reconstruction (well under a
+second at 2546 px, ARGUED; no timing run). rav1e already holds the frame, so the extra memory is one frame of
+16-bit planes, about 26 MB at the Web size and 360 MB at full size (DERIVED). The larger cost is the map:
+- its size: round 3 measured 5 to 7 MB against d1's 2 to 4 MB, a libavif stand-in, so the file is roughly +78 to
+  +110 % against today's HDR file instead of +22 to +67 %;
+- its encode time, which grows with the map's content (UNVERIFIED with rav1e).
+
+Not built, per the ruling.
