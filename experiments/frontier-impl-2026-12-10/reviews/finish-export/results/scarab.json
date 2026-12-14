@@ -1,0 +1,1357 @@
+{
+ "size": [
+  2546,
+  1697
+ ],
+ "zones": {
+  "ground": 2943107,
+  "glint": 60101,
+  "dark": 1077278,
+  "mid": 215403,
+  "bright": 24673,
+  "texture": 131736,
+  "rim": 35500,
+  "band": 250447
+ },
+ "texture_std_threshold": 0.04716472700238228,
+ "errors": {
+  "today:s2546": {
+   "scene:ground": [
+    0.0,
+    0.0
+   ],
+   "scene:glint": [
+    -7.886,
+    10.281
+   ],
+   "scene:dark": [
+    0.031,
+    0.506
+   ],
+   "scene:mid": [
+    4.385,
+    5.157
+   ],
+   "scene:bright": [
+    -0.084,
+    3.485
+   ],
+   "scene:texture": [
+    6.238,
+    7.295
+   ],
+   "scene:rim": [
+    0.006,
+    0.026
+   ],
+   "scene:band": [
+    0.0,
+    0.0
+   ],
+   "display:ground": [
+    0.0,
+    0.0
+   ],
+   "display:glint": [
+    -1.824,
+    4.584
+   ],
+   "display:dark": [
+    0.017,
+    0.48
+   ],
+   "display:mid": [
+    1.61,
+    3.271
+   ],
+   "display:bright": [
+    -0.086,
+    3.362
+   ],
+   "display:texture": [
+    2.418,
+    4.499
+   ],
+   "display:rim": [
+    0.002,
+    0.026
+   ],
+   "display:band": [
+    0.0,
+    0.0
+   ],
+   "tent:ground": [
+    -0.0,
+    0.0
+   ],
+   "tent:glint": [
+    -7.668,
+    9.477
+   ],
+   "tent:dark": [
+    -0.217,
+    0.39
+   ],
+   "tent:mid": [
+    2.942,
+    3.796
+   ],
+   "tent:bright": [
+    -0.009,
+    2.335
+   ],
+   "tent:texture": [
+    4.496,
+    5.353
+   ],
+   "tent:rim": [
+    0.003,
+    0.009
+   ],
+   "tent:band": [
+    -0.0,
+    0.0
+   ],
+   "texture_highpass_ratio_vs_scene": 0.9444,
+   "rim_highpass_ratio_vs_scene": 0.9834,
+   "chroma_mid_bright_vs_scene": -0.01026,
+   "chroma_texture_vs_scene": -0.01559
+  },
+  "today:s2546-sh": {
+   "scene:ground": [
+    0.0,
+    0.0
+   ],
+   "scene:glint": [
+    2.041,
+    10.067
+   ],
+   "scene:dark": [
+    -0.2,
+    0.683
+   ],
+   "scene:mid": [
+    3.831,
+    6.137
+   ],
+   "scene:bright": [
+    5.217,
+    6.078
+   ],
+   "scene:texture": [
+    7.862,
+    8.586
+   ],
+   "scene:rim": [
+    0.006,
+    0.026
+   ],
+   "scene:band": [
+    0.0,
+    0.0
+   ],
+   "display:ground": [
+    0.0,
+    0.0
+   ],
+   "display:glint": [
+    8.102,
+    8.418
+   ],
+   "display:dark": [
+    -0.215,
+    0.665
+   ],
+   "display:mid": [
+    1.056,
+    4.246
+   ],
+   "display:bright": [
+    5.215,
+    5.85
+   ],
+   "display:texture": [
+    4.042,
+    5.506
+   ],
+   "display:rim": [
+    0.002,
+    0.026
+   ],
+   "display:band": [
+    0.0,
+    0.0
+   ],
+   "tent:ground": [
+    -0.0,
+    0.0
+   ],
+   "tent:glint": [
+    2.258,
+    13.988
+   ],
+   "tent:dark": [
+    -0.448,
+    0.651
+   ],
+   "tent:mid": [
+    2.387,
+    5.891
+   ],
+   "tent:bright": [
+    5.292,
+    7.864
+   ],
+   "tent:texture": [
+    6.12,
+    8.111
+   ],
+   "tent:rim": [
+    0.003,
+    0.009
+   ],
+   "tent:band": [
+    -0.0,
+    0.0
+   ],
+   "texture_highpass_ratio_vs_scene": 1.1066,
+   "rim_highpass_ratio_vs_scene": 0.9965,
+   "chroma_mid_bright_vs_scene": -0.01026,
+   "chroma_texture_vs_scene": -0.0156
+  },
+  "today:h2546": {
+   "scene:ground": [
+    0.028,
+    0.028
+   ],
+   "scene:glint": [
+    -6.114,
+    11.09
+   ],
+   "scene:dark": [
+    -0.043,
+    2.461
+   ],
+   "scene:mid": [
+    9.72,
+    12.411
+   ],
+   "scene:bright": [
+    -0.002,
+    5.495
+   ],
+   "scene:texture": [
+    14.01,
+    16.362
+   ],
+   "scene:rim": [
+    0.908,
+    1.764
+   ],
+   "scene:band": [
+    0.262,
+    0.265
+   ],
+   "display:ground": [
+    0.028,
+    0.028
+   ],
+   "display:glint": [
+    -1.227,
+    7.635
+   ],
+   "display:dark": [
+    0.052,
+    2.407
+   ],
+   "display:mid": [
+    3.395,
+    8.236
+   ],
+   "display:bright": [
+    -0.126,
+    5.552
+   ],
+   "display:texture": [
+    5.488,
+    10.301
+   ],
+   "display:rim": [
+    0.879,
+    1.74
+   ],
+   "display:band": [
+    0.262,
+    0.265
+   ],
+   "tent:ground": [
+    0.019,
+    0.03
+   ],
+   "tent:glint": [
+    -5.933,
+    8.65
+   ],
+   "tent:dark": [
+    -1.229,
+    1.937
+   ],
+   "tent:mid": [
+    6.166,
+    8.98
+   ],
+   "tent:bright": [
+    0.199,
+    3.058
+   ],
+   "tent:texture": [
+    9.863,
+    11.497
+   ],
+   "tent:rim": [
+    -0.396,
+    0.8
+   ],
+   "tent:band": [
+    0.156,
+    0.283
+   ],
+   "texture_highpass_ratio_vs_scene": 1.0112,
+   "rim_highpass_ratio_vs_scene": 0.8467,
+   "chroma_mid_bright_vs_scene": 0.00024,
+   "chroma_texture_vs_scene": -0.00185
+  },
+  "today:web": {
+   "scene:ground": [
+    0.003,
+    0.004
+   ],
+   "scene:glint": [
+    8.468,
+    12.44
+   ],
+   "scene:dark": [
+    -0.445,
+    2.774
+   ],
+   "scene:mid": [
+    10.804,
+    15.308
+   ],
+   "scene:bright": [
+    8.183,
+    9.496
+   ],
+   "scene:texture": [
+    19.4,
+    20.704
+   ],
+   "scene:rim": [
+    0.916,
+    1.661
+   ],
+   "scene:band": [
+    0.037,
+    0.042
+   ],
+   "display:ground": [
+    0.003,
+    0.004
+   ],
+   "display:glint": [
+    13.355,
+    14.123
+   ],
+   "display:dark": [
+    -0.351,
+    2.732
+   ],
+   "display:mid": [
+    4.479,
+    10.482
+   ],
+   "display:bright": [
+    8.059,
+    9.359
+   ],
+   "display:texture": [
+    10.878,
+    13.398
+   ],
+   "display:rim": [
+    0.887,
+    1.633
+   ],
+   "display:band": [
+    0.037,
+    0.042
+   ],
+   "tent:ground": [
+    -0.006,
+    0.007
+   ],
+   "tent:glint": [
+    8.649,
+    16.303
+   ],
+   "tent:dark": [
+    -1.632,
+    2.505
+   ],
+   "tent:mid": [
+    7.249,
+    13.414
+   ],
+   "tent:bright": [
+    8.384,
+    11.173
+   ],
+   "tent:texture": [
+    15.253,
+    17.834
+   ],
+   "tent:rim": [
+    -0.389,
+    0.713
+   ],
+   "tent:band": [
+    -0.069,
+    0.082
+   ],
+   "texture_highpass_ratio_vs_scene": 1.1458,
+   "rim_highpass_ratio_vs_scene": 0.8538,
+   "chroma_mid_bright_vs_scene": 0.00022,
+   "chroma_texture_vs_scene": -0.00183
+  },
+  "today:j2546-sh": {
+   "scene:ground": [
+    0.002,
+    0.002
+   ],
+   "scene:glint": [
+    1.504,
+    10.329
+   ],
+   "scene:dark": [
+    -0.042,
+    1.957
+   ],
+   "scene:mid": [
+    3.832,
+    6.949
+   ],
+   "scene:bright": [
+    4.958,
+    6.752
+   ],
+   "scene:texture": [
+    7.544,
+    9.0
+   ],
+   "scene:rim": [
+    0.2,
+    0.483
+   ],
+   "scene:band": [
+    0.023,
+    0.023
+   ],
+   "display:ground": [
+    0.002,
+    0.002
+   ],
+   "display:glint": [
+    7.565,
+    8.491
+   ],
+   "display:dark": [
+    -0.056,
+    1.942
+   ],
+   "display:mid": [
+    1.058,
+    5.38
+   ],
+   "display:bright": [
+    4.956,
+    6.565
+   ],
+   "display:texture": [
+    3.724,
+    6.434
+   ],
+   "display:rim": [
+    0.196,
+    0.482
+   ],
+   "display:band": [
+    0.023,
+    0.023
+   ],
+   "tent:ground": [
+    0.002,
+    0.002
+   ],
+   "tent:glint": [
+    1.722,
+    13.916
+   ],
+   "tent:dark": [
+    -0.289,
+    1.878
+   ],
+   "tent:mid": [
+    2.389,
+    6.459
+   ],
+   "tent:bright": [
+    5.033,
+    8.262
+   ],
+   "tent:texture": [
+    5.802,
+    8.301
+   ],
+   "tent:rim": [
+    0.197,
+    0.488
+   ],
+   "tent:band": [
+    0.023,
+    0.023
+   ],
+   "texture_highpass_ratio_vs_scene": 1.0916,
+   "rim_highpass_ratio_vs_scene": 2.2961,
+   "chroma_mid_bright_vs_scene": -0.01795,
+   "chroma_texture_vs_scene": -0.02886
+  },
+  "new:s2546": {
+   "scene:ground": [
+    0.0,
+    0.0
+   ],
+   "scene:glint": [
+    1.576,
+    5.864
+   ],
+   "scene:dark": [
+    0.138,
+    0.325
+   ],
+   "scene:mid": [
+    1.058,
+    2.48
+   ],
+   "scene:bright": [
+    1.043,
+    4.092
+   ],
+   "scene:texture": [
+    1.768,
+    3.885
+   ],
+   "scene:rim": [
+    -0.0,
+    0.022
+   ],
+   "scene:band": [
+    0.0,
+    0.0
+   ],
+   "display:ground": [
+    0.0,
+    0.0
+   ],
+   "display:glint": [
+    7.637,
+    11.201
+   ],
+   "display:dark": [
+    0.124,
+    0.328
+   ],
+   "display:mid": [
+    -1.716,
+    3.067
+   ],
+   "display:bright": [
+    1.041,
+    4.446
+   ],
+   "display:texture": [
+    -2.052,
+    4.782
+   ],
+   "display:rim": [
+    -0.004,
+    0.024
+   ],
+   "display:band": [
+    0.0,
+    0.0
+   ],
+   "tent:ground": [
+    -0.0,
+    0.0
+   ],
+   "tent:glint": [
+    1.793,
+    1.881
+   ],
+   "tent:dark": [
+    -0.109,
+    0.161
+   ],
+   "tent:mid": [
+    -0.385,
+    0.849
+   ],
+   "tent:bright": [
+    1.119,
+    1.351
+   ],
+   "tent:texture": [
+    0.027,
+    1.004
+   ],
+   "tent:rim": [
+    -0.004,
+    0.009
+   ],
+   "tent:band": [
+    -0.0,
+    0.0
+   ],
+   "texture_highpass_ratio_vs_scene": 0.9549,
+   "rim_highpass_ratio_vs_scene": 0.9923,
+   "chroma_mid_bright_vs_scene": -3e-05,
+   "chroma_texture_vs_scene": -0.00113
+  },
+  "new:s2546-sh": {
+   "scene:ground": [
+    0.0,
+    0.0
+   ],
+   "scene:glint": [
+    7.361,
+    9.778
+   ],
+   "scene:dark": [
+    -0.011,
+    0.4
+   ],
+   "scene:mid": [
+    -0.344,
+    3.307
+   ],
+   "scene:bright": [
+    5.097,
+    6.879
+   ],
+   "scene:texture": [
+    1.675,
+    4.773
+   ],
+   "scene:rim": [
+    -0.0,
+    0.022
+   ],
+   "scene:band": [
+    0.0,
+    0.0
+   ],
+   "display:ground": [
+    0.0,
+    0.0
+   ],
+   "display:glint": [
+    13.422,
+    15.539
+   ],
+   "display:dark": [
+    -0.026,
+    0.415
+   ],
+   "display:mid": [
+    -3.119,
+    4.397
+   ],
+   "display:bright": [
+    5.095,
+    7.019
+   ],
+   "display:texture": [
+    -2.145,
+    6.089
+   ],
+   "display:rim": [
+    -0.004,
+    0.024
+   ],
+   "display:band": [
+    0.0,
+    0.0
+   ],
+   "tent:ground": [
+    -0.0,
+    0.0
+   ],
+   "tent:glint": [
+    7.579,
+    7.961
+   ],
+   "tent:dark": [
+    -0.259,
+    0.338
+   ],
+   "tent:mid": [
+    -1.788,
+    3.509
+   ],
+   "tent:bright": [
+    5.172,
+    6.162
+   ],
+   "tent:texture": [
+    -0.067,
+    4.427
+   ],
+   "tent:rim": [
+    -0.004,
+    0.009
+   ],
+   "tent:band": [
+    -0.0,
+    0.0
+   ],
+   "texture_highpass_ratio_vs_scene": 1.1029,
+   "rim_highpass_ratio_vs_scene": 0.9948,
+   "chroma_mid_bright_vs_scene": -0.00098,
+   "chroma_texture_vs_scene": -0.00195
+  },
+  "new:h2546": {
+   "scene:ground": [
+    0.032,
+    0.032
+   ],
+   "scene:glint": [
+    2.912,
+    9.004
+   ],
+   "scene:dark": [
+    0.917,
+    1.818
+   ],
+   "scene:mid": [
+    3.33,
+    6.397
+   ],
+   "scene:bright": [
+    2.117,
+    6.441
+   ],
+   "scene:texture": [
+    4.966,
+    9.05
+   ],
+   "scene:rim": [
+    1.433,
+    1.965
+   ],
+   "scene:band": [
+    0.312,
+    0.312
+   ],
+   "display:ground": [
+    0.032,
+    0.032
+   ],
+   "display:glint": [
+    7.799,
+    12.748
+   ],
+   "display:dark": [
+    1.012,
+    1.883
+   ],
+   "display:mid": [
+    -2.995,
+    6.912
+   ],
+   "display:bright": [
+    1.992,
+    6.744
+   ],
+   "display:texture": [
+    -3.557,
+    9.977
+   ],
+   "display:rim": [
+    1.404,
+    1.944
+   ],
+   "display:band": [
+    0.312,
+    0.312
+   ],
+   "tent:ground": [
+    0.023,
+    0.026
+   ],
+   "tent:glint": [
+    3.093,
+    3.353
+   ],
+   "tent:dark": [
+    -0.269,
+    0.793
+   ],
+   "tent:mid": [
+    -0.225,
+    1.769
+   ],
+   "tent:bright": [
+    2.317,
+    2.663
+   ],
+   "tent:texture": [
+    0.818,
+    2.075
+   ],
+   "tent:rim": [
+    0.129,
+    0.587
+   ],
+   "tent:band": [
+    0.205,
+    0.235
+   ],
+   "texture_highpass_ratio_vs_scene": 0.9545,
+   "rim_highpass_ratio_vs_scene": 0.8085,
+   "chroma_mid_bright_vs_scene": -6e-05,
+   "chroma_texture_vs_scene": -0.00163
+  },
+  "new:web": {
+   "scene:ground": [
+    0.008,
+    0.008
+   ],
+   "scene:glint": [
+    12.004,
+    15.973
+   ],
+   "scene:dark": [
+    0.699,
+    1.765
+   ],
+   "scene:mid": [
+    2.883,
+    7.107
+   ],
+   "scene:bright": [
+    8.732,
+    11.261
+   ],
+   "scene:texture": [
+    7.265,
+    10.761
+   ],
+   "scene:rim": [
+    1.447,
+    1.852
+   ],
+   "scene:band": [
+    0.095,
+    0.095
+   ],
+   "display:ground": [
+    0.008,
+    0.008
+   ],
+   "display:glint": [
+    16.89,
+    19.975
+   ],
+   "display:dark": [
+    0.793,
+    1.835
+   ],
+   "display:mid": [
+    -3.442,
+    7.607
+   ],
+   "display:bright": [
+    8.608,
+    11.284
+   ],
+   "display:texture": [
+    -1.258,
+    10.953
+   ],
+   "display:rim": [
+    1.417,
+    1.828
+   ],
+   "display:band": [
+    0.095,
+    0.095
+   ],
+   "tent:ground": [
+    -0.001,
+    0.002
+   ],
+   "tent:glint": [
+    12.185,
+    12.548
+   ],
+   "tent:dark": [
+    -0.488,
+    1.045
+   ],
+   "tent:mid": [
+    -0.671,
+    5.198
+   ],
+   "tent:bright": [
+    8.933,
+    9.637
+   ],
+   "tent:texture": [
+    3.117,
+    6.842
+   ],
+   "tent:rim": [
+    0.142,
+    0.481
+   ],
+   "tent:band": [
+    -0.012,
+    0.027
+   ],
+   "texture_highpass_ratio_vs_scene": 1.048,
+   "rim_highpass_ratio_vs_scene": 0.8153,
+   "chroma_mid_bright_vs_scene": 1e-05,
+   "chroma_texture_vs_scene": -0.0016
+  },
+  "new:j2546-sh": {
+   "scene:ground": [
+    0.002,
+    0.002
+   ],
+   "scene:glint": [
+    6.718,
+    9.954
+   ],
+   "scene:dark": [
+    0.127,
+    1.743
+   ],
+   "scene:mid": [
+    -0.249,
+    4.789
+   ],
+   "scene:bright": [
+    4.598,
+    7.481
+   ],
+   "scene:texture": [
+    1.492,
+    6.049
+   ],
+   "scene:rim": [
+    0.185,
+    0.472
+   ],
+   "scene:band": [
+    0.022,
+    0.022
+   ],
+   "display:ground": [
+    0.002,
+    0.002
+   ],
+   "display:glint": [
+    12.779,
+    15.501
+   ],
+   "display:dark": [
+    0.113,
+    1.743
+   ],
+   "display:mid": [
+    -3.023,
+    5.522
+   ],
+   "display:bright": [
+    4.596,
+    7.661
+   ],
+   "display:texture": [
+    -2.328,
+    7.012
+   ],
+   "display:rim": [
+    0.181,
+    0.472
+   ],
+   "display:band": [
+    0.022,
+    0.022
+   ],
+   "tent:ground": [
+    0.002,
+    0.002
+   ],
+   "tent:glint": [
+    6.935,
+    8.366
+   ],
+   "tent:dark": [
+    -0.12,
+    1.648
+   ],
+   "tent:mid": [
+    -1.692,
+    4.67
+   ],
+   "tent:bright": [
+    4.673,
+    6.75
+   ],
+   "tent:texture": [
+    -0.249,
+    5.414
+   ],
+   "tent:rim": [
+    0.181,
+    0.477
+   ],
+   "tent:band": [
+    0.021,
+    0.022
+   ],
+   "texture_highpass_ratio_vs_scene": 1.0856,
+   "rim_highpass_ratio_vs_scene": 2.2217,
+   "chroma_mid_bright_vs_scene": -0.00833,
+   "chroma_texture_vs_scene": -0.0131
+  },
+  "ref-display": {
+   "sdr:ground": [
+    0.0,
+    0.0
+   ],
+   "hdr:ground": [
+    0.0,
+    0.0
+   ],
+   "sdr:glint": [
+    -6.061,
+    7.164
+   ],
+   "hdr:glint": [
+    -4.887,
+    6.677
+   ],
+   "sdr:dark": [
+    0.014,
+    0.082
+   ],
+   "hdr:dark": [
+    -0.095,
+    0.304
+   ],
+   "sdr:mid": [
+    2.774,
+    2.797
+   ],
+   "hdr:mid": [
+    6.325,
+    6.446
+   ],
+   "sdr:bright": [
+    0.002,
+    0.88
+   ],
+   "hdr:bright": [
+    0.124,
+    1.054
+   ],
+   "sdr:texture": [
+    3.82,
+    4.019
+   ],
+   "hdr:texture": [
+    8.523,
+    8.908
+   ],
+   "sdr:rim": [
+    0.004,
+    0.004
+   ],
+   "hdr:rim": [
+    0.03,
+    0.084
+   ],
+   "sdr:band": [
+    0.0,
+    0.0
+   ],
+   "hdr:band": [
+    0.0,
+    0.0
+   ],
+   "texture_highpass_ratio_vs_scene": 0.9892
+  },
+  "ref-tent": {
+   "sdr:ground": [
+    0.0,
+    0.0
+   ],
+   "hdr:ground": [
+    0.009,
+    0.009
+   ],
+   "sdr:glint": [
+    -0.217,
+    6.26
+   ],
+   "hdr:glint": [
+    -0.181,
+    9.439
+   ],
+   "sdr:dark": [
+    0.247,
+    0.422
+   ],
+   "hdr:dark": [
+    1.186,
+    1.963
+   ],
+   "sdr:mid": [
+    1.443,
+    2.985
+   ],
+   "hdr:mid": [
+    3.554,
+    7.141
+   ],
+   "sdr:bright": [
+    -0.075,
+    4.483
+   ],
+   "hdr:bright": [
+    -0.201,
+    6.804
+   ],
+   "sdr:texture": [
+    1.742,
+    4.393
+   ],
+   "hdr:texture": [
+    4.148,
+    9.551
+   ],
+   "sdr:rim": [
+    0.003,
+    0.03
+   ],
+   "hdr:rim": [
+    1.305,
+    2.01
+   ],
+   "sdr:band": [
+    0.0,
+    0.0
+   ],
+   "hdr:band": [
+    0.106,
+    0.106
+   ],
+   "texture_highpass_ratio_vs_scene": 0.9167
+  }
+ },
+ "glint_peaks_median": {
+  "ref-scene:sdr": 0.9184,
+  "ref-scene:hdr": 302.3246,
+  "ref-display:sdr": 0.7993,
+  "ref-display:hdr": 262.2414,
+  "ref-tent:sdr": 0.9186,
+  "ref-tent:hdr": 279.3441,
+  "today:s2546": 0.7502,
+  "today:s2546-sh": 0.8763,
+  "today:h2546": 235.7463,
+  "today:web": 311.8879,
+  "today:j2546-sh": 0.8607,
+  "new:s2546": 0.9225,
+  "new:s2546-sh": 0.9286,
+  "new:h2546": 280.9191,
+  "new:web": 283.2485,
+  "new:j2546-sh": 0.93,
+  "footprint_max_median": 0.9622
+ },
+ "glint_count": 200,
+ "brightness": {
+  "ref-scene": {
+   "mean_light_vs_full": 1.025,
+   "mean_coded_luma": 0.03996,
+   "mean_Lstar_subject": 12.294,
+   "mean_Lstar_bright_and_glint": 72.402
+  },
+  "ref-display": {
+   "mean_light_vs_full": 1.0,
+   "mean_coded_luma": 0.04019,
+   "mean_Lstar_subject": 12.393,
+   "mean_Lstar_bright_and_glint": 70.871
+  },
+  "today:s2546": {
+   "mean_light_vs_full": 1.0,
+   "mean_coded_luma": 0.04042,
+   "mean_Lstar_subject": 12.474,
+   "mean_Lstar_bright_and_glint": 70.398
+  },
+  "today:s2546-sh": {
+   "mean_light_vs_full": 1.0739,
+   "mean_coded_luma": 0.04074,
+   "mean_Lstar_subject": 12.542,
+   "mean_Lstar_bright_and_glint": 73.552
+  },
+  "new:s2546": {
+   "mean_light_vs_full": 1.0479,
+   "mean_coded_luma": 0.04041,
+   "mean_Lstar_subject": 12.44,
+   "mean_Lstar_bright_and_glint": 72.926
+  },
+  "new:s2546-sh": {
+   "mean_light_vs_full": 1.0866,
+   "mean_coded_luma": 0.0404,
+   "mean_Lstar_subject": 12.403,
+   "mean_Lstar_bright_and_glint": 74.869
+  }
+ },
+ "ground": {
+  "today:s2546": {
+   "band_lit": 2070,
+   "band_px": 250447,
+   "band_max_code": 130,
+   "ground_lit_all": 2070,
+   "lit_by_distance": [
+    2070,
+    0,
+    0,
+    0
+   ]
+  },
+  "today:s2546-sh": {
+   "band_lit": 2070,
+   "band_px": 250447,
+   "band_max_code": 130,
+   "ground_lit_all": 2070,
+   "lit_by_distance": [
+    2070,
+    0,
+    0,
+    0
+   ]
+  },
+  "today:h2546": {
+   "band_lit": 83198,
+   "band_px": 250447,
+   "band_max_code": 30,
+   "ground_lit_all": 106977,
+   "band_max_nits": 0.006204152014106512,
+   "lit_by_distance": [
+    13376,
+    9967,
+    9041,
+    50814
+   ]
+  },
+  "today:web": {
+   "band_lit": 6947,
+   "band_px": 250447,
+   "band_max_code": 28,
+   "ground_lit_all": 6949,
+   "band_max_nits": 0.006424496416002512,
+   "lit_by_distance": [
+    5414,
+    1124,
+    318,
+    91
+   ]
+  },
+  "today:j2546-sh": {
+   "band_lit": 6498,
+   "band_px": 250447,
+   "band_max_code": 11,
+   "ground_lit_all": 6498,
+   "lit_by_distance": [
+    3615,
+    1544,
+    867,
+    472
+   ]
+  },
+  "new:s2546": {
+   "band_lit": 6236,
+   "band_px": 250447,
+   "band_max_code": 105,
+   "ground_lit_all": 6236,
+   "lit_by_distance": [
+    6236,
+    0,
+    0,
+    0
+   ]
+  },
+  "new:s2546-sh": {
+   "band_lit": 6236,
+   "band_px": 250447,
+   "band_max_code": 105,
+   "ground_lit_all": 6236,
+   "lit_by_distance": [
+    6236,
+    0,
+    0,
+    0
+   ]
+  },
+  "new:h2546": {
+   "band_lit": 83194,
+   "band_px": 250447,
+   "band_max_code": 33,
+   "ground_lit_all": 105624,
+   "band_max_nits": 0.006766872946172953,
+   "lit_by_distance": [
+    15389,
+    9730,
+    8622,
+    49453
+   ]
+  },
+  "new:web": {
+   "band_lit": 11001,
+   "band_px": 250447,
+   "band_max_code": 30,
+   "ground_lit_all": 11001,
+   "band_max_nits": 0.006204152014106512,
+   "lit_by_distance": [
+    9577,
+    1027,
+    299,
+    98
+   ]
+  },
+  "new:j2546-sh": {
+   "band_lit": 6269,
+   "band_px": 250447,
+   "band_max_code": 9,
+   "ground_lit_all": 6269,
+   "lit_by_distance": [
+    3542,
+    1507,
+    802,
+    418
+   ]
+  }
+ }
+}

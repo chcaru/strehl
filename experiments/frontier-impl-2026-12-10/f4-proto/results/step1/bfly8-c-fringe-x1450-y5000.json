@@ -1,0 +1,19 @@
+{
+ "crossing_px": 102,
+ "crossing_F_px": 97,
+ "lost_px": 5,
+ "crossings": 3,
+ "breaks": 0,
+ "records": [],
+ "s_ref": 0.9994065165519714,
+ "planted_break": [
+  1,
+  2,
+  0
+ ],
+ "planted_whole": [
+  0,
+  0
+ ],
+ "line": "bfly8 c-fringe-x1450-y5000 | crossings 3, breaks 0 | crossing px whole 95 % lost 5 % | s_ref 1.00 | planted break found 1 / 2 (skipped 0) | planted whole still flagged 0 / 0"
+}

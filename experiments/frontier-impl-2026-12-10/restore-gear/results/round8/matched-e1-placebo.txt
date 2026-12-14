@@ -1,0 +1,12 @@
+1. Flat-ROI control: r8-e1w-ap-wrong over r8-e1w-ap, amplitude per ring (median [95 %])
+  smooth    n  257  1.060 [1.058, 1.061]  1.156 [1.153, 1.161]  1.325 [1.317, 1.332]  1.049 [1.040, 1.055]
+  dark      n  257  1.062 [1.061, 1.063]  1.164 [1.162, 1.165]  1.336 [1.332, 1.339]  1.053 [1.041, 1.072]
+  ground    n    0  nan [nan, nan]  nan [nan, nan]  nan [nan, nan]  nan [nan, nan]
+  textured  n   77  1.046 [1.042, 1.050]  1.116 [1.104, 1.125]  1.257 [1.247, 1.271]  1.057 [1.046, 1.080]
+  failing input (today through an ungated mask, k 0.5), smooth: 1.079 [1.079, 1.080]  1.247 [1.246, 1.247]  1.393 [1.393, 1.393]  1.474 [1.473, 1.475]
+2. Matched transfer on textured tiles: today masked (k 0.327) to equal ring-3 amplitude (unmatched new/today 1.257)
+  ring 1: amplitude new/today 0.995 [0.991, 0.999] | power 0.989 [0.982, 0.998]
+  ring 2: amplitude new/today 0.959 [0.951, 0.970] | power 0.920 [0.904, 0.941]
+  ring 3: amplitude new/today 1.000 [0.991, 1.010] | power 1.000 [0.983, 1.021]
+  ring 4: amplitude new/today 0.807 [0.797, 0.822] | power 0.651 [0.635, 0.677]
+  failing input (white noise at the ring-4 level added to today), power: 1.001 [1.001, 1.001]  1.009 [1.007, 1.010]  1.101 [1.088, 1.115]  2.000 [1.861, 2.243]

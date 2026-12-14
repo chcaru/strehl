@@ -1,0 +1,17 @@
+map ba3ef572f28fe4b1.warpmap.txt: 99 planes placed, cover scale 0.993191 (phase period 146.9 px); master 9504 x 6336; depth cells 8 plane px
+blocks 198 x 297 of 32 px; 42241 with one in-focus plane; 21121 kept (B1 power above its 0.50 quantile)
+bfly-def B3, band weight f^-2: beta +0.220 [+0.168, +0.265]; r +0.069; predicted log-power sd 0.218 (power range 0.38-0.99), measured sd of log ratio 0.697
+bfly-def B3, band weight f^0: beta +0.190 [+0.146, +0.224]; r +0.069; predicted log-power sd 0.252 (power range 0.32-0.99), measured sd of log ratio 0.697
+bfly-def B2, band weight f^-2: beta +0.268 [-0.002, +0.540]; r +0.014; predicted log-power sd 0.028 (power range 0.88-1.00), measured sd of log ratio 0.555
+bfly-def B2, band weight f^0: beta +0.210 [+0.003, +0.413]; r +0.014; predicted log-power sd 0.036 (power range 0.85-1.00), measured sd of log ratio 0.555
+phase scan (control a), B3, f^-2: beta with (dy, dx) added to the phases; rows dy = 0, 1/4, 1/2, 3/4
+   +0.220  +0.123  +0.015  +0.109
+   +0.104  +0.007  -0.103  -0.008
+   -0.005  -0.104  -0.214  -0.117
+   +0.113  +0.016  -0.094  +0.001
+wrong plane (control b, k + 9): beta +0.026 [-0.021, +0.065]
+plane scan, beta with the placement of plane k + d: d=-3 +0.014  d=-2 +0.110  d=-1 +0.169  d=+1 +0.134  d=+2 +0.090  d=+3 +0.031
+B3/B1 power by folded phase bin (rows phase y 0..0.5, columns phase x), relative to the first bin; predicted beside it
+   1.000  0.967  0.914   |   1.000  0.853  0.728
+   0.944  0.909  0.855   |   0.859  0.723  0.605
+   0.910  0.899  0.847   |   0.728  0.605  0.486

@@ -1,0 +1,11 @@
+    Finished `release` profile [optimized] target(s) in 0.30s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\finish-export\target\release\deps\strehl_edit-5a86db4d0c957f78.exe)
+
+running 1 test
+test export_pipeline::review_finish::review_boundary ... STREHL_RESIZE_ORDER read as linear-first: false
+example and desktop calls: 43776 pixels equal; canvas equals the file; report flag false
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.06s
+
+rc=0

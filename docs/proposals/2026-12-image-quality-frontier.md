@@ -8,7 +8,8 @@ a switch that is off by default, with off byte-identical to today.
 reviews corrected several figures of the round and several lines of the specifications. Section 14
 lists every correction; the places they touch carry dated notes. The text otherwise stands as written.
 2026-12-13: section 14.4 adds the corrections of 2026-12-12 and 13, and section 14.5 gives each item's
-state (built and on, behind a switch, stopped, not started) with its record.
+state (built and on, behind a switch, stopped, not started) with its record. Evening of 2026-12-13:
+section 14.6 adds the day's corrections, and section 14.5 is brought up to date.
 **Origin:** the owner's request of the same night: look for more image-quality improvements, dig deep
 in theory, on the existing captures and with live experiments on the rig, and produce a detailed plan
 and specification; do not implement.
@@ -1505,6 +1506,9 @@ below are relative to it); its README has the installs, the timings and the owne
 
 ### 14.5 Where each item stands (2026-12-13)
 
+(Brought up to date on the evening of 2026-12-13, from section 14.6. "Parked" means built behind a
+switch that is off, with the code left on its lane branch and not on main.)
+
 Each row: the state on main and in the installed build, its switch and the record. "On" means on by
 default; "off" means built behind a switch that is off by default. Records are in
 [experiments/frontier-impl-2026-12-10/](../../experiments/frontier-impl-2026-12-10/README.md).
@@ -1515,26 +1519,57 @@ default; "off" means built behind a switch that is off by default. Records are i
 | C6 storage admission | built, on (a bug fix) | none | `c6.md` |
 | X1 a lost graphics device | built, on: a lost device retries | `STREHL_GPU_LOST` (`retry` by default; `cpu`, `fail`) | `x1.md` |
 | C5 the lamp | built, off: the lamp check in each calibration, the rung rule | `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | `c5.md` |
-| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, 120 s settle); "Measure this hold" built; a lost holder's hold put on again (rig night 4) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
+| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, settle 900 s since 2026-12-13, row 46); "Measure this hold" built; a lost holder's hold put on again (rig night 4); the hold lane closed (candidate 8) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
 | C3 stillness from RAWs | built, off | `plan.stillness_probe` | `c3c2.md`, `c1.md` |
 | C2 the measured step | built, off; step 20 holds thin structures within 3.4 % (not independently reviewed) | `plan.step` | `c3c2.md`, `step-gap.md` |
-| C1 expose by capture time | built, off; as built a stillness guard that never lengthens at base ISO (14.1) | `plan.exposure` | `c1.md` |
+| C1 expose by capture time | built, off; as built a stillness guard that never lengthens at base ISO (14.1). A change that may choose a base past the full exposure with a covering rung is parked (row 36) | `plan.exposure` | `c1.md`, `expose-long.md` |
 | C4 aperture, C7 the time between shots | not started | | |
 | P4 the four shots | windows-first gate on (2026-12-12); the exact assembly off; the group report on | `STREHL_PIXEL_SHIFT_OFFSETS` (`witness`); `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` (off) | `gate-windows.md`, `p4a.md`, `p4b.md` |
 | P6 the filled blue rows | built, off; the rows listed in the camera profile | `STREHL_FILLED_SITES=noise` (default `off`) | `p6.md` |
 | P1 one level per plane | prototyped behind a switch on both folds; not merged | | `matched-fusion.md` |
-| P2, P3, P5 | not started | | |
+| P2 photosite hits | parked: specks 11 to 7 on the scarab, not worth a review and timings (row 39) | `STREHL_SITE_HITS=reject`, `STREHL_GROUND_ISLANDS=clear` (off) | `p2-hits.md` |
+| P3 the gather | step 0 run; not built (row 40) | | `p2-hits.md`, "P3 step 0" |
+| P5 | not started | | |
 | F1, F2 depth product, matched fusion | stopped: "not now" | | `matched-fusion.md` |
-| F3 to F5 | not started; F3 has an open point (row 35) | | |
-| R1 restoration that knows the lens | in part, on: short stacks restored on a stored, screened fit; the lens-state rows and sweeps not done | `STREHL_RESTORE_STORED_WHEN_SHORT` (`off`) | `restore-gear.md` |
+| F3 red and blue at their own focus | parked: measurable, at the edge of what can be seen; three acceptance lines fail (row 41) | `STREHL_COLOUR_FOCUS` (off) | `f3-focus.md` |
+| F4 the front layer | not built: not visible at native scale; needs F1 (row 42) | | `f4-proto.md` |
+| F5 | not started | | |
+| R1 restoration that knows the lens | in part, on: short stacks restored on a stored, screened fit; a member-1 fallback, on in candidates 9 and 10 (row 44); the lens-state rows and sweeps not done | `STREHL_RESTORE_STORED_WHEN_SHORT` (`off`); `STREHL_RESTORE_MEMBER_FALLBACK` (`off`) | `restore-gear.md`, `restore-plan.md` |
 | R2 the ladder | not started (no ladder run) | | |
-| R3 the target | the settling experiment run on kept data; nothing built | | `restore-gear.md`, round 3 |
+| R3 the target | parked: built behind a switch, not reviewed; the owner prefers today's strength, so the Detail control still writes one file (row 43) | `STREHL_RESTORE_TARGET=aperture` (off) | `restore-gear.md`, R11 |
 | (R) refusal near clipping | a finding, not merged: an evidence gate of mass 12, round 2 not reviewed | | `restore-bright.md` |
 | R4, R5 | not started | | |
-| D2 to D9 | not started | | |
+| D2 one roll-off, white cores | not built: the Glints control already grades cores (row 38) | | `finish-export.md` |
+| D5 reduced exports in linear light | stopped: no gain at the owner's export size (row 37) | `STREHL_RESIZE_ORDER=linear-first` (off, on its branch) | `finish-export.md` |
+| D3, D4, D6 to D9 | not started | | |
 
 Built outside the items, from the rig's findings: the host cuts the camera's power when it dies
 (`camera-safe.md`); a lost desktop's hold shown honestly and put on again (`hold-state.md`); error
 correction goes off only when the checker is silent for 60 s, and Start is refused at once when no
 desktop runs a hold (`capture-fixes.md`); a "moved while shooting" report behind `STREHL_FOLLOW_SMEAR`,
-off (`frame-blur.md`).
+off (`frame-blur.md`); a by-hand dust tool in Develop, in candidate 10 (`spot-tool.md`, row 45).
+
+### 14.6 The evening of 2026-12-13
+
+Added on the evening of 2026-12-13. The owner asked at midday for image quality and progress against
+this plan. Ten lanes ran; their records are in
+[experiments/frontier-impl-2026-12-10/](../../experiments/frontier-impl-2026-12-10/README.md) (the paths
+below are relative to it), including the records of lanes whose code is parked on its branch. Five
+items were measurable and not visible in a finished picture at the owner's settings (rows 36, 37, 39, 41
+and 42); the engineering ledger's rule 57 follows from that.
+
+| # | What was said | What is true | Where it was established | Rank or wording |
+| --- | --- | --- | --- | --- |
+| 36 | 14.2 and row 22: at equal capture time the 3.2 s arm carries "0.32 to 0.36" of the 1 s arm's noise power, "a third" | That margin was the old four-shot gate's one-shot folding: re-rendered with `STREHL_PIXEL_SHIFT_OFFSETS=witness` the pair reads 0.32 / 0.37 again (MEASURED by the review). On today's build (windows-first), 3.2 s at step 20 against 1 s at step 9: detail level (0.99 to 1.01, the review's correction of the lane's 1.02 to 1.05, which was the restoration lifting one arm more) and noise power 0.68 to 0.71, the light's share (MEASURED). With covering rungs on every plane the gain at equal time is 0.82 to 0.88, about 0.63 with the owner's ladder on both arms (DERIVED by the review). About 30 green sites a frame clip at 3.2 s, at most a stop over; on the desktop's display the cores are white in both arms (2 249 against 2 255 pixels at the top code), so the glint loss is not visible there (MEASURED by the review) | `expose-long.md`, "The plain answer" and section 4; `reviews/expose-long.md`, findings 1 to 5 | C1's gain is the light's, not a third. A planner change that may choose a base past the full exposure, with a covering rung, is built behind `plan.exposure` (code on `impl/expose-long`, not merged; review "Follow-up"); on the scarab it keeps today's exposure. The rung policy waits for the night of 2026-12-13/14's captures |
+| 37 | Item 17, D5: a tone-then-resize copy "loses 6 to 8 % of luminance and up to two thirds of glint peaks" | **Wrong on the luminance**: today's reduced copy keeps the full picture's mean light exactly (1.000); the 6 to 8 % was the gap between the two orders on a box-filter prototype (VERIFIED by the review). At the owner's only reduced preset (Web: HDR AVIF, 2546 px, sharpening 0.5) the linear-first copy's glints are dimmer than today's, not brighter: scarab 476 nits against 558 today and 506 for the reviewer's reference; weevil 161 against 183 and 168 (MEASURED by the reviewer). Its 3 x 3 hold cancels the sharpening at every local peak: transfer 0.81 / 0.61 against today's 0.96 / 0.78 at 0.25 / 0.375 cycles per output pixel (MEASURED) | `finish-export.md`, "Closed on 2026-12-13"; `reviews/finish-export.md`, "Verdicts" and question 5 | D5 stopped: at the owner's export size there is no gain to deliver. The code (`STREHL_RESIZE_ORDER=linear-first`, off) stays on `impl/finish-export`, not merged |
+| 38 | D2: one roll-off for SDR and HDR, white cores under a lift | Measured only, not built. The existing Glints control already grades glint cores; only white cores would be new (the review). The owner wants no control for what an existing control does | `finish-export.md`, "Closed on 2026-12-13"; `reviews/finish-export.md`, question 7 | D2 not built |
+| 39 | P2: 9 to 26 specks a picture on the ground (1.1, item 13) | Built behind `STREHL_SITE_HITS=reject` and `STREHL_GROUND_ISLANDS=clear`, both off. Ground specks 11 to 7 on the scarab, 6 to 4 on two others; every speck traced to a hit is gone; glints fall at most 1.9e-4 of their peak (MEASURED). Most specks that remain are dust dots, where no automatic rule is safe. The gain is too small to see at native scale for the review and timings it would cost (the lane's closing) | `p2-hits.md`, "Closing", "Round 3" | P2 parked, not merged, not reviewed. The dust dots went to a by-hand tool (row 43) |
+| 40 | P3: the gather's phase pattern, B3 power 14 % lower at half phase | P3 step 0 found the pattern on the butterfly (14 % fold-only, 15 % restored) and none on a scarab master (MEASURED). P3 stands as its own item; not built | `p2-hits.md`, "P3 step 0" | No rank change; not started as an engine item |
+| 41 | F3: red and blue at their own focus return x1.11 to 1.27 in red amplitude on neutral crops, x1.03 to 1.06 on the scarab | Built behind `STREHL_COLOUR_FOCUS`, off. Red +15 % / +22 % in B1 / B2 at the fold on the neutral subject, +11 % / +8 % after the finish; +4.5 % in B1 on the product scarab (MEASURED). Three acceptance lines fail: false colour -15 % (asked 20 %), a residual of 0.06 px on the weevil (allowed 0.03), and tiles losing up to 22 % of B1 on the scarab's rim and setae. In native crops the gain is "at the edge of what can be seen" (the lane) | `f3-focus.md`, "Closed", sections 4 and 7 | F3 parked on `impl/f3-focus`, not merged, not reviewed |
+| 42 | F4: hairs over wings drawn in pieces; the master follows the back layer on 17 to 20 % of crossings | The defect is real (correlation 0.51 to 0.64 across the exhibit tuft against 0.9 or more elsewhere; MEASURED) but is not seen at native scale: it shows at 3x with a gain of 4 (ARGUED, the lane's eye). On the harlequin 87 to 100 % of crossings are whole. The prototype's own faults are visible at 1x | `f4-proto.md`, "The plain answer", "Step 1" | F4 not built: not visible, and an engine version needs F1, which is stopped |
+| 43 | Summary item 5 and R3: the Detail control "gives the same file at safe and crisp"; R3 settles the target | R3 built behind `STREHL_RESTORE_TARGET=aperture` (off; code on `impl/restore-gear`, not merged, not reviewed). With it, safe and crisp differ and the ring beside glints halves on the product stack (4.4 % to 2.2 %; MEASURED). Shown the crops, the owner answered: "i prefer today's in both crops." So today's strength stays, and on the shipped path the Detail control still writes one file at safe and crisp on every f/8 close-focus stack rendered (VERIFIED: both `dbbd6f27` on the product stack) | `restore-gear.md`, "R11. R3 built" | R3 parked. Open design point (ARGUED, not built): Detail with today's strength as the top step and softer steps below it |
+| 44 | Row 30: under windows-first "the restoration plans its tiles from member 1 of every group" | That left a highlight-ladder stack (E1) unrestored since 2026-12-12: member 1 holds no fused ceiling, so every in-focus tile read near clipping (0 usable of 200), where the build of 2026-12-09 restored it. Fixed by a fallback, on by default: when member 1 leaves under 8 cool tiles and the merged planes leave 8 or more, the tiles are judged on the merged planes. E1 restored again (83 usable tiles); the product stack, n1 and B7 unchanged (MEASURED). A no-rung stack with 1 to 7 cool tiles in member 1 and 8 or more merged would also change; none tried is in that class (the review) | `restore-plan.md`; `reviews/restore-plan.md` | `STREHL_RESTORE_MEMBER_FALLBACK` (`=off` for before), in candidates 9 and 10 |
+| 45 | (Outside the plan) the dust dots P2 cannot clear safely | A by-hand tool: in Develop a click turns a lit dust island of 48 px or less on the keyed ground into pure black, in the preview and every export; a click on the subject is refused; the master is untouched. Reviewed three times; the first review found that an older build opening the new recipe erased every edit at its next save, fixed by keeping the dots in their own file (MEASURED by the review) | `spot-tool.md`; `reviews/spot-tool.md` | In candidate 10; engineering ledger rule 56 |
+| 46 | Row 33: the hold's 120 s settle is short for this subject; the settle is the owner's decision | Decided: the owner's Heating hold settles 900 s (15 minutes) since 2026-12-13 11:46 | `rig-night4.md`, last section | C8's settle is now measured per rig and set by its owner |
+| 47 | (The frame-blur brief) a detector that flags smeared frames, so that they can be left out or retaken | Leaving flagged frames out lifts the y-detail by 14 to 36 % of the loss (random: -16 to +23 %) at 1.1 to 2.2 times the noise power; retaking the better of two whole groups recovers 0.10 / 0.03, as a random pick does (MEASURED). "The real gain is a still stand": the still stack keeps 1.5 to 2.4 times the y detail | `frame-blur.md`, rounds 1 and 3 | The report stays report only and off; the cure is a still stand, which the hold and its settle aim at |
+| 48 | Section 7.3, rule 51: the week's cost on a capture's first render was owed | First render, GPU fold, product stack, an idle PC, three repeats each: candidate 7 44.1 s against 42.8 s for the build of 2026-12-09 (+3 %), the same peak memory (about 42 GB private). Case g, windows-first against `witness`: 22.1 s against 26.4 s. The CPU-fold cells were not run: 40.4 to 40.7 GB available against the 45 GB the run asked (MEASURED) | `README.md`, "The final timing"; `gate-windows/root-timing/timing-final-summary.txt` | The CPU fold's first-render cost stays measured on one pair only |

@@ -1,0 +1,16 @@
+B7 1 56220 max 1.000 R clip 0 near 0 G clip 3 near 39 B clip 0 near 0
+B7 2 56240 max 1.000 R clip 0 near 0 G clip 7 near 51 B clip 0 near 0
+B7 3 56260 max 1.000 R clip 0 near 0 G clip 18 near 85 B clip 0 near 0
+B7 4 56280 max 1.000 R clip 0 near 0 G clip 41 near 112 B clip 0 near 0
+B7 5 56300 max 1.000 R clip 0 near 0 G clip 45 near 127 B clip 0 near 0
+B7 6 56320 max 1.000 R clip 0 near 0 G clip 61 near 155 B clip 0 near 0
+B7 7 56340 max 1.000 R clip 0 near 0 G clip 59 near 163 B clip 0 near 0
+B7 8 56360 max 1.000 R clip 0 near 2 G clip 57 near 163 B clip 0 near 0
+B7 9 56380 max 1.000 R clip 0 near 1 G clip 56 near 163 B clip 0 near 0
+B7 10 56400 max 1.000 R clip 0 near 1 G clip 41 near 158 B clip 0 near 0
+B7 11 56420 max 1.000 R clip 0 near 2 G clip 23 near 127 B clip 0 near 0
+B7 12 56440 max 1.000 R clip 0 near 1 G clip 16 near 92 B clip 0 near 0
+B7 13 56460 max 1.000 R clip 0 near 1 G clip 8 near 66 B clip 0 near 0
+B7 14 56480 max 1.000 R clip 0 near 0 G clip 8 near 38 B clip 0 near 0
+B7 15 56500 max 1.000 R clip 0 near 0 G clip 6 near 20 B clip 0 near 0
+totals {"R": {"n": 228675240, "clip": 0, "near": 8}, "G": {"n": 457350480, "clip": 449, "near": 1559}, "B": {"n": 228675240, "clip": 0, "near": 0}}

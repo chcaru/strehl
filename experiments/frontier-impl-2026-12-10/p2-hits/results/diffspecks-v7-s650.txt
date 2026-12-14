@@ -1,0 +1,6 @@
+base-s650 -> v7-on-s650 ground: 6 -> 4, gone 2, new 0
+    gone (557, 124) G +45.0 codes
+    gone (560, 122) R +24.0 codes
+base-s650 -> v7-on-s650 dark  : 2137 -> 2137, gone 0, new 0
+base-s650 -> v7-on-s650 lit   : 27551 -> 27545, gone 8, new 2
+ground specks kept in v7-on-s650: (2386, 3256) G +14.7, (2344, 4999) G +14.0, (2292, 5108) G +15.2, (6917, 5131) G +10.0

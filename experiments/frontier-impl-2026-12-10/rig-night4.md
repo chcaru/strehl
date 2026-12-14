@@ -228,3 +228,37 @@ share 0.000; in-group 0.094. **Still.** Its frames were deleted after scoring.
     item-4 journals.
   - The scratch keeps the recorder's live frames and the scores, about 570 MB. Its copies of the owner's settings and
     of the pairing key were deleted.
+
+## 2026-12-13 11:46: the heating hold's settle 120 -> 900 s (the owner's yes, about 12:30, recorded by the root)
+
+The owner's words: "Change the heating hold's settle time in your Strehl settings from 2 minutes to 15 minutes?"
+"yes".
+
+- **Where it lives** (VERIFIED from the files and from candidate 7's code, 3d9a3d5e2):
+  - The Heating hold is a file hold (`defined: "file"`) of the **Pi's `/etc/strehl-capture/holds.json`**, which
+    carries its `settle_s`, `max_minutes` and `on_fail`.
+  - The PC's `%LOCALAPPDATA%\Strehl\holds.json` only names its programs and `timeout_s`.
+  - The desktop's "Use this settle" edits only holds made in the UI (`HoldIntent::UseSettle` finds `defined == "ui"`),
+    so it does not apply here.
+- **The change:**
+  - The file was copied beside itself as `/etc/strehl-capture/holds.json.before-settle-900` (copy2: bytes, mode,
+    times). Then the one byte string `"settle_s": 120` was replaced by `"settle_s": 900`, in place.
+  - The file is still 196 bytes, LF only (14 lines), mode 0644, root:root.
+  - SHA-256 **before `050c5914d99f5aee…`** (equal to the backup), **after `886447b0698d0119…`**. Script:
+    [rig-night/pi_settle.py](rig-night/pi_settle.py).
+- **Taking effect:** the host compares the file's modification time and size at every read of its holds (`reload`,
+  `stamp`) and reloads on a change, so **no restart was needed and none was done**. The host was idle: disconnected,
+  nothing held, no stand being applied.
+  - The desktop shows the host's list (`holds.entries`), so the owner's window shows 900 s at its next read of the
+    host's state, without a restart (ARGUED from the code; his window was not touched).
+- **Verified (11:46:27, reads only):** the host's `holds.entries` reads `settle_s: 900` for Heating, and
+  `holds.plan.settle_s` reads 900. No settings error. No Start, stand, camera power or lamp.
+- **The cap, from the code (not changed):**
+  - `max_minutes` counts from the moment the hold is applied: `cap_at = now + max_minutes`, set when it goes on, and
+    a standing hold adopted by a stack keeps its own.
+  - So with a 15 min settle, 75 min of capture remain within the 90 min cap.
+  - When the cap passes during a capture, the host's clock releases the hold in the background (`Ended::Cap`): the
+    heater goes back, the capture goes on unheld, and the stack is marked from the shot the release begins in, reason
+    `cap`. A standing hold is released at its cap without a mark.
+- **Read-back 11:46:39:** plugs off (camera and lamp), thermostat Heat 21 and idle, no hold applied (one `released`
+  record only), alerts [], camera off, host disconnected.

@@ -1,0 +1,3 @@
+base-s2293: 30270 specks (ground 6, dark 2043, lit 28221), D=8 codes
+base-s650: 29694 specks (ground 6, dark 2137, lit 27551), D=8 codes
+base-scarab: 31875 specks (ground 11, dark 4865, lit 26999), D=8 codes

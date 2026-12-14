@@ -1,0 +1,5 @@
+capture: D:\StrehlCaptures\stack-1796648455445-2293 cli: C:\strehl-scratch\impl\f4-proto\bin\strehl-cli.exe sha256 a25a492891da8aee08861d8a84d606359cd70828ad2a6f986f0621771f04d2ed start 2026-12-13 14:55:51 free 35.7 GB
+env: STREHL_ALIGN_TILES=infocus STREHL_CACHE_DIR=C:\strehl-scratch\impl\f4-proto\cache\bfly8 STREHL_DEPTH_MAP=on STREHL_GPU_FOLD=auto STREHL_GROUND_REGION=robust STREHL_HIGHLIGHT_REPORT=C:\strehl-scratch\impl\f4-proto\out\bfly8\highlight-report.jsonl STREHL_HIGHLIGHT_SHIFT=fallback STREHL_PIXEL_SHIFT=remosaic STREHL_PIXEL_SHIFT_ASSEMBLY=refused STREHL_RESTORE_GLINTS=carry STREHL_TEMPORAL_ENERGY=off STREHL_TONE_GROUND=key STREHL_UI_PROGRESS=1
+STREHL_UI_PROGRESS event=highlights planes=99 used=99
+
+wall 98.0 s exit 0 end 14:57:29

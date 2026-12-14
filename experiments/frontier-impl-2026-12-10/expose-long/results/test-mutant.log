@@ -1,0 +1,24 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\expose-long\crates\strehl-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 43.09s
+     Running unittests src\main.rs (target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 1 test
+test capture_workspace::exposure_rule::tests::a_base_past_the_full_exposure_holds_the_capture_time ... FAILED
+
+failures:
+
+---- capture_workspace::exposure_rule::tests::a_base_past_the_full_exposure_holds_the_capture_time stdout ----
+
+thread 'capture_workspace::exposure_rule::tests::a_base_past_the_full_exposure_holds_the_capture_time' (38240) panicked at crates\strehl-ui\src\capture-exposure-rule-tests.rs:1686:5:
+assertion `left == right` failed
+  left: None
+ right: Some(3.2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    capture_workspace::exposure_rule::tests::a_base_past_the_full_exposure_holds_the_capture_time
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1887 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`

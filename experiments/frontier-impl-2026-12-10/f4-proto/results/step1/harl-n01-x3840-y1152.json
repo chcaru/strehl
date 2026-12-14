@@ -1,0 +1,30 @@
+{
+ "crossing_px": 716,
+ "crossing_F_px": 705,
+ "lost_px": 11,
+ "crossings": 36,
+ "breaks": 1,
+ "records": [
+  {
+   "px": 6,
+   "cy": 187,
+   "cx": 204,
+   "kr": 89,
+   "jb": 71,
+   "cf": 0.8182237148284912,
+   "cb": 0.5676025152206421,
+   "slope_rel": 0.47943148016929626
+  }
+ ],
+ "s_ref": 0.9277337789535522,
+ "planted_break": [
+  5,
+  5,
+  27
+ ],
+ "planted_whole": [
+  0,
+  1
+ ],
+ "line": "harl n01-x3840-y1152 | crossings 36, breaks 1 | crossing px whole 98 % lost 2 % | s_ref 0.93 | planted break found 5 / 5 (skipped 27) | planted whole still flagged 0 / 1"
+}

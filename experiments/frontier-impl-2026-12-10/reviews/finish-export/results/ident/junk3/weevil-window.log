@@ -1,0 +1,10 @@
+STREHL_RESIZE_ORDER=Some("yes")
+loaded 9504x6336 in 0.18 s
+STREHL_RESIZE_ORDER=yes: expected `linear-first` or `off`; using the default
+r-avif-sdr-srgb 1.42 s
+r-avif-sdr-p3-sh 1.44 s
+r-avif-hdr-sh 1.70 s
+r-tiff-p3 0.70 s
+r-tiff-2020-linear 0.71 s
+r-png-lanczos-sh 0.75 s
+r-jpeg-sh 0.80 s

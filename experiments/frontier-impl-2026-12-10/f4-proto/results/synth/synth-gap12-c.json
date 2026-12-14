@@ -1,0 +1,94 @@
+{
+ "stand-in": {
+  "rms_hair": 0.35358375310897827,
+  "fine_rms_hair": 0.5466235280036926,
+  "fine_rms_zone": 0.6146116256713867,
+  "rms_hairzone": 0.34048691391944885,
+  "rms_far": 0.1795964390039444,
+  "breaks": 2,
+  "lost_px": 18,
+  "crossing_px": 169
+ },
+ "rule": {
+  "rms_hair": 0.3658638000488281,
+  "fine_rms_hair": 0.5664771199226379,
+  "fine_rms_zone": 0.6263999342918396,
+  "rms_hairzone": 0.35059496760368347,
+  "rms_far": 0.18477070331573486,
+  "breaks": 1,
+  "lost_px": 11,
+  "crossing_px": 169
+ },
+ "placebo-8": {
+  "rms_hair": 0.3725557029247284,
+  "fine_rms_hair": 0.5791939496994019,
+  "fine_rms_zone": 0.640788197517395,
+  "rms_hairzone": 0.35196056962013245,
+  "rms_far": 0.18694649636745453,
+  "breaks": 5,
+  "lost_px": 58,
+  "crossing_px": 169
+ },
+ "truth": {
+  "rms_hair": 0.0,
+  "fine_rms_hair": 0.0,
+  "fine_rms_zone": 0.0,
+  "rms_hairzone": 0.0,
+  "rms_far": 0.0,
+  "breaks": 3,
+  "lost_px": 34,
+  "crossing_px": 169
+ },
+ "broken": {
+  "rms_hair": 0.24191217124462128,
+  "fine_rms_hair": 0.5143272280693054,
+  "fine_rms_zone": 0.5414203405380249,
+  "rms_hairzone": 0.25156038999557495,
+  "rms_far": 0.07058994472026825,
+  "breaks": 8,
+  "lost_px": 104,
+  "crossing_px": 169
+ },
+ "rule-on-broken": {
+  "rms_hair": 0.24889743328094482,
+  "fine_rms_hair": 0.4917166233062744,
+  "fine_rms_zone": 0.5110493302345276,
+  "rms_hairzone": 0.2510460615158081,
+  "rms_far": 0.07747261971235275,
+  "breaks": 6,
+  "lost_px": 75,
+  "crossing_px": 169
+ },
+ "placebo-on-broken": {
+  "rms_hair": 0.2651410400867462,
+  "fine_rms_hair": 0.5393906831741333,
+  "fine_rms_zone": 0.5630996227264404,
+  "rms_hairzone": 0.26612627506256104,
+  "rms_far": 0.08426585048437119,
+  "breaks": 7,
+  "lost_px": 103,
+  "crossing_px": 169
+ },
+ "truth_planted_break": [
+  7,
+  8
+ ],
+ "setup": {
+  "gap": 12,
+  "hair_gain": 1.5210442543029785,
+  "fold_power": 4.0,
+  "k_h": 26,
+  "k_b": 14,
+  "background": "c-wing-x800-y1600",
+  "hair_window": [
+   0,
+   200
+  ],
+  "bg_window": [
+   200,
+   180
+  ],
+  "hairzone_px": 25779,
+  "far_px": 13420
+ }
+}
