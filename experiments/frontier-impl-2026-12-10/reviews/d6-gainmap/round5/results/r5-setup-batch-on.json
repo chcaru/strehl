@@ -1,0 +1,62 @@
+{
+  "batch-on": {
+    "exit": 0,
+    "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"Web\",\"WebSDR\",\"Full\",\"FullSDR\"],\"state\":\"queued\"},\"revision\":4}}\n",
+    "station": {
+      "error": null,
+      "loaded": true,
+      "one_file": "offered",
+      "result": "Wrote 4 files to C:\\strehl-scratch\\impl\\review-d6f\\work\\run",
+      "running": false,
+      "ticked": [
+        {
+          "id": "00000000000000000000000000000001",
+          "name": "Web",
+          "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+        },
+        {
+          "id": "00000000000000000000000000000005",
+          "name": "WebSDR",
+          "summary": "AVIF \u00b7 sRGB \u00b7 2546 px long edge \u00b7 10-bit"
+        },
+        {
+          "id": "00000000000000000000000000000006",
+          "name": "Full",
+          "summary": "AVIF \u00b7 HDR + SDR \u00b7 full size \u00b7 10-bit"
+        },
+        {
+          "id": "00000000000000000000000000000007",
+          "name": "FullSDR",
+          "summary": "AVIF \u00b7 sRGB \u00b7 full size \u00b7 10-bit"
+        }
+      ]
+    },
+    "files": [
+      [
+        "run-result-Full.avif",
+        49767371,
+        "78e44a7f615ee256b3995034945150a3850d86451474ea5f3da6c3c718469344"
+      ],
+      [
+        "run-result-FullSDR.avif",
+        40756925,
+        "ccd5e908e2f1371fd16849468ea2adc293c1ff017081fa164c9d4ece33e41a81"
+      ],
+      [
+        "run-result-Web.avif",
+        6415452,
+        "d6fb9b4328e5b752beaa1b35bac023464e174e3a0c80ed26890f4c49f7105ff6"
+      ],
+      [
+        "run-result-WebSDR.avif",
+        4533603,
+        "476beb32bf4a65167c65afbf5f1f10145b78c2125c65ee746f706ad54ea1e192"
+      ]
+    ],
+    "folder": "C:\\strehl-scratch\\impl\\review-d6f\\work\\run",
+    "close": "shutdown exit 0; process 76248 gone",
+    "catalog_marks": "{\n  \"format\": 1,\n  \"ids\": [\n    \"51cbb8166fb9d4517b6f4bf22dddc065\",\n    \"e795be808193c42ddbc192ea396d95aa\"\n  ]\n}",
+    "presets_mention_gain_map": false,
+    "catalog_mentions_gain_map": false
+  }
+}

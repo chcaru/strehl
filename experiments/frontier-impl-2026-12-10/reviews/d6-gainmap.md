@@ -585,3 +585,70 @@ cannot show this.
 
 - The lane's 1849 desktop tests were not rerun.
 - The station's batch was not clicked: no control operation reaches it.
+
+## Final delta read (282c0711f..743e5660b)
+
+The lane's fixes: marks files keep unknown fields; preset marks are merged under the presets' lock; a "Both"
+preset run with the switch unset says it wrote HDR; the summary is shorter; the control operation
+`export_ticked_presets` (`export-ticked`); the rule 51 commands.
+- **Build:** the desktop was built with the lane's target (`Compiling strehl-edit` and `strehl-gpu` seen,
+  `96843197...`).
+- **Setup:** headless and scratch as before. The catalog and presets were made here; the owner's were not read.
+- Scripts and results are in [d6-gainmap/round5/](d6-gainmap/round5/). Scratch `C:\strehl-scratch\impl\review-d6f\`,
+  deleted at the end.
+
+**Verdict: fit to merge behind `STREHL_GAIN_MAP`, off: yes.** No failing case found.
+
+### Rule 56, the failing case and its neighbours (MEASURED, switch on, a one-file export rewrites the catalog's marks)
+
+| Catalog marks file | One-file export | After |
+| --- | --- | --- |
+| format 1 + a top-level unknown field | written | rewritten with the new id; the field kept, equal to before |
+| format 1 + an unknown field nested in an object | written | kept, equal to before |
+| an unknown field inside an entry (`ids` as objects) | refused ("could not be read") | file unchanged byte for byte; history 4 → 4 |
+| format 2 with known fields only | refused | file unchanged; history 4 → 4 |
+
+The presets' merge under their lock was not exercised by two windows here. The lane's tests cover it.
+
+### Claim 3, with no "Both" preset (VERIFIED)
+
+The switch was unset, with no presets marks file, and only today's Web preset ticked.
+- `export-ticked` twice: the result line reads only "Wrote …", with no note, and `one_file` is `hidden`.
+- **The two batch files differ in 3 bytes, all inside the Exif item:** the DateTime of writing (14:44:45 against
+  14:45:29) (`diffbytes-off-batch-runs.txt`). That is what "except the Exif time" means.
+- The station's batch has stamped the export time since before this lane: `date: Some(now)` is on main
+  58123f626. So candidate 10's batch differs between two runs the same way. That is ARGUED from the code:
+  candidate 10 has no batch operation to run it.
+- The control interface's single export carries no time. This build's HDR AVIF equals candidate 10's (`d024b68b...`),
+  and candidate 10's two exports of the same photograph equal each other.
+
+### The batch at the owner's sizes (MEASURED, switch on, `export-ticked`)
+
+Four presets were ticked: Web and Full marked "Both", each with an sRGB SDR twin. The result: "Wrote 4 files".
+- **Sizes:** Web "Both" 6,415,452 bytes (twin 4,533,603); Full "Both" 49,767,371 (twin 40,756,925). The lane's
+  sizes exactly.
+- **Each one-file file:**
+  - brands `avif mif1 miaf tmap`;
+  - my independent strict check passes, with the round-3 design;
+  - libavif `avifdec` and `printmetadata` exit 0;
+  - its primary decodes to its twin's pixels to 0 codes;
+  - its base AV1 payload is found whole in its twin's file and not in the other twin's (the control).
+- **The summaries:** they read "AVIF · HDR + SDR · …".
+- **No field in the strict files:** neither the catalog nor the presets file names `gain_map`, and the catalog's
+  marks file names the two one-file exports.
+
+### The rule 51 commands (read, not run)
+
+They measure the right comparison:
+- "Both" against the same preset unmarked (today's HDR file alone);
+- at the Web and full sizes, the full size at the default preset's quality 100 and speed 6;
+- on a typical photograph and the largest, three runs ABBA;
+- wall time from the request to the file's last write, through the owner's path (the station's batch).
+
+One gap: memory. They record only `PeakWorkingSet64`, before the request (after the photograph opened) and after
+the batch.
+- **Private bytes:** rule 53 asks for peak private bytes as well as the working set, and these have none.
+- **The export's own peak:** a process peak that the photograph's opening already set hides it, as the script's
+  own note says.
+- **The fix:** sample private bytes and the working set during the batch (the 0.25 s poll is already there), and
+  report the batch's maximum and its rise over the level before. Then the two arms' memory can be compared.

@@ -1,0 +1,4 @@
+sizes 4095313 4095313
+differing bytes 3
+item 3 Exif: 3 differing bytes
+range 409 412 a: b'6:12:14 14:44:45\x00\x12\x00\n\n?\xee\xa7\xc7P\x17' b: b'6:12:14 14:45:29\x00\x12\x00\n\n?\xee\xa7\xc7P\x17'
