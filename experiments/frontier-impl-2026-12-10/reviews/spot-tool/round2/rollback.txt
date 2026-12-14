@@ -1,0 +1,6 @@
+Candidate 7 (Strehl.exe sha256 0ca9c8cfa6ce96c4), plan t2: open, wait 8 s, exposure +0.3, wait 4 s, shut down.
+edits before 4e74fc4b5b536a6e | dots before 0620ef6ebc314ef3
+edits after candidate 7 and the new build reopening: top-level fields that differ: ['global']
+global differences: {'exposure': (0.0, 0.3)}
+sha256sum before and after candidate 7: edits 4e74fc4b5b536a6e to 61132f82554c3098 (exposure only); dots 0620ef6ebc314ef3 to 0620ef6ebc314ef3 (unchanged).
+dots identical after reopening, Restore all, undo, redo, undo: True

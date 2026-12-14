@@ -1,0 +1,3 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-spot\crates\strehl-edit)
+test ground_spots::tests::a_click_on_the_subject_a_bristle_a_large_patch_or_bare_ground_clears_nothing ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 111 filtered out; finished in 1.22s

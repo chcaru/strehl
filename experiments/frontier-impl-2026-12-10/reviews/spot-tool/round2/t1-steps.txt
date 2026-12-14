@@ -1,0 +1,9 @@
+open snapshot dots None dots file None exposure 0.0 heals 2 inline spots in snapshot 0
+click 0 {"result": {"ground_spots": 1, "operation": "clear_ground_spot", "result": "cleared 136 px", "state": "applied"}, "revision": 5}
+click 0 {"result": {"ground_spots": 2, "operation": "clear_ground_spot", "result": "cleared 86 px", "state": "applied"}, "revision": 7}
+click 0 {"result": {"ground_spots": 3, "operation": "clear_ground_spot", "result": "cleared 176 px", "state": "applied"}, "revision": 9}
+click 0 {"result": {"ground_spots": 4, "operation": "clear_ground_spot", "result": "cleared 61 px", "state": "applied"}, "revision": 11}
+click 0 {"result": {"ground_spots": 5, "operation": "clear_ground_spot", "result": "cleared 91 px", "state": "applied"}, "revision": 13}
+click 0 {"result": {"ground_spots": 6, "operation": "clear_ground_spot", "result": "cleared 107 px", "state": "applied"}, "revision": 15}
+after snapshot dots None dots file None exposure 0.0 heals 2 inline spots in snapshot 0
+version 0 {"result": {"operation": "save_edit_version", "state": "queued"}, "revision": 16}

@@ -1,0 +1,722 @@
+[
+ {
+  "at": [
+   0.17019149831649832,
+   0.7068339646464646
+  ],
+  "result": {
+   "ground_spots": 1,
+   "operation": "clear_ground_spot",
+   "result": "cleared 136 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7569970538720538,
+   0.8001104797979798
+  ],
+  "result": {
+   "ground_spots": 2,
+   "operation": "clear_ground_spot",
+   "result": "cleared 86 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7311132154882155,
+   0.36134785353535354
+  ],
+  "result": {
+   "ground_spots": 3,
+   "operation": "clear_ground_spot",
+   "result": "cleared 176 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.18997264309764308,
+   0.5024463383838383
+  ],
+  "result": {
+   "ground_spots": 4,
+   "operation": "clear_ground_spot",
+   "result": "cleared 61 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.6570391414141414,
+   0.5876736111111112
+  ],
+  "result": {
+   "ground_spots": 5,
+   "operation": "clear_ground_spot",
+   "result": "cleared 91 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.013941498316498317,
+   0.8155776515151515
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "cleared 107 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1053766835016835,
+   0.983822601010101
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.8204440235690236,
+   0.11292613636363637
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.8183396464646465,
+   0.12129103535353536
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7722537878787878,
+   0.14354482323232323
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.6757680976430976,
+   0.16516729797979798
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.5382470538720538,
+   0.19925820707070707
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.5329861111111112,
+   0.20509785353535354
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.593381734006734,
+   0.24155618686868688
+  ],
+  "result": {
+   "ground_spots": 7,
+   "operation": "clear_ground_spot",
+   "result": "cleared 448 px",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.5932765151515151,
+   0.24250315656565657
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "restored",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.8277041245791246,
+   0.2557607323232323
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.41966540404040403,
+   0.25639204545454547
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7269044612794613,
+   0.3495107323232323
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7238531144781145,
+   0.362136994949495
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.72427398989899,
+   0.36276830808080807
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.7239583333333334,
+   0.36292613636363635
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2970854377104377,
+   0.41137941919191917
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.9437605218855218,
+   0.42384785353535354
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.9439709595959596,
+   0.4240056818181818
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.9177714646464646,
+   0.42747790404040403
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.27867213804713803,
+   0.4333175505050505
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.9074600168350169,
+   0.4383680555555556
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2233270202020202,
+   0.4535195707070707
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2229061447811448,
+   0.4539930555555556
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.22185395622895623,
+   0.4544665404040404
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.22111742424242425,
+   0.45509785353535354
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21964436026936027,
+   0.4555713383838384
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.218381734006734,
+   0.4574652777777778
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21775042087542087,
+   0.4580965909090909
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2160669191919192,
+   0.4590435606060606
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21533038720538722,
+   0.45983270202020204
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21196338383838384,
+   0.4700915404040404
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21185816498316498,
+   0.47056502525252525
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21196338383838384,
+   0.4708806818181818
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.21291035353535354,
+   0.4737215909090909
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2061763468013468,
+   0.4819286616161616
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2042824074074074,
+   0.48255997474747475
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.20480850168350168,
+   0.4828756313131313
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.20291456228956228,
+   0.4830334595959596
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2002840909090909,
+   0.484927398989899
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.2000736531986532,
+   0.4850852272727273
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19975799663299662,
+   0.4852430555555556
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1996527777777778,
+   0.4858743686868687
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1981797138047138,
+   0.48776830808080807
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19828493265993266,
+   0.48808396464646464
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1970223063973064,
+   0.4887152777777778
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19733796296296297,
+   0.4887152777777778
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19691708754208753,
+   0.48903093434343436
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1962857744107744,
+   0.4893465909090909
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19691708754208753,
+   0.48950441919191917
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19597011784511784,
+   0.48982007575757575
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.1960753367003367,
+   0.4902935606060606
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19060395622895623,
+   0.4937657828282828
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.19081439393939395,
+   0.4940814393939394
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ },
+ {
+  "at": [
+   0.9644886363636364,
+   0.5026041666666666
+  ],
+  "result": {
+   "ground_spots": 6,
+   "operation": "clear_ground_spot",
+   "result": "part of the subject (over 48 px): left as it is",
+   "state": "applied"
+  }
+ }
+]
