@@ -1,0 +1,13 @@
+A2-nr free 27.1 GB under 35; waiting
+A2-nr free 24.8 GB under 35; waiting
+A2-nr free 29.2 GB under 35; waiting
+A2-nr free 27.8 GB under 35; waiting
+A2-nr free 28.3 GB under 35; waiting
+A2-nr exit 0 master 5c5d6e2bfb546e12c562f702083d81ec0b07b3754badef4cb9e67cbde102f88b capture-unchanged True
+A2-nr rc=0
+B2-nr exit 0 master 71c685c51d930d0c04f2a1227240bb191e10c353cb50eecc35d083329a9a3a20 capture-unchanged True
+B2-nr rc=0
+A3-nr exit 0 master 7713cb912b20548e7ae299a8546bc5131d23744308be4304412277bab1c2ce45 capture-unchanged True
+A3-nr rc=0
+B3-nr exit 0 master 6b709efef6f2ab56eac235ad6597026233f5f01b5aac05f1270fe0d47053a75f capture-unchanged True
+B3-nr rc=0

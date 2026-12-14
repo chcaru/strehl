@@ -1,0 +1,20 @@
+A1 exit 0 master 4a6aeac406e977a205c0d00542196e8671b6cfa0730863c4eb74ac2e61fd5d6e capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B1 exit 0 master b0a0d5e946a0f1fc9441322e35ba671ec753edb6f833a0add86be1ca74d09ffd capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+A2 exit 0 master 6c1f8088be3a0e2121784f3e70a47f59da7702eb42477ae9e8924a4f30362232 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B2 exit 0 master 785a54e6c15bb13f88a941a531b30994813f839318851f59715f54d1b0bc21b8 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+A3 exit 0 master 2131065caec66fc61959d7f9fe28e3416bceb6d128028622611d80e36cc54316 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B3 exit 0 master 8070ae0423efd859b4e2732597e35dfcedaa5878a0fbdb73566aa8c71a89c750 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+C1 exit 0 master 3ed433f86db3a55d1e452cf2dad25632f5451500086eb6600c8457765c4468f3 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+C2 exit 0 master bdad17dac0dcfe36049fdca9f35d415cdb292dd9cdadcc669eb01d172667eaf1 capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+D1 exit 0 master dbad011ba1ebc3ac8d1c4c0c246a3ed069a654ec8eca114ccf06b9a2dacb58bc capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+D3 exit 0 master 1108134c5a0b30ad91e5208eb7534240908d347267fc4c4de6c1d9b61eac497d capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+A2-nr exit 0 master 5c5d6e2bfb546e12c562f702083d81ec0b07b3754badef4cb9e67cbde102f88b capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B2-nr exit 0 master 71c685c51d930d0c04f2a1227240bb191e10c353cb50eecc35d083329a9a3a20 capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+A3-nr exit 0 master 7713cb912b20548e7ae299a8546bc5131d23744308be4304412277bab1c2ce45 capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B3-nr exit 0 master 6b709efef6f2ab56eac235ad6597026233f5f01b5aac05f1270fe0d47053a75f capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+P exit 0 master 99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de capture-unchanged True env  store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+D1-off exit 0 master 069b0082b42b784d941ed435a24121b5022c6b3b514cc40277436fb088457b06 capture-unchanged True env STREHL_HIGHLIGHT_FUSION=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+D3-off exit 0 master bc6381a15eaf90aa5efb6130c29434ac90f96606294e9950fc2433424b91e998 capture-unchanged True env STREHL_HIGHLIGHT_FUSION=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+C1-off exit 0 master e5a1a028bb0b9a668c8b5d77f893ce23e52e3b6869218b4fe82125d01a560ce2 capture-unchanged True env STREHL_HIGHLIGHT_FUSION=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+A1-nr exit 0 master c093469f07929275c7d62f533246fb706892a8bc23d4342b1df636fb0f9a7481 capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json
+B1-nr exit 0 master 70d880762ccfd5b097c495abc1f9068f5ba050f768c185b890590991309c5432 capture-unchanged True env STREHL_OPTICAL_RESTORE=off store_in C:\strehl-scratch\impl\expose-long\store\owner-optical-cutoffs.json

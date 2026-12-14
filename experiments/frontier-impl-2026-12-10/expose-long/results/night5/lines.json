@@ -1,0 +1,420 @@
+{
+ "A1": {
+  "groups": "32 groups: 31 assembled from four shots (31 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.424,
+   "sys02": 0.39,
+   "out02": 0.67,
+   "sys03": 0.15,
+   "out03": 0.35,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.476,
+   "sys02": 0.43,
+   "out02": 0.68,
+   "sys03": 0.21,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.548,
+   "sys02": 0.49,
+   "out02": 0.67,
+   "sys03": 0.27,
+   "out03": 0.38,
+   "target03": 0.42
+  },
+  "rise_R": 1.66,
+  "rise_G": 2.86,
+  "rise_B": 1.28,
+  "cutoff_source": "cutoffs R/G/B 0.424/0.476/0.548: one aperture fitted to all three reference channels (relative residual 0.0206; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\A1\\cache\\optical-cutoffs.json); screened: 6",
+  "exit": 0,
+  "wall_s": 46,
+  "master_sha256": "4a6aeac406e977a205c0d00542196e8671b6cfa0730863c4eb74ac2e61fd5d6e"
+ },
+ "A1-nr": {
+  "groups": "32 groups: 31 assembled from four shots (31 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot",
+  "exit": 0,
+  "wall_s": 32,
+  "master_sha256": "c093469f07929275c7d62f533246fb706892a8bc23d4342b1df636fb0f9a7481"
+ },
+ "A2": {
+  "groups": "32 groups: 32 assembled from four shots (32 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 32 of 32 the wi",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.421,
+   "sys02": 0.38,
+   "out02": 0.67,
+   "sys03": 0.14,
+   "out03": 0.36,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.472,
+   "sys02": 0.43,
+   "out02": 0.68,
+   "sys03": 0.2,
+   "out03": 0.41,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.543,
+   "sys02": 0.48,
+   "out02": 0.67,
+   "sys03": 0.26,
+   "out03": 0.39,
+   "target03": 0.42
+  },
+  "rise_R": 2.06,
+  "rise_G": 3.31,
+  "rise_B": 1.38,
+  "cutoff_source": "cutoffs R/G/B 0.421/0.472/0.543: one aperture fitted to all three reference channels (relative residual 0.0230; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\A2\\cache\\optical-cutoffs.json); screened: 8",
+  "exit": 0,
+  "wall_s": 40,
+  "master_sha256": "6c1f8088be3a0e2121784f3e70a47f59da7702eb42477ae9e8924a4f30362232"
+ },
+ "A2-nr": {
+  "groups": "32 groups: 32 assembled from four shots (32 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 32 of 32 the wi",
+  "exit": 0,
+  "wall_s": 23,
+  "master_sha256": "5c5d6e2bfb546e12c562f702083d81ec0b07b3754badef4cb9e67cbde102f88b"
+ },
+ "A3": {
+  "groups": "32 groups: 32 assembled from four shots (32 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 32 of 32 the wi",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.421,
+   "sys02": 0.38,
+   "out02": 0.67,
+   "sys03": 0.15,
+   "out03": 0.35,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.472,
+   "sys02": 0.43,
+   "out02": 0.68,
+   "sys03": 0.21,
+   "out03": 0.41,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.543,
+   "sys02": 0.49,
+   "out02": 0.67,
+   "sys03": 0.26,
+   "out03": 0.39,
+   "target03": 0.42
+  },
+  "rise_R": 1.88,
+  "rise_G": 3.05,
+  "rise_B": 1.31,
+  "cutoff_source": "cutoffs R/G/B 0.421/0.472/0.543: one aperture fitted to all three reference channels (relative residual 0.0290; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\A3\\cache\\optical-cutoffs.json); screened: 8",
+  "exit": 0,
+  "wall_s": 48,
+  "master_sha256": "2131065caec66fc61959d7f9fe28e3416bceb6d128028622611d80e36cc54316"
+ },
+ "A3-nr": {
+  "groups": "32 groups: 32 assembled from four shots (32 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 32 of 32 the wi",
+  "exit": 0,
+  "wall_s": 33,
+  "master_sha256": "7713cb912b20548e7ae299a8546bc5131d23744308be4304412277bab1c2ce45"
+ },
+ "B1": {
+  "groups": "15 groups: 15 assembled from four shots (15 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 15 the wi",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.378,
+   "sys02": 0.32,
+   "out02": 0.67,
+   "sys03": 0.09,
+   "out03": 0.33,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.424,
+   "sys02": 0.39,
+   "out02": 0.68,
+   "sys03": 0.15,
+   "out03": 0.41,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.488,
+   "sys02": 0.45,
+   "out02": 0.68,
+   "sys03": 0.22,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "rise_R": 2.43,
+  "rise_G": 5.54,
+  "rise_B": 1.97,
+  "cutoff_source": "cutoffs R/G/B 0.378/0.424/0.488: one aperture fitted to all three reference channels (relative residual 0.0112; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\B1\\cache\\optical-cutoffs.json); screened: 6",
+  "exit": 0,
+  "wall_s": 33,
+  "master_sha256": "b0a0d5e946a0f1fc9441322e35ba671ec753edb6f833a0add86be1ca74d09ffd"
+ },
+ "B1-nr": {
+  "groups": "15 groups: 15 assembled from four shots (15 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 15 the wi",
+  "exit": 0,
+  "wall_s": 20,
+  "master_sha256": "70d880762ccfd5b097c495abc1f9068f5ba050f768c185b890590991309c5432"
+ },
+ "B2": {
+  "groups": "15 groups: 13 assembled from four shots (13 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.385,
+   "sys02": 0.33,
+   "out02": 0.67,
+   "sys03": 0.1,
+   "out03": 0.34,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.432,
+   "sys02": 0.39,
+   "out02": 0.68,
+   "sys03": 0.16,
+   "out03": 0.41,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.497,
+   "sys02": 0.45,
+   "out02": 0.68,
+   "sys03": 0.23,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "rise_R": 2.86,
+  "rise_G": 5.31,
+  "rise_B": 1.81,
+  "cutoff_source": "cutoffs R/G/B 0.385/0.432/0.497: one aperture fitted to all three reference channels (relative residual 0.0117; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\B2\\cache\\optical-cutoffs.json); screened: 6",
+  "exit": 0,
+  "wall_s": 34,
+  "master_sha256": "785a54e6c15bb13f88a941a531b30994813f839318851f59715f54d1b0bc21b8"
+ },
+ "B2-nr": {
+  "groups": "15 groups: 13 assembled from four shots (13 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot",
+  "exit": 0,
+  "wall_s": 16,
+  "master_sha256": "71c685c51d930d0c04f2a1227240bb191e10c353cb50eecc35d083329a9a3a20"
+ },
+ "B3": {
+  "groups": "15 groups: 15 assembled from four shots (15 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 15 the wi",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.392,
+   "sys02": 0.34,
+   "out02": 0.67,
+   "sys03": 0.11,
+   "out03": 0.34,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.44,
+   "sys02": 0.4,
+   "out02": 0.68,
+   "sys03": 0.17,
+   "out03": 0.41,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.506,
+   "sys02": 0.47,
+   "out02": 0.68,
+   "sys03": 0.24,
+   "out03": 0.39,
+   "target03": 0.42
+  },
+  "rise_R": 2.28,
+  "rise_G": 4.61,
+  "rise_B": 1.63,
+  "cutoff_source": "cutoffs R/G/B 0.392/0.440/0.506: one aperture fitted to all three reference channels (relative residual 0.0165; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\B3\\cache\\optical-cutoffs.json); screened: 7",
+  "exit": 0,
+  "wall_s": 34,
+  "master_sha256": "8070ae0423efd859b4e2732597e35dfcedaa5878a0fbdb73566aa8c71a89c750"
+ },
+ "B3-nr": {
+  "groups": "15 groups: 15 assembled from four shots (15 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 15 the wi",
+  "exit": 0,
+  "wall_s": 23,
+  "master_sha256": "6b709efef6f2ab56eac235ad6597026233f5f01b5aac05f1270fe0d47053a75f"
+ },
+ "C1": {
+  "groups": "13 groups: 13 assembled from four shots (13 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 13 of 13 the wi",
+  "highlight": [
+   "highlights      : 7 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.870-8.132; 4530 sites replaced or blended (159 with a pinned s",
+   "highlights      : 13 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.852-8.132; 8225 sites replaced or blended (243 with a pinned "
+  ],
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.375,
+   "sys02": 0.32,
+   "out02": 0.67,
+   "sys03": 0.09,
+   "out03": 0.32,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.42,
+   "sys02": 0.38,
+   "out02": 0.68,
+   "sys03": 0.15,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.483,
+   "sys02": 0.44,
+   "out02": 0.67,
+   "sys03": 0.22,
+   "out03": 0.39,
+   "target03": 0.42
+  },
+  "rise_R": 2.34,
+  "rise_G": 5.44,
+  "rise_B": 1.86,
+  "cutoff_source": "cutoffs R/G/B 0.375/0.420/0.483: one aperture fitted to all three reference channels (relative residual 0.0102; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\C1\\cache\\optical-cutoffs.json); screened: 5",
+  "exit": 0,
+  "wall_s": 38,
+  "master_sha256": "3ed433f86db3a55d1e452cf2dad25632f5451500086eb6600c8457765c4468f3"
+ },
+ "C1-off": {
+  "highlight": [
+   "highlights      : 7 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone",
+   "highlights      : 7 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone"
+  ],
+  "groups": "13 groups: 13 assembled from four shots (13 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 13 of 13 the wi",
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.375,
+   "sys02": 0.32,
+   "out02": 0.67,
+   "sys03": 0.09,
+   "out03": 0.32,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.42,
+   "sys02": 0.38,
+   "out02": 0.68,
+   "sys03": 0.15,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.483,
+   "sys02": 0.44,
+   "out02": 0.67,
+   "sys03": 0.22,
+   "out03": 0.39,
+   "target03": 0.42
+  },
+  "rise_R": 2.34,
+  "rise_G": 5.44,
+  "rise_B": 1.86,
+  "cutoff_source": "cutoffs R/G/B 0.375/0.420/0.483: one aperture fitted to all three reference channels (relative residual 0.0102; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\C1-off\\cache\\optical-cutoffs.json); screene",
+  "exit": 0,
+  "wall_s": 30,
+  "master_sha256": "e5a1a028bb0b9a668c8b5d77f893ce23e52e3b6869218b4fe82125d01a560ce2"
+ },
+ "C2": {
+  "groups": "13 groups: 12 assembled from four shots (12 with residuals compensated to first order), 1 rebuilt from measured positions (1 from 4 shots), 0 folded as one shot",
+  "highlight": [
+   "highlights      : 7 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.906-8.064; 6632 sites replaced or blended (298 with a pinned s",
+   "highlights      : 13 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 7.864-8.064; 12580 sites replaced or blended (477 with a pinned"
+  ],
+  "restoration": "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain",
+  "mtf_R": {
+   "cutoff": 0.371,
+   "sys02": 0.32,
+   "out02": 0.67,
+   "sys03": 0.08,
+   "out03": 0.33,
+   "target03": 0.42
+  },
+  "mtf_G": {
+   "cutoff": 0.416,
+   "sys02": 0.38,
+   "out02": 0.68,
+   "sys03": 0.14,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "mtf_B": {
+   "cutoff": 0.479,
+   "sys02": 0.44,
+   "out02": 0.68,
+   "sys03": 0.22,
+   "out03": 0.4,
+   "target03": 0.42
+  },
+  "rise_R": 2.87,
+  "rise_G": 5.67,
+  "rise_B": 2.16,
+  "cutoff_source": "cutoffs R/G/B 0.371/0.416/0.479: one aperture fitted to all three reference channels (relative residual 0.0152; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\\strehl-scratch\\impl\\expose-long\\n5\\out\\C2\\cache\\optical-cutoffs.json); screened: 4",
+  "exit": 0,
+  "wall_s": 37,
+  "master_sha256": "bdad17dac0dcfe36049fdca9f35d415cdb292dd9cdadcc669eb01d172667eaf1"
+ },
+ "D1": {
+  "groups": "8 groups: 8 assembled from four shots (8 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 8 of 8 the witness",
+  "highlight": [
+   "highlights      : 4 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.160-3.202; 40335 sites replaced or blended (2108 with a pinned",
+   "highlights      : 8 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.025-3.202; 76289 sites replaced or blended (4085 with a pinned"
+  ],
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "exit": 0,
+  "wall_s": 28,
+  "master_sha256": "dbad011ba1ebc3ac8d1c4c0c246a3ed069a654ec8eca114ccf06b9a2dacb58bc"
+ },
+ "D1-off": {
+  "highlight": [
+   "highlights      : 8 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone",
+   "highlights      : 8 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone"
+  ],
+  "groups": "8 groups: 8 assembled from four shots (8 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 8 of 8 the witness",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "exit": 0,
+  "wall_s": 19,
+  "master_sha256": "069b0082b42b784d941ed435a24121b5022c6b3b514cc40277436fb088457b06"
+ },
+ "D3": {
+  "groups": "8 groups: 6 assembled from four shots (6 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; r",
+  "highlight": [
+   "highlights      : 8 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.129-3.206; 57277 sites replaced or blended (3673 with a pinned",
+   "highlights      : 8 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.129-3.206; 57245 sites replaced or blended (3672 with a pinned"
+  ],
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "exit": 0,
+  "wall_s": 30,
+  "master_sha256": "1108134c5a0b30ad91e5208eb7534240908d347267fc4c4de6c1d9b61eac497d"
+ },
+ "D3-off": {
+  "highlight": [
+   "highlights      : 4 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone",
+   "highlights      : 4 highlight groups recorded, NOT fused (STREHL_HIGHLIGHT_FUSION=off): the stack is the base exposure alone"
+  ],
+  "groups": "8 groups: 6 assembled from four shots (6 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; r",
+  "restoration": "optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system;",
+  "exit": 0,
+  "wall_s": 22,
+  "master_sha256": "bc6381a15eaf90aa5efb6130c29434ac90f96606294e9950fc2433424b91e998"
+ },
+ "P": {
+  "groups": "8 groups: 6 assembled from four shots (6 with residuals compensated to first order), 2 rebuilt from measured positions (2 from 4 shots), 0 folded as one shot; r",
+  "highlight": [
+   "highlights      : 4 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.045-3.225; 34196 sites replaced or blended (2238 with a pinned",
+   "highlights      : 8 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.045-3.230; 61040 sites replaced or blended (4190 with a pinned",
+   "highlights      : 8 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 3.045-3.230; 61040 sites replaced or blended (4190 with a pinned"
+  ],
+  "exit": 0,
+  "wall_s": 27,
+  "master_sha256": "99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de"
+ }
+}

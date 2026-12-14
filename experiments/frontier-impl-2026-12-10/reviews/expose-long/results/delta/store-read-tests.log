@@ -1,0 +1,16 @@
+test capture_workspace::auto_subject::tests::auto_on_the_rigs_sweep ... ignored, needs the rig's frames (STREHL_RIG_SWEEP)
+test capture_workspace::exposure_rule::tests::a_probe_after_the_fill_holds_the_rule ... REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+test capture_workspace::exposure_rule::tests::a_users_camera_profile_that_does_not_read_is_never_used ... ok
+test capture_workspace::exposure_rule::tests::an_earlier_probe_counts_only_for_its_own_lens_aperture_and_focus ... REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+test capture_workspace::exposure_rule::tests::the_choice_replaces_the_advice_in_a_fill ... ok
+test capture_workspace::exposure_rule::tests::the_desktop_computes_and_shows_the_rule_only_behind_its_switch ... REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+test capture_workspace::exposure_rule::tests::the_low_noise_iso_only_where_the_body_does_not_clip_there ... ok
+test capture_workspace::exposure_rule::tests::the_plan_says_what_the_choice_costs_in_time ... REVIEW-STORE-READ C:\Users\chris\AppData\Local\strehl\warpmaps\optical-cutoffs.json
+test result: ok. 1846 passed; 0 failed; 58 ignored; 0 measured; 0 filtered out; finished in 148.07s

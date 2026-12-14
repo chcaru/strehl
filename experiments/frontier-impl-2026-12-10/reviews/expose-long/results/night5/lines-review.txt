@@ -1,0 +1,15 @@
+== n5-A2: capture: C:/strehl-scratch/impl/expose-long/arms/A2 env:  store_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-cutoffs.json choices_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-restore-choices.json exe: C:/strehl-scratch/impl/review-expose/bin/strehl-cli.exe start: 2026-1
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  107 in-focus tiles of 256 px (107 planned; 0 missing a reference frame, 0 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  cutoffs R/G/B 0.421/0.472/0.543: one aperture fitted to all three reference channels (relative residual 0.0230; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\review-expose\out\n5-A2\cache\optical-cutoff
+exit 0 wall 30 s
+== n5-B2: capture: C:/strehl-scratch/impl/expose-long/arms/B2 env:  store_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-cutoffs.json choices_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-restore-choices.json exe: C:/strehl-scratch/impl/review-expose/bin/strehl-cli.exe start: 2026-1
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  89 in-focus tiles of 256 px (97 planned; 0 missing a reference frame, 8 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  cutoffs R/G/B 0.385/0.432/0.497: one aperture fitted to all three reference channels (relative residual 0.0117; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\review-expose\out\n5-B2\cache\optical-cutoff
+exit 0 wall 20 s
+== n5-B2c: capture: C:/strehl-scratch/impl/expose-long/arms/B2 env: STREHL_OPTICAL_RESTORE_CUTOFF=0.421,0.472,0.543 store_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-cutoffs.json choices_in: C:\strehl-scratch\impl\review-expose\seed\owner-optical-restore-choices.json exe: C:/strehl-scratch/impl
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  89 in-focus tiles of 256 px (97 planned; 0 missing a reference frame, 8 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  cutoffs R/G/B 0.421/0.472/0.543: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.432); highlight guard covers 0.01% of the frame (around the 0.0000% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2
+exit 0 wall 26 s

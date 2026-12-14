@@ -1,0 +1,16 @@
+N5B1 1 62599 max 1.000 R clip 0 near 0 G clip 2 near 9 B clip 0 near 0
+N5B1 2 62619 max 1.000 R clip 0 near 0 G clip 2 near 8 B clip 0 near 0
+N5B1 3 62639 max 1.000 R clip 0 near 0 G clip 1 near 7 B clip 0 near 0
+N5B1 4 62659 max 0.930 R clip 0 near 0 G clip 0 near 5 B clip 0 near 0
+N5B1 5 62679 max 0.859 R clip 0 near 0 G clip 0 near 4 B clip 0 near 0
+N5B1 6 62699 max 0.774 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 7 62719 max 0.787 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 8 62739 max 0.792 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 9 62759 max 0.776 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 10 62779 max 0.792 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 11 62799 max 0.798 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 12 62819 max 0.778 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 13 62839 max 0.729 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 14 62859 max 0.620 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+N5B1 15 62879 max 0.590 R clip 0 near 0 G clip 0 near 0 B clip 0 near 0
+totals {"R": {"n": 228675240, "clip": 0, "near": 0}, "G": {"n": 457350480, "clip": 5, "near": 33}, "B": {"n": 228675240, "clip": 0, "near": 0}}
