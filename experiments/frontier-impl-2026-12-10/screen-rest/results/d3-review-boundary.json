@@ -1,0 +1,42 @@
+[
+ {
+  "tag": "harl",
+  "x": 6800,
+  "y": 3000,
+  "s": 400,
+  "lit_on_gamut_boundary_pct": 8.2,
+  "saturated_on_boundary_pct": 12.9,
+  "d3_hue_change_median_on_boundary": -8.4,
+  "d3_hue_change_median_inside": -0.33
+ },
+ {
+  "tag": "scarab",
+  "x": 6400,
+  "y": 3000,
+  "s": 400,
+  "lit_on_gamut_boundary_pct": 1.5,
+  "saturated_on_boundary_pct": 8.7,
+  "d3_hue_change_median_on_boundary": -4.15,
+  "d3_hue_change_median_inside": 3.67
+ },
+ {
+  "tag": "moth",
+  "x": 1600,
+  "y": 1400,
+  "s": 400,
+  "lit_on_gamut_boundary_pct": 1.3,
+  "saturated_on_boundary_pct": 5.3,
+  "d3_hue_change_median_on_boundary": -3.96,
+  "d3_hue_change_median_inside": 6.17
+ },
+ {
+  "tag": "harl",
+  "x": 6300,
+  "y": 2500,
+  "s": 1494,
+  "lit_on_gamut_boundary_pct": 3.2,
+  "saturated_on_boundary_pct": 12.0,
+  "d3_hue_change_median_on_boundary": 6.54,
+  "d3_hue_change_median_inside": 0.26
+ }
+]

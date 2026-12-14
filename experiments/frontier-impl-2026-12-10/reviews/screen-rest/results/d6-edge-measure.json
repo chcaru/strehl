@@ -1,0 +1,266 @@
+[
+ {
+  "shot": "harl-overview-600-sdr-vs-hdrweb-forced-hdr10.png",
+  "sdr": {
+   "mean_lum": 0.04298583887123944,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.043471434159366294,
+   "lit_pct": 30.494583333333335
+  },
+  "hdr_web": {
+   "mean_lum": 0.03912791726912125,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.04174376577030976,
+   "lit_pct": 29.365416666666665
+  },
+  "light_hdr_over_sdr": 0.9102513361743555
+ },
+ {
+  "shot": "harl-overview-600-sdr-vs-hdrweb-forced-srgb.png",
+  "sdr": {
+   "mean_lum": 0.04308560716174333,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.048779439720933467,
+   "lit_pct": 30.5075
+  },
+  "hdr_web": {
+   "mean_lum": 0.03924515878088994,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.04684345549761796,
+   "lit_pct": 29.37625
+  },
+  "light_hdr_over_sdr": 0.9108647032305625
+ },
+ {
+  "shot": "harl-overview-600-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.04308560716174333,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.048779439720933467,
+   "lit_pct": 30.5075
+  },
+  "hdr_web": {
+   "mean_lum": 0.03924515878088994,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.04684345549761796,
+   "lit_pct": 29.37625
+  },
+  "light_hdr_over_sdr": 0.9108647032305625
+ },
+ {
+  "shot": "harl-x5200-y2300-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.14137116966329996,
+   "at_255_pct": 0.046875,
+   "chroma_med_lit": 0.06757957728510754,
+   "lit_pct": 61.16437500000001
+  },
+  "hdr_web": {
+   "mean_lum": 0.136705269290961,
+   "at_255_pct": 0.04,
+   "chroma_med_lit": 0.06637779176143205,
+   "lit_pct": 60.856875
+  },
+  "light_hdr_over_sdr": 0.9669953896296422,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.5054041666666667
+ },
+ {
+  "shot": "harl-x6800-y3000-s400-sdr-vs-hdrweb-forced-hdr10.png",
+  "sdr": {
+   "mean_lum": 0.3109828697427765,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.10954622416053596,
+   "lit_pct": 90.904375
+  },
+  "hdr_web": {
+   "mean_lum": 0.3002978511052559,
+   "at_255_pct": 0.023125,
+   "chroma_med_lit": 0.10994514872629955,
+   "lit_pct": 90.725625
+  },
+  "light_hdr_over_sdr": 0.9656411343610068
+ },
+ {
+  "shot": "harl-x6800-y3000-s400-sdr-vs-hdrweb-forced-srgb.png",
+  "sdr": {
+   "mean_lum": 0.3134766849546481,
+   "at_255_pct": 2.845625,
+   "chroma_med_lit": 0.12734044837678785,
+   "lit_pct": 90.93062499999999
+  },
+  "hdr_web": {
+   "mean_lum": 0.3028277855978131,
+   "at_255_pct": 2.56625,
+   "chroma_med_lit": 0.12767092662605586,
+   "lit_pct": 90.7775
+  },
+  "light_hdr_over_sdr": 0.9660296925802453
+ },
+ {
+  "shot": "harl-x6800-y3000-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.3134766849546481,
+   "at_255_pct": 2.845625,
+   "chroma_med_lit": 0.12734044837678785,
+   "lit_pct": 90.93062499999999
+  },
+  "hdr_web": {
+   "mean_lum": 0.3028277855978131,
+   "at_255_pct": 2.56625,
+   "chroma_med_lit": 0.12767092662605586,
+   "lit_pct": 90.7775
+  },
+  "light_hdr_over_sdr": 0.9660296925802453,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.51788125
+ },
+ {
+  "shot": "moth-overview-600-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.0364422832702109,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.05509946992996127,
+   "lit_pct": 52.73583333333334
+  },
+  "hdr_web": {
+   "mean_lum": 0.016092433674419725,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.051494882204656464,
+   "lit_pct": 38.714166666666664
+  },
+  "light_hdr_over_sdr": 0.44158686641827954
+ },
+ {
+  "shot": "moth-x1600-y1400-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.08765721890240645,
+   "at_255_pct": 1.9518750000000002,
+   "chroma_med_lit": 0.06515626757697521,
+   "lit_pct": 96.485625
+  },
+  "hdr_web": {
+   "mean_lum": 0.046695422797561253,
+   "at_255_pct": 0.069375,
+   "chroma_med_lit": 0.07311880829831262,
+   "lit_pct": 64.02875
+  },
+  "light_hdr_over_sdr": 0.5327048174954057,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.5047041666666666
+ },
+ {
+  "shot": "moth-x747-y2800-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.060210770743150385,
+   "at_255_pct": 1.151875,
+   "chroma_med_lit": 0.06194452445233698,
+   "lit_pct": 88.13250000000001
+  },
+  "hdr_web": {
+   "mean_lum": 0.030681369115971097,
+   "at_255_pct": 0.065625,
+   "chroma_med_lit": 0.07718602177609447,
+   "lit_pct": 54.714375000000004
+  },
+  "light_hdr_over_sdr": 0.5095661247528779,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.51240625
+ },
+ {
+  "shot": "owner-web-file-overview-1206.png",
+  "whole": {
+   "mean_lum": 0.014962043151915752,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.08195818728485087,
+   "lit_pct": 25.684595265793753
+  }
+ },
+ {
+  "shot": "owner-web-file-x1073-y649-and-x400-y600-s400.png",
+  "whole": {
+   "mean_lum": 0.03972613900696028,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.08290071716195735,
+   "lit_pct": 62.99689826302729
+  }
+ },
+ {
+  "shot": "scarab-overview-600-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.009117867865705231,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.05571244666806466,
+   "lit_pct": 12.491666666666665
+  },
+  "hdr_web": {
+   "mean_lum": 0.003724576901514831,
+   "at_255_pct": 0.0,
+   "chroma_med_lit": 0.05846260787243209,
+   "lit_pct": 7.610416666666667
+  },
+  "light_hdr_over_sdr": 0.40849209007776616
+ },
+ {
+  "shot": "scarab-x4700-y2500-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.11003972013744688,
+   "at_255_pct": 0.6287499999999999,
+   "chroma_med_lit": 0.05865399820098403,
+   "lit_pct": 82.72375
+  },
+  "hdr_web": {
+   "mean_lum": 0.05571718708168585,
+   "at_255_pct": 0.000625,
+   "chroma_med_lit": 0.06290288540131594,
+   "lit_pct": 56.410625
+  },
+  "light_hdr_over_sdr": 0.5063370482230544,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.49710625
+ },
+ {
+  "shot": "scarab-x6400-y3000-s400-sdr-vs-hdrweb.png",
+  "sdr": {
+   "mean_lum": 0.09120737114226946,
+   "at_255_pct": 1.0699999999999998,
+   "chroma_med_lit": 0.05395727907252368,
+   "lit_pct": 75.68875
+  },
+  "hdr_web": {
+   "mean_lum": 0.047703124479370675,
+   "at_255_pct": 0.0625,
+   "chroma_med_lit": 0.06156416016167958,
+   "lit_pct": 43.993125
+  },
+  "light_hdr_over_sdr": 0.5230183030378229,
+  "sdr_decode_dtype": "uint16",
+  "control_sdr_panel_vs_libavif_max_abs_codes": 1.0,
+  "control_sdr_panel_vs_libavif_mean_abs_codes": 0.5000458333333333
+ },
+ {
+  "control": "harl-x6800-y3000-s400-sdr-vs-hdrweb default vs forced-srgb",
+  "max_abs_codes": 0,
+  "mean_abs_codes": 0.0
+ },
+ {
+  "control": "harl-x6800-y3000-s400-sdr-vs-hdrweb default vs forced-hdr10",
+  "max_abs_codes": 56,
+  "mean_abs_codes": 7.76248035566584
+ },
+ {
+  "control": "harl-overview-600-sdr-vs-hdrweb default vs forced-srgb",
+  "max_abs_codes": 0,
+  "mean_abs_codes": 0.0
+ },
+ {
+  "control": "harl-overview-600-sdr-vs-hdrweb default vs forced-hdr10",
+  "max_abs_codes": 49,
+  "mean_abs_codes": 0.9756039248203427
+ }
+]

@@ -1,0 +1,120 @@
+{
+ "tag": "scarab",
+ "regions": {
+  "highlights": {
+   "x": 1450,
+   "y": 650,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-scarab-web-highlights-x1450-y650-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0375932596217645,
+    "share_at_white": 0.03364444444444444
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9649471346760436,
+    "share_at_white": 0.0029222222222222223
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.02328789879393512,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0158,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "colour": {
+   "x": 1450,
+   "y": 650,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-scarab-web-colour-x1450-y650-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0375932596217645,
+    "share_at_white": 0.03364444444444444
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9649471346760436,
+    "share_at_white": 0.0029222222222222223
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.02328789879393512,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0158,
+   "ground_px": 0,
+   "ground_max_code_in_arms": {
+    "A-clip203": null,
+    "B-rolloff": null,
+    "C-firefox": null
+   }
+  },
+  "shadows": {
+   "x": 1900,
+   "y": 750,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-scarab-web-shadows-x1900-y750-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0398863305897403,
+    "share_at_white": 0.001511111111111111
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 1.0074832645836873,
+    "share_at_white": 8.888888888888889e-05
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.021545272002351644,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0007888888888888889,
+   "ground_px": 3687,
+   "ground_max_code_in_arms": {
+    "A-clip203": 0,
+    "B-rolloff": 0,
+    "C-firefox": 0
+   }
+  },
+  "ground": {
+   "x": 850,
+   "y": 1100,
+   "panel": "C:\\strehl-scratch\\impl\\screen-rest\\crops\\d6-scarab-web-ground-x850-y1100-s300-sdr-vs-A-B-C.png",
+   "A-clip203": {
+    "mean_light_vs_sdr": 1.0075218147137117,
+    "share_at_white": 0.004933333333333333
+   },
+   "B-rolloff": {
+    "mean_light_vs_sdr": 0.9324429776561578,
+    "share_at_white": 8.888888888888889e-05
+   },
+   "C-firefox": {
+    "mean_light_vs_sdr": 0.021772747456884425,
+    "share_at_white": 0.0
+   },
+   "sdr_share_at_white": 0.0028444444444444446,
+   "ground_px": 43411,
+   "ground_max_code_in_arms": {
+    "A-clip203": 0,
+    "B-rolloff": 0,
+    "C-firefox": 0
+   }
+  }
+ },
+ "whole": {
+  "A-clip203": {
+   "mean_light_vs_sdr": 1.0211193216205148,
+   "share_at_white": 0.002261974252423643,
+   "sdr_share_at_white": 0.0011422125177233888
+  },
+  "B-rolloff": {
+   "mean_light_vs_sdr": 0.9614016279025417,
+   "share_at_white": 0.0001363248577384146,
+   "sdr_share_at_white": 0.0011422125177233888
+  },
+  "C-firefox": {
+   "mean_light_vs_sdr": 0.021869260656424184,
+   "share_at_white": 0.0,
+   "sdr_share_at_white": 0.0011422125177233888
+  }
+ },
+ "hdr_max_nits": 1064.0963134765625,
+ "hdr_p999_nits": 230.23938951108235
+}

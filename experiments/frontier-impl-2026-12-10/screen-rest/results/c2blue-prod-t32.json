@@ -1,0 +1,104 @@
+{
+ "tag": "prod",
+ "planes": 52,
+ "step_units": 20.0,
+ "plant": false,
+ "tiles": 5074,
+ "bins": [
+  {
+   "planes_to_end": [
+    0,
+    1
+   ],
+   "tiles": 0
+  },
+  {
+   "planes_to_end": [
+    1,
+    2
+   ],
+   "tiles": 0
+  },
+  {
+   "planes_to_end": [
+    2,
+    3
+   ],
+   "units_to_end": [
+    40.0,
+    60.0
+   ],
+   "tiles": 49,
+   "red_over_green_median": 1.2810230422219608,
+   "ci90": [
+    1.2132955532048784,
+    1.3127970823868043
+   ]
+  },
+  {
+   "planes_to_end": [
+    3,
+    5
+   ],
+   "units_to_end": [
+    60.0,
+    100.0
+   ],
+   "tiles": 262,
+   "red_over_green_median": 1.3679143604756856,
+   "ci90": [
+    1.3275986644101143,
+    1.3996810903107153
+   ]
+  },
+  {
+   "planes_to_end": [
+    5,
+    8
+   ],
+   "units_to_end": [
+    100.0,
+    160.0
+   ],
+   "tiles": 212,
+   "red_over_green_median": 1.3331239551879315,
+   "ci90": [
+    1.2910963511990694,
+    1.3696042750853992
+   ]
+  },
+  {
+   "planes_to_end": [
+    8,
+    15
+   ],
+   "units_to_end": [
+    160.0,
+    300.0
+   ],
+   "tiles": 402,
+   "red_over_green_median": 1.4746353658631737,
+   "ci90": [
+    1.4399275132234541,
+    1.514803382083325
+   ]
+  },
+  {
+   "planes_to_end": [
+    15,
+    1000
+   ],
+   "units_to_end": [
+    300.0,
+    20000.0
+   ],
+   "tiles": 4149,
+   "red_over_green_median": 2.387820747857571,
+   "ci90": [
+    2.361727371049791,
+    2.4122182819299027
+   ]
+  }
+ ],
+ "nearest_tiles_lowest_ratio": []
+}

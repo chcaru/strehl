@@ -1,0 +1,4 @@
+son-default exit 0 master ea7e9cea34c02e162a6ccbe9f4b9fdad3f9f3df065ab43302c59154cf4b7a1a7 capture-unchanged True env  store_in C:\strehl-scratch\impl\review-screen\store\owner-optical-cutoffs.json
+son-exact exit 0 master a3ad75419a545d3f131215080356b7bddb5d5fe20529cb3ee503e2fca51b4335 capture-unchanged True env STREHL_PIXEL_SHIFT_ASSEMBLY=exact store_in C:\strehl-scratch\impl\review-screen\store\owner-optical-cutoffs.json
+d1-default exit 0 master 99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de capture-unchanged True env  store_in C:\strehl-scratch\impl\review-screen\store\owner-optical-cutoffs.json
+d1-exact exit 0 master 00df49adb5a19f238bb723d9c13c23264bcf24b30319704139aa874e3533f95b capture-unchanged True env STREHL_PIXEL_SHIFT_ASSEMBLY=exact store_in C:\strehl-scratch\impl\review-screen\store\owner-optical-cutoffs.json

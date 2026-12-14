@@ -1,0 +1,65 @@
+Review of lane screen-rest: printed outputs of the review's scripts (C:\strehl-scratch\impl\review-screen, deleted at the end).
+
+Build: strehl-cli.exe SHA-256 8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3 (candidate 10, a copy of integration\c10\package).
+Owner's cutoff store copied for renders: SHA-256 e5fb843603eee9d18ff7c553ce77595a89ad56a3cf3ce3e1e7bc4553d9935d6c.
+
+== develop.py harl moth scarab (each exit 0; full.tiff hashes equal the lane's identities.txt: VERIFIED)
+harl   master f8662c5f... recipe efa2ded3... full 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba
+moth   master 01f22a79... recipe 2528063f... full 942c2d857b8d9f1b0af679408c040bee0cab8b006cb7931ee1b15baa85015b8b
+scarab master 13fb338f... recipe e3bed4e5... full 6e13118cbcf43b7386ddb13c5943ffe90b85e41ea789af22787981ef81881453
+
+== masterinfo.py (400 px at the lane's D3 crops)
+harl:   DisplayBaseline black 0.000064 white 0.618 contrast 0.55; negative channel in 0.1 % of pixels
+moth:   contrast 0.55, shoulder 0.8; negative channel in 8.1 % of pixels (14.8 % of the brighter half)
+scarab: contrast 0.55, shoulder 0.8; negative channel in 46.8 % of pixels (65.5 % of the brighter half), min channel / max channel p5 -0.357
+Every recipe holds a spatial (Adaptive) layer with color 0.9; harl vibrance 25 saturation 25 highlights -50 blacks -100;
+moth contrast 20 highlights 30 vibrance 50 saturation 10; scarab no global edits.
+
+== d3spec.py control
+neutral ramp: largest change 0 of 65535 (0.000 8-bit codes)
+gold [1, 0.55, 0.12] swept -6 to +1 stops, hue against the scene's (today / D3 proxy):
+  -6: -1.0 / 0.0; -5: -5.4 / 0.0; -4: -6.5 / 0.0; -3: -6.3 / 0.0; -2: -4.7 / 0.0; -1: -0.6 / 0.0; 0: +9.9 / 0.0; +1: 0.0 / 0.0
+
+== d3spec.py crop (median hue change over chroma > 0.02, L > 0.2, degrees)
+harl   6800 3000 400: D3 proxy - today -0.5; lane proxy - today -3.2; master negatives 0.05 %
+scarab 6400 3000 400: D3 proxy - today +4.1; lane proxy - today +3.6; master negatives 57.0 %, clipped hue - true hue p90 |6.6| deg
+moth   1600 1400 400: D3 proxy - today +6.2; lane proxy - today +4.9; master negatives 8.2 %
+
+== d3de.py (OKLab x 100 against today, lit pixels: median / p95; dL and dC medians)
+harl 6800 3000 400   spec 1.30 / 4.41, dL +0.12, dC +0.13 | lane 0.81 / 3.32
+scarab 6400 3000 400 spec 0.91 / 2.28, dL -0.30, dC +0.59 | lane 0.42 / 1.29
+moth 1600 1400 400   spec 1.18 / 3.63, dL -0.50, dC +0.47 | lane 0.59 / 1.64
+harl 6300 2500 1494  spec 0.54 / 2.70, dL -0.04, dC +0.23 | lane 0.08 / 2.25
+
+== d3spec.py survey (hue of the D3 proxy less today's, median by OKLab L band of today, bands of 2000 px or more)
+harl orange-gold: L0.05 -2.2, 0.15 +3.3, 0.25 +2.8, 0.35 +2.0, 0.45 +1.8, 0.55 +1.9, 0.65 -0.1, 0.75 -3.0; yellow-green -0.3 to -0.2
+moth orange-gold: L0.15 +4.4, 0.25 +5.8, 0.35 +5.3, 0.45 +5.2, 0.55 +4.2, 0.65 +0.7, 0.75 -5.1, 0.85 -6.9; green +0.9 to +1.4, -1.1 at 0.85; cyan-blue -2.2 to +0.6
+
+== d4spec.py / d4panel.py (beta 0.6)
+harl 6800 3000 400, spec stage: pivot log2 -4.04 (whole-picture subject median); gain stops p5/p50/p95 -0.55 / -0.47 / +0.66; ground changed 0 px
+  lane proxy: window pivot -4.66; display luminance change p5/p50/p95 -0.83 / -0.73 / +0.95 stops; mean display luminance x0.60
+  spec stage: -0.62 / -0.50 / +0.98 stops; mean x0.70
+harl, spec stage with one exposure gain keeping the window's median subject level: -0.51 / -0.41 / +1.09; mean x0.75
+scarab 6400 3000 400, spec stage: pivot -6.19; gain -1.11 / -0.31 / +0.26 stops; ground changed 0 px
+  lane proxy: -1.16 / +0.08 / +0.52 stops; mean x0.57
+  spec stage: -1.53 / -0.25 / +0.27 stops; mean x0.52
+
+== p3check.py moth 1600 1400 400 (B3 power of 32 px blocks, plant over today; half-phase bin / zero-phase bin; 100 / 210 blocks)
+lane plant 7 %:  0.939 / 0.995
+lane plant 21 %: 0.824 / 0.984
+lane plant 50 %: 0.611 / 0.963
+band removed in the half-phase patches: 0.114 / 1.000 (424 zero-phase blocks)
+p3check.py moth 4300 300 400 (black wing): 0.940 / 0.995; 50 %: 0.612 / 0.966; patches 0.119 / 1.000
+The specification's defect: 0.857 (fold only) to 0.847 (restored), the half-phase bin over the zero-phase bin.
+
+== f5plant.py harl 6800 3000 300
+hair pixels 7417; pixels within 6.7 px of a hair 34891; their mean display-linear level 0.157
+
+== Night 5 on candidate 10, lane expose-long's logs (read only, C:\strehl-scratch\impl\expose-long\n5\out\<arm>\log.txt)
+D1 (5 s, 8 planes): optical restore NOT APPLIED -- 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping)
+D3 (5 s, 8 planes): the same; four-shot groups 6 assembled, 2 rebuilt from measured positions
+P  (D1 on the product path, stack-1797247677323-52011): optical restore off -- depth measurement failed: only 3908 of 235224 cells show a focus peak; 2 groups rebuilt
+
+== d4chroma.py (harlequin orange: OKLab hue 45 to 100, chroma over 0.05, 114 359 px; median chroma, chroma over lightness)
+harl   today 0.136 / 0.188; lane proxy 0.115 / 0.188; specification stage 0.128 / 0.199
+scarab today 0.062 / 0.190; lane proxy 0.060 / 0.190; specification stage 0.055 / 0.188

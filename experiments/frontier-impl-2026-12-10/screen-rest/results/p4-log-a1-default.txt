@@ -1,0 +1,5 @@
+capture: C:/strehl-scratch/impl/rig/caps/night5/stack-1797245186087-52011 env:  store_in: C:\strehl-scratch\impl\screen-rest\store\owner-optical-cutoffs.json exe: C:/strehl-scratch/impl/screen-rest/bin/strehl-cli.exe start: 2026-12-14 04:36:38 free_gb: 35.3
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 32 focal planes: 32 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 32 focal planes: 32 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+wrote           : C:\strehl-scratch\impl\screen-rest\out\a1-default\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic, optically restored)
+exit 0 wall 28 s
