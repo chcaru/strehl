@@ -291,3 +291,77 @@ fn a_held_step_is_not_touched_and_a_fallback_is_said() {
         "{line}"
     );
 }
+
+#[test]
+fn the_readout_row_states_the_planners_margin_only_with_the_switch_on() {
+    let survey = json!({"step":{"width":48.0,
+        "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
+            "finest_band":2,"width":44.0,"step_offered":19}}});
+    // Off (no planned step): exactly today's row.
+    assert_eq!(
+        measure::coherent_row(&survey, Some((1000, 1190)), None).unwrap(),
+        [
+            "Coherent width".to_owned(),
+            "44 units: step 19 (0.45 of it), 11 planes over Start to End".to_owned(),
+            "0.18-0.26 cycles/px, 20 tiles, 25 RAWs".to_owned(),
+        ]
+    );
+    // On: the planner's step and its share, from the constant it plans with.
+    let step = choose(&survey["step"]["coherent"], 8, Some(190))
+        .unwrap()
+        .step;
+    let row = measure::coherent_row(&survey, Some((1000, 1190)), Some((step, SHARE))).unwrap();
+    assert_eq!(
+        row[1],
+        format!(
+            "44 units: step {step} ({SHARE:.1} of it), {} planes over Start to End",
+            planes(190, step)
+        )
+    );
+    assert!(!row[1].contains("0.45"));
+}
+
+/// The Plan fixture's calibrated pass (`plan+readout`) in a temporary
+/// settings folder (no owner's store or cache is read).
+fn fixture(
+    switch: Option<&str>,
+) -> (
+    tempfile::TempDir,
+    crate::capture_workspace::CaptureWorkspace,
+) {
+    let dir = tempfile::tempdir().unwrap();
+    if let Some(text) = switch {
+        std::fs::write(dir.path().join("capture-plan.json"), text).unwrap();
+    }
+    let mut ws =
+        crate::capture_workspace::CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    ws.load_fixture("plan+readout").unwrap();
+    (dir, ws)
+}
+
+#[test]
+fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
+    let now = std::time::Instant::now();
+    // Off: no row (ruling 2), the marker the calibration's own step.
+    let (_d, ws) = fixture(None);
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, now);
+    assert!(!v.rows.iter().any(|r| r[0] == "Coherent width"));
+    let survey = ws.pass.facts.survey.clone().unwrap();
+    let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+    let today = measure::calibrated(&survey, marks).step;
+    assert_eq!(v.values.step, today);
+    // On: the row states 0.6 and the planner's step; the marker is that step.
+    let (_d, ws) = fixture(Some(r#"{"plan":{"step":"coherent-width"}}"#));
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, now);
+    let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+    let step = planned(&survey, marks).unwrap();
+    assert_ne!(Some(step), today, "the fixture must show a change");
+    assert_eq!(v.values.step, Some(step));
+    let row = v.rows.iter().find(|r| r[0] == "Coherent width").unwrap();
+    assert!(
+        row[1].contains(&format!("step {step} ({SHARE:.1} of it)")),
+        "{row:?}"
+    );
+}

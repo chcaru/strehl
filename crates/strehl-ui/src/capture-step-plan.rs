@@ -142,6 +142,17 @@ pub(crate) fn choose(
     })
 }
 
+/// The step the planner sets from a survey, for the column's step marker and
+/// the readout's "Coherent width" row with the switch on: the calibration's
+/// own step as today's, Start to End as the fill marks them.
+pub(crate) fn planned(survey: &Value, marks: Option<(u16, u16)>) -> Option<u16> {
+    let cal = super::measure::calibrated(survey, marks);
+    let span = cal.bounds.map(|(a, b)| a.abs_diff(b));
+    choose(&survey["step"]["coherent"], cal.step?, span)
+        .ok()
+        .map(|c| c.step)
+}
+
 /// The fill's base shutter and highlight groups (shutters, every), from its
 /// exposure intent.
 fn exposure(intents: &[PlanIntent]) -> Option<(u64, Vec<u64>, u16)> {

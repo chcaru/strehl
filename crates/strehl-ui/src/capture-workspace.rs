@@ -712,6 +712,21 @@ impl CaptureWorkspace {
         // with the switch on may still carry it).
         if !self.plan_settings.coherent_step() {
             v.rows.retain(|r| r[0] != "Coherent width");
+        } else if let Some(survey) = &self.pass.facts.survey {
+            // On: the row states the planner's step and margin
+            // (`step_plan::SHARE`), not the estimator's own 0.45.
+            let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+            if let Some(row) = step_plan::planned(survey, marks).and_then(|step| {
+                measure::coherent_row(
+                    survey,
+                    measure::measured_bounds(survey, None),
+                    Some((step, step_plan::SHARE)),
+                )
+            }) {
+                for r in v.rows.iter_mut().filter(|r| r[0] == "Coherent width") {
+                    *r = row.clone();
+                }
+            }
         }
         // C1 rework 5: what the rule adds to a calibration (computed when
         // the workspace opens and when the stand's record changes).
@@ -735,11 +750,10 @@ impl CaptureWorkspace {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
             // C2, behind its switch: the column's step marker is the step
-            // the pass sets.
+            // the pass sets (`step_plan`).
             if self.plan_settings.coherent_step()
-                && let Some(step) = survey["step"]["coherent"]["step_offered"]
-                    .as_u64()
-                    .and_then(|s| u16::try_from(s).ok())
+                && let Some(step) =
+                    step_plan::planned(survey, s.host.bounds_set().then(|| s.host.plan_bounds()))
                 && v.values.step.is_some()
             {
                 v.values.step = Some(step);

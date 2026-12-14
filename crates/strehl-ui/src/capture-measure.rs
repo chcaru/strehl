@@ -566,8 +566,15 @@ pub(crate) fn stillness_row(v: &Value) -> Option<[String; 3]> {
 
 /// The readout's row for the survey's coherent width (C2 spec 2): the
 /// finest band with signal, its width and the step it supports, and the
-/// planes that step gives over the measured bounds.
-pub(crate) fn coherent_row(survey: &Value, bounds: Option<(u16, u16)>) -> Option<[String; 3]> {
+/// planes that step gives over the measured bounds. `planned`: with C2's
+/// switch on, the planner's step and its share of the width
+/// (`step_plan::SHARE`), stated instead of the estimator's own 0.45; `None`
+/// gives the row exactly as before.
+pub(crate) fn coherent_row(
+    survey: &Value,
+    bounds: Option<(u16, u16)>,
+    planned: Option<(u16, f64)>,
+) -> Option<[String; 3]> {
     let c = &survey["step"]["coherent"];
     if !c.is_object() {
         return None;
@@ -576,7 +583,7 @@ pub(crate) fn coherent_row(survey: &Value, bounds: Option<(u16, u16)>) -> Option
         .as_u64()
         .and_then(|b| c["bands"].get(b as usize))
         .and_then(|b| Some((b["lo"].as_f64()?, b["hi"].as_f64()?)));
-    let (Some(w), Some(step), Some((lo, hi))) =
+    let (Some(w), Some(mut step), Some((lo, hi))) =
         (c["width"].as_f64(), c["step_offered"].as_u64(), band)
     else {
         return Some([
@@ -588,17 +595,26 @@ pub(crate) fn coherent_row(survey: &Value, bounds: Option<(u16, u16)>) -> Option
                 .to_owned(),
         ]);
     };
+    let share = match planned {
+        Some((s, share)) => {
+            step = u64::from(s);
+            format!("{share:.1}")
+        }
+        None => "0.45".to_owned(),
+    };
     let planes = bounds
         .map(|(a, b)| {
-            format!(
-                ", {} planes over Start to End",
-                (b.abs_diff(a) as u64) / step.max(1) + 1
-            )
+            // On: counted as the plan counts its positions (`step_plan::planes`).
+            let n = match planned {
+                Some((s, _)) => super::step_plan::planes(b.abs_diff(a), s) as u64,
+                None => (b.abs_diff(a) as u64) / step.max(1) + 1,
+            };
+            format!(", {n} planes over Start to End")
         })
         .unwrap_or_default();
     Some([
         "Coherent width".into(),
-        format!("{w:.0} units: step {step} (0.45 of it){planes}"),
+        format!("{w:.0} units: step {step} ({share} of it){planes}"),
         format!(
             "{lo:.2}-{hi:.2} cycles/px, {} tiles, {} RAWs",
             c["tiles"].as_u64().unwrap_or(0),
@@ -1614,7 +1630,7 @@ impl Pass {
             ]);
         }
         // C2 and C3: additive rows (absent unless measured).
-        if let Some(row) = coherent_row(v, measured_bounds(v, None)) {
+        if let Some(row) = coherent_row(v, measured_bounds(v, None), None) {
             rows.push(row);
         }
         if let Some(row) = self.facts.stillness.as_ref().and_then(stillness_row) {
@@ -2034,15 +2050,15 @@ mod tests {
             "{nw:?}"
         );
         // The readout row says what was measured, or why not.
-        let row = coherent_row(&survey, Some((1000, 1190))).unwrap();
+        let row = coherent_row(&survey, Some((1000, 1190)), None).unwrap();
         assert_eq!(row[0], "Coherent width");
         assert!(
             row[1].contains("44 units: step 19") && row[1].contains("11 planes"),
             "{row:?}"
         );
         assert!(row[2].starts_with("0.18-0.26 cycles/px"));
-        assert_eq!(coherent_row(&none, None).unwrap()[1], "not measured");
-        assert!(coherent_row(&json!({"step":{"width":48.0}}), None).is_none());
+        assert_eq!(coherent_row(&none, None, None).unwrap()[1], "not measured");
+        assert!(coherent_row(&json!({"step":{"width":48.0}}), None, None).is_none());
     }
 
     #[test]

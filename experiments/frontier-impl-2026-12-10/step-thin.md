@@ -287,7 +287,7 @@ and the exposure rule's `switch_off_the_recorded_plan_is_unchanged`, all passing
 | --- | --- |
 | The rule | `crates/strehl-ui/src/capture-step-plan.rs` (module `capture_workspace::step_plan`): `choose`, `every_plane`, `stack_seconds`, `line`, `planes`; constants `SHARE` 0.6, `MIN_PLANES` 16; types `Pace`, `Bound`, `StepChoice` |
 | Wiring | `capture-measure.rs`: `plan_step` (replaces `coherent_step`) and `plan_fill`, which gains a `pace: Option<step_plan::Pace>` argument; `capture-workspace.rs` `step_plan_pace` (the plan's settle, else 500 ms; shots; the shutter now), passed at the pass's end and by "Take the calibration's value" (`capture-station.rs`) |
-| Tests | `capture-step-plan-tests.rs` (9), the existing C2 test's "on" part rewritten for the new rule, `plan_fill` calls in `capture-exposure-rule-tests.rs` given `None` |
+| Tests | `capture-step-plan-tests.rs` (11), the existing C2 test's "on" part rewritten for the new rule, `plan_fill` calls in `capture-exposure-rule-tests.rs` given `None` |
 
 What it does, exactly:
 1. **Step.** `floor(0.6 x width)`, at least 1, where `width` is `step.coherent.width` (the finest band with
@@ -317,14 +317,33 @@ What it does, exactly:
 
 Checks (lean settings: `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only debug; NASM on the path):
 - `cargo test --locked -p strehl-ui --bin strehl-ui`: "Compiling strehl-ui" seen, exit 0, 1849 passed, 0 failed,
-  58 ignored.
+  58 ignored (1851 after the row change; clippy "Checking strehl-ui" exit 0; fmt exit 0).
 - `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`: exit 0.
 - `cargo fmt -p strehl-ui -- --check`: exit 0 (after `cargo fmt`, which touched only this change's files).
 - No test reads the owner's store or any cache: the new tests are pure functions over JSON written in the test.
 
-Left as it was, for the root to decide: the Calibrate readout row "Coherent width: ... step N (0.45 of it)" still
-reports the estimator's own 0.45 figure (it is drawn whatever the switch). With the switch on, the line of point 5
-is the one that says what was planned.
+~~Left as it was, for the root to decide: the Calibrate readout row "Coherent width: ... step N (0.45 of it)" still
+reports the estimator's own 0.45 figure.~~ Changed on the coordinator's word: with the switch on, the row states
+the planner's step and its share from `step_plan::SHARE` (no second literal), its planes counted as the plan counts
+positions, and the column's step marker is the planner's step (`step_plan::planned`) instead of the estimator's
+`step_offered`. Off, `Pass::rows` builds the row exactly as before and the view removes it as before. Tests:
+`the_readout_row_states_the_planners_margin_only_with_the_switch_on` (off: the exact old row; on: the constant's
+share) and `the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch` (the Plan fixture in a temporary
+settings folder, off and on). Not changed: C1's `exposure_rule::depth_for` still takes `step_offered` as the
+coherent step when both switches are on (lane C1's code).
+
+**Capture time, groups on every plane against every second** (DERIVED). Model: the host's own timing,
+`strehl_capture::timing::initial_plane` (four shots, a 500 ms settle) for each base group, `highlight_group` for each
+highlight group (one per rung shutter), every stack's own base and rung shutters from its journal; setup left out
+(equal in all columns). The model reads high against the journals (butterfly 23.4 min modelled, 19.2 recorded), so
+the shares are the figures to read.
+
+| Stack (groups) | Today: step, planes, min | 0.6 of W3: step, planes | Groups every 2nd: min, saved | Groups every plane: min, saved |
+| --- | --- | --- | --- | --- |
+| Butterfly (1/10 + 1/100 s ladder) | 8, 99, 23.4 | 12, 66 | 15.5, 34 % | 23.1, 1 % |
+| Scarab (1/15 s) | 6, 135, 18.7 | 10, 82 | 11.3, 39 % | 16.1, 14 % |
+| Golden beetle (1/30 s) | 7, 182, 50.4 | 12, 107 | 29.7, 41 % | 35.7, 29 % |
+| Weevil (none) | 7, 199, 14.3 | 12, 117 | 8.4, 41 % | 8.4, 41 % |
 
 What the time figures mean for the owner (DERIVED, section "Corrections"): with groups on every plane the coarser
 step saves 1 % (butterfly, two-rung ladder), 14 % (scarab), 29 % (golden beetle) and 41 % (weevil, no groups).
