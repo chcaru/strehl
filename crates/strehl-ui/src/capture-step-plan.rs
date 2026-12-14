@@ -39,8 +39,11 @@ pub(crate) const SHARE: f64 = 0.6;
 pub(crate) const MIN_PLANES: usize = 20;
 /// The least share of today's capture time a changed plan must save, by the
 /// fixed timing model, else today's plan stands (the coordinator's ruling:
-/// the switch never plans a capture longer than today's).
-pub(crate) const MIN_SAVING: f64 = 0.05;
+/// the switch never plans a capture longer than today's). 10 %, not 5: the
+/// butterfly of 12-07 reads 6 % by the model and 8 % by its journal, so at 5 %
+/// the choice would flip inside the model's error; at 10 % no stack of the
+/// owner's four is within 2 points of the line.
+pub(crate) const MIN_SAVING: f64 = 0.10;
 
 /// What the plan's time is estimated from: the plan's settle, the shots a
 /// plane, and the camera's shutter now (used when the fill sets none).

@@ -830,7 +830,7 @@ impl CaptureWorkspace {
     /// Fix round 2026-12-09: what "Body first" needs from the camera and
     /// the stillness check when a calibration fills; `None` while it is off.
     /// The step a finished pass sets with the planner's switches as they are
-    /// (C2's 5 % rule included), for the column's step marker: the fill with
+    /// (C2's saving rule included), for the column's step marker: the fill with
     /// the step not held.
     pub(crate) fn planned_step(&self, s: &Snapshot, survey: &serde_json::Value) -> Option<u16> {
         let held = measure::Held {

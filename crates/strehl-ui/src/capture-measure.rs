@@ -1277,7 +1277,8 @@ pub(crate) fn plan_fill(
             }
             _ => None,
         });
-        // Today's plan stands unless the planned one saves at least 5 %.
+        // Today's plan stands unless the planned one saves at least
+        // `step_plan::MIN_SAVING` (10 %).
         let line = match super::step_plan::decide(&choice, span, &mut intents, every_before, pace) {
             Some(kept) => kept,
             None => {
@@ -2021,7 +2022,7 @@ mod tests {
         assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
         // On (lane step-thin's rework, `step_plan`): 0.6 of the finest
         // band's width replaces it, in the intents and the words (marks and a
-        // shutter given: the 5 % rule needs the time, lane step-thin round 3).
+        // shutter given: the saving rule needs the time, lane step-thin round 3).
         let mut on = super::super::plan_settings::PlanSettings::default();
         on.plan.step = super::super::plan_settings::StepRule::CoherentWidth;
         let pace = super::super::step_plan::Pace {

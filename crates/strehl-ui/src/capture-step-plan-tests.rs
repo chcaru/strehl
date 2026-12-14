@@ -438,10 +438,11 @@ fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
 }
 
 /// The coordinator's ruling: the switch never plans a capture longer than
-/// today's. A plan that saves under 5 % by the timing model leaves today's
+/// today's. A plan that saves under 10 % by the timing model leaves today's
 /// step and groups as they were, and says so in one sentence.
 #[test]
-fn todays_plan_stands_unless_the_planned_one_saves_five_percent() {
+fn todays_plan_stands_unless_the_planned_one_saves_ten_percent() {
+    assert_eq!(MIN_SAVING, 0.10);
     let base = code(2, 5);
     // 7 to 8 with groups every second plane today: every plane at 8 (16
     // units would be wider than today's 14), and that takes longer.
@@ -456,7 +457,7 @@ fn todays_plan_stands_unless_the_planned_one_saves_five_percent() {
     let kept = decide(&c, Some(801), &mut i, Some(2), Some(PACE)).unwrap();
     assert_eq!(
         kept,
-        "Step 7 kept, with today's highlight groups: step 8 would not save at least 5 % of the capture time"
+        "Step 7 kept, with today's highlight groups: step 8 would not save at least 10 % of the capture time"
     );
     assert_eq!(i, vec![PlanIntent::SetStep(7), advice(2)]);
     // The same step without highlight groups saves 12 %: planned.
@@ -469,22 +470,22 @@ fn todays_plan_stands_unless_the_planned_one_saves_five_percent() {
     let mut i = vec![PlanIntent::SetStep(8), plain.clone()];
     assert_eq!(decide(&c, Some(801), &mut i, Some(2), Some(PACE)), None);
     assert_eq!(i, vec![PlanIntent::SetStep(8), plain.clone()]);
-    // Either side of the line, no groups: 20 to 21 over 800 units saves
-    // under 5 % (41 to 39 planes); 19 to 20 saves over it (44 to 41).
+    // Either side of the line, no groups: 9 to 10 over 800 units saves
+    // just under 10 % (90 to 81 planes); 8 to 9 saves over it (101 to 90).
     let saving = |c: &StepChoice| {
         let (b, a) = times(c, 800, std::slice::from_ref(&plain), Some(2), Some(PACE)).unwrap();
         1.0 - a / b
     };
-    let under = choice(20, 21);
+    let under = choice(9, 10);
     assert!(saving(&under) < MIN_SAVING, "{}", saving(&under));
-    let mut i = vec![PlanIntent::SetStep(21), plain.clone()];
+    let mut i = vec![PlanIntent::SetStep(10), plain.clone()];
     assert!(decide(&under, Some(800), &mut i, Some(2), Some(PACE)).is_some());
-    assert_eq!(i[0], PlanIntent::SetStep(20));
-    let over = choice(19, 20);
+    assert_eq!(i[0], PlanIntent::SetStep(9));
+    let over = choice(8, 9);
     assert!(saving(&over) >= MIN_SAVING, "{}", saving(&over));
-    let mut i = vec![PlanIntent::SetStep(20), plain.clone()];
+    let mut i = vec![PlanIntent::SetStep(9), plain.clone()];
     assert_eq!(decide(&over, Some(800), &mut i, Some(2), Some(PACE)), None);
-    assert_eq!(i[0], PlanIntent::SetStep(20));
+    assert_eq!(i[0], PlanIntent::SetStep(9));
     // A finer step than today's takes longer: today's stands.
     let mut i = vec![PlanIntent::SetStep(6), plain.clone()];
     assert!(decide(&choice(8, 6), Some(800), &mut i, Some(2), Some(PACE)).is_some());
@@ -494,7 +495,26 @@ fn todays_plan_stands_unless_the_planned_one_saves_five_percent() {
     let kept = decide(&choice(8, 12), None, &mut i, Some(2), Some(PACE)).unwrap();
     assert!(kept.ends_with("could not be worked out"), "{kept}");
     assert_eq!(i, vec![PlanIntent::SetStep(8), advice(2)]);
-    // Through the fill: the scarab at 0.6 of its width saves well over 5 %.
+    // The butterfly of 12-07 (1 s base, 1/10 and 1/100 s groups every second
+    // plane, 780 units): step 12 with groups on every plane saves about 6 %
+    // by the model, so today's step 8 stands.
+    let ladder = PlanIntent::UseAdvice {
+        shutter: code(1, 1),
+        highlight: Some(code(1, 10)),
+        ladder: vec![code(1, 100)],
+        every: 2,
+    };
+    let fly = choice(8, 12);
+    let mut i = vec![PlanIntent::SetStep(12), ladder.clone()];
+    let (b, a) = {
+        let mut t = i.clone();
+        group_spacing(&fly, 2, &mut t);
+        times(&fly, 780, &t, Some(2), Some(PACE)).unwrap()
+    };
+    assert!((0.03..0.08).contains(&(1.0 - a / b)), "{}", 1.0 - a / b);
+    assert!(decide(&fly, Some(780), &mut i, Some(2), Some(PACE)).is_some());
+    assert_eq!(i, vec![PlanIntent::SetStep(8), ladder]);
+    // Through the fill: the scarab at 0.6 of its width saves well over 10 %.
     let survey = scarab_survey(12.0);
     let (intents, _, _) = measure::plan_fill(
         &survey,
