@@ -82,6 +82,11 @@ STACKS = {
     'trigger S-on': pathlib.Path('C:/strehl-scratch/impl/rig/caps/night5/stack-1797247975739-52011'),
 }
 FREE_FLOOR_GB = 35
+# The root's memory rule for the CPU fold: S-on (16 planes) at 30 GB available or more, A1 (32 planes) at 35; when
+# A1 cannot start at 35, night 5's B1 (15 planes) is the typical stack for those cells, and the report says so.
+B1 = pathlib.Path('C:/strehl-scratch/impl/rig/caps/night5/stack-1797245434719-52011')
+CPU_FLOOR = {'stack-1797247975739-52011': 30, 'stack-1797245186087-52011': 35, B1.name: 30}
+T0 = time.time()
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--out', default=str(ROOT / 'frame-blur' / ('timing-' + time.strftime('%Y%m%d-%H%M%S'))))
@@ -114,13 +119,43 @@ def listing(d):
     return [(str(p.relative_to(d)), p.stat().st_size, p.stat().st_mtime_ns) for p in sorted(pathlib.Path(d).rglob('*'))]
 
 
+def idle_s():
+    """Seconds since the last keyboard or mouse input on this PC."""
+    import ctypes
+
+    class LASTINPUTINFO(ctypes.Structure):
+        _fields_ = [('cbSize', ctypes.c_uint), ('dwTime', ctypes.c_uint)]
+
+    li = LASTINPUTINFO()
+    li.cbSize = ctypes.sizeof(li)
+    ctypes.windll.user32.GetLastInputInfo(ctypes.byref(li))
+    return (ctypes.windll.kernel32.GetTickCount() - li.dwTime) / 1000.0
+
+
+START_IDLE = None
+STOP = []
+
+
+def owner_back():
+    """The owner is back when input came after the run started, or the load is over the limit with nothing of ours
+    running. Checked between runs; the running cell then finishes and the script stops."""
+    i = idle_s()
+    elapsed = time.time() - T0
+    if i < elapsed - 5:
+        return 'input %.0f s ago, after the run started' % i
+    load = psutil.cpu_percent(interval=1.0)
+    if load > args.load_limit:
+        return 'CPU %.0f %% between runs' % load
+    return None
+
+
 def host():
     vm = psutil.virtual_memory()
     procs = [(p.info['pid'], p.info['name'] or '') for p in psutil.process_iter(['pid', 'name'])]
     others = sorted(n for pid, n in procs if 'strehl' in n.lower() and pid not in OURS)
     return dict(at=datetime.datetime.now().isoformat(timespec='seconds'), cpu_pct=psutil.cpu_percent(interval=1.0),
                 free_gb=round(vm.available / 2 ** 30, 1), wow=any(n.lower().startswith('wow') for _, n in procs),
-                quiet_flag=(LOCKS / 'quiet.flag').exists(), other_strehl=others)
+                quiet_flag=(LOCKS / 'quiet.flag').exists(), other_strehl=others, idle_s=round(idle_s()))
 
 
 def quiet_enough(before, after):
@@ -214,10 +249,10 @@ def gpu_unlock():
     (LOCKS / 'gpu.lock').rmdir()
 
 
-def wait_memory(limit_s=900):
+def wait_memory(floor=FREE_FLOOR_GB, limit_s=900):
     end = time.time() + limit_s
     while time.time() < end:
-        if psutil.virtual_memory().available / 2 ** 30 >= FREE_FLOOR_GB:
+        if psutil.virtual_memory().available / 2 ** 30 >= floor:
             return True
         time.sleep(15)
     return False
@@ -289,6 +324,9 @@ try:
         say('')
         say('## A. The checker (`strehl follow`), default workers')
         for name, cap in STACKS.items():
+            if STOP:
+                NOT_RUN.append('A, %s (stopped: %s)' % (name, STOP[0]))
+                continue
             rows = []
             for i, arm in enumerate(plan()):
                 eff = 'auto' if arm == 'cold' else arm
@@ -315,6 +353,10 @@ try:
             summarise(name, rows, None, lambda r: 'wall %s s, check %s s a plane, measure %s s a plane, peak private '
                       '%s GB, working set %s GB' % (r['wall_s'], r['check_s'], r['smear_s'], r['peak_private_gb'],
                                                    r['peak_wset_gb']))
+            why = owner_back()
+            if why and not STOP:
+                STOP.append(why)
+                say('  - **stopping after this cell: %s**' % why)
     elif 'C' in ONLY or 'D' in ONLY:
         NOT_RUN.append('A (cells C and D need its caches)')
 
@@ -343,8 +385,9 @@ try:
         else:
             env['STREHL_GPU_FOLD'] = 'off'
             env['STREHL_RESTORE_DEVICE'] = 'off'
-        if not wait_memory():
-            return dict(tag=tag, arm=arm, exit=None, note='free memory under %d GB for 15 min: not run' % FREE_FLOOR_GB)
+        floor = FREE_FLOOR_GB if fold == 'gpu' else CPU_FLOOR.get(cap.name, FREE_FLOOR_GB)
+        if not wait_memory(floor):
+            return dict(tag=tag, arm=arm, exit=None, note='available memory under %d GB for 15 min: not run' % floor)
         cmd = [str(EXE[eff]), 'stack', str(cap), '--merge', 'pyramid', '--srgb', '--out', str(d / 'result.tiff'),
                '--linear-master', str(d / 'master.tiff')]
         if fold == 'gpu':
@@ -373,8 +416,17 @@ try:
 
     def render_cell(cell, stacks, folds, cache_from=None, keep=False):
         kept = {}
-        for name, cap in stacks.items():
+        for name0, cap0 in stacks.items():
             for fold in folds:
+                if STOP:
+                    NOT_RUN.append('%s, %s, %s fold (stopped: %s)' % (cell, name0, fold.upper(), STOP[0]))
+                    continue
+                name, cap = name0, cap0
+                if fold == 'cpu' and name.startswith('typical') and \
+                        psutil.virtual_memory().available / 2 ** 30 < CPU_FLOOR[cap.name]:
+                    name, cap = 'typical B1 (A1 could not start at 35 GB)', B1
+                    say('  - the CPU fold\'s typical stack is B1 (15 planes): %.1f GB available, under 35' % (
+                        psutil.virtual_memory().available / 2 ** 30))
                 rows = []
                 for i, arm in enumerate(plan()):
                     tag = '%s-%s-%s-%s-%d' % (cell, name.split()[0], fold, arm, i)
@@ -392,6 +444,10 @@ try:
                               r['moved_lines']))
                 masters = {(r['arm'], r['master']) for r in rows if r.get('master')}
                 say('  - masters: %s' % sorted('%s `%s`' % (a, m[:16]) for a, m in masters))
+                why = owner_back()
+                if why and not STOP:
+                    STOP.append(why)
+                    say('  - **stopping after this cell: %s**' % why)
         return kept
 
     if 'B' in ONLY:
@@ -410,7 +466,9 @@ try:
             trig = {k: v for k, v in STACKS.items() if k.startswith('trigger')}
             saved = render_cell('C', trig, ('gpu',), cache_from=kept_cache, keep=True)
 
-    if 'D' in ONLY:
+    if 'D' in ONLY and STOP:
+        NOT_RUN.append('D (stopped: %s)' % STOP[0])
+    if 'D' in ONLY and not STOP:
         say('')
         say('## D. The desktop')
         if not kept_cache:
