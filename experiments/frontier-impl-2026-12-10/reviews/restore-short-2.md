@@ -159,3 +159,24 @@ picture.":
 | Golden every 2nd: fit 0.876 to 0.740, target 0.48 to 0.50, fine-band power within 1 to 8 % | MEASURED |
 | Plain line fit to ship on | ARGUED (read) |
 | Peak switch off is today's path | VERIFIED (read); MEASURED (lane) |
+
+## Final delta read: the two setting sentences (4d3971066..3fee5fa7e)
+
+**Fit to merge: yes.** No failing case found.
+
+- **The sentences, as the owner reads them:** "Not restored: another sharpening setting of this render is on, and
+  the two do not run together." and "Not restored: a setting that judges focus across neighbouring frames is on, and
+  the two do not run together." Each then ends "Fine detail is softer than in a restored picture." Plain and true:
+  the first stands for the older restoration (`STREHL_RESTORE`), a sharpening by any plain reading; the second for
+  temporal energy, which compares neighbouring frames.
+- **The test** (`every_skipping_branch_gets_its_own_true_sentence`) now checks every branch's sentence for
+  "gather", "temporal", "tile" and "cutoff", besides `STREHL_`, the em dash, the closing sentence and the full stop.
+  Run here on 3fee5fa7e in a separate checkout: 4 `short_rules` tests passed ("Compiling strehl-cli"). Control: with
+  "(gather)" planted in the first sentence the test failed, exit 101, naming "gather". VERIFIED.
+- One word left that the owner may not know: "demosaicked", in brackets after "a full-colour picture". Not a blocker.
+- **Incident, mine:** I ran that test in a hand-made worktree of this submodule. Restoring the planted file with
+  `git checkout` there wrote the file into the submodule's git directory (`.git/modules/projects/strehl/crates/...`),
+  because a worktree of this submodule resolves its work tree wrongly (a known trap). I removed that one stray file
+  and its folders (all created by that command, one file in total), checked the main checkout unchanged
+  (`git status`: only the earlier untracked `day.log`), and removed the worktree. Next time: a plain copy of the
+  file, not git, inside such a worktree.

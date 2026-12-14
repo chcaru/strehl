@@ -684,3 +684,35 @@ measuring.
   engine, on a full-travel arm at 0.6 of the width, at least twice the 8 needed, on the owner's own staging and on
   one closest-focus subject like the night 5 beetle; and restore-short's measured engine curve widths at least as
   wide as the estimator's tenth percentile.
+
+## Final delta read: W / sqrt 2 always, and a 20-width span (5101d7430..432c753d3)
+
+Merged (96b511cad). `cargo test --locked -p strehl-ui --bin strehl-ui` 1859 passed, 0 failed ("Compiling
+strehl-ui"); clippy `-D warnings` and fmt exit 0. VERIFIED.
+
+**Correction to my sixth and seventh rounds above:** the engine's own curve, measured by restore-short, is narrower
+than the estimator's tile fits, not wider (`reviews/restore-short-2.md`, section 1). My statements that the ring
+model was "about twice too narrow" and that 0.6 of the width leaves 6 or 7 frames are withdrawn; `W / sqrt 2` is the
+right model, and this round uses it.
+
+**Fit to merge behind `plan.step`, off: yes.** No failing case found.
+
+- **Five-frame rule:** `curve_width(width) = width / sqrt 2`, no tile fits, cap 0.559 W. Matches the second
+  restore-short review. VERIFIED (read).
+- **The span guard counts the right span:** `hi.abs_diff(lo)` after `ends`, so the final Start to End including any
+  widening of the calibration's own bounds; owner marks that would need moving are refused before it. Measured in
+  `c.width`, the width the step came from: on a fallback that is the coarser band's, wider, so the guard is stricter
+  there. Placed before the 10 % rule, so a shallow stack is kept whatever it would save. VERIFIED (read; tests at 19
+  and 20 widths, the beetle's slab and a part of it kept, the whole beetle planned).
+- **Wording:** "Step N kept, with today's highlight groups: Start to End is too shallow for a coarser step". Plain
+  and true. The readout row then ends "; today's plan kept". Fine.
+- **Switch-off tests untouched:** the off parts of `the_readout_row_states_...` and
+  `the_desktops_row_and_step_marker_...` still assert the exact old row and marker. The on part of the desktop test
+  changed: its fixture spans under 20 widths, so it now checks that today's plan stands. No desktop-level test now
+  plans a changed step end to end; the unit tests over `choose` and `decide` cover it. A small gap, not a blocker.
+- **Plans** (the lane's, matching mine): butterfly kept, scarab 10 (18 %), golden beetle 11 (24 %), weevil 11 (36 %).
+
+**For the owner, in one sentence:** before `plan.step` is offered, one rig night must shoot one of your usual
+subjects over its whole depth twice, at today's step and at the planner's coarser step with highlight groups on every
+plane, and show that the coarser stack still restores, cannot be told from today's picture at 100 % on its glints
+and finest hairs, and really takes the shorter time.
