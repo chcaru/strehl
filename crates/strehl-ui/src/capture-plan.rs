@@ -371,15 +371,20 @@ pub(crate) fn stack_seconds_at(
     shutter: u64,
 ) -> Option<f64> {
     let plane = strehl_capture::timing::initial_plane(shutter, settle_ms, s.host.shots())?;
-    // Highlight groups (plan X3): their own time at the planes that take one.
+    // Highlight groups (plan X3): their own time at the planes that take one,
+    // every group of a ladder at its own shutter (bug fix, lane step-thin:
+    // only the first was counted, as the highlight row already counts all).
     let highlight = s
         .host
         .plan
         .as_ref()
         .and_then(|p| p.highlight)
         .and_then(|h| {
-            let group = strehl_capture::timing::highlight_group(h.shutter, u64::from(h.shots))?;
-            Some(group.mul_f64(highlight_planes(planes, &h) as f64))
+            let group: Option<std::time::Duration> = h
+                .shutters()
+                .map(|t| strehl_capture::timing::highlight_group(t, u64::from(h.shots)))
+                .sum();
+            Some(group?.mul_f64(highlight_planes(planes, &h) as f64))
         })
         .unwrap_or_default();
     Some(

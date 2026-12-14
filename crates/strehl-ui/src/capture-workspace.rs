@@ -83,6 +83,8 @@ mod schedule_ui;
 pub(crate) mod stand;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
+#[path = "capture-step-plan.rs"]
+pub(crate) mod step_plan;
 #[path = "capture-stillness.rs"]
 pub(crate) mod stillness;
 #[path = "capture-style.rs"]
@@ -710,6 +712,25 @@ impl CaptureWorkspace {
         // with the switch on may still carry it).
         if !self.plan_settings.coherent_step() {
             v.rows.retain(|r| r[0] != "Coherent width");
+        } else if let Some(survey) = &self.pass.facts.survey {
+            // On: the row states the planner's step and margin
+            // (`step_plan::SHARE`), not the estimator's own 0.45.
+            let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+            if let Some(mut row) = step_plan::planned(survey, marks).and_then(|step| {
+                measure::coherent_row(
+                    survey,
+                    measure::measured_bounds(survey, None),
+                    Some((step, step_plan::SHARE)),
+                )
+            }) {
+                // Today's plan stands when the measured step saves too little.
+                if step_plan::planned(survey, marks) != self.planned_step(s, survey) {
+                    row[1].push_str("; today's plan kept: it would save too little time");
+                }
+                for r in v.rows.iter_mut().filter(|r| r[0] == "Coherent width") {
+                    *r = row.clone();
+                }
+            }
         }
         // C1 rework 5: what the rule adds to a calibration (computed when
         // the workspace opens and when the stand's record changes).
@@ -733,11 +754,9 @@ impl CaptureWorkspace {
             v.values =
                 measure::calibrated(survey, s.host.bounds_set().then(|| s.host.plan_bounds()));
             // C2, behind its switch: the column's step marker is the step
-            // the pass sets.
+            // the pass sets (`step_plan`).
             if self.plan_settings.coherent_step()
-                && let Some(step) = survey["step"]["coherent"]["step_offered"]
-                    .as_u64()
-                    .and_then(|s| u16::try_from(s).ok())
+                && let Some(step) = self.planned_step(s, survey)
                 && v.values.step.is_some()
             {
                 v.values.step = Some(step);
@@ -810,6 +829,29 @@ impl CaptureWorkspace {
     }
     /// Fix round 2026-12-09: what "Body first" needs from the camera and
     /// the stillness check when a calibration fills; `None` while it is off.
+    /// The step a finished pass sets with the planner's switches as they are
+    /// (C2's saving rule included), for the column's step marker: the fill with
+    /// the step not held.
+    pub(crate) fn planned_step(&self, s: &Snapshot, survey: &serde_json::Value) -> Option<u16> {
+        let held = measure::Held {
+            step: false,
+            ..self.held
+        };
+        let (intents, _, _) = measure::plan_fill(
+            survey,
+            held,
+            s.host.bounds_set().then(|| s.host.plan_bounds()),
+            self.body_first_fill(s),
+            &self.plan_settings,
+            self.pass.facts.exposure_rule.as_ref(),
+            Some(step_plan_pace(s)),
+        );
+        intents.iter().find_map(|i| match i {
+            plan::PlanIntent::SetStep(x) => Some(*x),
+            _ => None,
+        })
+    }
+
     pub(crate) fn body_first_fill(&self, s: &Snapshot) -> Option<measure::BodyFirstFill> {
         self.body_first_on.then(|| measure::BodyFirstFill {
             offered: s
@@ -2115,6 +2157,7 @@ impl CaptureWorkspace {
                             body,
                             &self.plan_settings,
                             self.pass.facts.exposure_rule.as_ref(),
+                            Some(step_plan_pace(s)),
                         );
                         // C3, behind its switch: the stillness probe follows
                         // the proof plane.
@@ -4781,6 +4824,16 @@ pub(crate) fn survey_subject(v: &Value) -> Option<strehl_capture::model::Subject
         provenance: json!({"kind":"auto","source":"raw survey","detail":v["provenance"].clone()}),
     };
     subject.validate().ok().map(|()| subject)
+}
+
+/// What C2's line estimates the plan's time from: the plan's settle (the
+/// default when no plan is loaded), the shots a plane and the shutter now.
+pub(crate) fn step_plan_pace(s: &Snapshot) -> step_plan::Pace {
+    step_plan::Pace {
+        settle_ms: s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+        shots: s.host.shots(),
+        shutter_now: s.host.exposure.as_ref().and_then(|e| e.shutter),
+    }
 }
 
 fn duration(seconds: Option<f64>) -> String {
