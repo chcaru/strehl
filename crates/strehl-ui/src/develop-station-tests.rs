@@ -717,3 +717,21 @@ fn the_heal_tool_in_clear_to_ground_mode_raises_a_click_with_its_reach_and_rules
     };
     assert_eq!(squares(&output), squares(&plain) + 1);
 }
+
+#[test]
+fn with_an_unread_dots_file_a_click_clears_nothing_and_says_why() {
+    let mut editor = dusty_editor();
+    editor.spots_unread = true;
+    let before = editor.recipe.clone();
+    let revision = editor.revision;
+    ground_click(&mut editor, 300.0, 100.0);
+    editor
+        .apply_develop(&DevelopIntent::RestoreAllGround, 1.0)
+        .unwrap();
+    assert_eq!(editor.recipe, before);
+    assert_eq!(editor.revision, revision);
+    assert_eq!(
+        editor.spot_status.as_deref(),
+        Some(crate::edit_workspace::UNREAD_SPOTS_STATUS)
+    );
+}

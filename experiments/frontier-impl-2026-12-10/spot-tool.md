@@ -322,3 +322,27 @@ the edits keeps them, removed when empty, a copy never replaces, a damaged file 
 
 No-dot byte identity again (`same-r2.json`): masters `a`, `b`, `c`, base against this head, JPEG, PNG,
 TIFF, SDR AVIF, HDR AVIF, reduced TIFF and the recipe written back: 21 of 21 files identical.
+
+## Round 3, 2026-12-13 night: an unread dots file is kept
+
+The re-read (`impl/review-spot` 097794a85) found the same trap one step along: a dots file this build cannot
+read (damaged, or a later build's format) gave a warning, and the next edit deleted it.
+
+- Failing tests first (VERIFIED, both failed before the change and pass after):
+  `an_unread_ground_spots_file_is_never_deleted_or_replaced` (a damaged file and a format-2 file: an edit
+  without dots saves the edits and leaves the file byte for byte; dots are never written over it, the save is
+  refused) and `with_an_unread_dots_file_a_click_clears_nothing_and_says_why`.
+- Now: `save_ground_spots` checks an existing file first; if it cannot be read it is never removed or
+  replaced. The photograph opens with its other edits and no dots, with the warning "The cleared dust dots
+  could not be read (a damaged file, or one from a newer build). The photograph opens with its other edits
+  and without the dots; their file is kept as it was, and no dot can be cleared here until a build that
+  reads it opens it." In that state a click with Clear to ground, or Restore all, changes nothing and the
+  strip says "this photograph's dots file could not be read and is kept as it was: clearing is off".
+- Checks: `cargo test --locked -p strehl-ui` exit 0 (1834 passed, 58 ignored); clippy `-D warnings` exit 0;
+  `cargo fmt --check` exit 0 (strehl-edit untouched this round). No-dot byte identity on master `a`, base
+  against this head: JPEG, PNG, TIFF, SDR AVIF, HDR AVIF, reduced TIFF and the recipe, 7 of 7 identical.
+
+Open (not small, so left): a queued re-stack that survives a restart does not carry the dots. The activity
+file's queued request is `deny_unknown_fields`, so the dots cannot go into it without the same trap for
+older builds; a file of their own keyed by queue item would need care because an older build can reuse
+queue ids. About 40 to 60 lines with the id question settled.
