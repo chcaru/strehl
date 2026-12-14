@@ -1950,3 +1950,208 @@ The coordinator's answer to round 12: change the line to one in four, behind the
   - strehl-ui: 1 832 passed, 58 ignored.
   - Clippy on strehl-cli: base lints only.
   - rustfmt clean.
+
+## Round 14: night 5, the case for default on, and the settle time
+
+Night 5 (`rig-night5.md` on `impl/rig-day2` at 9474e2be1): two furnace blocks and twelve still stacks on the beetle,
+every frame kept. This round reads them and the owner's library. Read only; no render; no timings. Scripts
+`frame-blur/scripts/r14_*.py`, results `frame-blur/results/r14/`, crop `frame-blur/crops/r14/`. The checker is the
+installed candidate 10 (`C:\strehl-scratch\impl\integration\c10\package\strehl-cli.exe`, `strehl 0.1.0-alpha.6
+(desktop-4d02a6766be6b4b2)`), switch on, each replay into a fresh private cache that is deleted after it
+(`r5_replay.py`). Every capture's listing was the same after its replay as before. Host: the expose-long lane was
+rendering the same captures; no figure below is a timing.
+
+### 1. True cases: the two furnace blocks (MEASURED)
+
+**The report, reproduced:**
+- S-on (furnace running): "Moved while shooting: 14 of 16 planes have a frame smeared along one direction."
+- S-after (started 5.7 min after the stop): "15 of 16 planes".
+- Night 4's F-on 2, replayed again: "20 of 24 planes".
+- The in-group detector names the axis: S-on's flagged members 29 along y, 3 along 45 degrees; S-after's 29 along y,
+  1 along 135. The lowest member score is 0.26 in S-on and 0.69 in S-after.
+
+**In the frames, absolutely** ([r14_abs.py](frame-blur/scripts/r14_abs.py), `abs-summary.txt`):
+- Both blocks are A1's planes 1 to 16, so each plane has a still reference at the same focus: member 1 of A1 and of
+  A3, shot 15 to 48 min after the furnace stopped under the standing hold.
+- The measure is the blur reviewer's Qa, his code imported unchanged: detail along y against x, relative to the
+  reference, median over the four colour planes; under 0.970 is smeared.
+- A2 is the still null, not in the reference.
+
+| Block | Frames | Qa median (p10, min) | Under 0.970 | Direction of the loss |
+| --- | --- | --- | --- | --- |
+| S-on, planes 1 to 8 | 32 | 0.832 (0.624, 0.396) | 32 of 32 | 73 degrees |
+| S-on, planes 9 to 16 | 32 | 0.415 (0.259, 0.148) | 32 of 32 | 75 degrees |
+| S-after (5.9 to 7.7 min after the stop) | 64 | 0.929 (0.851, 0.796) | 48 of 64 | 63 degrees |
+| A2, still null | 64 | 1.017 (0.994, 0.954) | 1 of 64 | - |
+| The ordinary Start (15 min settle) | 36 | 0.986 (0.862, 0.598) | 16 of 36: planes 1 and 2 only | 68 degrees |
+
+- S-on's second half (from about 03:33:55, a minute into the forced call) is as deep as night 4's running furnace
+  (0.37 to 0.40). Its first half is milder.
+- **Length.** The blur reviewer's point measure (rb_n4points' functions, unchanged) has a floor of about 4 photosites
+  here (A2: 3.9, p10 3.3, p90 4.3), against 0.95 on night 4's fixed-focus blocks. The reference here is the mean of
+  two frames at each plane, not the median of eight at one plane. So it cannot size the smear on these through-focus
+  blocks. Over that floor, S-on's second half reads 5.2 photosites (p90 8.6), and the crop's frame 8.7 at 71
+  degrees. Night 4's 7.1 photosites along 87 degrees (the review's sixth pass) remains the length on record.
+  MEASURED, with that limit.
+- **Crop** ([crops/r14/still-A1-vs-furnace-S-on-plane12.png](frame-blur/crops/r14/still-A1-vs-furnace-S-on-plane12.png);
+  `crop.json`):
+  - plane 12 (focus 62 698), chosen by hand as the middle of S-on's forced half;
+  - left, A1 member 1 (`frame-000045`); right, S-on member 1 (`frame-000045`, Qa 0.35);
+  - native first-green lattice, 400 x 400, origin (y 2000, x 1800) in A1, (2003, 1798) in S-on (its integer shift);
+  - the window chosen on A1 alone (the most detail along y);
+  - one transform: linear over A1's 99.9th percentile (1 945 DN), the sRGB curve.
+  The setae, sharp on the left, are drawn out into streaks on the right.
+
+### 2. False cases: every still stack reachable (MEASURED; `summary.txt`)
+
+Every stack replayed through candidate 10 with the switch on ([r14_summary.py](frame-blur/scripts/r14_summary.py)
+over the replays' journals; earlier stacks from their stored replays):
+
+| Set | Stacks | Lines spoken | Largest share the rule reads (whole stack) |
+| --- | --- | --- | --- |
+| Night 5, still: A1 to A3, B1 to B3, C1, C2, D1, D3, the product D1, the ordinary Start | 12 | 0 | A3: 10 of 32 planes (0.31); the 8-plane ones by members, at most 4 of 32 (the ordinary Start) |
+| Night 4, still: C7 (frames kept); item 4 (stored replay) | 2 | 0 | item 4: 0.28 |
+| The owner's four-shot captures in `D:\StrehlCaptures` with 8 or more four-shot planes (23 of the 154 capture folders; 596 GB read) | 23 | 0 | 0.25 (an 8-plane capture, 2 planes); the largest stacks 0.00 to 0.14 |
+| Earlier: night 3's n1, day 2's held, dense and furnace stacks, the product, B1, B5, B7, night 2's N-stack and N-stack-2, g | 11 | 0 | 0.20 (night 2's N-stack, shot with the furnace running, not shown shaken) |
+| Furnace running or after (night 3's n2 to n4, night 4's F-on 1 and 2, night 5's S-on and S-after) | 7 | 7 | 0.78 to 1.00 of the planes |
+
+- **No owner's capture makes the report speak.**
+  - Two of them (`stack-1796817766087-6379`, `-1796854665711-8919`) have no judged plane: their four-shot groups
+    gave no witness tiles, so the report cannot speak there.
+  - One has a stretch the rule would speak on if it were a capture by itself: `stack-1795947971615-23060` (2026-11-29,
+    02:26 to 03:22, 216 planes). Its planes 23 to 73 (02:32 to 02:45) hold 26 of the stack's 30 flagged planes. A
+    16-plane run inside them has 12 flagged (0.75). Whole, 30 of 216 (0.14): silent.
+  - Its flagged members lose detail mostly along 45 degrees, not the beetle's y. The four-shot check refused groups
+    for motion all through that capture (7 of 22 planes before the stretch, 34 of 51 in it, 64 of 143 after), so
+    that does not confirm it.
+  - There is no still frame at the same focus to score it against. Whether that stretch moved is **not shown**.
+    UNVERIFIED.
+
+### 3. The margin, and a failing input each way
+
+**From 16 planes (the rule a default would carry):** half the planes with a smeared frame.
+
+| | Share of planes |
+| --- | --- |
+| Weakest true case, whole stack | 0.78 (night 3's n4, 25 of 32) |
+| Strongest still case, whole stack | 0.31 (night 5's A3, 10 of 32); 0.28 (item 4) |
+| The line | 0.50 |
+| Strongest stretch of 16 or more inside a still stack | 0.44 (A3), 0.41 (item 4) |
+| Strongest stretch of 16 or more inside an owner's capture, unconfirmed | 0.75 (above) |
+
+So whole stacks have 0.19 below the line and 0.28 above it. A stack whose movement starts or ends partway can sit
+anywhere in between.
+
+**From 8 to 15 planes:** one in four of the frames. The weakest true case is F-on 1 at 16 of 32. The strongest
+still case is the ordinary Start at 4 of 32 (the 8-plane line is 8). Round 13's one frame of room against night
+2's N-stack still stands.
+
+**A failing input for the report, each way:**
+- **A miss.** A shake that smears all four frames of a group alike. Plane 5 of F-on 1 (four frames at Qa 0.40 to
+  0.42, not flagged) and the synthetic test `every_member_smeared_alike_is_not_seen` show it. So does a mild
+  softness like A3's or item 4's, which flags a third of the planes or less. Also S-on's first half: Qa 0.83 against
+  the still frames, but members smeared alike flag fewer of its planes. The report speaks there only because the
+  second half is deep.
+- **A false alarm.** A still stack whose four frames differ along one axis in half its planes for a reason other
+  than movement. The candidate, never shown: fine periodic structure along one axis (a grating or a scale row)
+  that the four pixel-shift positions render differently. No stored capture does it. A slide with a ruled
+  grating, 16 planes, would test it.
+
+### 4. The settle time
+
+Smear against the minutes since the furnace stopped (Qa against still frames at the same focus; night 4 from the
+review's `timeline.txt`, night 5 from this round):
+
+| Minutes after the stop | Block | Median Qa | Share under 0.970 |
+| --- | --- | --- | --- |
+| running | night 4 F-on 1, F-on 2; night 5 S-on | 0.40, 0.37; 0.55 (0.83 and 0.42 by half) | all |
+| 1.8 | night 4 A (after a 1-min run) | 0.94 (against n1) | 0.81 |
+| 2.7 | F-off 1 | 0.970 | 0.53 |
+| 5.3 | F-off 2 | 0.940 | 0.69 |
+| 5.9 to 7.7 | night 5 S-after (after a 4.7-min run) | 0.93 (0.85 at 6 min, about 0.95 at 7.5) | 0.75 |
+| 8.0 | F-off 3 | 0.938 | 0.66 |
+| 9.2 | C1 (after a 1-min run) | 0.951 (against n1) | 0.69 |
+| 10.6, 11.1, 11.8 | F-off 4, E, C2 | 1.019, 1.025, 1.000 | 0.03, 0.00, 0.09 |
+| 13 to 25 | F-off 5 to 7, C3 to C7, D | 0.994 to 1.029 | 0.00 to 0.16 |
+| 15 to 48 | night 5's arms under the stand | A2 1.017 | 0.02 |
+
+- **What it says.** Every block within 9.2 minutes of a stop is soft, and every block from 10.6 minutes on reads
+  still, on runs of 1 to 6 minutes, over two nights. Nothing was shot between 9.2 and 10.6 minutes, nor on night 5
+  between 7.7 and 15. So the data put the end between about 9 and 11 minutes. A 12-minute settle would have
+  covered every case seen. Shortening below 15 is not yet shown: one series a run length, one boundary.
+  MEASURED / DERIVED.
+- **Softness that is not the furnace.**
+  - Night 4's A3, 53 minutes after a run: a third of its frames.
+  - Item 4: mild, along y.
+  - The ordinary Start of night 5, 15 minutes after its hold went on (23.5 after the long run): its planes 1 and 2
+    (Qa 0.60 to 0.94), then still from plane 3, and plane 1 retaken for motion. Something in its first 30 seconds,
+    perhaps the start itself (the focus approach, the camera's first exposures). UNVERIFIED.
+  A shorter settle would not touch those.
+- **The probe that would decide** (not run; about 25 minutes of rig time):
+  1. One still block first, 8 groups at one plane, 1 s, after 30 minutes held. This is the reference.
+  2. Force the furnace for 5 minutes, then stand the hold.
+  3. From 7 to 15 minutes after the stop, 8-group blocks at the same plane back to back (about one a minute).
+  4. Score each absolutely against the reference, with the report on.
+  The answer is the first minute after which every block reads still. The settle would be that plus 2 minutes.
+  A second call of 1 minute, the same way, would show whether a shorter run settles sooner: 20 minutes more.
+- **The cost the owner pays today** is the settle on every stack. Round 4's (a) (a hold that stands between stacks)
+  would pay it once a session (the rig lane's product finding). That removes more waiting than any shortening.
+
+### 5. Rule 51: what is known and what is owed
+
+- **Known.**
+  - The checker's measure: 11 ms a plane on one core's worth of work, measured on a quiet host in round 10 (night 3's
+    n1 and n3: +10 and +13 ms a plane, 4 to 5 % of the check).
+  - Tonight's replays recorded 6 to 26 ms a plane (median) in their journals, but the host was shared with the
+    expose-long renders, so those are not timings.
+  - The render does no smear work. It reads the checker's journal and, only when a record stands, the capture's
+    `events.jsonl` and receipts, once a render pass. That is milliseconds against minutes (DERIVED, the review's
+    eighth pass), never timed.
+- **Owed** (rule 51; none run here):
+  1. The checker, off and on, default workers, quiet host: a typical stack (night 5's A1, 32 planes) and one that
+     flags everywhere (S-on), with peak memory (rule 53). Round 10's figures are on an older build and have no
+     memory figure.
+  2. The render, off and on, both passes, GPU fold and CPU fold, `STREHL_FOLD_TRACE=1`: the same two stacks (the CPU
+     fold on a full stack in a quiet window, not tonight).
+  3. The desktop: interaction smoothness at a checker's end, off and on (the record is read and kept on the journal
+     reader's thread, once).
+
+### 6. Default on?
+
+**Yes for the long band, after the owed timing cells; no short band.**
+- From 16 judged planes, on by default.
+- The short band (8 to 15) stays behind the switch, as round 13 said.
+
+**The evidence:**
+- The report spoke on all 7 furnace-running or just-stopped stacks, at 0.78 to 1.00 of the planes. The frames are
+  smeared by the absolute measure: Qa 0.37 to 0.55 while the furnace runs, 0.93 within 8 minutes after.
+- It stayed silent on all 48 other stacks, the owner's 23 among them, whole stack.
+
+**The limits:**
+- Every true case is the beetle and the furnace.
+- Stillness is absolute only on the beetle (night 4's C7, night 5's arms). The owner's captures are silent, not
+  scored.
+- One owner's stretch is unconfirmed (section 2).
+- The report misses a shake alike in every frame and mild softness.
+- It speaks only from 16 planes.
+
+**The words the owner would read** (unchanged from round 12; the Checks row and the capture's summary):
+> Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced.
+
+A proposal, not built: add what to do.
+> Moved while shooting: 14 of 16 planes have a frame smeared along one direction, so fine detail is likely
+> softer. Re-shoot when the stand is still, for example with the heating held and settled.
+
+### Labels (round 14)
+
+| Claim | Label |
+| --- | --- |
+| The report speaks on S-on (14 of 16), S-after (15 of 16), F-on 2 (20 of 24), reproduced | MEASURED |
+| S-on and S-after are smeared against still frames at the same focus (Qa 0.55 and 0.93; A2 1.017) | MEASURED |
+| The point measure cannot size the smear on night 5's through-focus blocks (a floor of about 4 photosites) | MEASURED |
+| Silent on 12 still stacks of night 5, 2 of night 4, 23 owner's captures and 10 earlier stacks | MEASURED |
+| The owner's 02:32 to 02:45 stretch on 2026-11-29 moved | UNVERIFIED |
+| Whole-stack margin: 0.31 still, 0.50 line, 0.78 true | MEASURED (one subject's true cases) |
+| The furnace's smear ends between about 9 and 11 min after a stop | MEASURED (two nights) / DERIVED |
+| The render's added reads are small | DERIVED (not timed) |
+| Default on for the long band | ARGUED, pending the owed rule 51 cells |
