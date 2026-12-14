@@ -659,3 +659,50 @@ fn demo_check_the_queued_start() {
     );
     assert!(recipe.crop.is_some() && recipe.heals.len() == 1 && recipe.ground_spots.len() == 1);
 }
+
+/// Lane spot-tool, round 6: the engine arguments of a render request.
+fn engine_arguments(request: &RenderRequest) -> Vec<String> {
+    jobs::render_command(
+        request,
+        &request.source,
+        Path::new("out/result.partial.tiff"),
+    )
+    .unwrap()
+    .get_args()
+    .map(|v| v.to_string_lossy().into_owned())
+    .collect()
+}
+
+#[test]
+fn idle_and_queued_starts_with_edits_send_the_engine_what_a_start_without_a_photograph_sends() {
+    let (mut app, files) = queue_fixture();
+    let photo = files.path().join("result.tiff");
+    // The reference: a Start with no photograph open, at the queued exposure.
+    let (mut plain, _plain_files) = queue_fixture();
+    plain.controls.exposure = Some(1.25);
+    plain.start_render();
+    let mut reference: RenderRequest = plain.activity_hub.rendering.clone().unwrap().into();
+    // Idle, with the edited photograph open.
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.25);
+    app.start_render();
+    let idle: RenderRequest = app.activity_hub.rendering.clone().unwrap().into();
+    assert!(idle.recipe.is_some(), "the edits travel with the run");
+    reference.source = idle.source.clone();
+    reference.output_parent = idle.output_parent.clone();
+    reference.executable = idle.executable.clone();
+    assert_eq!(engine_arguments(&idle), engine_arguments(&reference));
+    // Queued, with the photograph open again and another exposure.
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.5);
+    app.start_render();
+    let queued = app.activity_hub.queue.items().next().unwrap().id;
+    poll_until(&mut app, |app| {
+        app.activity_hub.running_queue == Some(queued)
+    });
+    let run: RenderRequest = app.activity_hub.rendering.clone().unwrap().into();
+    assert!(run.recipe.is_some());
+    let mut reference = reference.clone();
+    reference.exposure_ev = Some(1.5);
+    assert_eq!(engine_arguments(&run), engine_arguments(&reference));
+}

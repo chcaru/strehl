@@ -52,6 +52,8 @@ pub(crate) enum SpotsBasis {
 pub(crate) struct SpotsLoad {
     pub basis: SpotsBasis,
     pub held: Option<String>,
+    /// Held dots that can be moved aside (orphans, another size): how many.
+    pub held_count: Option<usize>,
 }
 
 /// Each edits file's dots basis, shared with the save worker.
@@ -181,6 +183,10 @@ pub(crate) struct EditorState {
     /// The photograph's dots file is held (unreadable, or its edits file is
     /// missing): kept as it was, and the tool clears nothing; its words.
     pub(crate) spots_held: Option<String>,
+    /// How many held dots can be moved aside (orphans, another size).
+    held_count: Option<usize>,
+    /// "Discard these dots" was pressed once and waits for its answer.
+    pub(crate) discard_asking: bool,
     /// Each edits file's dots basis (kept across photographs, like recoveries).
     pub(crate) spot_bases: SpotBases,
     /// The ground key's region rule is the first one (the largest region
@@ -528,6 +534,49 @@ impl EditorState {
         }));
     }
 
+    /// Held dots that "Discard these dots" can move aside: how many.
+    pub(crate) fn held_spot_count(&self) -> Option<usize> {
+        self.held_count
+            .filter(|_| self.spots_held.is_some() && self.loaded.is_some())
+    }
+
+    /// Move the held dots' file aside under a dated name in its folder; it
+    /// is never deleted. Clearing works again on this photograph.
+    pub(crate) fn discard_held_spots(&mut self) -> anyhow::Result<PathBuf> {
+        let (Some(count), Some(path)) = (self.held_spot_count(), self.path.clone()) else {
+            anyhow::bail!("Only held dots that could be read can be moved aside");
+        };
+        let edits = recipe_path(&path);
+        let file = strehl_edit::ground_spots_path(&edits);
+        let stem = file
+            .file_name()
+            .map(|n| n.to_string_lossy().trim_end_matches(".json").to_owned())
+            .unwrap_or_default();
+        let stamp = chrono::Local::now().format("%Y-%m-%d-%H%M%S");
+        let mut aside = file.with_file_name(format!("{stem}.discarded-{stamp}.json"));
+        let mut n = 2;
+        while aside.exists() {
+            aside = file.with_file_name(format!("{stem}.discarded-{stamp}-{n}.json"));
+            n += 1;
+        }
+        std::fs::rename(&file, &aside)?;
+        self.spot_bases
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(edits, SpotsBasis::Absent);
+        self.spots_held = None;
+        self.held_count = None;
+        self.discard_asking = false;
+        self.warnings
+            .retain(|w| w != ORPHAN_SPOTS_WARNING && w != SIZE_SPOTS_WARNING);
+        self.spot_status = Some(format!(
+            "{count} held dot{} moved aside as {}",
+            if count == 1 { "" } else { "s" },
+            aside.file_name().unwrap_or_default().to_string_lossy()
+        ));
+        Ok(aside)
+    }
+
     /// A save succeeded: the line a refused or failed save left goes.
     fn clear_save_error(&mut self) {
         if self
@@ -680,6 +729,7 @@ impl EditorState {
                     self.reconcile_selection();
                     self.warnings = loaded.warnings.clone();
                     self.spots_held = loaded.spots.held.clone();
+                    self.held_count = loaded.spots.held_count;
                     if let Some(path) = &self.path {
                         self.spot_bases
                             .lock()
@@ -1609,15 +1659,17 @@ fn open_ground_spots(
     warnings: &mut Vec<String>,
 ) -> SpotsLoad {
     let path = strehl_edit::ground_spots_path(edits);
-    let held = |status: &str| SpotsLoad {
+    let held = |status: &str, count: Option<usize>| SpotsLoad {
         basis: SpotsBasis::Held,
         held: Some(status.into()),
+        held_count: count,
     };
     if !path.exists() {
         // A recipe saved by the lane's first build may hold its dots inline.
         return SpotsLoad {
             basis: SpotsBasis::Absent,
             held: None,
+            held_count: None,
         };
     }
     let read = read_bounded(&path, 2 * 1024 * 1024).and_then(|bytes| {
@@ -1629,23 +1681,24 @@ fn open_ground_spots(
         Err(_) => {
             recipe.ground_spots.clear();
             warnings.push(UNREAD_SPOTS_WARNING.into());
-            held(UNREAD_SPOTS_STATUS)
+            held(UNREAD_SPOTS_STATUS, None)
         }
-        Ok(_) if !edits_read => {
+        Ok((spots, _)) if !edits_read => {
             recipe.ground_spots.clear();
             warnings.push(ORPHAN_SPOTS_WARNING.into());
-            held(ORPHAN_SPOTS_STATUS)
+            held(ORPHAN_SPOTS_STATUS, Some(spots.len()))
         }
         Ok((spots, _)) if spots.iter().any(|s| s.frame != frame) => {
             recipe.ground_spots.clear();
             warnings.push(SIZE_SPOTS_WARNING.into());
-            held(SIZE_SPOTS_STATUS)
+            held(SIZE_SPOTS_STATUS, Some(spots.len()))
         }
         Ok((spots, hash)) => {
             recipe.ground_spots = spots;
             SpotsLoad {
                 basis: SpotsBasis::Read(hash),
                 held: None,
+                held_count: None,
             }
         }
     }

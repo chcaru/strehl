@@ -663,3 +663,46 @@ fn a_successful_save_clears_the_error_a_refused_one_left() {
     });
     assert_eq!(editor.error, None);
 }
+
+#[test]
+fn held_dots_are_moved_aside_under_a_dated_name_never_deleted() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &velvet(4e-4)).unwrap();
+    let dots = strehl_edit::ground_spots_path(&recipe_path(&path));
+    let bytes = dots_file_bytes();
+    std::fs::write(&dots, &bytes).unwrap();
+    // Orphan dots (no edits file): held, one dot.
+    let mut editor = EditorState::default();
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert_eq!(editor.held_spot_count(), Some(1));
+    let moved = editor.discard_held_spots().unwrap();
+    assert!(!dots.exists(), "moved, not left");
+    assert_eq!(moved.parent(), dots.parent(), "in the same folder");
+    let name = moved.file_name().unwrap().to_string_lossy().into_owned();
+    assert!(
+        name.starts_with("result.strehl-ground-spots.discarded-"),
+        "{name}"
+    );
+    assert_eq!(
+        std::fs::read(&moved).unwrap(),
+        bytes,
+        "never deleted or changed"
+    );
+    assert_eq!(editor.held_spot_count(), None);
+    // Clearing works again: the tool is no longer held.
+    assert!(editor.spots_held.is_none());
+    // Unread dots cannot be discarded (their count is unknown).
+    std::fs::write(&dots, b"{").unwrap();
+    let mut editor = EditorState::default();
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() || state.error.is_some()
+    });
+    assert_eq!(editor.held_spot_count(), None);
+    assert!(editor.discard_held_spots().is_err());
+    assert_eq!(std::fs::read(&dots).unwrap(), b"{");
+}

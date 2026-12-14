@@ -417,6 +417,11 @@ struct QueuedExtra {
     request: String,
     #[serde(default)]
     photo: Option<PathBuf>,
+    /// The request's recipe, kept here rather than in the activity file: an
+    /// older build refuses that whole file on a recipe field it does not know.
+    /// Kept as raw JSON, so a recipe this build cannot read costs only itself.
+    #[serde(default)]
+    recipe: Option<serde_json::Value>,
     #[serde(default)]
     ground_spots: Vec<strehl_edit::GroundSpot>,
 }
@@ -429,8 +434,13 @@ fn sha256_hex(bytes: &[u8]) -> String {
         .collect()
 }
 
+/// The stored request's identity, recipe left out (it is not stored there).
 fn request_hash(request: &FrozenRequest) -> String {
-    sha256_hex(&serde_json::to_vec(request).unwrap_or_default())
+    let stored = FrozenRequest {
+        recipe: None,
+        ..request.clone()
+    };
+    sha256_hex(&serde_json::to_vec(&stored).unwrap_or_default())
 }
 
 impl StackQueue {
@@ -479,6 +489,15 @@ pub(crate) fn load(path: &Path) -> (StackQueue, VecDeque<HistoryEntry>, Option<S
                     && request_hash(&item.request) == extra.request
                 {
                     item.photo = extra.photo;
+                    // A recipe from the activity file is one written before
+                    // this round; the extras file's wins, and one this build
+                    // cannot read leaves the run to read the photograph's.
+                    if let Some(value) = extra.recipe {
+                        item.request.recipe =
+                            serde_json::from_value::<strehl_edit::DevelopmentRecipe>(value)
+                                .ok()
+                                .filter(|r| r.validate().is_ok());
+                    }
                     if let Some(recipe) = item.request.recipe.as_mut() {
                         recipe.ground_spots = extra.ground_spots;
                     }
@@ -514,7 +533,16 @@ pub(crate) fn save(
         format: FORMAT,
         paused: queue.paused,
         running: queue.running.clone(),
-        queue: queue.items.iter().cloned().collect(),
+        // No recipe in this file: it lives in the extras file.
+        queue: queue
+            .items
+            .iter()
+            .map(|item| {
+                let mut item = item.clone();
+                item.request.recipe = None;
+                item
+            })
+            .collect(),
         history: history.iter().take(MAX_HISTORY).cloned().collect(),
     };
     let bytes = serde_json::to_vec_pretty(&stored)?;
@@ -547,17 +575,13 @@ fn save_extras(path: &Path, queue: &StackQueue) -> Result<()> {
         .items
         .iter()
         .filter_map(|item| {
-            let ground_spots = item
-                .request
-                .recipe
-                .as_ref()
-                .map(|r| r.ground_spots.clone())
-                .unwrap_or_default();
-            (item.photo.is_some() || !ground_spots.is_empty()).then(|| QueuedExtra {
+            let recipe = item.request.recipe.as_ref()?;
+            Some(QueuedExtra {
                 id: item.id,
                 request: request_hash(&item.request),
                 photo: item.photo.clone(),
-                ground_spots,
+                recipe: serde_json::to_value(recipe).ok(),
+                ground_spots: recipe.ground_spots.clone(),
             })
         })
         .collect();
