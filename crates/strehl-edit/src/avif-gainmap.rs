@@ -19,7 +19,7 @@
 //! value converted to those primaries and `d` a small regulariser used only
 //! to compute `g`. (Computing it against the base as a decoder rebuilds it
 //! from its 10-bit codes corrects the base's quantisation below 1 nit before
-//! coding, but the coder loses most of that and the map grows two and a half
+//! coding, but the coder loses most of that and the map grows up to 2.2
 //! times: lane d6-gainmap, 2026-12-14, not done.)
 //! The metadata's offsets are zero, so a viewer computes `sdr * 2^g`. Where a
 //! channel of the HDR rendition is 0 (the owner's keyed ground), its gain is
