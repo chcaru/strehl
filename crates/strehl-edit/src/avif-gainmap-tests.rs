@@ -119,30 +119,39 @@ fn export(dir: &Path, name: &str, image: &LinearImage, s: &ExportSettings) -> Ve
 
 #[test]
 fn no_change_is_an_exact_code_and_the_range_is_covered() {
-    for (lo, hi) in [
-        (-1.73, 2.48),
-        (-0.1, 0.33),
-        (0.0, 2.3),
-        (-3.0, 0.0),
-        (-20.0, 5.0),
-        (0.0, 0.0),
-    ] {
-        let (a, b, k) = channel_range(lo, hi);
-        let meta = GainMapMetadata {
-            min: [a; 3],
-            max: [b; 3],
-            base_headroom: 0,
-            alternate_headroom: 1,
-        };
-        assert!(
-            meta.gain(0, k).abs() < 1e-9,
-            "{lo}..{hi}: zero code {k} is {}",
-            meta.gain(0, k)
-        );
-        assert!(
-            meta.min_stops(0) <= lo.max(MIN_GAIN_STOPS) + 1e-9 && meta.max_stops(0) >= hi - 1e-9
-        );
-        assert!(i64::from(b) - i64::from(a) > 0);
+    for gamma in [1, GROUND_GAMMA] {
+        for (lo, hi) in [
+            (-1.73, 2.48),
+            (-0.1, 0.33),
+            (0.0, 2.3),
+            (-3.0, 0.0),
+            (-24.0, 2.3),
+            (-24.0, 0.13),
+            (0.0, 0.0),
+        ] {
+            let (a, b, k) = channel_range(lo, hi, gamma);
+            let meta = GainMapMetadata {
+                min: [a; 3],
+                max: [b; 3],
+                gamma: [gamma; 3],
+                base_headroom: 0,
+                alternate_headroom: 1,
+            };
+            assert!(
+                meta.gain(0, k).abs() < 1e-6,
+                "{lo}..{hi} gamma {gamma}: zero code {k} is {}",
+                meta.gain(0, k)
+            );
+            assert_eq!(meta.code(0, 0.0), k);
+            assert!(meta.min_stops(0) <= lo + 1e-9 && meta.max_stops(0) >= hi - 1e-9);
+            assert!(i64::from(b) - i64::from(a) > 0);
+            // Near "no change" a code step stays small (the reason for gamma 4
+            // on a channel that reaches the ground's 24 stops).
+            if (gamma == GROUND_GAMMA || hi - lo < 10.0) && k > 0 && k < 1023 {
+                let step = meta.gain(0, k + 1) - meta.gain(0, k);
+                assert!(step < 0.02, "{lo}..{hi} gamma {gamma}: step {step}");
+            }
+        }
     }
 }
 
@@ -153,9 +162,10 @@ fn black_stays_black_whatever_the_map_code() {
     let sdr = vec![0.0f32; 3 * 4];
     let hdr = vec![0.0f32; 3 * 4];
     let map = compute_map(&sdr, &hdr, OutputColorSpace::Rec2020, 1000.0);
-    // The ground's gain is the lowest code: 8 stops down.
+    // The ground's gain is the lowest code: 24 stops down, with gamma 4.
     assert!(map.codes.iter().all(|c| *c == 0));
-    assert!((map.meta.gain(0, 0) - MIN_GAIN_STOPS).abs() < 1e-4);
+    assert!((map.meta.gain(0, 0) - GROUND_GAIN_STOPS).abs() < 1e-4);
+    assert_eq!(map.meta.gamma, [GROUND_GAMMA; 3]);
     for code in 0..=1023u16 {
         let out = apply_map([0.0; 3], [code; 3], &map.meta, OutputColorSpace::Rec2020);
         assert_eq!(out, [0.0; 3], "code {code}");
@@ -197,7 +207,10 @@ fn the_map_gives_back_the_hdr_rendition() {
         let out = apply_map(s, codes, &map.meta, space);
         for c in 0..3 {
             let want = f64::from(hdr[3 * i + c]);
-            let step = (map.meta.max_stops(c) - map.meta.min_stops(c)) / LEVELS;
+            let code = codes[c];
+            let step = (map.meta.gain(c, code.saturating_add(1).min(1023))
+                - map.meta.gain(c, code.saturating_sub(1)))
+                / 2.0;
             // half a code step of gain, plus the regulariser's pull near black
             let tol = want * ((step / 2.0).exp2() - 1.0) + f64::from(REGULARISER) * 203.0 * 4.0;
             assert!(
@@ -216,6 +229,7 @@ fn the_tmap_payload_is_iso_21496_1_with_three_channels_and_zero_offsets() {
     let meta = GainMapMetadata {
         min: [-5, -6, -7],
         max: [100, 200, 300],
+        gamma: [1, 4, 1],
         base_headroom: 0,
         alternate_headroom: 3 << 23,
     };
@@ -227,11 +241,11 @@ fn the_tmap_payload_is_iso_21496_1_with_three_channels_and_zero_offsets() {
     assert_eq!(be32(&p, 10), 1);
     assert_eq!(be32(&p, 14), 3 << 23);
     assert_eq!(be32(&p, 18), 1 << 24);
-    // channel 1: min -6 / 2^24, max 200 / 2^24, gamma 1/1, offsets 0/1
+    // channel 1: min -6 / 2^24, max 200 / 2^24, gamma 4/1, offsets 0/1
     let c = 22 + 40;
     assert_eq!(be32(&p, c) as i32, -6);
     assert_eq!(be32(&p, c + 8) as i32, 200);
-    assert_eq!((be32(&p, c + 16), be32(&p, c + 20)), (1, 1));
+    assert_eq!((be32(&p, c + 16), be32(&p, c + 20)), (4, 1));
     assert_eq!((be32(&p, c + 24), be32(&p, c + 28)), (0, 1));
     assert_eq!((be32(&p, c + 32), be32(&p, c + 36)), (0, 1));
 }
@@ -489,27 +503,40 @@ fn write_swapped_fixture() {
     }
     let lo = gains.iter().copied().fold(f32::INFINITY, f32::min);
     let hi = gains.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    let (a, b, _) = channel_range(f64::from(lo), f64::from(hi));
-    let headroom = (1000.0f64 / 203.0).log2();
-    let meta = GainMapMetadata {
-        min: [a; 3],
-        max: [b; 3],
-        base_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
-        alternate_headroom: 0,
-    };
     // The map's depth: 10 as the export writes it; 8 when
     // STREHL_GAINMAP_FIXTURE_BITS=8 (a control of the viewer's 10-bit path).
+    // The map gamma: 1, or STREHL_GAINMAP_FIXTURE_GAMMA (10-bit only), so a
+    // viewer's handling of the gamma the ground uses can be seen.
     let bits: usize = std::env::var("STREHL_GAINMAP_FIXTURE_BITS")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(MAP_BITS);
+    let gamma: u32 = std::env::var("STREHL_GAINMAP_FIXTURE_GAMMA")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1);
+    assert!(bits == MAP_BITS || gamma == 1);
+    let (a, b, _) = channel_range(f64::from(lo), f64::from(hi), gamma);
+    let headroom = (1000.0f64 / 203.0).log2();
+    let meta = GainMapMetadata {
+        min: [a; 3],
+        max: [b; 3],
+        gamma: [gamma; 3],
+        base_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
+        alternate_headroom: 0,
+    };
     let levels = f64::from((1u32 << bits) - 1);
     let codes: Vec<u16> = gains
         .iter()
         .map(|g| {
-            ((f64::from(*g) - meta.min_stops(0)) / (meta.max_stops(0) - meta.min_stops(0)) * levels)
-                .round()
-                .clamp(0.0, levels) as u16
+            if bits == MAP_BITS {
+                meta.code(0, f64::from(*g))
+            } else {
+                ((f64::from(*g) - meta.min_stops(0)) / (meta.max_stops(0) - meta.min_stops(0))
+                    * levels)
+                    .round()
+                    .clamp(0.0, levels) as u16
+            }
         })
         .collect();
     let s = settings(true, true, OutputColorSpace::Rec2020);

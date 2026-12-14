@@ -15,19 +15,24 @@
 //! - `dimg` 2 -> [1, 3], `cdsc` 4 -> [1], `altr` group [2, 1], brand `tmap`.
 //!
 //! The map. Per pixel and channel, in the HDR export's primaries and linear
-//! light, `g = log2((hdr / 203 + d) / (sdr + d))`, with `sdr` the base as a
-//! decoder rebuilds it from the 10-bit codes Strehl sends the coder (so the
-//! base's quantisation near black is corrected, not inherited), converted to
-//! those primaries, and `d` a small regulariser used only to compute `g`.
+//! light, `g = log2((hdr / 203 + d) / (sdr + d))`, with `sdr` the base's
+//! value converted to those primaries and `d` a small regulariser used only
+//! to compute `g`. (Computing it against the base as a decoder rebuilds it
+//! from its 10-bit codes corrects the base's quantisation below 1 nit before
+//! coding, but the coder loses most of that and the map grows two and a half
+//! times: lane d6-gainmap, 2026-12-14, not done.)
 //! The metadata's offsets are zero, so a viewer computes `sdr * 2^g`. Where a
 //! channel of the HDR rendition is 0 (the owner's keyed ground), its gain is
-//! the channel's lowest code, 8 stops down: whatever the base's coder leaves
-//! there (a code or two of ringing beside the subject) is darkened 256
-//! times, so the ground decodes to black (the review of 2026-12-14 measured
-//! a lift with libavif's 1/64 offsets). "No change" is an exact code. 203
-//! nits is the reference white a viewer gives the base's white on a PQ
-//! display (BT.2408). The map is 10-bit: the range spans the ground's 8
-//! stops, and 1023 levels keep the step near 0.01 stop.
+//! the channel's lowest code, 24 stops down: whatever the base holds there
+//! (a code or two of the coder's ringing beside the subject, or a sharpening
+//! halo the HDR rendition does not have) decodes to black (the review of
+//! 2026-12-14 measured a lift with libavif's 1/64 offsets; 8 stops left five
+//! of the scarab's ground pixels near 0.02 nits). A channel with ground has
+//! the map gamma 4 (ISO 21496-1 `gamma`): codes crowd towards "no change"
+//! and the long way down to the ground costs few of them, so the step near
+//! zero stays near 0.01 stop. Other channels have gamma 1. "No change" is an
+//! exact code. 203 nits is the reference white a viewer gives the base's
+//! white on a PQ display (BT.2408). The map is 10-bit.
 use crate::{
     ExportSettings, OutputColorSpace,
     avif::{ColorPass, HdrExportReport, color_pass, encoder_config, light_levels},
@@ -45,9 +50,12 @@ pub(crate) const SDR_WHITE_NITS: f32 = 203.0;
 /// Added to both sides of the ratio when the map is computed (about one
 /// 10-bit code of the base near black); never written to the file.
 pub(crate) const REGULARISER: f32 = 1.0 / 16384.0;
-/// The gain of a channel whose HDR value is 0, and the widest a channel may
-/// span below "no change", in stops.
+/// The lowest gain a channel's content may have, in stops.
 pub(crate) const MIN_GAIN_STOPS: f64 = -8.0;
+/// The gain of a channel whose HDR value is 0 (the ground), in stops.
+pub(crate) const GROUND_GAIN_STOPS: f64 = -24.0;
+/// The map gamma of a channel with ground (gamma 1 otherwise).
+pub(crate) const GROUND_GAMMA: u32 = 4;
 /// The map's bit depth and its highest code.
 pub(crate) const MAP_BITS: usize = 10;
 pub(crate) const LEVELS: f64 = 1023.0;
@@ -70,12 +78,14 @@ pub struct GainMapReport {
 }
 
 /// ISO 21496-1 metadata as this writer uses it: three channels, offsets zero,
-/// gamma one, base headroom zero, the map in the alternate's colour space.
+/// an integer gamma per channel, the map in the alternate's colour space.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GainMapMetadata {
     /// Numerators over [`DENOMINATOR`].
     pub min: [i32; 3],
     pub max: [i32; 3],
+    /// Per channel; the stored map value is `((g - min) / (max - min))^gamma`.
+    pub gamma: [u32; 3],
     /// Numerator over [`DENOMINATOR`]; zero for an SDR base.
     pub base_headroom: u32,
     pub alternate_headroom: u32,
@@ -88,11 +98,20 @@ impl GainMapMetadata {
     pub fn max_stops(&self, c: usize) -> f64 {
         f64::from(self.max[c]) / f64::from(DENOMINATOR)
     }
-    /// The gain a code stands for, as a viewer computes it (gamma one).
+    /// The gain a code stands for, as a viewer computes it.
     #[cfg(test)]
     pub fn gain(&self, c: usize, code: u16) -> f64 {
         let (lo, hi) = (self.min_stops(c), self.max_stops(c));
-        lo + (hi - lo) * f64::from(code) / LEVELS
+        lo + (hi - lo) * (f64::from(code) / LEVELS).powf(1.0 / f64::from(self.gamma[c]))
+    }
+
+    /// The nearest code to a gain.
+    pub fn code(&self, c: usize, g: f64) -> u16 {
+        let (lo, hi) = (self.min_stops(c), self.max_stops(c));
+        let u = ((g - lo) / (hi - lo)).clamp(0.0, 1.0);
+        (u.powf(f64::from(self.gamma[c])) * LEVELS)
+            .round()
+            .clamp(0.0, LEVELS) as u16
     }
 
     /// The `tmap` item's payload: `version` 0, then GainMapMetadata (ISO
@@ -117,7 +136,7 @@ impl GainMapMetadata {
             p.extend_from_slice(&DENOMINATOR.to_be_bytes());
             p.extend_from_slice(&self.max[c].to_be_bytes());
             p.extend_from_slice(&DENOMINATOR.to_be_bytes());
-            p.extend_from_slice(&1u32.to_be_bytes()); // gamma
+            p.extend_from_slice(&self.gamma[c].to_be_bytes()); // gamma
             p.extend_from_slice(&1u32.to_be_bytes());
             p.extend_from_slice(&0i32.to_be_bytes()); // base offset
             p.extend_from_slice(&1u32.to_be_bytes());
@@ -135,52 +154,38 @@ pub(crate) struct GainMap {
     pub zero_code: [u16; 3],
 }
 
-/// The base's RGB as a decoder rebuilds it from the 10-bit full-range
-/// BT.709 YCbCr codes [`crate::avif::color_pass`] sends the coder for an sRGB
-/// SDR value `p` (before the coder's own loss).
-#[inline]
-pub(crate) fn quantised_base(p: [f32; 3]) -> [f32; 3] {
-    let (kr, kb) = OutputColorSpace::Srgb.ycbcr_coefficients();
-    let yy = kr * p[0] + (1.0 - kr - kb) * p[1] + kb * p[2];
-    let y = (yy * 1023.0).round().clamp(0.0, 1023.0) / 1023.0;
-    let cb = ((((p[2] - yy) / (2.0 * (1.0 - kb)) * 1023.0).round() + 512.0).clamp(0.0, 1023.0)
-        - 512.0)
-        / 1023.0;
-    let cr = ((((p[0] - yy) / (2.0 * (1.0 - kr)) * 1023.0).round() + 512.0).clamp(0.0, 1023.0)
-        - 512.0)
-        / 1023.0;
-    let r = y + 2.0 * (1.0 - kr) * cr;
-    let b = y + 2.0 * (1.0 - kb) * cb;
-    let g = (y - kr * r - kb * b) / (1.0 - kr - kb);
-    [r, g, b].map(|v| v.clamp(0.0, 1.0))
-}
-
 /// The base's coded SDR value of one channel to linear light (0..1).
 #[inline]
 fn base_linear(p: [f32; 3]) -> [f32; 3] {
     p.map(|v| srgb_decode(v.clamp(0.0, 1.0)))
 }
 
-/// Range of one channel with "no change" (0 stops) an exact code: returns the
-/// numerators of min and max over [`DENOMINATOR`] and the zero code.
-pub(crate) fn channel_range(lo: f64, hi: f64) -> (i32, i32, u16) {
-    let n = LEVELS as i32;
-    let lo = lo.clamp(MIN_GAIN_STOPS, 0.0);
+/// Range of one channel with "no change" (0 stops) an exact code, for a map
+/// gamma: returns the numerators of min and max over [`DENOMINATOR`] and the
+/// zero code. `lo` may reach [`GROUND_GAIN_STOPS`].
+pub(crate) fn channel_range(lo: f64, hi: f64, gamma: u32) -> (i32, i32, u16) {
+    let gamma = f64::from(gamma.max(1));
+    let lo = lo.clamp(GROUND_GAIN_STOPS, 0.0);
     let hi = hi
         .max(0.0)
         .min(f64::from(i32::MAX) / f64::from(DENOMINATOR) / 2.0);
     if hi - lo < 1e-6 {
         // A flat channel: one code step of 1/1023 stop, zero at code 0.
-        let step = (f64::from(DENOMINATOR) / LEVELS).ceil() as i32;
-        return (0, step * n, 0);
+        return (0, (f64::from(DENOMINATOR) / 1.0).round() as i32, 0);
     }
-    // k codes below zero, n - k above; the step covers both sides.
-    let k = ((-lo / (hi - lo)) * LEVELS).round().clamp(0.0, LEVELS) as i32;
-    let below = if k > 0 { -lo / f64::from(k) } else { 0.0 };
-    let above = if k < n { hi / f64::from(n - k) } else { 0.0 };
-    let step = (below.max(above) * f64::from(DENOMINATOR)).ceil() as i32;
-    let step = step.max(1);
-    (-k * step, (n - k) * step, k as u16)
+    // The zero code k, then the range that puts zero exactly on it.
+    let u0 = -lo / (hi - lo);
+    let k = (u0.powf(gamma) * LEVELS).round().clamp(0.0, LEVELS);
+    let uk = (k / LEVELS).powf(1.0 / gamma);
+    let below = if uk > 0.0 { -lo / uk } else { 0.0 };
+    let above = if uk < 1.0 { hi / (1.0 - uk) } else { 0.0 };
+    let range = below.max(above);
+    let d = f64::from(DENOMINATOR);
+    (
+        (-uk * range * d).floor() as i32,
+        ((1.0 - uk) * range * d).ceil() as i32,
+        k as u16,
+    )
 }
 
 /// The gain map from the two renditions at the output size: `sdr` the base's
@@ -191,17 +196,19 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
     let n = sdr.len() / 3;
     let gains: Vec<f32> = (0..n)
         .flat_map(|i| {
-            let s = alt.convert_from_linear_srgb(base_linear(quantised_base([
+            let s = alt.convert_from_linear_srgb(base_linear([
                 sdr[3 * i],
                 sdr[3 * i + 1],
                 sdr[3 * i + 2],
-            ])));
+            ]));
             let h = [hdr[3 * i], hdr[3 * i + 1], hdr[3 * i + 2]].map(|v| v / SDR_WHITE_NITS);
             [0, 1, 2].map(|c| {
                 if h[c] <= 0.0 {
-                    MIN_GAIN_STOPS as f32
+                    GROUND_GAIN_STOPS as f32
                 } else {
-                    ((h[c] + REGULARISER) / (s[c].max(0.0) + REGULARISER)).log2()
+                    ((h[c] + REGULARISER) / (s[c].max(0.0) + REGULARISER))
+                        .log2()
+                        .max(MIN_GAIN_STOPS as f32)
                 }
             })
         })
@@ -216,8 +223,12 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
     let mut min = [0i32; 3];
     let mut max = [0i32; 3];
     let mut zero_code = [0u16; 3];
+    let mut gamma = [1u32; 3];
     for c in 0..3 {
-        let (a, b, k) = channel_range(lo[c], hi[c]);
+        if lo[c] <= GROUND_GAIN_STOPS {
+            gamma[c] = GROUND_GAMMA;
+        }
+        let (a, b, k) = channel_range(lo[c], hi[c], gamma[c]);
         min[c] = a;
         max[c] = b;
         zero_code[c] = k;
@@ -228,19 +239,14 @@ pub(crate) fn compute_map(sdr: &[f32], hdr: &[f32], alt: OutputColorSpace, peak:
     let meta = GainMapMetadata {
         min,
         max,
+        gamma,
         base_headroom: 0,
         alternate_headroom: (headroom * f64::from(DENOMINATOR)).round() as u32,
     };
     let codes = gains
         .iter()
         .enumerate()
-        .map(|(i, g)| {
-            let c = i % 3;
-            let (a, b) = (meta.min_stops(c), meta.max_stops(c));
-            (((f64::from(*g) - a) / (b - a) * LEVELS)
-                .round()
-                .clamp(0.0, LEVELS)) as u16
-        })
+        .map(|(i, g)| meta.code(i % 3, f64::from(*g)))
         .collect();
     GainMap {
         codes,
@@ -258,7 +264,7 @@ pub(crate) fn apply_map(
     meta: &GainMapMetadata,
     alt: OutputColorSpace,
 ) -> [f64; 3] {
-    let s = alt.convert_from_linear_srgb(base_linear(quantised_base(sdr)));
+    let s = alt.convert_from_linear_srgb(base_linear(sdr));
     [0, 1, 2].map(|c| f64::from(s[c]) * meta.gain(c, codes[c]).exp2() * f64::from(SDR_WHITE_NITS))
 }
 
