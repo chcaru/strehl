@@ -153,8 +153,12 @@ pub struct DevelopmentRecipe {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layers_order: Vec<String>,
     /// Dust dots cleared to the ground key's black by hand (lane spot-tool).
-    /// They act only with the measured ground key on. Omitted when empty.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    /// They act only with the measured ground key on. Never written with the
+    /// recipe: an older build refuses a recipe with a field it does not know
+    /// and falls back to the baked recipe, so the dots live in a file of
+    /// their own beside every recipe file ([`crate::GroundSpotsFile`]). Read
+    /// here only from recipes saved by the lane's first build.
+    #[serde(default, skip_serializing)]
     pub ground_spots: Vec<crate::GroundSpot>,
 }
 
@@ -674,7 +678,6 @@ impl DevelopmentRecipe {
             || self.glints.is_some()
             || self.ground_key_seeded
             || !self.layers_order.is_empty()
-            || !self.ground_spots.is_empty()
             || self
                 .regions
                 .iter()

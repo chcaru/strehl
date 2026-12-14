@@ -59,6 +59,58 @@ pub struct GroundSpot {
     pub enabled: bool,
 }
 
+/// The dots' own file: `format` and the list. It carries no field an older
+/// build must understand, and unknown fields are ignored, so a later field
+/// added here cannot make an older build refuse it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroundSpotsFile {
+    pub format: u32,
+    pub ground_spots: Vec<GroundSpot>,
+}
+
+/// The format [`GroundSpotsFile`] is written in.
+pub const GROUND_SPOTS_FORMAT: u32 = 1;
+
+impl GroundSpotsFile {
+    pub fn new(ground_spots: Vec<GroundSpot>) -> Self {
+        Self {
+            format: GROUND_SPOTS_FORMAT,
+            ground_spots,
+        }
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        ensure!(
+            self.format == GROUND_SPOTS_FORMAT,
+            "ground spots in format {} are newer than this build",
+            self.format
+        );
+        ensure!(
+            self.ground_spots.len() <= MAX_GROUND_SPOTS,
+            "at most {MAX_GROUND_SPOTS} ground spots are supported"
+        );
+        for spot in &self.ground_spots {
+            spot.validate()?;
+        }
+        Ok(())
+    }
+}
+
+/// The dots' file beside a recipe file: `X.strehl-edits.json` has
+/// `X.strehl-ground-spots.json`; any other file (a saved version, a recovery
+/// record) has its extension replaced by `ground-spots`, so a folder another
+/// build scans for `*.json` records never meets it.
+pub fn ground_spots_path(recipe_file: &std::path::Path) -> std::path::PathBuf {
+    let name = recipe_file
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    match name.strip_suffix(".strehl-edits.json") {
+        Some(stem) => recipe_file.with_file_name(format!("{stem}.strehl-ground-spots.json")),
+        None => recipe_file.with_extension("ground-spots"),
+    }
+}
+
 /// The lit area's limit in pixels on a photograph with this long edge.
 pub fn ground_spot_limit_px(long_edge: u32) -> u32 {
     ((f64::from(long_edge) * GROUND_SPOT_LIMIT_FRACTION).round() as u32).max(4)

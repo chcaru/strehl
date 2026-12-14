@@ -386,7 +386,7 @@ impl StrehlApp {
             "stack_blocker":self.stack_start_blocker(), "settings":self.controls.settings,
             "session":session,
             "exposure_ev":self.controls.exposure,"pyramid_gate":self.controls.gate,"workers":self.controls.workers,
-            "photo_history":self.photo_history_snapshot(), "development":self.editor.recipe,"before_preview":self.editor.before, "photo_ready":self.agent_photo_is_current(),
+            "photo_history":self.photo_history_snapshot(), "development":self.editor.recipe,"ground_spots":self.editor.recipe.ground_spots.len(),"before_preview":self.editor.before, "photo_ready":self.agent_photo_is_current(),
             "selected_region":self.editor.selected,
             "adaptive":self.adaptive_snapshot(),
             "display":self.editor.display_stats(),
@@ -638,6 +638,13 @@ impl StrehlApp {
                             .is_none_or(|id| recipe.regions.iter().any(|region| &region.id == id))),
                         "This replacement removes a region with an Adaptive treatment. Use remove_annotation or clear_adaptive explicitly first"
                     );
+                }
+                // The wire recipe never carries the dust dots (their own
+                // file holds them); `restore_ground_spots` removes them.
+                if recipe.ground_spots.is_empty() {
+                    recipe
+                        .ground_spots
+                        .clone_from(&self.editor.recipe.ground_spots);
                 }
                 self.editor.replace(recipe)?;
             }

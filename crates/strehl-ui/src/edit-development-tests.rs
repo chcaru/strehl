@@ -327,3 +327,55 @@ fn split_before_half_shows_native_tiles_left_of_the_line() {
     assert_eq!(state.before_view.stats()["tiles_cached"], 0);
     assert!(state.before_paint().is_none());
 }
+
+/// Lane spot-tool, round 2: the dust dots live beside the recipe file, which
+/// stays the bytes an older build writes; an older build's save leaves them.
+#[test]
+fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
+    let root = tempfile::tempdir().unwrap();
+    let photo = root.path().join("result.tiff");
+    let edits = recipe_path(&photo);
+    let spots_file = strehl_edit::ground_spots_path(&edits);
+    assert_eq!(
+        spots_file.file_name().unwrap(),
+        "result.strehl-ground-spots.json"
+    );
+    let spot = strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3], [1, 0, 4]],
+        edge: vec![[2, 1, 3]],
+        enabled: true,
+    };
+    let mut recipe = DevelopmentRecipe::default();
+    recipe.global.exposure = 0.5;
+    let without = recipe.clone();
+    recipe.ground_spots = vec![spot.clone()];
+    save_recipe(&edits, &recipe).unwrap();
+    // The edits file is exactly what is written without the dots.
+    assert_eq!(
+        std::fs::read(&edits).unwrap(),
+        serde_json::to_vec_pretty(&without).unwrap()
+    );
+    assert_eq!(load_ground_spots(&edits).unwrap(), vec![spot.clone()]);
+    // An older build rewrites the edits file alone: the dots stay.
+    let mut older = without.clone();
+    older.global.contrast = 12.0;
+    std::fs::write(&edits, serde_json::to_vec_pretty(&older).unwrap()).unwrap();
+    let read: DevelopmentRecipe = serde_json::from_slice(&std::fs::read(&edits).unwrap()).unwrap();
+    assert_eq!(read, older);
+    assert_eq!(load_ground_spots(&edits).unwrap(), vec![spot.clone()]);
+    // No dots: the file goes; none is read.
+    save_recipe(&edits, &without).unwrap();
+    assert!(!spots_file.exists());
+    assert!(load_ground_spots(&edits).unwrap().is_empty());
+    // A copy never replaces a file, and writes nothing without dots.
+    let copy = root.path().join("copy.strehl-edits.json");
+    write_new_ground_spots(&copy, &[]).unwrap();
+    assert!(!strehl_edit::ground_spots_path(&copy).exists());
+    write_new_ground_spots(&copy, std::slice::from_ref(&spot)).unwrap();
+    assert!(write_new_ground_spots(&copy, std::slice::from_ref(&spot)).is_err());
+    // A damaged dots file is an error the loader reports, not a lost recipe.
+    std::fs::write(&spots_file, b"{").unwrap();
+    assert!(load_ground_spots(&edits).is_err());
+}
