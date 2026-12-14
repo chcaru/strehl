@@ -44,8 +44,12 @@ use anyhow::{Context, Result};
 use rayon::prelude::*;
 use serde_json::{Value, json};
 
-/// The switch: `on` computes the per-group measure in `strehl follow` and
-/// prints the stack's line; unset, empty or `off` does nothing.
+/// The switch (round 15: on by default from [`MIN_PLANES`] judged planes).
+/// Unset, empty or `auto`: every four-shot group is measured in `strehl
+/// follow` and the stack's line is given from [`MIN_PLANES`] judged planes.
+/// `on`: the same, and from [`SHORT_MIN_PLANES`] too. `off`: nothing is
+/// measured, recorded, read or said (the behaviour before round 15's
+/// default). Anything else: a warning, then as `off`.
 pub const ENV: &str = "STREHL_FOLLOW_SMEAR";
 /// From this many judged four-shot planes the stack speaks when half are
 /// flagged.
@@ -68,37 +72,64 @@ pub const WITNESS_FLOOR: f64 = 4.0;
 const T: usize = 256;
 const AXES: [&str; 4] = ["x", "45", "y", "135"];
 
-/// Whether the switch is on (strict: an unknown value is an error). The
-/// capture checker reads it through [`enabled_or_warn`] instead.
-pub fn enabled() -> Result<bool> {
-    match std::env::var(ENV) {
-        Err(std::env::VarError::NotPresent) => Ok(false),
-        Err(e) => Err(e).context(ENV),
-        Ok(v) => parse(&v),
+/// What the switch selects.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mode {
+    /// Nothing measured, recorded, read or said.
+    Off,
+    /// The default: the stack's line from [`MIN_PLANES`] judged planes.
+    Auto,
+    /// Also from [`SHORT_MIN_PLANES`] to one under [`MIN_PLANES`].
+    On,
+}
+
+impl Mode {
+    /// Whether the short band (8 to 15 judged planes) may speak.
+    pub fn short_band(self) -> bool {
+        self == Mode::On
+    }
+    /// The value that selects this mode.
+    pub fn value(self) -> &'static str {
+        match self {
+            Mode::Off => "off",
+            Mode::Auto => "auto",
+            Mode::On => "on",
+        }
     }
 }
 
-/// `on`; unset (see [`enabled`]), empty or `off`; anything else is an error.
-pub fn parse(value: &str) -> Result<bool> {
+/// Whether the measure runs (strict: an unknown value is an error). The
+/// capture checker reads the switch through [`mode_or_warn`] instead.
+pub fn enabled() -> Result<bool> {
+    match std::env::var(ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(e) => Err(e).context(ENV),
+        Ok(v) => Ok(parse(&v)? != Mode::Off),
+    }
+}
+
+/// Empty or `auto`, `on`, `off`; anything else is an error.
+pub fn parse(value: &str) -> Result<Mode> {
     match value.trim() {
-        "" | "off" => Ok(false),
-        "on" => Ok(true),
-        other => anyhow::bail!("{ENV}: expected on or off, got {other:?}"),
+        "" | "auto" => Ok(Mode::Auto),
+        "on" => Ok(Mode::On),
+        "off" => Ok(Mode::Off),
+        other => anyhow::bail!("{ENV}: expected auto, on or off, got {other:?}"),
     }
 }
 
 /// The switch as the capture checker reads it: a mistyped value must never
 /// cost a capture its checks (the checker also drives error correction), so
 /// an unknown value turns the smear check off and comes back as words to say
-/// once.
-pub fn switch(value: Option<&str>) -> (bool, Option<String>) {
+/// once. Unset is the default, [`Mode::Auto`].
+pub fn switch(value: Option<&str>) -> (Mode, Option<String>) {
     match value.map(parse) {
-        None => (false, None),
-        Some(Ok(on)) => (on, None),
+        None => (Mode::Auto, None),
+        Some(Ok(mode)) => (mode, None),
         Some(Err(_)) => (
-            false,
+            Mode::Off,
             Some(format!(
-                "{ENV}={:?} is neither on nor off: the smear check is off for this capture; every other check runs as usual",
+                "{ENV}={:?} is not auto, on or off: the smear check is off for this capture; every other check runs as usual",
                 value.unwrap_or_default()
             )),
         ),
@@ -107,12 +138,19 @@ pub fn switch(value: Option<&str>) -> (bool, Option<String>) {
 
 /// [`switch`] on this process's environment (a value that is not text counts
 /// as unknown).
-pub fn enabled_or_warn() -> (bool, Option<String>) {
+pub fn mode_or_warn() -> (Mode, Option<String>) {
     match std::env::var(ENV) {
-        Err(std::env::VarError::NotPresent) => (false, None),
+        Err(std::env::VarError::NotPresent) => (Mode::Auto, None),
         Err(std::env::VarError::NotUnicode(_)) => switch(Some("<not text>")),
         Ok(v) => switch(Some(&v)),
     }
+}
+
+/// Whether the measure runs, and the warning to say once (see
+/// [`mode_or_warn`]).
+pub fn enabled_or_warn() -> (bool, Option<String>) {
+    let (mode, warning) = mode_or_warn();
+    (mode != Mode::Off, warning)
 }
 
 /// One member's result.
@@ -549,13 +587,23 @@ pub struct Counts {
 /// give 9 against 4). `None` otherwise. The words state what the rule
 /// counted (round 12, the review's eighth pass): planes from 16, smeared
 /// frames in the short band, so that the number never reads milder than a
-/// silence would have hidden.
+/// silence would have hidden. The short band speaks only with the switch
+/// `on` ([`stack_words_in`]); this is its rule with the band.
 pub fn stack_words(c: Counts) -> Option<String> {
+    stack_words_in(c, Mode::On)
+}
+
+/// [`stack_words`] under `mode`: nothing when off; from [`MIN_PLANES`] by
+/// default; the short band too when on.
+pub fn stack_words_in(c: Counts, mode: Mode) -> Option<String> {
     let Counts {
         judged,
         flagged,
         members,
     } = c;
+    if mode == Mode::Off {
+        return None;
+    }
     if judged >= MIN_PLANES {
         (2 * flagged >= judged).then(|| {
             format!(
@@ -563,7 +611,7 @@ pub fn stack_words(c: Counts) -> Option<String> {
             )
         })
     } else {
-        (judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * members >= 4 * judged).then(|| {
+        (mode.short_band() && judged >= SHORT_MIN_PLANES && SHORT_MEMBER_SHARE * members >= 4 * judged).then(|| {
             format!(
                 "Moved while shooting: {members} of the {} frames in {judged} planes are smeared along one direction. Fine detail is likely reduced.",
                 4 * judged
@@ -576,8 +624,15 @@ pub fn stack_words(c: Counts) -> Option<String> {
 /// wording (round 12), never its stored `words`. From [`MIN_PLANES`] judged,
 /// any record reads as written (the rule and words are unchanged since round
 /// 5). Under it, a record with `flagged_members` (round 11 on) is read
-/// again; one without (round 10's plane rule) is retired: `None`.
+/// again; one without (round 10's plane rule) is retired: `None`. With the
+/// short band ([`record_words_in`] for a mode).
 pub fn record_words(record: &Value) -> Option<String> {
+    record_words_in(record, Mode::On)
+}
+
+/// [`record_words`] under `mode` (round 15: a short stack's record says
+/// nothing unless the switch is `on`).
+pub fn record_words_in(record: &Value, mode: Mode) -> Option<String> {
     let judged = usize::try_from(record["judged"].as_u64()?).ok()?;
     let flagged = usize::try_from(record["flagged"].as_u64()?).ok()?;
     let members = if judged >= MIN_PLANES {
@@ -585,18 +640,121 @@ pub fn record_words(record: &Value) -> Option<String> {
     } else {
         usize::try_from(record["flagged_members"].as_u64()?).ok()?
     };
-    stack_words(Counts {
-        judged,
-        flagged,
-        members,
-    })
+    stack_words_in(
+        Counts {
+            judged,
+            flagged,
+            members,
+        },
+        mode,
+    )
 }
 
-/// The CLI's words when the stack does not speak.
-pub fn silent_words() -> String {
-    format!(
-        "nothing to report (fewer than {SHORT_MIN_PLANES} judged four-shot planes; under one member in {SHORT_MEMBER_SHARE} smeared below {MIN_PLANES} planes; under half the planes from {MIN_PLANES}; a smear alike in every frame is not seen)"
-    )
+/// The CLI's words when the stack does not speak, under `mode`.
+pub fn silent_words(mode: Mode) -> String {
+    if mode.short_band() {
+        format!(
+            "nothing to report (fewer than {SHORT_MIN_PLANES} judged four-shot planes; under one member in {SHORT_MEMBER_SHARE} smeared below {MIN_PLANES} planes; under half the planes from {MIN_PLANES}; a smear alike in every frame is not seen)"
+        )
+    } else {
+        format!(
+            "nothing to report (fewer than {MIN_PLANES} judged four-shot planes, or under half of them with a smeared frame; a smear alike in every frame is not seen; {ENV}=on also judges stacks from {SHORT_MIN_PLANES} planes)"
+        )
+    }
+}
+
+/// Round 15: the second sentence, from the capture's own record of its holds
+/// (`events.jsonl`), only where it is true. When the record shows a hold was
+/// applied for the capture and it was not held and settled for every shot
+/// (it failed, was not settled, or was released or marked before the end),
+/// that hold is named as the likely cause. When every hold was held and
+/// settled, or the record shows no hold at all, nothing: a capture without a
+/// hold event cannot tell a rig that defines no hold from one whose hold was
+/// switched off or not applicable, or from a run that takes no holds.
+pub fn hold_sentence(run: &std::path::Path) -> Option<String> {
+    let text = std::fs::read_to_string(run.join("events.jsonl")).ok()?;
+    hold_sentence_in(&text)
+}
+
+/// [`hold_sentence`] on the journal's text.
+pub fn hold_sentence_in(events: &str) -> Option<String> {
+    let mut applied: Vec<(String, bool)> = Vec::new();
+    let mut settled: std::collections::BTreeSet<String> = Default::default();
+    let mut summary: Option<Value> = None;
+    for e in events
+        .lines()
+        .filter(|l| l.contains("\"hold"))
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+    {
+        let d = &e["data"];
+        match e["event"].as_str() {
+            Some("hold_applied") => {
+                if let Some(name) = d["name"].as_str() {
+                    applied.retain(|(n, _)| n != name);
+                    applied.push((name.to_owned(), d["outcome"] == "held"));
+                }
+            }
+            Some("holds_settled") => {
+                for n in d["holds"].as_array().into_iter().flatten() {
+                    if let Some(n) = n.as_str() {
+                        settled.insert(n.to_owned());
+                    }
+                }
+            }
+            Some("holds") => summary = Some(d.clone()),
+            _ => {}
+        }
+    }
+    if applied.is_empty() {
+        return None;
+    }
+    let mut missed: Vec<String> = Vec::new();
+    for (name, held) in &applied {
+        let in_summary = summary.as_ref().and_then(|s| {
+            s["holds"]
+                .as_array()
+                .and_then(|a| a.iter().find(|h| h["name"] == name.as_str()))
+        });
+        let ok = *held
+            && settled.contains(name)
+            && in_summary.is_none_or(|h| {
+                h["outcome"] == "held"
+                    && h["ended"] != "watchdog"
+                    && h["settled_at_unix_ms"].is_u64()
+            });
+        if !ok {
+            missed.push(name.clone());
+        }
+    }
+    // The host's own verdict that a hold did not cover every shot (a mark).
+    if missed.is_empty() && summary.as_ref().is_some_and(|s| s["held"] == false) {
+        missed = applied.iter().map(|(n, _)| n.clone()).collect();
+    }
+    if missed.is_empty() {
+        return None;
+    }
+    let names = match missed.as_slice() {
+        [one] => one.clone(),
+        [rest @ .., last] => format!("{} and {last}", rest.join(", ")),
+        [] => unreachable!(),
+    };
+    let (was, is, it) = if missed.len() == 1 {
+        ("was", "is", "it")
+    } else {
+        ("were", "are", "them")
+    };
+    Some(format!(
+        "{names} {was} not held and settled for this capture and {is} the likely cause: re-shoot with {it} held and settled."
+    ))
+}
+
+/// The line the owner reads: the stack's words and, where it is true, the
+/// hold sentence of the capture `run`.
+pub fn with_hold_sentence(words: String, run: &std::path::Path) -> String {
+    match hold_sentence(run) {
+        Some(more) => format!("{words} {more}"),
+        None => words,
+    }
 }
 
 /// The checker's plane lines (the group each plane uses): planes whose
@@ -622,6 +780,11 @@ pub fn stack_counts<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Counts {
 /// The stack's line from the checker's plane lines.
 pub fn stack_line<'a>(lines: impl IntoIterator<Item = &'a Value>) -> Option<String> {
     stack_words(stack_counts(lines))
+}
+
+/// [`stack_line`] under `mode`.
+pub fn stack_line_in<'a>(lines: impl IntoIterator<Item = &'a Value>, mode: Mode) -> Option<String> {
+    stack_words_in(stack_counts(lines), mode)
 }
 
 /// The key of the verdict's line in the checker's journal.
@@ -848,15 +1011,30 @@ pub fn standing_record(
 /// change, checked with the switch off, or changed since its record) or it
 /// did not speak.
 ///
-/// Round 11: only with the switch on. With it unset, off or unknown, nothing
-/// is read and nothing said; stored records stay on disk untouched and are
-/// read again when the switch is on and they still stand for the capture.
+/// Round 11 and 15: with the switch `off` (or an unknown value) nothing is
+/// read and nothing said; stored records stay on disk untouched and are read
+/// again when it is not off and they still stand for the capture. Unset is
+/// the default (`auto`): records are read, a short stack's says nothing.
 pub fn recorded_words(cache_root: &std::path::Path, run: &std::path::Path) -> Option<String> {
-    if !enabled_or_warn().0 {
+    let library = std::env::var_os(LIBRARY_ENV).map(std::path::PathBuf::from);
+    recorded_words_in_mode(mode_or_warn().0, cache_root, run, library.as_deref())
+}
+
+/// [`recorded_words`] under `mode` and with the library copy `library`: with
+/// the switch off nothing is read; otherwise the standing record's words
+/// under `mode`, with the capture's hold sentence where it is true.
+pub fn recorded_words_in_mode(
+    mode: Mode,
+    cache_root: &std::path::Path,
+    run: &std::path::Path,
+    library: Option<&std::path::Path>,
+) -> Option<String> {
+    if mode == Mode::Off {
         return None;
     }
-    let library = std::env::var_os(LIBRARY_ENV).map(std::path::PathBuf::from);
-    standing_record(cache_root, run, library.as_deref()).and_then(|r| record_words(&r))
+    standing_record(cache_root, run, library)
+        .and_then(|r| record_words_in(&r, mode))
+        .map(|w| with_hold_sentence(w, run))
 }
 
 #[cfg(test)]

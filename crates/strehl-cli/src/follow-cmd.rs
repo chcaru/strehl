@@ -385,14 +385,16 @@ pub fn run(args: &FollowArgs) -> Result<()> {
         Ok(())
     };
     let forced = forced_retakes()?;
-    let (smear, smear_warning) = crate::follow_smear::enabled_or_warn();
+    let (smear_mode, smear_warning) = crate::follow_smear::mode_or_warn();
+    let smear = smear_mode != crate::follow_smear::Mode::Off;
     if let Some(words) = smear_warning {
         println!("moved           : {words}");
     }
     if smear {
         println!(
-            "moved           : each four-shot group measured for a smear in one direction ({})",
-            crate::follow_smear::ENV
+            "moved           : each four-shot group measured for a smear in one direction ({}={})",
+            crate::follow_smear::ENV,
+            smear_mode.value()
         );
     }
     // A forced plane's first group only, also across a resumed session.
@@ -561,9 +563,15 @@ pub fn run(args: &FollowArgs) -> Result<()> {
             crate::follow_smear::stack_record(used.iter().copied())
         )?;
         sink.flush()?;
-        match crate::follow_smear::stack_line(used.iter().copied()) {
-            Some(line) => println!("moved           : {line}"),
-            None => println!("moved           : {}", crate::follow_smear::silent_words()),
+        match crate::follow_smear::stack_line_in(used.iter().copied(), smear_mode) {
+            Some(line) => println!(
+                "moved           : {}",
+                crate::follow_smear::with_hold_sentence(line, &args.dir)
+            ),
+            None => println!(
+                "moved           : {}",
+                crate::follow_smear::silent_words(smear_mode)
+            ),
         }
     }
     if recorded > planes.len() {
