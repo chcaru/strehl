@@ -152,6 +152,14 @@ pub struct DevelopmentRecipe {
     /// reordering layers never invalidates a rebuilt master.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub layers_order: Vec<String>,
+    /// Dust dots cleared to the ground key's black by hand (lane spot-tool).
+    /// They act only with the measured ground key on. Never written with the
+    /// recipe: an older build refuses a recipe with a field it does not know
+    /// and falls back to the baked recipe, so the dots live in a file of
+    /// their own beside every recipe file ([`crate::GroundSpotsFile`]). Read
+    /// here only from recipes saved by the lane's first build.
+    #[serde(default, skip_serializing)]
+    pub ground_spots: Vec<crate::GroundSpot>,
 }
 
 impl Default for DevelopmentRecipe {
@@ -169,6 +177,7 @@ impl Default for DevelopmentRecipe {
             glints: None,
             ground_key_seeded: false,
             layers_order: Vec::new(),
+            ground_spots: Vec::new(),
         }
     }
 }
@@ -499,6 +508,14 @@ impl DevelopmentRecipe {
         if let Some(glints) = self.glints {
             bounded(glints, *GLINTS_RANGE.start(), *GLINTS_RANGE.end(), "glints")?;
         }
+        ensure!(
+            self.ground_spots.len() <= crate::MAX_GROUND_SPOTS,
+            "at most {} ground spots are supported",
+            crate::MAX_GROUND_SPOTS
+        );
+        for spot in &self.ground_spots {
+            spot.validate()?;
+        }
         Ok(())
     }
 
@@ -682,6 +699,7 @@ impl DevelopmentRecipe {
         recipe.heals.clear();
         recipe.backdrop = None;
         recipe.glints = None;
+        recipe.ground_spots.clear();
         recipe
     }
 

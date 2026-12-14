@@ -168,11 +168,24 @@ them, and the render assembles each plane from its four members' measured channe
 source ranges count focal planes. A capture with no complete four-shot group opens
 as an ordinary stack of every RAW.
 
+Since 2026-12-12 each group's members are placed by measuring the group's own
+windows first, and the gate judges those positions; a group the windows cannot
+place keeps the green witness's measurement. Since 2026-12-11 a stack with too
+few in-focus tiles to measure its own lens cutoff (one to seven) is restored on a
+stored, screened fit of the same lens set-up when one exists; the render log names
+the fit. The desktop removes inherited `STREHL_*` variables from its renders, so a
+desktop render always uses both. Their off values are for `strehl stack` on the
+command line: `STREHL_PIXEL_SHIFT_OFFSETS=witness` and
+`STREHL_RESTORE_STORED_WHEN_SHORT=off`. See
+[ARCHITECTURE](../../docs/ARCHITECTURE.md).
+
 Renders share the engine's cache (`%LOCALAPPDATA%\strehl\warpmaps` on Windows, the
 same one the CLI and `strehl follow` use): alignment, pixel-shift group
 measurements, verified-archive records and GPU setup are kept, keyed by what they
 were computed from, so a later render of the same capture skips them. The render
-log names the folder.
+log names the folder. The windows-first group measurements, the restoration's
+tile plan and the lateral-colour refinement are also keyed on the running build,
+so the first render of a capture after an update measures them again.
 
 **Stack while capturing** (on the Capture screen, on by default) puts that cache to
 work during the capture. When the newest run registered with this PC's receiver
@@ -183,7 +196,9 @@ will, and measures the plane's alignment pairs. The panel shows the planes check
 the four-shot groups that pass, the planes the stack will not assemble as recorded
 and the focus positions worth retaking. **Stack when the capture finishes** then
 opens the completed capture in its subject and starts the stack with the current
-settings, which reads those measurements instead of repeating them. It does this
+settings, which reads those measurements instead of repeating them (the checker
+records the green witness's offsets only, so the stack still measures each group's
+windows at its first render). It does this
 only when nothing else is running and either Capture is the open tab or no other
 bracket is loaded; otherwise it leaves a note. A stopped or incomplete capture is
 never stacked automatically. Only one checker runs per capture, whichever window or
@@ -195,14 +210,28 @@ longer followed. Both switches reset to on when the desktop starts.
 **Error correction** (Capture screen, off by default; it is the camera host's
 setting) uses those checks during the capture. After each plane the camera holds
 focus until this PC has checked the group, about 2 s on the A7CR. If the group
-failed for a fault of its exposures, it is taken again on the spot, without
-moving focus, up to twice. Such faults are movement or a focus slip between the
-shots (the green witness disagrees) or a level change. Planes that fail for too
-little scene detail, or for anything else a new exposure would repeat, are not
-retaken. The stack uses each plane's last complete group, and the panel counts
-the planes retaken. If no check arrives within 15 s, the camera stops waiting for
-the rest of that capture and carries on as without error correction. The checks
-reach the camera through this PC's receiver.
+failed for a fault of its exposures, it is taken again later in the run at the
+plane's recorded focus, up to twice. Such faults are movement or a focus slip
+between the shots (the green witness disagrees) or a level change. Planes that
+fail for too little scene detail, or for anything else a new exposure would
+repeat, are not retaken. The stack uses each plane's last complete group, and the
+panel counts the planes retaken. A late check is still acted on while the capture
+runs. Only when the PC stops checking (no new check for 60 s while checks are
+due) does the camera carry on as without error correction for the rest of that
+capture, and the end message says so. The checks reach the camera through this
+PC's receiver.
+
+**Holds** (Capture screen, rig settings): something that shakes the stand, such as
+a heating system, can be put into a quiet state before each stack and put back
+after it, by a program, a smart plug or a line to tick by hand. A hold that the
+desktop runs needs that desktop open: with none, Start is refused at once and a
+scheduled stack waits up to 2 minutes, then fails with the reason. If the desktop
+that holds it closes or dies, it puts the appliance back itself (a closed
+desktop on its way out; a killed one through its watchdog helper, in about 3 to
+12 s), the host shows the hold's state as unknown with Dismiss, and the next
+Start or calibration puts the hold on again through the desktop now connected.
+A PC that crashes outright leaves the appliance quiet until Strehl starts again on
+it. See [Pi capture](../../docs/pi-capture.md), "Optional holds during capture".
 
 **Disk space** (Capture screen): below the plan, the expected size of the stack
 on disk, measured from the newest capture made with the same camera model and
@@ -381,6 +410,16 @@ Adjust the whole photograph, or choose **Ellipse**, **Rectangle**, **Polygon**, 
 **Lasso** and draw a region. Select its name to adjust only that region, set its
 feather, or leave a note. **Before** temporarily shows the original rendering; Undo/Redo also covers
 these edits. Recipes save beside the result, preserving the original image.
+
+**Dust on the black ground.** With the measured ground key on (Backdrop,
+**Measured**), the **Heal** tool's **Clear to ground** switch turns a click into
+a clear: the small lit dot under the pointer, up to 48 px across on a 9504 px
+master, becomes ground, pure black in the view and in every export. A lit area
+larger than that is part of the subject and is left as it is; the tool says so.
+It never repairs dust on the subject (use **Heal** for that). Cleared dots are
+ruled in squares while the tool is out; click one again to restore it, or
+**Restore all**. Each clear is one undo step, kept in the photograph's edits,
+and listed in **Layers** as **Ground spots**. The master is never changed.
 
 **Source repair** restricts a region to a chosen capture span. Press
 **Stack** to rebuild it; changing that span or region does not change the already

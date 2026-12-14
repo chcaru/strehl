@@ -1,0 +1,1 @@
+[["wait", 8], ["snapshot", "open"], ["adjust", {"exposure": 0.1}], ["wait", 4], ["snapshot", "after"]]

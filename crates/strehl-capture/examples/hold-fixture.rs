@@ -15,6 +15,7 @@
 //! holding a count (release
 //! exits 4 while it is above zero, counting down; `always` never stops),
 //! `<state>.check-lies` (check always reads released),
+//! `<state>.release-noop` (release exits 0 and changes nothing),
 //! `<state>.honour-tokens` (release writes the state named by its token's
 //! `was=`, as a program that puts back what it found; with no token it
 //! changes nothing, or with `<state>.normal` beside it writes that file's
@@ -90,7 +91,10 @@ fn main() {
             }
             let token = args.last().cloned().unwrap_or_default();
             let env = std::env::var("STREHL_HOLD_TOKEN").unwrap_or_default();
-            if beside(&state, ".honour-tokens").exists() {
+            if beside(&state, ".release-noop").exists() {
+                // A broken release: exits 0 and switches nothing.
+                log(&state, "release did nothing");
+            } else if beside(&state, ".honour-tokens").exists() {
                 // A "put back what I found" program: the state its hold
                 // found, from the token; with no token, nothing to put back.
                 match token.split_once("was=") {
@@ -111,6 +115,22 @@ fn main() {
             log(&state, &format!("release arg=[{token}] env=[{env}]"));
         }
         "check" => {
+            // Seventeenth reading: every check run is counted in
+            // `<state>.checks` (one line each), and `<state>.check-once`
+            // makes the next check silent (30 s) and is then removed.
+            {
+                use std::io::Write as _;
+                if let Ok(mut f) = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(beside(&state, ".checks"))
+                {
+                    let _ = writeln!(f, "check");
+                }
+            }
+            if std::fs::remove_file(beside(&state, ".check-once")).is_ok() {
+                std::thread::sleep(std::time::Duration::from_secs(30));
+            }
             // `<state>.slow-check` holding seconds: the check takes that
             // long (a slow read-back of the appliance).
             if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-check")) {

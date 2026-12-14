@@ -1,0 +1,17 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-finish\crates\strehl-edit)
+    Finished `release` profile [optimized] target(s) in 1m 10s
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\wt\finish-export\target\release\deps\strehl_edit-5a86db4d0c957f78.exe)
+
+running 1 test
+test export_pipeline::review_finish::review_transfer ... amplitude | f | Mitchell | Mitchell+sharp | linear-first | linear-first+sharp | no hold +sharp
+m 0.2 | f 0.125 | 0.964 | 0.964 | 0.953 | 0.953 | 0.966   (direct coded amplitude 0.0382)
+m 0.2 | f 0.25 | 0.843 | 0.843 | 0.814 | 0.814 | 0.854   (direct coded amplitude 0.0382)
+m 0.2 | f 0.375 | 0.634 | 0.664 | 0.615 | 0.615 | 0.704   (direct coded amplitude 0.0382)
+m 0.6 | f 0.125 | 0.960 | 0.972 | 0.950 | 0.950 | 0.976   (direct coded amplitude 0.1173)
+m 0.6 | f 0.25 | 0.827 | 0.956 | 0.809 | 0.809 | 0.984   (direct coded amplitude 0.1162)
+m 0.6 | f 0.375 | 0.614 | 0.777 | 0.605 | 0.605 | 0.835   (direct coded amplitude 0.1173)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 122 filtered out; finished in 0.06s
+
+rc=0

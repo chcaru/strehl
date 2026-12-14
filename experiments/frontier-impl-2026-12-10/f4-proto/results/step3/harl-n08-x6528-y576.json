@@ -1,0 +1,33 @@
+{
+ "lut_resid_8bit": 0.3412413339520549,
+ "today": {
+  "crossing_px": 89,
+  "crossing_F_px": 89,
+  "lost_px": 0,
+  "crossings": 0,
+  "breaks": 0,
+  "records": [],
+  "s_ref": 0.9231464862823486
+ },
+ "rule": {
+  "breaks": 0,
+  "lost_px": 0,
+  "crossing_px": 89,
+  "change_max_8bit": 47.881494387365194,
+  "change_p99_8bit": 18.008519095566005,
+  "change_outside_max": 0.0,
+  "feather_px": 10185,
+  "per_break_change_max_8bit": []
+ },
+ "placebo-8": {
+  "breaks": 0,
+  "lost_px": 2,
+  "crossing_px": 89,
+  "change_max_8bit": 101.29569587370331,
+  "change_p99_8bit": 37.49548341207412,
+  "change_outside_max": 0.0,
+  "feather_px": 10185,
+  "per_break_change_max_8bit": []
+ },
+ "line": "harl n08-x6528-y576 | lut resid 0.34 | today breaks 0 (lost px 0 of 89 crossing) | rule breaks 0 lost px 0 | placebo breaks 0 lost px 2 | change in feather max 47.9 p99 18.0 8-bit steps, outside 0 | per-break change median 0.0 max 0.0"
+}

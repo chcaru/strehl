@@ -1,0 +1,9 @@
+open snapshot dots 6 dots file 6 exposure 0.30000001192092896 heals 2 inline spots in snapshot 0
+restore_all 0 {"result": {"state": "applied"}, "revision": 5}
+restored snapshot dots 0 dots file None exposure 0.30000001192092896 heals 2 inline spots in snapshot 0
+undo 0 {"result": {"state": "applied"}, "revision": 7}
+undone snapshot dots 6 dots file 6 exposure 0.30000001192092896 heals 2 inline spots in snapshot 0
+redo 0 {"result": {"state": "applied"}, "revision": 9}
+redone snapshot dots 0 dots file None exposure 0.30000001192092896 heals 2 inline spots in snapshot 0
+undo 0 {"result": {"state": "applied"}, "revision": 11}
+final snapshot dots 6 dots file 6 exposure 0.30000001192092896 heals 2 inline spots in snapshot 0

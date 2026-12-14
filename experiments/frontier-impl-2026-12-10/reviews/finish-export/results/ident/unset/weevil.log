@@ -1,0 +1,9 @@
+STREHL_RESIZE_ORDER=None
+loaded 9504x6336 in 0.17 s
+r-avif-sdr-srgb 1.29 s
+r-avif-sdr-p3-sh 1.45 s
+r-avif-hdr-sh 1.96 s
+r-tiff-p3 1.29 s
+r-tiff-2020-linear 1.03 s
+r-png-lanczos-sh 0.93 s
+r-jpeg-sh 1.03 s

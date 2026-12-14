@@ -3,6 +3,17 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's sections 14.4 and 14.5; records in
+[experiments/frontier-impl-2026-12-10/](../../../experiments/frontier-impl-2026-12-10/README.md)):
+- R1, in part, on since the owner's yes of 2026-12-11: a stack with 1 to 7 usable tiles is restored on a
+  stored, screened fit of the same lens set-up (`STREHL_RESTORE_STORED_WHEN_SHORT=off` gives the
+  eight-tile rule; `restore-gear.md`). The stored value is another stack's joint fit, above the DERIVED
+  physical cutoff, so not more accurate; the lens-state rows from a sweep are not built and sweeps S1
+  and S2 are not run (plan 14.4, row 32).
+- R2: not started. R3: the settling experiment run on kept data, nothing built (`restore-gear.md`,
+  round 3). R4, R5: not started.
+- The refusal near clipping: a finding, not merged (`restore-bright.md`; plan 14.3, row 25).
+
 ## 5. Restoration
 
 This section covers the optical restoration: the stage that runs once on the folded master and lifts the

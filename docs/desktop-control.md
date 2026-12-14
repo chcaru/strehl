@@ -573,6 +573,27 @@ its parent folder's name), and without one creates a project called `name`.
 `export` adds the format's extension (`.jpg`, `.tiff`, `.png`, `.avif`) to a
 `file_name` that has none.
 
+### Clear dust on the ground
+
+`clear_ground_spot` is Develop's **Heal** tool in its **Clear to ground** mode, a
+click at `at` (normalized photograph coordinates) with the measured ground key on.
+It clears the small lit dot within `reach_px` photograph pixels of `at` (8 when
+omitted) to the ground's black, or restores the cleared dot there; it refuses a lit
+area larger than the size limit (part of the subject) and a photograph without the
+ground key. The reply's `result` says what happened in the tool's words and
+`ground_spots` counts the cleared dots. `restore_ground_spots` restores them all.
+Both are one undo step and need `expected_revision`.
+
+```json
+{"expected_revision":12,"command":{"operation":"clear_ground_spot","at":[0.0862,0.4734],"reach_px":8}}
+```
+
+`launch --open-run DIR` opens a saved run already present in `--catalog`, as the
+screenshot command does. For a screenshot of the tool, `screenshot --clear-to-ground`
+opens Develop with the Heal tool in that mode (its cleared dots ruled in squares),
+and `--photo-scale S` with `--photo-center X,Y` shows the photograph at S screen
+pixels per photograph pixel (1 is 100 %).
+
 ## Measure smoothness: input-to-frame-out traces (U63)
 
 `--input-script SCRIPT.json --frame-trace OUT.json`, beside `--screenshot` or

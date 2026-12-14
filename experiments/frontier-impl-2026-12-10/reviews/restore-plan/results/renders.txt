@@ -1,0 +1,9 @@
+rv-e1-on exit 0 master dcc1f031faf81b5530cb273f9d1d3273d74e11a6119430e78e9d929013a23c1a capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-e1-off exit 0 master 8cb6bcf1a994816d735124292ceb69d2000f707035f764da1bbc04b2614863b5 capture-unchanged True wow False env STREHL_RESTORE_MEMBER_FALLBACK=off store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-e1-wit exit 0 master d53c9a0fd8849b935742c1ce1c6d7ca00f80f8b3bb857e976dd2c062ab4b79dd capture-unchanged True wow False env STREHL_PIXEL_SHIFT_OFFSETS=witness store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-g-cpu exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 capture-unchanged True wow False env STREHL_GPU_FOLD=off store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-g-off exit 0 master 433ac528d0d00b98afe253b26e5564aa0ff8f40ef17e71d29d8fcccd7e049092 capture-unchanged True wow False env STREHL_RESTORE_MEMBER_FALLBACK=off store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-bf-on exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-bf-off exit 0 master 128a52033a6c437bf7de9e311525124edaa2512eac53a850f032b63d8a61cd06 capture-unchanged True wow False env STREHL_RESTORE_MEMBER_FALLBACK=off store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-sc-on exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 capture-unchanged True wow False env  store_in C:\strehl-scratch\impl\review-plan\seeds.json
+rv-sc-off exit 0 master 964ea7c60ca84b0ec1b1c3397cf55c925586940a2f06285469c202de2f42e2a6 capture-unchanged True wow False env STREHL_RESTORE_MEMBER_FALLBACK=off store_in C:\strehl-scratch\impl\review-plan\seeds.json

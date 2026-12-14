@@ -1,0 +1,6 @@
+stored f16, one rounding           B1 raw [1.     1.0019 1.0001] corrected [0.9999 1.0003 1.    ]
+stored f16, one rounding           B2 raw [1.001  1.0058 1.0006] corrected [1.0001 1.0003 0.9999]
+stored f16, one rounding           B3 raw [1.0013 1.0125 1.0014] corrected [1.     1.     1.0001]
+synthetic two roundings at x3.17   B1 raw [1.0003 1.0042 1.0003] corrected [0.9999 1.0006 1.    ]
+synthetic two roundings at x3.17   B2 raw [1.0014 1.0108 1.0014] corrected [0.9998 1.0005 1.    ]
+synthetic two roundings at x3.17   B3 raw [1.0029 1.0246 1.0029] corrected [0.9999 0.9998 1.    ]

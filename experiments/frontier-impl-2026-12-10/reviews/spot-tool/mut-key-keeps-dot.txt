@@ -1,0 +1,5 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-spot\crates\strehl-edit)
+test ground_spots::tests::on_a_noisy_ground_the_lone_dot_goes_and_every_lit_pixel_of_the_bristle_stays ... FAILED
+test ground_spots::tests::a_dot_beside_a_bristle_goes_and_the_picture_equals_one_without_it ... FAILED
+test ground_spots::tests::bands_preview_rasters_display_regions_and_exports_clear_the_same_place ... FAILED
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 111 filtered out; finished in 1.24s

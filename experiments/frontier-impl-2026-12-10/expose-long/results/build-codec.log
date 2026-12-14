@@ -1,0 +1,13 @@
+   Compiling windows-sys v0.61.2
+   Compiling once_cell v1.21.4
+   Compiling either v1.18.0
+   Compiling rayon v1.12.0
+   Compiling anstyle-query v1.1.5
+   Compiling anstyle-wincon v3.0.11
+   Compiling tempfile v3.27.0
+   Compiling anstream v1.0.0
+   Compiling clap_builder v4.6.6
+   Compiling clap v4.6.6
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\expose-long\crates\strehl-raw-codec)
+    Finished `release` profile [optimized] target(s) in 24.13s
+exit 0

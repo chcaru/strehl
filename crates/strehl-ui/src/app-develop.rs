@@ -350,6 +350,7 @@ impl StrehlApp {
             display: self.develop_display_lines(),
             ground_status: self.editor.ground_status(),
             ground_robust: self.controls.settings.ground_robust,
+            spot_status: self.editor.spot_status.clone(),
         };
         let canvas = &self.editor.develop;
         let panel = &mut self.edit_pane.develop.panel;
@@ -1108,6 +1109,7 @@ impl StrehlApp {
                         .open(&sidecar)?;
                     std::io::Write::write_all(&mut file, &bytes)?;
                     file.sync_all()?;
+                    crate::edit_workspace::write_new_ground_spots(&sidecar, &recipe.ground_spots)?;
                 }
                 Ok(output)
             }));
@@ -1856,6 +1858,7 @@ impl StrehlApp {
         let source = loaded.source.clone();
         let recipe = job.recipe().clone();
         let recipe_json = serde_json::to_vec_pretty(&recipe)?;
+        let ground_spots = recipe.ground_spots.clone();
         let root = self.catalog.history_root();
         let owner = self.catalog.photo_owner(&guard_path);
         let view = guard_path
@@ -1909,6 +1912,7 @@ impl StrehlApp {
             let context = BatchContext {
                 job,
                 recipe_json,
+                ground_spots,
                 um_per_px,
                 date: Some(now),
                 version: version.clone(),

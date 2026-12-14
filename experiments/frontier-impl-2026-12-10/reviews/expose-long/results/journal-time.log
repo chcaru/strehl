@@ -1,0 +1,35 @@
+stack-1796946742382-8919
+  created -> finished 716.8 s; first focus -> last group 328.6 s; groups 32
+  tier base shutter 1 s shots 4: 32 groups
+  tier base group time: mean 10.08 median 9.78 min 6.96 max 14.07 s, sum 322.7 s
+  between groups: mean 0.12 median 0.09 max 0.34 s, sum 3.6 s
+stack-1796947486220-8919
+  created -> finished 242.4 s; first focus -> last group 239.3 s; groups 15
+  tier base shutter 3.2 s shots 4: 15 groups
+  tier base group time: mean 15.70 median 15.69 min 15.64 max 15.81 s, sum 235.5 s
+  between groups: mean 0.10 median 0.10 max 0.17 s, sum 1.5 s
+stack-1796952361956-8919
+  created -> finished 232.7 s; first focus -> last group 230.2 s; groups 32
+  tier base shutter 1 s shots 4: 32 groups
+  tier base group time: mean 7.02 median 7.01 min 6.97 max 7.17 s, sum 224.5 s
+  between groups: mean 0.11 median 0.10 max 0.21 s, sum 3.4 s
+stack-1796952647213-8919
+  created -> finished 232.6 s; first focus -> last group 230.6 s; groups 32
+  tier base shutter 1 s shots 4: 32 groups
+  tier base group time: mean 7.02 median 7.01 min 6.98 max 7.17 s, sum 224.6 s
+  between groups: mean 0.12 median 0.11 max 0.23 s, sum 3.7 s
+stack-1796952883206-8919
+  created -> finished 241.2 s; first focus -> last group 239.1 s; groups 15
+  tier base shutter 3.2 s shots 4: 15 groups
+  tier base group time: mean 15.69 median 15.69 min 15.64 max 15.81 s, sum 235.4 s
+  between groups: mean 0.10 median 0.10 max 0.13 s, sum 1.4 s
+stack-1796950545381-8919
+  created -> finished 336.6 s; first focus -> last group 334.3 s; groups 21
+  tier base shutter 3.2 s shots 4: 21 groups
+  tier base group time: mean 15.71 median 15.71 min 15.65 max 15.89 s, sum 330.0 s
+  between groups: mean 0.10 median 0.10 max 0.12 s, sum 2.0 s
+stack-1796951535639-8919
+  created -> finished 821.8 s; first focus -> last group 334.1 s; groups 21
+  tier base shutter 3.2 s shots 4: 21 groups
+  tier base group time: mean 15.70 median 15.70 min 15.65 max 15.86 s, sum 329.8 s
+  between groups: mean 0.10 median 0.10 max 0.12 s, sum 2.0 s

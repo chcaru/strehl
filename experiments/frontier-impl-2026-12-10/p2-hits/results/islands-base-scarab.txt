@@ -1,0 +1,57 @@
+base-scarab: 49 islands of lit pixels; the subject is island 1 (19004541 px); every other island:
+  peak ( 3749,  4704):  540 px, box 27 x 27, brightest code  90.7 (G), summed codes   1599, surrounded by black: yes,  234 px from the subject
+  peak ( 8744,  5203):  662 px, box 29 x 30, brightest code  88.9 (B), summed codes   3260, surrounded by black: yes,  506 px from the subject
+  peak (  818,  3001):  772 px, box 31 x 33, brightest code  56.6 (G), summed codes   4554, surrounded by black: yes,   25 px from the subject
+  peak ( 5752,  5150): 2200 px, box 68 x 49, brightest code  48.9 (G), summed codes  17415, surrounded by black: yes,   36 px from the subject
+  peak ( 1221,  4370):  382 px, box 23 x 23, brightest code  47.8 (G), summed codes    816, surrounded by black: yes,  105 px from the subject
+  peak ( 7207,  4897):  529 px, box 26 x 27, brightest code  42.6 (R), summed codes   2315, surrounded by black: yes,  187 px from the subject
+  peak (  654,  2266):   51 px, box 11 x 14, brightest code  35.0 (G), summed codes    216, surrounded by black: yes,  175 px from the subject
+  peak ( 7771,  4381):  442 px, box 24 x 25, brightest code  29.3 (R), summed codes   2099, surrounded by black: yes,  105 px from the subject
+  peak ( 7666,   478):  453 px, box 25 x 25, brightest code  26.6 (R), summed codes   1677, surrounded by black: yes, 1223 px from the subject
+  peak ( 9380,  4879):  553 px, box 26 x 28, brightest code  25.6 (G), summed codes   2268, surrounded by black: yes,  721 px from the subject
+  peak (  820,  3048):  202 px, box 16 x 19, brightest code  11.8 (B), summed codes    435, surrounded by black: yes,   37 px from the subject
+  peak ( 2728,  5943):  258 px, box 19 x 20, brightest code  11.7 (G), summed codes    423, surrounded by black: yes,  794 px from the subject
+  peak ( 5159,  5878):  519 px, box 26 x 27, brightest code  11.4 (G), summed codes   2016, surrounded by black: yes,   15 px from the subject
+  peak ( 7277,  5820):  360 px, box 22 x 22, brightest code   9.6 (G), summed codes    831, surrounded by black: yes, 1029 px from the subject
+  peak ( 8484,  3410):  238 px, box 19 x 19, brightest code   8.4 (G), summed codes    283, surrounded by black: yes,  221 px from the subject
+  peak ( 2149,  3097):  141 px, box 16 x 16, brightest code   7.8 (G), summed codes    200, surrounded by black: yes,  515 px from the subject
+  peak ( 1060,  1895):    9 px, box  4 x  3, brightest code   5.4 (R), summed codes     23, surrounded by black: yes,  174 px from the subject
+  peak (  737,  3072):   54 px, box 10 x 10, brightest code   2.3 (R), summed codes     83, surrounded by black: yes,    4 px from the subject
+  peak ( 6938,  5496):  164 px, box 18 x 18, brightest code   2.1 (G), summed codes    157, surrounded by black: yes,  687 px from the subject
+  peak ( 7996,  3851):  819 px, box 26 x 40, brightest code   2.0 (B), summed codes   1920, surrounded by black: yes,   24 px from the subject
+  peak ( 7504,  1072):    2 px, box  1 x  2, brightest code   1.4 (G), summed codes      5, surrounded by black: yes,  641 px from the subject
+  peak ( 9296,  5496):  251 px, box 20 x 19, brightest code   1.4 (G), summed codes    265, surrounded by black: yes, 1067 px from the subject
+  peak ( 3385,  4100):   50 px, box  7 x 14, brightest code   1.3 (B), summed codes     76, surrounded by black: yes,    9 px from the subject
+  peak ( 5247,  1339):  387 px, box 24 x 22, brightest code   1.0 (G), summed codes    635, surrounded by black: yes,   19 px from the subject
+  peak ( 7263,  5967):    2 px, box  2 x  2, brightest code   0.8 (B), summed codes      4, surrounded by black: yes, 1174 px from the subject
+  peak ( 7926,  6335):  125 px, box 19 x  9, brightest code   0.8 (B), summed codes    122, surrounded by black: no (edge), 1474 px from the subject
+  peak ( 9272,  5486):    4 px, box  2 x  3, brightest code   0.7 (B), summed codes      5, surrounded by black: yes, 1043 px from the subject
+  peak ( 1852,  2087):  185 px, box 18 x 15, brightest code   0.7 (G), summed codes    199, surrounded by black: yes,   16 px from the subject
+  peak ( 9318,  5511):  177 px, box 18 x 18, brightest code   0.6 (B), summed codes    157, surrounded by black: yes, 1093 px from the subject
+  peak (  662,  2264):   19 px, box  6 x  6, brightest code   0.6 (G), summed codes     13, surrounded by black: yes,  170 px from the subject
+  peak (  650,  2270):    1 px, box  1 x  1, brightest code   0.6 (G), summed codes      1, surrounded by black: yes,  176 px from the subject
+  peak ( 9285,  5489):    7 px, box  4 x  4, brightest code   0.6 (B), summed codes      7, surrounded by black: yes, 1054 px from the subject
+  peak ( 9280,  5486):    4 px, box  2 x  2, brightest code   0.6 (B), summed codes      5, surrounded by black: yes, 1048 px from the subject
+  peak ( 3426,  4101):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,    2 px from the subject
+  peak ( 9272,  5489):    2 px, box  2 x  2, brightest code   0.5 (B), summed codes      2, surrounded by black: yes, 1045 px from the subject
+  peak ( 2149,  3103):    3 px, box  1 x  3, brightest code   0.5 (B), summed codes      3, surrounded by black: yes,  512 px from the subject
+  peak ( 3382,  4098):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,    7 px from the subject
+  peak (  648,  2262):   10 px, box  4 x  5, brightest code   0.5 (G), summed codes      7, surrounded by black: yes,  182 px from the subject
+  peak ( 9277,  5485):    3 px, box  2 x  2, brightest code   0.5 (B), summed codes      3, surrounded by black: yes, 1046 px from the subject
+  peak (  812,  3051):    1 px, box  1 x  1, brightest code   0.5 (G), summed codes      1, surrounded by black: yes,   30 px from the subject
+  peak ( 3391,  4108):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,    8 px from the subject
+  peak ( 8311,  2092):    5 px, box  3 x  3, brightest code   0.5 (B), summed codes      4, surrounded by black: yes,   16 px from the subject
+  peak ( 3687,  4980):    1 px, box  1 x  1, brightest code   0.5 (G), summed codes      1, surrounded by black: yes,    2 px from the subject
+  peak ( 3381,  4101):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,    5 px from the subject
+  peak ( 2151,  3104):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,  510 px from the subject
+  peak (  806,  2976):    1 px, box  1 x  1, brightest code   0.5 (G), summed codes      1, surrounded by black: yes,    2 px from the subject
+  peak ( 2149,  3101):    1 px, box  1 x  1, brightest code   0.5 (B), summed codes      1, surrounded by black: yes,  513 px from the subject
+  peak (  656,  2274):    1 px, box  1 x  1, brightest code   0.5 (G), summed codes      1, surrounded by black: yes,  169 px from the subject
+  point (3111, 4000): joined to the subject island (not an island of its own)
+  point (2858, 2966): joined to the subject island (not an island of its own)
+  point (819, 3000): island 14
+  point (1273, 3896): joined to the subject island (not an island of its own)
+  point (3425, 2246): joined to the subject island (not an island of its own)
+  point (3749, 4704): island 31
+  point (1221, 4370): island 29
+  point (7207, 4897): island 33

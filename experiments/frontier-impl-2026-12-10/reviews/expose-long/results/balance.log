@@ -1,0 +1,6 @@
+B7-nr                                B2  y 0.992  x 0.997  balance y/x 0.994 [0.985, 0.999]
+B7-nr                                B3  y 0.989  x 0.995  balance y/x 0.997 [0.980, 1.004]
+B7-nr blurred along y (must fail)    B2  y 0.823  x 0.957  balance y/x 0.863 [0.856, 0.869]
+B7-nr blurred along y (must fail)    B3  y 0.595  x 0.903  balance y/x 0.663 [0.652, 0.676]
+B6-nr against B5-nr alone            B2  y 0.997  x 0.991  balance y/x 1.004 [1.001, 1.006]
+B6-nr against B5-nr alone            B3  y 0.978  x 0.968  balance y/x 1.011 [0.996, 1.017]

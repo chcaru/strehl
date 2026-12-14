@@ -1,0 +1,12 @@
+Old build: packaged candidate 7 (desktop-fcd97557e3ccd700, the installed build), Strehl.exe sha256 0ca9c8cfa6ce96c4.
+Steps (desk.py, plans p4): open the photograph, wait 8 s, set_adjustments exposure +0.3, wait 4 s, shut down.
+before (saved by the lane build): sha256 46bdecfe8e17f40b
+  keys: backdrop, global, ground_key_seeded, ground_spots, hdr, heals, regions, scale_bar, spatial, version
+  heals 2 | ground_spots 6 | scale_bar {'length_um': 1000.0, 'corner': 'bottom_right', 'style': 'light'} | backdrop {'threshold': 0.00022527015, 'softness': 1.0, 'key': 'ground', 'pedestal': 0.00011714629}
+  global {'exposure': 0.0, 'contrast': 20.0, 'highlights': -30.0, 'shadows': 0.0, 'whites': 0.0, 'blacks': 0.0, 'vibrance': 50.0, 'saturation': 10.0, 'temperature': 0.0, 'tint': 0.0}
+after one exposure change in the old build: sha256 bd6824c0fc3b4b9c
+  keys: global, hdr, regions, version
+  heals 0 | ground_spots 0 | scale_bar None | backdrop None
+  global {'exposure': 0.3, 'contrast': 0.0, 'highlights': 0.0, 'shadows': 0.0, 'whites': 0.0, 'blacks': 0.0, 'vibrance': 0.0, 'saturation': 0.0, 'temperature': 0.0, 'tint': 0.0}
+spatial unchanged: False | hdr unchanged: True
+what the old build showed on opening: backdrop None | heals 0 | scale_bar None | global {'blacks': 0.0, 'contrast': 0.0, 'exposure': 0.0, 'highlights': 0.0, 'saturation': 0.0, 'shadows': 0.0, 'temperature': 0.0, 'tint': 0.0, 'vibrance': 0.0, 'whites': 0.0}

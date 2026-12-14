@@ -1,0 +1,50 @@
+B1-d      a78c7ac665585a85 exit 0 | 32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 
+          optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's re
+          cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, 
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 25 s
+B1-f      bc498057261fdb99 exit 0 | 32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 
+          optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure it
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 27 s
+B1-nr     a880f5749f6f6a9c exit 0 | 32 groups: 30 assembled from four shots (30 with residuals compensated to first order), 2 
+          no line
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 33 s
+B2-d      6a06bb58d7b09e99 exit 0 | 15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 re
+          optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's re
+          cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, 
+          clipped max 0.0006 % mean 0.0002142857142857143 %; exit 0 wall 43 s
+B2-f      9bca974da06b281d exit 0 | 15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 re
+          optical restore : NOT APPLIED -- on by default, but optical restoration: only 1 usable in-focus tiles, fewer than the 8 this stack needs to measure it
+          clipped max 0.0006 % mean 0.0002142857142857143 %; exit 0 wall 21 s
+B2-nr     a78043451b1a6132 exit 0 | 15 groups: 8 assembled from four shots (8 with residuals compensated to first order), 7 re
+          no line
+          clipped max 0.0006 % mean 0.0002142857142857143 %; exit 0 wall 28 s
+B5-d      0be77f7abe6b551b exit 0 | 32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 
+          optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's re
+          cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, 
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 30 s
+B5-f      ddec7534ee048709 exit 0 | 32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 
+          optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure it
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 36 s
+B5-nr     7bda0bb1f01cd31c exit 0 | 32 groups: 25 assembled from four shots (25 with residuals compensated to first order), 7 
+          no line
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 22 s
+B6-d      08dde7c016f681d2 exit 0 | 32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 
+          optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's re
+          cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, 
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 28 s
+B6-f      bb75ee66733ec13c exit 0 | 32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 
+          optical restore : NOT APPLIED -- on by default, but optical restoration: only 7 usable in-focus tiles, fewer than the 8 this stack needs to measure it
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 42 s
+B6-nr     045c6841f11f0cad exit 0 | 32 groups: 23 assembled from four shots (23 with residuals compensated to first order), 9 
+          no line
+          clipped max 0.0 % mean 0.0 %; exit 0 wall 29 s
+B7-d      58876af303f913f3 exit 0 | 15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 
+          optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's re
+          cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, 
+          clipped max 0.0002 % mean 0.00016666666666666666 %; exit 0 wall 20 s
+B7-f      65991461e374a277 exit 0 | 15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 
+          optical restore : NOT APPLIED -- on by default, but optical restoration: only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure it
+          clipped max 0.0002 % mean 0.00016666666666666666 %; exit 0 wall 28 s
+B7-nr     d707fdb512a50776 exit 0 | 15 groups: 12 assembled from four shots (12 with residuals compensated to first order), 3 
+          no line
+          clipped max 0.0002 % mean 0.00016666666666666666 %; exit 0 wall 31 s

@@ -293,6 +293,18 @@ pub(crate) enum AgentCommand {
         center: [f32; 2],
         zoom: f32,
     },
+    /// Develop's Heal tool, "Clear to ground" (lane spot-tool): clear the
+    /// dust dot at `at` (normalized photograph coordinates) to the ground
+    /// key's black, or restore the cleared dot there. `reach_px` is how far
+    /// from `at`, in the photograph's pixels, the dot may lie (8 when
+    /// omitted). One undo step; the reply says what happened.
+    ClearGroundSpot {
+        at: [f32; 2],
+        #[serde(default)]
+        reach_px: Option<u32>,
+    },
+    /// Restore every cleared dust dot. One undo step.
+    RestoreGroundSpots {},
     StartStack {},
     /// Put a catalog stack, with its saved recipe, on the serial stack queue
     /// (Studio 2 P5). It starts when the Heavy lane is free.
@@ -623,6 +635,11 @@ impl AgentCommand {
                 annotation.region.validate().map_err(|e| e.to_string())
             }
             Self::RemoveAnnotation { id } => identifier(id),
+            Self::ClearGroundSpot { at, reach_px } => ensure(
+                at.iter().all(|v| v.is_finite() && (0.0..=1.0).contains(v))
+                    && reach_px.is_none_or(|r| (1..=256).contains(&r)),
+                "The point must be normalized and reach_px must be 1..256",
+            ),
             Self::SetView { center, zoom } => ensure(
                 center
                     .iter()

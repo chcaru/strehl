@@ -1,0 +1,94 @@
+{
+ "plan_before_start": {
+  "approach": 128,
+  "capture_timeout_s": 120,
+  "end": 60906,
+  "highlight": {
+   "every": 1,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "shots": 4,
+   "shutter": 65546
+  },
+  "settle_ms": 500,
+  "start": 60627,
+  "step": 36
+ },
+ "wall_s": 4.1,
+ "end_message": "Complete \u00b7 9 planes / 36 RAWs on SD; metadata saved",
+ "runs": [
+  "C:/strehl-scratch/impl/expose-long/demo\\journals\\stack-1797195236720-89220"
+ ],
+ "groups": {
+  "C:/strehl-scratch/impl/expose-long/demo\\journals\\stack-1797195236720-89220": {
+   "by_tier": {
+    "65546": 9,
+    "393226": 9
+   },
+   "by_target": {
+    "0": [
+     65546,
+     393226
+    ],
+    "1": [
+     65546,
+     393226
+    ],
+    "2": [
+     65546,
+     393226
+    ],
+    "3": [
+     65546,
+     393226
+    ],
+    "4": [
+     65546,
+     393226
+    ],
+    "5": [
+     65546,
+     393226
+    ],
+    "6": [
+     65546,
+     393226
+    ],
+    "7": [
+     65546,
+     393226
+    ],
+    "8": [
+     65546,
+     393226
+    ]
+   },
+   "manifest_plan": {
+    "approach": 128,
+    "capture_timeout_s": 120,
+    "end": 60906,
+    "highlight": {
+     "every": 1,
+     "first_plane": 1,
+     "last_plane": 4294967295,
+     "shots": 4,
+     "shutter": 65546
+    },
+    "settle_ms": 500,
+    "start": 60627,
+    "step": 36
+   },
+   "focus_positions": [
+    60627,
+    60663,
+    60699,
+    60735,
+    60771,
+    60807,
+    60843,
+    60879,
+    60906
+   ]
+  }
+ }
+}

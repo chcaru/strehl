@@ -1,0 +1,3 @@
+exit 0
+master.tiff 399b2d5b639d9c5a2fb367b0f17ea39a5443cb0560cd8bea3df458ceee20c0f7
+result.tiff 3b6515fdb0d4b881d2e333cb754a0bcea1f4c83a0f016215e2edef6d2543348d

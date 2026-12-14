@@ -1,0 +1,5 @@
+r7-n1-rgb exit 0 master f1d0326480b2b6f2d1bae47d9ae359393e8e4c4b8b48726df4edc5d0837fe169 capture-unchanged True wow False env  store_in None choices_in None
+r7-n1-vis exit 0 master ed18cc6937d56098caed6a13bc603c9bfab7b32d97f24bb63ad7ad48fabe09fa capture-unchanged True wow False env STREHL_RESTORE_JOINT_CHANNELS=visible store_in None choices_in None
+r7-b1-rgb exit 0 master 90d9792948ef1788f3fcfb3f39f04672c85e3b493531c10c56fff683d4e03217 capture-unchanged True wow False env  store_in None choices_in None
+r7-b1-vis exit 0 master aa5b674e1294c656a59c45198614be8388b5c4dfcdb15036dad4698a5c7afdaa capture-unchanged True wow False env STREHL_RESTORE_JOINT_CHANNELS=visible store_in None choices_in None
+r7-b1-off exit 0 master d5c1d56ff47379fdc7527584d94dc7fcba555ff4b1474f5c4a3fe4b014a6cdde capture-unchanged True wow False env STREHL_OPTICAL_RESTORE=off store_in None choices_in None

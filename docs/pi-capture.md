@@ -273,6 +273,18 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   Capture page lists it with Dismiss. The host marks the stack when
   that desktop has not called for 15 s. With two desktops whose files define
   the same hold, the one connected longest runs it; the other does nothing.
+- **A standing hold counts as on only on fresh evidence** (since 2026-12-12).
+  Before a calibration's stand or a stack's Start skips or takes over a standing
+  hold that a desktop runs, that desktop must answer within 3 s that it is
+  alive, and the hold's `check`, if it has one, must not read released (a host
+  `command` hold is judged by its `check`). A desktop that does not answer is
+  taken as lost: its hold ends unknown, with its notice, and is put on again
+  through a desktop that is there. A check that reads released (the appliance changed by
+  hand) makes the start apply the hold afresh and settle. A check that does not
+  answer leaves the hold taken over but not confirmed: the stack is marked from
+  its first shot and a notice says to check the appliance by hand. When a desktop
+  goes silent during a stack, the stack is marked from the first shot after its
+  last contact.
 - Deadlines in hold records are kept on a clock that counts from boot
   (Windows, Linux) and does not move when the wall clock is set; on macOS the
   wall clock is used. After a restart every record's owner is gone and the

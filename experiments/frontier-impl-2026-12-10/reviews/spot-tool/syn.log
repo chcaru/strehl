@@ -1,0 +1,79 @@
+limit 48 px
+bay 00 bristle sigma 1 peak 1.5e-3, dot 8 px off axis: dot click -> Subject { limit_px: 48 }
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 01 bristle sigma 1 peak 1.5e-3, dot 10 px off axis: dot click -> Subject { limit_px: 48 }
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Subject { limit_px: 48 }
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 02 bristle sigma 1 peak 1.5e-3, dot 12 px off axis: dot click -> cleared lit 34 px; lit not black 0; outside lit: max |after-clean| 5 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 03 bristle sigma 1 peak 1.5e-3, dot 15 px off axis: dot click -> cleared lit 32 px; lit not black 0; outside lit: max |after-clean| 2 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Subject { limit_px: 48 }
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 04 bristle sigma 1 peak 1.5e-3, dot 20 px off axis: dot click -> cleared lit 32 px; lit not black 0; outside lit: max |after-clean| 0 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Subject { limit_px: 48 }
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 05 bristle sigma 2.5 peak 8e-4, dot 8 px off axis: dot click -> Subject { limit_px: 48 }
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 06 bristle sigma 2.5 peak 8e-4, dot 10 px off axis: dot click -> Subject { limit_px: 48 }
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Subject { limit_px: 48 }
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 07 bristle sigma 2.5 peak 8e-4, dot 12 px off axis: dot click -> Subject { limit_px: 48 }
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 08 bristle sigma 2.5 peak 8e-4, dot 15 px off axis: dot click -> cleared lit 32 px; lit not black 0; outside lit: max |after-clean| 5 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 09 bristle sigma 2.5 peak 8e-4, dot 20 px off axis: dot click -> cleared lit 32 px; lit not black 0; outside lit: max |after-clean| 0 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: Subject { limit_px: 48 }
+    disc rim: Subject { limit_px: 48 }
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: Subject { limit_px: 48 }
+    ground 30 px past the tip, fitted view reach 50: Subject { limit_px: 48 }
+bay 10 dim-middle bristle and rim glint; dot far off: dot click -> cleared lit 32 px; lit not black 0; outside lit: max |after-clean| 0 codes, 0 px dimmer than clean by >=2; max drop from before 7 codes; bristle px dimmed >=2: 0 (worst 0)
+    bristle tip: FOUND 166 px at [9305, 207, 9334, 213]
+    disc rim: Ground
+    disc rim, fitted view reach 50: Subject { limit_px: 48 }
+    ground 12 px outside rim, reach 50: Subject { limit_px: 48 }
+    rim glint: Subject { limit_px: 48 }
+    bristle tip, very large zoom reach 1: FOUND 166 px at [9305, 207, 9334, 213]
+    ground 30 px past the tip, fitted view reach 50: FOUND 166 px at [9305, 207, 9334, 213]

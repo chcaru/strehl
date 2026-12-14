@@ -162,8 +162,9 @@ class Host:
                 raise Refused('RAWs are pending')
             # Review of lane linux: a hold applied outside a capture (standing,
             # or a test) would be released only by the next start's sweep.
-            if (s.get('holds') or {}).get('active'):
-                raise Refused('holds are applied: release them first')
+            on = holds_on(s)
+            if on:
+                raise Refused(f'holds are applied ({", ".join(map(str, on))}): release them first')
 
     def service_active(self, unit):
         return self.live and self.run('systemctl', 'is-active', unit, check=False).stdout.strip() == 'active'
@@ -476,6 +477,19 @@ def main(spec):
     result['actions'] = h.actions
     say('RESULT ' + json.dumps(result))
     return 0 if result['ok'] else 2
+
+
+def holds_on(state):
+    """Fifteenth reading of hold-state (rig trap): the holds in a host's state that may be on and so
+    block a deploy: held, releasing, failing (its release not done) or unknown (its desktop lost). A
+    record already released, dismissed or run without a check does not."""
+    holds = state.get('holds') or {}
+    on = [a.get('name') for a in (holds.get('active') or [])
+          if a.get('state') in ('held', 'releasing', 'failing', 'unknown')]
+    # Sixteenth reading (d): a stand being applied refuses as an applied hold does.
+    if holds.get('applying'):
+        on.insert(0, 'holds being applied')
+    return on
 
 
 if __name__ == '__main__':

@@ -276,6 +276,11 @@ impl Agent {
 
 /// Whether the host's state shows `name` held for this desktop: an
 /// applied hold of ours, or a request to us for it.
+/// [`wanted`], for the host's tests.
+#[cfg(test)]
+pub(crate) fn wanted_for_test(state: &Value, id: &str, name: &str) -> bool {
+    wanted(state, id, name)
+}
 fn wanted(state: &Value, id: &str, name: &str) -> bool {
     let holds = &state["holds"];
     holds["active"].as_array().into_iter().flatten().any(|a| {
@@ -595,7 +600,10 @@ fn handle(
 ) -> (String, Option<String>) {
     let failed = |why: String| ("failed".to_owned(), Some(why));
     match action {
-        "hold" => {
+        "hold" | "hold_unchecked" => {
+            // Fifteenth reading: after a silent check, the host asks it held
+            // again without its check (it would wait the whole limit twice).
+            let unchecked = action == "hold_unchecked";
             // R4: one record per hold. One not yet released (its release
             // failing) is not applied again over it.
             if shared.held.lock().unwrap().contains_key(name) {
@@ -618,7 +626,9 @@ fn handle(
                     .unwrap()
                     .get(name)
                     .is_some_and(|h| h.wanted.elapsed() < shared.config.unwanted_after);
-                return failed(if failing {
+                // Thirteenth reading: "refused": nothing was run.
+                let refused = |why: String| ("refused".to_owned(), Some(why));
+                return refused(if failing {
                     format!(
                         "{name} is still held on this desktop from before; its release has not succeeded yet: Retry it"
                     )
@@ -650,7 +660,8 @@ fn handle(
             // Ninth reading: no sweep in this folder undoes an older record
             // of this hold while this one is put on (until it is in `held`).
             let _apply = super::apply_mutex(&shared.config.records);
-            let found_held = !cmd.check.is_empty()
+            let found_held = !unchecked
+                && !cmd.check.is_empty()
                 && reading(&run_program(&cmd.check, None, Some(""), timeout)) == Reading::Held;
             let mut lease = match Lease::create_applying(
                 &shared.config.records,
@@ -681,6 +692,10 @@ fn handle(
             let result = if !ran.ok() {
                 failed(ran.describe("hold", timeout))
             } else if cmd.check.is_empty() {
+                // Review of hold-state (91f58e80c): `hold_unchecked` skips
+                // only the check before the hold. The check after it is what
+                // says the hold took; skipped, a hold that did not switch the
+                // appliance was journalled held.
                 ("held".into(), None)
             } else {
                 let c = run_program(&cmd.check, None, Some(&lease.record.token), timeout);
@@ -706,7 +721,7 @@ fn handle(
             shared.in_order.lock().unwrap().remove(name);
             result
         }
-        "release" => {
+        "release" | "release_unchecked" => {
             let held = shared.held.lock().unwrap().remove(name);
             let Some(h) = held else {
                 // Put back already, in order, by this desktop: as released.
@@ -730,10 +745,25 @@ fn handle(
             }
             // Rig night 3: "checked" when its `check` read the appliance
             // released after the release (the host then knows it is back).
-            let checked =
-                matches!(&h.lease.record.undo, Undo::Command { check, .. } if !check.is_empty());
-            match undo(&h.lease.record) {
-                Ok(()) => {
+            let mut record = h.lease.record.clone();
+            if action == "release_unchecked"
+                && let Undo::Command { check, .. } = &mut record.undo
+            {
+                check.clear();
+            }
+            // Sixteenth reading: "checked" only when its check read the
+            // appliance released (a check that could not say is no read-back;
+            // MEASURED: a release that did nothing settled the hold).
+            match super::undo_read(&record) {
+                Ok(_) if action == "release_unchecked" => {
+                    // Sixteenth reading: run without its check, so nothing
+                    // confirms it: "release_run", not released, and not in
+                    // order (a broken release would read as put back).
+                    h.lease.remove();
+                    let _ = sweep(&shared.config.records);
+                    ("release_run".into(), None)
+                }
+                Ok(checked) => {
                     h.lease.remove();
                     note_in_order(shared, name);
                     // Eighth reading: an earlier hold of this name that this
@@ -750,6 +780,11 @@ fn handle(
                     )
                 }
                 Err(why) => {
+                    // Fifteenth reading: a release the host asked for that
+                    // failed is a failing release here too (its refusal then
+                    // says Retry), and is tried again.
+                    let mut h = h;
+                    h.retry_at = Some(Instant::now() + shared.config.retry_every);
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
                     failed(why)
                 }

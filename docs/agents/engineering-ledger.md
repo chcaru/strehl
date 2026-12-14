@@ -13,10 +13,10 @@ in their sources, not necessarily the current default.
 | Work | Original rules |
 | --- | --- |
 | RAW, merge, noise, geometry | 1–7, 10, 15, 23, 32, 34 |
-| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39 |
+| Controls, metrics, experiments | 8–13, 16–18, 20–24, 26, 30, 34–36, 39, 54–55, 57–58 |
 | Corpus citations and folds | 25, 28–29, 31, 31b, 37–38, 44 |
 | Prior work and allocation | 40–41, 43 |
-| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–51 |
+| Builds, processes, reproducibility | 14, 19, 27, 33, 42, 45–53, 56 |
 
 ## How to read older operational advice
 
@@ -1070,3 +1070,144 @@ is the identity source referred to below.
     ([record](../../experiments/capture-fixes-2026-11-25/README.md), section 4).
     A test case where the feature fires everywhere would have shown this
     before release; a sparse, typical scene did not.
+
+### Rule 52
+
+52. **A cache whose content depends on the code is keyed on the running
+    binary's hash, read at process start.** A version constant someone must
+    remember to bump is not a key. Hash the executable through a handle opened
+    when the process starts, so that a file replaced while it runs cannot lend
+    its identity to results computed by the old code.
+
+    Incident (2026-12-12, lane gate-windows). The review's fourth pass rendered
+    a variant build (one plan constant changed) on the cache the stock build had
+    written. The member-1 plan's key held no build identity, so the variant read
+    the stock plan and wrote a stale master (`433ac528` against its own cold
+    `0fcceea8`; MEASURED). The desktop and a command-line build from another
+    branch share one cache, so the case is reachable. After the caches were
+    keyed on the executable's hash, the fifth pass replaced the executable while
+    a render ran and still got a stale master (MEASURED): the hash was read
+    from the path after the swap. Reading it through a handle opened at start
+    (445220b45) closed it; the sixth pass repeated the swap and got the right
+    master (MEASURED). One window of milliseconds between process start and
+    the first read remains (ARGUED, accepted)
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/gate-windows.md),
+    fourth to sixth passes).
+
+### Rule 53
+
+53. **Rule 51's before/after report includes peak memory.** For both folds,
+    record peak private bytes and peak working set beside the wall times, and
+    the same for the build the change replaces on the same stack, so that a
+    large figure can be read at once as new or old behaviour.
+
+    Incident (2026-12-12). The root's first-render timing of the new
+    four-shot gate stopped at 15:48 for low memory after 8 of its 24 renders,
+    during a CPU-fold render the root saw holding about 40 GB (the root's
+    observation; not in a record). Whether that was the new gate's cost was
+    not known until a separate measurement that afternoon: a GPU render of the
+    product stack peaks at about 42 GB private and 24 GB working set on the new
+    build, default and off alike, and at 43.2 GB and 24.5 GB on the build of
+    2026-12-09: old behaviour (MEASURED, one run each;
+    [rig-day3.md](../../experiments/frontier-impl-2026-12-10/rig-day3.md), "The
+    memory question"). The CPU fold's peak was not measured.
+
+### Rule 54
+
+54. **A timing run that stops early is reported as incomplete, cell by cell,
+    and is never averaged with another run.** Give each cell its repeats; mark
+    the cells with fewer than planned and the cells not run. Do not fill a
+    missing cell from an earlier run on another build or another day, and do
+    not pool repeats across runs.
+
+    Incident: the run of rule 53. Its log holds three repeats of each arm for
+    the product stack on the GPU fold, one of each on the CPU fold and none for
+    the second stack
+    ([logs](../../experiments/frontier-impl-2026-12-10/gate-windows/root-timing/),
+    `timing-gate4b-cold.log`). It was not rerun. The table in the
+    [README](../../experiments/frontier-impl-2026-12-10/README.md), "The new
+    gate's timing", reports it so, beside the complete run of the earlier
+    build.
+
+### Rule 55
+
+55. **Measurement frames are kept until the independent review has
+    re-measured them.** A lane may delete frames to save disk only after the
+    review of the claims they support is done, or after copying the subset the
+    review names. Per-frame scores are not a substitute: they keep the lane's
+    measure and lose every other one.
+
+    Incident (2026-12-13, rig night 4). The rig lane scored its blocks of
+    frames for the furnace test and deleted every block but two after scoring
+    (MEASURED, by exact id). The review then had only the lane's per-frame rows
+    for the rest. It could not apply a better reference, its own point measure
+    or the direction measure to them, replay the smear report on block A, or
+    look for a cause of block A3's softness 53 minutes after the furnace ran
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/frame-blur.md),
+    sixth pass, section 7; [rig-night4.md](../../experiments/frontier-impl-2026-12-10/rig-night4.md),
+    Part 3).
+
+    Scope: see [rule 58](#rule-58) for renders of kept captures.
+
+### Rule 56
+
+56. **A saved format that rejects unknown fields turns any new field into a
+    data-loss trap after a rollback.** New per-photograph state goes in its
+    own file, or the loader of the format is made tolerant first, in a release
+    that ships before the new field does. A file the running build cannot read
+    is never deleted or overwritten by its next save. A round trip through the
+    installed build (open, edit, save, reopen in the new build) is part of the
+    acceptance of any change to a saved format.
+
+    Incident (2026-12-13, lane spot-tool). The first version kept the cleared
+    dust dots inside the edit recipe, a `serde` type with
+    `deny_unknown_fields`. The review opened such a photograph in the installed
+    build (`desktop-fcd97557e3ccd700`, candidate 7). It refused the recipe and
+    showed the master's baked one ("The saved edit recipe could not be read").
+    One exposure change then saved over the file: the heals, scale bar, ground
+    key, dots, look and spatial settings were gone (MEASURED by the review). The
+    fix (ed7d4f96f) moved the dots to `<name>.strehl-ground-spots.json`; the
+    installed build then changed only the exposure and left the dots file as
+    it was. The review's next round found the same trap one level down: a dots
+    file this build cannot read was deleted by the next edit
+    ([review](../../experiments/frontier-impl-2026-12-10/reviews/spot-tool.md),
+    finding 1 and round 2, R1; fixed in round 3).
+
+### Rule 57
+
+57. **Show it in a finished picture before building it into the engine.**
+    Before an item's code enters the engine, its defect or its gain is shown
+    at native scale in a finished picture, at the owner's real settings and
+    export sizes, with the same display transform on both sides. A figure that
+    is measurable and not visible is a reason to stop, not to build.
+
+    Incident (2026-12-13, the image-quality plan's evening). Five items were
+    measurable and not visible in a finished picture
+    ([plan](../proposals/2026-12-image-quality-frontier.md), section 14.6):
+    - D5: at the owner's only reduced preset the linear-first copy's glints
+      were dimmer than today's, so its gain did not exist there (row 37);
+    - P2: ground specks 11 to 7 on the scarab, its crops shown enlarged six
+      times (row 39);
+    - F3: red detail measurable, "at the edge of what can be seen" in native
+      crops (row 41);
+    - F4: the broken hair seen only at 3x with a gain of 4 (row 42);
+    - the long exposure's glint loss: clipped cores in the data, white in both
+      arms on the desktop's display (row 36).
+
+    Three of them (D5, P2, F3) had engine code built behind switches first.
+
+### Rule 58
+
+58. **Rule 55 keeps captures, not renders.** A deterministic render of a kept
+    capture may be deleted and replaced in the record by its command, its build
+    identity and its output's SHA-256, when no review of it is scheduled; the
+    record says so. Captures, and renders that a scheduled review will read,
+    are kept.
+
+    Occasion (2026-12-13). Lanes restore-gear (R3), p2-hits, f3-focus and
+    f4-proto deleted their measured renders on the coordinator's word, each
+    recording how to rebuild them (for R3 about 9 GB: `scripts/r8.sh`, build
+    `0feb039fe685`, the masters' hashes in `results/round8/renders.txt`), while
+    lane restore-plan kept its two renders for its review
+    ([restore-gear.md](../../experiments/frontier-impl-2026-12-10/restore-gear.md),
+    R11).

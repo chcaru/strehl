@@ -1,0 +1,15 @@
+base-scarab -> p2-on-scarab: 200 brightest glints (luma 38.16 to 17.61): 180 fell, worst relative drop 0.000192; 164 rose, largest relative rise 2.13e-05
+  fell at (5476, 4409): luma 36.1659 -> 36.1659
+  fell at (6601, 3093): luma 35.8816 -> 35.8816
+  fell at (6486, 3256): luma 35.389 -> 35.389
+  fell at (5440, 3650): luma 33.5968 -> 33.5968
+  fell at (6526, 2946): luma 30.7655 -> 30.7655
+  fell at (5182, 2744): luma 30.6727 -> 30.6727
+  fell at (6307, 3276): luma 30.3891 -> 30.3891
+  fell at (5239, 3091): luma 29.708 -> 29.708
+  fell at (4796, 2474): luma 29.6644 -> 29.6644
+  fell at (6124, 3629): luma 29.0801 -> 29.0801
+ground (keyed to black in base-scarab): 0.6774 of the picture
+  off master on the ground: mean [0.000202 0.000402 0.000959], median [0.000274 0.000559 0.001183]
+  on master on the ground: mean [0.000202 0.000402 0.000959], median [0.000274 0.000559 0.001183]
+changed pixels: 58094212 (39498575 on the ground); luma change: largest drop 0.09068, largest rise 0.01208; |change| over |luma| at changed pixels: median 6.43e-06, 99.9th pct 0.0518; pixels changed by more than 1e-3 of their luma and more than 1e-4 absolute: 8619

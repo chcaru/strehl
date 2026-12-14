@@ -3,6 +3,11 @@
 Part of [the image-quality frontier plan](../2026-12-image-quality-frontier.md) (2026-12-10). Nothing
 here is implemented. Evidence labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+**Status on 2026-12-13** (the plan's section 14.5): F1 and F2 stopped, "not now"
+([matched-fusion.md](../../../experiments/frontier-impl-2026-12-10/matched-fusion.md); plan 14.3, rows 26
+and 27). F3 to F5 not started; F3 has an open point from the lateral-colour refinement (plan 14.4, row
+35).
+
 ## 4. The fold
 
 On a four-shot stack the shipping fold holds twelve planes per frame on the half-resolution grid (each

@@ -1,0 +1,11 @@
+Flat-ROI control and the change, r7-b1-vis over r7-b1-rgb (amplitude per ring, median [95 %])
+  smooth    n  218  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  dark      n  218  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]  1.000 [1.000, 1.000]
+  textured  n   66  1.037 [1.007, 1.060]  1.118 [1.039, 1.187]  1.340 [1.083, 1.461]  1.415 [1.069, 1.794]
+Blind mask of r7-b1-rgb matched to r7-b1-vis's ring-4 power on textured tiles: k 0.435
+  ring 1: changed 1.037 | mask 1.062 | changed over the mask 0.976 [0.954, 0.994]
+  ring 2: changed 1.118 | mask 1.231 | changed over the mask 0.908 [0.852, 0.969]
+  ring 3: changed 1.340 | mask 1.349 | changed over the mask 0.993 [0.802, 1.091]
+  ring 4: changed 1.415 | mask 1.416 | changed over the mask 1.000 [0.754, 1.269]
+  r7-b1-rgb over r7-b1-off (unrestored), textured: 1.070 / 1.160 / 1.197 / 1.215
+  r7-b1-vis over r7-b1-off (unrestored), textured: 1.109 / 1.302 / 1.603 / 1.668

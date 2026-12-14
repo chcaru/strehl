@@ -1,0 +1,40 @@
+{
+ "crossing_px": 344,
+ "crossing_F_px": 322,
+ "lost_px": 21,
+ "crossings": 9,
+ "breaks": 2,
+ "records": [
+  {
+   "px": 7,
+   "cy": 137,
+   "cx": 257,
+   "kr": 101,
+   "jb": 75,
+   "cf": 0.4797574579715729,
+   "cb": 0.4227108657360077,
+   "slope_rel": 0.4300714433193207
+  },
+  {
+   "px": 7,
+   "cy": 162,
+   "cx": 226,
+   "kr": 93,
+   "jb": 79,
+   "cf": 0.6432338953018188,
+   "cb": 0.14052130281925201,
+   "slope_rel": 0.46763432025909424
+  }
+ ],
+ "s_ref": 0.9501405954360962,
+ "planted_break": [
+  4,
+  4,
+  2
+ ],
+ "planted_whole": [
+  0,
+  2
+ ],
+ "line": "harl n10-x7104-y3456 | crossings 9, breaks 2 | crossing px whole 94 % lost 6 % | s_ref 0.95 | planted break found 4 / 4 (skipped 2) | planted whole still flagged 0 / 2"
+}

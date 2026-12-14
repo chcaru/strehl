@@ -1,0 +1,8 @@
+base-s650 -> p2-on-s650 ground: 6 -> 4, gone 2, new 0
+    gone (557, 124) G +45.0 codes
+    gone (560, 122) R +24.0 codes
+base-s650 -> p2-on-s650 dark  : 2137 -> 2135, gone 2, new 0
+    gone (4345, 5867) G +9.5 codes
+    gone (6275, 2145) B +8.1 codes
+base-s650 -> p2-on-s650 lit   : 27551 -> 27548, gone 10, new 7
+ground specks kept in p2-on-s650: (2386, 3256) G +14.7, (2344, 4999) G +14.0, (2292, 5108) G +15.2, (6917, 5131) G +10.0

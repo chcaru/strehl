@@ -96,7 +96,8 @@ def launch(args):
     log_path = pointer.with_name(pointer.name + ".log")
     command = [str(args.exe), "--agent" if args.gui else "--headless",
                "--agent-session-out", str(pointer)]
-    for option, value in (("--source", args.source), ("--output-dir", args.output_dir),
+    for option, value in (("--source", args.source), ("--open-run", args.open_run),
+                          ("--output-dir", args.output_dir),
                           ("--catalog", args.catalog or pointer.with_suffix(".projects.json"))):
         if value is not None:
             command += [option, str(value.resolve())]
@@ -222,11 +223,14 @@ def screenshot(args):
     if args.capture_settings is not None:
         command += ["--capture-settings", str(args.capture_settings.resolve(strict=True))]
     for option,value in (("--diagnostic-map",args.diagnostic_map),("--diagnostic-opacity",args.diagnostic_opacity),
-                         ("--diagnostic-sample",args.diagnostic_sample),("--photo-zoom",args.photo_zoom),("--photo-center",args.photo_center)):
+                         ("--diagnostic-sample",args.diagnostic_sample),("--photo-zoom",args.photo_zoom),("--photo-center",args.photo_center),
+                         ("--photo-scale",args.photo_scale)):
         if value is not None:
             command += [option,str(value)]
     if args.metadata:
         command.append("--metadata")
+    if args.clear_to_ground:
+        command.append("--clear-to-ground")
     for flag, enabled in (("--edit", args.edit), ("--export", args.export), ("--projects", args.projects)):
         if enabled:
             command.append(flag)
@@ -415,6 +419,10 @@ def parser():
     capture.add_argument("--diagnostic-sample", metavar="X,Y", help="normalized photograph coordinate for exact value and tile curves")
     capture.add_argument("--photo-zoom", type=float, help="linked photograph zoom, 1 to 8")
     capture.add_argument("--photo-center", metavar="X,Y", help="normalized photograph center")
+    capture.add_argument("--photo-scale", type=float,
+                         help="Develop/Export: screen pixels per photograph pixel, 0.01 to 64 (1 is 100 %%)")
+    capture.add_argument("--clear-to-ground", action="store_true",
+                         help="Develop: the Heal tool in its Clear to ground mode, cleared dust dots ruled")
     capture.add_argument("--png", required=True, type=Path, help="fresh PNG output path")
     capture.add_argument("--metadata", action="store_true", help="open the native camera metadata panel")
     capture.add_argument("--output-dir", type=Path, help="generated results and metadata reports")
@@ -442,6 +450,7 @@ def parser():
     pane.add_argument("--projects", action="store_true", help="open the Library pane (legacy flag; prefer --route library)")
     start = commands.add_parser("launch", help="start headless and wait for session publication")
     start.add_argument("--source", type=Path, help="source directory to import")
+    start.add_argument("--open-run", type=Path, help="completed run already present in --catalog")
     start.add_argument("--capture", action="store_true", help="open native Capture")
     start.add_argument("--capture-settings", type=Path, help="local native Capture settings JSON")
     start.add_argument("--grant", action="append", type=Path, default=[],

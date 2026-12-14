@@ -1,0 +1,1 @@
+[["wait", 8], ["snapshot", "open"], ["restore_all"], ["wait", 3], ["snapshot", "restored"], ["undo"], ["wait", 3], ["snapshot", "undone"], ["redo"], ["wait", 3], ["snapshot", "redone"], ["undo"], ["wait", 3], ["snapshot", "final"]]

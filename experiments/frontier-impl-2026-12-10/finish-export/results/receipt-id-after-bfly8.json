@@ -1,0 +1,179 @@
+[
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-avif-sdr.avif",
+    "name": "r-avif-sdr",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 3732952,
+      "color_space": "srgb",
+      "format": "avif",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 1.9324365000000001
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-avif-hdr-sh.avif",
+    "name": "r-avif-hdr-sh",
+    "report": {
+      "bit_depth": 10,
+      "bytes": 8243037,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 13,
+        "bit_depth": 10,
+        "bytes": 8243037,
+        "clipped_samples": 82067,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 1000,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "seconds": 3.34015
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-tiff-p3.tiff",
+    "name": "r-tiff-p3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25926629,
+      "color_space": "display_p3",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 1.0170543
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-png-sh.png",
+    "name": "r-png-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 5649583,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 792,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 1188
+    },
+    "seconds": 0.7651881
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-jpeg.jpg",
+    "name": "r-jpeg",
+    "report": {
+      "bit_depth": 8,
+      "bytes": 2284662,
+      "color_space": "srgb",
+      "format": "jpeg",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif",
+        "xmp"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 0.9466145
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\r-tiff-l3.tiff",
+    "name": "r-tiff-l3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 25926608,
+      "color_space": "srgb",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "width": 2546
+    },
+    "seconds": 0.8229724
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\f-tiff-p3.tiff",
+    "name": "f-tiff-p3",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 361309929,
+      "color_space": "display_p3",
+      "format": "tiff",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "width": 9504
+    },
+    "seconds": 0.9164499
+  },
+  {
+    "file": "C:/strehl-scratch/impl/finish-export/out/id-after/bfly8\\f-png-sh.png",
+    "name": "f-png-sh",
+    "report": {
+      "bit_depth": 16,
+      "bytes": 319004435,
+      "color_space": "srgb",
+      "format": "png",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 6336,
+      "metadata": [
+        "png-text",
+        "xmp"
+      ],
+      "sharpened": true,
+      "width": 9504
+    },
+    "seconds": 2.3543621
+  }
+]
