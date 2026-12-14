@@ -1,0 +1,12 @@
+{
+  "off_export": [
+    0,
+    "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\off-check.avif",
+    "2dd1014bae2cdbf4853d13051ac6cdaa96861e6251c919d2d3c169f77a8a5cbc"
+  ],
+  "off_close": "shutdown exit 0; process 75724 gone",
+  "off_marks_files": [],
+  "off_catalog_has_gain_map_text": false,
+  "shot_after-older-builds-tall": 0,
+  "shot_mark-lost-file-tells-tall": 0
+}

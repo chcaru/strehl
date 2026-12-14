@@ -1001,3 +1001,153 @@ second at 2546 px, ARGUED; no timing run). rav1e already holds the frame, so the
 - its encode time, which grows with the map's content (UNVERIFIED with rav1e).
 
 Not built, per the ruling.
+
+## 2026-12-14, night: the owner's page, and the desktop's one-file choice behind the switch
+
+The delta review of round 3 (`impl/review-screen` 62e176b26) was read in full. Its verdict: fit to merge behind
+`STREHL_GAIN_MAP`, off, and the design to finish if the owner sees no shadow defect. Two jobs followed. The branch
+was first brought up to main 58123f626 (ff8fb0208), which holds candidate 10's code.
+
+### 1. The owner's page: two more places to look
+
+The review measured the largest differences from today's file at dark edges of the subject against the black
+ground, not at the "darkest place" windows. For the moth that is (2000, 1250), deltaE ITP 4.21; for the scarab,
+(150, 450), 2.89.
+
+Looked at in the SDR export at native scale:
+- the moth's window is the orange hairs and legs at the lower right, where they meet the black ground;
+- the scarab's is the blue front leg on the left, where it meets the black ground.
+
+One line was added under each, worded so, with a link that moves the three windows there. The existing lines
+and links stay; nothing else changed.
+
+The picture files keep their hashes (VERIFIED against `round3b/results/for-owner-sha256.txt`). The page's new hash
+is in `round4/results/for-owner-sha256.txt`.
+
+Check (MEASURED, `round4/scripts/check-links.py`): headless Edge 159, fresh scratch profile, local files only,
+network closed, two runs, each exit 0, no process left. A scratch copy of the page (base href to the owner's
+folder) clicked all five links in turn and read every window's scroll position. Each link moves all three windows
+to its place. The moth's new link is clamped at the picture's corner: the window shows x 1986 to 2546 and y 1137
+to 1697, which holds the place. A screenshot with the new links clicked shows the hairs and the leg.
+
+### 2. The desktop's export choice, behind the switch
+
+Code:
+- f91d6e3d4: the choice, the marks files, the tests;
+- a92f1d442: the history's label shortened to fit its column.
+
+The design is the one reviewed in round 3 (rule 56), built.
+
+**What the owner sees with `STREHL_GAIN_MAP=on`.** The Export station's preset editor has a third choice in the
+"Range" row beside HDR and SDR: **Both in one file**. Under it is one plain line: "One AVIF: SDR screens show the
+SDR picture, HDR screens the HDR one. Larger than the HDR file, and slower to write."
+- **The preset's summary:** "AVIF · Rec.2020 PQ with SDR inside · 2546 px long edge · 10-bit".
+- **The station's size and time estimates:** they count the one-file export as 1.5 times today's HDR file (round 3
+  measured 1.22 to 1.67) and as an SDR plus an HDR export in time (round 3: about twice).
+- **The export history:** it names such a file "AVIF · both in one file".
+- **No new setting:** quality, effort, size, sharpening and colour space are the rows that were there. The base
+  is always sRGB and the map follows the quality.
+
+**With the switch unset**, nothing changes: two choices, no line, no marks file read or written.
+
+**Where the choice is kept (rule 56).** `ExportSettings::gain_map` is never serialised (`#[serde(default,
+skip_serializing)]`). It is still read if present.
+- **The files that hold it:**
+  - `export-presets.gain-map.json` beside the presets: the preset ids set to "Both in one file";
+  - `<catalog>.gain-map.json` beside the projects catalog (`projects.gain-map.json` for the owner): the ids of
+    recorded exports written that way.
+
+  Each holds `{"format": 1, "ids": [...]}` and ignores unknown fields.
+- **Their life:**
+  - They are written before their main file on every save while the switch is on, and removed when empty.
+  - They are read after their main file.
+  - A marks file this build cannot read (damaged, or a later format) is never replaced or removed. The choice is
+    then not offered, and a line under the Range row says so.
+- **With the switch off**, nothing in them is read or written.
+- **What an older build can lose.** It is only a mark whose id the old build changes: a preset it deletes and makes
+  again, or an export entry it re-creates. A recovery copy keeps its ids, so its marks come back.
+- **What the owner would see then, and why it is harmless:**
+  - That preset shows as HDR and exports today's HDR AVIF.
+  - A history entry whose mark is gone is still known by its file: its `ftyp` box names the `tmap` brand. Its label
+    and "Export again" stay right (shown below with the mark removed).
+  - Nothing of the photograph, its edits or its files depends on the mark.
+
+**Exercised in a real desktop** (MEASURED, `round4/scripts/desk.py`, `desk2.py`, `desk3.py`;
+`round4/results/report*.json`). The one-file export's picture: [history](d6-gainmap/round4/pictures/n1-history.png).
+- **The setup:** headless desktops driven through `scripts/strehl-control.py`, never the installed desktop, its
+  receiver, Computer Use or the owner's files. Each had:
+  - a scratch `LOCALAPPDATA`;
+  - a scratch catalog: the owner's record of the harlequin's run, read only, remapped onto a scratch copy of the run;
+  - a scratch copy of the owner's presets, without their folders and names;
+  - a dead-end `--capture-settings` (controller 127.0.0.1:9);
+  - every `STREHL_*` variable stripped, and `STREHL_GAIN_MAP=on` only where named.
+- **Builds:**
+  - this branch's desktop, `46c2ff73...` (f91d6e3d4), then `01c03f81...` with the shortened label;
+  - candidate 10, `04b27bf6...`;
+  - candidate 7, `0ca9c8cf...`.
+- **Shutdown:** every instance was shut down through the helper, and its process was gone.
+
+| Step | Result |
+| --- | --- |
+| Offscreen Export station, switch off | the Range row shows HDR and SDR only; nothing else differs ([picture](d6-gainmap/round4/pictures/export-station-switch-off.png)) |
+| The same, switch on, the Web preset marked | the Range row shows HDR, SDR and **Both in one file**, selected, with its line; the summary reads "Rec.2020 PQ with SDR inside" ([picture](d6-gainmap/round4/pictures/export-station-switch-on.png)) |
+| This branch, switch on: an agent export with `gain_map: true`, and an ordinary HDR one | both exit 0. The one-file AVIF (19.9 MB, full size, quality 90) is recorded in the history. The catalog has no `gain_map` text; `catalog.gain-map.json` holds its id |
+| This branch, switch off: the same request | refused ("One file for SDR and HDR is behind STREHL_GAIN_MAP=on"), nothing written |
+| Off is byte-identical in the desktop | this branch (switch off) and candidate 10 exported the same edits: HDR AVIF identical (`d024b68b...`), TIFF identical (`a4f868ee...`). The switch-on HDR export without a map was identical too |
+| A fresh workspace, switch unset | an export, and no marks file anywhere; the catalog never names the field |
+| Candidate 10 opens the photograph | its snapshot reports no warning and no load error, the photograph ready; an edit (exposure +0.1) saved; a TIFF exported and recorded; shut down cleanly |
+| Candidate 7, the same after it | the same |
+| What they kept | every export entry, the one-file one included (8 after both); the presets file untouched; both marks files untouched (same hashes); every exported file and the master unchanged; the edits carry both builds' changes (exposure 0.2) |
+| This branch again | opens with both edits, the history whole, the one-file mark back |
+| The history's label, with the mark and with the mark removed | "AVIF · both in one file" both times (the file tells); a plain HDR export reads "AVIF Rec.2020" ([picture](d6-gainmap/round4/pictures/history-both.png)) |
+
+**Not exercised in the desktop.** The Export station's own batch writing a "Both in one file" preset. The control
+interface has no operation for the station's batch, and clicking was not allowed. What the batch runs:
+- the preset's settings, with the choice set in memory from its marks;
+- the same `export_image` the agent's export reaches;
+- the same history and marks path.
+
+Unit tests cover the presets' marks; the screenshot shows the choice set from them. A click test belongs to the
+review, in a desktop it starts.
+
+**CLI byte identity again**, the head's command line (`ac594c02...`) against candidate 10: five formats, three arms,
+15 runs, all identical (`round4/results/byteident.txt`).
+
+**Checks** (at the head):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` | exit 0; 239 passed, 3 ignored |
+| `cargo test --locked -p strehl-ui` | exit 0; 1849 passed, 0 failed, 58 ignored ("Compiling strehl-ui" seen) |
+| `cargo clippy ... -D warnings`, `cargo fmt --check`, both crates | exit 0 |
+
+New tests in `gain-map-marks-tests.rs`:
+- the marks file's life;
+- an unreadable file kept;
+- the brand check;
+- the catalog never holding the field, and getting the mark back from its own file (also after a save with the
+  switch off);
+- an unreadable marks file beside the catalog kept;
+- the presets never holding the field, and getting the mark back;
+- the summary and estimates;
+- the agent's gate.
+
+In strehl-edit, `the_gain_map_setting_is_never_written_and_still_read`.
+
+**The two costs the review named, recorded as known:**
+- the scarab's mid tones, deltaE ITP median 0.89 against today's 0.81;
+- a reader that ignores the offsets: deltaE ITP 1.79 from 1 to 203 nits on the scarab, and the ground lifted to
+  at most about 0.06 nit.
+
+### Not done, and for the architect
+
+- **Clicking the station's batch with a "Both in one file" preset** is left to the review (see above).
+- **The owner's decision on the shadows** stands as ruled. Nothing here ships on by default.
+- **Rule 51** applies before the choice is reachable from an installed build: the timing lane measures the one-file
+  export against today's HDR export.
+
+### Scratch
+
+`C:\strehl-scratch\impl\d6-gainmap\` held the scratch run copy (about 1 GB), the copied desktops and command
+lines, the workspaces, the exports and the Edge profile. They were deleted at the end, one `Remove-Item
+-LiteralPath` per subfolder, except `for-owner\`, the owner's page.
