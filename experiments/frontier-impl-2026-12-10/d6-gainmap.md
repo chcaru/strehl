@@ -1258,7 +1258,11 @@ The lane ran no timings. The 146 s for the four-file batch above is one rough wa
 - **Each run:** a fresh headless desktop with one ticked preset, driven by `export-ticked`.
 - **What it records:**
   - wall time, from the request to the written file's last-modified time, with a 0.25 s poll as a cross-check;
-  - the desktop's peak working set before the request and after the batch;
+  - the desktop's private bytes and working set, sampled every 0.25 s by the script itself while the batch runs:
+    the level just before the request, the maximum during the batch and its rise over that level (rule 53).
+    Opening the photograph can set the process's lifetime peak and hide the export's own, so the lifetime peak is
+    kept only as a cross-check. A control child process that allocated 300 MB for 0.6 s showed a rise of
+    315,191,296 private bytes (MEASURED; not a timing);
   - bytes and SHA-256 of the file;
   - host CPU and free memory before each run;
   - the binary's SHA-256.
@@ -1283,8 +1287,9 @@ $timingExit = $LASTEXITCODE
 - **Expected length:** about 40 to 60 minutes, from this demo's 146 s for four files plus a photograph's opening
   per run (ARGUED).
 - **What each cell reports:** median and spread of `wall_s` per photograph, size and arm, and "Both" over "hdr".
-  Also `peak_ws_after` against `peak_ws_before`. A cell is complete only with all three runs; `timing.json` keeps
-  finished cells if a run stops early.
+  Also `private_max` and `private_rise`, and `ws_max` and `ws_rise`. A run that stops early is recorded with
+  `complete: false` and its error, never dropped, and its desktop is stopped by its process id. `summary` marks a
+  cell complete only when all three runs are.
 - **Clean-up:** `Remove-Item -LiteralPath $work -Recurse`.
 
 ### Checks of round 5

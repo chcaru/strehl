@@ -16,10 +16,17 @@ test a_one_file_preset_with_the_switch_off_says_it_wrote_hdr and the reviews). O
 Per run it records:
   wall_s       from just before the request is sent to the written file's last-modified time (the file is written
                last, by rename); a 0.25 s snapshot poll's end time is kept as a cross-check (poll_s)
-  peak_ws_*    the desktop's PeakWorkingSet64 just before the request (after the photograph opened) and after the
-               batch; the export's own peak shows only when `after` exceeds `before`
+  memory       the desktop's private bytes and working set, sampled every 0.25 s on a thread of this script
+               (GetProcessMemoryInfo) from just before the request until the batch ends. For each: the level just
+               before the request (`*_before`), the maximum during the batch (`*_max`) and its rise over that level
+               (`*_rise`), in bytes, with the sample count. Opening the photograph can set the process's lifetime
+               peak, so the batch's own peak is the sampled maximum, not PeakWorkingSet64; that lifetime peak is
+               kept too (`peak_ws_lifetime_before/after`) as a cross-check. A peak shorter than 0.25 s can be missed.
   bytes, sha   of the written file
 Plus host load before each run (CPU % over 1 s, free memory) and the binary's SHA-256.
+A run that stops early (an error, a crash, a timeout) is recorded with `complete: false` and its error, never
+dropped; its desktop is stopped by its process id. `summary` lists every cell (photograph, size, arm) with its
+complete and incomplete runs; a cell is complete only with all its runs complete.
 
 Each photograph's run folder is copied once from the owner's run (read only) into WORK; the copy's written exports
 are deleted after each run. Catalog, presets, LOCALAPPDATA and capture settings are made fresh per run in WORK.
@@ -28,10 +35,10 @@ all its runs).
 """
 import hashlib
 import json
-import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -55,10 +62,69 @@ def host_load():
         if len(out) == 2 else {"raw": out}
 
 
-def peak(pid):
-    ps = f"(Get-Process -Id {pid}).PeakWorkingSet64"
-    out = subprocess.run(["pwsh", "-NoProfile", "-Command", ps], capture_output=True, text=True).stdout.strip()
-    return int(out) if out.isdigit() else None
+class Memory:
+    """Private bytes and working set of one process, sampled every `every` seconds on a thread."""
+
+    def __init__(self, pid, every=0.25):
+        import ctypes
+        from ctypes import wintypes
+
+        class Counters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS_EX
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                        ("PeakWorkingSetSize", ctypes.c_size_t), ("WorkingSetSize", ctypes.c_size_t),
+                        ("QuotaPeakPagedPoolUsage", ctypes.c_size_t), ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                        ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t), ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                        ("PagefileUsage", ctypes.c_size_t), ("PeakPagefileUsage", ctypes.c_size_t),
+                        ("PrivateUsage", ctypes.c_size_t)]
+
+        self.ctypes, self.Counters, self.every = ctypes, Counters, every
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel.OpenProcess.restype = wintypes.HANDLE
+        self.psapi = ctypes.WinDLL("psapi", use_last_error=True)
+        self.psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+        self.kernel = kernel
+        # PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_VM_READ
+        self.handle = kernel.OpenProcess(0x1000 | 0x0010, False, pid)
+        if not self.handle:
+            raise OSError(f"OpenProcess {pid}: {ctypes.get_last_error()}")
+        self.samples, self.stop_flag, self.thread = [], threading.Event(), None
+
+    def read(self):
+        c = self.Counters()
+        c.cb = self.ctypes.sizeof(c)
+        if not self.psapi.GetProcessMemoryInfo(self.handle, self.ctypes.byref(c), c.cb):
+            return None
+        return {"private": c.PrivateUsage, "ws": c.WorkingSetSize, "peak_ws": c.PeakWorkingSetSize}
+
+    def start(self):
+        self.before = self.read()
+
+        def loop():
+            while not self.stop_flag.is_set():
+                sample = self.read()
+                if sample:
+                    self.samples.append(sample)
+                self.stop_flag.wait(self.every)
+
+        self.thread = threading.Thread(target=loop, daemon=True)
+        self.thread.start()
+
+    def stop(self):
+        self.stop_flag.set()
+        if self.thread:
+            self.thread.join()
+        after = self.read()
+        if after:
+            self.samples.append(after)
+        self.kernel.CloseHandle(self.handle)
+        out = {"samples": len(self.samples), "peak_ws_lifetime_before": self.before and self.before["peak_ws"],
+               "peak_ws_lifetime_after": after and after["peak_ws"]}
+        for key in ("private", "ws"):
+            level = self.before[key] if self.before else None
+            top = max((s[key] for s in self.samples), default=None)
+            out[f"{key}_before"], out[f"{key}_max"] = level, top
+            out[f"{key}_rise"] = top - level if top is not None and level is not None else None
+        return out
 
 
 def workspace(work, run, size, arm):
@@ -88,32 +154,69 @@ def workspace(work, run, size, arm):
                                                            encoding="utf-8")
 
 
-def one(exe, work, run, size, arm, label):
-    workspace(work, run, size, arm)
+def one(exe, work, run, size, arm, label, deadline_s=3600):
+    """One run; never raises. An incomplete run carries `complete: false` and its error."""
+    result = {"complete": False}
     before = set(run.glob("*.avif"))
-    d = B.Desk(exe, work, True, label).launch()
-    result = {"load": host_load(), "peak_ws_before": peak(d.pid)}
-    started = time.time()
-    code, out, err = d.ctl("export-ticked", timeout=120)
-    result["request_exit"] = code
-    assert code == 0, (out[-400:], err[-400:])
-    while True:
-        time.sleep(0.25)
-        station = d.snapshot()["export_capabilities"]["station"]
-        if not station["running"]:
-            break
-    result["poll_s"] = round(time.time() - started, 2)
-    result["peak_ws_after"] = peak(d.pid)
-    result["station_result"] = station["result"]
-    result["station_error"] = station["error"]
-    result["close"] = d.close()
-    written = sorted(set(run.glob("*.avif")) - before)
-    assert len(written) == 1, written
-    result["wall_s"] = round(written[0].stat().st_mtime - started, 2)
-    result["bytes"] = written[0].stat().st_size
-    result["sha"] = hashlib.sha256(written[0].read_bytes()).hexdigest()
-    written[0].unlink()
+    d = memory = None
+    try:
+        workspace(work, run, size, arm)
+        d = B.Desk(exe, work, True, label)
+        d.launch()  # a launch that fails after starting the desktop still leaves its pid for the stop below
+        result["pid"] = d.pid
+        result["load"] = host_load()
+        memory = Memory(d.pid)
+        memory.start()
+        started = time.time()
+        code, out, err = d.ctl("export-ticked", timeout=120)
+        result["request_exit"] = code
+        if code != 0:
+            raise RuntimeError(f"export-ticked exit {code}: {out[-300:]} {err[-300:]}")
+        while True:
+            time.sleep(0.25)
+            station = d.snapshot()["export_capabilities"]["station"]
+            if not station["running"]:
+                break
+            if time.time() - started > deadline_s:
+                raise TimeoutError(f"the batch ran past {deadline_s} s")
+        result["poll_s"] = round(time.time() - started, 2)
+        result["memory"], memory = memory.stop(), None
+        result["station_result"] = station["result"]
+        result["station_error"] = station["error"]
+        if station["error"]:
+            raise RuntimeError(f"station error: {station['error']}")
+        result["close"], d = d.close(), None
+        written = sorted(set(run.glob("*.avif")) - before)
+        if len(written) != 1:
+            raise RuntimeError(f"expected one written file, found {[p.name for p in written]}")
+        result["wall_s"] = round(written[0].stat().st_mtime - started, 2)
+        result["bytes"] = written[0].stat().st_size
+        result["sha"] = hashlib.sha256(written[0].read_bytes()).hexdigest()
+        result["complete"] = True
+    except Exception as error:  # a run that stops early is reported, not dropped
+        result["error"] = f"{type(error).__name__}: {error}"[:600]
+    finally:
+        if memory is not None:
+            result["memory_partial"] = memory.stop()
+        if d is not None and getattr(d, "pid", None):
+            result["close"] = d.close()
+        for path in set(run.glob("*.avif")) - before:
+            path.unlink()
     return result
+
+
+def summary(cells, plan):
+    """Every planned cell with its complete and incomplete runs; complete only with all its runs complete."""
+    out = []
+    for key in dict.fromkeys((p, s, a) for p, s, a, _ in plan):
+        planned = sorted(n for p, s, a, n in plan if (p, s, a) == key)
+        runs = [c for c in cells if (c["photograph"], c["size"], c["arm"]) == key]
+        done = sorted(c["run"] for c in runs if c.get("complete"))
+        out.append({"photograph": key[0], "size": key[1], "arm": key[2], "planned": planned, "complete_runs": done,
+                    "incomplete_runs": sorted(c["run"] for c in runs if not c.get("complete")),
+                    "not_run": [n for n in planned if n not in {c["run"] for c in runs}],
+                    "complete": done == planned})
+    return out
 
 
 def main():
@@ -143,8 +246,12 @@ def main():
         label = f"{photo}-{size}-{arm}-{n}-{int(time.time())}"
         cell = {"photograph": photo, "size": size, "arm": arm, "run": n, **one(exe, work, run, size, arm, label)}
         records["cells"].append(cell)
+        records["summary"] = summary(records["cells"], plan)
         log.write_text(json.dumps(records, indent=1), encoding="utf-8")
-        print(json.dumps({k: cell[k] for k in ("photograph", "size", "arm", "run", "wall_s", "bytes")}))
+        memory = cell.get("memory") or {}
+        print(json.dumps({**{k: cell.get(k) for k in ("photograph", "size", "arm", "run", "complete", "wall_s",
+                                                      "bytes", "error")},
+                          **{k: memory.get(k) for k in ("private_max", "private_rise", "ws_max", "ws_rise")}}))
 
 
 if __name__ == "__main__":
