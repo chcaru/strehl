@@ -1652,3 +1652,84 @@ copies and exports were deleted.
 - `strehl-cli.exe` `d0608370edd1943630976b0d943ab28fdf73456c3813261fda3a887fcac0052f`.
 - `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`).
 - The Pi payload is `c8\pi\`.
+
+## Candidate 12 (2026-12-14): candidate 11 and the measured step behind `plan.step` (not to be installed yet)
+
+It replaces candidate 11 as the build offered to the owner; candidate 11's package stays as a fallback. It is not
+to be installed until the owner says yes.
+
+**What changes for the owner at install:**
+- **The "Moved while shooting" report is on by default** from 16 judged planes (candidate 11's change).
+  `STREHL_FOLLOW_SMEAR=off` restores candidate 10's behaviour.
+- **The desktop's capture minutes are corrected** (plan summary, guide, schedule end). A highlight group now counts
+  4.1 s, not 6.0 s, and every group of a ladder is counted. This is not behind a switch.
+- `plan.step` (the measured step) is **off by default**. Off, plans and journals are unchanged.
+
+**Merges** on 68eced109:
+- main 74aba436b (788a86c77): records, briefs and one ledger row. One conflict, `reviews/expose-long.md`: main
+  holds the review's copy merged here at f5dd330a2 plus the delta review (392 lines added), so I took main's.
+- `impl/step-thin` e04b70bad (b5ecb2f0e).
+- `impl/review-step` 5cc490175 (2672df976): beyond the lane's own commits it merges (to 309ae0d64, contained in
+  e04b70bad), it adds three record files only.
+
+`impl/expose-long` and `impl/d6-gainmap` were not merged.
+
+Outside `experiments/`, the change against candidate 11:
+- `crates/strehl-capture/src/timing.rs` (ad1ac8d9c, +64: the 4.1 s constant and a test);
+- `strehl-ui` (`capture-step-plan*.rs` new, `capture-measure.rs`, `capture-plan*.rs`, `capture-workspace.rs`,
+  `capture-station.rs`, `capture-exposure-rule-tests.rs`);
+- the ledger.
+
+**The Pi:**
+- **Call graph** (DERIVED): `strehl_capture::timing::highlight_group` is called only from `strehl-ui`
+  (`capture-plan.rs`, `capture-step-plan.rs`, and a test). In `strehl-capture`, `worker.rs` has its own private
+  `highlight_group`, a different function. No host or bridge code calls the changed one.
+- **Binaries** (MEASURED): the Linux cross-build compiled `strehl-capture`, exit 0, no warning.
+  `strehl-capture-headless` is `bc2bffff56ac52845ea972e5e9daf0bba8c5ae0b48667030b927d80e17f86daf` and
+  `strehl-sony-ptp` is `fa00af42...`, **byte-identical to `c8\pi\`**. So no Pi redeploy; `c8\pi\` serves and
+  there is no `c12\pi\`.
+
+**Checks** (MEASURED at 2672df976, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| host, default | first run 266 passed, 1 failed: `a_living_holder_with_a_slow_check_is_not_taken_as_lost` (6.74 s against its bound, under load). Alone it passed 3 of 3. The whole suite again: **267** passed (candidate 11's 266 plus the lane's `a_whole_capture_is_modelled_within_ten_percent_of_its_journal`) |
+| host, `--no-default-features` | **267**. The first attempt did not build: `Access is denied` on `examples\hold-fixture.exe`, because an orphaned `hold-fixture.exe check` was left by the first default run's failed test (its parent test process was gone). I stopped it (my own test's child), and the run then built and passed |
+| desktop (GPU lock) | **1854** passed, 59 ignored: candidate 11's 1841 plus the lane's 13 new tests, none removed |
+| strehl-cli (GPU lock) | lib **661** passed, 13 failed (the base line's set exactly), 31 ignored; unchanged from candidate 11 (strehl-cli untouched) |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `scripts/check-defaults.py` | exit 1, as candidate 11: 32 undeclared, the same list. `plan.step` is a capture-plan file key, not a `STREHL_*` switch |
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one at a time, a fresh private cache each, 39 to
+40 GB of free memory before each, every capture listing unchanged):
+- product `dbbd6f27` default, `8a3fde3a` witness;
+- E1 `dcc1f031`;
+- night 5 A1 `4a6aeac4`;
+- night 5 S-on `ea7e9cea`.
+
+**The plan with `plan.step` off** (`planfix.py`). Each packaged desktop, candidate 11's and this one, was run
+headless with the lane's fixture `--capture-fixture plan+readout` (the fixture of `capture-step-plan-tests.rs`),
+and with `plan+survey`. Each run had a scratch `LOCALAPPDATA`, catalog, output folder and dead-end
+`--capture-settings`, and no `capture-plan.json` (switch off). The whole `capture` snapshot was read through the
+control helper and compared field by field:
+- **plan+readout:** 59,988 fields; 3 differ, all of them clocks: the footer's end time (10:20 against 10:52) and two
+  elapsed light/pass seconds.
+- **plan+survey:** 1,158 fields; 2 differ, the same clocks.
+- The plan itself is identical: step, bounds, 96 planes, 384 RAWs, "7 min", 25.0 GB, rows and chips.
+- Neither fixture's plan holds highlight groups, so the corrected group time does not show in its minutes. The
+  lane's `the_plans_minutes_match_the_owners_journals` covers that.
+
+**Exports without dots** (`exp.py`): candidate 12's packaged desktop on a fresh scratch copy of the owner's run
+`strehl-1796517716087-30520-0`. JPEG, PNG, TIFF, AVIF HDR and AVIF SDR are 5 of 5 equal by SHA-256 to candidate
+10's (`c11x/c10/exports.json`, the same package and run). The edits file is unchanged and no ground-spots file
+was written. The copies were deleted.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c12\package\`, from `scripts/package-desktop.ps1` at
+2672df976. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+- Build **`desktop-870d6e7518f37665`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-870d6e7518f37665)`.
+- `Strehl.exe` `442ecdc451d549cb299febac6ad543189249cb69f285ea873dc0f0082b73a7fc`.
+- `strehl-cli.exe` `a74409daec329d360a7d03428bdb5d8a75ed91ae4e61c310236db6f02c9013e9`.
+- `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`).
+- The Pi payload is `c8\pi\`.
