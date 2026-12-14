@@ -2330,3 +2330,91 @@ The review's eleventh pass (`impl/review-blur` at 8712d8d65, merged): round 15 f
 - **Peak memory** is the engine process's own; the render and checker spawn no child; D (1) times a test binary.
 - **Executables.** Rebuilt at this round's code and copied to `C:\strehl-scratch\impl\frame-blur\bin\`, hashes in
   `results/r16/bin-sha256.txt`.
+
+## Round 16, 2026-12-14 06:11 to 06:44: the rule 51 timing (MEASURED)
+
+`r15_timing.py` at 5710db1bf, one command. The engine is round 16's `strehl 0.1.0-alpha.6 (e2ed798cfc22)`; the
+replaced build is candidate 10's packaged engine and desktop (hashes in `results/r16/bin-sha256.txt`).
+
+**Host.** The root's quiet flag was up from 06:11. The owner's input was idle 7 h (25 143 s at the start, 27 064 at
+the end, so no input during the run). CPU load was 1 % at the start; 39.6 GB was available at the start and 35.8 at
+the end; no Wow.exe. The owner's receiver (`Strehl.exe`, pid 23184) was running and idle throughout.
+
+**Not counted:** a run is not counted with Wow.exe, CPU over 10 % before or after, a Strehl process started during
+the run, or more than 1 s of the receiver's CPU during it.
+- A first start (06:11:58) excluded the idle receiver by name, so every run read "not counted". It was stopped by
+  this lane after cell A's first stack and changed to watch the receiver's CPU time. Its console is kept as
+  `results/r16/timing/aborted-first-start.console.txt`. Nothing from it is used.
+- In the run itself, 2 runs were not counted: B, trigger, CPU fold, `off` run 5 (CPU 24 % after), and C, `auto` run
+  3 (CPU 10 % before). So those two cells are **incomplete** at 2 of 3 counted (rule 54), and nothing was filled
+  in. Every other cell has 3 `off`, 3 `auto` and 1 `c10` counted, plus one cold run reported apart.
+
+**Memory rule.** A1 started its CPU fold at 35 GB or more, so B1 was not needed. The CPU fold set
+`STREHL_RESTORE_DEVICE=off`.
+
+Results: `results/r16/timing/report.md` (cell by cell), `analysis.txt` (medians, ranges, differences),
+`results.jsonl` (every run).
+
+### The figures
+
+Seconds are medians of the counted runs; "auto - off" is the median of every pairing of counted runs, with its
+range. `auto` is the switch unset (the new default), `off` the old behaviour on the same build, `c10` candidate 10.
+
+| Cell | Stack, fold | off | auto | auto - off | auto - c10 | Peak private / working set (auto) | Masters, all arms |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A checker, whole | A1, 32 planes | 9.23 s | 9.63 s | +0.40 s (+4.3 %; +0.40 to +0.41) | +0.20 s | 3.8 / 3.6 GB | - |
+| A checker, a plane | A1 | 0.276 s | 0.287 s | +0.011 s (+4.0 %) (the measure itself 0.0107 s) | +0.012 s | | |
+| A checker, whole | S-on, 16 planes | 4.61 s | 4.61 s | +0.19 s (+4.1 %; -0.01 to +0.40) | 0.00 s | 2.8 / 2.6 GB | - |
+| A checker, a plane | S-on | 0.267 s | 0.279 s | +0.013 s (+4.8 %) (measure 0.0106 s) | +0.009 s | | |
+| B render | A1, GPU: pass 1 / pass 2 | 5.9 / 13.0 s | 5.9 / 13.0 s | -0.1 / -0.1 s (-1.7 / -0.8 %) | -2.6 / -0.2 s | 30.6 / 15.0 GB | `4a6aeac4` |
+| B render | A1, CPU: pass 1 / pass 2 | 11.9 / 47.6 s | 11.9 / 47.4 s | 0.0 / -0.1 s (0.0 / -0.2 %) | -0.1 / -0.1 s | 31.5 / 30.3 GB | `4a6aeac4` |
+| B render | S-on, GPU: pass 1 / pass 2 | 7.6 / 11.6 s | 7.5 / 11.4 s | -0.1 / 0.0 s (-1.3 / 0.0 %) | -0.1 / -0.2 s | 30.7 / 15.5 GB | `ea7e9cea` |
+| B render | S-on, CPU: pass 1 / pass 2 (off 2 of 3) | 14.1 / 31.2 s | 14.2 / 30.6 s | +0.1 / -0.6 s (+0.7 / -1.9 %) | -0.1 / -1.0 s | 28.6 / 27.8 GB | `ea7e9cea` |
+| C render with a stored verdict | S-on, GPU: pass 1 / pass 2 (auto 2 of 3) | 7.3 / 11.6 s | 7.4 / 11.7 s | +0.05 / +0.05 s (+0.7 / +0.4 %) | +0.2 / -0.35 s | 31.0 / 15.8 GB | `ea7e9cea` |
+
+- **The trace.** Each render's `fold trace` stages are in its `render.log`; the fold's own totals are in
+  `analysis.txt`. Auto against off: -4 to +2 % per pass, within the runs' spread. Nothing in the trace moves with
+  the switch.
+- **The cold runs** (not counted) read their stacks from the drive: A1's checker 9.63 s, its GPU render 28.1 s, its
+  CPU render 68.2 s, against 9.2, 25.1 and 66.0 s warm.
+- **Candidate 10's first GPU pass on A1** read 8.5 s against 5.9: one run, the first c10 run after the r15 runs. The
+  second passes agree (13.2 against 13.0).
+- **Masters.** In every cell the three arms and the cold run share one master: A1 `4a6aeac4…` (GPU and CPU fold
+  alike), S-on `ea7e9cea…`. These are the review's.
+- **`moved` lines.** C's `auto` runs print one; its `off` and `c10` runs none. B prints none in any arm (no stored
+  verdict).
+
+**D, the desktop.**
+1. The checker's end (`settle_in`, five times on each stack's checker cache): off 0.00 ms each time (it returns
+   before any read); auto 3.4 to 8.0 ms (A1) and 2.1 to 6.0 ms (S-on). This runs on the journal reader's thread,
+   not the UI thread.
+2. Smoothness, the Stack station on the trigger stack's two saved renders: round 16's desktop off, auto, auto, off,
+   and candidate 10's desktop once.
+   - All five runs exited 0, and the synthesized one-run catalogue opened.
+   - The auto run's screenshot shows the Checks row "Moved while shooting: 14 of 16 planes have a frame smeared along
+     one direction. Fine detail is likely reduced." with the Look mark (`crops/r16/stack-station-moved-row.png`).
+   - `check-smoothness.py compare`: r15 off against r15 auto, twice, and c10 against r15 auto, exit 0 each (no
+     regression). For example scrub latency p95 17.65 against 17.22 ms, p99 31.89 against 30.18; frame time p99
+     1.30 against 1.72 ms, within the gate.
+
+### Rule 51's answer
+
+- **Switched off, it costs nothing.**
+  - The checker measures nothing: no `smear` field, and A's off runs match c10's (9.23 against 9.43 s, 0.276 against
+    0.276 s a plane).
+  - The render makes no read for it (`recorded_words` returns first) and prints nothing.
+  - The desktop's end returns in 0.00 ms.
+  - Masters are equal to candidate 10's on both folds.
+- **Switched on (the default).**
+  - The checker: +0.011 to +0.013 s a plane (+4.0 to +4.8 %), the measure's own 10.6 to 10.8 ms, the same on the
+    stack that flags everywhere. It runs during capture, between frames, off the render. Its peak memory is up 0.1
+    GB (3.8 against 3.7 GB private).
+  - The render: no measurable change on either pass or fold, with or without a stored verdict (every difference
+    within -2.6 to +0.8 s of the runs' spread, and the medians -1.9 to +0.7 %). Peak memory is within the runs'
+    spread (about 31 GB private on the GPU fold, 28 to 32 GB on the CPU fold, in every arm).
+  - The desktop: 2 to 8 ms once at the checker's end, off the UI thread; smoothness no regression.
+
+**Kept for the review (rule 55):** `C:\strehl-scratch\impl\frame-blur\timing-r16\` (5.3 GB: every render's log and
+fold trace, the cell A logs, D's five smoothness folders with their traces and screenshots, `results.jsonl`) and
+the executables in `C:\strehl-scratch\impl\frame-blur\bin\`. The captures were only read, and their listings were
+unchanged.
