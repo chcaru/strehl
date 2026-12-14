@@ -527,3 +527,47 @@ DERIVED. My earlier 12, 23, 34 % are withdrawn.
    capture of the planned group spacing), and the number of usable in-focus tiles the restoration finds on C1 and on
    P against 8.
 3. The threshold at 10 %.
+
+## Delta read: travel past the subject (e04b70bad..fbcb860a6)
+
+Merged (e917a3ec6) and read: `capture-step-plan.rs`, `capture-measure.rs`, the tests, the record's new section,
+and the engine's `merge_cmd/axial-colour.rs` `peak` and `capture-measure.rs` `measured_bounds`.
+
+**Verdict: fit to merge behind `plan.step`, off: yes.** For the owner it is not yet a guard of the restoration: it
+checks travel in steps, not the two other things the engine's test needs (below), so it would pass the night 5
+beetle at 0.6 of its width.
+
+- **Builds and tests:** `cargo test --locked -p strehl-ui --bin strehl-ui` 1854 passed, 0 failed ("Compiling
+  strehl-ui"); clippy `-D warnings` exit 0; fmt exit 0. VERIFIED.
+- **What the engine's test needs** (`peak`, read): at least 7 frames; after two passes of a 1-2-1 smoothing, the
+  maximum at frame index 2 or later and at `n - 3` or earlier, so 2 frames each side of it; the peak at least twice
+  the curve's lowest value (`amp >= floor`); at least 4 contiguous frames above 30 % of the peak (`hi - lo >= 3`);
+  and a log-parabola whose vertex lies within 2.5 frames. So "2 frames past" is what the index test needs, and it
+  is the bare minimum: a surface half a step inward of where the readout puts it, or a maximum the smoothing moves
+  by one frame, puts the end cells at index 1. It also does nothing for the other two conditions. The contrast test
+  needs the curve to fall by half within the travel, which is a matter of widths, not steps; the 30 % run needs the
+  step small against the curve's width. VERIFIED (code); ARGUED (consequences).
+- **Branches against failing inputs** (read; tests pass):
+  - Subject reaching past the sweep, or no readout: today's plan kept. Right.
+  - Owner's marks short of the needed ends: today's plan kept, the line gives the Start and End needed. Right.
+  - Calibration-set bounds: widened. `ends` returns `(min(lo, needed lo), max(hi, needed hi))`, so it can never
+    shorten. An owner's mark can sit inside the calibration's bounds (`measured_bounds` keeps a mark beyond the
+    measured end on a side with no suggestion); the CLI leaves a suggestion out only when the subject reaches past
+    the sweep (`depth-contrast.rs`), and that case is refused first, so no owner mark is moved today. It rests on that
+    pairing; marking ownership per side would make it hold on its own. ARGUED.
+  - The 10 % rule counts the widened plan: `times` takes today's span for today and the widened span for the plan.
+    VERIFIED (read).
+- **The floor of 7** is the engine's hard minimum and protects nothing else. The 20 planes over 171 units that
+  planned no tiles had nearly three times that; a floor of 7 would let it through, and the travel check would pass
+  it too whenever 2 steps of travel exist, because what failed there is travel short against the width, not frames.
+- **The night 5 beetle at 0.6 of its width (about 45 units, step 27):** with calibration-set bounds the planner
+  would widen to 54 units past each end and plan it; with the owner's marks that wide it would plan it too. The
+  engine planned 4 tiles there. So the guard would have passed it. ARGUED (the beetle's span and readout are not in
+  this record).
+- **Wording.** Widened: "Start and End N units further out so the subject's ends are seen in focus". Kept with
+  marks: "step N needs Start at or below L and End at or above H for the subject's ends to be seen in focus; set them
+  further out to use it". No readout: "... so step N cannot be checked against the subject's ends". All true and
+  plain enough; the second is long.
+- **What would make it a guard:** travel past each end of at least 3 steps and at least about 1.5 widths (so the
+  curve falls below half), and a step that leaves at least 5 frames above 30 % of the peak (the restore-short
+  review's figure). Or the engine fix that review names: count the peak rule in widths, not frames.
