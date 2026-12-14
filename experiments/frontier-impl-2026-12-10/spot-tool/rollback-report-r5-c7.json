@@ -1,0 +1,72 @@
+{
+  "n1": {
+    "clicks": [
+      "cleared 135 px",
+      "cleared 158 px",
+      "cleared 160 px",
+      "cleared 57 px",
+      "cleared 181 px",
+      "cleared 290 px",
+      "cleared 123 px",
+      "cleared 16 px",
+      "cleared 67 px",
+      "cleared 18 px",
+      "cleared 295 px",
+      "cleared 92 px",
+      "cleared 257 px",
+      "cleared 20 px",
+      "cleared 58 px",
+      "cleared 13 px",
+      "cleared 33 px"
+    ],
+    "ground_spots": 17,
+    "close": "shutdown exit 0; process 87536 gone",
+    "edits_sha": "d10527c5bff24ca97bc349be43d3981ee187fbb120d678095227f6ebc86c1b6d",
+    "spots_sha": "89a4ac847bfd0f4ffc49b7625bc188d371c3bbe0e6d55df54ca27773120e3f64"
+  },
+  "o1": {
+    "development_equals_saved_edits": false,
+    "warnings": null,
+    "crop": {
+      "max": [
+        0.949999988079071,
+        0.949999988079071
+      ],
+      "min": [
+        0.05000000074505806,
+        0.05000000074505806
+      ]
+    },
+    "backdrop": {
+      "key": "ground",
+      "pedestal": 6.891875091241673e-05,
+      "softness": 1.0,
+      "threshold": 0.0001830497058108449
+    },
+    "edit": [
+      0,
+      "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+    ],
+    "close": "shutdown exit 0; process 72768 gone",
+    "edits_sha": "a80552625393288936a389cf0d20c99b3342f0e67c1d206ce82699b176ec3608",
+    "spots_sha": "89a4ac847bfd0f4ffc49b7625bc188d371c3bbe0e6d55df54ca27773120e3f64"
+  },
+  "n2": {
+    "ground_spots": 17,
+    "development_equals_old_builds_edits": false,
+    "exposure": 0.25,
+    "crop": {
+      "max": [
+        0.949999988079071,
+        0.949999988079071
+      ],
+      "min": [
+        0.05000000074505806,
+        0.05000000074505806
+      ]
+    },
+    "close": "shutdown exit 0; process 96740 gone",
+    "edits_sha": "a80552625393288936a389cf0d20c99b3342f0e67c1d206ce82699b176ec3608",
+    "spots_sha": "89a4ac847bfd0f4ffc49b7625bc188d371c3bbe0e6d55df54ca27773120e3f64"
+  }
+}
