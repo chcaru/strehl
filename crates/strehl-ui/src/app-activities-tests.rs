@@ -549,22 +549,32 @@ fn a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots() {
         app.activity_hub.activities.history(),
     )
     .unwrap();
+    // This session ends here. A desktop that has quit starts nothing more, so
+    // its queue is held while its render is let finish. Left free, it started
+    // its own copy of the Start, from this test's open editor, whenever the
+    // render's end fell in the first frame, and that editor's older edits went
+    // over the file written below (lane spot-flake).
+    app.activity_hub.queue.paused = true;
     // The photograph's edits as saved beside it later, one more edit made.
     let mut saved = edits;
     saved.global.exposure = 0.75;
     let edits_file = crate::edit_workspace::recipe_path(&photo);
-    std::fs::write(&edits_file, serde_json::to_vec_pretty(&saved).unwrap()).unwrap();
-    std::fs::write(
-        strehl_edit::ground_spots_path(&edits_file),
-        crate::edit_workspace::ground_spots_bytes(&saved.ground_spots).unwrap(),
-    )
-    .unwrap();
+    let edits_bytes = serde_json::to_vec_pretty(&saved).unwrap();
+    std::fs::write(&edits_file, &edits_bytes).unwrap();
+    let dots_file = strehl_edit::ground_spots_path(&edits_file);
+    let dots_bytes = crate::edit_workspace::ground_spots_bytes(&saved.ground_spots).unwrap();
+    std::fs::write(&dots_file, &dots_bytes).unwrap();
     // A restart: the queue comes back paused; the editor holds nothing.
     app.catalog.path = Some(files.path().join("projects.json"));
     let restored = ActivityHub::load(&mut app.catalog, &LaunchOptions::default());
     assert_eq!(restored.queue.len(), 1);
     let queued = restored.queue.items().next().unwrap().id;
     poll_until(&mut app, |app| app.job.is_none());
+    assert_eq!(
+        app.activity_hub.queue.len(),
+        1,
+        "the ended session started nothing"
+    );
     app.activity_hub = restored;
     app.activity_hub.queue.paused = false;
     app.editor = Default::default();
@@ -572,6 +582,9 @@ fn a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots() {
         app.activity_hub.running_queue == Some(queued)
     });
     assert_eq!(rendering_recipe(&app), Some(saved));
+    // The run read the photograph's saved edits and dots and left them as they were.
+    assert_eq!(std::fs::read(&edits_file).unwrap(), edits_bytes);
+    assert_eq!(std::fs::read(&dots_file).unwrap(), dots_bytes);
 }
 
 /// Lane spot-tool, round 5, rule 56 demonstration (run by hand with

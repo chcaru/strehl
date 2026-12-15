@@ -1,0 +1,82 @@
+## probe-d0
+PROBE delay_ms=0 runs=100 failed=1
+PROBE    1 x end_frame=Some(1) old_queue_started=true old_recipe_exposure=Some(0.0) disk_exposure_after=0 dots_file_same=true render_exposure=Some(0.0) render_dots_same=Some(true) pass=false
+PROBE   97 x end_frame=Some(2) old_queue_started=false old_recipe_exposure=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+PROBE    1 x end_frame=Some(5) old_queue_started=false old_recipe_exposure=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+PROBE    1 x end_frame=Some(9) old_queue_started=false old_recipe_exposure=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1948 filtered out; finished in 3.72s
+EXIT 0
+## probe-d300
+PROBE delay_ms=300 runs=30 failed=30
+PROBE   30 x end_frame=Some(1) old_queue_started=true old_recipe_exposure=Some(0.0) disk_exposure_after=0 dots_file_same=true render_exposure=Some(0.0) render_dots_same=Some(true) pass=false
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1948 filtered out; finished in 10.77s
+EXIT 0
+## probe-dots-d300
+PROBE delay_ms=300 runs=30 failed=0
+PROBE   30 x end_frame=Some(1) old_queue_started=true old_recipe_exposure=Some(0.0) editor_error=Some("Saving previous photo edits: The dust dots were not saved: t") disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1948 filtered out; finished in 10.84s
+EXIT 0
+## probe-fixed-d300
+PROBE delay_ms=300 runs=30 failed=0
+PROBE   30 x end_frame=Some(1) old_queue_started=false old_recipe_exposure=None editor_error=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1948 filtered out; finished in 10.16s
+EXIT 0
+## probe-fixed-d0
+PROBE delay_ms=0 runs=100 failed=0
+PROBE   98 x end_frame=Some(2) old_queue_started=false old_recipe_exposure=None editor_error=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+PROBE    1 x end_frame=Some(6) old_queue_started=false old_recipe_exposure=None editor_error=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+PROBE    1 x end_frame=Some(7) old_queue_started=false old_recipe_exposure=None editor_error=None disk_exposure_after=0.75 dots_file_same=true render_exposure=Some(0.75) render_dots_same=Some(true) pass=true
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1948 filtered out; finished in 3.62s
+EXIT 0
+## fixed-delay300 (the fixed test, 300 ms hook)
+loop fixed-delay300 N=30 delay='300' start 2026-12-14T23:23:09
+run 1 exit 0 compiled=True test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 2 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 3 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 4 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 5 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 6 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 7 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 8 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 9 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 10 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 11 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 12 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.36s
+run 13 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 14 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 15 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 16 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 17 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 18 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 19 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 20 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 21 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 22 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 23 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 24 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 25 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 26 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 27 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 28 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 29 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+run 30 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.34s
+exit codes: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+nonzero: 0 of 30; end 2026-12-14T23:24:11
+## nopause-delay300 (hold switched off by a hook, 300 ms)
+loop nopause-delay300 N=10 delay='300' start 2026-12-14T23:24:20
+run 1 exit 101 compiled=True test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.36s
+run 2 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 3 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.36s
+run 4 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 5 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 6 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 7 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 8 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 9 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+run 10 exit 101 compiled=False test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1949 filtered out; finished in 0.35s
+exit codes: 101 101 101 101 101 101 101 101 101 101
+nonzero: 10 of 10; end 2026-12-14T23:25:07
+thread 'app::activities::tests::a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots' (45180) panicked at crates\strehl-ui\src\app-activities-tests.rs:577:5:
+assertion `left == right` failed: the ended session started nothing
+  left: 0
+ right: 1

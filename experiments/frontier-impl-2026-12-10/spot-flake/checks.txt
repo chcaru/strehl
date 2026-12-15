@@ -1,0 +1,21 @@
+checks start 2026-12-14T23:37:06 head 3627c269e
+fmt exit 1
+clippy exit 0 checking=False
+one-test loop done 2026-12-14T23:39:14
+suite 1 exit 101 compiled=True test result: FAILED. 1886 passed; 1 failed; 61 ignored; 0 measured; 0 filtered out; finished in 8.93s failed: test frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once ... FAILED ;     frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once 2026-12-14T23:40:00
+suite 2 exit 0 compiled=False test result: ok. 1887 passed; 0 failed; 61 ignored; 0 measured; 0 filtered out; finished in 8.96s failed:  2026-12-14T23:40:09
+suite 3 exit 0 compiled=False test result: ok. 1887 passed; 0 failed; 61 ignored; 0 measured; 0 filtered out; finished in 8.90s failed:  2026-12-14T23:40:19
+suite 4 exit 0 compiled=False test result: ok. 1887 passed; 0 failed; 61 ignored; 0 measured; 0 filtered out; finished in 9.05s failed:  2026-12-14T23:40:28
+suite 5 exit 0 compiled=False test result: ok. 1887 passed; 0 failed; 61 ignored; 0 measured; 0 filtered out; finished in 8.91s failed:  2026-12-14T23:40:38
+checks end 2026-12-14T23:40:38
+
+## recheck (fmt, clippy on the final source)
+fmt exit 0
+    Checking strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\spot-flake\crates\strehl-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 25.68s
+clippy exit 0
+
+## frame_trace alone
+run 1 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.08s
+run 2 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.08s
+run 3 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.08s
