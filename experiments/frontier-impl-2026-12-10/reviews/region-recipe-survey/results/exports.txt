@@ -1,0 +1,32 @@
+10-22 22:59 119MSDCF 1011-45856-0 result-edited.avif
+10-22 23:52 uncapped-IC-chip-cpl 2703-45856-3 result-edited.avif
+10-25 22:33 107MSDCF 5818-75592-0 result-edited.avif
+11-04 00:51 107MSDCF 9068-68052-3 result-edited.avif
+11-08 02:28 100MSDCF 3145-68328-2 result-edited.avif
+11-09 08:56 101MSDCF 9224-12992-0 result-edited.avif
+11-21 15:12 stack-1795300522964-6430 4937-97304-0 green-gold-scarab-result-Web.avif
+11-21 15:13 stack-1795300522964-6430 4937-97304-0 green-gold-scarab-result-HDR.avif
+11-22 10:55 stack-1795371396674-6430 7952-16708-0 harlequin-beetle-result-Web.avif
+11-22 10:56 stack-1795371396674-6430 7952-16708-0 harlequin-beetle-result-HDR.avif
+11-23 10:14 stack-1795433406862-8651 1822-21884-0 lycorma-delicatula-result-Web.avif
+11-23 10:15 stack-1795433406862-8651 1822-21884-0 lycorma-delicatula-result-HDR.avif
+11-23 11:38 stack-1795460665629-8651 6034-76572-0 glitter-weevil-result-Web.avif
+11-23 11:40 stack-1795460665629-8651 6034-76572-0 glitter-weevil-result-Web (2).avif
+11-23 11:53 stack-1795460665629-8651 6034-76572-0 glitter-weevil-result-HDR.avif
+11-24 15:56 stack-1795476520452-8651 1678-55588-0 glitter-weevil-result-Web (3).avif
+11-24 16:13 stack-1795476520452-8651 1678-55588-0 glitter-weevil-result-HDR (2).avif
+11-26 09:58 stack-1795713444768-14989 3316-42828-0 dragonfly-result-Web.avif
+11-26 10:11 stack-1795713444768-14989 3316-42828-0 dragonfly-result-HDR.avif
+12-02 23:33 stack-1796268703331-23913 4418-97020-0 green-scarab-result-Web.avif
+12-02 23:46 stack-1796268703331-23913 4418-97020-0 green-scarab-result-HDR.avif
+12-04 01:28 stack-1795460665629-8651 6034-76572-0 glitter-weevil-result-Web.jpg
+12-05 12:17 stack-1796268703331-23913 79584-8236-0 green-scarab-result-Web-2.avif
+12-05 12:32 stack-1796268703331-23913 79584-8236-0 green-scarab-result-HDR-2.avif
+12-05 12:38 stack-1795460665629-8651 48836-8236-1 glitter-weevil-result-Web (4).avif
+12-05 12:53 stack-1795460665629-8651 48836-8236-1 glitter-weevil-result-HDR (3).avif
+12-05 18:08 stack-1796516720085-650 6087-30520-0 green-gold-scarab-result-Web.avif
+12-05 18:10 stack-1796516720085-650 6087-30520-0 green-gold-scarab-result-HDR.avif
+12-06 13:08 stack-1796590004308-2293 5375-41072-0 butterfly-result-Web.avif
+12-06 13:10 stack-1796590004308-2293 5375-41072-0 butterfly-result-HDR.avif
+12-07 08:51 stack-1796648455445-2293 0204-26336-0 stack-1796648455445-2293-result-Web.avif
+12-07 08:53 stack-1796648455445-2293 0204-26336-0 stack-1796648455445-2293-result-HDR.avif
