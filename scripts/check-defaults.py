@@ -1974,6 +1974,29 @@ REGISTRY: dict[str, Declared] = {
             'default. Record: experiments/frontier-impl-2026-12-10/d6-gainmap.md'
         ),
     ),
+    "STREHL_AVIF_EXIF": Declared(
+        kind='quality',
+        default='one-extent (on since lane avif-exif, 2026-12-14; `off` writes the Exif item in two extents)',
+        verified='measured',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs avif_exif_one_extent(): unset, empty, `one-extent` or '
+            '`on` -> true; `off` -> false; anything else reported and read as on. avif.rs '
+            'export_avif_job -> exif_item: on hands avif-serialize the Exif item already framed (4 '
+            'zero bytes, then the TIFF block), which it stores as one iloc extent; off hands it the '
+            'raw block, which it stores as two. tests/avif-container.rs (on) and '
+            'tests/avif-exif-off.rs (off). MEASURED 2026-12-14 on real exports against candidate '
+            '13: off byte-identical; on equal to the same file with the Exif item merged into one '
+            'extent (8 bytes shorter), AV1 payload and Exif bytes identical, opens in ffmpeg 8.1.1.'
+        ),
+        note=(
+            'avif-exif: a fault repair, on by default. ffmpeg 8.1.1 refuses an AVIF whose iloc gives '
+            'an item more than one extent, so no Strehl AVIF export since 2026-11-21 opened in it. '
+            'Container only; no pixel changes. The gain-map file has its own writer, always one '
+            'extent, and does not read the switch. '
+            'Record: experiments/frontier-impl-2026-12-10/avif-exif.md'
+        ),
+    ),
     "STREHL_HDR_GAMUT": Declared(
         kind='quality',
         default='blend (on since 2026-12-09; `off` clamps each channel to 0..peak)',
