@@ -283,8 +283,8 @@ changes what visitors see at the thumb, so it is the owner's call (hand-back).
 | --- | --- | --- |
 | Macro album, real sources | old 7b211ee2 script against the final script (`080c72b2...`) | 31 of 31 files identical; manifests equal apart from `generatedAt` (MEASURED) |
 | SF album, real, 109 photographs | old against an earlier new script (`4e5a6d25...`) | 437 of 437 identical; manifests equal (MEASURED) |
-| Stockholm album, real, 236 photographs | old against an earlier new script (`ecb4d84b...`) | see the addendum below |
-| Spain album, real | old against `ecb4d84b...` | see the addendum below |
+| Stockholm album, real, 236 photographs | old against an earlier new script (`ecb4d84b...`) | 945 of 945 identical; manifests equal (MEASURED) |
+| Spain album, every tenth photograph by file name (55 of 541) and the album's one SDR source (`DSC00861-654`), copied to scratch | old against the final script | 225 of 225 identical; manifests equal (MEASURED). The full album was started and stopped for time (about 2 hours more) |
 | Macro HDR sizes (`build_travel_assets.py macro --hdr-only`, unchanged) | from the old and the final macro builds | 9 of 9 identical; manifests (with `hdrSizes`) equal (MEASURED) |
 | The download | every arm above | `original.<hash>.avif` identical in every comparison, the pairs album included (6 of 6) (MEASURED) |
 | Pairs whose check failed, or no history | old against final | byte for byte (section 4) (MEASURED) |
@@ -295,10 +295,10 @@ rebuilds hash to `4e5a6d25...` and `ecb4d84b...` exactly (VERIFIED, `reconstruct
 ([results/diff-4e5a6d25-to-ecb4d84b.txt](site-sdr/results/diff-4e5a6d25-to-ecb4d84b.txt),
 [results/diff-ecb4d84b-to-final.txt](site-sdr/results/diff-ecb4d84b-to-final.txt)) lie inside
 `check_sdr_twin` and `strehl_history`, which run only when an SDR file exists, in comments, and in how
-the album summary names the tone-mapped photographs, which changes printed lines only. So the SF,
-Stockholm and Spain results hold for the final script (VERIFIED by reading the two diffs). The
-comparison tool fails when it should: the pairs album, old against new, reports the 18 changed SDR sizes
-and the changed cache (MEASURED).
+the album summary names the tone-mapped photographs, which changes printed lines only. So the SF and
+Stockholm results hold for the final script (VERIFIED by reading the two diffs). The comparison tool
+fails when it should: the pairs album, old against new, reports the 18 changed SDR sizes and the changed
+cache (MEASURED).
 
 No script here uploads. `build_photos.py` and `build_travel_assets.py` have no network code and import
 nothing from `r2_env.py`; `upload_r2.py` was not run. `tools/.env` was not opened. Every build ran with
@@ -343,9 +343,22 @@ repository's manifest (`run_build.py`). The real staging folder `D:\edited\_web`
 - The site in a browser. The app is unchanged; only the files behind `photoUrl` change.
 - The Firefox and Edge questions of the review: not this lane's.
 - The linear-light resize (section 6): not built.
-- Spain and Stockholm: see the addendum.
+- The Spain album in full: a tenth of it and its SDR source only (section 7).
+- The Destin album: disabled in `ALBUMS`, not built.
 
 ## 11. Scratch
 
-`C:\strehl-scratch\impl\site-sdr\` held the exports, the staging trees and the arms; see the hand-back
-for what was kept. The worktrees stay for the root.
+Kept in `C:\strehl-scratch\impl\site-sdr\` for the independent review, 2.6 GB on disk (3.6 GB counting
+hard links twice), to be removed when the review is done:
+- `dev\`: the six pairs of full-size exports, the 1600 px Web renditions, the stale plant's export and
+  the edits used (0.7 GB);
+- `pairs\`, `plants\`: hard links to `dev\` and the plants' small re-encodes;
+- `appdata\`, `appdata-empty\`: the scratch history and the empty one;
+- `repo-old-p`, `repo-new-p`, `repo-new-ph` and `staging-old-p`, `staging-new-p`, `staging-new-ph`: the
+  three arms of the pair and plant builds and their output (0.6 GB each);
+- `bin\`: the export tool built from `site-sdr-export.rs` and the ffmpeg stand-in;
+- the build logs and run scripts (small).
+
+Removed: the full-album staging trees (SF, Stockholm, macro, about 8 GB), the Spain sample, the
+command-line exports, the HDR-size outputs, the native-ffmpeg arms and the scratch Rust target. The
+worktrees stay for the root.
