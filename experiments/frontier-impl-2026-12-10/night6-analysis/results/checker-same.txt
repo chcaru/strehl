@@ -1,0 +1,11 @@
+A1-c10   groups A 32 B 32 common 32 | members 128: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+Son-c10  groups A 16 B 16 common 16 | members 64: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+P1-rig   groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+P2-rig   groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+P3-rig   groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+P4-rig   groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+P5-rig   groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+A6-rig   groups A 32 B 32 common 32 | members 128: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+B6-rig   groups A 15 B 15 common 15 | members 60: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+C7-rig-n4 groups A 8 B 8 common 8 | members 32: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px
+Fon2-rig-n4 groups A 24 B 24 common 24 | members 96: max |score or anisotropy diff| 0.000000, axis differ 0, flag differ 0 | verdict differ 0 | max witness shift diff 0.000000 px

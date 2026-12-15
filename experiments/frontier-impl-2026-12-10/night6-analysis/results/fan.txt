@@ -1,0 +1,61 @@
+block     kind                            night      fan    since   groups flag_sha score_me score_p1 shift_rm shift_p9  M_share rule2_sh Qa_sprea Qa_lomo_ Qa_lomo_ drift_re drift_re drift_sl step_sd_ step_sd_
+Fon2      fixed 1 s 24 (furnace runnin        4       on       -1       24    0.365    0.943    0.850    0.165    0.240    0.500    0.521        -        -        -    0.106    0.091    0.185        -        -
+n4-A2_1   fixed 1 s 24 (stored rows)          4       on   30.100        -        -        -        -        -        -    0.083        -    0.022        -        -        -        -        -        -        -
+n4-A3_1   fixed 1 s 24 (stored rows)          4       on   53.400        -        -        -        -        -        -    0.240        -    0.070        -        -        -        -        -        -        -
+n4-BL1    fixed 1 s 24 (stored rows)          4       on   44.900        -        -        -        -        -        -    0.031        -    0.011        -        -        -        -        -        -        -
+n4-B_1    fixed 1 s 24 (stored rows)          4       on   37.100        -        -        -        -        -        -    0.115        -    0.022        -        -        -        -        -        -        -
+n4-D_1    fixed 1 s 24 (stored rows)          4       on   22.700        -        -        -        -        -        -    0.167        -    0.032        -        -        -        -        -        -        -
+n4-E_1    fixed 1 s 24 (stored rows)          4       on   11.100        -        -        -        -        -        -    0.094        -    0.019        -        -        -        -        -        -        -
+C7        fixed 1 s 8                         4       on   24.900        8    0.000    0.987    0.971    0.255    0.438    0.000    0.000    0.019        -        -    0.104    0.064    0.496        -        -
+P3        fixed 1 s 8                         6      off   11.200        8    0.000    0.990    0.980    0.172    0.255    0.000    0.000    0.008        -        -    0.050    0.052    0.331        -        -
+P4        fixed 1 s 8                         6      off   13.200        8    0.000    0.989    0.976    0.155    0.247    0.000    0.000    0.010        -        -    0.087    0.058    0.443        -        -
+P5        fixed 1 s 8                         6      off   15.200        8    0.000    0.987    0.972    0.168    0.242    0.000    0.000    0.010        -        -    0.073    0.037    0.553        -        -
+P1        fixed 1 s 8 (soft: 7 min)           6      off    7.400        8    0.344    0.954    0.899    0.155    0.207    0.250    0.344    0.037        -        -    0.070    0.039    0.662        -        -
+P2        fixed 1 s 8 (soft: 9 min)           6      off    9.200        8    0.406    0.957    0.882    0.154    0.238    0.281    0.406    0.041        -        -    0.039    0.032    0.374        -        -
+n4-C2     fixed 1 s 8 (stored rows)           4       on   11.800        -        -        -        -        -        -    0.125        -    0.023        -        -        -        -        -        -        -
+n4-C3     fixed 1 s 8 (stored rows)           4       on   14.500        -        -        -        -        -        -    0.125        -    0.024        -        -        -        -        -        -        -
+n4-C4     fixed 1 s 8 (stored rows)           4       on   17.100        -        -        -        -        -        -    0.062        -    0.021        -        -        -        -        -        -        -
+n4-C5     fixed 1 s 8 (stored rows)           4       on   19.700        -        -        -        -        -        -    0.125        -    0.020        -        -        -        -        -        -        -
+n4-C6     fixed 1 s 8 (stored rows)           4       on   22.300        -        -        -        -        -        -    0.125        -    0.024        -        -        -        -        -        -        -
+n4-Foff4  fixed 1 s 8 (stored rows)           4       on   10.600        -        -        -        -        -        -    0.156        -    0.026        -        -        -        -        -        -        -
+n4-Foff5  fixed 1 s 8 (stored rows)           4       on   13.200        -        -        -        -        -        -    0.125        -    0.018        -        -        -        -        -        -        -
+n4-Foff6  fixed 1 s 8 (stored rows)           4       on   15.800        -        -        -        -        -        -    0.000        -    0.015        -        -        -        -        -        -        -
+n4-Foff7  fixed 1 s 8 (stored rows)           4       on   18.500        -        -        -        -        -        -    0.031        -    0.012        -        -        -        -        -        -        -
+Son       thru 1 s 16 (furnace running        5       on       -1       16    0.500    0.930    0.715    0.195    0.263    0.453    0.391        -        -        -        -        -        -        -        -
+n1        thru 1 s 32                         3       on   15.600       32    0.000    0.988    0.980    0.193    0.290    0.008    0.000        -    0.011    0.000        -        -        -    0.119    0.089
+A1        thru 1 s 32                         5       on   15.200       32    0.062    0.983    0.946    0.183    0.272    0.125    0.070        -    0.025    0.070        -        -        -    0.099    0.058
+A2        thru 1 s 32                         5       on   40.700       32    0.031    0.986    0.963    0.203    0.302        -        -        -        -        -        -        -        -        -        -
+A3        thru 1 s 32                         5       on   48.600       32    0.094    0.982    0.941    0.198    0.290        -        -        -        -        -        -        -        -        -        -
+A6        thru 1 s 32                         6      off   16.100       32    0.008    0.988    0.973    0.207    0.337    0.016    0.008        -    0.012    0.008        -        -        -    0.102    0.072
+Start     thru 1 s 8 (product start)          5       on   15.000        9    0.167    0.979    0.873    0.203    0.324    0.222    0.167        -        -        -        -        -        -        -        -
+B1        thru 3.2 s 15                       5       on   19.400       15    0.000    0.990    0.975    0.222    0.307        -        -        -        -        -        -        -        -        -        -
+B2        thru 3.2 s 15                       5       on   36.600       15    0.000    0.990    0.974    0.290    0.413        -        -        -        -        -        -        -        -        -        -
+B3        thru 3.2 s 15                       5       on   52.600       15    0.000    0.988    0.968    0.317    0.474        -        -        -        -        -        -        -        -        -        -
+B6        thru 3.2 s 15                       6      off   20.100       15    0.000    0.993    0.985    0.269    0.375    0.000    0.000        -    0.007    0.000        -        -        -        -        -
+
+checker, A arms: share of members flagged      on: 0.000..0.094 (median 0.047; 4 blocks, nights {'3': 0.0, '5': 0.062}) | off: [0.008] (mean 0.008) | fan-on blocks stiller than tonight: 0.25
+                                                 night sd 0.044; tonight - fan-on nights -0.023; smallest night-level difference one night can show (95 %) 0.688 -> within it
+checker, A arms: member score p10              on: 0.941..0.980 (median 0.954; 4 blocks, nights {'3': 0.98, '5': 0.95}) | off: [0.973] (mean 0.973) | fan-on blocks stiller than tonight: 0.25
+                                                 night sd 0.021; tonight - fan-on nights +0.007; smallest night-level difference one night can show (95 %) 0.334 -> within it
+checker, A arms: member score median           on: 0.982..0.988 (median 0.985; 4 blocks, nights {'3': 0.988, '5': 0.984}) | off: [0.988] (mean 0.988) | fan-on blocks stiller than tonight: 0.25
+                                                 night sd 0.003; tonight - fan-on nights +0.002; smallest night-level difference one night can show (95 %) 0.052 -> within it
+checker, fixed blocks: share flagged           on: 0.000..0.000 (median 0.000; 1 blocks, nights {'4': 0.0}) | off: [0.0, 0.0, 0.0] (mean 0.000) | fan-on blocks stiller than tonight: 0.00
+checker, fixed blocks: score p10               on: 0.971..0.971 (median 0.971; 1 blocks, nights {'4': 0.971}) | off: [0.98, 0.976, 0.972] (mean 0.976) | fan-on blocks stiller than tonight: 0.00
+checker, B arms: share flagged                 on: 0.000..0.000 (median 0.000; 3 blocks, nights {'5': 0.0}) | off: [0.0] (mean 0.000) | fan-on blocks stiller than tonight: 0.00
+checker, B arms: score p10                     on: 0.968..0.975 (median 0.974; 3 blocks, nights {'5': 0.972}) | off: [0.985] (mean 0.985) | fan-on blocks stiller than tonight: 0.00
+four-shot witness shift rms, A arms            on: 0.183..0.203 (median 0.196; 4 blocks, nights {'3': 0.193, '5': 0.195}) | off: [0.207] (mean 0.207) | fan-on blocks stiller than tonight: 1.00
+                                                 night sd 0.001; tonight - fan-on nights +0.013; smallest night-level difference one night can show (95 %) 0.017 -> within it
+four-shot witness shift rms, fixed blocks      on: 0.255..0.255 (median 0.255; 1 blocks, nights {'4': 0.255}) | off: [0.172, 0.155, 0.168] (mean 0.165) | fan-on blocks stiller than tonight: 0.00
+four-shot witness shift rms, B arms            on: 0.222..0.317 (median 0.290; 3 blocks, nights {'5': 0.277}) | off: [0.269] (mean 0.269) | fan-on blocks stiller than tonight: 0.33
+M share, fixed-focus 1 s blocks                on: 0.000..0.240 (median 0.120; 16 blocks, nights {'4': 0.1}) | off: [0.0, 0.0, 0.0] (mean 0.000) | fan-on blocks stiller than tonight: 0.00
+                                                 one fan-on night only: no night-to-night spread; blocks Mann-Whitney p 0.020 (nights ignored)
+M share, A arms (and n1)                       on: 0.008..0.125 (median 0.066; 2 blocks, nights {'3': 0.008, '5': 0.125}) | off: [0.016] (mean 0.016) | fan-on blocks stiller than tonight: 0.50
+                                                 night sd 0.083; tonight - fan-on nights -0.051; smallest night-level difference one night can show (95 %) 1.290 -> within it
+Qa median - p10, fixed-focus blocks            on: 0.011..0.070 (median 0.021; 16 blocks, nights {'4': 0.024}) | off: [0.008, 0.01, 0.01] (mean 0.009) | fan-on blocks stiller than tonight: 0.00
+                                                 one fan-on night only: no night-to-night spread; blocks Mann-Whitney p 0.002 (nights ignored)
+Qa median - p10, leave one member out, A arms  on: 0.011..0.025 (median 0.018; 2 blocks, nights {'3': 0.011, '5': 0.025}) | off: [0.012] (mean 0.012) | fan-on blocks stiller than tonight: 0.50
+                                                 night sd 0.010; tonight - fan-on nights -0.006; smallest night-level difference one night can show (95 %) 0.156 -> within it
+jitter y after slope, fixed blocks             on: 0.104..0.104 (median 0.104; 1 blocks, nights {'4': 0.104}) | off: [0.05, 0.087, 0.073] (mean 0.070) | fan-on blocks stiller than tonight: 0.00
+slow drift, px/min, fixed blocks               on: 0.496..0.496 (median 0.496; 1 blocks, nights {'4': 0.496}) | off: [0.331, 0.443, 0.553] (mean 0.442) | fan-on blocks stiller than tonight: 0.00
+plane-to-plane step sd y, A arms               on: 0.099..0.119 (median 0.109; 2 blocks, nights {'3': 0.119, '5': 0.099}) | off: [0.102] (mean 0.102) | fan-on blocks stiller than tonight: 0.50
+                                                 night sd 0.015; tonight - fan-on nights -0.007; smallest night-level difference one night can show (95 %) 0.228 -> within it
