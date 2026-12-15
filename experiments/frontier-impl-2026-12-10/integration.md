@@ -1887,3 +1887,77 @@ Nothing was lost.
     and restoration (`STREHL_REGION_RECIPE=always` restores the old behaviour);
   - round 6's dust tool (dots in their own file; "discard these dots").
 - Off and unchanged: `plan.step`, `STREHL_GAIN_MAP`, `STREHL_RESTORE_SHORT_STAND_IN`, `STREHL_DEPTH_PEAK_FOCUS`.
+
+## Candidate 14 (2026-12-14, night): candidate 13 and AVIF exports that ffmpeg can open (not installed)
+
+`impl/integration` was fast-forwarded to main 3627c269e (candidate 13, installed on the PC at 18:59, and a brief).
+Then, with `--no-ff` and no conflicts:
+- `impl/avif-exif` 8af1967c1 (cb450a552; code 690303a3c). `export_avif_job` writes the Exif item in one extent.
+  On by default; `STREHL_AVIF_EXIF=off` gives candidate 13's bytes.
+- `impl/review-avif` 613f38f82 (b0a457c0d). The merged tree differs from its parent only under `reviews/avif-exif*`.
+
+`git diff --stat bade4be9c HEAD -- crates Cargo.lock Cargo.toml scripts` lists only these, so the engine,
+`strehl-ui`, `strehl-capture`, `Cargo.lock` and `Cargo.toml` are untouched:
+- `crates/strehl-edit` (`avif.rs`, `finish-switches.rs` and three test files);
+- `scripts/check-defaults.py`.
+
+The scripts used are under [integration/c14/](integration/c14/). Everything ran in scratch; the owner's run
+`strehl-1796517716087-30520-0` was read only, as a source to copy. The owner's receiver was not touched.
+
+**Suites** (MEASURED at b0a457c0d, a fresh `target`, **Compiling** of every crate):
+
+| Suite | Exit | Result | Against candidate 13 |
+| --- | --- | --- | --- |
+| host, default | 101, then 0 | first 266 passed, 1 failed: `hold::tests::a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end`, a hold timing test, while my candidate 13 export batches ran beside it. Alone 3 of 3, exit 0. The whole suite again: **267**, exit 0 | the same |
+| host, `--no-default-features` | 0 | 267 | the same |
+| strehl-edit | 0 | 242 passed, 4 ignored (lib 126) | +3: the lane's `avif-container.rs` and `avif-exif-off.rs` |
+| strehl-ui (GPU lock) | 101, then 0 | first 1886 passed, 1 failed: **`app::activities::tests::a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots`** (spot-tool round 5; the queued Start rendered exposure 0.0, not the saved 0.75). Alone: 2 of 3 with the package build running, then 4 of 5 at low load. The whole suite again: **1887**, exit 0 | the same count. **This test is intermittent in candidate 13's code too**: `strehl-ui` is untouched here and the test came in with candidate 13 |
+| strehl-cli lib (GPU lock) | 101 | 670 passed, 13 failed (the base line's set exactly), 31 ignored | the same |
+| strehl-cli doc | 101 | 1 failed | as in the base line |
+| clippy | core 101, cli 101, others 0 | core 44 and cli 32 findings, the base line's lists exactly | same |
+| fmt | core, raw, cli 1; others 0 | the base line's files | same |
+| `scripts/check-defaults.py` | 1 | 37 undeclared, the same as candidate 13; `STREHL_AVIF_EXIF` is declared (default `one-extent`) | same count |
+
+**The intermittent queued-Start test, a reading** (ARGUED, from the test and `app-activities.rs`; not changed
+here). In the test the first render, with a deliberately invalid engine, can end while the pre-restart queue is
+still live. That queue can then launch its item with the editor's recipe (exposure 0.0) before the test swaps in
+the restored queue. `rendering_recipe` would then read that job. This looks like a race in the test rather than in
+the product, but that is not shown. It is for the spot-tool lane.
+
+**Masters:** product default **`dbbd6f27`** from the packaged `strehl-cli.exe` (GPU fold, GPU lock, 36 GB free; I
+waited until free memory reached 35 GB). The other masters are **DERIVED**: the engine crates are byte-identical to
+candidate 13's.
+
+**Exports through `export-ticked`** (`desk14.py`, the reviewer's `desk.py` with a TIFF preset and a one-file
+SDR+HDR preset marked for the gain map; `cmp14.py` uses the reviewer's `heif.py compare` and ffmpeg 8.1.1). Each run
+was a headless desktop on a scratch copy of the owner's run, with scratch state, catalog, presets and capture
+settings, and 12 presets. Against candidate 13's batch:
+- **`STREHL_AVIF_EXIF=off`:** all 12 files equal.
+  - The 10 AVIFs are equal once the old file takes the new file's 19-character DateTime.
+  - JPEG, PNG and TIFF are the same size with the same pixels. Their 14 to 15 differing bytes are only the Exif
+    DateTime and the XMP CreateDate/ModifyDate (and the PNG chunk's CRC).
+- **Default:**
+  - Each of the 10 AVIFs is candidate 13's with the Exif item merged into one extent: only `iloc` differs,
+    8 bytes smaller, and `heif.py compare --date-from-new` gives ALL true.
+  - ffmpeg 8.1.1 opens every new AVIF (exit 0) and refuses every candidate 13 AVIF ("Not yet implemented in
+    FFmpeg, patches welcome").
+  - JPEG, PNG and TIFF are identical bar the export time, as above.
+- **`STREHL_GAIN_MAP=on`:** the one-file gain-map AVIF (1,659,296 bytes) is identical to candidate 13's bar the
+  export time. ffmpeg opens both.
+
+**Rule 56** (`rdesk14.py` on a scratch copy of the owner's run):
+- Candidate 14, with the gain map on, wrote three exports, including the one-file one.
+- Candidates 10, 7 and 13 in turn opened the photograph, each raised exposure 0.1 and exported. Both marks files
+  and the presets file stayed byte-identical and the earlier exports were untouched.
+- Candidate 14 then read the library: 10 history entries, every file still where it was written, the gain-map mark
+  kept, exposure 0.3.
+
+**Pi:** the Linux cross-build compiled `strehl-capture`, exit 0, no warning. Both binaries are **byte-identical to
+`c8\pi\`** (`cmp`; host `bc2bffff56ac...`), so there is no redeploy.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c14\package\`, the same layout as candidate 13's, from
+`scripts/package-desktop.ps1` at b0a457c0d. The source snapshot equals the head's `crates`.
+- Build **`desktop-d8ec74bdbf584e08`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-d8ec74bdbf584e08)`.
+- `Strehl.exe` `e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3`.
+- `strehl-cli.exe` `7842bc6b9a2ecda60ef7da3e2ef9a0404e2f263b76016252e4de3acd88fc09ff`.
