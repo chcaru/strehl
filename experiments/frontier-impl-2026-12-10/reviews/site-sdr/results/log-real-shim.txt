@@ -1,0 +1,31 @@
+C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py real
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\review-site\staging-shim
+LOCALAPPDATA=C:\strehl-scratch\impl\review-site\hist
+FFMPEG_BIN=C:\strehl-scratch\impl\review-site\ffshim.cmd
+C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py:607: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[real] 8 source files in explicit list
+      pair: uses run-result-SDR.avif, exported with run-result-HDR.avif from the same edits.
+  (1/8) pair  encoded  large 1297KB
+      separate: run-result-SDR (2).avif and run-result-HDR (2).avif were exported from the same edits, but in separate exports (saved 2026-12-14 19:16 and 2026-12-14 19:15), so they may be different pictures. Export both again together. The site keeps the tone map of run-result-HDR (2).avif for now.
+  (2/8) separate  encoded  large 1333KB
+      hdr-again: run-result-SDR (2).avif and run-result-HDR (2).avif were exported from the same edits, but in separate exports (saved 2026-12-14 19:15 and 2026-12-14 19:15), so they may be different pictures. Export both again together. The site keeps the tone map of run-result-HDR (2).avif for now.
+  (3/8) hdr-again  encoded  large 1333KB
+      sdr-again: run-result-SDR.avif and run-result-HDR.avif were exported from the same edits, but in separate exports (saved 2026-12-14 19:16 and 2026-12-14 19:15), so they may be different pictures. Export both again together. The site keeps the tone map of run-result-HDR.avif for now.
+  (4/8) sdr-again  encoded  large 1333KB
+      edited: run-result-SDR.avif and run-result-HDR.avif were exported from different edits (saved 2026-12-14 19:16 and 2026-12-14 19:15), so they may be different pictures. Export both again together. The site keeps the tone map of run-result-HDR.avif for now.
+  (5/8) edited  encoded  large 1333KB
+      renamed: uses white-scarab-web-SDR.avif, exported with white-scarab-web-HDR.avif from the same edits.
+  (6/8) renamed  encoded  large 1297KB
+      copied: uses copy-SDR.avif, exported with copy-HDR.avif from the same edits.
+  (7/8) copied  encoded  large 1297KB
+  (8/8) numbered  encoded  large 1333KB
+[real] 8 encoded, 0 cached
+[real] SDR sizes from Strehl's SDR export: pair, renamed, copied
+[real] SDR sizes still tone-mapped from the HDR file: separate (looked for run-result-SDR (2).avif), hdr-again (looked for run-result-SDR (2).avif), sdr-again (looked for run-result-SDR.avif), edited (looked for run-result-SDR.avif), numbered (looked for run-result-SDR (4).avif)
+
+Wrote app\src\data\photos.json (8 photos across 1 album(s)) in 69.0s
+Staging: C:\strehl-scratch\impl\review-site\staging-shim
+
+exit 0
