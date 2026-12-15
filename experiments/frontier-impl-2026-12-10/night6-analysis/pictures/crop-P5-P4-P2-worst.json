@@ -1,0 +1,80 @@
+{
+ "lattice": "first green site lattice (one site per 2 x 2 photosites), phase [0, 1]",
+ "size": [
+  400,
+  400
+ ],
+ "window_rule": "most y detail on A, 400 px windows at 200 px steps, no clipped site",
+ "transform": "linear over A window 99.9th percentile (1919.0 DN above black), clipped, sRGB curve",
+ "panels": [
+  {
+   "panel": "A",
+   "block": "P5",
+   "frame": "frame-000001.ARW.straw",
+   "group": "ptp-70391-33",
+   "member": 1,
+   "minutes_since_stop": 15.23,
+   "Qa_late": 1.0017,
+   "origin_yx": [
+    2100,
+    1100
+   ],
+   "shift_against_A": [
+    0,
+    0
+   ]
+  },
+  {
+   "panel": "B",
+   "block": "P4",
+   "frame": "frame-000001.ARW.straw",
+   "group": "ptp-70391-25",
+   "member": 1,
+   "minutes_since_stop": 13.2,
+   "Qa_late": 1.003,
+   "origin_yx": [
+    2100,
+    1101
+   ],
+   "shift_against_A": [
+    0,
+    1
+   ]
+  },
+  {
+   "panel": "C",
+   "block": "P2",
+   "frame": "frame-000025.ARW.straw",
+   "group": "ptp-70391-15",
+   "member": 1,
+   "minutes_since_stop": 9.94,
+   "Qa_late": 0.9475,
+   "origin_yx": [
+    2099,
+    1101
+   ],
+   "shift_against_A": [
+    -1,
+    1
+   ]
+  },
+  {
+   "panel": "D",
+   "block": "P2",
+   "frame": "frame-000031.ARW.straw",
+   "group": "ptp-70391-16",
+   "member": 3,
+   "minutes_since_stop": 10.06,
+   "Qa_late": 0.7576,
+   "origin_yx": [
+    2098,
+    1102
+   ],
+   "shift_against_A": [
+    -2,
+    2
+   ]
+  }
+ ],
+ "P2_block_median_Qa": 0.9467429632193747
+}

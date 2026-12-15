@@ -1,0 +1,33 @@
+run             : C:\strehl-scratch\impl\rig\caps\night4\stack-1797164725806-33580
+journal         : C:\strehl-scratch\impl\night6-analysis\replay\Fon2\cache\follow\stack-1797164725806-33580-4da9a1687d2081c2.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on)
+plane    1      : demote offsets [(0, -1), (1, 0), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.36 s), 0 alignment pairs
+plane    2      : demote offsets [(0, -1), (1, -1), (0, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.31 s), 1 alignment pairs
+plane    3      : demote witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.40 s), 2 alignment pairs
+plane    4      : demote witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.48 s), 2 alignment pairs
+plane    5      : demote witness tiles disagree locally by 0.65 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.40 s), 3 alignment pairs
+plane    6      : pass  (0.64 s), 3 alignment pairs
+plane    7      : demote witness tiles disagree locally by 0.98 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.39 s), 3 alignment pairs
+plane    8      : demote witness tiles disagree locally by 0.60 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.51 s), 3 alignment pairs
+plane    9      : pass  (0.57 s), 4 alignment pairs
+plane   10      : pass  (0.52 s), 4 alignment pairs
+plane   11      : pass  (0.57 s), 4 alignment pairs
+plane   12      : demote offsets [(0, -1), (1, -1), (1, -1)] do not cover the four CFA parities: a shot slipped by a whole photosite; rebuilt from measured positions, no retake (0.37 s), 4 alignment pairs
+plane   13      : pass  (0.48 s), 4 alignment pairs
+plane   14      : demote witness tiles disagree locally by 0.52 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.58 s), 4 alignment pairs
+plane   15      : pass  (0.42 s), 4 alignment pairs
+plane   16      : pass  (0.33 s), 4 alignment pairs
+plane   17      : pass  (0.43 s), 5 alignment pairs
+plane   18      : demote witness tiles disagree locally by 0.65 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.34 s), 5 alignment pairs
+plane   19      : demote witness tiles disagree locally by 0.69 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.33 s), 5 alignment pairs
+plane   20      : pass  (0.37 s), 5 alignment pairs
+plane   21      : demote witness tiles disagree locally by 0.54 px at p99 (limit 0.51): motion, a focus slip or a wrong member (0.72 s), 5 alignment pairs
+plane   22      : pass  (0.50 s), 5 alignment pairs
+plane   23      : pass  (0.49 s), 5 alignment pairs
+plane   24      : pass  (0.46 s), 5 alignment pairs
+checked         : 24 planes, 12 four-shot groups pass, 12 need attention
+moved           : Moved while shooting: 20 of 24 planes have a frame smeared along one direction. Fine detail is likely reduced.
+alignment pairs : 89 measured this session, window 128 planes
+retake          : {"op":"capture_positions","positions":[62739,62739,62739,62739,62739,62739,62739,62739,62739]}
