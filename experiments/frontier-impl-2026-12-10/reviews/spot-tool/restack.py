@@ -1,6 +1,9 @@
 """Review of lane spot-tool, round 5: what a Start that carries a photograph's edits does to the render.
 
-usage: python -I restack.py EXE SOURCE WORK
+usage: python -I restack.py EXE SOURCE WORK [always]
+
+Round 6: the second Start's photograph carries a look, a crop, a heal and up to three cleared dots;
+`always` runs the desktop with STREHL_REGION_RECIPE=always.
 
 One headless desktop of EXE on scratch LOCALAPPDATA, catalog, output and capture settings imports SOURCE
 (read only) and renders it twice under the GPU lock: first with no photograph open (the request carries
@@ -21,8 +24,13 @@ HELPER = Path(r"C:\strehl-scratch\impl\wt\review-spot\scripts\strehl-control.py"
 LOCK = Path(r"C:\strehl-scratch\impl\locks\gpu.lock")
 
 
+SENDING = None  # "always" sets STREHL_REGION_RECIPE=always for the desktop (round 6's off value)
+
+
 def env_for(work):
     env = {k: v for k, v in os.environ.items() if not k.startswith("STREHL_")}
+    if SENDING:
+        env["STREHL_REGION_RECIPE"] = SENDING
     env["LOCALAPPDATA"] = str(work / "state")
     env["XDG_STATE_HOME"] = str(work / "state")
     env["XDG_CACHE_HOME"] = str(work / "state")
@@ -69,13 +77,24 @@ def report(photo):
     lines = [l for l in (run / "render.log").read_text(encoding="utf-8", errors="replace").splitlines()
              if l.startswith("colour carry") or l.startswith("optical restore")]
     digest = hashlib.sha256((run / "result.tiff").read_bytes()).hexdigest()[:16]
-    return {"run": run.name, "region_recipe": (run / "region-recipe.json").exists(),
-            "edits_file": (run / "result.strehl-edits.json").exists(), "result_sha256": digest,
+    edits = run / "result.strehl-edits.json"
+    summary = None
+    if edits.exists():
+        r = json.loads(edits.read_text(encoding="utf-8"))
+        dots = run / "result.strehl-ground-spots.json"
+        summary = {"crop": r.get("crop"), "heals": len(r.get("heals", [])),
+                   "contrast": r.get("global", {}).get("contrast"),
+                   "dots": len(json.loads(dots.read_text(encoding="utf-8"))["ground_spots"]) if dots.exists() else 0}
+    log = (run / "render.log").read_text(encoding="utf-8", errors="replace")
+    return {"run": run.name, "region_recipe_file": (run / "region-recipe.json").exists(),
+            "region_recipe_argument": "--region-recipe" in log, "edits": summary, "result_sha256": digest,
             "engine": lines}
 
 
 def main():
+    global SENDING
     exe, source, work = (Path(a).resolve() for a in sys.argv[1:4])
+    SENDING = sys.argv[4] if len(sys.argv) > 4 else None
     work.mkdir(parents=True)
     (work / "state").mkdir()
     (work / "out").mkdir()
@@ -109,9 +128,22 @@ def main():
             first, result = wait_photo(exe, work, None)
             results["no photograph open"] = report(first)
             print("first", json.dumps(results["no photograph open"]), flush=True)
-            adjustments = dict(result["development"]["global"], contrast=20.0)
-            call(exe, work, {"operation": "set_adjustments", "adjustments": adjustments})
-            time.sleep(2)
+            recipe = dict(result["development"])
+            recipe["global"] = dict(recipe["global"], contrast=20.0, vibrance=50.0)
+            recipe["crop"] = {"min": [0.1, 0.1], "max": [0.9, 0.85]}
+            recipe["heals"] = [{"center": [0.31, 0.27], "radius": [0.004, 0.006],
+                                "source_offset": [0.01, 0.0]}]
+            call(exe, work, {"operation": "set_develop", "recipe": recipe})
+            cleared = 0
+            for j in range(8):
+                for i in range(8):
+                    if cleared >= 3:
+                        break
+                    code, out = call(exe, work, {"operation": "clear_ground_spot",
+                                                 "at": [(i + 0.5) / 8, (j + 0.5) / 8], "reach_px": 50})
+                    if "cleared" in out:
+                        cleared += 1
+            time.sleep(3)
             call(exe, work, {"operation": "start_stack"})
             second, _ = wait_photo(exe, work, first)
             results["photograph open, one edit"] = report(second)
