@@ -6,10 +6,16 @@ evidence. Nothing was uploaded, published, deployed or pushed.
 
 - **Site branch:** `site/sdr-from-strehl-export` in the monorepo, worktree
   `C:\strehl-scratch\impl\wt\site-sdr`, from 7b211ee2. Local only. Round 1: 4488f3c; round 2: 34038912;
-  round 3: 1090475e.
+  round 3: 1090475e; round 4: fe5e5c38.
 - **This record:** branch `impl/site-sdr` of Strehl, from a38dff67b. Scripts in
   [site-sdr/scripts/](site-sdr/scripts/), measures in [site-sdr/results/](site-sdr/results/), crops in
   [site-sdr/pictures/](site-sdr/pictures/).
+
+**Round 4 (README only, after "Round 3 delta review", `impl/review-site` 877c0a431).** Site branch
+fe5e5c38 edits `tools/photos/README.md` alone: the Madagascan flower beetle's lost source, with its
+surviving copy in `.local-assets` (61,333,069 bytes, SHA-256 beginning `23686d9e`, checked read only) as
+the owner's option; the manifest diff before uploading; step 1's preset matched to the `HDR` preset. No
+code changed.
 
 ## Round 3 (2026-12-14, after the delta review)
 
