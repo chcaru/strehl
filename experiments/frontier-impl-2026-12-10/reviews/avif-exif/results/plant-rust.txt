@@ -1,0 +1,13 @@
+PLANT new-base4: one_piece Ok(()); Exif (extents, framed_once) Some((1, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT new-infe3: read_avif panicked: every located item is named
+PLANT new-split3: one_piece Err("item 3 (Exif) in 3 extents"); Exif (extents, framed_once) Some((3, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT new-v0-8byte: one_piece Ok(()); Exif (extents, framed_once) Some((1, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT new-v1-index4: one_piece Ok(()); Exif (extents, framed_once) Some((1, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT new-v1: one_piece Ok(()); Exif (extents, framed_once) Some((1, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT new-v2: one_piece Ok(()); Exif (extents, framed_once) Some((1, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT old-base4: one_piece Err("item 3 (Exif) in 2 extents"); Exif (extents, framed_once) Some((2, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT old-infe3: read_avif panicked: every located item is named
+PLANT old-v0-8byte: one_piece Err("item 3 (Exif) in 2 extents"); Exif (extents, framed_once) Some((2, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT old-v1-index4: one_piece Err("item 3 (Exif) in 2 extents"); Exif (extents, framed_once) Some((2, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT old-v1: one_piece Err("item 3 (Exif) in 2 extents"); Exif (extents, framed_once) Some((2, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]
+PLANT old-v2: one_piece Err("item 3 (Exif) in 2 extents"); Exif (extents, framed_once) Some((2, true)); items [(3, "Exif", 38), (1, "av01", 4599543)]

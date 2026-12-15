@@ -1,0 +1,36 @@
+== sdr-srgb: 28 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+diff exit 1
+== sdr-p3: 28 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+diff exit 1
+== sdr-rec2020: 28 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+diff exit 1
+== hdr-rec2020: 30 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+diff exit 1
+== hdr-p3: 30 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+diff exit 1
+== hdr-srgb: 30 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+diff exit 1

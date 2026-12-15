@@ -1,0 +1,99 @@
+{
+"site": "C:\\strehl-scratch\\impl\\wt\\review-avif-site",
+"album": "review-c13s",
+"hdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-c13\\run\\run-result-SDR.avif",
+"sdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-c13\\run\\run-result-SDR.avif",
+"build_photos": "ok",
+"manifest_album": [
+{
+"id": "hdr",
+"w": 7032,
+"h": 4688,
+"hdr": false,
+"sizes": {
+"thumb": {
+"w": 640,
+"h": 427,
+"bytes": 64708,
+"hash": "e8faf279"
+},
+"medium": {
+"w": 1600,
+"h": 1066,
+"bytes": 412353,
+"hash": "2f75bea8"
+},
+"large": {
+"w": 3200,
+"h": 2133,
+"bytes": 1411169,
+"hash": "64515f60"
+}
+},
+"original": {
+"w": 7032,
+"h": 4688,
+"bytes": 11501876,
+"hash": "e63124d0",
+"ext": "avif"
+},
+"exif": null,
+"takenAt": "2026-12-14"
+},
+{
+"id": "sdr",
+"w": 7032,
+"h": 4688,
+"hdr": false,
+"sizes": {
+"thumb": {
+"w": 640,
+"h": 427,
+"bytes": 64708,
+"hash": "e8faf279"
+},
+"medium": {
+"w": 1600,
+"h": 1066,
+"bytes": 412353,
+"hash": "2f75bea8"
+},
+"large": {
+"w": 3200,
+"h": 2133,
+"bytes": 1411169,
+"hash": "64515f60"
+}
+},
+"original": {
+"w": 7032,
+"h": 4688,
+"bytes": 11501876,
+"hash": "e63124d0",
+"ext": "avif"
+},
+"exif": null,
+"takenAt": "2026-12-14"
+}
+],
+"build_travel_assets": {
+"exit": 0,
+"stdout": "Built 0 HDR derivatives for review-c13s; staging: C:\\strehl-scratch\\impl\\review-avif\\site-c13-sdronly\\hdr\n",
+"stderr": ""
+},
+"hdr_sizes": {
+"hdr": null,
+"sdr": null
+},
+"files": [
+"staging\\review-c13s\\.build-cache.json",
+"staging\\review-c13s\\hdr\\large.64515f60.avif",
+"staging\\review-c13s\\hdr\\medium.2f75bea8.avif",
+"staging\\review-c13s\\hdr\\original.e63124d0.avif",
+"staging\\review-c13s\\hdr\\thumb.e8faf279.avif",
+"staging\\review-c13s\\sdr\\large.64515f60.avif",
+"staging\\review-c13s\\sdr\\medium.2f75bea8.avif",
+"staging\\review-c13s\\sdr\\original.e63124d0.avif",
+"staging\\review-c13s\\sdr\\thumb.e8faf279.avif"
+]
+}

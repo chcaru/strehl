@@ -1,0 +1,20 @@
+HDR off c13 with this arm's date == arm: True sizes 19000218 19000218
+HDR new c13 with this arm's date == arm: False sizes 19000218 19000210
+SDR off c13 with this arm's date == arm: True sizes 11501876 11501876
+SDR new c13 with this arm's date == arm: False sizes 11501876 11501868
+P3HDR off c13 with this arm's date == arm: True sizes 10706667 10706667
+P3HDR new c13 with this arm's date == arm: False sizes 10706667 10706659
+P3 off c13 with this arm's date == arm: True sizes 4728751 4728751
+P3 new c13 with this arm's date == arm: False sizes 4728751 4728743
+R2020SDR off c13 with this arm's date == arm: True sizes 1020074 1020074
+R2020SDR new c13 with this arm's date == arm: False sizes 1020074 1020066
+WebSDR off c13 with this arm's date == arm: True sizes 366283 366283
+WebSDR new c13 with this arm's date == arm: False sizes 366283 366275
+WebHDR off c13 with this arm's date == arm: True sizes 242598 242598
+WebHDR new c13 with this arm's date == arm: False sizes 242598 242590
+Tiny off c13 with this arm's date == arm: True sizes 2855 2855
+Tiny new c13 with this arm's date == arm: False sizes 2855 2847
+JPEG.jpg off pixels equal True sizes 734947 734947
+JPEG.jpg new pixels equal True sizes 734947 734947
+PNG.png off pixels equal True sizes 3595301 3595301
+PNG.png new pixels equal True sizes 3595301 3595301
