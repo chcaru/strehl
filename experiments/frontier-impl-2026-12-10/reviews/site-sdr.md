@@ -352,3 +352,282 @@ None of these changes was written into the site branch. This review commits no p
 about 0.8 GB), the scenario folders (hard links), the scratch arms and their builds, the single-extent
 copies, the crops and logs. It is kept for whoever reads this review and can then go (about 1.5 GB). The
 lane's scratch was left as it was.
+
+## Round 2 delta review (2026-12-14)
+
+Re-read of the site branch at 34038912 (round 1 was 4488f3ca) and the lane's record at Strehl ecb80e77b
+([site-sdr.md](../site-sdr.md), section "Round 2"). My round-2 scripts, measures and crops are in
+[site-sdr/round2/](site-sdr/round2/). Nothing was uploaded, published, deployed or pushed; the R2
+variables were removed from every build; no credentials file was opened; no build was timed.
+
+**Verdict: fit to offer to the owner as it stands.** The thumb and medium sizes now hold the light of
+Strehl's SDR export, the ground is no less black than round 1's and blacker than today's, the partner
+lookup took no wrong file in any real attack, the build stops before writing when a file cannot be
+read, and every photograph without a Strehl SDR export builds byte for byte as before. Three small
+follow-ups are worth doing but do not change a picture (R2.10). On this PC a paired new export still
+cannot be built until Strehl writes the Exif item in one piece; the build says so and writes nothing.
+
+### R2.1 The thumb and the medium size, in my own measurement
+
+My estimators and reference as in section 1 (area-reduced 10-bit export at each file's own grid), on the
+lane's round-2 build by the committed script (`round2/staging-lin`; its script equals 34038912 apart from
+`ALBUMS`), against round 1 and today (`r2_measure.py`, [tiers.json](site-sdr/round2/results/tiers.json);
+MEASURED). Six photographs:
+
+Light and mid-tones, today / round 1 / round 2:
+
+| Size | Light | Mid |
+| --- | --- | --- |
+| thumb | 0.63-0.77 / 0.78-0.96 / 1.00-1.01 | 0.66-0.87 / 0.75-0.94 / 0.99-1.01 |
+| medium | 0.64-0.81 / 0.92-1.00 / 1.00 | 0.70-1.04 / 0.90-0.98 / 0.96-1.00 |
+| large | 0.65-0.84 / 0.97-1.00 / 1.00 | 0.72-1.17 / 0.96-1.00 / 0.97-1.00 |
+
+Bright parts and chroma, round 1 / round 2:
+
+| Size | Bright | Chroma |
+| --- | --- | --- |
+| thumb | 0.86-1.02 / 0.97-1.00 | 0.95-1.06 / 1.01-1.11 |
+| medium | 0.97-1.02 / 1.00-1.01 | 0.99-1.05 / 1.00-1.05 |
+| large | 1.00-1.02 / 1.00-1.01 | 1.01-1.04 / 1.01-1.05 |
+
+- **Thumb.** The new thumb has the export's light, in the mid-tones as in the glints. Round 1's thumb
+  was visibly dimmer on finely textured subjects; round 2's is not
+  ([scarab](site-sdr/round2/pictures/r2-soft-scarab-thumb-x160-y24-s400-ref-vs-r1-vs-r2.png),
+  [moth](site-sdr/round2/pictures/r2-soft-moth-thumb-x216-y0-s400-ref-vs-r1-vs-r2.png),
+  [white scarab](site-sdr/round2/pictures/r2-soft-white-scarab-thumb-x120-y16-s400-ref-vs-r1-vs-r2.png);
+  panels: export area-reduced, round 1, round 2). Median chroma reads up to 11 % above the export at the
+  thumb (moth 1.10, scarab 1.11): a bicubic size keeps more texture contrast than an area average, which
+  is soft. To the eye the colour matches the export in these crops.
+- **Medium.** Light 1.00, mid 0.96 to 1.00: the export at that size.
+- **Large.** Light 1.00 (round 1: 0.97 to 1.00); to the eye as round 1.
+
+### R2.2 The ground
+
+Per photograph, over the export's exactly black ground at each size (blocks of the export wholly at
+code 0, no erosion), per cent exactly black and (largest code), today/round 1/round 2 (`r2_ground.py`,
+[ground.json](site-sdr/round2/results/ground.json); MEASURED):
+
+| Photograph | Thumb | Medium | Large |
+| --- | --- | --- | --- |
+| harlequin | 96.0/97.9/98.1 (10/7/8) | 97.5/99.7/99.7 (7/5/5) | 98.0/99.98/99.98 (6/3/3) |
+| moth | 94.1/96.4/96.6 (6/8/5) | 97.7/99.5/99.5 (6/6/5) | 98.7/99.9/99.9 (6/3/3) |
+| scarab | 98.0/98.7/98.6 (7/6/9) | 99.1/99.8/99.8 (10/4/5) | 99.5/99.9/99.9 (8/4/3) |
+| weevil | 72.6/95.6/96.8 (5/3/3) | 82.8/99.9/99.9 (6/2/2) | 73.6/99.9/99.9 (9/2/3) |
+| white scarab | 73.4/86.5/88.7 (7/7/8) | 84.9/98.7/98.6 (7/6/4) | 81.8/99.4/99.4 (8/6/7) |
+| longhorn | 44.5/72.3/75.0 (10/9/8) | 48.7/91.4/91.7 (10/9/11) | 18.8/97.1/97.6 (11/9/13) |
+
+- **Round 2 is no less black than round 1, and blacker than today, on every photograph and size.** The
+  largest stray code moves by -3 to +4 between the rounds, both ways.
+- **Where the stray codes are.** By distance from the nearest pixel that is not exactly black ground:
+  4 to 6 px out, round 2's ground is 88.0 to 100 % exactly black at the thumb (white scarab lowest) and
+  99.2 to 100 % at medium and large; beyond 6 px it is 100 % to one decimal (largest code 2).
+  The stray codes sit in the 1 to 3 px beside the subject. Before the AVIF encoder, the committed
+  `linear_sizes` leaves that band blacker than
+  round 1's resize did (thumb: 99.4 to 100 % exactly black against 89.9 to 99.96 %; `r2_prencode.py`,
+  [prencode.json](site-sdr/round2/results/prencode.json)). So the encoder makes the strays, as in round
+  1, and linear bicubic does not lift the ground beside the subject. The worst single pixel before
+  encoding is a code of 20 on the longhorn's large size, touching the subject's edge.
+- **The 85.7 %** is the longhorn's thumb with the 2 px eroded mask (my run: 85.9 %; not eroded: 75.0 %). The
+  longhorn's export itself is not a black ground: 49 % of its pixels are exactly 0 and 18 % sit at
+  8-bit codes 1 to 3. The weevil's export is 13 % exactly 0 and 52 % at codes 1 to 3, the white
+  scarab's 11 % and 29 %. At thumb scale few blocks of those exports are wholly black, so the mask is
+  thin specks one to three pixels from near-black ground, where the encoder's small codes fall. It
+  measures the export's own ground and the encoder, not the resize. Those three were developed from
+  November edits without a ground key; a new export from current edits should have a black ground.
+- **To the eye**: nothing shows at native scale, and at codes x4 round 1 and round 2 look alike while
+  today's carries a grey glow beside the legs
+  ([longhorn thumb](site-sdr/round2/pictures/rv2-ground-longhorn-thumb-x40-y88-s200-x4-groundmask-vs-today-vs-r1-vs-r2.png),
+  [scarab thumb](site-sdr/round2/pictures/rv2-ground-scarab-thumb-x48-y112-s200-x4-groundmask-vs-today-vs-r1-vs-r2.png);
+  panels: ground mask in green, today, round 1, round 2, all codes x4).
+- **Smallest cure, if the owner wants code 0 up to the pixel beside the subject:** not in the resize,
+  which already leaves that band black. The strays come from lossy AVIF at quality 72 to 84, as they do
+  today; a higher quality for the SDR sizes would reduce them at a cost in bytes (not measured). For the
+  weevil, white scarab and longhorn the first cure is a black ground in the export itself. I would leave
+  the site as it is: the strays are codes of a few units within 3 px of a lit edge.
+
+### R2.3 Softness
+
+Detail (mean squared Laplacian of coded luminance) in the 400 px window with the most fine detail of
+the reference, per photograph (`r2_soft.py`, [soft.json](site-sdr/round2/results/soft.json); MEASURED).
+Controls first: a 64 px window of black ground reads 0 in every arm; round 2 blurred by 0.7 px keeps
+0.12 to 0.22 of its detail, so the measure sees softening. It also rewards noise and halos, so it is not
+a quality score.
+
+- Round 2 against round 1: thumb 0.75 to 1.30, medium 0.79 to 1.13. It is softer on the harlequin, the
+  white scarab and the longhorn (0.79 to 0.84 at medium) and crisper on the moth and the scarab, where
+  round 1's darkening also flattened the texture.
+- Round 2 against Strehl's own 1600 px Web rendition: 1.00 to 1.07 of the sharpened one, 1.56 to 1.78
+  of the unsharpened one. It is not softer than what Strehl itself makes for the web.
+- **To the eye**, at native scale: side by side with round 1 on the harlequin's pale hairs, round 2 is a
+  shade softer and a shade brighter; on its own it does not look soft, and it matches the Web rendition
+  ([harlequin, 200 px](site-sdr/round2/pictures/r2-soft-harl-medium-x966-y350-s200-r1-vs-r2-vs-web.png):
+  round 1, round 2, Strehl Web;
+  [harlequin, 400 px](site-sdr/round2/pictures/r2-soft-harl-medium-x816-y200-s400-ref-vs-r1-vs-r2-vs-webplain-vs-web.png),
+  [weevil](site-sdr/round2/pictures/r2-soft-weevil-medium-x752-y352-s400-ref-vs-r1-vs-r2-vs-webplain-vs-web.png),
+  [longhorn](site-sdr/round2/pictures/r2-soft-longhorn-medium-x584-y328-s400-ref-vs-r1-vs-r2-vs-webplain-vs-web.png);
+  panels: area reference, round 1, round 2, Strehl Web unsharpened, Strehl Web). "No difference at
+  native scale" is **corrected** to: a slight difference side by side on pale hairs, none on its own.
+- **The kernel.** Bicubic is a fair choice. Lanczos in linear light rang (section 7). Round 2 already has
+  the detail of Strehl's sharpened Web rendition, so the owner gives up nothing he publishes elsewhere.
+  If he wants round 1's crispness back on hairs, the smallest step is Strehl's own Web sharpening applied
+  to the SDR sizes, not a sharper kernel. ARGUED; not built.
+
+### R2.4 The history lookup
+
+Read in full (`find_sdr_partner`, `_locate`, `strehl_history`). The partner is an sRGB SDR AVIF record
+of the same version as a record of the HDR file's exact bytes, with the same `resize`, `sharpen` and
+`scale_bar`; it is found by size and SHA-256 beside the HDR file, then at its recorded path. Strehl
+saves a new version for every batch and for every single export (`save_version` in `app-develop.rs`
+and `app-photo-history.rs`; VERIFIED by reading), and the Exif date makes each export's bytes unique,
+so two exports can only share a version if one batch wrote them.
+
+Real records, attacked (the packaged candidate 13, headless, scratch state as in section 4; two more
+batches: 5 = `HDR`, `SDR` and `SDR sharp` with the owner's Web sharpening; 6 = `HDR` and `SDR sharp`).
+The history copy moves every recorded path to a scratch folder (a moved library), leaves batch 5's
+`SDR (4)` out of it, and holds batch 3's bytes at batch 1's SDR path (a file replaced at its recorded
+place). Round-2 script, `r2_make_arm.py`, [log](site-sdr/round2/results/log-scen-shim.txt), exit 0;
+MEASURED:
+
+| Scenario | Verdict |
+| --- | --- |
+| batch 1 pair, beside each other (recorded SDR path replaced) | used, from beside |
+| batch 5: HDR, SDR and SDR sharp beside | used: the plain `SDR (4)`, not the sharpened one |
+| batch 5 HDR with only the sharpened SDR beside, plain one gone | refused: missing or changed |
+| batch 5 HDR with batch 1's SDR renamed `SDR (4)` beside it | refused: missing or changed |
+| batch 6: HDR with only a sharpened SDR | refused: differs in sharpen |
+| batch 1 HDR alone; its recorded SDR replaced | refused: missing or changed |
+| batch 2 HDR (exported alone) with batch 3's SDR | refused: another export |
+| batch 2 HDR with batch 5's SDR renamed to match | refused: another export |
+
+No wrong partner was taken. Three small points:
+
+- **One bad record disables all pairing.** `strehl_history` needs `bytes`, `sha256` and `version` in
+  every record; a single record without `sha256` makes the whole history "cannot be read", and every
+  Strehl photograph falls back to the tone map (MEASURED, `r2_oldhist.py`,
+  [oldhist.txt](site-sdr/round2/results/oldhist.txt)). The owner's real history parses (the lane's and
+  my identity runs read it). Skipping a malformed record would be a one-line change.
+- **Reading the history can make a Strehl save fail.** The build only reads `projects.json`, and takes no
+  lock. But Strehl saves it by writing a temporary file and renaming it over the old one, and on Windows
+  that rename is refused while another process has the file open: a rename over a file Python holds
+  open for reading failed with "Access is denied" (MEASURED in scratch, `r2_sharing.py`,
+  [sharing.txt](site-sdr/round2/results/sharing.txt)). The build holds it for one read, milliseconds, once
+  per build; if the owner's Strehl saved in that instant, it would report "Saving photograph history"
+  once. Round 2 reads it on every build of an album with HDR sources (round 1 only when an SDR file sat
+  beside one). ARGUED to be rare; a retry on Strehl's side or a copy-then-read is not a cure, since the
+  copy opens it too.
+- The "came from another export" line names Strehl's newest SDR export of the photograph, which can be a
+  file the site would never use (here `SDR sharp (2).avif`). Harmless wording.
+
+### R2.5 Stop before writing
+
+- **It works.** On this PC, with the real ffmpeg, the scenario album stops with one line per Strehl export
+  made since 2026-11-21 and `Stopped before writing anything: nothing was built or changed.`; no staging
+  folder is created and the manifest is byte for byte as before (MEASURED,
+  [log-scen-native.txt](site-sdr/round2/results/log-scen-native.txt)). The lane's plant of the round-1
+  loss (HDR sizes on 0 of 4 after round 1; 4 of 4 kept by round 2) reads as stated in its logs.
+- **What is checked:** Pillow opening each source to be encoded and its partner (the header only), and
+  ffmpeg opening each HDR source to be encoded or paired (a stream copy). **What is not:** numpy (R2.6);
+  a partner file damaged after its header (Pillow reads only the header in the plan); the macro album's
+  focus-stack demo (`build_stack`, ffmpeg on TIFFs), which runs after the album is written, as before;
+  and anything that fails while encoding. Those still stop part way, as every build could before.
+- **Builds that work today.** The committed `ffmpeg_cannot_open`, with this PC's ffmpeg, on every HDR
+  source of every album in `ALBUMS` (SF 109, Stockholm 236, Spain 540 of 541, Destin 9, macro 3): it
+  refuses none, and the tone map's own decode opens every one (MEASURED, `r2_probe_all.py`,
+  [probe-all.json](site-sdr/round2/results/probe-all.json)). So a full rebuild of any album that builds
+  today is not stopped by the new check.
+
+### R2.6 numpy
+
+Declared in the README's prerequisites, which is where the tools declare their packages (there is no
+requirements file under `tools/`); imported only inside `linear_sizes`. Without it (numpy made
+unimportable, `r2_nonumpy.py`, [nonumpy.txt](site-sdr/round2/results/nonumpy.txt); MEASURED) the plan
+passes, the build prints the photograph's "uses ..." line, creates its staging folder and ends in a
+traceback, `ModuleNotFoundError`. The manifest is untouched; the staging folder is left half made, and
+any photograph encoded before it in that album stays written. It does not reach the site, but it is
+not the plain stop the README promises. Cure: one check in `plan_album` when any partner is used, with
+one plain line. numpy is installed on this PC.
+
+### R2.7 The off value and identity
+
+- **Off value.** `PHOTOS_SDR_LINEAR=off` on candidate 13's batch-1 pair decodes to round 1's pixels at
+  thumb, medium and large; the files are 135 bytes smaller, the Exif item round 1 carried. The download
+  is the same file in round 1, off and on (MEASURED, [off-vs-r1.txt](site-sdr/round2/results/off-vs-r1.txt)).
+- **Identity, my own sample, encoded in both arms.** A different tenth from the lane's: every tenth file
+  by name from the sixth (`files[5::10]`) of SF (11), Stockholm (24) and Spain (54, plus its one SDR
+  source), copied with their times into scratch, and the macro album's three real sources. Old script
+  (7b211ee2) against round 2 (34038912), each into an empty staging folder, this PC's ffmpeg, the R2
+  variables removed, and a scratch copy of the owner's `projects.json` as the history (one read of the
+  owner's file). Both arms: 11 + 24 + 55 + 3 encoded, 0 cached. Result: 394 of 394 files identical,
+  caches included, manifests equal apart from `generatedAt` (MEASURED,
+  [cmp-ident.txt](site-sdr/round2/results/cmp-ident.txt)). The new script read the real records of the
+  macro sources and printed "Strehl wrote no SDR export together with result-edited.avif" for each.
+
+### R2.8 The README
+
+Read against the code at 34038912. It is right on: what to set in Strehl, that no rename is needed,
+how the partner is found, the three conditions, that the download and HDR sizes change with a new HDR
+file, the ffmpeg limit and its message, the stop line, the resize and `PHOTOS_SDR_LINEAR=off`, the Exif,
+and how to fall back. Corrections:
+
+- "Only HDR files whose size Strehl recorded are read in full, so other albums cost no more" is true of
+  the history lookup, but every HDR photograph about to be encoded is now also opened once by ffmpeg
+  for the check. A full rebuild of a large album costs that much more (not timed here).
+- "the build only reads it" is true; it could add that a build run at the moment Strehl saves can make
+  that save fail once (R2.4).
+- The numpy line says only that it is needed; it could say that without it the build stops part way
+  with a traceback (R2.6), until the plan checks it.
+
+### R2.9 The lane's round-2 claims
+
+- **Thumb light 1.00 to 1.01 and mid 0.99 to 1.01; medium light 1.00, mid 0.96 to 1.00. Stands**
+  (my run, R2.1).
+- **Linear-light bicubic only for sizes from a Strehl export; off gives round 1's pixels. Stands.** My
+  own off build of candidate 13's batch-1 pair decodes to round 1's pixels at all three sizes; the bytes
+  differ by the 135 bytes of Exif round 1 carried (MEASURED,
+  [off-vs-r1.txt](site-sdr/round2/results/off-vs-r1.txt)).
+- **Needs numpy. Stands**; what happens without it is not a plain stop (R2.6).
+- **Ground 85.7 to 99.6 % at the thumb, largest code 5 against 4; no halo. Stands, explained** (R2.2):
+  the low figures are the export's own near-black ground and the encoder; the resize leaves that band
+  blacker than round 1's.
+- **Medium not softer than Strehl's Web rendition, 0.80 to 0.84 of round 1 on three subjects. Stands**
+  (my figures: 1.00 to 1.07 of the sharpened Web rendition; 0.79 to 0.84 of round 1 on the same three).
+  **"No difference at native scale": corrected** to a slight difference side by side on pale hairs (R2.3).
+- **Partner from the history by content with a size prefilter; the name rule gone; the twelve names
+  pass; a lone HDR file is refused in every pairing. Stands** (the lane's 14 tests pass on my run, exit
+  0; my real-record attacks in R2.4).
+- **The guard also compares `resize`, `sharpen`, `scale_bar`; the cache keyed on the records and the
+  file. Stands.** Real batch 6 was refused and batch 5 took the plain file. A second build was 8 of 8
+  cached; with batch 5's used SDR file removed, the next build re-encoded that photograph alone, with
+  the tone map and the reason, without `--force` (MEASURED,
+  [log-scen-again.txt](site-sdr/round2/results/log-scen-again.txt),
+  [log-scen-removed.txt](site-sdr/round2/results/log-scen-removed.txt)).
+- **The argued failure reproduced; round 2 stops before writing, with one plain line. Stands** (R2.5),
+  with the gaps named there.
+- **New SDR sizes carry no Exif; the download keeps it. Stands** (my files: no Exif item in round 2's
+  sizes; downloads identical across round 1, off and on).
+- **Identity 435 of 435, nothing cached. Stands**, and reproduced on a different sample: 394 of 394,
+  every photograph encoded in both arms (R2.7).
+
+### R2.10 Changes needed, and what remains unshown
+
+Follow-ups, none blocking, none changing a picture:
+
+1. Check for numpy in `plan_album` when a partner is used, with one plain line (R2.6).
+2. Skip a malformed history record instead of losing the whole history (R2.4).
+3. README: the ffmpeg open check's extra cost on full rebuilds, the numpy stop, and the rare failed
+   Strehl save (R2.8).
+
+Not shown:
+
+- A paired new export built with this PC's real ffmpeg end to end, HDR sizes included: impossible until
+  the Strehl change; every paired build here used the libavif stand-in.
+- The remaining nine tenths of SF, Stockholm and Spain built by round 2 (my sample and the lane's
+  differ, so about a fifth of each is now shown); the full-album open check below covers the risk that
+  the new check stops a build that works today.
+- HDR sizes from round-2 builds (`build_travel_assets.py` is unchanged and its input, the download, is
+  identical in every comparison).
+- An interactive desktop; Firefox, Safari and real HDR screens; the cache across a Strehl reinstall.
+- Higher AVIF quality as a cure for the strays beside the subject (bytes not measured).
+
+Scratch for round 2 is under `C:\strehl-scratch\impl\review-site\r2\`, with two more candidate 13
+batches in `desk\` and the scenario folders in `scen2\`; kept with round 1's for whoever reads this.

@@ -1,0 +1,32 @@
+C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py real
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\review-site\r2\staging-scen
+LOCALAPPDATA=C:\strehl-scratch\impl\review-site\hist-r2
+FFMPEG_BIN=C:\strehl-scratch\impl\review-site\r2\ffshim2.cmd
+C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py:722: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[real] 8 source files in explicit list
+      b1-pair: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (1/8) b1-pair  encoded  large 1242KB
+      b5-three: uses run-result-SDR (4).avif, written by the same Strehl export as run-result-HDR (3).avif.
+  (2/8) b5-three  encoded  large 1242KB
+      b5-sharp-only: Strehl wrote run-result-SDR (4).avif together with run-result-HDR (3).avif, but that file is neither beside it nor where Strehl wrote it, as it was then.
+  (3/8) b5-sharp-only  encoded  large 1333KB
+      b5-with-b1-sdr: Strehl wrote run-result-SDR (4).avif together with run-result-HDR (3).avif, but that file is neither beside it nor where Strehl wrote it, as it was then.
+  (4/8) b5-with-b1-sdr  encoded  large 1333KB
+      b6-sharp: The SDR export written with run-result-HDR (4).avif (run-result-SDR sharp (2).avif) differs from it in sharpen, so it is not the same picture. Give the SDR preset the same sharpen as the HDR one.
+  (5/8) b6-sharp  encoded  large 1333KB
+      b1-hdr-alone: Strehl wrote run-result-SDR.avif together with run-result-HDR.avif, but that file is neither beside it nor where Strehl wrote it, as it was then.
+  (6/8) b1-hdr-alone  encoded  large 1333KB
+      b2-with-b3: Strehl's newest SDR export of this photograph, run-result-SDR sharp (2).avif (saved 2026-12-14 20:21), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+  (7/8) b2-with-b3  encoded  large 1333KB
+      b2-with-b5-sdr: Strehl's newest SDR export of this photograph, run-result-SDR sharp (2).avif (saved 2026-12-14 20:21), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+  (8/8) b2-with-b5-sdr  encoded  large 1333KB
+[real] 8 encoded, 0 cached
+[real] SDR sizes from Strehl's SDR export: b1-pair, b5-three
+[real] SDR sizes still tone-mapped from the HDR file: b5-sharp-only (run-result-HDR (3).avif: its SDR export is missing or changed); b5-with-b1-sdr (run-result-HDR (3).avif: its SDR export is missing or changed); b6-sharp (run-result-HDR (4).avif: its SDR export differs in sharpen); b1-hdr-alone (run-result-HDR.avif: its SDR export is missing or changed); b2-with-b3 (run-result-HDR (2).avif: its SDR export came from another export); b2-with-b5-sdr (run-result-HDR (2).avif: its SDR export came from another export)
+
+Wrote app\src\data\photos.json (8 photos across 1 album(s)) in 91.8s
+Staging: C:\strehl-scratch\impl\review-site\r2\staging-scen
+
+exit 0

@@ -1,0 +1,5 @@
+Candidate 13 batch-1 pair: round 1 (4488f3ca) build vs round 2 (34038912) PHOTOS_SDR_LINEAR=off and default.
+thumb: shapes [(427, 640), (427, 640), (427, 640)]; round 1 == off decoded pixels: True; bytes [59203, 59068, 54905]
+medium: shapes [(1066, 1600), (1066, 1600), (1067, 1600)]; round 1 == off decoded pixels: True; bytes [390001, 389866, 371685]
+large: shapes [(2133, 3200), (2133, 3200), (2133, 3200)]; round 1 == off decoded pixels: True; bytes [1328579, 1328444, 1271811]
+original: sha256 0e178b1814222881, 0e178b1814222881, 0e178b1814222881

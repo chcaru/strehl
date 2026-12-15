@@ -1,0 +1,135 @@
+C:\strehl-scratch\impl\review-site\r2\ident-old\tools\photos\build_photos.py 
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\review-site\r2\staging-ident-old
+LOCALAPPDATA=C:\strehl-scratch\impl\review-site\r2\hist-owner
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\review-site\r2\ident-old\tools\photos\build_photos.py:487: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[sf] 11 source files in C:\strehl-scratch\impl\review-site\r2\samples\sf
+  (1/11) dsc01696  encoded  large 789KB
+  (2/11) dsc01746  encoded  large 496KB
+  (3/11) dsc01820  encoded  large 2140KB
+  (4/11) dsc01906  encoded  large 284KB
+  (5/11) dsc01937  encoded  large 1695KB
+  (6/11) dsc01979  encoded  large 201KB
+  (7/11) dsc02033  encoded  large 451KB
+  (8/11) dsc02105  encoded  large 486KB
+  (9/11) dsc02195  encoded  large 467KB
+  (10/11) dsc02290  encoded  large 831KB
+  (11/11) dsc02385  encoded  large 424KB
+[sf] 11 encoded, 0 cached
+
+[stockholm] 24 source files in C:\strehl-scratch\impl\review-site\r2\samples\stockholm
+  (1/24) 20260219-dsc02435  encoded  large 586KB
+  (2/24) 20260219-dsc02497  encoded  large 307KB
+  (3/24) 20260219-dsc02548  encoded  large 1603KB
+  (4/24) 20260219-dsc02636  encoded  large 1081KB
+  (5/24) 20260219-dsc02755  encoded  large 1114KB
+  (6/24) 20260219-dsc02883  encoded  large 1416KB
+  (7/24) 20260219-dsc02940  encoded  large 2342KB
+  (8/24) 20260219-dsc03064  encoded  large 1302KB
+  (9/24) 20260219-dsc03179  encoded  large 1243KB
+  (10/24) 20260219-dsc03331  encoded  large 768KB
+  (11/24) 20260219-dsc03586  encoded  large 545KB
+  (12/24) 20260220-dsc03636  encoded  large 1721KB
+  (13/24) 20260220-dsc03679  encoded  large 820KB
+  (14/24) 20260220-dsc03712  encoded  large 558KB
+  (15/24) 20260220-dsc03878  encoded  large 738KB
+  (16/24) 20260220-dsc03979  encoded  large 1302KB
+  (17/24) 20260220-dsc04066  encoded  large 1229KB
+  (18/24) 20260220-dsc04118  encoded  large 209KB
+  (19/24) 20260220-dsc04172  encoded  large 2224KB
+  (20/24) 20260220-dsc04229  encoded  large 806KB
+  (21/24) 20260220-dsc04331  encoded  large 883KB
+  (22/24) 20260220-dsc04382  encoded  large 671KB
+  (23/24) 20260220-dsc04432  encoded  large 1205KB
+  (24/24) 20260220-dsc04472  encoded  large 815KB
+[stockholm] 24 encoded, 0 cached
+
+[spain] 55 source files in C:\strehl-scratch\impl\review-site\r2\samples\spain
+  (1/55) dsc00343-572  encoded  large 485KB
+  (2/55) dsc00390-582  encoded  large 1065KB
+  (3/55) dsc00460-592  encoded  large 2296KB
+  (4/55) dsc00519-602  encoded  large 1176KB
+  (5/55) dsc00566-612  encoded  large 1024KB
+  (6/55) dsc00604-622  encoded  large 855KB
+  (7/55) dsc00670-632  encoded  large 1450KB
+  (8/55) dsc00743-642  encoded  large 1603KB
+  (9/55) dsc00845-652  encoded  large 608KB
+  (10/55) dsc00861-654  encoded  large 690KB
+  (11/55) dsc00898-662  encoded  large 714KB
+  (12/55) dsc00993-672  encoded  large 473KB
+  (13/55) dsc01112-682  encoded  large 607KB
+  (14/55) dsc01205-692  encoded  large 1281KB
+  (15/55) dsc01328-702  encoded  large 544KB
+  (16/55) dsc01382-712  encoded  large 911KB
+  (17/55) dsc01475-722  encoded  large 1250KB
+  (18/55) dsc01617-732  encoded  large 969KB
+  (19/55) dsc01679-742  encoded  large 1130KB
+  (20/55) dsc01736-752  encoded  large 592KB
+  (21/55) dsc01817-762  encoded  large 1335KB
+  (22/55) dsc01935-772  encoded  large 554KB
+  (23/55) dsc02025-782  encoded  large 1601KB
+  (24/55) dsc02117-792  encoded  large 1375KB
+  (25/55) dsc02175-802  encoded  large 1031KB
+  (26/55) dsc02237-812  encoded  large 1329KB
+  (27/55) dsc02304-822  encoded  large 1748KB
+  (28/55) dsc02450-832  encoded  large 1886KB
+  (29/55) dsc02563-842  encoded  large 913KB
+  (30/55) dsc02609-852  encoded  large 2493KB
+  (31/55) dsc02686-862  encoded  large 1355KB
+  (32/55) dsc02737-872  encoded  large 1380KB
+  (33/55) dsc02813-882  encoded  large 515KB
+  (34/55) dsc02869-892  encoded  large 1126KB
+  (35/55) dsc02919-902  encoded  large 631KB
+  (36/55) dsc02996-912  encoded  large 592KB
+  (37/55) dsc03078-922  encoded  large 1303KB
+  (38/55) dsc03107-932  encoded  large 542KB
+  (39/55) dsc03291-942  encoded  large 987KB
+  (40/55) dsc03369-952  encoded  large 1267KB
+  (41/55) dsc03500-962  encoded  large 248KB
+  (42/55) dsc03568-972  encoded  large 393KB
+  (43/55) dsc03665-982  encoded  large 1141KB
+  (44/55) dsc03758-992  encoded  large 930KB
+  (45/55) dsc03860-1002  encoded  large 1279KB
+  (46/55) dsc03944-1012  encoded  large 1339KB
+  (47/55) dsc04003-1022  encoded  large 1622KB
+  (48/55) dsc04040-1032  encoded  large 1616KB
+  (49/55) dsc04146-1042  encoded  large 1026KB
+  (50/55) dsc04333-1052  encoded  large 1896KB
+  (51/55) dsc04483-1062  encoded  large 865KB
+  (52/55) dsc04557-1072  encoded  large 3845KB
+  (53/55) dsc04622-1082  encoded  large 2992KB
+  (54/55) dsc04710-1092  encoded  large 139KB
+  (55/55) dsc04851-1102  encoded  large 1514KB
+[spain] 55 encoded, 0 cached
+
+[macro] 3 source files in explicit list
+  (1/3) glitter-weevil  encoded  large 1472KB
+  (2/3) white-scarab  encoded  large 1466KB
+  (3/3) african-longhorn  encoded  large 992KB
+[macro] 3 encoded, 0 cached
+[macro/stack] building 17 scrub frames + merge (crop (2600, 1733, 2134, 1003), 33-frame bracket)
+  frame  1/17  20260509-DSC00024.tif  60KB
+  frame  2/17  20260509-DSC00026.tif  63KB
+  frame  3/17  20260509-DSC00028.tif  68KB
+  frame  4/17  20260509-DSC00030.tif  73KB
+  frame  5/17  20260509-DSC00032.tif  81KB
+  frame  6/17  20260509-DSC00034.tif  90KB
+  frame  7/17  20260509-DSC00036.tif  99KB
+  frame  8/17  20260509-DSC00038.tif  108KB
+  frame  9/17  20260509-DSC00040.tif  107KB
+  frame 10/17  20260509-DSC00042.tif  101KB
+  frame 11/17  20260509-DSC00044.tif  92KB
+  frame 12/17  20260509-DSC00046.tif  82KB
+  frame 13/17  20260509-DSC00048.tif  75KB
+  frame 14/17  20260509-DSC00050.tif  69KB
+  frame 15/17  20260509-DSC00052.tif  64KB
+  frame 16/17  20260509-DSC00054.tif  61KB
+  frame 17/17  20260509-DSC00056.tif  58KB
+  merged      2026-05-09-13.47.08 ZS PMax UDR.tif  72KB
+
+Wrote app\src\data\photos.json (93 photos across 4 album(s)) in 791.7s
+Staging: C:\strehl-scratch\impl\review-site\r2\staging-ident-old
+
+exit 0
