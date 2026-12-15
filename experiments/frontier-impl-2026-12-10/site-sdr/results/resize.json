@@ -1,0 +1,668 @@
+[
+ {
+  "tag": "harl",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9624657452514224,
+  "ground": {
+   "origin_site": [
+    1440,
+    885
+   ],
+   "origin_strehl": [
+    1440,
+    886
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_plain": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_sharp": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    520,
+    280
+   ],
+   "origin_strehl": [
+    520,
+    280
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.10651249006671742,
+    "peak": 0.4708980737808939,
+    "detail": 0.0466267067843112
+   },
+   "strehl_plain": {
+    "light": 0.1113402968309284,
+    "peak": 0.4440580533041567,
+    "detail": 0.023336361616097534
+   },
+   "strehl_sharp": {
+    "light": 0.11295236362200689,
+    "peak": 0.46471510490559026,
+    "detail": 0.03656323802497272
+   },
+   "site_blurred_control": {
+    "light": 0.10054089917469398,
+    "peak": 0.39123080189830367,
+    "detail": 0.0014267807921565687
+   },
+   "crop": "harl-medium-hairs-x520-y280-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    792,
+    120
+   ],
+   "origin_strehl": [
+    792,
+    120
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.12488966089379024,
+    "peak": 0.638966182709253,
+    "detail": 0.05555250775777079
+   },
+   "strehl_plain": {
+    "light": 0.12943372856704521,
+    "peak": 0.6085428215534112,
+    "detail": 0.027129685988655523
+   },
+   "strehl_sharp": {
+    "light": 0.13157183280231638,
+    "peak": 0.6378205092357099,
+    "detail": 0.04289896374358422
+   },
+   "site_blurred_control": {
+    "light": 0.11693716882376043,
+    "peak": 0.5353590034350647,
+    "detail": 0.0019234765525517777
+   },
+   "crop": "harl-medium-glints-x792-y120-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ },
+ {
+  "tag": "moth",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9183670682413687,
+  "ground": {
+   "origin_site": [
+    288,
+    981
+   ],
+   "origin_strehl": [
+    288,
+    982
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_plain": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_sharp": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    1112,
+    525
+   ],
+   "origin_strehl": [
+    1112,
+    526
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.037236796630324864,
+    "peak": 0.5539801234822342,
+    "detail": 0.04304342685317831
+   },
+   "strehl_plain": {
+    "light": 0.04057789291374891,
+    "peak": 0.5228268660487945,
+    "detail": 0.029111673138663696
+   },
+   "strehl_sharp": {
+    "light": 0.04341866212992545,
+    "peak": 0.646836488133823,
+    "detail": 0.04678314089621637
+   },
+   "site_blurred_control": {
+    "light": 0.031307193924887386,
+    "peak": 0.25002989816449317,
+    "detail": 0.0016701352076486295
+   },
+   "crop": "moth-medium-hairs-x1112-y525-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    1048,
+    120
+   ],
+   "origin_strehl": [
+    1048,
+    120
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.048943368120477226,
+    "peak": 0.7681972908613812,
+    "detail": 0.09078705319060444
+   },
+   "strehl_plain": {
+    "light": 0.05554755276611943,
+    "peak": 0.7088540752665274,
+    "detail": 0.0629974142639203
+   },
+   "strehl_sharp": {
+    "light": 0.06205843471075019,
+    "peak": 0.813529555742876,
+    "detail": 0.10146936677419492
+   },
+   "site_blurred_control": {
+    "light": 0.03480966579203748,
+    "peak": 0.3705328432725876,
+    "detail": 0.0038246132036086128
+   },
+   "crop": "moth-medium-glints-x1048-y120-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ },
+ {
+  "tag": "scarab",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9346928581111084,
+  "ground": {
+   "origin_site": [
+    288,
+    927
+   ],
+   "origin_strehl": [
+    288,
+    928
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_plain": {
+    "light": 2.5479696320145734e-07,
+    "peak": 0.0,
+    "detail": 2.2211540201592412e-08
+   },
+   "strehl_sharp": {
+    "light": 2.5479696320145734e-07,
+    "peak": 0.0,
+    "detail": 2.2211540201592412e-08
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    920,
+    0
+   ],
+   "origin_strehl": [
+    920,
+    0
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.007643748553291721,
+    "peak": 0.3559037917782328,
+    "detail": 0.011724327468514052
+   },
+   "strehl_plain": {
+    "light": 0.00822483248224822,
+    "peak": 0.3447228001518376,
+    "detail": 0.008262556107756697
+   },
+   "strehl_sharp": {
+    "light": 0.009265425449867542,
+    "peak": 0.4220433851167829,
+    "detail": 0.013034274704113826
+   },
+   "site_blurred_control": {
+    "light": 0.005436303014694381,
+    "peak": 0.1631009748792944,
+    "detail": 0.0007160972602759422
+   },
+   "crop": "scarab-medium-hairs-x920-y0-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    760,
+    280
+   ],
+   "origin_strehl": [
+    760,
+    280
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.07946399857855893,
+    "peak": 0.797792712404865,
+    "detail": 0.10650961186662367
+   },
+   "strehl_plain": {
+    "light": 0.08491636024780873,
+    "peak": 0.7034264257009214,
+    "detail": 0.07072900858451127
+   },
+   "strehl_sharp": {
+    "light": 0.09440798866308203,
+    "peak": 0.8307436143428032,
+    "detail": 0.11350090635394673
+   },
+   "site_blurred_control": {
+    "light": 0.05804823287995071,
+    "peak": 0.4417590090666086,
+    "detail": 0.006620610831842737
+   },
+   "crop": "scarab-medium-glints-x760-y280-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ },
+ {
+  "tag": "weevil",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9498471216567598,
+  "ground": {
+   "origin_site": [
+    768,
+    981
+   ],
+   "origin_strehl": [
+    768,
+    982
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_plain": {
+    "light": 0.0001167712917609431,
+    "peak": 0.0002691833069134947,
+    "detail": 2.132245681305735e-06
+   },
+   "strehl_sharp": {
+    "light": 0.0001167712917609431,
+    "peak": 0.0002691833069134947,
+    "detail": 2.132245681305735e-06
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    1064,
+    354
+   ],
+   "origin_strehl": [
+    1064,
+    355
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.05706099584837176,
+    "peak": 0.7599374692647561,
+    "detail": 0.08538883830715546
+   },
+   "strehl_plain": {
+    "light": 0.06144421724309784,
+    "peak": 0.7172301330911367,
+    "detail": 0.05095805079751925
+   },
+   "strehl_sharp": {
+    "light": 0.06562437835349094,
+    "peak": 0.8313196531649945,
+    "detail": 0.08391273578415724
+   },
+   "site_blurred_control": {
+    "light": 0.04745145392882069,
+    "peak": 0.549481374512223,
+    "detail": 0.00208058253400643
+   },
+   "crop": "weevil-medium-hairs-x1064-y354-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    888,
+    386
+   ],
+   "origin_strehl": [
+    888,
+    387
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.11356244184372268,
+    "peak": 0.8744687973733961,
+    "detail": 0.13652875332216766
+   },
+   "strehl_plain": {
+    "light": 0.12073708228998489,
+    "peak": 0.8372220237786087,
+    "detail": 0.08186205429066419
+   },
+   "strehl_sharp": {
+    "light": 0.12746684494272864,
+    "peak": 0.9351737332558302,
+    "detail": 0.13435244777252411
+   },
+   "site_blurred_control": {
+    "light": 0.09729110214064424,
+    "peak": 0.6511698152416305,
+    "detail": 0.0035124960794730604
+   },
+   "crop": "weevil-medium-glints-x888-y386-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ },
+ {
+  "tag": "white-scarab",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9956211947502616,
+  "ground": {
+   "origin_site": [
+    64,
+    885
+   ],
+   "origin_strehl": [
+    64,
+    886
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.00034105142577057904,
+    "peak": 0.0003473562799732896,
+    "detail": 1.69304477386229e-07
+   },
+   "strehl_plain": {
+    "light": 0.000297252565334896,
+    "peak": 0.0006913912779336371,
+    "detail": 1.7029177481719767e-05
+   },
+   "strehl_sharp": {
+    "light": 0.000297252565334896,
+    "peak": 0.0006913912779336371,
+    "detail": 1.7029177481719767e-05
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    600,
+    0
+   ],
+   "origin_strehl": [
+    600,
+    0
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.2768088082036904,
+    "peak": 0.9815251966614089,
+    "detail": 0.06327950196583877
+   },
+   "strehl_plain": {
+    "light": 0.27772213424580605,
+    "peak": 0.9692313934425317,
+    "detail": 0.034571641291821824
+   },
+   "strehl_sharp": {
+    "light": 0.28117730830281207,
+    "peak": 0.9853882055057273,
+    "detail": 0.05345588559754813
+   },
+   "site_blurred_control": {
+    "light": 0.26276183372262757,
+    "peak": 0.9120246515348246,
+    "detail": 0.003743163591625377
+   },
+   "crop": "white-scarab-medium-hairs-x600-y0-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    280,
+    226
+   ],
+   "origin_strehl": [
+    280,
+    227
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.40103799209172514,
+    "peak": 0.976172454861706,
+    "detail": 0.07978943665542822
+   },
+   "strehl_plain": {
+    "light": 0.40301640434790204,
+    "peak": 0.9527849801635744,
+    "detail": 0.043014230624453975
+   },
+   "strehl_sharp": {
+    "light": 0.4072066037745814,
+    "peak": 0.975682456314642,
+    "detail": 0.06637488926649784
+   },
+   "site_blurred_control": {
+    "light": 0.38362798812208104,
+    "peak": 0.8767520814463716,
+    "detail": 0.004614917393330615
+   },
+   "crop": "white-scarab-medium-glints-x280-y226-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ },
+ {
+  "tag": "longhorn",
+  "shapes": [
+   [
+    1066,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ],
+   [
+    1067,
+    1600,
+    3
+   ]
+  ],
+  "whole_light_site_over_plain": 0.9724156932967767,
+  "ground": {
+   "origin_site": [
+    1408,
+    75
+   ],
+   "origin_strehl": [
+    1408,
+    75
+   ],
+   "side": 64,
+   "site": {
+    "light": 0.0,
+    "peak": 0.0,
+    "detail": 0.0
+   },
+   "strehl_plain": {
+    "light": 5.424089979073985e-05,
+    "peak": 0.00023941952767422055,
+    "detail": 2.2562356784152746e-06
+   },
+   "strehl_sharp": {
+    "light": 5.424089979073985e-05,
+    "peak": 0.00023941952767422055,
+    "detail": 2.2562356784152746e-06
+   }
+  },
+  "hairs": {
+   "origin_site": [
+    696,
+    0
+   ],
+   "origin_strehl": [
+    696,
+    0
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.025866464882058456,
+    "peak": 0.37333128709779556,
+    "detail": 0.014944548507375522
+   },
+   "strehl_plain": {
+    "light": 0.026525540401441446,
+    "peak": 0.3561944081653162,
+    "detail": 0.008046651179816882
+   },
+   "strehl_sharp": {
+    "light": 0.02719455307487284,
+    "peak": 0.3703800484450523,
+    "detail": 0.012261084800708906
+   },
+   "site_blurred_control": {
+    "light": 0.023373436184862602,
+    "peak": 0.31629195699140805,
+    "detail": 0.0007048130125132811
+   },
+   "crop": "longhorn-medium-hairs-x696-y0-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  },
+  "glints": {
+   "origin_site": [
+    248,
+    184
+   ],
+   "origin_strehl": [
+    248,
+    184
+   ],
+   "side": 400,
+   "site": {
+    "light": 0.05695706952480616,
+    "peak": 0.36843903177449433,
+    "detail": 0.042117616690220634
+   },
+   "strehl_plain": {
+    "light": 0.05879888322606507,
+    "peak": 0.3454066601481299,
+    "detail": 0.0225261452125477
+   },
+   "strehl_sharp": {
+    "light": 0.0607032385023242,
+    "peak": 0.3659225721220747,
+    "detail": 0.034271059489720666
+   },
+   "site_blurred_control": {
+    "light": 0.05015792716312985,
+    "peak": 0.2946317143694437,
+    "detail": 0.0019699352560483005
+   },
+   "crop": "longhorn-medium-glints-x248-y184-s400-site-vs-strehl-plain-vs-strehl-web.png"
+  }
+ }
+]

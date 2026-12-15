@@ -1,0 +1,1 @@
+Built 9 HDR derivatives for macro; staging: C:\strehl-scratch\impl\site-sdr\hdr-old

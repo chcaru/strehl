@@ -1,0 +1,16 @@
+recipe: version d79a841bff756d3974dca33f18a09c1d.json; equals result.strehl-edits.json beside the master: True
+C:\strehl-scratch\impl\site-sdr\bin\site-sdr-export.exe C:\Users\chris\Pictures\Strehl\strehl-1796662060204-26336-0\master.tiff C:\strehl-scratch\impl\site-sdr\dev\moth\recipe-in.json C:\strehl-scratch\impl\site-sdr\dev\moth
+exit 0
+web1600-sharp.tiff: {"width":1600,"height":1067,"format":"tiff","color_space":"srgb","hdr":false,"bit_depth":16,"bytes":10246316,"hdr_metadata":null,"resized_from":[9504,6336],"sharpened":true}
+web1600-plain.tiff: {"width":1600,"height":1067,"format":"tiff","color_space":"srgb","hdr":false,"bit_depth":16,"bytes":10246316,"hdr_metadata":null,"resized_from":[9504,6336]}
+hdr.avif: {"width":9504,"height":6336,"format":"avif","color_space":"rec2020","hdr":true,"bit_depth":10,"bytes":76408585,"hdr_metadata":{"width":9504,"height":6336,"bit_depth":10,"color_primaries":"Rec.2020","transfer":"SMPTE ST 2084 (PQ)","reference_white_nits":203.0,"peak_nits":1000.0,"max_content_light_nits":1000,"average_light_nits":12,"clipped_samples":1176143,"bytes":76408585},"metadata":["exif"]}
+sdr.avif: {"width":9504,"height":6336,"format":"avif","color_space":"srgb","hdr":false,"bit_depth":10,"bytes":81900253,"hdr_metadata":null,"metadata":["exif"]}
+
+ground key seeded: background 10.0 % of the frame
+
+library folder unchanged: True (9 entries)
+master sha256 01f22a79fa227cec11317d8af2ed9125613437a8f6cbf07edf3f5eec9cd5506e
+hdr.avif sha256 d7de6ef41c7142f63f37f7d8bdeaea5d6ea5aaee1258c79d5d0c7c57e6aaabdd bytes 76408585
+sdr.avif sha256 e490e6c65c9c73d1433f91b6764e4ef6ec3ce03eacf0799d620a89ffb58515ab bytes 81900253
+web1600-plain.tiff sha256 cf9bc7ddb826e0358d746b38d5caa26b8b7168efc2f9052d17bef845ed7d0c74 bytes 10246316
+web1600-sharp.tiff sha256 52fd0b1fd3568ac4f9ee1b3e4b6e63a49e9237e189ae2fea6fafabcac4b70771 bytes 10246316
