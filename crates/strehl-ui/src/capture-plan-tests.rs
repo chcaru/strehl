@@ -1179,3 +1179,32 @@ fn a_picker_list_is_as_wide_as_its_field() {
         );
     }
 }
+
+/// The plan's minutes against the owner's own captures of 2026-12-02 to
+/// 12-07 (their journals, read only by lane step-thin's
+/// `journal_cadence.py`; the numbers are copied here): within 10 %.
+#[test]
+fn the_plans_minutes_match_the_owners_journals() {
+    let captures: [(&str, usize, u64, &[u64], f64); 3] = [
+        ("butterfly 12-07", 99, 655370, &[65546, 65636], 1152.896),
+        ("scarab 12-05", 135, 262154, &[65551], 993.037),
+        ("golden beetle 12-02", 182, 1638410, &[65566], 2956.924),
+    ];
+    for (name, planes, base, groups, measured) in captures {
+        let mut state = ready();
+        state["power"]["manage_stack"] = json!(false);
+        let mut h = json!({"shutter":groups[0],"every":2,"first_plane":1,
+            "last_plane":4294967295u64,"shots":4});
+        if let Some(g) = groups.get(1) {
+            h["shorter"] = json!(g);
+        }
+        state["plan"]["highlight"] = h;
+        let s = snapshot(state);
+        let model = stack_seconds_at(&s, planes, 500, base).unwrap();
+        let error = model / measured - 1.0;
+        assert!(
+            error.abs() < 0.10,
+            "{name}: {model:.0} s against {measured:.0} s"
+        );
+    }
+}

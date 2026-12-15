@@ -1,0 +1,2 @@
+open | dots 6 | dots file 6 | exposure 0.2 | heals 0 | error 
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":4}} 

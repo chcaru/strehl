@@ -1,0 +1,67 @@
+{
+  "n1": {
+    "frame_performance_idle": {
+      "columns": [
+        "frame",
+        "update_ms",
+        "previous_frame_cpu_ms"
+      ],
+      "frames": 0,
+      "framework_cpu": null,
+      "meaning": "One observation per egui frame. update_ms sums repeated layout passes; framework_cpu samples the previous frame once and includes renderer submission. Excludes vsync wait. Not GPU duration or input-to-photon latency. -1 means unavailable.",
+      "samples": [],
+      "update": null,
+      "window": 0
+    },
+    "n1-both": {
+      "exit": 0,
+      "reply": "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 4}}",
+      "sha": "e0f3c22444b37e00b7ef1d39e99eb303c95010a865c5999f7880f4b4540c6242"
+    },
+    "n1-sdr": {
+      "exit": 0,
+      "reply": "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"avif\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 5}}",
+      "sha": "e69d5af4a20d9d22df7be7193baaab2b940c2d77519a142801e01ecc9b5a4f0a"
+    },
+    "n1-hdr": {
+      "exit": 0,
+      "reply": "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"hdr\": true, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 6}}",
+      "sha": "a8d7aff1429bf197186031c9038ae7526ff264567cbd25a25c3993ee0b201b15"
+    },
+    "close": "shutdown exit 0; process 93988 gone",
+    "exports": [
+      {
+        "id": "8c5aaf9f1994cf518566728504b056b8",
+        "path": "n1-both.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "f4c2aa072d88b0c4b13c8db9b7f55f8a",
+        "path": "n1-sdr.avif",
+        "format": "avif",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "254e6ed2e372bfc820866019e11beffa",
+        "path": "n1-hdr.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      }
+    ],
+    "catalog_marks": "{\n  \"format\": 1,\n  \"ids\": [\n    \"8c5aaf9f1994cf518566728504b056b8\"\n  ]\n}",
+    "files": {
+      "catalog.json": "dfe3aafd5316b7ec970666ff779256613822dfb9d760a274fdfcd1f045b46682",
+      "catalog.gain-map.json": "fd7b130848a6fc889f690d382828fe941a3acdd4005f307f2b79f9d3727d1621",
+      "export-presets.json": "86ef7993bf84a2f35e2ab965d790124f54cb7dea6db974720deb80bddb5f485c",
+      "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+      "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303",
+      "n1-both.avif": "e0f3c22444b37e00b7ef1d39e99eb303c95010a865c5999f7880f4b4540c6242",
+      "n1-hdr.avif": "a8d7aff1429bf197186031c9038ae7526ff264567cbd25a25c3993ee0b201b15",
+      "n1-sdr.avif": "e69d5af4a20d9d22df7be7193baaab2b940c2d77519a142801e01ecc9b5a4f0a"
+    }
+  }
+}

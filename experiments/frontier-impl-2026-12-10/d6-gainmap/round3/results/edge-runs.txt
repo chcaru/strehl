@@ -1,0 +1,8 @@
+harl-glints-x1800-y0-s400.png pid 95300 exit 0 exists True leftover []
+harl-colour-x1600-y550-s400.png pid 80632 exit 0 exists True leftover []
+moth-glints-x1950-y0-s400.png pid 95800 exit 0 exists True leftover []
+moth-colour-x200-y750-s400.png pid 34636 exit 0 exists True leftover []
+scarab-glints-x1350-y650-s400.png pid 83112 exit 0 exists True leftover []
+scarab-colour-x1350-y650-s400.png pid 64484 exit 0 exists True leftover []
+fixtures-libavif-swapped-strehl-swapped-plain-pq.png pid 71100 exit 0 exists True leftover []
+fixtures-libavif-swapped-strehl-swapped-plain-pq.png pid 82956 exit 0 exists True leftover []

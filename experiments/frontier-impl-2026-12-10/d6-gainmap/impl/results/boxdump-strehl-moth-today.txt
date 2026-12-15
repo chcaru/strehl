@@ -1,0 +1,22 @@
+== web/moth/web-hdr.avif
+ftyp major avif minor 0 compatible ['mif1', 'miaf']
+meta
+  hdlr pict
+  pitm 1
+  iloc v0 offset_size 4 length_size 4 base_offset_size 0
+    item 3 construction 0 extents [(344, 4), (348, 34)]
+    item 1 construction 0 extents [(382, 7850452)]
+  iinf 2 entries
+    infe v2 flags 0 id 1 type av01 name ''
+    infe v2 flags 0 id 3 type Exif name ''
+  iref
+    cdsc from 3 to [1]
+  ipco
+    [1] ispe 2546x1697
+    [2] av1C 813f4000
+    [3] pixi [10, 10, 10]
+    [4] colr nclx 9/16/9 full 1
+    [5] clli 1000,13
+  ipma
+    item 1: ['1', '!2', '3', '4', '5']
+mdat 7850498 B at 336

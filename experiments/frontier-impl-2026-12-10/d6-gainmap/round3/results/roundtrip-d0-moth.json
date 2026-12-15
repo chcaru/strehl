@@ -1,0 +1,193 @@
+{
+ "tag": "d0-moth",
+ "size": [
+  2546,
+  1697
+ ],
+ "printmetadata_exit": 0,
+ "printmetadata": [
+  "* Base headroom:      0 (as fraction: 0/1)",
+  " * Alternate headroom: 2.30045 (as fraction: 38595119/16777216)",
+  " * Gain Map Min:       R -24.0245 (as fraction: -403064540/16777216) G -24.0245 (as fraction: -403064540/16777216) B -24.0245 (as fraction: -403064540/16777216)",
+  " * Gain Map Max:       R 3.79474 (as fraction: 63665156/16777216) G 3.79474 (as fraction: 63665156/16777216) B 3.79474 (as fraction: 63665156/16777216)",
+  " * Base Offset:        R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    ",
+  " * Alternate Offset:   R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    ",
+  " * Gain Map Gamma:     R 4 (as fraction: 4/1)                     G 4 (as fraction: 4/1)                     B 4 (as fraction: 4/1)                    ",
+  " * Use Base Color Space: False"
+ ],
+ "alternate_headroom": 2.30045,
+ "base_equals_plain_sdr_export_decode": true,
+ "avifdec_exit": 0,
+ "base_vs_sdr_rendition_8bit": {
+  "mean_abs": 0.1556480383801922,
+  "max_abs": 2.0,
+  "p999": 1.0,
+  "light_ratio": 0.9998644425428748
+ },
+ "tonemap_exit": 0,
+ "gain_map_hdr_side": {
+  "under 1 nit": {
+   "share_px": 0.37873105396936785,
+   "dE_ITP_p50_p99": [
+    1.3837544056567634,
+    8.004543321811704
+   ],
+   "dE_ITP_p90": 4.4674448435517915,
+   "pq12_lum_err_median_abs": 2.6379098362139786,
+   "pq12_lum_err_signed_mean": -1.7009715188647017,
+   "structure_lowpass_rms_over_rms": 0.8065236344006356,
+   "pq10_max_channel_err_p50_p99": [
+    1.9588301509014738,
+    12.80098402999825
+   ],
+   "light_ratio": 0.9990945435298817
+  },
+  "1 to 203 nits": {
+   "share_px": 0.6120544040335494,
+   "dE_ITP_p50_p99": [
+    0.8059968692937003,
+    2.0571204749352887
+   ],
+   "dE_ITP_p90": 1.4196059536527883,
+   "pq12_lum_err_median_abs": 1.422655035005445,
+   "pq12_lum_err_signed_mean": 0.06391196729125036,
+   "structure_lowpass_rms_over_rms": 0.13593423456276055,
+   "pq10_max_channel_err_p50_p99": [
+    1.094262888929876,
+    3.539262302939008
+   ],
+   "light_ratio": 1.0000223783768576
+  },
+  "above 203 nits": {
+   "share_px": 0.009214541997082788,
+   "dE_ITP_p50_p99": [
+    0.642105626634979,
+    1.6969831541665388
+   ],
+   "dE_ITP_p90": 1.1549555602448227,
+   "pq12_lum_err_median_abs": 1.2741762220944048,
+   "pq12_lum_err_signed_mean": -0.22247962366737373,
+   "structure_lowpass_rms_over_rms": 0.18899818226736737,
+   "pq10_max_channel_err_p50_p99": [
+    0.9304210948843804,
+    51.72987735937419
+   ],
+   "light_ratio": 0.9994803801353912
+  }
+ },
+ "gain_map_ground": {
+  "share": 7.522169569606917e-05,
+  "max_pq10_code": 0,
+  "mean_pq10_code": 0.0,
+  "max_nits": 0.0,
+  "share_nonzero_code": 0.0,
+  "pixels_over_0.01_nits": 0
+ },
+ "today_hdr_file": {
+  "under 1 nit": {
+   "share_px": 0.37873105396936785,
+   "dE_ITP_p50_p99": [
+    0.7426770409447442,
+    2.270053371584649
+   ],
+   "dE_ITP_p90": 1.4464053357692181,
+   "pq12_lum_err_median_abs": 1.0996274059687947,
+   "pq12_lum_err_signed_mean": 0.058488570497387815,
+   "structure_lowpass_rms_over_rms": 0.22920512268632687,
+   "pq10_max_channel_err_p50_p99": [
+    0.9754650306877752,
+    3.1187760428603437
+   ],
+   "light_ratio": 1.0002033851469518
+  },
+  "1 to 203 nits": {
+   "share_px": 0.6120544040335494,
+   "dE_ITP_p50_p99": [
+    0.8292462484625561,
+    2.6160933797949038
+   ],
+   "dE_ITP_p90": 1.630100276476843,
+   "pq12_lum_err_median_abs": 1.2029303407871932,
+   "pq12_lum_err_signed_mean": 0.015382467298744876,
+   "structure_lowpass_rms_over_rms": 0.1138209224952148,
+   "pq10_max_channel_err_p50_p99": [
+    1.106768413778499,
+    3.352879834178146
+   ],
+   "light_ratio": 0.9998497561086859
+  },
+  "above 203 nits": {
+   "share_px": 0.009214541997082788,
+   "dE_ITP_p50_p99": [
+    0.7728135377234702,
+    2.4908584946698444
+   ],
+   "dE_ITP_p90": 1.5967712655308546,
+   "pq12_lum_err_median_abs": 1.3137978794675742,
+   "pq12_lum_err_signed_mean": -0.20487821928621214,
+   "structure_lowpass_rms_over_rms": 0.11060986552978361,
+   "pq10_max_channel_err_p50_p99": [
+    1.1435905948300977,
+    3.476971522145209
+   ],
+   "light_ratio": 0.9995292930835457
+  }
+ },
+ "today_ground": {
+  "share": 7.522169569606917e-05,
+  "max_pq10_code": 3,
+  "mean_pq10_code": 0.26461538461538464,
+  "max_nits": 0.00026236825913157776,
+  "share_nonzero_code": 0.4123076923076923,
+  "pixels_over_0.01_nits": 0
+ },
+ "tonemap_h0_vs_sdr_rendition_8bit_mean_abs": 0.40504344882293863,
+ "malformed_cut_avifdec_exit": 1,
+ "malformed_cut_avifdec_says": [
+  "ERROR: Failed to parse image: BMFF parsing failed"
+ ],
+ "boxdump": [
+  "ftyp major avif minor 0 compatible ['avif', 'mif1', 'miaf', 'tmap']",
+  "meta",
+  "  hdlr pict",
+  "  pitm 1",
+  "  iloc v0 offset_size 4 length_size 4 base_offset_size 0",
+  "    item 1 construction 0 extents [(578, 8802269)]",
+  "    item 2 construction 0 extents [(8802847, 142)]",
+  "    item 3 construction 0 extents [(8802989, 4379569)]",
+  "    item 4 construction 0 extents [(13182558, 38)]",
+  "  iinf 4 entries",
+  "    infe v2 flags 0 id 1 type av01 name 'Color'",
+  "    infe v2 flags 0 id 2 type tmap name 'GMap'",
+  "    infe v2 flags 1 id 3 type av01 name 'GMap'",
+  "    infe v2 flags 0 id 4 type Exif name 'Exif'",
+  "  iref",
+  "    dimg from 2 to [1, 3]",
+  "    cdsc from 4 to [1]",
+  "  ipco",
+  "    [1] ispe 2546x1697",
+  "    [2] pixi [10, 10, 10]",
+  "    [3] av1C 813f4000",
+  "    [4] colr nclx 1/13/1 full 1",
+  "    [5] colr nclx 9/16/9 full 1",
+  "    [6] pixi [10, 10, 10]",
+  "    [7] av1C 813f4000",
+  "    [8] colr nclx 2/2/0 full 1",
+  "    [9] pixi [10, 10, 10]",
+  "    [10] clli 1000,13",
+  "  ipma",
+  "    item 1: ['1', '2', '!3', '4']",
+  "    item 2: ['1', '9', '5', '10']",
+  "    item 3: ['1', '6', '!7', '8']",
+  "  grpl",
+  "    altr group 5 entities [2, 1]",
+  "mdat 13182026 B at 570",
+  "tmap payload: {'version': 0, 'minimum_version': 0, 'writer_version': 0, 'is_multichannel': 1, 'use_base_colour_space': 0, 'base_headroom': 0.0, 'alternate_headroom': 2.3004483580589294, 'channels': [{'min': -24.024518728256226, 'max': 3.794739007949829, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.0, 'max': 2.9542596340179443, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.0, 'max': 5.519110679626465, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}], 'bytes': 142, 'trailing': 0}"
+ ],
+ "malformed_tmap_v1_printmetadata_exit": 1,
+ "malformed_tmap_v1_says": [
+  "",
+  "Input image C:\\strehl-scratch\\impl\\d6-gainmap\\web\\d0-moth\\malformed-tmap-v1.avif does not contain a gain map"
+ ],
+ "malformed_tmap_v1_avifdec_exit": 0
+}

@@ -189,6 +189,7 @@ fn bounded_legacy_result_canvas_uses_developed_pixels_and_requests_visible_nativ
         recipe: Default::default(),
         source: path.clone(),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     let until = Instant::now() + Duration::from_secs(10);

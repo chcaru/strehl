@@ -1,0 +1,9 @@
+{
+ "w": 2546,
+ "h": 1697,
+ "peak_nits_recipe": 1000.0,
+ "hdr_max_nits": 221.38627158676394,
+ "hdr_p999_lum_nits": 127.17833925770343,
+ "headroom_log2_peak_over_white": 0.1250860343306226,
+ "wall_s": 16.5
+}

@@ -1,0 +1,9 @@
+whole: 32 planes, step 9; thinned: 11 planes, step 27; travel band 62653..62815
+  confident in the whole, with the travel: 21007 cells; confident in the thinned 61.9 %, with a peak 96.0 %; median contrast whole 7.79, thinned 5.73; focus agreement (confident both) median 2.6 units
+  confident in the whole, without it: 11952 cells; confident in the thinned 25.2 %, with a peak 29.4 %; median contrast whole 14.43, thinned 0.00; focus agreement (confident both) median 9.9 units
+whole: 32 planes, step 9; thinned: 8 planes, step 36; travel band 62671..62779
+  confident in the whole, with the travel: 14083 cells; confident in the thinned 41.4 %, with a peak 96.3 %; median contrast whole 7.23, thinned 4.50; focus agreement (confident both) median 3.9 units
+  confident in the whole, without it: 18876 cells; confident in the thinned 22.5 %, with a peak 30.3 %; median contrast whole 11.99, thinned 0.00; focus agreement (confident both) median 12.0 units
+whole: 32 planes, step 9; thinned: 7 planes, step 45; travel band 62689..62779
+  confident in the whole, with the travel: 10506 cells; confident in the thinned 59.7 %, with a peak 96.3 %; median contrast whole 7.01, thinned 5.45; focus agreement (confident both) median 2.7 units
+  confident in the whole, without it: 22453 cells; confident in the thinned 23.1 %, with a peak 29.4 %; median contrast whole 11.01, thinned 0.00; focus agreement (confident both) median 12.3 units

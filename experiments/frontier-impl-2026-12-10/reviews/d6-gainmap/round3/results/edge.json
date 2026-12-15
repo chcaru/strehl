@@ -1,0 +1,46 @@
+{
+ "swapped-offset64.avif": {
+  "columns_contrast": 168.0,
+  "rows_contrast": 0.0,
+  "green_at_bar_centres": [
+   231,
+   63,
+   231,
+   63
+  ]
+ },
+ "swapped-offset0.avif": {
+  "columns_contrast": 168.0,
+  "rows_contrast": 0.0,
+  "green_at_bar_centres": [
+   231,
+   63,
+   231,
+   63
+  ]
+ },
+ "moth x1950 y0": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ },
+ "moth x650 y1100": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ },
+ "scarab x1350 y650": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ },
+ "scarab x1800 y700": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ },
+ "harl x1600 y550": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ },
+ "harl x350 y0": {
+  "max_abs_code": 0,
+  "mean_abs_code": 0.0
+ }
+}

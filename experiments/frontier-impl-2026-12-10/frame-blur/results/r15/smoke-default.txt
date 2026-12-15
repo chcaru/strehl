@@ -1,0 +1,6 @@
+dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60
+exit 0
+capture-unchanged True
+wow False
+capture: C:/strehl-scratch/frontier/caps/stack-1796903300319-8919 env:  store_in: None wow: False exe: C:/strehl-scratch/impl/frame-blur/bin/strehl-r15.exe start: 2026-12-14 05:12:37
+moved lines: 0

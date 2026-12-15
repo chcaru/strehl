@@ -19,15 +19,24 @@ pub fn initial_cycle(shutter: u64, settle_ms: u32) -> Option<Duration> {
 }
 
 /// What a highlight group adds to its plane (plan X3): its exposures and
-/// the time around them: the camera's own (a short four-shot group 3.6 s,
-/// a single shot about 1.1 s), the lens no longer moving on during the
-/// base group's last RAW fetch, and two shutter changes. MEASURED on the
-/// rig 2026-11-24 (`stack-1795512705325-11344`, 2 s base, 1/4 s groups):
-/// 19.0 s a plane with a group against 11.3 s without, 7.7 s for 1 s of
-/// exposure, so 6.0 s around a four-shot group with the changes below.
+/// the time around them: the camera's own, the lens no longer moving on
+/// during the base group's last RAW fetch, and two shutter changes.
+///
+/// Four-shot: 4.1 s around the group plus the changes below. MEASURED from
+/// the owner's captures of 2026-12-02 to 12-07 (journals read in place,
+/// lane step-thin, `step-thin/results/journal-cadence.json`): a plane with
+/// its groups took 4.4 to 5.7 s more per group than a plane without
+/// (`stack-1796648455445-2293` 4.43 s per group of a two-group ladder,
+/// `...6516720085-650` 5.08 s, `...6268703331-23913` 5.69 s), and a group
+/// took 3.8 to 4.2 s from its intent to its last RAW. With 4.1 s every
+/// whole capture is modelled within 6 % (test below). Bug fix: the earlier
+/// 6.0 s came from one capture of 2026-11-24 (`stack-1795512705325-11344`,
+/// 2 s base, 1/4 s groups, 19.0 s against 11.3 s a plane), before the
+/// capture's speed-ups of round 4, and modelled these captures 13 to 22 %
+/// long. Single shots: 3.5 s, unchanged (not measured since).
 pub fn highlight_group(shutter: u64, shots: u64) -> Option<Duration> {
     let exposure = shutter_seconds(shutter)?;
-    let overhead = if shots == 4 { 6.0 } else { 3.5 };
+    let overhead = if shots == 4 { 4.1 } else { 3.5 };
     Some(Duration::from_secs_f64(
         shots as f64 * exposure + overhead + 2.0 * 0.35,
     ))
@@ -190,6 +199,47 @@ impl RunTiming {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The owner's captures of 2026-12-02 to 12-07, from their journals
+    /// (lane step-thin, `journal_cadence.py`, read only): planes, base
+    /// shutter, the highlight groups' shutters on each plane that takes them,
+    /// those planes, and the time from the first focus to the last group.
+    /// Four shots, 500 ms settle. The golden beetle's total holds 8 retakes.
+    /// (name, planes, base shutter, group shutters, planes with groups, seconds)
+    type Capture = (&'static str, usize, u64, &'static [u64], usize, f64);
+    const OWNER_CAPTURES: [Capture; 3] = [
+        ("butterfly 12-07", 99, 655370, &[65546, 65636], 50, 1152.896),
+        ("scarab 12-05", 135, 262154, &[65551], 68, 993.037),
+        ("golden beetle 12-02", 182, 1638410, &[65566], 91, 2956.924),
+    ];
+
+    #[test]
+    fn a_whole_capture_is_modelled_within_ten_percent_of_its_journal() {
+        for (name, planes, base, groups, rung_planes, measured) in OWNER_CAPTURES {
+            let plane = initial_plane(base, 500, 4).unwrap().as_secs_f64();
+            let group: f64 = groups
+                .iter()
+                .map(|&g| highlight_group(g, 4).unwrap().as_secs_f64())
+                .sum();
+            let model = planes as f64 * plane
+                + rung_planes as f64 * group
+                + initial_setup(500).as_secs_f64();
+            let error = model / measured - 1.0;
+            assert!(
+                error.abs() < 0.10,
+                "{name}: {model:.0} s against {measured:.0} s"
+            );
+        }
+        // The control: the earlier 6.0 s a group fails it on the butterfly.
+        let (_, planes, base, groups, rung_planes, measured) = OWNER_CAPTURES[0];
+        let old: f64 = groups
+            .iter()
+            .map(|&g| 4.0 * shutter_seconds(g).unwrap() + 6.0 + 0.7)
+            .sum();
+        let model = planes as f64 * initial_plane(base, 500, 4).unwrap().as_secs_f64()
+            + rung_planes as f64 * old;
+        assert!(model / measured - 1.0 > 0.10, "{model}");
+    }
 
     #[test]
     fn sdk_fraction_and_long_duration_estimates() {

@@ -134,6 +134,7 @@ fn app() -> StrehlApp {
         recipe: Default::default(),
         source: PathBuf::from("unopened-test-master.tiff"),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     let path = PathBuf::from("unopened-test-result.tiff");
     app.result = Some(path.clone());

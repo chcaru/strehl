@@ -1,0 +1,16 @@
+moth exit 0
+16404712
+ref lum 0-0.1 nits share 0.1214 rms 6.30 mean 0.65 light ratio 1.101
+ref lum 0.1-1 nits share 0.2573 rms 1.12 mean 0.01 light ratio 1.002
+ref lum 1-10 nits share 0.4222 rms 0.81 mean -0.01 light ratio 1.000
+ref lum 10-50 nits share 0.1338 rms 0.95 mean 0.00 light ratio 1.000
+ref lum 50-203 nits share 0.0561 rms 1.14 mean 0.01 light ratio 1.000
+ref lum 203-1000000000.0 nits share 0.0092 rms 2.70 mean -0.02 light ratio 1.000
+scarab exit 0
+5239107
+ref lum 0-0.1 nits share 0.7003 rms 0.72 mean -0.03 light ratio 1.000
+ref lum 0.1-1 nits share 0.1366 rms 1.16 mean -0.13 light ratio 0.999
+ref lum 1-10 nits share 0.1195 rms 1.11 mean 0.01 light ratio 1.000
+ref lum 10-50 nits share 0.0251 rms 1.45 mean 0.03 light ratio 1.000
+ref lum 50-203 nits share 0.0172 rms 1.04 mean 0.01 light ratio 1.000
+ref lum 203-1000000000.0 nits share 0.0013 rms 4.12 mean -0.11 light ratio 0.997

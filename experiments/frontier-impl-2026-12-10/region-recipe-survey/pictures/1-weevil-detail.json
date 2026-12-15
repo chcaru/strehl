@@ -1,0 +1,45 @@
+{
+ "place": "detail",
+ "panels": [
+  "left: as it was (--region-recipe; no colour carry, no restoration)",
+  "right: as a first stack (colour carry, restoration)"
+ ],
+ "origin": [
+  2624,
+  4928
+ ],
+ "size": 384,
+ "transform": "the owner's saved edits (strehl develop --recipe), SDR sRGB, native",
+ "numbers": {
+  "origin": [
+   2624,
+   4928
+  ],
+  "size": 384,
+  "shift_first_on_asis": [
+   0,
+   0
+  ],
+  "asis": {
+   "green_B2": 1583014.7892155629,
+   "green_B3": 159130.56441008532,
+   "fringe": 2.304431931566728,
+   "luma_mean": 0.09062850475311279,
+   "luma_std": 0.06330803781747818
+  },
+  "first": {
+   "green_B2": 2014031.3431513193,
+   "green_B3": 249910.82266551716,
+   "fringe": 1.4850766749001758,
+   "luma_mean": 0.09110520035028458,
+   "luma_std": 0.06543803960084915
+  },
+  "first_over_asis": {
+   "green_B2": 1.272275759438318,
+   "green_B3": 1.5704765680431307,
+   "fringe": 0.6444437149812049,
+   "luma_mean": 1.005259885931809,
+   "luma_std": 1.0336450450338064
+  }
+ }
+}

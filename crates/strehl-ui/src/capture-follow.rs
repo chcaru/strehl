@@ -86,7 +86,7 @@ pub(crate) struct Progress {
     /// C1, V3: sentinel groups checked (repeats of a plane for the drift
     /// record), kept out of the plane's lines and the highlight groups.
     pub sentinels: usize,
-    /// Lane frame-blur (`STREHL_FOLLOW_SMEAR`, default off): the "moved
+    /// Lane frame-blur (`STREHL_FOLLOW_SMEAR`, on by default from 16 planes): the "moved
     /// while shooting" words of the record that stands for the capture, set
     /// once when this desktop's checker has ended
     /// (`crate::capture_checks::settle`, the render's rule). `None` with the
@@ -814,8 +814,8 @@ pub(crate) fn command(engine: &Path, run: &Path, cache: &Path) -> Result<Command
         .args(["follow", "--interval-ms", FOLLOW_INTERVAL_MS])
         .arg(run);
     crate::jobs::remove_experimental_overrides(&mut command, std::env::vars_os());
-    // Lane frame-blur: the report-only smear check is passed on when this
-    // desktop was started with it (default off).
+    // Lane frame-blur: the report-only smear check's switch is passed on
+    // when this desktop was started with it (unset: the default, `auto`).
     if let Some(v) = std::env::var_os(strehl_cli::follow_smear::ENV) {
         command.env(strehl_cli::follow_smear::ENV, v);
     }

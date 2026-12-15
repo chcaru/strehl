@@ -1,0 +1,698 @@
+[
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796662060204-26336-0",
+  "label": "stack-1796648455445-2293",
+  "source": "D:\\StrehlCaptures\\stack-1796648455445-2293",
+  "status": "Saved",
+  "created": 1796662060,
+  "date": "2026-12-07 08:47",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   989,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   4314,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.67 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-6daa4aee588b7990)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796591045375-41072-0",
+  "label": "stack-1796590004308-2293",
+  "source": "D:\\StrehlCaptures\\stack-1796590004308-2293",
+  "status": "Saved",
+  "created": 1796591045,
+  "date": "2026-12-06 13:04",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   981,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   4245,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.53 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-a75b291a2402a487)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796517716087-30520-0",
+  "label": "stack-1796516720085-650",
+  "source": "D:\\StrehlCaptures\\stack-1796516720085-650",
+  "status": "Saved",
+  "created": 1796517716,
+  "date": "2026-12-05 16:41",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1063,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   5474,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.58 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-9b428726848fe99b)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796502948836-8236-1",
+  "label": "stack-1795460665629-8651",
+  "source": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+  "status": "Saved",
+  "created": 1796502948,
+  "date": "2026-12-05 12:35",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": true,
+  "colour_carry": [
+   194,
+   "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)"
+  ],
+  "restore": [
+   195,
+   "optical restore : off for this render -- on by default for pixel-shift stacks, but colour carry is off (single-shot colour cannot show the lens's cutoff) (STREHL_OPTICAL_RESTORE=on makes that an error)"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-589fd3971b953348)",
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "backdrop",
+   "global",
+   "hdr",
+   "heals",
+   "regions",
+   "scale_bar",
+   "spatial",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796501579584-8236-0",
+  "label": "stack-1796268703331-23913",
+  "source": "D:\\StrehlCaptures\\stack-1796268703331-23913",
+  "status": "Saved",
+  "created": 1796501579,
+  "date": "2026-12-05 12:12",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": true,
+  "colour_carry": [
+   208,
+   "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)"
+  ],
+  "restore": [
+   209,
+   "optical restore : off for this render -- on by default for pixel-shift stacks, but colour carry is off (single-shot colour cannot show the lens's cutoff) (STREHL_OPTICAL_RESTORE=on makes that an error)"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-589fd3971b953348)",
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "backdrop",
+   "global",
+   "ground_key_seeded",
+   "hdr",
+   "regions",
+   "spatial",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796271674418-97020-0",
+  "label": "stack-1796268703331-23913",
+  "source": "D:\\StrehlCaptures\\stack-1796268703331-23913",
+  "status": "Saved",
+  "created": 1796271674,
+  "date": "2026-12-02 20:21",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1446,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   7448,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-12d12ac35e727f88)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795715293316-42828-0",
+  "label": "stack-1795713444768-14989",
+  "source": "D:\\StrehlCaptures\\stack-1795713444768-14989",
+  "status": "Saved",
+  "created": 1795715293,
+  "date": "2026-11-26 09:48",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1527,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   6600,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.58 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-91cc19f0619a9ac4)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795650207416-25060-0",
+  "label": "stack-1795649995211-14989",
+  "source": "D:\\StrehlCaptures\\stack-1795649995211-14989",
+  "status": "Saved",
+  "created": 1795650207,
+  "date": "2026-11-25 15:43",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   243,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   684,
+   "optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-934cf5a41562aa17)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795641052866-16852-2",
+  "label": "stack-1795640925619-14989",
+  "source": "D:\\StrehlCaptures\\stack-1795640925619-14989",
+  "status": "Failed",
+  "created": 1795641052,
+  "date": "2026-11-25 13:10",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   193,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   230,
+   "optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: 5 placed frames; a depth map needs at least 7"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-2787a8fa9661ff09)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795638461629-16852-1",
+  "label": "stack-1795638138175-14989",
+  "source": "D:\\StrehlCaptures\\stack-1795638138175-14989",
+  "status": "Failed",
+  "created": 1795638461,
+  "date": "2026-11-25 12:27",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   157,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   194,
+   "optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: 6 placed frames; a depth map needs at least 7"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-2787a8fa9661ff09)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795638421194-16852-0",
+  "label": "stack-1795638138175-14989",
+  "source": "D:\\StrehlCaptures\\stack-1795638138175-14989",
+  "status": "Failed",
+  "created": 1795638421,
+  "date": "2026-11-25 12:27",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   197,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   234,
+   "optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: 6 placed frames; a depth map needs at least 7"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-2787a8fa9661ff09)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795477911678-55588-0",
+  "label": "stack-1795476520452-8651",
+  "source": "D:\\StrehlCaptures\\stack-1795476520452-8651",
+  "status": "Saved",
+  "created": 1795477911,
+  "date": "2026-11-23 15:51",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1188,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   6176,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-c30cb075f79533d0)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795462016034-76572-0",
+  "label": "stack-1795460665629-8651",
+  "source": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+  "status": "Saved",
+  "created": 1795462016,
+  "date": "2026-11-23 11:26",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1547,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   8005,
+   "optical restore : NOT APPLIED -- on by default, but optical restoration: the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.900/0.900/0.900). A single-shot frame cannot sample the lens's roll-off above its 0.5 cycles/px Nyquist, and its demosaic structure reads as signal there. Measure the cutoff on a four-shot run of the same setup (STREHL_CARRY_RGB=on) and pass it as STREHL_OPTICAL_RESTORE_CUTOFF=r,g,b; writing the unrestored image"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-c30cb075f79533d0)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795436071822-21884-0",
+  "label": "stack-1795433406862-8651",
+  "source": "D:\\StrehlCaptures\\stack-1795433406862-8651",
+  "status": "Saved",
+  "created": 1795436071,
+  "date": "2026-11-23 04:14",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1345,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   5847,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-c30cb075f79533d0)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795373067952-16708-0",
+  "label": "stack-1795371396674-6430",
+  "source": "D:\\StrehlCaptures\\stack-1795371396674-6430",
+  "status": "Saved",
+  "created": 1795373067,
+  "date": "2026-11-22 10:44",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1259,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   6556,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-c468b220b88f238a)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795302244937-97304-0",
+  "label": "stack-1795300522964-6430",
+  "source": "D:\\StrehlCaptures\\stack-1795300522964-6430",
+  "status": "Saved",
+  "created": 1795302244,
+  "date": "2026-11-21 15:04",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": true,
+  "colour_carry": [
+   1411,
+   "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px"
+  ],
+  "restore": [
+   8275,
+   "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, gain cap 8, square-root domain"
+  ],
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-abbe71158bdff1c4)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794242079224-12992-0",
+  "label": "101MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-8\\101MSDCF",
+  "status": "Saved",
+  "created": 1794242079,
+  "date": "2026-11-09 08:34",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-2026-11-09\\\\Strehl.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794131223145-68328-2",
+  "label": "100MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-7\\100MSDCF",
+  "status": "Saved",
+  "created": 1794131223,
+  "date": "2026-11-08 01:47",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-2026-11-04-optimized\\\\Strehl.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794078562558-64292-0",
+  "label": "high-res-calibration-slide-2-cpl",
+  "source": "D:\\personal\\macro\\requests\\misc-diagnostic\\high-res-calibration-slide-2-cpl",
+  "status": "Saved",
+  "created": 1794078562,
+  "date": "2026-11-07 11:09",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-2026-11-04-optimized\\\\Strehl.exe\"",
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "global",
+   "hdr",
+   "regions",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3",
+  "label": "107MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-3\\107MSDCF",
+  "status": "Saved",
+  "created": 1793781369,
+  "date": "2026-11-04 00:36",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-2026-11-04\\\\Strehl.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781183053-68052-2",
+  "label": "107MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-3\\107MSDCF",
+  "status": "Failed",
+  "created": 1793781183,
+  "date": "2026-11-04 00:33",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-2026-11-04\\\\Strehl.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1792993378520-75592-2",
+  "label": "107MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-3\\107MSDCF",
+  "status": "Cancelled",
+  "created": 1792993378,
+  "date": "2026-10-25 22:42",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-8cf64ae7601c011e)",
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "global",
+   "hdr",
+   "regions",
+   "spatial",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\Users\\chris\\Pictures\\Strehl\\strehl-1792991515818-75592-0",
+  "label": "107MSDCF",
+  "source": "D:\\personal\\macro\\insects\\bug-3\\107MSDCF",
+  "status": "Saved",
+  "created": 1792991515,
+  "date": "2026-10-25 22:11",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "build           : strehl 0.1.0-alpha.6 (desktop-8cf64ae7601c011e)",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Downloads\\Strehl-0.1.0-alpha.6-x86_64-pc-windows-msvc\\strehl-1792736312703-45856-3",
+  "label": "uncapped-IC-chip-cpl",
+  "source": "D:\\personal\\macro\\requests\\misc-diagnostic\\uncapped-IC-chip-cpl",
+  "status": "Saved",
+  "created": 1792736312,
+  "date": "2026-10-22 23:18",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": null,
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Downloads\\Strehl-0.1.0-alpha.6-x86_64-pc-windows-msvc\\strehl-1792736158805-45856-2",
+  "label": "coffee-bubbles",
+  "source": "D:\\personal\\macro\\coffee-bubbles",
+  "status": "Saved",
+  "created": 1792736158,
+  "date": "2026-10-22 23:15",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": null,
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "global",
+   "hdr",
+   "regions",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\Users\\chris\\Downloads\\Strehl-0.1.0-alpha.6-x86_64-pc-windows-msvc\\strehl-1792736133019-45856-1",
+  "label": "coffee-bubbles",
+  "source": "D:\\personal\\macro\\coffee-bubbles",
+  "status": "Saved",
+  "created": 1792736133,
+  "date": "2026-10-22 23:15",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": null,
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\Users\\chris\\Downloads\\Strehl-0.1.0-alpha.6-x86_64-pc-windows-msvc\\strehl-1792734691011-45856-0",
+  "label": "119MSDCF",
+  "source": "D:\\personal\\macro\\119MSDCF",
+  "status": "Saved",
+  "created": 1792734691,
+  "date": "2026-10-22 22:51",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": null,
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\public-release-public\\outputs\\strehl-polish-october21\\strehl-1792642635457-44012-1",
+  "label": "chia-seeds-cpl",
+  "source": "D:\\personal\\macro\\chia-seeds-cpl",
+  "status": "Saved",
+  "created": 1792642635,
+  "date": "2026-10-21 21:17",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": true,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": null,
+  "recipe_file": true,
+  "regions": 0,
+  "real_repair": false,
+  "recipe_keys": [
+   "global",
+   "hdr",
+   "regions",
+   "version"
+  ]
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-desktop-v29-final\\strehl-1792395589214-47980-0",
+  "label": "star-sand-cpl",
+  "created": 1792395589,
+  "status": "Saved",
+  "missing": true,
+  "date": "2026-10-19 00:39"
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-1792372201872-50536-0",
+  "label": "high-res-calibration-slide-2-cpl",
+  "source": "D:\\personal\\macro\\requests\\misc-diagnostic\\high-res-calibration-slide-2-cpl",
+  "status": "Saved",
+  "created": 1792372201,
+  "date": "2026-10-18 18:10",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-v25-polished\\\\strehl-ui.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-1792368986586-22840-2",
+  "label": "104MSDCF",
+  "source": "D:\\personal\\macro\\minerals\\etched-spessartine-garnet\\104MSDCF",
+  "status": "Saved",
+  "created": 1792368986,
+  "date": "2026-10-18 17:16",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-v24-final\\\\strehl-ui.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-1792368598430-22840-1",
+  "label": "104MSDCF",
+  "source": "D:\\personal\\macro\\minerals\\etched-spessartine-garnet\\104MSDCF",
+  "status": "Saved",
+  "created": 1792368598,
+  "date": "2026-10-18 17:09",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-v24-final\\\\strehl-ui.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-desktop-v20-final\\strehl-1792356636320-47988-1",
+  "label": "102MSDCF",
+  "created": 1792356636,
+  "status": "Saved",
+  "missing": true,
+  "date": "2026-10-18 13:50"
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-1792352467252-48388-0",
+  "label": "chia-seeds-cpl",
+  "source": "D:\\personal\\macro\\chia-seeds-cpl",
+  "status": "Saved",
+  "created": 1792352467,
+  "date": "2026-10-18 12:41",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-v19-release\\\\strehl-ui.exe\"",
+  "recipe_file": false
+ },
+ {
+  "directory": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\strehl-1792348162163-41152-1",
+  "label": "chia-seeds-cpl",
+  "source": "D:\\personal\\macro\\chia-seeds-cpl",
+  "status": "Saved",
+  "created": 1792348162,
+  "date": "2026-10-18 11:29",
+  "log": true,
+  "arguments_line": 3,
+  "region_recipe_arg": false,
+  "pixel_shift": false,
+  "colour_carry": null,
+  "restore": null,
+  "version": "Program: \"\\\\\\\\?\\\\C:\\\\dev\\\\blog\\\\death-of-software\\\\projects\\\\strehl\\\\outputs\\\\strehl-desktop-v18\\\\strehl-ui.exe\"",
+  "recipe_file": false
+ }
+]

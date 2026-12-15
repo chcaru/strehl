@@ -1,0 +1,7 @@
+check.log:run/run-result-Web.avif: 6415452 bytes, tmap 142 bytes, base 4533202 bytes = run/run-result-Web SDR.avif (4533603 bytes), map 1881460 bytes, headroom 0.0000..0.1296
+check.log:run/run-result-Full.avif: 49767371 bytes, tmap 142 bytes, base 40756524 bytes = run/run-result-Full SDR.avif (40756925 bytes), map 9010057 bytes, headroom 0.0000..0.1539
+check.log:test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.03s
+check-control.log:thread 'avif_gainmap::tests::check_written_files' (72208) panicked at crates\strehl-edit\src\avif-gainmap-tests.rs:731:9:
+check-control.log:test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.45s
+check-control2.log:thread 'avif_gainmap::tests::check_written_files' (39060) panicked at crates\strehl-edit\src\avif-gainmap-tests.rs:712:9:
+check-control2.log:test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.00s

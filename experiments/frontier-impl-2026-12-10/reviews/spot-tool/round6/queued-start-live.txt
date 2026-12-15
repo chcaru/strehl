@@ -1,0 +1,25 @@
+Review of lane spot-tool, round 6: a Start pressed while a stack renders, in a headless desktop of this
+head with the review-only hook (review-hook.py; sha256 a37e6896126ee581), scratch state, catalog, output,
+cache and capture settings, capture stack-1796900092655-8919 read only, under the GPU lock.
+
+queued.py, first part (queued-start-attempt.log):
+  start_stack (no photograph open) -> R1
+  set_develop on R1 (crop, heal, contrast +20, vibrance +50); 64 clear_ground_spot clicks, none cleared
+  start_stack (R1 open, edited) -> R2 renders
+  start_stack while R2 renders (the hook calls the app's own start_render, as the Start shortcut does):
+    "This stack is already rendering with these settings" (queue_while_running refused it; nothing queued)
+  The driver then waited for a queued run that did not exist; I stopped it (my process) and continued in
+  the same live instance with live.py.
+
+live.py, same instance (R2 open):
+  before:  busy False; photo ...\strehl-1797298886451-71548-1\master.tiff; crop min 0.1/0.1 max 0.9/0.85; heals 1
+  start_stack -> R3 renders
+  during:  busy True; photo None; photo_ready False; crop None; heals 0; stack_blocker "A stack is already running"
+  select_run during the render: refused, "Wait for the active operation"
+  R3: edits file written beside (crop, 1 heal, contrast 20); no --region-recipe; colour carry ON
+
+result.tiff, all three runs of this session (sha256 of the file):
+  R1 strehl-1797298832059-71548-0 4c8e82253d9788ac (no --region-recipe)
+  R2 strehl-1797298886451-71548-1 4c8e82253d9788ac (photograph edited; no --region-recipe)
+  R3 strehl-1797299139186-71548-2 4c8e82253d9788ac (photograph edited; no --region-recipe)
+Instance shut down through the helper (shutdown_accepted), process 71548 gone, GPU lock released.

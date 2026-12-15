@@ -1,0 +1,66 @@
+[
+ {
+  "capture": "stack-1796648455445-2293",
+  "planes": 99,
+  "shots": 4,
+  "settle_ms": 500,
+  "base_shutter": 655370,
+  "highlight_shutters": [
+   65546,
+   65636
+  ],
+  "rung_planes": 50,
+  "total_s": 1152.896,
+  "plane_without_s": 7.175489795918367,
+  "group_adds_s": {
+   "2": 4.425225102040816
+  },
+  "group_intent_to_buffered_s": 3.7937,
+  "planes_by_groups": {
+   "2": 50,
+   "0": 49
+  }
+ },
+ {
+  "capture": "stack-1796516720085-650",
+  "planes": 135,
+  "shots": 4,
+  "settle_ms": 500,
+  "base_shutter": 262154,
+  "highlight_shutters": [
+   65551
+  ],
+  "rung_planes": 68,
+  "total_s": 993.037,
+  "plane_without_s": 4.797970149253731,
+  "group_adds_s": {
+   "1": 5.078103380158033
+  },
+  "group_intent_to_buffered_s": 4.193441176470588,
+  "planes_by_groups": {
+   "1": 68,
+   "0": 67
+  }
+ },
+ {
+  "capture": "stack-1796268703331-23913",
+  "planes": 182,
+  "shots": 4,
+  "settle_ms": 500,
+  "base_shutter": 1638410,
+  "highlight_shutters": [
+   65566
+  ],
+  "rung_planes": 91,
+  "total_s": 2956.924,
+  "plane_without_s": 13.148441860465116,
+  "group_adds_s": {
+   "1": 5.693035412262155
+  },
+  "group_intent_to_buffered_s": 3.8816043956043957,
+  "planes_by_groups": {
+   "1": 88,
+   "0": 86
+  }
+ }
+]

@@ -1,0 +1,4 @@
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\frame-blur\crates\strehl-cli)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.28s
+test result: ok. 26 passed; 0 failed; 1 ignored; 0 measured; 678 filtered out; finished in 0.99s
+exit 0

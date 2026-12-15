@@ -1,0 +1,82 @@
+extra-top {"export": [0, "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 4}}"], "close": "shutdown exit 0; process 71320 gone", "unchanged": false, "after_keys": ["format", "ids", "labels"], "labels_kept": true, "ids_after": 3, "exports_before_after": [4, 5]}
+extra-nested {"export": [0, "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 4}}"], "close": "shutdown exit 0; process 83096 gone", "unchanged": false, "after_keys": ["format", "ids", "labels"], "labels_kept": true, "ids_after": 3, "exports_before_after": [4, 5]}
+unknown-inside-an-entry {"export": [1, "{\"data\": {}, \"error\": \"The one-file (SDR and HDR) choices could not be read (a damaged file, or one from a newer build). They are kept as they were; this window shows those exports and presets as HDR and offers no one-file choice until a build that r"], "close": "shutdown exit 0; process 90748 gone", "unchanged": true, "after_keys": ["format", "ids"], "labels_kept": true, "ids_after": 2, "exports_before_after": [4, 4]}
+newer-format-known-fields {"export": [1, "{\"data\": {}, \"error\": \"The one-file (SDR and HDR) choices could not be read (a damaged file, or one from a newer build). They are kept as they were; this window shows those exports and presets as HDR and offers no one-file choice until a build that r"], "close": "shutdown exit 0; process 86296 gone", "unchanged": true, "after_keys": ["format", "ids"], "labels_kept": true, "ids_after": 2, "exports_before_after": [4, 4]}
+{
+ "rule56": {
+  "extra-top": {
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 4}}"
+   ],
+   "close": "shutdown exit 0; process 71320 gone",
+   "unchanged": false,
+   "after_keys": [
+    "format",
+    "ids",
+    "labels"
+   ],
+   "labels_kept": true,
+   "ids_after": 3,
+   "exports_before_after": [
+    4,
+    5
+   ]
+  },
+  "extra-nested": {
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 4}}"
+   ],
+   "close": "shutdown exit 0; process 83096 gone",
+   "unchanged": false,
+   "after_keys": [
+    "format",
+    "ids",
+    "labels"
+   ],
+   "labels_kept": true,
+   "ids_after": 3,
+   "exports_before_after": [
+    4,
+    5
+   ]
+  },
+  "unknown-inside-an-entry": {
+   "export": [
+    1,
+    "{\"data\": {}, \"error\": \"The one-file (SDR and HDR) choices could not be read (a damaged file, or one from a newer build). They are kept as they were; this window shows those exports and presets as HDR and offers no one-file choice until a build that r"
+   ],
+   "close": "shutdown exit 0; process 90748 gone",
+   "unchanged": true,
+   "after_keys": [
+    "format",
+    "ids"
+   ],
+   "labels_kept": true,
+   "ids_after": 2,
+   "exports_before_after": [
+    4,
+    4
+   ]
+  },
+  "newer-format-known-fields": {
+   "export": [
+    1,
+    "{\"data\": {}, \"error\": \"The one-file (SDR and HDR) choices could not be read (a damaged file, or one from a newer build). They are kept as they were; this window shows those exports and presets as HDR and offers no one-file choice until a build that r"
+   ],
+   "close": "shutdown exit 0; process 86296 gone",
+   "unchanged": true,
+   "after_keys": [
+    "format",
+    "ids"
+   ],
+   "labels_kept": true,
+   "ids_after": 2,
+   "exports_before_after": [
+    4,
+    4
+   ]
+  }
+ }
+}

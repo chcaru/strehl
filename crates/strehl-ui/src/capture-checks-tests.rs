@@ -1,6 +1,7 @@
 //! The library copy of the capture checker's verdict (round 10).
 use super::*;
 use serde_json::json;
+use strehl_cli::follow_smear::Mode;
 
 /// A capture of `planes` four-shot planes (`g<plane>`, files present and
 /// receipted) in `root/name`, and its checker journal under `root/cache`
@@ -68,7 +69,7 @@ fn the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache() {
     });
     assert!(words.is_some(), "F-on 1's counts speak");
     // The checker ended: its record stands, is shown and kept.
-    assert_eq!(settle_with(&cache, &run, Some(&store)), words);
+    assert_eq!(settle_in(Mode::On, &cache, &run, Some(&store)), words);
     let kept = strehl_cli::follow_smear::library_record(&store, &run).expect("kept");
     assert_eq!(kept["words"].as_str(), words.as_deref());
     assert!(kept[KEPT].as_u64().is_some());
@@ -77,15 +78,15 @@ fn the_verdict_is_kept_in_the_library_and_outlasts_the_engine_cache() {
     std::fs::remove_dir_all(&cache).unwrap();
     let render = |library: Option<&Path>| {
         strehl_cli::follow_smear::standing_record(&cache, &run, library)
-            .and_then(|r| strehl_cli::follow_smear::record_words(&r))
+            .and_then(|r| strehl_cli::follow_smear::record_words_in(&r, Mode::On))
     };
     assert_eq!(render(Some(&store)), words);
     assert_eq!(render(None), None);
-    assert_eq!(settle_with(&cache, &run, Some(&store)), words);
+    assert_eq!(settle_in(Mode::On, &cache, &run, Some(&store)), words);
     // A plane deleted from the capture since: no reader says it.
     std::fs::remove_file(run.join("g2-3.ARW")).unwrap();
     assert_eq!(render(Some(&store)), None);
-    assert_eq!(settle_with(&cache, &run, Some(&store)), None);
+    assert_eq!(settle_in(Mode::On, &cache, &run, Some(&store)), None);
 }
 
 #[test]
@@ -93,7 +94,7 @@ fn a_silent_record_is_kept_and_says_nothing() {
     let dir = tempfile::tempdir().unwrap();
     let (run, cache) = checked_capture(dir.path(), "stack-2-2", "00000000");
     let store = dir.path().join(FILE_NAME);
-    assert_eq!(settle_with(&cache, &run, Some(&store)), None);
+    assert_eq!(settle_in(Mode::On, &cache, &run, Some(&store)), None);
     let kept = strehl_cli::follow_smear::library_record(&store, &run).expect("kept");
     assert!(kept["words"].is_null());
     assert_eq!(kept["judged"], 8);
@@ -113,38 +114,88 @@ fn keeping_replaces_a_captures_entry_and_keeps_the_others() {
     assert!(!store.with_extension("json.partial").exists());
 }
 
-/// Off is nothing: with the switch off (as in tests, unless set), the
-/// checker's end reads and writes nothing and no render is given the file.
+/// Off is nothing: with the switch off, the checker's end reads and writes
+/// nothing, and a render is told `off` and not given the file.
 #[test]
 fn with_the_switch_off_nothing_is_read_written_or_passed_on() {
-    if switched_on() {
-        return; // the test run set STREHL_FOLLOW_SMEAR=on: not this case
-    }
     let dir = tempfile::tempdir().unwrap();
-    let (run, cache) = checked_capture(dir.path(), "stack-3-3", "11111111");
+    let (run, cache) = checked_capture(dir.path(), "stack-3-3", "1111111111111111");
     let store = dir.path().join(FILE_NAME);
-    assert_eq!(settle(&cache, &run, Some(&store)), None);
+    assert_eq!(settle_in(Mode::Off, &cache, &run, Some(&store)), None);
     assert!(!store.exists());
     std::fs::write(&store, "{}").unwrap();
-    set_store(Some(store.clone()));
-    assert!(render_env().is_empty());
+    assert_eq!(
+        render_env_with(Mode::Off, Some(&store)),
+        vec![(strehl_cli::follow_smear::ENV, "off".into())]
+    );
+    // The same capture by default: 16 judged planes speak.
+    assert!(settle_in(Mode::Auto, &cache, &run, Some(&store)).is_some());
 }
 
-/// Round 11: a render is given the switch and the library file only with
-/// the switch on; off, nothing (the render then reads no stored verdict).
+/// Round 15: by default a stack of 16 judged planes or more speaks; a shorter
+/// one only with the switch `on`.
 #[test]
-fn a_render_is_given_the_switch_and_the_library_only_when_on() {
+fn by_default_only_a_stack_of_sixteen_planes_or_more_speaks() {
+    let dir = tempfile::tempdir().unwrap();
+    let (run, cache) = checked_capture(dir.path(), "stack-4-4", "11110111");
+    assert_eq!(settle_in(Mode::Auto, &cache, &run, None), None);
+    assert!(settle_in(Mode::On, &cache, &run, None).is_some());
+}
+
+/// A render is told this desktop's mode (it strips every inherited
+/// `STREHL_*`, so unset would read as the default) and given the library
+/// file only when the switch is not off.
+#[test]
+fn a_render_is_given_the_mode_and_the_library_only_when_not_off() {
     let dir = tempfile::tempdir().unwrap();
     let store = dir.path().join(FILE_NAME);
-    assert!(render_env_with(false, Some(&store)).is_empty());
-    std::fs::write(&store, "{}").unwrap();
-    assert!(render_env_with(false, Some(&store)).is_empty());
-    let on = render_env_with(true, Some(&store));
-    assert_eq!(on.len(), 2);
-    assert_eq!(on[0], (strehl_cli::follow_smear::ENV, "on".into()));
-    assert_eq!(on[1].0, strehl_cli::follow_smear::LIBRARY_ENV);
+    let env = strehl_cli::follow_smear::ENV;
+    let lib = strehl_cli::follow_smear::LIBRARY_ENV;
     assert_eq!(
-        render_env_with(true, None),
-        vec![(strehl_cli::follow_smear::ENV, "on".into())]
+        render_env_with(Mode::Auto, Some(&store)),
+        vec![(env, "auto".into())]
     );
+    std::fs::write(&store, "{}").unwrap();
+    assert_eq!(
+        render_env_with(Mode::Off, Some(&store)),
+        vec![(env, "off".into())]
+    );
+    let auto = render_env_with(Mode::Auto, Some(&store));
+    assert_eq!(auto.len(), 2);
+    assert_eq!(auto[0], (env, "auto".into()));
+    assert_eq!(auto[1].0, lib);
+    assert_eq!(render_env_with(Mode::On, None), vec![(env, "on".into())]);
+}
+
+/// Rule 51's desktop cell: the work this desktop adds at a checker's end (the
+/// record read, checked against the capture and kept), on a real capture,
+/// timed off the UI thread as the journal reader runs it. Run by the frame-blur
+/// lane's timing script (`STREHL_SMEAR_TIMING_RUN`, `STREHL_SMEAR_TIMING_CACHE`,
+/// `STREHL_SMEAR_TIMING_STORE`): `cargo test --release --locked -p strehl-ui --
+/// --ignored --nocapture the_checkers_end_timed`.
+#[test]
+#[ignore = "a timing on a real capture, run by the lane's timing script"]
+fn the_checkers_end_timed() {
+    let get = |k: &str| std::env::var_os(k).map(PathBuf::from).expect(k);
+    let (run, cache, store) = (
+        get("STREHL_SMEAR_TIMING_RUN"),
+        get("STREHL_SMEAR_TIMING_CACHE"),
+        get("STREHL_SMEAR_TIMING_STORE"),
+    );
+    for mode in [Mode::Off, Mode::Auto] {
+        let mut ms = Vec::new();
+        for _ in 0..5 {
+            let t = std::time::Instant::now();
+            std::hint::black_box(settle_in(mode, &cache, &run, Some(&store)));
+            ms.push(t.elapsed().as_secs_f64() * 1e3);
+        }
+        println!(
+            "checker-end mode={} ms={}",
+            mode.value(),
+            ms.iter()
+                .map(|m| format!("{m:.2}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        );
+    }
 }

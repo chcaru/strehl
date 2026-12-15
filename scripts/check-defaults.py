@@ -505,6 +505,34 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Round-2 performance plan stage Q12 (2026-11-18).",
     ),
+    "STREHL_FOLLOW_SMEAR": Declared(
+        kind="control",
+        default="auto (the smear report on: `strehl follow` measures every four-shot group; the line is given from 16 judged planes)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "follow-smear.rs parse()/switch()/mode_or_warn(): unset, empty or `auto` -> Mode::Auto (the report "
+            "from MIN_PLANES = 16 judged planes); `on` -> Mode::On (also 8 to 15 planes, one flagged frame in four); "
+            "`off` -> Mode::Off (nothing measured, recorded, read or said: the behaviour before 2026-12-14); "
+            "anything else -> a warning, then Off. follow-cmd.rs run() measures only when not Off; "
+            "follow-smear.rs recorded_words() returns before any read when Off (merge_cmd prints the `moved` line); "
+            "strehl-ui capture-checks.rs render_env() tells a render the desktop's mode explicitly. Report only: "
+            "no retake, no frame left out, no pixel changed (lane frame-blur, rounds 5 to 15)."
+        ),
+        note="Lane frame-blur round 15: on by default from 16 planes after the review of rig night 5.",
+    ),
+    "STREHL_CAPTURE_CHECKS": Declared(
+        kind="control",
+        default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "follow-smear.rs LIBRARY_ENV and recorded_words(): a JSON file of stored smear records keyed by "
+            "capture folder name, read only when the engine cache holds no standing record and the switch is not "
+            "off; strehl-ui capture-checks.rs render_env() sets it. Never written by the engine."
+        ),
+        note="Lane frame-blur round 10: the verdict kept with the capture in the library.",
+    ),
     "STREHL_FOLLOW_RETAKE_PLANES": Declared(
         kind="diagnostic",
         default="unset (no plane is forced)",
@@ -1929,6 +1957,23 @@ REGISTRY: dict[str, Declared] = {
             'Record: experiments/fixes-2026-12-09/finish.md'
         ),
     ),
+    "STREHL_GAIN_MAP": Declared(
+        kind='control',
+        default='off (no gain-map export is offered)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs gain_map_offered(): `on` -> true, else off. Read by '
+            'strehl-cli develop_cmd.rs, which refuses `--gain-map` without it. The engine writes a '
+            'gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); with it unset '
+            'every export is byte-identical to the build before (tests/export-freeze.rs).'
+        ),
+        note=(
+            'd6-gainmap: offers one AVIF with the SDR rendition as base and an ISO 21496-1 gain map '
+            'to the HDR rendition. A new export format, not a pixel change, so off is not a dark '
+            'default. Record: experiments/frontier-impl-2026-12-10/d6-gainmap.md'
+        ),
+    ),
     "STREHL_HDR_GAMUT": Declared(
         kind='quality',
         default='blend (on since 2026-12-09; `off` clamps each channel to 0..peak)',
@@ -2856,6 +2901,26 @@ REGISTRY: dict[str, Declared] = {
         note=(
             "Test-only: the original-RAW half of the pair for the #[ignore] test "
             "full_cfa_and_metadata_equal_original in crates/strehl-raw/tests/archive.rs."
+        ),
+    ),
+    "STREHL_REGION_RECIPE": Declared(
+        kind="quality",
+        default="repairs: --region-recipe only for a recipe with an enabled source-range region",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs render_command() -> RegionRecipeSending::from_env_value(): unset "
+            "or anything but `always` -> Repairs; render_command_with() passes --region-recipe only when "
+            "the request's recipe has_source_repairs() (or always, with `always`). The engine reads the "
+            "recipe only for enabled source-range regions (merge_cmd/region-repair.rs Repairs::regions), and "
+            "its presence alone turns colour carry and the optical restoration off "
+            "(merge_cmd/colour-carry.rs and optical-restore.rs activate_if_requested: 'region repair is on'). "
+            "Tested in jobs.rs the_engine_gets_the_recipe_only_for_a_source_range_repair."
+        ),
+        note=(
+            "Lane spot-tool round 6 (2026-12-14): a Start with the photograph open (idle, or queued) sent its "
+            "development as --region-recipe and lost colour carry and restoration on pixel-shift stacks. "
+            "`always` restores that old sending, for a before and after from one build."
         ),
     ),
     "STREHL_FRAME_TRACE_DELAY_MS": Declared(
@@ -4105,6 +4170,61 @@ REGISTRY: dict[str, Declared] = {
             "and the flip)."
         ),
         note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
+    ),
+    "STREHL_DEPTH_PEAK_FOCUS": Declared(
+        kind="quality",
+        default="off (the focus-peak test smooths and counts in frames, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs peak_scale()/scale_for() and axial-colour.rs peak_scaled(): `on`, in a stack "
+            "whose manifest step is coarser than PEAK_REF_STEP (20 lens units) and whose frames are its planes, the "
+            "peak test's smoothing and its run over 30 % are kept in focus distance and the contrast reads the "
+            "fitted vertex; at 20 units or finer the test is today's, unchanged. Off byte-identical (lane "
+            "restore-short)."
+        ),
+        note="Lane restore-short: the focus-peak test in focus distance for coarse steps; an experiment, off.",
+    ),
+    "STREHL_DEPTH_PEAK_WIDTHS": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs write_peak_widths(): a path writes, per cell with a finest-band peak, the "
+            "smoothed curve's width over 30 % of its peak in frames (f32) and a JSON sidecar; changes no render."
+        ),
+        note="Lane restore-short diagnostic: the engine's own focus-curve width, for the planner's step guard.",
+    ),
+    "STREHL_RESTORE_SAY_WHY": Declared(
+        kind="diagnostic",
+        default="on (a picture written without its defaulted restoration says why in plain words; `off`: candidate 10's text)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs say_why(), on unless `off`, and optical-restore.rs not_applied()/abandon()/"
+            "the activation blockers: one log line 'optical restore : NOT RESTORED -- <plain words>' and a plain= "
+            "token on the desktop's event=optical-restore state=off line, which the Stack station's checks show in "
+            "place of the reason; every skipping branch has its own sentence; changes no pixel. `off`: the log and "
+            "the event are candidate 10's byte for byte (lane restore-short, the root's ruling after its review)."
+        ),
+        note="Lane restore-short: the plain line for a picture written without its restoration; on by default.",
+    ),
+    "STREHL_RESTORE_SHORT_STAND_IN": Declared(
+        kind="quality",
+        default="off (a short stack with no screened stored fit within 1 000 units is not restored)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs own_fit_cannot_measure() and optical-restore.rs choose_cutoffs_short(): "
+            "`on`: a stack with 1 to 7 usable tiles, no screened stored fit, and an own fit that cannot measure "
+            "the cutoff either (the long path's stand-in condition) takes stand_in()'s fit, the one a long stack "
+            "of the gear takes then; blend transfer 1. Off byte-identical (lane restore-short)."
+        ),
+        note=(
+            "Lane restore-short: NOT OFFERED. It reads unscreened stored values, which is unsafe: the review planted "
+            "an unscreened 0.55 and it was taken silently (designed rise x2.07 against x1.61). Kept off."
+        ),
     ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",

@@ -1,0 +1,30 @@
+== a1-all
+cells 594 x 396 = 235224; with a peak 63426 (26.96 %); confident (>= 5) 32959 (14.01 %)
+contrast of cells with a peak, 10/50/90 %%: 1.40 5.21 17.31
+interior tiles 770; at >= 0.5 confident 79; >= 0.25 220; best five: (4480,2176) 0.84 (4352,2176) 0.76 (4224,2304) 0.75 (384,2688) 0.71 (3840,1792) 0.70
+                  79 in-focus tiles of 256 px (79 planned; 0 missing a reference frame, 0 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.476 cycles/px (fitted 0.432, cube-root 0.428, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.96/0.96/0.96; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.68 (0.
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+== a1-k2
+cells 594 x 396 = 235224; with a peak 59453 (25.28 %); confident (>= 5) 22052 (9.37 %)
+contrast of cells with a peak, 10/50/90 %%: 1.56 3.94 10.95
+interior tiles 770; at >= 0.5 confident 19; >= 0.25 135; best five: (384,2688) 0.72 (4352,2176) 0.68 (1536,2048) 0.68 (1408,2048) 0.66 (1024,2176) 0.62
+                  19 in-focus tiles of 256 px (19 planned; 0 missing a reference frame, 0 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.408 cycles/px (fitted 0.400, cube-root 0.398, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 0.97/0.97/0.97; system -> restored (target) MTF at 0.2/0.3/0.4 0.36->0.68 (0.
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, desig
+== a1-k3
+cells 594 x 396 = 235224; with a peak 52962 (22.52 %); confident (>= 5) 14791 (6.29 %)
+contrast of cells with a peak, 10/50/90 %%: 1.48 3.32 8.60
+interior tiles 770; at >= 0.5 confident 4; >= 0.25 66; best five: (4352,2176) 0.56 (384,2688) 0.55 (1536,2048) 0.54 (768,2304) 0.51 (1024,2176) 0.48
+== a1-k4
+cells 594 x 396 = 235224; with a peak 42136 (17.91 %); confident (>= 5) 4764 (2.03 %)
+contrast of cells with a peak, 10/50/90 %%: 1.26 2.29 5.24
+interior tiles 770; at >= 0.5 confident 0; >= 0.25 8; best five: (768,2304) 0.42 (1024,2176) 0.32 (640,2304) 0.29 (1280,2176) 0.27 (1664,2048) 0.27
+== a1-mid16
+cells 594 x 396 = 235224; with a peak 17255 (7.34 %); confident (>= 5) 115 (0.05 %)
+contrast of cells with a peak, 10/50/90 %%: 1.05 1.33 2.27
+interior tiles 770; at >= 0.5 confident 0; >= 0.25 0; best five: (1536,2816) 0.02 (1664,1920) 0.01 (640,2176) 0.01 (384,2304) 0.01 (3968,1920) 0.01
+== a1-mid20
+cells 594 x 396 = 235224; with a peak 38972 (16.57 %); confident (>= 5) 2723 (1.16 %)
+contrast of cells with a peak, 10/50/90 %%: 1.13 1.88 4.36
+interior tiles 770; at >= 0.5 confident 0; >= 0.25 0; best five: (1536,1920) 0.17 (384,2688) 0.17 (896,2176) 0.14 (1536,2048) 0.12 (4224,2304) 0.11

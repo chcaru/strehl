@@ -1,0 +1,286 @@
+{
+ "d1-harl": {
+  "metadata": {
+   "min": [
+    -6.0,
+    -6.0,
+    -6.02824079990387
+   ],
+   "max": [
+    0.3474664092063904,
+    0.3474664092063904,
+    0.44278788566589355
+   ],
+   "gamma": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ],
+   "alternate_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ]
+  },
+  "as specified": {
+   "light_of_lit_pixels": 1.0000756591024527,
+   "under 1 nit": 2.86,
+   "1 to 203 nits": 0.41,
+   "above 203 nits": 0.16,
+   "ground": {
+    "share": 0.00013817646870939476,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "gamma ignored": {
+   "light_of_lit_pixels": 1.0000756591024527,
+   "under 1 nit": 2.86,
+   "1 to 203 nits": 0.41,
+   "above 203 nits": 0.16,
+   "ground": {
+    "share": 0.00013817646870939476,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "offsets ignored": {
+   "light_of_lit_pixels": 0.9994488613840744,
+   "under 1 nit": 2.93,
+   "1 to 203 nits": 0.48,
+   "above 203 nits": 0.25,
+   "ground": {
+    "share": 0.00013817646870939476,
+    "max_pq10_code": 9,
+    "mean_pq10_code": 1.0,
+    "max_nits": 0.0017993170519389208,
+    "share_nonzero_code": 0.5577889447236181,
+    "pixels_over_0.01_nits": 0
+   }
+  }
+ },
+ "d1-moth": {
+  "metadata": {
+   "min": [
+    -6.0,
+    -6.000000059604645,
+    -6.0
+   ],
+   "max": [
+    3.7428571581840515,
+    2.882778584957123,
+    5.324723303318024
+   ],
+   "gamma": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ],
+   "alternate_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ]
+  },
+  "as specified": {
+   "light_of_lit_pixels": 0.999850802761218,
+   "under 1 nit": 1.15,
+   "1 to 203 nits": 0.54,
+   "above 203 nits": 0.36,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "gamma ignored": {
+   "light_of_lit_pixels": 0.999850802761218,
+   "under 1 nit": 1.15,
+   "1 to 203 nits": 0.54,
+   "above 203 nits": 0.36,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "offsets ignored": {
+   "light_of_lit_pixels": 0.9953802148347217,
+   "under 1 nit": 1.19,
+   "1 to 203 nits": 0.88,
+   "above 203 nits": 1.2,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 41,
+    "mean_pq10_code": 9.701538461538462,
+    "max_nits": 0.037661370073907734,
+    "share_nonzero_code": 0.9476923076923077,
+    "pixels_over_0.01_nits": 45
+   }
+  }
+ },
+ "d1-scarab": {
+  "metadata": {
+   "min": [
+    -6.0,
+    -6.0,
+    -6.008649826049805
+   ],
+   "max": [
+    2.396716833114624,
+    2.454545497894287,
+    4.870728492736816
+   ],
+   "gamma": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "base_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ],
+   "alternate_offset": [
+    0.015625,
+    0.015625,
+    0.015625
+   ]
+  },
+  "as specified": {
+   "light_of_lit_pixels": 0.9999168728086416,
+   "under 1 nit": 0.0,
+   "1 to 203 nits": 0.6,
+   "above 203 nits": 0.29,
+   "ground": {
+    "share": 0.6780749819120754,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "gamma ignored": {
+   "light_of_lit_pixels": 0.9999168728086416,
+   "under 1 nit": 0.0,
+   "1 to 203 nits": 0.6,
+   "above 203 nits": 0.29,
+   "ground": {
+    "share": 0.6780749819120754,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 0.0,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "offsets ignored": {
+   "light_of_lit_pixels": 0.9991592056041827,
+   "under 1 nit": 0.0,
+   "1 to 203 nits": 1.78,
+   "above 203 nits": 1.15,
+   "ground": {
+    "share": 0.6780749819120754,
+    "max_pq10_code": 55,
+    "mean_pq10_code": 0.0010988742171317654,
+    "max_nits": 0.06938668749446561,
+    "share_nonzero_code": 0.0004003870749727358,
+    "pixels_over_0.01_nits": 34
+   }
+  }
+ },
+ "d0-moth": {
+  "metadata": {
+   "min": [
+    -24.024518728256226,
+    -24.0,
+    -24.0
+   ],
+   "max": [
+    3.794739007949829,
+    2.9542596340179443,
+    5.519110679626465
+   ],
+   "gamma": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "base_offset": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "alternate_offset": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "as specified": {
+   "light_of_lit_pixels": 0.9998430082136824,
+   "under 1 nit": 1.09,
+   "1 to 203 nits": 0.49,
+   "above 203 nits": 0.36,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 2.3295027680688115e-06,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "gamma ignored": {
+   "light_of_lit_pixels": 0.014310175909897712,
+   "under 1 nit": 73.16,
+   "1 to 203 nits": 153.99,
+   "above 203 nits": 263.79,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 1.4280547557394144e-07,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  },
+  "offsets ignored": {
+   "light_of_lit_pixels": 0.9998430082136824,
+   "under 1 nit": 1.09,
+   "1 to 203 nits": 0.49,
+   "above 203 nits": 0.36,
+   "ground": {
+    "share": 7.522169569606917e-05,
+    "max_pq10_code": 0,
+    "mean_pq10_code": 0.0,
+    "max_nits": 2.3295027680688115e-06,
+    "share_nonzero_code": 0.0,
+    "pixels_over_0.01_nits": 0
+   }
+  }
+ }
+}

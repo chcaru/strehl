@@ -441,3 +441,288 @@ fn a_capture_finishing_while_a_stack_renders_waits_in_the_queue() {
         Some("112MSDCF waits in the stack queue.")
     );
 }
+
+/// Lane spot-tool, round 5: an edited photograph (a crop, a heal, a look
+/// and a dot) open in the editor as the open stack's result, as after the
+/// owner opens it to develop.
+fn open_edited_photo(app: &mut StrehlApp, photo: &Path) -> strehl_edit::DevelopmentRecipe {
+    let image = std::sync::Arc::new(strehl_edit::LinearImage {
+        width: 64,
+        height: 48,
+        pixels: vec![0.2; 64 * 48 * 3],
+        origin: strehl_edit::ImageOrigin::SceneLinear,
+        baseline: None,
+        baked_recipe: None,
+    });
+    let mut recipe = strehl_edit::DevelopmentRecipe {
+        crop: Some(strehl_edit::Crop {
+            min: [0.1, 0.1],
+            max: [0.9, 0.8],
+            angle_deg: 0.0,
+        }),
+        ..Default::default()
+    };
+    recipe
+        .heals
+        .push(crate::develop_station::auto_heal([0.5, 0.5], [0.02, 0.03]));
+    recipe.global.contrast = 20.0;
+    recipe.global.vibrance = 50.0;
+    recipe.ground_spots = vec![strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3], [1, 0, 4]],
+        edge: vec![[2, 1, 3]],
+        enabled: true,
+    }];
+    app.editor.loaded = Some(crate::edit_workspace::LoadedPhoto {
+        coverage: None,
+        preview: std::sync::Arc::new(image.preview(16)),
+        image,
+        recipe: recipe.clone(),
+        source: photo.to_path_buf(),
+        warnings: vec![],
+        spots: Default::default(),
+    });
+    app.editor.path = Some(photo.to_path_buf());
+    app.editor.recipe = recipe.clone();
+    app.result = Some(photo.to_path_buf());
+    recipe
+}
+
+fn rendering_recipe(app: &StrehlApp) -> Option<strehl_edit::DevelopmentRecipe> {
+    app.activity_hub
+        .rendering
+        .as_ref()
+        .and_then(|r| r.recipe.clone())
+}
+
+#[test]
+fn a_queued_start_carries_the_edits_an_idle_start_carries_read_when_it_begins() {
+    let (mut app, files) = queue_fixture();
+    let photo = files.path().join("result.tiff");
+    // Idle: the open photograph's edits go with the render.
+    let edits = open_edited_photo(&mut app, &photo);
+    app.start_render();
+    assert!(app.job.is_some());
+    assert_eq!(rendering_recipe(&app), Some(edits), "the idle Start");
+    // Busy: the owner opens the photograph again and presses Start with a
+    // changed exposure; it waits in the queue.
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.25);
+    app.start_render();
+    assert_eq!(app.activity_hub.queue.len(), 1, "{}", app.status);
+    let queued = app.activity_hub.queue.items().next().unwrap().id;
+    // An edit made while it waits goes with it: read when the run begins.
+    app.editor.recipe.global.exposure = 0.5;
+    app.editor.recipe.ground_spots[0].origin = [20, 20];
+    let expected = app.editor.recipe.clone();
+    poll_until(&mut app, |app| {
+        app.activity_hub.running_queue == Some(queued)
+    });
+    assert_eq!(rendering_recipe(&app), Some(expected));
+    // Without an open photograph both carry nothing, as before.
+    let (mut plain, _plain_files) = queue_fixture();
+    plain.start_render();
+    assert_eq!(rendering_recipe(&plain), None);
+    plain.controls.exposure = Some(1.25);
+    plain.start_render();
+    let queued = plain.activity_hub.queue.items().next().unwrap().id;
+    poll_until(&mut plain, |app| {
+        app.activity_hub.running_queue == Some(queued)
+    });
+    assert_eq!(rendering_recipe(&plain), None);
+}
+
+#[test]
+fn a_queued_start_across_a_restart_keeps_the_photographs_edits_and_dots() {
+    let (mut app, files) = queue_fixture();
+    let photo = files.path().join("result.tiff");
+    app.start_render();
+    let edits = open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.25);
+    app.start_render();
+    assert_eq!(app.activity_hub.queue.len(), 1, "{}", app.status);
+    let path = files.path().join("activities.json");
+    crate::activity_queue::save(
+        &path,
+        &app.activity_hub.queue,
+        app.activity_hub.activities.history(),
+    )
+    .unwrap();
+    // The photograph's edits as saved beside it later, one more edit made.
+    let mut saved = edits;
+    saved.global.exposure = 0.75;
+    let edits_file = crate::edit_workspace::recipe_path(&photo);
+    std::fs::write(&edits_file, serde_json::to_vec_pretty(&saved).unwrap()).unwrap();
+    std::fs::write(
+        strehl_edit::ground_spots_path(&edits_file),
+        crate::edit_workspace::ground_spots_bytes(&saved.ground_spots).unwrap(),
+    )
+    .unwrap();
+    // A restart: the queue comes back paused; the editor holds nothing.
+    app.catalog.path = Some(files.path().join("projects.json"));
+    let restored = ActivityHub::load(&mut app.catalog, &LaunchOptions::default());
+    assert_eq!(restored.queue.len(), 1);
+    let queued = restored.queue.items().next().unwrap().id;
+    poll_until(&mut app, |app| app.job.is_none());
+    app.activity_hub = restored;
+    app.activity_hub.queue.paused = false;
+    app.editor = Default::default();
+    poll_until(&mut app, |app| {
+        app.activity_hub.running_queue == Some(queued)
+    });
+    assert_eq!(rendering_recipe(&app), Some(saved));
+}
+
+/// Lane spot-tool, round 5, rule 56 demonstration (run by hand with
+/// `SPOT_TOOL_DEMO_DIR` set to a scratch folder): a library with one stack
+/// and a queued Start carrying an edited photograph's edits and dots.
+#[test]
+#[ignore = "writes a demonstration library to SPOT_TOOL_DEMO_DIR"]
+fn demo_write_a_library_with_a_queued_start() {
+    let root = PathBuf::from(std::env::var("SPOT_TOOL_DEMO_DIR").unwrap());
+    let source = root.join("camera-bracket");
+    std::fs::create_dir_all(&source).unwrap();
+    let frames = (0..3)
+        .map(|index| {
+            let path = source.join(format!("photo-{index:02}.arw"));
+            std::fs::write(&path, [index as u8; 42]).unwrap();
+            jobs::FrameFile { path, bytes: 42 }
+        })
+        .collect();
+    let engine = root.join("deliberately-invalid.exe");
+    std::fs::write(&engine, b"This is not an executable").unwrap();
+    let mut app = app();
+    app.catalog.path = Some(root.join("projects.json"));
+    app.stack = Some(StackScan {
+        directory: source,
+        frames,
+        total_bytes: 126,
+    });
+    app.engine = Some(engine);
+    app.output = root.join("results");
+    app.shell.prefs.quiet = false;
+    app.ensure_project_stack();
+    app.persist_catalog();
+    let photo = root.join("result.tiff");
+    // A first render that ends (it fails here), so the history has an entry.
+    app.start_render();
+    poll_until(&mut app, |app| app.job.is_none());
+    app.start_render();
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.25);
+    app.start_render();
+    // A second queued Start with no photograph open.
+    app.editor = Default::default();
+    app.controls.exposure = Some(1.5);
+    app.start_render();
+    assert_eq!(app.activity_hub.queue.len(), 2, "{}", app.status);
+    crate::activity_queue::save(
+        &root.join("activities.json"),
+        &app.activity_hub.queue,
+        app.activity_hub.activities.history(),
+    )
+    .unwrap();
+    poll_until(&mut app, |app| app.job.is_none());
+}
+
+/// The library the demonstration wrote, read by this build: the queued
+/// Start still names its photograph and carries its edits and dots.
+#[test]
+#[ignore = "reads the demonstration library in SPOT_TOOL_DEMO_DIR"]
+fn demo_check_the_queued_start() {
+    let root = PathBuf::from(std::env::var("SPOT_TOOL_DEMO_DIR").unwrap());
+    let (queue, history, error) = crate::activity_queue::load(&root.join("activities.json"));
+    assert!(error.is_none(), "{error:?}");
+    println!("history {}", history.len());
+    let items: Vec<_> = queue.items().collect();
+    assert_eq!(items.len(), 2, "both queued Starts");
+    let item = items
+        .iter()
+        .find(|i| i.id == 1)
+        .expect("the edited queued Start");
+    let other = items
+        .iter()
+        .find(|i| i.id == 2)
+        .expect("the plain queued Start");
+    println!("order {:?}", items.iter().map(|i| i.id).collect::<Vec<_>>());
+    assert!(other.photo.is_none() && other.request.recipe.is_none());
+    // With SPOT_TOOL_DEMO_UNREADABLE_RECIPE set the extras file holds a recipe
+    // this build cannot read: the photograph stays, the recipe is left out.
+    if std::env::var_os("SPOT_TOOL_DEMO_UNREADABLE_RECIPE").is_some() {
+        println!(
+            "queued {}: photo {:?}; recipe {:?}",
+            item.id,
+            item.photo,
+            item.request.recipe.is_some()
+        );
+        assert!(item.request.recipe.is_none());
+        assert_eq!(
+            item.photo.as_ref().and_then(|p| p.file_name()),
+            Some(std::ffi::OsStr::new("result.tiff"))
+        );
+        return;
+    }
+    let recipe = item.request.recipe.as_ref().expect("its edits");
+    println!(
+        "queued {}: photo {:?}; crop {:?}; heals {}; contrast {}; dots {}",
+        item.id,
+        item.photo,
+        recipe.crop,
+        recipe.heals.len(),
+        recipe.global.contrast,
+        recipe.ground_spots.len()
+    );
+    assert_eq!(
+        item.photo.as_ref().and_then(|p| p.file_name()),
+        Some(std::ffi::OsStr::new("result.tiff"))
+    );
+    assert!(recipe.crop.is_some() && recipe.heals.len() == 1 && recipe.ground_spots.len() == 1);
+}
+
+/// Lane spot-tool, round 6: the engine arguments of a render request.
+fn engine_arguments(request: &RenderRequest) -> Vec<String> {
+    jobs::render_command(
+        request,
+        &request.source,
+        Path::new("out/result.partial.tiff"),
+    )
+    .unwrap()
+    .get_args()
+    .map(|v| v.to_string_lossy().into_owned())
+    .collect()
+}
+
+#[test]
+fn idle_and_queued_starts_with_edits_send_the_engine_what_a_start_without_a_photograph_sends() {
+    let (mut app, files) = queue_fixture();
+    let photo = files.path().join("result.tiff");
+    // The reference: a Start with no photograph open, at the queued exposure.
+    let (mut plain, _plain_files) = queue_fixture();
+    plain.controls.exposure = Some(1.25);
+    plain.start_render();
+    let mut reference: RenderRequest = plain.activity_hub.rendering.clone().unwrap().into();
+    // Idle, with the edited photograph open.
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.25);
+    app.start_render();
+    let idle: RenderRequest = app.activity_hub.rendering.clone().unwrap().into();
+    assert!(idle.recipe.is_some(), "the edits travel with the run");
+    reference.source = idle.source.clone();
+    reference.output_parent = idle.output_parent.clone();
+    reference.executable = idle.executable.clone();
+    assert_eq!(engine_arguments(&idle), engine_arguments(&reference));
+    // Queued, with the photograph open again and another exposure.
+    open_edited_photo(&mut app, &photo);
+    app.controls.exposure = Some(1.5);
+    app.start_render();
+    let queued = app.activity_hub.queue.items().next().unwrap().id;
+    poll_until(&mut app, |app| {
+        app.activity_hub.running_queue == Some(queued)
+    });
+    let run: RenderRequest = app.activity_hub.rendering.clone().unwrap().into();
+    assert!(run.recipe.is_some());
+    let mut reference = reference.clone();
+    reference.exposure_ev = Some(1.5);
+    assert_eq!(engine_arguments(&run), engine_arguments(&reference));
+}

@@ -1,0 +1,94 @@
+== A, typical A1, -
+  cold (not counted): wall 9.63 s
+  off: wall 9.230 (9.220 to 9.230, n 3); private 3.710 (3.710 to 3.750, n 3); wset 3.520 (3.450 to 3.560, n 3); check 0.276 (0.276 to 0.278, n 3); measure -
+  auto: wall 9.630 (9.630 to 9.630, n 3); private 3.810 (3.720 to 3.890, n 3); wset 3.560 (3.560 to 3.680, n 3); check 0.289 (0.284 to 0.289, n 3); measure 0.011 (0.011 to 0.011, n 3)
+  c10: wall 9.430 (9.430 to 9.430, n 1); private 3.680 (3.680 to 3.680, n 1); wset 3.530 (3.530 to 3.530, n 1); check 0.276 (0.276 to 0.276, n 1); measure -
+  wall: auto - off +0.400 s (+4.3 %; pairings +0.400 to +0.410); auto - c10 +0.200 s (+2.1 %; pairings +0.200 to +0.200)
+  private: auto - off +0.100 s (+2.7 %; pairings -0.030 to +0.180); auto - c10 +0.130 s (+3.5 %; pairings +0.040 to +0.210)
+  wset: auto - off +0.110 s (+3.1 %; pairings +0.000 to +0.230); auto - c10 +0.030 s (+0.8 %; pairings +0.030 to +0.150)
+  check: auto - off +0.011 s (+4.0 %; pairings +0.006 to +0.013); auto - c10 +0.012 s (+4.5 %; pairings +0.008 to +0.013)
+  measure: auto - off -; auto - c10 -
+== A, trigger S-on, -
+  cold (not counted): wall 4.82 s
+  off: wall 4.610 (4.420 to 4.620, n 3); private 2.650 (2.620 to 2.740, n 3); wset 2.560 (2.480 to 2.660, n 3); check 0.267 (0.265 to 0.267, n 3); measure -
+  auto: wall 4.610 (4.610 to 4.820, n 3); private 2.770 (2.740 to 2.790, n 3); wset 2.620 (2.510 to 2.680, n 3); check 0.279 (0.277 to 0.282, n 3); measure 0.011 (0.011 to 0.011, n 3)
+  c10: wall 4.610 (4.610 to 4.610, n 1); private 2.680 (2.680 to 2.680, n 1); wset 2.500 (2.500 to 2.500, n 1); check 0.270 (0.270 to 0.270, n 1); measure -
+  wall: auto - off +0.190 s (+4.1 %; pairings -0.010 to +0.400); auto - c10 +0.000 s (+0.0 %; pairings +0.000 to +0.210)
+  private: auto - off +0.120 s (+4.5 %; pairings +0.000 to +0.170); auto - c10 +0.090 s (+3.4 %; pairings +0.060 to +0.110)
+  wset: auto - off +0.030 s (+1.2 %; pairings -0.150 to +0.200); auto - c10 +0.120 s (+4.8 %; pairings +0.010 to +0.180)
+  check: auto - off +0.013 s (+4.8 %; pairings +0.010 to +0.017); auto - c10 +0.009 s (+3.2 %; pairings +0.007 to +0.011)
+  measure: auto - off -; auto - c10 -
+== B, typical A1, gpu
+  cold (not counted): wall 28.08 s, passes [9.2, 12.7]
+  off: wall 25.070 (25.060 to 27.070, n 3); private 30.380 (30.360 to 31.030, n 3); wset 15.100 (14.830 to 15.750, n 3); pass1_total 6.000 (5.800 to 8.300, n 3); pass1_fold 2.970 (2.720 to 3.070, n 3); pass2_total 13.200 (12.900 to 13.200, n 3); pass2_fold 6.050 (5.970 to 6.120, n 3); masters ['4a6aeac406e977a2']; moved [0]
+  auto: wall 24.670 (24.470 to 25.070, n 3); private 30.590 (30.510 to 30.640, n 3); wset 15.030 (14.870 to 15.160, n 3); pass1_total 5.900 (5.700 to 5.900, n 3); pass1_fold 2.840 (2.780 to 2.840, n 3); pass2_total 13.000 (12.800 to 13.200, n 3); pass2_fold 6.000 (5.940 to 6.080, n 3); masters ['4a6aeac406e977a2']; moved [0]
+  c10: wall 27.680 (27.680 to 27.680, n 1); private 30.970 (30.970 to 30.970, n 1); wset 15.570 (15.570 to 15.570, n 1); pass1_total 8.500 (8.500 to 8.500, n 1); pass1_fold 3.060 (3.060 to 3.060, n 1); pass2_total 13.200 (13.200 to 13.200, n 1); pass2_fold 6.030 (6.030 to 6.030, n 1); masters ['4a6aeac406e977a2']; moved [0]
+  wall: auto - off -0.590 s (-2.4 %; pairings -2.600 to +0.010); auto - c10 -3.010 s (-10.9 %; pairings -3.210 to -2.610)
+  private: auto - off +0.150 s (+0.5 %; pairings -0.520 to +0.280); auto - c10 -0.380 s (-1.2 %; pairings -0.460 to -0.330)
+  wset: auto - off -0.070 s (-0.5 %; pairings -0.880 to +0.330); auto - c10 -0.540 s (-3.5 %; pairings -0.700 to -0.410)
+  pass1_total: auto - off -0.100 s (-1.7 %; pairings -2.600 to +0.100); auto - c10 -2.600 s (-30.6 %; pairings -2.800 to -2.600)
+  pass1_fold: auto - off -0.130 s (-4.4 %; pairings -0.290 to +0.120); auto - c10 -0.220 s (-7.2 %; pairings -0.280 to -0.220)
+  pass2_total: auto - off -0.100 s (-0.8 %; pairings -0.400 to +0.300); auto - c10 -0.200 s (-1.5 %; pairings -0.400 to +0.000)
+  pass2_fold: auto - off -0.040 s (-0.7 %; pairings -0.180 to +0.110); auto - c10 -0.030 s (-0.5 %; pairings -0.090 to +0.050)
+  masters agree across arms: True {'off': ['4a6aeac406e977a2'], 'auto': ['4a6aeac406e977a2'], 'c10': ['4a6aeac406e977a2']}
+== B, typical A1, cpu
+  cold (not counted): wall 68.2 s, passes [12.2, 49.1]
+  off: wall 66.010 (65.990 to 66.190, n 3); private 31.730 (30.920 to 32.050, n 3); wset 30.610 (29.700 to 30.650, n 3); pass1_total 11.900 (11.700 to 12.000, n 3); pass1_fold 8.780 (8.760 to 8.860, n 3); pass2_total 47.600 (47.300 to 47.600, n 3); pass2_fold 38.220 (37.530 to 38.230, n 3); masters ['4a6aeac406e977a2']; moved [0]
+  auto: wall 65.790 (65.600 to 66.000, n 3); private 31.490 (31.130 to 32.110, n 3); wset 30.320 (29.900 to 31.030, n 3); pass1_total 11.900 (11.800 to 11.900, n 3); pass1_fold 8.730 (8.540 to 8.750, n 3); pass2_total 47.400 (47.200 to 47.500, n 3); pass2_fold 37.900 (37.790 to 38.100, n 3); masters ['4a6aeac406e977a2']; moved [0]
+  c10: wall 66.000 (66.000 to 66.000, n 1); private 30.340 (30.340 to 30.340, n 1); wset 29.140 (29.140 to 29.140, n 1); pass1_total 12.000 (12.000 to 12.000, n 1); pass1_fold 8.900 (8.900 to 8.900, n 1); pass2_total 47.500 (47.500 to 47.500, n 1); pass2_fold 38.130 (38.130 to 38.130, n 1); masters ['4a6aeac406e977a2']; moved [0]
+  wall: auto - off -0.220 s (-0.3 %; pairings -0.590 to +0.010); auto - c10 -0.210 s (-0.3 %; pairings -0.400 to +0.000)
+  private: auto - off +0.060 s (+0.2 %; pairings -0.920 to +1.190); auto - c10 +1.150 s (+3.8 %; pairings +0.790 to +1.770)
+  wset: auto - off +0.200 s (+0.7 %; pairings -0.750 to +1.330); auto - c10 +1.180 s (+4.0 %; pairings +0.760 to +1.890)
+  pass1_total: auto - off +0.000 s (+0.0 %; pairings -0.200 to +0.200); auto - c10 -0.100 s (-0.8 %; pairings -0.200 to -0.100)
+  pass1_fold: auto - off -0.110 s (-1.3 %; pairings -0.320 to -0.010); auto - c10 -0.170 s (-1.9 %; pairings -0.360 to -0.150)
+  pass2_total: auto - off -0.100 s (-0.2 %; pairings -0.400 to +0.200); auto - c10 -0.100 s (-0.2 %; pairings -0.300 to +0.000)
+  pass2_fold: auto - off -0.130 s (-0.3 %; pairings -0.440 to +0.570); auto - c10 -0.230 s (-0.6 %; pairings -0.340 to -0.030)
+  masters agree across arms: True {'off': ['4a6aeac406e977a2'], 'auto': ['4a6aeac406e977a2'], 'c10': ['4a6aeac406e977a2']}
+== B, trigger S-on, gpu
+  cold (not counted): wall 21.86 s, passes [7.7, 11.4]
+  off: wall 22.260 (21.460 to 22.260, n 3); private 30.210 (29.850 to 30.220, n 3); wset 15.070 (14.710 to 15.080, n 3); pass1_total 7.600 (7.600 to 7.800, n 3); pass1_fold 4.480 (4.470 to 4.520, n 3); pass2_total 11.600 (11.000 to 11.800, n 3); pass2_fold 6.070 (5.790 to 6.180, n 3); masters ['ea7e9cea34c02e16']; moved [0]
+  auto: wall 21.860 (21.860 to 22.060, n 3); private 30.650 (29.580 to 31.270, n 3); wset 15.500 (14.450 to 16.140, n 3); pass1_total 7.500 (7.400 to 7.700, n 3); pass1_fold 4.470 (4.440 to 4.630, n 3); pass2_total 11.400 (11.400 to 11.800, n 3); pass2_fold 6.130 (6.130 to 6.200, n 3); masters ['ea7e9cea34c02e16']; moved [0]
+  c10: wall 21.860 (21.860 to 21.860, n 1); private 30.020 (30.020 to 30.020, n 1); wset 14.920 (14.920 to 14.920, n 1); pass1_total 7.600 (7.600 to 7.600, n 1); pass1_fold 4.440 (4.440 to 4.440, n 1); pass2_total 11.600 (11.600 to 11.600, n 1); pass2_fold 6.180 (6.180 to 6.180, n 1); masters ['ea7e9cea34c02e16']; moved [0]
+  wall: auto - off -0.200 s (-0.9 %; pairings -0.400 to +0.600); auto - c10 +0.000 s (+0.0 %; pairings +0.000 to +0.200)
+  private: auto - off +0.440 s (+1.5 %; pairings -0.640 to +1.420); auto - c10 +0.630 s (+2.1 %; pairings -0.440 to +1.250)
+  wset: auto - off +0.430 s (+2.9 %; pairings -0.630 to +1.430); auto - c10 +0.580 s (+3.9 %; pairings -0.470 to +1.220)
+  pass1_total: auto - off -0.100 s (-1.3 %; pairings -0.400 to +0.100); auto - c10 -0.100 s (-1.3 %; pairings -0.200 to +0.100)
+  pass1_fold: auto - off -0.010 s (-0.2 %; pairings -0.080 to +0.160); auto - c10 +0.030 s (+0.7 %; pairings +0.000 to +0.190)
+  pass2_total: auto - off +0.000 s (+0.0 %; pairings -0.400 to +0.800); auto - c10 -0.200 s (-1.7 %; pairings -0.200 to +0.200)
+  pass2_fold: auto - off +0.060 s (+1.0 %; pairings -0.050 to +0.410); auto - c10 -0.050 s (-0.8 %; pairings -0.050 to +0.020)
+  masters agree across arms: True {'off': ['ea7e9cea34c02e16'], 'auto': ['ea7e9cea34c02e16'], 'c10': ['ea7e9cea34c02e16']}
+== B, trigger S-on, cpu
+  cold (not counted): wall 48.13 s, passes [13.7, 30.9]
+  NOT COUNTED off rep 5: CPU 24 % after
+  off: wall 48.625 (48.520 to 48.730, n 2); private 27.995 (27.910 to 28.080, n 2); wset 27.025 (26.940 to 27.110, n 2); pass1_total 14.100 (14.100 to 14.100, n 2); pass1_fold 11.495 (11.460 to 11.530, n 2); pass2_total 31.200 (31.200 to 31.200, n 2); pass2_fold 22.670 (22.510 to 22.830, n 2); masters ['ea7e9cea34c02e16']; moved [0]
+  auto: wall 48.130 (47.920 to 49.330, n 3); private 28.610 (28.320 to 29.730, n 3); wset 27.840 (27.580 to 28.750, n 3); pass1_total 14.200 (13.900 to 14.400, n 3); pass1_fold 11.420 (11.150 to 11.720, n 3); pass2_total 30.600 (30.500 to 32.000, n 3); pass2_fold 22.280 (22.190 to 22.830, n 3); masters ['ea7e9cea34c02e16']; moved [0]
+  c10: wall 49.140 (49.140 to 49.140, n 1); private 27.880 (27.880 to 27.880, n 1); wset 27.080 (27.080 to 27.080, n 1); pass1_total 14.300 (14.300 to 14.300, n 1); pass1_fold 11.580 (11.580 to 11.580, n 1); pass2_total 31.600 (31.600 to 31.600, n 1); pass2_fold 22.930 (22.930 to 22.930, n 1); masters ['ea7e9cea34c02e16']; moved [0]
+  wall: auto - off -0.495 s (-1.0 %; pairings -0.810 to +0.810); auto - c10 -1.010 s (-2.1 %; pairings -1.220 to +0.190)
+  private: auto - off +0.615 s (+2.2 %; pairings +0.240 to +1.820); auto - c10 +0.730 s (+2.6 %; pairings +0.440 to +1.850)
+  wset: auto - off +0.815 s (+3.0 %; pairings +0.470 to +1.810); auto - c10 +0.760 s (+2.8 %; pairings +0.500 to +1.670)
+  pass1_total: auto - off +0.100 s (+0.7 %; pairings -0.200 to +0.300); auto - c10 -0.100 s (-0.7 %; pairings -0.400 to +0.100)
+  pass1_fold: auto - off -0.075 s (-0.7 %; pairings -0.380 to +0.260); auto - c10 -0.160 s (-1.4 %; pairings -0.430 to +0.140)
+  pass2_total: auto - off -0.600 s (-1.9 %; pairings -0.700 to +0.800); auto - c10 -1.000 s (-3.2 %; pairings -1.100 to +0.400)
+  pass2_fold: auto - off -0.275 s (-1.2 %; pairings -0.640 to +0.320); auto - c10 -0.650 s (-2.8 %; pairings -0.740 to -0.100)
+  masters agree across arms: True {'off': ['ea7e9cea34c02e16'], 'auto': ['ea7e9cea34c02e16'], 'c10': ['ea7e9cea34c02e16']}
+== C, trigger S-on, gpu
+  cold (not counted): wall 21.06 s, passes [7.2, 11.7]
+  NOT COUNTED auto rep 3: CPU 10 % before
+  off: wall 21.060 (20.860 to 21.460, n 3); private 31.020 (30.690 to 31.200, n 3); wset 15.740 (15.460 to 15.990, n 3); pass1_total 7.300 (7.300 to 7.400, n 3); pass1_fold 4.190 (4.080 to 4.200, n 3); pass2_total 11.600 (11.400 to 12.100, n 3); pass2_fold 6.340 (6.020 to 6.720, n 3); masters ['ea7e9cea34c02e16']; moved [0]
+  auto: wall 21.160 (21.060 to 21.260, n 2); private 30.995 (30.440 to 31.550, n 2); wset 15.795 (15.310 to 16.280, n 2); pass1_total 7.400 (7.300 to 7.500, n 2); pass1_fold 4.215 (4.130 to 4.300, n 2); pass2_total 11.650 (11.600 to 11.700, n 2); pass2_fold 6.140 (6.070 to 6.210, n 2); masters ['ea7e9cea34c02e16']; moved [1]
+  c10: wall 21.460 (21.460 to 21.460, n 1); private 32.480 (32.480 to 32.480, n 1); wset 17.040 (17.040 to 17.040, n 1); pass1_total 7.200 (7.200 to 7.200, n 1); pass1_fold 4.190 (4.190 to 4.190, n 1); pass2_total 12.000 (12.000 to 12.000, n 1); pass2_fold 6.400 (6.400 to 6.400, n 1); masters ['ea7e9cea34c02e16']; moved [0]
+  wall: auto - off +0.100 s (+0.5 %; pairings -0.400 to +0.400); auto - c10 -0.300 s (-1.4 %; pairings -0.400 to -0.200)
+  private: auto - off +0.050 s (+0.2 %; pairings -0.760 to +0.860); auto - c10 -1.485 s (-4.6 %; pairings -2.040 to -0.930)
+  wset: auto - off +0.070 s (+0.4 %; pairings -0.680 to +0.820); auto - c10 -1.245 s (-7.3 %; pairings -1.730 to -0.760)
+  pass1_total: auto - off +0.050 s (+0.7 %; pairings -0.100 to +0.200); auto - c10 +0.200 s (+2.8 %; pairings +0.100 to +0.300)
+  pass1_fold: auto - off +0.075 s (+1.8 %; pairings -0.070 to +0.220); auto - c10 +0.025 s (+0.6 %; pairings -0.060 to +0.110)
+  pass2_total: auto - off +0.050 s (+0.4 %; pairings -0.500 to +0.300); auto - c10 -0.350 s (-2.9 %; pairings -0.400 to -0.300)
+  pass2_fold: auto - off -0.200 s (-3.2 %; pairings -0.650 to +0.190); auto - c10 -0.260 s (-4.1 %; pairings -0.330 to -0.190)
+  masters agree across arms: True {'off': ['ea7e9cea34c02e16'], 'auto': ['ea7e9cea34c02e16'], 'c10': ['ea7e9cea34c02e16']}
+== D1 {'stack': 'typical A1', 'desktop': None, 'arm': None, 'rep': None, 'exit': 0, 'lines': ['checker-end mode=off ms=0.00,0.00,0.00,0.00,0.00', 'checker-end mode=auto ms=5.55,7.98,3.92,3.55,3.43'], 'not_counted': None}
+== D1 {'stack': 'trigger S-on', 'desktop': None, 'arm': None, 'rep': None, 'exit': 0, 'lines': ['checker-end mode=off ms=0.00,0.00,0.00,0.00,0.00', 'checker-end mode=auto ms=3.83,5.99,2.13,2.17,2.11'], 'not_counted': None}
+== D2 {'stack': None, 'desktop': 'r15', 'arm': 'off', 'rep': 0, 'exit': 0, 'lines': None, 'not_counted': None}
+== D2 {'stack': None, 'desktop': 'r15', 'arm': 'auto', 'rep': 1, 'exit': 0, 'lines': None, 'not_counted': None}
+== D2 {'stack': None, 'desktop': 'r15', 'arm': 'auto', 'rep': 2, 'exit': 0, 'lines': None, 'not_counted': None}
+== D2 {'stack': None, 'desktop': 'r15', 'arm': 'off', 'rep': 3, 'exit': 0, 'lines': None, 'not_counted': None}
+== D2 {'stack': None, 'desktop': 'c10', 'arm': 'off', 'rep': 4, 'exit': 0, 'lines': None, 'not_counted': None}

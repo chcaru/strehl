@@ -11,11 +11,14 @@ list of steps, each one of:
   ["adjust", {"exposure": 0.3}]        set_adjustments on the whole photograph (other values kept)
   ["version", "name"]                  save_edit_version
   ["snapshot", "label"]                record the development recipe under the label
+  ["copy", from, to]                   replace a file mid-session (another program)
   ["wait", seconds]
+An optional fifth argument is a folder copied into the scratch LOCALAPPDATA before launch.
 Every reply is written to WORK/replies.json. The instance is shut down through the helper and its process
 id is checked to be gone; it is never killed.
 """
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -97,7 +100,8 @@ def dots_file(path):
 def spot_count(exe, work):
     code, out, err = ctl(exe, work, "snapshot")
     assert code == 0, (code, err)
-    return json.loads(out)["data"]["result"].get("ground_spots")
+    result = json.loads(out)["data"]["result"]
+    return result.get("ground_spots"), result.get("error")
 
 
 def main():
@@ -105,6 +109,9 @@ def main():
     plan = json.loads(plan.read_text(encoding="utf-8"))
     work.mkdir(parents=True)
     (work / "state").mkdir()
+    # Optional fifth argument: a folder whose contents seed LOCALAPPDATA before launch.
+    if len(sys.argv) > 5:
+        shutil.copytree(sys.argv[5], work / "state", dirs_exist_ok=True)
     (work / "out").mkdir()
     make_catalog(run_dir, work / "catalog.json")
     settings = work / "capture.json"
@@ -140,8 +147,15 @@ def main():
             elif kind == "snapshot":
                 dots = run_dir / "result.strehl-ground-spots.json"
                 replies.append({"step": step, "development": development(exe, work),
-                                "ground_spots": spot_count(exe, work),
+                                "ground_spots": spot_count(exe, work)[0],
+                                "error": spot_count(exe, work)[1],
                                 "dots_file": dots_file(dots)})
+                print(step, flush=True)
+                continue
+            elif kind == "copy":
+                # ["copy", from, to]: another program changes a file mid-session.
+                shutil.copyfile(step[1], step[2])
+                replies.append({"step": step})
                 print(step, flush=True)
                 continue
             elif kind == "wait":

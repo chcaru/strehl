@@ -1,0 +1,9 @@
+open | dots 6 | dots file 6 | exposure 0.0 | heals 2 | error 
+copy dots-alt.json -> result.strehl-ground-spots.json
+click 0 {"result": {"ground_spots": 7, "operation": "clear_ground_spot", "result": "cleared 448 px", "state": "applied"}, "revision": 5}
+after-click | dots 7 | dots file 5 | exposure 0.0 | heals 2 | error Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is
+adjust 0 {"result": {"state": "applied"}, "revision": 7}
+after-edit | dots 7 | dots file 5 | exposure 0.3 | heals 2 | error Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is
+restore_all 0 {"result": {"state": "applied"}, "revision": 9}
+after-restore | dots 0 | dots file 5 | exposure 0.3 | heals 2 | error Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":"Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"},"revision":10}} 

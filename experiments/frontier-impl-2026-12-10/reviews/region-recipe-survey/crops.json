@@ -1,0 +1,35 @@
+{
+ "1-weevil-texture-native": {
+  "origin_master_yx": [
+   2432,
+   3840
+  ],
+  "size": 384,
+  "zoom": 1
+ },
+ "2-weevil-texture-2x": {
+  "origin_master_yx": [
+   2528,
+   3936
+  ],
+  "size": 192,
+  "zoom": 2
+ },
+ "3-weevil-edge-glint-2x": {
+  "origin_master_yx": [
+   3168,
+   5184
+  ],
+  "size": 192,
+  "zoom": 2
+ },
+ "4-weevil-web": {
+  "origin_web_yx": [
+   510,
+   888
+  ],
+  "size": 384,
+  "zoom": 1,
+  "web_scale": 0.2678872053872054
+ }
+}

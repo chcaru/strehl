@@ -1,0 +1,20 @@
+gW-fr C: free 224.2 GB
+gW-fr exit 0 master 627a39dda02bd1feed517dd893005122bf9cc66823cf09216373f65c948f6415 capture-unchanged True
+render gW-fr exit 0
+gW-fnr C: free 221.7 GB
+gW-fnr exit 0 master 6f5007ca6130d1a7aa2164789b5e55c53334d71697d2bce0c3e3e099564ac435 capture-unchanged True
+render gW-fnr exit 0
+box 960,512,4448,7744
+gW-fr (4448, 7744, 3)
+gW-fnr (4448, 7744, 3)
+dry: arm 12.49 GB, C: free 221.32 GB, after arm and 2.0 GB of outputs 206.83 GB (floor 107; GB = 2^30 B)
+arm gK2 planes 91 [1, 3, 5, 7, 9, 11] ... targets 19475 .. 20735 step 14 rung planes 0 files 376 GB 13.41
+make_arm exit 0
+gK2-fr C: free 208.8 GB
+gK2-fr free 34.9 GB under 35; waiting
+gK2-fr exit 0 master 638684bca6e383c6fc1363f136cd551772c7425e4f5b0876efa707d9d624d3d2 capture-unchanged True
+render gK2-fr exit 0
+gK2-fnr C: free 208.5 GB
+gK2-fnr exit 0 master 71e30702365e4ec13ed8964e302feb5c9914e5cdc03b0a725e2904429ddb22db capture-unchanged True
+render gK2-fnr exit 0
+arm deleted: True

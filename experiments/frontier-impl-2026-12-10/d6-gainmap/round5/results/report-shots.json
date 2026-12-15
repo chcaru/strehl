@@ -1,0 +1,10 @@
+{
+  "before": [
+    0,
+    "ta\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\r5\\\\demo\\\\pictures\\\\station-switch-on-before.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\r5\\\\demo\\\\pictures\\\\station-switch-on-before.png.log\",\"pid\":86560,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1639566}}\n"
+  ],
+  "after": [
+    0,
+    "data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\r5\\\\demo\\\\pictures\\\\station-switch-on-after.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\r5\\\\demo\\\\pictures\\\\station-switch-on-after.png.log\",\"pid\":29200,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1638392}}\n"
+  ]
+}

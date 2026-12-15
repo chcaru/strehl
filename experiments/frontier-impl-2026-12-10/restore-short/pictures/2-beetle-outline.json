@@ -1,0 +1,35 @@
+{
+ "place": "outline",
+ "panels": [
+  "A: step 27 (0.6 of the width), as installed (not restored)",
+  "B: step 27, STREHL_DEPTH_PEAK_FOCUS=on (restored, own fit 0.408)",
+  "C: step 9, the whole (restored, own fit 0.476)"
+ ],
+ "masters": [
+  "pf-off-a1-k3",
+  "pf-on-a1-k3",
+  "pf-on-a1-all"
+ ],
+ "size": 384,
+ "gain": 7.864635944366455,
+ "origins": [
+  [
+   4446,
+   7550
+  ],
+  [
+   4446,
+   7550
+  ],
+  [
+   4446,
+   7551
+  ]
+ ],
+ "shift_of_C": [
+  0.27710499856785137,
+  1.2081985844394851
+ ],
+ "shift_peak": 0.40870743028452683,
+ "transform": "linear master x gain, sRGB curve, 8 bit, native (no resampling)"
+}

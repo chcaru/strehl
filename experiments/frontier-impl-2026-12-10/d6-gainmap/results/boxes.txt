@@ -1,0 +1,44 @@
+== dev/moth/out/gm-q99.avif  site source_is_hdr: False
+ftyp (36 B) major avif compatible ['avif', 'mif1', 'miaf', 'MA1A', 'tmap']
+meta (469 B)
+  hdlr (33 B)
+  pitm (14 B) primary 1
+  iloc (58 B)
+  iinf (90 B)
+    infe (26 B) id 1 type av01
+    infe (25 B) id 2 type tmap
+    infe (25 B) id 3 type av01
+  iref (28 B)
+    dimg (16 B)
+  iprp (198 B)
+    ipco (153 B)
+      ispe (20 B)
+      pixi (16 B)
+      av1C (12 B)
+      colr (19 B) nclx 1/13/1
+      colr (19 B) nclx 9/16/9
+      clli (12 B)
+      pixi (16 B)
+      av1C (12 B)
+      colr (19 B) nclx 2/2/2
+    ipma (37 B)
+  grpl (36 B)
+    altr (28 B)
+mdat (9447355 B)
+== dev/moth/out/today-hdr-q99.avif  site source_is_hdr: True
+ftyp (32 B) major avif compatible ['avif', 'mif1', 'miaf', 'MA1A']
+meta (248 B)
+  hdlr (33 B)
+  pitm (14 B) primary 1
+  iloc (30 B)
+  iinf (40 B)
+    infe (26 B) id 1 type av01
+  iprp (119 B)
+    ipco (87 B)
+      ispe (20 B)
+      pixi (16 B)
+      av1C (12 B)
+      colr (19 B) nclx 9/16/9
+      clli (12 B)
+    ipma (24 B)
+mdat (6081993 B)

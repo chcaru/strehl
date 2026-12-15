@@ -1,0 +1,118 @@
+{
+  "load_s": 0.1683332,
+  "renditions": {
+    "hdr": "nits, Rec.2020",
+    "height": 1697,
+    "sdr": "sRGB-coded display values",
+    "wall_s": 1.3676508,
+    "width": 2546
+  },
+  "speed": 0,
+  "web-gm.avif": {
+    "report": {
+      "bit_depth": 10,
+      "bytes": 8893061,
+      "color_space": "rec2020",
+      "format": "avif",
+      "gain_map": {
+        "alternate_headroom": 0.12955880165100098,
+        "base_bytes": 4810523,
+        "gain_max": [
+          0.9633170366287231,
+          0.950465977191925,
+          1.175394058227539
+        ],
+        "gain_min": [
+          -24.0,
+          -24.03564602136612,
+          -24.012202501296997
+        ],
+        "map_bytes": 4081780,
+        "zero_code": [
+          874,
+          876,
+          845
+        ]
+      },
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 10,
+        "bit_depth": 10,
+        "bytes": 8893061,
+        "clipped_samples": 127512,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 223,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ), via an ISO 21496-1 gain map on an sRGB base",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "wall_s": 70.274783
+  },
+  "web-hdr.avif": {
+    "report": {
+      "bit_depth": 10,
+      "bytes": 5643339,
+      "color_space": "rec2020",
+      "format": "avif",
+      "hdr": true,
+      "hdr_metadata": {
+        "average_light_nits": 10,
+        "bit_depth": 10,
+        "bytes": 5643339,
+        "clipped_samples": 127512,
+        "color_primaries": "Rec.2020",
+        "height": 1697,
+        "max_content_light_nits": 223,
+        "peak_nits": 1000.0,
+        "reference_white_nits": 203.0,
+        "transfer": "SMPTE ST 2084 (PQ)",
+        "width": 2546
+      },
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "wall_s": 35.6564785
+  },
+  "web-sdr.avif": {
+    "report": {
+      "bit_depth": 10,
+      "bytes": 4810892,
+      "color_space": "srgb",
+      "format": "avif",
+      "hdr": false,
+      "hdr_metadata": null,
+      "height": 1697,
+      "metadata": [
+        "exif"
+      ],
+      "resized_from": [
+        9504,
+        6336
+      ],
+      "sharpened": true,
+      "width": 2546
+    },
+    "wall_s": 39.5360936
+  }
+}

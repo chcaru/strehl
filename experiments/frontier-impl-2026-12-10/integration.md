@@ -1581,3 +1581,309 @@ d3ac2903f. The source snapshot equals the head's `crates`. The receipt is `deskt
 
 **For the install notes:** cleared dots are stored in `<name>.strehl-ground-spots.json` beside a photograph's
 edits, never inside them. So after a rollback an older build keeps every edit, and only the dots are not shown.
+
+## Candidate 11 (2026-12-14): the "Moved while shooting" report on by default (not to be installed yet)
+
+Not to be installed until the owner says yes to the report's default. **With `STREHL_FOLLOW_SMEAR=off` it behaves
+as candidate 10:** the checker writes no record, renders print no line, and the masters below are equal.
+
+`impl/integration` was fast-forwarded to main 28e5c599d (candidate 10's code plus records; nothing else was on
+it). These merges followed:
+- `impl/frame-blur` 752789444 (d6b890b10).
+- `impl/review-blur` 4f29d757c (e0e5e40a6).
+- The records-only lanes `impl/screen-rest` eca345691 (2cf6cd26b) and `impl/review-screen` 31dfa7a77 (69b7afe17).
+- `impl/review-expose` f5dd330a2 (4365eb73c, records only). It met main's copies of three expose-long files:
+  - `expose-long.md`: main has the lane's newer copy (c7d1263f7), so I kept it.
+  - `reviews/expose-long.md` and its `scripts/render.py`: main held the review's copies at 8c6a7cfa7 and
+    d3d418998, so I took the review's newer versions.
+
+**Not merged:**
+- `impl/expose-long` feeed50c4, on the root's word.
+- `impl/review-expose` abf22d92c: it carries code. Its a7a01174b merges `impl/expose-long` feeed50c4
+  (`capture-exposure-rule.rs` +418, its tests +313, `capture-workspace.rs`).
+
+Outside `experiments/`, the change against main is frame-blur's: `strehl-cli` (`follow-cmd.rs`, `follow-smear*.rs`),
+`strehl-ui` (`capture-checks*.rs`, `capture-follow.rs`, `jobs.rs`) and `scripts/check-defaults.py`. `strehl-capture`,
+`strehl-edit`, `strehl-core` and `tools/` are untouched. So: no capture or edit suite, and the Pi payload stays
+`c8\pi\` (`strehl-capture-headless` `bc2bffff56ac...`).
+
+**Checks** (MEASURED at 4365eb73c, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| strehl-cli `--lib --bins --tests` (GPU lock) | lib **661** passed (candidate 10's 659 plus the lane's 2: `by_default_only_a_stack_of_sixteen_planes_or_more_speaks`, `the_hold_sentence_names_a_hold_that_was_not_held_and_settled`), 13 failed (the base line's set exactly), 31 ignored; doc 1 failed as in the base line |
+| strehl-ui (GPU lock) | **1841** passed, 59 ignored (candidate 10's 1840 and 58). Added: `by_default_only_a_stack_of_sixteen_planes_or_more_speaks`, and `a_render_is_given_the_mode_and_the_library_only_when_not_off`, which replaces `..._the_switch_..._only_when_on`. Also added: `the_checkers_end_timed`, an ignored timing test |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `scripts/check-defaults.py` | exit 1, as on main (main's own tree: 31 undeclared). Here 32. `STREHL_FOLLOW_SMEAR` (default `auto`, from 16 judged planes) and `STREHL_CAPTURE_CHECKS` are now declared and listed, but the timing test adds three undeclared test-only variables: `STREHL_SMEAR_TIMING_RUN`, `_CACHE` and `_STORE` (`capture-checks-tests.rs`) |
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one at a time, a fresh private cache each, 37 to
+39 GB of free memory before each):
+- product default `dbbd6f27`;
+- product with `witness` `8a3fde3a`;
+- E1 `dcc1f031`.
+
+**Night 5** (`c11-night5.py`; `night5\stack-1797245186087-52011` is A1, `night5\stack-1797247975739-52011` is S-on;
+read only). For each arm the checker was replayed (`strehl follow`) into a fresh private cache under the GPU lock,
+then a render was made with a copy of that cache (`render-gear11.py`, GPU lock, 35 GB free first). Every capture
+listing was unchanged.
+
+| Stack | `STREHL_FOLLOW_SMEAR` | Master | Checker's line | Render's line |
+| --- | --- | --- | --- | --- |
+| A1 | unset | `4a6aeac4` | "nothing to report (fewer than 16 judged four-shot planes, or under half of them ...)" | none |
+| A1 | `off` | `4a6aeac4` | none | none |
+| A1 | `on` | `4a6aeac4` | "nothing to report (...)" | none |
+| S-on | unset | `ea7e9cea` | "Moved while shooting: 14 of 16 planes have a frame smeared along one direction. Fine detail is likely reduced." | the same line |
+| S-on | `off` | `ea7e9cea` | none | none |
+| S-on | `on` | `ea7e9cea` | the same line | the same line |
+
+**Exports without dots** (`exp.py`, as for candidate 10): the packaged candidates 10 and 11, headless, each on a
+fresh scratch copy of the owner's run `strehl-1796517716087-30520-0` (his edits, no dots). JPEG, PNG, TIFF, AVIF HDR
+and AVIF SDR are 5 of 5 equal by SHA-256. The edits file is unchanged and no ground-spots file was written. The
+copies and exports were deleted.
+
+**Doc checks** on the 6 Markdown files the merges brought: one final newline each, no merge markers.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c11\package\`, from `scripts/package-desktop.ps1` at
+4365eb73c. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+- Build **`desktop-364fb3b4180b258b`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-364fb3b4180b258b)`.
+- `Strehl.exe` `e8a9674c214e3346369d99fc7af4a22a107f497d243f88a40c16e653fb7ab188`.
+- `strehl-cli.exe` `d0608370edd1943630976b0d943ab28fdf73456c3813261fda3a887fcac0052f`.
+- `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`).
+- The Pi payload is `c8\pi\`.
+
+## Candidate 12 (2026-12-14): candidate 11 and the measured step behind `plan.step` (not to be installed yet)
+
+It replaces candidate 11 as the build offered to the owner; candidate 11's package stays as a fallback. It is not
+to be installed until the owner says yes.
+
+**What changes for the owner at install:**
+- **The "Moved while shooting" report is on by default** from 16 judged planes (candidate 11's change).
+  `STREHL_FOLLOW_SMEAR=off` restores candidate 10's behaviour.
+- **The desktop's capture minutes are corrected** (plan summary, guide, schedule end). A highlight group now counts
+  4.1 s, not 6.0 s, and every group of a ladder is counted. This is not behind a switch.
+- `plan.step` (the measured step) is **off by default**. Off, plans and journals are unchanged.
+
+**Merges** on 68eced109:
+- main 74aba436b (788a86c77): records, briefs and one ledger row. One conflict, `reviews/expose-long.md`: main
+  holds the review's copy merged here at f5dd330a2 plus the delta review (392 lines added), so I took main's.
+- `impl/step-thin` e04b70bad (b5ecb2f0e).
+- `impl/review-step` 5cc490175 (2672df976): beyond the lane's own commits it merges (to 309ae0d64, contained in
+  e04b70bad), it adds three record files only.
+
+`impl/expose-long` and `impl/d6-gainmap` were not merged.
+
+Outside `experiments/`, the change against candidate 11:
+- `crates/strehl-capture/src/timing.rs` (ad1ac8d9c, +64: the 4.1 s constant and a test);
+- `strehl-ui` (`capture-step-plan*.rs` new, `capture-measure.rs`, `capture-plan*.rs`, `capture-workspace.rs`,
+  `capture-station.rs`, `capture-exposure-rule-tests.rs`);
+- the ledger.
+
+**The Pi:**
+- **Call graph** (DERIVED): `strehl_capture::timing::highlight_group` is called only from `strehl-ui`
+  (`capture-plan.rs`, `capture-step-plan.rs`, and a test). In `strehl-capture`, `worker.rs` has its own private
+  `highlight_group`, a different function. No host or bridge code calls the changed one.
+- **Binaries** (MEASURED): the Linux cross-build compiled `strehl-capture`, exit 0, no warning.
+  `strehl-capture-headless` is `bc2bffff56ac52845ea972e5e9daf0bba8c5ae0b48667030b927d80e17f86daf` and
+  `strehl-sony-ptp` is `fa00af42...`, **byte-identical to `c8\pi\`**. So no Pi redeploy; `c8\pi\` serves and
+  there is no `c12\pi\`.
+
+**Checks** (MEASURED at 2672df976, **Compiling** of the edited crates):
+
+| Check | Result |
+| --- | --- |
+| host, default | first run 266 passed, 1 failed: `a_living_holder_with_a_slow_check_is_not_taken_as_lost` (6.74 s against its bound, under load). Alone it passed 3 of 3. The whole suite again: **267** passed (candidate 11's 266 plus the lane's `a_whole_capture_is_modelled_within_ten_percent_of_its_journal`) |
+| host, `--no-default-features` | **267**. The first attempt did not build: `Access is denied` on `examples\hold-fixture.exe`, because an orphaned `hold-fixture.exe check` was left by the first default run's failed test (its parent test process was gone). I stopped it (my own test's child), and the run then built and passed |
+| desktop (GPU lock) | **1854** passed, 59 ignored: candidate 11's 1841 plus the lane's 13 new tests, none removed |
+| strehl-cli (GPU lock) | lib **661** passed, 13 failed (the base line's set exactly), 31 ignored; unchanged from candidate 11 (strehl-cli untouched) |
+| clippy | raw, edit, gpu, capture (both), ui clean; core 44 and cli 32 findings, the base line's lists exactly |
+| fmt | edit, gpu, capture, ui clean; core, raw and cli the base line's files |
+| `scripts/check-defaults.py` | exit 1, as candidate 11: 32 undeclared, the same list. `plan.step` is a capture-plan file key, not a `STREHL_*` switch |
+
+**Masters from the packaged `strehl-cli.exe` below** (GPU fold, one at a time, a fresh private cache each, 39 to
+40 GB of free memory before each, every capture listing unchanged):
+- product `dbbd6f27` default, `8a3fde3a` witness;
+- E1 `dcc1f031`;
+- night 5 A1 `4a6aeac4`;
+- night 5 S-on `ea7e9cea`.
+
+**The plan with `plan.step` off** (`planfix.py`). Each packaged desktop, candidate 11's and this one, was run
+headless with the lane's fixture `--capture-fixture plan+readout` (the fixture of `capture-step-plan-tests.rs`),
+and with `plan+survey`. Each run had a scratch `LOCALAPPDATA`, catalog, output folder and dead-end
+`--capture-settings`, and no `capture-plan.json` (switch off). The whole `capture` snapshot was read through the
+control helper and compared field by field:
+- **plan+readout:** 59,988 fields; 3 differ, all of them clocks: the footer's end time (10:20 against 10:52) and two
+  elapsed light/pass seconds.
+- **plan+survey:** 1,158 fields; 2 differ, the same clocks.
+- The plan itself is identical: step, bounds, 96 planes, 384 RAWs, "7 min", 25.0 GB, rows and chips.
+- Neither fixture's plan holds highlight groups, so the corrected group time does not show in its minutes. The
+  lane's `the_plans_minutes_match_the_owners_journals` covers that.
+
+**Exports without dots** (`exp.py`): candidate 12's packaged desktop on a fresh scratch copy of the owner's run
+`strehl-1796517716087-30520-0`. JPEG, PNG, TIFF, AVIF HDR and AVIF SDR are 5 of 5 equal by SHA-256 to candidate
+10's (`c11x/c10/exports.json`, the same package and run). The edits file is unchanged and no ground-spots file
+was written. The copies were deleted.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c12\package\`, from `scripts/package-desktop.ps1` at
+2672df976. The source snapshot equals the head's `crates`. The receipt is `desktop-package.json`.
+- Build **`desktop-870d6e7518f37665`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-870d6e7518f37665)`.
+- `Strehl.exe` `442ecdc451d549cb299febac6ad543189249cb69f285ea873dc0f0082b73a7fc`.
+- `strehl-cli.exe` `a74409daec329d360a7d03428bdb5d8a75ed91ae4e61c310236db6f02c9013e9`.
+- `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`).
+- The Pi payload is `c8\pi\`.
+
+## Candidate 13, first pass (2026-12-14): three reviewed lanes merged, suites only (not packaged)
+
+The spot-tool's round 6 joins when its re-read passes. Masters, off identities, export identities, the Pi hash and
+packaging wait for that final pass. Merged on de46301ac (candidate 12) with `--no-ff`, each on a clean tree; **no
+conflicts**, nothing edited:
+
+| Merge | Branch at | What |
+| --- | --- | --- |
+| 3db40d3c6 | `impl/step-thin` 432c753d3 | the planner's final round; `plan.step` stays off (`strehl-ui` only) |
+| 0883a6d11 | `impl/restore-short` f35d26bf6 | code to 3fee5fa7e (`strehl-cli` `merge_cmd` restoration, `axial-colour.rs`, `depth-guide.rs`, `restore-short.rs`, `ui-progress.rs`; `strehl-ui` `pipeline.rs`; `check-defaults.py`). Default on: the plain "Not restored" line; `STREHL_RESTORE_SAY_WHY=off` gives candidate 10's text. Off: `STREHL_RESTORE_SHORT_STAND_IN`, `STREHL_DEPTH_PEAK_FOCUS` |
+| f666f743b | `impl/d6-gainmap` a329a1994 | code 743e5660b (`strehl-edit` AVIF gain map, `export.rs`; `strehl-ui` Develop and Export, `gain-map-marks.rs`; `strehl-cli` `develop_cmd.rs`; `strehl-control.py`, `desktop-control.md`, `check-defaults.py`). `STREHL_GAIN_MAP` is off |
+| 66428771c, ad5afa1f5, e6589f896 | `impl/review-step` 2317f87dc, `impl/review-short` 528c1c515, `impl/review-screen` b273d4de1 | records only. Each merged tree differs from its parent only under `experiments/.../reviews/`; none carries code or tests the lanes had not taken |
+
+`scripts/check-defaults.py` and the milestone ledger were edited by both restore-short and d6-gainmap; both merged
+automatically. `strehl-capture` is untouched (`git diff de46301ac..HEAD -- crates/strehl-capture` is empty).
+
+**Suites, once** (MEASURED at e6589f896; the owner at the PC, no timings):
+
+| Suite | Exit | Result | Against candidate 12 |
+| --- | --- | --- | --- |
+| strehl-capture, default | 0 | 267 passed | the same. Nothing to compile: the crate's code is candidate 12's |
+| strehl-capture, `--no-default-features` | 0 | 267 passed | the same (**Compiling strehl-capture**) |
+| strehl-edit | 0 | 239 passed, 4 ignored; lib 126 | +10 passed, +2 ignored: d6-gainmap's 12 `avif-gainmap-tests.rs` tests |
+| strehl-ui (GPU lock) | 0 | 1875 passed, 59 ignored | +21. Added: gain-map 12 + 2, step-thin 7, restore-short 1 (`pipeline.rs`). Removed: step-thin's `a_coarser_step_keeps_at_least_twenty_base_planes` (the lane's fifth round, fbcb860a6) |
+| strehl-cli `--lib --bins --tests` (GPU lock) | 101 | lib 670 passed, 13 failed (the base line's set exactly), 31 ignored | lib +9, all restore-short's (`restore-short.rs` 4, `depth-guide.rs` 2, `axial-colour.rs` 1, `optical-restore.rs` 1, `ui-progress.rs` 1) |
+| strehl-cli doc | 101 | 1 failed | as in the base line |
+
+The build compiled `strehl-edit`, `strehl-cli` and `strehl-ui` fresh. C: had 221 GB free.
+
+## Candidate 13, final pass (2026-12-14): the spot tool's round 6, acceptance and package (not installed)
+
+On 2b38e9b60 (the first pass) these merges went in with `--no-ff`, each on a clean tree; **no conflicts**, nothing
+edited:
+- `impl/spot-tool` 2dfa74b60 (54281e1c8; code af4171ded). `--region-recipe` is sent only for an enabled
+  source-range repair; `STREHL_REGION_RECIPE=always` gives the old argument list. The dust tool through round 6.
+  All in `strehl-ui` (`activity-queue.rs`, `app-activities.rs`, `app-station-develop.rs`, `edit-workspace.rs`,
+  `jobs.rs` and tests) and `check-defaults.py`.
+- `impl/review-spot` b1789c588 (2984278c4). The merged tree differs from its parent only in 37 files under
+  `experiments/frontier-impl-2026-12-10/reviews/spot-tool*`. Nothing else came in.
+
+The scripts used below are copied to [integration/c13/](integration/c13/). Everything ran headless, with scratch
+`LOCALAPPDATA`, catalogs, caches, capture settings and run copies; the owner's files were read only as sources to
+copy. The owner was at the PC, so no timings were taken.
+
+**Suites** (MEASURED at 2984278c4, with exit codes; **Compiling** of `strehl-capture`, `strehl-cli` and
+`strehl-ui`, **Checking** of `strehl-core`, `strehl-edit` and `strehl-ui`):
+
+| Suite | Exit | Result | Against candidate 12 |
+| --- | --- | --- | --- |
+| host, default | 101 | 266 passed, 1 failed: `worker::program_tests::a_lower_bound_age_is_not_held` (its 1.5 s wall-clock bound). Alone it passed 3 of 3, each exit 0 | 267, the same tests |
+| host, `--no-default-features` | 0 | 267 | the same |
+| strehl-edit | 0 | 239 passed, 4 ignored (lib 126) | +10 passed, +2 ignored: d6-gainmap's 12 |
+| strehl-ui (GPU lock) | 0 | 1887 passed, 61 ignored | +33 passed, +2 ignored: the first pass's 21 and spot-tool round 6's 14 test names (12 run, 2 ignored) |
+| strehl-cli lib (GPU lock) | 101 | 670 passed, 13 failed (the base line's set exactly), 31 ignored | +9, restore-short's |
+| strehl-cli doc | 101 | 1 failed | as in the base line |
+| clippy | core 101, cli 101, others 0 | core 44 and cli 32 findings, the base line's lists exactly; raw, edit, gpu, capture (both), ui clean | same |
+| fmt | core, raw, cli 1; others 0 | the base line's files | same |
+| `scripts/check-defaults.py` | 1 | 37 undeclared (candidate 12: 32) | +5, all test-only variables in `avif-gainmap-tests.rs`: `STREHL_GAINMAP_CHECK`, `_FIXTURE`, `_FIXTURE_BITS`, `_FIXTURE_GAMMA`, `_FIXTURE_OFFSET`. The new switches are declared: `STREHL_RESTORE_SAY_WHY`, `STREHL_RESTORE_SHORT_STAND_IN`, `STREHL_DEPTH_PEAK_FOCUS`, `STREHL_GAIN_MAP`, `STREHL_REGION_RECIPE` |
+
+**Masters from the packaged `strehl-cli.exe`** (GPU fold, one at a time, 35 to 37 GB of free memory before each,
+GPU lock per render, a fresh private cache, every capture listing unchanged). All equal candidate 12's:
+- product default `dbbd6f27`, `witness` `8a3fde3a`;
+- E1 `dcc1f031`;
+- A1 `4a6aeac4`;
+- S-on `ea7e9cea`.
+
+`STREHL_RESTORE_SHORT_STAND_IN` and `STREHL_DEPTH_PEAK_FOCUS` were unset in every render, so they change no master.
+
+**Off values give candidate 10's output (MEASURED):**
+- **`STREHL_RESTORE_SAY_WHY=off`.** Tested on B7 (`impl\rig\caps\stack-1796952883206-8919`, fresh cache, not
+  restored), rendered by candidate 10 and by this build with the switch off.
+  - The six `optical restore` and `reference tiles` lines are identical bar the decode-time figures in one
+    parenthesis.
+  - The masters are equal, `65991461`.
+  - By default this build adds the plain line: "optical restore : NOT RESTORED -- of 7 areas sharp enough to
+    measure the lens, 5 were too bright (near clipping), leaving 2 of the 8 it needs, and no checked lens value is
+    saved for this lens and aperture near this focus. Fine detail is softer than in a restored picture."
+- **`STREHL_REGION_RECIPE=always`** (`restack13.py`, the reviewer's driver plus a decoded-pixel hash). The desktop's
+  engine `Arguments:` line for a Start from Develop with the photograph edited equals candidate 10's once run paths
+  are normalised. It includes `"--region-recipe", ".../region-recipe.json"`, and the render is candidate 10's,
+  pixels `cc59b53748235bb7`.
+- **`STREHL_FOLLOW_SMEAR=off`.** S-on replayed through `strehl follow` by candidate 10 (unset) and by this build
+  (`off`). The 16 journal lines are equal with timings masked, there is no `smear` field and no "moved" line, and
+  the other 18 cache files are identical.
+
+**Switched off costs nothing (MEASURED):**
+- **`plan.step` off** (`planfix.py`, the lane's fixtures `plan+readout` and `plan+survey`, candidates 12 and 13):
+  2 and 1 fields differ of 59,988 and 1,158, all elapsed light/pass seconds. The plan is identical.
+- **`STREHL_GAIN_MAP` unset:**
+  - The Export station offers HDR and SDR only (screenshot `station-switch-off.png`). With it on, "Both in one
+    file" appears.
+  - A one-file request is refused: "One file for SDR and HDR is behind STREHL_GAIN_MAP=on".
+  - The no-dot photograph (`exp.py`, scratch copy of the owner's run `strehl-1796517716087-30520-0`) exports
+    JPEG, PNG, TIFF, AVIF HDR and AVIF SDR, 5 of 5 equal by SHA-256 to candidate 10's.
+
+**The re-stack fix** (`restack13.py` on the kept product capture `stack-1796903300319-8919`, read in place, GPU lock,
+36 GB free before each session). Pixels are compared decoded, since the TIFF `Software` tag differs between builds:
+
+| Build | Run | `--region-recipe` | Colour carry, restoration | Pixels |
+| --- | --- | --- | --- | --- |
+| candidate 13 | first stack | no | ON; restoration ON, target sigma 0.70 px | `c844000a39a4903a` |
+| candidate 13 | Start from Develop: crop, heal, look (written beside it) | no | ON; ON | `c844000a39a4903a` |
+| candidate 13, `always` | first stack | no | ON; ON | `c844000a39a4903a` |
+| candidate 13, `always` | Start from Develop, edited | yes | off; off | `cc59b53748235bb7` |
+| candidate 10 | first stack | no | ON; ON | `c844000a39a4903a` |
+| candidate 10 | Start from Develop, edited | yes | off; off | `cc59b53748235bb7` |
+
+These are the reviewer's values.
+
+**Rule 56** (candidates 7 and 10 open, change and save what candidate 13 wrote; candidate 13 reads it back):
+- **History, queue and extras.** Candidate 13's demonstration test wrote a library: one history entry, two queued
+  Starts, the edited one with crop, heal, look and a dot in `activities.ground-spots`.
+  - Candidate 7 listed both queued Starts, reordered them and saved (`queue-old.py`). Candidate 10 then listed,
+    moved and saved.
+  - The extras file stayed byte-identical through both.
+  - Candidate 13's `demo_check_the_queued_start`: history 1, order [2, 1], the edited Start with its photograph,
+    crop, 1 heal, contrast 20 and 1 dot. Passed.
+- **Gain-map marks, presets and export history** (`rdesk.py` on a scratch copy of the owner's run):
+  - Candidate 13 with the switch on exported one file with both ranges, an SDR file and an HDR file; the catalog
+    marks hold the one-file export.
+  - Candidate 13 unset refused the one-file request and exported HDR and TIFF.
+  - Candidates 10 and 7 each opened the photograph, raised exposure 0.1 and exported. Both marks files and the
+    presets file stayed byte-identical and the earlier exports were untouched.
+  - Candidate 13 then read 9 history entries, the marks (the one-file export's id) and exposure 0.2.
+- **A photograph's dots file** (`r56dots.py`):
+  - Candidate 13 cleared 5 dots, which went to `result.strehl-ground-spots.json`.
+  - Candidates 10 and 7 each changed exposure and saved: the edits file changed and the dots file stayed
+    byte-identical.
+  - Candidate 13 read 5 dots and exposure 0.4.
+
+Nothing was lost.
+
+**Pi:** the Linux cross-build compiled `strehl-capture`, exit 0, no warning. `strehl-capture-headless` and
+`strehl-sony-ptp` are **byte-identical to `c8\pi\`** (`bc2bffff56ac...`, `fa00af42...`; `cmp`), so no Pi redeploy.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c13\package\`, the same layout as `c12\package\`, from
+`scripts/package-desktop.ps1` at 2984278c4. The source snapshot equals the head's `crates`. The receipt is
+`desktop-package.json`.
+- Build **`desktop-9a32c7ee14a2ed8f`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-9a32c7ee14a2ed8f)`.
+- `Strehl.exe` `7838009941d3ee8c61d29dab210e7b52d01c2754b51079464f448a3c71b57457`.
+- `strehl-cli.exe` `083a1af1e5175db34764e51cee4cbc6df1dc3bc36a3f33a944f4b1b18939511c`.
+- `strehl-raw-archive` is unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`); the Pi payload is `c8\pi\`.
+
+**What changes for the owner at install:**
+- Carried over from candidate 12: the "Moved while shooting" report from 16 planes (`STREHL_FOLLOW_SMEAR=off`
+  restores candidate 10's) and the corrected capture minutes.
+- From the restore-short lane: a plain "Not restored" line (`STREHL_RESTORE_SAY_WHY=off` for the old text).
+- From the spot tool:
+  - the recipe goes to the engine only for a source-range repair, so a re-stack from Develop keeps colour carry
+    and restoration (`STREHL_REGION_RECIPE=always` restores the old behaviour);
+  - round 6's dust tool (dots in their own file; "discard these dots").
+- Off and unchanged: `plan.step`, `STREHL_GAIN_MAP`, `STREHL_RESTORE_SHORT_STAND_IN`, `STREHL_DEPTH_PEAK_FOCUS`.

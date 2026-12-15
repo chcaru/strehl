@@ -1,0 +1,58 @@
+{
+ "today-hdr-q99.avif": {
+  "bytes": 6082273,
+  "wall_s": 0.4
+ },
+ "sdr-q99.avif": {
+  "bytes": 7236213,
+  "wall_s": 0.4
+ },
+ "gm-q99.avif": {
+  "bytes": 9447860,
+  "wall_s": 1.43
+ },
+ "today-hdr-q90.avif": {
+  "bytes": 1823515,
+  "wall_s": 0.35
+ },
+ "sdr-q90.avif": {
+  "bytes": 2296213,
+  "wall_s": 0.37
+ },
+ "gm-q90.avif": {
+  "bytes": 3142663,
+  "wall_s": 1.36
+ },
+ "gm-lossless.avif": {
+  "bytes": 13755641,
+  "wall_s": 1.6
+ },
+ "gm-q90-g1.avif": {
+  "bytes": 2911290,
+  "wall_s": 1.14
+ },
+ "gm-q90-ds2.avif": {
+  "bytes": 2523156,
+  "wall_s": 1.17
+ },
+ "control-flat-gm-q90.avif": {
+  "bytes": 2296915,
+  "wall_s": 0.74
+ },
+ "gm-q100.jpg": {
+  "bytes": 13428385,
+  "wall_s": 0.25
+ },
+ "gm-q95.jpg": {
+  "bytes": 5651536,
+  "wall_s": 0.24
+ },
+ "gm-q90.jpg": {
+  "bytes": 3781410,
+  "wall_s": 0.22
+ },
+ "sdr-q90.jpg": {
+  "bytes": 1738533,
+  "wall_s": null
+ }
+}

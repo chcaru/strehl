@@ -1,0 +1,355 @@
+{
+  "master_sha_start": "f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d",
+  "start": {
+    "catalog.json": "50d3669dcc7a9138a012d2bb120fe2df5a848ec47bd0c7b1b792a5db1d6ddce2",
+    "catalog.gain-map.json": null,
+    "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+    "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+    "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303",
+    "master": null
+  },
+  "shot_off": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-switch-off.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-switch-off.png.log\",\"pid\":82620,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1640188}}\n"
+  ],
+  "shot_on": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-switch-on.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-switch-on.png.log\",\"pid\":85288,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1649971}}\n"
+  ],
+  "after_shots": {
+    "catalog.json": "50d3669dcc7a9138a012d2bb120fe2df5a848ec47bd0c7b1b792a5db1d6ddce2",
+    "catalog.gain-map.json": null,
+    "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+    "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+    "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303",
+    "master": null
+  },
+  "n1": {
+    "one-file": {
+      "exit": 0,
+      "reply": "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 4}}",
+      "file": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\one-file.avif"
+    },
+    "hdr-only": {
+      "exit": 0,
+      "reply": "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 5}}",
+      "file": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\hdr-only.avif"
+    },
+    "close": "shutdown exit 0; process 90936 gone",
+    "exports": [
+      {
+        "id": "2e76ddbbff77b4f951c09029d2634333",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\one-file.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "a41fb7d59af14fc38e1f2adc9229c98e",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\hdr-only.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      }
+    ],
+    "files": {
+      "catalog.json": "e3c1c8bdf381ee22079bafe86b72f9a812c74c806ffc2cd11a656d73feda06a0",
+      "catalog.gain-map.json": "9b72ad38b4484fdf8560b54918ae9346572c20972c2b3c222818e7ad36d3734b",
+      "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+      "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+      "edits": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303",
+      "master": null,
+      "hdr-only.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "one-file.avif": "f5dafca30af4b4552a530d95b3f04e73038ad65820005a4d6dab7f23c2887c5f"
+    },
+    "marks": "{\n  \"format\": 1,\n  \"ids\": [\n    \"2e76ddbbff77b4f951c09029d2634333\"\n  ]\n}"
+  },
+  "shot_n1": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-after-one-file-export.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-after-one-file-export.png.log\",\"pid\":89932,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1679707}}\n"
+  ],
+  "n0": {
+    "refused_exit": 1,
+    "reply": "{\"data\": {}, \"error\": \"One file for SDR and HDR is behind STREHL_GAIN_MAP=on\"}",
+    "file": null,
+    "files_unchanged_by_the_refusal": true,
+    "same-hdr": [
+      0,
+      "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+    ],
+    "same-tiff": [
+      0,
+      "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+    ],
+    "close": "shutdown exit 0; process 93872 gone",
+    "new_files_besides_exports": [
+      "catalog.gain-map.json",
+      "export-presets.gain-map.json"
+    ]
+  },
+  "same": {
+    "same-hdr": {
+      "new": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "c10": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+    },
+    "same-tiff": {
+      "new": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345",
+      "c10": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+    }
+  },
+  "c10": {
+    "warnings": null,
+    "load_error": null,
+    "edit": [
+      0,
+      "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 7}}"
+    ],
+    "export": [
+      0,
+      "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"tiff\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 8}}",
+      "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c10.tiff"
+    ],
+    "close": "shutdown exit 0; process 73304 gone",
+    "exports": [
+      {
+        "id": "2e76ddbbff77b4f951c09029d2634333",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\one-file.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "a41fb7d59af14fc38e1f2adc9229c98e",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\hdr-only.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "8aaf8319eb065179b2bc70b231db85c2",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-new.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "f268cd5282a25e8e91475f1311112d05",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-new.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "32f4dc53f2b398d7a3791eca361f8648",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-c10.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "7414c8c1b24adc53a6c8973c2634013b",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "5dbc0249f1ab1194d45f001814a589db",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      }
+    ],
+    "files": {
+      "catalog.json": "7f7366c7b8971e11eac0efbd6139efe57be2ef7d51ebca848a92e46404de43e9",
+      "catalog.gain-map.json": "9b72ad38b4484fdf8560b54918ae9346572c20972c2b3c222818e7ad36d3734b",
+      "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+      "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+      "edits": "a2959a4b772e762d6ff123e02683a310dd50b09b5c5f060bda7f750ebbd80212",
+      "master": null,
+      "hdr-only.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "one-file.avif": "f5dafca30af4b4552a530d95b3f04e73038ad65820005a4d6dab7f23c2887c5f",
+      "same-hdr-c10.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "same-hdr-new.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "by-c10.tiff": "8cc3d674183068afa91f259a3f508d8f100d500979a2631abf8a5185c0d76d54",
+      "same-tiff-c10.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345",
+      "same-tiff-new.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+    }
+  },
+  "c7": {
+    "warnings": null,
+    "load_error": null,
+    "edit": [
+      0,
+      "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+    ],
+    "export": [
+      0,
+      "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"tiff\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 6}}",
+      "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c7.tiff"
+    ],
+    "close": "shutdown exit 0; process 85764 gone",
+    "exports": [
+      {
+        "id": "2e76ddbbff77b4f951c09029d2634333",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\one-file.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "a41fb7d59af14fc38e1f2adc9229c98e",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\hdr-only.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "8aaf8319eb065179b2bc70b231db85c2",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-new.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "f268cd5282a25e8e91475f1311112d05",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-new.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "32f4dc53f2b398d7a3791eca361f8648",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-c10.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "7414c8c1b24adc53a6c8973c2634013b",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "5dbc0249f1ab1194d45f001814a589db",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "81745d528c6226be4290da598110509d",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c7.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      }
+    ],
+    "files": {
+      "catalog.json": "fb637420d108e4fcea72d6959b8b918e54308e8588e7672825472110e5e4c09a",
+      "catalog.gain-map.json": "9b72ad38b4484fdf8560b54918ae9346572c20972c2b3c222818e7ad36d3734b",
+      "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+      "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+      "edits": "6f528de60e45315704f657b9c8beef14d23957e9a6a9fcdd017da9ef68204b81",
+      "master": null,
+      "hdr-only.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "one-file.avif": "f5dafca30af4b4552a530d95b3f04e73038ad65820005a4d6dab7f23c2887c5f",
+      "same-hdr-c10.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "same-hdr-new.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "by-c10.tiff": "8cc3d674183068afa91f259a3f508d8f100d500979a2631abf8a5185c0d76d54",
+      "by-c7.tiff": "06baf8e4afb0f24455a6c4afca58a18955ff3add7c7d5c3f6958b3da56b145ff",
+      "same-tiff-c10.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345",
+      "same-tiff-new.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+    }
+  },
+  "n2": {
+    "exposure": 0.20000000298023224,
+    "close": "shutdown exit 0; process 73916 gone",
+    "exports": [
+      {
+        "id": "2e76ddbbff77b4f951c09029d2634333",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\one-file.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "a41fb7d59af14fc38e1f2adc9229c98e",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\hdr-only.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "8aaf8319eb065179b2bc70b231db85c2",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-new.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "f268cd5282a25e8e91475f1311112d05",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-new.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "32f4dc53f2b398d7a3791eca361f8648",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-hdr-c10.avif",
+        "format": "avif",
+        "hdr": true,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "7414c8c1b24adc53a6c8973c2634013b",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\same-tiff-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "5dbc0249f1ab1194d45f001814a589db",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c10.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      },
+      {
+        "id": "81745d528c6226be4290da598110509d",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\desk\\run\\by-c7.tiff",
+        "format": "tiff",
+        "hdr": false,
+        "has_gain_map_field": false
+      }
+    ],
+    "files": {
+      "catalog.json": "fb637420d108e4fcea72d6959b8b918e54308e8588e7672825472110e5e4c09a",
+      "catalog.gain-map.json": "9b72ad38b4484fdf8560b54918ae9346572c20972c2b3c222818e7ad36d3734b",
+      "export-presets.json": "50b5d1eee56762c0f15e71b784b29ab743f577885c772d64178e78633d2437f6",
+      "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+      "edits": "6f528de60e45315704f657b9c8beef14d23957e9a6a9fcdd017da9ef68204b81",
+      "master": null,
+      "hdr-only.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "one-file.avif": "f5dafca30af4b4552a530d95b3f04e73038ad65820005a4d6dab7f23c2887c5f",
+      "same-hdr-c10.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "same-hdr-new.avif": "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d",
+      "by-c10.tiff": "8cc3d674183068afa91f259a3f508d8f100d500979a2631abf8a5185c0d76d54",
+      "by-c7.tiff": "06baf8e4afb0f24455a6c4afca58a18955ff3add7c7d5c3f6958b3da56b145ff",
+      "same-tiff-c10.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345",
+      "same-tiff-new.tiff": "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+    }
+  },
+  "shot_n2": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-after-older-builds.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-after-older-builds.png.log\",\"pid\":81992,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1721232}}\n"
+  ],
+  "shot_lost_mark": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-mark-lost-file-tells.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\d6-gainmap\\\\desk\\\\pictures\\\\export-station-mark-lost-file-tells.png.log\",\"pid\":85776,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1721232}}\n"
+  ],
+  "master_sha_end": "f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d"
+}

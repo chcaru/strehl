@@ -622,6 +622,27 @@ fn read_optional(path: &Path) -> Result<Option<Vec<u8>>> {
 /// Worker-only persistence. Replace on the same filesystem after syncing, and
 /// leave the original intact on validation, write or conflict failures.
 pub(crate) fn save(path: &Path, library: &Library, expected: Option<&[u8]>) -> Result<Vec<u8>> {
+    save_with_marks(path, library, expected, None).map(|(bytes, _)| bytes)
+}
+
+/// A window's one-file marks for its presets (lane d6-gainmap): the ids it
+/// read (`base`) and the ids it holds now (`mine`).
+pub(crate) struct MarksChange {
+    pub base: std::collections::BTreeSet<String>,
+    pub mine: std::collections::BTreeSet<String>,
+}
+
+/// [`save`], and with `marks` the presets' marks file too, under the same
+/// lock and after the same conflict check (rule 56): this window's changes
+/// since it read the marks are merged with what another window wrote
+/// ([`crate::gain_map_marks::merge`]), then written before the presets file.
+/// Returns the marks as now on disk.
+pub(crate) fn save_with_marks(
+    path: &Path,
+    library: &Library,
+    expected: Option<&[u8]>,
+    marks: Option<MarksChange>,
+) -> Result<(Vec<u8>, Option<crate::gain_map_marks::Marks>)> {
     library.validate()?;
     let bytes = serde_json::to_vec_pretty(library)?;
     ensure!(
@@ -647,6 +668,18 @@ pub(crate) fn save(path: &Path, library: &Library, expected: Option<&[u8]>) -> R
         read_optional(path)?.as_deref() == expected,
         "Saved export presets changed in another window. Your pending changes remain here; reload before replacing them."
     );
+    let marks = match marks {
+        None => None,
+        Some(change) => {
+            let disk = crate::gain_map_marks::read(path);
+            if disk.unreadable() {
+                Some(disk)
+            } else {
+                let merged = crate::gain_map_marks::merge(&change.base, &change.mine, &disk.ids());
+                Some(crate::gain_map_marks::write(path, &disk, &merged)?)
+            }
+        }
+    };
     let temporary = path.with_extension(format!("pending-{}", random_id()?));
     let result = (|| {
         let mut file = std::fs::OpenOptions::new()
@@ -668,7 +701,7 @@ pub(crate) fn save(path: &Path, library: &Library, expected: Option<&[u8]>) -> R
     }
     result?;
     drop(lock);
-    Ok(bytes)
+    Ok((bytes, marks))
 }
 
 #[cfg(test)]

@@ -1,0 +1,5 @@
+test app::activities::tests::review_r5_edits_deleted_while_waiting_take_the_frozen_copy_and_touch_nothing ... ok
+test app::activities::tests::review_r5_an_unreadable_dots_file_is_left_out_and_left_alone ... ok
+test app::activities::tests::review_r5_another_photograph_open_at_the_run_never_lends_its_edits ... ok
+test app::activities::tests::review_r5_two_queued_starts_of_one_photograph_each_read_its_edits ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1908 filtered out; finished in 0.11s

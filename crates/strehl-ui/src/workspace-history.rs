@@ -235,6 +235,10 @@ pub(crate) struct Catalog {
     /// Counts saves (every persisted edit) for views that cache per revision.
     #[serde(skip)]
     generation: std::cell::Cell<u64>,
+    /// Which recorded exports are one-file gain-map AVIFs (lane d6-gainmap),
+    /// as read from `projects.gain-map.json`; never in this file (rule 56).
+    #[serde(skip)]
+    gain_map_marks: RefCell<crate::gain_map_marks::Marks>,
 }
 impl Default for Catalog {
     fn default() -> Self {
@@ -255,6 +259,7 @@ impl Default for Catalog {
             disk_format: std::cell::Cell::new(CATALOG_FORMAT),
             legacy_backup: RefCell::new(None),
             generation: std::cell::Cell::new(0),
+            gain_map_marks: RefCell::new(crate::gain_map_marks::Marks::Absent),
         }
     }
 }
@@ -305,6 +310,14 @@ impl Catalog {
                 }
             })
             .unwrap_or_default();
+        if load_error.is_none()
+            && crate::gain_map_marks::offered()
+            && let Some(p) = path.as_deref()
+        {
+            let marks = crate::gain_map_marks::read(p);
+            catalog.apply_gain_map_marks(&marks);
+            catalog.gain_map_marks = RefCell::new(marks);
+        }
         catalog.path = path;
         catalog.load_error = load_error;
         catalog.disk_bytes = RefCell::new(disk_bytes);
@@ -359,6 +372,16 @@ impl Catalog {
         let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
         let bytes = serde_json::to_vec_pretty(self)?;
         anyhow::ensure!(bytes.len() <= limit, "Workspace exceeds size limit");
+        if crate::gain_map_marks::offered() {
+            // The one-file marks first, beside this file (rule 56); this file
+            // never holds them.
+            let marks = crate::gain_map_marks::write(
+                path,
+                &self.gain_map_marks.borrow(),
+                &self.gain_map_export_ids(),
+            )?;
+            *self.gain_map_marks.borrow_mut() = marks;
+        }
         if let Some(original) = &actual
             && self.disk_format.get() < CATALOG_FORMAT
             && self.legacy_backup.borrow().is_none()
@@ -384,6 +407,27 @@ impl Catalog {
         *self.disk_bytes.borrow_mut() = Some(bytes);
         self.disk_format.set(CATALOG_FORMAT);
         Ok(())
+    }
+    /// Mark the recorded exports the one-file marks name (an AVIF HDR export
+    /// only).
+    fn apply_gain_map_marks(&mut self, marks: &crate::gain_map_marks::Marks) {
+        for export in &mut self.photo_exports {
+            let s = &mut export.settings;
+            s.gain_map =
+                marks.contains(&export.id) && s.format == strehl_edit::ExportFormat::Avif && s.hdr;
+        }
+    }
+    /// The ids of the recorded exports written as one file for SDR and HDR.
+    fn gain_map_export_ids(&self) -> std::collections::BTreeSet<String> {
+        self.photo_exports
+            .iter()
+            .filter(|e| e.settings.gain_map)
+            .map(|e| e.id.clone())
+            .collect()
+    }
+    /// Whether the one-file marks could not be read (kept as they were).
+    pub(crate) fn gain_map_marks_unreadable(&self) -> bool {
+        self.gain_map_marks.borrow().unreadable()
     }
     /// The verified format-1 backup this window wrote before its first save.
     #[cfg_attr(

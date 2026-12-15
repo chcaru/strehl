@@ -1,0 +1,5 @@
+subject tiles 173 (textured 57, smooth 57)
+gK2-fr   vs gW-fr    geom 0.27 | textured: B1 T 1.005 P 1.02 B2 T 0.993 P 1.01 B3 T 0.940 P 1.01 | smooth: B1 T 1.017 P 1.04 B2 T 1.008 P 1.08 B3 T 0.938 P 1.07
+gK2-fnr  vs gW-fnr   geom 0.26 | textured: B1 T 0.999 P 1.01 B2 T 0.976 P 1.00 B3 T 0.917 P 1.00 | smooth: B1 T 0.996 P 1.00 B2 T 0.973 P 1.00 B3 T 0.903 P 1.01
+gW-fr    vs gW-fnr   geom 0.05 | textured: B1 T 1.060 P 1.14 B2 T 1.085 P 1.28 B3 T 1.003 P 1.28 | smooth: B1 T 1.047 P 1.10 B2 T 1.061 P 1.19 B3 T 1.013 P 1.28
+gK2-fr   vs gK2-fnr  geom 0.05 | textured: B1 T 1.088 P 1.20 B2 T 1.081 P 1.33 B3 T 0.986 P 1.26 | smooth: B1 T 1.077 P 1.18 B2 T 1.083 P 1.27 B3 T 1.039 P 1.35

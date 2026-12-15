@@ -1,0 +1,113 @@
+{
+ "tag": "harl",
+ "meta": {
+  "multichannel": true,
+  "use_base_colour_space": false,
+  "base_headroom": 0.0,
+  "alternate_headroom": 0.12955880165100098,
+  "channels": [
+   {
+    "min": -24.0,
+    "max": 0.9633170366287231,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   },
+   {
+    "min": -24.03564602136612,
+    "max": 0.950465977191925,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   },
+   {
+    "min": -24.012202501296997,
+    "max": 1.175394058227539,
+    "gamma": 4.0,
+    "base_offset": 0.0,
+    "alt_offset": 0.0
+   }
+  ],
+  "payload_bytes": 142
+ },
+ "gain-map under 1 nit": {
+  "share_px": 0.6648806335842421,
+  "dE_ITP_p50_p90_p99": [
+   3.514572472960359,
+   5.595442969369647,
+   8.92055316650721
+  ],
+  "pq12_steps_abs_p50_p90": [
+   5.816318574163926,
+   20.272765798696504
+  ],
+  "signed_error_pq12_mean": -2.667852044599619,
+  "structure_rms_lowpass_over_raw": 0.5818119487133959,
+  "abs_error_nits_p50_p90": [
+   0.0035671312786263783,
+   0.008965151258956874
+  ],
+  "rendition_level_nits_p10_p50_p90": [
+   0.017073738277880474,
+   0.02733395354142413,
+   0.36864765924379234
+  ]
+ },
+ "today under 1 nit": {
+  "share_px": 0.6648806335842421,
+  "dE_ITP_p50_p90_p99": [
+   0.672989654589328,
+   1.3584386672270619,
+   2.144778666012583
+  ],
+  "pq12_steps_abs_p50_p90": [
+   1.0807814860981928,
+   2.4720833707994068
+  ],
+  "signed_error_pq12_mean": 0.08326419511957668,
+  "structure_rms_lowpass_over_raw": 0.1264036587742634,
+  "abs_error_nits_p50_p90": [
+   0.0005414371043367915,
+   0.0028186188396655486
+  ],
+  "rendition_level_nits_p10_p50_p90": [
+   0.017073738277880474,
+   0.02733395354142413,
+   0.36864765924379234
+  ]
+ },
+ "base_step_near_black_nits": 0.015358821410953639,
+ "partial h1": {
+  "share_lit_outside_envelope": 0.0,
+  "mean_light_over_sdr": 0.9961147083711669,
+  "mean_light_over_hdr": 1.0001275892211587,
+  "ground_px": 597,
+  "ground_max_code10": 0
+ },
+ "partial h2": {
+  "share_lit_outside_envelope": 0.0,
+  "mean_light_over_sdr": 0.9961147083711669,
+  "mean_light_over_hdr": 1.0001275892211587,
+  "ground_px": 597,
+  "ground_max_code10": 0
+ },
+ "spec formula (control)": {
+  "light_over_hdr_rendition": 0.9999874829754721,
+  "dE_ITP_p50_from_1_nit": 0.4209941268942239,
+  "ground_max_nits": 2.647852505491192e-08,
+  "ground_p99_nits": 1.2333887885242738e-08,
+  "vs_libavif_tonemap_pq10_rms": 0.47898937664478325
+ },
+ "gamma ignored": {
+  "light_over_hdr_rendition": 0.15713841253087354,
+  "dE_ITP_p50_from_1_nit": 100.03339943055033,
+  "ground_max_nits": 2.0558700226165385e-09,
+  "ground_p99_nits": 1.3253562407810317e-09
+ },
+ "gain clamped at -8 stops": {
+  "light_over_hdr_rendition": 0.9999875115007335,
+  "dE_ITP_p50_from_1_nit": 0.420997639213881,
+  "ground_max_nits": 0.00013684075245859361,
+  "ground_p99_nits": 8.69928609215443e-05
+ }
+}

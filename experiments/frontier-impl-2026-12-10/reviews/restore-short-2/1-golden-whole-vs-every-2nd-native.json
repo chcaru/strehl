@@ -1,0 +1,27 @@
+{
+ "centre_box": [
+  2224,
+  3872
+ ],
+ "size": 384,
+ "zoom": 1,
+ "gain": 0.7384614944458008,
+ "box_origin": [
+  960,
+  512
+ ],
+ "panels": {
+  "gW-fr": {
+   "origin_master_yx": [
+    2992,
+    4192
+   ]
+  },
+  "gK2-fr": {
+   "origin_master_yx": [
+    2992,
+    4192
+   ]
+  }
+ }
+}

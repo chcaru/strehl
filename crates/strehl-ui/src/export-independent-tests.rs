@@ -24,6 +24,7 @@ fn photograph(origin: ImageOrigin) -> StrehlApp {
         source: path,
         recipe: Default::default(),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     app

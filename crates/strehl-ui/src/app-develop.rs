@@ -100,9 +100,23 @@ impl DevelopApp {
     }
 }
 
-/// One recorded export's check: its id, its file's state, and its version's
-/// recipe (to flag files older than the current edit).
-type HistoryCheck = (String, HistoryStatus, Option<(String, DevelopmentRecipe)>);
+/// A presets save's result: the bytes written, the one-file marks as now on
+/// disk (with the switch on), and the marked ids the window held when it saved.
+type PresetsSaved = (
+    Vec<u8>,
+    Option<crate::gain_map_marks::Marks>,
+    std::collections::BTreeSet<String>,
+);
+
+/// One recorded export's check: its id, its file's state, its version's
+/// recipe (to flag files older than the current edit), and whether its file
+/// is a one-file gain-map AVIF (only looked at with `STREHL_GAIN_MAP=on`).
+type HistoryCheck = (
+    String,
+    HistoryStatus,
+    Option<(String, DevelopmentRecipe)>,
+    bool,
+);
 
 /// App-side state of the Export station.
 #[derive(Default)]
@@ -110,11 +124,28 @@ pub(super) struct ExportApp {
     pub(super) panel: ExportPanel,
     pub(super) library: Option<presets::Library>,
     library_bytes: Option<Vec<u8>>,
-    loading: Option<Task<presets::LoadedLibrary>>,
-    saving: Option<Task<Vec<u8>>>,
+    loading: Option<Task<(presets::LoadedLibrary, crate::gain_map_marks::Marks)>>,
+    /// The saved bytes, the marks as now on disk (with the switch on), and
+    /// the marked ids this window held when it saved.
+    saving: Option<Task<PresetsSaved>>,
+    /// Which presets write one file for SDR and HDR (lane d6-gainmap), as
+    /// read from their own file beside the presets. With the switch off they
+    /// are read only to say that a marked preset wrote an HDR file.
+    pub(super) marks: crate::gain_map_marks::Marks,
+    /// The ticked presets of the running batch that ask for one file while
+    /// the switch is off: their names, for the result's line.
+    one_file_off: Vec<String>,
+    /// This window's exports from such presets: their history rows say so.
+    /// Kept for the window only; with the switch off nothing is written to
+    /// record it (the catalog has no field for it, and the marks files are
+    /// not touched).
+    one_file_off_ids: std::collections::HashSet<String>,
     save_again: bool,
     pub(super) batch: Option<RunningBatch>,
     checked: HashMap<String, HistoryStatus>,
+    /// Recorded exports whose file is a one-file gain-map AVIF, found by
+    /// reading the file (so a mark an older build lost still shows).
+    one_file_files: std::collections::HashSet<String>,
     version_recipes: HashMap<String, DevelopmentRecipe>,
     checking: Option<Task<Vec<HistoryCheck>>>,
     folder: Option<Task<Option<PathBuf>>>,
@@ -173,7 +204,7 @@ impl StrehlApp {
     // ------------------------------------------------------------- develop
 
     /// The subject of the open photograph: its key, name and calibration.
-    fn develop_subject(&self) -> (String, String, Option<f64>) {
+    pub(super) fn develop_subject(&self) -> (String, String, Option<f64>) {
         let stack = self.active_stack;
         let subject = stack.and_then(|id| self.catalog.subject_of(id));
         if let Some(node) = subject.and_then(|id| self.catalog.node(id)) {
@@ -1317,6 +1348,15 @@ impl StrehlApp {
             has_scale_bar: self.editor.recipe.scale_bar.is_some_and(|b| b.enabled),
             calibrated: um_per_px.is_some(),
             hdr_photo: loaded.image.origin == strehl_edit::ImageOrigin::SceneLinear,
+            one_file: if !crate::gain_map_marks::offered() {
+                exporting::OneFile::Hidden
+            } else if self.export_pane.station.marks.unreadable()
+                || self.catalog.gain_map_marks_unreadable()
+            {
+                exporting::OneFile::Unreadable
+            } else {
+                exporting::OneFile::Offered
+            },
             history: &history,
             batch: self
                 .export_pane
@@ -1388,7 +1428,7 @@ impl StrehlApp {
         self.handle_export_intents(ui.ctx(), intents);
     }
 
-    fn export_history_rows(&self) -> Vec<HistoryRow> {
+    pub(super) fn export_history_rows(&self) -> Vec<HistoryRow> {
         let Some(path) = &self.editor.path else {
             return Vec::new();
         };
@@ -1421,19 +1461,30 @@ impl StrehlApp {
                 {
                     status = HistoryStatus::Older;
                 }
+                let one_file = crate::gain_map_marks::offered()
+                    && (e.settings.gain_map || station.one_file_files.contains(&e.id));
+                let one_file_off = station.one_file_off_ids.contains(&e.id);
                 HistoryRow {
                     id: e.id.clone(),
                     path: e.path.clone(),
-                    preset: format!(
-                        "{} {}",
-                        match e.settings.format {
-                            strehl_edit::ExportFormat::Avif => "AVIF",
-                            strehl_edit::ExportFormat::Tiff => "TIFF",
-                            strehl_edit::ExportFormat::Png => "PNG",
-                            strehl_edit::ExportFormat::Jpeg => "JPEG",
-                        },
-                        e.settings.color_space.label()
-                    ),
+                    // The history's column is narrow: the colour space gives
+                    // way to the words a one-file export needs.
+                    preset: if one_file {
+                        "AVIF · both in one file".to_owned()
+                    } else if one_file_off {
+                        crate::gain_map_marks::OFF_ROW.to_owned()
+                    } else {
+                        format!(
+                            "{} {}",
+                            match e.settings.format {
+                                strehl_edit::ExportFormat::Avif => "AVIF",
+                                strehl_edit::ExportFormat::Tiff => "TIFF",
+                                strehl_edit::ExportFormat::Png => "PNG",
+                                strehl_edit::ExportFormat::Jpeg => "JPEG",
+                            },
+                            e.settings.color_space.label(),
+                        )
+                    },
                     size: exporting::human_bytes(e.bytes),
                     version: version.name.clone(),
                     when: when_text(e.created),
@@ -1451,7 +1502,8 @@ impl StrehlApp {
             && let Some(path) = self.catalog.path.as_deref().map(presets::library_path)
         {
             station.loading = Some(jobs::spawn_task("strehl-export-presets-load", move |_| {
-                presets::load(&path)
+                let loaded = presets::load(&path)?;
+                Ok((loaded, crate::gain_map_marks::read(&path)))
             }));
         }
         if let Some(result) = station
@@ -1461,9 +1513,14 @@ impl StrehlApp {
         {
             station.loading = None;
             match result {
-                Ok(loaded) => {
-                    station.library = Some(loaded.library);
+                Ok((loaded, marks)) => {
+                    let mut library = loaded.library;
+                    if crate::gain_map_marks::offered() {
+                        crate::gain_map_marks::apply_to_presets(&mut library, &marks);
+                    }
+                    station.library = Some(library);
                     station.library_bytes = loaded.bytes;
+                    station.marks = marks;
                 }
                 Err(error) => station.fail(error),
             }
@@ -1475,7 +1532,27 @@ impl StrehlApp {
         {
             station.saving = None;
             match result {
-                Ok(bytes) => station.library_bytes = Some(bytes),
+                Ok((bytes, marks, mine)) => {
+                    station.library_bytes = Some(bytes);
+                    if let Some(marks) = marks {
+                        // Another window's marks merged in: show them, keeping
+                        // what this window changed since the save began.
+                        if let Some(library) = station.library.as_mut() {
+                            let now = crate::gain_map_marks::preset_ids(library);
+                            let mut view: std::collections::BTreeSet<String> = marks
+                                .ids()
+                                .into_iter()
+                                .filter(|id| !(mine.contains(id) && !now.contains(id)))
+                                .collect();
+                            view.extend(now.difference(&mine).cloned());
+                            crate::gain_map_marks::apply_to_presets(
+                                library,
+                                &crate::gain_map_marks::Marks::of(view),
+                            );
+                        }
+                        station.marks = marks;
+                    }
+                }
                 Err(error) => station.fail(error),
             }
         }
@@ -1530,7 +1607,7 @@ impl StrehlApp {
         self.poll_history_checks();
     }
 
-    fn save_export_library(&mut self) {
+    pub(super) fn save_export_library(&mut self) {
         let station = &mut self.export_pane.station;
         if station.saving.is_some() {
             station.save_again = true;
@@ -1543,8 +1620,17 @@ impl StrehlApp {
             return;
         };
         let expected = station.library_bytes.clone();
+        let mine = crate::gain_map_marks::preset_ids(&library);
+        // The marks go with the presets, under their lock (rule 56); with the
+        // switch off the marks file is not touched.
+        let change = crate::gain_map_marks::offered().then(|| presets::MarksChange {
+            base: station.marks.ids(),
+            mine: mine.clone(),
+        });
         station.saving = Some(jobs::spawn_task("strehl-export-presets-save", move |_| {
-            presets::save(&path, &library, expected.as_deref())
+            let (bytes, marks) =
+                presets::save_with_marks(&path, &library, expected.as_deref(), change)?;
+            Ok((bytes, marks, mine))
         }));
     }
 
@@ -1575,7 +1661,10 @@ impl StrehlApp {
         {
             station.checking = None;
             if let Ok(checked) = result {
-                for (id, status, recipe) in checked {
+                for (id, status, recipe, one_file) in checked {
+                    if one_file {
+                        station.one_file_files.insert(id.clone());
+                    }
                     station.checked.insert(id, status);
                     if let Some((version, recipe)) = recipe {
                         station.version_recipes.insert(version, recipe);
@@ -1624,7 +1713,9 @@ impl StrehlApp {
                             .ok()
                             .map(|r| (version.id.clone(), r))
                         });
-                        (record.id, status, recipe)
+                        let one_file = crate::gain_map_marks::offered()
+                            && crate::gain_map_marks::is_gain_map_file(&record.path);
+                        (record.id, status, recipe, one_file)
                     })
                     .collect())
             },
@@ -1778,6 +1869,29 @@ impl StrehlApp {
     }
 
     /// Start the ticked presets (or one recorded export again) as one job.
+    /// The Export station's state for the control interface's snapshot.
+    pub(super) fn export_station_snapshot(&self) -> serde_json::Value {
+        let station = &self.export_pane.station;
+        serde_json::json!({
+            "loaded": station.library.is_some(),
+            "ticked": station.library.as_ref().map(|library| library
+                .ticked()
+                .map(|p| serde_json::json!({"id": p.id, "name": p.name,
+                    "summary": exporting::preset_summary(&p.output)}))
+                .collect::<Vec<_>>()),
+            "running": station.batch.is_some(),
+            "result": station.done.as_ref().map(|(text, _)| text),
+            "error": station.error,
+            "one_file": if !crate::gain_map_marks::offered() {
+                "hidden"
+            } else if station.marks.unreadable() || self.catalog.gain_map_marks_unreadable() {
+                "unreadable"
+            } else {
+                "offered"
+            },
+        })
+    }
+
     pub(super) fn start_export_batch(&mut self, again: Option<String>) -> anyhow::Result<()> {
         anyhow::ensure!(
             self.export_pane.station.batch.is_none(),
@@ -1801,6 +1915,21 @@ impl StrehlApp {
             self.stack.as_ref().map(|s| s.directory.as_path()),
             &folder,
         )?;
+        // A preset that asks for one file while the switch is off writes its
+        // HDR file; the result says so.
+        let one_file_off: Vec<String> = if again.is_none() && !crate::gain_map_marks::offered() {
+            library
+                .ticked()
+                .filter(|p| {
+                    self.export_pane.station.marks.contains(&p.id)
+                        && matches!(&p.output, presets::PresetOutput::Image(i)
+                            if i.settings.format == strehl_edit::ExportFormat::Avif && i.settings.hdr)
+                })
+                .map(|p| p.name.clone())
+                .collect()
+        } else {
+            Vec::new()
+        };
         let library = match &again {
             None => library,
             Some(id) => {
@@ -1812,6 +1941,12 @@ impl StrehlApp {
                     .cloned()
                     .ok_or_else(|| anyhow::anyhow!("This export is no longer listed"))?;
                 let mut settings = record.settings.clone();
+                // A one-file export whose mark an older build lost is known by
+                // its file; with the switch off it is written as HDR.
+                settings.gain_map = crate::gain_map_marks::offered()
+                    && settings.format == strehl_edit::ExportFormat::Avif
+                    && settings.hdr
+                    && (settings.gain_map || crate::gain_map_marks::is_gain_map_file(&record.path));
                 // Again with the switches the file was written with; the
                 // text is today's (a preset never carries it).
                 let written = std::mem::take(&mut settings.metadata);
@@ -1927,6 +2062,7 @@ impl StrehlApp {
             task,
             folder: folder.clone(),
         });
+        self.export_pane.station.one_file_off = one_file_off;
         self.export_pane.station.dismiss();
         Ok(())
     }
@@ -1945,15 +2081,23 @@ impl StrehlApp {
         };
         let folder = batch.folder.clone();
         self.export_pane.station.batch = None;
+        let off_names = std::mem::take(&mut self.export_pane.station.one_file_off);
+        let off_note = crate::gain_map_marks::off_note(&off_names);
         match result {
             Ok((version, done)) => {
                 let result = (|| -> anyhow::Result<()> {
                     if let Some(version) = version {
                         self.catalog.add_photo_version(version)?;
                     }
-                    for (_, record) in &done.written {
+                    for (file, record) in &done.written {
                         if let Some(record) = record {
                             self.catalog.add_photo_export(record.clone())?;
+                            if off_names.contains(&file.preset) {
+                                self.export_pane
+                                    .station
+                                    .one_file_off_ids
+                                    .insert(record.id.clone());
+                            }
                         }
                     }
                     self.catalog.save()
@@ -1978,9 +2122,10 @@ impl StrehlApp {
                             String::new()
                         }
                     )),
-                    (Ok(()), None) if done.cancelled => {
-                        station.succeed(format!("Cancelled after {}", files(written)), written > 0)
-                    }
+                    (Ok(()), None) if done.cancelled => station.succeed(
+                        format!("Cancelled after {}{off_note}", files(written)),
+                        written > 0,
+                    ),
                     (Ok(()), None) => {
                         let text = match done.written.as_slice() {
                             [(file, _)] => {
@@ -1991,7 +2136,7 @@ impl StrehlApp {
                                 files(written),
                                 crate::display_path::display_path(&folder)
                             ),
-                        };
+                        } + &off_note;
                         self.shell.notices.push(
                             crate::notices::Severity::Done,
                             crate::notices::Source::Export,

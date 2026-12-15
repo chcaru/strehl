@@ -1,0 +1,32 @@
+frame shifts [(np.int64(0), np.int64(0)), (np.int64(0), np.int64(0)), (np.int64(0), np.int64(0)), (np.int64(0), np.int64(0)), (np.int64(0), np.int64(0)), (np.int64(0), np.int64(0))]
+gain B2 p10/50/90 [0.9059666371477822, 1.2349218991945692, 1.5661252928510054] B3 [0.8605906903256979, 1.5960083435172865, 2.4304068862856667] of 115 textured tiles
+fringe {"asis": {"r_edge": 0.24906545877456665, "r_flat": 0.05245618522167206, "b_edge": 0.22847314178943634, "b_flat": 0.0603942833840847}, "first": {"r_edge": 0.2632480561733246, "r_flat": 0.040629591792821884, "b_edge": 0.1580761820077896, "b_flat": 0.0406595841050148}, "first_red_1px": {"r_edge": 0.24957340955734253, "r_flat": 0.06682933866977692, "b_edge": 0.15299974381923676, "b_flat": 0.040318895131349564}, "first_red_0.5px": {"r_edge": 0.2770921289920807, "r_flat": 0.0525892972946167, "b_edge": 0.1566675454378128, "b_flat": 0.04056689515709877}}
+ring {"asis": {"n": 3348, "median": 0.014481895603239536, "p10": -0.6421644687652588, "p1": -8.000405311584473}, "first": {"n": 3346, "median": 0.017397452145814896, "p10": -0.5220355987548828, "p1": -6.0878496170043945}, "asis_unsharp_control": {"n": 3018, "median": -0.1597190729664977, "p10": -2.3084687395762478, "p1": -22.273031448007586}}
+ground {'asis': {'mean': 0.0, 'rms': 0.0, 'p999': 0.0}, 'first': {'mean': 0.0, 'rms': 0.0, 'p999': 0.0}}
+web {'B1': [0.9415466367417441, 0.9665644056253097, 0.9902558112144485], 'B2': [0.9957515700217004, 1.0086197221294042, 1.0327879204834816], 'tiles': 115}
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\review-step\analyse.py", line 311, in <module>
+    main(*sys.argv[1:4])
+  File "C:\strehl-scratch\impl\review-step\analyse.py", line 307, in main
+    (odir / 'numbers.json').write_text(json.dumps(res, indent=1) + '\n')
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable

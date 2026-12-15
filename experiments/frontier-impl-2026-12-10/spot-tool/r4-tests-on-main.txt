@@ -1,0 +1,6 @@
+CMD cargo test --locked -p strehl-ui --bin strehl-ui -- dust_dots dots_file_unread dots_whose
+test activity_queue::tests::a_queued_requests_dust_dots_survive_a_restart ... FAILED
+test edit_workspace::independent_review_tests::a_dots_file_unread_at_opening_is_not_deleted_when_it_becomes_readable ... FAILED
+test edit_workspace::independent_review_tests::dots_whose_edits_file_was_deleted_are_kept_and_not_applied ... FAILED
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 1898 filtered out; finished in 0.26s
+error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`

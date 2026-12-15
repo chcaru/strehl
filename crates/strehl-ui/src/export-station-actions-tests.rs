@@ -45,6 +45,7 @@ fn view<'a>(
         has_scale_bar: true,
         calibrated: true,
         hdr_photo: true,
+        one_file: Default::default(),
         history: &[],
         batch: None,
         blocker: None,

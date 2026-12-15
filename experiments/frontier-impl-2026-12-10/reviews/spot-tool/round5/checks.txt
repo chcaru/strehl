@@ -1,0 +1,4 @@
+test result: ok. 1848 passed; 0 failed; 60 ignored; 0 measured; 0 filtered out; finished in 10.27s
+clippy exit 0; fmt exit 0; build exit 0
+desktop d982a3b8d56b0c0e; c7 0ca9c8cfa6ce96c4; c10 04b27bf65330294e
+capture listing sha256 before fd6a6b914ebc9538 after fd6a6b914ebc9538

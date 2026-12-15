@@ -404,6 +404,100 @@ pub(super) fn peak(curve: &[f64]) -> Option<(f64, f64)> {
     (off.abs() < 2.5).then_some((kstar as f64 + off, amp / floor.max(f64::MIN_POSITIVE)))
 }
 
+/// Lane restore-short, `depth_guide`'s `STREHL_DEPTH_PEAK_FOCUS`: [`peak`]
+/// with its frame-counted smoothing and run rule expressed in focus distance,
+/// for a stack whose step is coarser than the reference step. `q` is the
+/// reference step over the stack's step (0 < q < 1). [`peak`]'s two passes of
+/// [1 2 1] / 4 smooth over one frame (variance 1 frame squared, the reference
+/// step squared in focus units); here two passes of [b, 1 - 2b, b] with
+/// b = q^2 / 4 keep that variance in focus units. [`peak`]'s run of at least 4
+/// frames over 30 % of the peak (3 intervals) becomes at least 3 reference
+/// steps of focus, never fewer than 3 samples (the parabola's three terms),
+/// and its run cap of 12 frames each side 12 reference steps. The contrast
+/// (peak above the floor, over the floor) takes the peak's height at the
+/// fitted vertex, not at the nearest frame, held between 1 and 1.5 times the
+/// sampled height. Unchanged, in frames: at least 7 frames; the peak 2
+/// frames from the first and last (the travel the planner provides); the
+/// parabola's vertex within 2.5 frames.
+pub(super) fn peak_scaled(curve: &[f64], q: f64) -> Option<(f64, f64)> {
+    let n = curve.len();
+    if n < 7 || !(q > 0.0 && q < 1.0) {
+        return None;
+    }
+    let b = 0.25 * q * q;
+    let run = ((3.0 * q).round() as usize).max(2);
+    let cap = ((12.0 * q).ceil() as usize).max(run);
+    let mut s = curve.to_vec();
+    for _ in 0..2 {
+        let p = s.clone();
+        for i in 0..n {
+            let a = p[i.saturating_sub(1)];
+            let c = p[(i + 1).min(n - 1)];
+            s[i] = b * a + (1.0 - 2.0 * b) * p[i] + b * c;
+        }
+    }
+    let floor = s.iter().copied().fold(f64::INFINITY, f64::min);
+    let (kstar, top) = s
+        .iter()
+        .copied()
+        .enumerate()
+        .fold(
+            (0, f64::NEG_INFINITY),
+            |m, (i, v)| if v > m.1 { (i, v) } else { m },
+        );
+    let amp = top - floor;
+    if amp.is_nan()
+        || amp <= 0.0
+        || kstar < 2
+        || kstar + 3 > n
+        || amp < floor.max(f64::MIN_POSITIVE)
+    {
+        return None;
+    }
+    let above = |i: usize| s[i] - floor > 0.3 * amp;
+    let (mut lo, mut hi) = (kstar, kstar);
+    while lo > 0 && above(lo - 1) && kstar - lo < cap {
+        lo -= 1;
+    }
+    while hi + 1 < n && above(hi + 1) && hi - kstar < cap {
+        hi += 1;
+    }
+    if hi - lo < run {
+        return None;
+    }
+    let mut m = [[0f64; 3]; 3];
+    let mut r = [0f64; 3];
+    for (i, v) in s.iter().enumerate().take(hi + 1).skip(lo) {
+        let e = v - floor;
+        let w = e * e;
+        let t = i as f64 - kstar as f64;
+        let y = e.ln();
+        let phi = [1.0, t, t * t];
+        for a in 0..3 {
+            r[a] += w * phi[a] * y;
+            for bb in 0..3 {
+                m[a][bb] += w * phi[a] * phi[bb];
+            }
+        }
+    }
+    let sol = solve3(m, r)?;
+    let c = sol[2];
+    if c.is_nan() || c >= -1e-6 {
+        return None;
+    }
+    let off = -sol[1] / (2.0 * c);
+    // The peak's height at the fitted vertex, not at the nearest frame: a
+    // coarse step samples the peak up to half a step off its top. Never
+    // under the sampled height, never over 1.5 times it.
+    let vertex = (sol[0] - sol[1] * sol[1] / (4.0 * c)).exp();
+    let height = if vertex.is_finite() {
+        vertex.clamp(amp, 1.5 * amp)
+    } else {
+        amp
+    };
+    (off.abs() < 2.5).then_some((kstar as f64 + off, height / floor.max(f64::MIN_POSITIVE)))
+}
+
 /// A through-focus curve at a fractional frame, linearly interpolated and
 /// held at the ends; never below a tiny positive floor, so ratios are finite.
 fn value_at(curve: &[f64], k: f64) -> f64 {
@@ -1480,6 +1574,47 @@ mod tests {
             assert!((k - centre).abs() < 0.1, "planted {centre}, found {k}");
             assert!(contrast > 5.0);
         }
+    }
+
+    /// Lane restore-short: one surface (Gaussian through-focus energy of
+    /// sigma 20 focus units over a floor) sampled at step 9 and at step 27
+    /// over the same 270 units. Today's test reads it at step 9 with a high
+    /// contrast and at step 27 with a much lower one, the frame-counted
+    /// smoothing and sampling taking the peak down; the focus-distance test
+    /// at step 27 keeps more of it, and finds the same focus.
+    #[test]
+    fn a_coarse_step_keeps_more_contrast_when_smoothed_in_focus_distance() {
+        let at = |step: f64| -> Vec<f64> {
+            (0..=(270.0 / step) as usize)
+                .map(|k| {
+                    let z = k as f64 * step - 131.0;
+                    1.0 + 9.0 * (-0.5 * (z / 20.0).powi(2)).exp()
+                })
+                .collect()
+        };
+        let (k9, c9) = peak(&at(9.0)).expect("step 9");
+        let (k27, c27) = peak(&at(27.0)).expect("step 27, today's");
+        let (s27, f27) = peak_scaled(&at(27.0), 20.0 / 27.0).expect("step 27, focus distance");
+        eprintln!("contrast: step 9 {c9:.2}; step 27 today {c27:.2}, in focus distance {f27:.2}");
+        assert!((k9 * 9.0 - 131.0).abs() < 3.0, "{k9}");
+        assert!((s27 * 27.0 - 131.0).abs() < 6.0, "{s27} {k27}");
+        assert!(c27 < 0.8 * c9, "today's contrast falls: {c9} -> {c27}");
+        assert!(
+            f27 > 1.15 * c27,
+            "focus distance keeps more: {c27} -> {f27}"
+        );
+        // A flat curve, a peak at the stack's end and too few frames are
+        // still refused.
+        assert!(peak_scaled(&[5.0; 12], 0.5).is_none());
+        let edge: Vec<f64> = (0..10)
+            .map(|k| 1.0 + 10.0 * (-0.5 * ((k as f64 - 9.0) / 1.0).powi(2)).exp())
+            .collect();
+        assert!(peak_scaled(&edge, 0.5).is_none());
+        assert!(peak_scaled(&at(27.0)[..6], 0.74).is_none());
+        // A peak one frame wide (focus between two coarse planes, the
+        // neighbours down to the floor) has too few samples for the fit.
+        let spike = [1.0, 1.0, 1.0, 1.0, 30.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+        assert!(peak_scaled(&spike, 0.2).is_none());
     }
 
     #[test]
