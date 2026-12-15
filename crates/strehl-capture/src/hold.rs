@@ -1739,6 +1739,9 @@ pub enum Ended {
     /// own (its watchdog, or on losing this host); this host cannot know
     /// when, or whether it did.
     DesktopLost,
+    /// Lane session-hold: kept after a completed stack for the next one,
+    /// and no Start took it over before its time ([`Holds::end_complete`]).
+    BetweenStacks,
 }
 impl Ended {
     /// The journal's word.
@@ -1749,7 +1752,21 @@ impl Ended {
             Self::Watchdog => "watchdog",
             Self::ByHand => "by_hand",
             Self::DesktopLost => "desktop_lost",
+            Self::BetweenStacks => "between_stacks",
         }
+    }
+}
+/// Lane session-hold: clears [`Inner::beginning`] whichever way a begin ends.
+struct Beginning<'a>(&'a Mutex<Inner>);
+impl Drop for Beginning<'_> {
+    fn drop(&mut self) {
+        // Also after a panic that poisoned the lock: a flag left set would
+        // keep every kept hold to its cap.
+        let mut inner = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        inner.beginning = false;
     }
 }
 /// One release to run: taken under the lock, run outside it.
@@ -1869,6 +1886,12 @@ struct Active {
     standing: bool,
     /// When its settle ends (Unix ms), for a standing hold.
     settle_until: Option<u64>,
+    /// Lane session-hold: kept after a completed stack for the next Start
+    /// until then (never after its cap); the clock releases it at that time
+    /// ([`Holds::end_complete`], [`Holds::take_kept_due`]). Set only by a
+    /// completed stack's end; cleared when a Start or a stand takes it.
+    kept_until: Option<Instant>,
+    kept_until_unix_ms: Option<u64>,
 }
 /// What applying one hold came to.
 struct Applied {
@@ -2232,6 +2255,11 @@ struct Inner {
     /// What the start-up sweep did with a managed-power record a previous
     /// run left, in words.
     power_at_start: Option<String>,
+    /// Lane session-hold: a Start's [`Holds::begin`] is confirming or taking
+    /// over standing holds: a kept hold's time does not release it meanwhile
+    /// (the Start takes it, or releases it, or is refused and the clock then
+    /// does).
+    beginning: bool,
 }
 impl Inner {
     fn testing(&self) -> bool {
@@ -2511,6 +2539,7 @@ impl Holds {
                 shots: Vec::new(),
                 stand_wait: Duration::from_secs(60),
                 reapplying: Vec::new(),
+                beginning: false,
             }),
             desktop: Mutex::new(DesktopLink::default()),
             progress: Mutex::new(None),
@@ -3216,6 +3245,13 @@ impl Holds {
                 h.finish_release(Ended::Cap, work)
             });
         }
+        // Lane session-hold: a hold kept after a stack whose time is up.
+        let work = self.take_kept_due(now);
+        if !work.is_empty() {
+            self.in_background("capture-hold-kept", move |h| {
+                h.finish_release(Ended::BetweenStacks, work)
+            });
+        }
         let work = self.take_retries(false, None);
         if !work.is_empty() {
             self.in_background("capture-hold-retry", move |h| {
@@ -3458,6 +3494,10 @@ impl Holds {
             }
             thread::sleep(Duration::from_millis(50));
         }
+        // Lane session-hold: no kept hold is released by its time while this
+        // Start confirms, takes over or releases the standing holds.
+        self.inner.lock().unwrap().beginning = true;
+        let _beginning = Beginning(&self.inner);
         // Fifteenth reading (the review, by reading): the refusals below come
         // first, so a start that is refused has confirmed, released or
         // re-applied no standing hold; they are checked again under the lock.
@@ -3581,7 +3621,7 @@ impl Holds {
             .collect();
         let mut begun = Begun::default();
         for entry in applicable {
-            if let Some((held_at, settle_until, outcome)) = self.adopt(&entry.name) {
+            if let Some((held_at, settle_until, outcome, kept)) = self.adopt(&entry.name) {
                 // Held already (standing): no reminder to put it back.
                 self.forget_reminder(&entry.name);
                 let mut data = json!({
@@ -3591,8 +3631,14 @@ impl Holds {
                 if entry.route == RouteKind::Command {
                     data["on"] = json!(entry.on);
                 }
-                log.record("hold_applied", data)?;
                 let left = settle_until.map_or(0, |u| u.saturating_sub(unix_ms()));
+                // Lane session-hold: kept from the stack before (not from a
+                // calibration), with the settle it still had.
+                if kept {
+                    data["kept_from_stack"] = json!(true);
+                    data["settle_left_s"] = json!(left.div_ceil(1000));
+                }
+                log.record("hold_applied", data)?;
                 begun.settle = begun.settle.max(Duration::from_millis(left));
                 begun.names.push(entry.name.clone());
                 continue;
@@ -3684,6 +3730,8 @@ impl Holds {
                 run: 0,
                 standing: false,
                 settle_until: None,
+                kept_until: None,
+                kept_until_unix_ms: None,
             };
             {
                 let mut inner = self.inner.lock().unwrap();
@@ -3859,6 +3907,21 @@ impl Holds {
     /// how it ended, then a summary. A failed release is retried in the
     /// background and becomes an alert.
     pub fn end(&self, log: &mut Journal) -> Result<()> {
+        self.end_run(log, false)
+    }
+    /// Lane session-hold: [`Holds::end`], saying whether the run completed.
+    /// A completed run keeps each eligible hold for the next Start (see
+    /// [`Holds::keep_for_next`]) instead of releasing it: journalled
+    /// `hold_kept`, it stands until its hold's own settle has passed again
+    /// (never after its cap), and the clock then releases it. A run that did
+    /// not complete (stopped, failed, refused) keeps nothing, and also
+    /// releases any hold kept from an earlier stack: Stop gives everything
+    /// back. A hold with no settle, no read-back or by hand is released as
+    /// [`Holds::end`] releases it.
+    pub fn end_complete(&self, log: &mut Journal, complete: bool) -> Result<()> {
+        self.end_run(log, complete)
+    }
+    fn end_run(&self, log: &mut Journal, complete: bool) -> Result<()> {
         let run = {
             let mut inner = self.inner.lock().unwrap();
             // Lane capture-fixes (second reading of f5183c0c7): ticks kept
@@ -3868,7 +3931,17 @@ impl Holds {
             inner.next.admitted = None;
             inner.run
         };
-        self.release_where(Ended::CaptureEnd, |a| !a.test && a.run == run);
+        let kept = if complete {
+            self.keep_for_next(run)
+        } else {
+            // Not completed: a hold kept from an earlier stack and not taken
+            // over by this run is given back too.
+            self.release_where(Ended::CaptureEnd, |a| a.standing && a.kept_until.is_some());
+            Vec::new()
+        };
+        self.release_where(Ended::CaptureEnd, |a| {
+            !a.test && a.run == run && !kept.contains(&a.id)
+        });
         // A cap's or a "Release now" still running on its own thread: its
         // outcome belongs in this summary (each program has its timeout).
         let until = Instant::now() + Duration::from_secs(30 * 60);
@@ -3912,14 +3985,34 @@ impl Holds {
                 if a.phase == Phase::Failing {
                     r["retrying"] = json!(true);
                 }
+                // Lane session-hold: kept for the next Start, not released.
+                let kept_now = a.phase == Phase::Held && kept.contains(&a.id);
+                if kept_now {
+                    r["kept"] = json!(true);
+                }
                 summary.push(r.clone());
+                if kept_now {
+                    r["kept_until_unix_ms"] = json!(a.kept_until_unix_ms);
+                }
                 records.push(r);
+            }
+            // Lane session-hold: a hold kept for the next Start stands now;
+            // the clock releases it at its time.
+            for a in inner
+                .active
+                .iter_mut()
+                .filter(|a| a.phase == Phase::Held && kept.contains(&a.id))
+            {
+                a.standing = true;
             }
             // Successful captures' holds leave the list; failing ones stay
             // for their retries and alerts.
-            inner
-                .active
-                .retain(|a| a.test || a.phase == Phase::Failing || a.retrying);
+            inner.active.retain(|a| {
+                a.test
+                    || a.phase == Phase::Failing
+                    || a.retrying
+                    || (a.standing && a.phase == Phase::Held && a.kept_until.is_some())
+            });
             // Reported once: a refused start ends here and then again in the
             // capture's own end (second review of c8a: the failed release and
             // the summary were journalled twice).
@@ -3938,7 +4031,9 @@ impl Holds {
             return Ok(());
         }
         for r in records {
-            let event = if r.get("release_failure").is_some() {
+            let event = if r.get("kept").is_some() {
+                "hold_kept"
+            } else if r.get("release_failure").is_some() {
                 "hold_release_failed"
             } else {
                 "hold_released"
@@ -3962,8 +4057,10 @@ impl Holds {
     }
 
     /// Takes over the standing hold `name` for the run being begun: its
-    /// held time, the end of its settle and its outcome.
-    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str)> {
+    /// held time, the end of its settle, its outcome, and whether it was
+    /// kept from the stack before (lane session-hold; its time to be kept
+    /// ends here: the run owns it, and its end decides again).
+    fn adopt(&self, name: &str) -> Option<(u64, Option<u64>, &'static str, bool)> {
         let mut inner = self.inner.lock().unwrap();
         let run = inner.run;
         let a = inner
@@ -3972,7 +4069,154 @@ impl Holds {
             .find(|a| a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == name)?;
         a.standing = false;
         a.run = run;
-        Some((a.held_at, a.settle_until, a.outcome))
+        let kept = a.kept_until.take().is_some();
+        a.kept_until_unix_ms = None;
+        Some((a.held_at, a.settle_until, a.outcome, kept))
+    }
+
+    // ----- kept between the stacks of a session (lane session-hold) -----
+
+    /// Which of run `run`'s holds a completed stack keeps for the next
+    /// Start, and until when: each held and applied (outcome `held`), not
+    /// marked in the run, not put on over an unsettled hold, its desktop not
+    /// lost, with a settle above zero, not by hand, before its cap, and with
+    /// a read-back the next Start can use: a host `command` with a `check`,
+    /// an `outlet` (its plug is read), or an `on: desktop` command whose
+    /// desktop says now that its record has a check. It is kept for its
+    /// own `settle_s` from now, never after its cap: holding it that long
+    /// holds the appliance no longer than releasing it and holding it again
+    /// at the next Start would, and that Start saves the settle. Returns the
+    /// holds kept (their `kept_until` set; they stand from the run's summary).
+    fn keep_for_next(&self, run: u64) -> Vec<u64> {
+        let now = Instant::now();
+        let candidates: Vec<(u64, HoldEntry, Option<String>)> = {
+            let mut inner = self.inner.lock().unwrap();
+            // Only a hold the next Start would take: still listed and
+            // enabled, its settings readable (a hold switched off or taken
+            // off the list during the stack is released at its end).
+            let (list, error) = Self::effective(&mut inner, &self.config.settings);
+            if error.is_some() {
+                return Vec::new();
+            }
+            let listed = |name: &str| list.iter().any(|(h, on)| *on && h.name == name);
+            inner
+                .active
+                .iter()
+                .filter(|a| {
+                    let read_back = match a.entry.route {
+                        RouteKind::Command if a.entry.on == Side::Desktop => a.desktop.is_some(),
+                        RouteKind::Command => !a.entry.check.is_empty() && a.lease.is_some(),
+                        RouteKind::Outlet => a.lease.is_some() && self.plugs.is_some(),
+                        RouteKind::Ask => false,
+                    };
+                    !a.test
+                        && a.run == run
+                        && !a.standing
+                        && a.phase == Phase::Held
+                        && a.outcome == "held"
+                        && !a.lost
+                        && !a.dismissed
+                        && a.entry.settle_s > 0
+                        && a.cap_at > now
+                        && read_back
+                        && listed(&a.entry.name)
+                        && !inner.marked.contains(&a.entry.name)
+                        && !inner.over.iter().any(|(id, _)| *id == a.id)
+                })
+                .map(|a| (a.id, a.entry.clone(), a.desktop.clone()))
+                .collect()
+        };
+        let mut kept = Vec::new();
+        for (id, entry, desktop) in candidates {
+            if let Some(d) = desktop {
+                // Its record's check is the desktop's to say: asked now,
+                // answered from its records (no program run).
+                let (r, _) =
+                    self.desktop_call_within(&entry, "alive", Some(&d), Some(CONFIRM_WAIT));
+                if !(r.outcome == "held" && r.detail.as_deref() == Some("check")) {
+                    continue;
+                }
+            }
+            kept.push(id);
+        }
+        let mut inner = self.inner.lock().unwrap();
+        let (now, now_ms) = (Instant::now(), unix_ms());
+        kept.retain(|id| {
+            let Some(a) = inner
+                .active
+                .iter_mut()
+                .find(|a| a.id == *id && a.phase == Phase::Held && !a.lost)
+            else {
+                return false;
+            };
+            let linger = Duration::from_secs(u64::from(a.entry.settle_s));
+            // Its settle began when it went on; a completed stack waited it.
+            a.settle_until = a
+                .settle_until
+                .or(Some(a.held_at + u64::from(a.entry.settle_s) * 1000));
+            a.kept_until = Some((now + linger).min(a.cap_at));
+            a.kept_until_unix_ms = Some((now_ms + linger.as_millis() as u64).min(a.cap_unix_ms));
+            true
+        });
+        kept
+    }
+    /// The kept holds whose time is up at `now`, taken for release (the
+    /// clock passes `Instant::now()`; tests a later instant). None while a
+    /// Start begins or a stand is applied: either takes or releases them, or
+    /// ends, and the next tick takes them then.
+    fn take_kept_due(&self, now: Instant) -> Vec<Work> {
+        let mut inner = self.inner.lock().unwrap();
+        if inner.beginning || inner.starting || inner.standing_applying {
+            return Vec::new();
+        }
+        let mut work = Vec::new();
+        for a in inner.active.iter_mut().rev() {
+            if a.standing && a.phase == Phase::Held && a.kept_until.is_some_and(|t| t <= now) {
+                a.phase = Phase::Releasing;
+                work.push(Work {
+                    id: a.id,
+                    entry: a.entry.clone(),
+                    lease: a.lease.take(),
+                    desktop: a.desktop.clone(),
+                });
+            }
+        }
+        work
+    }
+    /// Releases what [`Holds::take_kept_due`] took, here (tests).
+    #[cfg(test)]
+    fn release_kept_due(&self, now: Instant) {
+        let work = self.take_kept_due(now);
+        self.finish_release(Ended::BetweenStacks, work);
+    }
+    /// A capture that faulted after its end kept holds (its RAWs could not be
+    /// saved): they are given back, in the background.
+    pub fn give_back_kept(self: &Arc<Self>) {
+        let work = self.take_release(Ended::CaptureEnd, |a| a.standing && a.kept_until.is_some());
+        if !work.is_empty() {
+            self.in_background("capture-hold-release", move |h| {
+                h.finish_release(Ended::CaptureEnd, work)
+            });
+        }
+    }
+    /// The settle a Start would still wait for `entry` now: what is left of a
+    /// kept hold's (it is taken over), else its own.
+    fn settle_now(inner: &Inner, entry: &HoldEntry) -> u64 {
+        let now = unix_ms();
+        inner
+            .active
+            .iter()
+            .find(|a| {
+                a.standing
+                    && !a.lost
+                    && a.phase == Phase::Held
+                    && a.kept_until.is_some()
+                    && a.entry.name == entry.name
+            })
+            .map_or(u64::from(entry.settle_s), |a| {
+                a.settle_until
+                    .map_or(0, |u| u.saturating_sub(now).div_ceil(1000))
+            })
     }
 
     // ----- standing holds (lane c8b, steps 6 and 8) -----
@@ -4081,12 +4325,39 @@ impl Holds {
                         a.entry.clone(),
                         a.desktop.clone(),
                         a.lease.as_ref().map(|l| l.record.clone()),
+                        a.kept_until.is_some(),
                     )
                 })
         };
-        let Some((id, entry, desktop, record)) = found else {
+        let Some((id, entry, desktop, record, kept)) = found else {
             return true;
         };
+        // Lane session-hold: a hold kept after a stack is taken over only
+        // when it is read back held now (the brief's point 5: if the product
+        // cannot tell, it pays the settle). A host hold that is not is
+        // released by its own program and put on again, with its settle.
+        if kept && desktop.is_none() {
+            let on = match record.as_ref().map(|r| &r.undo) {
+                Some(Undo::Command {
+                    check, timeout_s, ..
+                }) if !check.is_empty() => {
+                    let timeout = Duration::from_secs(u64::from(*timeout_s));
+                    let token = record.as_ref().map(|r| r.token.as_str());
+                    reading(&run_program(check, None, token, timeout)) == Reading::Held
+                }
+                Some(Undo::Outlet { plug, .. }) => self
+                    .plugs
+                    .as_ref()
+                    .is_some_and(|s| matches!(s.read(plug), Ok(false))),
+                _ => false,
+            };
+            if on {
+                return false;
+            }
+            let work = self.take_release(Ended::ByHand, |a| a.id == id && a.phase == Phase::Held);
+            self.finish_release(Ended::ByHand, work);
+            return true;
+        }
         let on = match (&desktop, &record) {
             (Some(d), _) => {
                 // Eleventh reading: alive first, answered at once from the
@@ -4149,6 +4420,12 @@ impl Holds {
                         if let Some(c) = confirm {
                             // Not needed: no check. Withdrawn.
                             self.desktop.lock().unwrap().requests.retain(|r| r.id != c);
+                        }
+                        if kept {
+                            // Lane session-hold: kept, and nothing can read
+                            // it back now (no check in its record): released
+                            // by its desktop and put on again, with its settle.
+                            return self.end_changed(id, &entry, d, false);
                         }
                         true
                     }
@@ -4359,6 +4636,18 @@ impl Holds {
             // it (MEASURED: a stand 3 s after its desktop was killed was
             // accepted and ran nothing).
             if !self.confirm_standing(&entry.name) {
+                // Lane session-hold: a hold kept after a stack, now stood for
+                // a calibration or a measure: theirs from now (no longer
+                // released at the end of its time to be kept).
+                let mut inner = self.inner.lock().unwrap();
+                for a in inner
+                    .active
+                    .iter_mut()
+                    .filter(|a| a.standing && a.phase == Phase::Held && a.entry.name == entry.name)
+                {
+                    a.kept_until = None;
+                    a.kept_until_unix_ms = None;
+                }
                 continue;
             }
             let pending = self.inner.lock().unwrap().release_pending(&entry.name);
@@ -4424,6 +4713,8 @@ impl Holds {
                 run: 0,
                 standing: true,
                 settle_until: Some(held_at + u64::from(entry.settle_s) * 1000),
+                kept_until: None,
+                kept_until_unix_ms: None,
             });
             inner.mark_over_last();
         }
@@ -5261,6 +5552,8 @@ impl Holds {
                 run: 0,
                 standing: false,
                 settle_until: None,
+                kept_until: None,
+                kept_until_unix_ms: None,
             });
             inner.mark_over_last();
         }
@@ -5292,7 +5585,9 @@ impl Holds {
         let (list, _) = Self::effective(&mut inner, &self.config.settings);
         list.iter()
             .filter(|(h, on)| *on && h.when.applies(shutter_s))
-            .map(|(h, _)| Duration::from_secs(u64::from(h.settle_s)))
+            // Lane session-hold: a hold kept from the stack before is taken
+            // over with what is left of its settle.
+            .map(|(h, _)| Duration::from_secs(Self::settle_now(&inner, h)))
             .max()
             .unwrap_or_default()
     }
@@ -5313,7 +5608,13 @@ impl Holds {
             .filter(|(h, on)| *on && h.when.applies(shutter_s))
             .map(|(h, _)| h)
             .collect();
-        let settle = taken.iter().map(|h| h.settle_s).max().unwrap_or(0);
+        // Lane session-hold: a hold kept from the stack before waits only
+        // what is left of its settle (none, once a stack has completed).
+        let settle = taken
+            .iter()
+            .map(|h| Self::settle_now(&inner, h))
+            .max()
+            .unwrap_or(0);
         let caps: Vec<Value> = match (planned, cycle) {
             (Some(n), Some(cycle)) if cycle > Duration::ZERO => taken
                 .iter()
@@ -5321,21 +5622,36 @@ impl Holds {
                 .filter_map(|h| {
                     // A hold standing since a calibration is taken over with
                     // the cap it has left, not a fresh one (review of c8b).
-                    let left = inner
-                        .active
-                        .iter()
-                        .find(|a| {
-                            a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == h.name
-                        })
-                        .map(|a| a.cap_at.saturating_duration_since(Instant::now()));
+                    let standing = inner.active.iter().find(|a| {
+                        a.standing && !a.lost && a.phase == Phase::Held && a.entry.name == h.name
+                    });
+                    let left =
+                        standing.map(|a| a.cap_at.saturating_duration_since(Instant::now()));
                     let cap = left
                         .unwrap_or_else(|| Duration::from_secs(u64::from(h.max_minutes) * 60));
                     let room = cap
-                        .checked_sub(Duration::from_secs(u64::from(settle)) + setup)
+                        .checked_sub(Duration::from_secs(settle) + setup)
                         .unwrap_or_default();
                     let after = (room.as_secs_f64() / cycle.as_secs_f64()).floor() as usize;
-                    (after < n).then(|| json!({"name": h.name, "after_plane": after, "planned": n,
-                        "message": format!("{} will be released after plane {after} of {n}", h.name)}))
+                    if after >= n {
+                        return None;
+                    }
+                    let mut cap = json!({"name": h.name, "after_plane": after, "planned": n,
+                        "message": format!("{} will be released after plane {after} of {n}", h.name)});
+                    // Lane session-hold: kept from the stack before, its cap
+                    // counted from when it first went on; said so plainly.
+                    if let Some(a) = standing.filter(|a| a.kept_until.is_some()) {
+                        let held_min = unix_ms().saturating_sub(a.held_at) / 60_000;
+                        cap["kept"] = json!(true);
+                        cap["held_min"] = json!(held_min);
+                        cap["message"] = json!(format!(
+                            "{} will be released after plane {after} of {n}: it has been held {held_min} of its {} minute{}",
+                            h.name,
+                            h.max_minutes,
+                            if h.max_minutes == 1 { "" } else { "s" }
+                        ));
+                    }
+                    Some(cap)
                 })
                 .collect(),
             _ => Vec::new(),
@@ -5504,7 +5820,7 @@ impl Holds {
                 } else {
                     json!(a.phase)
                 };
-                json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
+                let mut v = json!({"name": a.entry.name, "route": a.entry.route.name(), "state": state,
                     "desktop_lost": a.lost, "dismissed": a.dismissed,
                     "test": a.test, "outcome": a.outcome, "failure": a.failure,
                     "held_at_unix_ms": a.held_at, "settled_at_unix_ms": a.settled_at,
@@ -5512,7 +5828,16 @@ impl Holds {
                     "released_at_unix_ms": a.released_at, "ended": a.ended,
                     "release_failure": a.release_failure, "retries_left": a.retries_left,
                     "desktop": a.desktop, "standing": a.standing,
-                    "settle_until_unix_ms": a.settle_until.filter(|_| a.standing)})
+                    "settle_until_unix_ms": a.settle_until.filter(|_| a.standing)});
+                // Lane session-hold: kept for the next Start until then (only
+                // for such a hold, so every other row is as before).
+                if let Some(until) = a
+                    .kept_until_unix_ms
+                    .filter(|_| a.standing && a.phase == Phase::Held)
+                {
+                    v["kept_until_unix_ms"] = json!(until);
+                }
+                v
             })
             .collect();
         let requests: Vec<Value> = {

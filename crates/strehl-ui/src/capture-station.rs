@@ -607,6 +607,10 @@ impl CaptureWorkspace {
             if which == Fixture::Plan {
                 self.hold_measure = Some(super::hold_measure::HoldMeasure::fixture("Heating"));
             }
+        } else if open == "holds-kept" {
+            // Lane session-hold: `plan+holds-kept`, Heating kept after the
+            // last stack for the next Start.
+            fixture::add_holds_kept(&mut snapshot);
         } else if open.starts_with("holds") {
             fixture::add_holds(&mut snapshot, which != Fixture::Plan);
         }

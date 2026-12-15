@@ -2974,9 +2974,10 @@ fn capture_program(
         Ok(true)
     })();
     // C8 step 5: release always happens, the capture complete, stopped or
-    // failed, before anything else is tidied.
+    // failed, before anything else is tidied. Lane session-hold: a completed
+    // stack keeps its eligible holds for the next Start, for a while.
     if let Some(h) = &holds
-        && let Err(e) = h.end(&mut log)
+        && let Err(e) = h.end_complete(&mut log, matches!(result, Ok(true)))
     {
         update(s, |v| {
             v.message = format!("Release the holds by hand: {e:#}")
@@ -3081,6 +3082,11 @@ fn capture_program(
             Ok(())
         }
         Err(e) => {
+            // Lane session-hold: a fault after the end (its RAWs could not be
+            // saved) keeps nothing for the next Start.
+            if let Some(h) = &holds {
+                h.give_back_kept();
+            }
             let exposure_known = !s.lock().unwrap().exposure_uncertain;
             if let Some((rig, _)) = managed
                 && light_requested
@@ -4723,8 +4729,9 @@ fn followup(
         Ok(true)
     })();
     // C8 step 5: release always happens, before anything else is tidied.
+    // Lane session-hold: retakes that completed keep the holds, as a stack.
     if let Some(h) = &holds
-        && let Err(e) = h.end(&mut log)
+        && let Err(e) = h.end_complete(&mut log, matches!(result, Ok(true)))
     {
         update(s, |v| {
             v.message = format!("Release the holds by hand: {e:#}")
@@ -4791,6 +4798,10 @@ fn followup(
             Ok(())
         }
         Err(e) => {
+            // Lane session-hold: a fault after the end keeps nothing.
+            if let Some(h) = &holds {
+                h.give_back_kept();
+            }
             if let Some((rig, _)) = managed
                 && light_requested
                 && !s.lock().unwrap().exposure_uncertain

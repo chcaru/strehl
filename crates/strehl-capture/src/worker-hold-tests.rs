@@ -28,6 +28,12 @@ impl Bench {
     /// `planes` planes, error correction on, one `command` hold "Heating"
     /// (the fixture on `heating` in the folder) with `extra` fields.
     fn new(planes: u16, extra: Value) -> Self {
+        Self::new_with(planes, extra, true)
+    }
+    /// [`Bench::new`]; `clock` false: the holds without their clock thread
+    /// (lane session-hold: a kept hold's time is then never passed by the
+    /// wall clock, so a test of taking it over cannot race it).
+    fn new_with(planes: u16, extra: Value, clock: bool) -> Self {
         let temp = tempfile::tempdir().unwrap();
         let st = temp.path().join("heating").to_string_lossy().into_owned();
         let fx = fixture();
@@ -43,7 +49,7 @@ impl Bench {
             serde_json::to_vec(&json!({"watchdog":"timer","holds":[entry]})).unwrap(),
         )
         .unwrap();
-        let holds = Holds::start(HoldsConfig {
+        let config = HoldsConfig {
             settings,
             state: temp.path().join("holds-state.json"),
             records: temp.path().join("records"),
@@ -55,7 +61,12 @@ impl Bench {
             // Lane linux: the timer's checks have their own tests.
             timer_checks: false,
             programs: PathBuf::from(crate::hold::HOLD_PROGRAMS_DIR),
-        });
+        };
+        let holds = if clock {
+            Holds::start(config)
+        } else {
+            Arc::new(Holds::open_for_test(config))
+        };
         Self {
             shared: Arc::new(Mutex::new(Snapshot {
                 error_correction: true,
@@ -112,9 +123,12 @@ fn at(events: &[Value], event: &str) -> Vec<usize> {
 
 /// R3: retakes after the capture are taken under the holds again: hold,
 /// settle, frames, release, and their own summary in the run's journal.
+/// Lane session-hold: on a hold the capture's end releases (here one with no
+/// `check`, so it is not kept for the next Start); a hold it keeps is taken
+/// over by the retakes (`retakes_after_the_capture_take_over_a_kept_hold`).
 #[test]
 fn retakes_after_the_capture_take_the_holds_again() {
-    let bench = Bench::new(3, json!({"settle_s": 1}));
+    let bench = Bench::new(3, json!({"settle_s": 1, "check": []}));
     // Plane 2 fails a check the checker does not retake: the user asks.
     let mut camera = PcSim::new(vec![((2, 1), Fail::Kept)]);
     bench.capture(&mut camera, None);
@@ -159,6 +173,58 @@ fn retakes_after_the_capture_take_the_holds_again() {
     assert_eq!(ev[summary]["data"]["held"], true);
     assert_eq!(ev[summary]["data"]["followup"], true);
     assert!(at(&ev, "hold_marked").is_empty());
+}
+
+/// Lane session-hold: a completed capture keeps a hold that has a settle and
+/// a `check`; the retakes asked for after it take that hold over (no second
+/// `hold`, no settle waited again), are shot held, and keep it in turn. The
+/// held time and the cap stay the capture's.
+#[test]
+fn retakes_after_the_capture_take_over_a_kept_hold() {
+    let bench = Bench::new_with(3, json!({"settle_s": 1}), false);
+    let mut camera = PcSim::new(vec![((2, 1), Fail::Kept)]);
+    bench.capture(&mut camera, None);
+    assert_eq!(bench.state(), "held", "kept for the next Start");
+    let ev = bench.events();
+    assert_eq!(at(&ev, "hold_kept").len(), 1, "{ev:?}");
+    assert!(at(&ev, "hold_released").is_empty(), "{ev:?}");
+    bench.control.store(RUN, Ordering::SeqCst);
+    followup(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        vec![2],
+        None,
+        None,
+    )
+    .unwrap();
+    assert_eq!(camera.tries(2), 2);
+    assert_eq!(bench.log().matches("hold was=").count(), 1, "taken over");
+    let ev = bench.events();
+    let started = at(&ev, "followup_started")[0];
+    let applied: Vec<&Value> = at(&ev, "hold_applied")
+        .into_iter()
+        .filter(|&i| i > started)
+        .map(|i| &ev[i]["data"])
+        .collect();
+    assert_eq!(applied.len(), 1);
+    assert_eq!(applied[0]["kept_from_stack"], true, "{:?}", applied[0]);
+    assert_eq!(applied[0]["settle_left_s"], 0, "{:?}", applied[0]);
+    let first = &ev[at(&ev, "hold_applied")[0]]["data"];
+    assert_eq!(applied[0]["held_at_unix_ms"], first["held_at_unix_ms"]);
+    let summary = at(&ev, "holds").into_iter().find(|&i| i > started).unwrap();
+    assert_eq!(ev[summary]["data"]["held"], true);
+    assert!(
+        at(&ev, "hold_kept").into_iter().any(|i| i > started),
+        "kept again"
+    );
+    assert_eq!(bench.state(), "held");
+    bench.holds.release_now("Heating").unwrap();
+    let end = Instant::now() + Duration::from_secs(30);
+    while bench.state() != "released" {
+        assert!(Instant::now() < end, "released by hand");
+        thread::sleep(Duration::from_millis(20));
+    }
 }
 
 /// R3: a hold released by hand while the last plane is exposed, with a

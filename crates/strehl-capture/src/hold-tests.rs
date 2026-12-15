@@ -4969,6 +4969,8 @@ fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
             run: 0,
             standing: true,
             settle_until: None,
+            kept_until: None,
+            kept_until_unix_ms: None,
         };
         let lost = record(900, super::Phase::Released, "desktop-gone", true);
         let failing = record(901, super::Phase::Failing, "desktop-one", false);
@@ -5310,3 +5312,7 @@ fn a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end() {
         assert!(told(), "{broken}: nothing said: {}", holds.public());
     }
 }
+
+/// Lane session-hold: holds kept between the stacks of a session.
+#[path = "hold-session-tests.rs"]
+mod session;
