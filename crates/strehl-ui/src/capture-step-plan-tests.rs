@@ -10,29 +10,36 @@ fn code(n: u64, d: u64) -> u64 {
     (n << 16) | d
 }
 
-/// A survey's `step.coherent` as the estimator writes it: three bands, the
-/// finest with signal `finest`, widths per band (`None`: not fitted).
+/// A survey's `step.coherent` as the estimator writes it: the estimator's
+/// three bands, the finest with signal `finest`, widths per band (`None`: not
+/// fitted). Its 12 fitted tiles' energy widths are twice the finest width,
+/// so the five-frame bound does not act unless a test sets fits of its own.
 fn coherent(finest: Option<usize>, widths: [Option<f64>; 3], offered: Option<u32>) -> Value {
+    let edges = [(0.06, 0.12), (0.12, 0.18), (0.18, 0.26)];
     let bands: Vec<Value> = widths
         .iter()
+        .zip(edges)
         .enumerate()
-        .map(|(b, w)| {
-            json!({"lo": 0.06 * (b as f64 + 1.0), "hi": 0.06 * (b as f64 + 2.0), "width": w,
-                   "signal": finest.is_some_and(|f| b <= f)})
+        .map(|(b, (w, (lo, hi)))| {
+            json!({"lo": lo, "hi": hi, "width": w, "signal": finest.is_some_and(|f| b <= f)})
         })
         .collect();
+    let w = finest.and_then(|f| widths[f]).unwrap_or(10.0);
+    let fits: Vec<Value> = (0..12).map(|_| json!({"energy_sigma": 2.0 * w})).collect();
     json!({"positions": 40, "tiles": 20, "bands": bands, "finest_band": finest,
-           "width": finest.and_then(|f| widths[f]), "step_offered": offered, "notes": []})
+           "width": finest.and_then(|f| widths[f]), "step_offered": offered, "tile_fits": fits,
+           "notes": []})
 }
 
 #[test]
 fn the_step_is_six_tenths_of_the_finest_width() {
-    // The butterfly's W3 (21.1 units, f/8): 12 where the estimator offers 9.
+    // The butterfly's W3 (21.1 units, f/8): 0.6 of it is 12, held to 11 by
+    // the five-frame bound (0.56 W), where the estimator offers 9.
     let c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], Some(9));
     let s = choose(&c, 8, Some(780)).unwrap();
     assert_eq!(
         (s.step, s.today, s.band, s.fallback, s.bound.clone()),
-        (12, 8, 2, false, None)
+        (11, 8, 2, false, None)
     );
     // The scarab (18.2): 10.
     let c = coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8));
@@ -40,7 +47,7 @@ fn the_step_is_six_tenths_of_the_finest_width() {
     // A width that supports a finer step than today's gives it (more planes).
     let c = coherent(Some(2), [Some(20.0), Some(14.0), Some(10.0)], Some(4));
     let s = choose(&c, 8, Some(400)).unwrap();
-    assert_eq!((s.step, s.bound), (6, None));
+    assert_eq!((s.step, s.bound), (5, None));
 }
 
 #[test]
@@ -61,7 +68,7 @@ fn a_fallback_band_is_bounded_by_the_finer_band_or_today() {
     );
     // ... and a finer step than today's from the fallback band stands.
     let c = coherent(Some(1), [Some(20.0), Some(10.0), None], Some(4));
-    assert_eq!(choose(&c, 8, None).unwrap().step, 6);
+    assert_eq!(choose(&c, 8, None).unwrap().step, 5);
     // Only W1 with signal: bounded by the finest fitted width above it (W3),
     // not only the next band (review hardening).
     let c = coherent(Some(0), [Some(41.6), Some(27.0), Some(21.1)], Some(18));
@@ -83,22 +90,576 @@ fn the_estimators_refusal_and_a_missing_width_keep_todays_step() {
 }
 
 #[test]
-fn a_coarser_step_keeps_at_least_twenty_base_planes() {
-    assert_eq!(MIN_PLANES, 20);
-    // 190 units at 0.6 x 40 = 24 would be 9 base planes: held to 10 (20).
+fn a_coarser_step_keeps_at_least_seven_base_planes_as_a_last_resort() {
+    assert_eq!(MIN_FRAMES, 7);
+    // 60 units at 0.6 x 40 = 24 would be 4 base planes: held to 10 (7).
     let c = coherent(Some(2), [Some(80.0), Some(55.0), Some(40.0)], Some(18));
-    let s = choose(&c, 6, Some(190)).unwrap();
+    let s = choose(&c, 6, Some(60)).unwrap();
     assert_eq!((s.step, s.floor), (10, true));
-    assert_eq!(planes(190, s.step), MIN_PLANES);
-    // Never finer than today's for the floor: today 12 already gives 17.
-    let s = choose(&c, 12, Some(190)).unwrap();
+    assert_eq!(planes(60, s.step), MIN_FRAMES);
+    // Never finer than today's for the floor.
+    let s = choose(&c, 12, Some(60)).unwrap();
     assert_eq!((s.step, s.floor), (12, true));
     // Enough planes: no floor.
     assert!(!choose(&c, 6, Some(2000)).unwrap().floor);
-    // The weevil window that lost its restoration: 11 planes would now be 20.
-    let c = coherent(Some(2), [Some(38.3), Some(26.4), Some(20.4)], Some(9));
-    let s = choose(&c, 7, Some(147)).unwrap();
-    assert!(s.floor && planes(147, s.step) >= MIN_PLANES, "{s:?}");
+}
+
+/// A survey whose subject is in focus from `first` to `last` (no sweep
+/// positions: no widening), with suggested bounds 10 units outside and its
+/// depth flags.
+fn subject(first: f64, last: f64) -> Value {
+    json!({"depth": {"in_focus_first": first, "in_focus_last": last,
+                     "suggested_start": first - 10.0, "suggested_end": last + 10.0,
+                     "reaches_first": false, "reaches_last": false}})
+}
+
+fn bounds(lo: u16, hi: u16, owner: bool) -> Option<Bounds> {
+    Some(Bounds {
+        lo,
+        hi,
+        lo_owner: owner,
+        hi_owner: owner,
+    })
+}
+
+fn kept(d: Decision) -> Option<String> {
+    match d {
+        Decision::Kept(s) => Some(s),
+        Decision::Planned { .. } => None,
+    }
+}
+
+fn plain() -> PlanIntent {
+    PlanIntent::UseAdvice {
+        shutter: code(2, 5),
+        highlight: None,
+        ladder: Vec::new(),
+        every: 2,
+    }
+}
+
+/// The night 5 beetle near focus 62 700 (lane restore-short): W3 43.1 units
+/// (the dense f/8 cluster, lane c3c2), tile energy widths 43 to 73 units (the
+/// review's reading of its real curves), today's step 9.
+fn beetle() -> Value {
+    let mut c = coherent(Some(2), [Some(70.8), Some(48.2), Some(43.1)], Some(19));
+    c["tile_fits"] = fits(&[
+        43.0, 45.0, 47.0, 50.0, 52.0, 55.0, 58.0, 61.0, 64.0, 67.0, 70.0, 73.0,
+    ]);
+    c
+}
+
+fn fits(e: &[f64]) -> Value {
+    json!(
+        e.iter()
+            .map(|e| json!({"energy_sigma": e}))
+            .collect::<Vec<_>>()
+    )
+}
+
+/// The owner's four stacks as their own coherent widths read them (lane
+/// step-thin, `strehl coherent-width` on each stack, `results/logs/*.json`):
+/// bands, today's step, span, and every fitted tile's energy width.
+/// (name, band widths, today's step, span, tile energy widths)
+type OwnerStack = (&'static str, [f64; 3], u16, u16, Vec<f64>);
+
+fn owner_stacks() -> [OwnerStack; 4] {
+    [
+        (
+            "butterfly",
+            [41.6, 27.0, 21.1],
+            8,
+            780,
+            vec![
+                32.6, 30.3, 29.8, 29.7, 30.9, 35.8, 34.9, 29.4, 59.4, 39.6, 33.6, 28.8, 29.2, 28.3,
+                26.1, 32.0, 33.2, 58.1, 37.4, 31.9, 32.2, 29.1, 31.6, 28.6,
+            ],
+        ),
+        (
+            "scarab",
+            [32.6, 22.6, 18.2],
+            6,
+            801,
+            vec![
+                23.7, 26.1, 25.3, 32.5, 23.4, 32.1, 23.4, 29.6, 31.3, 27.4, 65.3, 39.6, 29.0, 29.8,
+                27.3, 30.3, 72.0, 56.9, 39.9, 52.2,
+            ],
+        ),
+        (
+            "golden beetle",
+            [33.7, 25.5, 21.0],
+            7,
+            1267,
+            vec![
+                26.2, 26.6, 25.9, 21.6, 26.1, 27.3, 23.2, 26.4, 28.8, 32.4, 26.3, 26.0, 26.4, 25.9,
+                24.6, 36.3, 34.3, 25.8, 23.5, 24.7, 24.6, 36.7, 43.8, 23.9,
+            ],
+        ),
+        (
+            "weevil",
+            [38.3, 26.4, 20.4],
+            7,
+            1384,
+            vec![
+                30.7, 25.9, 24.5, 29.9, 29.9, 27.5, 29.8, 32.2, 29.3, 24.3, 26.4, 29.4, 37.8, 30.2,
+                30.4, 27.3, 28.3, 30.7, 28.2, 28.6, 40.0, 28.3, 32.6, 25.8,
+            ],
+        ),
+    ]
+}
+
+#[test]
+fn five_frames_above_thirty_percent_bound_the_step() {
+    assert_eq!(RUN_FRAMES, 5.0);
+    // 5 frames at the worst phase need step <= 0.792 energy sigmas, and the
+    // energy sigma is W / sqrt 2: step <= 0.56 W.
+    assert!((run_step(1.0) - 0.792).abs() < 0.001, "{}", run_step(1.0));
+    assert!((run_step(curve_width(1.0)) - 0.560).abs() < 0.001);
+    // The owner's four stacks plan 11, 10, 11, 11; their tile fits (wider
+    // than the engine's curve) are not read.
+    for ((name, b, today, span, e), want) in owner_stacks().into_iter().zip([11, 10, 11, 11]) {
+        let mut c = coherent(Some(2), [Some(b[0]), Some(b[1]), Some(b[2])], Some(9));
+        c["tile_fits"] = fits(&e);
+        let s = choose(&c, today, Some(span)).unwrap();
+        assert_eq!(s.step, want, "{name}");
+        c["tile_fits"] = Value::Null;
+        assert_eq!(choose(&c, today, Some(span)).unwrap().step, want, "{name}");
+    }
+    // Held below 0.6 of the width: the line says so in plain words.
+    let c = coherent(Some(2), [Some(41.6), Some(27.0), Some(21.1)], Some(9));
+    let s = choose(&c, 8, Some(780)).unwrap();
+    assert_eq!((s.step, s.run), (11, Some(21.1 / std::f64::consts::SQRT_2)));
+    let w = line(&s, Some((780, 780)), &[plain()], Some(2), false, Some(PACE));
+    assert!(
+        w.contains(
+            ", held to 11 so the restoration can still find where each surface is sharpest;"
+        ),
+        "{w}"
+    );
+    assert!(!w.contains('%') && !w.contains("ring"), "{w}");
+    // The beetle: 0.6 x 43.1 = 25 is held to 24.
+    let s = choose(&beetle(), 9, Some(420)).unwrap();
+    assert_eq!(s.step, 24);
+}
+
+/// A coarser step only on a stack at least 20 widths deep, counted on the
+/// plan's final Start and End (after the calibration's own widening).
+#[test]
+fn a_coarser_step_needs_twenty_widths_from_start_to_end() {
+    assert_eq!(MIN_SPAN_WIDTHS, 20.0);
+    let c = StepChoice {
+        width: 20.0,
+        ..choice(6, 11)
+    };
+    let survey = subject(100.0, 280.0);
+    // 19 widths (380 units): too shallow, today's plan stands.
+    let mut i = vec![PlanIntent::SetStep(11), plain()];
+    let k = kept(decide(
+        &c,
+        &survey,
+        bounds(0, 380, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert_eq!(
+        k,
+        "Step 6 kept, with today's highlight groups: Start to End is too shallow for a coarser step"
+    );
+    assert_eq!(i, vec![PlanIntent::SetStep(6), plain()]);
+    // 20 widths (400 units): planned.
+    let mut i = vec![PlanIntent::SetStep(11), plain()];
+    let d = decide(
+        &c,
+        &survey,
+        bounds(0, 400, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((400, 400))
+        }
+    );
+    // Counted after widening: 370 units of the calibration's own bounds,
+    // widened to 33 past each end of a 340-unit subject, span 406: planned.
+    let wide = subject(40.0, 380.0);
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(30, 400),
+        PlanIntent::SetStep(11),
+        plain(),
+    ];
+    let d = decide(
+        &c,
+        &wide,
+        bounds(30, 400, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((370, 406))
+        }
+    );
+    assert_eq!(i[0], PlanIntent::UseSubjectBounds(7, 413));
+    // The night 5 beetle's A1 slab (279 units, 6.5 of its 43.1-unit widths)
+    // and a 270-unit part with full travel (414 units, 9.6 widths): both too
+    // shallow for its step 24.
+    let b = choose(&beetle(), 9, Some(279)).unwrap();
+    let survey = subject(62_600.0, 62_870.0);
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(62_590, 62_880),
+        PlanIntent::SetStep(b.step),
+        plain(),
+    ];
+    let k = kept(decide(
+        &b,
+        &survey,
+        bounds(62_590, 62_880, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(
+        k.ends_with("Start to End is too shallow for a coarser step"),
+        "{k}"
+    );
+    assert_eq!(i[0], PlanIntent::UseSubjectBounds(62_590, 62_880));
+    let slab = subject(62_000.0, 63_500.0);
+    let mut i = vec![PlanIntent::SetStep(b.step), plain()];
+    assert!(
+        kept(decide(
+            &b,
+            &slab,
+            bounds(62_600, 62_879, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
+}
+
+#[test]
+fn the_subjects_ends_need_three_steps_and_one_and_a_half_widths_of_travel() {
+    assert_eq!((PAST_STEPS, PAST_WIDTHS), (3.0, 1.5));
+    // The failing input (lane restore-short, night 5's D1 and P): Start and
+    // End inside the subject (a 140-unit middle of a beetle in focus from
+    // 62 500 to 62 900). With the owner's marks the plan keeps today's step
+    // and says how far out to set them: 3 x 24 = 72 past each end.
+    let survey = subject(62_500.0, 62_900.0);
+    let c = choose(&beetle(), 9, Some(140)).unwrap();
+    let mut i = vec![PlanIntent::SetStep(c.step), plain()];
+    let k = kept(decide(
+        &c,
+        &survey,
+        bounds(62_580, 62_720, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert_eq!(
+        k,
+        "Step 9 kept: step 24 needs Start at 62428 or lower and End at 62972 or higher"
+    );
+    assert_eq!(i, vec![PlanIntent::SetStep(9), plain()]);
+    // 1.5 widths when they are more than 3 steps: step 12, width 18.2 -> 36;
+    // width 30 -> 45.
+    let survey = subject(1_100.0, 1_700.0);
+    let wide = StepChoice {
+        width: 30.0,
+        ..choice(6, 12)
+    };
+    assert_eq!(
+        ends(&survey, 12, 18.2, bounds(1_100, 1_700, false).unwrap()),
+        Ok((1_064, 1_736))
+    );
+    assert_eq!(
+        ends(&survey, 12, 30.0, bounds(1_100, 1_700, false).unwrap()),
+        Ok((1_055, 1_745))
+    );
+    // Enough travel with the owner's marks: planned, marks untouched.
+    let mut i = vec![PlanIntent::SetStep(12), plain()];
+    let d = decide(
+        &wide,
+        &survey,
+        bounds(1_000, 1_800, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((800, 800))
+        }
+    );
+    // The calibration's own bounds too narrow at the new step: it widens
+    // them (its own, not the owner's) and still saves time.
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(1_090, 1_710),
+        PlanIntent::SetStep(12),
+        plain(),
+    ];
+    let d = decide(
+        &choice(6, 12),
+        &survey,
+        bounds(1_090, 1_710, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((620, 672))
+        }
+    );
+    assert_eq!(i[0], PlanIntent::UseSubjectBounds(1_064, 1_736));
+    let words = line(
+        &choice(6, 12),
+        Some((620, 672)),
+        &i,
+        Some(2),
+        false,
+        Some(PACE),
+    );
+    assert!(
+        words.contains("; Start and End 52 units further out so the subject's ends are seen in focus; 57 planes instead of 105"),
+        "{words}"
+    );
+    // Widening never shortens: bounds already wider stay as they are.
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(900, 1_900),
+        PlanIntent::SetStep(12),
+        plain(),
+    ];
+    let d = decide(
+        &choice(6, 12),
+        &survey,
+        bounds(900, 1_900, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((1_000, 1_000))
+        }
+    );
+    assert_eq!(i[0], PlanIntent::UseSubjectBounds(900, 1_900));
+    // Per side: the owner's End is never moved; the calibration's Start is.
+    let mixed = Some(Bounds {
+        lo: 1_090,
+        hi: 1_800,
+        lo_owner: false,
+        hi_owner: true,
+    });
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(1_090, 1_800),
+        PlanIntent::SetStep(12),
+        plain(),
+    ];
+    let d = decide(&choice(6, 12), &survey, mixed, &mut i, Some(2), Some(PACE));
+    assert_eq!(
+        d,
+        Decision::Planned {
+            spans: Some((710, 736))
+        }
+    );
+    assert_eq!(i[0], PlanIntent::UseSubjectBounds(1_064, 1_800));
+    let short = Some(Bounds {
+        lo: 1_000,
+        hi: 1_710,
+        lo_owner: false,
+        hi_owner: true,
+    });
+    let mut i = vec![
+        PlanIntent::UseSubjectBounds(1_000, 1_710),
+        PlanIntent::SetStep(12),
+        plain(),
+    ];
+    assert!(
+        kept(decide(
+            &choice(6, 12),
+            &survey,
+            short,
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
+    assert_eq!(
+        i,
+        vec![
+            PlanIntent::UseSubjectBounds(1_000, 1_710),
+            PlanIntent::SetStep(6),
+            plain()
+        ]
+    );
+    // The subject reaches past the sweep, or no readout: not checked, kept.
+    let mut reach = subject(1_100.0, 1_700.0);
+    reach["depth"]["reaches_last"] = json!(true);
+    let mut i = vec![PlanIntent::SetStep(12), plain()];
+    let k = kept(decide(
+        &choice(6, 12),
+        &reach,
+        bounds(1_000, 1_800, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(
+        k.ends_with("the subject reaches past the calibration's sweep, so step 12 cannot be checked against the subject's ends"),
+        "{k}"
+    );
+    assert_eq!(i[0], PlanIntent::SetStep(6));
+    let mut i = vec![PlanIntent::SetStep(12), plain()];
+    let k = kept(decide(
+        &choice(6, 12),
+        &json!({}),
+        bounds(1_000, 1_800, false),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(
+        k.contains("the calibration did not read where the subject is in focus"),
+        "{k}"
+    );
+    // The most cautious reading: half the sweep's outward spacing past each end.
+    let mut swept = subject(1_100.0, 1_700.0);
+    swept["depth"]["per_position"] = json!([
+        [1_060.0, 0.0],
+        [1_100.0, 3.0],
+        [1_700.0, 3.0],
+        [1_760.0, 0.0]
+    ]);
+    assert_eq!(subject_ends(&swept).unwrap(), (1_080.0, 1_730.0));
+}
+
+/// No suggested Start or End means the subject reaches past the sweep on
+/// that side, whatever the reach flags say: refused, so widening can never
+/// move an owner's mark that `measured_bounds` kept on that side.
+#[test]
+fn no_suggested_end_is_read_as_reaching_past_the_sweep() {
+    for side in ["suggested_start", "suggested_end"] {
+        let mut s = subject(1_100.0, 1_700.0);
+        s["depth"][side] = Value::Null;
+        assert_eq!(
+            subject_ends(&s).unwrap_err(),
+            "the subject reaches past the calibration's sweep"
+        );
+        let mut i = vec![PlanIntent::SetStep(12), plain()];
+        assert!(
+            kept(decide(
+                &choice(6, 12),
+                &s,
+                bounds(1_000, 1_800, false),
+                &mut i,
+                Some(2),
+                Some(PACE)
+            ))
+            .is_some()
+        );
+        assert_eq!(i[0], PlanIntent::SetStep(6));
+    }
+    // Through the fill: the owner's End kept by `measured_bounds` on a side
+    // with no suggestion is the owner's, and nothing is planned.
+    let mut survey = scarab_survey(12.0);
+    survey["depth"]["suggested_end"] = Value::Null;
+    let today = measure::step_for(12.0);
+    let (intents, set, _) = measure::plan_fill(
+        &survey,
+        Held::default(),
+        Some((22_600, 23_500)),
+        None,
+        &on(),
+        None,
+        Some(PACE),
+    );
+    assert!(intents.contains(&PlanIntent::SetStep(today)), "{intents:?}");
+    assert!(
+        set.iter()
+            .any(|w| w.contains("reaches past the calibration's sweep")),
+        "{set:?}"
+    );
+}
+
+/// The case that planned no tiles (lane restore-short, "middle 20"): 20
+/// planes at step 9 over 171 units inside the beetle. The 7-plane floor lets
+/// 20 planes through; the travel guard refuses it.
+#[test]
+fn twenty_planes_over_171_units_inside_the_subject_are_refused() {
+    assert!(planes(171, 9) >= MIN_FRAMES);
+    let survey = subject(62_500.0, 62_900.0);
+    let c = StepChoice {
+        width: 43.1,
+        ..choice(6, 9)
+    };
+    let mut i = vec![PlanIntent::SetStep(9), plain()];
+    let k = kept(decide(
+        &c,
+        &survey,
+        bounds(62_614, 62_785, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(k.contains("step 9 needs Start at"), "{k}");
+    assert_eq!(i[0], PlanIntent::SetStep(6));
+}
+
+/// The night 5 beetle with marks giving full travel at its planned step
+/// (3 x 24 = 72 units past a 270-unit part in focus from 62 600 to 62 870):
+/// what the guard decides.
+#[test]
+fn the_night_5_beetle_with_full_travel() {
+    let survey = subject(62_600.0, 62_870.0);
+    let c = choose(&beetle(), 9, Some(420)).unwrap();
+    assert_eq!(c.step, 24);
+    let mut i = vec![PlanIntent::SetStep(24), plain()];
+    // Travel 75 >= max(3 x 24, 1.5 x 43.1) = 72, but Start to End spans 420
+    // units, 9.7 of its widths: too shallow, today's plan stands.
+    let k = kept(decide(
+        &c,
+        &survey,
+        bounds(62_525, 62_945, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(
+        k.ends_with("Start to End is too shallow for a coarser step"),
+        "{k}"
+    );
+    assert_eq!(i[0], PlanIntent::SetStep(9));
+    // The whole beetle (in focus over 900 units, marks 950 apart, 22 widths):
+    // planned at 24.
+    let whole = subject(62_300.0, 63_200.0);
+    let mut i = vec![PlanIntent::SetStep(24), plain()];
+    let d = decide(
+        &c,
+        &whole,
+        bounds(62_225, 63_175 + 100, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    );
+    assert!(matches!(d, Decision::Planned { .. }), "{d:?}");
 }
 
 fn advice(every: u16) -> PlanIntent {
@@ -119,6 +680,7 @@ fn choice(today: u16, step: u16) -> StepChoice {
         fallback: false,
         finer: None,
         bound: None,
+        run: None,
         floor: false,
     }
 }
@@ -166,13 +728,21 @@ fn highlight_groups_are_spaced_no_wider_in_focus_than_today() {
     assert!(matches!(i[0], PlanIntent::UseExposure { every: 1, .. }));
 }
 
+/// The scarab's coherent width (its own stack, lane step-thin): W3 18.2 and
+/// its 20 fitted tiles' energy widths.
+fn scarab_coherent() -> Value {
+    let mut c = coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8));
+    c["tile_fits"] = fits(&owner_stacks()[1].4);
+    c
+}
+
 /// The scarab of 2026-12-05 as a calibration would have seen it: bounds
 /// 22 621 to 23 422, 0.4 s with 1/15 s highlight groups, W3 18.2 units.
 fn scarab_survey(sharp_width: f64) -> Value {
     json!({
-        "depth": {"suggested_start": 22621, "suggested_end": 23422},
-        "step": {"width": sharp_width,
-                 "coherent": coherent(Some(2), [Some(32.6), Some(22.6), Some(18.2)], Some(8))},
+        "depth": {"suggested_start": 22621, "suggested_end": 23422,
+                  "in_focus_first": 22680, "in_focus_last": 23360},
+        "step": {"width": sharp_width, "coherent": scarab_coherent()},
         "advice": {"suggested": "highlight_pass",
                    "highlight_pass": {"base_code": code(2, 5), "short_code": code(1, 15)}}
     })
@@ -194,7 +764,7 @@ const PACE: Pace = Pace {
 fn the_plan_sets_the_step_the_groups_and_one_line_for_the_owner() {
     let survey = scarab_survey(12.0);
     let today = measure::step_for(12.0);
-    assert!(today < 10, "the fixture's own step must be finer: {today}");
+    assert!(today < 9, "the fixture's own step must be finer: {today}");
     let (intents, set, _) = measure::plan_fill(
         &survey,
         Held::default(),
@@ -365,7 +935,7 @@ fn the_readout_row_states_the_planners_margin_only_with_the_switch_on() {
     assert_eq!(
         row[1],
         format!(
-            "44 units: step {step} ({SHARE:.1} of it), {} planes over Start to End",
+            "44 units: step {step} ({SHARE:.2} of it), {} planes over Start to End",
             planes(190, step)
         )
     );
@@ -417,24 +987,29 @@ fn the_desktops_row_and_step_marker_follow_the_planner_behind_its_switch() {
     let rows = ws.pass.rows();
     let row = rows.iter().find(|r| r[0] == "Coherent width").unwrap();
     assert_eq!(row[1], old);
-    // On: the row states 0.6 and the planner's step; the marker is that step.
+    // On: the row states the planner's step and its share of the width. The
+    // fixture's Start to End spans under 20 widths, so today's plan stands:
+    // the marker stays today's step and the row says so.
     let (_d, ws) = fixture(Some(r#"{"plan":{"step":"coherent-width"}}"#));
     let s = ws.snapshot_typed();
     let v = ws.pass_view(&s, now);
     let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
-    let step = ws.planned_step(&s, &survey).unwrap();
-    assert_eq!(
-        Some(step),
-        planned(&survey, marks),
-        "the fixture's plan saves time"
-    );
-    assert_ne!(Some(step), today, "the fixture must show a change");
-    assert_eq!(v.values.step, Some(step));
+    let step = planned(&survey, marks).unwrap();
+    assert_ne!(Some(step), today);
+    assert_eq!(ws.planned_step(&s, &survey), today);
+    assert_eq!(v.values.step, today);
     let row = v.rows.iter().find(|r| r[0] == "Coherent width").unwrap();
     assert!(
-        row[1].contains(&format!("step {step} ({SHARE:.1} of it)")),
+        row[1].contains(&format!("step {step} ({:.2} of it)", f64::from(step) / w))
+            && row[1].ends_with("; today's plan kept"),
         "{row:?}"
     );
+}
+
+/// A subject in focus well inside any bounds below (for the time tests: its
+/// ends never bind).
+fn far() -> Value {
+    subject(200.0, 400.0)
 }
 
 /// The coordinator's ruling: the switch never plans a capture longer than
@@ -451,12 +1026,21 @@ fn todays_plan_stands_unless_the_planned_one_saves_ten_percent() {
     let (before, after) = {
         let mut t = i.clone();
         group_spacing(&c, 2, &mut t);
-        times(&c, 801, &t, Some(2), Some(PACE)).unwrap()
+        times(&c, (801, 801), &t, Some(2), Some(PACE)).unwrap()
     };
     assert!(after > before, "{before} {after}");
-    let kept = decide(&c, Some(801), &mut i, Some(2), Some(PACE)).unwrap();
+    let wide = far();
+    let k = kept(decide(
+        &c,
+        &wide,
+        bounds(0, 801, true),
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
     assert_eq!(
-        kept,
+        k,
         "Step 7 kept, with today's highlight groups: step 8 would not save at least 10 % of the capture time"
     );
     assert_eq!(i, vec![PlanIntent::SetStep(7), advice(2)]);
@@ -468,32 +1052,87 @@ fn todays_plan_stands_unless_the_planned_one_saves_ten_percent() {
         every: 2,
     };
     let mut i = vec![PlanIntent::SetStep(8), plain.clone()];
-    assert_eq!(decide(&c, Some(801), &mut i, Some(2), Some(PACE)), None);
+    assert!(
+        kept(decide(
+            &c,
+            &wide,
+            bounds(0, 801, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_none()
+    );
     assert_eq!(i, vec![PlanIntent::SetStep(8), plain.clone()]);
     // Either side of the line, no groups: 9 to 10 over 800 units saves
     // just under 10 % (90 to 81 planes); 8 to 9 saves over it (101 to 90).
     let saving = |c: &StepChoice| {
-        let (b, a) = times(c, 800, std::slice::from_ref(&plain), Some(2), Some(PACE)).unwrap();
+        let (b, a) = times(
+            c,
+            (800, 800),
+            std::slice::from_ref(&plain),
+            Some(2),
+            Some(PACE),
+        )
+        .unwrap();
         1.0 - a / b
     };
     let under = choice(9, 10);
     assert!(saving(&under) < MIN_SAVING, "{}", saving(&under));
     let mut i = vec![PlanIntent::SetStep(10), plain.clone()];
-    assert!(decide(&under, Some(800), &mut i, Some(2), Some(PACE)).is_some());
+    assert!(
+        kept(decide(
+            &under,
+            &wide,
+            bounds(0, 800, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
     assert_eq!(i[0], PlanIntent::SetStep(9));
     let over = choice(8, 9);
     assert!(saving(&over) >= MIN_SAVING, "{}", saving(&over));
     let mut i = vec![PlanIntent::SetStep(9), plain.clone()];
-    assert_eq!(decide(&over, Some(800), &mut i, Some(2), Some(PACE)), None);
+    assert!(
+        kept(decide(
+            &over,
+            &wide,
+            bounds(0, 800, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_none()
+    );
     assert_eq!(i[0], PlanIntent::SetStep(9));
     // A finer step than today's takes longer: today's stands.
     let mut i = vec![PlanIntent::SetStep(6), plain.clone()];
-    assert!(decide(&choice(8, 6), Some(800), &mut i, Some(2), Some(PACE)).is_some());
+    assert!(
+        kept(decide(
+            &choice(8, 6),
+            &wide,
+            bounds(0, 800, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
     assert_eq!(i[0], PlanIntent::SetStep(8));
     // No Start and End: not worked out, today's stands.
     let mut i = vec![PlanIntent::SetStep(12), advice(2)];
-    let kept = decide(&choice(8, 12), None, &mut i, Some(2), Some(PACE)).unwrap();
-    assert!(kept.ends_with("could not be worked out"), "{kept}");
+    let k = kept(decide(
+        &choice(8, 12),
+        &wide,
+        None,
+        &mut i,
+        Some(2),
+        Some(PACE),
+    ))
+    .unwrap();
+    assert!(k.ends_with("could not be worked out"), "{k}");
     assert_eq!(i, vec![PlanIntent::SetStep(8), advice(2)]);
     // The butterfly of 12-07 (1 s base, 1/10 and 1/100 s groups every second
     // plane, 780 units): step 12 with groups on every plane saves about 6 %
@@ -509,10 +1148,20 @@ fn todays_plan_stands_unless_the_planned_one_saves_ten_percent() {
     let (b, a) = {
         let mut t = i.clone();
         group_spacing(&fly, 2, &mut t);
-        times(&fly, 780, &t, Some(2), Some(PACE)).unwrap()
+        times(&fly, (780, 780), &t, Some(2), Some(PACE)).unwrap()
     };
     assert!((0.03..0.08).contains(&(1.0 - a / b)), "{}", 1.0 - a / b);
-    assert!(decide(&fly, Some(780), &mut i, Some(2), Some(PACE)).is_some());
+    assert!(
+        kept(decide(
+            &fly,
+            &wide,
+            bounds(0, 780, true),
+            &mut i,
+            Some(2),
+            Some(PACE)
+        ))
+        .is_some()
+    );
     assert_eq!(i, vec![PlanIntent::SetStep(8), ladder]);
     // Through the fill: the scarab at 0.6 of its width saves well over 10 %.
     let survey = scarab_survey(12.0);

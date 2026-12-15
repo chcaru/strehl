@@ -461,6 +461,149 @@ cap, schedule or warning threshold reads it). The one deciding use is the new ru
 built on the fixed figure. So the fix has no off value and is not declared in `scripts/check-defaults.py`.
 ARGUED from the source read; VERIFIED that no host file calls it.
 
+**Fifth round: the restoration's guard is the travel past the subject, not a plane count** (review of lane
+restore-short: 20 planes over 171 units planned no tiles; on the night 5 beetle steps 9, 18, 27, 36 planned 79, 19,
+4, 0). ~~The 20-plane floor~~ is replaced:
+- **What the engine needs** (`crates/strehl-cli/src/merge_cmd/axial-colour.rs` `peak`, read): a curve of at least 7
+  frames; after two [1 2 1] smoothings, the peak frame `kstar` with `kstar >= 2` and `kstar + 3 <= n` (at least 2
+  frames before it and 2 after it, so no later than the third frame from the last); at least 4 contiguous frames
+  above 30 % of the peak; the peak at least its floor above the floor; and for the depth map's confident cells a
+  contrast of at least 5 (`depth-guide.rs`). So a surface at the subject's end is read only with **2 frames of
+  travel past it at the plan's step** (`step_plan::PAST_FRAMES`). Start at or below the subject's first surface less
+  2 steps and End at or above its last plus 2 steps is sufficient for the positions `Plan::positions` gives (its
+  third frame from the last is then at or beyond the last surface). DERIVED from the code. The step stays at most 0.6
+  of the width (the rule), which keeps about 4 frames above 30 % of the peak.
+- **Where the subject ends:** the planner knows only the calibration's readout, `depth.in_focus_first` and `_last`
+  (the first and last sweep frames holding the subject in focus). The most cautious reading widens each by half the
+  sweep's spacing on its outward side (a surface may lie that far beyond). Where the subject reaches past the sweep
+  (`reaches_first` or `reaches_last`) or there is no readout, the planner cannot check: today's plan stands.
+- **What it does** (`step_plan::ends`, `decide`): when the calibration fills Start and End itself (the bounds are not
+  held), it widens its own bounds to what the new step needs, and the 10 % rule then counts the wider span (the line
+  says "Start and End N units further out so the subject's ends are seen in focus"). When Start and End are the
+  owner's marks it never moves them: today's plan stands and the line says, in one sentence, how far out to set
+  them ("Step 9 kept, with today's highlight groups: step 20 needs Start at or below 62460 and End at or above 62940
+  for the subject's ends to be seen in focus; set them further out to use it").
+- **Last resort:** at least 7 base planes (`MIN_FRAMES`), because the engine's focus test refuses a curve of fewer
+  frames and the depth map needs 7 placed frames. It is not the restoration's guard.
+- **Tests** (`the_subjects_ends_need_two_steps_of_travel_at_the_new_step`): the failing input (night 5's D1 and P: a
+  140-unit middle of a beetle in focus from 62 500 to 62 900, owner's marks, step 9 to 20: kept, with the sentence
+  above); enough travel with the owner's marks (planned, marks untouched); the calibration's own bounds too narrow
+  (widened 1 090 to 1 710 into 1 076 to 1 724, planned, 55 planes instead of 105); the subject reaching past the
+  sweep and no readout (kept); the cautious reading of the sweep's spacing. The floor test now checks 7. The 10 %
+  tests run with a subject well inside their bounds. The switch-off tests are unchanged and pass. `cargo test
+  --locked -p strehl-ui --bin strehl-ui` exit 0, 1854 passed, 58 ignored; clippy ("Checking strehl-ui") and fmt exit
+  0.
+- **Not known:** what this does on the owner's four stacks, because their calibration readouts were deleted at Start
+  (the surveys are not kept). The calibration's own bounds pad the in-focus range by the larger of half the sharp
+  width and half the sweep's spacing; where that is under 2 steps of the new step (20 to 24 units here) the planner
+  widens them by the difference, a few planes. UNVERIFIED until a calibration on the rig.
+
+**Sixth round: the engine's whole focus test, with the review's margin.** The fifth round's guard (2 steps of
+travel) was the bare minimum and would have passed the night 5 beetle at 0.6 of its width. ~~Travel of 2 steps.~~
+Now, at the new step (`capture-step-plan.rs`):
+- **Travel** past each end of the subject of at least 3 steps and at least 1.5 measured widths, whichever is more
+  (`PAST_STEPS`, `PAST_WIDTHS`, `ends`).
+- **Five frames above 30 % of a surface's peak** (`RUN_FRAMES`, `run_step`). The planner has no energy curve of its
+  own, only the calibration's coherent width per 0.02 cycles/px ring (the sigma `s` of a detail's amplitude through
+  focus). The engine's curve is an energy, so its sigma is `s / sqrt 2`; its two 1-2-1 passes add 1 frame squared of
+  variance; the part above 30 % of the peak is `2 sqrt(2 ln(1/0.3))` = 3.10 smoothed sigmas long; at the worst phase
+  a run of `L` frames holds `floor(L)`. So 5 frames need `step <= 0.559 s`. The narrowest ring of the band used is
+  taken (0.89 to 0.91 of the band's width on the owner's stacks), else 0.85 of the width (cautious). DERIVED from the
+  code and a Gaussian model; UNVERIFIED against the engine's own curves. Consequence: since 0.559 is under 0.6 and the
+  narrowest ring is under the band's width, this bound always acts on these subjects: the planner's step is in effect
+  about 0.5 of the width (butterfly 10, scarab 9, golden beetle 10, weevil 10), and the line says "held to N so a sharp
+  surface stays above 30 % of its peak over 5 frames". The 10 % rule applies to that step.
+- **The pairing made explicit:** a side with no suggested Start or End is read as the subject reaching past the
+  sweep and refused, whatever the reach flags say; bounds are owned per side (`Bounds::lo_owner`, `hi_owner`: a side
+  `measured_bounds` filled from the owner's mark is the owner's), so widening moves only the calibration's own side
+  and never shortens a span. Tests `no_suggested_end_is_read_as_reaching_past_the_sweep` (both sides, and through
+  the fill with the owner's End kept by `measured_bounds`), and the per-side and never-shorter cases in
+  `the_subjects_ends_need_three_steps_and_one_and_a_half_widths_of_travel`.
+- **The 20 planes over 171 units** inside the beetle (restore-short's "middle 20", which planned no tiles): passes the
+  7-plane floor, refused by the travel guard (`twenty_planes_over_171_units_inside_the_subject_are_refused`).
+- **The night 5 beetle** (W3 43.1, rings 44.6 / 42.5 / 41.9 / 42.2; a 270-unit part in focus from 62 600 to 62 870;
+  marks 75 units past each end, full travel at 0.6): 0.6 x 43.1 = 25 fails the five frames; the coarsest passing step
+  is 23; travel 75 >= max(69, 65): **planned at step 23** (`the_night_5_beetle_with_full_travel_at_six_tenths`).
+  That night step 18 kept 19 tiles and step 27 kept 4; 23 lies between and was not rendered. UNVERIFIED whether 23
+  keeps 8.
+- **Final plans on the owner's four stacks** (step and groups only; any widening of the calibration's bounds for
+  travel would add planes and is not known, the readouts being deleted): butterfly step 10 with groups on every plane
+  would take 10 to 12 % longer: **today's plan stands**; scarab step 9, groups on every plane, 10.5 % by the journal
+  and the model, **at the line** (any widening would put it under); golden beetle step 10, groups on every plane,
+  17 % by the journal (19 % model); weevil step 10, no groups, 30 %. DERIVED.
+- Checks: `cargo test --locked -p strehl-ui --bin strehl-ui` exit 0, 1858 passed, 0 failed, 58 ignored ("Compiling
+  strehl-ui"); clippy `-D warnings` exit 0; fmt exit 0. Switch-off tests unchanged and passing.
+
+**Seventh round: the five-frame rule on the measured focus curves.** The review checked the sixth round's arithmetic
+and found its premise wrong: it took the engine's curve to be as narrow as the finest band's narrowest ring, while
+the stacks' own fitted curves are about twice as wide at the narrowest tile, and the scarab's plan flipped on one
+ring near its signal floor. ~~The narrowest ring of the band used (else 0.85 of the width).~~ Now:
+- **The curve widths:** `step.coherent.tile_fits[].energy_sigma`, the sigma of each fitted tile's through-focus
+  energy in 0.06 to 0.30 cycles/px (lens units), which the estimator already records. The model: the engine's two
+  1-2-1 passes add 1 frame squared; above 30 % of the peak lies 3.10 smoothed sigmas; the worst phase holds floor(L)
+  frames; so 5 frames need `step <= 0.792 x` the energy sigma (`run_step`). DERIVED.
+- **Robust narrow end:** the 10th percentile of the fitted tiles (`FIT_PERCENTILE`), only with at least 10 fitted
+  tiles (`MIN_FITS`, the estimator's own floor for offering a step). With 10 to 24 tiles that is the 2nd or 3rd
+  narrowest, never the single narrowest, so one noisy tile cannot decide a plan; no ring is used at all. On the
+  owner's stacks it reads 28.6 (butterfly), 23.7 (scarab), 23.5 (golden beetle), 25.8 (weevil) units, allowing steps
+  22, 18, 18, 20: 0.6 of the width (12, 10, 12, 12) passes on all four. MEASURED (widths, `results/logs/*.json`);
+  DERIVED (steps).
+- **Fallback** with fewer than 10 fitted tiles or none: the band's own energy width, `W / sqrt 2`, narrower than any
+  measured tile curve on the owner's stacks (1.0 to 1.3 W3 at the narrowest); it holds the step to about 0.56 W.
+- ~~**ARGUED, not measured:** that the engine's own peak curve (its depth guide's finest band) is at least as wide as
+  the estimator's fitted tile curve.~~ Overturned by measurement (eighth round, below): the engine's curve is 20 to
+  36 % narrower than the tile fits.
+- **Kept as built:** travel of the larger of 3 steps and 1.5 widths past each end; per-side ownership; a missing
+  suggested end read as reaching past the sweep.
+- **Wording:** no rings and no percentages of a peak in the owner's line. Held branch: ", held to 9 so the
+  restoration can still find where each surface is sharpest" (the review's words). Kept with the owner's marks,
+  shortened: "Step 9 kept: step 25 needs Start at 62425 or lower and End at 62975 or higher".
+- **The night 5 beetle** (curves 43 to 73 units) now passes the five frames at 0.6 of its width, step 25; with marks 75
+  units past each end it is planned at 25, and one unit less is refused. UNVERIFIED whether 25 keeps 8 tiles with full
+  travel (the review expects it to; not rendered).
+- **The owner's four stacks** (DERIVED; step and groups only, any widening of the calibration's bounds unknown):
+  butterfly step 12, groups on every plane, 6 % by the model and 8 % by the journal: under 10 %, **today's plan
+  stands**; scarab **step 10**, groups on every plane, **18 %**; golden beetle **step 12**, **31 %** (journal; 32 %
+  model); weevil **step 12**, no groups, **41 %**. These match the review's figures; my sixth round's 9, 10, 10 (and
+  10.5, 17, 30 %) differed only because of the ring premise.
+- Tests: `five_frames_above_thirty_percent_bound_the_step` (the four owner stacks with their real tile widths plan 0.6
+  of the width; one noisy tile cannot decide; narrow curves do and the line says so in plain words; the fallback with
+  9 tiles and with none; the beetle), the beetle and failing-input tests at step 25. `cargo test --locked -p
+  strehl-ui --bin strehl-ui` exit 0, 1858 passed, 58 ignored ("Compiling strehl-ui"); clippy ("Checking strehl-ui")
+  and fmt exit 0; switch-off tests unchanged.
+
+**Eighth round: the engine's curve, measured, and a span guard.** Lane restore-short measured the engine's own focus
+curve and its review checked it (`reviews/restore-short-2.md`, impl/review-step a751db730; `restore-short.md`
+sections 9 and 10): the engine's curve is 20 to 36 % narrower than the estimator's tile fits; in energy sigma the
+narrowest tile is 0.72 W (weevil) and 0.77 W (beetle). MEASURED (by that lane and its review). So:
+- **The five-frame rule reads `W / sqrt 2` (0.71 W) always** (`curve_width`), just under the engine's narrowest tile
+  curve; it holds the step to 0.56 W. ~~The 10th percentile of `tile_fits[].energy_sigma`.~~ The tile-fit path and its
+  tests are removed rather than kept as a "more cautious of the two": the tile fits are wider than the engine's
+  curve on every measured stack, so the minimum of the two would always be `W / sqrt 2`, and code that can never
+  decide is only a trap. The 0.6 margin still bounds a fallback band's step; on the owner's stacks the five-frame
+  bound is the one that acts.
+- **Span guard:** a coarser step is planned only when Start to End, on the plan's final bounds (after any widening of
+  the calibration's own), spans at least 20 measured widths (`MIN_SPAN_WIDTHS`); otherwise today's plan stands and the
+  line reads "Step 6 kept, with today's highlight groups: Start to End is too shallow for a coarser step". Why: the
+  engine's contrast test (a peak at least twice the curve's lowest sample in the stack) fails on shallow stacks and
+  the calibration records no contrast; everything that lost the restoration spanned 8 widths or less, everything at
+  10 or more kept it; the owner's four span 37 to 68 (ARGUED from eight cases by that review). The night 5 beetle's A1
+  was a 6.3-width slab inside the subject.
+- **The row** with the switch on states the planner's step and its share of the width computed from them (0.55 on
+  the butterfly), and "today's plan kept" whenever the plan stands for any reason.
+- **Tests:** `five_frames_above_thirty_percent_bound_the_step` (the owner's four stacks plan 11, 10, 11, 11 with and
+  without their tile fits; the held line in plain words; the beetle 24), `a_coarser_step_needs_twenty_widths_from_
+  start_to_end` (19 widths kept, 20 planned, counted after widening, the beetle's 270-unit part with full travel and
+  its A1 slab kept), `the_night_5_beetle_with_full_travel` (kept, too shallow; the whole beetle at 22 widths
+  planned), the failing-input sentence at step 24, the desktop test (the fixture spans under 20 widths: marker today's,
+  row "today's plan kept"). `cargo test --locked -p strehl-ui --bin strehl-ui` exit 0, 1859 passed, 0 failed, 58
+  ignored ("Compiling strehl-ui"); clippy `-D warnings` exit 0; fmt exit 0; switch-off tests unchanged.
+- **The owner's four stacks** (step and groups; spans 37 to 68 widths, all over 20; any widening of the
+  calibration's bounds unknown, the readouts deleted): butterfly step 11 with groups on every plane would save
+  nothing (journal -0.1 %, model -2 %): **today's plan stands**; scarab **step 10**, groups on every plane, **18 %**;
+  golden beetle **step 11**, groups on every plane, **24 %** (journal; 26 % model); weevil **step 11**, no groups,
+  **36 %**. DERIVED; these match the review's 11, 10, 11, 11 and 0, 18, 24, 36 %.
+
 ## Labels
 
 | Claim | Label |

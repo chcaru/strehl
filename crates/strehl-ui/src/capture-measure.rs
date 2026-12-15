@@ -598,7 +598,7 @@ pub(crate) fn coherent_row(
     let share = match planned {
         Some((s, share)) => {
             step = u64::from(s);
-            format!("{share:.1}")
+            format!("{share:.2}")
         }
         None => "0.45".to_owned(),
     };
@@ -633,7 +633,10 @@ fn plan_step(
     marks: Option<(u16, u16)>,
     intents: &mut [super::plan::PlanIntent],
     set: &mut Vec<String>,
-) -> Option<(super::step_plan::StepChoice, Option<u16>)> {
+) -> Option<(
+    super::step_plan::StepChoice,
+    Option<super::step_plan::Bounds>,
+)> {
     use super::plan::PlanIntent;
     if held.step {
         return None;
@@ -642,14 +645,29 @@ fn plan_step(
         PlanIntent::SetStep(s) => Some(*s),
         _ => None,
     })?;
-    let span = intents
+    // The calibration's own bounds when it sets them, else the owner's marks.
+    // Per side: `measured_bounds` keeps the owner's mark on a side with no
+    // suggestion, and that side stays the owner's.
+    let m = marks.map(|(a, b)| (a.min(b), a.max(b)));
+    let d = &survey["depth"];
+    let bounds = intents
         .iter()
         .find_map(|i| match i {
-            PlanIntent::UseSubjectBounds(lo, hi) => Some((*lo, *hi)),
+            PlanIntent::UseSubjectBounds(lo, hi) => Some(super::step_plan::Bounds {
+                lo: *lo,
+                hi: *hi,
+                lo_owner: d["suggested_start"].is_null() && m.is_some_and(|m| m.0 == *lo),
+                hi_owner: d["suggested_end"].is_null() && m.is_some_and(|m| m.1 == *hi),
+            }),
             _ => None,
         })
-        .or(marks)
-        .map(|(a, b)| a.abs_diff(b));
+        .or(m.map(|(lo, hi)| super::step_plan::Bounds {
+            lo,
+            hi,
+            lo_owner: true,
+            hi_owner: true,
+        }));
+    let span = bounds.map(|b| b.hi - b.lo);
     match super::step_plan::choose(&survey["step"]["coherent"], today, span) {
         Ok(choice) => {
             for i in intents.iter_mut() {
@@ -657,7 +675,7 @@ fn plan_step(
                     *s = choice.step;
                 }
             }
-            Some((choice, span))
+            Some((choice, bounds))
         }
         Err(why) => {
             set.push(format!("step not from the coherent width: {why}"));
@@ -1269,7 +1287,7 @@ pub(crate) fn plan_fill(
         }
     }
     // C2's highlight groups and its line, once the exposure is final.
-    if let Some((choice, span)) = planned {
+    if let Some((choice, bounds)) = planned {
         use super::plan::PlanIntent;
         let every_before = intents.iter().find_map(|i| match i {
             PlanIntent::UseAdvice { every, .. } | PlanIntent::UseExposure { every, .. } => {
@@ -1278,11 +1296,19 @@ pub(crate) fn plan_fill(
             _ => None,
         });
         // Today's plan stands unless the planned one saves at least
-        // `step_plan::MIN_SAVING` (10 %).
-        let line = match super::step_plan::decide(&choice, span, &mut intents, every_before, pace) {
-            Some(kept) => kept,
-            None => {
-                super::step_plan::line(&choice, span, &intents, every_before, held.exposure, pace)
+        // `step_plan::MIN_SAVING` (10 %) and, at a coarser step, the
+        // subject's ends are seen in focus.
+        let line = match super::step_plan::decide(
+            &choice,
+            survey,
+            bounds,
+            &mut intents,
+            every_before,
+            pace,
+        ) {
+            super::step_plan::Decision::Kept(kept) => kept,
+            super::step_plan::Decision::Planned { spans } => {
+                super::step_plan::line(&choice, spans, &intents, every_before, held.exposure, pace)
             }
         };
         match set.iter_mut().find(|w| w.starts_with("Step ")) {
@@ -2016,7 +2042,9 @@ mod tests {
         use super::super::plan::PlanIntent;
         let survey = json!({"step":{"width":48.0,
             "coherent":{"positions":25,"tiles":20,"bands":[{"lo":0.06,"hi":0.12},{"lo":0.12,"hi":0.18},{"lo":0.18,"hi":0.26}],
-                "finest_band":2,"width":44.0,"step_offered":19}}});
+                "finest_band":2,"width":44.0,"step_offered":19}},
+            "depth":{"in_focus_first":1100.0,"in_focus_last":2900.0,
+                "suggested_start":1050.0,"suggested_end":2950.0}});
         // Off (the caller does not call it): the fill is as it was.
         let (intents, _, _) = fill(&survey, Held::default(), None);
         assert!(intents.contains(&PlanIntent::SetStep(step_for(48.0))));
@@ -2033,11 +2061,21 @@ mod tests {
         let marks = Some((1000, 3000));
         let (on_i, on_w, _) =
             plan_fill(&survey, Held::default(), marks, None, &on, None, Some(pace));
-        assert!(on_i.contains(&PlanIntent::SetStep(26)), "{on_i:?}");
+        // The planner's step: 0.6 of 44 units, held by the five-frame bound
+        // (no rings recorded: 0.85 of the width).
+        let expect = super::super::step_plan::choose(
+            &survey["step"]["coherent"],
+            step_for(48.0),
+            Some(1900),
+        )
+        .unwrap()
+        .step;
+        assert!(expect > step_for(48.0) && expect < 26, "{expect}");
+        assert!(on_i.contains(&PlanIntent::SetStep(expect)), "{on_i:?}");
         assert!(!on_i.contains(&PlanIntent::SetStep(step_for(48.0))));
         assert!(
             on_w.iter()
-                .any(|w| w.starts_with(&format!("Step 26 instead of {}", step_for(48.0)))),
+                .any(|w| w.starts_with(&format!("Step {expect} instead of {}", step_for(48.0)))),
             "{on_w:?}"
         );
         // Off through the same call: exactly the fill.
