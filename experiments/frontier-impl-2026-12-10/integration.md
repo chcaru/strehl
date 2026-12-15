@@ -1733,3 +1733,32 @@ was written. The copies were deleted.
 - `strehl-cli.exe` `a74409daec329d360a7d03428bdb5d8a75ed91ae4e61c310236db6f02c9013e9`.
 - `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`).
 - The Pi payload is `c8\pi\`.
+
+## Candidate 13, first pass (2026-12-14): three reviewed lanes merged, suites only (not packaged)
+
+The spot-tool's round 6 joins when its re-read passes. Masters, off identities, export identities, the Pi hash and
+packaging wait for that final pass. Merged on de46301ac (candidate 12) with `--no-ff`, each on a clean tree; **no
+conflicts**, nothing edited:
+
+| Merge | Branch at | What |
+| --- | --- | --- |
+| 3db40d3c6 | `impl/step-thin` 432c753d3 | the planner's final round; `plan.step` stays off (`strehl-ui` only) |
+| 0883a6d11 | `impl/restore-short` f35d26bf6 | code to 3fee5fa7e (`strehl-cli` `merge_cmd` restoration, `axial-colour.rs`, `depth-guide.rs`, `restore-short.rs`, `ui-progress.rs`; `strehl-ui` `pipeline.rs`; `check-defaults.py`). Default on: the plain "Not restored" line; `STREHL_RESTORE_SAY_WHY=off` gives candidate 10's text. Off: `STREHL_RESTORE_SHORT_STAND_IN`, `STREHL_DEPTH_PEAK_FOCUS` |
+| f666f743b | `impl/d6-gainmap` a329a1994 | code 743e5660b (`strehl-edit` AVIF gain map, `export.rs`; `strehl-ui` Develop and Export, `gain-map-marks.rs`; `strehl-cli` `develop_cmd.rs`; `strehl-control.py`, `desktop-control.md`, `check-defaults.py`). `STREHL_GAIN_MAP` is off |
+| 66428771c, ad5afa1f5, e6589f896 | `impl/review-step` 2317f87dc, `impl/review-short` 528c1c515, `impl/review-screen` b273d4de1 | records only. Each merged tree differs from its parent only under `experiments/.../reviews/`; none carries code or tests the lanes had not taken |
+
+`scripts/check-defaults.py` and the milestone ledger were edited by both restore-short and d6-gainmap; both merged
+automatically. `strehl-capture` is untouched (`git diff de46301ac..HEAD -- crates/strehl-capture` is empty).
+
+**Suites, once** (MEASURED at e6589f896; the owner at the PC, no timings):
+
+| Suite | Exit | Result | Against candidate 12 |
+| --- | --- | --- | --- |
+| strehl-capture, default | 0 | 267 passed | the same. Nothing to compile: the crate's code is candidate 12's |
+| strehl-capture, `--no-default-features` | 0 | 267 passed | the same (**Compiling strehl-capture**) |
+| strehl-edit | 0 | 239 passed, 4 ignored; lib 126 | +10 passed, +2 ignored: d6-gainmap's 12 `avif-gainmap-tests.rs` tests |
+| strehl-ui (GPU lock) | 0 | 1875 passed, 59 ignored | +21. Added: gain-map 12 + 2, step-thin 7, restore-short 1 (`pipeline.rs`). Removed: step-thin's `a_coarser_step_keeps_at_least_twenty_base_planes` (the lane's fifth round, fbcb860a6) |
+| strehl-cli `--lib --bins --tests` (GPU lock) | 101 | lib 670 passed, 13 failed (the base line's set exactly), 31 ignored | lib +9, all restore-short's (`restore-short.rs` 4, `depth-guide.rs` 2, `axial-colour.rs` 1, `optical-restore.rs` 1, `ui-progress.rs` 1) |
+| strehl-cli doc | 101 | 1 failed | as in the base line |
+
+The build compiled `strehl-edit`, `strehl-cli` and `strehl-ui` fresh. C: had 221 GB free.
