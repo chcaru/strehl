@@ -1,0 +1,13 @@
+{"old": "cli/c13/sdr-srgb.avif", "new": "cli/c13/sdr-srgb.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": false, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": true, "av1 payload sha256": {"1": "a16881212daf7181"}, "av1 payloads equal": true, "exif equal": true, "new exif framed once": true, "mdat payload equal": true, "size difference": 0, "new == old rewritten to one extent": false, "ALL": false}
+  control old-vs-old exit 1
+{"old": "cli/c13/sdr-srgb.avif", "new": "planted/new-av1-flip.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": false, "av1 payload sha256": {"1": "1a4c1a810855e7d6"}, "av1 payloads equal": false, "exif equal": true, "new exif framed once": true, "mdat payload equal": false, "size difference": -8, "new == old rewritten to one extent": false, "ALL": false}
+  control flipped AV1 exit 1
+{"old": "cli/c13/sdr-srgb.avif", "new": "planted/new-exif-change.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": false, "av1 payload sha256": {"1": "a16881212daf7181"}, "av1 payloads equal": true, "exif equal": false, "new exif framed once": true, "mdat payload equal": false, "size difference": -8, "new == old rewritten to one extent": false, "ALL": false}
+  control changed Exif exit 1
+{"old": "cli/c13/sdr-srgb.avif", "new": "cli/new/sdr-srgb.avif", "date_masked": false, "identical": false, "sha256_new": "7bd5ec97d28ef1e793a6a77440ed6e8a24ee33fca3eaf900c582340b09afe241"}
+  control same old-vs-new exit 1
+{"file": "cli/c13/sdr-srgb.avif", "framed twice fails": true, "no header fails": true, "trailing byte fails": true, "framed once passes": true, "flipped AV1 byte detected": true, "changed Exif byte detected": true, "two extents seen": {"Exif": 2, "av01": 1}}
+{'control: srgb file vs p3 payload, yuv equal': False, 'exits': [0, 0], 'len': [197796096, 197796096]}
+{"old": "desk/c13/run/run-result-JPEG.jpg", "new": "planted/jpeg-flip.jpg", "sizes": [1149550, 1149550], "times old": [["2026:12:14 19:44:21"], ["2026-12-14T19:44:21"]], "times new": [["2026:12:14 19:50:44"], ["2026-12-14T19:50:44"]], "different bytes after the times": [574775], "identical but for the times": false}
+control flipped JPEG exit 1
+control: same --date c13 vs new (on) exit 1
