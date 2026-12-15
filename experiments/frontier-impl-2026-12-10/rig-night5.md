@@ -208,3 +208,33 @@ update)?". No rig, camera, lamp, heater, capture or Pi action.
   `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261214-pre-c13" "%LOCALAPPDATA%\Programs\Strehl" /E`, then
   `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`.
 - No test desktop was started.
+
+## 2026-12-15 01:06: candidate 14 installed on the PC (install only)
+
+The owner's word (about 01:00): "you can install 14". Candidate 14 is candidate 13 plus one reviewed change: AVIF
+exports keep their Exif item in one piece. No rig, camera, lamp, heater, capture or Pi action.
+
+- **01:06:17, nothing in progress:**
+  - `idle_s=1,837 wow=0`.
+  - The only Strehl process was the receiver (pid 97672, started 12-14 18:59:45, idle). No desktop window.
+  - The receiver's last writes were at its start; its error log is empty. The newest file in `D:\StrehlCaptures` is
+    from 12-09.
+- **Package** `C:\strehl-scratch\impl\integration\c14\package\`: `desktop-d8ec74bdbf584e08`, `Strehl.exe`
+  `e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3` as named. 0 manifest mismatches.
+- **Install** (by the same steps as candidate 13):
+  - Backup `%LOCALAPPDATA%\Programs\Strehl-backup-20261215-pre-c14` (`desktop-9a32c7ee14a2ed8f`).
+  - Receiver stopped by its script at 01:06:48. Files copied in place. Firewall rule and shortcuts untouched.
+  - Installed files match the manifest (0 mismatches). **Installed `Strehl.exe` `e55a9250…`**. `strehl-cli
+    --version` gives `desktop-d8ec74bdbf584e08`.
+  - Receiver started by its script from the installed copy: **pid 78676**, `/api/status` ok at 01:06:59.
+- **The owner's files: equal before (01:06:48) and after (01:06:59)** by SHA-256, size and time:
+  - `capture.json`, `holds.json`, `capture-lens-memory.json`, `projects.json`, `studio.json`, `workspace.json`,
+    `export-presets.json`, `develop-presets.json`;
+  - `optical-cutoffs.json`, `optical-restore-choices.json`, `receiver.json`;
+  - `D:\StrehlCaptures`: the same file count, total bytes and newest time.
+- **Desktop window:** it was closed before and was left closed. No test desktop was started.
+- **Rollback to candidate 13:**
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`, then
+  `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261215-pre-c14" "%LOCALAPPDATA%\Programs\Strehl" /E`, then
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`.
+  The earlier backups (`-pre-c13` with candidate 10, `-pre-c10` with candidate 7, and older) are kept.
