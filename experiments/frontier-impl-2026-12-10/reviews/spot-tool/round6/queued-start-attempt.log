@@ -1,0 +1,5 @@
+launch 0 {"data":{"state":"session_published","pid":71548,"session_file":"C:\\strehl-scratch\\impl\\review-spot\\qs\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\im 
+start_stack 0 {"data":{"result":{"operation":"stack","state":"queued"},"revision":4}}
+set_develop 0 {"data":{"result":{"state":"applied"},"revision":46}}
+start_stack 0 {"data":{"result":{"operation":"stack","state":"queued"},"revision":112}}
+start_stack 0 {"data":{"result":{"state":"start_while_running","status":"This stack is already rendering with these settings"},"revision":114}}

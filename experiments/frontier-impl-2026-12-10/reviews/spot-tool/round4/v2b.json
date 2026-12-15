@@ -1,0 +1,1 @@
+[["wait", 8], ["snapshot", "open"], ["copy", "C:\\strehl-scratch\\impl\\review-spot\\dots-alt.json", "C:\\strehl-scratch\\impl\\review-spot\\runs\\h\\result.strehl-ground-spots.json"], ["click", 0.593381734006734, 0.24155618686868688, 8], ["wait", 4], ["snapshot", "after-click"], ["adjust", {"exposure": 0.3}], ["wait", 4], ["snapshot", "after-edit"]]

@@ -1,0 +1,4 @@
+open | dots None | dots file 6 | exposure 0.0 | heals 2 | error 
+adjust 0 {"result": {"state": "applied"}, "revision": 5}
+after | dots None | dots file 6 | exposure 0.3 | heals 2 | error 
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":6}} 

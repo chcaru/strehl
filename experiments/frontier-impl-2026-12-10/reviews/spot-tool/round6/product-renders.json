@@ -1,0 +1,130 @@
+{
+  "p-default": {
+    "no photograph open": {
+      "run": "strehl-1797298053995-48672-0",
+      "region_recipe_file": false,
+      "region_recipe_argument": false,
+      "edits": null,
+      "result_sha256": "be987068cfbc020b",
+      "engine": [
+        "optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)",
+        "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+      ]
+    },
+    "photograph open, one edit": {
+      "run": "strehl-1797298135633-48672-1",
+      "region_recipe_file": true,
+      "region_recipe_argument": false,
+      "edits": {
+        "crop": {
+          "min": [
+            0.1,
+            0.1
+          ],
+          "max": [
+            0.9,
+            0.85
+          ]
+        },
+        "heals": 1,
+        "contrast": 20.0,
+        "dots": 0
+      },
+      "result_sha256": "be987068cfbc020b",
+      "engine": [
+        "optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)",
+        "optical restore : the member-1 plan of this capture is kept from an earlier render (member-plans/0138221fd36a6f9f); member 1 is not measured again",
+        "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+      ]
+    }
+  },
+  "p-always": {
+    "no photograph open": {
+      "run": "strehl-1797298163662-19996-0",
+      "region_recipe_file": false,
+      "region_recipe_argument": false,
+      "edits": null,
+      "result_sha256": "be987068cfbc020b",
+      "engine": [
+        "optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)",
+        "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+      ]
+    },
+    "photograph open, one edit": {
+      "run": "strehl-1797298246997-19996-1",
+      "region_recipe_file": true,
+      "region_recipe_argument": true,
+      "edits": {
+        "crop": {
+          "min": [
+            0.1,
+            0.1
+          ],
+          "max": [
+            0.9,
+            0.85
+          ]
+        },
+        "heals": 1,
+        "contrast": 20.0,
+        "dots": 0
+      },
+      "result_sha256": "7c01e89b55751f22",
+      "engine": [
+        "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+        "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+        "optical restore : off for this render -- on by default for pixel-shift stacks, but colour carry is off (single-shot colour cannot show the lens's cutoff) (STREHL_OPTICAL_RESTORE=on makes that an error)"
+      ]
+    }
+  },
+  "p-c10": {
+    "no photograph open": {
+      "run": "strehl-1797298269774-76248-0",
+      "region_recipe_file": false,
+      "region_recipe_argument": false,
+      "edits": null,
+      "result_sha256": "7692f57f1c75bbf1",
+      "engine": [
+        "optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px",
+        "optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)",
+        "optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.70 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain"
+      ]
+    },
+    "photograph open, one edit": {
+      "run": "strehl-1797298347449-76248-1",
+      "region_recipe_file": true,
+      "region_recipe_argument": true,
+      "edits": {
+        "crop": {
+          "min": [
+            0.1,
+            0.1
+          ],
+          "max": [
+            0.9,
+            0.85
+          ]
+        },
+        "heals": 1,
+        "contrast": 20.0,
+        "dots": 0
+      },
+      "result_sha256": "6684e5a46e1e31a5",
+      "engine": [
+        "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+        "colour carry    : off for this render -- on by default for pixel-shift stacks, but region repair is on (STREHL_CARRY_RGB=on makes that an error)",
+        "optical restore : off for this render -- on by default for pixel-shift stacks, but colour carry is off (single-shot colour cannot show the lens's cutoff) (STREHL_OPTICAL_RESTORE=on makes that an error)"
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+launch 0 {"data":{"state":"session_published","pid":91396,"session_file":"C:\\strehl-scratch\\impl\\review-spot\\q10\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\review-spot\\demo10\\agent-sessions 
+queue_paused True waiting [('Stack · camera-bracket', 1), ('Stack · camera-bracket', 2)]
+move_queued_stack 0 {"data":{"result":{"state":"applied"},"revision":2}}
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":3}}
+process 91396 gone
+activities.json b76457dccf17498a -> cae1e0fbbdd5e990 CHANGED
+activities.ground-spots d0450637e22806c9 -> d0450637e22806c9 same
+projects.json 8025e89b19377caf -> 84f06daf2c023602 CHANGED

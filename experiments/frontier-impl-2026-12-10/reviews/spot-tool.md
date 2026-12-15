@@ -293,3 +293,251 @@ build to rewrite the file during the session. The queued re-stack across a resta
 (round 2, gap 3).
 
 Scratch deleted; every instance started here was shut down and its process seen gone.
+
+## Round 4: the three open defects (code a65afe25f, record c254ac1cf)
+
+The branch fast-forwarded to `c254ac1cf`, which sits on main `58123f626`. Evidence in
+`reviews/spot-tool/round4/`.
+
+**Verdict: fit to merge, default on as now: yes.** No run deleted or silently overwrote a dots file.
+
+Checks: `cargo test --locked -p strehl-ui` exit 0 (1843 passed, 58 ignored); clippy `-D warnings` on
+strehl-ui and strehl-edit exit 0; fmt exit 0; release build exit 0 (NASM had to be put on `PATH` for the
+fresh target). Desktop sha256 `cddbcf15e582f381`, candidate 7 `0ca9c8cfa6ce96c4`, candidate 10
+`04b27bf65330294e`. The code commit touches only `strehl-ui`, so the export library is unchanged; I
+did not rerun the no-dot exports (ARGUED; the lane measured 7 of 7).
+
+Desktop runs on a scratch copy of run `76572`, scratch state, catalog and capture settings (MEASURED):
+
+| Run | What | Result |
+| --- | --- | --- |
+| v1 | 6 dots cleared | dots `0620ef6ebc314ef3`, edits `4e74fc4b5b536a6e` |
+| v2 | after opening, another program replaces the dots file (5 dots); a 7th dot, an exposure edit, Restore all | the replaced file kept byte-identical (`8b30270f9a808711`); each save refused with "The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"; after Restore all the edits saved (exposure 0.3). The error line stays shown after the save succeeds (cosmetic) |
+| v2b | the same, left unresolved, then shut down | shutdown accepted with "Edits retained in application recovery ..."; recovery holds the record and its `.ground-spots`; files on disk untouched |
+| v3 | edits file deleted, dots file left | opens with the baked recipe and no dots; click and Restore all say "...kept and not applied, so clearing is off"; an exposure edit saves a new edits file; dots file untouched |
+| v4 | reopen | the 6 dots are applied again (the lane's stated limit) |
+| c7, c10 | candidates 7 and 10, the photograph with 6 dots: open, exposure edit, save | each changed only `global.exposure`; dots file byte-identical; the new build reopened 6 dots |
+| o7, o10, v0 | a truncated `activities.ground-spots` in scratch `LOCALAPPDATA`; candidates 7 and 10, and the new build, start and stop | all three start and stop; the file stays byte-identical (no queue save happened) |
+
+Answers to the root's questions:
+
+1. **Queued re-stacks.** Every queue path builds its request with `recipe: None`
+   (`app-activities.rs` `queue_stack`), so the new `activities.ground-spots` code never stores
+   anything today (ARGUED). The owner can meet the missing edits. `queue_while_running` turns
+   Start, pressed while another stack renders, into a queued stack, and that re-render opens without
+   the photograph's crop, heals, look and dots. Start pressed when idle carries them (`app.rs`, the
+   request's `recipe` when the open photograph is this stack's result). Nothing is lost (the
+   original keeps its files), but the outcome depends on whether another stack was running. This is
+   older than this lane: a queue defect, not a dots defect. Minor: a queue save with no dotted
+   items removes `activities.ground-spots` without reading it (`let _ = remove_file`), the R1
+   pattern again. Only a later build could have written such a file (ARGUED).
+2. **Orphan dots.** They are safe on the photograph they were made for. They can land on a different
+   picture only if the image at that path is replaced by another one with the same name. Examples: an
+   external TIFF overwritten, or an Archive export that reuses a name whose old dots file was left
+   behind. `available_path` checks the image path, not the dots path. Nothing compares a dot's
+   `frame` with the image's size, and a different size maps the dots by proportion (ARGUED). Heals
+   follow the same path-only contract. A cheap guard would hold dots whose `frame` differs from the
+   image.
+3. **Saves.** VERIFIED above: a file changed by another program is never removed or overwritten; the
+   refusal is loud and the other edits are retained in recovery until it is resolved.
+
+Scratch and the recreated `target` deleted; every instance started here was shut down and its process
+seen gone.
+
+## Round 5: a queued Start carries the photograph's edits (code e6ea31e6f, record a26ed4473)
+
+Merged into `impl/review-spot` (`de3639ff4`). Evidence in `reviews/spot-tool/round5/`.
+
+**Verdict: not fit to merge as an on-by-default bug fix, as it stands.** The failing case is a Start
+pressed while another stack renders, with the stack's photograph open. Its run now sends the
+photograph's edits to the engine as `--region-recipe`. On a pixel-shift stack the engine then turns
+colour carry off ("region repair is on"), and optical restoration with it. Today's queued Start
+renders with both. The edits come back, and the picture loses the colour carry and restoration the
+owner gets now.
+
+The cause is older than this lane. `jobs.rs` `render_command` passes `--region-recipe` whenever the
+request has a recipe, although its comment says a development-only recipe is saved "without sending
+an inert repair argument". `colour-carry.rs` and `optical-restore.rs` treat any `--region-recipe` as
+region repair. So an idle Start from Develop has always rendered this way. This round extends it to
+the queued Start.
+
+The fix belongs in `jobs.rs`: send `--region-recipe` only when an enabled region has a
+`source_range`. With that fix, this round is fine as far as I could test it. The fix also mends
+every Develop re-stack, so it may overlap lane restore-short.
+
+What I ran:
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-ui` | exit 0, 1848 passed, 60 ignored; clippy `-D warnings` and fmt exit 0; release build exit 0 (desktop `d982a3b8d56b0c0e`) |
+| Real renders (`restack.py`): a headless desktop with scratch state, catalog, output and capture settings; the kept four-shot capture `stack-1796900092655-8919` (dense-f8, chunk 1; 31 planes), read only (listing hash unchanged); two Starts under the GPU lock | No photograph open: no `region-recipe.json`; engine "colour carry: ON (default for pixel-shift stacks)", optical restoration on by default (not applied here: 1 usable tile of 8). Photograph open with one look edit: `region-recipe.json` written; "colour carry: off for this render ... region repair is on"; "optical restore: off ... colour carry is off". `result.tiff` `25ac6317b6ae5b64` against `6bd1377e70c4b94a` (MEASURED, `restack.json`) |
+| The queued request has the same shape | The lane's test shows the queued run's request carries the editor's recipe. `jobs.rs` test `editing_master_and_recipe_are_explicit_arguments_in_the_reserved_run` shows any recipe adds `--region-recipe` (VERIFIED). A queued Start could not be pressed through the helper: `start_stack` is refused while a render runs |
+| My neighbour tests (`review-r5-tests.rs`, appended to `app-activities-tests.rs` only to run, then restored) | 4 passed. Another photograph open when the run begins: the queued run takes its own photograph's saved edits, never the open one's. Edits file deleted while waiting: the frozen copy is used and the dots file is untouched. Unreadable dots file: edits without dots, file untouched. Two queued Starts of one photograph: each takes the edits as they stand (the second from the file the first launch saved) |
+| Rule 56, the queue (`queue-old-review.py`, the lane's driver pointed at my helper; library from the lane's ignored test) | Candidates 7 and 10 each listed both queued Starts, moved one and saved. `activities.ground-spots` byte-identical. This build then read both in the new order, the first still with its photograph, crop, heal, look and dot (MEASURED, `queue-c7.log`, `queue-c10.log`) |
+
+Other points:
+
+- **A queued Start of a photograph with no edits.** With the photograph open, the request carries
+  the editor's recipe, so the run gets `--region-recipe` and differs from today's queued Start (the
+  failing case above). With no photograph open, both carry nothing, as today (the lane's test).
+- **The activity file now holds a full development recipe.** It is a strict file that older builds
+  read. Today every field in it is one candidates 7 and 10 know. A later recipe field would make an
+  older build unable to read the activity file. Its next save would then replace the queue and the
+  history. Rule 56 suggests keeping the recipe in the extras file, beside the photograph's path
+  (ARGUED).
+- **The size guard and a re-stack that changes the size.** A re-stack of the same capture keeps the
+  master's size, so in normal use the guard does not fire (ARGUED). If a size ever changes, the new
+  photograph holds the copied dots, which is safe. But clearing stays off there, with no way in the
+  app to drop the held dots short of deleting their file. That is a dead end for the owner. A
+  "discard these dots" action would remove it.
+- **Unsaved edits when the editor closes.** Every close saves first. A failed save keeps the edits
+  in recovery, and the queued run then reads the older saved edits: nothing lost (ARGUED from
+  `flush`).
+
+Scratch and `target` deleted; every instance started here was shut down and its process seen gone.
+
+## Round 6: the engine gets the recipe only for a repair (code af4171ded, record 2dfa74b60)
+
+Merged into `impl/review-spot`. Evidence in `reviews/spot-tool/round6/` and the scripts beside it
+(`restack.py`, `queued.py`, `review-hook.py`, `review-r6-tests.rs`).
+
+**Verdict: fit to merge, on by default: yes.**
+
+- **Restoration and colour carry come back.** A Start from Develop with the photograph edited now
+  renders the same picture as a first stack: colour carry on, restoration applied.
+- **The off value works.** `STREHL_REGION_RECIPE=always` gives back the old picture exactly.
+- **The queued Start with edits cannot happen.** In the product no photograph can be open while a
+  stack renders, so the queued Start never carries edits. That correction applies to my own round
+  4 and 5 findings, below.
+- **Minor defects remain** (below). None of them costs the owner a picture or an edit file.
+
+Checks:
+- `cargo test --locked -p strehl-ui`: exit 0, 1852 passed, 60 ignored, on a quiet machine.
+  - One earlier run, made while renders and builds ran beside it, failed the timing test
+    `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`. That test is
+    not this lane's, and it passed 3 times alone.
+- clippy `-D warnings`: exit 0 ("Checking strehl-ui").
+- `cargo fmt --check`: exit 0 on the clean tree. An earlier fmt run failed only on my temporary review
+  tests, which were appended at the time.
+- Builds (release; a fresh build needs NASM on `PATH`): desktop sha256 `b140976488b973e4`; the
+  hooked variant `a37e6896126ee581`. Candidate 10 is `04b27bf65330294e`.
+
+1. **"The recipe never decided anything else" (VERIFIED by reading every `region_recipe` use in
+   `strehl-cli`).** The engine reads the recipe only in `region-repair.rs`, for enabled
+   source-range regions. `applied_recipe` is `None` without one. Its presence alone also does these
+   things, none of which changes a picture:
+   - switches off colour carry, and so restoration (`colour-carry.rs` 183, `optical-restore.rs`
+     1258);
+   - refuses direct CFA and temporal energy (`merge_cmd.rs` 3151, `temporal-cpu.rs` 40), and the
+     desktop already holds back the recipe in temporal mode;
+   - adds the recipe to the sensor master's protected paths and provenance (`sensor-master.rs` 105,
+     192), and the sensor master is off by default;
+   - feeds the env-gated research check in `lens-research.rs` 770.
+
+   Crop, heals, look, ground key and dots are applied at development, never at stacking. So with a
+   development-only recipe, nothing that changes a picture is lost.
+2. **The hang, and the queued Start (MEASURED in a real desktop; the rest ARGUED from code).**
+   `start_stack` refuses while a render runs, so I built a review-only hook. With
+   `STREHL_REVIEW_QUEUE_START` set, `start_stack` during a render calls the app's own `start_render`,
+   which is the Start shortcut's path. It is not committed, and the source was restored. Findings in
+   a live headless desktop (`queued-start-live.txt`):
+   - **During a render nothing is open.** The workspace holds no photograph (`photo` null, the
+     development reset), and `select_run` is refused ("Wait for the active operation").
+   - **The code agrees.** `launch_render` resets the editor and sets `result` to `None`. Every path
+     that opens a photograph (`reopen_run`, `open_history_photograph`, drops) refuses while a stack
+     runs. So `start_edits()` is always `None` during a render. A queued Start in the product never
+     carries a photograph's edits, in round 5 or round 6.
+   - **The lane's 40-minute hang was a wait for something impossible.** Its test waited for a
+     photograph to load during a render. It was not a deadlock on the GPU lock or the queue.
+   - **A same-settings Start is refused.** A Start pressed during a render of the same stack with the
+     same settings queued nothing: "This stack is already rendering with these settings". The agent
+     cannot change settings during a render, so I could not drive a queued run end to end. UNVERIFIED:
+     a queued Start's run after a restart.
+   - **The edits-carrying queue code of rounds 5 and 6 is unreachable in the product.** It is
+     harmless.
+   - **Correction to my rounds 4 and 5.** In round 4 I reported that the owner can meet a queued
+     Start that drops the edits an idle Start keeps. In the product no photograph is open during a
+     render, so an idle Start pressed there would carry nothing too. That finding was wrong.
+     Round 5's "not fit" also rested on a queued path that cannot be reached. Its cause, the
+     `--region-recipe` sending, was real for every idle Start from Develop, and this round fixes it.
+3. **The picture after a re-stack (MEASURED).** Product capture `stack-1796903300319-8919`, read in
+   place, where restoration applies. Listing hash `8e1f0480fb1f8939` before and after. Headless
+   desktops with scratch state, cache, catalog and capture settings, under the GPU lock. Pixels are
+   compared decoded, because each build writes its own identity into the TIFF `Software` tag, so
+   file hashes differ between builds (`product-renders.json`):
+
+   | Build, session | Run | `--region-recipe` | Colour carry, restoration | Pixels |
+   | --- | --- | --- | --- | --- |
+   | this head | first stack | no | ON; restoration ON, applied (target sigma 0.70 px) | `c844000a39a4903a` |
+   | this head | Start from Develop, crop, heal, look | no | ON; applied | `c844000a39a4903a` |
+   | this head, `always` | first stack | no | ON; applied | `c844000a39a4903a` |
+   | this head, `always` | Start from Develop, edited | yes | off: "region repair is on"; restoration off | `cc59b53748235bb7` |
+   | candidate 10 | first stack | no | ON; applied | `c844000a39a4903a` |
+   | candidate 10 | Start from Develop, edited | yes | off; off | `cc59b53748235bb7` |
+
+   - The new photograph keeps its crop, heal and look (written beside it). No dot could be cleared on
+     these captures (every click was "part of the subject" or "nothing lit"); dots travel by the same
+     write as in rounds 4 and 5.
+   - The kept chunk capture gave the same results in a third session (`queued-start-live.txt`).
+   - A first stack, and a Start with no photograph open, render the same pixels as candidate 10.
+4. **Exports without dots (DERIVED).** `strehl-edit`, `strehl-core`, `strehl-cli` and every engine
+   crate, and `Cargo.lock`, are identical to candidate 10's source (its `strehl-source.zip`;
+   `diff -rq --strip-trailing-cr`, 0 files). Only seven `strehl-ui` files differ. The export library
+   is the same code, so earlier rounds' byte-identity results stand.
+5. **Rule 56 (MEASURED).** A library written by this head's demonstration test held two queued
+   Starts and one history entry, with the extras recipe given an unknown field.
+   - Candidates 7 and 10 each listed both queued Starts, reordered them and saved. The queue and
+     history were kept; the extras file was byte-identical.
+   - This build then read them: both items, the first with its photograph and its unreadable recipe
+     left out.
+   - **Defect:** this build's next save **deleted the extras file** (875 bytes to none). The loaded
+     item has no readable recipe, so `save_extras` has nothing to write, and the file's basis is
+     `Read`. The same happened with a planted unknown-field file. So a later build's queued recipe,
+     dots and photograph path are lost at this build's first queue save. That is the round 2 R1
+     pattern again. It is low in weight: the photograph's own edits and dots are untouched, and per
+     point 2 nothing in the product writes such recipes today.
+   - Missing, empty (0 bytes) and truncated extras files: the queue loads with no extras, and the
+     unreadable files are left byte-identical after a save.
+   - An extras entry naming **another photograph** with a matching id and request hash is taken: the
+     run would read that photograph's edits. It is matched by id and hash only. Only tampering or an
+     id an older build reused for the same stack with the same settings could produce it (ARGUED).
+   - The photograph round trip with candidates 7 and 10 was measured in rounds 4 and 5. This round
+     changed nothing on that path (the edits and dots writers are unchanged).
+6. **A real source-range repair still sends the recipe (VERIFIED by the lane's test
+   `the_engine_gets_the_recipe_only_for_a_source_range_repair`, not rendered).** So the repair
+   still renders without colour carry and restoration. The owner is told only indirectly: the Stack
+   tab's Checks "Restoration" row shows the engine's reason, which is "colour carry is off", not
+   "region repair is on" (`region-provenance.rs`, `pipeline.rs`; ARGUED). Nothing in Develop warns
+   before a repair.
+7. **Discard these dots (MEASURED and VERIFIED).**
+   - **The notice shows.** Screenshot through the helper (`held-dots-notice.png`): a scratch
+     photograph with 2 planted dots of another size shows "2 held dust dots are not applied here ·
+     DISCARD THESE DOTS" under the warning. The buttons cannot be pressed through the helper (no
+     agent operation), so the function was driven in tests (`review-r6-tests.rs`, 3 passed).
+   - **Collisions:** every dated name the next seconds could take already existed; none was
+     replaced, and the dots went to a new name.
+   - **A read-only file** was moved with its bytes intact.
+   - **A file another program rewrote after opening:** the new bytes were moved aside, nothing
+     deleted.
+   - **A file removed meanwhile:** an error, and the folder unchanged.
+   - Unreadable dots are not offered.
+   - Not caught: two renames racing within one second (`rename` replaces on Windows). That needs two
+     programs, so it is ARGUED to be negligible.
+8. **The off value (MEASURED).** `STREHL_REGION_RECIPE=always` sends `--region-recipe` again, and
+   the edited Start's pixels equal candidate 10's edited Start (`cc59b53748235bb7`). It is declared
+   in `check-defaults.py`.
+
+The two changed tests:
+- `temporal_energy_keeps_photo_edits_without_entering_the_inert_repair_consumer` still checks
+  temporal mode and now also covers the source-range case.
+- `editing_master_and_recipe_are_explicit_arguments_in_the_reserved_run` now uses a source-range
+  recipe. It still checks both explicit paths and that `validate_settings` refuses a recipe without a
+  retained master. One case is no longer tested anywhere: a development-only recipe without a
+  retained master, which `validate_settings` still refuses.
+
+Process note: I started the three product-stack render sessions without first checking the 35 GB
+free-memory rule. Free memory read 37 GB just after them; I checked it before every later render.
+Nothing failed.
+
+Scratch and `target` deleted; every instance started here was shut down and its process seen gone;
+the GPU lock released.

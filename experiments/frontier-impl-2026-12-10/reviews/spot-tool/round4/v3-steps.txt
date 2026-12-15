@@ -1,0 +1,6 @@
+open | dots 0 | dots file 6 | exposure 0.0 | heals 0 | error 
+click 0 {"result": {"ground_spots": 0, "operation": "clear_ground_spot", "result": "this photograph's dots have no edits file: they are kept and not applied, so clearing is off",
+restore_all 0 {"result": {"state": "applied"}, "revision": 6}
+adjust 0 {"result": {"state": "applied"}, "revision": 8}
+after | dots 0 | dots file 6 | exposure 0.2 | heals 0 | error 
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":9}} 
