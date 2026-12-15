@@ -631,3 +631,109 @@ Not shown:
 
 Scratch for round 2 is under `C:\strehl-scratch\impl\review-site\r2\`, with two more candidate 13
 batches in `desk\` and the scenario folders in `scen2\`; kept with round 1's for whoever reads this.
+
+## Round 3 delta review (2026-12-14)
+
+A short re-read of the site branch at 1090475e (round 2 was 34038912) and the lane's record at Strehl
+742302883, section "Round 3". The five points of round 2, and the root's two extra checks. No picture
+work: round 3 changes no pixel. Evidence in [site-sdr/round3/](site-sdr/round3/). Nothing uploaded,
+published or pushed; no credentials opened; the owner's files read only and never held open.
+
+**Verdict: fit to offer to the owner after one README change.** The code is right on all five points,
+and the history read no longer blocks the real Strehl's save. But the owner's step 5 check fails on
+every macro build as things stand, because the Madagascan flower beetle's source is gone and the build
+drops it; the README must say what to do (R3.3).
+
+### R3.1 The five points
+
+1. **The history is read without holding it. Stands, now on the real product.** Strehl saves its
+   catalog in `Catalog::save` (`crates/strehl-ui/src/workspace-history.rs`, `save` then
+   `save_with_limit`): it takes `<catalog>.lock`, reads the file back to check nobody changed it, writes
+   `<catalog>.<pid>.tmp`, then `std::fs::rename` over the catalog. Test (`desk3.py`): the packaged
+   candidate 13, headless, on the scratch desktop of section 4 (scratch `LOCALAPPDATA`, catalog,
+   capture settings and run copy). Six "Save version" operations per arm, each of which saves the
+   catalog, while a reader process held the scratch catalog open about 94 % of the time (open, read,
+   hold 20 ms, close, in a loop). MEASURED ([saves.log](site-sdr/round3/results/saves.log)):
+   - round 3's own `open_without_holding`, imported from 1090475e: 6 of 6 saves succeeded, no error in
+     `photo_history`, the catalog on disk went from 6 to 12 versions; 333 reads, 0 read errors;
+   - round 2's read (Python's `open`): 6 of 6 saves failed, "Saving photograph history: Access is
+     denied. (os error 5)", and the catalog on disk stayed at 12 versions (the test can fail). Strehl
+     wrote them on its shutdown, once the reader had stopped.
+   The owner's real file was not used. The retry on a half-written read cannot be met in practice,
+   since Strehl replaces the file whole; it does no harm.
+2. **A bad record is skipped. Stands.** With one record lacking `sha256` added to the real candidate-13
+   history, the build prints "1 of 11 export records could not be read and were skipped" and batch 1
+   still pairs (MEASURED, `r3_points.py`, [points.txt](site-sdr/round3/results/points.txt)).
+3. **numpy is checked in the plan. Stands.** With numpy unimportable, the plan of a paired photograph
+   reports the one line ("numpy is not installed ... python -m pip install numpy ...") and no staging
+   folder exists; with `PHOTOS_SDR_LINEAR=off` the plan has no problem (MEASURED, same file).
+4. **"Another export" names only a usable file. Stands.** For batch 2's HDR file it now names
+   `run-result-SDR (3).avif`, a plain full-size sRGB SDR export, where round 2 named a sharpened one.
+   That file is batch 4's, made from other edits; the line says it "may be a different picture", which
+   is right.
+5. **README. Corrected:** right except step 5 (R3.3).
+
+Tests: 17 of 17 pass on my run, exit 0 ([tests.txt](site-sdr/round3/results/tests.txt)). Identity: the
+lane's uncached 435 of 435 is accepted and not re-run. By reading, round 3 changes only the history
+read, the numpy check (only when a photograph is paired) and printed lines, and my round-2 sample on a
+different tenth was 394 of 394.
+
+### R3.2 Check B: step 1 against the guard
+
+The owner's real presets, read only, the three settings the guard compares:
+
+| Preset | Ticked | resize | sharpen | scale_bar |
+| --- | --- | --- | --- | --- |
+| `Web` (HDR AVIF) | yes | long edge 2546, Mitchell | amount 0.5, radius 0.8 px, threshold 0.016 | none |
+| `HDR` (HDR AVIF) | yes | none | none | none |
+
+Step 1's `SDR` preset ("full size, no sharpening, no scale bar") matches `HDR` in all three, so a batch
+with `HDR` and `SDR` ticked gives a pair the guard accepts, as batch 1 in section 4 did with the same
+three settings (MEASURED there; quality and speed are not compared). `Web` stays ticked and is harmless:
+step 3 points `ALBUMS` at the `HDR` file, and a `Web` file would be refused (its size and sharpening differ). Step 1 can stay
+as written. If a wording is wanted that survives a later change to the `HDR` preset, the exact one is:
+
+> Once, in Strehl's Export: add a preset named `SDR`: AVIF, sRGB, SDR (HDR off), quality 100, and the
+> same resize, output sharpening and scale bar as your `HDR` preset (today: no resize, no sharpening, no
+> scale bar). Leave it ticked beside `HDR`.
+
+### R3.3 Check B: the other steps, run
+
+Step 4's two commands as written, round 3's scripts with `ALBUMS` as committed, in a scratch repository
+root, this PC's ffmpeg, the history copied with round 3's own sharing open (`r3_steps.py`,
+[steps.log](site-sdr/round3/results/steps.log), [manifest-diff.json](site-sdr/round3/results/manifest-diff.json);
+MEASURED):
+
+- `python tools/photos/build_photos.py macro`: exit 0. For each of the three it prints "Strehl wrote no
+  SDR export together with result-edited.avif.", then the album line, the stack demo, `Wrote ...`. The
+  "uses ..." line of step 5 appears only for a paired photograph, as the README says.
+- `python tools/photos/build_travel_assets.py macro --hdr-only`: exit 0, `Built 9 HDR derivatives for
+  macro; ...`, the text step 5 looks for.
+- **Step 5's check fails, with no photograph changed.** `git diff app/src/data/photos.json` against the
+  committed manifest shows `generatedAt`, `"count": 4` becoming 3, and the whole Madagascan flower beetle
+  entry removed (58 lines). Its run folder is gone (round 1, section 8), so every macro build drops it,
+  and the owner, following step 5, would stop with no way forward in the README.
+- **The cure, for the README (not built).** The exact source file still exists on this PC:
+  `.local-assets\entomology-photos\macro\madagascan-flower-beetle\original.23686d9e.avif`, 61,333,069
+  bytes, SHA-256 beginning `23686d9e`, which is the size and hash the manifest records for its download
+  (the download is a byte copy of the source; VERIFIED). Suggested text, before step 3:
+
+  > The Madagascan flower beetle's Strehl folder no longer exists, so a macro build drops it. Copy
+  > `.local-assets\entomology-photos\macro\madagascan-flower-beetle\original.23686d9e.avif` to a lasting
+  > place, for example `D:\edited\macro\insects\madagascan-flower-beetle-result-edited.avif`, and point
+  > its `ALBUMS` line there. Its download keeps the same hash.
+
+  That the rebuilt sizes then equal the published ones is ARGUED (the same bytes through the same tone
+  map; identity elsewhere), not shown.
+- Step 5 should also say that the `generatedAt` line always changes.
+
+### R3.4 Not shown
+
+- A paired export end to end with this PC's ffmpeg (needs the Strehl Exif fix).
+- The Madagascan cure built (it writes into the owner's folders).
+- A Strehl save colliding with a real build's single read (the loop held the file far longer than a
+  build does, which is the harder case).
+- Round 3 identity by my own run (accepted from the lane, and by reading).
+
+Scratch: my round-1 and round-2 builds, scenario folders and copies are removed (see the hand-back);
+what is kept is listed there.
