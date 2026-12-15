@@ -168,3 +168,43 @@ correction on). Stack `stack-1797248726810-52011` (36 RAWs, 1.86 GB, kept in `ca
 - **Captures:** `caps\night5\` holds 58.9 GB, every frame kept: the ten arms, the product D1, the two smear blocks,
   the ordinary Start and the empty stopped try. **C: 124.7 GB free.**
 - The scratch's copies of the owner's settings were deleted. The scratch keeps the replay caches' outputs and logs.
+
+## 2026-12-14 18:58 to 19:00: candidate 13 installed on the PC (install only)
+
+The owner's word (2026-12-14): yes to "Install candidate 13 on your PC once it passes review (the Pi needs no
+update)?". No rig, camera, lamp, heater, capture or Pi action.
+
+- **18:58:56, owner away:** `idle.ps1` gave `idle_s=3,432 wow=0 cpu_load=4`.
+- **Nothing in progress, and no desktop to close.**
+  - The owner's desktop window was **not open**. The only Strehl process was the receiver (pid 23184, started 02:25 by
+    night 5's install, CPU time unchanged over 10 s).
+  - The receiver's last writes were at 04:01; the newest file in `D:\StrehlCaptures` was from 12-09; the owner's
+    settings were last written 12-11.
+  - So no window was closed, and it was left closed.
+- **Package** `C:\strehl-scratch\impl\integration\c13\package\`: `desktop-9a32c7ee14a2ed8f`. `Strehl.exe` SHA-256
+  `7838009941d3ee8c61d29dab210e7b52d01c2754b51079464f448a3c71b57457` as named. All 9 files matched the manifest.
+- **Install** (by candidate 10's steps):
+  - Rollback copy `%LOCALAPPDATA%\Programs\Strehl-backup-20261214-pre-c13` (`desktop-4d02a6766be6b4b2`).
+  - Receiver stopped by its own script at 18:59:38. Files copied in place (`source` folder removed first). Firewall
+    rule and shortcuts were not touched.
+  - Installed files matched the manifest (0 mismatches). **Installed `Strehl.exe` `7838009941d3ee8c…`**.
+  - Receiver started by its own script from the installed copy: **pid 97672**, `/api/status` ok at 18:59:49.
+    `strehl-cli --version` gives `strehl 0.1.0-alpha.6 (desktop-9a32c7ee14a2ed8f)`.
+- **The owner's files, byte for byte as before** (SHA-256 prefix, size, modification time, compared before 18:59:25 and
+  after 18:59:57, all equal):
+  - `capture.json` `71d24ac36f880444`
+  - `holds.json` `77ad0fba61a94369`
+  - `capture-lens-memory.json` `f2441b35b775d9b5`
+  - `projects.json` (the library) `371d6ec9bd60aaff`
+  - `studio.json`, `workspace.json`, `export-presets.json`, `develop-presets.json`
+  - the restoration store `optical-cutoffs.json` `e5fb843603eee9d1`, and `optical-restore-choices.json`
+  - `receiver.json`
+  - `D:\StrehlCaptures`: 17 470 files, the same total bytes and newest time.
+- **Rollbacks kept:**
+  - candidate 10 in `C:\strehl-scratch\impl\integration\c10\package\` and `Strehl-backup-20261214-pre-c13`;
+  - candidate 7 in `Strehl-backup-20261214-pre-c10`.
+- **Rollback command:** run the same install with candidate 10's package:
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`, then
+  `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261214-pre-c13" "%LOCALAPPDATA%\Programs\Strehl" /E`, then
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`.
+- No test desktop was started.
