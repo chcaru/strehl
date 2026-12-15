@@ -5,12 +5,190 @@ Allocated 2026-12-14 as `frontier-impl-site-sdr-2026-12-14`; brief
 evidence. Nothing was uploaded, published, deployed or pushed.
 
 - **Site branch:** `site/sdr-from-strehl-export` in the monorepo, worktree
-  `C:\strehl-scratch\impl\wt\site-sdr`, from 7b211ee2. Local only.
+  `C:\strehl-scratch\impl\wt\site-sdr`, from 7b211ee2. Local only. Round 1: 4488f3c; round 2: 34038912.
 - **This record:** branch `impl/site-sdr` of Strehl, from a38dff67b. Scripts in
   [site-sdr/scripts/](site-sdr/scripts/), measures in [site-sdr/results/](site-sdr/results/), crops in
   [site-sdr/pictures/](site-sdr/pictures/).
 
-## 1. What changes for an SDR visitor
+## Round 2 (2026-12-14, after the review)
+
+The review ([reviews/site-sdr.md](reviews/site-sdr.md) on `impl/review-site` b5ee2f6d2) found the branch
+"fit to offer after named changes". The root's change list had eight items; all are done on the site
+branch (new commits on `site/sdr-from-strehl-export`, local). Round 2's scripts are beside round 1's in
+[site-sdr/scripts/](site-sdr/scripts/), its measures in [site-sdr/results-r2/](site-sdr/results-r2/) and
+its crops in [site-sdr/pictures-r2/](site-sdr/pictures-r2/). Round 1's sections below stand where this
+section does not correct them.
+
+### The thumb and the medium size, first
+
+The SDR sizes from a Strehl SDR export are now resized in linear light (Pillow's `BICUBIC` on 32-bit
+linear values per channel, each size straight from the full frame, then 8-bit sRGB). MEASURED by
+`measure_resize2.py` ([results-r2/resize2.json](site-sdr/results-r2/resize2.json)) on the six pairs,
+both arms built by the round-2 script (default, and `PHOTOS_SDR_LINEAR=off` for round 1's resize), each
+a ratio to the review's reference: the 10-bit export reduced to the file's grid by an area average in
+linear light. Light is mean luminance; mid the median per-pixel ratio where the reference is 0.01 to
+0.7; bright the mean where it is above 0.35 (the review's estimators).
+
+| Photograph | Size | Light, round 1 / new | Mid, round 1 / new | Bright, round 1 / new | Ground black %, round 1 / new | Bytes, round 1 / new |
+| --- | --- | --- | --- | --- | --- | --- |
+| harl | thumb 640 x 427 | 0.93 / 1.00 | 0.90 / 1.00 | 0.98 / 1.00 | 99.3 / 99.5 | 56,122 / 56,196 |
+| harl | medium 1600 x 1067 | 0.96 / 1.00 | 0.95 / 1.00 | 1.00 / 1.00 | 99.9 / 99.9 | 404,269 / 391,939 |
+| moth | thumb 640 x 427 | 0.78 / 1.00 | 0.80 / 0.99 | 0.86 / 0.97 | 99.3 / 99.1 | 121,498 / 135,638 |
+| moth | medium 1600 x 1067 | 0.92 / 1.00 | 0.91 / 0.98 | 0.97 / 1.00 | 99.9 / 99.9 | 928,653 / 960,365 |
+| scarab | thumb 640 x 427 | 0.78 / 1.01 | 0.75 / 1.00 | 0.90 / 0.98 | 99.7 / 99.6 | 39,407 / 44,756 |
+| scarab | medium 1600 x 1067 | 0.94 / 1.00 | 0.90 / 0.96 | 1.00 / 1.01 | 100.0 / 100.0 | 232,311 / 244,043 |
+| weevil | thumb 640 x 427 | 0.86 / 1.00 | 0.85 / 1.00 | 0.92 / 0.99 | 98.5 / 99.6 | 57,276 / 61,200 |
+| weevil | medium 1600 x 1067 | 0.95 / 1.00 | 0.94 / 1.00 | 0.98 / 1.00 | 100.0 / 100.0 | 414,983 / 420,442 |
+| white-scarab | thumb 640 x 427 | 0.96 / 1.00 | 0.94 / 1.01 | 0.98 / 1.00 | 88.8 / 90.5 | 59,109 / 54,777 |
+| white-scarab | medium 1600 x 1067 | 1.00 / 1.00 | 0.98 / 1.00 | 1.01 / 1.00 | 99.7 / 99.6 | 389,701 / 371,865 |
+| longhorn | thumb 640 x 427 | 0.92 / 1.01 | 0.88 / 1.00 | 1.02 / 1.00 | 85.0 / 85.7 | 36,948 / 37,523 |
+| longhorn | medium 1600 x 1067 | 0.97 / 1.00 | 0.95 / 1.00 | 1.02 / 1.00 | 99.3 / 99.4 | 253,658 / 251,288 |
+
+- **Ground first.** Over the export's exactly black ground (the review's mask), the new sizes are as
+  black as round 1's: 85.7 to 99.6 % exactly black at the thumb, 99.4 to 99.99 % at medium, 99.7 to
+  99.999 % at large; largest code 5 new and 4 round 1. The stray codes are the AVIF encoder's (the
+  review). In the 3-pixel band of ground beside the subject the mean code is 0.001 to 0.19 new and 0.001
+  to 0.22 round 1.
+- **Light and texture.** New: light 1.00 to 1.01 at every size; mid 0.99 to 1.01 at the thumb and 0.96
+  to 1.00 at medium; bright 0.97 to 1.01. Round 1: light 0.78 to 0.96 and mid 0.75 to 0.94 at the thumb.
+  To the eye the new thumb has the export's light and the round-1 thumb is dimmer
+  ([scarab](site-sdr/pictures-r2/scarab-thumb-glints-x184-y0-s400-area-vs-round1-vs-linbicubic.png),
+  [moth](site-sdr/pictures-r2/moth-thumb-glints-x240-y0-s400-area-vs-round1-vs-linbicubic.png),
+  [weevil](site-sdr/pictures-r2/weevil-thumb-hairs-x240-y22-s400-area-vs-round1-vs-linbicubic.png);
+  panels: area reference, round 1, new).
+- **Ringing.** A field of 1-pixel white dots on black, reduced 2.5 times: linear `LANCZOS` puts light on
+  3.9 % of the ground between the dots (light 1.38 of the area average), linear `BICUBIC` on 0.85 %
+  (1.16), `BOX` on none (the control). On the pictures no halo shows at native scale. At the worst
+  ground pixel beside the subject, enlarged 4 times with codes x4, the new size is as clean as round 1
+  ([longhorn
+  large](site-sdr/pictures-r2/longhorn-large-halo-x399-y1931-s100-zoom4-codes-x4-area-vs-round1-vs-linbicubic.png),
+  a dust dot also in the export; [scarab
+  thumb](site-sdr/pictures-r2/scarab-thumb-halo-x194-y94-s100-zoom4-codes-x4-area-vs-round1-vs-linbicubic.png),
+  [moth
+  thumb](site-sdr/pictures-r2/moth-thumb-halo-x0-y0-s100-zoom4-codes-x4-area-vs-round1-vs-linbicubic.png),
+  [weevil
+  medium](site-sdr/pictures-r2/weevil-medium-halo-x209-y150-s100-zoom4-codes-x4-area-vs-round1-vs-linbicubic.png)).
+  More lit pixels are 25 % brighter than the area reference (1.4 to 18.8 % against 0.3 to 4.2 %): a
+  bicubic size keeps more texture contrast than an area average, which is soft. That count is not a halo
+  measure.
+- **Softness at medium.** In the glint and hair windows the new medium has 0.98 to 1.05 of the detail of
+  Strehl's own 1600 px Web rendition (Mitchell in linear light with the Web preset's sharpening) and
+  0.87 to 1.16 of the area reference's; round 1 has 0.87 to 1.25 of the new one's. To the eye it is not
+  softer than the Web rendition ([weevil
+  hairs](site-sdr/pictures-r2/weevil-medium-hairs-x1064-y355-s400-area-vs-round1-vs-linbicubic-vs-strehlweb-plain-vs-strehlweb.png),
+  [harlequin](site-sdr/pictures-r2/harl-medium-hairs-x520-y280-s400-area-vs-round1-vs-linbicubic-vs-strehlweb-plain-vs-strehlweb.png),
+  [moth](site-sdr/pictures-r2/moth-medium-glints-x1048-y120-s400-area-vs-round1-vs-linbicubic-vs-strehlweb-plain-vs-strehlweb.png);
+  panels: area, round 1, new, Strehl Web unsharpened, Strehl Web). On the harlequin, white scarab and
+  longhorn it reads 0.80 to 0.84 of round 1's Lanczos; I see no difference at native scale.
+- **Bytes.** New against round 1: thumb -7 to +14 %, medium -5 to +5 %, large -4 to +1 %.
+- **Dimensions.** Each size now comes straight from the full frame, so the medium size is 1600 x 1067
+  (round 1: 1066, Python's even rounding of 2133 x 0.5); Strehl's own 1600 px export is 1067 too.
+- **Off value.** `PHOTOS_SDR_LINEAR=off` gives round 1's resize: its 18 sizes decode to the same pixels
+  as round 1's build (MEASURED, [results-r2/off-exif.txt](site-sdr/results-r2/off-exif.txt)). Their
+  bytes differ only because they no longer carry Exif (item 5).
+- The full crops: every photograph, thumb and medium, glints and hairs, in
+  [pictures-r2/](site-sdr/pictures-r2/).
+
+### The items
+
+1. **The SDR partner comes from Strehl's history, not from its name** (`find_sdr_partner`). The HDR
+   file's size is looked up among the recorded sizes first; only on a hit is it hashed and its records
+   found. The partner is an SDR record of the same version (one batch), located beside the HDR file
+   under any name, then where Strehl wrote it; only files of the recorded size are hashed. The name rule
+   (`sdr_twin_path`) and the edits comparison through `photo-history` are gone. Tests
+   (`tools/photos/test_sdr_partner.py`, 14 tests, exit 0,
+   [results-r2/tests.txt](site-sdr/results-r2/tests.txt)): the review's twelve names, among them `HDR
+   (4)` beside `SDR`, `hdr`/`sdr`, `Hdr`, `HDR full`, `result-edited.avif` and an upper-case extension,
+   all pair; the next batch beside older numbered files; renamed and moved; the recorded place when
+   nothing is beside; separate exports; another photograph's SDR export; other output settings; two HDR
+   presets in one batch; P3 and JPEG; a missing or changed SDR file; another frame; a file Strehl never
+   wrote; no history; a changed record. Three broken copies of the code fail them (4, 1 and 16 failures;
+   [results-r2/tests-mutants.txt](site-sdr/results-r2/tests-mutants.txt)). MEASURED. On the review's
+   real candidate 13 batches (copies; history with paths moved to the copies; `make_c13.py`;
+   [results-r2/log-c13-new-shim.txt](site-sdr/results-r2/log-c13-new-shim.txt)): batch 1's pair under
+   its own names, as `glitter-weevil-result-HDR (4).avif` beside `...-SDR.avif`, as `hdr`/`sdr`, under
+   own names and as byte copies is used; batch 2's HDR file (exported alone) is refused in every pairing
+   ("came from another export"), with batch 3's SDR, batch 1's renamed, or a counter; batch 1's HDR file
+   beside batch 3's or batch 4's SDR file under batch 1's name uses batch 1's real SDR file at its
+   recorded place, not the file beside it. The refused ones built byte for byte as the old script's tone
+   map (12 sizes and all 11 downloads identical,
+   [results-r2/cmp-c13-old-vs-new.txt](site-sdr/results-r2/cmp-c13-old-vs-new.txt)). MEASURED (tone map
+   through the libavif stand-in; see item 3).
+2. **The guard compares the picture settings and is keyed on the record.** The SDR record must match the
+   HDR record in `resize`, `sharpen` and `scale_bar`, and be an sRGB SDR AVIF that is not `linear`
+   (tested). The cache holds, for a used partner, a key made of the records' ids and the file's path,
+   size and time, and the resize switch. A second build with nothing changed: 11 of 11 cached. With
+   batch 1 recorded again by a later version, the next build re-encoded exactly the 7 photographs that
+   use batch 1 and kept the 4 others cached, without `--force`
+   ([results-r2/log-c13-new-again.txt](site-sdr/results-r2/log-c13-new-again.txt),
+   [results-r2/log-c13-new-rerecord.txt](site-sdr/results-r2/log-c13-new-rerecord.txt)). MEASURED.
+3. **Nothing is written before every file is known to be readable** (`plan_album`, `main`). The review's
+   argued failure, planted first (`hdr_loss_plant.py`,
+   [results-r2/plant-run.txt](site-sdr/results-r2/plant-run.txt)): the macro album as on the site plus
+   candidate 13's batch-1 pair, the committed manifest (macro with HDR sizes on 4 of 4). Round 1's
+   `build_photos.py` exits 0 and leaves 0 of 4 with HDR sizes; `build_travel_assets.py` then stops at
+   the new export ("Error opening input ... Not yet implemented") before writing, so the album stays
+   with 0 of 4. MEASURED: the review's argument holds. Round 2 on the same manifest exits 1 with one
+   line, the manifest byte for byte as it was (4 of 4), no staging folder: `...\run-result-HDR.avif:
+   this PC's ffmpeg cannot open it (iloc: extent_count > 1 is not implemented), so neither its HDR sizes
+   nor a tone map can be made. Strehl's AVIF exports since 2026-11-21 store their Exif in two pieces,
+   which this ffmpeg cannot read. Take it out of ALBUMS until it is exported again by a Strehl build
+   that writes one piece.` then `Stopped before writing anything: nothing was built or changed.` The
+   check runs Pillow on every source to be encoded and its partner, and ffmpeg (a stream-copy open,
+   `ffmpeg_cannot_open`) on every HDR source to be encoded and every paired one; a source tone-mapped
+   before is not probed again. So on this PC a paired new export cannot be built at all until the Strehl
+   fix; the build says so instead of losing the album's HDR sizes. Every round-2 build of new exports
+   used the libavif stand-in (`ffshim.py`, which now also answers the open check); with this PC's own
+   ffmpeg the scenario album stops with 11 such lines
+   ([results-r2/log-c13-new-native.txt](site-sdr/results-r2/log-c13-new-native.txt)). A probe took
+   roughly 0.6 s on a Lightroom file and 2.7 s on an old Strehl file (rough, not a measurement), only
+   for files about to be encoded.
+4. **Linear-light bicubic** (`linear_sizes`), only for sizes from a Strehl SDR export; results above.
+   Every other source takes the old path unchanged (item 8). It needs `numpy`, imported only there.
+5. **No Exif in the new sizes.** Round 1's 18 sizes carried the export's Exif; the round-2 sizes, both
+   resizes, carry none; the downloads keep theirs and are byte for byte round 1's (MEASURED,
+   [results-r2/off-exif.txt](site-sdr/results-r2/off-exif.txt)). A choice the owner may reverse.
+6. **The album line** names each tone-mapped photograph with its HDR file and the reason, for example
+   `glitter-weevil (result-edited.avif: no SDR export from the same Strehl export)`; no file name is
+   guessed.
+7. **README**: the ffmpeg limit and what fails, the Strehl fix in preparation, that the download and the
+   HDR sizes change with a new HDR file, that no rename is needed, what is printed when a pair is
+   refused or the build stops, the Exif, the resize and its off value.
+8. **Identity, really encoded**: 435 of 435 files over 103 photographs in five albums; see "Identity in
+   round 2" below.
+
+### Identity in round 2
+
+The round-2 script (`b15f609f...` as built, committed in 34038912) against the old one (7b211ee2), each
+into an empty staging folder, so every photograph was encoded in both arms (`make_identity_arms.py`,
+logs `results-r2/ident-log-*.txt`): the macro album's three real sources and its focus-stack demo, every
+tenth photograph of SF (11), Stockholm (24) and Spain (55) by file name, Spain's one SDR source
+(`DSC00861-654`), and the whole disabled Destin album (9). Encoded: 103 of 103 photographs in each arm,
+none cached. Result: 435 of 435 files identical, the caches included, and the manifests equal apart from
+`generatedAt` (MEASURED, [results-r2/cmp-ident.txt](site-sdr/results-r2/cmp-ident.txt)). The new script
+read the owner's real history (read only) and hashed the macro sources it records; it found no SDR
+export with them and printed, for example, `glitter-weevil (result-edited.avif: no SDR export from the
+same Strehl export)`.
+
+Not shown: the other nine tenths of SF, Stockholm and Spain in round 2 (round 1's full SF and Stockholm
+runs were encoded, by earlier scripts whose differences touch only the paired path; section 7), and the
+HDR sizes of round 2's builds (`build_travel_assets.py` is unchanged and its input, the download, is
+byte for byte the same in every comparison).
+
+### Corrections to round 1, from the review
+
+- Chroma today is 0.83 to 1.03 of the export on a fixed pixel set (round 1's estimator took each image's
+  own lit pixels); the scarab loses no colour.
+- ffmpeg's refusal is "iloc: extent_count > 1 is not implemented": the Exif item is stored in two
+  pieces. The `iref` box is not the cause.
+- The thumb's non-black ground comes from the AVIF encoder, not from Lanczos ringing.
+- The resize darkened all fine texture, not only bright detail over black.
+- Round 1's Spain sample compared cached files (55 of 56 "cached" in both arms) and showed almost
+  nothing.
+- "A refusal never makes the site worse than today" held only for exports made before 2026-11-21; on
+  this PC a refused new export stopped the build. Round 2 stops before writing instead.
+
+## 1. What changes for an SDR visitor (round 1)
 
 The three SDR sizes of a Strehl photograph (thumb 640 px, medium 1600 px, large 3200 px) become the
 owner's own SDR rendition, resized, instead of the site's tone map of the HDR file. To the eye: more
@@ -53,14 +231,15 @@ chroma is median OKLab chroma of lit pixels; ground is the per cent of the expor
   develop of the same edits, as one export batch makes them.
 - **Ground first.** The ground stays black in both at medium and large: 99.5 to 100 % exactly black
   today, 99.99 to 100 % new; the largest code there is at most 4 today and at most 2 new. At the thumb
-  both lose some exact black next to the subject (Lanczos ringing within two or three thumb pixels of an
-  edge); new is blacker than today in every case. The weevil, white scarab and longhorn have little
-  exactly black ground in their own export (no ground key could be measured on them), so their ground
-  mask is small.
+  both lose some exact black next to the subject (round 2: the AVIF encoder's stray codes, not Lanczos
+  ringing; the review); new is blacker than today in every case. The weevil, white scarab and longhorn
+  have little exactly black ground in their own export (no ground key could be measured on them), so
+  their ground mask is small.
 - **Per tier.** The large size is nearly the export itself: light 0.97 to 1.00, chroma 1.00 to 1.05.
-  Today's large size carries 0.65 to 0.84 of the light and 0.74 to 0.88 of the chroma. The medium size
-  keeps 0.92 to 1.00 of the light. The thumb keeps 0.78 to 0.96: the site's resize loses light on fine
-  bright detail over black (section 6). No tier looks the same as today.
+  Today's large size carries 0.65 to 0.84 of the light and 0.74 to 0.88 of the chroma (round 2: on a
+  fixed pixel set today keeps 0.83 to 1.03 of the chroma, and the scarab loses none; the review). The
+  medium size keeps 0.92 to 1.00 of the light. The thumb keeps 0.78 to 0.96: the site's resize loses
+  light on fine texture (section 6; round 2 resizes in linear light). No tier looks the same as today.
 - **File sizes.** The new sizes are -4 to +20 % of today's bytes (the white scarab's thumb +20 %, its
   large -3 %).
 - **Clipping.** Strehl's SDR export has 0.0 to 1.0 % of pixels with a channel at the top code (moth
@@ -270,12 +449,13 @@ control: the linear resize keeps 0.999 to 1.034 of the full-size light): the sit
 dimmer ([scarab](site-sdr/pictures/scarab-thumb-x240-y16-s400-site-vs-linear-light-resize.png),
 [moth](site-sdr/pictures/moth-thumb-x0-y0-s400-site-vs-linear-light-resize.png); site on the left).
 
-So the site's resize is not worse than Strehl's for sharpness. It is darker on fine bright detail over
-black, slightly at 1600 px and plainly at 640 px. Today's tone-map path has the same fault; this change
-does not add it. **The smallest cure** (ARGUED, not built): for the SDR file only, decode to linear
-light, resize each channel with Pillow in 32-bit float (`mode "F"`, LANCZOS), and encode back to 8-bit
-sRGB, in `source_frame` and `encode_avif`; about fifteen lines, and the tone-map path untouched. It
-changes what visitors see at the thumb, so it is the owner's call (hand-back).
+So the site's resize is not worse than Strehl's for sharpness. It is darker on fine texture (round 2,
+after the review: all fine texture, not only bright detail over black), slightly at 1600 px and plainly
+at 640 px. Today's tone-map path has the same fault; this change does not add it. **The smallest cure**
+(ARGUED, not built): for the SDR file only, decode to linear light, resize each channel with Pillow in
+32-bit float (`mode "F"`, LANCZOS), and encode back to 8-bit sRGB, in `source_frame` and `encode_avif`;
+about fifteen lines, and the tone-map path untouched. It changes what visitors see at the thumb, so it
+is the owner's call (hand-back).
 
 ## 7. Identity: what must not change
 
@@ -284,7 +464,7 @@ changes what visitors see at the thumb, so it is the owner's call (hand-back).
 | Macro album, real sources | old 7b211ee2 script against the final script (`080c72b2...`) | 31 of 31 files identical; manifests equal apart from `generatedAt` (MEASURED) |
 | SF album, real, 109 photographs | old against an earlier new script (`4e5a6d25...`) | 437 of 437 identical; manifests equal (MEASURED) |
 | Stockholm album, real, 236 photographs | old against an earlier new script (`ecb4d84b...`) | 945 of 945 identical; manifests equal (MEASURED) |
-| Spain album, every tenth photograph by file name (55 of 541) and the album's one SDR source (`DSC00861-654`), copied to scratch | old against the final script | 225 of 225 identical; manifests equal (MEASURED). The full album was started and stopped for time (about 2 hours more) |
+| Spain album, every tenth photograph by file name (55 of 541) and the album's one SDR source (`DSC00861-654`), copied to scratch | old against the final script | 225 of 225 identical; manifests equal (MEASURED). But 55 of the 56 were "cached" in both arms, so this showed almost nothing (the review); round 2 redid it encoded |
 | Macro HDR sizes (`build_travel_assets.py macro --hdr-only`, unchanged) | from the old and the final macro builds | 9 of 9 identical; manifests (with `hdrSizes`) equal (MEASURED) |
 | The download | every arm above | `original.<hash>.avif` identical in every comparison, the pairs album included (6 of 6) (MEASURED) |
 | Pairs whose check failed, or no history | old against final | byte for byte (section 4) (MEASURED) |
@@ -326,10 +506,11 @@ repository's manifest (`run_build.py`). The real staging folder `D:\edited\_web`
   owner's `harlequin-beetle-result-HDR.avif` of 2026-11-22. So `build_photos.py` fails on such an HDR
   file, and `build_travel_assets.py` fails to make its HDR sizes (MEASURED,
   [results/log-hdr-pairs-native.txt](site-sdr/results/log-hdr-pairs-native.txt)). The three macro
-  sources on the site predate the stamp and open. That the stamp's `iref` item is the cause is ARGUED:
-  it is the only container difference in the headers of the files that fail. With this change a paired
-  photograph's SDR sizes and download build; its HDR sizes still do not. A fix is either an ffmpeg that
-  reads them or a libavif decode in `build_travel_assets.py`; neither is in this lane.
+  sources on the site predate the stamp and open. Round 2, after the review: ffmpeg's own reason is
+  "iloc: extent_count > 1 is not implemented" (the Exif item is stored in two pieces), not the `iref`
+  box round 1 argued. With this change a paired photograph's SDR sizes and download build; its HDR sizes
+  still do not. A fix is either an ffmpeg that reads them or a libavif decode in
+  `build_travel_assets.py`; neither is in this lane.
 - **The Madagascan flower beetle's source is gone**
   (`C:\Users\chris\Pictures\Strehl\strehl-1794113292153-63956-0` does not exist). Any build of the macro
   album on this PC drops it from the manifest, old script or new.

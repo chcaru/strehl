@@ -30,6 +30,15 @@ def nclx(path):
 
 
 args = sys.argv[1:]
+if ('-i' in args and args[args.index('-i') + 1].lower().endswith('.avif')
+        and '-c' in args and args[args.index('-c') + 1] == 'copy'):
+    # The build's open check (round 2, ffmpeg_cannot_open): answer as an ffmpeg that reads the file.
+    try:
+        imagecodecs.avif_decode(open(args[args.index('-i') + 1], 'rb').read())
+    except Exception as error:
+        print(f'ffshim: libavif cannot decode it ({error})', file=sys.stderr)
+        sys.exit(1)
+    sys.exit(0)
 if '-i' in args and args[args.index('-i') + 1].lower().endswith('.avif'):
     at = args.index('-i')
     src = args[at + 1]

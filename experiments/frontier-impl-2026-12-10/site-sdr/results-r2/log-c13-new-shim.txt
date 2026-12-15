@@ -1,0 +1,38 @@
+C:\strehl-scratch\impl\site-sdr\round2\repo-new-c\tools\photos\build_photos.py real
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\staging-new-c
+LOCALAPPDATA=C:\strehl-scratch\impl\site-sdr\round2\appdata-c13
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\round2\repo-new-c\tools\photos\build_photos.py:722: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[real] 11 source files in explicit list
+      pair: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (1/11) pair  encoded  large 1242KB
+      next-batch-numbered: uses glitter-weevil-result-SDR.avif, written by the same Strehl export as glitter-weevil-result-HDR (4).avif.
+  (2/11) next-batch-numbered  encoded  large 1242KB
+      lower-case-presets: uses weevil-result-sdr.avif, written by the same Strehl export as weevil-result-hdr.avif.
+  (3/11) lower-case-presets  encoded  large 1242KB
+      own-names: uses weevil small.avif, written by the same Strehl export as weevil.avif.
+  (4/11) own-names  encoded  large 1242KB
+      copied: uses copy-SDR.avif, written by the same Strehl export as copy-HDR.avif.
+  (5/11) copied  encoded  large 1242KB
+      separate: Strehl's newest SDR export of this photograph, run-result-SDR (3).avif (saved 2026-12-14 19:16), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+  (6/11) separate  encoded  large 1333KB
+      hdr-again: Strehl's newest SDR export of this photograph, run-result-SDR (3).avif (saved 2026-12-14 19:16), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+  (7/11) hdr-again  encoded  large 1333KB
+      sdr-again: uses C:\strehl-scratch\impl\site-sdr\round2\c13\run\run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (8/11) sdr-again  encoded  large 1242KB
+      edited: uses C:\strehl-scratch\impl\site-sdr\round2\c13\run\run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (9/11) edited  encoded  large 1242KB
+      numbered-other-batch: Strehl's newest SDR export of this photograph, run-result-SDR (3).avif (saved 2026-12-14 19:16), came from another export than run-result-HDR (4).avif, so it may be a different picture. Export HDR and SDR again together.
+  (10/11) numbered-other-batch  encoded  large 1333KB
+      hdr-alone: Strehl's newest SDR export of this photograph, run-result-SDR (3).avif (saved 2026-12-14 19:16), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+  (11/11) hdr-alone  encoded  large 1333KB
+[real] 11 encoded, 0 cached
+[real] SDR sizes from Strehl's SDR export: pair, next-batch-numbered, lower-case-presets, own-names, copied, sdr-again, edited
+[real] SDR sizes still tone-mapped from the HDR file: separate (run-result-HDR (2).avif: its SDR export came from another export); hdr-again (run-result-HDR (2).avif: its SDR export came from another export); numbered-other-batch (run-result-HDR (4).avif: its SDR export came from another export); hdr-alone (run-result-HDR (2).avif: its SDR export came from another export)
+
+Wrote app\src\data\photos.json (11 photos across 1 album(s)) in 140.6s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\staging-new-c
+
+exit 0

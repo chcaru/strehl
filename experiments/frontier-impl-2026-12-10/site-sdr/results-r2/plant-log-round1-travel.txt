@@ -1,0 +1,33 @@
+C:\strehl-scratch\impl\site-sdr\round2\plant\round1\tools\photos\build_travel_assets.py macro --hdr-only --source C:\strehl-scratch\impl\site-sdr\round2\plant\staging-round1 --output C:\strehl-scratch\impl\site-sdr\round2\plant\hdr-round1
+exit 1
+[in#0 @ 00000294fbb02240] error reading header
+[in#0 @ 00000294fbb90540] Error opening input: Not yet implemented in FFmpeg, patches welcome
+Error opening input file C:\strehl-scratch\impl\site-sdr\round2\plant\staging-round1\macro\new-pair\original.0e178b18.avif.
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+[in#0 @ 000001d26c5c24c0] error reading header
+[in#0 @ 000001d26c644880] Error opening input: Not yet implemented in FFmpeg, patches welcome
+Error opening input file C:\strehl-scratch\impl\site-sdr\round2\plant\staging-round1\macro\new-pair\original.0e178b18.avif.
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+[in#0 @ 00000198ab373e00] error reading header
+[in#0 @ 00000198ab3fd200] Error opening input: Not yet implemented in FFmpeg, patches welcome
+Error opening input file C:\strehl-scratch\impl\site-sdr\round2\plant\staging-round1\macro\new-pair\original.0e178b18.avif.
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\site-sdr\round2\plant\round1\tools\photos\build_travel_assets.py", line 110, in <module>
+    main()
+  File "C:\strehl-scratch\impl\site-sdr\round2\plant\round1\tools\photos\build_travel_assets.py", line 73, in main
+    photo_id, name, info = future.result()
+                           ^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\round2\plant\round1\tools\photos\build_travel_assets.py", line 63, in render
+    subprocess.run([os.environ.get("FFMPEG_BIN", "ffmpeg"), "-hide_banner", "-loglevel", "error", "-y", "-threads", "2", "-i", str(source), "-vf", scale, "-frames:v", "1", "-c:v", "libaom-av1", "-still-picture", "1", "-cpu-used", "8", "-crf", "25", "-b:v", "0", "-threads", "2", "-row-mt", "1", "-pix_fmt", "yuv444p10le", "-color_primaries", "bt2020", "-color_trc", "smpte2084", "-colorspace", "bt2020nc", "-color_range", "pc", str(temp)], check=True)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-threads', '2', '-i', 'C:\\strehl-scratch\\impl\\site-sdr\\round2\\plant\\staging-round1\\macro\\new-pair\\original.0e178b18.avif', '-vf', "scale=w='if(gte(iw,ih),min(640,iw),-2)':h='if(gte(iw,ih),-2,min(640,ih))':flags=lanczos", '-frames:v', '1', '-c:v', 'libaom-av1', '-still-picture', '1', '-cpu-used', '8', '-crf', '25', '-b:v', '0', '-threads', '2', '-row-mt', '1', '-pix_fmt', 'yuv444p10le', '-color_primaries', 'bt2020', '-color_trc', 'smpte2084', '-colorspace', 'bt2020nc', '-color_range', 'pc', 'C:\\strehl-scratch\\impl\\site-sdr\\round2\\plant\\hdr-round1\\macro\\new-pair\\.hdr-thumb.avif']' returned non-zero exit status 3131621040.

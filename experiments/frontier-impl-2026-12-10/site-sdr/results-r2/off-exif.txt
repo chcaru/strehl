@@ -1,0 +1,4 @@
+off against round 1: 18 of 18 sizes the same pixels; 18 of 18 differ in bytes
+round1 sizes with Exif: 18 of 18 | downloads with Exif: 6 of 6 | downloads equal to round 1: 6
+off sizes with Exif: 0 of 18 | downloads with Exif: 6 of 6 | downloads equal to round 1: 6
+lin sizes with Exif: 0 of 18 | downloads with Exif: 6 of 6 | downloads equal to round 1: 6
