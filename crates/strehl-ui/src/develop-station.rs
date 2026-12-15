@@ -445,6 +445,9 @@ pub(crate) struct DevelopView<'a> {
     pub ground_robust: bool,
     /// What the last click of the ground-spot tool did, in its words.
     pub spot_status: Option<String>,
+    /// Relief's file is held (unreadable, or without its edits): the
+    /// control's words, and the control does nothing (lane relief).
+    pub relief_held: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -470,6 +473,8 @@ pub(crate) enum DevelopIntent {
     Adjust(AdjustmentField, f32),
     /// The whole photograph's Glints (plan GT2); 1 is the capture.
     SetGlints(f32),
+    /// The whole photograph's Relief (finish.md D4, lane relief); 0 is off.
+    SetRelief(f32),
     PickLook(usize),
     /// Double-click on the chosen look: back to that look's parameters.
     ResetToLook(usize),
@@ -1627,6 +1632,13 @@ fn adjust_tab(
     two_columns(ui, pal, &AdjustmentField::LIGHT, &adjustments, intents);
     if view.scope.is_none() {
         glints_row(ui, pal, view.recipe.glints(), intents);
+        relief_row(
+            ui,
+            pal,
+            view.recipe.relief,
+            view.relief_held.as_deref(),
+            intents,
+        );
     }
     ui.horizontal(|ui| {
         style::caps(ui, "Colour", style::CAPS, pal.ink_3);
@@ -1731,6 +1743,79 @@ fn glints_row(ui: &mut Ui, pal: &StudioPalette, glints: f32, intents: &mut Vec<D
         ui.vertical(|ui| {
             ui.add_space(6.0);
             style::text(ui, note, style::SMALL, pal.ink_3);
+        });
+    });
+}
+
+/// Relief (finish.md D4, lane relief), for the whole photograph: a local
+/// Laplacian step that keeps fine detail and compresses large steps of
+/// light, with the light of the subject's brighter half held; the ground
+/// keeps its black.
+/// From 0 (off) to [`strehl_edit::RELIEF_MAX`]; 1.00 is the look the owner
+/// was shown, ticked on the track and one click away.
+fn relief_row(
+    ui: &mut Ui,
+    pal: &StudioPalette,
+    relief: f32,
+    held: Option<&str>,
+    intents: &mut Vec<DevelopIntent>,
+) {
+    let gap = 18.0;
+    let width = ((ui.available_width() - gap) * 0.5).floor();
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = gap;
+        let at = ui.cursor().min;
+        let out = style::slider(
+            ui,
+            pal,
+            "Relief",
+            relief,
+            strehl_edit::RELIEF_RANGE,
+            0.0,
+            Number::Fixed2,
+            width,
+        );
+        // The shown look's tick, below the track's: the same hairline as the
+        // default's tick at 0.
+        let range = strehl_edit::RELIEF_RANGE;
+        let t = (strehl_edit::RELIEF_REFERENCE - range.start()) / (range.end() - range.start());
+        let x = at.x + t * width;
+        style::hairline(
+            ui.painter(),
+            egui::pos2(x, at.y + 24.0 + 3.0),
+            egui::pos2(x, at.y + 24.0 + 10.0),
+            pal.ink_3,
+        );
+        if held.is_none()
+            && let Some(value) = out.value
+        {
+            intents.push(DevelopIntent::SetRelief(value));
+        }
+        ui.vertical(|ui| {
+            ui.add_space(6.0);
+            let hover = "Relief keeps fine detail and compresses large steps of light: form opens \
+                 in the body, glints lose a little brilliance. It lifts the body's darkest tones \
+                 and shows their noise; that is the trade. The light of the subject's brighter half \
+                 is held, and the ground keeps its black. Off by default; 1.00 is the look you were shown.";
+            if let Some(held) = held {
+                style::text(ui, held, style::SMALL, pal.ink_3).on_hover_text(hover);
+            } else if relief <= 0.0 {
+                ui.horizontal(|ui| {
+                    style::text(ui, "off", style::SMALL, pal.ink_3).on_hover_text(hover);
+                    if style::link(ui, pal, "set 1.00", false)
+                        .on_hover_text(hover)
+                        .clicked()
+                    {
+                        intents.push(DevelopIntent::SetRelief(strehl_edit::RELIEF_REFERENCE));
+                    }
+                });
+            } else if (relief - strehl_edit::RELIEF_REFERENCE).abs() < 0.005 {
+                style::text(ui, "the look you were shown", style::SMALL, pal.ink_3)
+                    .on_hover_text(hover);
+            } else {
+                style::text(ui, "darks lifted, light held", style::SMALL, pal.ink_3)
+                    .on_hover_text(hover);
+            }
         });
     });
 }

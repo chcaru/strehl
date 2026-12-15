@@ -94,6 +94,9 @@ impl LinearImage {
         let stage = recipe
             .has_neighbourhood()
             .then(|| crate::neighbourhood::Neighbourhood::new(self, recipe));
+        // Relief's gain (lane relief), built once per photograph and recipe;
+        // `None` when it is off, and nothing of it runs.
+        let relief = crate::relief::field(self, recipe, None, cancelled)?;
         let band_rows = match &stage {
             Some(_) => (NEIGHBOURHOOD_BAND / region.stride).max(1) as usize,
             None => size[1] as usize,
@@ -113,7 +116,7 @@ impl LinearImage {
                 .map(|s| s.region([region.min[0], top, region.max[0], bottom]));
             let staged_width = (region.max[0] - region.min[0]) as usize;
             let fetch = |sx: u32, sy: u32| -> [f32; 3] {
-                match &staged {
+                let p = match &staged {
                     None => {
                         let i = (sy as usize * self.width as usize + sx as usize) * 3;
                         [self.pixels[i], self.pixels[i + 1], self.pixels[i + 2]]
@@ -123,6 +126,13 @@ impl LinearImage {
                             + (sx - region.min[0]) as usize)
                             * 3;
                         [values[i], values[i + 1], values[i + 2]]
+                    }
+                };
+                match &relief {
+                    None => p,
+                    Some(field) => {
+                        let g = field.at(sx, sy);
+                        p.map(|v| v * g)
                     }
                 }
             };

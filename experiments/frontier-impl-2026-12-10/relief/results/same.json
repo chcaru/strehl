@@ -1,0 +1,106 @@
+{
+ "base_exe": "538be522d6de556efe7aef97392697633ee3503444ca10d28cbffe368fbad22a",
+ "new_exe": "b3c845dbbfbe178edeb08ed6836a71107e85903787c5a940ca8b972dec67894c",
+ "photographs": {
+  "harl": {
+   "exits": [
+    0,
+    0
+   ],
+   "files": 13,
+   "identical": 13,
+   "differ": [],
+   "sha256": {
+    "export-gainmap.avif": "013968fad18b31b90e6e727d44c1178de3a05b1b3456c1fc0c18ff4befdb0366",
+    "export-hdr.avif": "ca946c43ac049e6d7005b2d6fc48796768906c18d069ea1709c6180b507452fc",
+    "export-sdr.avif": "19b861f1b5c4d273c04ab02efd62986f9b133b304b464560cd5e4a0fd1cd9882",
+    "export.jpg": "3f43f39e6dc3e3664807dcb459a5918f179983be3e6860d087b48656164932a6",
+    "export.png": "938333bf162ef8712c6e2b7a96332fa8a808ccfaf2aac914902613ea64c3565b",
+    "export.tiff": "4146c87e528dbf5f41f704db0af6f1f0783158d53b20e1ecc1febb94f066d934",
+    "recipe-used.json": "efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303",
+    "view-native.u8": "03e474262506b689b3f0d06fa910153b73befae60b63007a1d95dc9719516f2f",
+    "view-overview.u8": "2c210a0216314b6ea604ff7198e8e2d731949716da6127479c84a311a2f8c35d",
+    "view-stride4.u8": "1e2ca21b152c09dc6fd0991e3dde6ec217895aeb37976df576b9c35c1d68dced",
+    "web-gainmap.avif": "39665aea129802a50c5fa4762e4e83db5c8cf3b8ef7b83bd3ff565a2d7d10765",
+    "web-hdr.avif": "fbb36d9da8b3b7a46215ba3a54dfa1699c907fe7298d110fd91459f5ea0be4e2",
+    "web-sdr.tiff": "be24b77969b57ac2e6b71e23f63c6a06b87c8a5e563e4ef81e864e42fdedd595"
+   },
+   "stdout_new": "export.jpg\t1.7 s\t27382777 bytes\nexport.png\t1.2 s\t266521070 bytes\nexport.tiff\t0.6 s\t361309908 bytes\nexport-sdr.avif\t9.6 s\t47726657 bytes\nexport-hdr.avif\t15.9 s\t62930594 bytes\nweb-hdr.avif\t1.7 s\t5848397 bytes\nweb-sdr.tiff\t0.6 s\t25926608 bytes\nexport-gainmap.avif\t23.5 s\t121763534 bytes\nweb-gainmap.avif\t3.1 s\t11036995 bytes\nview-overview.u8\t[1600, 1067]\nview-native.u8\t[2048, 2048]\nview-stride4.u8\t[2376, 1584]\n"
+  },
+  "scarab": {
+   "exits": [
+    0,
+    0
+   ],
+   "files": 13,
+   "identical": 13,
+   "differ": [],
+   "sha256": {
+    "export-gainmap.avif": "34beb19369c2758e1e71933edf22750c929c63c041deb44cce1be7164236ed44",
+    "export-hdr.avif": "4e8dc149cba7adf08f5f98127a3c3a6b4634ecc671c1773084a0ce52954f60a3",
+    "export-sdr.avif": "dd2d8af778b0faf922fb640d599631db25513d3a6d127835779b90a752ce041e",
+    "export.jpg": "291078a17465f73b51d26792751bee20952d3f57a7e64893b3a4a6dbc5fdd48d",
+    "export.png": "916c411afcb12433e978bf0e196bf42f2ffae50e1405a711d6f160b29551314b",
+    "export.tiff": "a822aea9b9adf58162d955bd41dedc7192efa214f3389b3e0a28de1e26950a66",
+    "recipe-used.json": "e3bed4e56ef8b1e52f29b8528cb588265e8558b186cc8d8c1fd75fbc428cdf06",
+    "view-native.u8": "eab29733f10c6422811d0887127961cafbf8ba998980c4f0e555096c0793dc03",
+    "view-overview.u8": "cdeda41f859bb2257f839c1a20b40e3397f2dd040070c052c89f35642363031b",
+    "view-stride4.u8": "fb5cd75005e147934e26574436186ed54ddcbd059c95f5a101d3d47cd034aa0d",
+    "web-gainmap.avif": "a43e8009bcd89da0f0da38e2ed41fc45dc2fe8c7f5318cfb74a14198e3122c56",
+    "web-hdr.avif": "0bc775358cfd13503836857f69c32bd03cbcea4048f1992456cfa55b2d722a23",
+    "web-sdr.tiff": "db4b777fa37b0976c98e932fbf740648358d9af785ec8642a9d0da0276b0bcf3"
+   },
+   "stdout_new": "export.jpg\t1.9 s\t18141211 bytes\nexport.png\t1.1 s\t104359268 bytes\nexport.tiff\t1.0 s\t361309908 bytes\nexport-sdr.avif\t7.0 s\t33464524 bytes\nexport-hdr.avif\t10.6 s\t34620946 bytes\nweb-hdr.avif\t1.6 s\t3104053 bytes\nweb-sdr.tiff\t0.9 s\t25926608 bytes\nexport-gainmap.avif\t18.1 s\t73767370 bytes\nweb-gainmap.avif\t3.0 s\t7737820 bytes\nview-overview.u8\t[1600, 1067]\nview-native.u8\t[2048, 2048]\nview-stride4.u8\t[2376, 1584]\n"
+  },
+  "moth": {
+   "exits": [
+    0,
+    0
+   ],
+   "files": 13,
+   "identical": 13,
+   "differ": [],
+   "sha256": {
+    "export-gainmap.avif": "10220455b3aa9d0c6a905b34be55354b9b16336ef13bdb74d7be3bd9e0d0dc95",
+    "export-hdr.avif": "bb9cc587862a658899a770245f69057c16edcafd8a349f8f402f8af0084247f9",
+    "export-sdr.avif": "e2300777bc887f22caff50387477d8b01f0669ae436e27c32d6126c8793ae152",
+    "export.jpg": "6d871722e1b1f49081c58b84e459695a3d262c883b183e0c6ed004469bdedf39",
+    "export.png": "1d7f521ac74362d0e10b7d048b1826e925aa8792528cfa723b06425ea9ca4971",
+    "export.tiff": "b04a5c4cacf9246911bb6b68aedc410d9f0eee9424db6b606dc4110798b4f467",
+    "recipe-used.json": "2528063f77e83550eec117a1d2801d703117ed7e126e37b4d03ccc0ffaba1689",
+    "view-native.u8": "49109ddfc6c99cf95087198a16f939af82dd21656d2f8988ac4be933069426b5",
+    "view-overview.u8": "8fe47220359b063765d5221eb0eda361cebdfb98437979e91a944dd16bf80c8d",
+    "view-stride4.u8": "9f2d7c8adab210dfe48b6840f9171764fed893bda0e98295447ea23389db98fe",
+    "web-gainmap.avif": "813281b55ad9cef4e34f2f194941ecefc49d996ff7afe73b6da5676c0ea10a4e",
+    "web-hdr.avif": "4d6a017429fdc238c7d1c5ce2c230b3076b5d3420733174dd5385d0ffd6434b0",
+    "web-sdr.tiff": "f43aef875249b23dbe3df94baaed1847ee1570009c81de9070118a70b4ed197c"
+   },
+   "stdout_new": "export.jpg\t2.3 s\t55536320 bytes\nexport.png\t1.4 s\t318512785 bytes\nexport.tiff\t0.8 s\t361309908 bytes\nexport-sdr.avif\t11.1 s\t88444112 bytes\nexport-hdr.avif\t16.7 s\t83025636 bytes\nweb-hdr.avif\t1.9 s\t8243029 bytes\nweb-sdr.tiff\t0.7 s\t25926608 bytes\nexport-gainmap.avif\t26.4 s\t144727464 bytes\nweb-gainmap.avif\t3.6 s\t16045415 bytes\nview-overview.u8\t[1600, 1067]\nview-native.u8\t[2048, 2048]\nview-stride4.u8\t[2376, 1584]\n"
+  },
+  "weevil": {
+   "exits": [
+    0,
+    0
+   ],
+   "files": 13,
+   "identical": 13,
+   "differ": [],
+   "sha256": {
+    "export-gainmap.avif": "4ccc9326041b06ee755d7d318f840b249fcd432280236c71ab3539cddb99170e",
+    "export-hdr.avif": "352d763c25d4848b329522d434d096660a2c5a1cba0e2a1ef0129d67a67e8b8e",
+    "export-sdr.avif": "b8c88dead00abf6da5c64e7b6c2e751d4f7ef101acc81ecd609a057751dd32a8",
+    "export.jpg": "afcba813ffd6b8d124b4270d8909948e28211364dc99e2643ee5b4ef9b1b410d",
+    "export.png": "61ef5de150eb0c1ac3160f74132aaf641de09ea394bd8df3275685a298baaafe",
+    "export.tiff": "5c3110d3a36565dafafc287e092dec601247fa503595ae33ee3d4792c04e4ab0",
+    "recipe-used.json": "ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a",
+    "view-native.u8": "aefee26da3410fa208d209259af99d6e42a1a9f000ba73d734b471426086b586",
+    "view-overview.u8": "3d8f76fc769fe799be390115c42fad32379d1fd8d503ef6457323fb7b835411d",
+    "view-stride4.u8": "71bd36066c0433507c1f20be4f8c5a2da2b4c6339959a5dc8c669c790aaf59d5",
+    "web-gainmap.avif": "0ff4eb13acb3852cefc2c932a6561ce2b7be5534fcb083e68423ea43ec4e1335",
+    "web-hdr.avif": "b5eb27f5f39f8756fd7da4f91aa4852c473132bb403c9c540c65501f4cacf512",
+    "web-sdr.tiff": "2aca282f71ebcfdbe748468a60a45fa9ea10f037a4691b5e4747d0ee0bbb2833"
+   },
+   "stdout_new": "export.jpg\t2.0 s\t29358122 bytes\nexport.png\t1.2 s\t117227674 bytes\nexport.tiff\t2.2 s\t361309908 bytes\nexport-sdr.avif\t7.2 s\t41844548 bytes\nexport-hdr.avif\t12.1 s\t36589801 bytes\nweb-hdr.avif\t2.7 s\t3251877 bytes\nweb-sdr.tiff\t1.3 s\t25926608 bytes\nexport-gainmap.avif\t17.9 s\t82427848 bytes\nweb-gainmap.avif\t3.3 s\t9106596 bytes\nview-overview.u8\t[1600, 1067]\nview-native.u8\t[2048, 2048]\nview-stride4.u8\t[2376, 1584]\n"
+  }
+ }
+}

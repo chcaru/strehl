@@ -774,6 +774,26 @@ impl LinearImage {
         })
     }
 
+    /// The samples the finish develops for export: the neighbourhood stage,
+    /// then Relief's gain when it is on. With Relief off this is exactly
+    /// [`Self::with_neighbourhood`] and Relief's code is not entered.
+    pub(crate) fn staged_for_finish(
+        &self,
+        recipe: &DevelopmentRecipe,
+        cancel: &std::sync::atomic::AtomicBool,
+    ) -> anyhow::Result<Option<LinearImage>> {
+        if recipe.relief <= 0.0 {
+            return Ok(self.with_neighbourhood(recipe));
+        }
+        let staged = self.with_neighbourhood(recipe);
+        let Some(field) = crate::relief::field(self, recipe, staged.as_ref(), cancel)? else {
+            return Ok(staged);
+        };
+        let mut out = staged.unwrap_or_else(|| self.clone());
+        field.apply(&mut out.pixels);
+        Ok(Some(out))
+    }
+
     fn clone_without_pixels(&self) -> LinearImage {
         LinearImage {
             width: self.width,

@@ -366,6 +366,7 @@ fn the_encoder_effort_reaches_the_encoder() {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
+        relief: 0.0,
         um_per_px: None,
         date: None,
         version: None,

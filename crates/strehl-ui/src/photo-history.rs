@@ -212,6 +212,7 @@ pub(crate) fn save_version(
     // The dots beside the payload, before it is published; never in it, so
     // an older build still reads this version.
     crate::edit_workspace::write_new_ground_spots(&destination, &recipe.ground_spots)?;
+    crate::edit_workspace::write_new_relief(&destination, recipe.relief)?;
     let temporary = root.join(format!("{}.pending", version.id));
     write_version_payload(&temporary, &destination, &body, cancelled)?;
     // The immutable recipe is already safe. A small navigation derivative is
@@ -377,6 +378,7 @@ pub(crate) fn read_preview_recipe(root: &Path, record: &PhotoVersion) -> Result<
         recipe.ground_spots =
             crate::edit_workspace::load_ground_spots(&payload_path(root, &record.id)?)?;
     }
+    recipe.relief = crate::edit_workspace::load_relief(&payload_path(root, &record.id)?)?;
     Ok(recipe)
 }
 

@@ -154,6 +154,7 @@ fn a_batch_writes_every_file_through_one_job_with_a_phase_per_file() {
         job: job(),
         recipe_json: b"{\"version\":1}".to_vec(),
         ground_spots: Vec::new(),
+        relief: 0.0,
         um_per_px: None,
         date: None,
         version: None,

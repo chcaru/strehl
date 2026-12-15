@@ -633,6 +633,7 @@ mod tests {
             source: path,
             warnings: Vec::new(),
             spots: Default::default(),
+            relief: Default::default(),
         });
         app
     }

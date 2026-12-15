@@ -31,6 +31,7 @@ fn fixture(dir: &Path) -> StrehlApp {
         source: run.join("master.tiff"),
         warnings: Vec::new(),
         spots: Default::default(),
+        relief: Default::default(),
     });
     app
 }

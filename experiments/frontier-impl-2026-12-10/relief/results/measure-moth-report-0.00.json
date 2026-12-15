@@ -1,0 +1,26 @@
+{
+  "field_seconds_indicative": 1.6e-6,
+  "hdr_full_pq0_px": 563,
+  "hdr_full_zero_px": 516,
+  "hdr_web_pq0_px": 325,
+  "hdr_web_zero_px": 325,
+  "overview_report": null,
+  "report": null,
+  "size_fit": [
+    1600,
+    1067
+  ],
+  "size_full": [
+    9504,
+    6336
+  ],
+  "size_view": [
+    1600,
+    1067
+  ],
+  "size_web": [
+    2546,
+    1697
+  ],
+  "strength": 0.0
+}

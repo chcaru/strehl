@@ -39,6 +39,7 @@ mod metadata;
 mod neighbourhood;
 mod publish;
 mod recipe;
+mod relief;
 mod resample;
 #[path = "scalar-tiff.rs"]
 mod scalar_tiff;
@@ -92,6 +93,10 @@ pub use recipe::{
     MAX_RECIPE_STROKE_POINTS, MAX_SPATIAL_TREATMENTS, MAX_STROKE_POINTS, PreparedRecipe,
     PreparedShape, RegionAdjustment, RegionShape, ScaleBar, ScaleBarCorner, ScaleBarStyle,
     SourceRange, SpatialTreatment,
+};
+pub use relief::{
+    HOLD_TOLERANCE, MATTE_LIGHT, RELIEF_FORMAT, RELIEF_MAX, RELIEF_RANGE, RELIEF_REFERENCE,
+    ReliefFile, ReliefReport, relief_beta, relief_builds, relief_gain, relief_llf, relief_path,
 };
 pub use resample::{Resize, ResizeFilter};
 pub use scalar_tiff::{ScalarImage, ScalarSamples, read_scalar_tiff};

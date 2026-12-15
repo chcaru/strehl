@@ -29,6 +29,7 @@ fn on_disk(dir: &Path) -> StrehlApp {
         source: path,
         warnings: Vec::new(),
         spots: Default::default(),
+        relief: Default::default(),
     });
     app.editor.saved_revision = Some(app.editor.revision);
     app
@@ -48,7 +49,9 @@ fn key(key: egui::Key) -> Vec<egui::Event> {
 fn adjust_exposure(app: &mut StrehlApp, ctx: &egui::Context, time: &mut f64) {
     let output = frame(app, ctx, *time, vec![]);
     let label = find(&output, "Exposure").expect("the Exposure slider is drawn");
-    let start = egui::pos2(label.left() + 150.0, label.center().y + 18.0);
+    // Inside the track, not at its end: with the Relief row (lane relief)
+    // the panel scrolls in this frame and its sliders are 6 px narrower.
+    let start = egui::pos2(label.left() + 60.0, label.center().y + 18.0);
     let mut press = vec![
         egui::Event::PointerMoved(start),
         egui::Event::PointerButton {
@@ -737,4 +740,39 @@ fn the_control_interface_runs_the_ticked_presets() {
     assert_eq!(station["result"], serde_json::json!(said));
     assert_eq!(station["ticked"][0]["name"], "Web");
     assert_eq!(app.catalog.photo_exports.len(), 1);
+}
+
+/// Relief (lane relief): off at first, with its words; one click on the
+/// shown strength sets 1.00 and says so; undo takes it back off.
+#[test]
+fn relief_is_off_and_one_click_sets_the_strength_the_owner_was_shown() {
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = context();
+    let mut time = 0.0;
+    let mut app = on_disk(dir.path());
+    app.go_station(Station::Develop);
+    for _ in 0..3 {
+        time += 0.05;
+        frame(&mut app, &ctx, time, vec![]);
+    }
+    let output = frame(&mut app, &ctx, time, vec![]);
+    assert!(
+        find(&output, "Relief").is_some(),
+        "the Relief slider is drawn"
+    );
+    assert!(find(&output, "off").is_some());
+    assert_eq!(app.editor.recipe.relief, 0.0);
+    let link = find(&output, "SET 1.00")
+        .or_else(|| find(&output, "set 1.00"))
+        .expect("the shown strength is one click away");
+    time += 0.05;
+    frame(&mut app, &ctx, time, click(link.center()));
+    time += 0.05;
+    frame(&mut app, &ctx, time, vec![]);
+    assert_eq!(app.editor.recipe.relief, strehl_edit::RELIEF_REFERENCE);
+    time += 0.05;
+    let output = frame(&mut app, &ctx, time, vec![]);
+    assert!(find(&output, "the look you were shown").is_some());
+    assert!(app.editor.undo());
+    assert_eq!(app.editor.recipe.relief, 0.0);
 }

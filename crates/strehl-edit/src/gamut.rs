@@ -238,6 +238,11 @@ fn key(image: &LinearImage, space: OutputColorSpace) -> u64 {
     h
 }
 
+/// The same identity for other per-photograph caches (Relief).
+pub(crate) fn image_key(image: &LinearImage) -> u64 {
+    key(image, OutputColorSpace::Srgb)
+}
+
 /// Limits remembered (16 bytes each): far more than a session keeps open, so
 /// a preview never loses the limit it inherited.
 const CACHED: usize = 64;

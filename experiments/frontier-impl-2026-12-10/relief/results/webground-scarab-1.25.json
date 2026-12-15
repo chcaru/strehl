@@ -1,0 +1,17 @@
+{
+ "tag": "scarab",
+ "strength": "1.25",
+ "reach_full_px": 18,
+ "web_ground_px": 2913935,
+ "sdr_ground_code0_off": 2912976,
+ "sdr_ground_code0_on": 2912976,
+ "sdr_off_zero_now_lit": 98,
+ "sdr_of_them_on_ground": 0,
+ "sdr_of_them_max_code": 29,
+ "hdr_ground_zero_off": 2906902,
+ "hdr_ground_zero_on": 2906902,
+ "hdr_off_zero_now_lit": 282,
+ "hdr_of_them_on_ground": 0,
+ "ground_pixels_changed_sdr": 0,
+ "ground_pixels_changed_hdr": 0
+}

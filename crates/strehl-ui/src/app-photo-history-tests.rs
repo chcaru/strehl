@@ -37,6 +37,7 @@ impl Files {
             recipe: Default::default(),
             warnings: vec![],
             spots: Default::default(),
+            relief: Default::default(),
         });
         app.editor.saved_revision = Some(app.editor.revision);
         app

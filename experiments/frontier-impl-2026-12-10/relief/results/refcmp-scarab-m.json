@@ -1,0 +1,26 @@
+{
+ "tag": "scarab",
+ "x": 6400,
+ "y": 3000,
+ "today_vs_reference_today_max_codes": 0,
+ "build_vs_reference_matched_codes_mean_p95_max": [
+  1.566025,
+  4.0,
+  32
+ ],
+ "build_change_stops_p5_p50_p95": [
+  -0.2269802575516211,
+  0.5031669373536685,
+  1.0380011601594967
+ ],
+ "reference_change_stops_p5_p50_p95": [
+  -0.2481863167834988,
+  0.5058432428478228,
+  1.1604265677959118
+ ],
+ "crop_subject_mean_light_today_build_reference": [
+  0.09131556430372953,
+  0.09197301313659399,
+  0.09152829079274645
+ ]
+}

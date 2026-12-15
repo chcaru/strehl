@@ -299,8 +299,9 @@ fn export_image_inner(
     // The photograph's own knee (plan GT3), read before the neighbourhood
     // stage so the export matches the Develop view.
     let knee = GamutKnee::for_picture(image, settings.color_space);
-    // Heals and backdrop run on the master's samples before development.
-    let staged = image.with_neighbourhood(recipe);
+    // Heals and backdrop run on the master's samples before development,
+    // then Relief's gain when it is on.
+    let staged = image.staged_for_finish(recipe, cancel)?;
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
     let job = Job {
         image: &source,
@@ -381,7 +382,7 @@ pub fn gain_map_renditions(
     let stages = Stages::new(recipe, &settings, &layout, None)?;
     let knee = GamutKnee::for_picture(image, settings.color_space);
     let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
-    let staged = image.with_neighbourhood(recipe);
+    let staged = image.staged_for_finish(recipe, &cancel)?;
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
     let job = Job {
         image: &source,
@@ -443,6 +444,18 @@ fn tiff_description(settings: &ExportSettings, recipe: &DevelopmentRecipe) -> Re
         if settings.linear { "linear" } else { "sRGB" }
     );
     let described = metadata::ascii_text(&settings.metadata.description.replace('\n', " "));
+    // Relief is never in the recipe's JSON (lane relief): said beside it
+    // when it is on, so the recipe written here is not taken for the whole.
+    if settings.embed_recipe && recipe.relief > 0.0 {
+        let text = tiff_description(
+            settings,
+            &DevelopmentRecipe {
+                relief: 0.0,
+                ..recipe.clone()
+            },
+        )?;
+        return Ok(format!("{text}\nStrehl Relief: {:.2}", recipe.relief));
+    }
     Ok(match (described.is_empty(), settings.embed_recipe) {
         (true, false) => colour,
         (true, true) => format!(
