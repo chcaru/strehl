@@ -1,0 +1,63 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-avif\crates\strehl-edit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.75s
+     Running tests\avif-container.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\avif_container-e6bb8bd27f59c9e5.exe)
+running 2 tests
+test the_checks_fail_on_planted_faults ... FAILED
+test every_avif_export_stores_each_item_in_one_piece ... FAILED
+failures:
+---- the_checks_fail_on_planted_faults stdout ----
+thread 'the_checks_fail_on_planted_faults' (24076) panicked at crates\strehl-edit\tests\avif-container.rs:95:5:
+assertion failed: one_piece(&avif).is_ok()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+---- every_avif_export_stores_each_item_in_one_piece stdout ----
+thread 'every_avif_export_stores_each_item_in_one_piece' (87436) panicked at crates\strehl-edit\tests\avif-container.rs:82:5:
+[
+    "Srgb-hdrfalse-wordsfalse: item 3 (Exif) in 2 extents",
+    "Srgb-hdrfalse-wordsfalse: the file is not the framed container",
+    "Srgb-hdrfalse-wordsfalse: 529 bytes, 529 with the raw block",
+    "Srgb-hdrfalse-wordstrue: item 3 (Exif) in 2 extents",
+    "Srgb-hdrfalse-wordstrue: the file is not the framed container",
+    "Srgb-hdrfalse-wordstrue: 647 bytes, 647 with the raw block",
+    "DisplayP3-hdrfalse-wordsfalse: item 3 (Exif) in 2 extents",
+    "DisplayP3-hdrfalse-wordsfalse: the file is not the framed container",
+    "DisplayP3-hdrfalse-wordsfalse: 544 bytes, 544 with the raw block",
+    "DisplayP3-hdrfalse-wordstrue: item 3 (Exif) in 2 extents",
+    "DisplayP3-hdrfalse-wordstrue: the file is not the framed container",
+    "DisplayP3-hdrfalse-wordstrue: 662 bytes, 662 with the raw block",
+    "Rec2020-hdrfalse-wordsfalse: item 3 (Exif) in 2 extents",
+    "Rec2020-hdrfalse-wordsfalse: the file is not the framed container",
+    "Rec2020-hdrfalse-wordsfalse: 544 bytes, 544 with the raw block",
+    "Rec2020-hdrfalse-wordstrue: item 3 (Exif) in 2 extents",
+    "Rec2020-hdrfalse-wordstrue: the file is not the framed container",
+    "Rec2020-hdrfalse-wordstrue: 662 bytes, 662 with the raw block",
+    "web-hdrfalse: item 3 (Exif) in 2 extents",
+    "web-hdrfalse: the file is not the framed container",
+    "web-hdrfalse: 594 bytes, 594 with the raw block",
+    "Srgb-hdrtrue-wordsfalse: item 3 (Exif) in 2 extents",
+    "Srgb-hdrtrue-wordsfalse: the file is not the framed container",
+    "Srgb-hdrtrue-wordsfalse: 514 bytes, 514 with the raw block",
+    "Srgb-hdrtrue-wordstrue: item 3 (Exif) in 2 extents",
+    "Srgb-hdrtrue-wordstrue: the file is not the framed container",
+    "Srgb-hdrtrue-wordstrue: 632 bytes, 632 with the raw block",
+    "DisplayP3-hdrtrue-wordsfalse: item 3 (Exif) in 2 extents",
+    "DisplayP3-hdrtrue-wordsfalse: the file is not the framed container",
+    "DisplayP3-hdrtrue-wordsfalse: 511 bytes, 511 with the raw block",
+    "DisplayP3-hdrtrue-wordstrue: item 3 (Exif) in 2 extents",
+    "DisplayP3-hdrtrue-wordstrue: the file is not the framed container",
+    "DisplayP3-hdrtrue-wordstrue: 629 bytes, 629 with the raw block",
+    "Rec2020-hdrtrue-wordsfalse: item 3 (Exif) in 2 extents",
+    "Rec2020-hdrtrue-wordsfalse: the file is not the framed container",
+    "Rec2020-hdrtrue-wordsfalse: 508 bytes, 508 with the raw block",
+    "Rec2020-hdrtrue-wordstrue: item 3 (Exif) in 2 extents",
+    "Rec2020-hdrtrue-wordstrue: the file is not the framed container",
+    "Rec2020-hdrtrue-wordstrue: 626 bytes, 626 with the raw block",
+    "web-hdrtrue: item 3 (Exif) in 2 extents",
+    "web-hdrtrue: the file is not the framed container",
+    "web-hdrtrue: 586 bytes, 586 with the raw block",
+]
+failures:
+    every_avif_export_stores_each_item_in_one_piece
+    the_checks_fail_on_planted_faults
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
+error: test failed, to rerun pass `-p strehl-edit --test avif-container`
+exit 101

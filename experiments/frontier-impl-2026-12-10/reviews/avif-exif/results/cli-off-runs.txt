@@ -1,0 +1,10 @@
+sdr-srgb.avif exit 0
+sdr-p3.avif exit 0
+sdr-rec2020.avif exit 0
+hdr-rec2020.avif exit 0
+hdr-p3.avif exit 0
+hdr-srgb.avif exit 0
+gain-map.avif exit 0
+sdr.jpg exit 0
+sdr.png exit 0
+p3.tiff exit 0

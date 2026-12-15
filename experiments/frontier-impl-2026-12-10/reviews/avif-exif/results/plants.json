@@ -1,0 +1,171 @@
+{
+ "old-v1": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 1, 4/4/0/0"
+ },
+ "old-v1-index4": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 1 with a 4-byte extent_index"
+ },
+ "old-v0-8byte": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 0, 8-byte offsets and lengths"
+ },
+ "old-v2": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 2 (4-byte item ids and count)"
+ },
+ "old-base4": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 0 with a 4-byte base_offset (the mdat payload start)"
+ },
+ "old-infe3": {
+  "source": "old",
+  "exif_extents": 2,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "infe version 3 (4-byte item ids), iloc as written"
+ },
+ "new-v1": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 1, 4/4/0/0"
+ },
+ "new-v1-index4": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 1 with a 4-byte extent_index"
+ },
+ "new-v0-8byte": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 0, 8-byte offsets and lengths"
+ },
+ "new-v2": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 2 (4-byte item ids and count)"
+ },
+ "new-base4": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "iloc version 0 with a 4-byte base_offset (the mdat payload start)"
+ },
+ "new-infe3": {
+  "source": "new",
+  "exif_extents": 1,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": true,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "infe version 3 (4-byte item ids), iloc as written"
+ },
+ "new-split3": {
+  "source": "new",
+  "exif_extents": 3,
+  "framed_once": true,
+  "items_same_as_source": true,
+  "heif_py": {
+   "one_extent_each": false,
+   "exif_items": 1,
+   "exif_framed_once": true,
+   "consistent": true
+  },
+  "note": "the new file's Exif item cut into three extents"
+ }
+}

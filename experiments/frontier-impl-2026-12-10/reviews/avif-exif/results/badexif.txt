@@ -1,0 +1,4 @@
+twice: heif.py exit 1 | ffmpeg exit 0 [in#0 @ 000001f4476b1f40] invalid TIFF header in EXIF data: Invalid data found when proces | Pillow refuses: Failed to decode image: Invalid Exif payload | ExifTool: nothing
+bare: heif.py exit 1 | ffmpeg exit 0 [in#0 @ 000002c88b413f00] Unable to parse Exif metadata  | Pillow refuses: Failed to decode image: Invalid Exif payload | ExifTool: [ExifTool]      Warning                         : Missing Exif header [IFD0]          Software                        : Strehl 
+offset2: heif.py exit 1 | ffmpeg exit 0  | Pillow refuses: cannot identify image file 'offset2.avif' | ExifTool: [IFD0]          Software                        : Strehl 
+trailing: heif.py exit 1 | ffmpeg exit 0  | Pillow opens {305: 'Strehl'} | ExifTool: [IFD0]          Software                        : Strehl 

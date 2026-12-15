@@ -1,0 +1,9 @@
+{
+"site": "C:\\strehl-scratch\\impl\\wt\\review-avif-site",
+"album": "review-off",
+"hdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-HDR.avif",
+"sdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-SDR.avif",
+"build_photos": "RuntimeError: ffmpeg tone-map failed for run-result-HDR.avif: [in#0 @ 000001ad7e1548c0] error reading header\r\n[in#0 @ 000001ad7e1ec640] Error opening input: Not yet implemented in FFmpeg, patches welcome\r\nError opening input file C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-HDR.avif.\r\nError opening input files: Not yet implemented in FFmpeg, patches welcome\r\n",
+"manifest_album": null,
+"files": []
+}

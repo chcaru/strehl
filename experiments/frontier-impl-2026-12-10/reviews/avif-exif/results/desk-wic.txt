@@ -1,0 +1,16 @@
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-HDR.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	86846B845B623CEB
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-HDR.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	86846B845B623CEB
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-SDR.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	A4F04564B0AECC7A
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-SDR.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	A4F04564B0AECC7A
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-P3HDR.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	537CB1ACC652F5B7
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-P3HDR.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	537CB1ACC652F5B7
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-P3.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	92E61DE9092B8F0E
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-P3.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	92E61DE9092B8F0E
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-R2020SDR.avif	opened	3000x2000	Bgr32	Microsoft HEIF Decoder	473DEE98A81B68FA
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-R2020SDR.avif	opened	3000x2000	Bgr32	Microsoft HEIF Decoder	473DEE98A81B68FA
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-WebSDR.avif	opened	1600x1067	Bgr32	Microsoft HEIF Decoder	6E6D48577F469E9C
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-WebSDR.avif	opened	1600x1067	Bgr32	Microsoft HEIF Decoder	6E6D48577F469E9C
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-WebHDR.avif	opened	1200x800	Default	Microsoft HEIF Decoder	459312F5AF9CE47C
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-WebHDR.avif	opened	1200x800	Default	Microsoft HEIF Decoder	459312F5AF9CE47C
+C:\strehl-scratch\impl\review-avif\desk-c13\run\run-result-Tiny.avif	opened	24x16	Bgr32	Microsoft HEIF Decoder	4CF29EBB24267C3F
+C:\strehl-scratch\impl\review-avif\desk-new\run\run-result-Tiny.avif	opened	24x16	Bgr32	Microsoft HEIF Decoder	4CF29EBB24267C3F

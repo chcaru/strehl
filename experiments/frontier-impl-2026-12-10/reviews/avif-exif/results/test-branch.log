@@ -1,0 +1,47 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-avif\crates\strehl-edit)
+     Running unittests src\lib.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\strehl_edit-b63b2fe00634079e.exe)
+test result: ok. 126 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 11.63s
+     Running tests\adaptive.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\adaptive-0a86d1e617be54b5.exe)
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+     Running tests\adaptive-options.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\adaptive_options-d7829a0cedd44c55.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests\adaptive-signature.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\adaptive_signature-4f2f1a21e84a3d23.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.71s
+     Running tests\avif-container.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\avif_container-e6bb8bd27f59c9e5.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests\avif-exif-off.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\avif_exif_off-f27af76f9fae51b7.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+     Running tests\development.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\development-803296dce1c43949.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\display-region-review.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\display_region_review-dc79b8d1216dfddd.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\export.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export-e26f134da9305d54.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests\export-freeze.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export_freeze-3622cd9803d3ada6.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.22s
+     Running tests\export-pipeline.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export_pipeline-6f94e6109f3b9e3c.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests\export-stamp.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export_stamp-714b7a71515c4258.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\finishing.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\finishing-ff34a4213b7b8a2b.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\gamut.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\gamut-52c4ecd0f33731a7.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\glints.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\glints-c12bccbe14614f37.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests\ground-key.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\ground_key-0f5675a859e962d5.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+     Running tests\ground-robust.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\ground_robust-810cb54b2d4e18ea.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+     Running tests\learned-scene.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\learned_scene-4f175e8e957e7497.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\neighbourhood.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\neighbourhood-33c7e1c9034e8286.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+     Running tests\quality-review.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\quality_review-e307b0aa140da114.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\review-plant.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\review_plant-55ee673eee6eb33f.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\spatial.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\spatial-4c821a36a7e077ff.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0

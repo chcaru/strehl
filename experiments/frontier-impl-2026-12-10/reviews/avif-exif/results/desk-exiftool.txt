@@ -1,0 +1,72 @@
+== HDR: 34 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+30c30
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== SDR: 32 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+28c28
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== P3HDR: 31 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+29c29
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== P3: 32 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+28c28
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== R2020SDR: 32 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+28c28
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== WebSDR: 32 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+28c28
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== WebHDR: 31 tags; diff:
+26c26
+< [QuickTime]     MediaDataOffset                 : 344
+---
+> [QuickTime]     MediaDataOffset                 : 336
+29c29
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
+== Tiny: 32 tags; diff:
+24c24
+< [QuickTime]     MediaDataOffset                 : 331
+---
+> [QuickTime]     MediaDataOffset                 : 323
+28c28
+< [IFD0]          ModifyDate                      : 2026:12:14 20:17:51
+---
+> [IFD0]          ModifyDate                      : 2026:12:14 20:18:33
