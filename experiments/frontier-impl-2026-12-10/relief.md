@@ -42,8 +42,8 @@ crops; the build's "today" equals the panel's "today", 0 codes):
 The scarab is the approved picture to within 2 codes. The harlequin's orange is 0.16 stops darker than
 approved. The approved panel held the light of that crop alone (an orange crop), the product holds the
 subject's brighter half over the whole beetle, whose black velvet rises a lot; and the pyramid runs over
-the whole photograph, not a 1 600 px window. ARGUED: most of the
-remaining gap is the whole-picture pyramid; of the two holds tried, neither brought it under 0.15.
+the whole photograph, not a 1 600 px window. ARGUED: most of the remaining gap is the whole-picture
+pyramid; of the two holds tried, neither brought it under 0.15.
 
 ## What was built
 
@@ -234,24 +234,115 @@ file when its run begins (as for the dust dots), but the frozen copy that stands
 editor nor the files can be read has no Relief (the queue's extras file was not extended). There is no
 copy-edits-between-photographs command in the desktop today.
 
-## Cost (rule 51)
+## Cost (rule 51), measured in the root's quiet window on 2026-12-15
 
-- **Off:** nothing runs (above). OWED: the smoothness A/A and before/after cells.
-- **On, indicative only, not a timing cell:** the full-size field took 2.1 to 3.1 s in `relief-measure`
-  while other lanes worked (11 levels, 11 to 19 sample levels). It is built once per photograph, recipe
-  and strength; an edit with Relief on rebuilds it, so the 100 % tiles wait that long after each edit
-  while the overview (1 600 px, its own field) follows quickly. Memory: a field is 4 bytes a pixel (241
-  MB on a 9504 x 6336 master); three are remembered; the build holds about 1.5 GB more while it runs
-  (ARGUED from the buffers; not measured).
-- **OWED, on the root's word** (owner away, machine quiet, `C:\strehl-scratch\impl\root\idle.ps1`).
-  Export time and peak memory, full-size TIFF and the Web preset, off / on / on / off: `python -I
-  C:\strehl-scratch\impl\wt\relief\experiments\frontier-impl-2026-12-10\relief\scripts\timing.py
-  C:\strehl-scratch\impl\relief\bin\relief-exports-r2.exe C:\strehl-scratch\impl\relief\timing-1`.
-  Develop smoothness, A/A first: `scripts/check-smoothness.py run --exe <exe> --run <harlequin run copy>
-  --catalog <its catalog> --route develop --out <new dir>` for candidate 14 twice, then this build
-  without and with `result.strehl-relief.json` (1.00) in the run copy, in the order A A B C C B, then
-  `check-smoothness.py compare`. The run copy and catalog are made by `relief/scripts/rdesk.py`
-  (`make_run`, `make_catalog`).
+The root's quiet flag was up and the owner away. The idle lines run from `idle_s=21,552 wow=0 cpu_load=0
+time=15:42` before the first cell to `idle_s=22,150 wow=0 cpu_load=0 time=15:52` before the last;
+cpu_load was 0 to 6 % before each cell (19 and 20 % once each, between smoothness runs). Every line is
+in `relief/results/timing/`. The host has 32 logical processors, Windows 11. No cell was stopped and
+none is incomplete.
+
+**Exports** (MEASURED, `relief/scripts/timing2.py`, `relief/results/timing/exports.json`). Each run is a
+fresh process of `relief-exports` that loads the master from the file cache, exports once and exits.
+Arms:
+- B: the base build, sha256 `538be522...`;
+- N0: this branch at 0;
+- N1: this branch at 1.00, sha256 `b3c845db...` for both N0 and N1.
+
+Order per cell: B N0 N1 N1 N0 B B N0 N1. Each cell reports the process wall time in seconds, three runs
+and their median, then the peak private bytes and peak working set in GB. B against B is the A/A noise.
+
+| Photograph, export | B | N0 | N1 | N1 against N0 |
+| --- | --- | --- | --- | --- |
+| harlequin, full TIFF | 0.77 0.80 0.82 (0.80); 1.02 / 1.02 | 0.79 0.79 0.79 (0.79); 1.02 / 1.02 | 2.87 2.86 2.85 (2.86); 2.86 / 2.86 | +2.07 s, +1.84 GB |
+| harlequin, Web HDR AVIF | 1.73 1.72 1.73 (1.73); 1.59 / 1.59 | 1.73 1.71 1.74 (1.73); 1.59 / 1.59 | 3.81 3.81 3.80 (3.81); 2.86 / 2.86 | +2.08 s, +1.27 GB |
+| scarab, full TIFF | 1.06 1.05 1.06 (1.06); 1.69 / 1.69 | 1.07 1.08 1.05 (1.07); 1.69 / 1.69 | 3.64 3.62 4.27 (3.64); 3.53 / 3.53 | +2.57 s, +1.84 GB |
+| scarab, Web HDR AVIF | 1.56 1.56 1.57 (1.56); 2.26 / 2.26 | 1.61 1.58 1.57 (1.58); 2.26 / 2.26 | 4.18 4.21 4.17 (4.18); 3.53 / 3.53 | +2.60 s, +1.27 GB |
+
+- Off costs nothing. N0 lies within the base's own spread: A/A 0.05 s at most, N0 against B 0.02 s at
+  most in the medians. Its peak memory is equal to the base's to 0.01 GB.
+- On, the added time is the field: 2.1 s on the harlequin (11 sample levels) and 2.6 s on the scarab
+  (19). It is the same at full size and at Web size, because the field is always built at full size.
+- On, the peak memory rises by 1.84 GB on a full-size TIFF and by 1.27 GB on the Web export.
+- The scarab's third N1 full-size run took 4.27 s against 3.62 and 3.64. It is one outlier, and the
+  medians are given.
+
+**Develop smoothness** (MEASURED, `scripts/check-smoothness.py run`, offscreen, 1680 x 1050, Develop
+route, under the GPU lock).
+- Fixture: a scratch copy of the harlequin's run. The harness's fixture copy now also takes
+  `result.strehl-relief.json`; that is a one-line change to `scripts/check-display-performance.py`.
+- Arms: B is candidate 14's packaged desktop (`e55a9250...`); N0 is this build with no Relief file; N1
+  is this build with Relief 1.00 (`80e94b7a...`).
+- Each cell gives the frame time from begin to GPU done (p50 / p95 / p99), the median of each run's
+  worst frame and the worst frame of all, then input latency (p95 / max) and the longest interval
+  between frames. All are in ms, medians over the runs (`smoothness-summary.txt`; every run's
+  `result.json` is kept).
+
+The default script hovers over the Exposure slider (240 moves, twice), zooms in 24 notches and out 8,
+then pans 240 moves. Order: B N0 N1 N1 N0 B B N0 N1, three runs each.
+
+| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval |
+| --- | --- | --- | --- | --- | --- |
+| hover | B | 0.60 / 1.14 / 1.41 | 1.50 / 1.60 | 17.5 / 36.7 | 37.6 |
+| hover | N0 | 0.64 / 1.15 / 1.31 | 1.47 / 1.50 | 17.2 / 36.1 | 38.4 |
+| hover | N1 | 0.64 / 1.23 / 1.41 | 2.89 / 21.05 | 17.2 / 83.1 | 90.1 |
+| zoom | B | 0.68 / 1.44 / 2.16 | 2.16 / 2.26 | 15.4 / 15.7 | n/a |
+| zoom | N0 | 0.66 / 1.37 / 1.77 | 1.77 / 1.79 | 15.1 / 15.3 | n/a |
+| zoom | N1 | 0.67 / 1.34 / 1.89 | 1.89 / 2.42 | 15.4 / 16.0 | n/a |
+| pan | B | 0.70 / 1.30 / 1.44 | 1.48 / 1.50 | 17.2 / 18.4 | 18.1 |
+| pan | N0 | 0.71 / 1.28 / 1.42 | 1.44 / 1.68 | 17.1 / 17.8 | 18.3 |
+| pan | N1 | 0.64 / 1.20 / 1.36 | 1.45 / 1.49 | 17.1 / 17.7 | 18.0 |
+
+- A/A, B against B: the worst frame varies by up to 0.1 ms and the latency maximum by about 2 ms over
+  the runs.
+- N0 against B lies within that noise in every phase. Off does not change Develop.
+- N1 pans and zooms as off does.
+- In the hover phase, which comes first after the photograph opens, one N1 run had a 21 ms frame and a
+  90 ms gap between frames. That is while the opening's fields are built.
+
+**A drag of another look slider with Relief on** (the slider-drag cell). The script zooms in 24 notches,
+then drags Exposure along its track, pressed, 240 moves over 2 s, then watches 6 s with the pointer
+still. Exposure ends at +3.84; the drag reaches the photograph. Order: B N0 N1 N1 N0 B.
+
+| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval |
+| --- | --- | --- | --- | --- | --- |
+| zoom | B | 0.64 / 1.63 / 2.48 | 2.48 / 2.64 | 18.0 / 22.9 | 38.4 |
+| zoom | N0 | 0.68 / 1.54 / 2.03 | 2.03 / 2.15 | 19.5 / 28.5 | n/a |
+| zoom | N1 | 0.83 / 1.34 / 22.86 | 22.86 / 43.37 | 17.6 / 47.2 | 17.2 |
+| drag | B | 0.84 / 1.31 / 1.62 | 2.11 / 2.17 | 17.4 / 18.8 | 18.4 |
+| drag | N0 | 0.83 / 1.39 / 1.95 | 2.31 / 2.58 | 17.3 / 17.6 | 18.5 |
+| drag | N1 | 0.86 / 2.47 / 3.54 | 4.14 / 4.59 | 17.3 / 20.0 | 20.3 |
+| after the drag | B | 0.73 / 1.32 / 1.48 | 1.68 / 1.71 | 17.2 / 18.3 | 18.3 |
+| after the drag | N0 | 0.67 / 1.26 / 1.41 | 1.49 / 1.58 | 17.1 / 18.6 | 18.4 |
+| after the drag | N1 | 0.92 / 5.95 / 9.37 | 10.62 / 11.84 | 21.3 / 85.2 | 88.0 |
+
+- **During the drag** the UI thread does not block. Frames stay under 5 ms, the longest interval is 20
+  ms and the latency stays at the base's.
+- **After the drag**, while the new fields are built and the detail tiles arrive, frames grow to 6 to 12
+  ms. The UI thread then waits up to about 90 ms between two frames (latency maximum 85 ms; off: 18 ms).
+- The zoom with Relief on also shows one frame of 23 to 43 ms, when the zoom first asks for full-size
+  detail and the full-size field is built.
+- ARGUED: the field build runs on every core (rayon), so the UI thread is starved for CPU. It does not
+  wait on a lock: the build runs on the tile and overview workers. Building the field on fewer threads
+  would be the fix. Not done.
+
+**How long until the picture is final** (MEASURED).
+- *At 100 %:* the same zoom and drag, then the offscreen screenshot. The screenshot waits until the
+  Develop view is settled, with nothing pending (`app-offscreen.rs`, `viewport.settled()`). Whole runs
+  took 8.6 s off (three runs, 8.6 each) and 11.7 s on (three runs, 11.7 each). So the zoomed picture is
+  final about 3.1 s later with Relief on: the last field build after the drag (2 to 2.6 s, as in the
+  exports) plus the tiles (DERIVED from the difference).
+- *At fit:* the Develop view shows its overview, measured through the agent with the whole photograph in
+  view. It developed in 17 to 23 ms per exposure edit off and in 94 to 108 ms on (one 22 ms, a field
+  already remembered) (`final-N0.json`, `final-N1.json`; the view's own development time).
+- Whole runs of the default script took 11.1 s off and 12.6 s on: the fields built when the photograph
+  opens.
+
+Command, for a rerun (the root's idle check is run before each cell): `python -I
+relief/scripts/timing2.py <new dir>`, then `python -I relief/scripts/smooth.py <dir> B N0 N1 N1 N0 B B
+N0 N1`, `... --script <drag-script.json>`, `... --script <drag-final-script.json>`, `python
+relief/scripts/smoothsum.py <dirs>` and `python -I relief/scripts/final.py <exe> <run copy> <dir> 4`.
+The scripts are in this record's folder; the binaries are in `C:\strehl-scratch\impl\relief\bin\`.
 
 ## The control and its screenshots (VERIFIED by screenshot)
 
@@ -294,11 +385,13 @@ panel without scrolling.
 | Planted texture log gain at least 0.85 mid, 0.75 bright and glint at beta 0.6 | not run in the product; the operator equals `llf.py` to 4e-6 stops, on which the research round measured 0.88 / 0.78 / 0.76 (DERIVED) |
 | The band beside the silhouette not above the picture's without Relief | pass: unchanged at full size (gain 1); at Web size no ground pixel changes |
 | Ground exactly 0 | pass, four photographs, full and Web, SDR and HDR, 1.00 and 1.25 |
-| Interactive preview through the cache | partly: the overview follows at once; the 100 % tiles wait for the field (2 to 3 s indicative) after each edit with Relief on; smoothness OWED |
+| Interactive preview through the cache | partly: the overview follows within 0.1 s; the 100 % view is final about 3.1 s after an edit with Relief on; the UI does not block during a drag but waits up to about 90 ms between frames while fields build (MEASURED, Cost) |
 
 ## Not done, risks, questions
 
-- **Timings owed** (above): export time and peak memory, Develop smoothness with its A/A noise.
+- **Timings:** measured in the root's quiet window (Cost). Found there: while fields build after an edit
+  with Relief on, the UI waits up to about 90 ms between frames. Building the field on fewer threads
+  would cure it; not done.
 - **The field is rebuilt after every edit with Relief on** (the matte and the hold read the recipe). If
   the owner drags other sliders with Relief on, the 100 % view lags by the field's build; the overview
   does not. A field keyed only on the photograph (a recipe-free matte) would avoid it, at the cost of
@@ -319,13 +412,17 @@ panel without scrolling.
 ## Files and scratch
 
 - Scripts: [relief/scripts/](relief/scripts/) (`rdesk.py`, `rollback.py`, `shot.py`, `same.py`,
-  `analyse.py`, `deciles.py`, `webground.py`, `refcmp.py`, `owner.py`, `llfcheck.py`, `timing.py`).
+  `analyse.py`, `deciles.py`, `webground.py`, `refcmp.py`, `owner.py`, `llfcheck.py`; the timing cells'
+  `timing2.py`, `smooth.py`, `smoothsum.py`, `final.py`, `dragfinal.py`; `timing.py` is the first,
+  unused draft).
 - Results: [relief/results/](relief/results/): `same.json`, `rollback-report.json`,
   `rollback-exports-check.txt`, `<tag>.json`, `deciles-*.json`, `webground-*.json`, `refcmp-*.json`,
-  `llfcheck-*.json`, `measure-<tag>-report-<strength>.json`.
+  `llfcheck-*.json`, `measure-<tag>-report-<strength>.json`, and `timing/` (the export rows, every
+  smoothness run's `result.json`, the run log with its idle lines, the summary, the drag scripts, the
+  fit-view probe).
 - Pictures: [relief/pictures/](relief/pictures/) (owner pairs, halo and edge panels, matte comparison,
   screens).
-- Scratch `C:\strehl-scratch\impl\relief\` and the base tree in it are deleted at the end except
-  `C:\strehl-scratch\impl\relief\bin\` (the desktop and the three example builds, 0.2 GB) and `photos\`
-  (scratch copies of the four masters and recipes, 2.9 GB), kept for the review and the owed timings.
+- Scratch: everything under `C:\strehl-scratch\impl\relief\` was deleted (one folder at a time) except
+  `bin\` (this branch's desktop, its `relief-exports` and `relief-measure`, the base's `relief-exports`;
+  0.1 GB) and `photos\` (scratch copies of the four masters and recipes, 2.7 GB), kept for the reviews.
   The worktree's `target` is left for the root.
