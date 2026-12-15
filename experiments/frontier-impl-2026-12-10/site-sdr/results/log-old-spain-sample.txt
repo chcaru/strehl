@@ -1,0 +1,70 @@
+C:\strehl-scratch\impl\site-sdr\repo-old-s\tools\photos\build_photos.py spain
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-old-s
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\site-sdr\repo-old-s\tools\photos\build_photos.py:487: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[spain] 56 source files in C:\strehl-scratch\impl\site-sdr\samples\spain
+  (1/56) dsc00300-567  cached
+  (2/56) dsc00365-577  cached
+  (3/56) dsc00431-587  cached
+  (4/56) dsc00491-597  cached
+  (5/56) dsc00534-607  cached
+  (6/56) dsc00585-617  cached
+  (7/56) dsc00637-627  cached
+  (8/56) dsc00696-637  cached
+  (9/56) dsc00820-647  cached
+  (10/56) dsc00861-654  encoded  large 690KB
+  (11/56) dsc00872-657  cached
+  (12/56) dsc00926-667  cached
+  (13/56) dsc01043-677  cached
+  (14/56) dsc01148-687  cached
+  (15/56) dsc01227-697  cached
+  (16/56) dsc01355-707  cached
+  (17/56) dsc01412-717  cached
+  (18/56) dsc01551-727  cached
+  (19/56) dsc01656-737  cached
+  (20/56) dsc01694-747  cached
+  (21/56) dsc01766-757  cached
+  (22/56) dsc01883-767  cached
+  (23/56) dsc01988-777  cached
+  (24/56) dsc02099-787  cached
+  (25/56) dsc02132-797  cached
+  (26/56) dsc02216-807  cached
+  (27/56) dsc02274-817  cached
+  (28/56) dsc02423-827  cached
+  (29/56) dsc02499-837  cached
+  (30/56) dsc02580-847  cached
+  (31/56) dsc02649-857  cached
+  (32/56) dsc02713-867  cached
+  (33/56) dsc02763-877  cached
+  (34/56) dsc02851-887  cached
+  (35/56) dsc02898-897  cached
+  (36/56) dsc02967-907  cached
+  (37/56) dsc03036-917  cached
+  (38/56) dsc03091-927  cached
+  (39/56) dsc03150-937  cached
+  (40/56) dsc03323-947  cached
+  (41/56) dsc03477-957  cached
+  (42/56) dsc03539-967  cached
+  (43/56) dsc03622-977  cached
+  (44/56) dsc03721-987  cached
+  (45/56) dsc03829-997  cached
+  (46/56) dsc03906-1007  cached
+  (47/56) dsc03974-1017  cached
+  (48/56) dsc04034-1027  cached
+  (49/56) dsc04088-1037  cached
+  (50/56) dsc04255-1047  cached
+  (51/56) dsc04408-1057  cached
+  (52/56) dsc04532-1067  cached
+  (53/56) dsc04593-1077  cached
+  (54/56) dsc04689-1087  cached
+  (55/56) dsc04743-1097  cached
+  (56/56) dsc04903-1107  cached
+[spain] 1 encoded, 55 cached
+
+Wrote app\src\data\photos.json (56 photos across 1 album(s)) in 4.8s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-old-s
+
+exit 0

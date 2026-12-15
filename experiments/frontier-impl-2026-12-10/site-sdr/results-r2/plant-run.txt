@@ -1,0 +1,4 @@
+before: macro photographs with HDR sizes (4, 4)
+round 1 build_photos exit 0 | with HDR sizes (0, 4)
+round 1 build_travel_assets exit 1 | with HDR sizes (0, 4)
+round 2 build_photos exit 1 | with HDR sizes (4, 4) | manifest unchanged True | staging made False

@@ -1,0 +1,39 @@
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-new\tools\photos\build_photos.py stockholm
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\ident\staging-new
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-new\tools\photos\build_photos.py:814: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[stockholm] 24 source files in C:\strehl-scratch\impl\site-sdr\round2\ident\src\stockholm
+  (1/24) 20260219-dsc02397  encoded  large 631KB
+  (2/24) 20260219-dsc02455  encoded  large 1237KB
+  (3/24) 20260219-dsc02514  encoded  large 540KB
+  (4/24) 20260219-dsc02574  encoded  large 946KB
+  (5/24) 20260219-dsc02682  encoded  large 1352KB
+  (6/24) 20260219-dsc02828  encoded  large 253KB
+  (7/24) 20260219-dsc02913  encoded  large 809KB
+  (8/24) 20260219-dsc03000  encoded  large 342KB
+  (9/24) 20260219-dsc03114  encoded  large 1035KB
+  (10/24) 20260219-dsc03204  encoded  large 1344KB
+  (11/24) 20260219-dsc03526  encoded  large 981KB
+  (12/24) 20260220-dsc03611  encoded  large 473KB
+  (13/24) 20260220-dsc03659  encoded  large 689KB
+  (14/24) 20260220-dsc03692  encoded  large 566KB
+  (15/24) 20260220-dsc03793  encoded  large 849KB
+  (16/24) 20260220-dsc03936  encoded  large 996KB
+  (17/24) 20260220-dsc04023  encoded  large 1104KB
+  (18/24) 20260220-dsc04088  encoded  large 2504KB
+  (19/24) 20260220-dsc04145  encoded  large 1115KB
+  (20/24) 20260220-dsc04197  encoded  large 574KB
+  (21/24) 20260220-dsc04275  encoded  large 2034KB
+  (22/24) 20260220-dsc04364  encoded  large 275KB
+  (23/24) 20260220-dsc04406  encoded  large 646KB
+  (24/24) 20260220-dsc04448  encoded  large 847KB
+[stockholm] 24 encoded, 0 cached
+[stockholm] SDR sizes tone-mapped from the HDR file: 24 photographs
+
+Wrote app\src\data\photos.json (24 photos across 1 album(s)) in 184.8s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\ident\staging-new
+
+exit 0

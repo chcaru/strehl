@@ -1,0 +1,468 @@
+{
+ "format": 2,
+ "photo_versions": [
+  {
+   "owner": {
+    "stack": 33,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff",
+    "bytes": 197801311,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "ac6c349024c17a24d9e311248494fada2c8f5096569a7a48c2038dfddf95983c"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\master.tiff",
+    "bytes": 395596540,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "2a6071d81883e05deeee748b13f25cb3d2274097d0dc94beb5af934b40524dd3"
+   },
+   "loaded_sha256": "2b6a94d3bbfdf74bf6ea586d109b4cffba85db012ea6dd2e2c9193a875d1415a",
+   "id": "66ffa8fc26513ee4dc65868c81a0abed",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 36,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794242079224-12992-0",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794242079224-12992-0\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794242079224-12992-0\\result.tiff",
+    "bytes": 197801311,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "148d07012868a3ef1419a3d55b9131a2d65543abdd1ef10e5054ac99e26a45a5"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794242079224-12992-0\\master.tiff",
+    "bytes": 395596540,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "666ae18830439e191e1ad204d7924aec94e1c62eb0197d9fdd400e93a05d2d25"
+   },
+   "loaded_sha256": "e5e0886442147a5aca04992abf14ea2f3fc82e2d2e1862fa57c74743f9b168f1",
+   "id": "5cb114cade2409b7407a1b071c2f2539",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 35,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794131223145-68328-2",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794131223145-68328-2\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794131223145-68328-2\\result.tiff",
+    "bytes": 197801299,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "adde4ea1f44795042c773bfb5e9c04e001b617bee56acd9daa86dd94b8d10f02"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1794131223145-68328-2\\master.tiff",
+    "bytes": 395596541,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "2630c9d25648bd470400a480e5dbc0cce792727fe11f49885f87ed25594ec0ad"
+   },
+   "loaded_sha256": "15e08918a654cd25137098f9e7c2fff9c92e3dcb958c54b8bb02dd42efaa10bd",
+   "id": "d8de806364207b3fbe09b7a830ca7896",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 63,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795373067952-16708-0",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795373067952-16708-0\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795373067952-16708-0\\result.tiff",
+    "bytes": 361310526,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "28b61cfd18ae25557e6d47c9e2132c16aa77c1a6cc1a383966b7cce63a082718"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1795373067952-16708-0\\master.tiff",
+    "bytes": 722614981,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d"
+   },
+   "loaded_sha256": "24727ade808c08824001ba5459ed3566d87f5790f5142182ed2654ff366668d2",
+   "id": "55aee73c8d207e837253ea6ab283b389",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 82,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796662060204-26336-0",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796662060204-26336-0\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796662060204-26336-0\\result.tiff",
+    "bytes": 303092889,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "b3d227eb15d934b7137ac91798efa787fc2c08c6acd1c1bedab77e5a898bb189"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796662060204-26336-0\\master.tiff",
+    "bytes": 722614994,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "01f22a79fa227cec11317d8af2ed9125613437a8f6cbf07edf3f5eec9cd5506e"
+   },
+   "loaded_sha256": "37ee81e2a9837f33d27c7d48cdf79817fe3bb400cbdbd08cff27fa9af761073a",
+   "id": "f7f100bbfe15798d19c5056eee5a9d9d",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 77,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796501579584-8236-0",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796501579584-8236-0\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796501579584-8236-0\\result.tiff",
+    "bytes": 361310527,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "7899f0e9cf006fb146611d299a2ec706baeb911dcb33406c1e5fcf95ea5a82ad"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1796501579584-8236-0\\master.tiff",
+    "bytes": 722614996,
+    "dimensions": [
+     9504,
+     6336
+    ],
+    "sha256": "13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad"
+   },
+   "loaded_sha256": "5aa5d96cc87defad367b7072e0720c0c408d6e3fc4a40e7eed9384d7f6edf0f5",
+   "id": "5a13e4d9640cd850f3dbccf4b7cdfa90",
+   "name": "Export batch",
+   "created": 1797302102
+  },
+  {
+   "owner": {
+    "stack": 33,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff",
+    "bytes": 197801311,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "ac6c349024c17a24d9e311248494fada2c8f5096569a7a48c2038dfddf95983c"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\master.tiff",
+    "bytes": 395596540,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "2a6071d81883e05deeee748b13f25cb3d2274097d0dc94beb5af934b40524dd3"
+   },
+   "loaded_sha256": "2b6a94d3bbfdf74bf6ea586d109b4cffba85db012ea6dd2e2c9193a875d1415a",
+   "id": "01d497ef6909722e69c357754a279547",
+   "name": "Export batch (older edits)",
+   "created": 1797042902
+  },
+  {
+   "owner": {
+    "stack": 33,
+    "run": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3",
+    "output": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff"
+   },
+   "photo": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\result.tiff",
+    "bytes": 197801311,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "ac6c349024c17a24d9e311248494fada2c8f5096569a7a48c2038dfddf95983c"
+   },
+   "decoded_source": {
+    "canonical_path": "\\\\?\\C:\\Users\\chris\\Pictures\\Strehl\\strehl-1793781369068-68052-3\\master.tiff",
+    "bytes": 395596540,
+    "dimensions": [
+     7032,
+     4688
+    ],
+    "sha256": "2a6071d81883e05deeee748b13f25cb3d2274097d0dc94beb5af934b40524dd3"
+   },
+   "loaded_sha256": "2b6a94d3bbfdf74bf6ea586d109b4cffba85db012ea6dd2e2c9193a875d1415a",
+   "id": "a62b6ed61b3f6e8d327cf1c99c5433eb",
+   "name": "Export batch (again)",
+   "created": 1797305702
+  }
+ ],
+ "photo_exports": [
+  {
+   "id": "bb458cfca9d136fc90e9b06983bc2630",
+   "version": "66ffa8fc26513ee4dc65868c81a0abed",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\weevil\\weevil-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 55238556,
+   "sha256": "3e8960ccd7b126dda4f68c1be383db48a4540e0b0f31f8aad8fa0d02089ddab0"
+  },
+  {
+   "id": "547316af204b20d2e526a6ae5009dc03",
+   "version": "66ffa8fc26513ee4dc65868c81a0abed",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\weevil\\weevil-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 35606656,
+   "sha256": "890c5e67efa6eec18eb793fc47b627dd2f197add15c645521f1498d7e49a6bf3"
+  },
+  {
+   "id": "dce4feac66fa4e20834690a12ee83c3d",
+   "version": "5cb114cade2409b7407a1b071c2f2539",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\white-scarab\\white-scarab-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 54640504,
+   "sha256": "692c8caeb570a6a6ced7e9699490b9617773964e68f425485c42689325ca0f5d"
+  },
+  {
+   "id": "edff9ebe7ee7f6ebb19c191c07929be2",
+   "version": "5cb114cade2409b7407a1b071c2f2539",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\white-scarab\\white-scarab-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 43916023,
+   "sha256": "972438478f4011ef2dbf8023d6065338d68b00e4e5655636067ca7e5efd36857"
+  },
+  {
+   "id": "aec75fc1aae4758faae2cb40bba8ea61",
+   "version": "d8de806364207b3fbe09b7a830ca7896",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\longhorn\\longhorn-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 49743237,
+   "sha256": "697aa79c426a7418ad2a64801dca0f5cb033aee5b08b69c51bf5173d0fd82107"
+  },
+  {
+   "id": "f29426710b66df9bcacf973cc4226bfb",
+   "version": "d8de806364207b3fbe09b7a830ca7896",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\longhorn\\longhorn-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 33370098,
+   "sha256": "bfdc295a60fd65e3d51d39235982d9db9602004a142d8f107d690995147a70cf"
+  },
+  {
+   "id": "5cd79e6bafbf82a6b23287cfca5633cf",
+   "version": "55aee73c8d207e837253ea6ab283b389",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\harl\\harl-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 40123354,
+   "sha256": "e0720b25afd0f452330f9e7a8e3f65cf9e127356eabae4c673760be23a1843ba"
+  },
+  {
+   "id": "3b5509d254e284b63ddf3b01b33af1c6",
+   "version": "55aee73c8d207e837253ea6ab283b389",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\harl\\harl-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 42491697,
+   "sha256": "0fb859576dedab4ed75cf79db26b71f3357c51ed76f46588b337e1c387d5d6fd"
+  },
+  {
+   "id": "916f8b1c6363376b0f480ce1f96c2109",
+   "version": "f7f100bbfe15798d19c5056eee5a9d9d",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\moth\\moth-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 76408585,
+   "sha256": "d7de6ef41c7142f63f37f7d8bdeaea5d6ea5aaee1258c79d5d0c7c57e6aaabdd"
+  },
+  {
+   "id": "9291dec823ab15fe61439e56d0ca4651",
+   "version": "f7f100bbfe15798d19c5056eee5a9d9d",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\moth\\moth-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 81900253,
+   "sha256": "e490e6c65c9c73d1433f91b6764e4ef6ec3ce03eacf0799d620a89ffb58515ab"
+  },
+  {
+   "id": "f9008a23245bf7430dca178e33c3f7a1",
+   "version": "5a13e4d9640cd850f3dbccf4b7cdfa90",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\scarab\\scarab-result-HDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 30411273,
+   "sha256": "03df71f950f2e26d5b864bd6d7f3b685e4386366d00780590500d617a21cce0d"
+  },
+  {
+   "id": "065151fe0c37203710e369bcbf19c5c7",
+   "version": "5a13e4d9640cd850f3dbccf4b7cdfa90",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\pairs\\scarab\\scarab-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 27945993,
+   "sha256": "0b2201ea8b65f8491ea09690af3043479fee670422a94402970af45082edf53e"
+  },
+  {
+   "id": "3b8f72eb60fb0faf9a8b130b03ebdbf1",
+   "version": "01d497ef6909722e69c357754a279547",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\plants\\stale\\weevil-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 40235242,
+   "sha256": "e47629b4a40ba638d20086ca4809149b45dbdcbfb3b1c1c893ec360d12c0be05"
+  },
+  {
+   "id": "f31916cf4ddfb22aaacf1a72eded4cd6",
+   "version": "a62b6ed61b3f6e8d327cf1c99c5433eb",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\plants\\separate\\weevil-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2
+   },
+   "bytes": 6010756,
+   "sha256": "6cde824d2aabf67804ab5f530034626558fe13fccba7031c35eb1676712ecf15"
+  },
+  {
+   "id": "cb46dfded09249bdf758e9f70dc8f26d",
+   "version": "66ffa8fc26513ee4dc65868c81a0abed",
+   "path": "C:\\strehl-scratch\\impl\\site-sdr\\plants\\small\\weevil-result-SDR.avif",
+   "created": 1797302102,
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 2,
+    "resize": {
+     "long_edge": 2000,
+     "filter": "mitchell"
+    }
+   },
+   "bytes": 580529,
+   "sha256": "3a7e7eab9ac12bab6621e64f18a72e39c0003e5a498f73102bd109445af1011f"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+control, site file against itself: (0.0, 0.0, 0.0, 1.0)
+weevil shapes (4688, 7032, 3) (4688, 7032, 3) uint16 752 753
+  mean |d| 3.973 codes, 99.9th pct 95, >4 codes 19.575 %, light c10/site 0.9985
+white-scarab shapes (4688, 7032, 3) (4688, 7032, 3) uint16 678 678
+  mean |d| 5.547 codes, 99.9th pct 71, >4 codes 21.283 %, light c10/site 1.0000
+longhorn shapes (4688, 7032, 3) (4688, 7032, 3) uint16 659 659
+  mean |d| 3.393 codes, 99.9th pct 74, >4 codes 11.192 %, light c10/site 0.9998

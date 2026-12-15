@@ -1,0 +1,138 @@
+diff --git "a/C:\\strehl-scratch\\impl\\site-sdr\\build_photos-4e5a6d25.py" "b/C:\\strehl-scratch\\impl\\site-sdr\\build_photos-ecb4d84b.py"
+index 89ff8df69..97c7296a8 100644
+--- "a/C:\\strehl-scratch\\impl\\site-sdr\\build_photos-4e5a6d25.py"
++++ "b/C:\\strehl-scratch\\impl\\site-sdr\\build_photos-ecb4d84b.py"
+@@ -509,17 +509,19 @@ _STREHL_HISTORY: dict = {}
+ 
+ 
+ def strehl_history() -> Optional[dict]:
+-    """Strehl's export records by file content, and its versions by id. None
+-    when Strehl's record cannot be read on this machine."""
++    """Strehl's export records by file content (one file's bytes can be
++    recorded more than once), and its versions by id. None when Strehl's record
++    cannot be read on this machine."""
+     if "value" not in _STREHL_HISTORY:
+         value = None
+         path = STREHL_DIR / "projects.json" if STREHL_DIR else None
+         try:
+             data = json.loads(path.read_text(encoding="utf-8"))
++            exports: dict = {}
++            for e in data.get("photo_exports", []):
++                exports.setdefault((e["bytes"], e["sha256"]), []).append(e)
+             value = {
+-                "exports": {
+-                    (e["bytes"], e["sha256"]): e for e in data.get("photo_exports", [])
+-                },
++                "exports": exports,
+                 "versions": {v["id"]: v for v in data.get("photo_versions", [])},
+             }
+         except Exception:
+@@ -560,32 +562,45 @@ def check_sdr_twin(src: Path, sdr: Path) -> tuple[bool, str]:
+     history = strehl_history()
+     if history is None:
+         return no("Strehl's export history cannot be read on this machine, so the pair cannot be checked.")
+-    hdr_rec = history["exports"].get((src.stat().st_size, sha256_file(src)))
+-    sdr_rec = history["exports"].get((sdr.stat().st_size, sha256_file(sdr)))
+-    for name, rec in ((src.name, hdr_rec), (sdr.name, sdr_rec)):
+-        if rec is None:
++    hdr_recs = history["exports"].get((src.stat().st_size, sha256_file(src)), [])
++    sdr_recs = history["exports"].get((sdr.stat().st_size, sha256_file(sdr)), [])
++    for name, recs in ((src.name, hdr_recs), (sdr.name, sdr_recs)):
++        if not recs:
+             return no(f"Strehl's export history has no record of {name} as it is now, so the pair cannot be checked.")
+-    settings = sdr_rec.get("settings", {})
+-    if settings.get("hdr") or settings.get("color_space") != "srgb" or settings.get("format") != "avif":
++    sdr_recs = [
++        r for r in sdr_recs
++        if not r.get("settings", {}).get("hdr")
++        and r.get("settings", {}).get("color_space") == "srgb"
++        and r.get("settings", {}).get("format") == "avif"
++    ]
++    if not sdr_recs:
+         return no(f"Strehl recorded {sdr.name} as something other than an sRGB SDR AVIF.")
+-    if hdr_rec["version"] == sdr_rec["version"]:
++    hdr_versions = {r["version"] for r in hdr_recs}
++    sdr_versions = {r["version"] for r in sdr_recs}
++    if hdr_versions & sdr_versions:
+         return True, f"uses {sdr.name}, exported from the same edits as {src.name}."
+-    a, b = strehl_edits(hdr_rec["version"]), strehl_edits(sdr_rec["version"])
+-    same = (
+-        a is not None
+-        and b is not None
+-        and a.get("recipe") == b.get("recipe")
+-        and all(
+-            a["version"].get(k) == b["version"].get(k)
++
++    def edits(version_id: str) -> Optional[tuple]:
++        saved = strehl_edits(version_id)
++        if saved is None:
++            return None
++        identity = tuple(
++            json.dumps(saved["version"].get(k), sort_keys=True)
+             for k in ("photo", "decoded_source", "loaded_sha256")
+         )
+-    )
+-    if same:
++        return identity + (json.dumps(saved.get("recipe"), sort_keys=True),)
++
++    hdr_edits = {edits(v) for v in hdr_versions} - {None}
++    if hdr_edits & ({edits(v) for v in sdr_versions} - {None}):
+         return True, f"uses {sdr.name}: the same edits as {src.name}, saved twice."
+     versions = history["versions"]
++
++    def newest(ids: set) -> str:
++        return _when(max((versions.get(v) or {} for v in ids), key=lambda v: v.get("created", 0)))
++
+     return no(
+-        f"{sdr.name} was exported from the edits of {_when(versions.get(sdr_rec['version']))} "
+-        f"and {src.name} from those of {_when(versions.get(hdr_rec['version']))}: they are "
++        f"{sdr.name} was exported from the edits of {newest(sdr_versions)} "
++        f"and {src.name} from those of {newest(hdr_versions)}: they are "
+         f"different pictures. Export both again together."
+     )
+ 
+@@ -704,7 +719,7 @@ def build_album(album: Album, cache: dict, force: bool) -> dict:
+     photos: list[dict] = []
+     encoded = 0
+     from_sdr: list[str] = []
+-    tone_mapped: list[str] = []
++    tone_mapped: list[tuple[str, str]] = []
+     for index, (pid, src) in enumerate(sources, start=1):
+         out_dir = STAGING_DIR / album.id / pid
+         stat = src.stat()
+@@ -745,7 +760,10 @@ def build_album(album: Album, cache: dict, force: bool) -> dict:
+             if cached_twin is not None:
+                 print(f"      {pid}: {cached_twin['note']}")
+             if twin is not None:
+-                (from_sdr if (cached_twin or {}).get("used") else tone_mapped).append(pid)
++                if (cached_twin or {}).get("used"):
++                    from_sdr.append(pid)
++                else:
++                    tone_mapped.append((pid, twin.name))
+             continue
+ 
+         use_twin = False
+@@ -754,7 +772,10 @@ def build_album(album: Album, cache: dict, force: bool) -> dict:
+             print(f"      {pid}: {note}")
+             twin_id.update({"used": use_twin, "note": note})
+         if twin is not None:
+-            (from_sdr if use_twin else tone_mapped).append(pid)
++            if use_twin:
++                from_sdr.append(pid)
++            else:
++                tone_mapped.append((pid, twin.name))
+ 
+         out_dir.mkdir(parents=True, exist_ok=True)
+         with Image.open(src) as probe:
+@@ -813,7 +834,10 @@ def build_album(album: Album, cache: dict, force: bool) -> dict:
+         print(f"[{album.id}] SDR sizes from Strehl's SDR export: {', '.join(from_sdr)}")
+     if from_sdr or album.files is not None:
+         if tone_mapped:
+-            print(f"[{album.id}] SDR sizes still tone-mapped from the HDR file: {', '.join(tone_mapped)}")
++            print(
++                f"[{album.id}] SDR sizes still tone-mapped from the HDR file: "
++                + ", ".join(f"{pid} (looked for {name})" for pid, name in tone_mapped)
++            )
+     elif tone_mapped:
+         print(f"[{album.id}] SDR sizes tone-mapped from the HDR file: {len(tone_mapped)} photographs")
+     return {"id": album.id, "kind": album.kind, "count": len(photos), "photos": photos}

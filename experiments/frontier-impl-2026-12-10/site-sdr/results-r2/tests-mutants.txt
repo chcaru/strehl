@@ -1,0 +1,30 @@
+== mutant settings
+FAIL: test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) (setting='sharpen')
+FAIL: test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) (setting='resize')
+FAIL: test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) (setting='scale_bar')
+FAIL: test_two_hdr_presets_in_one_batch (__main__.FindSdrPartner.test_two_hdr_presets_in_one_batch)
+Ran 14 tests in 0.449s
+FAILED (failures=4)
+== mutant beside
+FAIL: test_renamed_and_moved (__main__.FindSdrPartner.test_renamed_and_moved)
+Ran 14 tests in 0.358s
+FAILED (failures=1)
+== mutant versions
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='glitter-weevil-result-HDR (4).avif', sdr='glitter-weevil-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='glitter-weevil-result-HDR (4).avif', sdr='glitter-weevil-result-SDR (4).avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='green-scarab-result-HDR-2.avif', sdr='green-scarab-result-SDR-2.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='HDR-test-result-HDR.avif', sdr='HDR-test-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-HDR-result-Full.avif', sdr='weevil-HDR-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-result-Web.avif', sdr='weevil-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-result-hdr.avif', sdr='weevil-result-sdr.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-result-Hdr.avif', sdr='weevil-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='result-edited.avif', sdr='result-edited-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-result-HDR.AVIF', sdr='weevil-result-SDR.avif')
+FAIL: test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) (hdr='weevil-result-HDR full.avif', sdr='weevil-result-SDR full.avif')
+FAIL: test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) (setting='resize')
+FAIL: test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) (setting='scale_bar')
+FAIL: test_sdr_of_another_photograph_is_not_named (__main__.FindSdrPartner.test_sdr_of_another_photograph_is_not_named)
+FAIL: test_separate_exports (__main__.FindSdrPartner.test_separate_exports)
+FAIL: test_the_next_batch_beside_older_files (__main__.FindSdrPartner.test_the_next_batch_beside_older_files)
+Ran 14 tests in 0.378s
+FAILED (failures=16)

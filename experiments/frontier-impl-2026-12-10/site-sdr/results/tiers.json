@@ -1,0 +1,610 @@
+[
+ {
+  "tag": "harl",
+  "sdr_export": {
+   "light": 0.047821261926944775,
+   "chroma": 0.05083440037794184,
+   "clip": 0.04234162170951944
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.03685463237832684,
+     "chroma": 0.03902856523281183,
+     "clip": 0.0,
+     "ground_px": 103977,
+     "ground_black_pct": 98.5169797166681,
+     "ground_max_code": 4,
+     "bytes": 48667,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7706746098551027,
+     "chroma_ratio": 0.7677589377005256
+    },
+    "new": {
+     "light": 0.04442462388550491,
+     "chroma": 0.051137674836322894,
+     "clip": 0.01207552693208431,
+     "ground_px": 103977,
+     "ground_black_pct": 99.23348432826491,
+     "ground_max_code": 3,
+     "bytes": 56225,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.9289722206279538,
+     "chroma_ratio": 1.005965929687894
+    },
+    "crop": "harl-thumb-x240-y16-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.03779307258810091,
+     "chroma": 0.03998731080964632,
+     "clip": 0.0,
+     "ground_px": 656171,
+     "ground_black_pct": 99.49692991613468,
+     "ground_max_code": 4,
+     "bytes": 355539,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.7902985213112181,
+     "chroma_ratio": 0.7866191105304685
+    },
+    "new": {
+     "light": 0.04602666992217779,
+     "chroma": 0.052326969492077526,
+     "clip": 0.04907363977485928,
+     "ground_px": 655560,
+     "ground_black_pct": 99.99832204527426,
+     "ground_max_code": 2,
+     "bytes": 404372,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9624729266344219,
+     "chroma_ratio": 1.0293613990337014
+    },
+    "crop": "harl-medium-x978-y339-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.03852127636560216,
+     "chroma": 0.04074577823684905,
+     "clip": 0.0,
+     "ground_px": 2615797,
+     "ground_black_pct": 99.50886861633376,
+     "ground_max_code": 4,
+     "bytes": 1487093,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.805526136563482,
+     "chroma_ratio": 0.8015394680356953
+    },
+    "new": {
+     "light": 0.0473203623907547,
+     "chroma": 0.053127347698167446,
+     "clip": 0.06909282700421941,
+     "ground_px": 2614523,
+     "ground_black_pct": 99.99996175210545,
+     "ground_max_code": 1,
+     "bytes": 1676123,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 0.9895255893297988,
+     "chroma_ratio": 1.0451062135714808
+    },
+    "crop": "harl-large-x2157-y878-s400-today-vs-strehl-sdr.png"
+   }
+  },
+  "controls_on_new_medium": {
+   "ground_on_tier": {
+    "ground_px": 655560,
+    "ground_black_pct": 99.99832204527426,
+    "ground_max_code": 2
+   },
+   "ground_on_tier_lifted_3_codes": {
+    "ground_px": 655560,
+    "ground_black_pct": 0.0,
+    "ground_max_code": 5
+   },
+   "light_ratio_gain_0.8": 0.8,
+   "chroma_ratio_desaturated_0.8": 0.7744639486599237
+  }
+ },
+ {
+  "tag": "moth",
+  "sdr_export": {
+   "light": 0.04998583904529024,
+   "chroma": 0.04904405425623482,
+   "clip": 0.7944986746675509
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.0365095411285488,
+     "chroma": 0.040596141065875654,
+     "clip": 0.0,
+     "ground_px": 22448,
+     "ground_black_pct": 97.9775481111903,
+     "ground_max_code": 4,
+     "bytes": 109785,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7303976851417642,
+     "chroma_ratio": 0.8277484739287186
+    },
+    "new": {
+     "light": 0.03882657452358209,
+     "chroma": 0.05632748472083971,
+     "clip": 0.015734777517564403,
+     "ground_px": 22448,
+     "ground_black_pct": 99.22933000712759,
+     "ground_max_code": 5,
+     "bytes": 121601,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7767514813225967,
+     "chroma_ratio": 1.148507919564561
+    },
+    "crop": "moth-thumb-x0-y0-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.040676036846047044,
+     "chroma": 0.036422828200066475,
+     "clip": 0.0049203373945641985,
+     "ground_px": 143454,
+     "ground_black_pct": 99.93517085616294,
+     "ground_max_code": 3,
+     "bytes": 848823,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.8137512068006312,
+     "chroma_ratio": 0.7426553279990337
+    },
+    "new": {
+     "light": 0.045907535048547644,
+     "chroma": 0.05232456596687446,
+     "clip": 0.2771458724202627,
+     "ground_px": 143324,
+     "ground_black_pct": 99.99651140074238,
+     "ground_max_code": 1,
+     "bytes": 928756,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9184108124493539,
+     "chroma_ratio": 1.0668890808557614
+    },
+    "crop": "moth-medium-x102-y69-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.04214414621558155,
+     "chroma": 0.03635642124460412,
+     "clip": 0.005330365510777882,
+     "ground_px": 569692,
+     "ground_black_pct": 99.96331350975615,
+     "ground_max_code": 1,
+     "bytes": 3328002,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.8431217124793358,
+     "chroma_ratio": 0.7413013013699258
+    },
+    "new": {
+     "light": 0.048699123232798,
+     "chroma": 0.05065453631445148,
+     "clip": 0.6928914674167839,
+     "ground_px": 569335,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 3617329,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 0.9742583932356043,
+     "chroma_ratio": 1.0328374577232657
+    },
+    "crop": "moth-large-x405-y339-s400-today-vs-strehl-sdr.png"
+   }
+  }
+ },
+ {
+  "tag": "scarab",
+  "sdr_export": {
+   "light": 0.013325730293192081,
+   "chroma": 0.05157120666244445,
+   "clip": 0.09612512966363976
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.009583252124959906,
+     "chroma": 0.0461175545221556,
+     "clip": 0.0,
+     "ground_px": 170517,
+     "ground_black_pct": 99.39419530017534,
+     "ground_max_code": 4,
+     "bytes": 38305,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7191539911216609,
+     "chroma_ratio": 0.8942500574790634
+    },
+    "new": {
+     "light": 0.010419311054396632,
+     "chroma": 0.06082646835529657,
+     "clip": 0.006586651053864169,
+     "ground_px": 170517,
+     "ground_black_pct": 99.62877601646757,
+     "ground_max_code": 3,
+     "bytes": 39510,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7818941870465219,
+     "chroma_ratio": 1.1794656804024726
+    },
+    "crop": "scarab-thumb-x240-y16-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.010690322759286853,
+     "chroma": 0.042418430827544235,
+     "clip": 0.0003514526710402999,
+     "ground_px": 1073153,
+     "ground_black_pct": 99.97810191091112,
+     "ground_max_code": 2,
+     "bytes": 223898,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.8022316619111209,
+     "chroma_ratio": 0.8225215885521346
+    },
+    "new": {
+     "light": 0.01245650057610125,
+     "chroma": 0.0558895425618152,
+     "clip": 0.030898217636022515,
+     "ground_px": 1072077,
+     "ground_black_pct": 99.99356389513066,
+     "ground_max_code": 2,
+     "bytes": 232414,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9347705755732647,
+     "chroma_ratio": 1.0837354054489379
+    },
+    "crop": "scarab-medium-x910-y339-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.01100754530047088,
+     "chroma": 0.04289274337926781,
+     "clip": 0.000600398313027179,
+     "ground_px": 4281949,
+     "ground_black_pct": 99.99873889203258,
+     "ground_max_code": 1,
+     "bytes": 762463,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.8260369269288357,
+     "chroma_ratio": 0.8317188244211371
+    },
+    "new": {
+     "light": 0.013040381269683021,
+     "chroma": 0.05390605940036426,
+     "clip": 0.06774496015002344,
+     "ground_px": 4279896,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 777371,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 0.9785866127235938,
+     "chroma_ratio": 1.0452743476258453
+    },
+    "crop": "scarab-large-x2021-y878-s400-today-vs-strehl-sdr.png"
+   }
+  }
+ },
+ {
+  "tag": "weevil",
+  "sdr_export": {
+   "light": 0.03901159750051271,
+   "chroma": 0.06723888505190416,
+   "clip": 0.5025630030635185
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.025788697880260437,
+     "chroma": 0.059359885284517286,
+     "clip": 0.0,
+     "ground_px": 1020,
+     "ground_black_pct": 84.6078431372549,
+     "ground_max_code": 2,
+     "bytes": 55714,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.661052085342609,
+     "chroma_ratio": 0.8828207850069972
+    },
+    "new": {
+     "light": 0.03361523330390516,
+     "chroma": 0.0690105778287454,
+     "clip": 0.010977751756440281,
+     "ground_px": 1020,
+     "ground_black_pct": 98.13725490196077,
+     "ground_max_code": 2,
+     "bytes": 57379,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.8616728218695318,
+     "chroma_ratio": 1.0263492289539542
+    },
+    "crop": "weevil-thumb-x235-y27-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.02766950138101225,
+     "chroma": 0.05903093696257702,
+     "clip": 0.0008200562324273664,
+     "ground_px": 6555,
+     "ground_black_pct": 99.7864225781846,
+     "ground_max_code": 2,
+     "bytes": 392467,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.7092634794216925,
+     "chroma_ratio": 0.8779285515666846
+    },
+    "new": {
+     "light": 0.037058089317729026,
+     "chroma": 0.07066381677582102,
+     "clip": 0.15437382739212008,
+     "ground_px": 6532,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 415086,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9499249375071602,
+     "chroma_ratio": 1.0509367715016844
+    },
+    "crop": "weevil-medium-x888-y398-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.0283835256387317,
+     "chroma": 0.05849628398637149,
+     "clip": 0.0016401124648547328,
+     "ground_px": 26253,
+     "ground_black_pct": 99.98095455757438,
+     "ground_max_code": 2,
+     "bytes": 1471635,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.7275663509641888,
+     "chroma_ratio": 0.8699770072215811
+    },
+    "new": {
+     "light": 0.038560071160205746,
+     "chroma": 0.0691793964058406,
+     "clip": 0.3014973042662916,
+     "ground_px": 26237,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 1467200,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 0.9884258433584775,
+     "chroma_ratio": 1.0288599573362718
+    },
+    "crop": "weevil-large-x1976-y995-s400-today-vs-strehl-sdr.png"
+   }
+  }
+ },
+ {
+  "tag": "white-scarab",
+  "sdr_export": {
+   "light": 0.14928657982244498,
+   "chroma": 0.028671998167925664,
+   "clip": 1.0414603936368896
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.09368608888126474,
+     "chroma": 0.02176424129175513,
+     "clip": 0.0,
+     "ground_px": 2952,
+     "ground_black_pct": 84.2479674796748,
+     "ground_max_code": 4,
+     "bytes": 49374,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.6275586793715211,
+     "chroma_ratio": 0.7590765444489324
+    },
+    "new": {
+     "light": 0.14374223261866007,
+     "chroma": 0.02675995422179296,
+     "clip": 0.4134953161592506,
+     "ground_px": 2952,
+     "ground_black_pct": 88.41463414634147,
+     "ground_max_code": 4,
+     "bytes": 59212,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.9628610474539699,
+     "chroma_ratio": 0.9333131951622529
+    },
+    "crop": "white-scarab-thumb-x120-y0-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.0959614705672373,
+     "chroma": 0.022580286917409927,
+     "clip": 0.0,
+     "ground_px": 18592,
+     "ground_black_pct": 99.73644578313254,
+     "ground_max_code": 3,
+     "bytes": 327220,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.6428003822002604,
+     "chroma_ratio": 0.7875379589926762
+    },
+    "new": {
+     "light": 0.14862729415858125,
+     "chroma": 0.028137073570405027,
+     "clip": 1.0100257973733584,
+     "ground_px": 18553,
+     "ground_black_pct": 99.97305018056379,
+     "ground_max_code": 1,
+     "bytes": 389804,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9955837579998963,
+     "chroma_ratio": 0.981343309441229
+    },
+    "crop": "white-scarab-medium-x600-y280-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.09641949210916025,
+     "chroma": 0.022681077375674832,
+     "clip": 0.0,
+     "ground_px": 74223,
+     "ground_black_pct": 99.95284480551851,
+     "ground_max_code": 2,
+     "bytes": 1366094,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.6458684512957389,
+     "chroma_ratio": 0.7910532514279852
+    },
+    "new": {
+     "light": 0.14971419240449238,
+     "chroma": 0.02858834663839447,
+     "clip": 0.8945294186591655,
+     "ground_px": 74169,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 1329626,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 1.0028643738945322,
+     "chroma_ratio": 0.9970824659990118
+    },
+    "crop": "white-scarab-large-x1400-y760-s400-today-vs-strehl-sdr.png"
+   }
+  }
+ },
+ {
+  "tag": "longhorn",
+  "sdr_export": {
+   "light": 0.02331390681869387,
+   "chroma": 0.08348213521842247,
+   "clip": 0.0004914151591748303
+  },
+  "sdr_export_top_code": 1023,
+  "pillow_vs_libavif_max_code_diff": 3,
+  "sizes": {
+   "thumb": {
+    "old": {
+     "light": 0.017629067237411936,
+     "chroma": 0.0706322016650099,
+     "clip": 0.0,
+     "ground_px": 770,
+     "ground_black_pct": 60.51948051948052,
+     "ground_max_code": 4,
+     "bytes": 35275,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.7561610061543337,
+     "chroma_ratio": 0.8460756481636217
+    },
+    "new": {
+     "light": 0.021471690407963085,
+     "chroma": 0.08020842311809538,
+     "clip": 0.00036592505854800934,
+     "ground_px": 770,
+     "ground_black_pct": 83.50649350649351,
+     "ground_max_code": 3,
+     "bytes": 37051,
+     "w": 640,
+     "h": 427,
+     "light_ratio": 0.920982080564308,
+     "chroma_ratio": 0.9607854771351768
+    },
+    "crop": "longhorn-thumb-x56-y0-s400-today-vs-strehl-sdr.png"
+   },
+   "medium": {
+    "old": {
+     "light": 0.018400861897644963,
+     "chroma": 0.07268737440497569,
+     "clip": 0.0,
+     "ground_px": 4795,
+     "ground_black_pct": 99.54118873826903,
+     "ground_max_code": 1,
+     "bytes": 257783,
+     "w": 1600,
+     "h": 1067,
+     "light_ratio": 0.7892654817892013,
+     "chroma_ratio": 0.8706937623815755
+    },
+    "new": {
+     "light": 0.022673608494906475,
+     "chroma": 0.08318893382000833,
+     "clip": 0.00017589118198874296,
+     "ground_px": 4819,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 253761,
+     "w": 1600,
+     "h": 1066,
+     "light_ratio": 0.9725357775182502,
+     "chroma_ratio": 0.9964878545853312
+    },
+    "crop": "longhorn-medium-x440-y227-s400-today-vs-strehl-sdr.png"
+   },
+   "large": {
+    "old": {
+     "light": 0.018783271523592156,
+     "chroma": 0.0733612379745017,
+     "clip": 0.0,
+     "ground_px": 19130,
+     "ground_black_pct": 99.99477260846838,
+     "ground_max_code": 1,
+     "bytes": 1024535,
+     "w": 3200,
+     "h": 2134,
+     "light_ratio": 0.8056681220211064,
+     "chroma_ratio": 0.8787657117604805
+    },
+    "new": {
+     "light": 0.023203992772244962,
+     "chroma": 0.0842168861831653,
+     "clip": 0.0004102203469292077,
+     "ground_px": 19124,
+     "ground_black_pct": 100.0,
+     "ground_max_code": 0,
+     "bytes": 987527,
+     "w": 3200,
+     "h": 2133,
+     "light_ratio": 0.9952854728594535,
+     "chroma_ratio": 1.008801295784067
+    },
+    "crop": "longhorn-large-x1080-y654-s400-today-vs-strehl-sdr.png"
+   }
+  }
+ }
+]

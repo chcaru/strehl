@@ -1,0 +1,20 @@
+C:\strehl-scratch\impl\site-sdr\repo-old-p\tools\photos\build_photos.py pairs
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-old-p
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\repo-old-p\tools\photos\build_photos.py:471: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[pairs] 6 source files in explicit list
+  (1/6) weevil  cached
+  (2/6) white-scarab  cached
+  (3/6) longhorn  cached
+  (4/6) harl  cached
+  (5/6) moth  cached
+  (6/6) scarab  cached
+[pairs] 0 encoded, 6 cached
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 1.4s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-old-p
+
+exit 0

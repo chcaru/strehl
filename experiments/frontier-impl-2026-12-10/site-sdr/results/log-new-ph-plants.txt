@@ -1,0 +1,27 @@
+C:\strehl-scratch\impl\site-sdr\repo-new-ph\tools\photos\build_photos.py plants
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-new-ph
+LOCALAPPDATA=C:\strehl-scratch\impl\site-sdr\appdata-empty
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\repo-new-ph\tools\photos\build_photos.py:608: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[plants] 6 source files in explicit list
+      stale: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (1/6) stale  encoded  large 1437KB
+      separate: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (2/6) separate  encoded  large 1437KB
+      unrecorded: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (3/6) unrecorded  encoded  large 1437KB
+      hdr-twin: weevil-result-SDR.avif is an HDR file, not an SDR one. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (4/6) hdr-twin  encoded  large 1437KB
+      small: weevil-result-SDR.avif (2000 x 1333) is not the frame of weevil-result-HDR.avif (7032 x 4688) at a size the site can use. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (5/6) small  encoded  large 1437KB
+      other-photo: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (6/6) other-photo  encoded  large 1437KB
+[plants] 6 encoded, 0 cached
+[plants] SDR sizes still tone-mapped from the HDR file: stale (looked for weevil-result-SDR.avif), separate (looked for weevil-result-SDR.avif), unrecorded (looked for weevil-result-SDR.avif), hdr-twin (looked for weevil-result-SDR.avif), small (looked for weevil-result-SDR.avif), other-photo (looked for weevil-result-SDR.avif)
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 80.9s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-new-ph
+
+exit 0

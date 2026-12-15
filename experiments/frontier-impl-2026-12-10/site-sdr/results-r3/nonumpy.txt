@@ -1,0 +1,11 @@
+round2: exit 1; staging made: True; manifest changed: False
+      File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\block.py", line 5, in find_spec
+        raise ImportError("numpy is blocked for this test")
+    ImportError: numpy is blocked for this test
+round3: exit 1; staging made: False; manifest changed: False
+    [real] numpy is not installed, and the SDR sizes made from Strehl SDR exports need it. Install it (python -m pip install numpy) and build again.
+    Stopped before writing anything: nothing was built or changed.
+round3-off: exit 0; staging made: True; manifest changed: True
+    Staging: C:\strehl-scratch\impl\site-sdr\round3\nonumpy\staging-round3-off
+    C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round3-off\tools\photos\build_photos.py:797: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+      pixels = list(small.getdata())

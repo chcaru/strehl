@@ -1,0 +1,50 @@
+version caa860555a078c57059412ad16ad84bb.json
+recipe equals result.strehl-edits.json: True
+C:\strehl-scratch\impl\integration\c10\package\strehl-cli.exe develop --recipe C:\strehl-scratch\impl\site-sdr\exports\weevil\recipe.json --hdr --color-space rec2020 --quality 100 --speed 2 --out C:\strehl-scratch\impl\site-sdr\exports\weevil\hdr.avif C:\Users\chris\Pictures\Strehl\strehl-1793781369068-68052-3\master.tiff
+exit 0
+{
+  "width": 7032,
+  "height": 4688,
+  "format": "avif",
+  "color_space": "rec2020",
+  "hdr": true,
+  "bit_depth": 10,
+  "bytes": 55238556,
+  "hdr_metadata": {
+    "width": 7032,
+    "height": 4688,
+    "bit_depth": 10,
+    "color_primaries": "Rec.2020",
+    "transfer": "SMPTE ST 2084 (PQ)",
+    "reference_white_nits": 203.0,
+    "peak_nits": 1000.0,
+    "max_content_light_nits": 850,
+    "average_light_nits": 8,
+    "clipped_samples": 19133163,
+    "bytes": 55238556
+  },
+  "metadata": [
+    "exif"
+  ]
+}
+
+C:\strehl-scratch\impl\integration\c10\package\strehl-cli.exe develop --recipe C:\strehl-scratch\impl\site-sdr\exports\weevil\recipe.json --color-space srgb --quality 100 --speed 2 --out C:\strehl-scratch\impl\site-sdr\exports\weevil\sdr.avif C:\Users\chris\Pictures\Strehl\strehl-1793781369068-68052-3\master.tiff
+exit 0
+{
+  "width": 7032,
+  "height": 4688,
+  "format": "avif",
+  "color_space": "srgb",
+  "hdr": false,
+  "bit_depth": 10,
+  "bytes": 35606656,
+  "hdr_metadata": null,
+  "metadata": [
+    "exif"
+  ]
+}
+
+library folder unchanged: True (6 entries)
+master sha256 2a6071d81883e05deeee748b13f25cb3d2274097d0dc94beb5af934b40524dd3
+hdr.avif sha256 3e8960ccd7b126dda4f68c1be383db48a4540e0b0f31f8aad8fa0d02089ddab0 bytes 55238556
+sdr.avif sha256 890c5e67efa6eec18eb793fc47b627dd2f197add15c645521f1498d7e49a6bf3 bytes 35606656

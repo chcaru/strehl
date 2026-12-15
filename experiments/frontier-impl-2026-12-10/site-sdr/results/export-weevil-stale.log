@@ -1,0 +1,10 @@
+recipe: weevil recipe-used.json with global.exposure +0.5
+C:\strehl-scratch\impl\site-sdr\bin\site-sdr-export.exe C:\Users\chris\Pictures\Strehl\strehl-1793781369068-68052-3\master.tiff C:\strehl-scratch\impl\site-sdr\dev\weevil-stale\recipe-in.json C:\strehl-scratch\impl\site-sdr\dev\weevil-stale sdr-only
+exit 0
+sdr.avif: {"width":7032,"height":4688,"format":"avif","color_space":"srgb","hdr":false,"bit_depth":10,"bytes":40235242,"hdr_metadata":null,"metadata":["exif"]}
+
+ground key not seeded: no background region: the largest dark flat region at any floor is 0.00 % of the frame (needs 4 %)
+
+library folder unchanged: True (6 entries)
+master sha256 2a6071d81883e05deeee748b13f25cb3d2274097d0dc94beb5af934b40524dd3
+sdr.avif sha256 e47629b4a40ba638d20086ca4809149b45dbdcbfb3b1c1c893ec360d12c0be05 bytes 40235242
