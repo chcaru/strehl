@@ -313,6 +313,28 @@ pub(crate) fn light_levels(pass: &ColorPass, width: u32, height: u32) -> (u16, u
     (max_content_light_nits, average_light_nits)
 }
 
+/// The Exif item as `avif-serialize` is handed it (lane avif-exif,
+/// `STREHL_AVIF_EXIF`). With `one_extent` (the default): the HEIF form,
+/// already framed, a 4-byte big-endian offset of 0 to the TIFF header and
+/// then the block. avif-serialize 0.8.9 keeps an item it recognises as
+/// framed whole, in one `iloc` extent (`exif_extents` in its `lib.rs`), and
+/// ffmpeg 8.1.1 can open the file. Without: the raw block, which the crate
+/// frames itself as two extents (the 4 bytes, then the block), the bytes
+/// of before; ffmpeg 8.1.1 refuses that ("iloc: extent_count > 1 is not
+/// implemented"). The item's bytes are the same either way.
+fn exif_item(block: Vec<u8>, one_extent: bool) -> Vec<u8> {
+    if !one_extent {
+        return block;
+    }
+    // `exif_block` always starts with a little-endian TIFF header, which is
+    // what the crate looks for 4 bytes in.
+    debug_assert!(block.starts_with(b"II*\0"));
+    let mut item = Vec::with_capacity(4 + block.len());
+    item.extend_from_slice(&0u32.to_be_bytes());
+    item.extend_from_slice(&block);
+    item
+}
+
 pub(crate) fn export_avif_job(
     path: &Path,
     job: &crate::export::Job<'_>,
@@ -359,9 +381,9 @@ pub(crate) fn export_avif_job(
         container.set_content_light_level(max_content_light_nits, average_light_nits);
     }
     // Always: the Exif item carries the Strehl stamp (Software).
-    container.set_exif(crate::metadata::exif_block(
-        &settings.metadata,
-        job.extras.date_time.as_ref(),
+    container.set_exif(exif_item(
+        crate::metadata::exif_block(&settings.metadata, job.extras.date_time.as_ref()),
+        crate::finish_switches::avif_exif_one_extent(),
     ));
     let written = vec!["exif".to_owned()];
     let data = container.to_vec(&pass.payload, None, width, height, 10);

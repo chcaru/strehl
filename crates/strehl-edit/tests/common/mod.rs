@@ -3,6 +3,9 @@
 //! the export writes. Shared by `export-stamp.rs` and `export-freeze.rs`.
 #![allow(dead_code)]
 
+#[path = "avif-exif.rs"]
+pub mod avif_exif;
+
 /// Every PNG chunk after the signature: (type, data).
 pub fn png_chunks(bytes: &[u8]) -> Vec<([u8; 4], Vec<u8>)> {
     assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n", "PNG signature");
@@ -93,6 +96,9 @@ fn uint(bytes: &[u8], at: &mut usize, size: usize) -> u64 {
 #[derive(Debug)]
 pub struct Avif {
     pub items: Vec<(u16, [u8; 4], Vec<u8>)>,
+    /// How many extents `iloc` gives each item, in `items` order (lane
+    /// avif-exif: ffmpeg 8.1.1 refuses an item stored in more than one).
+    pub extents: Vec<u16>,
     pub size: [u32; 2],
     /// `nclx` primaries, transfer, matrix and full range.
     pub colr: Option<(u16, u16, u16, bool)>,
@@ -155,6 +161,7 @@ pub fn read_avif(file: &[u8]) -> Avif {
         uint(iloc, &mut at, 4)
     };
     let mut items = Vec::new();
+    let mut extent_counts = Vec::new();
     for _ in 0..count {
         let id = if version < 2 {
             uint(iloc, &mut at, 2)
@@ -181,6 +188,7 @@ pub fn read_avif(file: &[u8]) -> Avif {
             .map(|(_, k)| *k)
             .expect("every located item is named");
         items.push((id, kind, data));
+        extent_counts.push(extents as u16);
     }
     let ipco = child(child(meta, b"iprp"), b"ipco");
     let mut size = [0, 0];
@@ -213,6 +221,7 @@ pub fn read_avif(file: &[u8]) -> Avif {
     }
     Avif {
         items,
+        extents: extent_counts,
         size,
         colr,
         clli,
