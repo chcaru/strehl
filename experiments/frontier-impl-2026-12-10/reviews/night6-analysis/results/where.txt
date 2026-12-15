@@ -1,0 +1,16 @@
+super-tiles with detail at least 3 x noise on both axes: 493 of 888
+null P3 vs P4+P5 over those tiles: Q p5 0.9838 p50 0.9998 p95 1.0199; level p5 0.9795 p50 0.9961 p95 1.0132
+Fon2 vs C7: Q p5 0.564 p50 0.707 p95 0.868; level p50 0.461; tiles under the null 1st pct: Q 0.98, level 1.00
+P1 vs P3-P5: Q p5 0.9447 p50 0.9877 p95 1.0410 | level p5 0.9296 p50 0.9698 p95 1.0113 | share under the null 1st pct: Q 0.20, level 0.53
+   top quarter by detail-to-noise   n 124  Q median 0.9896  level median 0.9786
+   bottom half by detail-to-noise   n 246  Q median 0.9876  level median 0.9674
+   brightest quarter                n 124  Q median 0.9875  level median 0.9750
+   darkest quarter (lit)            n 124  Q median 0.9902  level median 0.9540
+P2 vs P3-P5: Q p5 0.9639 p50 0.9897 p95 1.0190 | level p5 0.9544 p50 0.9758 p95 0.9995 | share under the null 1st pct: Q 0.08, level 0.33
+   top quarter by detail-to-noise   n 124  Q median 0.9917  level median 0.9808
+   bottom half by detail-to-noise   n 246  Q median 0.9897  level median 0.9751
+   brightest quarter                n 124  Q median 0.9899  level median 0.9787
+   darkest quarter (lit)            n 124  Q median 0.9899  level median 0.9702
+tiles chosen by "snr" (24): P2 Q median 0.9972, level 0.9829; mean level of the tiles 376 DN (all lit: 370)
+tiles chosen by "norm" (24): P2 Q median 0.9897, level 0.9773; mean level of the tiles 163 DN (all lit: 370)
+wrote pictures/where-P2.png
