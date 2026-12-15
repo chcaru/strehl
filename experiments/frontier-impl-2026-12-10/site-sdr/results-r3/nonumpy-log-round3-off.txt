@@ -1,0 +1,11 @@
+[real] 1 source files in explicit list
+      pair: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (1/1) pair  encoded  large 1297KB
+[real] 1 encoded, 0 cached
+[real] SDR sizes from Strehl's SDR export: pair
+
+Wrote app\src\data\photos.json (1 photos across 1 album(s)) in 11.5s
+Staging: C:\strehl-scratch\impl\site-sdr\round3\nonumpy\staging-round3-off
+C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round3-off\tools\photos\build_photos.py:797: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+exit 0

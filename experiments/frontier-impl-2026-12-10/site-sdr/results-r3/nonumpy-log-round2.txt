@@ -1,0 +1,23 @@
+[real] 1 source files in explicit list
+      pair: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\block.py", line 8, in <module>
+    runpy.run_path(sys.argv[0], run_name="__main__")
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round2\tools\photos\build_photos.py", line 1142, in <module>
+    main()
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round2\tools\photos\build_photos.py", line 1097, in main
+    result = build_album(plan, cache)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round2\tools\photos\build_photos.py", line 921, in build_album
+    frames = linear_sizes(partner.path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\round2\tools\photos\build_photos.py", line 321, in linear_sizes
+    import numpy as np  # only Strehl SDR exports need it
+    ^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\round3\nonumpy\block.py", line 5, in find_spec
+    raise ImportError("numpy is blocked for this test")
+ImportError: numpy is blocked for this test
+exit 1

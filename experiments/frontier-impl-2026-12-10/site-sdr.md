@@ -5,10 +5,88 @@ Allocated 2026-12-14 as `frontier-impl-site-sdr-2026-12-14`; brief
 evidence. Nothing was uploaded, published, deployed or pushed.
 
 - **Site branch:** `site/sdr-from-strehl-export` in the monorepo, worktree
-  `C:\strehl-scratch\impl\wt\site-sdr`, from 7b211ee2. Local only. Round 1: 4488f3c; round 2: 34038912.
+  `C:\strehl-scratch\impl\wt\site-sdr`, from 7b211ee2. Local only. Round 1: 4488f3c; round 2: 34038912;
+  round 3: 1090475e.
 - **This record:** branch `impl/site-sdr` of Strehl, from a38dff67b. Scripts in
   [site-sdr/scripts/](site-sdr/scripts/), measures in [site-sdr/results/](site-sdr/results/), crops in
   [site-sdr/pictures/](site-sdr/pictures/).
+
+## Round 3 (2026-12-14, after the delta review)
+
+The delta review ("Round 2 delta review" in [reviews/site-sdr.md](reviews/site-sdr.md),
+`impl/review-site` cb3eae081) found round 2 "fit to offer to the owner as it stands" and named five
+small things. All are done on the site branch (1090475e, local). Round 3's scripts are beside the others
+in [site-sdr/scripts/](site-sdr/scripts/); its results in [site-sdr/results-r3/](site-sdr/results-r3/).
+No picture changes in round 3.
+
+1. **The history is read without holding it.** `open_without_holding` opens `projects.json` with read,
+   write and delete sharing (Windows `CreateFileW`); `strehl_history` reads it once per run and parses
+   it; a read that fails to parse is tried again three times, then the build says why and keeps the tone
+   map. Shown in scratch only (`history_sharing.py`,
+   [results-r3/sharing.txt](site-sdr/results-r3/sharing.txt)). Strehl's save was reproduced exactly as
+   `workspace-history.rs` does it (a temporary file, then `std::fs::rename`; `strehl_save.rs`, built
+   with rustc 1.98, the toolchain of candidate 10), run while each script's own read held the file open.
+   MEASURED:
+   - round 2's read (`Path.read_text`): the save failed, "Access is denied. (os error 5)", and the file
+     kept the old content; a delete failed too (WinError 32). This is the review's failing case;
+   - round 3's read: the save succeeded, the file then held the new content, and the build had read the
+     old file whole; a delete succeeded too;
+   - round 3 meeting a half-written file once: two reads, history read; never a whole file: three reads,
+     then "could not be read (Expecting ',' delimiter ...)". Python's own `os.replace` (an older Windows
+     call than Rust's rename) is still refused over a file held this way, so the unit test uses a
+     delete; Strehl's save is the Rust rename shown above. The owner's real file was never used for
+     this.
+2. **A bad record is skipped.** Records without a whole set of `bytes`, `sha256`, `version`, `path` and
+   `settings` are left out, with one line ("Strehl's export history: 2 of 4 export records could not be
+   read and were skipped; the others are used."), and the pair still forms (test
+   `test_a_bad_record_is_skipped`: one record without `sha256` and one that is not a record).
+3. **numpy is checked in the plan.** When a photograph will be resized from a Strehl SDR export with the
+   linear resize, the plan imports numpy; without it the build stops before writing, with one line,
+   rather than fall back to round 1's resize, which would publish a dimmer picture without anyone
+   choosing it. Declared in the README's prerequisites, where the tools declare their packages (there is
+   no requirements file under `tools/photos`). MEASURED with numpy blocked (`nonumpy.py`,
+   [results-r3/nonumpy.txt](site-sdr/results-r3/nonumpy.txt)), candidate 13's batch-1 pair: round 2 made
+   its staging folder and ended in `ImportError`; round 3 exited 1 with `[real] numpy is not installed,
+   and the SDR sizes made from Strehl SDR exports need it. Install it (python -m pip install numpy) and
+   build again.` and `Stopped before writing anything ...`, no staging folder, the manifest unchanged;
+   round 3 with `PHOTOS_SDR_LINEAR=off` built without numpy (exit 0).
+4. **"Came from another export" names only a usable file**: an SDR export of the photograph from another
+   export is named only if its size, sharpening and scale bar match the HDR record's. Test
+   `test_another_export_of_another_kind_is_not_named`: with only a sharpened SDR export from another
+   export the line is "Strehl wrote no SDR export together with ..."; once a plain one exists it is
+   named.
+5. **README**, rewritten at the top of its section with the owner's steps from start to finish (below),
+   and: the Exif fix needed for HDR sizes of new exports (reviewed, not installed); the extra ffmpeg
+   open per HDR photograph on a full rebuild; numpy and the stop without it; that the history is read
+   once, without holding it, with a retry, and that bad records are skipped.
+
+Tests: 17 pass ([results-r3/tests.txt](site-sdr/results-r3/tests.txt)). Three broken copies of the
+round-3 code each fail the new test meant for them (no record check, no settings filter on the named
+export, a plain open) ([results-r3/tests-mutants.txt](site-sdr/results-r3/tests-mutants.txt)).
+
+**Identity, rerun uncached with the round-3 script** (`make_identity_arms.py`, the same sample as round
+2: the macro album's three real sources and its stack demo, every tenth photograph of SF (11), Stockholm
+(24) and Spain (55), Spain's SDR source, all of Destin (9)), old script against round 3, each into an
+empty staging folder: 103 of 103 photographs encoded in each arm, none cached; 435 of 435 files
+identical, the caches included; manifests equal apart from `generatedAt` (MEASURED,
+[results-r3/cmp-ident.txt](site-sdr/results-r3/cmp-ident.txt)). The round-3 script read the owner's real
+history (read only, opened with sharing) and skipped no record. Not shown: the other nine tenths of the
+three travel albums (the review's own sample covered a different tenth in round 2).
+
+**The owner's steps** (as in the README):
+
+1. Once, in Strehl's Export: add a preset `SDR` (AVIF, sRGB, SDR, quality 100, full size, no sharpening,
+   no scale bar) and leave it ticked beside `HDR`.
+2. Per photograph: export it with `HDR` and `SDR` ticked, in one go.
+3. In `build_photos.py`, `ALBUMS`: change the photograph's line to the new HDR file. No rename.
+4. `python tools/photos/build_photos.py macro`, then `python tools/photos/build_travel_assets.py macro
+   --hdr-only`.
+5. Before uploading (the owner's own step): the build printed `uses ...` for the photograph and not
+   `Stopped before writing anything`; the HDR step printed `Built ... HDR derivatives`; `git diff
+   app/src/data/photos.json` changes only the intended photographs; the local preview shows them.
+
+HDR sizes of a new export need the Strehl build with the Exif fix (reviewed on 2026-12-14, not yet
+installed). Until then step 4 stops before writing and changes nothing.
 
 ## Round 2 (2026-12-14, after the review)
 

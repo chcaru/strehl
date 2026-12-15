@@ -1,0 +1,70 @@
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-old\tools\photos\build_photos.py spain
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\ident\staging-old
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-old\tools\photos\build_photos.py:487: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[spain] 56 source files in C:\strehl-scratch\impl\site-sdr\round2\ident\src\spain
+  (1/56) dsc00300-567  encoded  large 2167KB
+  (2/56) dsc00365-577  encoded  large 1294KB
+  (3/56) dsc00431-587  encoded  large 1474KB
+  (4/56) dsc00491-597  encoded  large 1495KB
+  (5/56) dsc00534-607  encoded  large 2118KB
+  (6/56) dsc00585-617  encoded  large 1486KB
+  (7/56) dsc00637-627  encoded  large 1871KB
+  (8/56) dsc00696-637  encoded  large 2112KB
+  (9/56) dsc00820-647  encoded  large 1588KB
+  (10/56) dsc00861-654  encoded  large 690KB
+  (11/56) dsc00872-657  encoded  large 1190KB
+  (12/56) dsc00926-667  encoded  large 797KB
+  (13/56) dsc01043-677  encoded  large 938KB
+  (14/56) dsc01148-687  encoded  large 364KB
+  (15/56) dsc01227-697  encoded  large 2000KB
+  (16/56) dsc01355-707  encoded  large 1964KB
+  (17/56) dsc01412-717  encoded  large 962KB
+  (18/56) dsc01551-727  encoded  large 752KB
+  (19/56) dsc01656-737  encoded  large 1291KB
+  (20/56) dsc01694-747  encoded  large 1807KB
+  (21/56) dsc01766-757  encoded  large 1109KB
+  (22/56) dsc01883-767  encoded  large 1532KB
+  (23/56) dsc01988-777  encoded  large 424KB
+  (24/56) dsc02099-787  encoded  large 570KB
+  (25/56) dsc02132-797  encoded  large 3011KB
+  (26/56) dsc02216-807  encoded  large 973KB
+  (27/56) dsc02274-817  encoded  large 469KB
+  (28/56) dsc02423-827  encoded  large 409KB
+  (29/56) dsc02499-837  encoded  large 1976KB
+  (30/56) dsc02580-847  encoded  large 1542KB
+  (31/56) dsc02649-857  encoded  large 915KB
+  (32/56) dsc02713-867  encoded  large 393KB
+  (33/56) dsc02763-877  encoded  large 1845KB
+  (34/56) dsc02851-887  encoded  large 1902KB
+  (35/56) dsc02898-897  encoded  large 708KB
+  (36/56) dsc02967-907  encoded  large 725KB
+  (37/56) dsc03036-917  encoded  large 1333KB
+  (38/56) dsc03091-927  encoded  large 1396KB
+  (39/56) dsc03150-937  encoded  large 1638KB
+  (40/56) dsc03323-947  encoded  large 443KB
+  (41/56) dsc03477-957  encoded  large 643KB
+  (42/56) dsc03539-967  encoded  large 404KB
+  (43/56) dsc03622-977  encoded  large 1845KB
+  (44/56) dsc03721-987  encoded  large 1102KB
+  (45/56) dsc03829-997  encoded  large 1028KB
+  (46/56) dsc03906-1007  encoded  large 2299KB
+  (47/56) dsc03974-1017  encoded  large 1208KB
+  (48/56) dsc04034-1027  encoded  large 726KB
+  (49/56) dsc04088-1037  encoded  large 671KB
+  (50/56) dsc04255-1047  encoded  large 2361KB
+  (51/56) dsc04408-1057  encoded  large 1190KB
+  (52/56) dsc04532-1067  encoded  large 896KB
+  (53/56) dsc04593-1077  encoded  large 3370KB
+  (54/56) dsc04689-1087  encoded  large 893KB
+  (55/56) dsc04743-1097  encoded  large 2115KB
+  (56/56) dsc04903-1107  encoded  large 342KB
+[spain] 56 encoded, 0 cached
+
+Wrote app\src\data\photos.json (56 photos across 1 album(s)) in 451.5s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\ident\staging-old
+
+exit 0
