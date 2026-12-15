@@ -605,6 +605,9 @@ fn demo_write_a_library_with_a_queued_start() {
     app.ensure_project_stack();
     app.persist_catalog();
     let photo = root.join("result.tiff");
+    // A first render that ends (it fails here), so the history has an entry.
+    app.start_render();
+    poll_until(&mut app, |app| app.job.is_none());
     app.start_render();
     open_edited_photo(&mut app, &photo);
     app.controls.exposure = Some(1.25);
@@ -629,8 +632,9 @@ fn demo_write_a_library_with_a_queued_start() {
 #[ignore = "reads the demonstration library in SPOT_TOOL_DEMO_DIR"]
 fn demo_check_the_queued_start() {
     let root = PathBuf::from(std::env::var("SPOT_TOOL_DEMO_DIR").unwrap());
-    let (queue, _, error) = crate::activity_queue::load(&root.join("activities.json"));
+    let (queue, history, error) = crate::activity_queue::load(&root.join("activities.json"));
     assert!(error.is_none(), "{error:?}");
+    println!("history {}", history.len());
     let items: Vec<_> = queue.items().collect();
     assert_eq!(items.len(), 2, "both queued Starts");
     let item = items
@@ -643,6 +647,22 @@ fn demo_check_the_queued_start() {
         .expect("the plain queued Start");
     println!("order {:?}", items.iter().map(|i| i.id).collect::<Vec<_>>());
     assert!(other.photo.is_none() && other.request.recipe.is_none());
+    // With SPOT_TOOL_DEMO_UNREADABLE_RECIPE set the extras file holds a recipe
+    // this build cannot read: the photograph stays, the recipe is left out.
+    if std::env::var_os("SPOT_TOOL_DEMO_UNREADABLE_RECIPE").is_some() {
+        println!(
+            "queued {}: photo {:?}; recipe {:?}",
+            item.id,
+            item.photo,
+            item.request.recipe.is_some()
+        );
+        assert!(item.request.recipe.is_none());
+        assert_eq!(
+            item.photo.as_ref().and_then(|p| p.file_name()),
+            Some(std::ffi::OsStr::new("result.tiff"))
+        );
+        return;
+    }
     let recipe = item.request.recipe.as_ref().expect("its edits");
     println!(
         "queued {}: photo {:?}; crop {:?}; heals {}; contrast {}; dots {}",
