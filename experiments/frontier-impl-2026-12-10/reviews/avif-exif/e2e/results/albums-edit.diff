@@ -1,0 +1,23 @@
+diff --git a/tools/photos/build_photos.py b/tools/photos/build_photos.py
+index 08978e28..7e2c7eb6 100644
+--- a/tools/photos/build_photos.py
++++ b/tools/photos/build_photos.py
+@@ -144,6 +144,18 @@ ALBUMS: list[Album] = [
+             "madagascan-flower-beetle": Path(r"C:\Users\chris\Pictures\Strehl\strehl-1794113292153-63956-0\result-edited.avif"),
+         },
+     ),
++    Album(
++        "e2e",
++        files={
++            "night5": Path(r"C:\strehl-scratch\impl\e2e-site\c14\run\run-result-HDR.avif"),
++        },
++    ),
++    Album(
++        "e2e2",
++        files={
++            "scarab": Path(r"C:\strehl-scratch\impl\e2e-site\c14b\run\run-result-HDR.avif"),
++        },
++    ),
+ ]
+ 
+ SOURCE_EXTS = {".avif", ".jpg", ".jpeg", ".png"}

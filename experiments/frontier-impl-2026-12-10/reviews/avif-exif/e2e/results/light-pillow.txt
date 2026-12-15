@@ -1,0 +1,6 @@
+c14 thumb luminance 1.0027 rgb [0.9939, 1.007, 0.9903]
+c14 medium luminance 1.0024 rgb [0.9935, 1.0069, 0.9875]
+c14 large luminance 1.0027 rgb [0.9939, 1.007, 0.988]
+c14b thumb luminance 1.0042 rgb [0.9866, 1.0064, 0.983]
+c14b medium luminance 1.0041 rgb [0.9868, 1.0063, 0.9833]
+c14b large luminance 1.0041 rgb [0.9868, 1.0062, 0.9832]
