@@ -1,0 +1,1600 @@
+{
+ "header": {
+  "exe": "C:\\strehl-scratch\\impl\\integration\\c14\\package\\Strehl.exe",
+  "exe_sha256": "e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3",
+  "runs": 3,
+  "plan": [
+   [
+    "harlequin",
+    "full",
+    "both",
+    1
+   ],
+   [
+    "harlequin",
+    "full",
+    "hdr",
+    1
+   ],
+   [
+    "harlequin",
+    "full",
+    "sdr",
+    1
+   ],
+   [
+    "harlequin",
+    "full",
+    "hdr",
+    2
+   ],
+   [
+    "harlequin",
+    "full",
+    "sdr",
+    2
+   ],
+   [
+    "harlequin",
+    "full",
+    "both",
+    2
+   ],
+   [
+    "harlequin",
+    "full",
+    "sdr",
+    3
+   ],
+   [
+    "harlequin",
+    "full",
+    "both",
+    3
+   ],
+   [
+    "harlequin",
+    "full",
+    "hdr",
+    3
+   ],
+   [
+    "moth",
+    "full",
+    "both",
+    1
+   ],
+   [
+    "moth",
+    "full",
+    "hdr",
+    1
+   ],
+   [
+    "moth",
+    "full",
+    "sdr",
+    1
+   ],
+   [
+    "moth",
+    "full",
+    "hdr",
+    2
+   ],
+   [
+    "moth",
+    "full",
+    "sdr",
+    2
+   ],
+   [
+    "moth",
+    "full",
+    "both",
+    2
+   ],
+   [
+    "moth",
+    "full",
+    "sdr",
+    3
+   ],
+   [
+    "moth",
+    "full",
+    "both",
+    3
+   ],
+   [
+    "moth",
+    "full",
+    "hdr",
+    3
+   ],
+   [
+    "harlequin",
+    "web",
+    "both",
+    1
+   ],
+   [
+    "harlequin",
+    "web",
+    "hdr",
+    1
+   ],
+   [
+    "harlequin",
+    "web",
+    "sdr",
+    1
+   ],
+   [
+    "harlequin",
+    "web",
+    "hdr",
+    2
+   ],
+   [
+    "harlequin",
+    "web",
+    "sdr",
+    2
+   ],
+   [
+    "harlequin",
+    "web",
+    "both",
+    2
+   ],
+   [
+    "harlequin",
+    "web",
+    "sdr",
+    3
+   ],
+   [
+    "harlequin",
+    "web",
+    "both",
+    3
+   ],
+   [
+    "harlequin",
+    "web",
+    "hdr",
+    3
+   ],
+   [
+    "moth",
+    "web",
+    "both",
+    1
+   ],
+   [
+    "moth",
+    "web",
+    "hdr",
+    1
+   ],
+   [
+    "moth",
+    "web",
+    "sdr",
+    1
+   ],
+   [
+    "moth",
+    "web",
+    "hdr",
+    2
+   ],
+   [
+    "moth",
+    "web",
+    "sdr",
+    2
+   ],
+   [
+    "moth",
+    "web",
+    "both",
+    2
+   ],
+   [
+    "moth",
+    "web",
+    "sdr",
+    3
+   ],
+   [
+    "moth",
+    "web",
+    "both",
+    3
+   ],
+   [
+    "moth",
+    "web",
+    "hdr",
+    3
+   ]
+  ],
+  "started": "2026-12-15 15:13:51",
+  "until": "16:08"
+ },
+ "cells": [
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "both",
+   "run": 1,
+   "idle": "idle_s=19,828 wow=0 cpu_load=3 time=15:13",
+   "complete": true,
+   "pid": 82600,
+   "load": {
+    "cpu_percent": 8.3,
+    "free_memory_gb": 34.9
+   },
+   "request_exit": 0,
+   "poll_s": 31.63,
+   "memory": {
+    "samples": 124,
+    "peak_ws_lifetime_before": 1885798400,
+    "peak_ws_lifetime_after": 5866672128,
+    "private_before": 1476620288,
+    "private_max": 6265536512,
+    "private_rise": 4788916224,
+    "ws_before": 1417388032,
+    "ws_max": 5866672128,
+    "ws_rise": 4449284096
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 82600 gone",
+   "wall_s": 31.46,
+   "bytes": 49767371,
+   "sha": "92f90afbe7b89268a2e1d553b9737c50dda9822d604fac72c5a85dd76f71f89c"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "hdr",
+   "run": 1,
+   "idle": "idle_s=19,868 wow=0 cpu_load=1 time=15:14",
+   "complete": true,
+   "pid": 84404,
+   "load": {
+    "cpu_percent": 1.5,
+    "free_memory_gb": 35.0
+   },
+   "request_exit": 0,
+   "poll_s": 21.23,
+   "memory": {
+    "samples": 84,
+    "peak_ws_lifetime_before": 1816133632,
+    "peak_ws_lifetime_after": 4027691008,
+    "private_before": 950288384,
+    "private_max": 4500971520,
+    "private_rise": 3550683136,
+    "ws_before": 890187776,
+    "ws_max": 4022345728,
+    "ws_rise": 3132157952
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 84404 gone",
+   "wall_s": 20.76,
+   "bytes": 38602965,
+   "sha": "00c4f95f9bce65e50e185a86a765dfbf99d7a5862db68d4bf206b02c06da1b7b"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "sdr",
+   "run": 1,
+   "idle": "idle_s=19,897 wow=0 cpu_load=2 time=15:15",
+   "complete": true,
+   "pid": 85044,
+   "load": {
+    "cpu_percent": 1.4,
+    "free_memory_gb": 35.4
+   },
+   "request_exit": 0,
+   "poll_s": 17.0,
+   "memory": {
+    "samples": 68,
+    "peak_ws_lifetime_before": 1886240768,
+    "peak_ws_lifetime_after": 4115431424,
+    "private_before": 1459671040,
+    "private_max": 4672442368,
+    "private_rise": 3212771328,
+    "ws_before": 1396678656,
+    "ws_max": 4110426112,
+    "ws_rise": 2713747456
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 85044 gone",
+   "wall_s": 16.54,
+   "bytes": 40756917,
+   "sha": "0cb141e2876c179f274ba2e1cb49f1c1208ab238674a937a0d84667fcd903227"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "hdr",
+   "run": 2,
+   "idle": "idle_s=19,924 wow=0 cpu_load=3 time=15:15",
+   "complete": true,
+   "pid": 84860,
+   "load": {
+    "cpu_percent": 2.0,
+    "free_memory_gb": 35.4
+   },
+   "request_exit": 0,
+   "poll_s": 20.16,
+   "memory": {
+    "samples": 81,
+    "peak_ws_lifetime_before": 1807536128,
+    "peak_ws_lifetime_after": 4005117952,
+    "private_before": 1802223616,
+    "private_max": 4537339904,
+    "private_rise": 2735116288,
+    "ws_before": 1693216768,
+    "ws_max": 4000104448,
+    "ws_rise": 2306887680
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 84860 gone",
+   "wall_s": 19.86,
+   "bytes": 38602965,
+   "sha": "8c28a5844ff00204bbc66d803999c29155a82524b47a45b388cb8254e3be60c8"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "sdr",
+   "run": 2,
+   "idle": "idle_s=19,952 wow=0 cpu_load=3 time=15:15",
+   "complete": true,
+   "pid": 49792,
+   "load": {
+    "cpu_percent": 3.7,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 16.93,
+   "memory": {
+    "samples": 68,
+    "peak_ws_lifetime_before": 1883402240,
+    "peak_ws_lifetime_after": 4100247552,
+    "private_before": 1464340480,
+    "private_max": 4691005440,
+    "private_rise": 3226664960,
+    "ws_before": 1398095872,
+    "ws_max": 4094775296,
+    "ws_rise": 2696679424
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 49792 gone",
+   "wall_s": 16.51,
+   "bytes": 40756917,
+   "sha": "a0b96bdd95a0b744c58b148843e73c9156751b472e8ef6f53b9611a26c4eef24"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "both",
+   "run": 2,
+   "idle": "idle_s=19,978 wow=0 cpu_load=2 time=15:16",
+   "complete": true,
+   "pid": 88052,
+   "load": {
+    "cpu_percent": 0.0,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 27.6,
+   "memory": {
+    "samples": 109,
+    "peak_ws_lifetime_before": 1871052800,
+    "peak_ws_lifetime_after": 5813604352,
+    "private_before": 1464426496,
+    "private_max": 6194053120,
+    "private_rise": 4729626624,
+    "ws_before": 1401438208,
+    "ws_max": 5813514240,
+    "ws_rise": 4412076032
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 88052 gone",
+   "wall_s": 27.33,
+   "bytes": 49767371,
+   "sha": "1c82ea6c862089ffad42936baec4bf1c9c0fc70a5f7da23c59ba9da0f0c5988b"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "sdr",
+   "run": 3,
+   "idle": "idle_s=20,014 wow=0 cpu_load=2 time=15:16",
+   "complete": true,
+   "pid": 1284,
+   "load": {
+    "cpu_percent": 2.3,
+    "free_memory_gb": 36.3
+   },
+   "request_exit": 0,
+   "poll_s": 16.57,
+   "memory": {
+    "samples": 66,
+    "peak_ws_lifetime_before": 1810083840,
+    "peak_ws_lifetime_after": 4170420224,
+    "private_before": 933974016,
+    "private_max": 4713185280,
+    "private_rise": 3779211264,
+    "ws_before": 868532224,
+    "ws_max": 4164857856,
+    "ws_rise": 3296325632
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 1284 gone",
+   "wall_s": 16.36,
+   "bytes": 40756917,
+   "sha": "402865f9e1cb72e27db5206a12689564baafe0d22f1364048d3edf5cd8732227"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "both",
+   "run": 3,
+   "idle": "idle_s=20,040 wow=0 cpu_load=2 time=15:17",
+   "complete": true,
+   "pid": 93520,
+   "load": {
+    "cpu_percent": 2.6,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 27.46,
+   "memory": {
+    "samples": 109,
+    "peak_ws_lifetime_before": 1885532160,
+    "peak_ws_lifetime_after": 5893193728,
+    "private_before": 1464598528,
+    "private_max": 6270857216,
+    "private_rise": 4806258688,
+    "ws_before": 1399074816,
+    "ws_max": 5893148672,
+    "ws_rise": 4494073856
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 93520 gone",
+   "wall_s": 27.23,
+   "bytes": 49767371,
+   "sha": "a0e0d8a25e9b2b95f30a906aeffb0619604fc801db69c7d84a47e330b5a0f931"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "hdr",
+   "run": 3,
+   "idle": "idle_s=20,077 wow=0 cpu_load=2 time=15:18",
+   "complete": true,
+   "pid": 93772,
+   "load": {
+    "cpu_percent": 0.6,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 20.05,
+   "memory": {
+    "samples": 80,
+    "peak_ws_lifetime_before": 1872187392,
+    "peak_ws_lifetime_after": 3998318592,
+    "private_before": 1464819712,
+    "private_max": 4505374720,
+    "private_rise": 3040555008,
+    "ws_before": 1401860096,
+    "ws_max": 3993161728,
+    "ws_rise": 2591301632
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 93772 gone",
+   "wall_s": 19.81,
+   "bytes": 38602965,
+   "sha": "373f7d15f6fd4fdf8781656bde48c1a17664506161bc2edafa0d1cba3b543c77"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "both",
+   "run": 1,
+   "idle": "idle_s=20,106 wow=0 cpu_load=2 time=15:18",
+   "complete": true,
+   "pid": 98136,
+   "load": {
+    "cpu_percent": 7.9,
+    "free_memory_gb": 34.7
+   },
+   "request_exit": 0,
+   "poll_s": 46.33,
+   "memory": {
+    "samples": 183,
+    "peak_ws_lifetime_before": 1686335488,
+    "peak_ws_lifetime_after": 6006644736,
+    "private_before": 1653379072,
+    "private_max": 6459179008,
+    "private_rise": 4805799936,
+    "ws_before": 1601748992,
+    "ws_max": 6006636544,
+    "ws_rise": 4404887552
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 98136 gone",
+   "wall_s": 45.92,
+   "bytes": 111147552,
+   "sha": "3a1f3e9393b60378beca555bd7215043535d62d855dfd56a7a24eb2050623558"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "hdr",
+   "run": 1,
+   "idle": "idle_s=20,160 wow=0 cpu_load=3 time=15:19",
+   "complete": true,
+   "pid": 73788,
+   "load": {
+    "cpu_percent": 2.2,
+    "free_memory_gb": 35.5
+   },
+   "request_exit": 0,
+   "poll_s": 28.82,
+   "memory": {
+    "samples": 114,
+    "peak_ws_lifetime_before": 1694797824,
+    "peak_ws_lifetime_after": 4125818880,
+    "private_before": 1651818496,
+    "private_max": 4612333568,
+    "private_rise": 2960515072,
+    "ws_before": 1606582272,
+    "ws_max": 4120752128,
+    "ws_rise": 2514169856
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 73788 gone",
+   "wall_s": 28.64,
+   "bytes": 75616940,
+   "sha": "13354da40572325830114e2d2da81a1762a033c21acffeb1dd2c26142ae747cb"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "sdr",
+   "run": 1,
+   "idle": "idle_s=20,197 wow=0 cpu_load=1 time=15:20",
+   "complete": true,
+   "pid": 94676,
+   "load": {
+    "cpu_percent": 2.6,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 25.95,
+   "memory": {
+    "samples": 103,
+    "peak_ws_lifetime_before": 1694572544,
+    "peak_ws_lifetime_after": 4204523520,
+    "private_before": 1653231616,
+    "private_max": 4734455808,
+    "private_rise": 3081224192,
+    "ws_before": 1607716864,
+    "ws_max": 4199014400,
+    "ws_rise": 2591297536
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 94676 gone",
+   "wall_s": 25.44,
+   "bytes": 81469802,
+   "sha": "4c7c0d939d279e0eca833001420b15dc09cc3a839b9f70f649927cbf32c8f423"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "hdr",
+   "run": 2,
+   "idle": "idle_s=20,230 wow=0 cpu_load=10 time=15:20",
+   "complete": true,
+   "pid": 92484,
+   "load": {
+    "cpu_percent": 2.9,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 29.0,
+   "memory": {
+    "samples": 115,
+    "peak_ws_lifetime_before": 1697177600,
+    "peak_ws_lifetime_after": 4102258688,
+    "private_before": 1652269056,
+    "private_max": 4593373184,
+    "private_rise": 2941104128,
+    "ws_before": 1608515584,
+    "ws_max": 4097253376,
+    "ws_rise": 2488737792
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 92484 gone",
+   "wall_s": 28.52,
+   "bytes": 75616940,
+   "sha": "f4ddb0d7bef73d9e4f053d7db442ca5ae7ae1fbe5cb136770090ed281f43fc42"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "sdr",
+   "run": 2,
+   "idle": "idle_s=20,267 wow=0 cpu_load=1 time=15:21",
+   "complete": true,
+   "pid": 100060,
+   "load": {
+    "cpu_percent": 1.1,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 25.62,
+   "memory": {
+    "samples": 102,
+    "peak_ws_lifetime_before": 1696743424,
+    "peak_ws_lifetime_after": 4171952128,
+    "private_before": 1653665792,
+    "private_max": 4725338112,
+    "private_rise": 3071672320,
+    "ws_before": 1609875456,
+    "ws_max": 4166873088,
+    "ws_rise": 2556997632
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 100060 gone",
+   "wall_s": 25.42,
+   "bytes": 81469802,
+   "sha": "c9609f83dc406d9f3aba3dd39bc7b39d9f9c8509f185c44f23938d07f231aa4a"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "both",
+   "run": 2,
+   "idle": "idle_s=20,301 wow=0 cpu_load=3 time=15:21",
+   "complete": true,
+   "pid": 97132,
+   "load": {
+    "cpu_percent": 1.4,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 46.3,
+   "memory": {
+    "samples": 183,
+    "peak_ws_lifetime_before": 1691668480,
+    "peak_ws_lifetime_after": 6054227968,
+    "private_before": 1651728384,
+    "private_max": 6526517248,
+    "private_rise": 4874788864,
+    "ws_before": 1604632576,
+    "ws_max": 6054215680,
+    "ws_rise": 4449583104
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 97132 gone",
+   "wall_s": 45.89,
+   "bytes": 111147552,
+   "sha": "4171b34ba8468fdaa25ac0272534f599843243c16fbd39faa96abd9492e27288"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "sdr",
+   "run": 3,
+   "idle": "idle_s=20,355 wow=0 cpu_load=1 time=15:22",
+   "complete": true,
+   "pid": 88752,
+   "load": {
+    "cpu_percent": 1.5,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 26.03,
+   "memory": {
+    "samples": 103,
+    "peak_ws_lifetime_before": 1696497664,
+    "peak_ws_lifetime_after": 4210143232,
+    "private_before": 1653526528,
+    "private_max": 4743098368,
+    "private_rise": 3089571840,
+    "ws_before": 1609228288,
+    "ws_max": 4204965888,
+    "ws_rise": 2595737600
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 88752 gone",
+   "wall_s": 25.74,
+   "bytes": 81469802,
+   "sha": "15de94a668909fbbcfb79dd982f4f40abe44981733559be065ee1de531229856"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "both",
+   "run": 3,
+   "idle": "idle_s=20,388 wow=0 cpu_load=5 time=15:23",
+   "complete": true,
+   "pid": 86724,
+   "load": {
+    "cpu_percent": 2.9,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 46.71,
+   "memory": {
+    "samples": 184,
+    "peak_ws_lifetime_before": 1683587072,
+    "peak_ws_lifetime_after": 6030344192,
+    "private_before": 1655463936,
+    "private_max": 6481002496,
+    "private_rise": 4825538560,
+    "ws_before": 1600000000,
+    "ws_max": 6030331904,
+    "ws_rise": 4430331904
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 86724 gone",
+   "wall_s": 46.47,
+   "bytes": 111147552,
+   "sha": "8645616361d3076610f70d3f98a2243f42e037862a98262de30fb81f337ec163"
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "hdr",
+   "run": 3,
+   "idle": "idle_s=20,442 wow=0 cpu_load=5 time=15:24",
+   "complete": true,
+   "pid": 74008,
+   "load": {
+    "cpu_percent": 2.3,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 28.69,
+   "memory": {
+    "samples": 114,
+    "peak_ws_lifetime_before": 1681981440,
+    "peak_ws_lifetime_after": 4077236224,
+    "private_before": 1654034432,
+    "private_max": 4622336000,
+    "private_rise": 2968301568,
+    "ws_before": 1597427712,
+    "ws_max": 4072439808,
+    "ws_rise": 2475012096
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-full-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 74008 gone",
+   "wall_s": 28.54,
+   "bytes": 75616940,
+   "sha": "a9d74965e850e2d5d719b518f496ae4717328fc47b91f0976b489b5ed802d567"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "both",
+   "run": 1,
+   "idle": "idle_s=20,479 wow=0 cpu_load=3 time=15:24",
+   "complete": true,
+   "pid": 54332,
+   "load": {
+    "cpu_percent": 1.7,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 59.04,
+   "memory": {
+    "samples": 233,
+    "peak_ws_lifetime_before": 1815912448,
+    "peak_ws_lifetime_after": 2991382528,
+    "private_before": 1788964864,
+    "private_max": 3511525376,
+    "private_rise": 1722560512,
+    "ws_before": 1680322560,
+    "ws_max": 2991366144,
+    "ws_rise": 1311043584
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 54332 gone",
+   "wall_s": 58.55,
+   "bytes": 6415452,
+   "sha": "7e81a9aadc3941dd14c3bd6e8a8933da21ab0171723427d2407a3f226b5cfae0"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "hdr",
+   "run": 1,
+   "idle": "idle_s=20,547 wow=0 cpu_load=4 time=15:25",
+   "complete": true,
+   "pid": 97688,
+   "load": {
+    "cpu_percent": 1.8,
+    "free_memory_gb": 36.3
+   },
+   "request_exit": 0,
+   "poll_s": 34.63,
+   "memory": {
+    "samples": 137,
+    "peak_ws_lifetime_before": 1810751488,
+    "peak_ws_lifetime_after": 3001643008,
+    "private_before": 935034880,
+    "private_max": 3240435712,
+    "private_rise": 2305400832,
+    "ws_before": 870162432,
+    "ws_max": 2997182464,
+    "ws_rise": 2127020032
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 97688 gone",
+   "wall_s": 34.3,
+   "bytes": 4095305,
+   "sha": "8faca59d17a1e197f1d6ab88c966a07fcdfe93f2568816ea32c5276acfc35a39"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "sdr",
+   "run": 1,
+   "idle": "idle_s=20,590 wow=0 cpu_load=1 time=15:26",
+   "complete": true,
+   "pid": 87464,
+   "load": {
+    "cpu_percent": 4.5,
+    "free_memory_gb": 35.9
+   },
+   "request_exit": 0,
+   "poll_s": 37.56,
+   "memory": {
+    "samples": 148,
+    "peak_ws_lifetime_before": 1881653248,
+    "peak_ws_lifetime_after": 2938732544,
+    "private_before": 1463922688,
+    "private_max": 3330367488,
+    "private_rise": 1866444800,
+    "ws_before": 1403154432,
+    "ws_max": 2938707968,
+    "ws_rise": 1535553536
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 87464 gone",
+   "wall_s": 37.22,
+   "bytes": 4533595,
+   "sha": "0664f41be307fedd9e01bb26804e61d45be83f9ea3f50adbcbfeac71ab931684"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "hdr",
+   "run": 2,
+   "idle": "idle_s=20,635 wow=0 cpu_load=1 time=15:27",
+   "complete": true,
+   "pid": 10276,
+   "load": {
+    "cpu_percent": 2.7,
+    "free_memory_gb": 35.8
+   },
+   "request_exit": 0,
+   "poll_s": 35.26,
+   "memory": {
+    "samples": 140,
+    "peak_ws_lifetime_before": 1872211968,
+    "peak_ws_lifetime_after": 2945568768,
+    "private_before": 1463230464,
+    "private_max": 3128537088,
+    "private_rise": 1665306624,
+    "ws_before": 1399373824,
+    "ws_max": 2875588608,
+    "ws_rise": 1476214784
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 10276 gone",
+   "wall_s": 34.83,
+   "bytes": 4095305,
+   "sha": "ae6f6124cab2086713715f26beb74f4c86c8d83d324cc6a2a68a74fa1509d8e9"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "sdr",
+   "run": 2,
+   "idle": "idle_s=20,679 wow=0 cpu_load=4 time=15:28",
+   "complete": true,
+   "pid": 37644,
+   "load": {
+    "cpu_percent": 1.8,
+    "free_memory_gb": 35.8
+   },
+   "request_exit": 0,
+   "poll_s": 37.87,
+   "memory": {
+    "samples": 150,
+    "peak_ws_lifetime_before": 1885040640,
+    "peak_ws_lifetime_after": 2984595456,
+    "private_before": 1477693440,
+    "private_max": 3358035968,
+    "private_rise": 1880342528,
+    "ws_before": 1415843840,
+    "ws_max": 2984579072,
+    "ws_rise": 1568735232
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 37644 gone",
+   "wall_s": 37.39,
+   "bytes": 4533595,
+   "sha": "e91c23615d479dea02f8b975adebafe7cd6e791920e433c6b9f11c61bab6605c"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "both",
+   "run": 2,
+   "idle": "idle_s=20,723 wow=0 cpu_load=0 time=15:28",
+   "complete": true,
+   "pid": 77320,
+   "load": {
+    "cpu_percent": 0.5,
+    "free_memory_gb": 36.3
+   },
+   "request_exit": 0,
+   "poll_s": 59.1,
+   "memory": {
+    "samples": 233,
+    "peak_ws_lifetime_before": 1815703552,
+    "peak_ws_lifetime_after": 2984890368,
+    "private_before": 936214528,
+    "private_max": 3351584768,
+    "private_rise": 2415370240,
+    "ws_before": 872660992,
+    "ws_max": 2953629696,
+    "ws_rise": 2080968704
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 77320 gone",
+   "wall_s": 58.69,
+   "bytes": 6415452,
+   "sha": "69f514e36ef379e94c2888bc60acb5d8a9ab5c88ee57973658666fbf12ecc078"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "sdr",
+   "run": 3,
+   "idle": "idle_s=20,791 wow=0 cpu_load=3 time=15:29",
+   "complete": true,
+   "pid": 98012,
+   "load": {
+    "cpu_percent": 1.5,
+    "free_memory_gb": 35.8
+   },
+   "request_exit": 0,
+   "poll_s": 37.04,
+   "memory": {
+    "samples": 146,
+    "peak_ws_lifetime_before": 1882710016,
+    "peak_ws_lifetime_after": 2974961664,
+    "private_before": 1464082432,
+    "private_max": 3323289600,
+    "private_rise": 1859207168,
+    "ws_before": 1403912192,
+    "ws_max": 2974937088,
+    "ws_rise": 1571024896
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 98012 gone",
+   "wall_s": 36.8,
+   "bytes": 4533595,
+   "sha": "88bee74fe5f4fa6952ed202995f1b4ff4655fd5013cc0aa91aaa5b290ff37c28"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "both",
+   "run": 3,
+   "idle": "idle_s=20,836 wow=0 cpu_load=13 time=15:30",
+   "complete": true,
+   "pid": 28456,
+   "load": {
+    "cpu_percent": 0.7,
+    "free_memory_gb": 35.8
+   },
+   "request_exit": 0,
+   "poll_s": 57.4,
+   "memory": {
+    "samples": 227,
+    "peak_ws_lifetime_before": 1872191488,
+    "peak_ws_lifetime_after": 2991030272,
+    "private_before": 1467039744,
+    "private_max": 3361443840,
+    "private_rise": 1894404096,
+    "ws_before": 1404628992,
+    "ws_max": 2990817280,
+    "ws_rise": 1586188288
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 28456 gone",
+   "wall_s": 57.16,
+   "bytes": 6415452,
+   "sha": "11871febdcd1728ef17284199b2f69fa82a1ede321e0c0bf9f4946569f7c812a"
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "hdr",
+   "run": 3,
+   "idle": "idle_s=20,902 wow=0 cpu_load=0 time=15:31",
+   "complete": true,
+   "pid": 99060,
+   "load": {
+    "cpu_percent": 1.1,
+    "free_memory_gb": 35.8
+   },
+   "request_exit": 0,
+   "poll_s": 34.97,
+   "memory": {
+    "samples": 139,
+    "peak_ws_lifetime_before": 1885102080,
+    "peak_ws_lifetime_after": 2926112768,
+    "private_before": 1466585088,
+    "private_max": 3170869248,
+    "private_rise": 1704284160,
+    "ws_before": 1402146816,
+    "ws_max": 2926092288,
+    "ws_rise": 1523945472
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-harlequin\\run-harlequin-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 99060 gone",
+   "wall_s": 34.77,
+   "bytes": 4095305,
+   "sha": "203b9c47b6e6ad3b819793634bb9085663d89176d01a52d1ab5439d53e509c99"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "both",
+   "run": 1,
+   "idle": "idle_s=20,945 wow=0 cpu_load=11 time=15:32",
+   "complete": true,
+   "pid": 94480,
+   "load": {
+    "cpu_percent": 1.1,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 62.93,
+   "memory": {
+    "samples": 248,
+    "peak_ws_lifetime_before": 1695944704,
+    "peak_ws_lifetime_after": 2829230080,
+    "private_before": 1653309440,
+    "private_max": 3427196928,
+    "private_rise": 1773887488,
+    "ws_before": 1609449472,
+    "ws_max": 2829172736,
+    "ws_rise": 1219723264
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 94480 gone",
+   "wall_s": 62.81,
+   "bytes": 12548752,
+   "sha": "7f571b6aaafced2eaf042b60fdb81bf7aecba769d21f44ce4f2df002e04ea2f2"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "hdr",
+   "run": 1,
+   "idle": "idle_s=21,015 wow=0 cpu_load=1 time=15:33",
+   "complete": true,
+   "pid": 89528,
+   "load": {
+    "cpu_percent": 1.7,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 36.5,
+   "memory": {
+    "samples": 145,
+    "peak_ws_lifetime_before": 1684934656,
+    "peak_ws_lifetime_after": 2626310144,
+    "private_before": 1653387264,
+    "private_max": 2894995456,
+    "private_rise": 1241608192,
+    "ws_before": 1598889984,
+    "ws_max": 2626215936,
+    "ws_rise": 1027325952
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 89528 gone",
+   "wall_s": 36.22,
+   "bytes": 7711051,
+   "sha": "8fc43f27d629c356d0313ef4126f12da77cbaaa713316a62db4f222cac237281"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "sdr",
+   "run": 1,
+   "idle": "idle_s=21,058 wow=0 cpu_load=4 time=15:34",
+   "complete": true,
+   "pid": 70996,
+   "load": {
+    "cpu_percent": 0.2,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 36.92,
+   "memory": {
+    "samples": 146,
+    "peak_ws_lifetime_before": 1684930560,
+    "peak_ws_lifetime_after": 2636525568,
+    "private_before": 1653854208,
+    "private_max": 3076079616,
+    "private_rise": 1422225408,
+    "ws_before": 1599533056,
+    "ws_max": 2629976064,
+    "ws_rise": 1030443008
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 70996 gone",
+   "wall_s": 36.59,
+   "bytes": 8798070,
+   "sha": "c640f0d66d00be6702e408176b13047a9af9ee6e00fb2023ee3c0541b663d151"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "hdr",
+   "run": 2,
+   "idle": "idle_s=21,102 wow=0 cpu_load=1 time=15:35",
+   "complete": true,
+   "pid": 79848,
+   "load": {
+    "cpu_percent": 2.8,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 36.05,
+   "memory": {
+    "samples": 143,
+    "peak_ws_lifetime_before": 1691328512,
+    "peak_ws_lifetime_after": 2649714688,
+    "private_before": 1653194752,
+    "private_max": 2897195008,
+    "private_rise": 1244000256,
+    "ws_before": 1604083712,
+    "ws_max": 2649620480,
+    "ws_rise": 1045536768
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 79848 gone",
+   "wall_s": 35.72,
+   "bytes": 7711051,
+   "sha": "47fc0e31abbbec999083a3197a8e238131d721cd4e156ce006d30598265be209"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "sdr",
+   "run": 2,
+   "idle": "idle_s=21,144 wow=0 cpu_load=8 time=15:35",
+   "complete": true,
+   "pid": 95844,
+   "load": {
+    "cpu_percent": 1.7,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 36.37,
+   "memory": {
+    "samples": 144,
+    "peak_ws_lifetime_before": 1690845184,
+    "peak_ws_lifetime_after": 2649407488,
+    "private_before": 1652879360,
+    "private_max": 3064315904,
+    "private_rise": 1411436544,
+    "ws_before": 1603256320,
+    "ws_max": 2640814080,
+    "ws_rise": 1037557760
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 95844 gone",
+   "wall_s": 36.07,
+   "bytes": 8798070,
+   "sha": "04083769b8b314ecf9daeb74ffb3f435206a5b5d85c52f8fd79af9a17f236e4f"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "both",
+   "run": 2,
+   "idle": "idle_s=21,187 wow=0 cpu_load=1 time=15:36",
+   "complete": true,
+   "pid": 96524,
+   "load": {
+    "cpu_percent": 1.8,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 63.41,
+   "memory": {
+    "samples": 251,
+    "peak_ws_lifetime_before": 1695989760,
+    "peak_ws_lifetime_after": 2846666752,
+    "private_before": 1651433472,
+    "private_max": 3423625216,
+    "private_rise": 1772191744,
+    "ws_before": 1607348224,
+    "ws_max": 2843742208,
+    "ws_rise": 1236393984
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 96524 gone",
+   "wall_s": 63.12,
+   "bytes": 12548752,
+   "sha": "2484ba4396ce048f78ee01bf5d04887e8ddfe02849c3c3615ee4014a75be9731"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "sdr",
+   "run": 3,
+   "idle": "idle_s=21,259 wow=0 cpu_load=2 time=15:37",
+   "complete": true,
+   "pid": 91952,
+   "load": {
+    "cpu_percent": 1.3,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 35.82,
+   "memory": {
+    "samples": 142,
+    "peak_ws_lifetime_before": 1683640320,
+    "peak_ws_lifetime_after": 2954211328,
+    "private_before": 1653362688,
+    "private_max": 3240792064,
+    "private_rise": 1587429376,
+    "ws_before": 1599483904,
+    "ws_max": 2889539584,
+    "ws_rise": 1290055680
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-sdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 91952 gone",
+   "wall_s": 35.41,
+   "bytes": 8798070,
+   "sha": "0c7e01a56d6a2f91efce22ad094509d69afc851b47f548a5dc3e16e82396ac03"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "both",
+   "run": 3,
+   "idle": "idle_s=21,301 wow=0 cpu_load=1 time=15:38",
+   "complete": true,
+   "pid": 91928,
+   "load": {
+    "cpu_percent": 2.5,
+    "free_memory_gb": 35.7
+   },
+   "request_exit": 0,
+   "poll_s": 63.86,
+   "memory": {
+    "samples": 252,
+    "peak_ws_lifetime_before": 1692393472,
+    "peak_ws_lifetime_after": 2885058560,
+    "private_before": 1653903360,
+    "private_max": 3325878272,
+    "private_rise": 1671974912,
+    "ws_before": 1605525504,
+    "ws_max": 2879954944,
+    "ws_rise": 1274429440
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-both.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 91928 gone",
+   "wall_s": 63.52,
+   "bytes": 12548752,
+   "sha": "793cf68165eecc49a4a9573f6f8271f2397c33e378fa2d1d6e89b3469ca57781"
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "hdr",
+   "run": 3,
+   "idle": "idle_s=21,372 wow=0 cpu_load=1 time=15:39",
+   "complete": true,
+   "pid": 97544,
+   "load": {
+    "cpu_percent": 2.8,
+    "free_memory_gb": 35.6
+   },
+   "request_exit": 0,
+   "poll_s": 36.07,
+   "memory": {
+    "samples": 143,
+    "peak_ws_lifetime_before": 1681788928,
+    "peak_ws_lifetime_after": 2632896512,
+    "private_before": 1653280768,
+    "private_max": 2879258624,
+    "private_rise": 1225977856,
+    "ws_before": 1596854272,
+    "ws_max": 2632802304,
+    "ws_rise": 1035948032
+   },
+   "station_result": "Wrote C:\\strehl-scratch\\impl\\d6-timing\\work\\run-moth\\run-moth-result-web-hdr.avif",
+   "station_error": null,
+   "close": "shutdown exit 0; process 97544 gone",
+   "wall_s": 35.83,
+   "bytes": 7711051,
+   "sha": "f4a94488399ead8e475c7295feee833f213fe98c2ff38722749435c38b9e52e5"
+  }
+ ],
+ "stops": [],
+ "summary": [
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "both",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "hdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "harlequin",
+   "size": "full",
+   "arm": "sdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "both",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "hdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "full",
+   "arm": "sdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "both",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "hdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "harlequin",
+   "size": "web",
+   "arm": "sdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "both",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "hdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  },
+  {
+   "photograph": "moth",
+   "size": "web",
+   "arm": "sdr",
+   "planned": [
+    1,
+    2,
+    3
+   ],
+   "complete_runs": [
+    1,
+    2,
+    3
+   ],
+   "incomplete_runs": [],
+   "not_run": [],
+   "complete": true
+  }
+ ]
+}
