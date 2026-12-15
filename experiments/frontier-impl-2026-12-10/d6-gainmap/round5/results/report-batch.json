@@ -1,0 +1,246 @@
+{
+  "station_before": {
+    "error": null,
+    "loaded": true,
+    "one_file": "offered",
+    "result": null,
+    "running": false,
+    "ticked": [
+      {
+        "id": "00000000000000000000000000000001",
+        "name": "Web",
+        "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000002",
+        "name": "Web SDR",
+        "summary": "AVIF \u00b7 sRGB \u00b7 2546 px long edge \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "name": "Full",
+        "summary": "AVIF \u00b7 HDR + SDR \u00b7 full size \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000004",
+        "name": "Full SDR",
+        "summary": "AVIF \u00b7 sRGB \u00b7 full size \u00b7 10-bit"
+      }
+    ]
+  },
+  "destination": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run",
+  "export_ticked": {
+    "exit": 0,
+    "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"Web\",\"Web SDR\",\"Full\",\"Full SDR\"],\"state\":\"queued\"},\"revision\":4}}\n",
+    "stderr": ""
+  },
+  "rough_wall_s": 146.1,
+  "station_after": {
+    "error": null,
+    "loaded": true,
+    "one_file": "offered",
+    "result": "Wrote 4 files to C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run",
+    "running": false,
+    "ticked": [
+      {
+        "id": "00000000000000000000000000000001",
+        "name": "Web",
+        "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000002",
+        "name": "Web SDR",
+        "summary": "AVIF \u00b7 sRGB \u00b7 2546 px long edge \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "name": "Full",
+        "summary": "AVIF \u00b7 HDR + SDR \u00b7 full size \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000004",
+        "name": "Full SDR",
+        "summary": "AVIF \u00b7 sRGB \u00b7 full size \u00b7 10-bit"
+      }
+    ]
+  },
+  "photo_history": {
+    "busy": false,
+    "error": null,
+    "exports": [
+      {
+        "bytes": 40756925,
+        "created": 1797287184,
+        "id": "1f3f4ab08f0537996a0e753d147dfdbf",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full SDR.avif",
+        "settings": {
+          "color_space": "srgb",
+          "format": "avif",
+          "hdr": false,
+          "quality": 100,
+          "speed": 6
+        },
+        "sha256": "b8bcbaa7b027cc110ff77c57b2a9f5b2662f0a66fb3094412cf56f9a4ca1b2f3",
+        "version": "3d303cafe65653c141c1def4435f9139"
+      },
+      {
+        "bytes": 49767371,
+        "created": 1797287167,
+        "id": "32845a20962cd955349618ff8fcf947d",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full.avif",
+        "settings": {
+          "color_space": "rec2020",
+          "format": "avif",
+          "hdr": true,
+          "quality": 100,
+          "speed": 6
+        },
+        "sha256": "9f8e2d36129383e2fec4add43273ca3701c9bfc2210cdf5ecd21bfc074c580e2",
+        "version": "3d303cafe65653c141c1def4435f9139"
+      },
+      {
+        "bytes": 4533603,
+        "created": 1797287138,
+        "id": "f99f35860b68f4e38bae9307b36bde15",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web SDR.avif",
+        "settings": {
+          "color_space": "srgb",
+          "format": "avif",
+          "hdr": false,
+          "quality": 100,
+          "resize": {
+            "filter": "mitchell",
+            "long_edge": 2546
+          },
+          "sharpen": {
+            "amount": 0.5,
+            "radius_px": 0.800000011920929,
+            "threshold": 0.01600000075995922
+          },
+          "speed": 0
+        },
+        "sha256": "ddfdb2c07bec1397943b94dbef2ba31b18e490af6c7a3a60d44f8cc5236a76cb",
+        "version": "3d303cafe65653c141c1def4435f9139"
+      },
+      {
+        "bytes": 6415452,
+        "created": 1797287100,
+        "id": "4ae934a1cdf816caae4d8a82dcad0bf9",
+        "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web.avif",
+        "settings": {
+          "color_space": "rec2020",
+          "format": "avif",
+          "hdr": true,
+          "quality": 100,
+          "resize": {
+            "filter": "mitchell",
+            "long_edge": 2546
+          },
+          "sharpen": {
+            "amount": 0.5,
+            "radius_px": 0.800000011920929,
+            "threshold": 0.01600000075995922
+          },
+          "speed": 0
+        },
+        "sha256": "f349434c8a7578975683495c499a9afe5b874b12a0397a04c109c50652bd5b67",
+        "version": "3d303cafe65653c141c1def4435f9139"
+      }
+    ],
+    "list_limit": {
+      "exports": 128,
+      "versions": 64
+    },
+    "status": null,
+    "versions": [
+      {
+        "created": 1797287043,
+        "decoded_source": {
+          "bytes": 722614981,
+          "canonical_path": "\\\\?\\C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\master.tiff",
+          "dimensions": [
+            9504,
+            6336
+          ],
+          "sha256": "f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d"
+        },
+        "id": "3d303cafe65653c141c1def4435f9139",
+        "loaded_sha256": "24727ade808c08824001ba5459ed3566d87f5790f5142182ed2654ff366668d2",
+        "name": "Export batch",
+        "owner": {
+          "output": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\result.tiff",
+          "run": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run",
+          "stack": 3
+        },
+        "photo": {
+          "bytes": 281441859,
+          "canonical_path": "\\\\?\\C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\result.tiff",
+          "dimensions": [
+            9504,
+            6336
+          ],
+          "sha256": "44311d92b71945320d018d9bca0be7f4de684ffb213b3258ef048693ffc2d264"
+        }
+      }
+    ]
+  },
+  "close": "shutdown exit 0; process 69536 gone",
+  "exports": [
+    {
+      "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web.avif",
+      "bytes": 6415452,
+      "gain_map_field": false,
+      "hdr": true,
+      "resize": {
+        "long_edge": 2546,
+        "filter": "mitchell"
+      }
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web SDR.avif",
+      "bytes": 4533603,
+      "gain_map_field": false,
+      "hdr": false,
+      "resize": {
+        "long_edge": 2546,
+        "filter": "mitchell"
+      }
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full.avif",
+      "bytes": 49767371,
+      "gain_map_field": false,
+      "hdr": true,
+      "resize": null
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full SDR.avif",
+      "bytes": 40756925,
+      "gain_map_field": false,
+      "hdr": false,
+      "resize": null
+    }
+  ],
+  "catalog_marks": {
+    "format": 1,
+    "ids": [
+      "32845a20962cd955349618ff8fcf947d",
+      "4ae934a1cdf816caae4d8a82dcad0bf9"
+    ]
+  },
+  "presets_marks": {
+    "format": 1,
+    "ids": [
+      "00000000000000000000000000000001",
+      "00000000000000000000000000000003"
+    ]
+  },
+  "presets_file_names_gain_map": false,
+  "written": null,
+  "destination_written": [
+    "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full SDR.avif",
+    "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full.avif",
+    "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web SDR.avif",
+    "C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Web.avif"
+  ]
+}

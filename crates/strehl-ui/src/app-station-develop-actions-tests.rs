@@ -608,3 +608,132 @@ fn the_glints_slider_dims_glints_and_is_absent_at_one() {
         .unwrap();
     assert_eq!(app.editor.recipe.glints, Some(1.5), "clamped to the range");
 }
+
+/// Lane d6-gainmap: a preset marked "Both in one file" used while the switch
+/// is off writes today's HDR file, byte for byte, and says so in the result
+/// and in its history row; a batch with no such preset says nothing new.
+#[test]
+fn a_one_file_preset_with_the_switch_off_says_it_wrote_hdr() {
+    crate::gain_map_marks::set_offered_for_test(Some(false));
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = context();
+    let mut time = 0.0;
+    let mut app = adjusted(dir.path(), &ctx, &mut time);
+    for photo in [&mut app.editor.loaded].into_iter().flatten() {
+        Arc::make_mut(&mut photo.image).origin = strehl_edit::ImageOrigin::SceneLinear;
+        Arc::make_mut(&mut photo.preview).origin = strehl_edit::ImageOrigin::SceneLinear;
+    }
+    let run = |app: &mut StrehlApp, time: &mut f64, folder: &Path| {
+        std::fs::create_dir_all(folder).unwrap();
+        exporting(app, folder, &["HDR"]);
+        press(app, &ctx, time, "Export 1 file");
+        frames_until(app, &ctx, time, "the export batch", |app| {
+            app.export_pane.station.batch.is_none()
+        });
+        assert!(
+            app.export_pane.station.error.is_none(),
+            "{:?}",
+            app.export_pane.station.error
+        );
+        let file = std::fs::read_dir(folder).unwrap().next().unwrap().unwrap();
+        let said = app.export_pane.station.done.clone().unwrap().0;
+        (std::fs::read(file.path()).unwrap(), said)
+    };
+    let (plain, said) = run(&mut app, &mut time, &dir.path().join("plain"));
+    assert!(!said.contains("one file"), "{said}");
+    assert!(
+        app.export_history_rows()
+            .iter()
+            .all(|row| row.preset != crate::gain_map_marks::OFF_ROW)
+    );
+    // The HDR preset marked by a build with the switch on.
+    let hdr = app
+        .export_pane
+        .station
+        .library
+        .as_ref()
+        .unwrap()
+        .presets
+        .iter()
+        .find(|p| p.name == "HDR")
+        .unwrap()
+        .id
+        .clone();
+    app.export_pane.station.marks =
+        crate::gain_map_marks::Marks::of(std::iter::once(hdr).collect());
+    let (marked, said) = run(&mut app, &mut time, &dir.path().join("marked"));
+    crate::gain_map_marks::set_offered_for_test(None);
+    // Byte for byte but the Exif time of writing (a second apart, measured).
+    let undated = |mut bytes: Vec<u8>| {
+        let at = bytes
+            .windows(8)
+            .position(|w| w == b"Strehl\0\0")
+            .expect("the Exif software tag")
+            + 8;
+        assert_eq!(bytes[at + 4], b':', "an Exif date follows the software tag");
+        bytes[at..at + 19].fill(0);
+        bytes
+    };
+    assert!(undated(plain) == undated(marked), "the HDR file changed");
+    assert!(
+        said.contains("The HDR preset asks for both in one file, which is switched off in this build; its HDR file was written"),
+        "{said}"
+    );
+    let rows = app.export_history_rows();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(
+        rows[0].preset,
+        crate::gain_map_marks::OFF_ROW,
+        "newest first"
+    );
+    assert_ne!(rows[1].preset, crate::gain_map_marks::OFF_ROW);
+    time += 0.05;
+    let output = frame(&mut app, &ctx, time, vec![]);
+    // Shown whole where the owner reads an export's result.
+    assert!(find(&output, &said).is_some(), "{said} is not shown");
+    assert!(find(&output, crate::gain_map_marks::OFF_ROW).is_some());
+}
+
+/// The control operation for the station's "Export N files" runs the same
+/// batch, and the snapshot carries its result.
+#[test]
+fn the_control_interface_runs_the_ticked_presets() {
+    let dir = tempfile::tempdir().unwrap();
+    let ctx = context();
+    let mut time = 0.0;
+    let mut app = adjusted(dir.path(), &ctx, &mut time);
+    let folder = dir.path().join("exports");
+    std::fs::create_dir_all(&folder).unwrap();
+    exporting(&mut app, &folder, &["Web"]);
+    time += 0.05;
+    frame(&mut app, &ctx, time, vec![]);
+    let command: crate::agent_interface::AgentCommand =
+        serde_json::from_value(serde_json::json!({"operation": "export_ticked_presets"})).unwrap();
+    let reply = app.apply_agent_command(command).unwrap();
+    assert_eq!(reply["presets"], serde_json::json!(["Web"]));
+    assert!(
+        serde_json::from_value::<crate::agent_interface::AgentCommand>(
+            serde_json::json!({"operation": "export_ticked_presets", "folder": "x"})
+        )
+        .is_err(),
+        "no path is taken from the caller"
+    );
+    frames_until(&mut app, &ctx, &mut time, "the export batch", |app| {
+        app.export_pane.station.batch.is_none()
+    });
+    let station = app.export_station_snapshot();
+    let said = format!(
+        "Wrote {}",
+        crate::display_path::display_path(
+            &std::fs::read_dir(&folder)
+                .unwrap()
+                .next()
+                .unwrap()
+                .unwrap()
+                .path()
+        )
+    );
+    assert_eq!(station["result"], serde_json::json!(said));
+    assert_eq!(station["ticked"][0]["name"], "Web");
+    assert_eq!(app.catalog.photo_exports.len(), 1);
+}

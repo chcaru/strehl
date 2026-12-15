@@ -67,6 +67,18 @@ pub struct ExportSettings {
     /// SDR TIFF only (plan GT3).
     #[serde(skip_serializing_if = "is_false")]
     pub linear: bool,
+    /// Write the HDR export as one AVIF whose primary image is the SDR
+    /// rendition (sRGB, coded as the plain SDR AVIF export codes it) with an
+    /// ISO 21496-1 gain map that gives back the HDR rendition in
+    /// `color_space` (lane d6-gainmap). AVIF and `hdr` only. Off by default.
+    ///
+    /// Never serialised (engineering ledger rule 56): every file that stores
+    /// export settings (presets, the export history, a recovery copy) stays
+    /// readable by older builds, whose settings refuse unknown fields. The
+    /// desktop keeps the choice in files of its own beside those files
+    /// (`strehl-ui`'s `gain-map-marks.rs`). Still read if present.
+    #[serde(default, skip_serializing)]
+    pub gain_map: bool,
 }
 impl Default for ExportSettings {
     fn default() -> Self {
@@ -82,6 +94,7 @@ impl Default for ExportSettings {
             sharpen: None,
             scale_bar: false,
             linear: false,
+            gain_map: false,
         }
     }
 }
@@ -103,6 +116,10 @@ impl ExportSettings {
         ensure!(
             !self.linear || (self.format == ExportFormat::Tiff && !self.hdr),
             "linear transfer is written into SDR TIFF exports only"
+        );
+        ensure!(
+            !self.gain_map || (self.format == ExportFormat::Avif && self.hdr),
+            "a gain map is written into HDR AVIF exports only"
         );
         self.metadata.validate()?;
         if let Some(resize) = &self.resize {
@@ -151,6 +168,9 @@ pub struct ExportReport {
     /// and `xmp`, `exif` and `xmp`, `exif`); a TIFF's is its Software tag.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub metadata: Vec<String>,
+    /// The gain map of a gain-map export (lane d6-gainmap).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gain_map: Option<crate::GainMapReport>,
 }
 
 pub(crate) fn check_cancel(cancel: &AtomicBool) -> Result<()> {
@@ -206,6 +226,42 @@ pub fn export_image_with(
     extras: &ExportExtras<'_>,
     cancel: &AtomicBool,
 ) -> Result<ExportReport> {
+    export_image_inner(path, image, recipe, settings, extras, cancel, None)
+}
+
+/// [`export_image`] with a gain-map design other than the export's own. For
+/// experiments that compare designs (lane d6-gainmap); the product does not
+/// call it.
+#[doc(hidden)]
+pub fn export_image_with_gain_map_design(
+    path: &Path,
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    settings: &ExportSettings,
+    design: crate::GainMapDesign,
+) -> Result<ExportReport> {
+    let cancel = AtomicBool::new(false);
+    let extras = ExportExtras::default();
+    export_image_inner(
+        path,
+        image,
+        recipe,
+        settings,
+        &extras,
+        &cancel,
+        Some(design),
+    )
+}
+
+fn export_image_inner(
+    path: &Path,
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    settings: &ExportSettings,
+    extras: &ExportExtras<'_>,
+    cancel: &AtomicBool,
+    design: Option<crate::GainMapDesign>,
+) -> Result<ExportReport> {
     check_cancel(cancel)?;
     settings.validate()?;
     image.validate()?;
@@ -256,13 +312,26 @@ pub fn export_image_with(
         knee,
         cancel,
     };
-    let (hdr_metadata, staged, written) = if settings.format == ExportFormat::Avif {
-        let (report, staged, written) = crate::avif::export_avif_job(path, &job)?;
-        (settings.hdr.then_some(report), staged, written)
-    } else {
-        let (staged, written) = save_sdr(path, &job)?;
-        (None, staged, written)
-    };
+    let mut gain_map = None;
+    let (hdr_metadata, staged, written) =
+        if settings.format == ExportFormat::Avif && settings.gain_map {
+            // The base's knee is the plain SDR export's: sRGB, from the master.
+            let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
+            let (report, staged, written, gain) = crate::avif_gainmap::export_gainmap_avif_job(
+                path,
+                &job,
+                sdr_knee,
+                design.unwrap_or_default(),
+            )?;
+            gain_map = Some(gain);
+            (Some(report), staged, written)
+        } else if settings.format == ExportFormat::Avif {
+            let (report, staged, written) = crate::avif::export_avif_job(path, &job)?;
+            (settings.hdr.then_some(report), staged, written)
+        } else {
+            let (staged, written) = save_sdr(path, &job)?;
+            (None, staged, written)
+        };
     Ok(ExportReport {
         width: layout.output[0],
         height: layout.output[1],
@@ -281,7 +350,54 @@ pub fn export_image_with(
         sharpened: staged.as_ref().is_some_and(|s| s.sharpened),
         scale_bar: staged.and_then(|s| s.scale_bar),
         metadata: written,
+        gain_map,
     })
+}
+
+/// The two renditions a gain-map export starts from, uncoded, at the output
+/// size of `settings` (crop, resize, sharpening, scale bar): the SDR base's
+/// sRGB-coded values and the HDR light in nits in `settings.color_space`,
+/// row-major RGB. For reviews and experiments (lane d6-gainmap): the
+/// reference a decoded file is measured against. The product does not call it.
+#[doc(hidden)]
+pub fn gain_map_renditions(
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    settings: &ExportSettings,
+) -> Result<([u32; 2], Vec<f32>, Vec<f32>)> {
+    let settings = ExportSettings {
+        format: ExportFormat::Avif,
+        hdr: true,
+        gain_map: true,
+        ..settings.clone()
+    };
+    settings.validate()?;
+    image.validate()?;
+    recipe.validate()?;
+    image.validate_source_repairs(recipe)?;
+    let cancel = AtomicBool::new(false);
+    let extras = ExportExtras::default();
+    let layout = Layout::new(image, recipe.crop.as_ref(), settings.resize.as_ref())?;
+    let stages = Stages::new(recipe, &settings, &layout, None)?;
+    let knee = GamutKnee::for_picture(image, settings.color_space);
+    let sdr_knee = GamutKnee::for_picture(image, OutputColorSpace::Srgb);
+    let staged = image.with_neighbourhood(recipe);
+    let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
+    let job = Job {
+        image: &source,
+        recipe,
+        settings: &settings,
+        extras: &extras,
+        layout: &layout,
+        stages: &stages,
+        knee,
+        cancel: &cancel,
+    };
+    let (base, hdr) = crate::avif_gainmap::renditions(&job, sdr_knee, false)?;
+    match (base.values, hdr.values) {
+        (Some(s), Some(h)) => Ok((layout.output, s, h)),
+        _ => anyhow::bail!("a rendition was not kept"),
+    }
 }
 
 /// One export's inputs, resolved.

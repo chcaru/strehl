@@ -676,6 +676,38 @@ on an idle PC. Run base and candidate alternately (ABBA) on the same build
 machine and record the host load. The tolerance is a starting value; calibrate it
 with A/A runs before trusting a pass.
 
+## Export the ticked presets
+
+The Export station's **Export N files** has its own operation. It runs every
+ticked preset through the same batch as the button, for the open photograph:
+
+```powershell
+python @ctl export-ticked
+$exportExit = $LASTEXITCODE
+if ($exportExit -ne 0) { throw "Export refused or failed: $exportExit" }
+```
+
+The helper takes one fresh snapshot and sends one revision-bound request:
+
+```json
+{"operation":"export_ticked_presets"}
+```
+
+It takes no folder and no path. The files go to the folder chosen for the
+subject in Export → Destination. When none is chosen, the operation uses the
+photograph's export folder (the one `export_capabilities.destination` names)
+and remembers it for the subject, as choosing it in the station does. It is
+refused as the button is: a batch already running, the photograph still
+opening, the presets still loading, or nothing ticked. The reply names the
+ticked presets; a queued reply is not completion.
+
+Read `export_capabilities.station` in snapshots: `ticked` (each preset's id,
+name and summary), `running`, `result` (the line the station shows when the
+batch ends) and `error`. `one_file` is `hidden`, `offered` or `unreadable`: the
+"Both in one file" choice behind `STREHL_GAIN_MAP` (lane d6-gainmap). A preset
+marked for one file while the switch is unset writes its HDR file, and
+`result` says so.
+
 ## Export an independent-view bundle
 
 An Independent views result keeps each photograph and focus map in its own coordinates. Open a completed result and choose **Export view bundle…** beside the view selector or in Export. Choose a fresh folder name. The app copies the bound photographs, linear masters, focus maps, original identity metadata and receipts. It preserves recorded original paths as provenance; it does not copy RAWs or developed edit versions. Selected-photograph export remains a separate action.

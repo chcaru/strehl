@@ -1,0 +1,103 @@
+== control-flat-gm-q90.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 0 (as fraction: 0/1)
+ * Gain Map Min:       R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    
+ * Gain Map Max:       R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: True
+
+
+== gm-lossless.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 2.31185 (as fraction: 9696603/4194304)
+ * Gain Map Min:       R -1.72965 (as fraction: -906835/524288)   G -1.72965 (as fraction: -906835/524288)   B -1.72965 (as fraction: -906835/524288)  
+ * Gain Map Max:       R 2.48024 (as fraction: 5201433/2097152)   G 2.48024 (as fraction: 5201433/2097152)   B 2.48024 (as fraction: 5201433/2097152)  
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False
+
+
+== gm-q100.jpg
+Ultra HDR Image: Yes 
+GainMap Metadata: 
+--maxContentBoost 236.336
+--minContentBoost 4.95759e-05
+--gamma 1
+--offsetSdr 1e-07
+--offsetHdr 1e-07
+--hdrCapacityMin 1
+--hdrCapacityMax 4.92611
+--useBaseColorSpace 1
+
+
+== gm-q90-ds2.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 2.31185 (as fraction: 9696603/4194304)
+ * Gain Map Min:       R -1.72965 (as fraction: -906835/524288)   G -1.72965 (as fraction: -906835/524288)   B -1.72965 (as fraction: -906835/524288)  
+ * Gain Map Max:       R 2.48024 (as fraction: 5201433/2097152)   G 2.48024 (as fraction: 5201433/2097152)   B 2.48024 (as fraction: 5201433/2097152)  
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False
+
+
+== gm-q90-g1.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 2.28927 (as fraction: 1200239/524288)
+ * Gain Map Min:       R -1.28969 (as fraction: -5409367/4194304) G -1.28969 (as fraction: -5409367/4194304) B -1.28969 (as fraction: -5409367/4194304)
+ * Gain Map Max:       R 2.51333 (as fraction: 658855/262144)     G 2.51333 (as fraction: 658855/262144)     B 2.51333 (as fraction: 658855/262144)    
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False
+
+
+== gm-q90.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 2.31185 (as fraction: 9696603/4194304)
+ * Gain Map Min:       R -1.72965 (as fraction: -906835/524288)   G -1.72965 (as fraction: -906835/524288)   B -1.72965 (as fraction: -906835/524288)  
+ * Gain Map Max:       R 2.48024 (as fraction: 5201433/2097152)   G 2.48024 (as fraction: 5201433/2097152)   B 2.48024 (as fraction: 5201433/2097152)  
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False
+
+
+== gm-q90.jpg
+Ultra HDR Image: Yes 
+GainMap Metadata: 
+--maxContentBoost 236.336
+--minContentBoost 4.95759e-05
+--gamma 1
+--offsetSdr 1e-07
+--offsetHdr 1e-07
+--hdrCapacityMin 1
+--hdrCapacityMax 4.92611
+--useBaseColorSpace 1
+
+
+== gm-q95.jpg
+Ultra HDR Image: Yes 
+GainMap Metadata: 
+--maxContentBoost 236.336
+--minContentBoost 4.95759e-05
+--gamma 1
+--offsetSdr 1e-07
+--offsetHdr 1e-07
+--hdrCapacityMin 1
+--hdrCapacityMax 4.92611
+--useBaseColorSpace 1
+
+
+== gm-q99.avif
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 2.31185 (as fraction: 9696603/4194304)
+ * Gain Map Min:       R -1.72965 (as fraction: -906835/524288)   G -1.72965 (as fraction: -906835/524288)   B -1.72965 (as fraction: -906835/524288)  
+ * Gain Map Max:       R 2.48024 (as fraction: 5201433/2097152)   G 2.48024 (as fraction: 5201433/2097152)   B 2.48024 (as fraction: 5201433/2097152)  
+ * Base Offset:        R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Alternate Offset:   R 0.015625 (as fraction: 1/64)             G 0.015625 (as fraction: 1/64)             B 0.015625 (as fraction: 1/64)            
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False

@@ -1,0 +1,32 @@
+{
+ "harl": {
+  "highlights": [
+   1800,
+   0
+  ],
+  "colour": [
+   1600,
+   550
+  ]
+ },
+ "moth": {
+  "highlights": [
+   1950,
+   0
+  ],
+  "colour": [
+   200,
+   750
+  ]
+ },
+ "scarab": {
+  "highlights": [
+   1350,
+   650
+  ],
+  "colour": [
+   1350,
+   650
+  ]
+ }
+}

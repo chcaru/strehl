@@ -1,0 +1,20 @@
+{
+  "one_file": "hidden",
+  "ticked": [
+    "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+  ],
+  "request": [
+    0,
+    "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"Full\"],\"state\":\"queued\"},\"revision\":4}}\n"
+  ],
+  "result": "Wrote C:\\strehl-scratch\\impl\\d6-gainmap\\r5\\demo\\run\\run-result-Full.avif. The Full preset asks for both in one file, which is switched off in this build; its HDR file was written",
+  "error": null,
+  "close": "shutdown exit 0; process 95688 gone",
+  "written": [
+    "run-result-Full.avif"
+  ],
+  "brands": [
+    "avif\u0000\u0000\u0000\u0000mif1miaf\u0000\u0000\u00018meta"
+  ],
+  "marks_unchanged": true
+}

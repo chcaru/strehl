@@ -1,0 +1,193 @@
+{
+ "tag": "d0-scarab",
+ "size": [
+  2546,
+  1697
+ ],
+ "printmetadata_exit": 0,
+ "printmetadata": [
+  "* Base headroom:      0 (as fraction: 0/1)",
+  " * Alternate headroom: 2.30045 (as fraction: 38595119/16777216)",
+  " * Gain Map Min:       R -24 (as fraction: -402653184/16777216)   G -24 (as fraction: -402653184/16777216)   B -24 (as fraction: -402653184/16777216)  ",
+  " * Gain Map Max:       R 2.4163 (as fraction: 40538754/16777216)  G 2.4163 (as fraction: 40538754/16777216)  B 2.4163 (as fraction: 40538754/16777216) ",
+  " * Base Offset:        R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    ",
+  " * Alternate Offset:   R 0 (as fraction: 0/1)                     G 0 (as fraction: 0/1)                     B 0 (as fraction: 0/1)                    ",
+  " * Gain Map Gamma:     R 4 (as fraction: 4/1)                     G 4 (as fraction: 4/1)                     B 4 (as fraction: 4/1)                    ",
+  " * Use Base Color Space: False"
+ ],
+ "alternate_headroom": 2.30045,
+ "base_equals_plain_sdr_export_decode": true,
+ "avifdec_exit": 0,
+ "base_vs_sdr_rendition_8bit": {
+  "mean_abs": 0.053086380892115426,
+  "max_abs": 4.0,
+  "p999": 1.0,
+  "light_ratio": 0.9998827256867177
+ },
+ "tonemap_exit": 0,
+ "gain_map_hdr_side": {
+  "under 1 nit": {
+   "share_px": 0.8370489764988907,
+   "dE_ITP_p50_p99": [
+    0.0,
+    4.141606838370636
+   ],
+   "dE_ITP_p90": 1.2592658630120204,
+   "pq12_lum_err_median_abs": 0.0,
+   "pq12_lum_err_signed_mean": -0.07700115341028153,
+   "structure_lowpass_rms_over_rms": 0.19985461241233107,
+   "pq10_max_channel_err_p50_p99": [
+    0.0,
+    6.613723018426318
+   ],
+   "light_ratio": 1.0008747566608462
+  },
+  "1 to 203 nits": {
+   "share_px": 0.1616592933974793,
+   "dE_ITP_p50_p99": [
+    0.8191660399318127,
+    2.204912858587118
+   ],
+   "dE_ITP_p90": 1.4956093388370466,
+   "pq12_lum_err_median_abs": 1.4789039314588648,
+   "pq12_lum_err_signed_mean": 0.07967606065146865,
+   "structure_lowpass_rms_over_rms": 0.14862630923691164,
+   "pq10_max_channel_err_p50_p99": [
+    1.1510523618837012,
+    8.734531811320531
+   ],
+   "light_ratio": 1.0000127706830026
+  },
+  "above 203 nits": {
+   "share_px": 0.0012917301036300371,
+   "dE_ITP_p50_p99": [
+    0.5802569049383682,
+    1.6504076883714554
+   ],
+   "dE_ITP_p90": 1.1133254858430763,
+   "pq12_lum_err_median_abs": 1.2287932015449377,
+   "pq12_lum_err_signed_mean": -0.22112522207722574,
+   "structure_lowpass_rms_over_rms": 0.15817248049689184,
+   "pq10_max_channel_err_p50_p99": [
+    0.838895170710017,
+    69.94898560652996
+   ],
+   "light_ratio": 0.9994644476996812
+  }
+ },
+ "gain_map_ground": {
+  "share": 0.6780749819120754,
+  "max_pq10_code": 0,
+  "mean_pq10_code": 0.0,
+  "max_nits": 0.0,
+  "share_nonzero_code": 0.0,
+  "pixels_over_0.01_nits": 0
+ },
+ "today_hdr_file": {
+  "under 1 nit": {
+   "share_px": 0.8370489764988907,
+   "dE_ITP_p50_p99": [
+    0.0,
+    1.8315988856296412
+   ],
+   "dE_ITP_p90": 0.7411131983752315,
+   "pq12_lum_err_median_abs": 0.0,
+   "pq12_lum_err_signed_mean": 0.008280711878374728,
+   "structure_lowpass_rms_over_rms": 0.12206339131175992,
+   "pq10_max_channel_err_p50_p99": [
+    0.0,
+    2.488163514838912
+   ],
+   "light_ratio": 1.0001824812666493
+  },
+  "1 to 203 nits": {
+   "share_px": 0.1616592933974793,
+   "dE_ITP_p50_p99": [
+    0.8076461300936315,
+    2.632564609384578
+   ],
+   "dE_ITP_p90": 1.6984906632080488,
+   "pq12_lum_err_median_abs": 1.2388962029269368,
+   "pq12_lum_err_signed_mean": -0.0032365663790701778,
+   "structure_lowpass_rms_over_rms": 0.1128279770668772,
+   "pq10_max_channel_err_p50_p99": [
+    1.0908770519129392,
+    3.329936821346719
+   ],
+   "light_ratio": 0.9997715171622407
+  },
+  "above 203 nits": {
+   "share_px": 0.0012917301036300371,
+   "dE_ITP_p50_p99": [
+    0.752641452174932,
+    2.6381792867535374
+   ],
+   "dE_ITP_p90": 1.8220429504302733,
+   "pq12_lum_err_median_abs": 1.358128596357691,
+   "pq12_lum_err_signed_mean": -0.26038436622509403,
+   "structure_lowpass_rms_over_rms": 0.11010826063515469,
+   "pq10_max_channel_err_p50_p99": [
+    1.0774164774463868,
+    3.2811363401717895
+   ],
+   "light_ratio": 0.9993728530893261
+  }
+ },
+ "today_ground": {
+  "share": 0.6780749819120754,
+  "max_pq10_code": 5,
+  "mean_pq10_code": 0.0008237574375682316,
+  "max_nits": 0.0006374688531960925,
+  "share_nonzero_code": 0.0014011840944271785,
+  "pixels_over_0.01_nits": 0
+ },
+ "tonemap_h0_vs_sdr_rendition_8bit_mean_abs": 0.14030551272419345,
+ "malformed_cut_avifdec_exit": 1,
+ "malformed_cut_avifdec_says": [
+  "ERROR: Failed to parse image: BMFF parsing failed"
+ ],
+ "boxdump": [
+  "ftyp major avif minor 0 compatible ['avif', 'mif1', 'miaf', 'tmap']",
+  "meta",
+  "  hdlr pict",
+  "  pitm 1",
+  "  iloc v0 offset_size 4 length_size 4 base_offset_size 0",
+  "    item 1 construction 0 extents [(578, 2550130)]",
+  "    item 2 construction 0 extents [(2550708, 142)]",
+  "    item 3 construction 0 extents [(2550850, 2199229)]",
+  "    item 4 construction 0 extents [(4750079, 38)]",
+  "  iinf 4 entries",
+  "    infe v2 flags 0 id 1 type av01 name 'Color'",
+  "    infe v2 flags 0 id 2 type tmap name 'GMap'",
+  "    infe v2 flags 1 id 3 type av01 name 'GMap'",
+  "    infe v2 flags 0 id 4 type Exif name 'Exif'",
+  "  iref",
+  "    dimg from 2 to [1, 3]",
+  "    cdsc from 4 to [1]",
+  "  ipco",
+  "    [1] ispe 2546x1697",
+  "    [2] pixi [10, 10, 10]",
+  "    [3] av1C 813f4000",
+  "    [4] colr nclx 1/13/1 full 1",
+  "    [5] colr nclx 9/16/9 full 1",
+  "    [6] pixi [10, 10, 10]",
+  "    [7] av1C 813f4000",
+  "    [8] colr nclx 2/2/0 full 1",
+  "    [9] pixi [10, 10, 10]",
+  "    [10] clli 1000,4",
+  "  ipma",
+  "    item 1: ['1', '2', '!3', '4']",
+  "    item 2: ['1', '9', '5', '10']",
+  "    item 3: ['1', '6', '!7', '8']",
+  "  grpl",
+  "    altr group 5 entities [2, 1]",
+  "mdat 4749547 B at 570",
+  "tmap payload: {'version': 0, 'minimum_version': 0, 'writer_version': 0, 'is_multichannel': 1, 'use_base_colour_space': 0, 'base_headroom': 0.0, 'alternate_headroom': 2.3004483580589294, 'channels': [{'min': -24.0, 'max': 2.416298031806946, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.0, 'max': 2.4734559059143066, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}, {'min': -24.03613555431366, 'max': 5.005645275115967, 'gamma': 4.0, 'base_offset': 0.0, 'alternate_offset': 0.0}], 'bytes': 142, 'trailing': 0}"
+ ],
+ "malformed_tmap_v1_printmetadata_exit": 1,
+ "malformed_tmap_v1_says": [
+  "",
+  "Input image C:\\strehl-scratch\\impl\\d6-gainmap\\web\\d0-scarab\\malformed-tmap-v1.avif does not contain a gain map"
+ ],
+ "malformed_tmap_v1_avifdec_exit": 0
+}

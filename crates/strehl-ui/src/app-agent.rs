@@ -362,7 +362,8 @@ impl StrehlApp {
                 "defaults":strehl_edit::ExportSettings::default(),
                 "transparent_coverage":self.editor.loaded.as_ref().is_some_and(|p|p.coverage.is_some()),
                 "coverage_preserving_formats":["tiff","png"],
-                "hdr_available":self.editor.loaded.as_ref().is_some_and(|p|self.agent_photo_is_current() && p.image.origin==strehl_edit::ImageOrigin::SceneLinear)});
+                "hdr_available":self.editor.loaded.as_ref().is_some_and(|p|self.agent_photo_is_current() && p.image.origin==strehl_edit::ImageOrigin::SceneLinear),
+                "station":self.export_station_snapshot()});
         let diagnostics = json!({"admission_packets":self.progress.admission_archive.len(),
                 "omitted_packets":self.progress.admission_archive.dropped(),
                 "evidence_file":self.progress.evidence_file.as_ref().map(|(name, _)| name),
@@ -415,7 +416,7 @@ impl StrehlApp {
         snapshot
     }
 
-    fn apply_agent_command(&mut self, command: AgentCommand) -> anyhow::Result<Value> {
+    pub(super) fn apply_agent_command(&mut self, command: AgentCommand) -> anyhow::Result<Value> {
         use AgentCommand::*;
         command.validate().map_err(anyhow::Error::msg)?;
         match command {
@@ -825,6 +826,49 @@ impl StrehlApp {
                     json!({"state":"cancellation_requested","operation":"export_view_bundle"}),
                 );
             }
+            ExportTickedPresets {} => {
+                // The batch's own checks (a photograph still opening, an
+                // empty tick list) refuse as the button does.
+                let (key, _, _) = self.develop_subject();
+                let remembered = self
+                    .export_pane
+                    .station
+                    .library
+                    .as_ref()
+                    .ok_or_else(|| anyhow::anyhow!("The export presets are still loading"))?
+                    .destination(&key)
+                    .is_some();
+                if !remembered {
+                    // As choosing a folder does: the photograph's export folder,
+                    // never an arbitrary path.
+                    let folder = self.export_destination_for_current().ok_or_else(|| {
+                        anyhow::anyhow!("Choose an export folder in Export → Destination")
+                    })?;
+                    anyhow::ensure!(
+                        folder.is_dir(),
+                        "Choose an export folder in Export → Destination"
+                    );
+                    jobs::validate_export_destination(
+                        self.stack.as_ref().map(|s| s.directory.as_path()),
+                        &folder,
+                    )?;
+                    if let Some(library) = self.export_pane.station.library.as_mut() {
+                        library.remember_destination(&key, &folder)?;
+                    }
+                    self.save_export_library();
+                }
+                let names: Vec<String> = self
+                    .export_pane
+                    .station
+                    .library
+                    .as_ref()
+                    .map(|l| l.ticked().map(|p| p.name.clone()).collect())
+                    .unwrap_or_default();
+                self.start_export_batch(None)?;
+                return Ok(
+                    json!({"state":"queued","operation":"export_ticked_presets","presets":names}),
+                );
+            }
             Export {
                 file_name,
                 format,
@@ -832,6 +876,7 @@ impl StrehlApp {
                 hdr,
                 quality,
                 speed,
+                gain_map,
             } => {
                 anyhow::ensure!(
                     self.agent_photo_is_current(),
@@ -863,8 +908,18 @@ impl StrehlApp {
                     speed,
                     Some(origin),
                 )
+                .and_then(|s| crate::agent_interface::with_gain_map(s, gain_map))
                 .map_err(anyhow::Error::msg)?;
-                let resolved = serde_json::to_value(&settings)?;
+                anyhow::ensure!(
+                    !settings.gain_map || !self.catalog.gain_map_marks_unreadable(),
+                    "{}",
+                    crate::gain_map_marks::UNREAD
+                );
+                let mut resolved = serde_json::to_value(&settings)?;
+                if settings.gain_map {
+                    // The settings never serialise the choice (rule 56); the reply says it.
+                    resolved["gain_map"] = json!(true);
+                }
                 // A name without an extension gets the format's, as Export's own files do.
                 let mut target = destination.join(&file_name);
                 if target.extension().is_none() {

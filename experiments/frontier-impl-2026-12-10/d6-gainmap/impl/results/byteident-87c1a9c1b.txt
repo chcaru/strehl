@@ -1,0 +1,10 @@
+old C:\strehl-scratch\impl\d6-gainmap\bin\strehl-cli-c10.exe 8cb96750786ef8d25b7d2dea003a9e0e4207e281a981defbb4f4627d15f2f9f3
+new bin\strehl-cli-new.exe a5dabcc71e82d019a51de6bcb7bbe5023f0d0eb40435d9a46100daae7a7c67e1
+master f8662c5fdebd09dfcf7306a20281eb033c2fecb3e306b884f8e1c2e00ff6ab0d
+recipe efa2ded37554c0708cfc6e7c7887da6857687c1f29c14cfbdb5f02285d0fe303
+hdr.avif: c10 exit 0 sha256 d3fd69630bcd0557ce5a7e859e4d9ed383b02d6d7ad4a2417069fc42cbaf228f wall 12.1 s | new exit 0 sha256 d3fd69630bcd0557ce5a7e859e4d9ed383b02d6d7ad4a2417069fc42cbaf228f wall 12.2 s | new-switch-on exit 0 sha256 d3fd69630bcd0557ce5a7e859e4d9ed383b02d6d7ad4a2417069fc42cbaf228f wall 12.0 s | identical True
+sdr.avif: c10 exit 0 sha256 587f7d23b426eea567883e1ccc21543b4977b4f469b32015077a1fe3ebe03978 wall 5.7 s | new exit 0 sha256 587f7d23b426eea567883e1ccc21543b4977b4f469b32015077a1fe3ebe03978 wall 5.7 s | new-switch-on exit 0 sha256 587f7d23b426eea567883e1ccc21543b4977b4f469b32015077a1fe3ebe03978 wall 5.6 s | identical True
+out.tiff: c10 exit 0 sha256 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba wall 0.8 s | new exit 0 sha256 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba wall 0.7 s | new-switch-on exit 0 sha256 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba wall 0.8 s | identical True
+out.png: c10 exit 0 sha256 938333bf162ef8712c6e2b7a96332fa8a808ccfaf2aac914902613ea64c3565b wall 1.5 s | new exit 0 sha256 938333bf162ef8712c6e2b7a96332fa8a808ccfaf2aac914902613ea64c3565b wall 1.4 s | new-switch-on exit 0 sha256 938333bf162ef8712c6e2b7a96332fa8a808ccfaf2aac914902613ea64c3565b wall 1.4 s | identical True
+out.jpg: c10 exit 0 sha256 f2d352941c10daf13478fd09578c003db323cbc80e1fa7e549934b6cc882dc47 wall 1.5 s | new exit 0 sha256 f2d352941c10daf13478fd09578c003db323cbc80e1fa7e549934b6cc882dc47 wall 1.6 s | new-switch-on exit 0 sha256 f2d352941c10daf13478fd09578c003db323cbc80e1fa7e549934b6cc882dc47 wall 1.6 s | identical True
+ALL IDENTICAL: True

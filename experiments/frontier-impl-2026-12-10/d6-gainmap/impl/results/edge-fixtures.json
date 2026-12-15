@@ -1,0 +1,62 @@
+[
+ {
+  "fixture": "review-libavif-hdrbase-horizontal-sdralt-vertical.avif",
+  "column_contrast": 168.5,
+  "row_contrast": 0.0625,
+  "green_at_y0x0_y0x40_y40x0_y40x40": [
+   231.0,
+   63.0,
+   232.0,
+   63.0
+  ],
+  "shows": "vertical bars (map applied)"
+ },
+ {
+  "fixture": "strehl-swapped-map10.avif",
+  "column_contrast": 168.0,
+  "row_contrast": 0.0,
+  "green_at_y0x0_y0x40_y40x0_y40x40": [
+   231.0,
+   63.0,
+   231.0,
+   63.0
+  ],
+  "shows": "vertical bars (map applied)"
+ },
+ {
+  "fixture": "strehl-swapped-map8.avif",
+  "column_contrast": 168.5,
+  "row_contrast": 0.5,
+  "green_at_y0x0_y0x40_y40x0_y40x40": [
+   232.0,
+   63.0,
+   231.0,
+   63.0
+  ],
+  "shows": "vertical bars (map applied)"
+ },
+ {
+  "fixture": "strehl-swapped-map10-gamma4.avif",
+  "column_contrast": 168.5,
+  "row_contrast": 0.5,
+  "green_at_y0x0_y0x40_y40x0_y40x40": [
+   231.0,
+   63.0,
+   232.0,
+   63.0
+  ],
+  "shows": "vertical bars (map applied)"
+ },
+ {
+  "fixture": "review-libavif-plain-hdr-horizontal.avif",
+  "column_contrast": 0.0,
+  "row_contrast": 192.0,
+  "green_at_y0x0_y0x40_y40x0_y40x40": [
+   255.0,
+   255.0,
+   63.0,
+   63.0
+  ],
+  "shows": "horizontal bars (base)"
+ }
+]

@@ -1,0 +1,121 @@
+{
+ "tag": "moth",
+ "size": [
+  2546,
+  1697
+ ],
+ "printmetadata_exit": 0,
+ "alternate_headroom": 2.30045,
+ "base_equals_plain_sdr_export_decode": true,
+ "avifdec_exit": 0,
+ "base_vs_sdr_rendition_8bit": {
+  "mean_abs": 0.1556480383801922,
+  "max_abs": 2.0,
+  "p999": 1.0,
+  "light_ratio": 0.9998644425428748
+ },
+ "tonemap_exit": 0,
+ "gain_map_hdr_side": {
+  "under 1 nit": {
+   "share_px": 0.37873105396936785,
+   "dE_ITP_p50_p99": [
+    1.384906363590925,
+    8.012780411071482
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    1.9631829689703229,
+    12.89293442060529
+   ],
+   "light_ratio": 0.9990950728994094
+  },
+  "1 to 203 nits": {
+   "share_px": 0.6120544040335494,
+   "dE_ITP_p50_p99": [
+    0.8109893714803936,
+    2.076593317283882
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    1.1189085206368954,
+    37.51003273108197
+   ],
+   "light_ratio": 1.0000179318861562
+  },
+  "above 203 nits": {
+   "share_px": 0.009214541997082788,
+   "dE_ITP_p50_p99": [
+    0.6796933811997254,
+    1.8812169412847028
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    1.2871800570055298,
+    64.59334699063756
+   ],
+   "light_ratio": 0.9993987213509137
+  }
+ },
+ "gain_map_ground": {
+  "share": 7.522169569606917e-05,
+  "max_pq10_code": 22,
+  "mean_pq10_code": 4.545641025641026,
+  "max_nits": 0.009605884968154649,
+  "share_nonzero_code": 0.9353846153846154,
+  "pixels_over_0.01_nits": 0
+ },
+ "today_hdr_file": {
+  "under 1 nit": {
+   "share_px": 0.37873105396936785,
+   "dE_ITP_p50_p99": [
+    0.7426770409447442,
+    2.270053371584649
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    0.9754650306877752,
+    3.1187760428603437
+   ],
+   "light_ratio": 1.0002033851469518
+  },
+  "1 to 203 nits": {
+   "share_px": 0.6120544040335494,
+   "dE_ITP_p50_p99": [
+    0.8292462484625561,
+    2.6160933797949038
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    1.106768413778499,
+    3.352879834178146
+   ],
+   "light_ratio": 0.9998497561086859
+  },
+  "above 203 nits": {
+   "share_px": 0.009214541997082788,
+   "dE_ITP_p50_p99": [
+    0.7728135377234702,
+    2.4908584946698444
+   ],
+   "pq10_max_channel_err_p50_p99": [
+    1.1435905948300977,
+    3.476971522145209
+   ],
+   "light_ratio": 0.9995292930835457
+  }
+ },
+ "today_ground": {
+  "share": 7.522169569606917e-05,
+  "max_pq10_code": 3,
+  "mean_pq10_code": 0.26461538461538464,
+  "max_nits": 0.00026236825913157776,
+  "share_nonzero_code": 0.4123076923076923,
+  "pixels_over_0.01_nits": 0
+ },
+ "tonemap_h0_vs_sdr_rendition_8bit_mean_abs": 0.40504344882293863,
+ "malformed_cut_avifdec_exit": 1,
+ "malformed_cut_avifdec_says": [
+  "ERROR: Failed to parse image: BMFF parsing failed"
+ ],
+ "malformed_tmap_v1_printmetadata_exit": 1,
+ "malformed_tmap_v1_says": [
+  "",
+  "Input image C:\\strehl-scratch\\impl\\d6-gainmap\\web\\moth\\malformed-tmap-v1.avif does not contain a gain map"
+ ],
+ "malformed_tmap_v1_avifdec_exit": 0
+}

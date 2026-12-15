@@ -98,47 +98,26 @@ pub(crate) fn avif_tiles(width: u32, height: u32) -> usize {
 /// which keep the pre-P7 row-major summation order.
 const BAND_ROWS: usize = 64;
 
-pub(crate) fn export_avif_job(
-    path: &Path,
-    job: &crate::export::Job<'_>,
-) -> Result<(HdrExportReport, Option<StageReport>, Vec<String>)> {
-    use crate::export::check_cancel;
-    use avif_serialize::{Aviffy, constants as c};
-    let (settings, recipe, image, cancel) = (job.settings, job.recipe, job.image, job.cancel);
-    let [width, height] = job.layout.output;
-    check_cancel(cancel)?;
-    ensure!(
-        !settings.hdr || image.origin == ImageOrigin::SceneLinear,
-        "HDR export requires a scene-linear master; a clipped SDR photograph cannot recover HDR"
-    );
-    ensure!(
-        width >= 16 && height >= 16,
-        "AVIF encoding requires dimensions of at least 16 pixels"
-    );
-    let (primaries, container_primaries) = match settings.color_space {
-        OutputColorSpace::Srgb => (ColorPrimaries::BT709, c::ColorPrimaries::Bt709),
-        OutputColorSpace::DisplayP3 => (ColorPrimaries::SMPTE432, c::ColorPrimaries::DisplayP3),
-        OutputColorSpace::Rec2020 => (ColorPrimaries::BT2020, c::ColorPrimaries::Bt2020),
-    };
-    let (matrix, container_matrix) = if settings.color_space == OutputColorSpace::Rec2020 {
-        (
-            MatrixCoefficients::BT2020NCL,
-            c::MatrixCoefficients::Bt2020Ncl,
-        )
-    } else {
-        (MatrixCoefficients::BT709, c::MatrixCoefficients::Bt709)
-    };
-    let (transfer, container_transfer) = if settings.hdr {
-        (
-            TransferCharacteristics::SMPTE2084,
-            c::TransferCharacteristics::Smpte2084,
-        )
-    } else {
-        (
-            TransferCharacteristics::SRGB,
-            c::TransferCharacteristics::Srgb,
-        )
-    };
+/// One colour image of an AVIF export, developed and (when asked) coded:
+/// the plain AVIF export's whole pixel path, shared with the gain-map
+/// export ([`crate::avif_gainmap`]), which also keeps the values.
+pub(crate) struct ColorPass {
+    /// The AV1 payload; empty when the pass did not encode.
+    pub payload: Vec<u8>,
+    /// The `av1C` record of the encoder that wrote `payload`.
+    pub av1c: Vec<u8>,
+    pub max_light: f32,
+    pub sum_light: f64,
+    pub clipped: u64,
+    pub staged: Option<StageReport>,
+    /// Row-major RGB of what was coded: sRGB-coded display values (SDR) or
+    /// light in nits after the HDR gamut step (HDR). Only when kept.
+    pub values: Option<Vec<f32>>,
+}
+
+/// The rav1e configuration of an export: one place, so the gain map's coder
+/// follows the colour image's speed, quality and tiles.
+pub(crate) fn encoder_config(settings: &ExportSettings, width: u32, height: u32) -> EncoderConfig {
     let mut config = EncoderConfig::with_speed_preset(settings.speed);
     config.width = width as usize;
     config.height = height as usize;
@@ -150,23 +129,56 @@ pub(crate) fn export_avif_job(
     // 100 means its lowest supported lossy quantizer, not a lossless promise.
     config.quantizer = ((100 - usize::from(settings.quality)) * 255 / 100).max(1);
     config.min_quantizer = 0;
-    config.color_description = Some(ColorDescription {
-        color_primaries: primaries,
-        transfer_characteristics: transfer,
-        matrix_coefficients: matrix,
-    });
     // rav1e parallelises a still picture only across tiles, so the tiles
     // set the usable cores. A subject over a black ground loads tiles very
     // unequally; many small tiles keep every core busy to the end
     // (experiments/avif-encoder-2026-12-05: 60 MP, effort 10, 16 tiles on
     // 16 threads 557 s, 256 tiles on 32 threads 164 s, file +0.3 %).
-    let threads = std::thread::available_parallelism().map_or(1, usize::from);
     config.tiles = avif_tiles(width, height);
-    let mut context: Context<u16> = Config::new()
-        .with_encoder_config(config)
-        .with_threads(threads)
-        .new_context()
-        .context("configuring built-in AVIF encoder")?;
+    config
+}
+
+pub(crate) fn color_pass(
+    job: &crate::export::Job<'_>,
+    encode: bool,
+    keep_values: bool,
+) -> Result<ColorPass> {
+    use crate::export::check_cancel;
+    let (settings, recipe, image, cancel) = (job.settings, job.recipe, job.image, job.cancel);
+    let [width, height] = job.layout.output;
+    let primaries = match settings.color_space {
+        OutputColorSpace::Srgb => ColorPrimaries::BT709,
+        OutputColorSpace::DisplayP3 => ColorPrimaries::SMPTE432,
+        OutputColorSpace::Rec2020 => ColorPrimaries::BT2020,
+    };
+    let matrix = if settings.color_space == OutputColorSpace::Rec2020 {
+        MatrixCoefficients::BT2020NCL
+    } else {
+        MatrixCoefficients::BT709
+    };
+    let transfer = if settings.hdr {
+        TransferCharacteristics::SMPTE2084
+    } else {
+        TransferCharacteristics::SRGB
+    };
+    let mut config = encoder_config(settings, width, height);
+    config.color_description = Some(ColorDescription {
+        color_primaries: primaries,
+        transfer_characteristics: transfer,
+        matrix_coefficients: matrix,
+    });
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let mut context: Option<Context<u16>> = if encode {
+        Some(
+            Config::new()
+                .with_encoder_config(config)
+                .with_threads(threads)
+                .new_context()
+                .context("configuring built-in AVIF encoder")?,
+        )
+    } else {
+        None
+    };
     let domain = if settings.hdr {
         Domain::Hdr(settings.color_space, recipe.hdr.reference_white_nits)
     } else {
@@ -174,12 +186,13 @@ pub(crate) fn export_avif_job(
     };
     let staged = job.staged_buffer(domain)?;
     let prepared = recipe.prepare();
-    let mut frame = context.new_frame();
+    let mut frame = context.as_ref().map(|c| c.new_frame());
     let mut max_light = 0.0f32;
     let mut sum_light = 0.0f64;
     let mut clipped = 0u64;
     let (kr, kb) = settings.color_space.ycbcr_coefficients();
     let (w, h) = (width as usize, height as usize);
+    let mut kept = keep_values.then(|| Vec::with_capacity(w * h * 3));
     let linear_sdr = !settings.hdr && staged.as_ref().is_some_and(|(b, _)| b.linear);
     let blend = crate::finish_switches::hdr_gamut_blend();
     let mut band = vec![0.0f32; w * 3 * BAND_ROWS.min(h)];
@@ -223,6 +236,9 @@ pub(crate) fn export_avif_job(
                     };
                     max_light = max_light.max(light.into_iter().fold(0.0, f32::max));
                     sum_light += f64::from(settings.color_space.luminance(light));
+                    if let Some(k) = kept.as_mut() {
+                        k.extend_from_slice(&light);
+                    }
                     light.map(pq_encode)
                 } else if linear_sdr {
                     [srgb_encode(v[0]), srgb_encode(v[1]), srgb_encode(v[2])]
@@ -233,6 +249,14 @@ pub(crate) fn export_avif_job(
                     p.iter().all(|v| v.is_finite()),
                     "development produced non-finite output samples"
                 );
+                if !settings.hdr
+                    && let Some(k) = kept.as_mut()
+                {
+                    k.extend_from_slice(&p);
+                }
+                let Some(frame) = frame.as_mut() else {
+                    continue;
+                };
                 let yy = kr * p[0] + (1.0 - kr - kb) * p[1] + kb * p[2];
                 // H.273 full-range 10-bit chroma has an integer 512 center, not
                 // 0.5 * 1023. Round signed chroma before adding that center.
@@ -252,20 +276,77 @@ pub(crate) fn export_avif_job(
             }
         }
     }
-    context
-        .send_frame(Arc::new(frame))
-        .context("sending HDR image to AV1 encoder")?;
-    context.flush();
-    let payload = loop {
-        check_cancel(cancel)?;
-        match context.receive_packet() {
-            Ok(packet) => break packet.data,
-            Err(EncoderStatus::Encoded) => continue,
-            Err(status) => bail!("HDR AV1 encoding failed: {status:?}"),
+    let (payload, av1c) = match (context.as_mut(), frame) {
+        (Some(context), Some(frame)) => {
+            context
+                .send_frame(Arc::new(frame))
+                .context("sending HDR image to AV1 encoder")?;
+            context.flush();
+            let payload = loop {
+                check_cancel(cancel)?;
+                match context.receive_packet() {
+                    Ok(packet) => break packet.data,
+                    Err(EncoderStatus::Encoded) => continue,
+                    Err(status) => bail!("HDR AV1 encoding failed: {status:?}"),
+                }
+            };
+            (payload, context.container_sequence_header())
         }
+        _ => (Vec::new(), Vec::new()),
     };
-    let max_content_light_nits = max_light.ceil() as u16;
-    let average_light_nits = (sum_light / (f64::from(width) * f64::from(height))).ceil() as u16;
+    Ok(ColorPass {
+        payload,
+        av1c,
+        max_light,
+        sum_light,
+        clipped,
+        staged: staged.map(|(_, r)| r),
+        values: kept,
+    })
+}
+
+/// The content light levels of a pass, as the `clli` box carries them.
+pub(crate) fn light_levels(pass: &ColorPass, width: u32, height: u32) -> (u16, u16) {
+    let max_content_light_nits = pass.max_light.ceil() as u16;
+    let average_light_nits =
+        (pass.sum_light / (f64::from(width) * f64::from(height))).ceil() as u16;
+    (max_content_light_nits, average_light_nits)
+}
+
+pub(crate) fn export_avif_job(
+    path: &Path,
+    job: &crate::export::Job<'_>,
+) -> Result<(HdrExportReport, Option<StageReport>, Vec<String>)> {
+    use crate::export::check_cancel;
+    use avif_serialize::{Aviffy, constants as c};
+    let (settings, recipe, image, cancel) = (job.settings, job.recipe, job.image, job.cancel);
+    let [width, height] = job.layout.output;
+    check_cancel(cancel)?;
+    ensure!(
+        !settings.hdr || image.origin == ImageOrigin::SceneLinear,
+        "HDR export requires a scene-linear master; a clipped SDR photograph cannot recover HDR"
+    );
+    ensure!(
+        width >= 16 && height >= 16,
+        "AVIF encoding requires dimensions of at least 16 pixels"
+    );
+    let container_primaries = match settings.color_space {
+        OutputColorSpace::Srgb => c::ColorPrimaries::Bt709,
+        OutputColorSpace::DisplayP3 => c::ColorPrimaries::DisplayP3,
+        OutputColorSpace::Rec2020 => c::ColorPrimaries::Bt2020,
+    };
+    let container_matrix = if settings.color_space == OutputColorSpace::Rec2020 {
+        c::MatrixCoefficients::Bt2020Ncl
+    } else {
+        c::MatrixCoefficients::Bt709
+    };
+    let container_transfer = if settings.hdr {
+        c::TransferCharacteristics::Smpte2084
+    } else {
+        c::TransferCharacteristics::Srgb
+    };
+    let pass = color_pass(job, true, false)?;
+    let (max_content_light_nits, average_light_nits) = light_levels(&pass, width, height);
     check_cancel(cancel)?;
     let mut container = Aviffy::new();
     container
@@ -283,7 +364,7 @@ pub(crate) fn export_avif_job(
         job.extras.date_time.as_ref(),
     ));
     let written = vec!["exif".to_owned()];
-    let data = container.to_vec(&payload, None, width, height, 10);
+    let data = container.to_vec(&pass.payload, None, width, height, 10);
     crate::publish::new_file_checked(
         path,
         |file| {
@@ -308,10 +389,10 @@ pub(crate) fn export_avif_job(
         peak_nits: recipe.hdr.peak_nits,
         max_content_light_nits,
         average_light_nits,
-        clipped_samples: clipped,
+        clipped_samples: pass.clipped,
         bytes: data.len(),
     };
-    Ok((report, staged.map(|(_, r)| r), written))
+    Ok((report, pass.staged, written))
 }
 
 #[cfg(test)]

@@ -61,6 +61,8 @@ mod export_station;
 mod filmstrip;
 #[path = "frame-trace.rs"]
 mod frame_trace;
+#[path = "gain-map-marks.rs"]
+mod gain_map_marks;
 #[path = "hdr-display.rs"]
 mod hdr_display;
 #[path = "image-gesture.rs"]

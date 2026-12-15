@@ -1,0 +1,41 @@
+{
+ "harl": {
+  "x": 350,
+  "y": 0,
+  "size": 400,
+  "share_deep": 0.98311875,
+  "image": [
+   2546,
+   1697
+  ],
+  "median_nits_there": 0.0289430180285126,
+  "dE_ITP_median_gain_map": 4.723852059421682,
+  "dE_ITP_median_today": 0.680600156215051
+ },
+ "moth": {
+  "x": 650,
+  "y": 1100,
+  "size": 400,
+  "share_deep": 0.7307125,
+  "image": [
+   2546,
+   1697
+  ],
+  "median_nits_there": 0.4977931039124727,
+  "dE_ITP_median_gain_map": 1.1477435089384853,
+  "dE_ITP_median_today": 0.7763776035854424
+ },
+ "scarab": {
+  "x": 1800,
+  "y": 700,
+  "size": 400,
+  "share_deep": 0.511425,
+  "image": [
+   2546,
+   1697
+  ],
+  "median_nits_there": 0.44777824776247144,
+  "dE_ITP_median_gain_map": 1.337217270052495,
+  "dE_ITP_median_today": 0.7839388447316966
+ }
+}

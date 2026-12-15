@@ -1,0 +1,5 @@
+Pillow 12.2.0
+moth gm-q99.avif (1697, 2546, 3) {'max_abs_codes': 7.0, 'mean_abs_codes': 0.6917104765537446, 'p999_abs_codes': 4.0, 'light_ratio': 0.9985999346071182, 'deltaE_ok_x100_mean_lit': 0.34858411243428705, 'deltaE_ok_x100_p99_lit': 0.842223695073359}
+moth sdr-q99.avif (1697, 2546, 3) {'max_abs_codes': 7.0, 'mean_abs_codes': 0.6917104765537446, 'p999_abs_codes': 4.0, 'light_ratio': 0.9985999346071182, 'deltaE_ok_x100_mean_lit': 0.34858411243428705, 'deltaE_ok_x100_p99_lit': 0.842223695073359}
+scarab gm-q99.avif (1697, 2546, 3) {'max_abs_codes': 8.0, 'mean_abs_codes': 0.2490059549351836, 'p999_abs_codes': 4.0, 'light_ratio': 0.9990529517388478, 'deltaE_ok_x100_mean_lit': 0.39386346281931367, 'deltaE_ok_x100_p99_lit': 1.0359926140756563}
+scarab sdr-q99.avif (1697, 2546, 3) {'max_abs_codes': 8.0, 'mean_abs_codes': 0.2490059549351836, 'p999_abs_codes': 4.0, 'light_ratio': 0.9990529517388478, 'deltaE_ok_x100_mean_lit': 0.39386346281931367, 'deltaE_ok_x100_p99_lit': 1.0359926140756563}

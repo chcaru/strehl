@@ -1957,6 +1957,23 @@ REGISTRY: dict[str, Declared] = {
             'Record: experiments/fixes-2026-12-09/finish.md'
         ),
     ),
+    "STREHL_GAIN_MAP": Declared(
+        kind='control',
+        default='off (no gain-map export is offered)',
+        verified='code',
+        backend='any',
+        evidence=(
+            'strehl-edit finish-switches.rs gain_map_offered(): `on` -> true, else off. Read by '
+            'strehl-cli develop_cmd.rs, which refuses `--gain-map` without it. The engine writes a '
+            'gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); with it unset '
+            'every export is byte-identical to the build before (tests/export-freeze.rs).'
+        ),
+        note=(
+            'd6-gainmap: offers one AVIF with the SDR rendition as base and an ISO 21496-1 gain map '
+            'to the HDR rendition. A new export format, not a pixel change, so off is not a dark '
+            'default. Record: experiments/frontier-impl-2026-12-10/d6-gainmap.md'
+        ),
+    ),
     "STREHL_HDR_GAMUT": Declared(
         kind='quality',
         default='blend (on since 2026-12-09; `off` clamps each channel to 0..peak)',

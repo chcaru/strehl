@@ -1,0 +1,3 @@
+709 channel ratios [1.007 1.009 1.002] rms lum>1nit 3.54
+p3 channel ratios [1.028 0.998 0.878] rms lum>1nit 12.59
+2020 channel ratios [1.089 0.995 0.859] rms lum>1nit 16.99

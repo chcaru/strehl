@@ -1,0 +1,19 @@
+8c3713a8685363d8a0c76585b7eb886f8c22a90c23e00347239a83c703ff058e */c/strehl-scratch/impl/d6-gainmap/bin/strehl-cli-new.exe
+Error: --gain-map is behind STREHL_GAIN_MAP=on (lane d6-gainmap)
+without switch: exit 1
+without switch: exit 1 ; file exists: no
+with switch: exit 0
+  "bytes": 48394087,
+    "transfer": "SMPTE ST 2084 (PQ), via an ISO 21496-1 gain map on an sRGB base",
+    "bytes": 48394087
+    "map_bytes": 36021135,
+    "alternate_headroom": 0.15390276908874512,
+ * Base headroom:      0 (as fraction: 0/1)
+ * Alternate headroom: 0.153903 (as fraction: 2582060/16777216)
+ * Gain Map Min:       R -6.02781 (as fraction: -101129844/16777216) G -6.02781 (as fraction: -101129844/16777216) B -6.02781 (as fraction: -101129844/16777216)
+ * Gain Map Max:       R 0.238907 (as fraction: 4008196/16777216) G 0.238907 (as fraction: 4008196/16777216) B 0.238907 (as fraction: 4008196/16777216)
+ * Base Offset:        R 0.015625 (as fraction: 262144/16777216)  G 0.015625 (as fraction: 262144/16777216)  B 0.015625 (as fraction: 262144/16777216) 
+ * Alternate Offset:   R 0.015625 (as fraction: 262144/16777216)  G 0.015625 (as fraction: 262144/16777216)  B 0.015625 (as fraction: 262144/16777216) 
+ * Gain Map Gamma:     R 1 (as fraction: 1/1)                     G 1 (as fraction: 1/1)                     B 1 (as fraction: 1/1)                    
+ * Use Base Color Space: False
+printmetadata exit 0

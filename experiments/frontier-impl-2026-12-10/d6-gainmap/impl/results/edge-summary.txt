@@ -1,0 +1,6 @@
+harl-glints-x1800-y0-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L0.999 m0.45 x2 dE0.63 | web-hdr: L0.966 m0.79 x35 dE1.97 | web-gm: L0.999 m0.45 x2 dE0.63
+harl-colour-x1600-y550-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L0.999 m0.52 x3 dE0.61 | web-hdr: L0.966 m1.72 x62 dE2.18 | web-gm: L0.999 m0.52 x3 dE0.61
+moth-glints-x1950-y0-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L1.000 m0.52 x2 dE0.63 | web-hdr: L0.614 m11.98 x107 dE16.59 | web-gm: L1.000 m0.52 x2 dE0.63
+moth-colour-x200-y750-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L0.998 m0.52 x3 dE0.49 | web-hdr: L0.533 m21.04 x72 dE16.04 | web-gm: L0.998 m0.52 x3 dE0.49
+scarab-glints-x1350-y650-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L1.000 m0.52 x3 dE0.55 | web-hdr: L0.544 m19.15 x179 dE19.20 | web-gm: L1.000 m0.52 x3 dE0.55
+scarab-colour-x1350-y650-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | web-sdr: L1.000 m0.52 x3 dE0.55 | web-hdr: L0.544 m19.15 x179 dE19.20 | web-gm: L1.000 m0.52 x3 dE0.55

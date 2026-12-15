@@ -34,6 +34,11 @@ pub struct DevelopArgs {
     /// AVIF encoder speed, 0..10. Higher is faster and can change coding quality.
     #[arg(long, value_parser = clap::value_parser!(u8).range(0..=10))]
     pub speed: Option<u8>,
+    /// One AVIF for SDR and HDR screens: the SDR rendition (sRGB) with an
+    /// ISO 21496-1 gain map to the HDR rendition. Implies --hdr. Needs
+    /// STREHL_GAIN_MAP=on (lane d6-gainmap; off by default).
+    #[arg(long)]
+    pub gain_map: bool,
 }
 
 #[derive(Debug, Args)]
@@ -70,14 +75,21 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
         "jpg" | "jpeg" => ExportFormat::Jpeg,
         _ => anyhow::bail!("output extension must be .avif, .tif/.tiff, .png or .jpg/.jpeg"),
     };
+    ensure!(
+        !args.gain_map || strehl_edit::finish_switches::gain_map_offered(),
+        "--gain-map is behind {}=on (lane d6-gainmap)",
+        strehl_edit::finish_switches::GAIN_MAP
+    );
+    let hdr = args.hdr || args.gain_map;
     let settings = ExportSettings {
         format,
-        hdr: args.hdr,
+        hdr,
+        gain_map: args.gain_map,
         color_space: match args.color_space {
             Some(ExportGamut::Srgb) => OutputColorSpace::Srgb,
             Some(ExportGamut::DisplayP3) => OutputColorSpace::DisplayP3,
             Some(ExportGamut::Rec2020) => OutputColorSpace::Rec2020,
-            None if args.hdr => OutputColorSpace::Rec2020,
+            None if hdr => OutputColorSpace::Rec2020,
             None => OutputColorSpace::Srgb,
         },
         quality: args.quality.unwrap_or(recipe.hdr.quality),

@@ -1,0 +1,12 @@
+harl-highlights-x1800-y0-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L1.000 m0.47 x4 dE0.68 | today-hdr-q99: L0.968 m0.83 x33 dE2.03 | gm-q99: L1.000 m0.47 x4 dE0.68 | gm-q95: L1.000 m1.55 x21 dE2.48
+harl-highlights-x1800-y0-s400-hdr10.png sdr-ref: L0.998 m1.35 x55 dE2.48 | sdr-q99: L0.999 m1.59 x54 dE2.53 | today-hdr-q99: L0.967 m1.71 x49 dE3.26 | gm-q99: L0.999 m1.59 x54 dE2.53 | gm-q95: L0.999 m2.26 x54 dE2.91
+harl-colour-x1600-y550-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L1.000 m0.56 x4 dE0.67 | today-hdr-q99: L0.967 m1.74 x62 dE2.25 | gm-q99: L1.000 m0.56 x4 dE0.67 | gm-q95: L1.000 m2.29 x20 dE2.34
+harl-colour-x1600-y550-s400-hdr10.png sdr-ref: L0.996 m3.14 x37 dE2.46 | sdr-q99: L0.997 m3.29 x37 dE2.57 | today-hdr-q99: L0.964 m3.63 x38 dE3.38 | gm-q99: L0.997 m3.29 x37 dE2.57 | gm-q95: L0.997 m4.15 x40 dE3.02
+moth-highlights-x1950-y0-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L1.000 m0.58 x6 dE0.71 | today-hdr-q99: L0.613 m11.94 x91 dE16.63 | gm-q99: L1.000 m0.58 x6 dE0.71 | gm-q95: L0.999 m2.40 x22 dE2.96
+moth-highlights-x1950-y0-s400-hdr10.png sdr-ref: L1.013 m2.68 x86 dE3.26 | sdr-q99: L1.014 m2.82 x86 dE3.20 | today-hdr-q99: L0.621 m10.74 x79 dE16.69 | gm-q99: L1.014 m2.82 x86 dE3.20 | gm-q95: L1.012 m4.00 x86 dE3.71
+moth-colour-x200-y750-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L0.998 m0.60 x6 dE0.59 | today-hdr-q99: L0.533 m21.02 x74 dE16.05 | gm-q99: L0.998 m0.60 x6 dE0.59 | gm-q95: L0.999 m2.91 x22 dE2.56
+moth-colour-x200-y750-s400-hdr10.png sdr-ref: L0.979 m5.66 x44 dE3.66 | sdr-q99: L0.977 m5.77 x44 dE3.81 | today-hdr-q99: L0.520 m19.84 x87 dE17.09 | gm-q99: L0.977 m5.77 x44 dE3.81 | gm-q95: L0.978 m6.30 x46 dE4.29
+scarab-highlights-x1350-y650-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L1.000 m0.62 x7 dE0.66 | today-hdr-q99: L0.543 m18.76 x98 dE19.26 | gm-q99: L1.000 m0.62 x7 dE0.66 | gm-q95: L1.000 m2.81 x22 dE2.71
+scarab-highlights-x1350-y650-s400-hdr10.png sdr-ref: L1.006 m4.12 x74 dE3.04 | sdr-q99: L1.007 m4.10 x74 dE2.99 | today-hdr-q99: L0.545 m16.51 x108 dE19.34 | gm-q99: L1.007 m4.10 x74 dE2.99 | gm-q95: L1.007 m5.31 x76 dE3.41
+scarab-colour-x1350-y650-s400.png sdr-ref: L1.000 m0.00 x0 dE0.00 | sdr-q99: L1.000 m0.62 x7 dE0.66 | today-hdr-q99: L0.543 m18.76 x98 dE19.26 | gm-q99: L1.000 m0.62 x7 dE0.66 | gm-q95: L1.000 m2.81 x22 dE2.71
+scarab-colour-x1350-y650-s400-hdr10.png sdr-ref: L1.006 m4.12 x74 dE3.04 | sdr-q99: L1.007 m4.10 x74 dE2.99 | today-hdr-q99: L0.545 m16.51 x108 dE19.34 | gm-q99: L1.007 m4.10 x74 dE2.99 | gm-q95: L1.007 m5.31 x76 dE3.41
