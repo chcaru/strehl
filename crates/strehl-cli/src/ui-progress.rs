@@ -232,6 +232,27 @@ pub(crate) fn optical_restore(fields: &str, reason: Option<&str>) {
     }
 }
 
+/// [`optical_restore`] for a render written without its defaulted
+/// restoration: `state=off` with the engine's `reason`, and (lane
+/// restore-short, `STREHL_RESTORE_SAY_WHY=on`) `plain`, the owner's words, as
+/// one more token. Without `plain` the line is [`optical_restore`]'s.
+pub(crate) fn optical_restore_off(reason: &str, plain: Option<&str>) {
+    if enabled_value(std::env::var(ENV).ok().as_deref()) {
+        eprintln!("{}", optical_restore_off_line(reason, plain));
+    }
+}
+
+/// Plain words may be longer than an engine reason: one short paragraph.
+const PLAIN_LIMIT: usize = 480;
+
+fn optical_restore_off_line(reason: &str, plain: Option<&str>) -> String {
+    let line = optical_restore_line("state=off", Some(reason));
+    match plain {
+        Some(p) => format!("{line} plain={}", reason_token_of(p, PLAIN_LIMIT)),
+        None => line,
+    }
+}
+
 /// Whether a capture's highlight groups reached the picture (capture
 /// calibration spec 5.7 point 6), for the Stack station's checks: `planes`
 /// had a highlight companion, `used` of them were fused, and why the first
@@ -707,6 +728,30 @@ mod tests {
         std::hint::black_box(x);
         let after = process_cpu_seconds().expect("a CPU time");
         assert!(after - before >= 0.2, "{before} -> {after}");
+    }
+
+    /// Lane restore-short: without plain words the line is the one written
+    /// before; with them, one more token that the desktop decodes back.
+    #[test]
+    fn a_skipped_restoration_line_adds_plain_words_only_when_given() {
+        let reason = "optical restoration: 0 usable in-focus tiles (0 planned); at least 8";
+        assert_eq!(
+            optical_restore_off_line(reason, None),
+            optical_restore_line("state=off", Some(reason))
+        );
+        let plain = "no area of the subject came sharply into focus. Fine detail is softer.";
+        let line = optical_restore_off_line(reason, Some(plain));
+        assert!(
+            line.starts_with(&optical_restore_line("state=off", Some(reason))),
+            "{line}"
+        );
+        assert!(
+            line.ends_with(
+                " plain=no-area-of-the-subject-came-sharply-into-focus.-Fine-detail-is-softer."
+            ),
+            "{line}"
+        );
+        assert_eq!(line.split_whitespace().count(), 5, "{line}");
     }
 
     #[test]

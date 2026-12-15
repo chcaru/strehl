@@ -1,0 +1,18 @@
+== D1-c10
+cells 594 x 396 = 235224; with a peak 11035 (4.69 %); confident (>= 5) 18 (0.01 %)
+confident cells by nearest frame: 0:0 1:3 2:7 3:0 4:1 5:7 6:0
+cells with a peak by nearest frame: 0:0 1:48 2:9848 3:106 4:97 5:931 6:5
+contrast of cells with a peak, 10/50/90 %%: 1.04 1.30 2.02
+interior tiles 770; at >= 0.5 confident 0; >= 0.25 0; best five: (3968,1920) 0.01 (4096,1920) 0.00 (3840,2560) 0.00 (3840,1920) 0.00 (3712,1920) 0.00
+== D3-c10
+cells 594 x 396 = 235224; with a peak 11288 (4.80 %); confident (>= 5) 11 (0.00 %)
+confident cells by nearest frame: 0:0 1:3 2:2 3:0 4:2 5:2 6:2
+cells with a peak by nearest frame: 0:0 1:27 2:1741 3:253 4:7252 5:2002 6:13
+contrast of cells with a peak, 10/50/90 %%: 1.05 1.30 2.07
+interior tiles 770; at >= 0.5 confident 0; >= 0.25 0; best five: (3840,2560) 0.01 (4096,1920) 0.00 (3968,1408) 0.00 (3328,1920) 0.00 (3072,2176) 0.00
+== wK2w-c10
+cells 594 x 396 = 235224; with a peak 13369 (5.68 %); confident (>= 5) 8031 (3.41 %)
+confident cells by nearest frame: 0:0 1:7 2:1175 3:1515 4:1323 5:986 6:899 7:1196 8:928 9:2
+cells with a peak by nearest frame: 0:0 1:7 2:1200 3:1601 4:5906 5:1204 6:1086 7:1354 8:1009 9:2
+contrast of cells with a peak, 10/50/90 %%: 1.09 9.10 40.60
+interior tiles 770; at >= 0.5 confident 28; >= 0.25 48; best five: (2816,1920) 0.96 (2944,1152) 0.90 (2816,1152) 0.90 (3072,1408) 0.89 (2944,1536) 0.86

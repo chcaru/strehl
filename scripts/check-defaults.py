@@ -4134,6 +4134,61 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane restore-gear: on by default since the owner's yes of 2026-12-11; `off` restores no short stack.",
     ),
+    "STREHL_DEPTH_PEAK_FOCUS": Declared(
+        kind="quality",
+        default="off (the focus-peak test smooths and counts in frames, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs peak_scale()/scale_for() and axial-colour.rs peak_scaled(): `on`, in a stack "
+            "whose manifest step is coarser than PEAK_REF_STEP (20 lens units) and whose frames are its planes, the "
+            "peak test's smoothing and its run over 30 % are kept in focus distance and the contrast reads the "
+            "fitted vertex; at 20 units or finer the test is today's, unchanged. Off byte-identical (lane "
+            "restore-short)."
+        ),
+        note="Lane restore-short: the focus-peak test in focus distance for coarse steps; an experiment, off.",
+    ),
+    "STREHL_DEPTH_PEAK_WIDTHS": Declared(
+        kind="diagnostic",
+        default="unset (nothing is written)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/depth-guide.rs write_peak_widths(): a path writes, per cell with a finest-band peak, the "
+            "smoothed curve's width over 30 % of its peak in frames (f32) and a JSON sidecar; changes no render."
+        ),
+        note="Lane restore-short diagnostic: the engine's own focus-curve width, for the planner's step guard.",
+    ),
+    "STREHL_RESTORE_SAY_WHY": Declared(
+        kind="diagnostic",
+        default="on (a picture written without its defaulted restoration says why in plain words; `off`: candidate 10's text)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs say_why(), on unless `off`, and optical-restore.rs not_applied()/abandon()/"
+            "the activation blockers: one log line 'optical restore : NOT RESTORED -- <plain words>' and a plain= "
+            "token on the desktop's event=optical-restore state=off line, which the Stack station's checks show in "
+            "place of the reason; every skipping branch has its own sentence; changes no pixel. `off`: the log and "
+            "the event are candidate 10's byte for byte (lane restore-short, the root's ruling after its review)."
+        ),
+        note="Lane restore-short: the plain line for a picture written without its restoration; on by default.",
+    ),
+    "STREHL_RESTORE_SHORT_STAND_IN": Declared(
+        kind="quality",
+        default="off (a short stack with no screened stored fit within 1 000 units is not restored)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-short.rs own_fit_cannot_measure() and optical-restore.rs choose_cutoffs_short(): "
+            "`on`: a stack with 1 to 7 usable tiles, no screened stored fit, and an own fit that cannot measure "
+            "the cutoff either (the long path's stand-in condition) takes stand_in()'s fit, the one a long stack "
+            "of the gear takes then; blend transfer 1. Off byte-identical (lane restore-short)."
+        ),
+        note=(
+            "Lane restore-short: NOT OFFERED. It reads unscreened stored values, which is unsafe: the review planted "
+            "an unscreened 0.55 and it was taken silently (designed rise x2.07 against x1.61). Kept off."
+        ),
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",

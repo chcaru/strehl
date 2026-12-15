@@ -76,6 +76,84 @@ const COARSER: f32 = 1.25;
 /// Cells with a peak contrast below this do not inform the depth map or the
 /// widths.
 const MIN_CONTRAST: f64 = 1.0;
+
+/// Lane restore-short (2026-12-14): `STREHL_DEPTH_PEAK_FOCUS`, `on` or `off`
+/// (default). `on`: in a stack whose focus step is coarser than
+/// [`PEAK_REF_STEP`] lens units, the focus-peak test smooths and counts its
+/// run in focus distance, not frames ([`axial_colour::peak_scaled`]); at that
+/// step or finer it is today's test, unchanged. MEASURED on night 5's beetle
+/// (lane record): cells that keep 2 frames of travel at steps 18 to 36 still
+/// show a peak (94 to 96 %) but fall under the planner's contrast of 5,
+/// because the smoothing and the sampling, both counted in frames, lower the
+/// peak at a coarse step.
+pub(super) const PEAK_FOCUS_ENV: &str = "STREHL_DEPTH_PEAK_FOCUS";
+/// The step, lens units, at and below which the peak test is today's: the
+/// coarsest step of the standing masters (the product stack, B7: 20; E1 15;
+/// the owner's stacks 6 to 8).
+pub(super) const PEAK_REF_STEP: f64 = 20.0;
+
+/// The capture's planes and focus step (median spacing of the manifest's
+/// focus positions), recorded when the render starts.
+static FOCUS_STEP: std::sync::Mutex<Option<(usize, f64)>> = std::sync::Mutex::new(None);
+
+/// Record the capture's plane count and focus step (`manifest.json`), for
+/// [`PEAK_FOCUS_ENV`]; checks the switch's value.
+pub(super) fn set_focus_step(dir: &std::path::Path) -> Result<()> {
+    peak_focus_on()?;
+    let step = std::fs::read_to_string(dir.join("manifest.json"))
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| {
+            let f: Vec<f64> = v
+                .get("focus_positions")?
+                .as_array()?
+                .iter()
+                .filter_map(serde_json::Value::as_f64)
+                .collect();
+            focus_step(&f).map(|s| (f.len(), s))
+        });
+    *FOCUS_STEP.lock().unwrap_or_else(|e| e.into_inner()) = step;
+    Ok(())
+}
+
+/// The median spacing of `focus` (lens units), if it has two or more.
+fn focus_step(focus: &[f64]) -> Option<f64> {
+    let mut d: Vec<f64> = focus.windows(2).map(|w| (w[1] - w[0]).abs()).collect();
+    if d.is_empty() {
+        return None;
+    }
+    d.sort_by(f64::total_cmp);
+    let s = d[d.len() / 2];
+    (s > 0.0).then_some(s)
+}
+
+fn peak_focus_on() -> Result<bool> {
+    match std::env::var(PEAK_FOCUS_ENV) {
+        Err(std::env::VarError::NotPresent) => Ok(false),
+        Err(e) => Err(e).context(PEAK_FOCUS_ENV),
+        Ok(v) => match v.trim() {
+            "" | "off" => Ok(false),
+            "on" => Ok(true),
+            other => anyhow::bail!("{PEAK_FOCUS_ENV}={other:?} is not on or off"),
+        },
+    }
+}
+
+/// [`PEAK_REF_STEP`] over the step, when [`PEAK_FOCUS_ENV`] is on, the
+/// curve's frames are the capture's planes and the step is coarser than the
+/// reference; `None` (today's test) otherwise.
+fn peak_scale(frames: usize) -> Result<Option<f64>> {
+    if !peak_focus_on()? {
+        return Ok(None);
+    }
+    let step = *FOCUS_STEP.lock().unwrap_or_else(|e| e.into_inner());
+    Ok(scale_for(frames, step))
+}
+
+fn scale_for(frames: usize, step: Option<(usize, f64)>) -> Option<f64> {
+    let (planes, step) = step?;
+    (planes == frames && step > PEAK_REF_STEP).then(|| PEAK_REF_STEP / step)
+}
 /// Coherence sampling: tiles of this edge (plane px), every `COH_STRIDE`-th
 /// tile in each direction, frame pairs up to `MAX_LAG` apart.
 const COH_TILE: usize = 64;
@@ -596,18 +674,48 @@ fn analyse(
     // 4.5 frames after the plane the 2-4 sensor px band peaks at (spherical
     // aberration focuses fine detail elsewhere), so one map from a coarser
     // band put the finest band's weights on defocused frames (2026-11-15).
+    // Lane restore-short (`PEAK_FOCUS_ENV`): the peak test in focus distance
+    // for a step coarser than `PEAK_REF_STEP`; otherwise today's.
+    let scale = peak_scale(frames)?;
+    if let Some(q) = scale {
+        eprintln!(
+            "depth map       : {PEAK_FOCUS_ENV}=on: the focus-peak test smoothed and counted in focus \
+             distance (reference step {PEAK_REF_STEP:.0} units over this stack's {:.1}; \
+             smoothing {:.3} of a frame squared, run at least {} intervals)",
+            PEAK_REF_STEP / q,
+            q * q,
+            ((3.0 * q).round() as usize).max(2)
+        );
+    }
     let fits: Vec<Vec<Option<(f64, f64)>>> = energy
         .iter()
         .map(|e| {
             (0..cells)
                 .into_par_iter()
                 .map(|c| {
-                    axial_colour::peak(&curve(e, frames, cells, c))
-                        .filter(|(_, con)| *con >= MIN_CONTRAST)
+                    let k = curve(e, frames, cells, c);
+                    match scale {
+                        None => axial_colour::peak(&k),
+                        Some(q) => axial_colour::peak_scaled(&k, q),
+                    }
+                    .filter(|(_, con)| *con >= MIN_CONTRAST)
                 })
                 .collect()
         })
         .collect();
+    // Lane restore-short diagnostic (`PEAK_WIDTHS_ENV`): the finest band's
+    // smoothed curve's width over 30 % of its peak, per cell with a peak.
+    if let Some(path) = std::env::var_os(PEAK_WIDTHS_ENV) {
+        write_peak_widths(
+            std::path::Path::new(&path),
+            &energy[0],
+            frames,
+            cells,
+            cw,
+            ch,
+            &fits[0],
+        )?;
+    }
     let valid: Vec<usize> = fits
         .iter()
         .map(|f| f.iter().filter(|f| f.is_some()).count())
@@ -655,6 +763,100 @@ fn analyse(
         depths,
         conf0,
     })
+}
+
+/// Lane restore-short: `STREHL_DEPTH_PEAK_WIDTHS=<path>`, a diagnostic that
+/// changes no render: for every cell where the finest band's focus-peak test
+/// ([`axial_colour::peak`] as it ran) found a peak, the width of the curve as
+/// that test smooths it (two passes of [1 2 1] / 4 over frames) over 30 % of
+/// its peak above its floor, in frames, interpolated at both crossings; NaN
+/// elsewhere. Written as little-endian f32, `ch` rows of `cw`, with a JSON
+/// sidecar (`<path>.json`: cells, frames, the capture's focus step).
+pub(super) const PEAK_WIDTHS_ENV: &str = "STREHL_DEPTH_PEAK_WIDTHS";
+
+fn write_peak_widths(
+    path: &std::path::Path,
+    energy: &[f32],
+    frames: usize,
+    cells: usize,
+    cw: usize,
+    ch: usize,
+    fits: &[Option<(f64, f64)>],
+) -> Result<()> {
+    let widths: Vec<f32> = (0..cells)
+        .into_par_iter()
+        .map(|c| {
+            fits[c]
+                .and_then(|_| smoothed_width(&curve(energy, frames, cells, c)))
+                .map_or(f32::NAN, |w| w as f32)
+        })
+        .collect();
+    let bytes: Vec<u8> = widths.iter().flat_map(|w| w.to_le_bytes()).collect();
+    std::fs::write(path, bytes).with_context(|| format!("{}", path.display()))?;
+    let step = *FOCUS_STEP.lock().unwrap_or_else(|e| e.into_inner());
+    let meta = serde_json::json!({
+        "schema": "strehl.depth-peak-widths.v1", "cw": cw, "ch": ch, "cell_plane_px": CELL,
+        "frames": frames, "planes": step.map(|s| s.0), "step": step.map(|s| s.1),
+        "unit": "frames, the width over 30 % of the peak above the floor of the smoothed curve",
+    });
+    let mut side = path.as_os_str().to_owned();
+    side.push(".json");
+    std::fs::write(&side, serde_json::to_string_pretty(&meta)?)?;
+    eprintln!(
+        "depth map       : {PEAK_WIDTHS_ENV}: {} of {cells} cells' peak widths written to {}",
+        widths.iter().filter(|w| w.is_finite()).count(),
+        path.display()
+    );
+    Ok(())
+}
+
+/// The width, in frames, of `curve` smoothed as [`axial_colour::peak`]
+/// smooths it, over 30 % of its peak above its floor: the contiguous run
+/// about the highest sample, its ends interpolated where the curve crosses
+/// 30 %. `None` for a curve with no rise.
+fn smoothed_width(curve: &[f64]) -> Option<f64> {
+    let n = curve.len();
+    let mut s = curve.to_vec();
+    for _ in 0..2 {
+        let p = s.clone();
+        for i in 0..n {
+            let a = p[i.saturating_sub(1)];
+            let b = p[(i + 1).min(n - 1)];
+            s[i] = 0.25 * a + 0.5 * p[i] + 0.25 * b;
+        }
+    }
+    let floor = s.iter().copied().fold(f64::INFINITY, f64::min);
+    let (k, top) = s
+        .iter()
+        .copied()
+        .enumerate()
+        .fold(
+            (0, f64::NEG_INFINITY),
+            |m, (i, v)| if v > m.1 { (i, v) } else { m },
+        );
+    let amp = top - floor;
+    if amp.is_nan() || amp <= 0.0 {
+        return None;
+    }
+    let level = floor + 0.3 * amp;
+    let (mut lo, mut hi) = (k, k);
+    while lo > 0 && s[lo - 1] > level {
+        lo -= 1;
+    }
+    while hi + 1 < n && s[hi + 1] > level {
+        hi += 1;
+    }
+    let left = if lo > 0 {
+        lo as f64 - (s[lo] - level) / (s[lo] - s[lo - 1])
+    } else {
+        0.0
+    };
+    let right = if hi + 1 < n {
+        hi as f64 + (s[hi] - level) / (s[hi] - s[hi + 1])
+    } else {
+        (n - 1) as f64
+    };
+    Some(right - left)
 }
 
 /// The optical restoration's spectrum tiles from band 0's depth map.
@@ -1486,6 +1688,47 @@ pub(super) fn write_map(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Lane restore-short: the focus-distance peak test applies only above
+    /// the reference step and only when the curve's frames are the
+    /// capture's planes; the step is the median spacing.
+    /// Lane restore-short: a planted Gaussian of sigma 4 frames reads its
+    /// width over 30 % (2 sqrt(2 ln(1/0.3)) = 3.1 sigma, widened a little by
+    /// the smoothing's 1 frame squared) to a tenth of a frame.
+    #[test]
+    fn the_smoothed_width_of_a_planted_peak_is_its_own() {
+        let sigma: f64 = 4.0;
+        let curve: Vec<f64> = (0..60)
+            .map(|k| 1.0 + 20.0 * (-0.5 * ((k as f64 - 30.0) / sigma).powi(2)).exp())
+            .collect();
+        let want = 2.0 * (2.0 * (1.0_f64 / 0.3).ln()).sqrt() * (sigma * sigma + 1.0).sqrt();
+        let got = smoothed_width(&curve).unwrap();
+        assert!((got - want).abs() < 0.1, "{got} against {want}");
+        assert_eq!(smoothed_width(&[2.0; 12]), None);
+    }
+
+    #[test]
+    fn the_focus_distance_peak_test_applies_only_to_coarse_steps() {
+        assert_eq!(focus_step(&[100.0, 109.0, 118.0, 127.0]), Some(9.0));
+        assert_eq!(focus_step(&[100.0]), None);
+        assert_eq!(
+            scale_for(32, Some((32, 9.0))),
+            None,
+            "the owner's steps: today's test"
+        );
+        assert_eq!(
+            scale_for(52, Some((52, 20.0))),
+            None,
+            "the product stack's step 20: today's test"
+        );
+        assert_eq!(scale_for(11, Some((11, 27.0))), Some(20.0 / 27.0));
+        assert_eq!(
+            scale_for(10, Some((11, 27.0))),
+            None,
+            "frames are not the planes"
+        );
+        assert_eq!(scale_for(11, None), None, "no manifest");
+    }
 
     /// O1: a stored map is written as two float pages with its sidecar,
     /// once.

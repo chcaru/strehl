@@ -1,0 +1,4 @@
+band 5380 px, inside 6704 px
+asis: chroma outside / edge level 1.2714; luma outside / edge level 0.7227
+first: chroma outside / edge level 1.2497; luma outside / edge level 0.7135
+control (first, red moved 1 px): chroma outside / edge level 1.2824

@@ -207,8 +207,13 @@ pub(crate) enum OpticalRestore {
     },
     /// Restored with a cutoff given by the operator's environment.
     Given { cutoff: f32 },
-    /// Not restored, with the engine's reason (one token).
-    Off { reason: String },
+    /// Not restored, with the engine's reason (one token) and, when the
+    /// engine gave them (lane restore-short, `STREHL_RESTORE_SAY_WHY=on`),
+    /// the owner's plain words (`plain=`), shown in place of the reason.
+    Off {
+        reason: String,
+        plain: Option<String>,
+    },
 }
 
 impl OpticalRestore {
@@ -233,6 +238,7 @@ impl OpticalRestore {
             }),
             "off" => Some(Self::Off {
                 reason: reason_words(field("reason").unwrap_or("unstated")),
+                plain: field("plain").map(plain_words),
             }),
             _ => None,
         }
@@ -260,7 +266,10 @@ impl OpticalRestore {
                     "Restored \u{b7} lens cutoff given by the environment ({cutoff:.3} cycles/px)"
                 )
             }
-            Self::Off { reason } => format!("Not restored: {reason}"),
+            Self::Off {
+                plain: Some(plain), ..
+            } => format!("Not restored: {plain}"),
+            Self::Off { reason, .. } => format!("Not restored: {reason}"),
         }
     }
 }
@@ -1836,8 +1845,8 @@ pub(crate) const SUMMARY_LINES: &[(&str, &str)] = &[
 /// that follows `-`, `_`, `(` or the start reads as a minus sign, and an `_`
 /// opening a number after a space, paired with one closing a number before
 /// a space, `,` or `)`, reads as the `[` and `]` of a printed list; any
-/// other `_` stays.
-pub(crate) fn reason_words(token: &str) -> String {
+/// other `_` stays. At most `limit` characters.
+fn words_of(token: &str, limit: usize) -> String {
     let words = if token.contains('%') {
         let mut bytes = Vec::with_capacity(token.len());
         let raw = token.as_bytes();
@@ -1900,7 +1909,19 @@ pub(crate) fn reason_words(token: &str) -> String {
             })
             .collect()
     };
-    words.chars().take(160).collect()
+    words.chars().take(limit).collect()
+}
+
+/// [`reason_words`] for a reason token, at most 160 characters.
+pub(crate) fn reason_words(token: &str) -> String {
+    words_of(token, 160)
+}
+
+/// The engine's plain words for a skipped restoration (`plain=`, lane
+/// restore-short): one short paragraph, so a longer limit than a reason's
+/// (the engine writes at most 480 characters).
+fn plain_words(token: &str) -> String {
+    words_of(token, 480)
 }
 
 fn fringe_state(value: &str) -> Option<(bool, String)> {
@@ -2274,6 +2295,40 @@ wrote           : result.partial.tiff (7032 x 4688, 16-bit RGB)\n";
         assert!(
             matches!(progress.optical_restore, Some(OpticalRestore::Off { .. })),
             "an incomplete report is ignored"
+        );
+    }
+
+    /// Lane restore-short: the engine's line for the weevil's 11-plane window
+    /// as candidate 10 writes it shows the reason cut before its end; with
+    /// `plain=` (`STREHL_RESTORE_SAY_WHY=on`) the check shows the plain words.
+    #[test]
+    fn a_skipped_restoration_reads_in_plain_words_when_the_engine_gives_them() {
+        let today = "STREHL_UI_PROGRESS event=optical-restore state=off \
+                     reason=optical-restoration:-only-5-usable-in%2Dfocus-tiles,-fewer-than-the-8-\
+                     this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-\
+                     on%3B-its-own-";
+        let mut progress = PipelineProgress::default();
+        progress.ingest(&format!("{today}\n"));
+        let fact = progress.optical_restore.as_ref().unwrap().fact();
+        assert!(
+            fact.starts_with("Not restored: optical restoration: only 5"),
+            "{fact}"
+        );
+        assert!(fact.contains("is on; its own"), "{fact}");
+        assert!(
+            !fact.contains("stored fit can"),
+            "the reason is lost: {fact}"
+        );
+        progress.ingest(&format!(
+            "{today} plain=of-28-areas-sharp-enough-to-measure-the-lens,-23-were-too-bright-(near-\
+             clipping),-leaving-5-of-the-8-it-needs,-and-no-checked-lens-value-is-saved-for-this-\
+             lens-and-aperture-near-this-focus.-Fine-detail-is-softer-than-in-a-restored-picture.\n"
+        ));
+        assert_eq!(
+            progress.optical_restore.as_ref().unwrap().fact(),
+            "Not restored: of 28 areas sharp enough to measure the lens, 23 were too bright (near \
+             clipping), leaving 5 of the 8 it needs, and no checked lens value is saved for this \
+             lens and aperture near this focus. Fine detail is softer than in a restored picture."
         );
     }
 

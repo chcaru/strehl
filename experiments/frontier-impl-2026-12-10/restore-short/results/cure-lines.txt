@@ -1,0 +1,138 @@
+== off-P
+capture: C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011 env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/bin/stre
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: only 3908 of 235224 cells show a focus peak; this stack has no usable depth
+STREHL_UI_PROGRESS event=optical-restore state=off reason=its-depth-measurement-failed:-STREHL_FUSION%3Ddepth:-only-3908-of-235224-cells-show-a-focus-peak%3B-this-stack-has-no-usable-depth
+99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de
+== say-P
+capture: C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011 env: STREHL_RESTORE_SAY_WHY=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/im
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : off for this render -- on by default for pixel-shift stacks, but its depth measurement failed: STREHL_FUSION=depth: only 3908 of 235224 cells show a focus peak; this stack has no usable depth
+optical restore : NOT RESTORED -- too little of the subject came into focus and went out of it again within the stack's planes to map its depth. Fine detail is softer than in a restored picture. More planes, from before the subject's nearest point to past its farthest, would let it restore.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=its-depth-measurement-failed:-STREHL_FUSION%3Ddepth:-only-3908-of-235224-cells-show-a-focus-peak%3B-this-stack-has-no-usable-depth plain=too-little-of-the-subject-came-into-focus-and-went-out-of-it-again-within-the-stack%27s-planes-to-map-its-depth.-Fine-detail-is-softer-than-in-a-restored-picture.-More-planes,-from-before-the-subject%27s-nearest-point-to-past-its-farthest,-would-let-it-restore.
+99695a36d2f39aa73dc9a814e9886fa14d0677f2192aaa5fad6bb5affcd953de
+== off-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs.exe start: 2
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), and no stored fit can stand in: none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357; writing the unrestored image
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-only-5-usable-in%2Dfocus-tiles,-fewer-than-the-8-this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-on%3B-its-own-
+fa1dd9e44a13ac109c2572f5e24a69faf6d6b9e150cf834422a9b75e5facd05c
+== say-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env: STREHL_RESTORE_SAY_WHY=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/b
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), and no stored fit can stand in: none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357; writing the unrestored image
+optical restore : NOT RESTORED -- only 5 clean, sharp areas could measure the lens, fewer than the 8 it needs, and no saved lens value matches this lens, aperture and focus. Fine detail is softer than in a restored picture.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-only-5-usable-in%2Dfocus-tiles,-fewer-than-the-8-this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-on%3B-its-own- plain=only-5-clean,-sharp-areas-could-measure-the-lens,-fewer-than-the-8-it-needs,-and-no-saved-lens-value-matches-this-lens,-aperture-and-focus.-Fine-detail-is-softer-than-in-a-restored-picture.
+fa1dd9e44a13ac109c2572f5e24a69faf6d6b9e150cf834422a9b75e5facd05c
+== cure-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/st
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  5 in-focus tiles of 256 px (28 planned; 0 missing a reference frame, 23 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.876, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.00/1.00/1.00; system -> restored (target) MTF at 0.2/0.3/0.4 0.67->0.81 (0.83) 0.49->0.62 (0.65) 0.33->0.43 (0.47); kernel radius 19 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.060 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.49 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.61
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25357; 63 tiles, relative residual 0.0021; measured; not screened), because only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), no screened stored fit stands in (none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357), and its own fit cannot measure the cutoff either (joint green 0.900, relative residual 0.0028; green's own 0.876): the fit a long stack of this gear takes then (STREHL_RESTORE_SHORT_STAND_IN=on); blend transfer 1; not recorded; highlight guard covers 0.34% of the frame (around the 0.0013% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25357 fitted=0.900 why=too-few-tiles stand-in=long-path tiles=5 planned=28 hot=23 glints=carried
+5bce05fb1b8c070ea3f9d81dd9f4fd4908dc3d8a01e46ef88d168349d449cf9e
+== cure-wK2w-cpu
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on STREHL_GPU_FOLD=off store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-cho
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  5 in-focus tiles of 256 px (28 planned; 0 missing a reference frame, 23 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.876, cube-root -, fit rms 0.0006); blend transfer at 0.2/0.3/0.4 1.00/1.00/1.00; system -> restored (target) MTF at 0.2/0.3/0.4 0.67->0.81 (0.83) 0.49->0.62 (0.65) 0.33->0.43 (0.47); kernel radius 19 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.060 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.49 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.61
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25357; 63 tiles, relative residual 0.0021; measured; not screened), because only 5 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.900, is neither used nor stored), no screened stored fit stands in (none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/5.6 (diffraction) within 1000 focus units of 25357), and its own fit cannot measure the cutoff either (joint green 0.900, relative residual 0.0028; green's own 0.876): the fit a long stack of this gear takes then (STREHL_RESTORE_SHORT_STAND_IN=on); blend transfer 1; not recorded; highlight guard covers 0.34% of the frame (around the 0.0013% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.5 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25357 fitted=0.900 why=too-few-tiles stand-in=long-path tiles=5 planned=28 hot=23 glints=carried
+5bce05fb1b8c070ea3f9d81dd9f4fd4908dc3d8a01e46ef88d168349d449cf9e
+== nr-wK2w
+capture: C:/strehl-scratch/impl/restore-short/arms/wK2w env: STREHL_OPTICAL_RESTORE=off store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+0aca035f40eda4ad90fb209230ebc06cbde860ad8da25ca49ff76b16fbac3e44
+== c10-wWw
+capture: C:/strehl-scratch/impl/restore-short/arms/wWw env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/bin/strehl-c10.exe start: 2
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  11 in-focus tiles of 256 px (39 planned; 0 missing a reference frame, 28 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.880, cube-root -, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.68->0.82 (0.82) 0.50->0.64 (0.64) 0.34->0.44 (0.45); kernel radius 8 delivers 0.986 of the designed gain in 0.25-0.40 cycles/px (worst 0.014 of the peak gain there, 0.111 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.50 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.67
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25360; 63 tiles, relative residual 0.0021; measured), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.860/0.880/0.888); highlight guard covers 0.32% of the frame (around the 0.0013% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25360 fitted=0.900 tiles=11 planned=39 hot=28 glints=carried
+ee4b9f74eb78aa7463882608d6902a5ce6b4bd53dd063967043cce8470e019df
+== cure-wWw
+capture: C:/strehl-scratch/impl/restore-short/arms/wWw env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/str
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  11 in-focus tiles of 256 px (39 planned; 0 missing a reference frame, 28 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.880, cube-root -, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.68->0.82 (0.82) 0.50->0.64 (0.64) 0.34->0.44 (0.45); kernel radius 8 delivers 0.986 of the designed gain in 0.25-0.40 cycles/px (worst 0.014 of the peak gain there, 0.111 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.50 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.67
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25360; 63 tiles, relative residual 0.0021; measured), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.860/0.880/0.888); highlight guard covers 0.32% of the frame (around the 0.0013% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.3 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25360 fitted=0.900 tiles=11 planned=39 hot=28 glints=carried
+ee4b9f74eb78aa7463882608d6902a5ce6b4bd53dd063967043cce8470e019df
+== nr-wWw
+capture: C:/strehl-scratch/impl/restore-short/arms/wWw env: STREHL_OPTICAL_RESTORE=off store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/b
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+a3afadc673b77231c7b7c3ac4f404d17af24401b1cfa965d7f2a73acafc606c8
+== c10-wAll
+capture: D:/StrehlCaptures/stack-1795460665629-8651 env:  store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl-scratch/impl/restore-short/bin/strehl-c10.exe start: 2026
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  98 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 102 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.900, cube-root -, fit rms 0.0002); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.68->0.82 (0.82) 0.50->0.64 (0.64) 0.34->0.44 (0.45); kernel radius 9 delivers 0.984 of the designed gain in 0.25-0.40 cycles/px (worst 0.016 of the peak gain there, 0.040 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.50 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.70
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25175; 63 tiles, relative residual 0.0021; measured), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.900/0.900/0.900); highlight guard covers 0.88% of the frame (around the 0.0033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.4 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25175 fitted=0.900 tiles=98 planned=200 hot=102 glints=carried
+b5f74401ee389f57e168623bbcbaf395fed29f5d5e91905f3627aa6b8191ca60
+== cure-wAll
+capture: D:/StrehlCaptures/stack-1795460665629-8651 env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/strehl
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  98 in-focus tiles of 256 px (200 planned; 0 missing a reference frame, 102 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.876 cycles/px (fitted 0.900, cube-root -, fit rms 0.0002); blend transfer at 0.2/0.3/0.4 1.02/1.02/1.02; system -> restored (target) MTF at 0.2/0.3/0.4 0.68->0.82 (0.82) 0.50->0.64 (0.64) 0.34->0.44 (0.45); kernel radius 9 delivers 0.984 of the designed gain in 0.25-0.40 cycles/px (worst 0.016 of the peak gain there, 0.040 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.50 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.70
+                  cutoffs R/G/B 0.781/0.876/1.008: STORED fit of stack-1796590004308-2293 (focus 22667, this stack 25175; 63 tiles, relative residual 0.0021; measured), because the diffraction cutoff is not measurable on this stack (the one-aperture fit of the reference frames ran to its ceiling: green 0.900 cycles/px; per channel 0.900/0.900/0.900); highlight guard covers 0.88% of the frame (around the 0.0033% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.4 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.876 from=stack-1796590004308-2293 from_focus=22667 focus=25175 fitted=0.900 tiles=98 planned=200 hot=102 glints=carried
+b5f74401ee389f57e168623bbcbaf395fed29f5d5e91905f3627aa6b8191ca60
+== say-a1-k4
+capture: C:/strehl-scratch/impl/restore-short/arms/a1-k4 env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/s
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: 0 usable in-focus tiles (0 planned, 0 missing a reference frame, 0 near clipping); at least 8 are needed to measure the system; writing the unrestored image
+optical restore : NOT RESTORED -- no area of the subject came sharply into focus and went out of it again within the stack's planes, so the lens could not be measured. Fine detail is softer than in a restored picture. More planes, from before the subject's nearest point to past its farthest, would let it restore.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-0-usable-in%2Dfocus-tiles-(0-planned,-0-missing-a-reference-frame,-0-near-clipping)%3B-at-least-8-are-needed-to-measure-the-system plain=no-area-of-the-subject-came-sharply-into-focus-and-went-out-of-it-again-within-the-stack%27s-planes,-so-the-lens-could-not-be-measured.-Fine-detail-is-softer-than-in-a-restored-picture.-More-planes,-from-before-the-subject%27s-nearest-point-to-past-its-farthest,-would-let-it-restore.
+c2bf8853cff1c7fdbf96a13e09dd350e1b9d8686c3cc7b5cf3d164b02f2cc8ad
+== on-a1-k3
+capture: C:/strehl-scratch/impl/restore-short/arms/a1-k3 env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\restore-short\owner-store\optical-restore-choices.json exe: C:/s
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+optical restore : NOT APPLIED -- on by default, but optical restoration: only 4 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.404, is neither used nor stored), and no stored fit can stand in: none of 7 stored fits is a screened fit for ILCE-7CR / lens 33094 / f/8.0 (diffraction) within 1000 focus units of 62734; writing the unrestored image
+optical restore : NOT RESTORED -- only 4 clean, sharp areas could measure the lens, fewer than the 8 it needs, and no saved lens value matches this lens, aperture and focus. Fine detail is softer than in a restored picture.
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-only-4-usable-in%2Dfocus-tiles,-fewer-than-the-8-this-stack-needs-to-measure-its-own-cutoff-(STREHL_RESTORE_STORED_WHEN_SHORT-is-on%3B-its-own- plain=only-4-clean,-sharp-areas-could-measure-the-lens,-fewer-than-the-8-it-needs,-and-no-saved-lens-value-matches-this-lens,-aperture-and-focus.-Fine-detail-is-softer-than-in-a-restored-picture.
+d4dfcd3dcd2abed7739ff54a4539c2aeb63b2cc400bc0c29dc3cbe69c8f06e59
+== off-b7
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 env:  store_in: C:\strehl-scratch\impl\wt\restore-short\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in: None exe: C:/strehl-scratch/impl/restore-short/bin/strehl-rs.exe start: 2
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  2 in-focus tiles of 256 px (7 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.464 cycles/px (fitted 0.452, cube-root 0.442, fit rms 0.0029); blend transfer at 0.2/0.3/0.4 1.00/1.00/1.00; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.67 (0.68) 0.20->0.41 (0.42) 0.05->0.19 (0.21); kernel radius 32 delivers 0.981 of the designed gain in 0.25-0.40 cycles/px (worst 0.025 of the peak gain there, 0.032 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.10 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used nor stored); blend transfer 1; taken afresh from the store (no record of an earlier render of this stack: its first render, or the cache was cleared), recorded for later renders of this stack (C:\strehl-scratch\impl\restore-short\out\off-b7\cache\optical-restore-choices.json); highlight guard covers 0.05% of the frame (around the 0.0006% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270 focus=56360 fitted=0.472 why=too-few-tiles tiles=2 planned=7 hot=5 glints=carried
+58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf
+== on-b7
+capture: C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919 env: STREHL_RESTORE_SAY_WHY=on STREHL_RESTORE_SHORT_STAND_IN=on store_in: C:\strehl-scratch\impl\wt\restore-short\experiments\frontier-impl-2026-12-10\restore-gear\results\round5\store-product-screened.json choices_in: None exe: C:/st
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+                  2 in-focus tiles of 256 px (7 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  G: cutoff 0.464 cycles/px (fitted 0.452, cube-root 0.442, fit rms 0.0029); blend transfer at 0.2/0.3/0.4 1.00/1.00/1.00; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.67 (0.68) 0.20->0.41 (0.42) 0.05->0.19 (0.21); kernel radius 32 delivers 0.981 of the designed gain in 0.25-0.40 cycles/px (worst 0.025 of the peak gain there, 0.032 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x6.10 -- even the widest target exceeds the budget, so it is used
+                  cutoffs R/G/B 0.414/0.464/0.534: STORED fit of stack-1796903300319-8919 (focus 56270, this stack 56360; 33 tiles, relative residual 0.0042; measured; screened: 20.4 effective tiles, red 0.97 x green, green signal past the cutoff -0.07), because only 2 usable in-focus tiles, fewer than the 8 this stack needs to measure its own cutoff (STREHL_RESTORE_STORED_WHEN_SHORT is on; its own fit, green 0.472, is neither used nor stored); blend transfer 1; taken afresh from the store (no record of an earlier render of this stack: its first render, or the cache was cleared), recorded for later renders of this stack (C:\strehl-scratch\impl\restore-short\out\on-b7\cache\optical-restore-choices.json); highlight guard covers 0.05% of the frame (around the 0.0006% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=stored cutoff=0.464 from=stack-1796903300319-8919 from_focus=56270 focus=56360 fitted=0.472 why=too-few-tiles tiles=2 planned=7 hot=5 glints=carried
+58876af303f913f3a675fd8df14b351a88593c87f2c7ed3ea157b7c0a65bbcbf

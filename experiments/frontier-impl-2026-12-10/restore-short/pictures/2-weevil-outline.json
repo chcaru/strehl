@@ -1,0 +1,35 @@
+{
+ "place": "outline",
+ "panels": [
+  "A: 11 planes, as installed (not restored)",
+  "B: 11 planes, stand-in on (restored)",
+  "C: 22 planes, as installed (restored)"
+ ],
+ "masters": [
+  "off-wK2w",
+  "cure-wK2w",
+  "c10-wWw"
+ ],
+ "size": 384,
+ "gain": 5.962285995483398,
+ "origins": [
+  [
+   3220,
+   6018
+  ],
+  [
+   3220,
+   6018
+  ],
+  [
+   3220,
+   6018
+  ]
+ ],
+ "shift_of_C": [
+  -0.014758231876325214,
+  0.07966309186946431
+ ],
+ "shift_peak": 0.9528402689205039,
+ "transform": "linear master x gain, sRGB curve, 8 bit, native (no resampling)"
+}
