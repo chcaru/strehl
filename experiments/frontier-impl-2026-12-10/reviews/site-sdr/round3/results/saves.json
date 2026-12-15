@@ -1,0 +1,91 @@
+{
+ "r3": {
+  "saves": [
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 1\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 2\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 3\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 4\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 5\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": null,
+    "status": "Saved version \u201creview r3 6\u201d"
+   }
+  ],
+  "errors": 0,
+  "versions_on_disk_before": 6,
+  "versions_on_disk_after": 12,
+  "reader": "r3: 333 reads held 20 ms each, 0 read errors"
+ },
+ "r2": {
+  "saves": [
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 1\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 2\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 3\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 4\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 5\u201d"
+   },
+   {
+    "call_exit": 0,
+    "busy": false,
+    "error": "Saving photograph history: Access is denied. (os error 5)",
+    "status": "Saved version \u201creview r2 6\u201d"
+   }
+  ],
+  "errors": 6,
+  "versions_on_disk_before": 12,
+  "versions_on_disk_after": 12,
+  "reader": "r2: 339 reads held 20 ms each, 0 read errors"
+ },
+ "close": "shutdown exit 0; process 71488 gone"
+}

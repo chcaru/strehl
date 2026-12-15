@@ -1,0 +1,2 @@
+as written -> run-result-SDR.avif | uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+plus one record without sha256 -> None | Strehl's export history cannot be read on this PC.

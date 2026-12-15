@@ -1,0 +1,122 @@
+{
+ "harl-medium": {
+  "window": [
+   0,
+   608,
+   400
+  ],
+  "dark_px": 12830,
+  "ref": {
+   "distinct_green_codes": 27,
+   "flat_where_ref_changes_pct": 1.4517766497461928
+  },
+  "today": {
+   "distinct_green_codes": 65,
+   "flat_where_ref_changes_pct": 2.020304568527919
+  },
+  "new": {
+   "distinct_green_codes": 33,
+   "flat_where_ref_changes_pct": 9.411167512690355
+  }
+ },
+ "harl-large": {
+  "window": [
+   80,
+   1552,
+   400
+  ],
+  "dark_px": 19246,
+  "ref": {
+   "distinct_green_codes": 27,
+   "flat_where_ref_changes_pct": 2.1497699508170713
+  },
+  "today": {
+   "distinct_green_codes": 56,
+   "flat_where_ref_changes_pct": 2.4908773599873077
+  },
+  "new": {
+   "distinct_green_codes": 33,
+   "flat_where_ref_changes_pct": 11.819768364270981
+  }
+ },
+ "moth-medium": {
+  "window": [
+   1200,
+   624,
+   400
+  ],
+  "dark_px": 10958,
+  "ref": {
+   "distinct_green_codes": 29,
+   "flat_where_ref_changes_pct": 0.8742632612966601
+  },
+  "today": {
+   "distinct_green_codes": 68,
+   "flat_where_ref_changes_pct": 0.3045186640471513
+  },
+  "new": {
+   "distinct_green_codes": 33,
+   "flat_where_ref_changes_pct": 2.642436149312377
+  }
+ },
+ "moth-large": {
+  "window": [
+   2800,
+   1072,
+   400
+  ],
+  "dark_px": 19248,
+  "ref": {
+   "distinct_green_codes": 30,
+   "flat_where_ref_changes_pct": 1.3435927789286772
+  },
+  "today": {
+   "distinct_green_codes": 63,
+   "flat_where_ref_changes_pct": 0.34921574430304825
+  },
+  "new": {
+   "distinct_green_codes": 36,
+   "flat_where_ref_changes_pct": 2.6871855578573545
+  }
+ },
+ "weevil-medium": {
+  "window": [
+   192,
+   208,
+   400
+  ],
+  "dark_px": 8324,
+  "ref": {
+   "distinct_green_codes": 31,
+   "flat_where_ref_changes_pct": 0.3980236069173758
+  },
+  "today": {
+   "distinct_green_codes": 59,
+   "flat_where_ref_changes_pct": 0.43919846280538016
+  },
+  "new": {
+   "distinct_green_codes": 36,
+   "flat_where_ref_changes_pct": 3.1018391435629975
+  }
+ },
+ "weevil-large": {
+  "window": [
+   2352,
+   1216,
+   400
+  ],
+  "dark_px": 9949,
+  "ref": {
+   "distinct_green_codes": 30,
+   "flat_where_ref_changes_pct": 3.2378001549186677
+  },
+  "today": {
+   "distinct_green_codes": 59,
+   "flat_where_ref_changes_pct": 2.5716498838109993
+  },
+  "new": {
+   "distinct_green_codes": 35,
+   "flat_where_ref_changes_pct": 14.515879163439195
+  }
+ }
+}

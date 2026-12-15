@@ -1,0 +1,47 @@
+[
+ {
+  "album": "sf",
+  "enabled": true,
+  "sources": 109,
+  "hdr": 109,
+  "check_refuses": 0,
+  "decode_fails": 0,
+  "fails": []
+ },
+ {
+  "album": "stockholm",
+  "enabled": true,
+  "sources": 236,
+  "hdr": 236,
+  "check_refuses": 0,
+  "decode_fails": 0,
+  "fails": []
+ },
+ {
+  "album": "spain",
+  "enabled": true,
+  "sources": 541,
+  "hdr": 540,
+  "check_refuses": 0,
+  "decode_fails": 0,
+  "fails": []
+ },
+ {
+  "album": "destin",
+  "enabled": false,
+  "sources": 9,
+  "hdr": 9,
+  "check_refuses": 0,
+  "decode_fails": 0,
+  "fails": []
+ },
+ {
+  "album": "macro",
+  "enabled": true,
+  "sources": 3,
+  "hdr": 3,
+  "check_refuses": 0,
+  "decode_fails": 0,
+  "fails": []
+ }
+]

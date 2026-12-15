@@ -1,0 +1,153 @@
+{
+  "destination": "C:\\strehl-scratch\\impl\\review-site\\desk\\run",
+  "ticked": null,
+  "export_ticked": {
+    "exit": 0,
+    "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"HDR\",\"SDR sharp\"],\"state\":\"queued\"},\"revision\":4}}\n",
+    "stderr": ""
+  },
+  "station_after": {
+    "error": null,
+    "loaded": true,
+    "one_file": "hidden",
+    "result": "Wrote 2 files to C:\\strehl-scratch\\impl\\review-site\\desk\\run",
+    "running": false,
+    "ticked": [
+      {
+        "id": "00000000000000000000000000000001",
+        "name": "HDR",
+        "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+      },
+      {
+        "id": "00000000000000000000000000000003",
+        "name": "SDR sharp",
+        "summary": "AVIF \u00b7 sRGB \u00b7 full size \u00b7 10-bit"
+      }
+    ]
+  },
+  "close": "shutdown exit 0; process 77736 gone",
+  "exports": [
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR.avif",
+      "version": "0bf933442ca529e584121a264bc141d7",
+      "bytes": 55263554,
+      "sha256": "0e178b18142228812c02cf6bbe06d7c61f27464235e4f2dc8d3ebf5410dc1da6",
+      "created": 1797304529,
+      "hdr": true,
+      "color_space": "rec2020"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR.avif",
+      "version": "0bf933442ca529e584121a264bc141d7",
+      "bytes": 43775914,
+      "sha256": "0e603e7d04523eff2b532b987ce7e09dc60a11470748a9cd1e1d66376cb6dab3",
+      "created": 1797304545,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR (2).avif",
+      "version": "c19e934205b7825a1630dce06323a390",
+      "bytes": 55263554,
+      "sha256": "f1e01599c1949397ca0f52a697c8bf4bcea611f27474032118d79a23e888a611",
+      "created": 1797304570,
+      "hdr": true,
+      "color_space": "rec2020"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR (2).avif",
+      "version": "a7a0e4781ea39f7ef4b29648cbe7e4ef",
+      "bytes": 43775914,
+      "sha256": "b02457fbb0c244cc622546e4170d260d93f2a97e2adbd4981b1bf116f5dd0868",
+      "created": 1797304593,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR (3).avif",
+      "version": "936988fc50628cf2f89f0e1b7c2809b3",
+      "bytes": 47007047,
+      "sha256": "3e6381be4314760f1497f85a45a0cc20e3bb5aa5e74af459b8cc857edcdbe84f",
+      "created": 1797304614,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR (3).avif",
+      "version": "938ab31443aa3c440b0a7389a2aecc98",
+      "bytes": 55263554,
+      "sha256": "952793f7878cbb324b8d61defb178fc9bd41da418e626d7f4d65b61021b14d9f",
+      "created": 1797308444,
+      "hdr": true,
+      "color_space": "rec2020"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR (4).avif",
+      "version": "938ab31443aa3c440b0a7389a2aecc98",
+      "bytes": 43775914,
+      "sha256": "015162e504cf661864b91581a4eb782e7a11cbbe07bd9e7644cbcf5c79271948",
+      "created": 1797308462,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR sharp.avif",
+      "version": "938ab31443aa3c440b0a7389a2aecc98",
+      "bytes": 43985596,
+      "sha256": "1666ffb3ec8de3022083fffca1a4a9d979a3b4739368b94f42b8805959f01c0b",
+      "created": 1797308478,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR (4).avif",
+      "version": "81e63142ebc0cf8958f99bca94be2892",
+      "bytes": 55263554,
+      "sha256": "937944d3165a83ae07da77a848e1bf978a5f4a4a4697c3f752437180aa0236a6",
+      "created": 1797308506,
+      "hdr": true,
+      "color_space": "rec2020"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR sharp (2).avif",
+      "version": "81e63142ebc0cf8958f99bca94be2892",
+      "bytes": 43985596,
+      "sha256": "c8e9827c8eac4d6d1416b15dba55d63a3eb26e6b5b7e387d01c5395db1147f01",
+      "created": 1797308523,
+      "hdr": false,
+      "color_space": "srgb"
+    }
+  ],
+  "versions": [
+    {
+      "id": "0bf933442ca529e584121a264bc141d7",
+      "name": "Export batch",
+      "created": 1797304510
+    },
+    {
+      "id": "c19e934205b7825a1630dce06323a390",
+      "name": "Export batch",
+      "created": 1797304552
+    },
+    {
+      "id": "a7a0e4781ea39f7ef4b29648cbe7e4ef",
+      "name": "Export batch",
+      "created": 1797304578
+    },
+    {
+      "id": "936988fc50628cf2f89f0e1b7c2809b3",
+      "name": "Export batch",
+      "created": 1797304599
+    },
+    {
+      "id": "938ab31443aa3c440b0a7389a2aecc98",
+      "name": "Export batch",
+      "created": 1797308423
+    },
+    {
+      "id": "81e63142ebc0cf8958f99bca94be2892",
+      "name": "Export batch",
+      "created": 1797308486
+    }
+  ]
+}

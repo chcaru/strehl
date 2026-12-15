@@ -1,0 +1,3 @@
+files: A 394, B 394, identical 394, different 0, only A 0, only B 0
+manifests equal apart from generatedAt: True
+exit 0

@@ -1,0 +1,32 @@
+C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py real
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\review-site\staging-native
+LOCALAPPDATA=C:\strehl-scratch\impl\review-site\hist
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py:607: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[real] 8 source files in explicit list
+      pair: uses run-result-SDR.avif, exported with run-result-HDR.avif from the same edits.
+  (1/8) pair  encoded  large 1297KB
+      separate: run-result-SDR (2).avif and run-result-HDR (2).avif were exported from the same edits, but in separate exports (saved 2026-12-14 19:16 and 2026-12-14 19:15), so they may be different pictures. Export both again together. The site keeps the tone map of run-result-HDR (2).avif for now.
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py", line 971, in <module>
+    main()
+  File "C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py", line 926, in main
+    result = build_album(album, cache, args.force)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py", line 770, in build_album
+    im = source_frame(
+         ^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py", line 290, in source_frame
+    return tonemap_to_srgb(src, long_edge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\review-site\arm\tools\photos\build_photos.py", line 245, in tonemap_to_srgb
+    raise RuntimeError(
+RuntimeError: ffmpeg tone-map failed for run-result-HDR (2).avif: [in#0 @ 000001fc0cb84840] error reading header
+[in#0 @ 000001fc0cc02c80] Error opening input: Not yet implemented in FFmpeg, patches welcome
+Error opening input file C:\strehl-scratch\impl\review-site\scen\separate\run-result-HDR (2).avif.
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+
+
+exit 1

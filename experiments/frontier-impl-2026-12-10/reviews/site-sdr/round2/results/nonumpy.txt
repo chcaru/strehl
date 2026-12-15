@@ -1,0 +1,23 @@
+exit 1
+
+[real] 8 source files in explicit list
+      b1-pair: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py", line 1142, in <module>
+    main()
+  File "C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py", line 1097, in main
+    result = build_album(plan, cache)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py", line 921, in build_album
+    frames = linear_sizes(partner.path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\review-site\arm-r2\tools\photos\build_photos.py", line 321, in linear_sizes
+    import numpy as np  # only Strehl SDR exports need it
+    ^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: import of numpy halted; None in sys.modules
+
+written: ['real', 'real\\b1-pair']

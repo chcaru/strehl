@@ -1,0 +1,5 @@
+Strehl's export history: 1 of 11 export records could not be read and were skipped; the others are used.
+2. one bad record -> run-result-SDR.avif | uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+4. batch 2 HDR -> Strehl's newest usable SDR export of this photograph, run-result-SDR (3).avif (saved 2026-12-14 19:16), came from another export than run-result-HDR (2).avif, so it may be a different picture. Export HDR and SDR again together.
+3. numpy missing, PHOTOS_SDR_LINEAR=on -> problems: ['[real] numpy is not installed, and the SDR sizes made from Strehl SDR exports need it. Install it (python -m pip install numpy) and build again.'] | staging made: False
+3. numpy missing, PHOTOS_SDR_LINEAR=off -> problems: [] | staging made: False

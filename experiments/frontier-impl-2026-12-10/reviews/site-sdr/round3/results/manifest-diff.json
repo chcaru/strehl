@@ -1,0 +1,14 @@
+{
+ "generatedAt_changed": true,
+ "macro": {
+  "removed": [
+   "madagascan-flower-beetle"
+  ],
+  "added": [],
+  "changed": [],
+  "other_keys_changed": [
+   "count"
+  ]
+ },
+ "macro_changed_fields": {}
+}

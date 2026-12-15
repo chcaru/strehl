@@ -1,0 +1,65 @@
+{
+  "destination": "C:\\strehl-scratch\\impl\\review-site\\desk\\run",
+  "ticked": null,
+  "export_ticked": {
+    "exit": 0,
+    "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"HDR\"],\"state\":\"queued\"},\"revision\":4}}\n",
+    "stderr": ""
+  },
+  "station_after": {
+    "error": null,
+    "loaded": true,
+    "one_file": "hidden",
+    "result": "Wrote C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR (2).avif",
+    "running": false,
+    "ticked": [
+      {
+        "id": "00000000000000000000000000000001",
+        "name": "HDR",
+        "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+      }
+    ]
+  },
+  "close": "shutdown exit 0; process 68656 gone",
+  "exports": [
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR.avif",
+      "version": "0bf933442ca529e584121a264bc141d7",
+      "bytes": 55263554,
+      "sha256": "0e178b18142228812c02cf6bbe06d7c61f27464235e4f2dc8d3ebf5410dc1da6",
+      "created": 1797304529,
+      "hdr": true,
+      "color_space": "rec2020"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-SDR.avif",
+      "version": "0bf933442ca529e584121a264bc141d7",
+      "bytes": 43775914,
+      "sha256": "0e603e7d04523eff2b532b987ce7e09dc60a11470748a9cd1e1d66376cb6dab3",
+      "created": 1797304545,
+      "hdr": false,
+      "color_space": "srgb"
+    },
+    {
+      "path": "C:\\strehl-scratch\\impl\\review-site\\desk\\run\\run-result-HDR (2).avif",
+      "version": "c19e934205b7825a1630dce06323a390",
+      "bytes": 55263554,
+      "sha256": "f1e01599c1949397ca0f52a697c8bf4bcea611f27474032118d79a23e888a611",
+      "created": 1797304570,
+      "hdr": true,
+      "color_space": "rec2020"
+    }
+  ],
+  "versions": [
+    {
+      "id": "0bf933442ca529e584121a264bc141d7",
+      "name": "Export batch",
+      "created": 1797304510
+    },
+    {
+      "id": "c19e934205b7825a1630dce06323a390",
+      "name": "Export batch",
+      "created": 1797304552
+    }
+  ]
+}
