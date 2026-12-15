@@ -213,7 +213,14 @@ impl StrehlApp {
     fn launch_queued(&mut self, item: QueuedStack) {
         let mut run = item.run;
         run.created = crate::workspace_history::timestamp();
-        let request: RenderRequest = item.request.into();
+        let photo = item.photo.clone();
+        let mut request: RenderRequest = item.request.into();
+        // A queued Start reads its photograph's edits now, as an idle Start
+        // does at its press; the edits frozen at the queueing stand in only
+        // when the photograph's cannot be read.
+        if let Some(recipe) = photo.and_then(|photo| self.edits_of(&photo)) {
+            request.recipe = Some(recipe);
+        }
         // The controls show what renders.
         self.controls.settings = request.settings.clone();
         self.controls.exposure = request.exposure_ev;
@@ -312,7 +319,13 @@ impl StrehlApp {
             return false;
         }
         self.save_active_draft();
-        self.status = match self.active_stack.map(|id| self.queue_stack(id)) {
+        // The photograph an idle Start would carry the edits of; they are
+        // read again when the queued run begins.
+        let photo = self.start_edits().map(|(photo, _)| photo);
+        self.status = match self
+            .active_stack
+            .map(|id| self.queue_stack_with(id, photo.clone()))
+        {
             Some(Ok(_)) => "Queued; it starts when the running stack ends".into(),
             Some(Err(error)) => error.to_string(),
             None => "A stack is already running".into(),
@@ -325,6 +338,16 @@ impl StrehlApp {
     pub(super) fn queue_stack(
         &mut self,
         id: crate::workspace_history::NodeId,
+    ) -> anyhow::Result<u64> {
+        self.queue_stack_with(id, None)
+    }
+
+    /// `queue_stack`, carrying the edits of `photo` (a queued Start): frozen
+    /// now, and read again from the photograph when the run begins.
+    pub(super) fn queue_stack_with(
+        &mut self,
+        id: crate::workspace_history::NodeId,
+        photo: Option<PathBuf>,
     ) -> anyhow::Result<u64> {
         let node = self
             .catalog
@@ -385,7 +408,7 @@ impl StrehlApp {
             worker_threads: Some(draft.workers.max(1)),
             settings: draft.settings.clone(),
             retain_master: true,
-            recipe: None,
+            recipe: photo.as_ref().and_then(|photo| self.edits_of(photo)),
         };
         let frozen = FrozenRequest::from(&request);
         anyhow::ensure!(
@@ -406,7 +429,7 @@ impl StrehlApp {
         let estimate = self
             .previous_seed(id)
             .and_then(|seed| seed.estimate(planes));
-        self.activity_hub.queue.enqueue(
+        let queued = self.activity_hub.queue.enqueue(
             QueueEntry {
                 stack: id,
                 title,
@@ -416,7 +439,32 @@ impl StrehlApp {
             &request,
             run,
             crate::workspace_history::timestamp(),
-        )
+        )?;
+        if let Some(photo) = photo {
+            self.activity_hub.queue.set_photo(queued, photo);
+        }
+        Ok(queued)
+    }
+
+    /// The photograph and edits an idle Start carries: the open photograph's
+    /// current edits when it is the stack's result (`start_render`).
+    pub(super) fn start_edits(&self) -> Option<(PathBuf, strehl_edit::DevelopmentRecipe)> {
+        (self.controls.settings.session.is_none()
+            && self.editor.loaded.is_some()
+            && self.editor.path == self.result)
+            .then(|| self.result.clone())
+            .flatten()
+            .map(|photo| (photo, self.editor.recipe.clone()))
+    }
+
+    /// The current edits of `photo`: the editor's when it holds it (unsaved
+    /// edits included, as an idle Start reads them), else the edits and dots
+    /// saved beside it.
+    fn edits_of(&self, photo: &Path) -> Option<strehl_edit::DevelopmentRecipe> {
+        if self.editor.loaded.is_some() && self.editor.path.as_deref() == Some(photo) {
+            return Some(self.editor.recipe.clone());
+        }
+        crate::edit_workspace::read_saved_edits(photo)
     }
 
     /// The newest saved render of `stack`, whose log seeds the time left.

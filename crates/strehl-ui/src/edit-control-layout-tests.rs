@@ -32,6 +32,7 @@ fn fixture() -> StrehlApp {
         source: path,
         recipe: Default::default(),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.editor.recipe = strehl_edit::analyze_adaptive(&image, &DevelopmentRecipe::default())
         .unwrap()

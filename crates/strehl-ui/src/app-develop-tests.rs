@@ -30,6 +30,7 @@ fn fixture(dir: &Path) -> StrehlApp {
         recipe: Default::default(),
         source: run.join("master.tiff"),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app
 }

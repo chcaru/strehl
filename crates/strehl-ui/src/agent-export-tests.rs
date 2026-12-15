@@ -91,6 +91,7 @@ fn app(origin: ImageOrigin) -> StrehlApp {
         recipe: Default::default(),
         source: path.clone(),
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.result = Some(path.clone());
     app.image_path = Some(path.clone());

@@ -306,6 +306,43 @@ impl StrehlApp {
         for warning in &self.editor.warnings {
             ui.label(egui::RichText::new(warning).size(12.0).color(t.ink3));
         }
+        // Held dots (no edits, or another size): move their file aside, once
+        // asked, never deleted (lane spot-tool).
+        if let Some(count) = self.editor.held_spot_count() {
+            let pal = self.edit_pane.develop.palette;
+            let dots = if count == 1 { "dot" } else { "dots" };
+            if self.editor.discard_asking {
+                let text = format!(
+                    "Discard {count} held dust {dots}? Their file is moved aside under a dated name in \
+                     the same folder; it is not deleted."
+                );
+                match style::notice_line(
+                    ui,
+                    &pal,
+                    style::Mark::Warn,
+                    &text,
+                    &["Move aside", "Keep"],
+                ) {
+                    Some(0) => {
+                        if let Err(error) = self.editor.discard_held_spots() {
+                            self.edit_pane.develop.notice = Some(error.to_string());
+                        }
+                    }
+                    Some(_) => self.editor.discard_asking = false,
+                    None => {}
+                }
+            } else if style::notice_line(
+                ui,
+                &pal,
+                style::Mark::Warn,
+                &format!("{count} held dust {dots} are not applied here"),
+                &["Discard these dots"],
+            )
+            .is_some()
+            {
+                self.editor.discard_asking = true;
+            }
+        }
         if self.editor.has_recovery() {
             legacy_inset(ui, |ui| self.editor.recovery_panel(ui));
         }

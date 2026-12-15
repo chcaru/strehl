@@ -282,6 +282,7 @@ fn baseline_alternating_job_benchmark() {
         recipe: Default::default(),
         source: "in-memory.tiff".into(),
         warnings: vec![],
+        spots: Default::default(),
     });
     let cached = editor.development_job(false).unwrap();
     let mut old_us = Vec::new();

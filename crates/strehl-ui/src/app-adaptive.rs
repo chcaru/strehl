@@ -632,6 +632,7 @@ mod tests {
             recipe: Default::default(),
             source: path,
             warnings: Vec::new(),
+            spots: Default::default(),
         });
         app
     }

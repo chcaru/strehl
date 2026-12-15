@@ -922,10 +922,53 @@ pub(crate) fn region_only_arguments(
     Ok(())
 }
 
+/// The switch that restores the old sending of every recipe (`always`).
+pub(crate) const REGION_RECIPE_ENV: &str = "STREHL_REGION_RECIPE";
+
+/// When the engine gets the run's recipe as `--region-recipe` (lane
+/// spot-tool, round 6). The engine reads it only for enabled source-range
+/// regions (`merge_cmd/region-repair.rs` `Repairs::regions`), and on a
+/// pixel-shift stack its presence alone turns colour carry off and, with it,
+/// the optical restoration (`colour-carry.rs` and `optical-restore.rs`
+/// `activate_if_requested`: "region repair is on"). A development (crop,
+/// heals, look, ground key, dots) is applied when the photograph is
+/// developed, never at stacking.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum RegionRecipeSending {
+    /// Only a recipe with an enabled source-range region (the default).
+    Repairs,
+    /// Any recipe, as before (`STREHL_REGION_RECIPE=always`).
+    Always,
+}
+
+impl RegionRecipeSending {
+    pub(crate) fn from_env_value(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
+            Some("always") => Self::Always,
+            _ => Self::Repairs,
+        }
+    }
+
+    fn sends(self, recipe: &strehl_edit::DevelopmentRecipe) -> bool {
+        self == Self::Always || recipe.has_source_repairs()
+    }
+}
+
 pub(crate) fn render_command(
     request: &RenderRequest,
     source: &Path,
     partial: &Path,
+) -> Result<Command> {
+    let sending =
+        RegionRecipeSending::from_env_value(std::env::var(REGION_RECIPE_ENV).ok().as_deref());
+    render_command_with(request, source, partial, sending)
+}
+
+pub(crate) fn render_command_with(
+    request: &RenderRequest,
+    source: &Path,
+    partial: &Path,
+    sending: RegionRecipeSending,
 ) -> Result<Command> {
     if let Some(reason) = temporal_settings_blocker(
         &request.settings,
@@ -949,9 +992,12 @@ pub(crate) fn render_command(
             .arg(directory.join("master.partial.tiff"));
     }
     // Temporal mode refuses the repair consumer. A development-only recipe
-    // stays saved beside the output, without sending an inert repair argument.
-    // An enabled source-range repair was explicitly refused above.
-    if request.recipe.is_some() && !request.settings.temporal_energy {
+    // stays saved beside the output, without sending an inert repair argument
+    // (which would turn colour carry and the restoration off). An enabled
+    // source-range repair was explicitly refused above in temporal mode.
+    if request.recipe.as_ref().is_some_and(|r| sending.sends(r))
+        && !request.settings.temporal_energy
+    {
         command
             .arg("--region-recipe")
             .arg(directory.join("region-recipe.json"));
@@ -1925,11 +1971,111 @@ pub(crate) mod tests {
         }
     }
 
+    /// A recipe with one region that rebuilds planes 3 to 9, enabled or not.
+    fn source_range_recipe(enabled: bool) -> strehl_edit::DevelopmentRecipe {
+        strehl_edit::DevelopmentRecipe {
+            regions: vec![strehl_edit::RegionAdjustment {
+                id: "repair-1".into(),
+                name: "Depth repair 1".into(),
+                note: String::new(),
+                shape: strehl_edit::RegionShape::Ellipse {
+                    center: [0.5, 0.5],
+                    radius: [0.1, 0.1],
+                },
+                feather: 0.4,
+                enabled,
+                adjustments: Default::default(),
+                source_range: Some(strehl_edit::SourceRange { first: 3, last: 9 }),
+            }],
+            ..Default::default()
+        }
+    }
+
+    /// A photograph's development: a crop, a heal, a look, the ground key and
+    /// a dust dot, and no source-range region.
+    fn development_recipe() -> strehl_edit::DevelopmentRecipe {
+        let mut recipe = strehl_edit::DevelopmentRecipe {
+            crop: Some(strehl_edit::Crop {
+                min: [0.1, 0.1],
+                max: [0.9, 0.8],
+                angle_deg: 0.0,
+            }),
+            backdrop: Some(strehl_edit::Backdrop {
+                threshold: 1e-4,
+                softness: 1.0,
+                key: strehl_edit::BackdropKey::Ground,
+                enabled: true,
+                pedestal: 1e-4,
+            }),
+            ..Default::default()
+        };
+        recipe
+            .heals
+            .push(crate::develop_station::auto_heal([0.5, 0.5], [0.02, 0.03]));
+        recipe.global.contrast = 20.0;
+        recipe.ground_spots = vec![strehl_edit::GroundSpot {
+            frame: [64, 48],
+            origin: [10, 12],
+            lit: vec![[0, 1, 3]],
+            edge: Vec::new(),
+            enabled: true,
+        }];
+        recipe
+    }
+
+    fn arguments(request: &RenderRequest, sending: RegionRecipeSending) -> Vec<String> {
+        let partial = Path::new("out/result.partial.tiff");
+        render_command_with(request, &request.source, partial, sending)
+            .unwrap()
+            .get_args()
+            .map(|v| v.to_string_lossy().into_owned())
+            .collect()
+    }
+
+    #[test]
+    fn the_engine_gets_the_recipe_only_for_a_source_range_repair() {
+        let mut plain = request(PathBuf::from("captures/stack"), PathBuf::from("outputs"));
+        plain.retain_master = true;
+        let none = arguments(&plain, RegionRecipeSending::Repairs);
+        assert!(!none.iter().any(|a| a == "--region-recipe"));
+        // A development (crop, heal, look, key, dots): the engine sees what
+        // it sees with no photograph open.
+        let mut developed = plain.clone();
+        developed.recipe = Some(development_recipe());
+        assert_eq!(arguments(&developed, RegionRecipeSending::Repairs), none);
+        // A disabled repair region: the same.
+        let mut disabled = plain.clone();
+        disabled.recipe = Some(source_range_recipe(false));
+        assert_eq!(arguments(&disabled, RegionRecipeSending::Repairs), none);
+        // An enabled repair region: the engine needs the recipe.
+        let mut repair = plain.clone();
+        repair.recipe = Some(source_range_recipe(true));
+        assert!(
+            arguments(&repair, RegionRecipeSending::Repairs)
+                .iter()
+                .any(|a| a == "--region-recipe")
+        );
+        // The off value restores the old sending of any recipe.
+        assert!(
+            arguments(&developed, RegionRecipeSending::Always)
+                .iter()
+                .any(|a| a == "--region-recipe")
+        );
+        assert_eq!(
+            RegionRecipeSending::from_env_value(None),
+            RegionRecipeSending::Repairs
+        );
+        assert_eq!(
+            RegionRecipeSending::from_env_value(Some("always")),
+            RegionRecipeSending::Always
+        );
+    }
+
     #[test]
     fn editing_master_and_recipe_are_explicit_arguments_in_the_reserved_run() {
         let mut request = request(PathBuf::from("input with spaces"), PathBuf::from("outputs"));
         request.retain_master = true;
-        request.recipe = Some(strehl_edit::DevelopmentRecipe::default());
+        request.recipe = Some(source_range_recipe(true));
         let partial = Path::new("output with spaces/result.partial.tiff");
         let command = render_command(&request, &request.source, partial).unwrap();
         let args = command

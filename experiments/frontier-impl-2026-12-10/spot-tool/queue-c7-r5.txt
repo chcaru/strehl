@@ -1,0 +1,11 @@
+launch 0 {"data":{"state":"session_published","pid":26644,"session_file":"C:\\strehl-scratch\\impl\\spot-tool\\q-c7\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\spot-tool\\demo-c7\\agent-sessions\\ 
+queue_paused True waiting [('Stack · camera-bracket', 1), ('Stack · camera-bracket', 2)]
+move_queued_stack 0 {"data":{"result":{"state":"applied"},"revision":2}}
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":3}}
+process 26644 gone
+activities.json 8de3760bc5947fc1 -> 99290b12211a27c0 CHANGED
+activities.ground-spots 94552ccf91a68b44 -> 94552ccf91a68b44 same
+projects.json a84567ef3374fd36 -> 69005487e43bb7ec CHANGED
+order [2, 1]
+queued 1: photo Some("C:\\strehl-scratch\\impl\\spot-tool\\demo\\result.tiff"); crop Some(Crop { min: [0.1, 0.1], max: [0.9, 0.8], angle_deg: 0.0 }); heals 1; contrast 20; dots 1
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1907 filtered out; finished in 0.00s

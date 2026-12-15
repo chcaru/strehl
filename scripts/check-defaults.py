@@ -2903,6 +2903,26 @@ REGISTRY: dict[str, Declared] = {
             "full_cfa_and_metadata_equal_original in crates/strehl-raw/tests/archive.rs."
         ),
     ),
+    "STREHL_REGION_RECIPE": Declared(
+        kind="quality",
+        default="repairs: --region-recipe only for a recipe with an enabled source-range region",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "crates/strehl-ui/src/jobs.rs render_command() -> RegionRecipeSending::from_env_value(): unset "
+            "or anything but `always` -> Repairs; render_command_with() passes --region-recipe only when "
+            "the request's recipe has_source_repairs() (or always, with `always`). The engine reads the "
+            "recipe only for enabled source-range regions (merge_cmd/region-repair.rs Repairs::regions), and "
+            "its presence alone turns colour carry and the optical restoration off "
+            "(merge_cmd/colour-carry.rs and optical-restore.rs activate_if_requested: 'region repair is on'). "
+            "Tested in jobs.rs the_engine_gets_the_recipe_only_for_a_source_range_repair."
+        ),
+        note=(
+            "Lane spot-tool round 6 (2026-12-14): a Start with the photograph open (idle, or queued) sent its "
+            "development as --region-recipe and lost colour carry and restoration on pixel-shift stacks. "
+            "`always` restores that old sending, for a before and after from one build."
+        ),
+    ),
     "STREHL_FRAME_TRACE_DELAY_MS": Declared(
         kind="control",
         default="0 (no delay); read only under --frame-trace",

@@ -545,6 +545,7 @@ fn dusty_editor() -> EditorState {
         recipe: recipe.clone(),
         source: "dusty.tiff".into(),
         warnings: vec![],
+        spots: Default::default(),
     });
     editor.recipe = recipe;
     editor
@@ -721,7 +722,7 @@ fn the_heal_tool_in_clear_to_ground_mode_raises_a_click_with_its_reach_and_rules
 #[test]
 fn with_an_unread_dots_file_a_click_clears_nothing_and_says_why() {
     let mut editor = dusty_editor();
-    editor.spots_unread = true;
+    editor.spots_held = Some(crate::edit_workspace::UNREAD_SPOTS_STATUS.into());
     let before = editor.recipe.clone();
     let revision = editor.revision;
     ground_click(&mut editor, 300.0, 100.0);

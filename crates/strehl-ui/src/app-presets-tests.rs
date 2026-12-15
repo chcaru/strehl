@@ -31,6 +31,7 @@ fn fixture() -> StrehlApp {
         recipe: Default::default(),
         source: path,
         warnings: Vec::new(),
+        spots: Default::default(),
     });
     app.editor.recipe.regions.push(RegionAdjustment {
         id: "reflection".into(),

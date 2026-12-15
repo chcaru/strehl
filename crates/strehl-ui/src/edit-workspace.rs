@@ -26,7 +26,38 @@ pub(crate) struct LoadedPhoto {
     pub recipe: DevelopmentRecipe,
     pub source: PathBuf,
     pub warnings: Vec<String>,
+    /// What the opening found of the dots file (lane spot-tool).
+    pub spots: SpotsLoad,
 }
+
+/// What this session knows of a photograph's dots file (lane spot-tool). A
+/// save deletes or replaces the file only when it is the one this session
+/// read or wrote.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) enum SpotsBasis {
+    /// Nothing known: an existing file is kept unless it holds what is written.
+    #[default]
+    Unknown,
+    /// There was no dots file.
+    Absent,
+    /// The file's bytes, by SHA-256, when last read or written.
+    Read(String),
+    /// Kept as it is for this session: unreadable, or without its edits.
+    Held,
+}
+
+/// The opening's finding: the basis, and while the file is held, the tool's
+/// words for a click.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct SpotsLoad {
+    pub basis: SpotsBasis,
+    pub held: Option<String>,
+    /// Held dots that can be moved aside (orphans, another size): how many.
+    pub held_count: Option<usize>,
+}
+
+/// Each edits file's dots basis, shared with the save worker.
+pub(crate) type SpotBases = Arc<std::sync::Mutex<BTreeMap<PathBuf, SpotsBasis>>>;
 
 pub(crate) struct DevelopedPreview {
     pub snapshot: DevelopmentToken,
@@ -149,9 +180,15 @@ pub(crate) struct EditorState {
     ground_refused: Option<String>,
     /// What the last click of the ground-spot tool did (lane spot-tool).
     pub(crate) spot_status: Option<String>,
-    /// The photograph's dots file exists but this build cannot read it: it is
-    /// kept as it was, and the tool clears nothing (lane spot-tool).
-    pub(crate) spots_unread: bool,
+    /// The photograph's dots file is held (unreadable, or its edits file is
+    /// missing): kept as it was, and the tool clears nothing; its words.
+    pub(crate) spots_held: Option<String>,
+    /// How many held dots can be moved aside (orphans, another size).
+    held_count: Option<usize>,
+    /// "Discard these dots" was pressed once and waits for its answer.
+    pub(crate) discard_asking: bool,
+    /// Each edits file's dots basis (kept across photographs, like recoveries).
+    pub(crate) spot_bases: SpotBases,
     /// The ground key's region rule is the first one (the largest region
     /// alone, not every pocket); the app sets it from the render settings'
     /// "Find the ground in every pocket" each frame.
@@ -297,8 +334,10 @@ impl EditorState {
         develop.reset_document();
         let um_per_px = self.um_per_px;
         let ground_largest_only = self.ground_largest_only;
+        let spot_bases = Arc::clone(&self.spot_bases);
         *self = Self {
             ground_largest_only,
+            spot_bases,
             show_regions: true,
             exporting,
             last_export,
@@ -335,8 +374,9 @@ impl EditorState {
             && self.saved_revision != Some(self.revision)
             && let Some(path) = self.path.clone()
         {
-            save_recipe(&recipe_path(&path), &self.recipe)?;
+            save_recipe_for(&self.spot_bases, &recipe_path(&path), &self.recipe)?;
             self.saved_revision = Some(self.revision);
+            self.clear_save_error();
             self.forget_recovery(&path);
         }
         let mut failed = None;
@@ -347,7 +387,11 @@ impl EditorState {
             .cloned()
             .collect::<Vec<_>>();
         for path in paths {
-            match save_recipe(&recipe_path(&path), &self.recoveries[&path]) {
+            match save_recipe_for(
+                &self.spot_bases,
+                &recipe_path(&path),
+                &self.recoveries[&path],
+            ) {
                 Ok(()) => self.forget_recovery(&path),
                 Err(error) => failed = Some(error),
             }
@@ -450,10 +494,12 @@ impl EditorState {
             let fallback = image.baked_recipe.clone().unwrap_or_default();
             let sidecar = recipe_path(&path);
             let mut warnings = Vec::new();
+            let mut edits_read = false;
             let recipe = match read_bounded(&sidecar, 2 * 1024 * 1024) {
                 Ok(bytes) => {
                     match serde_json::from_slice::<DevelopmentRecipe>(&bytes) {
                         Ok(recipe) if recipe.validate().is_ok() => {
+                            edits_read = true;
                             seed_ground_key(&image, recipe, robust)
                         }
                         _ => {
@@ -468,15 +514,14 @@ impl EditorState {
                     fallback
                 }
             };
-            // The dots live in their own file; a recipe saved by the lane's
-            // first build may still hold them inline, and those win.
             let mut recipe = recipe;
-            if recipe.ground_spots.is_empty() {
-                match load_ground_spots(&sidecar) {
-                    Ok(spots) => recipe.ground_spots = spots,
-                    Err(_) => warnings.push(UNREAD_SPOTS_WARNING.into()),
-                }
-            }
+            let spots = open_ground_spots(
+                &sidecar,
+                edits_read,
+                [image.width, image.height],
+                &mut recipe,
+                &mut warnings,
+            );
             Ok(LoadedPhoto {
                 coverage,
                 image,
@@ -484,8 +529,63 @@ impl EditorState {
                 recipe,
                 source,
                 warnings,
+                spots,
             })
         }));
+    }
+
+    /// Held dots that "Discard these dots" can move aside: how many.
+    pub(crate) fn held_spot_count(&self) -> Option<usize> {
+        self.held_count
+            .filter(|_| self.spots_held.is_some() && self.loaded.is_some())
+    }
+
+    /// Move the held dots' file aside under a dated name in its folder; it
+    /// is never deleted. Clearing works again on this photograph.
+    pub(crate) fn discard_held_spots(&mut self) -> anyhow::Result<PathBuf> {
+        let (Some(count), Some(path)) = (self.held_spot_count(), self.path.clone()) else {
+            anyhow::bail!("Only held dots that could be read can be moved aside");
+        };
+        let edits = recipe_path(&path);
+        let file = strehl_edit::ground_spots_path(&edits);
+        let stem = file
+            .file_name()
+            .map(|n| n.to_string_lossy().trim_end_matches(".json").to_owned())
+            .unwrap_or_default();
+        let stamp = chrono::Local::now().format("%Y-%m-%d-%H%M%S");
+        let mut aside = file.with_file_name(format!("{stem}.discarded-{stamp}.json"));
+        let mut n = 2;
+        while aside.exists() {
+            aside = file.with_file_name(format!("{stem}.discarded-{stamp}-{n}.json"));
+            n += 1;
+        }
+        std::fs::rename(&file, &aside)?;
+        self.spot_bases
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert(edits, SpotsBasis::Absent);
+        self.spots_held = None;
+        self.held_count = None;
+        self.discard_asking = false;
+        self.warnings
+            .retain(|w| w != ORPHAN_SPOTS_WARNING && w != SIZE_SPOTS_WARNING);
+        self.spot_status = Some(format!(
+            "{count} held dot{} moved aside as {}",
+            if count == 1 { "" } else { "s" },
+            aside.file_name().unwrap_or_default().to_string_lossy()
+        ));
+        Ok(aside)
+    }
+
+    /// A save succeeded: the line a refused or failed save left goes.
+    fn clear_save_error(&mut self) {
+        if self
+            .error
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Saving edits"))
+        {
+            self.error = None;
+        }
     }
 
     /// Start measuring the ground key of the open photograph on a worker.
@@ -546,8 +646,8 @@ impl EditorState {
         let Some(loaded) = &self.loaded else {
             anyhow::bail!("Open a completed photograph first");
         };
-        if self.spots_unread {
-            return Ok(UNREAD_SPOTS_STATUS.into());
+        if let Some(held) = &self.spots_held {
+            return Ok(held.clone());
         }
         if let Some(index) = self.recipe.ground_spot_at(at, f64::from(reach_px)) {
             let mut next = self.recipe.clone();
@@ -628,7 +728,14 @@ impl EditorState {
                     self.recipe = recovered.clone().unwrap_or_else(|| loaded.recipe.clone());
                     self.reconcile_selection();
                     self.warnings = loaded.warnings.clone();
-                    self.spots_unread = loaded.warnings.iter().any(|w| w == UNREAD_SPOTS_WARNING);
+                    self.spots_held = loaded.spots.held.clone();
+                    self.held_count = loaded.spots.held_count;
+                    if let Some(path) = &self.path {
+                        self.spot_bases
+                            .lock()
+                            .unwrap_or_else(std::sync::PoisonError::into_inner)
+                            .insert(recipe_path(path), loaded.spots.basis.clone());
+                    }
                     self.loaded = Some(loaded);
                     self.revision = self.revision.wrapping_add(1);
                     self.saved_revision = recovered.is_none().then_some(self.revision);
@@ -794,6 +901,7 @@ impl EditorState {
             match result {
                 Ok(revision) => {
                     self.saved_revision = Some(revision);
+                    self.clear_save_error();
                     if revision == self.revision
                         && let Some(path) = self.path.clone()
                     {
@@ -823,8 +931,9 @@ impl EditorState {
             let path = recipe_path(path);
             let recipe = self.recipe.clone();
             let revision = self.revision;
+            let bases = Arc::clone(&self.spot_bases);
             self.saving = Some(spawn_task("strehl-edit-save", move |_| {
-                save_recipe(&path, &recipe)?;
+                save_recipe_for(&bases, &path, &recipe)?;
                 Ok(revision)
             }));
         }
@@ -1358,8 +1467,8 @@ impl EditorState {
             I::ClearGround { at, reach_px } => {
                 self.spot_status = Some(self.clear_ground_at(*at, *reach_px)?);
             }
-            I::RestoreAllGround if self.spots_unread => {
-                self.spot_status = Some(UNREAD_SPOTS_STATUS.into());
+            I::RestoreAllGround if self.spots_held.is_some() => {
+                self.spot_status = self.spots_held.clone();
             }
             I::RestoreAllGround => {
                 let mut next = self.recipe.clone();
@@ -1498,13 +1607,194 @@ pub(crate) fn recipe_path(image: &Path) -> PathBuf {
     image.with_extension("strehl-edits.json")
 }
 
+/// The load warning when the photograph's dots file has no readable edits.
+pub(crate) const ORPHAN_SPOTS_WARNING: &str = "Cleared dust dots were found beside this photograph \
+     without its edits file (removed, or unreadable). They are kept on disk as they are and not \
+     applied, and no dot can be cleared here; put the edits file back to use them.";
+
+/// The load warning when the dots were made on a picture of another size.
+pub(crate) const SIZE_SPOTS_WARNING: &str = "Cleared dust dots were found beside this photograph that \
+     were made on a picture of another size. They are kept on disk as they are and not applied, and \
+     no dot can be cleared here.";
+
+/// The tool's words while the dots were made on a picture of another size.
+pub(crate) const SIZE_SPOTS_STATUS: &str = "this photograph's dots were made on a picture of another \
+     size: they are kept and not applied, so clearing is off";
+
+/// A photograph's saved edits with their dots, read without opening it (a
+/// queued Start whose photograph is not open). `None` when the edits file is
+/// missing or unreadable; an unreadable dots file is left out. Their size is
+/// checked when the new run's photograph opens.
+pub(crate) fn read_saved_edits(photo: &Path) -> Option<DevelopmentRecipe> {
+    let edits = recipe_path(photo);
+    let mut recipe: DevelopmentRecipe =
+        serde_json::from_slice(&read_bounded(&edits, 2 * 1024 * 1024).ok()?).ok()?;
+    recipe.validate().ok()?;
+    let mut warnings = Vec::new();
+    let frame = recipe
+        .ground_spots
+        .first()
+        .map(|s| s.frame)
+        .or_else(|| {
+            let file = std::fs::read(strehl_edit::ground_spots_path(&edits)).ok()?;
+            let file: strehl_edit::GroundSpotsFile = serde_json::from_slice(&file).ok()?;
+            file.ground_spots.first().map(|s| s.frame)
+        })
+        .unwrap_or_default();
+    open_ground_spots(&edits, true, frame, &mut recipe, &mut warnings);
+    Some(recipe)
+}
+
+/// The tool's words while the photograph's dots have no edits file.
+pub(crate) const ORPHAN_SPOTS_STATUS: &str =
+    "this photograph's dots have no edits file: they are kept and not applied, so clearing is off";
+
+/// The dots file at opening: applied with readable edits; held (kept, not
+/// applied) when it cannot be read or its edits file is missing or unreadable.
+fn open_ground_spots(
+    edits: &Path,
+    edits_read: bool,
+    frame: [u32; 2],
+    recipe: &mut DevelopmentRecipe,
+    warnings: &mut Vec<String>,
+) -> SpotsLoad {
+    let path = strehl_edit::ground_spots_path(edits);
+    let held = |status: &str, count: Option<usize>| SpotsLoad {
+        basis: SpotsBasis::Held,
+        held: Some(status.into()),
+        held_count: count,
+    };
+    if !path.exists() {
+        // A recipe saved by the lane's first build may hold its dots inline.
+        return SpotsLoad {
+            basis: SpotsBasis::Absent,
+            held: None,
+            held_count: None,
+        };
+    }
+    let read = read_bounded(&path, 2 * 1024 * 1024).and_then(|bytes| {
+        let file: strehl_edit::GroundSpotsFile = serde_json::from_slice(&bytes)?;
+        file.validate()?;
+        Ok((file.ground_spots, sha256_hex(&bytes)))
+    });
+    match read {
+        Err(_) => {
+            recipe.ground_spots.clear();
+            warnings.push(UNREAD_SPOTS_WARNING.into());
+            held(UNREAD_SPOTS_STATUS, None)
+        }
+        Ok((spots, _)) if !edits_read => {
+            recipe.ground_spots.clear();
+            warnings.push(ORPHAN_SPOTS_WARNING.into());
+            held(ORPHAN_SPOTS_STATUS, Some(spots.len()))
+        }
+        Ok((spots, _)) if spots.iter().any(|s| s.frame != frame) => {
+            recipe.ground_spots.clear();
+            warnings.push(SIZE_SPOTS_WARNING.into());
+            held(SIZE_SPOTS_STATUS, Some(spots.len()))
+        }
+        Ok((spots, hash)) => {
+            recipe.ground_spots = spots;
+            SpotsLoad {
+                basis: SpotsBasis::Read(hash),
+                held: None,
+                held_count: None,
+            }
+        }
+    }
+}
+
+fn sha256_hex(bytes: &[u8]) -> String {
+    use sha2::Digest as _;
+    sha2::Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
 /// The recipe file, and beside it the ground spots' own file (written first;
 /// removed when there are none). The recipe file never holds the dots, so it
-/// is the bytes an older build writes and reads.
+/// is the bytes an older build writes and reads. Nothing is known of the dots
+/// file here: an existing one is kept unless it holds what is written.
+#[cfg(test)]
 fn save_recipe(path: &Path, recipe: &DevelopmentRecipe) -> anyhow::Result<()> {
+    save_recipe_checked(path, recipe, &mut SpotsBasis::Unknown)
+}
+
+/// `save_recipe` against the edits file's basis in `bases`.
+fn save_recipe_for(
+    bases: &SpotBases,
+    path: &Path,
+    recipe: &DevelopmentRecipe,
+) -> anyhow::Result<()> {
+    let mut bases = bases
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    save_recipe_checked(path, recipe, bases.entry(path.to_path_buf()).or_default())
+}
+
+fn save_recipe_checked(
+    path: &Path,
+    recipe: &DevelopmentRecipe,
+    basis: &mut SpotsBasis,
+) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
-    save_ground_spots(path, &recipe.ground_spots)?;
+    save_ground_spots_checked(path, &recipe.ground_spots, basis)?;
     write_json_atomic(path, &bytes)
+}
+
+/// Write, replace or remove the dots file beside `recipe_file` only when it
+/// is the file `basis` knows (or holds what is written); a file this session
+/// did not read is never deleted, and dots are never written over it.
+fn save_ground_spots_checked(
+    recipe_file: &Path,
+    spots: &[strehl_edit::GroundSpot],
+    basis: &mut SpotsBasis,
+) -> anyhow::Result<()> {
+    let path = strehl_edit::ground_spots_path(recipe_file);
+    let current = match read_bounded(&path, 2 * 1024 * 1024) {
+        Ok(bytes) => Some(Some(bytes)),
+        Err(_) if !path.exists() => None,
+        // There, but not readable here: never ours.
+        Err(_) => Some(None),
+    };
+    let want = if spots.is_empty() {
+        None
+    } else {
+        Some(ground_spots_bytes(spots)?)
+    };
+    let ours = match (&*basis, &current) {
+        (SpotsBasis::Held, _) => false,
+        (_, None) => true,
+        (_, Some(None)) => false,
+        (SpotsBasis::Read(hash), Some(Some(bytes))) => {
+            *hash == sha256_hex(bytes) || want.as_ref() == Some(bytes)
+        }
+        (_, Some(Some(bytes))) => want.as_ref() == Some(bytes),
+    };
+    if !ours {
+        anyhow::ensure!(
+            spots.is_empty(),
+            "The dust dots were not saved: their file on disk is not the one this photograph opened \
+             with, and it is kept as it is"
+        );
+        return Ok(());
+    }
+    match want {
+        None => {
+            if current.is_some() {
+                std::fs::remove_file(&path)?;
+            }
+            *basis = SpotsBasis::Absent;
+        }
+        Some(bytes) => {
+            if current != Some(Some(bytes.clone())) {
+                write_json_atomic(&path, &bytes)?;
+            }
+            *basis = SpotsBasis::Read(sha256_hex(&bytes));
+        }
+    }
+    Ok(())
 }
 
 /// The ground spots' file contents (lane spot-tool).

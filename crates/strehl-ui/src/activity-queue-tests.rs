@@ -202,9 +202,10 @@ fn queue_and_history_survive_a_restart_through_an_atomic_file() {
         written,
         "nothing changed, nothing written"
     );
+    // The activity file and (its requests carry recipes) the extras file.
     assert_eq!(
         std::fs::read_dir(directory.path()).unwrap().count(),
-        1,
+        2,
         "no temporary left"
     );
     let (loaded, history, error) = load(&path);
@@ -276,4 +277,119 @@ fn reconciling_after_a_restart_records_the_interrupted_stack_and_pauses_the_rest
         queue.take_next(StartGate::default(), 4).unwrap().title,
         "Stack · running"
     );
+}
+
+/// Lane spot-tool, round 4: a queued request's cleared dust dots survive the
+/// activity file (the recipe there never holds them).
+#[test]
+fn a_queued_requests_dust_dots_survive_a_restart() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("activities.json");
+    let spot = strehl_edit::GroundSpot {
+        frame: [64, 48],
+        origin: [10, 12],
+        lit: vec![[0, 1, 3], [1, 0, 4]],
+        edge: vec![[2, 1, 3]],
+        enabled: true,
+    };
+    let mut with_dots = request("captures/dusty");
+    with_dots.recipe.as_mut().unwrap().ground_spots = vec![spot.clone()];
+    let mut queue = StackQueue::default();
+    queue
+        .enqueue(
+            entry(7, "Stack · dusty", 9, None),
+            &request("captures/plain"),
+            run("captures/plain"),
+            1,
+        )
+        .unwrap();
+    queue
+        .enqueue(
+            entry(8, "Stack · dusty", 9, None),
+            &with_dots,
+            run("captures/dusty"),
+            2,
+        )
+        .unwrap();
+    save(&path, &queue, &VecDeque::new()).unwrap();
+    let (loaded, _, error) = load(&path);
+    assert!(error.is_none(), "{error:?}");
+    let spots: Vec<Vec<strehl_edit::GroundSpot>> = loaded
+        .items()
+        .map(|item| item.request.recipe.as_ref().unwrap().ground_spots.clone())
+        .collect();
+    assert_eq!(spots, vec![Vec::new(), vec![spot]]);
+}
+
+/// Lane spot-tool, round 5: a queue without dots never removes a queue dots
+/// file this session did not read (another build's, or a damaged one).
+#[test]
+fn a_queue_save_without_dots_keeps_a_queue_dots_file_it_did_not_read() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("activities.json");
+    let dots = strehl_edit::ground_spots_path(&path);
+    for foreign in [b"{".to_vec(), br#"{"format":2,"items":[]}"#.to_vec()] {
+        std::fs::write(&dots, &foreign).unwrap();
+        // A queue with nothing for the extras file (no recipe, no photograph).
+        let mut queue = StackQueue::default();
+        let mut plain = request("captures/plain");
+        plain.recipe = None;
+        queue
+            .enqueue(
+                entry(7, "Stack · plain", 9, None),
+                &plain,
+                run("captures/plain"),
+                1,
+            )
+            .unwrap();
+        save(&path, &queue, &VecDeque::new()).unwrap();
+        assert_eq!(std::fs::read(&dots).unwrap(), foreign);
+    }
+}
+
+/// Lane spot-tool, round 6: the activity file (which older builds read, and
+/// refuse whole on a field they do not know) never holds a recipe; the queued
+/// run's recipe and photograph live in the extras file, which tolerates a
+/// recipe this build cannot read.
+#[test]
+fn the_activity_file_holds_no_recipe_and_the_extras_file_tolerates_one_it_cannot_read() {
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("activities.json");
+    let mut edited = request("captures/dusty");
+    edited.recipe.as_mut().unwrap().global.contrast = 20.0;
+    let mut queue = StackQueue::default();
+    let id = queue
+        .enqueue(
+            entry(8, "Stack · dusty", 9, None),
+            &edited,
+            run("captures/dusty"),
+            2,
+        )
+        .unwrap();
+    queue.set_photo(id, PathBuf::from("C:/photos/result.tiff"));
+    save(&path, &queue, &VecDeque::new()).unwrap();
+    let stored: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert!(
+        stored["queue"][0]["request"]["recipe"].is_null(),
+        "no recipe in the activity file: {}",
+        stored["queue"][0]["request"]
+    );
+    let (loaded, _, error) = load(&path);
+    assert!(error.is_none());
+    let item = loaded.items().next().unwrap();
+    assert_eq!(item.photo, Some(PathBuf::from("C:/photos/result.tiff")));
+    assert_eq!(item.request.recipe, edited.recipe);
+    // A later build's recipe, with a field this one does not know: the queue,
+    // the photograph and the history are kept; the recipe is read again from
+    // the photograph when the run begins.
+    let extras = strehl_edit::ground_spots_path(&path);
+    let mut value: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&extras).unwrap()).unwrap();
+    value["items"][0]["recipe"]["later_field"] = serde_json::json!(1);
+    std::fs::write(&extras, serde_json::to_vec(&value).unwrap()).unwrap();
+    let (loaded, _, error) = load(&path);
+    assert!(error.is_none());
+    let item = loaded.items().next().unwrap();
+    assert_eq!(item.photo, Some(PathBuf::from("C:/photos/result.tiff")));
+    assert_eq!(item.request.recipe, None);
 }
