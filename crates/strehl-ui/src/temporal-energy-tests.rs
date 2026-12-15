@@ -154,9 +154,14 @@ fn temporal_energy_keeps_photo_edits_without_entering_the_inert_repair_consumer(
         request.recipe, original,
         "saved development must remain intact"
     );
+    // Without temporal mode a development-only recipe is not sent either
+    // (lane spot-tool, round 6); a source-range repair is.
     request.settings.temporal_energy = false;
     let ordinary = render_command(&request, &request.source, partial).unwrap();
-    assert!(ordinary.get_args().any(|arg| arg == "--region-recipe"));
+    assert!(!ordinary.get_args().any(|arg| arg == "--region-recipe"));
+    request.recipe = Some(recipe(Some(SourceRange { first: 0, last: 1 })));
+    let repair = render_command(&request, &request.source, partial).unwrap();
+    assert!(repair.get_args().any(|arg| arg == "--region-recipe"));
 }
 
 #[test]

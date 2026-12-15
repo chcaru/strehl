@@ -1,0 +1,8 @@
+CMD cargo test --locked -p strehl-ui --bin strehl-ui -- engine_gets_the_recipe idle_and_queued_starts_with_edits activity_file_holds_no_recipe held_dots_are_moved_aside editing_master_and_recipe
+test jobs::tests::editing_master_and_recipe_are_explicit_arguments_in_the_reserved_run ... ok
+test jobs::tests::the_engine_gets_the_recipe_only_for_a_source_range_repair ... FAILED
+test activity_queue::tests::the_activity_file_holds_no_recipe_and_the_extras_file_tolerates_one_it_cannot_read ... FAILED
+test app::activities::tests::idle_and_queued_starts_with_edits_send_the_engine_what_a_start_without_a_photograph_sends ... FAILED
+test edit_workspace::independent_review_tests::held_dots_are_moved_aside_under_a_dated_name_never_deleted ... FAILED
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 1907 filtered out; finished in 0.04s
+error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`

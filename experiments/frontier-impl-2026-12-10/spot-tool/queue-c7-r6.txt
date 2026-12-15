@@ -1,0 +1,13 @@
+launch 0 {"data":{"state":"session_published","pid":89252,"session_file":"C:\\strehl-scratch\\impl\\spot-tool\\r6-q-c7\\ready.json","session":"\\\\?\\C:\\strehl-scratch\\impl\\spot-tool\\r6-demo-c7\\agent-sess 
+queue_paused True waiting [('Stack · camera-bracket', 1), ('Stack · camera-bracket', 2)]
+move_queued_stack 0 {"data":{"result":{"state":"applied"},"revision":2}}
+shutdown 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":3}}
+process 89252 gone
+activities.json 9d2b37210dc960cc -> 60acfc214ab2d699 CHANGED
+activities.ground-spots 95c5a761fd3593ce -> 95c5a761fd3593ce same
+projects.json 27e88e8dda11f0ea -> 741c575c21c00663 CHANGED
+history 1
+order [2, 1]
+queued 1: photo Some("C:\\strehl-scratch\\impl\\spot-tool\\demo\\result.tiff"); recipe false
+test app::activities::tests::demo_check_the_queued_start ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1912 filtered out; finished in 0.00s
