@@ -541,3 +541,84 @@ Nothing failed.
 
 Scratch and `target` deleted; every instance started here was shut down and its process seen gone;
 the GPU lock released.
+
+## Spot-flake: the restart test (branch impl/spot-flake 40bfef7dd, on main 3627c269e)
+
+The review branch fast-forwarded to `40bfef7dd`. Evidence: `reviews/spot-tool/flake/arms.txt` and
+`reviews/spot-tool/flake-arms.sh`.
+
+**In short.** I found no sequence in which the installed build writes wrong edits or dots to disk, or
+renders a photograph with another photograph's edits or with stale edits, on this path. The one
+write that went wrong needs a second writer of the edits file inside one process, which only the test
+made. The test change is fit to merge.
+
+**A. The mechanism, and whether the product can reach it.**
+- **The order in a frame is as the lane says (VERIFIED in `activities_frame`).** The gate's
+  `heavy_busy` is `self.job.is_some() || activities.heavy_busy()`, and `activities` is the previous
+  frame's report. `drive_queue` runs before this frame's report is built. A run the queue launches in
+  frame K is therefore in frame K's report, so when it ends in a later frame the queue still waits one
+  frame.
+- **A same-frame start therefore needs a frame with no previous report while a job is running and
+  the queue is free.** In the product that is only an app's first frame. No job exists at launch, and
+  a restored queue comes back paused (ARGUED). The test made such a frame by keeping its pre-restart
+  app and running its first frame late.
+- **The launch's write cannot carry wrong edits (ARGUED from the code).** `launch_render` calls
+  `reset_document`, and `flush` writes only when the editor has a loaded photograph that is not marked
+  saved. The cases the root asked about:
+  - **Photograph still loading:** `loaded` is `None`, so nothing is written.
+  - **Editor reset to defaults:** `flush` runs before the reset, and afterwards `loaded` is `None`.
+  - **Freshly opened photograph:** it is marked saved on load (`saved_revision` set), so nothing is
+    written until the owner edits.
+  - **Edits recovered after a crash:** they are written, as intended.
+  - **Editor holding another photograph:** `edits_of` takes the editor's recipe only when its path is
+    the queued photograph; otherwise it reads the saved file.
+  - **Dots** are written only under the round 4 basis check.
+
+  So the write holds either nothing or the owner's own unsaved edits.
+- **Round 6 still closes the rest.** In the product no photograph is open while a stack renders, so a
+  queued item never names a photograph (MEASURED in round 6, and again by the lane on candidate 13:
+  `photo` null after every restart). The only way in is the lane's depth-repair window (section 4 of
+  its record). That reads the owner's current edits, as the lane argues; it is not shown.
+- **A second desktop editing the same photograph is a different matter, and an older one.** Edits
+  are last-writer-wins: an instance holding unsaved edits overwrites the other's saved edits on any
+  save. Dots are protected by the round 4 basis check. This lane neither changes nor causes that.
+
+**B. Does the changed test still test its name (MEASURED, `flake-arms.sh`, 10 runs per arm, test file
+only, restored after).**
+
+| Arm | Result |
+| --- | --- |
+| As committed | 10 pass |
+| A 300 ms sleep before the test's first poll (the render's end lands in the old session's first frame), hold kept | 10 pass |
+| The same sleep, the lane's hold line removed | 10 fail, at the new assertion "the ended session started nothing" (left 0, right 1) |
+
+- **The test still checks what its name says.** The restarted hub's run renders the photograph's
+  saved edits and dots, and the edits and dots files stay byte-identical.
+- **The hold removes only the old session's start,** which a real restart cannot have.
+- **The new assertion fails when the hold is removed** and the first-frame timing is forced.
+- **No test covers a render's end and the queue's next start in the same frame.** That frame cannot
+  occur in the product (A), so no product test is needed. If one is wanted, the useful invariant is
+  "launching a queued run writes a photograph's edits only from an editor holding unsaved edits". Its
+  fixture should mark the editor saved, as a real load does; the test fixture `open_edited_photo`
+  leaves it unsaved.
+
+**C. The lane's "attach" probe is a fair stand-in for the read path, not for how the item is made.**
+- It writes the queued item's photograph through the product's own `activity_queue::load` and `save`,
+  in the format rounds 5 and 6 define.
+- The run then goes through the real binary's `launch_queued`, `edits_of` and `read_saved_edits`.
+- The frozen 0.0 against the saved 0.75 tells the two sources apart.
+- Not shown, and in the product only through the depth-repair window: a queued item that names a
+  photograph being created.
+
+**The lane's claims:**
+- Claim 1 (fault in the test only): stands. The mechanism is VERIFIED in code; "unreachable in the
+  product" is ARGUED, with the round 6 and candidate 13 measurements behind it.
+- Claim 2 (the installed build loses no edits on this path): stands as worded, MEASURED by the lane.
+  Note that "does not ignore" holds only for a queued item that names a photograph, which the product
+  makes only in the depth-repair window. An ordinary queued re-render carries no edits by design.
+- Claim 3 (the fix is test only): stands. MEASURED here: the controls above.
+
+Unshown: the depth-repair window; a queued run created from it; any real product frame where a render's
+end and the next queued start fall together.
+
+Scratch and `target` deleted; nothing of mine running; no desktop, render or GPU lock used.

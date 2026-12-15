@@ -1,0 +1,33 @@
+﻿loop final-one N=30 delay='' start 2026-12-14T23:38:06
+run 1 exit 0 compiled=True test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 2 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 3 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 4 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 5 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 6 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 7 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 8 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 9 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 10 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 11 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 12 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 13 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 14 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.06s
+run 15 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 16 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 17 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 18 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 19 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 20 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.07s
+run 21 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 22 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 23 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 24 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 25 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 26 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 27 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 28 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 29 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+run 30 exit 0 compiled=False test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1947 filtered out; finished in 0.04s
+exit codes: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+nonzero: 0 of 30; end 2026-12-14T23:39:14
