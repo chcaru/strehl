@@ -1,0 +1,18 @@
+{"old": "desk/c13/run/run-result-HDR.avif", "new": "desk/off/run/run-result-HDR.avif", "date_masked": true, "identical": true, "sha256_new": "6120933556c7cfe343e70a405da71e921dea477c5e8e535b1185e4af40f15c7a"}
+  off same HDR exit 0
+{"old": "desk/c13/run/run-result-SDR.avif", "new": "desk/off/run/run-result-SDR.avif", "date_masked": true, "identical": true, "sha256_new": "6c0df4d66673dd3bdd32d0b3f1d6566fe9e945af4f653d73b4682204f25ab6a2"}
+  off same SDR exit 0
+{"old": "desk/c13/run/run-result-P3.avif", "new": "desk/off/run/run-result-P3.avif", "date_masked": true, "identical": true, "sha256_new": "e3c881d6f368d5f5cc0d52c35046bb5702a0a91c78c3c397a6605ce07aacb908"}
+  off same P3 exit 0
+{"old": "desk/c13/run/run-result-WebSDR.avif", "new": "desk/off/run/run-result-WebSDR.avif", "date_masked": true, "identical": true, "sha256_new": "8d1747a81eb54bbe8ec31350faeb87f1a167c51332d684688ab7cf186c736db8"}
+  off same WebSDR exit 0
+{"old": "desk/c13/run/run-result-WebHDR.avif", "new": "desk/off/run/run-result-WebHDR.avif", "date_masked": true, "identical": true, "sha256_new": "169d6324483b74213c4843b975538a72042414fa1ff5ad9ff4a52c0c8207bb82"}
+  off same WebHDR exit 0
+{"old": "desk/c13/run/run-result-GM.avif", "new": "desk/off/run/run-result-GM.avif", "date_masked": true, "identical": true, "sha256_new": "fe30f6878d9cade0308992f470a9d635c4911105f3a59debd30a88cfee449bc0"}
+  off same GM exit 0
+{"old": "desk/c13/run/run-result-JPEG.jpg", "new": "desk/off/run/run-result-JPEG.jpg", "sizes": [1149550, 1149550], "times old": [["2026:12:14 19:44:21"], ["2026-12-14T19:44:21"]], "times new": [["2026:12:14 19:52:03"], ["2026-12-14T19:52:03"]], "different bytes after the times": [], "identical but for the times": true}
+  off JPEG.jpg exit 0
+{"old": "desk/c13/run/run-result-TIFF.tiff", "new": "desk/off/run/run-result-TIFF.tiff", "sizes": [197801482, 197801482], "times old": [["2026:12:14 19:44:21"], ["2026-12-14T19:44:21"]], "times new": [["2026:12:14 19:52:03"], ["2026-12-14T19:52:03"]], "different bytes after the times": [], "identical but for the times": true}
+  off TIFF.tiff exit 0
+{"old": "desk/c13/run/run-result-PNG.png", "new": "desk/off/run/run-result-PNG.png", "sizes": [14655313, 14655313], "times old": [[], ["2026-12-14T19:44:21"]], "times new": [[], ["2026-12-14T19:52:03"]], "png crcs recomputed": true, "different bytes after the times": [], "identical but for the times": true}
+  off PNG.png exit 0

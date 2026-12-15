@@ -1,0 +1,16 @@
+{"old": "cli/c13/sdr.jpg", "new": "cli/new/sdr.jpg", "date_masked": false, "identical": true, "sha256_new": "9cbe946c206ca3360fdfc4fbc5008e07a0627aaa4ab5ffadc0f1bf65f2301371"}
+  new-vs-c13 exit 0
+{"old": "cli/c13/sdr.png", "new": "cli/new/sdr.png", "date_masked": false, "identical": true, "sha256_new": "dbdd8e934a8bd14f023b6ee5426184176c3396b167ad1a55ab45ff559aa44cea"}
+  new-vs-c13 exit 0
+{"old": "cli/c13/p3.tiff", "new": "cli/new/p3.tiff", "date_masked": false, "identical": true, "sha256_new": "8e500a1ff48b53a643cc2bdf43cf8d948c114c5b36a632266158ee24eb973491"}
+  new-vs-c13 exit 0
+{"old": "cli/c13/gain-map.avif", "new": "cli/new/gain-map.avif", "date_masked": false, "identical": true, "sha256_new": "e8866847f3f52e6c1f6e1a4f816498fa94058db2504e5c8e3147db14fd35131d"}
+  new-vs-c13 exit 0
+{"old": "cli/c13/sdr-srgb.avif", "new": "cli/new/sdr-srgb.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": true, "av1 payload sha256": {"1": "a16881212daf7181"}, "av1 payloads equal": true, "exif equal": true, "new exif framed once": true, "mdat payload equal": true, "size difference": -8, "new == old rewritten to one extent": true, "ALL": true}
+  compare exit 0
+{"old": "cli/c13/sdr-p3.avif", "new": "cli/new/sdr-p3.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": true, "av1 payload sha256": {"1": "00c4349edd31f192"}, "av1 payloads equal": true, "exif equal": true, "new exif framed once": true, "mdat payload equal": true, "size difference": -8, "new == old rewritten to one extent": true, "ALL": true}
+  compare exit 0
+{"old": "cli/c13/hdr-rec2020.avif", "new": "cli/new/hdr-rec2020.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": true, "av1 payload sha256": {"1": "41ce7b31183d65e3"}, "av1 payloads equal": true, "exif equal": true, "new exif framed once": true, "mdat payload equal": true, "size difference": -8, "new == old rewritten to one extent": true, "ALL": true}
+  compare exit 0
+{"old": "cli/c13/hdr-p3.avif", "new": "cli/new/hdr-p3.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": true, "av1 payload sha256": {"1": "fdef3c0de41e28dc"}, "av1 payloads equal": true, "exif equal": true, "new exif framed once": true, "mdat payload equal": true, "size difference": -8, "new == old rewritten to one extent": true, "ALL": true}
+  compare exit 0

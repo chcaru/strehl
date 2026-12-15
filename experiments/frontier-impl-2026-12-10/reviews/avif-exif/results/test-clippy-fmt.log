@@ -1,0 +1,92 @@
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-avif\crates\strehl-edit)
+     Running tests\avif-container.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\avif_container-e6bb8bd27f59c9e5.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+     Running tests\avif-exif-off.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\avif_exif_off-f27af76f9fae51b7.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+     Running tests\export-freeze.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export_freeze-3622cd9803d3ada6.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.41s
+     Running tests\export-stamp.rs (C:\strehl-scratch\impl\review-avif\target\debug\deps\export_stamp-714b7a71515c4258.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+exit 0
+    Checking cfg-if v1.0.4
+    Checking crossbeam-utils v0.8.22
+    Checking memchr v2.8.3
+    Checking num-traits v0.2.19
+    Checking simd-adler32 v0.3.10
+    Checking equator v0.4.2
+    Checking either v1.18.0
+    Checking typenum v1.20.1
+    Checking adler2 v2.0.1
+    Checking aligned-vec v0.6.4
+    Checking crc32fast v1.5.1
+    Checking miniz_oxide v0.8.9
+    Checking crossbeam-epoch v0.9.20
+    Checking stable_deref_trait v1.2.1
+    Checking arrayvec v0.7.8
+    Checking as-slice v0.2.1
+    Checking anyhow v1.0.104
+    Checking zune-core v0.5.3
+    Checking crossbeam-deque v0.8.7
+    Checking num-integer v0.1.47
+    Checking flate2 v1.1.9
+    Checking rayon-core v1.13.0
+    Checking v_frame v0.3.9
+    Checking num-bigint v0.4.8
+    Checking zune-jpeg v0.5.15
+    Checking zerocopy v0.8.56
+    Checking thiserror v2.0.20
+    Checking aligned v0.4.3
+    Checking hybrid-array v0.4.14
+    Checking serde_core v1.0.229
+    Checking nom v8.0.0
+    Checking rayon v1.12.0
+    Checking no_std_io2 v0.9.4
+    Checking crypto-common v0.2.2
+    Checking block-buffer v0.12.1
+    Checking fdeflate v0.3.7
+    Checking num-rational v0.4.2
+    Checking ttf-parser v0.25.1
+    Checking windows-link v0.2.1
+    Checking pxfm v0.1.30
+    Checking const-oid v0.10.2
+    Checking y4m v0.8.0
+    Checking bitflags v2.13.1
+    Checking png v0.18.1
+    Checking digest v0.11.3
+    Checking av-scenechange v0.14.1
+    Checking maybe-rayon v0.1.1
+    Checking windows-sys v0.61.2
+    Checking profiling v1.0.18
+    Checking bitstream-io v4.10.0
+    Checking zmij v1.0.23
+    Checking av1-grain v0.2.5
+    Checking libc v0.2.189
+    Checking owned_ttf_parser v0.25.1
+    Checking itertools v0.14.0
+    Checking bytemuck v1.25.2
+    Checking itoa v1.0.18
+    Checking fax v0.2.7
+    Checking byteorder-lite v0.1.0
+    Checking cpufeatures v0.3.1
+    Checking weezl v0.1.12
+    Checking new_debug_unreachable v1.0.6
+    Checking moxcms v0.8.1
+    Checking quick-error v2.0.1
+    Checking ab_glyph_rasterizer v0.1.10
+    Checking sha2 v0.11.0
+    Checking serde_json v1.0.151
+    Checking ab_glyph v0.2.32
+    Checking serde v1.0.229
+    Checking half v2.7.1
+    Checking tiff v0.11.3
+    Checking avif-serialize v0.8.9
+    Checking quick-xml v0.41.0
+    Checking once_cell v1.21.4
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+    Checking image v0.25.10
+    Checking strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-avif\crates\strehl-edit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.77s
+exit 0
+fmt:
+exit 0

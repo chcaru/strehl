@@ -1,0 +1,13 @@
+new-base4.avif exit 0 :: 
+new-infe3.avif exit 0 :: 
+new-split3.avif exit 0 :: [in#0 @ 000001f1de251d80] error reading header [in#0 @ 000001f1de2d4c00] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+new-v0-8byte.avif exit 0 :: 
+new-v1.avif exit 0 :: 
+new-v1-index4.avif exit 0 :: [in#0 @ 000001bc9bc129c0] error reading header [in#0 @ 000001bc9bc92100] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+new-v2.avif exit 0 :: 
+old-base4.avif exit 0 :: [in#0 @ 0000024499872b40] error reading header [in#0 @ 00000244998fc480] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+old-infe3.avif exit 0 :: [in#0 @ 0000022fc8ac2040] error reading header [in#0 @ 0000022fc8b41c40] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+old-v0-8byte.avif exit 0 :: [in#0 @ 000001ce854b2100] error reading header [in#0 @ 000001ce85536a00] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+old-v1.avif exit 0 :: [in#0 @ 0000013781fa6c00] error reading header [in#0 @ 0000013781f95500] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+old-v1-index4.avif exit 0 :: [in#0 @ 00000153f2631fc0] error reading header [in#0 @ 00000153f26b36c0] Error opening input: Not yet implemented in FFmpeg, patches welcome 
+old-v2.avif exit 0 :: [in#0 @ 0000026bab431f40] error reading header [in#0 @ 0000026bab4beb00] Error opening input: Not yet implemented in FFmpeg, patches welcome 

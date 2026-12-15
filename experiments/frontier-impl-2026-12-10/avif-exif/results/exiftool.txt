@@ -1,0 +1,52 @@
+== c13 HDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:44:21
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688
+== new HDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:50:44
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688
+== c13 SDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:44:21
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688
+== new SDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:50:44
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688
+== c13 WebSDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:44:21
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 2560
+[File]          ImageHeight                     : 1707
+== new WebSDR
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:50:44
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 2560
+[File]          ImageHeight                     : 1707
+== c13 GM
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:44:21
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688
+== new GM
+[IFD0]          Software                        : Strehl
+[IFD0]          ModifyDate                      : 2026:12:14 19:50:44
+[IFD0]          Artist                          : Lane Avif Exif
+[IFD0]          Copyright                       : (c) 2026 Lane Avif Exif
+[File]          ImageWidth                      : 7032
+[File]          ImageHeight                     : 4688

@@ -1,0 +1,10 @@
+sdr-srgb.avif c13 6630a4d3489fd1a7 off 6630a4d3489fd1a7 SAME new 4d1f554f3647dfec DIFF bogus 4d1f554f3647dfec same-as-new
+sdr-p3.avif c13 33cd9d675f8a4fbb off 33cd9d675f8a4fbb SAME new 5e344d9506589635 DIFF bogus 5e344d9506589635 same-as-new
+sdr-rec2020.avif c13 66fe0a560b487f7b off 66fe0a560b487f7b SAME new 70879a1b85523272 DIFF bogus 70879a1b85523272 same-as-new
+hdr-rec2020.avif c13 f00833adaff3db1b off f00833adaff3db1b SAME new 2d3135c332e569d2 DIFF bogus 2d3135c332e569d2 same-as-new
+hdr-p3.avif c13 a08a577ab7407d36 off a08a577ab7407d36 SAME new 9042c2e2a285e7ee DIFF bogus 9042c2e2a285e7ee same-as-new
+hdr-srgb.avif c13 64017860a7f05ece off 64017860a7f05ece SAME new ba61a740a9e9d5cf DIFF bogus ba61a740a9e9d5cf same-as-new
+gain-map.avif c13 dde7df49a35ddd79 off dde7df49a35ddd79 SAME new dde7df49a35ddd79 SAME bogus dde7df49a35ddd79 same-as-new
+sdr.jpg c13 9cbe946c206ca336 off 9cbe946c206ca336 SAME new 9cbe946c206ca336 SAME bogus 9cbe946c206ca336 same-as-new
+sdr.png c13 dbdd8e934a8bd14f off dbdd8e934a8bd14f SAME new dbdd8e934a8bd14f SAME bogus dbdd8e934a8bd14f same-as-new
+p3.tiff c13 8e500a1ff48b53a6 off 8e500a1ff48b53a6 SAME new 8e500a1ff48b53a6 SAME bogus 8e500a1ff48b53a6 same-as-new

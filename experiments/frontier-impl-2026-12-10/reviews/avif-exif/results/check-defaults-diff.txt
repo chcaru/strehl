@@ -1,0 +1,22 @@
+25a26
+>   STREHL_AVIF_EXIF             default=one-extent (on since lane avif-exif, 2026-12-14; `off` writes the Exif item in two extents) strehl-edit finish-switches.rs avif_exif_one_extent(): unset, empty, `one-extent` or `on` -> true; `off` -> false; anything else reported and read as on. avif.rs export_avif_job -> exif_item: on hands avif-serialize the Exif item already framed (4 zero bytes, then the TIFF block), which it stores as one iloc extent; off hands it the raw block, which it stores as two. tests/avif-container.rs (on) and tests/avif-exif-off.rs (off). MEASURED 2026-12-14 on real exports against candidate 13: off byte-identical; on equal to the same file with the Exif item merged into one extent (8 bytes shorter), AV1 payload and Exif bytes identical, opens in ffmpeg 8.1.1.
+351,352d351
+<   STREHL_AVIF_EXIF
+<       seen at : finish-switches.rs:38
+427c426
+<   quality, reachable          43
+---
+>   quality, reachable          44
+430c429
+<   undeclared (FAIL)           38
+---
+>   undeclared (FAIL)           37
+437c436
+<     measured (ran the binary)   34
+---
+>     measured (ran the binary)   35
+441c440
+<     sums to                    322
+---
+>     sums to                    323
+main-script exit 1, branch exit 1

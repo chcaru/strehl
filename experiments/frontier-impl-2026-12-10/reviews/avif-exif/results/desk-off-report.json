@@ -1,0 +1,81 @@
+{
+"exe": "C:\\strehl-scratch\\impl\\review-avif\\pkg\\Strehl.exe",
+"env": {
+"STREHL_AVIF_EXIF": "off"
+},
+"words": "long",
+"shutdown_exit": 0,
+"exited": true,
+"exports": [
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-HDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 19000218,
+"sha256": "11332cf4f6e53714a82fca519a57bd021fef0e35a3b41a5eb6034e45d392db8c",
+"created": 1797308365
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-SDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 11501876,
+"sha256": "028f09e50b4feabf3539e3e06f1ea971de4dbef7b329dc1d1a654b004472ddf3",
+"created": 1797308371
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-P3HDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 10706667,
+"sha256": "a84dbc92f0e0bbf3120fd9df2d614a199093dce8c24e344487e26b4fed516dd1",
+"created": 1797308380
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-P3.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 4728751,
+"sha256": "dddf01888f17fd24fc98a29a423e7a24ca0f124608bd919702bfd678bae4f6fb",
+"created": 1797308386
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-R2020SDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 1020074,
+"sha256": "14198393cf6eba1f70fbc7a1ad8bb9f579206f332beb1588f91bb53f943793ef",
+"created": 1797308387
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-WebSDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 366283,
+"sha256": "6727023972d4091a8f154e4c1bb98d41098c2fa1b2300246ed12d18a5c65f544",
+"created": 1797308388
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-WebHDR.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 242598,
+"sha256": "e89b0cf3e19f7dd39b331d8a0a738fae68f64102694d653662c792952a55ff81",
+"created": 1797308389
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-Tiny.avif",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 2855,
+"sha256": "f943a949167d423a67a88b2f1a3034157e75da27bb28da2570cd42a548a899e1",
+"created": 1797308389
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-JPEG.jpg",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 734947,
+"sha256": "111da530fac0540f737ba6aea1b7eedf75a01875bd58a33aca8310a3c780f526",
+"created": 1797308390
+},
+{
+"path": "C:\\strehl-scratch\\impl\\review-avif\\desk-off\\run\\run-result-PNG.png",
+"version": "5784c5ebb157f1b8f2b81e81c0a581cd",
+"bytes": 3595301,
+"sha256": "a3164912890461810d9011e60b398805ab5715e84a1cf5a1bcc3c8c98ac3334c",
+"created": 1797308390
+}
+]
+}

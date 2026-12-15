@@ -1,0 +1,14 @@
+C:\strehl-scratch\impl\review-avif\cli-c13\sdr-srgb.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	9081A233AA8BA94C
+C:\strehl-scratch\impl\review-avif\cli-new\sdr-srgb.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	9081A233AA8BA94C
+C:\strehl-scratch\impl\review-avif\cli-c13\sdr-p3.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	9C18A291BECEAE31
+C:\strehl-scratch\impl\review-avif\cli-new\sdr-p3.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	9C18A291BECEAE31
+C:\strehl-scratch\impl\review-avif\cli-c13\sdr-rec2020.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	879D0FC6EC0A65B3
+C:\strehl-scratch\impl\review-avif\cli-new\sdr-rec2020.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	879D0FC6EC0A65B3
+C:\strehl-scratch\impl\review-avif\cli-c13\hdr-rec2020.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	BE5B3DA327B104C1
+C:\strehl-scratch\impl\review-avif\cli-new\hdr-rec2020.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	BE5B3DA327B104C1
+C:\strehl-scratch\impl\review-avif\cli-c13\hdr-p3.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	7EDAC4C9AE77AD3B
+C:\strehl-scratch\impl\review-avif\cli-new\hdr-p3.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	7EDAC4C9AE77AD3B
+C:\strehl-scratch\impl\review-avif\cli-c13\hdr-srgb.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	3BBAC3F2EAE46B33
+C:\strehl-scratch\impl\review-avif\cli-new\hdr-srgb.avif	opened	7032x4688	Default	Microsoft HEIF Decoder	3BBAC3F2EAE46B33
+C:\strehl-scratch\impl\review-avif\badexif\twice.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	2974CE2B4CA95349
+C:\strehl-scratch\impl\review-avif\badexif\bare.avif	opened	7032x4688	Bgr32	Microsoft HEIF Decoder	2974CE2B4CA95349

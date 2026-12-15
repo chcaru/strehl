@@ -1,0 +1,131 @@
+[
+ {
+  "exe": "C:\\strehl-scratch\\impl\\integration\\c7\\package\\Strehl.exe",
+  "arm": "C:\\strehl-scratch\\impl\\avif-exif\\desk\\new",
+  "screenshot_exit": 0,
+  "records": [
+   {
+    "file": "run-result-HDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-SDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-P3.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebSDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebHDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-GM.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-JPEG.jpg",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-TIFF.tiff",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-PNG.png",
+    "recorded_matches": true
+   }
+  ]
+ },
+ {
+  "exe": "C:\\strehl-scratch\\impl\\integration\\c10\\package\\Strehl.exe",
+  "arm": "C:\\strehl-scratch\\impl\\avif-exif\\desk\\new",
+  "screenshot_exit": 0,
+  "records": [
+   {
+    "file": "run-result-HDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-SDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-P3.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebSDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebHDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-GM.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-JPEG.jpg",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-TIFF.tiff",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-PNG.png",
+    "recorded_matches": true
+   }
+  ]
+ },
+ {
+  "exe": "C:\\strehl-scratch\\impl\\integration\\c13\\package\\Strehl.exe",
+  "arm": "C:\\strehl-scratch\\impl\\avif-exif\\desk\\new",
+  "screenshot_exit": 0,
+  "records": [
+   {
+    "file": "run-result-HDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-SDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-P3.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebSDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-WebHDR.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-GM.avif",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-JPEG.jpg",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-TIFF.tiff",
+    "recorded_matches": true
+   },
+   {
+    "file": "run-result-PNG.png",
+    "recorded_matches": true
+   }
+  ]
+ }
+]

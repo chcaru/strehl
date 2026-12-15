@@ -1,0 +1,121 @@
+{
+"site": "C:\\strehl-scratch\\impl\\wt\\review-avif-site",
+"album": "review-new",
+"hdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-new\\run\\run-result-HDR.avif",
+"sdr": "C:\\strehl-scratch\\impl\\review-avif\\desk-new\\run\\run-result-SDR.avif",
+"build_photos": "ok",
+"manifest_album": [
+{
+"id": "hdr",
+"w": 7032,
+"h": 4688,
+"hdr": true,
+"sizes": {
+"thumb": {
+"w": 640,
+"h": 427,
+"bytes": 53228,
+"hash": "4a950a2f"
+},
+"medium": {
+"w": 1600,
+"h": 1067,
+"bytes": 334669,
+"hash": "ec493ab1"
+},
+"large": {
+"w": 3200,
+"h": 2134,
+"bytes": 1433585,
+"hash": "ca10ffbf"
+}
+},
+"original": {
+"w": 7032,
+"h": 4688,
+"bytes": 19000210,
+"hash": "8919a98c",
+"ext": "avif"
+},
+"exif": null,
+"takenAt": "2026-12-14"
+},
+{
+"id": "sdr",
+"w": 7032,
+"h": 4688,
+"hdr": false,
+"sizes": {
+"thumb": {
+"w": 640,
+"h": 427,
+"bytes": 64708,
+"hash": "43a09121"
+},
+"medium": {
+"w": 1600,
+"h": 1066,
+"bytes": 412353,
+"hash": "8f2bc8c0"
+},
+"large": {
+"w": 3200,
+"h": 2133,
+"bytes": 1411169,
+"hash": "95e762ee"
+}
+},
+"original": {
+"w": 7032,
+"h": 4688,
+"bytes": 11501868,
+"hash": "5f5bbca7",
+"ext": "avif"
+},
+"exif": null,
+"takenAt": "2026-12-14"
+}
+],
+"build_travel_assets": {
+"exit": 0,
+"stdout": "Built 3 HDR derivatives for review-new; staging: C:\\strehl-scratch\\impl\\review-avif\\site-new\\hdr\n",
+"stderr": ""
+},
+"hdr_sizes": {
+"hdr": {
+"thumb": {
+"w": 640,
+"h": 426,
+"bytes": 27228,
+"hash": "8b1f77b5"
+},
+"medium": {
+"w": 1600,
+"h": 1066,
+"bytes": 128343,
+"hash": "f7b87c4c"
+},
+"large": {
+"w": 3200,
+"h": 2134,
+"bytes": 373696,
+"hash": "7b0fe520"
+}
+},
+"sdr": null
+},
+"files": [
+"hdr\\review-new\\hdr\\hdr-large.7b0fe520.avif",
+"hdr\\review-new\\hdr\\hdr-medium.f7b87c4c.avif",
+"hdr\\review-new\\hdr\\hdr-thumb.8b1f77b5.avif",
+"staging\\review-new\\.build-cache.json",
+"staging\\review-new\\hdr\\large.ca10ffbf.avif",
+"staging\\review-new\\hdr\\medium.ec493ab1.avif",
+"staging\\review-new\\hdr\\original.8919a98c.avif",
+"staging\\review-new\\hdr\\thumb.4a950a2f.avif",
+"staging\\review-new\\sdr\\large.95e762ee.avif",
+"staging\\review-new\\sdr\\medium.8f2bc8c0.avif",
+"staging\\review-new\\sdr\\original.5f5bbca7.avif",
+"staging\\review-new\\sdr\\thumb.43a09121.avif"
+]
+}

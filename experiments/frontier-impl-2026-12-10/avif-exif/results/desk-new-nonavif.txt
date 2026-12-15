@@ -1,0 +1,8 @@
+{"old": "desk/c13/run/run-result-JPEG.jpg", "new": "desk/new/run/run-result-JPEG.jpg", "sizes": [1149550, 1149550], "times old": [["2026:12:14 19:44:21"], ["2026-12-14T19:44:21"]], "times new": [["2026:12:14 19:50:44"], ["2026-12-14T19:50:44"]], "different bytes after the times": [], "identical but for the times": true}
+  JPEG.jpg exit 0
+{"old": "desk/c13/run/run-result-TIFF.tiff", "new": "desk/new/run/run-result-TIFF.tiff", "sizes": [197801482, 197801482], "times old": [["2026:12:14 19:44:21"], ["2026-12-14T19:44:21"]], "times new": [["2026:12:14 19:50:44"], ["2026-12-14T19:50:44"]], "different bytes after the times": [], "identical but for the times": true}
+  TIFF.tiff exit 0
+{"old": "desk/c13/run/run-result-PNG.png", "new": "desk/new/run/run-result-PNG.png", "sizes": [14655313, 14655313], "times old": [[], ["2026-12-14T19:44:21"]], "times new": [[], ["2026-12-14T19:50:44"]], "png crcs recomputed": true, "different bytes after the times": [], "identical but for the times": true}
+  PNG.png exit 0
+{"old": "desk/c13/run/run-result-HDR.avif", "new": "desk/new/run/run-result-HDR.avif", "date_masked": false, "top boxes equal": true, "ftyp equal": true, "meta children other than iloc equal": true, "iloc same items in order": true, "new: one extent per item": true, "old: extents per item": {"Exif": 2, "av01": 1}, "item bytes equal": false, "av1 payload sha256": {"1": "d9d3fd6028e28e13"}, "av1 payloads equal": true, "exif equal": false, "new exif framed once": true, "mdat payload equal": false, "size difference": -8, "new == old rewritten to one extent": false, "ALL": false}
+  control: no date mask exit 1
