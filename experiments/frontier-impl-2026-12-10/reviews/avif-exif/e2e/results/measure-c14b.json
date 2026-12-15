@@ -1,0 +1,162 @@
+{
+ "sdr_export": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16",
+  "corner_codes_8bit": [
+   158.76,
+   0.0,
+   167.51,
+   0.0
+  ]
+ },
+ "thumb": {
+  "file": "thumb.49bda6fc.avif",
+  "size": [
+   640,
+   427
+  ],
+  "mode": "RGB",
+  "items": [
+   "av01"
+  ],
+  "exif_item": false,
+  "pillow_exif": {},
+  "colr": [
+   {
+    "type": "colr",
+    "nclx": [
+     1,
+     13,
+     6,
+     true
+    ]
+   }
+  ],
+  "icc_profile_bytes": 0,
+  "light_ratio": 1.0074,
+  "light_ratio_rgb": [
+   0.974,
+   1.0117,
+   0.966
+  ],
+  "corner_codes": [
+   158.17,
+   0.0,
+   167.0,
+   0.0
+  ]
+ },
+ "medium": {
+  "file": "medium.0c589433.avif",
+  "size": [
+   1600,
+   1067
+  ],
+  "mode": "RGB",
+  "items": [
+   "av01"
+  ],
+  "exif_item": false,
+  "pillow_exif": {},
+  "colr": [
+   {
+    "type": "colr",
+    "nclx": [
+     1,
+     13,
+     6,
+     true
+    ]
+   }
+  ],
+  "icc_profile_bytes": 0,
+  "light_ratio": 1.0074,
+  "light_ratio_rgb": [
+   0.9743,
+   1.0116,
+   0.9663
+  ],
+  "corner_codes": [
+   158.25,
+   0.0,
+   166.97,
+   0.0
+  ]
+ },
+ "large": {
+  "file": "large.143f2572.avif",
+  "size": [
+   3200,
+   2133
+  ],
+  "mode": "RGB",
+  "items": [
+   "av01"
+  ],
+  "exif_item": false,
+  "pillow_exif": {},
+  "colr": [
+   {
+    "type": "colr",
+    "nclx": [
+     1,
+     13,
+     6,
+     true
+    ]
+   }
+  ],
+  "icc_profile_bytes": 0,
+  "light_ratio": 1.0073,
+  "light_ratio_rgb": [
+   0.9743,
+   1.0115,
+   0.9662
+  ],
+  "corner_codes": [
+   158.25,
+   0.0,
+   166.88,
+   0.0
+  ]
+ },
+ "hdr-large.2bde72fb.avif": {
+  "exit": 0,
+  "width": 3200,
+  "height": 2134,
+  "pix_fmt": "yuv444p10le",
+  "color_range": "pc",
+  "color_space": "bt2020nc",
+  "color_transfer": "smpte2084",
+  "color_primaries": "bt2020"
+ },
+ "hdr-medium.810c2efd.avif": {
+  "exit": 0,
+  "width": 1600,
+  "height": 1066,
+  "pix_fmt": "yuv444p10le",
+  "color_range": "pc",
+  "color_space": "bt2020nc",
+  "color_transfer": "smpte2084",
+  "color_primaries": "bt2020"
+ },
+ "hdr-thumb.ca42c286.avif": {
+  "exit": 0,
+  "width": 640,
+  "height": 426,
+  "pix_fmt": "yuv444p10le",
+  "color_range": "pc",
+  "color_space": "bt2020nc",
+  "color_transfer": "smpte2084",
+  "color_primaries": "bt2020"
+ },
+ "download": {
+  "file": "original.8fd4b064.avif",
+  "byte_copy_of_hdr_export": true,
+  "sha256": "8fd4b0646dc7de36"
+ }
+}

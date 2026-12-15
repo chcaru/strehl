@@ -1,0 +1,82 @@
+diff --git a/app/src/data/photos.json b/app/src/data/photos.json
+index 6fb9f94a..d0f2774a 100644
+--- a/app/src/data/photos.json
++++ b/app/src/data/photos.json
+@@ -1,5 +1,5 @@
+ {
+-  "generatedAt": "2026-11-09T17:13:45Z",
++  "generatedAt": "2026-12-15T09:13:12Z",
+   "sizes": [
+     "thumb",
+     "medium",
+@@ -49099,6 +49099,70 @@
+           "h": 800
+         }
+       }
++    },
++    {
++      "id": "e2e",
++      "kind": "gallery",
++      "count": 1,
++      "photos": [
++        {
++          "id": "night5",
++          "w": 9504,
++          "h": 6336,
++          "aspect": 1.5,
++          "lqip": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAANABQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCizWV9Gj3r7LgfeeMH5vfpTJZILcbbXzpj/eeQqo/AUs922m2kJ2+fJINxZz7Z/rVCTUkvMCa1XI6MjbSKxsaGza3KLbosm52AwWweaKTThuskJ5PPP40UEn//2Q==",
++          "sizes": {
++            "thumb": {
++              "w": 640,
++              "h": 427,
++              "bytes": 110143,
++              "hash": "52acc284"
++            },
++            "medium": {
++              "w": 1600,
++              "h": 1067,
++              "bytes": 630358,
++              "hash": "30f4cf94"
++            },
++            "large": {
++              "w": 3200,
++              "h": 2133,
++              "bytes": 1836404,
++              "hash": "460af58d"
++            }
++          },
++          "original": {
++            "w": 9504,
++            "h": 6336,
++            "bytes": 42732430,
++            "hash": "5691d46c",
++            "ext": "avif"
++          },
++          "takenAt": "2026-12-15",
++          "color": "#6a5b41",
++          "hdr": true,
++          "hdrSizes": {
++            "thumb": {
++              "w": 640,
++              "h": 426,
++              "bytes": 46060,
++              "hash": "90cce60d"
++            },
++            "medium": {
++              "w": 1600,
++              "h": 1066,
++              "bytes": 179120,
++              "hash": "2fa3b4a0"
++            },
++            "large": {
++              "w": 3200,
++              "h": 2134,
++              "bytes": 382245,
++              "hash": "7749d7ce"
++            }
++          }
++        }
++      ]
+     }
+   ]
+ }

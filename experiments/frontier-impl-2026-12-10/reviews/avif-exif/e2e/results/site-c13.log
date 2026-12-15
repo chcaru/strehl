@@ -1,0 +1,8 @@
+$ python tools/photos/build_photos.py e2e
+C:\strehl-scratch\impl\e2e-site\c13\run\run-result-HDR.avif: this PC's ffmpeg cannot open it (iloc: extent_count > 1 is not implemented), so neither its HDR sizes nor a tone map can be made. Strehl's AVIF exports since 2026-11-21 store their Exif in two pieces, which this ffmpeg cannot read. Take it out of ALBUMS until it is exported again by a Strehl build that writes one piece.
+Stopped before writing anything: nothing was built or changed.
+exit 1
+(build_travel_assets.py not run: the first step stopped)
+$ git status --short
+ M tools/photos/build_photos.py
+$ git diff --stat app/src/data/photos.json
