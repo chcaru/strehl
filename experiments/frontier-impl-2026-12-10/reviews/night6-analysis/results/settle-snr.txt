@@ -1,0 +1,61 @@
+P1 32 frames; focus [62739] ...
+P2 32 frames; focus [62739] ...
+P3 32 frames; focus [62739] ...
+P4 32 frames; focus [62739] ...
+P5 32 frames; focus [62739] ...
+A6 128 frames; focus [62599, 62608, 62617] ...
+C7 32 frames; focus [62739] ...
+Fon2 96 frames; focus [62739] ...
+A1 128 frames; focus [62599, 62608, 62617] ...
+Start 36 frames; focus [62599, 62608, 62617] ...
+Son 64 frames; focus [62599, 62608, 62617] ...
+
+1. Failing input and null first (scale sigma 0.6; tiles chosen on the reference alone)
+  Fon2  vs all of C7: n  96 median 0.7409 p10 0.7209 min 0.6922 share<0.970 1.000
+  C7    vs all of C7: n  32 median 1.0002 p10 0.9981 min 0.9973 share<0.970 0.000
+  C7    each group vs its own other seven: n  32 median 1.0001 p10 0.9978 min 0.9971 share<0.970 0.000
+  P3    each group vs its own other seven: n  32 median 1.0000 p10 0.9975 min 0.9953 share<0.970 0.000
+  P4    each group vs its own other seven: n  32 median 1.0000 p10 0.9976 min 0.9971 share<0.970 0.000
+  P5    each group vs its own other seven: n  32 median 1.0002 p10 0.9971 min 0.9954 share<0.970 0.000
+  Fon2 vs C7 at sigma 1.0: n  96 median 0.7454 p10 0.7283 min 0.7027 share<0.970 1.000
+
+2. Night 6 blocks against different references (frame Q; median etc.)
+  arm A frames at 62734 / 62743: 8
+  P1  7.3- 8.2 | late (leave out): 1.0010 / 0.9960 / 0.000 | P5 alone: 1.0042 / 0.9992 / 0.000 | arm A near: 1.0053 / 0.9998 / 0.000 | P1 (a shaken ref): 1.0005 / 0.9958 / 0.000
+  P2  9.1-10.1 | late (leave out): 0.9990 / 0.9919 / 0.000 | P5 alone: 1.0022 / 0.9951 / 0.000 | arm A near: 1.0045 / 0.9980 / 0.000 | P1 (a shaken ref): 0.9978 / 0.9907 / 0.000
+  P3 11.1-12.0 | late (leave out): 1.0044 / 1.0019 / 0.000 | P5 alone: 1.0062 / 1.0036 / 0.000 | arm A near: 1.0108 / 1.0088 / 0.000 | P1 (a shaken ref): 1.0021 / 0.9992 / 0.000
+  P4 13.1-14.0 | late (leave out): 1.0005 / 0.9983 / 0.000 | P5 alone: 1.0036 / 1.0013 / 0.000 | arm A near: 1.0090 / 1.0070 / 0.000 | P1 (a shaken ref): 0.9995 / 0.9969 / 0.000
+  P5 15.2-16.1 | late (leave out): 0.9955 / 0.9925 / 0.000 | P5 alone: 1.0003 / 0.9973 / 0.000 | arm A near: 1.0065 / 1.0038 / 0.000 | P1 (a shaken ref): 0.9964 / 0.9933 / 0.000
+
+  no reference: raw Eyy/Exx per frame on tiles chosen from all five blocks, over P3-P5 median
+  P1 n  32 median 1.0007 p10 0.9957 min 0.9798 share<0.970 0.000
+  P2 n  32 median 0.9987 p10 0.9916 min 0.9731 share<0.970 0.000
+  P3 n  32 median 1.0027 p10 1.0001 min 0.9981 share<0.970 0.000
+  P4 n  32 median 1.0001 p10 0.9978 min 0.9972 share<0.970 0.000
+  P5 n  32 median 0.9968 p10 0.9938 min 0.9921 share<0.970 0.000
+
+3. Per group (median Q of its four frames against the late blocks, leave out) with the clock
+  P1 7.31:0.999(min 0.980) 7.43:1.000(min 0.992) 7.55:1.000(min 0.997) 7.67:1.001(min 0.999) 7.79:1.000(min 0.996) 7.91:1.002(min 0.999) 8.03:1.004(min 0.999) 8.15:1.000(min 0.994)
+  P2 9.14:0.998(min 0.996) 9.26:1.002(min 0.999) 9.38:0.997(min 0.992) 9.50:0.998(min 0.992) 9.62:0.997(min 0.993) 9.74:1.002(min 0.988) 9.86:0.997(min 0.992) 9.98:1.002(min 0.973)
+  P3 11.14:1.005(min 1.004) 11.25:1.005(min 1.004) 11.37:1.006(min 1.003) 11.49:1.004(min 1.003) 11.61:1.005(min 1.003) 11.73:1.004(min 1.002) 11.85:1.003(min 1.000) 11.97:1.004(min 1.001)
+  P4 13.13:1.002(min 1.001) 13.24:1.001(min 0.999) 13.36:1.000(min 0.999) 13.48:1.001(min 0.998) 13.60:1.000(min 0.998) 13.72:1.000(min 0.998) 13.84:1.000(min 0.998) 13.96:0.999(min 0.998)
+  P5 15.15:0.996(min 0.993) 15.27:0.997(min 0.994) 15.39:0.996(min 0.995) 15.51:0.996(min 0.993) 15.63:0.996(min 0.992) 15.74:0.995(min 0.993) 15.86:0.994(min 0.992) 15.98:0.995(min 0.991)
+  slope of the still blocks P3-P5 against time: -0.00224 per min (bootstrap 90 % -0.00237 to -0.00211)
+
+4. Direction of the loss (sigma 1.0) of each soft frame (Q < 0.97), night 6, against the late blocks
+  P1 no frame under 0.97 on these tiles
+  P2 no frame under 0.97 on these tiles
+  Fon2 (furnace running) vs C7: direction median 105 deg (p10 103, p90 106)
+
+5. Night 5 ordinary Start against A1 at the same planes (A1: 15.2 min after a call, lamp 0.2-4 min)
+  -52011 plane 1 focus 62599 14.72 min | Q 0.966 0.989 1.001 1.002 | level 0.582 0.631 0.660 0.652 | dir 59/0.07 50/0.06 46/0.06 45/0.06
+  -52011 plane 2 focus 62608 14.84 min | Q 0.995 1.003 1.003 1.005 | level 0.641 0.661 0.661 0.669 | dir 48/0.05 44/0.05 44/0.05 43/0.05
+  -52011 plane 1 focus 62599 15.01 min | Q 1.000 1.006 1.005 1.010 | level 0.651 0.671 0.665 0.680 | dir 46/0.06 43/0.06 44/0.06 42/0.06
+  -52011 plane 3 focus 62617 15.13 min | Q 1.011 1.012 1.008 1.008 | level 0.687 0.691 0.678 0.682 | dir 41/0.05 41/0.06 43/0.06 42/0.05
+  -52011 plane 4 focus 62626 15.25 min | Q 1.013 1.012 1.014 1.006 | level 0.695 0.691 0.696 0.678 | dir 39/0.05 41/0.05 40/0.06 43/0.05
+  -52011 plane 5 focus 62635 15.37 min | Q 1.018 1.015 1.012 1.016 | level 0.705 0.697 0.695 0.703 | dir 34/0.04 37/0.05 38/0.05 36/0.05
+  -52011 plane 6 focus 62644 15.49 min | Q 1.014 1.014 1.012 1.013 | level 0.709 0.710 0.706 0.710 | dir 36/0.04 37/0.04 38/0.04 37/0.04
+  -52011 plane 7 focus 62653 15.61 min | Q 1.026 1.027 1.027 1.031 | level 0.748 0.758 0.760 0.760 | dir 32/0.05 32/0.05 32/0.05 30/0.05
+  -52011 plane 8 focus 62662 15.73 min | Q 1.009 1.006 1.007 1.008 | level 0.883 0.880 0.887 0.893 | dir 44/0.16 45/0.16 45/0.16 44/0.16
+  S-on (furnace running) against A1 at the same planes:
+   n  64 median 0.7853 p10 0.7495 min 0.7040 share<0.970 0.562 ; direction median 94
