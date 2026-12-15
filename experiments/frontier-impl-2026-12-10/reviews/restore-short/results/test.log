@@ -1,0 +1,431 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.24
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.4
+   Compiling windows-link v0.2.1
+   Compiling equivalent v1.0.2
+   Compiling libm v0.2.16
+   Compiling autocfg v1.5.1
+   Compiling once_cell v1.21.4
+   Compiling crossbeam-utils v0.8.22
+   Compiling crossbeam-epoch v0.9.20
+   Compiling crossbeam-deque v0.8.7
+   Compiling serde_core v1.0.229
+   Compiling num-traits v0.2.19
+   Compiling rayon-core v1.13.0
+   Compiling foldhash v0.2.0
+   Compiling getrandom v0.4.3
+   Compiling either v1.18.0
+   Compiling thiserror v2.0.20
+   Compiling jobserver v0.1.35
+   Compiling tracing-core v0.1.36
+   Compiling syn v2.0.119
+   Compiling syn v3.0.3
+   Compiling find-msvc-tools v0.1.11
+   Compiling shlex v2.0.1
+   Compiling rayon v1.12.0
+   Compiling pin-project-lite v0.2.17
+   Compiling log v0.4.34
+   Compiling cc v1.4.4
+   Compiling hashbrown v0.17.1
+   Compiling cfg_aliases v0.2.2
+   Compiling memchr v2.8.3
+   Compiling bitflags v2.13.1
+   Compiling indexmap v2.14.0
+   Compiling zerocopy v0.8.56
+   Compiling arrayvec v0.7.8
+   Compiling serde v1.0.229
+   Compiling windows-result v0.4.1
+   Compiling windows-sys v0.61.2
+   Compiling windows-strings v0.5.1
+   Compiling allocator-api2 v0.2.21
+   Compiling winnow v0.7.15
+   Compiling typenum v1.20.1
+   Compiling crc32fast v1.5.1
+   Compiling anyhow v1.0.104
+   Compiling khronos_api v3.1.0
+   Compiling toml_write v0.1.2
+   Compiling hashbrown v0.16.1
+   Compiling num-integer v0.1.47
+   Compiling hybrid-array v0.4.14
+   Compiling thiserror-impl v2.0.20
+   Compiling bytemuck_derive v1.12.0
+   Compiling serde_derive v1.0.229
+   Compiling libc v0.2.189
+   Compiling rustc-hash v1.1.0
+   Compiling simd-adler32 v0.3.10
+   Compiling xml-rs v0.8.29
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling num-bigint v0.4.8
+   Compiling bytemuck v1.25.2
+   Compiling naga-types v30.0.1
+   Compiling gl_generator v0.14.0
+   Compiling tracing-attributes v0.1.31
+   Compiling zerocopy-derive v0.8.56
+   Compiling windows-implement v0.60.2
+   Compiling windows-interface v0.59.3
+   Compiling profiling-procmacros v1.0.18
+   Compiling naga v30.0.1
+   Compiling windows-threading v0.2.1
+   Compiling libloading v0.8.9
+   Compiling smallvec v1.15.2
+   Compiling bit-vec v0.9.1
+   Compiling windows-core v0.62.2
+   Compiling pkg-config v0.3.34
+   Compiling zmij v1.0.23
+   Compiling parking_lot_core v0.9.12
+   Compiling tracing v0.1.44
+   Compiling ash v0.38.0+1.3.281
+   Compiling const-oid v0.10.2
+   Compiling unicode-width v0.2.2
+   Compiling jxl-bitstream v1.1.0
+   Compiling jxl-grid v0.6.2
+   Compiling jxl-threadpool v1.0.0
+   Compiling adler2 v2.0.1
+   Compiling codespan-reporting v0.13.1
+   Compiling jxl-oxide-common v1.0.0
+   Compiling jxl-coding v1.0.1
+   Compiling miniz_oxide v0.8.9
+   Compiling jxl-image v0.13.0
+   Compiling zstd-sys v2.1.3+zstd.1.5.7
+   Compiling digest v0.11.3
+   Compiling jxl-modular v0.11.3
+   Compiling windows-collections v0.3.2
+   Compiling serde_spanned v0.6.9
+   Compiling toml_datetime v0.6.11
+   Compiling windows-future v0.3.2
+   Compiling windows-numerics v0.3.1
+   Compiling bit-set v0.10.0
+   Compiling profiling v1.0.18
+   Compiling num-rational v0.4.2
+   Compiling glutin_wgl_sys v0.6.1
+   Compiling equator-macro v0.4.2
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling no_std_io2 v0.9.4
+   Compiling cpufeatures v0.3.1
+   Compiling static_assertions v1.1.0
+   Compiling scopeguard v1.2.0
+   Compiling winnow v1.0.4
+   Compiling khronos-egl v6.0.0
+   Compiling raw-window-handle v0.6.2
+   Compiling serde_json v1.0.151
+   Compiling equator v0.4.2
+   Compiling wgpu-types v30.0.1
+   Compiling lock_api v0.4.14
+   Compiling sha2 v0.11.0
+   Compiling windows v0.62.2
+   Compiling jxl-vardct v0.11.1
+   Compiling toml_edit v0.22.27
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling flate2 v1.1.9
+   Compiling half v2.7.1
+   Compiling wgpu-hal v30.0.1
+   Compiling presser v0.3.1
+   Compiling itoa v1.0.18
+   Compiling alloc-no-stdlib v2.0.4
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling zune-core v0.5.3
+   Compiling anstyle v1.0.14
+   Compiling utf8parse v0.2.2
+   Compiling target-features v0.1.6
+   Compiling once_cell_polyfill v1.70.2
+   Compiling anstyle-wincon v3.0.11
+   Compiling zune-jpeg v0.5.15
+   Compiling anstyle-parse v1.0.0
+   Compiling toml_edit v0.25.13+spec-1.1.0
+   Compiling alloc-stdlib v0.2.4
+   Compiling toml v0.8.23
+   Compiling parking_lot v0.12.5
+   Compiling jxl-frame v0.13.3
+   Compiling aligned-vec v0.6.4
+   Compiling fdeflate v0.3.7
+   Compiling anstyle-query v1.1.5
+   Compiling ordered-float v5.5.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling glow v0.17.0
+   Compiling range-alloc v0.1.5
+   Compiling semver v1.0.28
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling renderdoc-sys v1.1.0
+   Compiling rustversion v1.0.23
+   Compiling pxfm v0.1.30
+   Compiling zstd-safe v7.4.1
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling rustc_version v0.4.1
+   Compiling as-slice v0.2.1
+   Compiling png v0.18.1
+   Compiling v_frame v0.3.9
+   Compiling proc-macro-crate v3.5.0
+   Compiling brotli-decompressor v5.0.3
+   Compiling bitstream-io v4.10.0
+   Compiling jxl-color v0.11.0
+   Compiling moxcms v0.8.1
+   Compiling nasm-rs v0.3.2
+   Compiling wgpu-core v30.0.1
+   Compiling itertools v0.14.0
+   Compiling glob v0.3.4
+   Compiling heck v0.5.0
+   Compiling paste v1.0.15
+   Compiling byteorder-lite v0.1.0
+   Compiling built v0.8.1
+   Compiling av-scenechange v0.14.1
+   Compiling clap_lex v1.1.0
+   Compiling strsim v0.11.1
+   Compiling lazy_static v1.5.0
+   Compiling litrs v1.0.0
+   Compiling weezl v0.1.12
+   Compiling rle-decode-fast v1.0.3
+   Compiling libflate_lz77 v2.3.0
+   Compiling clap_builder v4.6.6
+   Compiling rav1e v0.8.1
+   Compiling document-features v0.2.12
+   Compiling clap_derive v4.6.4
+   Compiling wgpu-naga-bridge v30.0.1
+   Compiling image v0.25.10
+   Compiling rawler v0.7.2
+   Compiling gpu-allocator v0.28.0
+   Compiling jxl-render v0.12.4
+   Compiling jxl-jbr v0.2.1
+   Compiling multiversion-macros v0.8.0
+   Compiling num_enum_derive v0.7.6
+   Compiling aligned v0.4.3
+   Compiling strehl-core v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-core)
+   Compiling arg_enum_proc_macro v0.3.4
+   Compiling num-iter v0.1.46
+   Compiling libmimalloc-sys v0.1.49
+   Compiling nom v8.0.0
+   Compiling wgpu v30.0.1
+   Compiling num-complex v0.4.6
+   Compiling y4m v0.8.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.1
+   Compiling adler32 v1.2.0
+   Compiling fastrand v2.5.0
+   Compiling regex-syntax v0.8.11
+   Compiling dary_heap v0.3.9
+   Compiling rustc-demangle v0.1.28
+   Compiling pastey v0.1.1
+   Compiling ttf-parser v0.25.1
+   Compiling backtrace v0.3.76
+   Compiling libflate v2.3.1
+   Compiling regex-automata v0.4.18
+   Compiling tempfile v3.27.0
+   Compiling av1-grain v0.2.5
+   Compiling num v0.4.3
+   Compiling num_enum v0.7.6
+   Compiling owned_ttf_parser v0.25.1
+   Compiling zstd v0.13.3
+   Compiling multiversion v0.8.0
+   Compiling jxl-oxide v0.12.6
+   Compiling clap v4.6.6
+   Compiling uuid v1.25.0
+   Compiling num-derive v0.4.2
+   Compiling enumn v0.1.14
+   Compiling maybe-rayon v0.1.1
+   Compiling chrono v0.4.45
+   Compiling simd_helpers v0.1.0
+   Compiling fax v0.2.7
+   Compiling md5 v0.8.1
+   Compiling byteorder v1.5.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling quick-error v2.0.1
+   Compiling memmap2 v0.9.11
+   Compiling bytes v1.12.1
+   Compiling new_debug_unreachable v1.0.6
+   Compiling hex v0.4.3
+   Compiling noop_proc_macro v0.3.0
+   Compiling ab_glyph v0.2.32
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-raw-codec)
+   Compiling tiff v0.11.3
+   Compiling matchers v0.2.0
+   Compiling sharded-slab v0.1.7
+   Compiling nu-ansi-term v0.50.3
+   Compiling avif-serialize v0.8.9
+   Compiling quick-xml v0.41.0
+   Compiling tracing-log v0.2.0
+   Compiling thread_local v1.1.10
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli)
+   Compiling pollster v0.4.0
+   Compiling tracing-subscriber v0.3.23
+   Compiling mimalloc v0.1.52
+   Compiling strehl-plugin v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-plugin)
+   Compiling strehl-gpu v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-gpu)
+   Compiling strehl-raw v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-raw)
+   Compiling strehl-edit v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-short\crates\strehl-edit)
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:17
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                 ----^^^^^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:301:48
+    |
+301 |             let mut trace_ref=Value::Null; let mut prepared_ref=Value::Null;
+    |                                                ----^^^^^^^^^^^^
+    |                                                |
+    |                                                help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> crates\strehl-cli\src\merge_cmd\known-scene-benchmark.rs:907:9
+    |
+907 |     let mut result = json!({"schema":receipt_schema,"manifest_sha256":inputs.manifest_sha256,"plan_sha256":plan_hash,"plan":plan,
+    |         ----^^^^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: function `variance_warp` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:993:19
+    |
+993 |     pub(super) fn variance_warp() -> Similarity {
+    |                   ^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `variance_crop` is never used
+   --> crates\strehl-cli\src\merge_cmd\gatefloor.rs:996:19
+    |
+996 |     pub(super) fn variance_crop() -> align_cmd::CropRect {
+    |                   ^^^^^^^^^^^^^
+
+warning: constant `MAX_TRACE` is never used
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:15:7
+   |
+15 | const MAX_TRACE: usize = 2 << 20;
+   |       ^^^^^^^^^
+
+warning: fields `mode`, `route`, `prepared`, `prepared_seen`, and `arrays` are never read
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:24:5
+   |
+23 | struct CliCapture {
+   |        ---------- fields in this struct
+24 |     mode: Observe, original: usize, route: usize,
+   |     ^^^^                            ^^^^^
+25 |     prepared: Option<Vec<u8>>, prepared_seen: bool,
+   |     ^^^^^^^^                   ^^^^^^^^^^^^^
+26 |     arrays: Vec<(u32, Vec<u32>)>,
+   |     ^^^^^^
+
+warning: function `f32_hash` is never used
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:54:4
+   |
+54 | fn f32_hash(values: &[f32]) -> String {
+   |    ^^^^^^^^
+
+warning: function `prepared` is never used
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:72:15
+   |
+72 | pub(super) fn prepared(frame: &Frame, domain: PyramidDomain) {
+   |               ^^^^^^^^
+
+warning: function `inputs` is never used
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:81:15
+   |
+81 | pub(super) fn inputs(planes: &[Vec<f32>], luma: &[f32], variance: &[f32], beta: Option<&[f32]>) {
+   |               ^^^^^^
+
+warning: function `after` is never used
+  --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:98:15
+   |
+98 | pub(super) fn after(variance: &[f32]) {
+   |               ^^^^^
+
+warning: function `gather_site` is never used
+   --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:107:15
+    |
+107 | pub(crate) fn gather_site(
+    |               ^^^^^^^^^^^
+
+warning: function `field` is never used
+   --> C:\strehl-scratch\impl\wt\review-short\crates\strehl-cli/../../experiments/native-sensor-transfer/source/native-adapter.rs:198:4
+    |
+198 | fn field(raw: &mut Vec<u8>, tag: u32, level: u32, plane: u32, words: &[u32]) {
+    |    ^^^^^
+
+warning: `strehl-cli` (lib test) generated 13 warnings (run `cargo fix --lib -p strehl-cli --tests` to apply 3 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 09s
+     Running unittests src\lib.rs (target\debug\deps\strehl_cli-7522162ee1b77dec.exe)
+
+running 73 tests
+test merge_cmd::optical_restore::cutoffs::tests::only_the_same_gear_stands_in ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_seeds_give_the_weevil_the_nearest_fit ... ok
+test merge_cmd::optical_restore::short_rules::tests::the_stand_in_condition_is_the_long_paths ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_a_flags_own_fit_outside_ten_percent_of_the_cutoff_used ... ok
+test merge_cmd::optical_restore::gear_rules::tests::a_short_stack_uses_a_stored_cutoff_only_when_asked_and_never_with_no_tile ... ok
+test merge_cmd::optical_restore::gear_rules::tests::a_short_stack_takes_a_stored_fit_unless_set_off ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_a_does_not_apply_when_greens_own_fit_sits_at_the_grid_end ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_floor_arm_raises_only_a_transfer_under_the_floor ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_candidate_reads_only_screened_passing_records_near_its_focus ... ok
+test merge_cmd::optical_restore::gear_probe::tests::the_tile_limit_knob_takes_one_to_eight_only ... ok
+test merge_cmd::optical_restore::gear_rules::tests::green_near_the_floor_with_an_interior_joint_fit_is_kept ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_short_path_takes_a_blend_transfer_of_one_and_only_it ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_screen_keeps_the_product_stack_and_refuses_b5s_contaminated_fit ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_switches_refuse_typos ... ok
+test merge_cmd::optical_restore::short_rules::tests::a_skipped_error_prints_its_detail_and_carries_its_plain_words ... ok
+test merge_cmd::optical_restore::short_rules::tests::the_plain_reason_follows_the_count_that_ended_it ... ok
+test merge_cmd::optical_restore::short_rules::tests::the_switches_are_off_unless_on_and_refuse_a_typo ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_blend_log_splits_tiles_by_depth ... ok
+test merge_cmd::optical_restore::gear_probe::tests::the_meta_takes_percentiles_of_the_sorted_depths ... ok
+test merge_cmd::optical_restore::tests::a_failed_device_convolution_hands_over_to_the_cpu ... ok
+test merge_cmd::optical_restore::gear_rules::tests::check_b_flags_correlated_signal_past_the_cutoff_used ... ok
+test merge_cmd::optical_restore::gear_rules::tests::the_blend_transfer_is_one_everywhere_only_when_asked ... ok
+test merge_cmd::optical_restore::tests::restore_device_refuses_a_typo_and_keeps_its_values ... ok
+test merge_cmd::optical_restore::tests::detail_names_and_budgets_parse ... ok
+test merge_cmd::optical_restore::tests::the_identity_kernel_adds_no_noise_and_a_sharpener_does ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_store_stays_readable_by_an_older_build ... ok
+test merge_cmd::optical_restore::tests::a_member_plan_refuses_on_member_1s_maxima ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_manifest_gives_the_median_focus ... ok
+test ui_progress::diagnostics::tests::disabled_observer_and_sparse_band_count_have_no_fictional_work ... ok
+test ui_progress::evidence::tests::a_disabled_or_outputless_pass_writes_no_file ... ok
+test ui_progress::evidence::tests::float_maps_are_kept_for_at_most_384_planes_spread_evenly ... ok
+test merge_cmd::optical_restore::tests::a_member_plan_short_either_way_keeps_member_1s_verdicts ... ok
+test merge_cmd::optical_restore::tests::a_joint_fit_that_does_not_fit_is_not_used ... ok
+test merge_cmd::optical_restore::gear_probe::tests::a_blend_pin_reads_constants_or_a_file ... ok
+test ui_progress::evidence::tests::unplaced_frames_are_named_with_a_single_token_reason ... ok
+test ui_progress::evidence::tests::record_kinds_are_distinct ... ok
+test ui_progress::tests::a_lost_device_line_keeps_the_whole_reason ... ok
+test ui_progress::gu1_tests::the_checks_lines_are_tokens ... ok
+test ui_progress::diagnostics::tests::dense_diagnostics_observe_real_coefficients_without_changing_the_lattice ... ok
+test ui_progress::tests::a_skipped_restoration_line_adds_plain_words_only_when_given ... ok
+test ui_progress::tests::concurrent_observations_keep_coherent_counts_with_real_refusals ... ok
+test merge_cmd::optical_restore::tests::a_capped_tile_masks_the_same_samples_everywhere ... ok
+test ui_progress::tests::opt_in_has_an_inert_placebo_and_refusals_count_as_processed_only ... ok
+test merge_cmd::optical_restore::tests::a_member_plan_short_of_cool_tiles_is_judged_on_the_merged_planes ... ok
+test merge_cmd::optical_restore::tests::the_cool_prediction_takes_every_tile_but_the_hot_ones ... ok
+test merge_cmd::optical_restore::cutoffs::tests::the_store_keeps_one_record_per_capture ... ok
+test merge_cmd::optical_restore::tests::a_short_stack_takes_the_stored_fit_even_when_its_own_fit_stands ... ok
+test merge_cmd::optical_restore::tests::a_refused_plane_holds_only_its_own_tiles_at_the_base ... ok
+test merge_cmd::optical_restore::tests::a_tile_near_clipping_is_refused_and_not_gathered ... ok
+test ui_progress::evidence::tests::writer_refuses_records_its_header_does_not_describe_and_joins_one_geometry ... ok
+test merge_cmd::optical_restore::tests::a_short_stack_reads_its_recorded_value_not_the_store ... ok
+test merge_cmd::optical_restore::tests::a_base_that_clips_every_tile_is_tested_at_the_next_ceiling ... ok
+test ui_progress::evidence::tests::focus_records_join_the_render_file_with_the_last_sequences ... ok
+test ui_progress::evidence::tests::gpu_maps_are_the_cpu_observers_maps_in_either_destination ... ok
+test ui_progress::tests::alignment_snapshots_are_bounded_and_include_the_actual_last_operation ... ok
+test merge_cmd::optical_restore::tests::the_glint_split_carries_only_the_excess_and_adds_back ... ok
+test merge_cmd::optical_restore::tests::the_noise_gate_drops_noise_sized_increments_and_keeps_detail ... ok
+test merge_cmd::optical_restore::tests::a_spectrum_without_roll_off_takes_the_nearest_stored_fit ... ok
+test ui_progress::tests::every_frame_keeps_its_alignment_and_merge_steps_above_the_pair_snapshot_budget ... ok
+test merge_cmd::optical_restore::tests::the_carried_restoration_at_its_tiles_equals_the_whole_images ... ok
+test ui_progress::diagnostics::tests::coarse_preview_skips_unbounded_and_empty_pyramids_instead_of_reconstructing_full_size ... ok
+test merge_cmd::optical_restore::tests::a_measured_fit_is_stored_and_stands_in_later ... ok
+test ui_progress::evidence::tests::the_file_carries_the_hex_lines_maps_byte_for_byte_and_the_log_keeps_the_rest ... ok
+test ui_progress::diagnostics::tests::every_accepted_state_is_emitted_immediately_even_when_all_later_inputs_refuse ... ok
+test ui_progress::diagnostics::tests::refused_chunks_preserve_progress_without_inventing_new_accumulator_maps ... ok
+test ui_progress::tests::a_heartbeat_needs_cpu_work_and_no_long_device_wait ... ok
+test ui_progress::diagnostics::tests::coarse_preview_is_the_real_green_reconstruction_not_a_band_or_red_plane ... ok
+test ui_progress::diagnostics::tests::coarse_preview_is_bounded_on_the_wire_and_advances_inside_canonical_chunks ... ok
+test ui_progress::evidence::tests::stack_maps_move_to_the_files_and_the_live_file_holds_the_newest_generation ... ok
+test ui_progress::diagnostics::tests::preview_enabled_disabled_and_placebo_leave_final_float_hashes_identical ... ok
+test ui_progress::diagnostics::tests::live_preview_accrues_inside_uneven_chunks_without_changing_canonical_output_hashes ... ok
+test ui_progress::diagnostics::tests::every_image_and_scale_accumulates_across_refused_chunks_without_changing_output_bytes ... ok
+test ui_progress::diagnostics::tests::real_buffer_maps_are_bounded_and_keep_flat_support_distinct_from_signal ... ok
+
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 635 filtered out; finished in 6.43s
+
+exit 0
