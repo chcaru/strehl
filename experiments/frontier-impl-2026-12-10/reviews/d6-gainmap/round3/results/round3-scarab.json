@@ -1,0 +1,120 @@
+{
+ "tag": "scarab",
+ "meta": {
+  "multichannel": true,
+  "use_base_colour_space": false,
+  "base_headroom": 0.0,
+  "alternate_headroom": 2.3004483580589294,
+  "channels": [
+   {
+    "min": -6.0,
+    "max": 2.396716833114624,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   },
+   {
+    "min": -6.0,
+    "max": 2.454545497894287,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   },
+   {
+    "min": -6.008649826049805,
+    "max": 4.870728492736816,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   }
+  ],
+  "payload_bytes": 142
+ },
+ "gain-map (libavif)": {
+  "under 1 nit": [
+   1.44,
+   3.67,
+   686857
+  ],
+  "1 to 203 nits": [
+   0.89,
+   1.74,
+   698459
+  ],
+  "above 203 nits": [
+   0.59,
+   1.15,
+   5581
+  ],
+  "ground_max_code10": 0
+ },
+ "today": {
+  "under 1 nit": [
+   0.76,
+   1.53,
+   686857
+  ],
+  "1 to 203 nits": [
+   0.81,
+   1.7,
+   698459
+  ],
+  "above 203 nits": [
+   0.75,
+   1.82,
+   5581
+  ],
+  "ground_max_code10": 5
+ },
+ "sdr side: gain-map primary vs SDR export, max abs code (10-bit)": 0,
+ "reader: as specified": {
+  "light_over_hdr": 0.9999,
+  "under 1 nit": 1.27,
+  "1 to 203 nits": 0.64,
+  "above 203 nits": 0.29,
+  "ground_max_nits": 0.0,
+  "vs_libavif_pq10_rms": 0.322
+ },
+ "reader: offsets ignored": {
+  "light_over_hdr": 0.9994,
+  "under 1 nit": 1.36,
+  "1 to 203 nits": 1.79,
+  "above 203 nits": 1.15,
+  "ground_max_nits": 0.06089158883935352
+ },
+ "reader: gamma ignored": {
+  "light_over_hdr": 0.9999,
+  "under 1 nit": 1.27,
+  "1 to 203 nits": 0.64,
+  "above 203 nits": 0.29,
+  "ground_max_nits": 0.0
+ },
+ "reader: map ignored (base only)": {
+  "light_over_hdr": 0.9306,
+  "under 1 nit": 1.37,
+  "1 to 203 nits": 5.24,
+  "above 203 nits": 68.66,
+  "ground_max_nits": 3.8974774938484718
+ },
+ "partial h1": {
+  "share_lit_outside": 0.0,
+  "ground_max_code10": 0
+ },
+ "partial h2": {
+  "share_lit_outside": 0.0,
+  "ground_max_code10": 0
+ },
+ "owner page window": {
+  "x": 1800,
+  "y": 700,
+  "share_under_1_nit": 0.515925,
+  "mean_dE_ITP_under_1_nit": 1.6344669280818487,
+  "median_level_nits": 0.7434695015519858
+ },
+ "largest-error window": {
+  "x": 150,
+  "y": 450,
+  "mean_dE_ITP_under_1_nit": 2.8911977661239296,
+  "share_under_1_nit": 0.202175
+ }
+}

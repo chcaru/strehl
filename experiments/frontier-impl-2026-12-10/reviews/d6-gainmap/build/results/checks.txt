@@ -1,0 +1,21 @@
+Review of the d6-gainmap build (impl/d6-gainmap 7710e5465), checks run by the review.
+
+== Build (lane's target, C:\strehl-scratch\impl\wt\d6-gainmap\target)
+cargo build --locked --release -p strehl-cli -p strehl-edit --example gainmap-web   exit 0 ("Compiling strehl-edit")
+cargo build --locked --release -p strehl-cli                                         exit 0 ("Compiling strehl-cli")
+strehl.exe SHA-256 216eeffb77bc8419ef8003d66bdc5f4bf8cf99a613dddc92899e2c6e3d74151c
+gainmap-web.exe SHA-256 a1f297e47e7c746754853da352e5c06760c05ade00be38c0466f116622e1f8ac
+
+== cargo test --locked -p strehl-edit (NASM from the user's install on PATH)
+exit 0; "Compiling strehl-edit" seen; 238 passed, 0 failed (sum of the test-result lines), as the lane reports.
+
+== Off identity, offident.ps1 (harlequin, master and recipe read only)
+c10 hdr exit 0 / c10 jpg exit 0 / build hdr exit 0 / build jpg exit 0 / build-switch-on hdr exit 0 / build-switch-on jpg exit 0
+HDR AVIF (quality 90, speed 10): d3fd6963... for candidate 10, this build, this build with STREHL_GAIN_MAP=on: equal
+JPEG: 3f43f39e... for all three: equal
+develop --gain-map without the switch: exit 1, "Error: --gain-map is behind STREHL_GAIN_MAP=on (lane d6-gainmap)", no file left
+
+== The Web exports (run-web.ps1, gainmap-web at the owner's preset, speed 0)
+All nine files (web-hdr, web-sdr, web-gm for harlequin, moth, scarab) have the SHA-256 the lane recorded in
+impl/results/web-identity.txt (VERIFIED, byte-identical). Sizes: harlequin 5 643 339 / 4 810 892 / 8 893 061;
+moth 7 850 834 / 8 802 638 / 13 182 596; scarab 2 572 665 / 2 550 499 / 4 750 117 bytes.

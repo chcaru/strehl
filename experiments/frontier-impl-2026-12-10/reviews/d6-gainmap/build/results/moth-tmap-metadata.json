@@ -1,0 +1,30 @@
+{
+ "multichannel": true,
+ "use_base_colour_space": false,
+ "base_headroom": 0.0,
+ "alternate_headroom": 2.3004483580589294,
+ "channels": [
+  {
+   "min": -24.024518728256226,
+   "max": 3.794739007949829,
+   "gamma": 4.0,
+   "base_offset": 0.0,
+   "alt_offset": 0.0
+  },
+  {
+   "min": -24.0,
+   "max": 2.9542596340179443,
+   "gamma": 4.0,
+   "base_offset": 0.0,
+   "alt_offset": 0.0
+  },
+  {
+   "min": -24.0,
+   "max": 5.519110679626465,
+   "gamma": 4.0,
+   "base_offset": 0.0,
+   "alt_offset": 0.0
+  }
+ ],
+ "payload_bytes": 142
+}

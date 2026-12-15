@@ -1,0 +1,214 @@
+{
+ "n0": {
+  "frame_performance_idle": {
+   "columns": [
+    "frame",
+    "update_ms",
+    "previous_frame_cpu_ms"
+   ],
+   "frames": 0,
+   "framework_cpu": null,
+   "meaning": "One observation per egui frame. update_ms sums repeated layout passes; framework_cpu samples the previous frame once and includes renderer submission. Excludes vsync wait. Not GPU duration or input-to-photon latency. -1 means unavailable.",
+   "samples": [],
+   "update": null,
+   "window": 0
+  },
+  "refused": {
+   "exit": 1,
+   "reply": "{\"data\": {}, \"error\": \"One file for SDR and HDR is behind STREHL_GAIN_MAP=on\"}",
+   "file": null
+  },
+  "hdr": [
+   0,
+   "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+  ],
+  "tiff": [
+   0,
+   "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+  ],
+  "close": "shutdown exit 0; process 21904 gone",
+  "marks_files_unchanged": {
+   "catalog.gain-map.json": true,
+   "export-presets.gain-map.json": true
+  },
+  "presets_unchanged": true,
+  "exports": [
+   {
+    "id": "8c5aaf9f1994cf518566728504b056b8",
+    "path": "n1-both.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "f4c2aa072d88b0c4b13c8db9b7f55f8a",
+    "path": "n1-sdr.avif",
+    "format": "avif",
+    "hdr": false,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "254e6ed2e372bfc820866019e11beffa",
+    "path": "n1-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "25f9f97694b1c16e1cd6fee0a8f7a100",
+    "path": "n0-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "33e2318443b25cb3801c779d71280858",
+    "path": "n0-tiff.tiff",
+    "format": "tiff",
+    "hdr": false,
+    "has_gain_map_field": false
+   }
+  ],
+  "catalog_mentions_gain_map": false
+ },
+ "c10": {
+  "warnings": {
+   "warnings": null,
+   "edit_warnings": null,
+   "catalog_error": null,
+   "load_error": null
+  },
+  "hdr": [
+   0,
+   "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+  ],
+  "tiff": [
+   0,
+   "a4f868eec1be97b2b4b08393de7f3e15a266c8791c157fdf59e82f248450b345"
+  ],
+  "edit": [
+   0,
+   "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 7}}"
+  ],
+  "export": [
+   0,
+   "C:\\strehl-scratch\\impl\\review-d6d\\work\\run\\by-c10.tiff"
+  ],
+  "close": "shutdown exit 0; process 71812 gone",
+  "marks_files_unchanged": {
+   "catalog.gain-map.json": true,
+   "export-presets.gain-map.json": true
+  },
+  "presets_unchanged": true,
+  "earlier_files_unchanged": true,
+  "exports": [
+   {
+    "id": "8c5aaf9f1994cf518566728504b056b8",
+    "path": "n1-both.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "f4c2aa072d88b0c4b13c8db9b7f55f8a",
+    "path": "n1-sdr.avif",
+    "format": "avif",
+    "hdr": false,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "254e6ed2e372bfc820866019e11beffa",
+    "path": "n1-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "25f9f97694b1c16e1cd6fee0a8f7a100",
+    "path": "n0-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "33e2318443b25cb3801c779d71280858",
+    "path": "n0-tiff.tiff",
+    "format": "tiff",
+    "hdr": false,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "45647e0824df4608a6db3fe4cc4052ec",
+    "path": "c10-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "78d05438bdfeab912ec4101adb1e6652",
+    "path": "c10-tiff.tiff",
+    "format": "tiff",
+    "hdr": false,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "418b8baf8dfdae375d7ca3fc740fa491",
+    "path": "by-c10.tiff",
+    "format": "tiff",
+    "hdr": false,
+    "has_gain_map_field": false
+   }
+  ]
+ },
+ "c7": {
+  "warnings": {
+   "warnings": null,
+   "edit_warnings": null,
+   "catalog_error": null,
+   "load_error": null
+  },
+  "edit": [
+   0,
+   "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+  ],
+  "export": [
+   0,
+   "C:\\strehl-scratch\\impl\\review-d6d\\work\\run\\by-c7.tiff"
+  ],
+  "close": "shutdown exit 0; process 90312 gone",
+  "marks_files_unchanged": {
+   "catalog.gain-map.json": true,
+   "export-presets.gain-map.json": true
+  },
+  "presets_unchanged": true,
+  "earlier_files_unchanged": true,
+  "exports": [
+   {
+    "id": "8c5aaf9f1994cf518566728504b056b8",
+    "path": "n1-both.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "f4c2aa072d88b0c4b13c8db9b7f55f8a",
+    "path": "n1-sdr.avif",
+    "format": "avif",
+    "hdr": false,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "254e6ed2e372bfc820866019e11beffa",
+    "path": "n1-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+   {
+    "id": "25f9f97694b1c16e1cd6fee0a8f7a100",
+    "path": "n0-hdr.avif",
+    "format": "avif",
+    "hdr": true,
+    "has_gain_map_field": false
+   },
+  

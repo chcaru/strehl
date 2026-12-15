@@ -1,0 +1,77 @@
+{
+  "off-nomark": {
+    "run1": {
+      "exit": 0,
+      "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"Web\"],\"state\":\"queued\"},\"revision\":4}}\n",
+      "station": {
+        "error": null,
+        "loaded": true,
+        "one_file": "hidden",
+        "result": "Wrote C:\\strehl-scratch\\impl\\review-d6f\\work\\run\\run-result-Web (2).avif",
+        "running": false,
+        "ticked": [
+          {
+            "id": "00000000000000000000000000000001",
+            "name": "Web",
+            "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+          }
+        ]
+      },
+      "files": [
+        [
+          "run-result-Web (2).avif",
+          4095313,
+          "22ae86b32685da88ccb36e359b4a64a0a4756a66bce2f27a85ad0d5cc81f34eb"
+        ]
+      ],
+      "folder": "C:\\strehl-scratch\\impl\\review-d6f\\work\\run",
+      "close": "shutdown exit 0; process 75956 gone"
+    },
+    "run2": {
+      "exit": 0,
+      "reply": "{\"data\":{\"result\":{\"operation\":\"export_ticked_presets\",\"presets\":[\"Web\"],\"state\":\"queued\"},\"revision\":4}}\n",
+      "station": {
+        "error": null,
+        "loaded": true,
+        "one_file": "hidden",
+        "result": "Wrote C:\\strehl-scratch\\impl\\review-d6f\\work\\run\\run-result-Web (3).avif",
+        "running": false,
+        "ticked": [
+          {
+            "id": "00000000000000000000000000000001",
+            "name": "Web",
+            "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+          }
+        ]
+      },
+      "files": [
+        [
+          "run-result-Web (3).avif",
+          4095313,
+          "78a205dd733bc6751526e35f3808a6ac733b8f8f2ba4350734da58b5e126fab7"
+        ]
+      ],
+      "folder": "C:\\strehl-scratch\\impl\\review-d6f\\work\\run",
+      "close": "shutdown exit 0; process 68900 gone"
+    },
+    "marks_files": [
+      "catalog.gain-map.json"
+    ],
+    "agent_hdr": [
+      0,
+      "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+    ],
+    "close_agent": "shutdown exit 0; process 57660 gone"
+  },
+  "c10-hdr": {
+    "hdr1": [
+      0,
+      "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+    ],
+    "hdr2": [
+      0,
+      "d024b68b52d2e82d6c125650a47e2ca3a74a11a5e00f09adc2c2ed6009fab98d"
+    ],
+    "close": "shutdown exit 0; process 93076 gone"
+  }
+}

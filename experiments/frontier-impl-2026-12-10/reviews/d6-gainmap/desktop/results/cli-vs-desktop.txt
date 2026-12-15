@@ -1,0 +1,13 @@
+Review of the d6-gainmap desktop work: the desktop's exports against the same build's command line on the same
+master and saved recipe (harlequin, scratch copy; quality 100, speed 6; full size).
+
+strehl-cli develop --gain-map (STREHL_GAIN_MAP=on) --quality 100 --speed 6   exit 0, 80 765 808 bytes
+strehl-cli develop --color-space srgb --quality 100 --speed 6                exit 0
+desktop (control interface) n1-both.avif 49 767 339 bytes, n1-sdr.avif, n1-hdr.avif 38 602 941 bytes
+
+command line: one-file primary against its own SDR export: max abs code 0
+desktop: one-file primary against its own SDR export: max abs code 0 (check-n1-both.json)
+command line SDR against desktop SDR, same recipe: max abs code 83 (10-bit), mean 0.95, 40 % of pixels over 2 codes
+So the desktop and the command line develop this photograph differently whether or not a gain map is written; the
+one-file export follows each path's own SDR export exactly. The cause of the difference was not looked into
+(UNVERIFIED); it is not part of this lane.

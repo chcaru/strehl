@@ -1,0 +1,51 @@
+{
+ "file": "run-result-Web.avif",
+ "bytes": 6415452,
+ "brands": [
+  "avif",
+  "mif1",
+  "miaf",
+  "tmap"
+ ],
+ "strict_problems": [],
+ "metadata": {
+  "base_headroom": 0.0,
+  "alternate_headroom": 0.12955880165100098,
+  "channels": [
+   {
+    "min": -6.0,
+    "max": 0.3474664092063904,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   },
+   {
+    "min": -6.0,
+    "max": 0.3474664092063904,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   },
+   {
+    "min": -6.02824079990387,
+    "max": 0.44278788566589355,
+    "gamma": 1.0,
+    "base_offset": 0.015625,
+    "alt_offset": 0.015625
+   }
+  ],
+  "use_base_colour_space": false
+ },
+ "round3_design": true,
+ "primary_vs_sdr_export": {
+  "shape": [
+   1697,
+   2546,
+   3
+  ],
+  "dtype": "uint16",
+  "max_abs_code": 0
+ },
+ "avifdec": 0,
+ "printmetadata": 0
+}

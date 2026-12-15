@@ -1,0 +1,14 @@
+scarab ground (rendition exactly 0): 0.662 of pixels
+  gm-q99.avif          decoded luminance on the ground, nits: p50 0.0025 p99 0.0025 max 0.1052; 10-bit PQ code p50 40
+  gm-lossless.avif     decoded luminance on the ground, nits: p50 0.0025 p99 0.0025 max 0.0362; 10-bit PQ code p50 40
+  gm-q99-map60.avif    decoded luminance on the ground, nits: p50 0.0025 p99 0.0025 max 0.6673; 10-bit PQ code p50 40
+  today-hdr-q99 ground: largest 10-bit code 12; gain-map base (SDR) ground largest code 177
+moth ground (rendition exactly 0): 0.000 of pixels
+  gm-q99.avif          decoded luminance on the ground, nits: p50 0.0177 p99 0.0653 max 0.0960; 10-bit PQ code p50 46
+  gm-lossless.avif     decoded luminance on the ground, nits: p50 0.0040 p99 0.0324 max 0.0377; 10-bit PQ code p50 26
+  gm-q99-map60.avif    decoded luminance on the ground, nits: p50 0.0685 p99 0.5182 max 1.2764; 10-bit PQ code p50 78
+  today-hdr-q99 ground: largest 10-bit code 8; gain-map base (SDR) ground largest code 119
+harl ground (rendition exactly 0): 0.000 of pixels
+  gm-q99.avif          decoded luminance on the ground, nits: p50 0.0079 p99 0.0293 max 0.0423; 10-bit PQ code p50 33
+  gm-lossless.avif     decoded luminance on the ground, nits: p50 0.0012 p99 0.0012 max 0.0045; 10-bit PQ code p50 15
+  today-hdr-q99 ground: largest 10-bit code 8; gain-map base (SDR) ground largest code 13

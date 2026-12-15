@@ -1,0 +1,134 @@
+{
+  "off": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\frames-off.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\frames-off.png.log\",\"pid\":88976,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1710465}}\n"
+  ],
+  "off_keys": [
+    "acquired_ms",
+    "begin_ms",
+    "events",
+    "frame",
+    "gpu_done_ms",
+    "input_ms",
+    "last_input_ms",
+    "paint_start_ms",
+    "phase",
+    "poll_ms",
+    "present_count",
+    "presented_ms",
+    "scanout_ms",
+    "submitted_ms",
+    "texture_bytes",
+    "textures",
+    "update_end_ms",
+    "uploaded_ms"
+  ],
+  "off_begin_ms": {
+    "n": 254,
+    "p50": 4053.6636000000003,
+    "p95": 5953.6365,
+    "max": 6153.8096
+  },
+  "off_gpu_done_ms": {
+    "n": 253,
+    "p50": 4038.131,
+    "p95": 5938.0281,
+    "max": 6138.2635
+  },
+  "off_paint_start_ms": {
+    "n": 253,
+    "p50": 4037.5865,
+    "p95": 5937.6508,
+    "max": 6137.7513
+  },
+  "off_poll_ms": {
+    "n": 254,
+    "p50": 0.0521,
+    "p95": 0.06849999999999999,
+    "max": 0.28959999999999997
+  },
+  "off_submitted_ms": {
+    "n": 253,
+    "p50": 4037.9042,
+    "p95": 5937.9091,
+    "max": 6138.0455999999995
+  },
+  "off_update_end_ms": {
+    "n": 253,
+    "p50": 4037.4842,
+    "p95": 5937.5595,
+    "max": 6137.6502
+  },
+  "off_uploaded_ms": {
+    "n": 253,
+    "p50": 4037.7124999999996,
+    "p95": 5937.74,
+    "max": 6137.862
+  },
+  "on": [
+    0,
+    "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\frames-on.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-d6d\\\\work\\\\pictures\\\\frames-on.png.log\",\"pid\":79796,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1680,1050],\"byte_length\":1720731}}\n"
+  ],
+  "on_keys": [
+    "acquired_ms",
+    "begin_ms",
+    "events",
+    "frame",
+    "gpu_done_ms",
+    "input_ms",
+    "last_input_ms",
+    "paint_start_ms",
+    "phase",
+    "poll_ms",
+    "present_count",
+    "presented_ms",
+    "scanout_ms",
+    "submitted_ms",
+    "texture_bytes",
+    "textures",
+    "update_end_ms",
+    "uploaded_ms"
+  ],
+  "on_begin_ms": {
+    "n": 254,
+    "p50": 4043.6452000000004,
+    "p95": 5943.7727,
+    "max": 6143.8536
+  },
+  "on_gpu_done_ms": {
+    "n": 253,
+    "p50": 4027.7542999999996,
+    "p95": 5927.851900000001,
+    "max": 6127.4542
+  },
+  "on_paint_start_ms": {
+    "n": 253,
+    "p50": 4027.4691999999995,
+    "p95": 5927.569100000001,
+    "max": 6127.2029999999995
+  },
+  "on_poll_ms": {
+    "n": 254,
+    "p50": 0.0407,
+    "p95": 0.0789,
+    "max": 0.3226
+  },
+  "on_submitted_ms": {
+    "n": 253,
+    "p50": 4027.6142000000004,
+    "p95": 5927.6873,
+    "max": 6127.343
+  },
+  "on_update_end_ms": {
+    "n": 253,
+    "p50": 4027.42,
+    "p95": 5927.524,
+    "max": 6127.1536
+  },
+  "on_uploaded_ms": {
+    "n": 253,
+    "p50": 4027.5225,
+    "p95": 5927.6108,
+    "max": 6127.2561000000005
+  }
+}

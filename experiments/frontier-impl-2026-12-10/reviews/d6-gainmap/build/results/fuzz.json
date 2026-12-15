@@ -1,0 +1,97 @@
+{
+ "trunc-in-hdlr": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-pitm": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-iloc": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-iinf": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-iref": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-iprp": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-in-grpl": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-mdat-start": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-mdat-half": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "trunc-last-byte": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "reorder-meta-grpl-first": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "reorder-meta-iprp-before-iloc": {
+  "avifdec": 0,
+  "printmetadata": 0,
+  "tonemap": 0
+ },
+ "reorder-meta-reversed-after-hdlr": {
+  "avifdec": 0,
+  "printmetadata": 0,
+  "tonemap": 0
+ },
+ "mdat-before-meta-offsets-fixed": {
+  "avifdec": 0,
+  "printmetadata": 0,
+  "tonemap": 0
+ },
+ "grpl-removed": {
+  "avifdec": 0,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "tmap-version-1": {
+  "avifdec": 0,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "tmap-gamma-0-ch0": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "tmap-denominator-0-ch0-min": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ },
+ "tmap-cut-short": {
+  "avifdec": 1,
+  "printmetadata": 1,
+  "tonemap": 1
+ }
+}

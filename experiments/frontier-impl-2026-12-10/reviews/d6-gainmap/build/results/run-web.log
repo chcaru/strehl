@@ -1,0 +1,15 @@
+web-hdr.avif: 5643339 bytes, 36.8 s
+web-sdr.avif: 4810892 bytes, 41.0 s
+web-gm.avif: 8893061 bytes, 72.1 s
+
+harl exit 0
+web-hdr.avif: 7850834 bytes, 38.9 s
+web-sdr.avif: 8802638 bytes, 38.8 s
+web-gm.avif: 13182596 bytes, 73.2 s
+
+moth exit 0
+web-hdr.avif: 2572665 bytes, 31.9 s
+web-sdr.avif: 2550499 bytes, 30.3 s
+web-gm.avif: 4750117 bytes, 60.0 s
+
+scarab exit 0
