@@ -1,0 +1,4 @@
+TOTAL passed 254 failed 1 ignored 4
+ERROR test failed, to rerun pass `-p strehl-edit --lib`
+ERROR 1 target failed:
+relief::tests::a_look_edit_keeps_the_field

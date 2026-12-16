@@ -1,0 +1,4 @@
+   Compiling strehl-raw-codec v0.1.0-alpha.6 (/mnt/c/strehl-scratch/impl/wt/integration/crates/strehl-raw-codec)
+   Compiling strehl-capture v0.1.0-alpha.6 (/mnt/c/strehl-scratch/impl/wt/integration/crates/strehl-capture)
+    Finished `release` profile [optimized] target(s) in 1m 15s
+exit 0

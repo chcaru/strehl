@@ -1,0 +1,59 @@
+capture 0 B idle_s=3,174 wow=0 cpu_load=1 time=23:54
+capture 0 B exit 0
+capture 1 B idle_s=3,183 wow=0 cpu_load=2 time=23:54
+capture 1 B exit 0
+capture 2 N idle_s=3,192 wow=0 cpu_load=2 time=23:55
+capture 2 N exit 0
+capture 3 N idle_s=3,202 wow=0 cpu_load=1 time=23:55
+capture 3 N exit 0
+capture 4 B idle_s=3,211 wow=0 cpu_load=2 time=23:55
+capture 4 B exit 0
+capture 5 N idle_s=3,220 wow=0 cpu_load=1 time=23:55
+capture 5 N exit 0
+capture 6 N idle_s=3,230 wow=0 cpu_load=1 time=23:55
+capture 6 N exit 0
+capture 7 B idle_s=3,239 wow=0 cpu_load=3 time=23:55
+capture 7 B exit 0
+capture 8 B idle_s=3,248 wow=0 cpu_load=5 time=23:56
+capture 8 B exit 0
+capture 9 N idle_s=3,257 wow=0 cpu_load=1 time=23:56
+capture 9 N exit 0
+cmp-capture-00-B-01-B.txt exit 0
+cmp-capture-00-B-02-N.txt exit 0
+cmp-capture-01-B-03-N.txt exit 0
+cmp-capture-04-B-05-N.txt exit 0
+cmp-capture-07-B-06-N.txt exit 0
+cmp-capture-07-B-08-B.txt exit 0
+cmp-capture-08-B-09-N.txt exit 0
+capture memory B {"exit": 0, "pids": 1, "peak_wset_mb": 874.8, "peak_private_mb": 1292.9}
+capture memory N {"exit": 0, "pids": 1, "peak_wset_mb": 875.3, "peak_private_mb": 1292.0}
+develop 0 B idle_s=3,286 wow=0 cpu_load=2 time=23:56
+develop 0 B exit 0
+develop 1 B idle_s=3,298 wow=0 cpu_load=2 time=23:56
+develop 1 B exit 0
+develop 2 N idle_s=3,311 wow=0 cpu_load=0 time=23:57
+develop 2 N exit 0
+develop 3 N idle_s=3,323 wow=0 cpu_load=3 time=23:57
+develop 3 N exit 0
+develop 4 B idle_s=3,336 wow=0 cpu_load=6 time=23:57
+develop 4 B exit 0
+develop 5 N idle_s=3,348 wow=0 cpu_load=2 time=23:57
+develop 5 N exit 0
+develop 6 N idle_s=3,361 wow=0 cpu_load=3 time=23:57
+develop 6 N exit 0
+develop 7 B idle_s=3,373 wow=0 cpu_load=3 time=23:58
+develop 7 B exit 0
+develop 8 B idle_s=3,386 wow=0 cpu_load=1 time=23:58
+develop 8 B exit 0
+develop 9 N idle_s=3,399 wow=0 cpu_load=5 time=23:58
+develop 9 N exit 0
+cmp-develop-00-B-01-B.txt exit 0
+cmp-develop-00-B-02-N.txt exit 0
+cmp-develop-01-B-03-N.txt exit 0
+cmp-develop-04-B-05-N.txt exit 0
+cmp-develop-07-B-06-N.txt exit 0
+cmp-develop-07-B-08-B.txt exit 1
+cmp-develop-08-B-09-N.txt exit 0
+develop memory B {"exit": 0, "pids": 1, "peak_wset_mb": 1806.2, "peak_private_mb": 2388.9}
+develop memory N {"exit": 0, "pids": 1, "peak_wset_mb": 1831.1, "peak_private_mb": 2452.8}
+DONE

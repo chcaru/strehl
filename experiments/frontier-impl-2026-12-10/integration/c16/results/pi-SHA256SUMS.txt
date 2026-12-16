@@ -1,0 +1,6 @@
+59d50ef60eabb521c2f24a74eaf3e6ba92ed766701ba3cd9134f5de46e27c58d *./deploy/deploy-pi.py
+e2a14bc4cd763ed239b9cc772b983d596d3c6a120559c11525040bbcb3e3242a *./deploy/pi-install.py
+44d8755cd768e81ea747dc561bb4f89db3f115bd756bf3cfca77250ad5490e9d *./deploy/systemd/strehl-hold-watchdog.service
+2595bcf36dbcdb0b75f8e01315aa80f1c51e78d50d47d1d9bafe5e9aa9a5c763 *./deploy/systemd/strehl-hold-watchdog.timer
+ed5946aafd4a43d46503a909f1b7a3a86a500ce016f779f86445caac726cf58f *./strehl-capture-headless
+fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501 *./strehl-sony-ptp

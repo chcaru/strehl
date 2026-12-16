@@ -1,0 +1,1 @@
+{"scenario": "sleep notice during a capture", "window": true, "notice": {"sent": true, "held_ms": 136, "result": 1}, "released": true, "marks": [["by_hand", 4]], "held": false, "passed": true, "journal_leaks": []}
