@@ -21,6 +21,116 @@ order of the two side files' checks differs); `relief-dump` `0a497d7e9f27a775...
 `c77cc2f747d1852a...`, `relief-measure` `4e2ac412de2a96cf...`. Round 1's are in
 `C:\strehl-scratch\impl\relief\bin\` (desktop `80e94b7a...`, `relief-measure-r2` `e48e17ae...`).
 
+## Round 3 (ca52e316a, and this record after it)
+
+Round 3's binaries (release, `--locked`, the brief's environment, "Compiling" seen, exit 0), built from
+ca52e316a and kept in `C:\strehl-scratch\impl\relief\r3\bin\`: desktop `Strehl-relief-round3.exe`
+`4c1f96aa777ea338...`, `relief-dump` `847a85d06945b658...`, `relief-exports` `337a449fb300bac0...`,
+`relief-alter-master` `4546527fe6ab67a6...`, `relief-open-time` `e68ff8dcf27acd1f...`. The staleness run
+used a build of the same code before `cargo fmt` changed its layout.
+
+The review of round 2 (`impl/review-relief` e5977cd21, its "Round 2" section) found the build fit to merge
+after one change, and named a risk in the field's key. Round 3 makes both, and the root's three smaller
+items. MEASURED unless marked.
+
+**1. A refused save writes nothing.** When another program had changed the dots' file and the next
+edit also set Relief, round 2 wrote Relief's file, then the dots refused, and the edits file was not
+written: on reopening, the new Relief showed over the old edits (the review, MEASURED). Now both side
+files are planned (checked, and their bytes decided) before either is written (`plan_relief`,
+`plan_ground_spots`, `SideSave` in `edit-workspace.rs`); a refusal writes nothing at all. Two tests,
+each driving the editor's own autosave to the refusal and asserting the edits file, Relief's file and
+the dots' file byte for byte afterwards, and a recovery record holding the whole edit (exposure, Relief,
+the dots):
+
+| Test | Fails first | Then |
+| --- | --- | --- |
+| `a_refused_save_writes_nothing_when_the_dots_file_changed_elsewhere` | on round 2's code: exit 101, "Relief's file was written" | exit 0 |
+| `a_refused_save_writes_nothing_when_reliefs_file_changed_elsewhere` | on round 1's order (dots saved first): exit 101, "the dots' file was written" | exit 0 |
+
+**2. The field is keyed on the photograph's content.** Round 2 keyed it on the gamut cache's identity:
+the buffer's address, its size, the baseline and 64 samples, all in the top 53 rows of a 9 504 px
+master. A re-stack or a repair that reused the address and left the top rows alone could have been
+served the old field (the review, ARGUED). Now `load_tiff` hashes every sample of a master once, as it
+loads it, and registers the hash under its buffer (a new load at the same address replaces the entry,
+which is also checked against 256 samples spread over the whole buffer); a preview inherits its
+photograph's identity; an image nobody registered (tests, images built in memory) is hashed again at
+every call, so a stale identity cannot be served. The key's other part (the neighbourhood stage and the
+strength) is unchanged. Tests, both failing with the old key (exit 101) and passing with the new:
+`a_master_changed_below_its_top_rows_is_not_served_the_old_field` (a master changed in place, same
+buffer, below the old key's samples; the control asserts the old key cannot see the change) and
+`two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field` (two masters loaded from files). The
+gamut cache still uses its own key with the same blind spot (it holds one scalar per photograph, the
+gamut limit); left for the root.
+
+What the hash costs when a master opens: 11 ms (10.9 to 11.1 ms in five runs on the scarab's 9 504 x
+6 336 master), against a whole `load_tiff` of 178 to 194 ms with the hash in it (the file in the
+system's cache; `relief-open-time`, `results/round3/open-time.txt`; idle line `idle_s=31,766 wow=0
+cpu_load=1 time=18:32` before, `idle_s=31,777 wow=0 cpu_load=3` after; no other lane building). Round 2
+had no hash, so opening a master costs about 11 ms more, about 6 %.
+
+**3. The staleness test, where the review could not go** (MEASURED, `scripts-r3/stale3.py`,
+`stale3_cmp.py`, `results/round3/stale-*.json`). One desktop (round 3's build) with a scratch catalog
+holding copies of the scarab's run (measured ground key) and the weevil's under copies of their own
+stack, subject and project; a granted folder with an XMP preset. After each step the agent's `preview` of
+two native 380 px regions (one straddling the silhouette, one round a dust dot) is compared with a fresh
+offline render (`relief-dump view`, a new process) of the recipe the editor held, on the master it
+showed:
+
+| After | Preview against the offline render | The step changed the preview (the control) |
+| --- | --- | --- |
+| Relief 1.00 on the scarab | 0 codes, both regions | |
+| a dot cleared on the keyed ground ("cleared 9 px") | 0, 0 | dot region 5 px; body 0 |
+| an XMP preset (exposure, contrast, shadows, blacks) | 0, 0 | 70 694 px; 5 828 px |
+| switched to the weevil, Relief 1.00 | 0 | (another photograph) |
+| switched back to the scarab | 0, 0 | 0 (the same photograph, edits and Relief) |
+| the scarab's master replaced under the same name by a different render (rows 3 000 to 3 400 x 1.6, `relief-alter-master`) while the weevil was shown, then switched back | 0, 0 | 69 670 px; 138 px |
+
+No stale field. The last row is the nearest thing to a re-stack without the rig: the desktop loads the
+new file by its own path when the photograph is opened again, as it does after a re-stack. The product's
+re-stack itself (from the captures) was not run.
+
+**4. One line of words.** The Relief row already has a place for a hint beside its slider (as Glints
+has). On a photograph without the measured ground key, with Relief on, it now reads "no ground key: key
+the ground first", and its hover adds: "This photograph has no ground key: Relief treats a visible ground
+as subject and lifts it. Key the ground first." With the key it reads as before. The row's test checks
+both. No new control or setting.
+
+**5. From the review, for the record.**
+- A later field inside a dot makes the whole dots' file unreadable to this build (`GroundSpot` refuses
+  unknown fields): the file is kept byte for byte and no dot applies. Safe, but a later build that needs
+  a new field inside a dot must bump the file's format, not add the field.
+- Relief's own slider has no stand-in (the specification's half-size gain): each strength is a new
+  field. While it is dragged the overview builds its own field per value and the full-size field is
+  built once the strength stops changing, so the picture lags (at 100 % it shows the overview until
+  about 2 to 2.5 s after release) while frames stay smooth (ARGUED from the code by the review; the
+  overview's rate during such a drag is owed).
+- The review's open items: the round trip through candidates 14 and 10 with a changed dots' file; the
+  overview's rate while Relief itself is dragged; Develop's peak memory against off in the same session
+  (one session with Relief on measured 4.52 GB private); the exports' cost not re-measured by the review;
+  a superseded build stopping (code read only).
+
+**Re-checks after the change.**
+- Off is candidate 14, byte for byte: `same.py` with round 3's `relief-exports` (`337a449f...`) against
+  the base's (`538be522...`), four photographs, every format and range, the gain-map file, the view's
+  overview, native region and stride 4: **52 of 52 identical** (`results/round3/same.json`). The control
+  first: the new build at 0.05 makes 12 of the weevil's 13 files differ (`same-control-0.05.json`).
+- The 100 % view equals the export at 1.00: the weevil, 2 048 px straddling the silhouette (x5888
+  y2560), 0 codes, 0 pixels differ; the control, one planted code, is counted
+  (`results/round3/view100-weevil.json`).
+- Nothing here touches the per-edit path (from the diff: the save order, the key's lookup, which is a
+  table search by address plus 256 samples, and the row's words), so the smoothness cells were not
+  repeated.
+
+**Tests (round 3).**
+
+| Command | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-edit` | exit 0, 254 passed, 4 ignored; "Compiling strehl-edit" |
+| `cargo test --locked -p strehl-ui` | exit 0, 1 898 passed, 61 ignored; "Compiling strehl-ui" |
+| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking"), before and after `cargo fmt` |
+| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 1 (layout in the files round 3 touched), `cargo fmt` applied, then exit 0 |
+| The fail-first runs above | exit 101 each, as named |
+
 ## The picture
 
 At 1.00 the build now gives the approved look on both crops the owner judged: the scarab within 2
@@ -331,7 +441,8 @@ your Relief, over the other program's file." Test
 `relief_changed_by_another_program_says_why_and_what_to_do` drives the editor's own autosave to the
 failure and then does what the words say: the edits and this Relief are saved. Relief's file is now
 checked before the dots' file is written, so "nothing was saved" is true also when the same edit
-changed the dots.
+changed the dots. (Round 2 fixed only that direction; round 3 checks both files before writing
+either, above.)
 
 **The round trip** (MEASURED, `rollback3.py`, `rollback3b.py`, `results/round2/rollback-*.json`): a
 scratch copy of the scarab's run (it has the measured ground key, so its dots act), each desktop
@@ -552,6 +663,10 @@ tests above. `strehl-cli` was not touched in round 2.
 
 - **Not shown (code reading only):** a re-stack writes the Relief file beside the new run's edits; a
   queued Start reads the photograph's files when it runs, and its frozen queue copy carries no Relief.
+  The product's re-stack from the captures was not run; round 3 replaced the master under the same name
+  and let the desktop load it (above).
+- **Owed:** the overview's rate while Relief itself is dragged; Develop's peak memory against off in the
+  same session; a round trip through candidates 14 and 10 with a dots' file changed elsewhere.
 - **Not built:** the specification's stand-in while Relief's own slider is dragged (a half-size gain
   upsampled). A drag of Relief itself builds a field per strength the view reaches (the overview's in
   about a tenth of a second, the full-size field for 100 % in the export's added time); superseded
@@ -582,18 +697,18 @@ tests above. `strehl-cli` was not touched in round 2.
   `same.py`, `rollback3.py`, `rollback3b.py`, `shot.py`, `rdesk.py`, and the timing cells
   `smooth2.py`, `smoothsum2.py`, `dragfinal.py`, `exportsum.py`, `timing3.py`, `final2.py`, the runners
   `dump-r1.sh`, `dump-r2.sh`, `run-timings.sh`, `load.ps1`, and `renders.py` (rule 58).
-- Results: [relief/results/round2/](relief/results/round2/) (every JSON named above).
+  Round 3's in [relief/scripts-r3/](relief/scripts-r3/): `stale3.py`, `stale3_cmp.py`, `desk.py`.
+- Results: [relief/results/round2/](relief/results/round2/) and [relief/results/round3/](relief/results/round3/)
+  (every file named above).
 - Pictures: owner crops in [relief/pictures/owner/](relief/pictures/owner/); the edge, glint and
   reference panels `relief-<tag>-full-...` remade from round 2's build; the comparison panels named
   above.
-- Scratch, kept for the delta review: `C:\strehl-scratch\impl\relief\r2\bin\` (round 2's two desktops
-  and `relief-dump`, `relief-exports`, `relief-measure`; 0.14 GB), round 1's
-  `C:\strehl-scratch\impl\relief\bin\` (0.15 GB; the cause test ran its desktop), the scratch copies
-  of the four masters and recipes in `C:\strehl-scratch\impl\relief\photos\` (2.7 GB), and the
-  round's small logs in
-  `C:\strehl-scratch\impl\relief\r2\` (under 1 MB: builds, tests, mutations, clippy, fmt, the
-  measurement scripts' output). Deleted, one folder at a time: the renders (about 15 GB), the run
-  copies of the round trip, the screenshots and the timing fixtures. The renders are deterministic: the
-  SHA-256 of all 136 files is in `results/round2/renders-sha256.txt`, and `scripts-r2/dump-r1.sh` and
-  `dump-r2.sh` with the binaries above make them again (rule 58). The worktree's `target` was deleted
-  at the end.
+- Scratch after round 3, kept for the review: `C:\strehl-scratch\impl\relief\r3\bin\` (round 3's
+  desktop and four tools, and the base's `relief-exports-base.exe` `538be522...`, moved there from round
+  1's folder because the off-identity check needs it), the scratch copies of the four masters and
+  recipes in `C:\strehl-scratch\impl\relief\photos\` (2.7 GB), and the rounds' small logs in
+  `C:\strehl-scratch\impl\relief\r2\` and `r3\` (under 1 MB each). Deleted, one folder at a time,
+  after looking: round 1's binaries (`relief\bin`), round 2's (`r2\bin`), round 3's renders, run copies
+  and staleness folder. Round 2's renders were deleted in round 2; their SHA-256 are in
+  `results/round2/renders-sha256.txt`, and `scripts-r2/dump-r1.sh` and `dump-r2.sh` make them again
+  with round 2's code (rule 58). The worktree's `target` was deleted at the end.
