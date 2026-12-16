@@ -428,3 +428,248 @@ it says nothing at 0.50 that it does not say at 1.25; and the held slider still 
 deleted at the end. The renders are deterministic renders of the lane's kept copies of the masters and can
 be made again with `review-relief-dump` and the scripts in `relief/scripts/` (rule 58); the owner pairs and
 panels committed here are the ones to show.
+
+## Round 2 (delta review of a382383e8, 418314c81 and the record cd7d0b5d9)
+
+Reviewed on the root's word at cd7d0b5d9, merged into this branch (6a0a8c38e; its crates equal
+cd7d0b5d9's). My builds of that head, release, `--locked`, the brief's environment, "Compiling" seen,
+exit 0: desktop `Strehl-review2.exe` `6907b6cc...`, `relief-exports` `7c6a6203...`, `review-relief-dump`
+`8781e3d1...`. Renders from the lane's scratch copies of the four masters and the owner's recipes; round
+1 renders from the lane's round 1 `relief-exports` (`relief\bin\relief-exports-r2.exe`). Scripts,
+results and pictures in [relief/round2/](relief/round2/); owner crops in
+[relief/pictures/owner-r2/](relief/pictures/owner-r2/).
+
+### Verdict
+
+**Fit to merge as an option that is off by default, after one small change.** The field is now built as
+the specification says. I found no stale field in eleven edits exercised in a running desktop, and no
+ground pixel black today is lit at full size under the owner's looks or under five looks far from them.
+My own smoothness cells on a quiet machine show no stall. The hold over the brightest quarter gives the
+approved look on both crops. The change:
+
+1. **A half save.** When another program has changed the dots' file and the next edit also changes
+   Relief, the save fails with the dots' words, but Relief's file has already been rewritten. The edits
+   file is not, so on reopening the photograph shows the new Relief over the old edits (MEASURED,
+   below). Check both side files before writing either; then write Relief, the dots and the edits.
+
+Follow-ups, not blocking: the field's cache key (below, ARGUED risk on a re-stack); the overview's own
+field while Relief itself is dragged (the specification's stand-in); and telling the owner that Relief
+also lifts a ground that today's look does not crush.
+
+### The lane's claims
+
+| Claim | Status |
+| --- | --- |
+| Field once per photograph, neighbourhood stage and strength; look-independent matte; own pool; ease and hold per edit; ground gain exactly 1; no rebuild on a look edit | **Stands** (code read; eleven edits exercised, 0 codes; no stall in my cells) |
+| A superseded build stops at its next step | Not exercised; code read (`relief_want`, `superseded`) |
+| Round 1's stalls were rebuilds, not CPU starvation (`RAYON_NUM_THREADS=28`: 74 to 116 ms) | **Stands.** The harness passes non-`STREHL_` variables through (VERIFIED in `check-smoothness.py`); the lane's R1 traces wait 75 to 116 ms after the drag and its R1t28 traces 70 to 116 ms |
+| Smoothness: drag, after-drag and hover waits at the base's | **Stands** (my own cells, below) |
+| 100 % final within 0.1 s of the base after a drag; opening 1.5 s | **Stands as DERIVED** from whole runs (below) |
+| Overview 29 to 36 ms per edit against 17.5 | Not re-measured; judged below |
+| Exports +2.1 to 2.9 s, +0.8 to 1.4 GB | Not re-measured |
+| Hold over the brightest quarter: harlequin 2.9 codes (p95 5), scarab 2.0 (p95 7); remaining factors +0.045 / -0.056 stop | **Stands** with my transform: 2.86 / 5 and 1.98 / 7; +0.045 / -0.056 |
+| Harlequin: parts 4 to 256 px inside the silhouette lift less; "no rim" | **Stands.** No rim in my crops. A blue leg over the unkeyed ground sits a few codes under today (below) |
+| Rule 56: both files keep unknown fields; unchanged file left byte for byte | **Stands**, nested fields included (below) |
+| External change to Relief's file: words name cause and remedy; Relief checked before dots are written | **Stands for that direction; the other direction fails** (the half save) |
+| Ground: full size zero at 1.00 and 1.25; Web strict counts 12 / 0 / 7 / 3; HDR weevil 257 at most 0.0022 nits | **Stands** to the pixel with my renders and measure |
+| No halo; outline slightly harder; moth ring 0.07 stop under the glint cores | **Stands** in figures; neither is visible at native size (below) |
+| 100 % view equals the export | **Stands** (round 1's check, and 0 codes in the eleven-edit test through the same cache) |
+| Build used for measures `2aa53118` against the head `ecea6a7b` | The head differs only in the order of the two side files' saves (418314c81, 3 lines); nothing that touches pixels or timing. The order matters for the half save, which I found with the head |
+
+### 1. The ground under a look-independent matte (MEASURED, `varground.py`, `ground.py`)
+
+The guarantee no longer rests on the field's matte. Each sample's gain is exactly 1 when today's shown
+light (the current look) is at or under 1e-3 (`Relief::gain`, in the export, the tiles and the thumbnail
+path; VERIFIED in code). The field's matte only shapes the pyramid. Inputs that try to break it,
+full-size SDR, pixels at code 0 today lit / pixels clearly outside today's matte changed:
+
+| Look | lit | changed |
+| --- | --- | --- |
+| harlequin, owner's look (Blacks -100; unkeyed ground crushed) | 0 | 0 |
+| harlequin, Blacks 0 | 0 | 0 |
+| harlequin, Blacks 0 and exposure +1 | 0 | 0 |
+| harlequin, Shadows +60 and Blacks 0 | 0 | 0 |
+| scarab (keyed), exposure +2 | 0 | 0 |
+| scarab (keyed), exposure -2 | 0 | 0 |
+
+The backdrop change and a heal over the silhouette were exercised in the desktop (point 2). A dot was
+refused on the weevil ("needs the measured ground key") and is not exercised.
+
+**But a ground the look does not crush is lifted.** It is not black today, so the owner's rule is kept,
+yet it is a ground lift: the field's matte counts an unkeyed ground as dark subject, and the gain lifts
+it. On three ground rectangles of the harlequin (top-left 3.1 Mpx):
+
+| Look | ground today, 8-bit p50 / p99 | pixels lifted | mean lift, codes | largest |
+| --- | --- | --- | --- | --- |
+| Blacks 0 | 4 / 6 | 2 301 (specks) | 0.00 | 18 |
+| Blacks 0, exposure +1 | 8 / 12 | 706 774 | 0.30 | 28 |
+| Shadows +60, Blacks 0 | 9 / 13 | 1 202 117 | 0.62 | 28 |
+
+[Crop](relief/round2/pictures/harl-b0e1-full-visible-unkeyed-ground-blacks0-exposure+1-x2200-y0-s400-today-vs-relief1.00.png):
+the grey ground becomes faintly mottled. Round 1 did the same (its matte was the look's). Tell the
+owner: on an unkeyed, visible ground, key the ground first.
+
+**Tones under looks far from the default.** The relief follows the look sensibly. Median change by
+tenths of today's subject light, scarab: owner's look +0.12 at the bottom, +1.1 in the middle, -0.04 at
+the top; exposure +2: +0.52, then +0.6 to +0.9, -0.03 at the top; exposure -2: +0.03 at the bottom, +0.9
+to +1.0 in the middle, **+0.16 in the brightest tenth** (the hold keeps the brightest quarter's mean, so
+its very top rises a little). Nothing lands in the wrong tones (ARGUED; figures MEASURED).
+
+**Web size and HDR** (my `ground.py` on round 2): code 0 today lit at full size 0 on all four at 1.00
+and 1.25. Strict Web counts harlequin 12 (10), scarab 0, moth 7 (14), weevil 3 (5), all to code 1 within
+7.6 full px; HDR weevil 257 (344), at most 0.0022 nits; nothing changes beyond 18 px. Stands.
+
+### 2. Staleness (MEASURED, `stale.py`, `stale_cmp.py`)
+
+One desktop on a weevil copy, Relief 1.00. After each edit the agent's `preview` of a 380 px native
+region straddling the silhouette is taken. It renders through the same process-wide field cache as the
+view and the exports. A fresh process then renders the recipe the editor held (development + Relief).
+
+| After | preview against fresh render | the edit changed the preview |
+| --- | --- | --- |
+| Relief 1.00 | 0 codes | |
+| Glints 0.7 | 0 | 1 358 px |
+| a heal over the silhouette | 0 | 16 834 px |
+| backdrop threshold x1.5 | 0 | 18 649 px |
+| a dot (refused: no ground key) | 0 | 0 |
+| warmth +15 | 0 | 68 443 px |
+| exposure +2 | 0 | 128 681 px |
+| undo, redo | 0, 0 | back to the earlier states exactly |
+| exposure -2 | 0 | 128 779 px |
+| Relief 1.25 | 0 | 33 449 px |
+
+No stale field. Not exercised: dots, a crop (the field does not read it), a preset, switching
+photographs and back, a re-stack.
+
+**A risk in the key (ARGUED, code read).** A field is keyed on the image's identity: `gamut::image_key`
+mixes the pixel buffer's address, its size, the baseline and 64 samples. All 64 samples lie in the top
+53 rows of a 9 504 px master. A re-stack or a repair re-render that keeps the size and baseline, gets
+the same buffer address from the allocator and leaves the top rows unchanged (usually ground) would be
+served the old photograph's field. The gamut cache has the same key and only a scalar at stake; here a
+whole field is. Key on the photograph's loaded hash or the file's identity instead.
+
+**Memory:** the desktop's peak private bytes in that session (two full-size fields, 1.00 and 1.25, and
+previews; no tiles) were 4.52 GB, working set 4.32 GB (MEASURED, psutil; one session, no "off" arm).
+
+### 3. The outline and the moth's glints (native crops, today / round 1 / round 2 at 1.00)
+
+- [Harlequin
+  edge](relief/round2/pictures/harl-full-edge-x3200-y5600-s400-today-round1-round2-relief1.00.png),
+  [weevil
+  edge](relief/round2/pictures/weevil-full-edge-x6200-y3600-s400-today-round1-round2-relief1.00.png) (x4
+  inspection panels beside them): round 1 and 2 differ by 1.4 to 1.5 codes on average. The edge is a
+  little crisper than today in both rounds, with no rim and no dark line. From the owner's side it reads
+  as more defined, not cut out (ARGUED).
+- [Moth
+  glint](relief/round2/pictures/moth-full-glint-worst-r2-x6178-y3208-s200-today-vs-relief1.00-vs-relief1.25.png)
+  (the place with the largest dip by my measure): the glint is dimmer and the body round it lighter. No
+  ring is visible at native size or at x2. The 0.07 stop is a figure, not a picture. The moth's median
+  rings by my measure: core -0.04, 2 to 4 px -0.11, 4 to 8 px -0.07 (1.25: -0.07 / -0.20 / -0.11).
+- [Harlequin leg over the
+  ground](relief/round2/pictures/harl-full-leg-over-ground-x6856-y469-s200-today-round1-round2-relief1.00.png):
+  round 1 lifted the blue leg; round 2 leaves it at or a few codes under today (4.2 codes from today on
+  average). Seen alone it looks like today.
+
+### 4. Smoothness (MEASURED, my own cells)
+
+Taken by me on a quiet machine: `idle.ps1` read idle_s 28 849 to 29 020, wow 0, cpu_load 0 to 4 % before
+each run, 17:44 to 17:47. No compiler or other lane's process was running, and the GPU lock was held per
+run. The owner's installed desktop was open and idle, as in the lane's cells. `check-smoothness.py run`,
+offscreen, 1 680 x 1 050, Develop, harlequin copies. B is candidate 14's packaged desktop; N1 is my
+build of the head with Relief 1.00. Order B B N1 N1 B N1, so the first pair is the A/A. Worst values per
+run, in ms:
+
+| Cell, phase | B (A/A pair, then the third) | N1 (three runs) |
+| --- | --- | --- |
+| drag script: drag, longest wait / latency max | 18.6, 18.1 / 18.0, 17.7; 18.0 / 17.5 | 18.9, 18.5, 19.4 / 18.4, 18.2, 18.7 |
+| drag script: after the drag, longest wait / latency max | 19.2, 18.4 / 17.9, 18.3; 18.0 / 18.3 | 18.0, 18.1, 18.7 / 18.3, 17.9, 18.2 |
+| drag script: worst frame, drag / after | 2.0, 2.0, 2.3 / 2.5, 1.9, 1.6 | 4.8, 3.5, 3.5 / 1.5, 1.5, 1.6 |
+| default script: hover, longest wait / latency max | 37.6, 37.5, 37.8 / 33.0, 34.1, 36.2 | 18.0, 18.0, 18.0 / 18.2, 17.5, 17.6 |
+| default script: zoom worst frame; pan longest wait | 2.2, 2.1, 2.4; 17.9, 17.9, 17.5 | 3.4, 2.3, 2.5; 17.9, 17.8, 17.6 |
+
+No stall anywhere, in any run (no latency over 33 ms in N1). The worst frame during the drag rises from
+about 2 to 3.5 to 4.8 ms: well inside a 16.7 ms frame. The base's hover has a 37 ms wait that N1 does
+not; not followed. Whole runs: default 11.1 s (B) against 12.6 s (N1), drag 15.2 s against 16.7 to 16.9
+s, both 1.5 s. That is the opening's field build, so after the drag the zoomed picture settles as soon
+as the base's to within about 0.2 s (DERIVED).
+
+**Dragging Relief itself** (ARGUED from the code, not measured). Each strength is a new field. While the
+slider moves, the overview builds its own field per value (1.6 Mpx, about 1/35 of the master's work:
+some tens of ms each by scale) and develops; the full-size field is built once the strength stops
+changing (`relief_want` stops builds for passed-over strengths). So at fit the photograph follows the
+slider a few times slower than other sliders. At 100 % it shows the soft overview until about 2 to 2.5 s
+after release. Frames should stay smooth, since the builds run off the UI thread on the capped pool. For
+an option the owner mostly sets with "SET 1.00", that is acceptable for merge. The specification's
+half-size stand-in can wait, but measure the overview's rate during a Relief drag in a quiet window
+(owed).
+
+**The overview at 29 to 36 ms per look edit** (lane's figure) against 17.5: with Relief on, the picture
+at fit follows a drag of another slider at roughly 30 updates a second instead of about 55. Frames stay
+at 60 Hz. A careful eye may notice the picture lagging a little; for an option, acceptable (ARGUED).
+
+**The opening's 1.5 s**: the full-size field is built on opening, because at this window size fit
+already uses stride-4 tiles. The overview with its own field stands in, and the UI does not wait. Fine.
+
+### 5. Rule 56, both files (MEASURED, `state2.py`, scarab copy, my build of the head)
+
+| Case | Result |
+| --- | --- |
+| both files with nested later fields; an exposure edit | both left byte for byte |
+| Relief set 0.6 | Relief's file rewritten with the nested field kept |
+| all dots restored | the dots' file kept with `[]` and its nested field |
+| Relief set 0 | Relief's file kept with 0 and its nested field |
+| `"relief": "0.8"`; `"format": "1"`; a duplicate `relief` key | held with the words, kept byte for byte, edits saved |
+| a later field inside a dot | the dots' file cannot be read (`GroundSpot` refuses unknown fields), is kept byte for byte, and no dot applies: safe, but a later build must bump the format rather than add a field inside a dot |
+| **another program changes the dots' file; then Relief is set 0.7** | **"The dust dots were not saved"; Relief's file is already 0.7; the edits file is not written**; a recovery record holds the edits, dots and Relief |
+
+The last row is the half save of the verdict. The lane's change put Relief's check first so that
+"nothing was saved" is true when Relief's file is the changed one. The mirror case still writes Relief
+and then stops at the dots.
+
+### 6. The hold, and the trade on the moth and the weevil (MEASURED)
+
+Against the approved panels with my transform: harlequin 2.86 codes mean (p95 5, p99 16), log2 build
+over approved p5 / p50 / p95 -0.09 / -0.05 / +0.02; scarab 1.98 (p95 7, p99 8), -0.08 / +0.04 / +0.16
+([harlequin](relief/round2/pictures/ref-harl-x6800-y3000-s400-today-approved-build1.00-build1.25-absdiffx8.png),
+[scarab](relief/round2/pictures/ref-scarab-x6400-y3000-s400-today-approved-build1.00-build1.25-absdiffx8.png)).
+The harlequin's orange now matches the approved picture by eye.
+
+The quarter hold costs a little in the darks, as expected from a factor that rises:
+
+| Worst tile | fine noise today -> round 1 -> round 2 | grey today -> round 1 -> round 2 |
+| --- | --- | --- |
+| weevil black band x2400 y3400 | 1.75 -> 3.05 -> 3.18 | 9.7 -> 16.1 -> 16.6 |
+| moth x1200 y5200 | 2.61 -> 3.80 -> 3.92 | 7.0 -> 9.7 -> 10.1 |
+
+The weevil's band is the same as round 1 to the eye, a shade lighter by measure ([today / round 1 /
+round
+2](relief/round2/pictures/weevil-full-black-band-x2400-y3400-s400-today-round1-round2-relief1.00.png)).
+It stays the worst place on the four. The ease's steepening is unchanged: log contrast gain 1.54 to 1.59
+in the deepest band on the moth and the weevil.
+
+### 7. Crops for the owner (round 2's build, native, one display transform; origin and size in the names)
+
+In [relief/pictures/owner-r2/](relief/pictures/owner-r2/):
+
+| Pair | Why |
+| --- | --- |
+| `harl-full-owner-best-approved-place-x6800-y3000-s400-today-vs-relief1.00.png` | The approved place; now the approved look |
+| `scarab-full-owner-best-approved-place-x6400-y3000-s400-today-vs-relief1.00.png` | The approved place |
+| `weevil-full-owner-worst-black-band-x2400-y3400-s400-today-vs-relief1.00.png` | The cost: black band to grey grain |
+| `weevil-full-owner-worst-scale-gaps-x5600-y800-s400-today-vs-relief1.00.png` | The cost in colour: jewel scales flatter |
+| `weevil-web-owner-worst-black-band-web-x560-y820-s300-today-vs-relief1.00.png`, `harl-web-...`, `scarab-web-...` | The same at the Web size |
+
+No new worst place was found. The worst tiles of round 2 are those of round 1.
+
+### What remains unshown (round 2)
+
+- The half save, fixed and tested; then a round trip through candidate 14 and 10 with a changed dots
+  file.
+- Dots, a preset, switching photographs and a re-stack in the staleness test; the key's re-stack risk.
+- The overview's rate while Relief itself is dragged; Develop's peak memory against "off" in the same
+  session; the exports' cost (the lane's cells, not re-measured).
+- A superseded build stopping (code read only).
+
+Round 2's scratch (`C:\strehl-scratch\impl\review-relief\`, renders, run copies, binaries) and this
+worktree's `target` were deleted at the end; the renders can be made again with the scripts in
+`relief/round2/scripts/` and `relief/scripts/` (rule 58).
