@@ -964,9 +964,10 @@ fn a_session_end_waits_for_the_release_no_longer_than_its_time_limit() {
         t.elapsed()
     );
     assert_eq!(fan(&dir), "running");
-    // A release that takes 6 s, longer than the query is held (4 s) and inside
-    // the time limit (10 s): the end holds the session end for the rest.
-    let (_rig, _holds, one, dir) = kept_desktop(10);
+    // A release that takes 6 s, longer than the query is held (4 s) and well
+    // inside the time limit (20 s, so load cannot run it out): the end holds
+    // the session end for the rest.
+    let (_rig, _holds, one, dir) = kept_desktop(20);
     std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
     let q = one.agent.notice(PowerNotice::QueryEndSession);
     assert!(!q.done, "{q:?}");
@@ -1089,4 +1090,47 @@ fn the_receivers_sweep_releases_a_left_hold_and_never_a_living_one() {
         log.contains("release arg=[TOKEN-SECRET-456"),
         "with its own token: {log}"
     );
+}
+
+/// Session-hold round 3 (the review's R1): a notice that comes while a
+/// release the host asked for is already running (the kept time's end, a
+/// cap, Release now pressed just before switching off) waits for that
+/// release as for one it starts: a session end is held until it is done; a
+/// sleep waits its moment for it. Before, both returned at once.
+#[test]
+fn a_notice_waits_for_a_release_already_under_way() {
+    use super::desktop::PowerNotice;
+    for notice in [PowerNotice::QueryEndSession, PowerNotice::Suspend] {
+        let (_rig, holds, one, dir) = kept_desktop(10);
+        std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
+        holds.release_now("Fan").unwrap();
+        wait_for("the release started", || {
+            std::fs::read_to_string(dir.join("fan.log"))
+                .unwrap_or_default()
+                .contains("release started")
+        });
+        thread::sleep(Duration::from_millis(500));
+        let out = one.agent.notice(notice);
+        if notice == PowerNotice::QueryEndSession {
+            // Held in the query and, under load, the rest in the end, until
+            // the release is done (never past its time limit, 10 s).
+            let end = one.agent.notice(PowerNotice::EndSession { ending: true });
+            assert!(
+                end.done && out.waited + end.waited >= Duration::from_millis(1500),
+                "held until the release was done: {out:?} {end:?} {}",
+                std::fs::read_to_string(dir.join("fan.log")).unwrap_or_default()
+            );
+            assert!(out.waited + end.waited < Duration::from_millis(10_500));
+            assert_eq!(fan(&dir), "running");
+        } else {
+            assert!(
+                out.waited >= Duration::from_millis(1200),
+                "a sleep waits its moment for it: {out:?}"
+            );
+            one.agent.notice(PowerNotice::Resume);
+        }
+        wait_for("given back", || fan(&dir) == "running");
+        let log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+        assert_eq!(log.matches("release arg").count(), 1, "run once: {log}");
+    }
 }

@@ -390,7 +390,7 @@ fn a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so() {
     assert!(
         line.starts_with("Fan held for the next stack until")
             && line.ends_with(
-                ". Sleep or shut-down gives it back first; if this PC loses power, or sleeps before that gets out, Fan stays held until the PC starts again and Strehl or its receiver runs: press Release now before you switch it off"
+                ". A shut-down waits until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Fan held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
             ),
         "{line}"
     );

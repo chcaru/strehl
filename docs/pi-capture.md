@@ -208,7 +208,9 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
     the PC is going to sleep, shutting down, restarting or logging off: a
     shut-down waits for the release (at most the hold's own `timeout_s`, with a
     reason Windows shows), a sleep cannot wait, so the release starts at the
-    notice and finishes on waking if it did not get out.
+    notice and finishes on waking if it did not get out. A release already
+    running at the notice (the kept time's end, a cap, Release now) is waited for
+    the same way.
   - *A fixed restore sets your fixed setting, not what was there before.* If
     the appliance was on another setting when the hold went on (a schedule, or
     a change by hand), the release puts back the fixed one, and once a `check`
@@ -347,10 +349,11 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   station does not release a kept host hold, and a kept desktop hold is put
   back by its desktop as any desktop hold is when the desktop closes, dies or
   loses the host, and when the PC goes to sleep or ends its session (above).
-  What remains: a PC that loses power, or sleeps before the release got out,
-  leaves a kept desktop hold on until it starts again and Strehl's receiver or
-  Strehl runs; press Release now before switching the PC off. Install the PC
-  and the Pi together: an older desktop shows a kept hold as held to its cap.
+  What remains: a PC that loses power leaves a kept desktop hold on until it
+  starts again and Strehl's receiver or Strehl runs, and a sleep may finish
+  the release only when the PC wakes; press Release now and wait until it
+  reads released before switching the PC off. Install the PC and the Pi
+  together: an older desktop shows a kept hold as held to its cap.
   The journal says `hold_kept` instead of `hold_released`,
   and the next stack's `hold_applied` says `kept_from_stack`.
 - The journal records each hold's name, route, times and outcome, never its

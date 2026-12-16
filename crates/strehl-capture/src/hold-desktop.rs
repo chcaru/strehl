@@ -765,7 +765,40 @@ fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
             })
             .collect()
     };
-    let limit = names.iter().map(|(_, l)| *l).max().unwrap_or_default();
+    // Review of session-hold, round 2: a release already under way (one the
+    // host asked for: the kept time's end, Release now, a cap) counts as this
+    // notice's too, so a session end is held for it and a sleep waits for it
+    // (MEASURED: a session end 0.5 s into a 3 s release returned at once, and
+    // a real one would have ended the desktop with its release).
+    let under_way: Vec<String> = {
+        let mut leaving = shared.leaving.lock().unwrap();
+        leaving
+            .iter_mut()
+            .filter(|(_, notice)| !**notice)
+            .map(|(name, notice)| {
+                *notice = true;
+                name.clone()
+            })
+            .collect()
+    };
+    let file = DesktopFile::load(&shared.config.settings).ok();
+    let under_way_limit = under_way
+        .iter()
+        .map(|name| {
+            let s = file
+                .as_ref()
+                .and_then(|f| f.holds.iter().find(|h| h.name == *name))
+                .map_or(DEFAULT_TIMEOUT_S, |h| h.timeout_s);
+            Duration::from_secs(u64::from(s))
+        })
+        .max()
+        .unwrap_or_default();
+    let limit = names
+        .iter()
+        .map(|(_, l)| *l)
+        .max()
+        .unwrap_or_default()
+        .max(under_way_limit);
     *shared.notice.lock().unwrap() = Some(Notice {
         at: Instant::now(),
         why,

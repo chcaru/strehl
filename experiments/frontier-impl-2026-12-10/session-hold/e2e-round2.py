@@ -239,11 +239,112 @@ def start_receiver(exe, out, name, local):
     """The receiver as the PC starts it at log-on (`--capture-receiver --config`), with
     `LOCALAPPDATA` in scratch, so the desktop's records it sweeps are the test's."""
     cfg = receiver_config(out, name)
+    # Review of round 2: the default records are swept only by the default receiver, so its
+    # config goes where the PC keeps it, under this scratch LOCALAPPDATA.
+    default = os.path.join(local, 'StrehlCaptureReceiver', 'receiver.json')
+    os.makedirs(os.path.dirname(default), exist_ok=True)
+    with open(cfg) as f_in, open(default, 'w') as f_out:
+        f_out.write(f_in.read())
+    cfg = default
     log = open(os.path.join(out, name, 'receiver.log'), 'ab')
     env = dict(os.environ, LOCALAPPDATA=local)
     p = subprocess.Popen([exe, '--capture-receiver', '--config', cfg], env=env, stdout=log, stderr=log,
                          stdin=subprocess.DEVNULL)
     return p, os.path.join(out, name, 'receiver.log')
+
+
+def plant_record(bins, holds_dir, st):
+    """A hold record a dead desktop left (its lock free), released by the fixture, which
+    puts the fixture's state at `st` to `released`. The appliance starts `held`."""
+    os.makedirs(holds_dir, exist_ok=True)
+    fx = os.path.join(bins, 'examples', 'hold-fixture' + e2e.EXE)
+    rid = f'hold-{now_ms()}-1-0'
+    rec = dict(schema='strehl-hold-record-v1', id=rid, name='Fan',
+               undo=dict(kind='command', release=[fx, 'release', st], check=[fx, 'check', st], timeout_s=10),
+               token='TOKEN-SECRET-456 was=held', created_unix_ms=now_ms(), deadline_unix_ms=0, owner_pid=1,
+               created_boot_ms=0, deadline_boot_ms=0)
+    with open(os.path.join(holds_dir, rid + '.json'), 'w') as f:
+        json.dump(rec, f)
+    with open(st, 'w') as f:
+        f.write('held')
+
+
+def scenario_receiver_cases(bins, out, receiver_exe=None, **_):
+    """Session-hold round 3 (the review's R2): every way a receiver is started, each with a
+    scratch LOCALAPPDATA holding a left-over desktop record, and what it sweeps. Only the
+    default receiver (its config the default file) sweeps the default records unasked."""
+    if not receiver_exe:
+        return dict(scenario='receiver cases', passed=False, error='no --receiver-exe')
+    r = dict(scenario='receiver cases')
+    procs = []
+
+    def case(name, args, settings_holds=None, local=None, wait_s=6):
+        local = local or os.path.join(out, 'rc-' + name)
+        holds = settings_holds or os.path.join(local, 'Strehl', 'holds')
+        st = os.path.join(out, 'rc-' + name + '-fixture')
+        plant_record(bins, holds, st)
+        log = os.path.join(out, 'rc-' + name + '.log')
+        env = dict(os.environ, LOCALAPPDATA=local)
+        with open(log, 'ab') as lf:
+            p = subprocess.Popen([receiver_exe, '--capture-receiver'] + args(local), env=env, stdout=lf, stderr=lf,
+                                 stdin=subprocess.DEVNULL)
+        procs.append(p)
+        released = wait(lambda: read(st) == 'released', wait_s)
+        time.sleep(1)
+        code = p.poll()
+        r[name] = dict(released=released, exited=code, log=read(log)[-200:])
+        return released
+
+    def default_cfg(local):
+        path = os.path.join(local, 'StrehlCaptureReceiver', 'receiver.json')
+        if not os.path.exists(path):
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(receiver_config(out, 'rc-cfg-' + os.path.basename(local))) as f_in, open(path, 'w') as f_out:
+                f_out.write(f_in.read())
+        return path
+    try:
+        # A test's scratch config, no settings: nothing.
+        ok_a = not case('scratch-config', lambda l: ['--config', receiver_config(out, 'rc-a')])
+        # The default config under this (scratch) LOCALAPPDATA: that LOCALAPPDATA's records.
+        ok_b = case('default-config', lambda l: ['--config', default_cfg(l)])
+        # A copy of the default config at another path: nothing.
+        def copied(l):
+            src = default_cfg(l)
+            dst = os.path.join(out, 'rc-copy-elsewhere', 'StrehlCaptureReceiver', 'receiver.json')
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            with open(src) as f_in, open(dst, 'w') as f_out:
+                f_out.write(f_in.read())
+            os.remove(src)
+            return ['--config', dst]
+        ok_c = not case('copied-config', copied)
+        # No arguments beyond --capture-receiver: usage, nothing.
+        ok_d = not case('no-arguments', lambda l: []) and r['no-arguments']['exited'] == 2
+        # Settings named: their records, whatever the config.
+        named_dir = os.path.join(out, 'rc-named-desk')
+        os.makedirs(named_dir, exist_ok=True)
+        ok_f = case('named-settings', lambda l: ['--config', receiver_config(out, 'rc-f'), '--capture-settings',
+                                                 os.path.join(named_dir, 'capture.json')],
+                    settings_holds=os.path.join(named_dir, 'holds'))
+        # A second receiver while one runs on the same config: it cannot have the port and
+        # sweeps nothing (a record planted after the first one's sweep stays).
+        local_e = os.path.join(out, 'rc-second')
+        cfg_e = default_cfg(local_e)
+        env_e = dict(os.environ, LOCALAPPDATA=local_e)
+        with open(os.path.join(out, 'rc-second-first.log'), 'ab') as lf:
+            first = subprocess.Popen([receiver_exe, '--capture-receiver', '--config', cfg_e], env=env_e, stdout=lf,
+                                     stderr=lf, stdin=subprocess.DEVNULL)
+        procs.append(first)
+        time.sleep(4)
+        ok_e = not case('second-receiver', lambda l: ['--config', cfg_e], local=local_e) and r['second-receiver']['exited'] not in (None, 0)
+        r['passed'] = all((ok_a, ok_b, ok_c, ok_d, ok_e, ok_f))
+        logs = ' '.join(v['log'] for v in r.values() if isinstance(v, dict))
+        r['passed'] = r['passed'] and 'TOKEN' not in logs and 'SECRET' not in logs
+        return r
+    finally:
+        for p in procs:
+            if p.poll() is None:
+                p.kill()
+                p.wait()
 
 
 def scenario_session_end_hang_then_next_start(bins, out, receiver_exe=None, **_):
@@ -548,7 +649,7 @@ def scenario_desktop_sleep(bins, out, exe=None, **_):
         words = json.dumps(r['words'])
         r['passed'] = (r['kept'] and len(wins) == 1 and r.get('released_after_notice_ms') is not None
                        and r['released_after_notice_ms'] < 3000 and r['host_row'] == 'released'
-                       and 'Release now before you switch it off' in words.replace('press Release now', 'Release now'))
+                       and 'press Release now and wait until it reads released before you switch off' in words)
         return r
     except Exception as ex:
         r['passed'] = False
@@ -569,7 +670,7 @@ def scenario_desktop_sleep(bins, out, exe=None, **_):
 SCENARIOS = (scenario_sleep_kept, scenario_sleep_capture, scenario_session_end_kept,
              scenario_session_end_hang_then_next_start, scenario_wake_finishes, scenario_receiver_sweep,
              scenario_start_through_warm_up, scenario_switched_off_while_kept, scenario_start_during_release,
-             scenario_desktop_sleep)
+             scenario_desktop_sleep, scenario_receiver_cases)
 
 
 def main():
