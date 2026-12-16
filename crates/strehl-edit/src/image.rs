@@ -156,7 +156,9 @@ impl LinearImage {
         let max_edge = max_edge.max(1);
         let scale = self.width.max(self.height) as f32 / max_edge as f32;
         if scale <= 1.0 {
-            return self.clone();
+            let preview = self.clone();
+            crate::relief::register_preview(self, &preview, max_edge);
+            return preview;
         }
         let width = ((self.width as f32 / scale).round() as u32).max(1);
         let height = ((self.height as f32 / scale).round() as u32).max(1);
@@ -196,6 +198,8 @@ impl LinearImage {
         // The view's gamut knee is the photograph's (GT3): a preview drawn
         // beside full-size tiles must not take its own limit.
         crate::gamut::inherit_limit(self, &preview, crate::OutputColorSpace::Srgb);
+        // Relief's caches know the preview by its photograph's identity.
+        crate::relief::register_preview(self, &preview, max_edge);
         preview
     }
 
@@ -649,6 +653,9 @@ fn tiff_image(
         baked_recipe,
     };
     image.validate()?;
+    // Relief's caches know a loaded master by a number given to this load
+    // (no pixel is read here).
+    crate::relief::register_load(&image);
     Ok(image)
 }
 

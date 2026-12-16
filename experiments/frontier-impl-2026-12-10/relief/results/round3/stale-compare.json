@@ -1,0 +1,106 @@
+{
+ "e00-scarab-relief1.00/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 0,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0
+ },
+ "e00-scarab-relief1.00/dot": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 0,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0
+ },
+ "e01-scarab-dot/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e00-scarab-relief1.00",
+  "pixels_changed_by_the_step": 0
+ },
+ "e01-scarab-dot/dot": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e00-scarab-relief1.00",
+  "pixels_changed_by_the_step": 5
+ },
+ "e02-scarab-preset/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e01-scarab-dot",
+  "pixels_changed_by_the_step": 70694
+ },
+ "e02-scarab-preset/dot": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e01-scarab-dot",
+  "pixels_changed_by_the_step": 5828
+ },
+ "e03-weevil-relief1.00/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 0,
+  "master_sha": "a679824d2bd71ac0",
+  "max_codes": 0,
+  "pixels_differing": 0
+ },
+ "e04-scarab-again/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e02-scarab-preset",
+  "pixels_changed_by_the_step": 0
+ },
+ "e04-scarab-again/dot": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "13fb338fe2faa90d",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e02-scarab-preset",
+  "pixels_changed_by_the_step": 0
+ },
+ "e05-scarab-new-master/body": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "73df1ed75c416fe9",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e04-scarab-again",
+  "pixels_changed_by_the_step": 69670
+ },
+ "e05-scarab-new-master/dot": {
+  "exit": 0,
+  "relief": 1.0,
+  "spots": 1,
+  "master_sha": "73df1ed75c416fe9",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "changed_from": "e04-scarab-again",
+  "pixels_changed_by_the_step": 138
+ }
+}

@@ -1637,6 +1637,10 @@ fn adjust_tab(
             pal,
             view.recipe.relief,
             view.relief_held.as_deref(),
+            !view
+                .recipe
+                .backdrop
+                .is_some_and(|b| b.enabled && b.key == BackdropKey::Ground),
             intents,
         );
     }
@@ -1758,6 +1762,7 @@ fn relief_row(
     pal: &StudioPalette,
     relief: f32,
     held: Option<&str>,
+    unkeyed: bool,
     intents: &mut Vec<DevelopIntent>,
 ) {
     let gap = 18.0;
@@ -1799,6 +1804,13 @@ fn relief_row(
                  quarter is held, and the ground keeps its black. Judge the darkest tones at 100 %: \
                  the whole-photograph view shows less of their lift. Off by default; 1.00 is the \
                  look you were shown.";
+            let unkeyed_hover = unkeyed.then(|| {
+                format!(
+                    "{hover} This photograph has no ground key: Relief treats a visible ground \
+                     as subject and lifts it. Key the ground first."
+                )
+            });
+            let hover = unkeyed_hover.as_deref().unwrap_or(hover);
             if let Some(held) = held {
                 style::text(ui, held, style::SMALL, pal.ink_3).on_hover_text(hover);
             } else if relief <= 0.0 {
@@ -1811,6 +1823,9 @@ fn relief_row(
                         intents.push(DevelopIntent::SetRelief(strehl_edit::RELIEF_REFERENCE));
                     }
                 });
+            } else if unkeyed {
+                style::text(ui, "no ground key: key the ground first", style::SMALL, pal.ink_3)
+                    .on_hover_text(hover);
             } else if (relief - strehl_edit::RELIEF_REFERENCE).abs() < 0.005 {
                 style::text(ui, "the look you were shown", style::SMALL, pal.ink_3)
                     .on_hover_text(hover);

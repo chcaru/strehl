@@ -96,8 +96,8 @@ pub use recipe::{
 };
 pub use relief::{
     EDGE_STOPS, HOLD_FROM, HOLD_TOLERANCE, MATTE_LIGHT, RELIEF_FORMAT, RELIEF_MAX, RELIEF_RANGE,
-    RELIEF_REFERENCE, ReliefFile, ReliefReport, relief_beta, relief_builds, relief_gain,
-    relief_llf, relief_path, relief_set_hold_from_for_evidence, relief_want,
+    RELIEF_REFERENCE, ReliefFile, ReliefReport, relief_beta, relief_builds, relief_content_hash,
+    relief_gain, relief_llf, relief_path, relief_set_hold_from_for_evidence, relief_want,
 };
 pub use resample::{Resize, ResizeFilter};
 pub use scalar_tiff::{ScalarImage, ScalarSamples, read_scalar_tiff};

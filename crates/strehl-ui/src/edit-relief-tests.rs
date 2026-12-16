@@ -393,3 +393,135 @@ fn relief_changed_by_another_program_says_why_and_what_to_do() {
     let saved: DevelopmentRecipe = serde_json::from_slice(&std::fs::read(&edits).unwrap()).unwrap();
     assert_eq!(saved.global.exposure, 0.25);
 }
+
+/// One photograph with Relief at 1.00 and two dots read from their files,
+/// opened with a recovery folder; the three files' bytes as opened.
+fn with_both_files(temporary: &TemporaryDirectory) -> (PathBuf, EditorState, [Vec<u8>; 3]) {
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &subject()).unwrap();
+    let edits = recipe_path(&path);
+    save_recipe(&edits, &DevelopmentRecipe::default()).unwrap();
+    std::fs::write(
+        strehl_edit::relief_path(&edits),
+        serde_json::to_vec_pretty(&strehl_edit::ReliefFile::new(1.0)).unwrap(),
+    )
+    .unwrap();
+    let spot = |x: u32| strehl_edit::GroundSpot {
+        frame: [256, 192],
+        origin: [x, 4],
+        lit: vec![[0, 0, 2], [1, 0, 2]],
+        edge: Vec::new(),
+        enabled: true,
+    };
+    std::fs::write(
+        strehl_edit::ground_spots_path(&edits),
+        ground_spots_bytes(&[spot(4), spot(20)]).unwrap(),
+    )
+    .unwrap();
+    let mut editor = opened(&path);
+    editor.recovery_root = Some(temporary.0.join("recovered"));
+    assert_eq!(editor.recipe.relief, 1.0);
+    assert_eq!(editor.recipe.ground_spots.len(), 2);
+    let bytes = [
+        std::fs::read(&edits).unwrap(),
+        std::fs::read(strehl_edit::relief_path(&edits)).unwrap(),
+        std::fs::read(strehl_edit::ground_spots_path(&edits)).unwrap(),
+    ];
+    (path, editor, bytes)
+}
+
+/// The editor's own autosave refuses; then the three files on disk and the
+/// recovery record (which must hold the whole edit).
+fn refused(editor: &mut EditorState, path: &Path) -> ([Vec<u8>; 3], DevelopmentRecipe, f32, usize) {
+    editor.changed();
+    poll_until(editor, |state| {
+        state
+            .error
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Saving edits"))
+    });
+    let edits = recipe_path(path);
+    let on_disk = [
+        std::fs::read(&edits).unwrap(),
+        std::fs::read(strehl_edit::relief_path(&edits)).unwrap(),
+        std::fs::read(strehl_edit::ground_spots_path(&edits)).unwrap(),
+    ];
+    let folder = editor.recovery_root.clone().unwrap();
+    let record = std::fs::read_dir(&folder)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .find(|p| p.extension().is_some_and(|x| x == "json"))
+        .expect("a recovery record");
+    let value: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&record).unwrap()).unwrap();
+    let recipe: DevelopmentRecipe = serde_json::from_value(value["recipe"].clone()).unwrap();
+    (
+        on_disk,
+        recipe,
+        load_relief(&record).unwrap(),
+        load_ground_spots(&record).unwrap().len(),
+    )
+}
+
+/// Another program changed the dots' file; the next edit also sets Relief.
+/// The save is refused and writes nothing at all: Relief's file, the dots'
+/// file and the edits file stay byte for byte; the recovery record holds the
+/// whole edit (exposure, Relief, the dots).
+#[test]
+fn a_refused_save_writes_nothing_when_the_dots_file_changed_elsewhere() {
+    let temporary = TemporaryDirectory::new();
+    let (path, mut editor, before) = with_both_files(&temporary);
+    let edits = recipe_path(&path);
+    let other = ground_spots_bytes(&editor.recipe.ground_spots[..1]).unwrap();
+    std::fs::write(strehl_edit::ground_spots_path(&edits), &other).unwrap();
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.25),
+            1.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    editor
+        .apply_develop(&DevelopIntent::SetRelief(0.7), 2.0)
+        .unwrap();
+    editor.commit_edit();
+    let (on_disk, recipe, relief, spots) = refused(&mut editor, &path);
+    assert_eq!(on_disk[0], before[0], "the edits file was written");
+    assert_eq!(on_disk[1], before[1], "Relief's file was written");
+    assert_eq!(
+        on_disk[2], other,
+        "the other program's dots file was replaced"
+    );
+    assert_eq!(recipe.global.exposure, 0.25);
+    assert_eq!(relief, 0.7);
+    assert_eq!(spots, 2);
+}
+
+/// The mirror: another program changed Relief's file; the next edit also
+/// changes the dots. Nothing is written; the record holds the whole edit.
+#[test]
+fn a_refused_save_writes_nothing_when_reliefs_file_changed_elsewhere() {
+    let temporary = TemporaryDirectory::new();
+    let (path, mut editor, before) = with_both_files(&temporary);
+    let edits = recipe_path(&path);
+    let other = b"{\"format\":1,\"relief\":0.5}".to_vec();
+    std::fs::write(strehl_edit::relief_path(&edits), &other).unwrap();
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.25),
+            1.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    editor.recipe.ground_spots.pop();
+    let (on_disk, recipe, relief, spots) = refused(&mut editor, &path);
+    assert_eq!(on_disk[0], before[0], "the edits file was written");
+    assert_eq!(
+        on_disk[1], other,
+        "the other program's Relief file was replaced"
+    );
+    assert_eq!(on_disk[2], before[2], "the dots' file was written");
+    assert_eq!(recipe.global.exposure, 0.25);
+    assert_eq!(relief, 1.0);
+    assert_eq!(spots, 1);
+}
