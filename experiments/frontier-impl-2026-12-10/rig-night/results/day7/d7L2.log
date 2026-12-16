@@ -1,0 +1,26 @@
+{"step": "begin", "phase": "L2", "holds": [["Heating", "held", true]], "alerts": [], "at": "14:17:32"}
+14:17:32 EVENT lamp {"on": false, "command_unix_ms": 1797373052454, "confirmed_unix_ms": 1797373052691}
+{"step": "lamp", "on": false, "command": "14:17:32", "confirmed": "14:17:32", "host_light": false, "watts": 0.0, "at": "14:17:32"}
+14:29:32 EVENT lamp {"on": true, "command_unix_ms": 1797373772462, "confirmed_unix_ms": 1797373772703}
+{"step": "lamp", "on": true, "command": "14:29:32", "confirmed": "14:29:32", "host_light": true, "watts": 0.0, "at": "14:29:32"}
+14:29:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+14:30:37 D7-L2-1-0min done D:\StrehlCaptures\stack-1797373774430-52011 63 s D: free 53.9 GB
+14:30:38 moved D:\StrehlCaptures\stack-1797373774430-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797373774430-52011
+14:30:40 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L2-1-0min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797373774430-52011", "frames": 32, "gb": 1.666, "start": "14:29:34", "end": "14:30:37", "start_after_s": 2, "after": "the lamp re-lit (camera warm)", "thermostat_before": [1, 15, 0, 20.5], "thermostat_after": [1, 15, 0, 20.5], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:30:40"}
+14:31:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+14:32:36 D7-L2-2-2min done D:\StrehlCaptures\stack-1797373894130-52011 62 s D: free 53.9 GB
+14:32:36 moved D:\StrehlCaptures\stack-1797373894130-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797373894130-52011
+14:32:38 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L2-2-2min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797373894130-52011", "frames": 32, "gb": 1.643, "start": "14:31:34", "end": "14:32:36", "start_after_s": 122, "after": "the lamp re-lit (camera warm)", "thermostat_before": [1, 15, 0, 20.5], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:32:38"}
+14:33:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+14:34:35 D7-L2-3-4min done D:\StrehlCaptures\stack-1797374014169-52011 62 s D: free 53.9 GB
+14:34:36 moved D:\StrehlCaptures\stack-1797374014169-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797374014169-52011
+14:34:37 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L2-3-4min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797374014169-52011", "frames": 32, "gb": 1.645, "start": "14:33:34", "end": "14:34:35", "start_after_s": 242, "after": "the lamp re-lit (camera warm)", "thermostat_before": [1, 15, 0, 20.5], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:34:37"}
+14:35:34 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:36:35 D7-L2-4-6min done D:\StrehlCaptures\stack-1797374133997-52011 62 s D: free 53.9 GB
+14:36:36 moved D:\StrehlCaptures\stack-1797374133997-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797374133997-52011
+14:36:38 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L2-4-6min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797374133997-52011", "frames": 32, "gb": 1.644, "start": "14:35:34", "end": "14:36:35", "start_after_s": 362, "after": "the lamp re-lit (camera warm)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 20.5], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:36:38"}
+{"step": "done", "phase": "L2", "at": "14:36:38"}
