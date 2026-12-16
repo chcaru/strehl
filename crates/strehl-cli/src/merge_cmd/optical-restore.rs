@@ -187,6 +187,16 @@ const CLIP_FRACTION: f32 = 0.80;
 /// and there the halves and the single-frame references disagree: the blend
 /// transfer fell from 0.93 to 0.79 on that arm and from 0.96 to 0.81 on the
 /// butterfly (MEASURED, highlights.md), so it is not the default.
+///
+/// `pass` (lane restore-level, 2026-12-16; an experiment, not the default):
+/// `step`, except that a level leaving fewer than [`PASS_TILES`] tiles cool is
+/// passed over for the lowest higher level that leaves [`PASS_TILES`]; when
+/// none does, for the lowest level that leaves the most. A stack whose `step`
+/// level leaves [`PASS_TILES`] or more, or whose higher levels add no cool
+/// tile, keeps `step`'s level bit for bit. Rig night 7: F2 stopped at the
+/// base's range with exactly 8 cool tiles (3.8 effective, failing the
+/// screen), where its twins F1, C1 and P, judged at the 0.5 s groups'
+/// ceiling, kept 56 to 59.
 pub(super) const CLIP_ENV: &str = "STREHL_RESTORE_CLIP";
 
 /// Lane restore-plan (2026-12-13): `STREHL_RESTORE_MEMBER_FALLBACK`, `on`
@@ -219,6 +229,8 @@ enum ClipMode {
     Base,
     Step,
     Fused,
+    /// [`CLIP_ENV`]`=pass` (lane restore-level).
+    Pass,
 }
 
 fn clip_mode() -> Result<ClipMode> {
@@ -229,10 +241,20 @@ fn clip_mode() -> Result<ClipMode> {
             "" | "step" => Ok(ClipMode::Step),
             "fused" => Ok(ClipMode::Fused),
             "base" => Ok(ClipMode::Base),
-            other => anyhow::bail!("{CLIP_ENV}={other:?} is not step, fused or base"),
+            "pass" => Ok(ClipMode::Pass),
+            other => anyhow::bail!("{CLIP_ENV}={other:?} is not step, fused, base or pass"),
         },
     }
 }
+
+/// Under [`CLIP_ENV`]`=pass`, a level leaving fewer cool tiles than this is
+/// passed over when a higher level leaves more. Twice [`MIN_TILES`]: the
+/// screen asks for 8 effective tiles by power (`gear_rules::
+/// MIN_EFFECTIVE_TILES`), and the fits in the records read 0.31 to 0.68 of
+/// their tiles effective (F1 59 -> 19.8, the green scarab's product stack 35
+/// -> 22.0, `g` 13 -> 8.8, F2 8 -> 3.8), so 16 tiles is about where a fit
+/// starts to pass. ARGUED, not fitted.
+const PASS_TILES: usize = 2 * MIN_TILES;
 
 /// Frames either side of a tile's reference frames whose plane, if refused
 /// by the highlight fusion, keeps the tile at the base's range. ARGUED: the
@@ -287,26 +309,79 @@ fn tile_levels(
     blocked: &[usize],
     mode: ClipMode,
 ) -> Vec<f32> {
+    let held = held_tiles(planes, w, range, tiles, blocked);
+    let base = CLIP_FRACTION * range;
+    let clip = clip_level(range, ceilings, mode, |clip| {
+        cool_tiles(planes, w, tiles, &held, clip)
+    });
+    held.0
+        .iter()
+        .map(|&h| if h { base } else { clip })
+        .collect()
+}
+
+/// Which `tiles` are held at the base's range (a frame of theirs is among
+/// `blocked`), and how many of those are cool there, computed once.
+fn held_tiles(
+    planes: &[Vec<f32>],
+    w: usize,
+    range: f32,
+    tiles: &[ClipTile],
+    blocked: &[usize],
+) -> (Vec<bool>, usize) {
     let held: Vec<bool> = tiles
         .iter()
         .map(|&(_, (lo, hi))| blocked.iter().any(|&f| (lo..=hi).contains(&f)))
         .collect();
     let base = CLIP_FRACTION * range;
-    // Each held tile's verdict at the base's range, computed once.
     let held_cool = tiles
         .iter()
         .zip(&held)
         .filter(|&(&((x0, y0), _), &h)| h && !clipped(planes, w, base, x0, y0))
         .count();
-    let clip = clip_level(range, ceilings, mode, |clip| {
-        held_cool
-            + tiles
-                .iter()
-                .zip(&held)
-                .filter(|&(&((x0, y0), _), &h)| !h && !clipped(planes, w, clip, x0, y0))
-                .count()
-    });
-    held.iter().map(|&h| if h { base } else { clip }).collect()
+    (held, held_cool)
+}
+
+/// The tiles cool at `clip`: the held ones at the base's range (`held`,
+/// [`held_tiles`]) and the others at `clip`.
+fn cool_tiles(
+    planes: &[Vec<f32>],
+    w: usize,
+    tiles: &[ClipTile],
+    held: &(Vec<bool>, usize),
+    clip: f32,
+) -> usize {
+    held.1
+        + tiles
+            .iter()
+            .zip(&held.0)
+            .filter(|&(&((x0, y0), _), &h)| !h && !clipped(planes, w, clip, x0, y0))
+            .count()
+}
+
+/// The log's view of the ladder (lane restore-level): each level's factor
+/// over the base's range and the tiles cool there, as [`tile_levels`]
+/// counts them.
+fn level_counts(
+    planes: &[Vec<f32>],
+    w: usize,
+    range: f32,
+    tiles: &[ClipTile],
+) -> Vec<(f32, usize)> {
+    let (ceilings, blocked) = crate::highlight_fusion::fused_ceilings_by_frame();
+    let held = held_tiles(planes, w, range, tiles, &blocked);
+    ceilings
+        .iter()
+        .map(|&k| {
+            let k = k.max(1.0);
+            let clip = if k > 1.0 {
+                CLIP_FRACTION * (range * k)
+            } else {
+                CLIP_FRACTION * range
+            };
+            (k, cool_tiles(planes, w, tiles, &held, clip))
+        })
+        .collect()
 }
 
 /// [`near_clip`] over the fused data's `ceilings` (ascending, the base's 1
@@ -328,7 +403,32 @@ fn clip_level(range: f32, ceilings: &[f32], mode: ClipMode, cool: impl Fn(f32) -
             .map(|&k| at(k))
             .find(|&clip| cool(clip) >= MIN_TILES)
             .unwrap_or(at(last)),
+        ClipMode::Pass => {
+            let levels: Vec<f32> = ceilings.iter().map(|&k| at(k)).collect();
+            let counts: Vec<usize> = levels.iter().map(|&clip| cool(clip)).collect();
+            pass_index(&counts).map_or(at(last), |i| levels[i])
+        }
     }
+}
+
+/// [`ClipMode::Pass`]'s level, given the cool tiles at each level in
+/// ascending order: `step`'s (the first with [`MIN_TILES`]) when it leaves
+/// [`PASS_TILES`]; else the first higher one that does; else the lowest of
+/// the levels from `step`'s up that leaves the most. `None` (no level leaves
+/// [`MIN_TILES`]) is `step`'s fall-through to the last level.
+fn pass_index(counts: &[usize]) -> Option<usize> {
+    let first = counts.iter().position(|&n| n >= MIN_TILES)?;
+    if counts[first] >= PASS_TILES {
+        return Some(first);
+    }
+    if let Some(j) = counts[first..].iter().position(|&n| n >= PASS_TILES) {
+        return Some(first + j);
+    }
+    let most = counts[first..].iter().copied().max()?;
+    counts[first..]
+        .iter()
+        .position(|&n| n == most)
+        .map(|j| first + j)
 }
 
 /// Plan D3: the highlight guard keeps restoration off around merged samples
@@ -1874,6 +1974,28 @@ fn refuse_hot_tiles_in(planes: &[Vec<f32>], range: f32, fallback: bool) -> Resul
     );
     let tiles: Vec<ClipTile> = st.tiles.iter().map(clip_tile).collect();
     let clip = near_clip(planes, w, range, &tiles)?;
+    // Lane restore-level: the cool tiles at every level of the ladder, under
+    // `pass` and under the plan log (a diagnostic; no pixel depends on it).
+    let mode = clip_mode()?;
+    if mode == ClipMode::Pass || std::env::var(PLAN_LOG_ENV).is_ok_and(|v| v.trim() == "1") {
+        let counts = level_counts(planes, w, range, &tiles);
+        let only: Vec<usize> = counts.iter().map(|c| c.1).collect();
+        let word = |i: Option<usize>| {
+            i.and_then(|i| counts.get(i))
+                .map_or("the last".to_string(), |c| format!("x{:.2}", c.0))
+        };
+        eprintln!(
+            "reference tiles : cool tiles by clip level (x the base's range): {}; step takes {}, pass \
+             takes {} ({CLIP_ENV}={mode:?}; pass passes over a level under {PASS_TILES})",
+            counts
+                .iter()
+                .map(|(k, n)| format!("x{k:.2} {n}"))
+                .collect::<Vec<_>>()
+                .join(", "),
+            word(only.iter().position(|&n| n >= MIN_TILES)),
+            word(pass_index(&only)),
+        );
+    }
     for (t, &c) in st.tiles.iter_mut().zip(&clip) {
         t.refused_hot = clipped(planes, w, c, t.x0, t.y0);
     }
@@ -3907,6 +4029,115 @@ mod tests {
         // Control: `base` holds every tile.
         let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[], ClipMode::Base);
         assert!(levels.iter().all(|&l| l == base));
+    }
+
+    /// Lane restore-level (rig night 7, F2): eight tiles cool at the base's
+    /// range and sixty at the next ceiling. `step` stops at the eight (the
+    /// fault); `pass` takes the sixty. Fails on the old rule: `step`'s level
+    /// is the base's.
+    #[test]
+    fn pass_does_not_stop_at_eight_tiles_when_the_next_level_has_sixty() {
+        let n = 60;
+        let (w, h) = ((n + 2) * TP, 3 * TP);
+        let range = 1000.0f32;
+        let base = CLIP_FRACTION * range;
+        let next = CLIP_FRACTION * (range * 9.89);
+        let mut planes = vec![vec![100.0f32; w * h]; 4];
+        let tiles: Vec<ClipTile> = (0..n).map(|i| ((TP + i * TP, TP), (i, i + 1))).collect();
+        // Tiles 8.. hold a fused sample at three times the base's range: hot
+        // at the base, cool under the 9.89 ceiling.
+        for &((x0, y0), _) in &tiles[8..] {
+            planes[2][(y0 + 7) * w + x0 + 11] = 3.0 * range;
+        }
+        let ladder = [1.0f32, 9.89];
+        let count = |planes: &[Vec<f32>], c: f32| {
+            tiles
+                .iter()
+                .filter(|&&((x0, y0), _)| !clipped(planes, w, c, x0, y0))
+                .count()
+        };
+        assert_eq!((count(&planes, base), count(&planes, next)), (8, 60));
+        let step = clip_level(range, &ladder, ClipMode::Step, |c| count(&planes, c));
+        let pass = clip_level(range, &ladder, ClipMode::Pass, |c| count(&planes, c));
+        assert_eq!(step.to_bits(), base.to_bits(), "the fault: step stops at 8");
+        assert_eq!(pass.to_bits(), next.to_bits(), "pass takes the 60");
+        // Through `tile_levels` too, every tile at the raised level.
+        let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[], ClipMode::Pass);
+        assert!(levels.iter().all(|l| l.to_bits() == next.to_bits()));
+        // A held tile (its frame refused) stays at the base's range under
+        // `pass` as under `step`.
+        let levels = tile_levels(&planes, w, range, &tiles, &ladder, &[30], ClipMode::Pass);
+        let held: Vec<usize> = (0..n).filter(|&i| levels[i] == base).collect();
+        assert_eq!(held, vec![29, 30]);
+        // Sixteen cool at the base: `pass` keeps the base, bit for bit, as
+        // `step` does.
+        for &((x0, y0), _) in &tiles[8..16] {
+            planes[2][(y0 + 7) * w + x0 + 11] = 100.0;
+        }
+        assert_eq!(count(&planes, base), 16);
+        for mode in [ClipMode::Step, ClipMode::Pass] {
+            assert_eq!(
+                clip_level(range, &ladder, mode, |c| count(&planes, c)).to_bits(),
+                base.to_bits(),
+                "{mode:?}"
+            );
+        }
+        // Without fusion the ladder is the base alone: the base, bit for bit.
+        assert_eq!(
+            clip_level(range, &[1.0], ClipMode::Pass, |c| count(&planes, c)).to_bits(),
+            base.to_bits()
+        );
+    }
+
+    /// `pass_index` by cases, and against `step` over every ascending ladder
+    /// of up to three levels from a set of counts: `pass` never takes a lower
+    /// level than `step` nor fewer tiles; it takes `step`'s level whenever
+    /// that leaves [`PASS_TILES`] or no higher level adds a tile; and it
+    /// never stops under [`PASS_TILES`] while a higher level reaches it.
+    #[test]
+    fn pass_index_moves_only_when_step_is_short_and_a_higher_level_adds() {
+        assert_eq!(pass_index(&[8, 59]), Some(1));
+        assert_eq!(pass_index(&[7, 59]), Some(1));
+        assert_eq!(pass_index(&[20, 59]), Some(0));
+        assert_eq!(pass_index(&[16, 59]), Some(0));
+        assert_eq!(pass_index(&[15, 59]), Some(1));
+        assert_eq!(pass_index(&[8, 10]), Some(1));
+        assert_eq!(pass_index(&[8, 8]), Some(0));
+        assert_eq!(pass_index(&[8, 12, 30]), Some(2));
+        assert_eq!(pass_index(&[9, 16, 40]), Some(1));
+        assert_eq!(pass_index(&[8, 15, 15]), Some(1));
+        assert_eq!(pass_index(&[0, 3, 5]), None);
+        assert_eq!(pass_index(&[]), None);
+        let step = |c: &[usize]| c.iter().position(|&n| n >= MIN_TILES);
+        let values = [0usize, 3, 7, 8, 12, 15, 16, 30, 59];
+        let mut ladders: Vec<Vec<usize>> = Vec::new();
+        for &a in &values {
+            ladders.push(vec![a]);
+            for &b in values.iter().filter(|&&b| b >= a) {
+                ladders.push(vec![a, b]);
+                for &c in values.iter().filter(|&&c| c >= b) {
+                    ladders.push(vec![a, b, c]);
+                }
+            }
+        }
+        for c in &ladders {
+            let (s, p) = (step(c), pass_index(c));
+            let Some(s) = s else {
+                assert_eq!(p, None, "{c:?}");
+                continue;
+            };
+            let p = p.unwrap_or_else(|| panic!("{c:?}"));
+            assert!(p >= s && c[p] >= c[s], "{c:?}");
+            let adds = c[s..].iter().any(|&n| n > c[s]);
+            if c[s] >= PASS_TILES || !adds {
+                assert_eq!(p, s, "{c:?}");
+            } else {
+                assert!(p > s, "{c:?}");
+            }
+            if c[s..].iter().any(|&n| n >= PASS_TILES) {
+                assert!(c[p] >= PASS_TILES, "{c:?}");
+            }
+        }
     }
 
     /// Perf lane 2026-12-07: a tile is refused near clipping exactly when a

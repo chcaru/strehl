@@ -4076,16 +4076,19 @@ REGISTRY: dict[str, Declared] = {
         backend="pyramid",
         evidence=(
             "merge_cmd/optical-restore.rs clip_mode(): unset, empty or `step` -> Step; `fused` -> "
-            "Fused; `base` -> Base; anything else refused. near_clip()/clip_level(): Base and any "
+            "Fused; `base` -> Base; `pass` -> Pass; anything else refused. near_clip()/clip_level(): Base and any "
             "render without fusion (fused_ceilings() == [1]) test CLIP_FRACTION of the base's range; "
             "Step keeps it while at least MIN_TILES (8) planned tiles stay under it. Author-MEASURED "
             "(experiments/fixes2-2026-12-09/highlights.md): master and result bytes unchanged on five "
-            "stacks where the base leaves 8 tiles; E1 arm B restored (was NOT APPLIED)."
+            "stacks where the base leaves 8 tiles; E1 arm B restored (was NOT APPLIED). Pass "
+            "(pass_index()): Step's level unless it leaves fewer than PASS_TILES (16) and a higher level "
+            "leaves more; then the first higher level with 16, else the lowest with the most."
         ),
         note=(
             "Highlights lane, fix round 2 of 2026-12-09; reviewed in "
             "experiments/fixes2-2026-12-09/review.md. `fused` measured worse (blend transfer "
-            "0.93 -> 0.79) and is an experiment arm."
+            "0.93 -> 0.79) and is an experiment arm. `pass`: lane restore-level (2026-12-16), an "
+            "experiment arm, off by default (rig night 7's F2 stopped at the base with 8 tiles)."
         ),
     ),
     "STREHL_CA_PREVIEW_DUMP": Declared(
