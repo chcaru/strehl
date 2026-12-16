@@ -1992,8 +1992,9 @@ fn save_recipe_checked(
     relief_basis: &mut SpotsBasis,
 ) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
-    save_ground_spots_checked(path, &recipe.ground_spots, basis)?;
+    // Relief first: when its file was changed elsewhere nothing is written.
     save_relief_checked(path, recipe.relief, relief_basis)?;
+    save_ground_spots_checked(path, &recipe.ground_spots, basis)?;
     write_json_atomic(path, &bytes)
 }
 
