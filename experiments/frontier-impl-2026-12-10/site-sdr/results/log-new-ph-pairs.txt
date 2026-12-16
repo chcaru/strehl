@@ -1,0 +1,27 @@
+C:\strehl-scratch\impl\site-sdr\repo-new-ph\tools\photos\build_photos.py pairs
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-new-ph
+LOCALAPPDATA=C:\strehl-scratch\impl\site-sdr\appdata-empty
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\repo-new-ph\tools\photos\build_photos.py:608: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[pairs] 6 source files in explicit list
+  (1/6) weevil  cached
+      weevil: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (2/6) white-scarab  cached
+      white-scarab: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of white-scarab-result-HDR.avif for now.
+  (3/6) longhorn  cached
+      longhorn: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of longhorn-result-HDR.avif for now.
+  (4/6) harl  cached
+      harl: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of harl-result-HDR.avif for now.
+  (5/6) moth  cached
+      moth: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of moth-result-HDR.avif for now.
+  (6/6) scarab  cached
+      scarab: Strehl's export history cannot be read on this machine, so the pair cannot be checked. The site keeps the tone map of scarab-result-HDR.avif for now.
+[pairs] 0 encoded, 6 cached
+[pairs] SDR sizes still tone-mapped from the HDR file: weevil (looked for weevil-result-SDR.avif), white-scarab (looked for white-scarab-result-SDR.avif), longhorn (looked for longhorn-result-SDR.avif), harl (looked for harl-result-SDR.avif), moth (looked for moth-result-SDR.avif), scarab (looked for scarab-result-SDR.avif)
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 1.4s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-new-ph
+
+exit 0

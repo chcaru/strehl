@@ -5,9 +5,305 @@ The owner asked on 2026-12-10 for the plan
 to be built by delegation: the root session is architect and manager, lanes are separate agents. Scope:
 steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side items, the four-shot work),
 then a review with the owner. Section 12 of the plan records what the owner granted. The work went on
-from 2026-12-11 to 2026-12-13 with the owner's word on each install and default (below).
+from 2026-12-11 to 2026-12-15 with the owner's word on each install and default (below).
+
+## State of the machine and the rig on 2026-12-15 (after rig night 6)
+
+Read this first. Sources: [integration.md](integration.md), "Candidate 11" to "Candidate 14";
+[rig-night5.md](rig-night5.md), its two install sections of 2026-12-14 and 15;
+[rig-night6.md](rig-night6.md); the lane records named below. The sections of 2026-12-13 follow and
+stand as those days' records.
+
+- **Installed: candidate 14 on the PC**, since 01:06 on 2026-12-15: desktop and receiver
+  `desktop-d8ec74bdbf584e08` (VERIFIED by hash, `rig-night5.md`, "2026-12-15 01:06"). Candidate 13
+  (`desktop-9a32c7ee14a2ed8f`) was installed at 18:59 on 2026-12-14 and is now the rollback.
+- **The Pi is unchanged since candidate 10's install** on the night of 2026-12-14: host bc2bffff56ac
+  (candidate 8's payload), bridge fa00af42953c. Candidates 12 to 14 cross-built both byte-identical to
+  it, and candidate 11 did not touch `strehl-capture`, so none was deployed.
+- **Rollbacks on the PC** (commands in `rig-night5.md`): `Strehl-backup-20261215-pre-c14` (candidate
+  13), `Strehl-backup-20261214-pre-c13` (candidate 10), `Strehl-backup-20261214-pre-c10` (candidate 7).
+  On the Pi, as before: `/root/strehl-before-deploy-1797243877` (candidate 7).
+- **On main:** candidate 13 at 4b25d1d6e, candidate 14 at 0482bbfcc. Lane spot-flake's fix to one
+  desktop test (no product code) is at 74d1e89bb.
+- **The rig, as left at 03:07 on 2026-12-15** (`rig-night6.md`, "Restore and read-back"): camera and
+  lamp plugs cut and read off at 03:06:10; thermostat Heat 21 C, idle (read at 03:06:11); no hold
+  standing and no alert; the camera at ISO 100, 1 s, f/8, four-shot, as found that night. The owner's
+  settings files, store of fits and the Pi's `holds.json` were byte-equal to what the session found.
+  Drive C: had 186.2 GB free.
+- **The Heating hold's settle stays 900 s** (15 minutes). Rig night 6 measured whether it could be
+  shorter; the review of that analysis says keep it ("For the owner on 2026-12-15", below).
+- **A bathroom fan** across the hall from the studio was on for every rig night before night 6 and off
+  for night 6 (the owner's word; not measured).
+
+**Candidates built on 2026-12-14** (`integration.md`; checks MEASURED there; scripts in
+[integration/c13/](integration/c13/) and [integration/c14/](integration/c14/)). Each carries the one
+before it.
+
+| Candidate | Payload built at | What it adds | Desktop build | State |
+| --- | --- | --- | --- | --- |
+| 11 | 4365eb73c | `frame-blur` 752789444 with `review-blur` 4f29d757c: the "Moved while shooting" report on by default for stacks of 16 judged planes or more | `desktop-364fb3b4180b258b` | packaged, never installed |
+| 12 | 2672df976 | `step-thin` e04b70bad with `review-step`: an early measured-step planner behind `plan.step` (off); the capture minutes corrected (a highlight group counts 4.1 s, not 6.0 s; every group of a ladder counted; no switch) | `desktop-870d6e7518f37665` | packaged, never installed |
+| 13 | 2984278c4 | `step-thin` 432c753d3 (the final planner, off); `restore-short` f35d26bf6 (the plain "Not restored" line, on; two switches off); `d6-gainmap` a329a1994 (the gain-map AVIF and its export choice, off); `spot-tool` 2dfa74b60 (the dust tool through round 6 and the re-stack fix, on); their reviews | `desktop-9a32c7ee14a2ed8f` | installed on the PC 2026-12-14 18:59; main 4b25d1d6e |
+| 14 | b0a457c0d | `avif-exif` 8af1967c1 with `review-avif` 613f38f82: the Exif item of an AVIF export in one extent | `desktop-d8ec74bdbf584e08` | installed on the PC 2026-12-15 01:06; main 0482bbfcc |
+
+Checks on candidate 14 (MEASURED, `integration.md`, "Candidate 14"): host 267 in both configurations,
+desktop 1887, `strehl-edit` 242, CLI lib 670 passed with the base line's 13 failures, clippy and fmt as
+the base line. Each failure on a first run was a wall-clock or race test that passed alone (open list,
+small faults). Masters from the packaged command lines: product `dbbd6f27` (default) and `8a3fde3a`
+(`witness`), E1 `dcc1f031`, night 5's A1 `4a6aeac4` and S-on `ea7e9cea`, unchanged since candidate 10
+(MEASURED to candidate 13; for candidate 14 the product master MEASURED and the others DERIVED, its
+engine crates being candidate 13's).
+
+**Candidate 14 (installed) against candidate 10: switches and defaults** (`integration.md`, candidates
+11 to 14):
+- **`STREHL_FOLLOW_SMEAR`, now on by default from 16 judged planes.** The capture checker measures each
+  four-shot group and, when enough planes have a smeared frame, the Checks row and the render say "Moved
+  while shooting: ... Fine detail is likely reduced." Report only: no retake, no frame left out. `=off`
+  gives candidate 10's behaviour (no record, no line); `=on` also speaks on 8 to 15 planes. Rule 51
+  (`frame-blur.md`, round 16; reviewed, twelfth pass): the checker +0.011 to +0.013 s a plane during
+  capture, a render no measurable change on either fold, 2 to 8 ms at the checker's end off the UI
+  thread, smoothness no regression.
+- **The capture minutes** in the plan summary, guide and schedule are corrected (above). No switch.
+- **`STREHL_RESTORE_SAY_WHY`, on.** A skipped restoration says why in plain words in the Checks row and
+  the log, and ends "Fine detail is softer than in a restored picture." `=off` gives candidate 10's
+  text. No pixel changes.
+- **`STREHL_REGION_RECIPE`, the default sends `--region-recipe` only for an enabled source-range
+  repair.** A re-stack from Develop now keeps colour carry and the restoration, as a first stack does.
+  `=always` gives candidate 10's argument list and picture (`cc59b53748235bb7` against
+  `c844000a39a4903a`, decoded pixels).
+- **The dust tool** (no switch), rounds 4 to 6: dots of a queued request kept in their own file beside
+  the queue; dots whose edits file is gone kept and not applied; a save never deletes a dots file it did
+  not read; "discard these dots" for dots held on a picture of another size.
+- **`STREHL_AVIF_EXIF`, on.** Every plain AVIF export is 8 bytes smaller and opens in ffmpeg 8.1.1; the
+  AV1 payload, the pixels and the Exif bytes are unchanged. `=off` gives candidate 13's bytes.
+- **Off by default:** `plan.step` (the measured step, final form); `STREHL_GAIN_MAP` (one AVIF with an
+  SDR base and a gain map; with it on, Export offers "Both in one file");
+  `STREHL_RESTORE_SHORT_STAND_IN` (documented unsafe: it reads unscreened fits);
+  `STREHL_DEPTH_PEAK_FOCUS` (an experiment).
+- **Unchanged from candidate 10:** `STREHL_RESTORE_MEMBER_FALLBACK`, `STREHL_PIXEL_SHIFT_OFFSETS` and
+  `STREHL_RESTORE_STORED_WHEN_SHORT`, all on.
+
+**Captures kept on C:** (the owner may keep or delete them; none is a library stack)
+- `C:\strehl-scratch\impl\rig\caps\night6\`: 18.6 GB, rig night 6's seven captures, every frame
+  (`rig-night6.md`). They are the only fan-off data and the settle probe.
+- The 13 folders that `C:\strehl-scratch\impl\root\caps-audit-2.tsv` marks KEEP, 42.9 GB by the audit of
+  10:53 on 2026-12-14. Each still existed on 2026-12-15 (VERIFIED by path):
+  - in `C:\strehl-scratch\frontier\caps\`: the flat ISO 100 set behind the shipped profile's filled
+    rows, and the product stack (every candidate's default master);
+  - in `...\impl\rig\caps\night4\`: C7 and F-on 2, and two journal-only folders of item 1;
+  - in `...\impl\rig\caps\night5\`: A1, D1, D3, the product-path D1, S-on, the ordinary Start and the
+    stopped try.
+
+## For the owner on 2026-12-15
+
+### Decided on 2026-12-14 and 15
+
+1. **The smear report on by default** for stacks of 16 planes or more, accepting about 0.012 s a plane
+   of checking during capture: yes (relayed by the root; no record holds the owner's words). In
+   candidates 11 to 14.
+2. **Install candidate 13:** yes to "Install candidate 13 on your PC once it passes review (the Pi needs
+   no update)?" (`rig-night5.md`). Installed at 18:59 on 2026-12-14.
+3. **The site change on a branch, with nothing uploaded or published:** yes (ledger row
+   `frontier-impl-site-sdr-2026-12-14`).
+4. **Rig night 6, the settle probe only:** "sure" to "Run a 40-minute settle probe on the rig tonight
+   after 02:30 on the beetle as loaded, with camera and lamp off and the heater back to 21 °C at the
+   end?" (`rig-night6.md`). It ran from 02:23 to 03:07 on 2026-12-15, with two fan-off arms added; part
+   2, the step pair, was not run.
+5. **Install candidate 14:** "you can install 14" (about 01:00 on 2026-12-15). Installed at 01:06.
+6. **A side note from the owner:** at about 01:45 on 2026-12-15 he switched off a bathroom fan across
+   the hall. It is usually on, and was on for every earlier rig night.
+7. **The architect's rulings of the day, recorded in the lanes:** the plain line ships on, the stand-in
+   stays off and is not offered (`restore-short.md`, section 9); no AV1 decoder for the gain map now,
+   and its closed loop only if the owner sees a shadow defect (`d6-gainmap.md`, "the architect's
+   rulings"); the planner change behind `plan.exposure` not merged (`integration.md`, "Candidate 11").
+
+### What the reviewed lanes found
+
+- **Short stacks that come out unrestored** (`restore-short.md`; `reviews/restore-short.md`,
+  `reviews/restore-short-2.md`). Night 5's 8-plane D1 and D3 and the product-path D1 plan no tile, or
+  fail the depth map, because too little of the subject comes into focus and goes out again within so
+  short a span. An 11-plane window of the weevil has 23 of its 28 areas near clipping and no checked
+  f/5.6 lens value near its focus. **Not a regression:** the build of 2026-12-09 restores none of them
+  either (MEASURED). What decides is the stack's span in through-focus widths: every case at 8 widths or
+  less failed, every case at 10 or more held (ARGUED from eight cases), and the owner's own stacks span
+  37 to 68 widths and keep the restoration at every second plane (15 to 117 usable tiles). The plain
+  "Not restored" line was found fit to ship on, the stand-in unsafe, the peak switch worth keeping off.
+- **The step planner, final form** (`step-thin.md`, section 9; `reviews/step-thin.md`, "Final delta
+  read"). A step of 0.6 of the finest band's width, held so a sharp surface stays over 30 % of its peak
+  for 5 frames (a curve of `W / sqrt 2`), and offered only when Start to End spans at least 20 widths.
+  It plans: butterfly kept, scarab step 10 (18 % less time), golden beetle 11 (24 %), weevil 11 (36 %),
+  with highlight groups on every plane (DERIVED from the journals). Every second plane keeps 0.989 to
+  0.996 of the mid band on four of the owner's stacks (MEASURED) and could not be told apart at native
+  size (ARGUED, the lane's eye); every third is a small, real loss (MEASURED). Before it is offered, one
+  rig night must shoot a usual subject over its whole depth at today's step and at the planner's step
+  and show the coarser stack restores, looks the same at 100 % and takes the shorter time.
+- **One file for SDR and HDR screens** (`d6-gainmap.md`; `reviews/d6-gainmap.md`, the research and four
+  reads of the build). Built behind `STREHL_GAIN_MAP`, off, with a desktop choice "Both in one file".
+  Edge 159 applies the map; the SDR side equals the SDR export to 0 codes; at the Web size the file is
+  22 to 67 % larger than today's HDR file. Its cost is below 1 nit (deltaE ITP medians 1.4 to 3.5
+  against today's 0.7 to 0.8 on three pictures; MEASURED by the review). Reviewed fit to merge off; the
+  design is the one to finish if the owner sees no shadow defect. Owed: the owner's look at the check
+  page and the export timings under rule 51.
+- **The dust tool, rounds 4 to 6, and the re-stack fix** (`spot-tool.md`; `reviews/spot-tool.md`). Round
+  4 fixed the review's three open defects; round 5 was not fit as it stood, because any recipe sent as
+  `--region-recipe` turns colour carry and the restoration off; round 6 sends it only for a real repair,
+  reviewed "fit to merge, on by default". The review also found that no photograph can be open while a
+  stack renders, so a queued Start never carries edits. Lane spot-flake (`spot-flake.md`, reviewed in
+  `reviews/spot-tool.md`, "Spot-flake") traced the intermittent restart test to the test itself; the
+  installed build loses no edits on that path (MEASURED, 10 of 10 runs); the fix is to the test only.
+- **The owner's photographs stacked without colour carry and restoration** (`region-recipe-survey.md`;
+  `reviews/region-recipe-survey.md`). Two: the weevil (`stack-1795460665629-8651`) and the golden beetle
+  (`stack-1796268703331-23913`), both re-stacked from Develop on 2026-12-05, both the source of their
+  latest exports; neither recipe held a repair (VERIFIED). On the weevil a first stack carries 1.23 and
+  1.60 times the power in the two finest bands at 100 % (median tile) and adds no defect; at the Web
+  size the two are the same within 3 % (MEASURED by the review; the lane's Web gain is not confirmed).
+  The cure is a re-stack and a new export.
+- **The site's SDR sizes** (`site-sdr.md`; `reviews/site-sdr.md`, three rounds; the end-to-end run in
+  `reviews/avif-exif.md`, "Addendum"). Today the gallery tone-maps the HDR export, which gives SDR
+  visitors 0.82 to 0.85 of the light and 16 to 27 % less chroma than the owner's SDR rendition
+  (MEASURED, `reviews/screen-rest.md`, second pass). A LOCAL branch of the monorepo,
+  `site/sdr-from-strehl-export`, head 45575bb2, never pushed, makes the SDR sizes from Strehl's own SDR
+  export of the same edits, with a guard against a stale pair. Round 3 was reviewed "fit to offer to the
+  owner after one README change"; round 4 made it (fe5e5c38). The last commit, 45575bb2, notes in the
+  README that the Exif fix is installed; no record or review covers it. Photographs without a Strehl SDR
+  export build byte for byte as before (435 of 435 files). End to end, two new photographs exported by
+  candidate 14 built every SDR size, every HDR size and the download with the README's steps as written
+  (MEASURED).
+- **AVIF exports that ffmpeg can open** (`avif-exif.md`; `reviews/avif-exif.md`). Since 2026-11-21
+  Strehl wrote the Exif item of a plain AVIF export in two pieces, which ffmpeg 8.1.1 refuses; on the
+  site's scripts that blocks the HDR photographs. The Exif item is now one piece; only `iloc` and
+  `meta`'s size change. Reviewed "fit to merge and to ship on by default"; in candidate 14.
+- **Rig night 6, the settle and the fan** (`rig-night6.md`; `night6-analysis.md`;
+  `reviews/night6-analysis.md`).
+  - **Keep the 15-minute settle.** The beetle's frames were soft 7 to 10 minutes after a forced furnace
+    stop and still from 11 (MEASURED). The analysis proposed 13 minutes; the review overturned that: the
+    scarab's records show a loss lasting to 12.3 minutes after one stop, night 6's boundary coincides
+    with the lamp's first minutes, and a long cold-morning run was never tested.
+  - **No sign that the fan matters.** Read at each area's own best focus, the fan-off night is within
+    0.5 % of the two fan-on nights along y against x and within 1.5 % overall. A steady smear as large
+    as the furnace's after-stop smear would have shown; a smaller one cannot be ruled out (MEASURED /
+    ARGUED, the review).
+  - **Keeping the hold standing across a session's stacks** saves the whole settle on every stack after
+    the first. The records support it (night 5's stand held through ten arms, every report silent); it
+    is not built.
+  - **The lamp's first minutes** coincide with softer frames twice (night 6's P1 and P2 lose 2 to 5 % of
+    detail in every direction; night 5's A1 reads 1.4 % low). Suspected, not shown.
+  - **Night 5's soft start** (`frame-blur.md`, round 17, not reviewed on its own) was a ring-down over a
+    few seconds at the Start: plane 1's member 1 lost most, member 2 less, members 3 and 4 nothing,
+    against its own retake 17 s later (MEASURED by the review). It is not the furnace's decay tail. The
+    cause is not known.
+- **The screen of the plan's remaining items** (`screen-rest.md`, "Follow-up"; `reviews/screen-rest.md`,
+  two passes). Nothing left in the engine shows in a finished picture. D6 shows: in Edge the owner's HDR
+  Web file shows about half the light of the SDR rendition on bright subjects on an SDR screen (MEASURED
+  by the review), and the site's own tone map replaces the owner's SDR rendition for SDR visitors
+  (above). D3 (hue held through the finish) is a small change; D4 (Relief) shows as a look, close to the
+  body lift the owner refused (Q47).
+
+### Open on 2026-12-15
+
+**Waiting on the owner**
+1. **Re-stack the weevil and the golden beetle from Develop, then export them again.** Candidates 13 and
+   14 keep colour carry and the restoration on a re-stack, and the edits carry over
+   (`region-recipe-survey.md`, section 3). The gain shows at 100 %, not at the Web size. The golden
+   beetle also has a clean export of 2026-12-02.
+2. **Look at the HDR check page** `C:\strehl-scratch\impl\d6-gainmap\for-owner\index.html` on a real HDR
+   screen in a dark room: is anything wrong in the deepest shadows of the gain-map files? If not, the
+   open-loop design ships behind its switch (`d6-gainmap.md`, "the architect's rulings").
+3. **The harlequin hue crop, left or right:** D3 on the SDR path, approximately, as the review's pair
+   shows it (`reviews/screen-rest.md`, "The lane's other claims"). It is not the Web picture.
+4. **The site:** merge the branch `site/sdr-from-strehl-export`, add an `SDR` preset beside `HDR` in
+   Strehl's Export (AVIF, sRGB, SDR, quality 100, the same size, sharpening and scale bar as `HDR`), and
+   export each site photograph again with both ticked. Then the README's steps 3 to 5 (`site-sdr.md`,
+   "The owner's steps").
+5. **The Madagascan flower beetle's source:** its Strehl folder is gone, so every macro build drops it.
+   Its surviving copy is
+   `.local-assets\entomology-photos\macro\madagascan-flower-beetle\original.23686d9e.avif` in the
+   monorepo; copy it to a lasting place and point its `ALBUMS` line there (`reviews/site-sdr.md`, R3.3).
+6. **Earlier questions with no answer recorded:** the dust tool's choices (where it sits, the 48 px
+   limit, the wording, a click near a cleared dot; `spot-tool.md`), and whether dots kept beside a
+   photograph whose edits file was deleted should apply again once new edits are saved (`spot-tool.md`,
+   round 4); F4's crops `owner-1` and `owner-4` (`f4-proto.md`); P2's dots, dust or bristles
+   (`p2-hits.md`); D4's matched Relief pair, if wanted (`screen-rest.md`, section 3).
+
+**Needs a rig night**
+1. **The step pair** on one of the owner's usual subjects, spanning at least 20 widths: today's step
+   against the planner's, highlight groups on every plane (`reviews/step-thin.md`, "Final delta read").
+2. **Several product stacks under one standing hold**, read against each other, and the room's cooling
+   against the 90-minute cap (`reviews/night6-analysis.md`, section 6).
+3. **Whether the lamp's first minutes soften frames:** blocks within a minute of lamp-on, with no
+   furnace run for 30 minutes, against blocks 15 minutes later (the same section).
+4. **The cause of the Start's ring-down:** one product Start 13 or more minutes after a stopped short
+   call, the checker on, read against a survey block at the same planes (`night6-analysis.md`, 2.5).
+5. **A same-night fan on and off test,** only if the owner wants the fan on during captures: about 35 to
+   40 minutes, the owner switching the fan to a printed list (`reviews/night6-analysis.md`, section 5).
+   Otherwise leave it off on capture nights.
+6. **Carried:** block R, a rigid surface, to tell stand from specimen; the late-retake seam; the
+   live-view recorder, which registered almost no frames on the beetle (`rig-night4.md`); the optional
+   exposure pair, the product's own full plan at ISO 100 against the same plan at ISO 400 with a quarter
+   of the shutter (`reviews/expose-long.md`, "Is there an exposure question left?").
+
+**To build next if the owner agrees**
+1. **Keep the hold standing across a session's stacks,** so only the first stack pays the settle.
+2. **The gain-map export timings under rule 51:** the commands are written and were read by the review,
+   which asked for peak private bytes; a329a1994 samples them (not re-read). Not run.
+3. **The gain-map closed loop,** only if the owner sees the shadow defect: the encoder's own
+   reconstruction is exposed (rav1e `Packet.rec`), no decoder needed; the file grows to about +78 to
+   +110 % of today's HDR file.
+4. **Carried:** the hold's later-candidate items of night 5 (list of the evening of 2026-12-13, item 9;
+   the second becomes item 1 here); Detail with real steps (`restore-gear.md`, R11; ARGUED); the
+   calibration setting base ISO itself, since it inherits the camera's ISO (`reviews/expose-long.md`,
+   "Is there an exposure question left?").
+
+**Small faults, listed and not fixed**
+1. A build deletes the queue's extras file when it cannot read the recipe in it, where it should move it
+   aside (`reviews/spot-tool.md`, round 6, point 5). Nothing in the product writes such a recipe today.
+2. A real source-range repair still turns colour carry and the restoration off, and only the Checks row
+   says so, as "colour carry is off" (the same, point 6). No photograph in the library has one.
+3. A stack queued with "Queue a render" names no photograph and carries no edits: its new photograph
+   opens with default edits and no dots (`spot-flake.md`, "The answer"). This replaces the evening's
+   item 3 defect "a queued re-stack ... does not carry the dots".
+4. One rewritten test no longer covers a development-only recipe without a retained master, which
+   `validate_settings` still refuses (`reviews/spot-tool.md`, round 6, "The two changed tests").
+5. Three wall-clock tests trip under load and pass alone:
+   `a_living_holder_with_a_slow_check_is_not_taken_as_lost` (candidate 12),
+   `worker::program_tests::a_lower_bound_age_is_not_held` (candidate 13) and
+   `hold::tests::a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end` (candidate 14),
+   named in `integration.md`. A fourth,
+   `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`, did the same in the
+   spot-tool review and in lane spot-flake.
+6. `scripts/check-defaults.py` lists 37 undeclared switches and exits 1 (`integration.md`, candidates 13
+   and 14).
+7. No screened f/5.6 restoration fit exists, so short f/5.6 stacks cannot use the stored-fit path. The
+   cure, re-rendering the owner's f/5.6 source stack, writes the owner's store and is his decision
+   (`restore-short.md`, section 9).
+8. Dots are matched to an image by its path and size only: a same-sized replacement image would take
+   them (`reviews/spot-tool.md`, round 4, point 2, and round 5 on the size guard).
+9. The Exif fix was not exercised on an export with a burnt-in scale bar (`reviews/avif-exif.md`, "What
+   remains unshown"; ARGUED unaffected).
+10. AVIF exports written before candidate 14 stay unreadable by ffmpeg until they are exported again; a
+    container repair in place would change each file's hash, so the site's guard and Strehl's history
+    would not match.
+
+**Still open from the lists of 2026-12-13** (unchanged unless said): the member-1 fallback's limits
+(evening item 7); the CPU fold's first-render cost, measured on one pair (item 8); the parked code (item
+10: `plan.exposure` on `impl/expose-long`, now with its last read "fit to merge behind `plan.exposure`
+(off)", and the others as listed); a version beside an unreadable dots file cannot be previewed, and a
+detached piece of the subject under 48 px can be cleared (item 3); the morning's items 10 (the stored
+fit's limits), 11 (windows-first leftovers) and 12 (the end wait); and the carried day-2 items. A
+smaller point: a render whose defaulted restoration fails is not the same picture as one with the
+restoration switched off (`restore-short.md`, section 7; not followed).
+
+**Closed since the evening of 2026-12-13:** item 1 (night 5's captures analysed: `frame-blur.md` rounds
+14 and 17, `expose-long.md` sections 14 and 15 with their review, `restore-short.md`); item 2 (the rung
+policy: the review found no exposure question left of the kind the lanes asked, and carried the two that
+remain, above); item 3's first defect (replaced by small fault 3) and its orphan-dots defect (now kept
+and not applied; the owner's question above); the morning's item 3 (the smear report's default: decided,
+on).
 
 ## State of the machine and the rig on the evening of 2026-12-13
+
+(2026-12-15: superseded by "State of the machine and the rig on 2026-12-15 (after rig night 6)" above;
+kept as that evening's record.)
 
 Read this first. Sources: [integration.md](integration.md), "Candidate 8" to "Candidate 10";
 [rig-night4.md](rig-night4.md), the last section; [briefs/rig-night5.md](briefs/rig-night5.md); the lane
@@ -84,6 +380,9 @@ render). Masters checked against the expected ones. MEASURED, cell by cell:
 - The "moved while shooting" report stays report only, off: no retake and no frame left out (round 3).
 
 ## For the owner on the evening of 2026-12-13
+
+(2026-12-15: superseded by "For the owner on 2026-12-15" above, whose open list carries what is still
+open here.)
 
 ### Decided on 2026-12-13, in the owner's words
 
@@ -186,6 +485,10 @@ candidate 7; the rig records' times are used here and the difference is not reco
 | 6 | af36fbc88 | the hold rework (32d3885bb) | built, never installed | |
 | 7 | 2be42c75f | the hold rework's twelfth reading (ef3d8a050) and the reviewer's 79205455e | 2026-12-13 02:26 (Pi), 02:27 (PC) (`rig-night4.md`, Part 1) | host dd3dceab09f3; `desktop-fcd97557e3ccd700` |
 | 10 (added 2026-12-14) | d3ac2903f (payload) | candidates 8 and 9 (the hold lane's final head, frame-blur rounds 9 to 13, the member-1 fallback) and the dust spot tool | 2026-12-14 02:24 (Pi), 02:25 (PC) (`rig-night5.md`, Part 1) | host bc2bffff56ac; `desktop-4d02a6766be6b4b2` |
+| 11 (added 2026-12-15) | 4365eb73c | the "Moved while shooting" report on by default from 16 planes | built, never installed | `desktop-364fb3b4180b258b` |
+| 12 (added 2026-12-15) | 2672df976 | an early `plan.step` planner (off); the capture minutes corrected | built, never installed | `desktop-870d6e7518f37665` |
+| 13 (added 2026-12-15) | 2984278c4 | the final `plan.step` planner (off); the plain "Not restored" line; the gain-map AVIF (off); the dust tool through round 6 and the re-stack fix | 2026-12-14 18:59, PC only (`rig-night5.md`, "2026-12-14 18:58 to 19:00") | `desktop-9a32c7ee14a2ed8f`; Pi as candidate 10 |
+| 14 (added 2026-12-15) | b0a457c0d | AVIF exports with the Exif item in one extent | 2026-12-15 01:06, PC only (`rig-night5.md`, "2026-12-15 01:06") | `desktop-d8ec74bdbf584e08`; Pi as candidate 10 |
 
 **Defaults that changed since day 2** (both installed and on main):
 - **The four-shot gate measures each group from its own windows first.** `STREHL_PIXEL_SHIFT_OFFSETS`;
@@ -313,6 +616,11 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 `restore-bright` and `matched-fusion` (findings, not merged), `restore-gear` round 7 (a9954a254), and
 `hold-state` after ef3d8a050 (bb1378353 and later). Rows below carry each lane's state on 2026-12-13.
 
+(2026-12-15.) Candidates 11 to 14 brought `frame-blur` rounds 14 to 16, `step-thin`, `restore-short`,
+`d6-gainmap`, `spot-tool` rounds 4 to 6 and `avif-exif` onto main (0482bbfcc); 13 and 14 were installed.
+The rows of those lanes and of `integrate`, `docs`, `expose-long` and `rig-night5` are brought to
+2026-12-15, and the day's lanes are added at the end.
+
 | Lane | Item | Head | State |
 | --- | --- | --- | --- |
 | `d1` | D1 black holes in saturated lights | 7dfa11d6c | reviewed ACCEPT; on main, installed |
@@ -339,8 +647,8 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `pair` | The rendered equal-time pair (1 s at step 9 against 3.2 s at step 20) | 07ddeaac2 | done; NOT independently reviewed; one subject only |
 | `rig` | Day sessions of 2026-12-10 | 8208094be | done |
 | `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done; session 2 stopped at 05:38 at d2 (`rig-session2.md`); the rest of the acceptance ran on day 2 in `rig-day2` |
-| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3` and `impl/docs4` | done to the evening of 2026-12-13 |
-| `integrate` | One branch for every reviewed lane | d717ed2f8 (candidate 10); main ad23627cc (candidate 7) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section, 8 to 10 in the evening's |
+| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3`, `impl/docs4` and `impl/docs5` | done to the morning of 2026-12-15 |
+| `integrate` | One branch for every reviewed lane | 7efb41aa0 (candidate 14; payload b0a457c0d); main 0482bbfcc (candidate 14) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section of 2026-12-13, 8 to 10 in the evening's, 11 to 14 in the state section of 2026-12-15 |
 | `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
 | `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ba9b7af95 (final; code 576b37ee2, tests to dad1ba9c9) | DONE 2026-12-13: seventeen readings reviewed, the last "Yes: fit to install as candidate 8" (`impl/review-day2` 77c3147b0); in candidates 8 to 10, installed with candidate 10 on the night of 2026-12-14. One later-candidate item in the review's last section |
 | `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged. `restore-gear` took the other route (a stored fit for short stacks) |
@@ -358,12 +666,12 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `review-capture` | Review of `capture-fixes` | 9cbc5cd98 | ACCEPT WITH FIXES; second read "mergeable" |
 | `restore-gear` | R1: the restoration without a cliff; short stacks on a stored, screened fit; then R3 | 785649051 with 883a319ed (candidate 2); lane 4625da459 | five review passes; the stored fit default on since 2026-12-11, on main, installed. Round 7 (`STREHL_RESTORE_JOINT_CHANNELS`) and R3 (`STREHL_RESTORE_TARGET=aperture`, code 0feb039fe), both off, **code on the branch, not on main**, neither reviewed. R3 parked on the owner's "i prefer today's in both crops". Records on this branch |
 | `review-gear` | Review of `restore-gear`, five passes | 327727684 | fourth pass: mergeable and installable; fifth pass: the beetle (n1 the only still stack) |
-| `frame-blur` | Frames smeared along one direction: a detector, the cost, the cause; a report behind a switch | 53b14a481 (rounds 9 to 13) | rounds 1 to 8 reviewed (merge behind the switch); rounds 9 to 13 (a short band, "off is nothing", stored wording) reviewed in `impl/review-blur` 256f4b936; in candidate 8; off (`STREHL_FOLLOW_SMEAR`); its default-on conditions still partly met |
-| `review-blur` | Review of `frame-blur` | 256f4b936 (sixth pass 409c7a2d6 on main) | every frame of n2 to n4 smeared, not a share; merge behind the switch; the furnace result stands with stated limits; rounds 9 to 13 reviewed for candidate 8 |
+| `frame-blur` | Frames smeared along one direction: a detector, the cost, the cause; a report behind a switch | 36103cbb5 (round 17); 752789444 in candidate 11 | rounds 1 to 13 as before (in candidate 8). Rounds 14 to 16 (night 5, the report on by default from 16 planes, its rule 51 timing) reviewed: "fit to install" and rules 51 and 53 to 55 met (`impl/review-blur` 4f29d757c, tenth to twelfth passes); on by default since candidate 11, installed with candidate 13. Round 17 (night 5's ordinary Start) not reviewed on its own; re-measured in `reviews/night6-analysis.md` |
+| `review-blur` | Review of `frame-blur` | 4f29d757c (sixth pass 409c7a2d6 on main) | every frame of n2 to n4 smeared, not a share; merge behind the switch; the furnace result stands with stated limits; rounds 9 to 13 reviewed for candidate 8; rounds 14 to 16: default on from 16 planes stands, the 8 to 15 band stays behind the switch, the timing meets rule 51 (one table row corrected) |
 | `rig-night3` | Night of 2026-12-11/12 on `impl/rig-day2`: candidates 1 and 2 installed, the hold and checker cases, the beetle's four stacks | 2f0375b28 (records) | done: items 1, 2, 4, 5 pass; item 3 not run; a stuck standing-hold record found (fixed in candidate 3); the beetle calibrated and four stacks taken |
 | `rig-day3` | 2026-12-12 on `impl/rig-day2`: candidate 3 and its hold cases; candidate 5 (PC); the memory question | 2f0375b28 (records) | done: item 1 the refusal gone with one gap (fixed in candidate 7), items 2 and 3 pass; item 4 moved to night 4 |
 | `rig-night4` | 2026-12-13 on `impl/rig-day2`, under the rig-day3 brief and ledger row: candidate 7, the hold recheck, the smear blocks, item 4 | 2f0375b28 (records) | done: the hold recheck passes; the smear result reviewed "stands, with stated limits" (`reviews/frame-blur.md`, sixth pass); item 4 ran with no retake |
-| `expose-long` | Plan rank 3: 3.2 s at step 20 against 1 s at step 9 on today's build; a planner change behind `plan.exposure` | c7d1263f7 (reviewed 89b2e77dd, follow-up f0b5a15cf) | measured: level detail, noise power about 0.70 (the light's share); the old "third" was the old gate. Review `impl/review-expose` 8c6a7cfa7: "The answer stands, with limits." **Code on the branch, not on main** (off). The rung policy waits for the night of 2026-12-13/14 |
+| `expose-long` | Plan rank 3: 3.2 s at step 20 against 1 s at step 9 on today's build; a planner change behind `plan.exposure` | c7d1263f7 (reviewed 89b2e77dd, follow-up f0b5a15cf) | measured: level detail, noise power about 0.70 (the light's share); the old "third" was the old gate. Review `impl/review-expose` 8c6a7cfa7: "The answer stands, with limits." **Code on the branch, not on main** (off). The rung policy waits for the night of 2026-12-13/14. (2026-12-15.) Lane head d629ba5c7, review 4b3e2acc3: the planner "fit to merge behind `plan.exposure` (off)", not merged on the root's word; no exposure question of the kind asked is left (the product already exposes to full); open: the calibration inherits the camera's ISO, and an optional 8 s against ISO 400 pair |
 | `review-expose` | Review of `expose-long` | 8c6a7cfa7 | stands with limits; detail 1.02 to 1.05 corrected to 0.99 to 1.01; glint loss not visible on display |
 | `finish-export` | D5 reduced exports resized in linear light; D2 measured only | ec2fbef6f (reviewed 0c916b651) | D5 stopped, D2 not built (the architect, 2026-12-13). **Code on the branch, not on main** (`STREHL_RESIZE_ORDER`, off) |
 | `review-finish` | Review of `finish-export` | e0ef1a822 | "Fit to merge behind the switch: yes." "Fit to offer the owner as the new behaviour: no, not yet." The plan's 6 to 8 % luminance loss is wrong |
@@ -372,9 +680,24 @@ and `hold-state` to its twelfth reading onto main (ad23627cc) and the installed 
 | `f4-proto` | F4 hairs crossing detail behind them: prototype and crops only | 04f03e49f | closed: F4 not built (not visible at native scale; needs F1, stopped). No engine code; Python on the branch |
 | `restore-plan` | The restoration's member-1 fallback (a regression since windows-first) | d3fc5c885 (code 741fca247) | reviewed "Fit to install tonight as part of candidate 9: yes" (`impl/review-plan` 2cf52b74d); in candidates 9 and 10, installed with candidate 10 on the night of 2026-12-14; `STREHL_RESTORE_MEMBER_FALLBACK` on, `=off` for before |
 | `review-plan` | Review of `restore-plan` | 2cf52b74d | fit to install; one class of stacks may change (open list) |
-| `spot-tool` | A by-hand dust tool in Develop: a click clears a dust dot on the keyed ground | b85dd01e8 | reviewed three times, the last "fit to install, yes" (`impl/review-spot` 02a49a935); in candidate 10, installed on the night of 2026-12-14; no switch |
-| `review-spot` | Review of `spot-tool`, three rounds | 02a49a935 | round 1 found the rollback data loss (an older build erased every edit); fixed in round 2 (the dots in their own file); round 3 fit to install |
-| `rig-night5` | Night of 2026-12-13/14 on `impl/rig-day2`: candidate 10, the hold with the 900 s settle, ten beetle arms, two smear blocks | 9474e2be1 (records) | done: candidate 10 installed; hold lines passed except Stop during the settle, which released the stand (safe side); fifteen stacks kept (58.9 GB), analyses running. The settle change of 11:46 on 2026-12-13 is in `rig-night4.md`, last section |
+| `spot-tool` | A by-hand dust tool in Develop: a click clears a dust dot on the keyed ground | 2dfa74b60 (round 6; code af4171ded) | rounds 1 to 3 in candidate 10. Round 4 (three open defects) fit to merge; round 5 not fit as it stood; round 6 (`--region-recipe` only for a real repair, `STREHL_REGION_RECIPE=always` for before; "discard these dots") "fit to merge, on by default: yes" (`impl/review-spot`); in candidate 13, installed 2026-12-14 |
+| `review-spot` | Review of `spot-tool`, six rounds, and of `spot-flake` | 4d0d71a61 | round 1 found the rollback data loss, fixed in round 2; round 3 fit to install; round 4 fit; round 5 found that any recipe sent to the engine turns colour carry and the restoration off; round 6 fit, with minor defects listed (open list); spot-flake: the test change fit to merge |
+| `rig-night5` | Night of 2026-12-13/14 on `impl/rig-day2`: candidate 10, the hold with the 900 s settle, ten beetle arms, two smear blocks | 9474e2be1 (records) | done: candidate 10 installed; hold lines passed except Stop during the settle, which released the stand (safe side); fifteen stacks kept (58.9 GB), analyses running. The settle change of 11:46 on 2026-12-13 is in `rig-night4.md`, last section. (2026-12-15.) Analysed by `frame-blur` (rounds 14 and 17), `expose-long` and `restore-short`; seven of the stacks kept. The installs of candidates 13 and 14 are recorded at the end of `rig-night5.md` (records 6c42d6e41) |
+| `screen-rest` | Rule 57's screen of the plan's remaining items: which would show in a finished picture | eca345691 | reviewed twice (`impl/review-screen`); corrected answer: nothing left in the engine shows; D6 visible, D3 a small change, D4 a look; (R) occurs on short stacks. Records on main (4871f2353) |
+| `review-screen` | Review of `screen-rest`; then of `d6-gainmap` | b273d4de1 | screen-rest: four findings corrected, then D6 in Edge and the site's tone map measured; d6-gainmap: the research, then four reads of the build, each "fit to merge behind its switch" |
+| `d6-gainmap` | D6: one Web file for SDR and HDR screens (an SDR base with a gain map) | a329a1994 (code 743e5660b) | built behind `STREHL_GAIN_MAP` (off), with the desktop's "Both in one file"; in candidate 13, installed off. Owed: the owner's look at the check page, the rule 51 timing |
+| `step-thin` | Fewer planes on the owner's stacks; then the planner behind `plan.step` | 432c753d3 | every second plane not told apart at native size, every third a small real loss; the final planner (0.6 of the width, a five-frame rule on `W / sqrt 2`, a 20-width span) "fit to merge behind `plan.step`, off" (`impl/review-step`); in candidates 12 (early) and 13 (final), off; one rig night owed before it is offered |
+| `review-step` | Review of `step-thin`; second review of `restore-short`; review of the region-recipe survey | 2317f87dc | step-thin: seven reads, the last fit to merge off; restore-short: the five-frame rule and the 20-width span; the survey right, the lane's Web gain not confirmed |
+| `restore-short` | Short stacks written unrestored with nothing said; then the region-recipe survey | f35d26bf6 (code 3fee5fa7e) | causes found, not a regression; the plain line on (`STREHL_RESTORE_SAY_WHY`, `=off` for before); `STREHL_RESTORE_SHORT_STAND_IN` off and documented unsafe; `STREHL_DEPTH_PEAK_FOCUS` off; in candidate 13, installed. The survey: the weevil and the golden beetle stacked without colour carry and restoration on 2026-12-05 |
+| `review-short` | Review of `restore-short` | 528c1c515 | the plain line fit to ship after a wording fix; the stand-in to stay off; the owner's four stacks keep the restoration at every second plane |
+| `spot-flake` | The dust tool's intermittent restart test | 40bfef7dd | the fault is in the test; the installed build loses no edits on that path (10 of 10 runs); the test fix on main at 74d1e89bb; reviewed in `impl/review-spot` 4d0d71a61, fit to merge |
+| `avif-exif` | AVIF exports that ffmpeg can open | 8af1967c1 (code 690303a3c) | reviewed "fit to merge and to ship on by default"; in candidate 14, installed; `STREHL_AVIF_EXIF` on, `=off` for before |
+| `review-avif` | Review of `avif-exif`, with an addendum | b60910fe1 (review 613f38f82) | fit to ship on; only HDR exports were blocked on the site's scripts; the addendum: two new photographs exported by candidate 14 reach the site's files by the README's steps |
+| `site-sdr` | The site's SDR sizes from Strehl's own SDR export, on a monorepo branch | 9167dfda8 (record); site branch `site/sdr-from-strehl-export` 45575bb2, LOCAL, never pushed | four rounds; round 3 reviewed "fit to offer to the owner after one README change", made in round 4 (fe5e5c38); 45575bb2 adds a README note after candidate 14's install, in no record; nothing uploaded or published |
+| `review-site` | Review of `site-sdr`, three rounds | 877c0a431 | fit to offer after named changes; then fit as it stands; then fit after one README change (the Madagascan flower beetle's source) |
+| `rig-night6` | Night of 2026-12-15 on `impl/rig-day2`: the settle probe and two fan-off arms | 6c42d6e41 (records) | done: part 1 and the fan-off arms; part 2 (the step pair) not run; no install; the rig restored, Heat 21; seven captures kept (18.6 GB) |
+| `night6-analysis` | The settle and the fan, from night 6's frames | b98c95c48 | proposed a 13-minute settle (overturned by its review); the fan: the data cannot tell |
+| `review-night6` | Review of `night6-analysis` | ccada9c5f | keep 15 minutes; the fan bounded below the furnace aftermath's size; the lamp's first minutes a confound; night 5's soft start a ring-down of seconds |
 
 Details, from the records:
 

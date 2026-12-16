@@ -1,0 +1,18 @@
+harl thumb {'site_over_linear': 0.9264, 'linear_over_full': 1.0027, 'crop': 'harl-thumb-x240-y16-s400-site-vs-linear-light-resize.png'}
+harl medium {'site_over_linear': 0.9616, 'linear_over_full': 1.0009}
+harl large {'site_over_linear': 0.9893, 'linear_over_full': 1.0003}
+moth thumb {'site_over_linear': 0.7685, 'linear_over_full': 1.0107, 'crop': 'moth-thumb-x0-y0-s400-site-vs-linear-light-resize.png'}
+moth medium {'site_over_linear': 0.9098, 'linear_over_full': 1.0095}
+moth large {'site_over_linear': 0.9747, 'linear_over_full': 0.9996}
+scarab thumb {'site_over_linear': 0.7564, 'linear_over_full': 1.0337, 'crop': 'scarab-thumb-x240-y16-s400-site-vs-linear-light-resize.png'}
+scarab medium {'site_over_linear': 0.9246, 'linear_over_full': 1.011}
+scarab large {'site_over_linear': 0.9776, 'linear_over_full': 1.001}
+weevil thumb {'site_over_linear': 0.8581, 'linear_over_full': 1.0042, 'crop': 'weevil-thumb-x235-y27-s400-site-vs-linear-light-resize.png'}
+weevil medium {'site_over_linear': 0.9461, 'linear_over_full': 1.0041}
+weevil large {'site_over_linear': 0.9895, 'linear_over_full': 0.9989}
+white-scarab thumb {'site_over_linear': 0.9613, 'linear_over_full': 1.0016, 'crop': 'white-scarab-thumb-x120-y0-s400-site-vs-linear-light-resize.png'}
+white-scarab medium {'site_over_linear': 0.9952, 'linear_over_full': 1.0004}
+white-scarab large {'site_over_linear': 1.0029, 'linear_over_full': 0.9999}
+longhorn thumb {'site_over_linear': 0.9153, 'linear_over_full': 1.0062, 'crop': 'longhorn-thumb-x56-y0-s400-site-vs-linear-light-resize.png'}
+longhorn medium {'site_over_linear': 0.9704, 'linear_over_full': 1.0022}
+longhorn large {'site_over_linear': 0.995, 'linear_over_full': 1.0002}

@@ -2419,3 +2419,99 @@ logs, the smoothness results and the console are in `results/r16/timing/`:** `C:
 fold trace, the cell A logs, D's five smoothness folders with their traces and screenshots, `results.jsonl`) and
 the executables in `C:\strehl-scratch\impl\frame-blur\bin\`. The captures were only read, and their listings were
 unchanged.
+
+## Round 17, 2026-12-14: night 5's ordinary Start, measured
+
+The question: night 5's ordinary Start waited its own heating hold's full 900 s settle. If it is soft, the owner's
+normal path is affected. Captures read only. No render, no timing. Script
+[r17_abs.py](frame-blur/scripts/r17_abs.py); results `frame-blur/results/r17/`; round 14's per-frame rows in
+`results/r14/abs.json`.
+
+### 1. What the rig record claims
+
+`rig-night5.md` (main), Part 5, quoted:
+> "Plane 1 was retaken once ("witness tiles disagree locally by 0.81 px at p99 (limit 0.51): motion, a focus slip or
+> a wrong member"). The furnace had run until the hold went on at 03:45:36, and this retake was 15 minutes later."
+
+The measure there is the four-shot check's own: where the four frames lie against each other (witness tiles'
+local disagreement), not their detail. The record does not call the capture soft. The softness figures were round
+14's (section 4 of that round: "its planes 1 and 2 (Qa 0.60 to 0.94), then still from plane 3"). No review
+re-measured them.
+
+### 2. The measure on its frames (MEASURED)
+
+**The report.** Candidate 10's checker, `STREHL_FOLLOW_SMEAR=on` (round 14's replay): 8 judged planes, 3 with a
+flagged frame (planes 1, 2 and 4), 4 flagged frames of 32. **Silent**: the short band's line is 8 of 32. Under the
+default it is silent too (fewer than 16 planes).
+
+**Against still frames at the same focus and exposure** (round 14's measure, the blur reviewer's Qa, unchanged):
+- **The reference.** The ordinary Start's 8 planes are A1's first 8 (62 599..62 662, step 9, 1 s). At each plane
+  the reference is the mean spectrum of A1's and A3's member 1, shot 15 and 48 min after the furnace stopped under
+  the stand.
+- **The null.** A2 against the same reference: median 1.017, p10 0.994, minimum 0.954; 1 of 64 frames under 0.970.
+
+| Planes (time after the hold went on) | Frames | Qa, each member | Under 0.970 |
+| --- | --- | --- | --- |
+| 1, first group (15.0 min) | 4 | 0.60, 0.78, 0.89, 0.87 | 4 |
+| 2 (15.2 min) | 4 | 0.83, 0.90, 0.90, 0.93 | 4 |
+| 1, the retake the stack uses (15.4 min) | 4 | 0.85, 0.94, 0.92, 0.96 | 4 |
+| 3 (15.5 min) | 4 | 0.98, 0.97, 0.94, 0.95 | 2 |
+| 4 to 8 (15.7 to 16.2 min) | 20 | 0.95 to 1.07, median 1.02 | 1 |
+
+- **The direction.** On the soft frames the loss is along 74 to 87 degrees (near the sensor's y), the furnace
+  shake's axis.
+- **The length** is not measurable here. The point measure's reference is the mean of two frames, A1 and A3, that
+  lie 5 to 7 lattice px apart. Each frame's phase correlation locks onto one or the other: shifts cluster at
+  (3, -6) and (-2, 1). That also explains round 14's floor of about 4 photosites. The spectral Qa does not depend on
+  the shift.
+- **Focus offset and drift.** Planes 4 to 8 read 0.95 to 1.07, rising with the plane exactly as A2's do (1.00 to
+  1.05), so there is no focus offset against the reference. Image drift between 02:46 and 04:00 is a few lattice
+  px, which Qa does not see.
+- **So:** the first 25 seconds of the capture are soft (planes 1 and 2 and plane 1's retake; median Qa about 0.88)
+  and the rest is still.
+
+**A control for the start itself.** The product D1 (03:28) began the same way: a 128-unit approach, then its first
+exposure about 25 ms after the focus move, as here. Scored against the survey D1 at the same planes and exposure
+(5 s), with D3 as the null (0.96 to 1.05): its plane 1 reads 1.05 to 1.06, and every plane 0.98 to 1.06. The
+product path's start, with no furnace for 57 min, is still. The approach move alone does not soften the first plane.
+
+### 3. The furnace before it (`rig-night/results/night5/thermostat.jsonl`, every 30 s, and the capture's journal)
+
+| Time | Event |
+| --- | --- |
+| 03:32:35 to about 03:37:15 | the long run: S-on's forced call (Heat 23 from 03:32:53), on until the stand stopped it (first idle read 03:37:23) |
+| 03:43:00 to 03:44:59 | S-after, 5.8 to 7.7 min after that stop: soft throughout (median Qa 0.93, 48 of 64 under 0.970) |
+| 03:45:1x | the stand released; Heat 21; the burner on (reads 03:45:26 and 03:45:30) |
+| 03:45:36.8 | the ordinary Start's hold applied (Heat 15); the burner off by the next read (03:45:59) |
+| 04:00:36.8 | `holds_settled`; the approach |
+| 04:00:39.9 | the first exposure |
+
+- So the capture began **15.0 min after a short call of 45 s or less** (the hold went on while it ran and stopped it
+  within 22 s), and **23.4 min after the long forced run**.
+- It is **not** simply a block shot some minutes after a forced run. S-after was 6 to 8 min after the long run and
+  soft through all 16 planes. This capture is three times as long after that run, and only its first 25 seconds
+  are soft.
+- After a short call night 4 read soft at 9.2 min (C1) and still from 11.8 (C2). This capture, at 15 min, is still
+  from its third plane.
+
+### 4. The answer
+
+It does not contradict "still from about 11 minutes after the furnace stops": from its third plane (15.5 min) the
+capture is still. Its soft first 25 seconds are a start-of-capture effect that the furnace's decay does not explain,
+since the furnace clock barely moves in those 25 s. The product D1's start, made the same way, is still. The cause
+is not known (UNVERIFIED).
+
+Nor does it show the settle clock starting late. Here the hold went on while the burner ran and stopped it within
+22 s, so the 900 s settle counted from the stop. A hold applied while the furnace runs on would give less than 15
+minutes of stillness, but this capture does not show that.
+
+### Labels (round 17)
+
+| Claim | Label |
+| --- | --- |
+| The rig record claims a retake for motion, by the four-shot check's positions, not softness | VERIFIED (quoted) |
+| The ordinary Start's planes 1 and 2 (and plane 1's retake) soft, planes 3 to 8 still, against a null of 1.017 (min 0.954) | MEASURED |
+| The report is silent on it (8 planes; 4 of 32 frames) | MEASURED |
+| The product D1's first plane, after the same approach, is still | MEASURED |
+| The furnace stopped 15.0 min before the first shot (a call of 45 s or less) and 23.4 min after the long run | MEASURED (thermostat every 30 s) |
+| The soft start's cause | UNVERIFIED |

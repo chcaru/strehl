@@ -1,0 +1,94 @@
+scale sigma 0.6
+ sa1: 115 frames, 9 before the release; null (leave one out) Q min 0.9836 max 1.0151; level 0.9905..1.0095
+     -8.3 to  -5.5 min: n  9  Q median 0.9975 (min 0.9853)  level median 0.9995 (min 0.9905)  dir 70 88 162 76 91 177
+     -5.5 to   0.0 min: n 16  Q median 1.0178 (min 0.9961)  level median 0.9773 (min 0.6087)  dir 13 167 4 176 4 11
+      0.0 to   1.0 min: n  4  Q median 0.9810 (min 0.9693)  level median 0.9730 (min 0.9576)  dir 64 57 68 67
+      1.0 to   2.0 min: n  3  Q median 0.9792 (min 0.9754)  level median 0.9795 (min 0.9589)  dir 64 65 63
+      2.0 to   4.0 min: n  6  Q median 0.9771 (min 0.9728)  level median 0.9746 (min 0.9663)  dir 68 67 67 66 63 64
+      4.0 to   6.0 min: n  6  Q median 0.9752 (min 0.9657)  level median 0.9675 (min 0.9612)  dir 70 61 65 69 66 63
+      6.0 to   8.0 min: n  6  Q median 0.9700 (min 0.9422)  level median 0.9660 (min 0.9044)  dir 66 68 67 68 74 68
+      8.0 to   9.0 min: n  3  Q median 0.9694 (min 0.9692)  level median 0.9685 (min 0.9631)  dir 67 68 67
+      9.0 to  10.0 min: n  3  Q median 0.9695 (min 0.9686)  level median 0.9645 (min 0.9645)  dir 67 69 68
+     10.0 to  10.5 min: n  1  Q median 0.9709 (min 0.9709)  level median 0.9726 (min 0.9726)  dir 69
+     10.5 to  11.0 min: n  2  Q median 0.9695 (min 0.9673)  level median 0.9687 (min 0.9652)  dir 71 70
+     11.0 to  12.0 min: n  3  Q median 0.9805 (min 0.9774)  level median 0.9770 (min 0.9738)  dir 67 66 69
+     12.0 to  13.0 min: n  3  Q median 0.9956 (min 0.9924)  level median 0.9899 (min 0.9877)  dir 56 61 58
+     13.0 to  14.0 min: n  3  Q median 0.9942 (min 0.9821)  level median 0.9888 (min 0.9818)  dir 61 70 62
+     14.0 to  16.0 min: n  6  Q median 1.0099 (min 1.0028)  level median 1.0000 (min 0.9950)  dir 152 151 177 155 154 162
+     16.0 to  18.0 min: n  6  Q median 1.0173 (min 1.0140)  level median 1.0030 (min 0.9943)  dir 149 149 153 147 148 150
+     18.0 to  20.0 min: n  6  Q median 1.0187 (min 1.0167)  level median 1.0047 (min 1.0005)  dir 156 159 148 148 149 146
+     20.0 to  22.0 min: n  6  Q median 0.9965 (min 0.9939)  level median 0.9859 (min 0.9796)  dir 136 124 126 130 126 128
+     22.0 to  25.0 min: n  9  Q median 0.9862 (min 0.9821)  level median 0.9722 (min 0.9634)  dir 93 112 98 98 94 110
+     25.0 to  28.0 min: n  9  Q median 0.9843 (min 0.9814)  level median 0.9687 (min 0.9641)  dir 89 86 87 89 101 90
+     28.0 to  29.7 min: n  5  Q median 0.9820 (min 0.9799)  level median 0.9643 (min 0.9633)  dir 91 93 86 97 86
+   frame by frame from 6 min (min since stop: Q / level):
+   6.3:0.975/0.970 6.7:0.970/0.967 7.0:0.970/0.966 7.3:0.970/0.966 7.6:0.942/0.904 8.0:0.968/0.964 8.3:0.974/0.969 8.7:0.969/0.963 9.0:0.969/0.968 9.3:0.970/0.965 9.6:0.969/0.965 10.0:0.971/0.971 10.3:0.971/0.973 10.7:0.967/0.965 11.0:0.972/0.972 11.3:0.977/0.974 11.6:0.981/0.977 12.0:0.985/0.985 12.3:0.996/0.990 12.7:0.992/0.988 13.0:0.999/0.992 13.3:0.994/0.990 13.7:0.982/0.982 14.0:0.995/0.989 14.3:1.003/0.995 14.7:1.017/1.003 15.0:1.011/1.003 15.3:1.013/1.004 15.7:1.008/0.996 16.0:1.009/0.997
+ sa2: 121 frames, 15 before the release; null (leave one out) Q min 0.9870 max 1.0122; level 0.9863..1.0125
+    -10.0 to  -5.1 min: n 15  Q median 1.0002 (min 0.9878)  level median 1.0019 (min 0.9863)  dir 85 80 69 80 86 175
+     -5.1 to   0.0 min: n 15  Q median 1.0650 (min 0.9540)  level median 0.6378 (min 0.5920)  dir 176 31 171 72 143 142
+      0.0 to   1.0 min: n  3  Q median 0.9896 (min 0.9881)  level median 0.9794 (min 0.9735)  dir 89 80 90
+      1.0 to   2.0 min: n  3  Q median 0.9946 (min 0.9923)  level median 0.9814 (min 0.9811)  dir 83 79 82
+      2.0 to   4.0 min: n  6  Q median 0.9917 (min 0.9864)  level median 0.9801 (min 0.9745)  dir 81 84 84 86 85 83
+      4.0 to   6.0 min: n  6  Q median 0.9897 (min 0.9811)  level median 0.9732 (min 0.9696)  dir 85 84 84 84 85 86
+      6.0 to   8.0 min: n  6  Q median 0.9859 (min 0.9820)  level median 0.9685 (min 0.9645)  dir 85 85 85 85 85 85
+      8.0 to   9.0 min: n  3  Q median 0.9899 (min 0.9827)  level median 0.9690 (min 0.9659)  dir 83 84 84
+      9.0 to  10.0 min: n  3  Q median 0.9901 (min 0.9884)  level median 0.9722 (min 0.9695)  dir 83 83 84
+     10.0 to  10.5 min: n  2  Q median 0.9882 (min 0.9834)  level median 0.9708 (min 0.9689)  dir 84 82
+     10.5 to  11.0 min: n  1  Q median 0.9914 (min 0.9914)  level median 0.9773 (min 0.9773)  dir 83
+     11.0 to  12.0 min: n  3  Q median 0.9830 (min 0.9796)  level median 0.9728 (min 0.9713)  dir 85 85 85
+     12.0 to  13.0 min: n  3  Q median 0.9904 (min 0.9824)  level median 0.9756 (min 0.9702)  dir 84 85 86
+     13.0 to  14.0 min: n  3  Q median 0.9809 (min 0.9806)  level median 0.9692 (min 0.9688)  dir 85 86 86
+     14.0 to  16.0 min: n  6  Q median 0.9799 (min 0.9715)  level median 0.9698 (min 0.9624)  dir 83 85 84 85 84 87
+     16.0 to  18.0 min: n  6  Q median 0.9784 (min 0.9721)  level median 0.9666 (min 0.9637)  dir 85 87 86 85 86 86
+     18.0 to  20.0 min: n  6  Q median 0.9815 (min 0.9749)  level median 0.9665 (min 0.9629)  dir 87 86 86 85 86 86
+     20.0 to  22.0 min: n  6  Q median 0.9840 (min 0.9714)  level median 0.9667 (min 0.9642)  dir 88 87 88 86 86 86
+     22.0 to  25.0 min: n  9  Q median 0.9843 (min 0.9766)  level median 0.9675 (min 0.9581)  dir 86 86 87 86 86 87
+     25.0 to  28.0 min: n  9  Q median 0.9838 (min 0.9795)  level median 0.9709 (min 0.9611)  dir 84 86 86 85 85 87
+     28.0 to  30.0 min: n  7  Q median 0.9925 (min 0.9848)  level median 0.9790 (min 0.9713)  dir 84 83 85 83 85 85
+   frame by frame from 6 min (min since stop: Q / level):
+   6.0:0.985/0.969 6.3:0.988/0.974 6.7:0.991/0.968 7.0:0.984/0.970 7.4:0.982/0.968 7.7:0.986/0.964 8.0:0.983/0.969 8.4:0.990/0.966 8.7:0.991/0.976 9.0:0.995/0.973 9.3:0.988/0.970 9.7:0.990/0.972 10.0:0.993/0.973 10.4:0.983/0.969 10.7:0.991/0.977 11.0:0.985/0.975 11.4:0.980/0.971 11.7:0.983/0.973 12.0:0.990/0.977 12.3:0.982/0.970 12.7:0.992/0.976 13.0:0.981/0.970 13.3:0.984/0.969 13.7:0.981/0.969 14.0:0.971/0.969 14.4:0.977/0.962 14.7:0.979/0.973 15.0:0.981/0.972 15.3:0.983/0.970 15.7:0.984/0.969
+scale sigma 1.0
+ sa1: 115 frames, 9 before the release; null (leave one out) Q min 0.9917 max 1.0069; level 0.9926..1.0062
+     -8.3 to  -5.5 min: n  9  Q median 0.9991 (min 0.9925)  level median 1.0002 (min 0.9926)  dir 70 88 162 76 91 177
+     -5.5 to   0.0 min: n 16  Q median 1.0068 (min 0.9983)  level median 0.9858 (min 0.7122)  dir 13 167 4 176 4 11
+      0.0 to   1.0 min: n  4  Q median 0.9894 (min 0.9796)  level median 0.9813 (min 0.9682)  dir 64 57 68 67
+      1.0 to   2.0 min: n  3  Q median 0.9872 (min 0.9841)  level median 0.9825 (min 0.9687)  dir 64 65 63
+      2.0 to   4.0 min: n  6  Q median 0.9851 (min 0.9816)  level median 0.9784 (min 0.9719)  dir 68 67 67 66 63 64
+      4.0 to   6.0 min: n  6  Q median 0.9835 (min 0.9780)  level median 0.9744 (min 0.9708)  dir 70 61 65 69 66 63
+      6.0 to   8.0 min: n  6  Q median 0.9788 (min 0.9634)  level median 0.9702 (min 0.9397)  dir 66 68 67 68 74 68
+      8.0 to   9.0 min: n  3  Q median 0.9781 (min 0.9768)  level median 0.9717 (min 0.9662)  dir 67 68 67
+      9.0 to  10.0 min: n  3  Q median 0.9780 (min 0.9771)  level median 0.9691 (min 0.9688)  dir 67 69 68
+     10.0 to  10.5 min: n  1  Q median 0.9791 (min 0.9791)  level median 0.9743 (min 0.9743)  dir 69
+     10.5 to  11.0 min: n  2  Q median 0.9789 (min 0.9767)  level median 0.9725 (min 0.9687)  dir 71 70
+     11.0 to  12.0 min: n  3  Q median 0.9880 (min 0.9861)  level median 0.9798 (min 0.9783)  dir 67 66 69
+     12.0 to  13.0 min: n  3  Q median 0.9976 (min 0.9956)  level median 0.9908 (min 0.9893)  dir 56 61 58
+     13.0 to  14.0 min: n  3  Q median 0.9969 (min 0.9896)  level median 0.9908 (min 0.9863)  dir 61 70 62
+     14.0 to  16.0 min: n  6  Q median 1.0040 (min 1.0011)  level median 0.9984 (min 0.9965)  dir 152 151 177 155 154 162
+     16.0 to  18.0 min: n  6  Q median 1.0061 (min 1.0043)  level median 1.0021 (min 0.9953)  dir 149 149 153 147 148 150
+     18.0 to  20.0 min: n  6  Q median 1.0068 (min 1.0056)  level median 1.0029 (min 0.9966)  dir 156 159 148 148 149 146
+     20.0 to  22.0 min: n  6  Q median 0.9975 (min 0.9965)  level median 0.9917 (min 0.9897)  dir 136 124 126 130 126 128
+     22.0 to  25.0 min: n  9  Q median 0.9907 (min 0.9871)  level median 0.9802 (min 0.9739)  dir 93 112 98 98 94 110
+     25.0 to  28.0 min: n  9  Q median 0.9872 (min 0.9852)  level median 0.9769 (min 0.9710)  dir 89 86 87 89 101 90
+     28.0 to  29.7 min: n  5  Q median 0.9858 (min 0.9853)  level median 0.9743 (min 0.9719)  dir 91 93 86 97 86
+ sa2: 121 frames, 15 before the release; null (leave one out) Q min 0.9889 max 1.0117; level 0.9889..1.0129
+    -10.0 to  -5.1 min: n 15  Q median 0.9996 (min 0.9897)  level median 1.0015 (min 0.9889)  dir 85 80 69 80 86 175
+     -5.1 to   0.0 min: n 15  Q median 1.0266 (min 0.9729)  level median 0.7495 (min 0.7099)  dir 176 31 171 72 143 142
+      0.0 to   1.0 min: n  3  Q median 0.9888 (min 0.9883)  level median 0.9856 (min 0.9824)  dir 89 80 90
+      1.0 to   2.0 min: n  3  Q median 0.9890 (min 0.9864)  level median 0.9852 (min 0.9838)  dir 83 79 82
+      2.0 to   4.0 min: n  6  Q median 0.9814 (min 0.9789)  level median 0.9797 (min 0.9760)  dir 81 84 84 86 85 83
+      4.0 to   6.0 min: n  6  Q median 0.9778 (min 0.9759)  level median 0.9750 (min 0.9735)  dir 85 84 84 84 85 86
+      6.0 to   8.0 min: n  6  Q median 0.9767 (min 0.9752)  level median 0.9736 (min 0.9695)  dir 85 85 85 85 85 85
+      8.0 to   9.0 min: n  3  Q median 0.9788 (min 0.9761)  level median 0.9746 (min 0.9728)  dir 83 84 84
+      9.0 to  10.0 min: n  3  Q median 0.9783 (min 0.9777)  level median 0.9777 (min 0.9755)  dir 83 83 84
+     10.0 to  10.5 min: n  2  Q median 0.9781 (min 0.9764)  level median 0.9772 (min 0.9769)  dir 84 82
+     10.5 to  11.0 min: n  1  Q median 0.9803 (min 0.9803)  level median 0.9824 (min 0.9824)  dir 83
+     11.0 to  12.0 min: n  3  Q median 0.9765 (min 0.9751)  level median 0.9753 (min 0.9751)  dir 85 85 85
+     12.0 to  13.0 min: n  3  Q median 0.9789 (min 0.9760)  level median 0.9798 (min 0.9751)  dir 84 85 86
+     13.0 to  14.0 min: n  3  Q median 0.9757 (min 0.9750)  level median 0.9770 (min 0.9740)  dir 85 86 86
+     14.0 to  16.0 min: n  6  Q median 0.9748 (min 0.9723)  level median 0.9767 (min 0.9717)  dir 83 85 84 85 84 87
+     16.0 to  18.0 min: n  6  Q median 0.9739 (min 0.9720)  level median 0.9726 (min 0.9711)  dir 85 87 86 85 86 86
+     18.0 to  20.0 min: n  6  Q median 0.9744 (min 0.9725)  level median 0.9723 (min 0.9702)  dir 87 86 86 85 86 86
+     20.0 to  22.0 min: n  6  Q median 0.9747 (min 0.9716)  level median 0.9718 (min 0.9714)  dir 88 87 88 86 86 86
+     22.0 to  25.0 min: n  9  Q median 0.9758 (min 0.9723)  level median 0.9711 (min 0.9655)  dir 86 86 87 86 86 87
+     25.0 to  28.0 min: n  9  Q median 0.9776 (min 0.9752)  level median 0.9741 (min 0.9696)  dir 84 86 86 85 85 87
+     28.0 to  30.0 min: n  7  Q median 0.9839 (min 0.9788)  level median 0.9782 (min 0.9726)  dir 84 83 85 83 85 85

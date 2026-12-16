@@ -1,0 +1,6 @@
+round 2, a save during the read: Strehl side: FAILED Access is denied. (os error 5); the build read the history: True; the file now holds: old
+round 3, a save during the read: Strehl side: renamed; the build read the history: True; the file now holds: new
+round 2, a delete during the read: Strehl side: FAILED [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\strehl-scratch\\impl\\site-sdr\\round3\\sharing\\Strehl\\projects.json'; the build read the history: True; the file now holds: old
+round 3, a delete during the read: Strehl side: deleted; the build read the history: True; the file now holds: gone
+round 3, one half-written read, then a whole file: reads 2; history read: True; why: -
+round 3, never a whole file: reads 3; history read: False; why: C:\strehl-scratch\impl\site-sdr\round3\sharing\Strehl\projects.json could not be read (Expecting ',' delimiter: line 1 column 31 (char 30))

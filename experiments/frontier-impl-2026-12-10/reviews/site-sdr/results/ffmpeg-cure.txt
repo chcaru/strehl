@@ -1,0 +1,36 @@
+Review of site-sdr, 2026-12-14: the cause of ffmpeg 8.1.1's refusal and a test of the cure. Printed output as
+run, with ffmpeg's pointer addresses and repeated lines removed and long lines wrapped.
+
+$ ffmpeg -hide_banner -v warning -i D:/edited/macro/insects/harlequin-beetle-result-HDR.avif -frames:v 1 -f null -
+[in#0] iloc: extent_count > 1 is not implemented. Update your FFmpeg version to the newest one from Git. If the
+problem still occurs, it means that your file has a feature which has not been implemented.
+[in#0] error reading header
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+exit=176
+
+$ python iloc.py (item id, extent count, first extent lengths)
+harlequin-beetle-result-HDR.avif [(3, 2, [4, 66]), (1, 1, [60430917])]     item 3 is Exif, item 1 the picture
+result-edited.avif               [(1, 1, [56992023])]                       no Exif item; opens
+
+$ python one_extent.py desk/run/run-result-HDR.avif cure/run-result-HDR-one-extent.avif   (candidate 13 export)
+cure/run-result-HDR-one-extent.avif: 2 items, 8 bytes saved
+$ python one_extent.py desk/run/run-result-SDR.avif cure/run-result-SDR-one-extent.avif
+cure/run-result-SDR-one-extent.avif: 2 items, 8 bytes saved
+iloc after: [(3, 1, [70]), (1, 1, [55263140])] and [(3, 1, [70]), (1, 1, [43775513])]
+$ ffmpeg -v error -i <copy> -frames:v 1 -f null -
+cure/run-result-HDR-one-extent.avif ffmpeg exit=0
+cure/run-result-SDR-one-extent.avif ffmpeg exit=0
+desk/run/run-result-HDR.avif        ffmpeg exit=176 (the original, same message as above)
+libavif decode of original and copy identical: (4688, 7032, 3) True
+Exif of the SDR copy as Pillow reads it: {305: 'Strehl', 306: '2026:12:14 19:15:09'}
+
+$ python native_vs_shim.py <original> <one-extent copy> ffshim.cmd
+  (the site's tonemap_to_srgb at 7b211ee2, 3200 px: real ffmpeg on the copy against the lane's stand-in on the original)
+harl (lane's candidate 10 HDR export):
+{'shape_native': (2134, 3200, 3), 'shape_shim': (2134, 3200, 3), 'mean_abs_code': 0.0227, 'max_abs_code': 1, 'pct_differ': 6.52}
+white scarab (candidate 13 HDR export made in this review):
+{'shape_native': (2134, 3200, 3), 'shape_shim': (2134, 3200, 3), 'mean_abs_code': 0.0392, 'max_abs_code': 1, 'pct_differ': 10.92}
+
+avif-serialize 0.8.9 (BSD-3-Clause), src/lib.rs: exif_extents() writes the 4-byte TIFF offset and the block as two
+extents unless looks_like_heif_exif_item() sees an already framed item, which it keeps as one extent
+("Already-framed AVIF/HEIF Exif item data is preserved", doc of set_exif).

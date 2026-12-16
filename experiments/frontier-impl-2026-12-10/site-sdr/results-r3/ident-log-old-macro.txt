@@ -1,0 +1,36 @@
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-old\tools\photos\build_photos.py macro
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\ident\staging-old
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-old\tools\photos\build_photos.py:487: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[macro] 3 source files in explicit list
+  (1/3) glitter-weevil  encoded  large 1472KB
+  (2/3) white-scarab  encoded  large 1466KB
+  (3/3) african-longhorn  encoded  large 992KB
+[macro] 3 encoded, 0 cached
+[macro/stack] building 17 scrub frames + merge (crop (2600, 1733, 2134, 1003), 33-frame bracket)
+  frame  1/17  20260509-DSC00024.tif  60KB
+  frame  2/17  20260509-DSC00026.tif  63KB
+  frame  3/17  20260509-DSC00028.tif  68KB
+  frame  4/17  20260509-DSC00030.tif  73KB
+  frame  5/17  20260509-DSC00032.tif  81KB
+  frame  6/17  20260509-DSC00034.tif  90KB
+  frame  7/17  20260509-DSC00036.tif  99KB
+  frame  8/17  20260509-DSC00038.tif  108KB
+  frame  9/17  20260509-DSC00040.tif  107KB
+  frame 10/17  20260509-DSC00042.tif  101KB
+  frame 11/17  20260509-DSC00044.tif  92KB
+  frame 12/17  20260509-DSC00046.tif  82KB
+  frame 13/17  20260509-DSC00048.tif  75KB
+  frame 14/17  20260509-DSC00050.tif  69KB
+  frame 15/17  20260509-DSC00052.tif  64KB
+  frame 16/17  20260509-DSC00054.tif  61KB
+  frame 17/17  20260509-DSC00056.tif  58KB
+  merged      2026-05-09-13.47.08 ZS PMax UDR.tif  72KB
+
+Wrote app\src\data\photos.json (3 photos across 1 album(s)) in 55.1s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\ident\staging-old
+
+exit 0

@@ -1,0 +1,10 @@
+plane 1 groups: ['ptp-52278-258', 'ptp-52278-260'] times [1797249642375.756, 1797249659598.2317] focus 62599 62599
+usable super-tiles 556
+  first group member 1: Q median 0.9586  level median 0.9137  direction 103 (amplitude 0.061)
+  first group member 2: Q median 0.9832  level median 0.9625  direction 107 (amplitude 0.026)
+  first group member 3: Q median 0.9956  level median 0.9911  direction 122 (amplitude 0.009)
+  first group member 4: Q median 0.9934  level median 0.9853  direction 102 (amplitude 0.007)
+  null: retake member 1 against the other three: Q 0.9896 level 0.9798
+  null: retake member 2 against the other three: Q 1.0038 level 1.0070
+  null: retake member 3 against the other three: Q 1.0002 level 0.9999
+  null: retake member 4 against the other three: Q 1.0073 level 1.0156

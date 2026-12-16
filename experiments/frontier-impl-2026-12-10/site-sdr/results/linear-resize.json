@@ -1,0 +1,98 @@
+[
+ {
+  "tag": "harl",
+  "thumb": {
+   "site_over_linear": 0.926437078323659,
+   "linear_over_full": 1.002736443050058,
+   "crop": "harl-thumb-x240-y16-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9616140911378774,
+   "linear_over_full": 1.0008931186683507
+  },
+  "large": {
+   "site_over_linear": 0.9892529509255135,
+   "linear_over_full": 1.0002756002941717
+  }
+ },
+ {
+  "tag": "moth",
+  "thumb": {
+   "site_over_linear": 0.7685324236980285,
+   "linear_over_full": 1.0106944838905034,
+   "crop": "moth-thumb-x0-y0-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9097533113089956,
+   "linear_over_full": 1.0095163172617656
+  },
+  "large": {
+   "site_over_linear": 0.9746946097623111,
+   "linear_over_full": 0.9995524582547827
+  }
+ },
+ {
+  "tag": "scarab",
+  "thumb": {
+   "site_over_linear": 0.7564157683681164,
+   "linear_over_full": 1.033683087719565,
+   "crop": "scarab-thumb-x240-y16-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9246244743563995,
+   "linear_over_full": 1.0109732129077889
+  },
+  "large": {
+   "site_over_linear": 0.9776329885905575,
+   "linear_over_full": 1.0009754418520709
+  }
+ },
+ {
+  "tag": "weevil",
+  "thumb": {
+   "site_over_linear": 0.8581006846531113,
+   "linear_over_full": 1.0041628415875983,
+   "crop": "weevil-thumb-x235-y27-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9460918383928772,
+   "linear_over_full": 1.0040515084886414
+  },
+  "large": {
+   "site_over_linear": 0.9895254257931585,
+   "linear_over_full": 0.9988887779878929
+  }
+ },
+ {
+  "tag": "white-scarab",
+  "thumb": {
+   "site_over_linear": 0.9613025932212425,
+   "linear_over_full": 1.001621190084909,
+   "crop": "white-scarab-thumb-x120-y0-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9951508369100299,
+   "linear_over_full": 1.0004350306243128
+  },
+  "large": {
+   "site_over_linear": 1.0029460718687127,
+   "linear_over_full": 0.9999185420069213
+  }
+ },
+ {
+  "tag": "longhorn",
+  "thumb": {
+   "site_over_linear": 0.9153342586992349,
+   "linear_over_full": 1.006170228866009,
+   "crop": "longhorn-thumb-x56-y0-s400-site-vs-linear-light-resize.png"
+  },
+  "medium": {
+   "site_over_linear": 0.9703881807476135,
+   "linear_over_full": 1.0022131316242764
+  },
+  "large": {
+   "site_over_linear": 0.995041501058752,
+   "linear_over_full": 1.0002451875629728
+  }
+ }
+]

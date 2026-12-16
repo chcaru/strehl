@@ -1,0 +1,27 @@
+C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py pairs
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-native-old
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+
+[pairs] 6 source files in explicit list
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py", line 787, in <module>
+    main()
+  File "C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py", line 742, in main
+    result = build_album(album, cache, args.force)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py", line 600, in build_album
+    im = source_frame(src, max(edge for _, edge, _ in SIZES))
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py", line 275, in source_frame
+    return tonemap_to_srgb(src, long_edge)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\site-sdr\repo-old-p-native\tools\photos\build_photos.py", line 232, in tonemap_to_srgb
+    raise RuntimeError(
+RuntimeError: ffmpeg tone-map failed for weevil-result-HDR.avif: [in#0 @ 000001ececda4800] error reading header
+[in#0 @ 000001ecece2cb80] Error opening input: Not yet implemented in FFmpeg, patches welcome
+Error opening input file C:\strehl-scratch\impl\site-sdr\pairs\weevil\weevil-result-HDR.avif.
+Error opening input files: Not yet implemented in FFmpeg, patches welcome
+
+
+exit 1

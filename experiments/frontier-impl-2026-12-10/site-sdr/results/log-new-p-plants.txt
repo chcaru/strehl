@@ -1,0 +1,27 @@
+C:\strehl-scratch\impl\site-sdr\repo-new-p\tools\photos\build_photos.py plants
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-new-p
+LOCALAPPDATA=C:\strehl-scratch\impl\site-sdr\appdata
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\repo-new-p\tools\photos\build_photos.py:608: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[plants] 6 source files in explicit list
+      stale: weevil-result-SDR.avif and weevil-result-HDR.avif were exported from different edits (saved 2026-12-11 18:35 and 2026-12-14 18:35), so they may be different pictures. Export both again together. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (1/6) stale  encoded  large 1437KB
+      separate: weevil-result-SDR.avif and weevil-result-HDR.avif were exported from the same edits, but in separate exports (saved 2026-12-14 19:35 and 2026-12-14 18:35), so they may be different pictures. Export both again together. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (2/6) separate  encoded  large 1437KB
+      unrecorded: Strehl's export history has no record of weevil-result-SDR.avif as it is now, so the pair cannot be checked. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (3/6) unrecorded  encoded  large 1437KB
+      hdr-twin: weevil-result-SDR.avif is an HDR file, not an SDR one. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (4/6) hdr-twin  encoded  large 1437KB
+      small: weevil-result-SDR.avif (2000 x 1333) is not the frame of weevil-result-HDR.avif (7032 x 4688) at a size the site can use. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (5/6) small  encoded  large 1437KB
+      other-photo: weevil-result-SDR.avif and weevil-result-HDR.avif were exported from different edits (saved 2026-12-14 18:35 and 2026-12-14 18:35), so they may be different pictures. Export both again together. The site keeps the tone map of weevil-result-HDR.avif for now.
+  (6/6) other-photo  encoded  large 1437KB
+[plants] 6 encoded, 0 cached
+[plants] SDR sizes still tone-mapped from the HDR file: stale (looked for weevil-result-SDR.avif), separate (looked for weevil-result-SDR.avif), unrecorded (looked for weevil-result-SDR.avif), hdr-twin (looked for weevil-result-SDR.avif), small (looked for weevil-result-SDR.avif), other-photo (looked for weevil-result-SDR.avif)
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 81.0s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-new-p
+
+exit 0

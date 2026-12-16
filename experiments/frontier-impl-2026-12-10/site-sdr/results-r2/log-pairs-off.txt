@@ -1,0 +1,27 @@
+C:\strehl-scratch\impl\site-sdr\round2\repo-new-off\tools\photos\build_photos.py pairs
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\staging-off
+LOCALAPPDATA=C:\strehl-scratch\impl\site-sdr\appdata
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\round2\repo-new-off\tools\photos\build_photos.py:723: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[pairs] 6 source files in explicit list
+      weevil: uses weevil-result-SDR.avif, written by the same Strehl export as weevil-result-HDR.avif.
+  (1/6) weevil  encoded  large 1433KB
+      white-scarab: uses white-scarab-result-SDR.avif, written by the same Strehl export as white-scarab-result-HDR.avif.
+  (2/6) white-scarab  encoded  large 1298KB
+      longhorn: uses longhorn-result-SDR.avif, written by the same Strehl export as longhorn-result-HDR.avif.
+  (3/6) longhorn  encoded  large 964KB
+      harl: uses harl-result-SDR.avif, written by the same Strehl export as harl-result-HDR.avif.
+  (4/6) harl  encoded  large 1637KB
+      moth: uses moth-result-SDR.avif, written by the same Strehl export as moth-result-HDR.avif.
+  (5/6) moth  encoded  large 3532KB
+      scarab: uses scarab-result-SDR.avif, written by the same Strehl export as scarab-result-HDR.avif.
+  (6/6) scarab  encoded  large 759KB
+[pairs] 6 encoded, 0 cached
+[pairs] SDR sizes from Strehl's SDR export: weevil, white-scarab, longhorn, harl, moth, scarab
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 58.1s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\staging-off
+
+exit 0

@@ -1,0 +1,24 @@
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-new\tools\photos\build_photos.py destin
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\round2\ident\staging-new
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=None
+C:\strehl-scratch\impl\site-sdr\round2\ident\repo-new\tools\photos\build_photos.py:814: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[destin] 9 source files in C:\strehl-scratch\impl\site-sdr\round2\ident\src\destin
+  (1/9) 20260227-dsc04481  encoded  large 963KB
+  (2/9) 20260227-dsc04483  encoded  large 1440KB
+  (3/9) 20260228-dsc04489  encoded  large 1672KB
+  (4/9) 20260228-dsc04492-2  encoded  large 1447KB
+  (5/9) 20260228-dsc04492  encoded  large 1439KB
+  (6/9) 20260228-dsc04499-2  encoded  large 1742KB
+  (7/9) 20260228-dsc04499  encoded  large 1925KB
+  (8/9) 20260228-dsc04510  encoded  large 973KB
+  (9/9) 20260228-dsc04516  encoded  large 527KB
+[destin] 9 encoded, 0 cached
+[destin] SDR sizes tone-mapped from the HDR file: 9 photographs
+
+Wrote app\src\data\photos.json (9 photos across 1 album(s)) in 67.7s
+Staging: C:\strehl-scratch\impl\site-sdr\round2\ident\staging-new
+
+exit 0

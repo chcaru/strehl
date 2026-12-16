@@ -1,0 +1,3 @@
+[real] numpy is not installed, and the SDR sizes made from Strehl SDR exports need it. Install it (python -m pip install numpy) and build again.
+Stopped before writing anything: nothing was built or changed.
+exit 1

@@ -1,0 +1,48 @@
+{
+ "stacks": {
+  "a": 3,
+  "b": 5
+ },
+ "b_photo": "\\\\?\\C:\\strehl-scratch\\impl\\spot-flake\\real\\lib\\out\\strehl-1797319587839-86924-0\\master.tiff",
+ "dots_cleared": [],
+ "snapshot_ground_spots": 0,
+ "snapshot_exposure": 0.75,
+ "b_photo_saved": {
+  "edits_sha": "86d2fe7c1b22254c",
+  "dots_sha": "4cfdcf6147331448",
+  "exposure": 0.75,
+  "dots": 2
+ },
+ "dots": {
+  "pedestal": 0.00141,
+  "threshold": 0.0005,
+  "cleared": [
+   {
+    "at": [
+     0.5416666666666666,
+     0.125
+    ],
+    "reach": 40,
+    "reply": {
+     "ground_spots": 1,
+     "operation": "clear_ground_spot",
+     "result": "cleared 48 px",
+     "state": "applied"
+    }
+   },
+   {
+    "at": [
+     0.2916666666666667,
+     0.20833333333333334
+    ],
+    "reach": 40,
+    "reply": {
+     "ground_spots": 2,
+     "operation": "clear_ground_spot",
+     "result": "cleared 330 px",
+     "state": "applied"
+    }
+   }
+  ]
+ }
+}

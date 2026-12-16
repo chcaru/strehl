@@ -1,0 +1,60 @@
+1. log Q (this review) against log Qa (lane), 160 frames: slope 0.059, intercept 0.0012, r 0.527
+   so Qa 0.970 maps to Q 0.9994; Qa 0.940 to 0.9976
+   P1: frames soft by the lane (Qa<0.97) 29; by this review at the mapped line 12; both 12
+   P2: frames soft by the lane (Qa<0.97) 23; by this review at the mapped line 17; both 17
+
+2. Still blocks per group against P3 (all of it): Q, level, direction / amplitude (sigma 1.0)
+  P3 11.14 min  Q 1.0006  level 1.0013  dir 139 amp 0.0030
+  P3 11.25 min  Q 1.0007  level 1.0011  dir 140 amp 0.0032
+  P3 11.37 min  Q 1.0015  level 1.0023  dir 146 amp 0.0019
+  P3 11.49 min  Q 0.9995  level 0.9949  dir  35 amp 0.0012
+  P3 11.61 min  Q 1.0003  level 1.0041  dir  34 amp 0.0010
+  P3 11.73 min  Q 0.9993  level 0.9973  dir  54 amp 0.0023
+  P3 11.85 min  Q 0.9983  level 0.9969  dir  82 amp 0.0014
+  P3 11.97 min  Q 0.9996  level 1.0005  dir  49 amp 0.0032
+  P4 13.13 min  Q 0.9994  level 1.0052  dir  49 amp 0.0073
+  P4 13.24 min  Q 0.9977  level 1.0061  dir  52 amp 0.0078
+  P4 13.36 min  Q 0.9972  level 1.0053  dir  53 amp 0.0084
+  P4 13.48 min  Q 0.9979  level 1.0043  dir  54 amp 0.0076
+  P4 13.60 min  Q 0.9968  level 1.0046  dir  54 amp 0.0092
+  P4 13.72 min  Q 0.9969  level 1.0035  dir  53 amp 0.0112
+  P4 13.84 min  Q 0.9968  level 1.0064  dir  52 amp 0.0114
+  P4 13.96 min  Q 0.9959  level 1.0098  dir  54 amp 0.0113
+  P5 15.15 min  Q 0.9944  level 1.0047  dir  53 amp 0.0174
+  P5 15.27 min  Q 0.9953  level 1.0107  dir  53 amp 0.0177
+  P5 15.39 min  Q 0.9947  level 1.0119  dir  53 amp 0.0184
+  P5 15.51 min  Q 0.9943  level 1.0066  dir  53 amp 0.0206
+  P5 15.63 min  Q 0.9946  level 1.0116  dir  53 amp 0.0210
+  P5 15.74 min  Q 0.9936  level 1.0068  dir  53 amp 0.0233
+  P5 15.86 min  Q 0.9924  level 1.0082  dir  55 amp 0.0227
+  P5 15.98 min  Q 0.9936  level 1.0073  dir  54 amp 0.0234
+  arm A 62734 18.03 min  Q 0.9873  level 1.0277  dir  52 amp 0.0490
+  arm A 62743 18.15 min  Q 0.9854  level 0.9951  dir 114 amp 0.0219
+
+3. Night 4 C7 per group against its first group (a still block with the lamp on 30 min)
+  C7 -90 Q 1.0000 level 1.0000 dir  90 amp 0.0000
+  C7 -91 Q 0.9992 level 0.9993 dir  65 amp 0.0010
+  C7 -92 Q 0.9994 level 0.9991 dir  47 amp 0.0037
+  C7 -93 Q 0.9978 level 0.9931 dir  58 amp 0.0032
+  C7 -94 Q 0.9971 level 0.9914 dir  53 amp 0.0073
+  C7 -95 Q 0.9983 level 0.9954 dir  51 amp 0.0063
+  C7 -96 Q 0.9991 level 1.0004 dir  48 amp 0.0054
+  C7 -97 Q 0.9994 level 1.0039 dir  50 amp 0.0030
+
+4. Soft blocks per group against P3 (all): Q, level, direction / amplitude
+  P1  7.31 min  Q 0.9933  level 0.9324  dir 131 amp 0.0260
+  P1  7.43 min  Q 0.9955  level 0.9450  dir 133 amp 0.0251
+  P1  7.55 min  Q 0.9972  level 0.9497  dir 134 amp 0.0222
+  P1  7.67 min  Q 0.9980  level 0.9553  dir 135 amp 0.0216
+  P1  7.79 min  Q 0.9976  level 0.9540  dir 135 amp 0.0196
+  P1  7.91 min  Q 0.9996  level 0.9641  dir 137 amp 0.0191
+  P1  8.03 min  Q 1.0001  level 0.9625  dir 138 amp 0.0152
+  P1  8.15 min  Q 0.9985  level 0.9628  dir 136 amp 0.0144
+  P2  9.14 min  Q 0.9965  level 0.9696  dir 129 amp 0.0102
+  P2  9.26 min  Q 0.9990  level 0.9779  dir 135 amp 0.0074
+  P2  9.38 min  Q 0.9939  level 0.9650  dir 123 amp 0.0095
+  P2  9.50 min  Q 0.9945  level 0.9670  dir 121 amp 0.0078
+  P2  9.62 min  Q 0.9946  level 0.9645  dir 117 amp 0.0056
+  P2  9.74 min  Q 0.9961  level 0.9721  dir 123 amp 0.0056
+  P2  9.86 min  Q 0.9944  level 0.9663  dir 113 amp 0.0053
+  P2  9.98 min  Q 0.9937  level 0.9607  dir 101 amp 0.0050

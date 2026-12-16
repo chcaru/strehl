@@ -1,0 +1,2 @@
+files: A 437, B 437, identical 437, different 0, only A 0, only B 0
+manifests equal apart from generatedAt: True

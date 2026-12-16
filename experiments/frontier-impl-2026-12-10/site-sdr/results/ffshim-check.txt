@@ -1,0 +1,4 @@
+control, native twice: max |d| 0
+insects (2134, 3200, 3) max |d| 6 mean |d| 0.0324 % samples differing 3.159
+strehl-1794242079224-12992-0 (2134, 3200, 3) max |d| 2 mean |d| 0.038 % samples differing 3.801
+strehl-1794131223145-68328-2 (2134, 3200, 3) max |d| 5 mean |d| 0.0344 % samples differing 3.44

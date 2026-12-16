@@ -1,0 +1,20 @@
+C:\strehl-scratch\impl\site-sdr\repo-old-p\tools\photos\build_photos.py plants
+PHOTOS_STAGING_DIR=C:\strehl-scratch\impl\site-sdr\staging-old-p
+LOCALAPPDATA=C:\Users\chris\AppData\Local
+FFMPEG_BIN=C:\strehl-scratch\impl\site-sdr\bin\ffshim.cmd
+C:\strehl-scratch\impl\site-sdr\repo-old-p\tools\photos\build_photos.py:471: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[plants] 6 source files in explicit list
+  (1/6) stale  encoded  large 1437KB
+  (2/6) separate  encoded  large 1437KB
+  (3/6) unrecorded  encoded  large 1437KB
+  (4/6) hdr-twin  encoded  large 1437KB
+  (5/6) small  encoded  large 1437KB
+  (6/6) other-photo  encoded  large 1437KB
+[plants] 6 encoded, 0 cached
+
+Wrote app\src\data\photos.json (6 photos across 1 album(s)) in 81.1s
+Staging: C:\strehl-scratch\impl\site-sdr\staging-old-p
+
+exit 0

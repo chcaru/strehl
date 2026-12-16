@@ -1,0 +1,23 @@
+test_a_bad_record_is_skipped (__main__.FindSdrPartner.test_a_bad_record_is_skipped) ... ok
+test_another_export_of_another_kind_is_not_named (__main__.FindSdrPartner.test_another_export_of_another_kind_is_not_named) ... ok
+test_any_names_from_one_batch (__main__.FindSdrPartner.test_any_names_from_one_batch) ... ok
+test_missing_or_changed_sdr_file (__main__.FindSdrPartner.test_missing_or_changed_sdr_file) ... ok
+test_no_history (__main__.FindSdrPartner.test_no_history) ... ok
+test_not_a_strehl_export (__main__.FindSdrPartner.test_not_a_strehl_export) ... ok
+test_not_srgb_or_not_avif (__main__.FindSdrPartner.test_not_srgb_or_not_avif) ... ok
+test_other_frame (__main__.FindSdrPartner.test_other_frame) ... ok
+test_other_output_settings (__main__.FindSdrPartner.test_other_output_settings) ... ok
+test_reading_does_not_block_a_delete (__main__.FindSdrPartner.test_reading_does_not_block_a_delete) ... ok
+test_recorded_place_when_not_beside (__main__.FindSdrPartner.test_recorded_place_when_not_beside) ... ok
+test_renamed_and_moved (__main__.FindSdrPartner.test_renamed_and_moved) ... ok
+test_sdr_of_another_photograph_is_not_named (__main__.FindSdrPartner.test_sdr_of_another_photograph_is_not_named) ... ok
+test_separate_exports (__main__.FindSdrPartner.test_separate_exports) ... ok
+test_the_key_follows_the_record (__main__.FindSdrPartner.test_the_key_follows_the_record) ... ok
+test_the_next_batch_beside_older_files (__main__.FindSdrPartner.test_the_next_batch_beside_older_files) ... ok
+test_two_hdr_presets_in_one_batch (__main__.FindSdrPartner.test_two_hdr_presets_in_one_batch) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.355s
+
+OK
+Strehl's export history: 2 of 4 export records could not be read and were skipped; the others are used.

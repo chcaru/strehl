@@ -1,0 +1,56 @@
+{
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c14\\package\\Strehl.exe",
+ "ticked": [
+  {
+   "id": "00000000000000000000000000000001",
+   "name": "HDR",
+   "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+  },
+  {
+   "id": "00000000000000000000000000000002",
+   "name": "SDR",
+   "summary": "AVIF \u00b7 sRGB \u00b7 full size \u00b7 10-bit"
+  }
+ ],
+ "shutdown": [
+  0,
+  "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":6}}\n"
+ ],
+ "exited": true,
+ "exports": [
+  {
+   "path": "C:\\strehl-scratch\\impl\\e2e-site\\c14\\run\\run-result-HDR.avif",
+   "version": "7c25435d2b806890285a8d2b584a7818",
+   "bytes": 42732430,
+   "sha256": "5691d46c4b7f32c198972947c8ea57949d49c0a608372c1426db8b3255c56299",
+   "settings": {
+    "format": "avif",
+    "color_space": "rec2020",
+    "hdr": true,
+    "quality": 100,
+    "speed": 6,
+    "metadata": {
+     "artist": "E2E Check",
+     "copyright": "(c) 2026 E2E Check"
+    }
+   }
+  },
+  {
+   "path": "C:\\strehl-scratch\\impl\\e2e-site\\c14\\run\\run-result-SDR.avif",
+   "version": "7c25435d2b806890285a8d2b584a7818",
+   "bytes": 53694044,
+   "sha256": "f6694956b9a4b50ce87a725b96a7001021d2b92b10466d1dced144927e95d7eb",
+   "settings": {
+    "format": "avif",
+    "color_space": "srgb",
+    "hdr": false,
+    "quality": 100,
+    "speed": 6,
+    "metadata": {
+     "artist": "E2E Check",
+     "copyright": "(c) 2026 E2E Check"
+    }
+   }
+  }
+ ]
+}

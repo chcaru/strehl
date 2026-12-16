@@ -1,0 +1,4 @@
+C:\strehl-scratch\impl\site-sdr\round2\plant\round2\tools\photos\build_photos.py macro
+exit 1
+C:\strehl-scratch\impl\site-sdr\round2\c13\scen\pair\run-result-HDR.avif: this PC's ffmpeg cannot open it (iloc: extent_count > 1 is not implemented), so neither its HDR sizes nor a tone map can be made. Strehl's AVIF exports since 2026-11-21 store their Exif in two pieces, which this ffmpeg cannot read. Take it out of ALBUMS until it is exported again by a Strehl build that writes one piece.
+Stopped before writing anything: nothing was built or changed.

@@ -1,0 +1,22 @@
+$ python tools/photos/build_photos.py e2e2
+C:\strehl-scratch\impl\wt\e2e-site\tools\photos\build_photos.py:826: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(small.getdata())
+
+[e2e2] 1 source files in explicit list
+      scarab: uses run-result-SDR.avif, written by the same Strehl export as run-result-HDR.avif.
+  (1/1) scarab  encoded  large 193KB
+[e2e2] 1 encoded, 0 cached
+[e2e2] SDR sizes from Strehl's SDR export: scarab
+
+Wrote app\src\data\photos.json (1 photos across 1 album(s)) in 8.8s
+Staging: C:\strehl-scratch\impl\e2e-site\staging
+exit 0
+$ python tools/photos/build_travel_assets.py e2e2 --hdr-only
+Built 3 HDR derivatives for e2e2; staging: C:\strehl-scratch\impl\wt\e2e-site\.local-assets\photos
+exit 0
+$ git status --short
+ M app/src/data/photos.json
+ M tools/photos/build_photos.py
+$ git diff --stat app/src/data/photos.json
+ app/src/data/photos.json | 130 ++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 129 insertions(+), 1 deletion(-)

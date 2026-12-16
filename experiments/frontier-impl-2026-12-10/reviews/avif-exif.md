@@ -270,3 +270,89 @@ and the old and off containers in ffmpeg and the site build.
 Kept for the record: this file and [avif-exif/](avif-exif/) (scripts, results, one picture). Scratch
 deleted at the end, with the release and test `target`, the exports and the site worktree; see the
 hand-back for the list.
+
+## Addendum, 2026-12-15: end to end with the finished site script and candidate 14
+
+Asked by the root: a new HDR and SDR pair built by the site branch `site/sdr-from-strehl-export` at
+fe5e5c38 with this PC's own ffmpeg 8.1.1, following `tools/photos/README.md` on that branch. No new review
+of either lane. Scripts and results in [avif-exif/e2e/](avif-exif/e2e/). MEASURED unless marked.
+
+**Answer: yes.** A new photograph goes from Strehl's Export to finished site files with the README's
+steps as written. Shown on two photographs exported by candidate 14 (`c14\package`,
+`desktop-d8ec74bdbf584e08`; the package copy, not the installed one).
+
+How it ran:
+
+- Strehl: `e2e/desk.py`, headless candidate 14 with scratch LOCALAPPDATA, catalog, presets, cache and
+  dead-end `--capture-settings`, driven only through `strehl-control.py` (launch `--open-run`,
+  `export-ticked` once, shutdown accepted, process gone). Presets as README step 1: `HDR` (AVIF,
+  Rec.2020, HDR, quality 100, full size, no sharpening, no scale bar) and `SDR` (AVIF, sRGB, SDR, quality
+  100, the same size, sharpening and scale bar), both ticked, one batch. The control interface has no
+  command to add a preset, so the two presets were written to the scratch presets file before launch.
+  Photographs: two scratch rig renders (a wing close-up that fills the frame, `rig-night5`, and the green
+  scarab on a black ground, `rig-day2`), copied into scratch; 9504 x 6336.
+- Strehl's history: the site build reads `%LOCALAPPDATA%\Strehl\projects.json`. Headless Strehl refuses
+  a catalog of that name ("Use a separate headless catalog, not the interactive desktop's
+  projects.json"), so after the batch the scratch catalog was copied to `projects.json` beside it, and
+  every build ran with `LOCALAPPDATA` set to that scratch state. The owner's history was never read.
+- Site: a detached worktree at fe5e5c38 (`C:\strehl-scratch\impl\wt\e2e-site`). Step 3 was done in that
+  worktree's copy of `build_photos.py`: two new curated albums, `e2e` and `e2e2`, one HDR file each
+  (`results/albums-edit.diff`). The `macro` album was not used because it names the owner's files. Step
+  4's two commands ran as written but for the album name (`e2e/site.sh`), with `PHOTOS_STAGING_DIR` in
+  scratch, the default `--output` (the scratch worktree's ignored `.local-assets\photos`), ffmpeg from
+  PATH, and every variable naming R2, AWS, CLOUDFLARE or RCLONE removed. Nothing was uploaded;
+  `tools/.env` was not opened.
+
+What the build did (`results/site-c14.log`, `site-c14b.log`):
+
+- For each photograph it printed `uses run-result-SDR.avif, written by the same Strehl export as
+  run-result-HDR.avif.` and `SDR sizes from Strehl's SDR export: <id>`; `build_travel_assets.py
+  --hdr-only` printed `Built 3 HDR derivatives`. Both steps exited 0.
+- The three SDR sizes exist (640 x 427, 1600 x 1067, 3200 x 2133). None has an Exif item and Pillow
+  finds no Exif. Each is tagged sRGB (nclx primaries 1, transfer 13, matrix 6, full range; no ICC).
+- Light, against the reviewer's own linear-light reduction (the SDR export decoded, taken to linear,
+  area-averaged to each size; mean Rec.709 luminance, `e2e/measure.py`, `results/light-pillow.txt`):
+
+| Photograph | thumb | medium | large |
+| --- | --- | --- | --- |
+| wing (`night5`), Pillow decode both sides | 1.003 | 1.002 | 1.003 |
+| scarab (`scarab`), Pillow decode both sides | 1.004 | 1.004 | 1.004 |
+| wing, export decoded by imagecodecs' libavif | 1.004 | 1.003 | 1.003 |
+| scarab, export decoded by imagecodecs' libavif | 1.007 | 1.007 | 1.007 |
+
+  Per channel the sizes sit within 1.7 % of the reduction with Pillow on both sides (red and blue a
+  little lower, green a little higher). Two libavif front ends already disagree by up to 1.7 % per
+  channel on the export itself, so the cause of that residue is not shown here.
+- The ground: the scarab's two black corners are code 0 in the export and code 0 in all three sizes; its
+  other two corners match the export to within one code. The wing fills the frame and has no ground.
+- The three HDR sizes exist (640 x 426, 1600 x 1066, 3200 x 2134), and ffprobe reports `yuv444p10le`,
+  full range, BT.2020, PQ, BT.2020 non-constant for each.
+- The download `original.<hash>.avif` is a byte copy of the HDR export, for both photographs.
+- The exports themselves: one extent per item and the Exif item framed once, for all four (`heif.py`).
+
+The same photograph from candidate 13 (`c13\package`, same presets, one batch, `results/site-c13.log`):
+`build_photos.py` printed one line naming the HDR file, "this PC's ffmpeg cannot open it (iloc:
+extent_count > 1 is not implemented) ... Take it out of ALBUMS until it is exported again by a Strehl
+build that writes one piece.", then `Stopped before writing anything: nothing was built or changed.`,
+exit 1. The staging folder was not created and `git status` showed only the `ALBUMS` edit: the manifest
+was untouched.
+
+README step 5 as written (`results/diff-after-e2e*.txt`): the printed lines are as it says (`uses
+...-SDR....avif, written by the same Strehl export as ...`, no `Stopped`, `Built ... HDR derivatives`).
+`git diff app/src/data/photos.json` after the first build changed `generatedAt` and added the `e2e` album
+only (65 lines in, 1 out); after the second, `e2e2` as well (129 in, 1 out). No other album changed. The
+Madagascan flower beetle's removal is not seen because `macro` was not built. The local preview (section
+2) was not run.
+
+Where the README did not match what happened, or is now stale:
+
+- The paragraph "HDR sizes for a new export need a Strehl build with the Exif fix ... is not yet
+  installed" is stale now that candidate 14 is installed. The steps work with it as written.
+- Step 1 ("in Strehl's Export, add a preset") was done by writing the scratch presets file, not through
+  the preset form; the form was not exercised.
+- The build prints a Pillow `DeprecationWarning` (`Image.getdata`, from `dominant_color`) among its lines.
+  It is harmless, but the owner may read it as a problem when doing step 5.
+
+Not shown: the owner's own `macro` album and history, the local preview, the app build, an HDR display,
+and an upload. Scratch (`C:\strehl-scratch\impl\e2e-site\`) and the worktree `e2e-site` were removed
+after the run.

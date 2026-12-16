@@ -1,0 +1,12 @@
+{"step": "force", "reply": "{\"selected_mode\": 1, \"target_c\": 23, \"equipment_state\": 1, \"indoor_c\": 21}", "at": "02:36:06"}
+{"step": "furnace-on", "at_on": "02:36:07", "at": "02:36:07"}
+{"step": "stand", "reply": "exit 0 {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 2}}", "at": "02:41:08"}
+{"step": "furnace-off", "stop_read": "02:41:22", "last_on_read": "02:41:15", "forced_s": 315, "at": "02:41:22"}
+{"step": "block", "tag": "N6-P1-7min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797331704885-52011", "frames": 32, "gb": 1.669, "start": "02:48:24", "end": "02:49:37", "start_after_stop_s": 421, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "02:49:40"}
+{"step": "block", "tag": "N6-P2-9min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797331825682-52011", "frames": 32, "gb": 1.641, "start": "02:50:25", "end": "02:51:27", "start_after_stop_s": 542, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "02:51:29"}
+{"step": "block", "tag": "N6-P3-11min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797331945229-52011", "frames": 32, "gb": 1.65, "start": "02:52:25", "end": "02:53:26", "start_after_stop_s": 662, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "02:53:28"}
+{"step": "block", "tag": "N6-P4-13min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797332064637-52011", "frames": 32, "gb": 1.652, "start": "02:54:24", "end": "02:55:26", "start_after_stop_s": 781, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "02:55:28"}
+{"step": "block", "tag": "N6-P5-15min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797332186112-52011", "frames": 32, "gb": 1.654, "start": "02:56:26", "end": "02:57:27", "start_after_stop_s": 903, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "02:57:29"}
+{"step": "fanoff", "tag": "N6-fanoff-A", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797332251494-52011", "frames": 128, "gb": 6.55, "start": "02:57:31", "end": "03:01:24", "start_after_stop_s": 968, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "03:01:29"}
+{"step": "fanoff", "tag": "N6-fanoff-B", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night6\\stack-1797332491436-52011", "frames": 60, "gb": 3.76, "start": "03:01:30", "end": "03:05:33", "start_after_stop_s": 1207, "thermostat_before": [1, 15, 0], "thermostat_after": [1, 15, 0], "at": "03:05:36"}
+{"step": "done", "at": "03:05:36"}

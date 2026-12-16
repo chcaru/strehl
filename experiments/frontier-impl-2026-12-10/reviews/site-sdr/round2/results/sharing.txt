@@ -1,0 +1,2 @@
+rename over a file open for reading: FAILED [WinError 5] Access is denied: 'C:\\strehl-scratch\\impl\\review-site\\r2\\sharetest\\projects.json.tmp' -> 'C:\\strehl-scratch\\impl\\review-site\\r2\\sharetest\\projects.json'
+after the reader closed: succeeded, content new
