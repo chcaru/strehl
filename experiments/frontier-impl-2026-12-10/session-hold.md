@@ -378,6 +378,27 @@ minutes after each stack: release it by hand before a deploy. The rig lane's `de
 release-standing` still releases a kept hold. Leaving the Capture station of this lane's desktop does not
 release it; the host's clock does, at its time.
 
+**Added after the review (round two).** Steps 8 to 16 extend the session above. "Thermostat" is the
+appliance read by `thermolog.py` itself, not the host's row. "Test desktop" is the rig lane's own
+desktop instance (`desk.py`), never the owner's window.
+
+| Step | Do | Must show |
+| --- | --- | --- |
+| 8 | Before the session: this round's host test binary (aarch64) on the Pi, in its own folder, by the linux lane's `linux/pi_tests.py` route, once serially and once in parallel | both exit 0, or each failure named and rerun alone |
+| 9 | Stacks 2 and 3 as the owner shoots them, with managed power (camera and lamp off between stacks) | the time from Start to `hold_applied` logged; during the warm-ups the row has `taken_by_start: true` and stays `held` even past `kept_until_unix_ms`; `hold_applied` with `kept_from_stack: true`, `settle_left_s: 0`; the thermostat at Heat 15 throughout |
+| 10 | A Start in the last minute of the kept time | taken (`taken_by_start`), no refusal, no settle |
+| 11 | After the last stack, wait | `between_stacks` within a few seconds of the stack's end plus 900 s; Heat 21 read from the thermostat; the time logged |
+| 12 | The test desktop closed during the kept time (`desk.py helper shutdown`) | the heating back within seconds, read from the thermostat |
+| 13 | The test desktop killed during the kept time (its watchdog releases); then, on the root's call, the host restarted during the kept time (`systemctl restart strehl-capture`) | each released, read from the thermostat; the second shows the desktop's "the host restarted" path on the real link |
+| 14 | The phone page's kept row; press its Release now once | its words (with "If the PC that runs it loses power or sleeps first...") and `ended: by_hand`; Heat 21 read |
+| 15 | After every release in this session | the furnace's `state` logged (a release at Heat 21 can start it: expected, not a fault) |
+| 16 | A sleep notice and a session-end notice, to the TEST desktop only, each with a kept hold: `e2e-round2.py`'s `deliver` to that desktop's own `StrehlHoldNotice` window (found by its process id and image path), never a broadcast, never a real sleep or shut-down | sleep: the notice returns within 2 s and Heat 21 is read within seconds; then the wake notice. Session end: `WM_QUERYENDSESSION` then `WM_ENDSESSION`(1); the time each held, against the release time read from the thermostat; then close the test desktop by hand, as Windows would |
+
+Not on the rig: the PC asleep or off for real. That is the owner's own acceptance, on a test desktop:
+put the PC to sleep with a kept hold and read the thermostat; shut it down with a kept hold and read it;
+and start it again after a forced power-off with a kept hold, to see the receiver give it back at
+log-on.
+
 ## 7. Not done, risks, and questions for the owner
 
 **Not done**
@@ -386,7 +407,8 @@ release it; the host's clock does, at its time.
 - A Start that comes inside the kept time but whose warm-ups (the lamp, the camera) outlast it: the hold
   is released at its time during the warm-ups, and the Start then holds it afresh with the full settle
   (DERIVED from the code; the demo host has no warm-up to show it). On the owner's rig the lamp's warm-up is
-  at most 300 s, so a Start up to about 10 minutes after a stack gains the whole settle.
+  at most 300 s, so a Start up to about 10 minutes after a stack gains the whole settle. *Changed in round
+  two (section 8, decision 2): a Start takes the kept hold when it is pressed.*
 - The plan's estimate of when the cap falls uses the planner's cycle time, which on the demo host was much
   longer than the demo's real pace (plane 30 said, plane 234 marked; the existing estimate, not changed).
 - A calibration's standing hold still shows the full settle in the plan and the stack's report (old
@@ -413,4 +435,358 @@ release it; the host's clock does, at its time.
    the next Start holds it afresh at once. Should a hold released by its cap rest a while (let the house
    heat) before a Start may take it again? Not built: it would be a new value.
 3. *A Start during the kept time whose warm-ups outlast it* (above): keep the hold through that Start's
-   warm-ups? Default built: no (the time counts from the stack's end only).
+   warm-ups? Default built: no (the time counts from the stack's end only). *Answered by the root after
+   the review: yes, taken when the Start is pressed (section 8).*
+
+## 8. Round two: the review's changes (2026-12-15, evening)
+
+Review: [reviews/session-hold.md](reviews/session-hold.md) on `impl/review-hold2` (5603d9109), verdict
+"fit after named changes". The root decided seven changes; this round builds them on top of 22f7445ca.
+A second agent took the lane over for this round.
+
+### 8.1 Who gives a desktop hold back today
+
+A hold `on: desktop` is applied and released by the desktop's agent (`hold-desktop.rs`, `Agent`), a
+thread of the desktop process started by its Capture client (`capture-client.rs`, `run`). The agent
+keeps one record and one lock per hold in the Capture settings folder (`holds/`). The watchdog helper
+(a detached copy of the same program, `--hold-watchdog`) only releases a record whose owner's lock is
+gone, that is after the desktop process has died. Before this round nothing in the desktop, its agent
+or its helper heard Windows say it was going to sleep or ending the session, and nothing swept the
+desktop's records at log-on until Strehl was opened (only `Agent::start` sweeps).
+
+### 8.2 What was built, by decision
+
+**1a. Sleep and session end give a desktop's holds back.**
+
+- `hold-notice.rs` (new, Windows only): a hidden top-level window of class `StrehlHoldNotice`, owned by
+  the agent on a thread of its own. It is not a message-only window (those hear no broadcast). It lives
+  as long as the agent, so it hears Windows whether the desktop's own window is open, minimised, hidden
+  or the station shown is not Capture; when the desktop's window is closed the process ends and the
+  existing helper releases, as before. The window is closed when the agent goes.
+- `hold-desktop.rs`: `PowerNotice` (`Suspend`, `Resume`, `QueryEndSession`, `EndSession { ending }`),
+  `Agent::notice` (the seam the window and the tests call), `NoticeOutcome`, `SLEEP_WAIT` (1.5 s),
+  `QUERY_END_WAIT` (4 s). At a sleep or a session-end notice every hold the agent has applied (kept
+  between stacks, a stand, or a capture's own) is marked `leave` and given back at once, each on a
+  thread of its own, with the agent's own record and token; on success the record goes and the hold
+  counts as put back in order. The host is told first, with `hold_release_now` for each name (a
+  command every host since C8 knows): a capture in flight is marked from the shot under way, as Release
+  now marks it, and the host's row reads released, `by_hand`. If the host cannot be told, the agent
+  calls it no more for 30 s, so the host takes the desktop as lost and marks the capture from its last
+  contact, as it does for a PC asleep.
+- Sleep: the notice waits at most 1.5 s for the releases (Windows allows about two) and then lets the PC
+  sleep. On the wake notice a release still running is waited out, one that failed is run again at once
+  (not at its 24 s retry), and only then does the agent hold anything again. Until then a `hold` asked
+  of it is refused: "Fan is not held now: this PC is going to sleep; press Start again when this PC is
+  back (it then settles in full)". A hold whose `hold` was running when the notice came is given back
+  as soon as it is on, and the host is told it failed.
+- Session end: `WM_QUERYENDSESSION` registers a reason Windows shows (`ShutdownBlockReasonCreate`,
+  "Strehl is giving back Fan before Windows ends the session"), starts the releases and waits at most 4
+  s; `WM_ENDSESSION` waits the rest, never past the holds' own `timeout_s` from the notice, then destroys
+  the reason. A session end called off (`WM_ENDSESSION` false) leaves what was given back given back. A
+  release that fails or hangs leaves its record for the next start's sweep (1b).
+- A release the host asks for of a hold being given back waits for that, then answers from what it
+  found (released, in order), so nothing is run twice.
+
+**1b. The receiver sweeps the desktop's records at log-on.** `receiver_service::run_sweeping` and
+`sweep_desktop_holds`: once the receiver holds its port (a second receiver that cannot have it exits at
+once and cuts no release short), a thread runs the desktop's start-up sweep (`hold::sweep`) of the
+desktop's records folder: every record whose owner's lock is free, or whose deadline has passed, is
+released by its own program and token, newest first. A release that fails (the appliance not reachable
+yet at log-on) is tried again every 30 s, for at most 12 hours. It never releases a hold whose holder is
+alive (its lock is held): the sweep's existing rule. Its log says names and outcomes only. `Strehl
+--capture-receiver --config R` sweeps the records of the desktop's default Capture settings
+(`%LOCALAPPDATA%\Strehl\holds`, as the desktop finds them); `--capture-settings C` names others, and the
+desktop's own Start receiver passes its settings so. The standalone `strehl-capture-receiver` takes
+`--hold-records DIR`. The owner's receiver starts at log-on as `Strehl.exe --capture-receiver --config
+...` and needs no change to its start script.
+
+**1c. The words.** The desktop's kept row for a hold run on a desktop adds: "Sleep or shut-down gives it
+back first; if this PC loses power, or sleeps before that gets out, Heating stays held until the PC
+starts again and Strehl or its receiver runs: press Release now before you switch it off". The phone
+page's: "If the PC that runs it loses power or sleeps first, it stays held until that PC starts again:
+Release now before you switch it off". `docs/pi-capture.md` says the same, generically.
+
+**2. A Start takes the kept hold when it is pressed.** `Holds::claim_kept(shutter_s)` (new), called by
+the worker as a stack's or the retakes' Start begins (`StartHolds::claim`, before the warm-ups): each
+kept hold that Start would take (enabled, its `when` met) is `claimed`. Its kept time no longer releases
+it; its cap (counted from the first hold-on) still does, and so does Stop (`end_complete(false)`). When
+the Start's holds go on they read it back and take it over with no settle. `Holds::unclaim` (new) gives
+back a hold the Start took and did not take over, when that Start ends: refused, stopped or failed
+before its holds, by `StartHolds`'s drop, on every return path. The state's kept row says
+`taken_by_start: true`; the desktop reads "Heating held for the Start under way: it goes into the stack
+without its settle", the phone page the same. A kept hold the Start would not take keeps its own time.
+
+**3. The settle raised while kept.** The review's patch, read again and applied in substance:
+`Holds::settle_end` takes the later of the end a standing hold had and its hold-on plus the settle as the
+settings say now; `apply_all` (the takeover) and `settle_now` (the plan, the worker's timing) both use it.
+The neighbours: a settle lowered or set to 0 keeps the longer (a kept hold's has passed anyway, so it is
+taken over with none); `Holds::take_kept_changed` (new, in the clock) releases at once (`by_hand`) a kept
+hold switched off, taken off the list, whose settings cannot be read, or whose definition changed (route,
+side, programs, check, time limit, outlet); a settle or cap change does not release it (the cap was fixed
+when it went on).
+
+**4. The last second.** `begin` now waits for a release under way (a kept hold's time, Release now, a
+cap), Stop ending the wait, within the same minute it waits for a stand; then the hold goes on afresh
+with its full settle. If a release still runs at the end of that wait the Start is refused: "Heating is
+being given back now; press Start again in a few seconds (it then settles in full)". The same words
+replace "A hold from an earlier capture or test is still applied or coming off" whenever a release is
+what is under way. With decision 2, a Start pressed before the end of the kept time takes the hold; one
+pressed while its release runs waits for it.
+
+**5. Words.** The phone page's cap advice for a kept hold is the desktop's ("release it now and Start
+holds it afresh after its settle, or split the stack"), not "raise its cap". The docs say "it reads
+held", not "the appliance has not run since", and name what a read-back cannot see. A hold made in the UI
+that is kept: "Fan is held for the next stack; press Release now to give it back, then change it" (and
+"... then remove it").
+
+**6. Tests the review found missing**, and the parallel flake: see 8.5.
+`a_kept_hold_is_released_when_the_host_dies_or_restarts` now sweeps again every 200 ms for up to 10 s
+until released.
+
+**7. The record:** 8.6 and section 6.
+
+### 8.3 Process level: decisions 1 to 4, failing first (MEASURED)
+
+`python -I -B experiments/frontier-impl-2026-12-10/session-hold/e2e-round2.py --bin <bins> --exe
+<desktop> --receiver-exe <desktop> --out <scratch>`: the real `strehl-capture-headless --demo`, the
+hold fixture, the `hold-desktop-agent` example (or the desktop itself, launched through
+`scripts/strehl-control.py` with scratch Capture settings and `LOCALAPPDATA`), and the receiver as the PC
+starts it at log-on (`Strehl --capture-receiver --config <scratch receiver.json>`, `LOCALAPPDATA` in
+scratch, its own port, LAN 192.168.250.0/24). Each notice went by window handle to the
+`StrehlHoldNotice` window of the test's own agent or desktop process, its process id and image path
+checked first; `SendMessageTimeoutW`, never a broadcast. Times from the fixture's log.
+
+Branch: frozen binaries of fbedcc8e3 (`bins-r3`), one run, **10 of 10 pass, exit 0** (the same
+scenarios also passed on b351fecaa's binaries, over two runs while the script's own faults were fixed).
+Base: the host and agent of 60434f181 (the review's
+frozen `bins-branch`), with this round's fixture (it adds only `.slow-release`); the desktop and
+receiver of candidate 14's package, whose agent, receiver and Capture client code is that of 60434f181
+(`git diff f80dbdd37 60434f181` on `hold-desktop.rs`, `receiver-service.rs`, `capture-client.rs`,
+`main.rs`: empty).
+
+| Scenario | Base | This branch |
+| --- | --- | --- |
+| Sleep notice, kept desktop hold (settle 30 s) | **fail**: no notice window; held 10 s later | pass: the notice returned in 137 ms; released 65 ms after it; host row `released`, `by_hand` |
+| Sleep notice during a capture (300 planes) | fail: no window; held; no mark; `held: true` | pass: notice 129 ms; released; `hold_marked` `by_hand` from plane 4; `held: false`; no secret in the journals |
+| Session end, kept hold, release takes 2 s (limit 10 s) | fail: no window; held | pass: `WM_QUERYENDSESSION` held 2147 ms and answered TRUE; the release ran 2002 ms and was done 2065 ms after the notice; `WM_ENDSESSION` 0 ms |
+| Session end, release hanging (limit 3 s); then the PC goes and starts again | fail: no window; and at the next start the receiver released nothing | pass: the session end held 3003 ms, no more; held, one record left; helpers and agent killed (as at a session end); the receiver started released it 361 ms after its start, with its token; log "hold sweep: Fan (owner gone): released" |
+| Wake after an unfinished release (fails at the sleep, the fault cleared while asleep) | fail: no window | pass: held after the sleep notice; the wake notice held 236 ms; released 104 ms after it (not at the 24 s retry) |
+| Receiver at start: no record; a living holder (kept hold, agent alive); a left-over record (holder and helpers killed) | fail: the left-over record not released | pass: no record, nothing logged; the living holder's hold still held 8 s after the receiver started, nothing logged; the left-over released 77 ms after the receiver started, logged, no secret |
+| A Start whose camera warm-up (14.5 s) outlasts the kept time (8 s) | fail: released mid warm-up, held again (`hold` ran twice), settle 8027 ms | pass: `hold_applied` 15.3 s after stack 1 with `kept_from_stack`, settle 2 ms, `hold` ran once, no release |
+| A kept hold switched off (settle 20 s) | fail: released at its time, 20.1 s after, `between_stacks` | pass: released 250 ms after, `by_hand` |
+| A Start while the kept release runs (3 s; settle 5 s) | fail: refused, "A hold from an earlier capture or test is still applied or coming off" | pass: waited, held afresh 175 ms after the release ended, settle 5017 ms |
+| The desktop itself: kept desktop hold, its words, a sleep notice | fail: candidate 14's words ("Fan held until 20:08 (90 min left); the next capture keeps it...") and no notice window | pass: one notice window in the test desktop's process; words below; released 117 ms after the notice; host row released |
+
+The desktop's words for the kept `Fan` (an `on: desktop` hold), from `strehl-control.py plan-view`: "Fan
+held for the next stack until 19:48 (1 min left): a Start before then begins without its settle; after
+that it is released. Sleep or shut-down gives it back first; if this PC loses power, or sleeps before
+that gets out, Fan stays held until the PC starts again and Strehl or its receiver runs: press Release
+now before you switch it off".
+
+### 8.4 The earlier scenarios, the review's attacks, mixed versions (MEASURED)
+
+On the frozen binaries of b351fecaa, scratch folders only. The last code commit (fbedcc8e3) changed
+only the desktop agent's bookkeeping of a notice's give-back. On its binaries the lane's nine passed
+again (9 of 9, exit 0: settles 8027, 2, 1 ms; host killed 4006 ms; restart 60 ms; desktop hold at its
+time 6581 ms; desktop killed 4014 ms; host killed with a desktop hold 30729 ms; asleep 113 ms; lost 567
+ms), and so did the attacks that use a desktop hold (last second, desktop: 12 Starts, none refused, none
+unheld or unsettled; rollback: released 353 and 523 ms after the old host started; no secret), exit 0.
+
+- **The lane's nine** (`e2e-session.py`): **9 of 9 pass**, exit 0. Three stacks: settles 8025, 2 and 1 ms,
+  `hold` once; the cap released 60 s after the first hold-on, marked; the host killed: released 4055 ms
+  after; the host's power cut: held while down, released 67 ms after its start; a desktop hold kept and
+  released at its time 6584 ms after the stack; the desktop killed: released 3984 ms after (control:
+  held without its watchdog, put back by a new desktop); the host killed with a desktop hold: released
+  30713 ms after; the desktop asleep past the kept time: released 105 ms after it woke; the desktop lost
+  at the kept time: told, released 570 ms after it woke, the notice cleared.
+- **The review's attacks** (`reviews/session-hold/attacks.py` on `impl/review-hold2`, run read-only with
+  `python -I -B`, `--base` candidate 14's host): 9 of 11 pass, exit 1, and no secret in any log,
+  journal or state dump. Last second, host hold and desktop hold, 24 Starts from 1500 ms before to 500 ms
+  after the kept time: **none refused** (the review's run at 60434f181: 11 of 24 refused), none
+  unheld, none unsettled; each was either taken over (settle 1 to 2 ms) or held afresh with the full
+  5 s settle. Settle raised from 6 s to 40 s while kept: the plan said 33 s, the first exposure came **40.1 s** after the hold went
+  on (before: 8.0 s). Switched off while kept: released 0.3 s after (before: 20.3 s, at its time). Check
+  cannot say: held afresh, settle in full. Release now racing a Start: Release now won every round, full
+  settle. Cap inside the kept time: released 60.4 s after hold-on, `cap`. Host killed at the kept time
+  (+0, +60, +150 ms): released 4016 to 4160 ms after, once each. Rollback to candidate 14's host: its
+  start-up sweep released the host hold 511 ms after it started; the desktop hold 515 ms after, with the
+  existing "this host restarted while a desktop held it" notice.
+  The two that do not pass: *changed by hand and back* (taken over with no settle: the accepted case,
+  8.6) and *the release fails at the kept time*, whose script reads the alerts 49 s after the failure,
+  before the five retries (24 s apart) are spent; its result is the same as the review's own run at
+  60434f181 (`attacks-60434f181-b.jsonl`): failing row, appliance held, the Start refused with "its
+  earlier release has not succeeded yet; Retry it...", Retry released it.
+- **Mixed versions** (`desk-session.py`, `e2e-round2.py`):
+
+  | Desktop | Host | Result |
+  | --- | --- | --- |
+  | candidate 14, 10, 7 (packages) | this round | each pass: a kept host hold read "Heating held until 20:28 (90 min left); the next capture keeps it, and leaving Capture releases it" (held to its cap, as before: install together); Release now released it, `by_hand`, no alert |
+  | this round | this round | pass: "Heating held for the next stack until 19:00 (1 min left): ..."; Release now released it |
+  | this round's agent | candidate 14 (f80dbdd37, the same host code) | pass: a sleep notice during a capture released the hold; candidate 14's host took `hold_release_now` and marked the stack `by_hand` from plane 4, `held: false` |
+  | (old host on the new host's state) | candidate 14 after this round's host died with a kept hold | pass: the rollback above |
+
+  No saved file's format changed in this round: hold records, `holds.json`, `holds-ui.json`,
+  `holds-state.json`, `holds-desktop.json` and the capture settings are written as before (rule 56). The
+  receiver's new argument is optional; the owner's start script passes none and gets the default.
+
+### 8.5 Unit tests, controls, suites, Linux, the Pi payload (MEASURED)
+
+New host tests (`hold-session-tests.rs`, `hold::tests::session`): the review's
+`a_settle_raised_while_kept_counts_from_the_hold_on`, extended to a settle lowered and set to 0;
+`a_kept_hold_switched_off_removed_or_redefined_is_released_at_once` (switched off, removed, check
+changed, time limit changed, settings unreadable); `a_start_pressed_takes_the_kept_hold_through_its_
+warm_ups` (taken, not released by its time, taken over with no settle; given back when the Start ends
+first; released by its cap; a hold the Start would not take is not taken);
+`a_start_while_a_kept_hold_is_being_given_back_waits_then_settles_in_full` (and its refusal words when
+the wait runs out); `a_kept_hold_made_here_says_release_now_is_the_way_to_change_it`; for the desktop's
+agent `a_sleep_notice_gives_back_a_kept_desktop_hold`,
+`a_sleep_notice_during_a_capture_gives_back_its_hold_and_marks_the_stack`,
+`a_session_end_waits_for_the_release_no_longer_than_its_time_limit`,
+`a_release_that_did_not_finish_before_the_sleep_is_finished_on_waking`,
+`a_session_end_called_off_lets_holds_go_on_again`; for the receiver
+`the_receivers_sweep_releases_a_left_hold_and_never_a_living_one`. Worker tests (`worker::hold_tests`):
+`a_start_takes_a_kept_hold_when_pressed_and_keeps_it_through_its_warm_up` (a real camera warm-up, the
+kept time ended during it), `a_start_that_fails_before_its_holds_gives_back_the_kept_hold_at_once`, and
+the two the review found missing: `retakes_that_are_stopped_give_back_the_kept_hold` (the retakes' own
+end) and `a_fault_after_a_completed_stack_gives_back_the_kept_hold_through_the_worker` (the RAWs cannot
+be saved after a completed stack; `PcSim` gained `finish_fails`). Desktop:
+`a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so`. Changed:
+`a_kept_hold_is_released_when_the_host_dies_or_restarts` sweeps again every 200 ms, up to 10 s, until
+released. The test helper `desktop_poster` passes `hold_release_now` to the host.
+
+**Controls** (`python -I -B experiments/frontier-impl-2026-12-10/session-hold/mutations-round2.py`, on
+fbedcc8e3; each mutation written, its test rebuilt and run, "Compiling" seen, the file restored byte for
+byte): **17 of 17 caught** (exit 101 each, none by a compile error); the restored session, worker and
+desktop hold tests pass (exit 0); the tree clean afterwards. The first three rows are the review's; its
+first two are the paths no lane test caught.
+
+| Broken | Caught by | Result |
+| --- | --- | --- |
+| retakes that were stopped keep the holds (followup end) | `retakes_that_are_stopped_give_back_the_kept_hold` | caught, exit 101 |
+| a fault after the end keeps the holds (the worker gives nothing back) | `a_fault_after_a_completed_stack_gives_back_the_kept_hold_through_the_worker` | caught, exit 101 |
+| the settle raised while kept is not waited (the review patch undone) | `a_settle_raised_while_kept_counts_from_the_hold_on` | caught, exit 101 |
+| a Start pressed takes nothing | `a_start_pressed_takes_the_kept_hold_through_its_warm_ups` | caught, exit 101 |
+| a Start pressed takes nothing (through the worker) | `a_start_takes_a_kept_hold_when_pressed_and_keeps_it_through_its_warm_up` | caught, exit 101 |
+| the kept time releases a hold a Start has taken | `a_start_pressed_takes_the_kept_hold_through_its_warm_ups` | caught, exit 101 |
+| a Start that ends before its holds keeps what it took | `a_start_pressed_takes_the_kept_hold_through_its_warm_ups` | caught, exit 101 |
+| a kept hold switched off or redefined is kept to its time | `a_kept_hold_switched_off_removed_or_redefined_is_released_at_once` | caught, exit 101 |
+| a Start does not wait for a release under way | `a_start_while_a_kept_hold_is_being_given_back_waits_then_settles_in_full` | caught, exit 101 |
+| a sleep notice gives nothing back | `a_sleep_notice_gives_back_a_kept_desktop_hold` | caught, exit 101 |
+| a sleep notice during a capture gives nothing back | `a_sleep_notice_during_a_capture_gives_back_its_hold_and_marks_the_stack` | caught, exit 101 |
+| waking does not finish an unfinished release | `a_release_that_did_not_finish_before_the_sleep_is_finished_on_waking` | caught, exit 101 |
+| a session end is not held for the release | `a_session_end_waits_for_the_release_no_longer_than_its_time_limit` | caught, exit 101 |
+| a hold goes on during a notice | `a_session_end_called_off_lets_holds_go_on_again` | caught, exit 101 |
+| the receiver sweeps nothing | `the_receivers_sweep_releases_a_left_hold_and_never_a_living_one` | caught, exit 101 |
+| a kept hold made here says nothing of Release now | `a_kept_hold_made_here_says_release_now_is_the_way_to_change_it` | caught, exit 101 |
+| the desktop says nothing of what a power cut leaves | `a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so` | caught, exit 101 |
+
+**Suites, lint, format** at e1b356aad (Windows, debug, `CARGO_BUILD_JOBS=8`, line-tables debug info,
+NASM on `PATH`; "Compiling" or "Checking" seen in each):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-capture` | **296 passed**, exit 0 (round one 281; 15 new) |
+| the same, `--no-default-features` | **296 passed**, exit 0 |
+| `cargo clippy --locked -p strehl-capture [--no-default-features] --all-targets --no-deps -- -D warnings` | exit 0, both |
+| `cargo test --locked -p strehl-ui` | **1891 passed**, 61 ignored, exit 0 (one new) |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo fmt -p strehl-capture -p strehl-ui -- --check` | exit 0 |
+| `node --check crates/strehl-capture/web/app.js` | exit 0 |
+
+These ran at e1b356aad (fbedcc8e3 plus one test's wait), the machine otherwise running only `rule.py`.
+An earlier run of the same suites at fbedcc8e3, beside two WSL builds, `rule.py` and the mutation
+runs (32 threads busy), failed three timed tests: two existing ones,
+`a_start_during_a_long_stand_is_refused_plainly_and_stop_ends_the_wait` (Stop's wait 4.6 s against 2 s)
+and `worker::program_tests::a_lower_bound_age_is_not_held`, and this round's
+`a_session_end_called_off_lets_holds_go_on_again` (the hold asked again while its give-back was still
+reading the appliance back: refused "being given back now", which is true; the test now allows that for
+up to 10 s). Each passed alone (the two hold tests 4 of 4).
+
+**Linux** (WSL Debian x86_64, the Pi's feature set, `git archive` of fbedcc8e3 on WSL's own ext4 disk,
+the existing toolchain, nothing installed; the review's script with this lane's folders,
+`linux/linux-test.sh` in scratch):
+
+- Serially (`--test-threads=1`) at fbedcc8e3: **296 passed, exit 0**, "Compiling strehl-capture" seen,
+  725 s. (At b351fecaa: 296 passed, exit 0, 681 s.)
+- In parallel, the whole suite, six runs at fbedcc8e3: each exit 101 with 2 to 8 failures, all in the
+  class the linux lane traced to `flock` held across another test's fork (`hold::power_tests`, the
+  sweep and start-up sweep tests, `camera_safe_tests`), plus `a_stalled_holder_is_told_truly` in 2 of
+  6. The base (60434f181, the review's archive, its own build, 281 tests), six runs: 2 to 8 failures
+  each, the same class, `a_stalled_holder_is_told_truly` in 1 of 6. No new test of this round failed in
+  any parallel run, nor `a_kept_hold_is_released_when_the_host_dies_or_restarts` (the review: 2 of 3).
+  At b351fecaa, the hold tests alone in parallel three times: 3 to 5 failures each, the same class.
+- `a_stalled_holder_is_told_truly` alone, ten times: 10 of 10 pass. It is a race in the test (the host
+  asks a desktop that comes back to release its unknown hold, `confirm_unknown`, while the test expects
+  it still held), present on the base too.
+
+**The Pi payload** changes (the host's code changed: `hold.rs`, `worker.rs`, and the phone page it
+serves, `web/app.js`). The deploy's cross-build (`integration/cross-build.sh`, `cargo build --locked -p
+strehl-capture --no-default-features --release --bin strehl-capture-headless --bin strehl-sony-ptp
+--target aarch64-unknown-linux-gnu`) at fbedcc8e3: exit 0, "Compiling strehl-capture", no warning. The
+headless binary is byte-identical to the one built at b351fecaa (the commit between changed only the
+desktop agent, which the host binary does not use). The two binaries and their `SHA256SUMS.txt` are in
+`C:\strehl-scratch\impl\wt\session-hold\target\pi-payload\`.
+
+| Binary | This round (fbedcc8e3) | Round one (60434f181) | Candidate 8's `c8\pi\` (installed) |
+| --- | --- | --- | --- |
+| `strehl-capture-headless` | `2a979822d914dceb3dfdb1ed6fdb2909846606085d313ae4f329c8cb3472ba9c` | `0b199ed9...4010` | `bc2bffff...6daf` |
+| `strehl-sony-ptp` | `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501` (unchanged) | `fa00af42...4501` | the same |
+
+`deploy-pi.py`, `pi-install.py` and the watchdog units are unchanged.
+
+**The PC-side programs that change** (an install replaces them): the desktop, `Strehl.exe` (the agent
+and its notice window, the kept row's words, the Capture client's Start receiver passing its settings);
+the receiver, which is the same `Strehl.exe` started as `--capture-receiver` (its start-up sweep); and
+the watchdog helper, which is also the same `Strehl.exe` started as `--hold-watchdog` (its code is
+unchanged, its binary is the new one). The receiver's start script needs no change. The standalone
+`strehl-capture-receiver` gains `--hold-records`. The phone page (`app.js`) is served by the host and
+comes with the Pi payload.
+
+### 8.6 Accepted and documented, not fixed
+
+- **Put back by hand and held again by hand during the kept time.** A Start reads the appliance held and
+  takes the hold over with no settle (the review's case B, MEASURED there). A read-back says what is,
+  not what was; the product cannot tell. The docs say "it reads held" and name this case. Keep the
+  appliance's own controls alone between stacks, or press Release now before touching them.
+- **Install the PC and the Pi together.** Older desktops (candidates 7, 10, 14) show a kept hold as held
+  to its cap ("90 min left"), and do not show a Start's taking of it. The host still releases it at its
+  time; the words are not true at every instant.
+- **A real sleep and a real shut-down, restart or log-off are not shown.** The notices were delivered
+  to the test's own agent and desktop windows by handle; nothing was broadcast and this PC was never put
+  to sleep, locked, logged off, restarted or shut down. Whether Windows lets a hidden window's reason
+  hold a shut-down while the desktop's own window has answered, and how long a real sleep lets the
+  release run before it freezes the process, belong to the owner's acceptance (section 6, after step
+  16), on a test desktop.
+- **What still leaves the heating held:** the PC losing power; a sleep that freezes the release before
+  it got out, until the PC wakes (then it finishes first); a release that fails or hangs at a session
+  end, until the PC starts again and the receiver (or Strehl) runs. The kept row and the docs say so and
+  say to press Release now before switching off.
+
+### 8.7 The hold rule, processes left, scratch kept
+
+- **`rule.py`** (`experiments/frontier-impl-2026-12-10/hold-state/rule.py --bin <bins-r3> --out
+  <scratch>`, 62 runs, the frozen binaries of fbedcc8e3): **62 of 62 pass, exit 0**,
+  about 95 minutes beside other work. 60 end with the appliance back as found; `two-pcs-kill`, with and
+  without a check, ends held and told, the accepted case. The token and arguments appear only in the
+  fixture's own log and the holds settings (searched every run file).
+- Every host, agent, desktop, receiver and fixture these runs started was stopped by its script, with
+  one exception: a fixture `check` started by the base host (60434f181) in the base run's warm-up
+  scenario was still present 1.5 hours later, with no image path shown (it looked suspended), after its
+  host had been killed. It was stopped by its id. A guess, not traced: the host was killed between
+  starting a program suspended and putting it in its job; that code is the same on the base and here.
+  At the end none of this lane's processes was running (`Get-CimInstance Win32_Process`, by image path
+  and command line under this lane's scratch). The owner's receiver and window were not touched; no
+  test instance read the owner's settings, records or library.
+- Scratch kept for the delta review: `C:\strehl-scratch\impl\session-hold\bins-r3` (the frozen debug
+  binaries of fbedcc8e3: host, receiver, desktop, agent, fixture; 164 MB) and the small result files
+  beside it. The worktree's `target` holds only `pi-payload`. The WSL copy is deleted (its disk image
+  does not shrink by itself).
+
+### 8.8 Not done
+
+- A real sleep, shut-down, restart or log-off: not shown (8.6); the owner's acceptance.
+- The rig session (section 6, steps 1 to 16): not this lane's.
+- The phone page's changed words were checked by `node --check` and by reading, not rendered.
+- Parallel runs of the host tests on Linux fail 2 to 8 tests each, on the base as on this branch
+  (8.5): the `flock` class, and `a_stalled_holder_is_told_truly` (2 of 6 here, 1 of 6 on the base).
+  Not this lane's; serial runs pass in full.
