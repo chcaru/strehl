@@ -378,7 +378,7 @@ minutes after each stack: release it by hand before a deploy. The rig lane's `de
 release-standing` still releases a kept hold. Leaving the Capture station of this lane's desktop does not
 release it; the host's clock does, at its time.
 
-**Added after the review (round two).** Steps 8 to 16 extend the session above. "Thermostat" is the
+**Added after the review (rounds two and three).** Steps 8 to 17 extend the session above. "Thermostat" is the
 appliance read by `thermolog.py` itself, not the host's row. "Test desktop" is the rig lane's own
 desktop instance (`desk.py`), never the owner's window.
 
@@ -394,10 +394,31 @@ desktop instance (`desk.py`), never the owner's window.
 | 15 | After every release in this session | the furnace's `state` logged (a release at Heat 21 can start it: expected, not a fault) |
 | 16 | A sleep notice and a session-end notice, to the TEST desktop only, each with a kept hold: `e2e-round2.py`'s `deliver` to that desktop's own `StrehlHoldNotice` window (found by its process id and image path), never a broadcast, never a real sleep or shut-down | sleep: the notice returns within 2 s and Heat 21 is read within seconds; then the wake notice. Session end: `WM_QUERYENDSESSION` then `WM_ENDSESSION`(1); the time each held, against the release time read from the thermostat; then close the test desktop by hand, as Windows would |
 
-Not on the rig: the PC asleep or off for real. That is the owner's own acceptance, on a test desktop:
-put the PC to sleep with a kept hold and read the thermostat; shut it down with a kept hold and read it;
-and start it again after a forced power-off with a kept hold, to see the receiver give it back at
-log-on.
+| 17 | (Round three, the review's R1 case.) On the TEST desktop with a kept hold, press Release now, and 0.5 s later deliver a session-end notice (`WM_QUERYENDSESSION`, then `WM_ENDSESSION`(1)) to its own window as in step 16 | the query is held until the release is done (about the thermostat program's time, never more than its `timeout_s`); Heat 21 read from the thermostat before the notice returns; the times logged against the thermostat's |
+
+**The owner's short acceptance** (round three; a real sleep and a real shut-down, once each, at the
+end of an ordinary session, with this round's desktop and receiver installed on the PC and its host on
+the Pi). Not a rig step: only the owner does this, on the owner's PC.
+
+1. **Sleep.** After the last stack, with the desktop's row reading "Heating held for the next stack
+   until ...", choose Start > Power > Sleep. After one minute read the thermostat on the phone.
+   - It reads 21 °C (given back) or, if Windows froze the release before it finished, still 15 °C.
+   - Wake the PC. Within 30 s the thermostat reads 21 °C and the desktop's row reads released.
+   - If it does not: press Release now, or set 21 °C on the thermostat by hand, and tell the root
+     which reading you saw at each step.
+2. **Shut down.** Another evening, with the same row showing, choose Start > Power > Shut down.
+   Windows may show "Strehl is giving back Heating before Windows ends the session" for a few
+   seconds: let it finish; do not press "Shut down anyway". When the PC is off, read the thermostat.
+   - It reads 21 °C.
+   - If it reads 15 °C: set 21 °C by hand. Then start the PC and sign in without opening Strehl;
+     within a minute of signing in the thermostat should read 21 °C again (the receiver's sweep).
+     Tell the root what you saw.
+3. **Release now, then switch off at once.** Another time, press Release now on the kept row and
+   choose Shut down straight away. When the PC is off the thermostat reads 21 °C. If it reads
+   15 °C, set it by hand and tell the root.
+
+Leave out a pulled plug: the process tests show the receiver's sweep at the next start, and pulling
+power risks the PC more than the test tells.
 
 ## 7. Not done, risks, and questions for the owner
 
@@ -790,3 +811,131 @@ comes with the Pi payload.
 - Parallel runs of the host tests on Linux fail 2 to 8 tests each, on the base as on this branch
   (8.5): the `flock` class, and `a_stalled_holder_is_told_truly` (2 of 6 here, 1 of 6 on the base).
   Not this lane's; serial runs pass in full.
+
+## 9. Round three: the review's two named changes (2026-12-15, night)
+
+Review: "Round 2" in [reviews/session-hold.md](reviews/session-hold.md) on `impl/review-hold2`
+(bb221a3b7), verdict "fit after two named changes", with its patch
+`reviews/session-hold/round2/round2-fixes.patch`. This lane read the patch as its second reader.
+Code: 5039c5f38 on 56fc8e157.
+
+### 9.1 What was built
+
+- **R1, a notice during a release already running: the reviewer's patch as it is** (`hold-desktop.rs`,
+  `leave`; `hold-notice.rs`, the shut-down reason). A release the host asked for (the kept time's end,
+  a cap, Release now) has already taken its hold out of the agent's list and was marked "not the
+  notice's", so a sleep or session end did not wait for it. `leave` now marks every release under way
+  as the notice's and takes its time limit from the desktop's holds file, so the notice waits for it
+  as for one it starts, and the shut-down reason names it. Read critically: a release that fails is
+  put back with `leave` set (round two's `h.leave |= notice_active`), so it is retried and the wake
+  finishes it; one that succeeds removes its entry and wakes the wait; a release of a hold the desktop
+  did not hold leaves its entry for a moment only. Nothing to change.
+- **R2, which records a receiver sweeps: the reviewer's rule, changed in form only**, so that it can be
+  tested: `capture_client::receiver_sweep_records(config, settings, default_config,
+  default_settings)`, called by `main.rs`. Named `--capture-settings`: their records. Without: the
+  default desktop's records only when `--config` resolves to the same file as the default receiver's
+  (`%LOCALAPPDATA%\StrehlCaptureReceiver\receiver.json`); otherwise nothing, and the receiver says so in
+  its log ("not the default receiver and no --capture-settings: no hold records swept").
+- **Words.** The kept row: "...A shut-down waits until it is given back; a sleep starts giving it back
+  and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating
+  held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it
+  reads released before you switch off". The phone page says the same in short. `docs/pi-capture.md`
+  and `docs/native-capture.md` follow.
+
+### 9.2 The receivers, case by case
+
+The owner's start: `Start receiver automatically.ps1` (read only) runs the executable named in
+`native-desktop.json` as `--capture-receiver --config "<receiver folder>\receiver.json"`, the receiver
+folder being `%LOCALAPPDATA%\StrehlCaptureReceiver`; the running receiver's command line is exactly
+that. It needs no change.
+
+| How a receiver is started | What it sweeps | Evidence |
+| --- | --- | --- |
+| The owner's start script or shortcut: `--config` the default file | the owner's records, `%LOCALAPPDATA%\Strehl\holds` (as intended) | the rule's unit test; by reading the script and the command line |
+| A test's scratch config, no `--capture-settings` (with a real or a scratch `LOCALAPPDATA`) | **nothing** | RECV-A |
+| The default config path under a scratch `LOCALAPPDATA` | that scratch folder's records only | RECV-B |
+| A copy of the default config at another path | **nothing** | RECV-C |
+| `--capture-settings PATH` with any config; the desktop's own Start receiver passes its settings so | the records beside `PATH` | RECV-F |
+| `--capture-receiver` with no config | nothing: usage, exit 2 | RECV-D |
+| A second receiver while one runs on the same port (the owner's included) | nothing: it exits on the port before its sweep | RECV-E |
+| A packaged `Strehl.exe` from a candidate folder with no arguments at all | not a receiver: it opens the desktop, whose own start-up sweep (since C8) reads its Capture settings' records, the owner's unless `--capture-settings` is given; unchanged by this lane (ARGUED from the code). The contract already requires `--capture-settings` for every test desktop | n/a |
+| A test or candidate executable started on the owner's own default config with the real `LOCALAPPDATA` while the owner's receiver is stopped | the owner's records: it is then this PC's receiver on the owner's own configuration, pointed at them as explicitly as the installed one; it only releases, and only records whose owner is gone or past its deadline | ARGUED |
+
+Judged tight enough. A stricter rule was considered and not built: the only things that tell the
+installed receiver apart are its executable's folder and the owner's own `native-desktop.json`, both
+written by the owner's install scripts, not by the product. Tying the sweep to them would make the
+product name one install location and stop a portable install elsewhere from sweeping at all, which
+is the case this sweep exists for. The last row stays a rule for tests: never start any receiver on the
+owner's configuration (the contract's "never the owner's settings").
+
+### 9.3 Evidence (MEASURED)
+
+Branch binaries: frozen debug builds of 5039c5f38 in `C:\strehl-scratch\impl\session-hold\bins-r4`
+(67e416e3d after it changes one test's time limit only). "Head" is 56fc8e157 (frozen as `bins-r3`,
+fbedcc8e3's binaries; the head's later commit touched a test only).
+
+- **R1, unit test** `a_notice_waits_for_a_release_already_under_way` (a host release of a kept
+  desktop hold, its program 3 s; a notice 0.5 s in): on the head **fails**, exit 101 (the query and
+  the end held 25 us and 1 us); with the patch passes, in the session suite (25 passed, exit 0).
+- **R1, the reviewer's process scenarios** (`reviews/session-hold/attacks2.py`, run read-only):
+  session end 0.5 s into a release the host asked for: head, block **0 ms**, the release done 2,498 ms
+  after the notice (outlasting the block); branch, `WM_QUERYENDSESSION` held **2,587 ms**, the release
+  done 2,494 ms after the notice. Sleep 0.5 s into a Release now: head, the notice held 0 ms; branch,
+  **1,502 ms**; released either way, once, host row `by_hand`.
+- **R2, the receivers** (`e2e-round2.py --only receiver_cases`; each case its own scratch
+  `LOCALAPPDATA` holding a planted left-over record): head **fails** (exit 1: a scratch config and a
+  copied config each swept and released the record); branch **passes** (exit 0): scratch config,
+  nothing ("not the default receiver and no --capture-settings: no hold records swept"); default config
+  under its scratch `LOCALAPPDATA`, released; copied config, nothing; no config, usage, exit 2,
+  nothing; `--capture-settings`, its own records released; a second receiver on a busy port, exit 1
+  on the port, nothing. No secret in any receiver log. The reviewer's R2 scenario: head swept,
+  branch "no hold records swept".
+- The rule's unit test
+  `capture_client::tests::a_receiver_sweeps_the_default_records_only_as_the_default_receiver`
+  passes (default file, the same file by another spelling, scratch, copy, missing, named settings).
+- **All eleven round-two-and-three scenarios** on the branch binaries: **11 of 11 pass, exit 0** (sleep
+  notice: released 100 ms after it; session end 2,182 ms for a 2,001 ms release; hanging release
+  capped at 3,016 ms, the receiver released it 94 ms after its start; wake 80 ms; receiver at start
+  88 ms; warm-up 14.7 s taken over, settle 2 ms; switched off 110 ms; Start during a release, full 5,017
+  ms; the desktop itself released 117 ms after its notice, its row with the new words; the receiver
+  cases). **The lane's nine: 9 of 9, exit 0.**
+- **Suites** at 67e416e3d: host tests **297 passed** with default features and 297 with
+  `--no-default-features`, exit 0 each, "Compiling strehl-capture" seen; clippy `-D warnings` on the host (both feature sets) and the desktop,
+  exit 0; the desktop suite **1892 passed**, 61 ignored, exit 0; `cargo fmt --check` and `node --check
+  app.js`, exit 0. These ran with nothing else on the machine. Three earlier runs beside `rule.py`
+  and the scenarios failed only timed tests: `the_desktop_releases_a_hold_its_host_no_longer_asks_for`
+  (4.6 s against its 4 s bound; it passed 5 of 5 alone, and the review saw the same in round one)
+  and once this round's 6 s session-end case, whose time limit is now 20 s (67e416e3d; 3 of 3 alone).
+- **Linux** (WSL Debian, nothing installed, `git archive` of 5039c5f38 on its own disk), serially:
+  **297 passed, exit 0** ("Compiling strehl-capture", 700 s). The WSL copy is deleted.
+- **`rule.py`**: **62 of 62 pass, exit 0** (the frozen binaries of 5039c5f38). 60 end with the
+  appliance back as found; `two-pcs-kill`, with and without a check, ends held and told, the accepted
+  case. The token and arguments appear only in the fixture's own log and the holds settings.
+- Two fixture `check` programs were left suspended by this round's process runs (the warm-up
+  scenario's killed host and the lane's `desk-dies` control's killed agent), the open case in 9.4;
+  stopped by their ids. Nothing else of this lane was left running.
+- **The Pi payload** (the host crate changed: the agent's `leave` and the phone page's words), the
+  deploy's cross-build at 5039c5f38, exit 0, "Compiling strehl-capture", no warning:
+  `strehl-capture-headless` `06400428a423da1c8984bca313729eccbeb6f33ddf23f009cd1890777691f8c1`
+  (round two `2a979822...ba9c`; candidate 8 installed `bc2bffff...6daf`), `strehl-sony-ptp`
+  `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501` (unchanged). In
+  `target\pi-payload\` with `SHA256SUMS.txt`. The PC-side programs that change are as in 8.5
+  (`Strehl.exe` as desktop, receiver and helper).
+- Scratch kept for the reviewer: `C:\strehl-scratch\impl\session-hold\bins-r4` (the frozen debug
+  binaries of 5039c5f38: host, receiver, desktop, agent, fixture). `bins-r3` is deleted, the
+  worktree's `target` holds only `pi-payload`, and the WSL copy is deleted.
+
+### 9.4 Open, not blocking
+
+- **A program left suspended.** On Windows a hold program (`hold`, `release` or `check`) is started
+  suspended, then put in its kill-on-close job, then resumed. If its owner (host, desktop agent, helper
+  or receiver) is killed in between, the program stays suspended until the next reboot. It cannot leave
+  the heating held: a suspended `release` or `check` never runs and the record stays for the next sweep;
+  a suspended `hold` never applies, and the sweep releases after its time limit. The cure is to start it
+  directly in its job (`PROC_THREAD_ATTRIBUTE_JOB_LIST`). Seen once in round two's base run.
+- **A restart forced by Windows Update** does not wait for block reasons; a release longer than a few
+  seconds may be cut. The record stays and the receiver releases at the next log-on (ARGUED).
+- **The order in which the owner's real desktop windows get a session end**, and whether the main
+  window ends the process before the notice window's release is done, is unshown: the test desktop
+  launched by `strehl-control.py` has no main window. The owner's shut-down acceptance (section 6) shows
+  it.
