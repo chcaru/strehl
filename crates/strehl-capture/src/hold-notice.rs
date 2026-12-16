@@ -149,7 +149,13 @@ unsafe extern "system" fn proc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isiz
         }
         WM_QUERYENDSESSION => {
             if let Some(shared) = agent() {
-                let held: Vec<String> = shared.held.lock().unwrap().keys().cloned().collect();
+                let mut held: Vec<String> = shared.held.lock().unwrap().keys().cloned().collect();
+                // Review of session-hold, round 2: one being released now too.
+                for name in shared.leaving.lock().unwrap().keys() {
+                    if !held.contains(name) {
+                        held.push(name.clone());
+                    }
+                }
                 if !held.is_empty() {
                     // Shown by Windows beside this program while it waits.
                     let reason = wide(&format!(

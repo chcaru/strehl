@@ -302,11 +302,13 @@ fn main() -> eframe::Result {
         let args: Vec<_> = std::env::args_os().skip(2).collect();
         // Session-hold round 2: `--capture-settings PATH` names the desktop's
         // Capture settings, whose hold records the receiver sweeps once it
-        // has its port (by default the desktop's own, as the desktop finds
-        // them); a test passes a scratch one.
+        // has its port. Round 3 (the review's R2): without it, only the
+        // default receiver (its config the default file, as the PC starts it
+        // at log-on) sweeps the default desktop's records; any other receiver
+        // sweeps nothing ([`capture_client::receiver_sweep_records`]).
         let settings = match args.len() {
-            2 => Some(capture_client::default_path()),
-            4 if args[2] == "--capture-settings" => Some(PathBuf::from(&args[3])),
+            2 => Some(None),
+            4 if args[2] == "--capture-settings" => Some(Some(PathBuf::from(&args[3]))),
             _ => None,
         };
         let Some(settings) = settings.filter(|_| args[0] == "--config") else {
@@ -315,9 +317,19 @@ fn main() -> eframe::Result {
             );
             std::process::exit(2);
         };
-        let records = capture_client::holds_agent_config(&settings).records;
+        let records = capture_client::receiver_sweep_records(
+            std::path::Path::new(&args[1]),
+            settings.as_deref(),
+            &capture_client::Config::default().receiver_config,
+            &capture_client::default_path(),
+        );
+        if records.is_none() {
+            eprintln!(
+                "Receiver: not the default receiver and no --capture-settings: no hold records swept"
+            );
+        }
         if let Err(error) =
-            strehl_capture::receiver_service::run_sweeping(PathBuf::from(&args[1]), Some(records))
+            strehl_capture::receiver_service::run_sweeping(PathBuf::from(&args[1]), records)
         {
             eprintln!("Receiver: {error:#}");
             std::process::exit(1);

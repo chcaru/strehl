@@ -168,10 +168,14 @@ adjacent source/relink kit when installing a portable desktop package.
 Since 2026-12-15 the receiver, once it holds its port, also gives back any
 hold this PC's desktop left applied (a power cut, or a release that did not
 get out before a sleep or shut-down): it runs the desktop's start-up sweep of
-the hold records beside its Capture settings, by default those of
-`%LOCALAPPDATA%/Strehl/capture.json`; `--capture-settings PATH` after the
-config names others. A hold whose desktop is running is left alone. Its log
-names the hold and the outcome, never a program or a token.
+the hold records beside its Capture settings. Started on the default
+configuration (`%LOCALAPPDATA%/StrehlCaptureReceiver/receiver.json`, as at
+sign-in), it sweeps those of `%LOCALAPPDATA%/Strehl/capture.json`;
+`--capture-settings PATH` after the config names others. A receiver started
+on any other configuration without `--capture-settings` sweeps nothing, so a
+test receiver cannot run this PC's release programs. A hold whose desktop is
+running is left alone. Its log names the hold and the outcome, never a program
+or a token.
 
 ## Boundary for streaming processing
 

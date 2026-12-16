@@ -1433,10 +1433,8 @@ pub(crate) fn rig_rows(
 ///
 /// Session-hold round 2: taken by a Start that was pressed, "Heating held
 /// for the Start under way: it goes into the stack without its settle"; and
-/// for a hold run on a desktop, what remains and what to do: "...if this PC
-/// loses power, or sleeps before that gets out, Heating stays held until the
-/// PC starts again and Strehl or its receiver runs: press Release now before
-/// you switch it off".
+/// for a hold run on a desktop, what a shut-down, a sleep and a power cut do
+/// and what to do (round 3: a sleep may finish the release only on waking).
 pub(crate) fn kept_line(a: &Active) -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -1457,7 +1455,7 @@ pub(crate) fn kept_line(a: &Active) -> String {
     };
     if a.on_desktop {
         line += &format!(
-            ". Sleep or shut-down gives it back first; if this PC loses power, or sleeps before that gets out, {} stays held until the PC starts again and Strehl or its receiver runs: press Release now before you switch it off",
+            ". A shut-down waits until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves {} held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off",
             a.name
         );
     }
