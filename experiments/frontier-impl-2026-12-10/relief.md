@@ -21,13 +21,15 @@ order of the two side files' checks differs); `relief-dump` `0a497d7e9f27a775...
 `c77cc2f747d1852a...`, `relief-measure` `4e2ac412de2a96cf...`. Round 1's are in
 `C:\strehl-scratch\impl\relief\bin\` (desktop `80e94b7a...`, `relief-measure-r2` `e48e17ae...`).
 
-## Round 3 (ca52e316a, and this record after it)
+## Round 3 (ca52e316a and 5a4774a3d, and this record after them)
 
 Round 3's binaries (release, `--locked`, the brief's environment, "Compiling" seen, exit 0), built from
-ca52e316a and kept in `C:\strehl-scratch\impl\relief\r3\bin\`: desktop `Strehl-relief-round3.exe`
-`4c1f96aa777ea338...`, `relief-dump` `847a85d06945b658...`, `relief-exports` `337a449fb300bac0...`,
-`relief-alter-master` `4546527fe6ab67a6...`, `relief-open-time` `e68ff8dcf27acd1f...`. The staleness run
-used a build of the same code before `cargo fmt` changed its layout.
+5a4774a3d and kept in `C:\strehl-scratch\impl\relief\r3\bin\`: desktop `Strehl-relief-round3.exe`
+`70e5a66e90f51a82...`, `relief-dump` `9b0e2b194739dba7...`, `relief-exports` `e42fdef3e8a709bd...`,
+`relief-alter-master` `a734a20337f1946f...`, `relief-open-time` `b3afcf1a0b4dd840...`, and the base's
+`relief-exports-base.exe` `538be522...`. The staleness table below is from this desktop (run again after
+5a4774a3d); the off-identity and 100 % checks were run with ca52e316a's tools, whose rendering code is
+the same (5a4774a3d changes only how a load is identified).
 
 The review of round 2 (`impl/review-relief` e5977cd21, its "Round 2" section) found the build fit to merge
 after one change, and named a risk in the field's key. Round 3 makes both, and the root's three smaller
@@ -47,28 +49,56 @@ the dots):
 | `a_refused_save_writes_nothing_when_the_dots_file_changed_elsewhere` | on round 2's code: exit 101, "Relief's file was written" | exit 0 |
 | `a_refused_save_writes_nothing_when_reliefs_file_changed_elsewhere` | on round 1's order (dots saved first): exit 101, "the dots' file was written" | exit 0 |
 
-**2. The field is keyed on the photograph's content.** Round 2 keyed it on the gamut cache's identity:
-the buffer's address, its size, the baseline and 64 samples, all in the top 53 rows of a 9 504 px
-master. A re-stack or a repair that reused the address and left the top rows alone could have been
-served the old field (the review, ARGUED). Now `load_tiff` hashes every sample of a master once, as it
-loads it, and registers the hash under its buffer (a new load at the same address replaces the entry,
-which is also checked against 256 samples spread over the whole buffer); a preview inherits its
-photograph's identity; an image nobody registered (tests, images built in memory) is hashed again at
-every call, so a stale identity cannot be served. The key's other part (the neighbourhood stage and the
-strength) is unchanged. Tests, both failing with the old key (exit 101) and passing with the new:
-`a_master_changed_below_its_top_rows_is_not_served_the_old_field` (a master changed in place, same
-buffer, below the old key's samples; the control asserts the old key cannot see the change) and
-`two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field` (two masters loaded from files). The
-gamut cache still uses its own key with the same blind spot (it holds one scalar per photograph, the
-gamut limit); left for the root.
+**2. The field is keyed on the loaded master, not on its address and a few samples.** Round 2 keyed it
+on the gamut cache's identity: the buffer's address, its size, the baseline and 64 samples, all in the
+top 53 rows of a 9 504 px master. A re-stack or a repair that reused the address and left the top rows
+alone could have been served the old field (the review, ARGUED). Round 3's first answer hashed every
+sample of every master `load_tiff` loaded (11 ms an open, whether or not Relief was ever used; against
+rule 51, the root's word). Now (5a4774a3d):
+- `load_tiff` gives each load a number of its own, unique in this process, and registers it under the
+  buffer (its address and length and 256 samples spread over the whole buffer). A new load at the same
+  address replaces the entry. Nothing but those 256 samples is read: off costs nothing measurable
+  (below).
+- The field cache lives only in this process and needs "is this the same loaded master", not "is this
+  the same content", so no content hash is needed for a loaded master. The cost of that choice:
+  opening the same photograph again builds its field again (as rounds 1 and 2 did, whose key held the
+  address).
+- A preview inherits its photograph's identity.
+- The 256-sample guard: a buffer replaced at a registered address without the loader (a render made in
+  memory) whose samples differ is not taken for the loaded master; it is identified by a hash of its
+  whole content, computed at every call, as is any image nobody registered (tests, images built in
+  memory). The limit: a buffer rewritten in place without the loader, and only away from those 256
+  samples, would keep the old number.
+- Which paths put a master in the editor without `load_tiff`: none in the product (VERIFIED by reading
+  every assignment of the editor's `LoadedPhoto`: the editor's open path, `edit-workspace.rs`, loads
+  `master.tiff` with `load_tiff`; a re-stack or a repair writes the file and the editor opens it again by
+  that path). The only others are test fixtures (`app-adaptive.rs`), which build images in memory and
+  so are identified by their content. The CLI loads with `load_tiff` too (a load number). Small
+  thumbnails (`load_tiff_thumbnail`) are not registered and are never developed with Relief.
 
-What the hash costs when a master opens: 11 ms (10.9 to 11.1 ms in five runs on the scarab's 9 504 x
-6 336 master), against a whole `load_tiff` of 178 to 194 ms with the hash in it (the file in the
-system's cache; `relief-open-time`, `results/round3/open-time.txt`; idle line `idle_s=31,766 wow=0
-cpu_load=1 time=18:32` before, `idle_s=31,777 wow=0 cpu_load=3` after; no other lane building). Round 2
-had no hash, so opening a master costs about 11 ms more, about 6 %.
+Tests (`relief-tests.rs`), with the fail-first runs (exit 101 each; MEASURED):
 
-**3. The staleness test, where the review could not go** (MEASURED, `scripts-r3/stale3.py`,
+| Test | With the old key | Without the 256-sample guard | Now |
+| --- | --- | --- | --- |
+| `a_master_changed_below_its_top_rows_is_not_served_the_old_field` (same buffer, changed below the old key's samples; the control asserts the old key cannot see it) | fails ("served the old field") | | exit 0 |
+| `two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field` | fails, but only on its preview assertion: two separate loads get different addresses, so the old key differs anyway; the address-reuse case is the first and third tests | | exit 0 |
+| `a_buffer_replaced_in_memory_at_a_loaded_masters_address_gets_its_own_field` (a loaded master's buffer overwritten in memory with another render, changed below row 620; the control asserts the old key cannot see it) | fails | fails | exit 0 |
+
+The gamut cache still uses its own key with the same blind spot (it holds one scalar per photograph,
+the gamut limit); left for the root.
+
+What opening a master costs now, against round 2 (MEASURED, `results/round3/open-time-r2-vs-r3.txt`):
+`load_tiff` of the scarab's master, five loads per arm, arms in the order R2 R3 R3 R2 R2 R3 (R2: round
+2's code built at cd7d0b5d9 in a scratch worktree; R3: 5a4774a3d's `relief-open-time` `b3afcf1a...`),
+the file in the system's cache, the root's idle line before each arm (`idle_s` 32,901 to 32,913,
+`wow=0`, `cpu_load` 0 to 5 %; no other lane building). Medians per arm: R2 165, 174 and 183 ms, R3 167,
+168 and 179 ms; over all fifteen, R2 174 ms and R3 171 ms. Both drift upward through the run by about
+the same; the difference is within that noise. The 11 to 13 ms in R3's `hash_s` column is the
+diagnostic hash the tool times separately, not part of the load. So with Relief off, opening costs what
+it did in round 2.
+
+**3. The staleness test, where the review could not go** (MEASURED, run first on ca52e316a's desktop and
+again, with the same figures, on 5a4774a3d's; `scripts-r3/stale3.py`,
 `stale3_cmp.py`, `results/round3/stale-*.json`). One desktop (round 3's build) with a scratch catalog
 holding copies of the scarab's run (measured ground key) and the weevil's under copies of their own
 stack, subject and project; a granted folder with an XMP preset. After each step the agent's `preview` of
@@ -125,10 +155,10 @@ both. No new control or setting.
 
 | Command | Result |
 | --- | --- |
-| `cargo test --locked -p strehl-edit` | exit 0, 254 passed, 4 ignored; "Compiling strehl-edit" |
-| `cargo test --locked -p strehl-ui` | exit 0, 1 898 passed, 61 ignored; "Compiling strehl-ui" |
-| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking"), before and after `cargo fmt` |
-| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 1 (layout in the files round 3 touched), `cargo fmt` applied, then exit 0 |
+| `cargo test --locked -p strehl-edit` | exit 0, 255 passed, 4 ignored; "Compiling strehl-edit" (5a4774a3d) |
+| `cargo test --locked -p strehl-ui` | exit 0, 1 898 passed, 61 ignored; "Compiling strehl-ui" (5a4774a3d) |
+| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking"), at ca52e316a and again at 5a4774a3d |
+| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 1 at ca52e316a's first check (layout), `cargo fmt` applied, then exit 0; at 5a4774a3d `cargo fmt` first, then exit 0 |
 | The fail-first runs above | exit 101 each, as named |
 
 ## The picture
