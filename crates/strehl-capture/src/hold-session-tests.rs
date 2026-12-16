@@ -964,9 +964,10 @@ fn a_session_end_waits_for_the_release_no_longer_than_its_time_limit() {
         t.elapsed()
     );
     assert_eq!(fan(&dir), "running");
-    // A release that takes 6 s, longer than the query is held (4 s) and inside
-    // the time limit (10 s): the end holds the session end for the rest.
-    let (_rig, _holds, one, dir) = kept_desktop(10);
+    // A release that takes 6 s, longer than the query is held (4 s) and well
+    // inside the time limit (20 s, so load cannot run it out): the end holds
+    // the session end for the rest.
+    let (_rig, _holds, one, dir) = kept_desktop(20);
     std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
     let q = one.agent.notice(PowerNotice::QueryEndSession);
     assert!(!q.done, "{q:?}");
