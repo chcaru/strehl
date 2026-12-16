@@ -403,3 +403,36 @@ the rest while the rest of the subject moves 0.4 codes" add "(the scarab's glint
 owner's recipe; not measured at the Web size)", and after "transfer" add "through the product on a
 sinusoid". Optional for fact 1998: "Default on (candidates 9 and 10)" may read "Default on since candidate
 9".
+
+## Applied (re-read at c1e4bd6cb)
+
+The author's round 2 (4b935279b), the catalog (488baad22) and the ledger row (c1e4bd6cb), read by diff
+against 8bec745ba and against main 090b3d295. **Fit to land on main.** Nothing blocks.
+
+- **SYNTHESIS.** 14 rows equal this review's appendix word for word; 1998 and 2006 differ from the first
+  fold only by the optional notes; fact 1820 gains only the pointer, word for word; the numbering note
+  gains only the column-order paragraph. No other line moved, against 8bec745ba or against main.
+- **The two departures.** Both are weaker than this review's text, never stronger, so both may stand.
+  The author's reasons are only half right. In 2002, "white noise through the Catmull-Rom pull at four
+  phases" is in the record (`matched-fusion.md`, "The noise unit"), so the phrase was a paraphrase of
+  it; "F-A's own noise unit for lifted planes, built on the injected model" says less, and is true. In
+  2007, "dust on the backdrop" is in `p2-hits.md` (line 77); "traced to dust" says less.
+- **`STREHL_GPU_ROOM_WAIT`.** The author is right and this review was loose. `room_wait()` errs,
+  `room_refusal()` returns the error, and `try_gpu()` refuses the GPU: under `auto` the fold runs on the
+  CPU; under `STREHL_GPU_FOLD=on` it stops (`merge_cmd.rs`, `try_gpu` and its caller). The new
+  declaration says exactly that. The other check-defaults edits are this review's four points.
+- **`against-review.py`** compares what it says. A planted 0.535 -> 0.536 in fact 1996 and a planted
+  step 10 -> 11 in fact 2011, each in a scratch copy, were both reported as differences. It is a report,
+  not a gate: it exits 0 on a difference, as its docstring says.
+- **Other documents.** The plan's rows 10, 26, 28, 50, 51 and 52, the fold specification's line 851, the
+  README's places, the audit's lines 80 and 84 and the mark in `night6-analysis.md` carry this review's
+  texts; row 28 carries the author's one change ("whether the injected model or the unit built on it is
+  at fault"), which is no stronger. The audit also gains a dated note and a switch-count table.
+- **`check-sources.py`** now compares cited files with the base c54f5895f, not HEAD, and takes each
+  citation's files from the text since the previous "@ sha". That is right (a later correction on main to
+  a cited file must not move what was read) and checks more files, not fewer. Its red control still
+  fires: an older revision and a lane commit fail, the right one passes (`commission-sources.py`, exit 0).
+
+Rerun here: `check-sources.py` 0 (49 of 49); `fold-synthesis.py --verify` 0; `fold_check.py
+--commission` 0 (5 of 5); `corpus_lint.py` 1, the same 16 old violations (S1=7, S3=2, S6=7);
+`research.py catalog --check` 0.
