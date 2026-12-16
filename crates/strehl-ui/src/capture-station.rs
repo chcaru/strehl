@@ -701,7 +701,10 @@ impl CaptureWorkspace {
         // `plan+readout`: calibrated, the readout's rows open under the card.
         let lens = open.strip_prefix("lens-");
         if which == Fixture::Plan
-            && (matches!(open, "calibrated" | "calibrating" | "readout") || lens.is_some())
+            && (matches!(
+                open,
+                "calibrated" | "calibrating" | "readout" | "step-offer"
+            ) || lens.is_some())
         {
             self.station.plan.calibration_details = open == "readout";
             let done = open != "calibrating";
@@ -730,9 +733,18 @@ impl CaptureWorkspace {
                 v["levels"] = serde_json::json!([512.0, 15360.0]);
                 v["body"]["g"]["p25"] = serde_json::json!(0.004);
             }
+            // Lane step-offer (`plan+step-offer`): a survey whose finest
+            // detail's width the planner can use (23.1 units); with the
+            // option on, the measured step's line.
+            if open == "step-offer"
+                && let Some(v) = self.pass.facts.survey.as_mut()
+            {
+                v["step"]["coherent"] = fixture::measured_width();
+            }
             if done {
                 let snapshot = self.station_snapshot();
                 self.refresh_exposure_rule(&snapshot);
+                self.refresh_step_offer(&snapshot);
             }
             if let Some(survey) = self.pass.facts.survey.clone() {
                 self.calibration =
@@ -1244,6 +1256,8 @@ impl CaptureWorkspace {
             "lamp": {"running": lamp.running, "line": lamp.line, "history": lamp.history,
                 "measure_again": lamp.again},
             "holds": super::holds::public(&s, &local),
+            // Lane step-offer: the measured step's line (null when none).
+            "step_offer": pass.step_offer.view,
         })
     }
 
@@ -2201,6 +2215,56 @@ impl CaptureWorkspace {
             }
             PlanIntent::SetGuideFrames(on) => self.guide_frames_on = on,
             PlanIntent::SetBodyFirst(on) => self.body_first_on = on,
+            PlanIntent::SetStepOffer(on) => {
+                self.step_offer_setting.offer = on;
+                let path = super::step_offer::Setting::path(&self.path);
+                let result = self.step_offer_setting.save(&path);
+                self.record(result);
+                // A finished calibration whose survey measured the width
+                // offers it now; one measured without the option has none.
+                if on
+                    && matches!(self.pass.stage, super::measure::Stage::Done)
+                    && self
+                        .step_offer
+                        .as_ref()
+                        .is_none_or(|o| o.pass != self.pass.finished)
+                {
+                    self.refresh_step_offer(s);
+                }
+            }
+            PlanIntent::UseStepOffer => {
+                let units = self.calibration_focus_offset(s);
+                if let Some(offer) = self.step_offer.as_mut()
+                    && let Some(change) = super::step_offer::change(offer, s, units)
+                {
+                    offer.answer = Some(super::step_offer::Answer::Used);
+                    // The owner's choice (rule 2): a later calibration does
+                    // not replace it, and offers again.
+                    self.held.step = true;
+                    self.fill_queue.extend(super::step_offer::intents(&change));
+                }
+            }
+            PlanIntent::KeepStepOffer => {
+                if let Some(offer) = self.step_offer.as_mut() {
+                    offer.answer = Some(super::step_offer::Answer::Kept);
+                }
+            }
+            PlanIntent::SetHighlightEvery(every) => {
+                if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight)
+                    && h.every != every
+                {
+                    let highlight = strehl_capture::model::Highlight {
+                        every: every.max(1),
+                        ..h
+                    };
+                    self.command(
+                        s,
+                        Command::Highlight {
+                            highlight: Some(highlight),
+                        },
+                    );
+                }
+            }
             PlanIntent::SetCameraWarmUp(rule) => {
                 if s.host.capabilities.camera_warm_up {
                     self.command(s, Command::CameraWarmUp { rule })

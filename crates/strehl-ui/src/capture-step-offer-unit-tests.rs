@@ -1,0 +1,169 @@
+//! Lane step-offer: the option's file, the line's words and what Use sends.
+use serde_json::json;
+
+use super::*;
+use crate::capture_client::Snapshot;
+
+#[test]
+fn a_missing_file_is_off_and_unknown_fields_survive_a_save() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = Setting::path(&dir.path().join("capture.json"));
+    assert_eq!(path.file_name().unwrap(), FILE);
+    let (s, error) = Setting::load(&path);
+    assert_eq!((s.offer, error), (false, None));
+    assert!(!path.exists(), "loading writes nothing");
+    std::fs::write(&path, r#"{"offer":true,"later":{"x":1}}"#).unwrap();
+    let (mut s, error) = Setting::load(&path);
+    assert_eq!((s.offer, error), (true, None));
+    s.offer = false;
+    s.save(&path).unwrap();
+    let v: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(v, json!({"offer": false, "later": {"x": 1}}));
+    // Unreadable: off, and the error names the file.
+    for text in ["{not json", r#"{"offer":"yes"}"#] {
+        std::fs::write(&path, text).unwrap();
+        let (s, error) = Setting::load(&path);
+        assert!(!s.offer);
+        let e = error.unwrap();
+        assert!(e.contains(FILE) && e.contains("not offered"), "{e}");
+    }
+}
+
+#[test]
+fn groups_are_spaced_no_wider_in_focus_and_a_finer_step_keeps_them() {
+    assert_eq!(spaced(2, 8, 12), 1);
+    assert_eq!(spaced(4, 8, 12), 2);
+    assert_eq!(spaced(1, 8, 12), 1);
+    assert_eq!(spaced(2, 12, 8), 2);
+    assert_eq!(spaced(2, 8, 8), 2);
+}
+
+/// A host plan: Start and End, step, highlight groups every `every` planes
+/// (none for 0), four shots at 1/2 s, settle 500 ms.
+fn host(start: u16, end: u16, step: u16, every: u16) -> Snapshot {
+    let highlight = (every > 0).then(|| {
+        json!({"shutter": (1u64 << 16) | 15, "every": every, "first_plane": 1,
+            "last_plane": u32::MAX, "shots": 4})
+    });
+    let mut s = Snapshot {
+        online: true,
+        observed: Some(std::time::Instant::now()),
+        ..Default::default()
+    };
+    s.set_state(
+        json!({"camera_revision":1,"plan_revision":1,"sequence_id":1,"phase":"ready",
+        "connected":true,"busy":false,"editable":true,"position":start,
+        "plan":{"start":start,"end":end,"step":step,"settle_ms":500,"approach":128,
+            "capture_timeout_s":120,"highlight":highlight},
+        "start_set":true,"end_set":true,"shots_per_plane":4,
+        "exposure":{"iso":100,"shutter":(1u64 << 16) | 2}}),
+    );
+    s
+}
+
+fn offer(step: u16, lo: u16, hi: u16) -> Offer {
+    Offer {
+        step,
+        bounds: (lo, hi),
+        pass: None,
+        answer: None,
+    }
+}
+
+#[test]
+fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
+    let s = host(24_083, 24_443, 8, 2);
+    let o = offer(12, 24_053, 24_473);
+    let v = view(&o, &s, 0.0).unwrap();
+    assert_eq!(v.state, State::Suggested);
+    assert_eq!(
+        (v.use_label.as_str(), v.keep.as_str()),
+        ("Use step 12", "Keep mine")
+    );
+    assert_eq!((v.planes, v.planes_now), (36, 46));
+    assert!(
+        v.line.starts_with(
+            "Step 12 from the measured depth, instead of 8: 36 planes instead of 46, Start and End \
+             60 units further out so the subject's ends are seen in focus, highlight groups on \
+             every plane, about "
+        ),
+        "{}",
+        v.line
+    );
+    assert!(
+        v.line.ends_with(
+            " A coarser step saves planes and can cost a little fine detail in the brightest areas."
+        ),
+        "{}",
+        v.line
+    );
+    // No numbers of one experiment, and nothing of this house's set-up.
+    for word in ["weevil", "%", "polaris", "A7", "f/"] {
+        assert!(!v.line.contains(word), "{word}: {}", v.line);
+    }
+    // What Use sends: the ends moved out, the step, the groups' spacing.
+    let c = change(&o, &s, 0.0).unwrap();
+    assert_eq!(
+        intents(&c),
+        vec![
+            PlanIntent::UseSubjectBounds(24_053, 24_473),
+            PlanIntent::SetStep(12),
+            PlanIntent::SetHighlightEvery(1),
+        ]
+    );
+    // Marks already wider than the planner needs stay where they are.
+    let s = host(24_000, 24_500, 8, 0);
+    let c = change(&o, &s, 0.0).unwrap();
+    assert_eq!(c.bounds, None);
+    assert_eq!(intents(&c), vec![PlanIntent::SetStep(12)]);
+    // A finer measured step than the owner's says what it costs instead.
+    let s = host(24_053, 24_473, 20, 0);
+    let v = view(&o, &s, 0.0).unwrap();
+    assert!(
+        v.line.starts_with(
+            "Step 12 from the measured depth, instead of 20: 36 planes instead of 22, about "
+        ) && v.line.ends_with(
+            " more. A finer step takes more planes and keeps more of the finest detail."
+        ),
+        "{}",
+        v.line
+    );
+}
+
+#[test]
+fn in_use_kept_and_moved_by_the_aperture() {
+    // The plan is the offer: said as in use, no buttons' words change it.
+    let s = host(24_053, 24_473, 12, 1);
+    let o = offer(12, 24_053, 24_473);
+    let v = view(&o, &s, 0.0).unwrap();
+    assert_eq!(v.state, State::InUse);
+    assert_eq!(v.line, "Step 12 from the measured depth.");
+    // Kept: no line until the next calibration.
+    let kept = Offer {
+        answer: Some(Answer::Kept),
+        ..o.clone()
+    };
+    assert_eq!(view(&kept, &s, 0.0), None);
+    // Used, then the owner changed the step by hand: offered again.
+    let used = Offer {
+        answer: Some(Answer::Used),
+        ..o.clone()
+    };
+    let s = host(24_053, 24_473, 9, 1);
+    assert_eq!(view(&used, &s, 0.0).unwrap().state, State::Suggested);
+    // Measured at another aperture: the ends move with the focus offset.
+    let s = host(24_083, 24_443, 8, 0);
+    let c = change(&o, &s, 15.0).unwrap();
+    assert_eq!(c.bounds, Some((24_068, 24_488)));
+}
+
+#[test]
+fn without_marks_the_line_names_start_and_end() {
+    let mut s = host(0, 0, 8, 0);
+    let mut state = s.state.clone();
+    state["start_set"] = json!(false);
+    state["end_set"] = json!(false);
+    s.set_state(state);
+    let v = view(&offer(12, 24_053, 24_473), &s, 0.0).unwrap();
+    assert!(v.line.contains("Start 24,053 and End 24,473"), "{}", v.line);
+}

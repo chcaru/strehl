@@ -83,6 +83,8 @@ mod schedule_ui;
 pub(crate) mod stand;
 #[path = "capture-station.rs"]
 pub(crate) mod station;
+#[path = "capture-step-offer.rs"]
+pub(crate) mod step_offer;
 #[path = "capture-step-plan.rs"]
 pub(crate) mod step_plan;
 #[path = "capture-stillness.rs"]
@@ -271,6 +273,11 @@ pub(crate) struct CaptureWorkspace {
     /// The planner's switches (`capture-plan.json`, all off), and the
     /// stillness probe (C3).
     pub(crate) plan_settings: plan_settings::PlanSettings,
+    /// Lane step-offer: the option (`capture-step-offer.json`, off), the
+    /// last calibration's measured step, and why it has none.
+    pub(crate) step_offer_setting: step_offer::Setting,
+    pub(crate) step_offer: Option<step_offer::Offer>,
+    pub(crate) step_offer_why: Option<String>,
     pub(crate) still_probe: measure::StillProbe,
     /// C8 step 6, lane c8b: "Measure this hold", while open.
     pub(crate) hold_measure: Option<hold_measure::HoldMeasure>,
@@ -327,13 +334,16 @@ impl CaptureWorkspace {
         let (lamp_setting, lamp_error) = lamp::LampSetting::load(&lamp::LampSetting::path(&path));
         let (plan_settings, plan_settings_error) =
             plan_settings::PlanSettings::load(&plan_settings::PlanSettings::path(&path));
+        let (step_offer_setting, step_offer_error) =
+            step_offer::Setting::load(&step_offer::Setting::path(&path));
         let error = loaded
             .as_ref()
             .err()
             .map(|e| format!("{e:#}"))
             .or(offsets_error)
             .or(lamp_error)
-            .or(plan_settings_error);
+            .or(plan_settings_error)
+            .or(step_offer_error);
         let calibration_cost = plan_settings
             .by_capture_time()
             .then(|| {
@@ -358,6 +368,9 @@ impl CaptureWorkspace {
             },
             calibration_cost,
             plan_settings,
+            step_offer_setting,
+            step_offer: None,
+            step_offer_why: None,
             still_probe: measure::StillProbe::Idle,
             hold_measure: None,
             still_probe_powers: None,
@@ -805,6 +818,23 @@ impl CaptureWorkspace {
                 }),
             };
         }
+        // Lane step-offer: the option and the measured step's line. In use,
+        // the column's markers are the offer's step and ends, so the review
+        // card and Accept all agree with it (off: nothing changes).
+        v.step_offer = self.step_offer_shown(s);
+        if let Some(o) = v
+            .step_offer
+            .view
+            .as_ref()
+            .filter(|o| o.state == step_offer::State::InUse)
+        {
+            if v.values.step.is_some() {
+                v.values.step = Some(o.step);
+            }
+            if v.values.bounds.is_some() {
+                v.values.bounds = Some(o.bounds);
+            }
+        }
         v.resumable = matches!(self.pass.stage, measure::Stage::Failed(_))
             && self.pass.facts.busiest.is_some()
             && self.pass.stopped_in.is_some_and(|st| st != "sweep");
@@ -855,6 +885,61 @@ impl CaptureWorkspace {
             plan::PlanIntent::SetStep(x) => Some(*x),
             _ => None,
         })
+    }
+
+    /// The survey measures the coherent width: C2's switch, or the step
+    /// offer's option (lane step-offer).
+    pub(crate) fn measures_width(&self) -> bool {
+        self.plan_settings.coherent_step() || self.step_offer_setting.offer
+    }
+    /// Lane step-offer: the measured step of the finished pass, worked out
+    /// against its fill as the pass made it (the same marks, held values and
+    /// switches). Nothing with the option off, or with C2's own switch on.
+    pub(crate) fn refresh_step_offer(&mut self, s: &Snapshot) {
+        self.step_offer = None;
+        self.step_offer_why = None;
+        if !self.step_offer_setting.offer || self.plan_settings.coherent_step() {
+            return;
+        }
+        let Some(survey) = &self.pass.facts.survey else {
+            return;
+        };
+        let marks = s.host.bounds_set().then(|| s.host.plan_bounds());
+        match step_offer::measured_step(
+            survey,
+            self.held,
+            marks,
+            self.body_first_fill(s),
+            &self.plan_settings,
+            self.pass.facts.exposure_rule.as_ref(),
+            Some(step_plan_pace(s)),
+        ) {
+            Ok((step, bounds)) => {
+                self.step_offer = Some(step_offer::Offer {
+                    step,
+                    bounds,
+                    pass: self.pass.finished,
+                    answer: None,
+                })
+            }
+            Err(why) => self.step_offer_why = Some(why),
+        }
+    }
+    /// Lane step-offer: the option, and the line once the finished pass's
+    /// own values are on the host (none while they are being sent).
+    pub(crate) fn step_offer_shown(&self, s: &Snapshot) -> step_offer::Shown {
+        let on = self.step_offer_setting.offer;
+        let settled = matches!(self.pass.stage, measure::Stage::Done)
+            && self.fill_queue.is_empty()
+            && self.station.mark_at.is_none()
+            && self.station.mark_queue.is_empty();
+        let view = self
+            .step_offer
+            .as_ref()
+            .filter(|_| on && settled && !self.plan_settings.coherent_step())
+            .filter(|o| o.pass == self.pass.finished)
+            .and_then(|o| step_offer::view(o, s, self.calibration_focus_offset(s)));
+        step_offer::Shown { on, view }
     }
 
     pub(crate) fn body_first_fill(&self, s: &Snapshot) -> Option<measure::BodyFirstFill> {
@@ -1314,12 +1399,9 @@ impl CaptureWorkspace {
                     match (run, &self.engine) {
                         (Some(run), Some(engine)) => {
                             // C2: the coherent width only behind its switch
-                            // (off: the survey does the work it did before).
-                            let mut args = tools::measure_args(
-                                survey,
-                                &run,
-                                self.plan_settings.coherent_step(),
-                            );
+                            // or the step offer's option (off: the survey
+                            // does the work it did before).
+                            let mut args = tools::measure_args(survey, &run, self.measures_width());
                             // Frontier C5: the rung rule, when the owner set it.
                             if survey {
                                 args.extend(self.lamp.setting.survey_args());
@@ -2170,6 +2252,9 @@ impl CaptureWorkspace {
                             self.pass.facts.stillness_wanted = true;
                         }
                         self.fill_queue.extend(intents);
+                        // Lane step-offer, behind its option: the measured
+                        // step, offered (nothing here is applied).
+                        self.refresh_step_offer(s);
                         // The aperture the pass left, said with the rest.
                         if self.held.aperture {
                             kept.push("the aperture".to_string());
@@ -3577,6 +3662,11 @@ impl CaptureWorkspace {
             "compact":self.compact_apply.public(),
             "test_shot":self.test_shot.public(now),"proof_picture":{"stage":self.proof_picture.stage(),"line":self.proof_picture.line()},
             "lamp_check":self.lamp.public(now, self.lamp_state(now)),
+            // Lane step-offer: the option, the last calibration's measured
+            // step (null with the option off) and why it has none.
+            "step_offer":{"on":self.step_offer_setting.offer,
+                "offer":self.step_offer.as_ref().map(step_offer::Offer::public),
+                "why":self.step_offer_why},
             // Lane ctl: "Measure this hold", and why its button is not
             // offered now (null when it is).
             "hold_measure":self.hold_measure.as_ref().map(|m| m.public(now)),
@@ -4856,6 +4946,10 @@ mod station_tests;
 #[cfg(test)]
 #[path = "capture-control-harness.rs"]
 pub(crate) mod control_harness;
+
+#[cfg(test)]
+#[path = "capture-step-offer-tests.rs"]
+pub(crate) mod step_offer_tests;
 
 #[cfg(test)]
 mod tests {

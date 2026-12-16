@@ -80,6 +80,8 @@ pub(crate) struct PassView {
     /// The stillness probe while it runs (C1 second rework, point 6): what
     /// it is doing, beside its Cancel.
     pub probe_line: Option<String>,
+    /// Lane step-offer: the option, and the measured step's line.
+    pub step_offer: super::step_offer::Shown,
 }
 
 /// The test shot as the plan shows it.
@@ -255,6 +257,16 @@ pub(crate) enum PlanIntent {
     SetGuideFrames(bool),
     /// Fix round 2026-12-09: the calibration fills the exposure body first.
     SetBodyFirst(bool),
+    /// Lane step-offer: the option "Offer the measured step after a
+    /// calibration" (saved in `capture-step-offer.json`).
+    SetStepOffer(bool),
+    /// The measured step's line: "Use step N" (its Start, End, step and
+    /// groups' spacing, the step then held) or "Keep mine".
+    UseStepOffer,
+    KeepStepOffer,
+    /// The host's highlight groups every `n` planes, the rest as they are
+    /// (sent from the fill queue after Use's step).
+    SetHighlightEvery(u16),
     /// C1: the camera's warm-up rule before every stack's first plane.
     SetCameraWarmUp(strehl_capture::program::WarmUpRule),
     /// C1, V3: sentinel planes in every stack.
@@ -2151,6 +2163,26 @@ fn in_focus_line(inputs: &PlanInputs<'_>) -> Option<guide::Line> {
     // The marks must hold the range itself; its margin (half a sharp depth
     // or half the survey's spacing) is offered, not required.
     let (first, last) = (r.first.round() as u16, r.last.round() as u16);
+    // Lane step-offer: the measured step in use moved the marks out so the
+    // subject's ends are seen in focus at it; that room is not waste.
+    if let Some(v) = inputs
+        .pass
+        .step_offer
+        .view
+        .as_ref()
+        .filter(|v| v.state == super::step_offer::State::InUse && v.ends == (mlo, mhi))
+        && mlo <= first
+        && mhi >= last
+    {
+        return Some(guide::Line {
+            text: format!(
+                "{range} \u{b7} the marks fit it, with room past each end for step {}.",
+                v.step
+            ),
+            tone: Tone::Good,
+            action: None,
+        });
+    }
     if mlo > first || mhi < last {
         return Some(guide::Line {
             text: format!(
@@ -3226,6 +3258,10 @@ fn depth_step(
                     out,
                 );
             }
+            // Lane step-offer: the measured step, offered (option on).
+            if let Some(v) = &inputs.pass.step_offer.view {
+                step_offer_row(ui, v, editable, palette, out);
+            }
             match (&typed, custom_row.as_ref()) {
                 (Ok(v), Some(row)) if !row.current => {
                     ui.horizontal(|ui| {
@@ -3291,6 +3327,78 @@ fn depth_step(
                     });
                 style::text(ui, "Settle", 13.0, palette.ink3);
             });
+        });
+        // Lane step-offer: the option, beside the step's other settings.
+        let offer = inputs.pass.step_offer.on;
+        if style::option(
+            ui,
+            offer,
+            "Offer the measured step after a calibration",
+            Some("never applied by itself"),
+            true,
+            palette,
+        ) {
+            out.push(PlanIntent::SetStepOffer(!offer));
+        }
+    });
+}
+
+/// Lane step-offer: the measured step as a row like the exposure rule's:
+/// its button (Use step N; shown on and idle once in use) and the line, with
+/// Keep mine under it.
+fn step_offer_row(
+    ui: &mut Ui,
+    v: &super::step_offer::View,
+    editable: bool,
+    palette: &CapturePalette,
+    out: &mut Vec<PlanIntent>,
+) {
+    const CHOICE: f32 = 124.0;
+    let in_use = v.state == super::step_offer::State::InUse;
+    ui.add_space(4.0);
+    ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let r = ui
+            .allocate_ui_with_layout(
+                egui::vec2(CHOICE, 22.0),
+                egui::Layout::left_to_right(egui::Align::Min),
+                |ui| {
+                    ui.set_min_width(CHOICE);
+                    style::button(
+                        ui,
+                        &v.use_label,
+                        if in_use {
+                            ButtonKind::On
+                        } else {
+                            ButtonKind::Plain
+                        },
+                        22.0,
+                        editable && !in_use,
+                        palette,
+                    )
+                },
+            )
+            .inner;
+        if r.clicked() && !in_use {
+            out.push(PlanIntent::UseStepOffer);
+        }
+        let text = format!(
+            "{} {}",
+            if in_use { "In use." } else { "Suggested." },
+            v.line
+        );
+        ui.vertical(|ui| {
+            ui.set_max_width(ui.available_width());
+            ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
+            if !in_use
+                && style::link(ui, &v.keep, true, palette)
+                    .on_hover_text(
+                        "Keep the step, Start and End as they are; the next calibration offers again",
+                    )
+                    .clicked()
+            {
+                out.push(PlanIntent::KeepStepOffer);
+            }
         });
     });
 }

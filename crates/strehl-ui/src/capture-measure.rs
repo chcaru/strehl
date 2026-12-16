@@ -626,8 +626,9 @@ pub(crate) fn coherent_row(
 /// C2 behind its switch: the step a finished pass sets comes from the
 /// survey's coherent width by [`super::step_plan::choose`] (when measured and
 /// the step is not held), in the intents; the words are set by
-/// [`plan_fill`] once the exposure is known. Off, nothing changes.
-fn plan_step(
+/// [`plan_fill`] once the exposure is known. Off, nothing changes. Lane
+/// step-offer reads it too (`capture-step-offer.rs`), to offer the step.
+pub(crate) fn plan_step(
     survey: &Value,
     held: Held,
     marks: Option<(u16, u16)>,
