@@ -848,9 +848,9 @@ document from the review.
    **Correction (2026-12-11, `matched-fusion.md`, "Conclusion", correction 7).** `P = sqrt(2) S4 / S2`
    reads 1.41 times high where one plane holds the detail. The noise unit for lifted planes is not the
    luma's `beta`: on real stacks the typical lifted coefficient reads 0.43 to 0.61 of the injected unit,
-   so the model reads their noise about twice too high (round 3, question 1; MEASURED). A source A blind
-   to the planes' variances reads a noisier plane's extra noise as signal: item 2 is necessary, not
-   sufficient.
+   so the model reads their noise about twice too high (round 3, question 1; MEASURED by the lane, not
+   reviewed). A source A blind to the planes' variances reads a noisier plane's extra noise as signal:
+   item 2 is necessary, not sufficient.
 4. *Source B, analytic from the depth product (F1).* `t_j,k = g exp(-(k - z_j)^2 / 2 (s^2 + u_j^2))`,
    `g = s / sqrt(s^2 + u_j^2)`, zero under 0.3: the band's coherent width `s` widened by the depth's own
    uncertainty `u_j` (the expected transfer under that uncertainty). One or two layers per coefficient.

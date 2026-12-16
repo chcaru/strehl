@@ -1,0 +1,22 @@
+fact 1996: equal to the review's row
+fact 1997: equal to the review's row
+fact 1998: not in the review's appendix (the review let it stand)
+fact 1999: equal to the review's row
+fact 2000: equal to the review's row
+fact 2001: equal to the review's row
+fact 2002: differs from the review's row:
+    review: ''
+    fold:   'built on '
+    review: 'variance carried through a white-noise model of the gather,'
+    fold:   'model,'
+fact 2003: equal to the review's row
+fact 2004: equal to the review's row
+fact 2005: equal to the review's row
+fact 2006: not in the review's appendix (the review let it stand)
+fact 2007: differs from the review's row:
+    review: ' on the backdrop'
+    fold:   ''
+fact 2008: equal to the review's row
+fact 2009: equal to the review's row
+fact 2010: equal to the review's row
+fact 2011: equal to the review's row

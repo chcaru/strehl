@@ -1,15 +1,18 @@
 """Run fold_check once per new fact, with only the sources that fact cites.
 
-    git show c54f5895f:docs/research/SYNTHESIS.md > <scratch>/SYNTHESIS-main.md
+    & experiments\\frontier-impl-2026-12-10\\fold\\run-fold-check.ps1 <scratch> <out>   (writes <scratch>\\src)
     python -I perfact.py <worktree> <scratch>
-Writes one temporary fold file and one output file per fact under <scratch> (outside the repository)
-and prints, per fact, the checker's exit code and any unmatched or small-integer tokens. The
-SYNTHESIS source is the copy from main, never the folded file, so that the new rows cannot be their
-own source.
+
+The files a fact cites are read from its source column (SOURCES in fold-synthesis.py), and each is taken
+as it stood at main c54f5895f from <scratch>\\src (written by run-fold-check.ps1), with SYNTHESIS as it
+stood there too, so that neither the new rows nor a record corrected afterwards counts as a source.
+Writes one temporary fold file and one output per fact under <scratch>; prints, per fact, the checker's
+exit code and any unmatched or small-integer tokens; exits with the worst code.
 """
 import ast
 import io
 import os
+import re
 import subprocess
 import sys
 
@@ -19,49 +22,37 @@ HERE = sys.argv[2]
 E = os.path.join(WT, "experiments", "frontier-impl-2026-12-10")
 FOLD = os.path.join(E, "fold-synthesis.py")
 CHECK = os.path.join(WT, "experiments", "ORCH-drift-check", "fold_check.py")
-SYN = os.path.join(HERE, "SYNTHESIS-main.md")
-assert os.path.exists(SYN), "make the copy of main's SYNTHESIS first"
+SRC = os.path.join(HERE, "src")
+SYN = os.path.join(SRC, "SYNTHESIS.md")
+assert os.path.exists(SYN), "run run-fold-check.ps1 first: it writes the sources at the base"
 
-CITED = {
-    1996: ["gate-windows.md", "reviews/gate-windows.md", "reviews/p4a.md", "README.md"],
-    1997: ["restore-gear.md", "reviews/restore-gear.md", "README.md"],
-    1998: ["restore-plan.md", "reviews/restore-plan.md"],
-    1999: ["restore-short.md", "reviews/restore-short.md", "reviews/restore-short-2.md"],
-    2000: ["p4b.md", "reviews/p4b.md", "reviews/screen-rest.md"],
-    2001: ["reviews/rework-c6-c1.md", "expose-long.md", "reviews/expose-long.md"],
-    2002: ["matched-fusion.md", "reviews/matched-fusion.md"],
-    2003: ["rig-night4.md", "reviews/frame-blur.md", "night6-analysis.md", "reviews/night6-analysis.md"],
-    2004: ["night6-analysis.md", "reviews/night6-analysis.md"],
-    2005: ["frame-blur.md", "reviews/frame-blur.md", "README.md"],
-    2006: ["finish-export.md", "reviews/finish-export.md"],
-    2007: ["f4-proto.md", "p2-hits.md", "f3-focus.md"],
-    2008: ["restore-gear.md"],
-    2009: ["relief.md", "reviews/relief.md", "README.md", "reviews/screen-rest.md"],
-    2010: ["d6-gainmap.md", "reviews/d6-gainmap.md", "reviews/screen-rest.md", "d6-gainmap-timing.md"],
-    2011: ["step-thin.md", "reviews/step-thin.md", "reviews/restore-short-2.md"],
-}
-
-src = io.open(FOLD, encoding="utf-8").read()
-tree = ast.parse(src)
-facts = None
+tree = ast.parse(io.open(FOLD, encoding="utf-8").read())
+facts = sources = None
 for node in ast.walk(tree):
-    if isinstance(node, ast.Assign) and any(getattr(t, "id", "") == "NEW_FACTS" for t in node.targets):
-        facts = ast.literal_eval(node.value)
-assert facts
+    if isinstance(node, ast.Assign):
+        name = getattr(node.targets[0], "id", "")
+        if name == "NEW_FACTS":
+            facts = ast.literal_eval(node.value)
+        if name == "SOURCES":
+            sources = eval(compile(ast.Expression(node.value), "S", "eval"), {},
+                           {"E": "frontier-impl-2026-12-10"})
+assert facts and sources
 
 worst = 0
 for n, fact, cons in facts:
+    cited = sorted(set(re.findall(r"`([^`]+\.md)`", sources[n])))
+    srcs = []
+    for c in cited:
+        p = os.path.join(SRC, c.replace("/", "__"))
+        assert os.path.exists(p), "fact %d cites %s, not among the exported sources" % (n, c)
+        srcs.append(p)
     tmp = os.path.join(HERE, "pf-%d.py" % n)
     with io.open(tmp, "w", encoding="utf-8") as fh:
         fh.write("NEW_FACTS = [(%d, %r, %r)]\n" % (n, fact, cons))
-    srcs = [os.path.join(E, *p.split("/")) for p in CITED[n]] + [SYN]
-    r = subprocess.run([sys.executable, "-I", CHECK, tmp] + srcs, capture_output=True, text=True,
-                       encoding="utf-8")
-    out = r.stdout
-    lines = out.splitlines()
-    flag = []
-    take = False
-    for l in lines:
+    r = subprocess.run([sys.executable, "-I", CHECK, tmp] + srcs + [SYN], capture_output=True,
+                       text=True, encoding="utf-8")
+    flag, take = [], False
+    for l in r.stdout.splitlines():
         if l.startswith("SMALL INTEGERS") or l.startswith("*** UNMATCHED"):
             take = True
             flag.append(l)
@@ -70,8 +61,10 @@ for n, fact, cons in facts:
             take = False
         if take and l.strip():
             flag.append(l)
-    print("fact %d: exit %d  %s" % (n, r.returncode, " | ".join(flag) if flag else "all numbers found"))
+    print("fact %d: exit %d  (%d cited files)  %s" % (n, r.returncode, len(srcs),
+                                                    " | ".join(flag) if flag else "all numbers found"))
     worst = max(worst, r.returncode)
     with io.open(os.path.join(HERE, "pf-%d.txt" % n), "w", encoding="utf-8") as fh:
-        fh.write(out + r.stderr)
+        fh.write(r.stdout + r.stderr)
 print("worst exit", worst)
+raise SystemExit(worst)

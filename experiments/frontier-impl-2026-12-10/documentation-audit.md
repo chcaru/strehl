@@ -70,6 +70,9 @@ Records are in this folder: `<lane>.md`, its review `reviews/<lane>.md`.
 
 ## 2. The decision record
 
+(2026-12-16: folded as facts 1996 to 2011, then corrected after review; see [fold.md](fold.md). The
+text below is the audit as written before the fold.)
+
 `docs/research/SYNTHESIS.md` carries none of this effort's decisions: a search for the effort's items
 (windows-first, the stored fit, the heating hold and the furnace, matched fusion, Relief, the gain map)
 finds nothing. The record keeps rejected approaches as well as decisions, so a fold would carry:
@@ -77,11 +80,12 @@ finds nothing. The record keeps rejected approaches as well as decisions, so a f
 | Decision | Kind | Source |
 | --- | --- | --- |
 | The four-shot gate measures each group's own windows first (the witness reads 1.28 to 1.32 times too high) | built, default | `gate-windows.md`; `reviews/gate-windows.md` |
-| Short stacks restored on a stored, screened fit; the member-1 fallback; the span in widths decides | built, default | `restore-gear.md`, `restore-plan.md`, `restore-short.md`; reviews |
+| Short stacks restored on a stored, screened fit; the member-1 fallback | built, default | `restore-gear.md`, `restore-plan.md`; reviews |
+| A short stack goes unrestored for want of span (or for glints): every case that failed spanned 8 widths or less | finding | `restore-short.md`; `reviews/restore-short.md`, `reviews/restore-short-2.md` |
 | The exact assembly stays off: the restoration gates on one frame's modelled noise | built, off | `p4b.md`; `reviews/p4b.md` |
 | C1 as built is a stillness guard; at equal capture time the gain is the light's (about 0.7 of the noise power), not a third | finding; planner parked | `c1.md`, `expose-long.md`; `reviews/rework-c6-c1.md`, `reviews/expose-long.md` |
 | Matched fusion (F1, F2) "not now"; P1 works | refused for now | `matched-fusion.md`; `reviews/matched-fusion.md` |
-| The furnace smears the frames; the stand is still about 11 minutes after it stops; the settle stays 15 minutes; the fan shows no sign | measured, a rig policy | `rig-night4.md`, `frame-blur.md`, `night6-analysis.md`; `reviews/frame-blur.md`, `reviews/night6-analysis.md` |
+| The furnace smears the frames; after it stops the beetle was still again 10 to 12 minutes later, the scarab back only at 11.3 to 12.3 minutes once and not by 14 another time; the settle stays 15 minutes; the fan shows no sign | measured, a rig policy | `rig-night4.md`, `frame-blur.md`, `night6-analysis.md`; `reviews/frame-blur.md`, `reviews/night6-analysis.md` |
 | Retaking or leaving out smeared frames does not cure smear; the report stays report only | refused | `frame-blur.md`, rounds 1 and 3; `reviews/frame-blur.md` |
 | D5 stopped (no gain at the owner's export size; the plan's 6 to 8 % loss was wrong); D2 not built | refused | `finish-export.md`; `reviews/finish-export.md` |
 | F4 not built (not visible at native scale); P2, F3 parked (at the edge of what shows) | refused or parked | `f4-proto.md`, `p2-hits.md`, `f3-focus.md` (none reviewed) |
@@ -112,16 +116,25 @@ the other 14 are older. On 2026-12-16 the 23 were declared in the script, each f
 its `evidence` names (`verified="code"`); nothing else in the script changed. MEASURED, both runs exit 1
 (the script still fails on the 14 older ones and on its one dark quality switch, as before):
 
-| Count | Before | After |
-| --- | --- | --- |
-| quality, dark (DEFECT) | 1 | 1 |
-| quality, not on default | 2 | 2 |
-| quality, reachable | 44 | 45 |
-| control / infrastructure | 218 | 240 |
-| diagnostic | 56 | 56 |
-| undeclared (FAIL) | 37 | 14 |
-| partition sums to / switches found | 358 / 360 | 358 / 360 |
-| defaults established by reading the code | 288 | 311 |
+| Count | Before | After | After the fold's review |
+| --- | --- | --- | --- |
+| quality, dark (DEFECT) | 1 | 1 | 1 |
+| quality, not on default | 2 | 2 | 2 |
+| quality, reachable | 44 | 45 | 44 |
+| control / infrastructure | 218 | 240 | 241 |
+| diagnostic | 56 | 56 | 56 |
+| undeclared (FAIL) | 37 | 14 | 14 |
+| partition sums to / switches found | 358 / 360 | 358 / 360 | 358 / 360 |
+| defaults established by reading the code | 288 | 311 | 311 |
+
+**After the fold's review** (`reviews/fold.md`, "The eight switches", which checked eight of the 23 against
+the code; the code read again here): `STREHL_GPU_LOST` moved from `quality` to `control`, since it changes
+no pixel; the notes of `STREHL_FILLED_SITES` (`0` is off too), `STREHL_GPU_ROOM_WAIT` (set but empty or not
+a whole number, the GPU is refused for the fold: `auto` folds on the CPU, `STREHL_GPU_FOLD=on` stops; it
+does not take 30), `STREHL_GPU_LOSE_AT` and `STREHL_HOLD_WATCHDOG_EVERY_MS` (release builds read both)
+corrected. MEASURED, `python -I scripts/check-defaults.py` before and after these edits: exit 1 both, the
+counts as in the last column; otherwise only `STREHL_GPU_LOST`'s place in the listing and the two
+evidence lines the script prints (filled sites, room wait) changed.
 
 The partition sums to 358 of 360 in both runs, and the script prints its own "the partition does
 not sum" line. The two left over are this effort's too: lane restore-gear declared
@@ -143,14 +156,14 @@ and the note says which.
 
 | Switch | Lane | Default and other values (code) | Declared as |
 | --- | --- | --- | --- |
-| `STREHL_GPU_LOST` | x1 | `retry` (unset or empty); `cpu`; `fail` | quality, on by default (product) |
-| `STREHL_GPU_ROOM_WAIT` | x1 | 30 seconds | control (product infrastructure) |
-| `STREHL_GPU_LOSE_AT` | x1 | unset: no device destroyed | control (test only) |
-| `STREHL_FILLED_SITES` | p6 | `off` (unset or empty); `noise`; `assemble` refused | control (an opt-in arm, off; not offered) |
+| `STREHL_GPU_LOST` | x1 | `retry` (unset or empty); `cpu`; `fail` (no off value; `fail` is the nearest to before X1) | control (product; no pixel change) |
+| `STREHL_GPU_ROOM_WAIT` | x1 | 30 seconds; set but empty or not a whole number: the GPU is refused for the fold | control (product infrastructure) |
+| `STREHL_GPU_LOSE_AT` | x1 | unset: no device destroyed | control (a test hook; release builds read it too) |
+| `STREHL_FILLED_SITES` | p6 | `off` (unset, empty or `0`); `noise`; `assemble` refused | control (an opt-in arm, off; not offered) |
 | `STREHL_C5_RPC_LOG` | c5 | unset; read inside a unit test only | control (test only) |
 | `STREHL_D1_MASTER`, `STREHL_D1_OUT` | d1 | unset; an ignored by-hand test | control (test only) |
 | `STREHL_HOLD_TOKEN` | c8a | set by Strehl for a hold's `release` and `check` | control (an interface to hold programs) |
-| `STREHL_HOLD_WATCHDOG_EVERY_MS` | c8a | 5000 ms | control (test infrastructure) |
+| `STREHL_HOLD_WATCHDOG_EVERY_MS` | c8a | 5000 ms | control (test infrastructure; release builds read it too) |
 | `STREHL_HOLD_TEST_REFUSE_WMI` | c8b | unset; Windows debug builds only | control (test only) |
 | `STREHL_TEST_CAMERA_WEDGE`, `STREHL_TEST_CAPTURE_MS` | camera-safe | unset; the demo rig | control (test only) |
 | `STREHL_TEST_PLUG_PROXY` | camera-safe | unset; debug builds only | control (test only) |

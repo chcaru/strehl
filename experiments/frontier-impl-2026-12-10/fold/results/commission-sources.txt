@@ -1,11 +1,11 @@
 fact 1: gate-windows.md                    @ c2dd82664  *** DIFFERS OR ABSENT
 1 citations checked, 1 failing
 older main revision (file changed since)   expect 1 got 1 ok
-fact 1: 6b93fa99a is not on the first-parent line of HEAD
-fact 1: gate-windows.md                    @ 6b93fa99a  same as HEAD
+fact 1: 6b93fa99a is not on main's first-parent line up to the base
+fact 1: gate-windows.md                    @ 6b93fa99a  same as at the base
 1 citations checked, 1 failing
 lane commit, not first-parent              expect 1 got 1 ok
-fact 1: gate-windows.md                    @ 809d464c9  same as HEAD
+fact 1: gate-windows.md                    @ 809d464c9  same as at the base
 1 citations checked, 0 failing
 right revision (control)                   expect 0 got 0 ok
 COMMISSION PASSED

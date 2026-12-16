@@ -1,0 +1,45 @@
+ok    base: no bare CR (0 CRLF, 5238 lines)
+ok    now: no bare CR (5258 CRLF, 5258 lines)
+ok    one final newline
+ok    headings identical (20 and 20)
+ok    explicit anchors: 0 before, 0 now
+      changed lines: 21 added, 1 removed
+      removed: | 1820 | MEASURED | V-H2H2 | **DEEPENING A STACK MAKES FLAT FIELDS 17% NOISIER, BECAUSE IN
+ok    ASCII only: >
+ok    ASCII only: > **Column order.** New rows follow the header, `| # | Fact 
+ok    ASCII only: > the source column. Facts 1477 to 1995 put the label (and s
+ok    ASCII only: > the fact; read them by content, and do not copy that order
+ok    row 1820: 5 unescaped pipes
+ok    ASCII only: | 1820 | MEASURED | V-H2H2 | **DEEPENING A STACK MAKES FLAT 
+ok    row 1996: 5 unescaped pipes
+ok    ASCII only: | 1996 | **The default four-shot gate now reads each group's
+ok    row 1997: 5 unescaped pipes
+ok    ASCII only: | 1997 | **A short stack (1 to 7 usable restoration tiles) i
+ok    row 1998: 5 unescaped pipes
+ok    ASCII only: | 1998 | **Under windows-first the restoration plans its til
+ok    row 1999: 5 unescaped pipes
+ok    ASCII only: | 1999 | **A short stack comes out unrestored for want of sp
+ok    row 2000: 5 unescaped pipes
+ok    ASCII only: | 2000 | **The exact four-shot assembly is right and stays o
+ok    row 2001: 5 unescaped pipes
+ok    ASCII only: | 2001 | **C1 ("expose by capture time") as built is a still
+ok    row 2002: 5 unescaped pipes
+ok    ASCII only: | 2002 | **Matched fusion (F2, with F1's depth product) gets
+ok    row 2003: 5 unescaped pipes
+ok    ASCII only: | 2003 | **On this rig, while the house's furnace runs, its 
+ok    row 2004: 5 unescaped pipes
+ok    ASCII only: | 2004 | **On this rig a household fan, on during the earlie
+ok    row 2005: 5 unescaped pipes
+ok    ASCII only: | 2005 | **On a stand that shakes through a whole stack, ret
+ok    row 2006: 5 unescaped pipes
+ok    ASCII only: | 2006 | **D5 (reduced exports resized in linear light befor
+ok    row 2007: 5 unescaped pipes
+ok    ASCII only: | 2007 | **F4 (hairs drawn over the detail behind them) is n
+ok    row 2008: 5 unescaped pipes
+ok    ASCII only: | 2008 | **R3 (a restoration target from the aperture's own 
+ok    row 2009: 5 unescaped pipes
+ok    ASCII only: | 2009 | **D4 is built as Relief, an option in Develop and n
+ok    row 2010: 5 unescaped pipes
+ok    ASCII only: | 2010 | **D6, one Web file for SDR and HDR screens (an SDR 
+ok    row 2011: 5 unescaped pipes
+ok    ASCII only: | 2011 | **The measured step (C2) is built off behind `plan.

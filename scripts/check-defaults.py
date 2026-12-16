@@ -5788,7 +5788,7 @@ REGISTRY: dict[str, Declared] = {
     # ---- Declared 2026-12-16 (docs round 6, the documentation audit): the 23 switches the frontier
     # ---- implementation (2026-12-10 on) added without a declaration. Defaults read from the code.
     "STREHL_GPU_LOST": Declared(
-        kind="quality",
+        kind="control",
         default="retry (a lost graphics device: the pass runs again on a fresh device; a second loss finishes on the CPU fold)",
         verified="code",
         backend="pyramid",
@@ -5799,7 +5799,9 @@ REGISTRY: dict[str, Declared] = {
         ),
         note=(
             "Frontier X1, a bug fix, so on by default since 2026-12-11: the retried master equals an "
-            "undisturbed one (experiments/frontier-impl-2026-12-10/x1.md, reviews/x1.md)."
+            "undisturbed one (experiments/frontier-impl-2026-12-10/x1.md, reviews/x1.md). Control, not quality: "
+            "it decides how a render survives a lost device and changes no pixel. It has no off value; `fail` "
+            "(the render stops with the cause) is the nearest to the behaviour before X1."
         ),
     ),
     "STREHL_GPU_ROOM_WAIT": Declared(
@@ -5807,7 +5809,12 @@ REGISTRY: dict[str, Declared] = {
         default="30 (seconds a GPU fold waits for device memory before folding on the CPU, or stopping under STREHL_GPU_FOLD=on)",
         verified="code",
         backend="pyramid",
-        evidence="merge_cmd/gpu-lost.rs room_wait(): unset -> ROOM_WAIT_DEFAULT (30 s); a whole number of seconds otherwise.",
+        evidence=(
+            "merge_cmd/gpu-lost.rs room_wait(): unset -> ROOM_WAIT_DEFAULT (30 s); a whole number of seconds "
+            "otherwise. Set but empty or not a whole number: room_wait() errs, room_refusal() returns it, and "
+            "try_gpu() refuses the GPU for that fold (merge_cmd.rs: under the default `auto` the fold runs on "
+            "the CPU; under STREHL_GPU_FOLD=on the render stops). It never falls back to 30."
+        ),
         note="Frontier X1: the room check before a GPU fold allocates. Infrastructure, no pixel change.",
     ),
     "STREHL_GPU_LOSE_AT": Declared(
@@ -5819,7 +5826,10 @@ REGISTRY: dict[str, Declared] = {
             "strehl-gpu lost.rs LOSE_AT_ENV (doc hidden): `N[,M...]` destroys the process's device when a fold "
             "has folded its N-th frame, `0` as a fold is created; each count used once."
         ),
-        note="Test only: the hook that proves X1's retry. Never set in a product render.",
+        note=(
+            "A test hook: the hook that proves X1's retry. Not build-gated: a release binary honours it too "
+            "(lost.rs reads it in every build; malformed entries are dropped silently)."
+        ),
     ),
     "STREHL_FILLED_SITES": Declared(
         kind="control",
@@ -5827,7 +5837,7 @@ REGISTRY: dict[str, Declared] = {
         verified="code",
         backend="pyramid",
         evidence=(
-            "filled-sites.rs: unset, empty or `off` -> nothing changes; `noise` -> the injected noise model "
+            "filled-sites.rs parse(): unset, empty, `0` or `off` -> nothing changes; `noise` -> the injected noise model "
             "carries the body's filled-sites map from its data profile; `assemble` is refused (it needs the "
             "exact four-shot assembly, not built)."
         ),
@@ -5880,7 +5890,10 @@ REGISTRY: dict[str, Declared] = {
         verified="code",
         backend="any",
         evidence="strehl-capture hold.rs, the watchdog helper's loop: unset or unparsable -> 5 s; a number of milliseconds otherwise.",
-        note="Test infrastructure (frontier C8): process tests shorten the period. No product setting.",
+        note=(
+            "Test infrastructure (frontier C8): process tests shorten the period. Not build-gated: a release "
+            "host reads it too (hold.rs, the watchdog helper); no product path sets it."
+        ),
     ),
     "STREHL_HOLD_TEST_REFUSE_WMI": Declared(
         kind="control",

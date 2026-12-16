@@ -48,8 +48,9 @@ D4, an optional control in Develop.
   tradeoff. but yes, my feedback still stands, but some other parts I do like. hence the optionality." The
   refusal of a body lift as a default stands: Relief is off by default, per photograph, never in a preset.
 
-**What the owner should know when using Relief** (`reviews/relief.md`, three rounds; the cost figures are
-the lane's, MEASURED, not re-measured by the review):
+**What the owner should know when using Relief** (`reviews/relief.md`, three rounds; smoothness and the
+opening re-measured by the review; the view's rate and the export costs are the lane's, MEASURED, not
+re-measured):
 - **The trade.** At 1.00 (the "SET 1.00" tick, the look the owner approved) the pits and the dark cuticle
   open and the brightest quarter keeps its light. The darkest body tones rise and show their noise: the
   weevil's black scale band becomes a blue-grey grain (fine noise 1.75 to 3.18 codes rms), and the black
@@ -230,9 +231,10 @@ engine crates being candidate 13's).
   fail the depth map, because too little of the subject comes into focus and goes out again within so
   short a span. An 11-plane window of the weevil has 23 of its 28 areas near clipping and no checked
   f/5.6 lens value near its focus. **Not a regression:** the build of 2026-12-09 restores none of them
-  either (MEASURED). What decides is the stack's span in through-focus widths: every case at 8 widths or
-  less failed, every case at 10 or more held (ARGUED from eight cases), and the owner's own stacks span
-  37 to 68 widths and keep the restoration at every second plane (15 to 117 usable tiles). The plain
+  either (MEASURED by the lane; not re-checked by the review). What decides is the stack's span in
+  through-focus widths: every case that failed spanned 8 widths or less, every case at 10 or more held
+  (ARGUED from eight cases; a 6.3-width beetle slab still restores at 0.4 of its width), and the owner's
+  own stacks span 37 to 68 widths and keep the restoration at every second plane (15 to 117 usable tiles). The plain
   "Not restored" line was found fit to ship on, the stand-in unsafe, the peak switch worth keeping off.
 - **The step planner, final form** (`step-thin.md`, section 9; `reviews/step-thin.md`, "Final delta
   read"). A step of 0.6 of the finest band's width, held so a sharp surface stays over 30 % of its peak
@@ -361,7 +363,7 @@ engine crates being candidate 13's).
    independently reviewed).
 3. **The gain-map closed loop,** only if the owner sees the shadow defect: the encoder's own
    reconstruction is exposed (rav1e `Packet.rec`), no decoder needed; the file grows to about +78 to
-   +110 % of today's HDR file.
+   +111 % of today's HDR file.
 4. **Carried:** the hold's later-candidate items of night 5 (list of the evening of 2026-12-13, item 9;
    the second becomes item 1 here); Detail with real steps (`restore-gear.md`, R11; ARGUED); the
    calibration setting base ISO itself, since it inherits the camera's ISO (`reviews/expose-long.md`,
@@ -1050,9 +1052,10 @@ Each with its evidence label and source.
    depth-guided, after the depth product and the plane variances exist and a real subject is shown to
    hold enough noise-limited fine detail (`matched-fusion.md`, "Conclusion" and round 3;
    `reviews/matched-fusion.md`; MEASURED on a plant).
-   - **The injected noise model reads about twice too high for the lifted planes**: on real stacks the
-     typical lifted coefficient reads 0.43 to 0.61 of the noise unit; the in-focus mean of 32 to 70 comes
-     from a tail of edges and glints (`matched-fusion.md`, round 3, question 1; MEASURED). The
+   - **F-A's noise unit, built on the injected model, reads about twice too high for the lifted
+     planes**: on real stacks the typical lifted coefficient reads 0.43 to 0.61 of the noise unit; the
+     in-focus mean of 32 to 70 comes from a tail of edges and glints (`matched-fusion.md`, round 3,
+     question 1; MEASURED by the lane, not reviewed). The
      restoration's gate reads the same injected model, so it may be affected too (ARGUED, not measured).
 10. **The desktop's update stage grew by about 0.15 ms a frame**, cause not found (MEASURED, `accept.md`):
     rule 51 asks for the owner's acceptance or a profiler round.

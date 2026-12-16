@@ -1,17 +1,17 @@
-fact 1996: exit 0  all numbers found
-fact 1997: exit 0  all numbers found
-fact 1998: exit 0  all numbers found
-fact 1999: exit 0  all numbers found
-fact 2000: exit 0  all numbers found
-fact 2001: exit 0  all numbers found
-fact 2002: exit 0  all numbers found
-fact 2003: exit 0  all numbers found
-fact 2004: exit 0  all numbers found
-fact 2005: exit 0  all numbers found
-fact 2006: exit 0  all numbers found
-fact 2007: exit 0  all numbers found
-fact 2008: exit 0  all numbers found
-fact 2009: exit 0  all numbers found
-fact 2010: exit 0  all numbers found
-fact 2011: exit 0  all numbers found
+fact 1996: exit 0  (4 cited files)  all numbers found
+fact 1997: exit 0  (3 cited files)  all numbers found
+fact 1998: exit 0  (2 cited files)  all numbers found
+fact 1999: exit 0  (3 cited files)  all numbers found
+fact 2000: exit 0  (3 cited files)  all numbers found
+fact 2001: exit 0  (3 cited files)  all numbers found
+fact 2002: exit 0  (2 cited files)  all numbers found
+fact 2003: exit 0  (5 cited files)  all numbers found
+fact 2004: exit 0  (3 cited files)  all numbers found
+fact 2005: exit 0  (3 cited files)  all numbers found
+fact 2006: exit 0  (2 cited files)  all numbers found
+fact 2007: exit 0  (3 cited files)  all numbers found
+fact 2008: exit 0  (1 cited files)  all numbers found
+fact 2009: exit 0  (6 cited files)  all numbers found
+fact 2010: exit 0  (4 cited files)  all numbers found
+fact 2011: exit 0  (3 cited files)  all numbers found
 worst exit 0

@@ -154,7 +154,9 @@ the ordinary Start left out) is 0.989 to 1.041. MEASURED.
 - **What it rests on:** one subject on one pedestal at f/8 and 1 s; furnace runs of 1 to 5.3 minutes,
   all at night; two nights with the boundary measured, three with soft blocks. A longer run (a cold
   morning's) is untested, and so is any other specimen (the scarab settled within 1 to 2 minutes, round
-  4). UNVERIFIED beyond these.
+  4; corrected after review: round 5 of `frame-blur.md` withdrew that claim, and the review measured the
+  scarab back only at 11.3 to 12.3 minutes after one stop and not by 14 after another). UNVERIFIED beyond
+  these.
 - **The clock.** The product's settle counts from the hold going on; the minutes here count from the
   first idle read, 14 s later tonight and at most 30 s later on the other nights. Whatever the blower
   does after the burner is inside the measured minutes. ARGUED.

@@ -6,8 +6,11 @@ decisions listed in [documentation-audit.md](documentation-audit.md), section 2.
 only: no code, build, RAW work or rig.
 
 What went in: sixteen rows of `docs/research/SYNTHESIS.md` section 4, **facts 1996 to 2011**, after
-fact 1995 (the end of the table; lines 2554 to 2569 at this fold). No existing row, discipline or
-question was changed. Nothing in sections 5 or 10, the numbering note or section 4.1 was edited.
+fact 1995 (the end of the table; lines 2554 to 2569 at this fold). In the first round no existing
+row, discipline or question was changed. **After the review** ([reviews/fold.md](reviews/fold.md);
+section "Round 2" at the end of this record) 14 rows were corrected, one existing row (fact 1820)
+carries a pointer, not an amendment, and the numbering note a paragraph on the column order. The
+sections up to "Round 2" are the first round's record as written.
 
 Files of the fold: [fold-synthesis.py](fold-synthesis.py) (the rows, the collision, content and pipe
 checks, the insertion, and `--verify`), [check-sources.py](check-sources.py) (the source column) and
@@ -120,7 +123,8 @@ read as numbers. Labels are in that column and were checked by reading.
    frame-blur round 5); the review caught it (VERIFIED). Fact 2003 follows the review.
 8. **The step review withdrew its own figures** ("6 or 7 frames at 0.6 W"; the ring model "about twice
    too narrow") in its final read, after restore-short's second review measured the engine's curve.
-   Fact 2011 records them as overturned.
+   Fact 2011 records them as overturned. (Corrected after review: the first round's row carried only
+   the first; round 2 carries both.)
 9. **Plane count and noise, against the record:** the step review measures every second plane raising
    the noise in defocused areas 1.6 to 2.0 times; fact 1820 (V-H2H2) measured a deeper stack making
    flat fields 17 % noisier, on a merge older than fact 1983's ensemble gate. Opposite directions on
@@ -134,3 +138,105 @@ lengthens" is scoped to a survey at base ISO, as the code read and the reviewer'
 1997 (whether the lowered claims are carried in full); the three unreviewed rows (2007, 2008 and the
 timing in 2010), which should say no more than UNVERIFIED allows; and the choice of column order
 against the previous fold's.
+
+## Round 2: after the review (2026-12-16)
+
+The review ([reviews/fold.md](reviews/fold.md), `impl/review-fold` 7d9a02f1f, merged here with main
+090b3d295 first): no row overturned, 14 of the 16 rows saying more than their reviewed source allows or
+saying a thing wrongly, three of them wrongly on a fact a later agent would act on (1999 reversed the
+span threshold; 2000 called the reworked and accepted guard "diluted"; 2003's headline gave the beetle's
+minutes as general). Each corrected row was read once more against the record and review it cites, by
+sentence for the claims the first round did not carry (the passages read are listed per row). Where this
+round departs from the review's text, it says so; nowhere silently. `fold/results/against-review.txt`
+compares every folded row with the review's, word by word.
+
+### Per row
+
+| Fact | Result | Read again for this round |
+| --- | --- | --- |
+| 1996 | taken as reviewed | `gate-windows.md` section 1 (the 53 groups by reason: 37 unmeasurable, 9 slips, 5 the scale; `k` 1.342 to 1.370 and 1.042 to 1.058 by stack); `reviews/gate-windows.md` question 1 (finest ring), question 2 (B5 frame 23), third pass; `README.md` timing table (8 of 24, +6 % and +17 %) |
+| 1997 | taken as reviewed | `reviews/restore-gear.md` third pass sections 1 to 4 (rim, screen thresholds, the recorded value), fourth pass section 4 (CPU ARGUED), fifth pass section 5 (16 to 26 % at 62 738) |
+| 1998 | stands; the review's optional "since candidate 9" applied | - |
+| 1999 | taken as reviewed | `restore-short.md` A1 table (79, 19, 4 tiles at steps 9, 18, 27; own fit 0.476 and 0.408) and section 9 (22 667, 25 357); `reviews/restore-short-2.md` span table |
+| 2000 | taken as reviewed | `reviews/p4b.md` "The guard after rework"; `p4b.md` (cluster 4, share over 10 %, 0.1 and 0.5 photosite); `reviews/screen-rest/results/p4-log-lines.txt` (S-on `exact`: 7 a member not placed, 5 members disagree) |
+| 2001 | taken as reviewed | `reviews/expose-long.md` section 1 (candidate 7), section 2 (0.677 to 0.706 in B2 and B3, B1 0.752), night 5 verdict, delta review ("Fit for the owner to switch on: no") |
+| 2002 | **changed, because** the review's "the injected variance carried through a white-noise model of the gather" is in neither the record nor the review: round 3 of `matched-fusion.md` calls it "the noise unit for lifted planes" and "the model", and the F-A code is not on main to read. The row says "F-A's own noise unit for lifted planes, built on the injected model", which keeps the review's point (it is F-A's unit, not the injected model as such) and no more | `matched-fusion.md` round 3, questions 1 and 2 |
+| 2003 | taken as reviewed | `reviews/frame-blur.md` tenth pass section 4 ("The clock"); `reviews/night6-analysis.md` 2.4, 2.6 and 6; `README.md` (900 s, session hold) |
+| 2004 | taken as reviewed | `reviews/night6-analysis.md` section 4; `rig-day7.md` session 1 (the checker's replay scores) |
+| 2005 | taken as reviewed | `reviews/frame-blur.md` section 4 (random -16 to +23 %), section 6, tenth pass section 3 (the capture of 2026-11-29), twelfth pass ("Owed"); `README.md` "Decided on 2026-12-14 and 15", item 1 |
+| 2006 | stands; the review's two optional scope notes applied | `reviews/finish-export.md` section 7 (the scarab's glint field at full size, the owner's recipe; Web size not measured) |
+| 2007 | **changed, because** "traced to dust **on the backdrop**" is not in `p2-hits.md`: its closing table says the four specks traced are dust, each in all four shots of 3 to 5 planes, not where the dust lies. The row says "traced to dust" | `p2-hits.md` closing and its acceptance table |
+| 2008 | taken as reviewed | `restore-gear.md` R11 (three stacks, x3.35 to x5.57; safe 0.71 to 0.80 of today's amplitude) |
+| 2009 | taken as reviewed | `reviews/relief.md` round 2 section 4 (opening 1.5 s; frames), section 6 (3.18); round 3 claim 6 (13 of 13); `README.md` (the owner's words; 15 of 15); `reviews/screen-rest.md` section 5 (hue +4.1, +6.2) |
+| 2010 | taken as reviewed | `reviews/screen-rest.md` second pass (headless Edge, the site's tone map); `reviews/d6-gainmap.md` section 2 (Chromium primary; Safari 26 secondary); `d6-gainmap-timing.md` sizes (6 415 452 against 4 095 305; 12 548 752 against 7 711 051) |
+| 2011 | taken as reviewed | `reviews/step-thin.md` verdict, delta reads (travel 3 steps and 1.5 widths; the 10 % rule), "Which savings are right" (12, 23, 34 % withdrawn); `step-thin.md` (1, 14, 29 %; readouts deleted); `reviews/restore-short-2.md` section 3 |
+
+### Additions to existing text
+
+- **Fact 1820:** the review's pointer, appended to the row's last cell as one line, word for word
+  ("**POINTER (fact 2011), not an amendment:** ..."). The workflow allows marking an older row in place
+  ("Keep duplicates marked in place so citations resolve") and the record already carries such notes on
+  old rows; the pointer changes no number, label or claim of the row. One row pointed, none amended.
+  No code cites fact 1820 (`crates/` searched), so step 5 has nothing to propagate.
+- **The numbering note:** the review's column-order paragraph, appended to the note's end as a new
+  quoted paragraph, word for word.
+- Both by [fold/annotate.py](fold/annotate.py); `annotate.py --check` asserts each is present once.
+
+### Corrections in other documents
+
+From the review's "corrections owed on main", each read against its source as above:
+- `documentation-audit.md`: line 84 as the review gave it; the optional line 80 taken (the span finding
+  as a row of its own, a finding); section 2 marked as written before the fold; section 3 brought up to
+  the script (below).
+- The plan, `docs/proposals/2026-12-image-quality-frontier.md`: rows 10 (the optional clarifier), 26, 28,
+  50, 51 and 52 as the review gave them, except row 28, where "a white-noise model of the gather" is
+  replaced as in fact 2002 ("F-A's noise unit for lifted planes, built on the injected model").
+- `docs/proposals/2026-12-image-quality-frontier/fold.md`: "(round 3, question 1; MEASURED by the lane,
+  not reviewed)", the paragraph rewrapped.
+- The experiment README: lines 51 to 52, 232 to 234 (the span threshold the right way round), 364
+  (+111 %) and 1053 to 1055 as given.
+- `night6-analysis.md`: the optional mark taken, as a "corrected after review" clause beside the
+  withdrawn scarab claim; nothing else in the lane record changed.
+
+### `scripts/check-defaults.py`
+
+The four corrections asked for, each read in the code first:
+- `STREHL_GPU_LOST`: `quality` to `control` (it changes no pixel), with a note that it has no off value
+  and that `fail` is the nearest to the behaviour before X1 (`gpu-lost.rs` `parse_policy`).
+- `STREHL_FILLED_SITES`: `0` is off too (`filled-sites.rs` `parse`: `"" | "0" | "off"`).
+- `STREHL_GPU_ROOM_WAIT`: **departs from the review's wording.** The review says an empty or non-numeric
+  value "refuses the render". The code (`room_wait` errs; `room_refusal` returns it; `try_gpu` in
+  `merge_cmd.rs`) refuses the GPU for that fold: under the default `auto` the fold runs on the CPU, and
+  only `STREHL_GPU_FOLD=on` stops the render. The declaration says that, and that it never takes 30.
+- `STREHL_GPU_LOSE_AT` and `STREHL_HOLD_WATCHDOG_EVERY_MS`: "never set in a product render" and "no
+  product setting" replaced by what the code shows: release builds read both (`lost.rs`, `hold.rs`).
+
+`python -I scripts/check-defaults.py`, before and after: exit 1 both (the script still fails on the 14
+older undeclared switches and its bookkeeping, as on main). Counts before / after: quality reachable 45
+/ 44; control 240 / 241; every other count unchanged (dark 1, not on default 2, diagnostic 56,
+undeclared 14, partition 358 of 360, read from code 311). Audit section 3 updated to match.
+
+### Checks of round 2, with exit codes
+
+From the worktree root; `<s>` is `C:\strehl-scratch\impl\fold1`. Every source the fold checker reads is
+the file as it stood at c54f5895f, written by `git show` into `<s>\src` (records corrected in this round,
+such as the README and `night6-analysis.md`, must not stand in for what was read).
+
+| Check | Command | Exit | Result |
+| --- | --- | --- | --- |
+| Rows equal the script | `python -I fold-synthesis.py --verify` | 0 | facts 1996 to 2011 equal |
+| Rows against the review | `python -I fold/against-review.py .` | 0 | 12 equal; 2002 and 2007 differ only as above; 1998, 2006 not in the appendix |
+| Additions present | `python -I fold/annotate.py --check` | 0 | pointer and note once each |
+| Source column | `python -I check-sources.py` | 0 | 49 citations. **Changed:** a file is now compared with the fold's base c54f5895f, not with HEAD, since main and this round corrected cited files (the README) after they were read; and citations are split at each "@ <sha>", since the old pattern misread a citation with a ";" inside its brackets (2009's README) |
+| Its red control | `python -I fold/commission-sources.py .` | 0 | an older revision and a lane commit fail; the right one passes |
+| Checks' red controls | `fold/commission-fold.py . <s>\src\SYNTHESIS.md`; `fold/commission-verify.py .` | 0; 0 | 7 of 7; 4 of 4 |
+| Fold checker, commissioned | `python -I experiments/ORCH-drift-check/fold_check.py --commission` | 0 | 5 of 5 |
+| Fold checker | `fold/run-fold-check.ps1 -Scratch <s> -Out fold/results/fold-check.txt` | 0 | GREEN, 230 numbers; the wrapper now exits with the checker's code (the review's note). Red control: a planted fold with an invented 88.2 % exits 1 (`fold/results/fold-check-wrapper-red.txt`) |
+| Fold checker per fact | `python -I fold/perfact.py . <s>` | 0 | 16 runs, each 0, each against only the files its source column names (now read from the column) |
+| Qualifier bucket | read | - | 29 entries, each read against its source; all match the source's words ("only 5 were refused for it", "at least about 7 photosites", "only within 1 000 units", "Only Chromium browsers are shown") |
+| Structure | `python -I fold/structure.py <s>\src\SYNTHESIS.md docs/research/SYNTHESIS.md` | 0 | 21 lines added, 1 removed (fact 1820, re-added with its pointer); headings 20 and 20, identical; no explicit anchors before or after; every changed row 5 unescaped pipes; ASCII only; one final newline; CRLF throughout the work tree, no bare CR (the index stores LF) |
+| Corpus linter | `python -I scripts/corpus_lint.py` | 1 | the same 16 earlier violations (S1=7, S3=2, S6=7), output identical to the first round's (1802 facts) |
+| `crates/` | search for facts 1820 and 1996 to 2011 | none | nothing to propagate |
+
+Housekeeping, in a commit of its own: `python -I scripts/research.py catalog`, then `catalog --check`
+(see the ledger row for its result).
