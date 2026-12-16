@@ -1,0 +1,13 @@
+F2 vs F1 geom rms 0.448 field scatter 0.141
+C1 vs F1 geom rms 0.152 field scatter 0.072
+P vs F1 geom rms 0.711 field scatter 0.171
+F1k3 vs F1 geom rms 0.123 field scatter 0.081
+F1k4-fit vs F1 geom rms 0.151 field scatter 0.097
+F1k4g2-fit vs F1 geom rms 0.162 field scatter 0.221
+WF2-fit vs WF1-fit geom rms 0.603 field scatter 0.214
+WC1-fit vs WF1-fit geom rms 0.361 field scatter 0.178
+WC1g2-fit vs WF1-fit geom rms 0.364 field scatter 0.192
+WF1k4-fit vs WF1-fit geom rms 0.473 field scatter 0.164
+WF2-off vs WF1-off geom rms 0.602 field scatter 0.216
+WC1-off vs WF1-off geom rms 0.365 field scatter 0.181
+WF1k4-off vs WF1-off geom rms 0.469 field scatter 0.163
