@@ -8,12 +8,17 @@ Copied from the rig lane's n7render.py (night 7, which renders were made with), 
   (night 7 seeded both). The warp map, group journal, highlight plans, cutoff store and choices land there, never in
   the capture and never in the owner's cache. STREHL_WARPMAP is not set: in `stack` it names an existing sidecar to
   load (merge_cmd.rs, WARPMAP_ENV), so the fresh cache is what isolates the map;
-- the master is kept; result.tiff (the engine's own sRGB picture) is deleted after hashing, to save disk.
+- the master is kept; result.tiff (the engine's own sRGB picture) is deleted after hashing, to save disk;
+- memory, by the root's amended rule for this lane (2026-12-16, 05:58): start only with 28 GB available or more
+  (psutil's available memory); GPU fold only; a watchdog polls every 2 s and stops this render by its process id if
+  available memory falls under 10 GB (recorded STOPPED, not retried); the render's peak private bytes (psutil
+  peak_pagefile) and the lowest available memory seen are recorded (rule 53). The escalation rule (a larger arm only
+  if the last render left 12 GB at its worst) and the owner-back rule are batch.py's.
 Every STREHL_* / RAYON_* of the caller is removed; then the desktop's environment for a four-shot capture with every
 setting at its default (as n7render.py); then the KEY=VALUE arms.
 
 Before taking the GPU lock: waits while quiet.flag exists, while Wow.exe runs, while an older queue ticket waits, and
-while available memory is under 35 GB, polling every 30 s. Below-normal priority. The capture folder's listing (names,
+while available memory is under 28 GB, polling every 30 s. Below-normal priority. The capture folder's listing (names,
 sizes, modification times) is compared before and after. Appends a line to render/renders.txt.
 """
 import hashlib
@@ -24,15 +29,19 @@ import subprocess
 import sys
 import time
 
+import psutil
+
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
 LOCK = LOCKS / 'gpu.lock'
 QUEUE = LOCKS / 'queue'
 QUIET = LOCKS / 'quiet.flag'
 SCR = pathlib.Path('C:/strehl-scratch/impl/step-pair/render')
-MIN_FREE = 35.0
+MIN_FREE = 28.0
+KILL_UNDER = 10.0
 
 tag, exe, capture = sys.argv[1], sys.argv[2], sys.argv[3]
 envs = [tuple(kv.split('=', 1)) for kv in sys.argv[4:]]
+assert all(k != 'STREHL_GPU_FOLD' for k, _ in envs), 'GPU fold only'
 
 out = SCR / tag
 out.mkdir(parents=True, exist_ok=True)
@@ -51,13 +60,7 @@ def listing(d):
 
 
 def free_gb():
-    r = subprocess.run(['powershell', '-NoProfile', '-Command',
-                        '[int]((Get-Counter \'\\Memory\\Available KBytes\').CounterSamples[0].CookedValue)'],
-                       capture_output=True, text=True)
-    try:
-        return int(r.stdout.strip()) / 1024 / 1024
-    except ValueError:
-        return 0.0
+    return psutil.virtual_memory().available / 2 ** 30
 
 
 def wow_running():
@@ -101,6 +104,9 @@ def older_waiting():
 
 
 lowest = None
+peak_private = 0
+stopped = False
+start_avail = 0.0
 try:
     while True:
         if not older_waiting() and not QUIET.exists() and not wow_running():
@@ -119,18 +125,34 @@ try:
         time.sleep(30)
     (LOCK / 'owner.txt').write_text('step-pair %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
     ticket.unlink(missing_ok=True)
-    t0 = time.time()
+    start_avail = free_gb()
     with open(out / 'log.txt', 'w', encoding='utf-8', errors='replace') as log:
         log.write('capture: %s env: %s exe: %s start: %s available_gb: %.1f\n' % (
-            capture, ' '.join('%s=%s' % kv for kv in envs), exe, time.strftime('%Y-%m-%d %H:%M:%S'), free_gb()))
+            capture, ' '.join('%s=%s' % kv for kv in envs), exe, time.strftime('%Y-%m-%d %H:%M:%S'), start_avail))
         log.flush()
         p = subprocess.Popen(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, creationflags=0x00004000)
         log.write('pid %d\n' % p.pid)
         log.flush()
+        try:
+            ps = psutil.Process(p.pid)
+        except psutil.Error:
+            ps = None
         while p.poll() is None:
             fg = free_gb()
             lowest = fg if lowest is None else min(lowest, fg)
-            time.sleep(5)
+            try:
+                if ps is not None:
+                    mi = ps.memory_info()
+                    peak_private = max(peak_private, getattr(mi, 'peak_pagefile', 0), getattr(mi, 'private', 0))
+            except psutil.Error:
+                pass
+            if fg < KILL_UNDER:
+                stopped = True
+                p.kill()
+                log.write('\nSTOPPED by the watchdog: available %.1f GB under %.0f\n' % (fg, KILL_UNDER))
+                break
+            time.sleep(2)
+        p.wait()
         rc = p.returncode
         log.write('\nexit %d\n' % rc)
 finally:
@@ -150,18 +172,18 @@ def sha(path):
 
 after = listing(capture)
 same = before == after
-digest = sha(master) if master.exists() else None
+digest = sha(master) if master.exists() and not stopped else None
 for name in ('optical-cutoffs.json', 'optical-restore-choices.json'):
     if (cache / name).exists():
         shutil.copyfile(cache / name, out / ('after-' + name))
-print(tag, 'exit', rc, 'master', digest, 'capture-unchanged', same, 'lowest-available-gb',
-      None if lowest is None else round(lowest, 1), flush=True)
-(out / 'sha256.txt').write_text('%s\nexit %d\ncapture-unchanged %s\n' % (digest, rc, same))
+mem = 'start-available-gb %.1f lowest-available-gb %s peak-private-gb %.1f%s' % (
+    start_avail, None if lowest is None else round(lowest, 1), peak_private / 2 ** 30, ' STOPPED' if stopped else '')
+print(tag, 'exit', rc, 'master', digest, 'capture-unchanged', same, mem, flush=True)
+(out / 'sha256.txt').write_text('%s\nexit %d\ncapture-unchanged %s\n%s\n' % (digest, rc, same, mem))
 with open(SCR / 'renders.txt', 'a', encoding='utf-8') as f:
-    f.write('%s %s exit %d master %s capture-unchanged %s lowest-available-gb %s env %s exe %s capture %s\n' % (
-        time.strftime('%Y-%m-%d %H:%M:%S'), tag, rc, digest, same,
-        None if lowest is None else round(lowest, 1), ' '.join('%s=%s' % kv for kv in envs),
+    f.write('%s %s exit %d master %s capture-unchanged %s %s env %s exe %s capture %s\n' % (
+        time.strftime('%Y-%m-%d %H:%M:%S'), tag, rc, digest, same, mem, ' '.join('%s=%s' % kv for kv in envs),
         pathlib.Path(exe).name, capture))
 (out / 'result.tiff').unlink(missing_ok=True)
 shutil.rmtree(cache, ignore_errors=True)
-sys.exit(rc)
+sys.exit(3 if stopped else rc)

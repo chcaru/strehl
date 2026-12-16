@@ -1,0 +1,981 @@
+capture: C:\strehl-scratch\impl\step-pair\arms\F1k4 env:  exe: C:\strehl-scratch\impl\integration\c16\package\strehl-cli.exe start: 2026-12-16 06:01:06 available_gb: 34.5
+pid 72308
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+merge backend   : pyramid (--merge)
+optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes
+STREHL_UI_PROGRESS event=stage name=alignment total=16
+STREHL_UI_PROGRESS event=align-phase name=planes total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=0 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=0 completed=1 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=1 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=8 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=6 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=4 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=2 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=3 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=7 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=5 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=10 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=11 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=12 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=14 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=15 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=13 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane-start index=9 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=5 completed=2 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=8 completed=3 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=3 completed=4 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=13 completed=5 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=2 completed=6 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=6 completed=7 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=11 completed=8 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=9 completed=9 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=12 completed=10 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=7 completed=11 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=10 completed=12 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=15 completed=13 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=4 completed=14 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=1 completed=15 total=16 frames=16
+STREHL_UI_PROGRESS event=align-plane index=14 completed=16 total=16 frames=16
+STREHL_UI_PROGRESS event=align-phase name=pairs total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=1 started=1 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=2 started=2 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=5 started=3 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=6 started=4 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=10 started=5 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=2 started=6 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=10 started=7 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=4 started=8 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=8 started=9 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=7 started=10 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=4 started=11 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=5 started=12 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=7 started=13 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=8 started=14 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=5 started=15 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=6 started=16 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=8 started=17 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=11 started=18 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=12 started=19 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=11 started=20 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=11 started=21 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=12 started=22 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=9 started=23 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=3 started=24 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=8 started=25 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=12 started=26 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=9 started=27 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=13 started=28 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=10 started=29 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=14 started=30 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=3 started=31 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=6 started=32 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=9 j=10 completed=1 accepted=1 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=11 started=33 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=8 j=10 completed=2 accepted=2 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=10 started=34 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=2 j=10 completed=3 accepted=3 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=9 started=35 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=2 j=3 completed=4 accepted=4 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=4 started=36 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=10 j=14 completed=5 accepted=5 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=14 started=37 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=0 j=8 completed=6 accepted=6 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=13 started=38 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=11 j=12 completed=7 accepted=7 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=13 started=39 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=11 j=13 completed=8 accepted=8 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=13 started=40 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=1 j=9 completed=9 accepted=9 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=1 j=2 completed=10 accepted=10 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=9 started=41 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=12 started=42 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=5 j=6 completed=11 accepted=11 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=7 started=43 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=2 j=6 completed=12 accepted=12 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=15 started=44 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=8 j=9 completed=13 accepted=13 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=14 started=45 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=5 j=7 completed=14 accepted=14 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=6 j=8 completed=15 accepted=15 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=15 started=46 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=14 started=47 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=8 j=12 completed=16 accepted=16 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=15 started=48 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=3 j=4 completed=17 accepted=17 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=0 j=2 completed=18 accepted=18 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=1 j=3 completed=19 accepted=19 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=10 j=11 completed=20 accepted=20 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=4 j=5 completed=21 accepted=21 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=4 j=12 completed=22 accepted=22 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=3 j=5 completed=23 accepted=23 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=0 j=1 completed=24 accepted=24 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=15 started=49 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=7 j=11 completed=25 accepted=25 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=6 j=7 completed=26 accepted=26 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=2 j=4 completed=27 accepted=27 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=9 j=11 completed=28 accepted=28 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=1 j=5 completed=29 accepted=29 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=7 j=8 completed=30 accepted=30 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=4 j=8 completed=31 accepted=31 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=4 j=6 completed=32 accepted=32 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=6 j=10 completed=33 accepted=33 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=5 j=9 completed=34 accepted=34 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=13 j=15 completed=35 accepted=35 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=7 j=9 completed=36 accepted=36 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=3 j=11 completed=37 accepted=37 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=5 j=13 completed=38 accepted=38 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=3 j=7 completed=39 accepted=39 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=13 j=14 completed=40 accepted=40 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=12 j=14 completed=41 accepted=41 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=0 j=4 completed=42 accepted=42 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=12 j=13 completed=43 accepted=43 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=11 j=15 completed=44 accepted=44 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=14 j=15 completed=45 accepted=45 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=7 j=15 completed=46 accepted=46 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=10 j=12 completed=47 accepted=47 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=9 j=13 completed=48 accepted=48 total=49 frames=16
+STREHL_UI_PROGRESS event=align-pair i=6 j=14 completed=49 accepted=49 total=49 frames=16
+STREHL_UI_PROGRESS event=align-phase name=cycle-check total=49 frames=16
+align: track prior on, lambda=1 huber=Some(1.0) px
+STREHL_UI_PROGRESS event=align-phase name=solve total=16 frames=16
+STREHL_UI_PROGRESS event=align-phase name=validate total=49 frames=16
+STREHL_UI_PROGRESS event=align-phase name=solve total=16 frames=16
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 4428 DN (0.298 of full scale; the lit samples' median 554 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 16 planes from the follower's journal, 16 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0551; 41.0 % of cells are content
+alignment      : scale model, held-out census score: track 0.760 px, Chebyshev degree 3 0.760 px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.091 / 0.363 (51)   0.114 / 0.723 (149)   0.174 / 0.974 (258)
+                  span 2: 0.125 / 0.394 (30)   0.117 / 0.842 (100)   0.171 / 1.250 (165)
+                  span 4: 0.246 / 0.256 (8)   0.113 / 0.426 (52)   0.159 / 0.622 (79)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   1.576 / 1.576 (2)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.106 / 0.380 (51)   0.135 / 0.717 (149)   0.176 / 0.942 (258)
+                  span 2: 0.167 / 0.363 (30)   0.186 / 0.870 (100)   0.173 / 1.244 (165)
+                  span 4: 0.118 / 0.537 (8)   0.167 / 0.570 (52)   0.232 / 0.659 (79)
+                  span 8: NaN / NaN (0)   NaN / NaN (0)   1.627 / 1.627 (2)
+alignment      : in-focus census, span 4: 0.16 px (the ordinary map 0.17 px); score 0.760 against 0.772 px; in-focus map chosen
+STREHL_UI_PROGRESS event=alignment-census span4=0.157 ordinary_span4=0.173 score=0.760 ordinary_score=0.772 chosen=infocus
+alignment      : in-focus solve: 49 pairs measured, 0 absent (nothing in focus in both); 6532 tiles, 1833 kept; kappa 164.1; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.4 s, tiles 0.9 s (prepared frames held at most 1.3 GB), solve 0.0 s (thread-seconds: decode 8.1, prepare 5.2, tile fits 8.8)
+STREHL_UI_PROGRESS event=align-result source=solved reference=8 placed=16 refused=0 total=16 frames=16
+CA refinement   : PREVIEW pass over every 4th of 128 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+STREHL_UI_PROGRESS event=fringe-preview state=started completed=0 total=4
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 16 focal planes: 16 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 16 of 16 four-shot planes have a highlight companion (16 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\step-pair\render\F1k4\cache\highlight-plans\F1k4-723761d04dc8d7d7.jsonl
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 164.1, scale poly3; in-focus census, span 4: 0.16 px (the ordinary map 0.17 px); score 0.760 against 0.772 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+frames          : 16 from C:\strehl-scratch\impl\step-pair\arms\F1k4  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 8, 16 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9951 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 16 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+2026-12-16T14:01:08.575343Z  INFO wgpu_hal::vulkan::adapter: Found 6 cooperative matrix configurations supported by wgpu
+2026-12-16T14:01:08.790349Z  INFO wgpu_hal::vulkan::adapter: Found 3 cooperative matrix configurations supported by wgpu
+gpu memory      : 29164 MB free (31216 MB left of this process's budget; 29164 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+site lift       : on (STREHL_SITE_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=1 total=4
+pixel shift     : frame 0 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1257 DN: m2 (+0.097, -1.027) +- (0.005, 0.004) sigma (0.0028, 0.0019), m3 (+1.033, -0.978) +- (0.006, 0.013) sigma (0.0031, 0.0053), m4 (+0.990, +0.024) +- (0.007, 0.010) sigma (0.0051, 0.0021) (witness: offsets unmeasurable (too little scene structure))
+pixel shift     : frame 8 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1024 DN: m2 (+0.124, -0.955) +- (0.003, 0.009) sigma (0.0019, 0.0028), m3 (+1.003, -0.959) +- (0.009, 0.013) sigma (0.0037, 0.0038), m4 (+0.915, +0.070) +- (0.008, 0.008) sigma (0.0018, 0.0021) (witness: )
+pixel shift     : frame 12 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1308 DN: m2 (+0.039, -0.971) +- (0.008, 0.008) sigma (0.0019, 0.0022), m3 (+0.939, -0.957) +- (0.017, 0.011) sigma (0.0040, 0.0033), m4 (+0.939, -0.010) +- (0.016, 0.015) sigma (0.0047, 0.0031) (witness: )
+pixel shift     : frame 4 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 1215 DN: m2 (+0.000, -0.932) +- (0.005, 0.004) sigma (0.0017, 0.0024), m3 (+1.040, -0.950) +- (0.005, 0.023) sigma (0.0019, 0.0093) [uncertainty above the limit], m4 (+1.053, +0.076) +- (0.005, 0.010) sigma (0.0016, 0.0037) (witness: )
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=2 total=4
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=3 total=4
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=4 total=4
+archive checks  : 44 decodes verified against their SHA-256 (and recorded), 38 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+reference crops : not predicted (STREHL_FUSION=depth: 4 placed frames; a depth map needs at least 7); gathered after the fold
+
+folded          : 4 / 16 frames in 4.5 s (1.13 s per frame, 16 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0611 0.0494 0.0099 0.0024
+                  x white       : 1.1925 0.9338 0.9832 1.0013
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 4 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 78.4% 17.7% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 77.1% of coefficients averaged, mean selection 0.199, measured noise 0.293 of the model; null measured -- dominance 4.52..6.59, coherence 1.91..2.27, wide 1.215..1.299
+ensemble band 1 : 59.7% of coefficients averaged, mean selection 0.382, measured noise 0.049 of the model; null measured -- dominance 3.65..4.99, coherence 1.97..2.31, wide 1.236..1.317
+ensemble band 2 : 51.1% of coefficients averaged, mean selection 0.457, measured noise 0.010 of the model; null measured -- dominance 3.84..5.23, coherence 2.02..2.37, wide 1.259..1.346
+ensemble band 3 : 23.6% of coefficients averaged, mean selection 0.706, measured noise 0.003 of the model; null measured -- dominance 3.90..5.35, coherence 2.03..2.39, wide 1.263..1.365
+ensemble band 4 : 4.2% of coefficients averaged, mean selection 0.948, measured noise 0.001 of the model; null measured -- dominance 3.91..5.28, coherence 2.04..2.39, wide 1.244..1.309
+ensemble band 5 : 1.1% of coefficients averaged, mean selection 0.981, measured noise 0.001 of the model; null measured -- dominance 4.00..5.19, coherence 2.06..2.56, wide 1.224..1.307
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.72..4.82, coherence 2.05..2.54, wide 1.275..1.362
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +0.31 stops (gain 1.240x).
+                  Nothing was applied. Pass --exposure=0.31 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+CA refinement   : the preview measured on its full-resolution colour (Band, STREHL_CA_PREVIEW_MEASURE)
+collapse+write  : 2.2 s
+total           : 6.8 s
+group journal   : 0 measurements reused, 12 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\step-pair\render\F1k4\cache\groups\F1k4-723761d04dc8d7d7.jsonl); 8 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+four-shot groups: 4 groups: 4 assembled from four shots (4 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 3 of 4 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.048 / 0.063 photosite rms down / across over 4 groups
+highlights      : 4 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 10.061-10.274; 1444220 sites replaced or blended (234926 with a pinned sample in their footprint, 0 of those not fully replaced; 38 near the companion's own pin); hand-over median 0.9967 (planes 0.9967-0.9971); 1.2 s summed over the frames (prepared on the decoder threads at once: not wall time); highlight plan journal: 0 measurements read, 8 kept
+STREHL_UI_PROGRESS event=highlights planes=4 used=4
+STREHL_UI_PROGRESS event=fringe-preview state=finished completed=4 total=4
+CA refinement   : measured red t (+0.064, -0.161) px, scale +292.1 ppm (344 of 344 tiles, rms 0.264 px)
+                  measured blue t (-0.103, -0.018) px, scale -223.4 ppm (344 of 344 tiles, rms 0.290 px)
+                  APPLIED on top of the profile for the render below
+                  exact red 0.00029205966387636995 0.06400069306035153 -0.1605731731546243 blue -0.00022344294881804927 -0.10287399353155888 -0.017526126818999704 (scale, tx, ty)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 16 focal planes: 16 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 16 of 16 four-shot planes have a highlight companion (16 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\step-pair\render\F1k4\cache\highlight-plans\F1k4-723761d04dc8d7d7.jsonl
+STREHL_UI_PROGRESS event=stage name=read total=16
+STREHL_UI_PROGRESS event=stage name=alignment total=16
+STREHL_UI_PROGRESS event=align-phase name=cache total=16 frames=16
+STREHL_UI_PROGRESS event=align-result source=cache reference=8 placed=16 refused=0 total=16 frames=16
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 164.1, scale poly3; in-focus census, span 4: 0.16 px (the ordinary map 0.17 px); score 0.760 against 0.772 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 16 from C:\strehl-scratch\impl\step-pair\arms\F1k4  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 8, 16 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9951 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 16 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+gpu memory      : 26424 MB free (28477 MB left of this process's budget; 26424 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+                  two half-stack accumulators on the device (8734 MB in all)
+site lift       : on (STREHL_SITE_LIFT)
+STREHL_UI_PROGRESS event=evidence-file path=evidence.strehl version=1
+STREHL_UI_PROGRESS event=live-file path=live.strehl version=1
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+glint layer     : on (STREHL_GLINT_LAYER, default; =off disables it): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+STREHL_UI_PROGRESS event=stage name=merge total=16
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+STREHL_UI_PROGRESS event=frame-started index=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=heartbeat cpu_s=143.0
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=frame-started index=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=decode state=started level=none total=16
+pixel shift     : frame 2 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1440 DN: m2 (-0.014, -0.987) +- (0.007, 0.002) sigma (0.0022, 0.0008), m3 (+0.963, -0.966) +- (0.017, 0.011) sigma (0.0054, 0.0061), m4 (+0.965, +0.050) +- (0.007, 0.003) sigma (0.0015, 0.0008) (witness: offsets unmeasurable (too little scene structure))
+pixel shift     : frame 5 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1183 DN: m2 (+0.001, -1.000) +- (0.006, 0.023) sigma (0.0015, 0.0066), m3 (+1.148, -1.025) +- (0.010, 0.031) sigma (0.0027, 0.0074), m4 (+1.121, -0.027) +- (0.010, 0.022) sigma (0.0032, 0.0056) (witness: )
+pixel shift     : frame 7 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1014 DN: m2 (+0.017, -0.954) +- (0.005, 0.015) sigma (0.0021, 0.0055), m3 (+1.037, -0.929) +- (0.004, 0.024) sigma (0.0019, 0.0065), m4 (+0.973, +0.091) +- (0.016, 0.006) sigma (0.0038, 0.0028) (witness: )
+pixel shift     : frame 3 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1221 DN: m2 (-0.178, -0.993) +- (0.008, 0.007) sigma (0.0049, 0.0019), m3 (+0.750, -1.013) +- (0.009, 0.012) sigma (0.0051, 0.0061), m4 (+0.766, -0.040) +- (0.009, 0.008) sigma (0.0045, 0.0033) (witness: )
+pixel shift     : frame 1 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1339 DN: m2 (-0.025, -0.982) +- (0.007, 0.007) sigma (0.0018, 0.0029), m3 (+0.959, -0.953) +- (0.003, 0.010) sigma (0.0022, 0.0028), m4 (+0.924, -0.003) +- (0.005, 0.004) sigma (0.0014, 0.0016) (witness: )
+pixel shift     : frame 6 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1274 DN: m2 (+0.045, -0.937) +- (0.006, 0.006) sigma (0.0022, 0.0019), m3 (+1.046, -0.925) +- (0.006, 0.013) sigma (0.0035, 0.0035), m4 (+1.021, -0.018) +- (0.008, 0.005) sigma (0.0017, 0.0017) (witness: )
+pixel shift     : frame 10 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1403 DN: m2 (-0.083, -0.936) +- (0.003, 0.006) sigma (0.0008, 0.0023), m3 (+0.866, -0.889) +- (0.003, 0.009) sigma (0.0020, 0.0048), m4 (+0.968, +0.073) +- (0.004, 0.010) sigma (0.0012, 0.0027) (witness: )
+pixel shift     : frame 9 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1139 DN: m2 (-0.091, -0.939) +- (0.008, 0.007) sigma (0.0019, 0.0043), m3 (+0.853, -0.918) +- (0.009, 0.007) sigma (0.0033, 0.0027), m4 (+0.848, +0.101) +- (0.005, 0.004) sigma (0.0014, 0.0012) (witness: )
+pixel shift     : frame 14 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 976 DN: m2 (-0.107, -0.938) +- (0.014, 0.012) sigma (0.0043, 0.0028), m3 (+0.826, -0.884) +- (0.010, 0.012) sigma (0.0047, 0.0032), m4 (+0.859, +0.069) +- (0.011, 0.005) sigma (0.0029, 0.0016) (witness: )
+pixel shift     : frame 11 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1471 DN: m2 (-0.081, -0.965) +- (0.006, 0.002) sigma (0.0036, 0.0011), m3 (+0.860, -0.979) +- (0.015, 0.007) sigma (0.0058, 0.0035), m4 (+0.800, -0.021) +- (0.017, 0.005) sigma (0.0075, 0.0015) (witness: )
+pixel shift     : frame 13 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1235 DN: m2 (+0.039, -0.958) +- (0.005, 0.015) sigma (0.0021, 0.0041), m3 (+1.056, -0.905) +- (0.006, 0.020) sigma (0.0026, 0.0054), m4 (+1.141, +0.078) +- (0.014, 0.008) sigma (0.0033, 0.0036) (witness: )
+pixel shift     : frame 15 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1311 DN: m2 (-0.149, -0.954) +- (0.009, 0.005) sigma (0.0041, 0.0026), m3 (+0.861, -0.951) +- (0.010, 0.005) sigma (0.0044, 0.0024), m4 (+0.857, +0.033) +- (0.008, 0.005) sigma (0.0028, 0.0025) (witness: )
+STREHL_UI_PROGRESS event=merge-step index=1 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=0 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=1 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=2 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=3 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=4 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=5 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=6 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=0 level=7 completed=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=0 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=0 processed=1 accepted=1 total=16
+STREHL_UI_PROGRESS event=frame-started index=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=0 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=1 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=2 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=3 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=4 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=5 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=6 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=1 level=7 completed=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=1 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=1 processed=2 accepted=2 total=16
+STREHL_UI_PROGRESS event=frame-started index=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=0 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=1 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=2 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=3 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=4 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=5 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=6 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=2 level=7 completed=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=2 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=2 processed=3 accepted=3 total=16
+STREHL_UI_PROGRESS event=frame-started index=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=0 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=1 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=2 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=3 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=4 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=5 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=6 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=3 level=7 completed=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=3 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=3 processed=4 accepted=4 total=16
+STREHL_UI_PROGRESS event=frame-started index=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=0 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=1 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=2 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=3 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=4 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=5 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=6 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=4 level=7 completed=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=4 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=4 processed=5 accepted=5 total=16
+STREHL_UI_PROGRESS event=frame-started index=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=0 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=1 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=2 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=3 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=4 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=5 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=6 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=5 level=7 completed=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=5 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=5 processed=6 accepted=6 total=16
+STREHL_UI_PROGRESS event=frame-started index=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=0 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=1 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=2 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=3 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=4 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=5 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=6 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=6 level=7 completed=7 total=16
+STREHL_UI_PROGRESS event=merge-step index=6 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=6 processed=7 accepted=7 total=16
+STREHL_UI_PROGRESS event=frame-started index=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=0 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=1 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=2 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=3 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=4 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=5 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=6 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=7 level=7 completed=8 total=16
+STREHL_UI_PROGRESS event=merge-step index=7 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=7 processed=8 accepted=8 total=16
+STREHL_UI_PROGRESS event=frame-started index=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=0 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=1 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=2 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=3 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=4 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=5 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=6 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=8 level=7 completed=9 total=16
+STREHL_UI_PROGRESS event=merge-step index=8 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=8 processed=9 accepted=9 total=16
+STREHL_UI_PROGRESS event=frame-started index=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=0 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=1 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=2 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=3 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=4 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=5 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=6 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=9 level=7 completed=10 total=16
+STREHL_UI_PROGRESS event=merge-step index=9 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=9 processed=10 accepted=10 total=16
+STREHL_UI_PROGRESS event=frame-started index=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=0 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=1 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=2 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=3 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=4 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=5 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=6 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=10 level=7 completed=11 total=16
+STREHL_UI_PROGRESS event=merge-step index=10 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=10 processed=11 accepted=11 total=16
+STREHL_UI_PROGRESS event=frame-started index=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=0 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=1 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=2 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=3 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=4 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=5 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=6 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=11 level=7 completed=12 total=16
+STREHL_UI_PROGRESS event=merge-step index=11 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=11 processed=12 accepted=12 total=16
+STREHL_UI_PROGRESS event=frame-started index=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=0 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=1 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=2 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=3 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=4 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=5 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=6 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=12 level=7 completed=13 total=16
+STREHL_UI_PROGRESS event=merge-step index=12 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=12 processed=13 accepted=13 total=16
+STREHL_UI_PROGRESS event=frame-started index=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=0 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=1 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=2 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=3 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=4 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=5 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=6 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=13 level=7 completed=14 total=16
+STREHL_UI_PROGRESS event=merge-step index=13 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=13 processed=14 accepted=14 total=16
+STREHL_UI_PROGRESS event=frame-started index=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=decode state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=decode state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=gather state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=0 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=1 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=2 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=3 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=4 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=5 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=6 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=14 level=7 completed=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=14 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=14 processed=15 accepted=15 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=gather state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=pyramid state=started level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=pyramid state=finished level=none total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=0 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=0 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=0 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=1 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=1 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=1 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=2 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=2 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=2 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=3 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=3 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=3 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=4 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=4 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=4 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=5 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=5 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=5 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=6 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=6 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=6 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=started level=7 total=16
+STREHL_UI_PROGRESS event=band-work index=15 level=7 completed=16 total=16
+STREHL_UI_PROGRESS event=merge-step index=15 name=fold state=finished level=7 total=16
+STREHL_UI_PROGRESS event=frame-finished index=15 processed=16 accepted=16 total=16
+archive checks  : 84 decodes verified against their SHA-256 (and recorded), 29 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 14 from the file cache, 42 from the drive unbuffered, 0 buffered; 2.1 GB, 0.7 reader-seconds (STREHL_READ_MODE)
+depth map       : measured from member 1 of every group for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 16 placed frames, 8.4 s since the fold began; lane gate-windows, windows-first)
+depth map       : WRITTEN (STREHL_DEPTH_MAP=on) 594 x 396 cells of 8 plane px to C:\strehl-scratch\impl\step-pair\render\F1k4\result.depth.tif
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (0.5 s)
+
+folded          : 16 / 16 frames in 8.8 s (0.55 s per frame, 16 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0620 0.0494 0.0099 0.0024
+                  x white       : 1.1935 0.9332 0.9828 1.0030
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 16 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 73.2% 5.1% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+STREHL_UI_PROGRESS event=stage name=render total=16
+STREHL_UI_PROGRESS event=render-step name=reconstruct state=started total=16
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 65.5% of coefficients averaged, mean selection 0.310, measured noise 0.288 of the model; null measured -- dominance 4.43..5.98, coherence 2.19..2.82, wide 1.241..1.335
+ensemble band 1 : 33.5% of coefficients averaged, mean selection 0.605, measured noise 0.047 of the model; null measured -- dominance 3.53..4.46, coherence 2.27..2.92, wide 1.270..1.357
+ensemble band 2 : 3.8% of coefficients averaged, mean selection 0.939, measured noise 0.009 of the model; null measured -- dominance 3.68..4.69, coherence 2.35..3.06, wide 1.300..1.403
+ensemble band 3 : 0.6% of coefficients averaged, mean selection 0.991, measured noise 0.003 of the model; null measured -- dominance 3.72..4.74, coherence 2.35..3.05, wide 1.292..1.383
+ensemble band 4 : 0.3% of coefficients averaged, mean selection 0.996, measured noise 0.001 of the model; null measured -- dominance 3.70..4.59, coherence 2.33..2.93, wide 1.264..1.375
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.001 of the model; null measured -- dominance 3.87..4.64, coherence 2.27..2.82, wide 1.251..1.336
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.55..4.25, coherence 2.08..2.58, wide 1.175..1.255
+STREHL_UI_PROGRESS event=diagnostic seq=146 frame=15 level=0 kind=reconstructed scope=stack scale=linear width=128 height=85 min=3.5918576e-1 max=3.3682977e4 folded=16 total=16 sampling=nearest data=0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003030b4107000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000030e08131f0400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040b204a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000201021b201601000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001a0304010e28220000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000317211c3c08351f151a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f1819180d1825023800050a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004023312120909380a0203082e22011d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010913032a3a010001402e2d373a2c2026000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070d0e030004241a0a28372c3a2f416d2b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000307080800010400020003100a31214f48414d050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000202051c1b2f4e45551b000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000232271b13212c47230000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000060405101a3b1300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010602000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001402010308000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000160b0c0616000000000000000000000000000001000d0b080400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000000000000000000000000000000000000000000000000000000080d0b09150000000000000000050020000a0b1c30333312373a323c4b391a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010f1218170000000000000000000000000000000000000000000000000509090c19070000000000000012030203020334221b1a241a122d183518362c4e120000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007180a0101120a1c181b0f27170600000000000000000000000000000000000000000d0c08111d00000000000000060a04050a00012407101c1b0923150a0b343113341917000b282214202d7205140f050100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c3d171800040409090e1d16160b1216361900000000000000000000000000000000000004120c1f1a00000000000000040806081000000000000000050309111e1c310e14302f2416211b1d1c191d0d1808131c0000000000000000000000000000000000000000000000000000000000000000000000000000000000001b1722342002010d0608051b181c1b27241a13331f2c00000000000000000000000000000003040e150524000000000000000305080a1113000000000000000000000108091e3b2d273d302c1f231c340e1c0f0c0a06000000000000000000000000000000000000000000000000000000000000000000000000000000000b21211c3209190000010502070b100d131812040c191c150203030213281d302c202621150301070b3711180a00010000000000070d0a0914000000000000000000000b010000020617161e260622011035010302080c1a15010000000000000000000000000000000000000000000000000000000000000000000000002022301f2316be050000000000000000020b253139362e30382e03020304111c352b2a5b372b330b0305020e3a3b3b462b450b00000008090e0d1e1900000000000000000002020000000000050500080d04180e010f141901080805000200000000000000000000000000000000000000000000000000000000000000000f302a283116110500000000000000000008041b282c2b2d28150902040303161e35322b224127250a060406043236483c352e240b000000070e091528110100000000000000210c0d00000000000000000000000c140014072d1e000000000000000000000000000000000000000000000000000000000000000000000001101e251a6b0804000000000000000000030402021c493f391f471902020202030e31352d292a342e200b09080b3c5c4d403b5931290a04000003070b1218431c000000000000000022070000000000000000000000000000010d130d0000000000000000000000000000000000000201000000000000000000000000000a12382822182f060200000000000000000201030101000644363641464c200303010203332f2d39403e270402020213463c2f3f1e4722151202000003091505202a2e000000000000000017010000000000000000000000000000000000000000000000000000000000000000000000010105040000000000000000090302302b36232b1906020000000000000000041b1a0a01030102013e46343936393d0f030201001f20322d2c3f3002020102384e50524956422f3729020100000b100e2817110000000000000001350f0000000000000000000000000000000000000000000000000000000000000000000000000110090b00000000000000060602032c252304000000000000000000023821161b2e0101010202373b45261f2f1901010201020e1b1c1d2852200b0101021a3f3a464c461e3a360201094b20262e270b191107000000000000011d490100000000000000000000000000000000000000000000000000000000000000000000000e01010400000000000000060101012b1b010000000000000000000331091f271e2101010203022436492c39330e0201030108232b272d242f2b2a0b0101094343314234504e561b0207091d181913561e13231e4200000000001118230000000000000000000000000000000000000000000000000000000000000000000000000717004a3601000703000101000004000000000000000000000001151b2b2e291403020202020b283731342902010202011428231a270f1a322d2303010125401f463b392f1f130202081f20151c2820212111d12500000000001e172500000000000000000000000000000000000000000000000000000000000000000000030525232e15535602383a02070100000000000000000000000000021c181b2323300a030403031430241c2d1401030301102f291a101e111d2117190f0202183f272a2f05010101010108441a1f2118353f191e1912180100000000262e040000000000000000000000000000000000000000000000000000000000000000000017070818432b21012606241d0f000000000000000000000000010226302224292c12030402081b332b302c1b030404031e312714171c122a282a2b2f04021a474a413f361c02010101061e1415253029161b111d4a29261f0e0000000517242f0100000000000000000000000000000000000000000000000000000000000000000a08021e131c00240a15010100000000000000000000000202011d2c3e27182003020301041532273536300f03030209251e1d141d1117231f2e23090236475f4a4f512f0500010304231b1339241014131b1e1b1627260212000000002e192f00000000000000000000000000000000000000000000000000000000000000000000001f180c00094b29000000000000000000000000182c01010b1d1929281f09020201021b2b252f32361e0303030c282b2f29202a21323431070202164c383d384c55130101070d25251e181410120a12112112151825010101010000021e2b0800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000016190901051d212526241702010102031323382329351702040307211d2f2f1e0d1b2b32231902021e3f562d3d1c2b0501010f20231c1e101011090c140f2019111903014001010100000006482400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000090f190201022816231420140801010101202a2c381f2f1f02030202171020322b0d0f3226143608020648462d4237060101041036221a251d18200f140f0e1616241402052e4c420102050a0b0129251c01040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041d200100071e1b1f1816100401010101030a1b1f1318151402030302040a202d1b1615321f173d060204293f48360600030d0b0b292312121426191013201409141c0f070f000b45094345495d425608030200040000000000000000000000000000000000000000000000000000000000000000000000000000000000000b04090b12010205050a090d0406070c0f0d15111715201d1610130c0f0c0e0b101e262e262f29141a0d0d040706090403020e2c07092d241d1a1d15070613120b09090e160300000001010000000101194a222b041b00000000000000000000000000000000000000000000000000000000000000000000000000000000000a03020b0907090706050a0609080b0e0c0a0a0a191729373526250904070303061a11192a1727291228020101394e403919010103080e2e301d1719131b0f152f181111181b08050000000000000100000000000001020000000000000000000000000000000000000000000000000000000000000000000000000000000004080406040d12010802050f170d07020101060201071e2815171a1f02020302110b1a161a2818272a0a2c0a020329365551481c0101020c2c20231c17181c241b143a2215150b0908030f05010000000000000001000000010000000000000000000000000000000000000000000000000000000000000000000000000000000001030e0407230101151414191413120801020202161a100f19261702020204101e1b182731182328111503021c494a574a4f42100201071b25181a141a120f0c140b1116110b0a0c494b363e151b0e1103050205001b0101000000000000000000000000000000000000000000000000000000000000000000000000000000000002020001020100010d1a150d0b0f08010202050521342e1f111e030202021c1f2c231b201d1b341e2103020e3d3d3b4e3f4e25090005131f231c1714110f100e1115121d120b1c1a000101160339340d5657260e011a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000010403040401010d0b171012240f02020304021f2026191212030202031b171517121723162d212908020f3b29343031181d0101020626142d10120d1c11180f190a15030a010200010000010119141e280000100900000000000000000000000000000000000000000000000509230d010000000000000000000000000000000002050e18010001070c0d16141604030403041c151f141c110304030310101823231d2b1e3a2a250a020b3d46384d3a0c0101000108180f1a1f15101b200e091e16070705000000011928433d3b06000701000000000000000000000000000000000000000000000000000013270f1c0733310013250c00000000000000000000000104040101011918112443230c030402042f221b261206010101010d130d1c1a0c1812251a0b020109373e2e3a2101010000010b161814132013181a24090b1c0a14000000010423401300000000000000000000000000000000000000000000000000000000000000010a140f190c1c2508220c1018030000000000000000000000000201021d1b1c17122303030502011120131b0d0201010003020a1217170c1e1d0c220f01020c28262710263e15160201051b1e111315201e150a180c130000000000100423030000000000000000000000000000000000000000000000000000000001070b1a0d02000e1302392a0415262511020000000000000000000000000001030d1f141f130f01010602010e170e19191003030102020a252b2f172509091d0502074243333342342f53080201041a14171021142011300c15000000001a0e0100000000000000000000000000000000000000000000000000000000000000000504060d1f16030102211a191a3c0301000d000000000000000000000000010416181b2913180202020304221c121b1e110e0301020203131c161115210b020401163d3c1d2a2f191f1f0c0102270a2008080c120a08090100000000002323000000000000000000000000000000000000000000000000000000000000000000000000010b0313111a0f0d092319000d0100020600000000000000000000030a120b131a1b0b02020203031d1c1d1d19241a04020102020b0e14141e1912050403172c33393237372e35180502040403050c090c1506000000000001150a00000000000000000000000000000000000000000000000000000000000000000000000000020f0e0b0d0e160c0040000006050100620e00000000000000000000081a161717151404040303020a1c1b16161927110302030410291e142226220b0303030a2d2e250f413930360704000000081215120506000000000002120100000000000000000000000000000000000000000000000000000000000000000000000000010101000000000000000000030101010f3d120100000000000000000000070c0d100804070707052137323b2a271003040104041c19131b1a10131405060421233b453d383744180402000000131317121a140000000002121300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000502011d222c451e0900000000000000000000000203050506050617271a1c2010040201030203041810111a15181b2409090304263328381b1f2d230a0000000304381b3f180f00000000012a010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000101010f1010083d043a010000000000000000000001010204080c0c0b0c0f0c100b04040303020f1b0c12190e0d1203050405142c3c2a332d2414000000000812150f992b07000000000125060000000000000000001d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000e122b3d434419100400000000000000000001010305110c0d0c14160e0b03040304181218140f1814170b05030704050103150b0b00000000000c0f1109391d0000000000204608000000000000000027221b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a0b322427323307070000000000000000000000030a0a0f0c11110402040203090f0e0c0b050904000000010408081417000000000000000c0f0e0f181100000000000042550000000000010d3545172215100f020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005271a1b39352312000000000315080a0e221d570a0503030404060000000000000000000000000001040e090e140000000000000010100f0e1e00000000000000023e000000083294335d212440241614011a0614000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001081f1c3732362304000b090a0e0d141d140e0b050d0d062300000000000000000000000000000001150f161e000000000000000b0606090d0000000000000014072b15140c0d0407d9311c04010c26001d1f0b131d0b120100000000000000000000000000000000000000000000000000000000000000000000000000000000000002152444491003060a0a0f1813182021130f080f00000000000000000000000000000000000f0e0e191b000000000000000806080a083000000023333b1214402405210a060f090100082e120f032a2301141105100e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001080f110d06070d0f1216171b140f0e000000000000000000000000000000000000000d10111219000000000000000504050b0b1d0513120f2c0f1d243d02043a2b220200000000131d0736111b0201021708060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020d1115130e020000000000000000000000000000000000000000000f120c0c1217000000000000000100000000071d2a333b2f083327ff211101000000000000000005000811223317010104000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050709000000000000000000000000000000000000000000000000000109030c12140000000000000000020101000b0b201f17060901000e0300000000000000000000000006380114060a22000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010408000200000000000000000000000000000000000000000000020000000000000000000000000000001711103604000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000032b23170100000000000000000000000000000000000000000000000000000000000000000000000000000000001007140000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000113833403813000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000042e413241300a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013135374a3b27000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005302d324545280300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002093d37513b3d2e0a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000220131300000104080b2437304d39340c00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002130c0c0b221d0103493538374a3b3822060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c19161719220b1f090101413f362c200c0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011613161a221c0d0e1100030314070100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010e131617062b1b0901050407000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008060b171722080500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000104091217120b00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001020309121307000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001040a0e060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+STREHL_UI_PROGRESS event=render-step name=reconstruct state=finished total=16
+reference tiles : member-1 plan: 75 of 76 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 1 cool in member 1, fewer than the 8 the cutoff fit needs, and 52 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.96 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 24 of 76 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.6 s; 4.7 slot-seconds, 1.0 of them decoding rows)
+STREHL_UI_PROGRESS event=render-step name=develop state=started total=16
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +0.27 stops (gain 1.206x).
+                  Nothing was applied. Pass --exposure=0.27 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+STREHL_UI_PROGRESS event=heartbeat cpu_s=131.1
+glint layer     : 16 frames; 1077 core samples (5162 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 1.52 % of the picture to be blended (229195 samples, rows 128..5272), subject level 1374.4; 0.1 s
+glint layer     : split at 4 x the local body level (RESTORE=split): 46721 samples carried around the development; 0.0 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.025/0.040/0.040 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.55 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  52 in-focus tiles of 256 px (76 planned; 0 missing a reference frame, 24 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  R: cutoff 0.649 cycles/px (fitted 0.632, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.95/0.95/0.95; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.70 (0.79) 0.35->0.48 (0.58) 0.19->0.28 (0.38); kernel radius 32 delivers 0.959 of the designed gain in 0.25-0.40 cycles/px (worst 0.045 of the peak gain there, 0.045 anywhere)
+                  G: cutoff 0.728 cycles/px (fitted 0.752, cube-root -, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 0.94/0.93/0.86; system -> restored (target) MTF at 0.2/0.3/0.4 0.58->0.70 (0.79) 0.39->0.48 (0.58) 0.22->0.30 (0.38); kernel radius 32 delivers 0.952 of the designed gain in 0.25-0.40 cycles/px (worst 0.053 of the peak gain there, 0.053 anywhere)
+                  B: cutoff 0.838 cycles/px (fitted 0.744, cube-root -, fit rms 0.0013); blend transfer at 0.2/0.3/0.4 0.93/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.61->0.67 (0.79) 0.43->0.44 (0.58) 0.29->0.29 (0.38); kernel radius 32 delivers 0.948 of the designed gain in 0.25-0.40 cycles/px (worst 0.048 of the peak gain there, 0.053 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.55 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  R: mean weight 0.144; under 0.1 on 82.6 %, over 0.9 on 10.9 % of the samples
+                  G: mean weight 0.206; under 0.1 on 76.1 %, over 0.9 on 15.8 % of the samples
+                  B: mean weight 0.250; under 0.1 on 71.7 %, over 0.9 on 20.1 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x1.88 designed, x1.73 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.19/x1.25/x1.33/x1.30
+                  G: noise power in 0.30-0.50 cycles/px x1.64 designed, x1.49 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.16/x1.16/x1.21/x1.26
+                  B: noise power in 0.30-0.50 cycles/px x1.00 designed, x0.90 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.08/x1.00/x0.95/x0.95
+                  cutoffs R/G/B 0.649/0.728/0.838: one aperture fitted to all three reference channels (relative residual 0.0003; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\step-pair\render\F1k4\cache\optical-cutoffs.json); screened: 12.4 effective tiles, red 0.84 x green, green signal past the cutoff -; highlight guard covers 2.97% of the frame (around the 0.0773% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.5 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.728 tiles=52 planned=76 hot=24 glints=carried
+STREHL_UI_PROGRESS event=render-step name=develop state=finished total=16
+STREHL_UI_PROGRESS event=render-step name=write state=started total=16
+tone            : black 0.00009, white 0.84930 (linear), contrast 0.55
+gamut           : knee on (limit 1.314, the p99.9 distance below the largest channel over 299784 visible samples; threshold 0.8); it moves 25.1 % of them; measured in 0.00 s (STREHL_GAMUT_KNEE=off for the grey blend alone)
+STREHL_UI_PROGRESS event=gamut-knee share=0.2509 limit=1.314
+linear master   : C:\strehl-scratch\impl\step-pair\render\F1k4\master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+tone ground key : background 47.2 % of the frame, median luminance 0.000321; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000317 (the background's p99.9 0.000159, +1 stop), feather 1 stop; 58.1 % of the frame developed black, 6.85 % feathered (STREHL_TONE_GROUND=key)
+STREHL_UI_PROGRESS event=render-step name=write state=finished total=16
+
+wrote           : C:\strehl-scratch\impl\step-pair\render\F1k4\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic, optically restored)
+collapse+write  : 7.7 s
+total           : 16.6 s
+group journal   : 0 measurements reused, 36 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\step-pair\render\F1k4\cache\groups\F1k4-723761d04dc8d7d7.jsonl); 32 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+stillness       : base members 0.110 / 0.039 px rms across / down over 13 groups; highlight members 0.058 / 0.070 px rms across / down over 14 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+four-shot groups: 16 groups: 16 assembled from four shots (16 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 15 of 16 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.056 / 0.107 photosite rms down / across over 16 groups
+four-shot record: C:\strehl-scratch\impl\step-pair\render\F1k4\result.four-shot-groups.json
+highlights      : 16 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.958-10.274; 7820002 sites replaced or blended (1380399 with a pinned sample in their footprint, 0 of those not fully replaced; 264 near the companion's own pin); hand-over median 0.9968 (planes 0.9965-0.9971); 5.3 s summed over the frames (prepared on the decoder threads at once: not wall time); 1 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); highlight plan journal: 4 measurements read, 24 kept
+STREHL_UI_PROGRESS event=highlights planes=16 used=16
+
+exit 0

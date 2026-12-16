@@ -17,7 +17,7 @@
   "place": "worst",
   "y": 1808,
   "x": 8400,
-  "rule": "detail tile with the lowest T2 in F1__C1",
+  "rule": "detail tile with the lowest T2 in rigF1__rigC1",
   "T2": 0.22352561354637146,
   "focus": 24122.307056427002
  },
@@ -25,7 +25,7 @@
   "place": "worst-glint",
   "y": 1168,
   "x": 4368,
-  "rule": "glint tile with the lowest T2 in F1__C1",
+  "rule": "glint tile with the lowest T2 in rigF1__rigC1",
   "T2": 0.5559108853340149,
   "focus": 24453.337615966797
  }

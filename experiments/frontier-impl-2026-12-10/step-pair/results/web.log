@@ -1,15 +1,9 @@
-web F2         vs F1     n 334 geom 0.068 scatter 0.029 | T1 0.9869 [p10 0.974] T2 1.0051 [p10 0.990 p1 0.979 min 0.966] T3 1.0282
-web C1         vs F1     n 334 geom 0.040 scatter 0.009 | T1 1.0035 [p10 0.992] T2 1.0001 [p10 0.988 p1 0.977 min 0.967] T3 0.9904
-web P          vs F1     n 334 geom 0.215 scatter 0.089 | T1 0.8727 [p10 0.834] T2 0.8824 [p10 0.835 p1 0.795 min 0.707] T3 0.8778
-web F1         vs F2     n 334 geom 0.068 scatter 0.029 | T1 1.0115 [p10 0.994] T2 0.9902 [p10 0.972 p1 0.953 min 0.911] T3 0.9565
-web C1         vs F2     n 334 geom 0.069 scatter 0.029 | T1 1.0164 [p10 1.003] T2 0.9943 [p10 0.980 p1 0.959 min 0.941] T3 0.9566
-web F2         vs F1     n 334 geom 0.077 scatter 0.029 | T1 0.9888 [p10 0.976] T2 1.0066 [p10 0.992 p1 0.982 min 0.969] T3 1.0300
-web C1         vs F1     n 334 geom 0.040 scatter 0.009 | T1 1.0019 [p10 0.990] T2 0.9984 [p10 0.986 p1 0.974 min 0.965] T3 0.9893
-web P          vs F1     n 334 geom 0.185 scatter 0.083 | T1 1.0039 [p10 0.986] T2 1.0106 [p10 0.992 p1 0.943 min 0.855] T3 1.0052
-web F1         vs F2     n 273 geom 0.077 scatter 0.029 | T1 1.0092 [p10 0.993] T2 0.9881 [p10 0.972 p1 0.955 min 0.938] T3 0.9548
-web C1         vs F2     n 273 geom 0.069 scatter 0.028 | T1 1.0128 [p10 0.999] T2 0.9915 [p10 0.979 p1 0.958 min 0.946] T3 0.9536
-web P          vs F2     n 273 geom 0.171 scatter 0.077 | T1 1.0143 [p10 0.998] T2 1.0027 [p10 0.983 p1 0.958 min 0.945] T3 0.9691
---- above: before the visibility rule (334 tiles); below: fixed baseline, after it
 web F2         vs F1     n 273 geom 0.077 scatter 0.029 | T1 0.9890 [p10 0.977] T2 1.0067 [p10 0.993 p1 0.985 min 0.982] T3 1.0298
 web C1         vs F1     n 273 geom 0.040 scatter 0.009 | T1 1.0020 [p10 0.991] T2 0.9984 [p10 0.988 p1 0.972 min 0.959] T3 0.9892
-web P          vs F1     n 273 geom 0.185 scatter 0.079 | T1 1.0040 [p10 0.987] T2 1.0112 [p10 0.996 p1 0.943 min 0.855] T3 1.0060
+web F2k3       vs F1     n 273 geom 0.078 scatter 0.034 | T1 1.0008 [p10 0.988] T2 0.9927 [p10 0.979 p1 0.961 min 0.949] T3 0.9769
+web F1k3       vs F1     n 273 geom 0.025 scatter 0.008 | T1 0.9977 [p10 0.992] T2 0.9915 [p10 0.984 p1 0.971 min 0.966] T3 0.9832
+web F1k4       vs F1     n 273 geom 0.034 scatter 0.009 | T1 0.9986 [p10 0.992] T2 1.0007 [p10 0.993 p1 0.979 min 0.978] T3 0.9929
+web F1         vs F2     n 273 geom 0.077 scatter 0.029 | T1 1.0092 [p10 0.993] T2 0.9881 [p10 0.972 p1 0.955 min 0.938] T3 0.9548
+web C1         vs F2     n 273 geom 0.069 scatter 0.028 | T1 1.0128 [p10 0.999] T2 0.9915 [p10 0.979 p1 0.958 min 0.946] T3 0.9536
+web F1k3       vs F2     n 273 geom 0.115 scatter 0.034 | T1 1.0075 [p10 0.992] T2 0.9803 [p10 0.961 p1 0.938 min 0.920] T3 0.9385
+web F1k4       vs F2     n 273 geom 0.121 scatter 0.034 | T1 1.0082 [p10 0.993] T2 0.9901 [p10 0.970 p1 0.951 min 0.934] T3 0.9489

@@ -1,0 +1,11 @@
+rigF1__rigF2 rho2 p10 by brightness tercile: 0.988 0.973 0.944 | T2 median by tercile: 1.079 1.078 1.059
+rigF1__rigC1 rho2 p10 by brightness tercile: 0.990 0.969 0.888 | T2 median by tercile: 0.981 0.977 0.964
+rigF1__F2k3 rho2 p10 by brightness tercile: 0.979 0.938 0.883 | T2 median by tercile: 0.950 0.941 0.925
+rigF1__F2k3-fit rho2 p10 by brightness tercile: 0.979 0.939 0.884 | T2 median by tercile: 0.912 0.903 0.889
+rigF1__F2k4-fit rho2 p10 by brightness tercile: 0.982 0.928 0.850 | T2 median by tercile: 0.861 0.843 0.857
+rigF2__rigF1 rho2 p10 by brightness tercile: 0.988 0.973 0.944 | T2 median by tercile: 0.918 0.915 0.919
+rigF2__rigC1 rho2 p10 by brightness tercile: 0.985 0.965 0.900 | T2 median by tercile: 0.902 0.899 0.898
+rigF2__F1k3 rho2 p10 by brightness tercile: 0.983 0.941 0.872 | T2 median by tercile: 0.883 0.869 0.860
+rigF2__F1k3-fit rho2 p10 by brightness tercile: 0.983 0.941 0.873 | T2 median by tercile: 0.862 0.848 0.841
+rigF2__F1k4-fit rho2 p10 by brightness tercile: 0.979 0.931 0.869 | T2 median by tercile: 0.839 0.814 0.827
+rigF1__F1k3-fit rho2 p10 by brightness tercile: 0.993 0.962 0.911 | T2 median by tercile: 0.941 0.925 0.916

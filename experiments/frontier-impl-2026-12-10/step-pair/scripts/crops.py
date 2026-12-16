@@ -65,7 +65,12 @@ def places(worst_pair, worst_glint_pair=None):
 def shift_for(tag, y, x):
     if tag == 'F1':
         return 0.0, 0.0
-    g = json.loads((AN / 'pairs' / ('F1__%s.json' % tag)).read_text())['geom']
+    # pair files are named by render: the rig lane's masters as rig<arm>, this lane's thinned arms as <arm>
+    p = AN / 'pairs' / ('F1__%s.json' % tag)
+    for cand in ('rigF1__rig%s.json' % tag, 'rigF1__%s.json' % tag):
+        if not p.exists():
+            p = AN / 'pairs' / cand
+    g = json.loads(p.read_text())['geom']
     return (g['cy'][0] + g['cy'][1] * y + g['cy'][2] * x, g['cx'][0] + g['cx'][1] * y + g['cx'][2] * x)
 
 
