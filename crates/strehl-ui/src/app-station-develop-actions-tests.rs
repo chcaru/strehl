@@ -762,6 +762,12 @@ fn relief_is_off_and_one_click_sets_the_strength_the_owner_was_shown() {
     );
     assert!(find(&output, "off").is_some());
     assert_eq!(app.editor.recipe.relief, 0.0);
+    let warned = "ground not keyed to black: key it first";
+    assert!(app.editor.recipe.backdrop.is_none());
+    assert!(
+        find(&output, warned).is_none(),
+        "no warning while Relief is off"
+    );
     let link = find(&output, "SET 1.00")
         .or_else(|| find(&output, "set 1.00"))
         .expect("the shown strength is one click away");
@@ -770,31 +776,42 @@ fn relief_is_off_and_one_click_sets_the_strength_the_owner_was_shown() {
     time += 0.05;
     frame(&mut app, &ctx, time, vec![]);
     assert_eq!(app.editor.recipe.relief, strehl_edit::RELIEF_REFERENCE);
-    time += 0.05;
-    let output = frame(&mut app, &ctx, time, vec![]);
-    // Without a ground key the row says to key the ground first; with one,
-    // it names the shown strength.
-    let keyed = |app: &StrehlApp| {
-        app.editor
-            .recipe
-            .backdrop
-            .is_some_and(|b| b.enabled && b.key == strehl_edit::BackdropKey::Ground)
+    // The words follow whether an enabled key cleans the ground to black:
+    // none, the measured ground key, a dark key (the weevil's), a light key,
+    // a dark key switched off.
+    let key = |kind: strehl_edit::BackdropKey, enabled: bool| {
+        Some(strehl_edit::Backdrop {
+            threshold: 1e-4,
+            softness: 1.0,
+            key: kind,
+            enabled,
+            pedestal: 0.0,
+        })
     };
-    assert!(!keyed(&app), "this photograph has no ground key");
-    assert!(find(&output, "no ground key: key the ground first").is_some());
-    assert!(find(&output, "the look you were shown").is_none());
-    app.editor.recipe.backdrop = Some(strehl_edit::Backdrop {
-        threshold: 1e-4,
-        softness: 1.0,
-        key: strehl_edit::BackdropKey::Ground,
-        enabled: true,
-        pedestal: 0.0,
-    });
-    time += 0.05;
-    let output = frame(&mut app, &ctx, time, vec![]);
-    assert!(find(&output, "the look you were shown").is_some());
-    assert!(find(&output, "no ground key: key the ground first").is_none());
+    use strehl_edit::BackdropKey::{Dark, Ground, Light};
+    for (backdrop, warn) in [
+        (None, true),
+        (key(Ground, true), false),
+        (key(Dark, true), false),
+        (key(Light, true), true),
+        (key(Dark, false), true),
+    ] {
+        app.editor.recipe.backdrop = backdrop;
+        time += 0.05;
+        let output = frame(&mut app, &ctx, time, vec![]);
+        assert_eq!(find(&output, warned).is_some(), warn, "{backdrop:?}");
+        assert_eq!(
+            find(&output, "the look you were shown").is_some(),
+            !warn,
+            "{backdrop:?}"
+        );
+    }
     app.editor.recipe.backdrop = None;
     assert!(app.editor.undo());
     assert_eq!(app.editor.recipe.relief, 0.0);
+    // Back at 0 (off), with no key: no warning, the row's own words.
+    time += 0.05;
+    let output = frame(&mut app, &ctx, time, vec![]);
+    assert!(find(&output, warned).is_none());
+    assert!(find(&output, "off").is_some());
 }

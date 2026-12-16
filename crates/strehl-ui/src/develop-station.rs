@@ -1637,10 +1637,11 @@ fn adjust_tab(
             pal,
             view.recipe.relief,
             view.relief_held.as_deref(),
-            !view
-                .recipe
-                .backdrop
-                .is_some_and(|b| b.enabled && b.key == BackdropKey::Ground),
+            // A ground Relief would lift stays visible unless an enabled key
+            // cleans it to black: the measured ground key or a dark key.
+            !view.recipe.backdrop.is_some_and(|b| {
+                b.enabled && matches!(b.key, BackdropKey::Ground | BackdropKey::Dark)
+            }),
             intents,
         );
     }
@@ -1806,8 +1807,8 @@ fn relief_row(
                  look you were shown.";
             let unkeyed_hover = unkeyed.then(|| {
                 format!(
-                    "{hover} This photograph has no ground key: Relief treats a visible ground \
-                     as subject and lifts it. Key the ground first."
+                    "{hover} No key cleans this photograph's ground to black: Relief treats a \
+                     visible ground as subject and lifts it. Key the ground first."
                 )
             });
             let hover = unkeyed_hover.as_deref().unwrap_or(hover);
@@ -1824,7 +1825,7 @@ fn relief_row(
                     }
                 });
             } else if unkeyed {
-                style::text(ui, "no ground key: key the ground first", style::SMALL, pal.ink_3)
+                style::text(ui, "ground not keyed to black: key it first", style::SMALL, pal.ink_3)
                     .on_hover_text(hover);
             } else if (relief - strehl_edit::RELIEF_REFERENCE).abs() < 0.005 {
                 style::text(ui, "the look you were shown", style::SMALL, pal.ink_3)
