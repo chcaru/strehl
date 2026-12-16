@@ -829,12 +829,7 @@ fn preset_editor(
                 }
             });
             if s.gain_map {
-                style::text(
-                    ui,
-                    ONE_FILE_COST,
-                    style::SMALL,
-                    pal.ink_3,
-                );
+                style::text(ui, ONE_FILE_COST, style::SMALL, pal.ink_3);
             }
         } else {
             row(ui, pal, "Range", |ui| {
