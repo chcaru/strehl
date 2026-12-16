@@ -120,10 +120,15 @@ new file by its own path when the photograph is opened again, as it does after a
 re-stack itself (from the captures) was not run.
 
 **4. One line of words.** The Relief row already has a place for a hint beside its slider (as Glints
-has). On a photograph without the measured ground key, with Relief on, it now reads "no ground key: key
-the ground first", and its hover adds: "This photograph has no ground key: Relief treats a visible ground
-as subject and lifts it. Key the ground first." With the key it reads as before. The row's test checks
-both. No new control or setting.
+has). With Relief on, it reads "ground not keyed to black: key it first" when no enabled backdrop key
+cleans the ground to black (neither the measured ground key nor a dark key; a light key or none), and its
+hover adds: "No key cleans this photograph's ground to black: Relief treats a visible ground as subject
+and lifts it. Key the ground first." The condition reads only the recipe's backdrop, nothing on the
+per-edit path. A first version checked for the measured ground key alone, which was wrong both ways (the
+review's second read): it warned on the weevil, whose dark key already makes the ground black, and never
+on the harlequin, whose ground key the desktop seeds on opening. The row's test checks no key, the
+ground key, a dark key, a light key, a dark key switched off, and Relief off at the start and back at 0.
+No new control or setting.
 
 **5. From the review, for the record.**
 - A later field inside a dot makes the whole dots' file unreadable to this build (`GroundSpot` refuses
@@ -333,7 +338,9 @@ hold (`RELIEF_EVIDENCE_HOLD_FROM=0.5`, "half") and of this build. "Today" is equ
   today / round 1 / half / round 2 / difference x8; overview
   [box 4](relief/pictures/look-harl-x5600-y0-w2400-h1600-box4-today-r1-r2.png)). It is the price of a
   matte that does not read the look: an unkeyed ground the look crushes is subject to the field. With a
-  ground key the ground is 0 and counts as nothing.
+  ground key the ground is 0 and counts as nothing. These "unkeyed harlequin" pictures (rounds 2 and
+  3) come from the saved recipe, which has no key; the desktop seeds a measured ground key when it
+  opens the harlequin, so what the owner sees there is keyed.
 - **The moth and the weevil** move by less than a code on average from the field. The large single
   values are glints: white today, they take a pale colour when Relief lowers them under white (their
   own colour, clipped today). Of the weevil's 55 176 pixels white today, 10 606 take a cast of over 30
