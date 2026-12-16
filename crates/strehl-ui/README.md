@@ -424,6 +424,18 @@ Adjust the whole photograph, or choose **Ellipse**, **Rectangle**, **Polygon**, 
 feather, or leave a note. **Before** temporarily shows the original rendering; Undo/Redo also covers
 these edits. Recipes save beside the result, preserving the original image.
 
+**A photograph's saved files.** Beside a photograph `<name>.tiff` (a result's is
+`result`) Develop keeps up to three files: `<name>.strehl-edits.json`, the edits;
+`<name>.strehl-ground-spots.json`, the dust dots cleared to the ground; and
+`<name>.strehl-relief.json`, the Relief strength. A version or a recovery record
+keeps its own copies. The dots' and Relief's files are replaced or removed only
+when this session read or wrote them; one changed by another program while the
+photograph was open is kept as it is and the save is refused, with the edits kept
+for recovery. A file a later build wrote keeps the fields this build does not
+know. Older builds open the photograph without a warning: they leave Relief's file
+alone, and those with the dust tool (from 2026-12-14) may rewrite the dots' file
+without a later build's fields.
+
 **Dust on the black ground.** With the measured ground key on (Backdrop,
 **Measured**), the **Heal** tool's **Clear to ground** switch turns a click into
 a clear: the small lit dot under the pointer, up to 48 px across on a 9504 px
@@ -448,9 +460,8 @@ only where a key cleans it, so key the ground first; with Relief on and no Groun
 or Dark key the row says "ground not keyed to black: key it first". With Relief
 on, a photograph opens about 1.5 s later, an export takes about 2 to 3 s longer,
 and at fit the picture follows other sliders a little less quickly. The value is
-kept beside the edits in `<name>.strehl-relief.json`, never in a preset; an older
-build opens the photograph without it and leaves the file alone. On the command
-line, `strehl develop --relief` applies it.
+kept beside the edits in its own file, never in a preset. On the command line,
+`strehl develop --relief` applies it.
 
 **Source repair** restricts a region to a chosen capture span. Press
 **Stack** to rebuild it; changing that span or region does not change the already

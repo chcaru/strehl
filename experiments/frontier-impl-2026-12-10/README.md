@@ -384,8 +384,9 @@ engine crates being candidate 13's).
    named in `integration.md`. A fourth,
    `frame_trace::tests::a_run_injects_due_events_at_their_targets_and_writes_once`, did the same in the
    spot-tool review and in lane spot-flake.
-6. `scripts/check-defaults.py` lists 37 undeclared switches and exits 1 (`integration.md`, candidates 13
-   and 14).
+6. `scripts/check-defaults.py` lists 14 undeclared switches, all older than this effort, and exits 1
+   (2026-12-16; it listed 37 before this effort's 23 were declared; `documentation-audit.md`,
+   section 3).
 7. No screened f/5.6 restoration fit exists, so short f/5.6 stacks cannot use the stored-fit path. The
    cure, re-rendering the owner's f/5.6 source stack, writes the owner's store and is his decision
    (`restore-short.md`, section 9).
@@ -414,12 +415,13 @@ engine crates being candidate 13's).
 18. In every arm of the gain-map timings a Web-size export took longer than a full-size one (for example
     the harlequin's HDR file 34.8 s against 19.9 s). Not looked into; the Web preset encodes at speed 0,
     the full size at speed 6.
-19. (Documentation, [documentation-audit.md](documentation-audit.md).) No product document has a home
-    yet for the plan file's keys (`plan.step`, `plan.stillness_probe`, `plan.exposure`), the lamp
-    file's keys or a render's side files such as `<out>.four-shot-groups.json` (audit rows 4, 8, 9, 14);
-    23 switches this effort added are undeclared in `scripts/check-defaults.py`, two of them user-facing
-    (`STREHL_GPU_LOST`, `STREHL_FILLED_SITES`; audit section 3); none of this effort's decisions is
-    folded into `docs/research/SYNTHESIS.md` (audit section 2).
+19. (Documentation, [documentation-audit.md](documentation-audit.md).) None of this effort's decisions
+    is folded into `docs/research/SYNTHESIS.md` yet (audit section 2; a fold lane is allocated).
+    (2026-12-16: the plan file's and lamp file's keys, a render's side files, a photograph's side files,
+    the C5 lamp check and the exact assembly now have homes in the product documents, and the 23
+    switches this effort added are declared; audit sections 1, 3 and 4.) Left: lane restore-gear's
+    `STREHL_RESTORE_MIN_TILES` and `STREHL_RESTORE_BLEND_PIN` carry the kind `experiment`, which the
+    script counts in no bucket.
 
 **Still open from the lists of 2026-12-13** (unchanged unless said): the member-1 fallback's limits
 (evening item 7); the CPU fold's first-render cost, measured on one pair (item 8); the parked code (item

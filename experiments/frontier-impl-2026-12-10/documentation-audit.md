@@ -28,19 +28,19 @@ Records are in this folder: `<lane>.md`, its review `reviews/<lane>.md`.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | D1 | Colours of non-positive luminance render black, not as holes | default on (a bug fix; no switch) | day 2 build (main 8eb96da28) | `d1.md`; `reviews/d1.md` | nowhere; added (round 6): `docs/ARCHITECTURE.md`, "Demosaic, colour, highlights" |
 | 2 | C6 | Storage admission from stored sizes per camera and ISO | default on (a bug fix) | day 2 build | `c6.md`; `reviews/c6.md`, `reviews/rework-c6-c1.md` | yes: `docs/native-capture.md`, "Time and disk admission" (the expected size per RAW) |
-| 3 | X1 (h1) | A lost graphics device ends a render cleanly and is retried; the room check before a GPU fold | default on: `STREHL_GPU_LOST=retry` (`cpu`, `fail`) | day 2 build | `x1.md`; `reviews/x1.md` | nowhere; added (round 6): `docs/ARCHITECTURE.md`, "The GPU fold". The switch is undeclared in `check-defaults.py` (section 3) |
-| 4 | C5 | The lamp's steadiness check in a calibration; rungs on whole ripple periods; lamp history in the journal | off: `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | day 2 build | `c5.md`; `reviews/c5.md` | partly: `docs/desktop-control.md` (agent operations); no user-facing description. No home: a capture-settings list would be `docs/native-capture.md` |
+| 3 | X1 (h1) | A lost graphics device ends a render cleanly and is retried; the room check before a GPU fold | default on: `STREHL_GPU_LOST=retry` (`cpu`, `fail`) | day 2 build | `x1.md`; `reviews/x1.md` | nowhere; added (round 6): `docs/ARCHITECTURE.md`, "The GPU fold". The switch declared in `check-defaults.py` on 2026-12-16 (section 3) |
+| 4 | C5 | The lamp's steadiness check in a calibration; rungs on whole ripple periods; lamp history in the journal | off: `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | day 2 build | `c5.md`; `reviews/c5.md` | yes since 2026-12-16: `docs/native-capture.md`, "Settings that are off and not offered"; also `docs/desktop-control.md` (agent operations) |
 | 5 | C8 | Holds: settings, routes, settle, cap, release always, watchdog, journal, "Measure this hold", holds made in the UI | on where a rig defines one (`holds.json`; absent means none) | day 2 build, then candidates 1, 3, 7, 8 | `c8a.md`, `c8b.md`, `hold-state.md`; their reviews | yes: `docs/pi-capture.md`, "Optional holds during capture" (also the limit of a PC asleep or off); `crates/strehl-ui/README.md`, "Holds" paragraph |
 | 6 | C8 (owner's settle) | The owner's Heating hold settles 900 s | the owner's settings file, not a product default | rig change 2026-12-13 | `rig-night4.md`, last section; `reviews/night6-analysis.md` | not a product item: the product documents `settle_s` (`docs/pi-capture.md`) |
 | 7 | C8 (lost holder) | A lost desktop's hold shown honestly; Release now and Dismiss; a hold put on again through a live desktop | default on | candidates 1 to 8 | `hold-state.md`; `reviews/hold-state.md` | yes: `docs/pi-capture.md`, "Optional holds during capture" |
-| 8 | C3 | Stillness from RAWs: the probe | off: `plan.stillness_probe` | day 2 build | `c3c2.md`; `reviews/c3c2.md` | partly: `docs/desktop-control.md` only. No home for plan file keys; suggest `docs/native-capture.md` |
-| 9 | C2 | The measured step, then the planner's final form (0.6 of the width, five frames on `W / sqrt 2`, a 20-width span) | off: `plan.step` | day 2 build; candidates 12 and 13 | `c3c2.md`, `step-gap.md`, `step-thin.md`; `reviews/step-thin.md`, `reviews/restore-short-2.md` | nowhere. Not offered until rig night 7; suggest `docs/native-capture.md` when it is |
+| 8 | C3 | Stillness from RAWs: the probe | off: `plan.stillness_probe` | day 2 build | `c3c2.md`; `reviews/c3c2.md` | yes since 2026-12-16: `docs/native-capture.md`, "Settings that are off and not offered" |
+| 9 | C2 | The measured step, then the planner's final form (0.6 of the width, five frames on `W / sqrt 2`, a 20-width span) | off: `plan.step` | day 2 build; candidates 12 and 13 | `c3c2.md`, `step-gap.md`, `step-thin.md`; `reviews/step-thin.md`, `reviews/restore-short-2.md` | yes since 2026-12-16: `docs/native-capture.md`, "Settings that are off and not offered" (off; not to be switched on before its rig night) |
 | 10 | C1 | The exposure rule; a stillness guard at base ISO | off: `plan.exposure` (the later planner change parked on `impl/expose-long`) | day 2 build | `c1.md`, `expose-long.md`; `reviews/c1.md`, `reviews/expose-long.md` | partly: `docs/desktop-control.md` only; as off and parked, no user text needed |
 | 11 | C4, C7 | Aperture; time between shots | not started | | | |
 | 12 | P4 | The four-shot gate measures each group's own windows first | default on: `STREHL_PIXEL_SHIFT_OFFSETS` (`witness`) | candidate 4, installed with 5 | `gate-windows.md`; `reviews/gate-windows.md` | yes: `docs/ARCHITECTURE.md`, "Lateral chromatic aberration" (the windows-first passage); `crates/strehl-ui/README.md` (the four-shot paragraph) |
-| 13 | P4 | The exact assembly | off: `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | day 2 build | `p4b.md`; `reviews/p4b.md` | partly: `check-defaults.py` only. Off, never a default before a restoration change; suggest the status table in `docs/ARCHITECTURE.md` section 10 if it is ever offered |
-| 14 | P4 | The four-shot group report (`<out>.four-shot-groups.json`) and the Checks tab's counts | default on | day 2 build | `p4a.md`, `accept.md`; reviews | nowhere. No home for side files of a render; suggest `docs/ARCHITECTURE.md`, "Determinism and provenance" |
-| 15 | P6 | The filled blue rows in the camera profile; the noise model knows them | off: `STREHL_FILLED_SITES=noise` (default `off`) | day 2 build | `p6.md`; `reviews/p6.md` | nowhere; added (round 6): `docs/ARCHITECTURE.md`, "Noise model". The switch is undeclared (section 3) |
+| 13 | P4 | The exact assembly | off: `STREHL_PIXEL_SHIFT_ASSEMBLY=exact` | day 2 build | `p4b.md`; `reviews/p4b.md` | yes since 2026-12-16: `docs/ARCHITECTURE.md`, section 10's status table (off); and `check-defaults.py` |
+| 14 | P4 | The four-shot group report (`<out>.four-shot-groups.json`) and the Checks tab's counts | default on | day 2 build | `p4a.md`, `accept.md`; reviews | yes since 2026-12-16: `docs/ARCHITECTURE.md`, "Determinism and provenance" (files beside a render's output) |
+| 15 | P6 | The filled blue rows in the camera profile; the noise model knows them | off: `STREHL_FILLED_SITES=noise` (default `off`) | day 2 build | `p6.md`; `reviews/p6.md` | nowhere; added (round 6): `docs/ARCHITECTURE.md`, "Noise model". The switch declared in `check-defaults.py` on 2026-12-16 (section 3) |
 | 16 | P1, F1, F2 | One level per plane; the depth product; matched fusion | closed "not now", code not merged | none | `matched-fusion.md`; `reviews/matched-fusion.md` | not shipped; belongs in the decision record (section 2) |
 | 17 | P2 | Photosite hits and dust islands | parked off on its branch (`STREHL_SITE_HITS`, `STREHL_GROUND_ISLANDS`) | none | `p2-hits.md` (not reviewed) | not shipped; decision record |
 | 18 | P3 | The gather's phase pattern | step 0 only; not built | none | `p2-hits.md`, "P3 step 0" | decision record |
@@ -54,13 +54,13 @@ Records are in this folder: `<lane>.md`, its review `reviews/<lane>.md`.
 | 26 | (R) | The refusal near clipping; short stacks unrestored for want of span | a finding; no code merged | none | `restore-bright.md`, `restore-short.md` | the span finding: added (round 6) with row 23 |
 | 27 | D2, D5 | One roll-off; reduced exports in linear light | D2 not built; D5 stopped, parked off (`STREHL_RESIZE_ORDER`) | none | `finish-export.md`; `reviews/finish-export.md` | decision record |
 | 28 | D3 | Hue held through the finish | not built; the owner keeps today's hue | none | `screen-rest.md`; `reviews/screen-rest.md` | decision record |
-| 29 | D4 | Relief, an option in Develop | option, off by default, per photograph (`<name>.strehl-relief.json`; `strehl develop --relief`) | candidate 15 | `relief.md`; `reviews/relief.md` | partly: `docs/desktop-control.md`, "Relief" (the agent operation, added by the lane). Added (round 6): `crates/strehl-ui/README.md`, "Developing and repairing a photograph"; `docs/development-and-hdr.md`, "Commands" |
+| 29 | D4 | Relief, an option in Develop | option, off by default, per photograph (`<name>.strehl-relief.json`; `strehl develop --relief`) | candidate 15 | `relief.md`; `reviews/relief.md` | partly: `docs/desktop-control.md`, "Relief" (the agent operation, added by the lane). Added (round 6): `crates/strehl-ui/README.md`, "Developing and repairing a photograph"; `docs/development-and-hdr.md`, "Commands"; and its file in "A photograph's saved files" (2026-12-16) |
 | 30 | D6 | One AVIF with an SDR base and a gain map ("Both in one file") | off: `STREHL_GAIN_MAP` | candidate 13 | `d6-gainmap.md`, `d6-gainmap-timing.md`; `reviews/d6-gainmap.md` | partly: `docs/desktop-control.md`, "Export the ticked presets"; `check-defaults.py`. Added (round 6): `docs/export-formats.md`, one line that it exists behind its switch |
 | 31 | D7 to D9, P5, F5, R2, R4, R5 | | not started; screened, nothing shows | | `screen-rest.md` | |
 | 32 | outside the plan | The host cuts the camera's power when it dies or the camera stops answering | default on under managed power | day 2 build | `camera-safe.md`; `reviews/camera-safe.md` | nowhere found; added (round 6): `docs/native-capture.md`, after "Shut down camera" |
 | 33 | outside the plan | Error correction goes off only when the checker is silent 60 s; Start refused at once without a hold's desktop | default on | candidate 1 | `capture-fixes.md`; `reviews/capture-fixes.md` | yes: `crates/strehl-ui/README.md`, "Error correction" and "Holds" paragraphs |
 | 34 | outside the plan (frame-blur) | The "Moved while shooting" report from the capture checker | default on from 16 judged planes: `STREHL_FOLLOW_SMEAR` (`off`; `on` also 8 to 15) | candidate 11, installed with 13 | `frame-blur.md`; `reviews/frame-blur.md` | `check-defaults.py` only; added (round 6): `crates/strehl-ui/README.md`, "Stack while capturing" |
-| 35 | outside the plan | The dust spot tool, Clear to ground | default on (no switch); dots in `<name>.strehl-ground-spots.json` | candidates 10 and 13 | `spot-tool.md`, `spot-flake.md`; `reviews/spot-tool.md` | partly and out of date: `crates/strehl-ui/README.md`, "Dust on the black ground" said the dots are kept in the photograph's edits; `docs/desktop-control.md`, "Clear dust on the ground". Corrected (round 6): the dots' own file |
+| 35 | outside the plan | The dust spot tool, Clear to ground | default on (no switch); dots in `<name>.strehl-ground-spots.json` | candidates 10 and 13 | `spot-tool.md`, `spot-flake.md`; `reviews/spot-tool.md` | partly and out of date: `crates/strehl-ui/README.md`, "Dust on the black ground" said the dots are kept in the photograph's edits; `docs/desktop-control.md`, "Clear dust on the ground". Corrected (round 6): the dots' own file; and "A photograph's saved files" (2026-12-16) |
 | 36 | outside the plan | A re-stack from Develop keeps colour carry and the restoration (`--region-recipe` only for a real repair) | default on: `STREHL_REGION_RECIPE` (`always`) | candidate 13 | `spot-tool.md`, round 6; `region-recipe-survey.md`; reviews | `check-defaults.py` only; added (round 6): `crates/strehl-ui/README.md`, the **Source repair** paragraph |
 | 37 | outside the plan | AVIF exports keep their Exif item in one piece, so ffmpeg opens them | default on: `STREHL_AVIF_EXIF` (`off`) | candidate 14 | `avif-exif.md`; `reviews/avif-exif.md` | `check-defaults.py` only; added (round 6): `docs/export-formats.md` |
 | 38 | outside the plan | The desktop's capture minutes corrected (a highlight group 4.1 s; every rung counted) | default on (no switch) | candidate 12 | `integration.md`, "Candidate 12"; `step-thin.md` | not needed: a corrected estimate; no product document gives the old figure |
@@ -106,12 +106,30 @@ timing, rig day 7) at most as UNVERIFIED. Whether to fold is the root's decision
 
 ## 3. Switches this effort added, against `scripts/check-defaults.py`
 
-Run on the merged tree of this round (`python -I scripts/check-defaults.py`, exit 1): 37 undeclared, as
+Before 2026-12-16 the script (`python -I scripts/check-defaults.py`) exited 1 with **37 undeclared**, as
 the integration record says. By `git log -S`, **23 of the 37 came from this effort** (2026-12-10 on);
-the other 14 are older. Defaults and off values below are as the records and the code's own comments
-state them; nothing was changed in the script.
+the other 14 are older. On 2026-12-16 the 23 were declared in the script, each from the code at the line
+its `evidence` names (`verified="code"`); nothing else in the script changed. MEASURED, both runs exit 1
+(the script still fails on the 14 older ones and on its one dark quality switch, as before):
 
-**Declared by this effort** (in the script): `STREHL_PIXEL_SHIFT_OFFSETS` (windows-first; `witness`),
+| Count | Before | After |
+| --- | --- | --- |
+| quality, dark (DEFECT) | 1 | 1 |
+| quality, not on default | 2 | 2 |
+| quality, reachable | 44 | 45 |
+| control / infrastructure | 218 | 240 |
+| diagnostic | 56 | 56 |
+| undeclared (FAIL) | 37 | 14 |
+| partition sums to / switches found | 358 / 360 | 358 / 360 |
+| defaults established by reading the code | 288 | 311 |
+
+The partition sums to 358 of 360 in both runs, and the script prints its own "the partition does
+not sum" line. The two left over are this effort's too: lane restore-gear declared
+`STREHL_RESTORE_MIN_TILES` and `STREHL_RESTORE_BLEND_PIN` (2026-12-11) with the kind `experiment`, which
+no bucket counts (DERIVED from the script's code). They were left as they are, outside this round's
+brief; declaring them `control` would close the gap. The script has no test or self-check of its own.
+
+**Declared earlier by the lanes themselves:** `STREHL_PIXEL_SHIFT_OFFSETS` (windows-first; `witness`),
 `STREHL_PIXEL_SHIFT_ASSEMBLY` (`exact` off), `STREHL_RESTORE_STORED_WHEN_SHORT` (on; `off`),
 `STREHL_RESTORE_MEMBER_FALLBACK` (on; `off`), `STREHL_FOLLOW_SMEAR` (`auto`; `off`, `on`),
 `STREHL_CAPTURE_CHECKS` (unset), `STREHL_RESTORE_SAY_WHY` (on; `off`), `STREHL_RESTORE_SHORT_STAND_IN`
@@ -119,32 +137,50 @@ state them; nothing was changed in the script.
 (diagnostics), `STREHL_REGION_RECIPE` (repairs only; `always`), `STREHL_GAIN_MAP` (off),
 `STREHL_AVIF_EXIF` (`one-extent`; `off`).
 
-**Undeclared and added by this effort** (23):
+**Declared on 2026-12-16** (23), with the default as the code gives it. The script's kinds are `quality`,
+`control` and `diagnostic`; test hooks and interfaces are `control` (its "infrastructure, test gating"),
+and the note says which.
 
-| Switch | Lane | Default and off value (from the record or the code) | Kind; where it should be declared |
+| Switch | Lane | Default and other values (code) | Declared as |
 | --- | --- | --- | --- |
-| `STREHL_GPU_LOST` | x1 | `retry` (default); `cpu`, `fail` | quality, product: the script, and `docs/ARCHITECTURE.md` (added there this round) |
-| `STREHL_GPU_ROOM_WAIT` | x1 | seconds to wait for device room before refusing the GPU for a fold; a default in code (`ROOM_WAIT_DEFAULT`) | control: the script |
-| `STREHL_GPU_LOSE_AT` | x1 | unset; a test hook that loses the device on purpose | test only: the script, as test |
-| `STREHL_FILLED_SITES` | p6 | `off` (default); `noise`; `assemble` refused | quality, off: the script, and `docs/ARCHITECTURE.md` (added there this round) |
-| `STREHL_C5_RPC_LOG` | c5 | unset; writes the lamp RPC log for the lane's record | diagnostic: the script |
-| `STREHL_D1_MASTER`, `STREHL_D1_OUT` | d1 | unset; the D1 census test's inputs | test only |
-| `STREHL_HOLD_TOKEN` | c8a | set by the host for a hold's `release` | an interface to hold programs, already documented in `docs/pi-capture.md`; the script should list it as such |
-| `STREHL_HOLD_WATCHDOG_EVERY_MS` | c8a | the watchdog's period, a default in code | control or test: the script |
-| `STREHL_HOLD_TEST_REFUSE_WMI` | c8b | debug builds only; documented in `docs/pi-capture.md` | test only: the script |
-| `STREHL_TEST_CAMERA_WEDGE`, `STREHL_TEST_CAPTURE_MS`, `STREHL_TEST_PLUG_PROXY` | camera-safe | unset; demo-rig test hooks | test only |
-| `STREHL_TEST_FILL_GB`, `STREHL_TEST_FILL_SECS` | x1 | unset; a GPU memory fill for a by-hand test | test only |
-| `STREHL_SMEAR_TIMING_RUN`, `_CACHE`, `_STORE` | frame-blur | unset; the ignored timing test's inputs | test only |
-| `STREHL_GAINMAP_CHECK`, `STREHL_GAINMAP_FIXTURE`, `_FIXTURE_BITS`, `_FIXTURE_GAMMA`, `_FIXTURE_OFFSET` | d6-gainmap | unset; test fixtures | test only |
+| `STREHL_GPU_LOST` | x1 | `retry` (unset or empty); `cpu`; `fail` | quality, on by default (product) |
+| `STREHL_GPU_ROOM_WAIT` | x1 | 30 seconds | control (product infrastructure) |
+| `STREHL_GPU_LOSE_AT` | x1 | unset: no device destroyed | control (test only) |
+| `STREHL_FILLED_SITES` | p6 | `off` (unset or empty); `noise`; `assemble` refused | control (an opt-in arm, off; not offered) |
+| `STREHL_C5_RPC_LOG` | c5 | unset; read inside a unit test only | control (test only) |
+| `STREHL_D1_MASTER`, `STREHL_D1_OUT` | d1 | unset; an ignored by-hand test | control (test only) |
+| `STREHL_HOLD_TOKEN` | c8a | set by Strehl for a hold's `release` and `check` | control (an interface to hold programs) |
+| `STREHL_HOLD_WATCHDOG_EVERY_MS` | c8a | 5000 ms | control (test infrastructure) |
+| `STREHL_HOLD_TEST_REFUSE_WMI` | c8b | unset; Windows debug builds only | control (test only) |
+| `STREHL_TEST_CAMERA_WEDGE`, `STREHL_TEST_CAPTURE_MS` | camera-safe | unset; the demo rig | control (test only) |
+| `STREHL_TEST_PLUG_PROXY` | camera-safe | unset; debug builds only | control (test only) |
+| `STREHL_TEST_FILL_GB`, `STREHL_TEST_FILL_SECS` | x1 | unset; 60 seconds | control (test only) |
+| `STREHL_SMEAR_TIMING_RUN`, `_CACHE`, `_STORE` | frame-blur | unset; an ignored timing test | control (test only) |
+| `STREHL_GAINMAP_CHECK`, `STREHL_GAINMAP_FIXTURE` | d6-gainmap | unset; ignored tests | control (test only) |
+| `STREHL_GAINMAP_FIXTURE_BITS`, `_GAMMA`, `_OFFSET` | d6-gainmap | 10 bits; gamma 1; offset 0 | control (test only) |
 
-So two of them change a picture or a render's course for a user (`STREHL_GPU_LOST`,
-`STREHL_FILLED_SITES`); the rest are diagnostics, interfaces or test hooks. **Not environment
-switches**, so outside the script's reach: the plan file's keys `plan.step`, `plan.exposure` and
-`plan.stillness_probe`, the lamp file's `check_in_calibration` and `rung_rule`, the holds file's keys,
-Relief's file, and the CLI's `develop --relief` (the script lists CLI flags as unaudited). The parked
-lanes' switches (`STREHL_RESIZE_ORDER`, `STREHL_SITE_HITS`, `STREHL_GROUND_ISLANDS`,
-`STREHL_COLOUR_FOCUS`, `STREHL_RESTORE_TARGET`, `STREHL_RESTORE_JOINT_CHANNELS`, and the later
-`plan.exposure` planner) are not on main.
+**Where the code and the records disagreed** (the code was followed):
+- `STREHL_C5_RPC_LOG`: this audit had it as a diagnostic that writes a log for the lane; the code reads it
+  only inside a unit test (`plug_requests_are_unchanged_and_groups_carry_the_lamp`).
+- `STREHL_HOLD_TOKEN`: this audit said it is given to `release`; the code gives it to `check` as well.
+- `STREHL_HOLD_TEST_REFUSE_WMI`: the integration record's table says the shipped host reads it on
+  Windows; the code reads it in Windows debug builds only (the c8b review's change).
+- `STREHL_FILLED_SITES`: this audit suggested `quality`, off. Declared `control`: it is an opt-in arm,
+  and the script counts a `quality` switch whose default is off as a dark defect.
+
+**Older, still undeclared** (14; not this effort's, left as they were): `STREHL_ALIGN_INFOCUS_MASK`,
+`STREHL_ALIGN_INFOCUS_PASSES`, `STREHL_BAND_NOISE_SCALE`, `STREHL_ENERGY_LOO`, `STREHL_ENSEMBLE_N_REF`,
+`STREHL_HALVES_DUMP`, `STREHL_NOISE_UNIT_MIN` (2026-12-05), `STREHL_THUMB_TIMING`, `STREHL_TIFF_COMPRESS`
+(2026-12-06), `STREHL_GROUP_CHECK_DEVICE`, `STREHL_GROUP_CHECK_PROFILE`, `STREHL_GROUP_CHECK_VERIFY`
+(2026-12-07), `STREHL_PERF_OUT` (2026-12-08) and `STREHL_UI` (2026-10-18).
+
+**Not environment switches**, so outside the script's reach: the plan file's keys `plan.step`,
+`plan.exposure` and `plan.stillness_probe`, the lamp file's `check_in_calibration` and `rung_rule` (all
+now in `docs/native-capture.md`), the holds file's keys (`docs/pi-capture.md`), Relief's file, and the
+CLI's `develop --relief` (the script lists CLI flags as unaudited). The parked lanes' switches
+(`STREHL_RESIZE_ORDER`, `STREHL_SITE_HITS`, `STREHL_GROUND_ISLANDS`, `STREHL_COLOUR_FOCUS`,
+`STREHL_RESTORE_TARGET`, `STREHL_RESTORE_JOINT_CHANNELS`, and the later `plan.exposure` planner) are not
+on main.
 
 ## 4. What this round added to the product documents
 
@@ -152,6 +188,11 @@ Filled in the round's second commit, each from the record and in the document's 
 rows 1, 3, 15, 22, 23, 26, 29, 30, 32, 34, 35, 36 and 37 above, in `crates/strehl-ui/README.md`,
 `docs/ARCHITECTURE.md`, `docs/development-and-hdr.md`, `docs/export-formats.md` and
 `docs/native-capture.md`. Each carries the evidence label its record gives; the gain map's timing
-is the one figure that no review covers, and it says so. Left, with a suggested home: rows 4,
-8, 9 and 14 (no document lists plan file keys or a render's side files today), and the switches of
-section 3 (the script). What remains is listed in the README's open list.
+is the one figure that no review covers, and it says so.
+
+On 2026-12-16 the rest was given a home: rows 4, 8 and 9 in `docs/native-capture.md`, "Settings that are
+off and not offered"; rows 13 and 14 in `docs/ARCHITECTURE.md` (section 10's table, and "Files beside a
+render's output" under "Determinism and provenance"); a photograph's three side files together in
+`crates/strehl-ui/README.md`, "A photograph's saved files" (rows 29 and 35); and the 23 switches in
+`scripts/check-defaults.py` (section 3). What remains: the decision record (section 2, a separate fold),
+the 14 older undeclared switches, and the off experiments and parked code, which need no user text.
