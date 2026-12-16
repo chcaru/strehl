@@ -14,6 +14,8 @@
 //! `hold started`, sleeps that long, then holds), `<state>.fail-release`
 //! holding a count (release
 //! exits 4 while it is above zero, counting down; `always` never stops),
+//! `<state>.slow-release` holding seconds (release logs `release started`
+//! and sleeps that long first),
 //! `<state>.check-lies` (check always reads released),
 //! `<state>.release-noop` (release exits 0 and changes nothing),
 //! `<state>.honour-tokens` (release writes the state named by its token's
@@ -75,6 +77,13 @@ fn main() {
             println!("a second line that is not the token");
         }
         "release" => {
+            // Session-hold round 2: `<state>.slow-release` holding seconds:
+            // the release takes that long (logs `release started` first).
+            if let Ok(s) = std::fs::read_to_string(beside(&state, ".slow-release")) {
+                log(&state, "release started");
+                let s: f64 = s.trim().parse().unwrap_or(2.0);
+                std::thread::sleep(std::time::Duration::from_secs_f64(s));
+            }
             let fail = beside(&state, ".fail-release");
             if let Ok(count) = std::fs::read_to_string(&fail) {
                 let count = count.trim();

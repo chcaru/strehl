@@ -197,6 +197,16 @@ pub(crate) struct Active {
     pub failure: Option<String>,
     /// Lane hold-state: its notice was dismissed by the owner.
     pub dismissed: bool,
+    /// Lane session-hold: kept after a stack for the next Start until then;
+    /// the host releases it at that time.
+    pub kept_until_unix_ms: Option<u64>,
+    /// Session-hold round 2: a Start pressed has taken the kept hold; it
+    /// stays through that Start's warm-ups.
+    pub taken_by_start: bool,
+    /// Its programs run on a desktop (`on: desktop`): a PC that loses power
+    /// or sleeps before its release gets out leaves it held until that PC
+    /// next starts.
+    pub on_desktop: bool,
 }
 /// The host's holds.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -217,6 +227,9 @@ pub(crate) struct View {
     pub confirmed: Vec<String>,
     /// "Heating will be released after plane 212 of 300".
     pub caps: Vec<String>,
+    /// Lane session-hold: for each of `caps`, whether the hold is kept from
+    /// the stack before (its cap counts from when it first went on).
+    pub caps_kept: Vec<bool>,
     pub settle_s: u64,
     pub schedule_warnings: Vec<String>,
     pub test: Option<Value>,
@@ -286,6 +299,11 @@ impl View {
                     held_at_unix_ms: a["held_at_unix_ms"].as_u64(),
                     outcome: text(&a["outcome"]),
                     failure: text(&a["failure"]),
+                    kept_until_unix_ms: a["kept_until_unix_ms"].as_u64(),
+                    taken_by_start: a["taken_by_start"] == true,
+                    on_desktop: h["entries"].as_array().into_iter().flatten().any(|e| {
+                        e["name"] == a["name"] && e["route"] == "command" && e["on"] == "desktop"
+                    }),
                 })
             })
             .collect();
@@ -347,6 +365,13 @@ impl View {
                 .flatten()
                 .filter_map(|c| text(&c["message"]))
                 .collect(),
+            caps_kept: h["plan"]["caps"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter(|c| c["message"].is_string())
+                .map(|c| c["kept"] == true)
+                .collect(),
             settle_s: h["plan"]["settle_s"].as_u64().unwrap_or(0),
             schedule_warnings: strings(&h["schedule_warnings"]),
             test: h["test"].as_object().map(|_| h["test"].clone()),
@@ -357,11 +382,39 @@ impl View {
             standing_applying: h["standing_applying"] == true,
         })
     }
-    /// The holds kept standing now (a calibration's review, a measure).
+    /// The holds kept standing now (a calibration's review, a measure, or
+    /// kept after a stack for the next Start).
     pub fn standing(&self) -> impl Iterator<Item = &Active> {
         self.active
             .iter()
             .filter(|a| a.standing && a.state == "held")
+    }
+    /// Lane session-hold: the holds kept after a stack for the next Start.
+    pub fn kept(&self) -> impl Iterator<Item = &Active> {
+        self.standing().filter(|a| a.kept_until_unix_ms.is_some())
+    }
+    /// The standing holds a calibration or a measure keeps (leaving the
+    /// Capture station releases these, not the kept ones).
+    pub fn stood(&self) -> impl Iterator<Item = &Active> {
+        self.standing().filter(|a| a.kept_until_unix_ms.is_none())
+    }
+    /// The words for a plan's cap: what the owner can do about it.
+    pub fn cap_lines(&self) -> Vec<String> {
+        self.caps
+            .iter()
+            .enumerate()
+            .map(|(i, c)| {
+                if self.caps_kept.get(i) == Some(&true) {
+                    // Its cap was set when it went on: raising it now does
+                    // not move it (the review's words).
+                    format!(
+                        "{c}: release it now and Start holds it afresh after its settle, or split the stack"
+                    )
+                } else {
+                    format!("{c}: raise its cap or split the stack")
+                }
+            })
+            .collect()
     }
     /// A standing hold still settling, or holds still being applied: a
     /// probe now would not read the state the stack is shot in (step 8).
@@ -529,6 +582,8 @@ pub(crate) fn held_line(a: &Active) -> String {
         ("held", _) if a.outcome.as_deref() == Some("unknown") => {
             format!("{}: its check could not say whether it held", a.name)
         }
+        // Lane session-hold: kept after the stack for the next Start.
+        ("held", _) if a.kept_until_unix_ms.is_some() => kept_line(a),
         ("held", Some(until)) => format!("{} held until {}", a.name, clock_at(until)),
         ("held", None) => format!("{} held", a.name),
         ("releasing", _) => format!("{}: releasing", a.name),
@@ -1139,7 +1194,7 @@ pub(crate) fn public(s: &Snapshot, local: &Local) -> Option<Value> {
         "entries": entries,
         "standing": view.standing().map(standing_line).collect::<Vec<_>>(),
         "asks": asks,
-        "caps": view.caps.iter().map(|c| format!("{c}: raise its cap or split the stack")).collect::<Vec<_>>(),
+        "caps": view.cap_lines(),
         "held": view.active.iter().filter(|a| !a.test && a.route != "ask").map(held_line).collect::<Vec<_>>(),
         "alerts": view.alerts.iter().map(|(n, m)| serde_json::json!({"name": n, "message": m})).collect::<Vec<_>>(),
         "reminders": view.reminders.iter().map(|n| format!("{n}: you can put it back now")).collect::<Vec<_>>(),
@@ -1372,8 +1427,46 @@ pub(crate) fn rig_rows(
     ui.add_space(4.0);
 }
 
+/// Lane session-hold: "Heating held for the next stack until 22:15 (12 min
+/// left): a Start before then begins without its settle; after that it is
+/// released".
+///
+/// Session-hold round 2: taken by a Start that was pressed, "Heating held
+/// for the Start under way: it goes into the stack without its settle"; and
+/// for a hold run on a desktop, what a shut-down, a sleep and a power cut do
+/// and what to do (round 3: a sleep may finish the release only on waking).
+pub(crate) fn kept_line(a: &Active) -> String {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64);
+    let until = a.kept_until_unix_ms.unwrap_or(now);
+    let mut line = if a.taken_by_start {
+        format!(
+            "{} held for the Start under way: it goes into the stack without its settle",
+            a.name
+        )
+    } else {
+        format!(
+            "{} held for the next stack until {} ({} min left): a Start before then begins without its settle; after that it is released",
+            a.name,
+            clock_at(until),
+            until.saturating_sub(now).div_ceil(60_000)
+        )
+    };
+    if a.on_desktop {
+        line += &format!(
+            ". A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves {} held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off",
+            a.name
+        );
+    }
+    line
+}
+
 /// "Heating held for the calibration until 03:40 (52 min left)".
 pub(crate) fn standing_line(a: &Active) -> String {
+    if a.kept_until_unix_ms.is_some() {
+        return kept_line(a);
+    }
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64);
@@ -1417,9 +1510,33 @@ pub(crate) fn plan_rows(
     style::text(ui, "Holds", 13.0, palette.ink);
     notice_rows(ui, &view, palette);
     lost_rows(ui, &view, palette, &offered, out);
+    // Lane session-hold: kept after the stack for the next Start, until
+    // when, and a release now for each.
+    for a in view.kept() {
+        wrapped(ui, &kept_line(a), 12.0, palette.ink2);
+        let release = HoldIntent::ReleaseNow(a.name.clone());
+        ui.horizontal(|ui| {
+            ui.set_min_height(24.0);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if style::button(
+                    ui,
+                    "Release now",
+                    ButtonKind::Plain,
+                    20.0,
+                    offered(&release),
+                    palette,
+                )
+                .on_hover_text("Put it back now; the next Start holds it afresh, after its settle")
+                .clicked()
+                {
+                    out.push(release.clone());
+                }
+            });
+        });
+    }
     // Lane c8b (step 8): held since the calibration, kept through its
     // review; the time left, and a release now.
-    let standing: Vec<&Active> = view.standing().collect();
+    let standing: Vec<&Active> = view.stood().collect();
     for a in &standing {
         wrapped(ui, &standing_line(a), 12.0, palette.ink2);
     }
@@ -1464,16 +1581,18 @@ pub(crate) fn plan_rows(
         let mut line = format!("{} held for the capture", others.join(", "));
         if view.settle_s > 0 {
             line += &format!("; first exposure after {} s", view.settle_s);
+        } else if view.kept().next().is_some() {
+            // Lane session-hold: taken over from the stack before.
+            let kept: Vec<&str> = view.kept().map(|a| a.name.as_str()).collect();
+            line += &format!(
+                "; {} kept from the stack before, so no settle",
+                kept.join(", ")
+            );
         }
         wrapped(ui, &line, 12.0, palette.ink2);
     }
-    for cap in &view.caps {
-        wrapped(
-            ui,
-            &format!("{cap}: raise its cap or split the stack"),
-            12.0,
-            palette.warn,
-        );
+    for cap in view.cap_lines() {
+        wrapped(ui, &cap, 12.0, palette.warn);
     }
     for e in &applies {
         if e.route == "command"
@@ -1540,9 +1659,15 @@ pub(crate) fn flight_rows(
             );
             let release = HoldIntent::ReleaseNow(a.name.clone());
             if a.state == "held" {
+                // Lane session-hold: kept between stacks, no capture to mark.
+                let hover = if a.kept_until_unix_ms.is_some() {
+                    "Put it back now; the next Start holds it afresh, after its settle"
+                } else {
+                    "Put it back now; the capture carries on and its stack is marked from the next plane"
+                };
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if style::button(ui, "Release now", ButtonKind::Plain, 22.0, offered(&release), palette)
-                        .on_hover_text("Put it back now; the capture carries on and its stack is marked from the next plane")
+                        .on_hover_text(hover)
                         .clicked()
                     {
                         out.push(release);

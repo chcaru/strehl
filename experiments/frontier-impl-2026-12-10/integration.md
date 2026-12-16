@@ -2175,3 +2175,298 @@ field exists today).
 **Scratch kept:** `C:\strehl-scratch\impl\integration\c15\` (the package, the scripts, small reports, previews and
 the queue demonstration library) and `c15chk\` (the render's log and hash). Deleted after hashing: every batch,
 run copy, export and the smoothness copies, and the `target` folders once this record was written.
+
+## Candidate 16 (2026-12-15, night): candidate 15 and the session hold (not installed)
+
+Candidate 16 adds the **session hold**: a heating hold is kept between the stacks of a session, so only the
+first stack waits the settle. It changes the desktop (`Strehl.exe` as desktop, receiver and watchdog helper)
+and the Pi's host (`strehl-capture-headless`, which also serves the phone page). **Install the PC and the Pi
+together.** Nothing was installed. Every check below ran in scratch (`C:\strehl-scratch\impl\integration\c16\`):
+scratch Capture settings, catalogs, `LOCALAPPDATA`, ports and hold fixtures for every desktop, receiver and
+host. Notices went only by handle to the windows of this agent's own test processes. The owner's settings,
+records, library, receiver (pid 73368, port 8789) and install folder were not touched, nor the Pi or the rig.
+The PC was never put to sleep, locked, logged off or shut down. Scripts are under
+[integration/c16/](integration/c16/), results in `results/`, pictures in `pictures/`.
+
+**Merges** on 7af50a54d (candidate 15), each with `--no-ff` after a dry run (`git merge-tree --write-tree
+--name-only`, exit 0, no conflict listed). **No conflicts**; nothing was edited in a merge:
+
+| Commit | Branch at | What |
+| --- | --- | --- |
+| 428c1fd9a | main 1269fed07 | documentation since candidate 15: the SYNTHESIS fold (facts 1996 to 2011) and its review, docs round 6, `scripts/check-defaults.py`, rig day 7, the candidate 16 brief, ledger rows. Under `crates/` only `crates/strehl-ui/README.md` |
+| ffd8f777e | `impl/session-hold` bbb8a4645 | the session hold, rounds one to three (code to 67e416e3d), its record and scripts |
+| 6994c39a5 | `impl/review-hold2` b34f97bc2 | the review, three rounds (round 3: fit to merge and package), and its scenario scripts under `reviews/session-hold/`. Records and scripts only |
+| 08840c436 | (this agent) | the kept row's words, below |
+
+**The words, changed by this agent** (08840c436), from the round 3 review's suggestion: the desktop's kept row
+for a hold run on a desktop said "A shut-down waits until it is given back"; it now says **"A shut-down waits
+(up to its time limit) until it is given back"** (`capture-holds.rs`, and the test that quotes it,
+`capture-holds-tests.rs`). The phone page (`web/app.js`) says the same of "the PC that runs it".
+`docs/pi-capture.md` already stated the limit ("at most the hold's own `timeout_s`"); `docs/native-capture.md`
+does not quote the row. The records (`session-hold.md` section 9, `reviews/session-hold.md` round 3) keep the
+words as they were then. **This change was written by this agent and has been read by nobody else yet.**
+
+**Which crates the diff touches** (`git diff --stat 7af50a54d 08840c436 -- crates Cargo.lock Cargo.toml scripts
+tools third-party`): `strehl-capture` (host, desktop agent, notice window, receiver, phone page; 12 files),
+`strehl-ui` (the Capture client, holds rows, fixture, run events, `main.rs`; 10 files and `README.md`) and
+`scripts/check-defaults.py` (new, from main). **The engine is untouched:** no file of `strehl-core`,
+`strehl-raw`, `strehl-cli`, `strehl-gpu`, `strehl-edit`, `strehl-plugin` or `strehl-raw-codec`, and neither
+`Cargo.lock`, `Cargo.toml`, `tools/` nor `third-party/` (VERIFIED from the diff). `node --check` on `app.js`:
+exit 0.
+
+**The witness master** (MEASURED, `c16-renders.sh`, `render-gear16.py`): the product stack from the packaged
+`strehl-cli.exe`, GPU fold, default settings, a fresh private cache, the GPU lock, 35 GB free at the start:
+**`dbbd6f27`** (`dbbd6f276db58b78...`), candidate 15's, exit 0, the capture's listing unchanged. The other masters (`witness` `8a3fde3a`, E1 `dcc1f031`, A1 `4a6aeac4`, S-on `ea7e9cea`) are **DERIVED**: no
+engine file changed.
+
+**Suites** (MEASURED at 08840c436 on Windows; a fresh `target`; **Compiling** of `strehl-edit`,
+`strehl-capture`, `strehl-ui` and `strehl-cli` in the build logs, **Checking** in clippy; never `-q`; each exit
+code written before any filter; `checks16.sh`):
+
+| Suite | Exit | Result | Against candidate 15 |
+| --- | --- | --- | --- |
+| host (`strehl-capture`), default | 0 | **297** passed | +30, the lane's 297 |
+| host, `--no-default-features` | 0 | **297** passed | +30, the lane's 297 |
+| `strehl-edit` | 101, then 0 | first run 254 passed, 1 failed: `relief::tests::a_look_edit_keeps_the_field` ("a look edit rebuilt the field"), beside the scenario runs and a WSL build. Alone 5 of 5 passed; the whole suite again **255** passed, 4 ignored, exit 0 | the same 255. Not in this diff (no `strehl-edit` file changed); a new name for the open list's load-sensitive tests |
+| `strehl-ui` (GPU lock) | 0 | **1903** passed, 61 ignored | +5, the lane's new desktop tests |
+| `strehl-cli` `--lib --bins --tests` (GPU lock) | 101 | lib 670 passed, 13 failed (candidate 15's set exactly), 31 ignored; the test targets 7 passed | the same |
+| `strehl-cli` doc | 101 | 1 failed (`Command::Stack`, line 297) | as in the base line |
+| `strehl-cli` `--no-run` (all targets) | 101 | the example `native-cfa-develop` does not compile (`missing field body in image_out::Tone`) | the same |
+| clippy `-D warnings` | edit, ui, raw, gpu, capture (both) 0; core, cli 101 | core 44 and cli 32 findings, candidate 15's lists exactly (line numbers aside) | the same |
+| fmt | edit, ui, gpu, capture 0; core, raw, cli 1 | candidate 15's files (11, 1 and 9) | the same |
+
+**Linux** (MEASURED, `linux16.sh`, `linux-test.sh`): WSL Debian, the Pi's feature set, a `git archive` of
+08840c436 on WSL's own disk, **serially**: **297 passed, exit 0**, "Compiling strehl-capture", 702 s of tests.
+The WSL copy is deleted. Not run in parallel (the lane and the review record the parallel `flock` class of
+failures, on the base as on the branch).
+
+**`scripts/check-defaults.py`** (MEASURED on the merged tree): **exit 1, 14 undeclared**, the base's count, and
+the same list as main 1269fed07's tree (run on a `git archive` of main: the UNDECLARED blocks are equal). **The
+session hold adds no switch:** no `STREHL_*` read in the diff's code. It adds two command-line arguments, which the script does not audit: `--capture-settings PATH` after
+`Strehl --capture-receiver --config R` (which records the receiver sweeps), and `--hold-records DIR` on the
+standalone `strehl-capture-receiver`. The owner's start script passes neither. The script still prints its own
+"the partition does not sum to the total found" line, as on main.
+
+### The hold on the packaged binaries (MEASURED)
+
+`scen16.sh`. The desktop, the receiver and the watchdog helper are the **packaged** `c16\package\Strehl.exe`
+(release). The host, the hold fixture and the desktop-agent example are not in the package; they are debug
+builds of 08840c436 (`bins16`, `bins.sh`: "Compiling strehl-capture"; `strehl-capture-headless.exe`
+`867edc74...`). Every process used scratch Capture settings, catalog, state and `LOCALAPPDATA`, and its own
+port; the owner's receiver was never contacted. The lane's figures are from its frozen `bins-r4`; these are
+from the packaged binaries.
+
+| Set | Result | Notes |
+| --- | --- | --- |
+| The lane's eleven of rounds 2 and 3 (`e2e-round2.py`, `--exe` and `--receiver-exe` the package) | **11 of 11 pass**, exit 0 | sleep notice: released 68 ms after it, host row `by_hand`; sleep during a capture: marked `by_hand` from plane 4, `held: false`, no secret in the journals; session end: query held 2,157 ms for a 2,001 ms release; hanging release: held 3,005 ms (its limit), the record left, the receiver released it 91 ms after its start with the token; wake: released 68 ms after it; the receiver at start: left-over released 121 ms after, a living holder left held; warm-up 14.6 s taken over, settle 2 ms, `hold` once; switched off: released 232 ms after, `by_hand`; a Start during the kept release: waited, settle 5,016 ms; the desktop itself: one notice window, the new words; the receiver cases: scratch config and copied config sweep nothing, the default config under a scratch `LOCALAPPDATA` releases, `--capture-settings` releases its own, no config gives usage |
+| The lane's nine (`e2e-session.py`; host, agent, fixture only, no desktop exe) | **9 of 9 pass**, exit 0 | three stacks: settles 8,026, 2 and 1 ms, `hold` once; the pause released at the kept time (8,073 ms after the end), `between_stacks`; the cap released 60.3 s after the hold-on, marked from plane 254; host killed: released 4,034 ms after; host restart: released 80 ms after its start; a desktop hold released at its time 6,591 ms after the stack; desktop killed: released 4,020 ms after (control: held 20 s without its watchdog); host killed with a desktop hold: 31,251 ms; desktop asleep past the kept time: released 66 ms after waking; desktop lost at its time: told, released 603 ms after waking |
+| The review's round 3 cases (`attacks2.py`, `--exe` the package) | **5 of 6 pass**, exit 1 | the desktop itself, a session end to all its windows (release 3 s): `StrehlHoldNotice` held the query 3,145 ms, the release done 85 ms before the last end returned, the process still alive after it; a session end 0.5 s into a release the host asked for: held 2,602 ms, the release done 2,482 ms after the notice (120 ms inside the block); a sleep notice 0.5 s into Release now: held 1,503 ms, released once, `by_hand`; a scratch config: "no hold records swept", the record stayed held; the receiver and a desktop starting together over a left-over record: one release. **"Two receivers" fails as in the review's own round 3:** the second exits on the port and neither sweeps, which is the rule as built; the script still expects a sweep from a scratch config |
+
+### Mixed versions and roll-back (MEASURED)
+
+| Desktop | Host | Result |
+| --- | --- | --- |
+| candidate 16 (package) | candidate 15 (7af50a54d; candidate 8's host code, `bins15`) | the old host does not keep: `hold_applied`, `holds_settled` after 20 s, `hold_released` at the stack's end, no `hold_kept`; the new desktop shows no standing row, and Release now answers "That hold is not held for a capture now". Candidate 8's behaviour, as expected. (`desk-session.py` reports this as a failure because it expects a kept hold; read from the fixture's log and the journal) |
+| candidate 16's agent | candidate 15 | a sleep notice during a capture: released, the old host took `hold_release_now` and marked the stack `by_hand` from plane 4, `held: false` (pass) |
+| candidate 15 (package) | candidate 16 | the kept host hold reads "Heating held until 01:50 (90 min left); the next capture keeps it, and leaving Capture releases it" (held to its cap, not true at every instant: install together); Release now released it, `by_hand`, no alert (pass) |
+| candidate 16 | candidate 16 | "Heating held for the next stack until 00:21 (1 min left): a Start before then begins without its settle; after that it is released"; Release now released it, `by_hand` (pass) |
+
+**Roll-back:**
+- **The host** (`attacks.py --only rollback`, `--base bins15`): candidate 16's host keeps a hold and is killed;
+  candidate 15's host started on the same folders released the host hold **364 ms** after its start (its
+  start-up sweep) and the desktop hold **551 ms** after, with the existing alert "this host restarted while a
+  desktop held it, so its state is unknown" (pass; no secret in any log, journal or state).
+- **The desktop's records** (`rollback16.py`): candidate 16's packaged desktop keeps a desktop hold; the
+  desktop and its helpers are killed (the record stays, the fixture held); candidate 15's packaged desktop is
+  started on the same scratch Capture settings and `LOCALAPPDATA`. The hold was still held 3 s after the kill;
+  it was released **126 ms** after the old desktop's launch, once (one release in the fixture's log), and the record was
+  removed (pass). That candidate 15's start-up sweep ran it, and not a request from the host on connecting, is
+  ARGUED (the host cannot run a desktop's programs; either way candidate 15 read and released candidate 16's
+  record). The first attempt failed on this agent's script, not
+  the product: both desktops were given one catalog, and the killed desktop's `.headless-lock` made the second
+  refuse to start ("Headless catalog is already leased"); each desktop now has its own catalog
+  (`rollback-desk-first-attempt.jsonl`).
+- No saved file's format changes (the lane's 8.4, rule 56): hold records, `holds.json`, `holds-ui.json`,
+  `holds-state.json`, `holds-desktop.json` and the Capture settings are written as before.
+
+### The Pi payload (MEASURED)
+
+The deploy's cross-build (`cross-build.sh`, WSL Debian, `cargo build --locked -p strehl-capture
+--no-default-features --release --bin strehl-capture-headless --bin strehl-sony-ptp --target
+aarch64-unknown-linux-gnu`) at 08840c436: exit 0, "Compiling strehl-capture", no warning. In
+`C:\strehl-scratch\impl\integration\c16\pi\` with `SHA256SUMS.txt`, laid out as `c8\pi\`:
+
+| File | SHA-256 | Against |
+| --- | --- | --- |
+| `strehl-capture-headless` | `ed5946aafd4a43d46503a909f1b7a3a86a500ce016f779f86445caac726cf58f` | **changed**: installed `bc2bffff...6daf` (candidate 8); the lane's 5039c5f38 build `06400428...f8c1` |
+| `strehl-sony-ptp` | `fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501` | unchanged |
+| `deploy\deploy-pi.py` | `59d50ef6...` | unchanged since candidate 8 |
+| `deploy\pi-install.py` | `e2a14bc4...` | unchanged since candidate 8 |
+| `deploy\systemd\strehl-hold-watchdog.service`, `.timer` | `44d8755c...`, `2595bcf3...` | unchanged |
+
+**Why the host differs from the lane's build:** only the words. The phone page is built into the host
+(`include_bytes!("../web/app.js")`). A control cross-build of 6994c39a5 (the three merges, without this agent's
+word change), in a worktree of its own, gave `strehl-capture-headless` **`06400428a423...f8c1`, the lane's hash
+byte for byte**, and the same bridge. So the merges add nothing to the host, the build does not depend on the
+worktree's path, and the only change from the lane's binary is `app.js`'s new words (MEASURED).
+
+### The desktop and the phone page (MEASURED; pictures)
+
+`shots16.py` (GPU lock): the c16 demo host with one hold, Fan, `on: desktop`, settle 300 s; the holder the
+packaged desktop launched through `scripts/strehl-control.py` with scratch settings; one 3-plane stack; then,
+while the hold was kept, separate packaged instances (each its own settings folder with no hold definition and
+its own `LOCALAPPDATA`, so none could apply or release Fan) took offscreen screenshots of the Capture step at
+1680, 1440 and 1060 wide, 1050/900/720 and 1600 high. Then Release now through the holder: the fixture
+released, host row `by_hand`, no alert. The row stayed `held` through all six screenshots.
+
+- **The row** (kept: `pictures/capture-kept-1680x1600.png`, `-1440x1600`, `-1060x1600`): under Holds, "Fan held
+  for the next stack until 00:34 (5 min left): a Start before then begins without its settle; after that it is
+  released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and,
+  if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Fan held until the PC
+  starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you
+  switch off", its own **Release now** on the line below, then the plan's line "Fan held for the capture; Fan
+  kept from the stack before, so no settle". These are section 9's words with the change above. The count-down
+  is the "(5 min left)" in the row; the row is drawn as the other plan rows, square and ruled, and wraps inside
+  the column at every width; nothing clips. At 1050, 900 and 720 high the Holds step lies below the plan
+  column's fold (the column scrolls), as before.
+- **Not from this change:** at 1060 wide the depth rail's "SCALE" label overlaps its +1 and +16 buttons. The
+  diff does not touch the rail (`capture-station.rs` gains only the `holds-kept` fixture hook), so this predates
+  candidate 16 (ARGUED from the diff; candidate 15 not rendered at that width here).
+- **The phone page, rendered for the first time** (headless Edge with its own scratch profile, from the demo
+  host's own address; `pictures/phone-kept-430.png`, `-800.png`; `phone16.py` also rendered 390): the kept row
+  shows the full words and a **Release now** button. **Finding:** the row's text sits in a narrow column
+  beside the button (about 80 px wide at 430 px, about 125 px at 800 px), so the sentence runs to about 30
+  short lines. Readable, but cramped. The cause looks like the row's grid, shared with the hold's other rows,
+  which the longer words of rounds 2 and 3 make show (ARGUED, not traced). Not blocking; not fixed here. At 390 and 430 px the page itself is wider
+  than the window (the jog buttons and "Select subject" run off the right edge); that layout is not in this diff
+  (ARGUED), and headless Edge does not emulate a phone's viewport, so a real phone may differ (UNVERIFIED).
+
+### Smoothness (MEASURED, rule 51, desktop)
+
+`smooth16.py` (`scripts/check-smoothness.py run`, offscreen, 1680x1050, the built-in scrub, zoom and pan, the
+GPU lock per run), no hold configured. B is candidate 15's package, N candidate 16's. Two cells: **capture**
+(`--capture-fixture flight`: Capture's plane strip and plane picture) and **develop** (`--route develop` on a
+scratch copy of the owner's harlequin run, as candidate 15's check). Order B B N N B N, then N B B N per cell.
+The machine quiet before every run: `idle.ps1` `idle_s` 3,126 to 3,399, `wow=0`, `cpu_load` 0 to 6 %, 23:54 to
+23:58; nothing else of this agent running. (A first try of the capture cell with `--capture-fixture plan` was
+stopped after four runs: the plan fixture has no plane strip, so the harness marked every phase invalid; those
+runs were deleted.) p95 / p99 in ms, the median of five runs per arm, the five runs' range in brackets:
+
+| Cell, phase, metric | B (candidate 15) | N (candidate 16) |
+| --- | --- | --- |
+| capture, scrub, frame time | 3.07 / 3.34 (2.87 to 3.27 / 3.03 to 3.84) | 2.92 / 3.21 (2.89 to 3.08 / 3.14 to 3.44) |
+| capture, scrub, latency | 18.55 / 19.55 | 18.52 / 19.29 |
+| capture, zoom, frame time | 1.42 / 1.84 | 1.55 / 1.82 |
+| capture, pan, frame time | 1.51 / 1.76 | 1.43 / 1.57 |
+| capture, pan, interval | 17.32 / 17.68 | 17.31 / 17.49 |
+| develop, scrub, frame time | 0.92 / 1.14 (0.89 to 1.08 / 1.05 to 1.27) | 1.01 / 1.13 (0.87 to 1.09 / 1.10 to 1.21) |
+| develop, zoom, frame time | 1.38 / 2.19 (1.26 to 1.71 / 1.92 to 3.41) | 1.44 / 2.13 (1.12 to 1.50 / 1.92 to 2.49) |
+| develop, zoom, latency | 15.69 / 15.77 (p99 14.82 to 18.00) | 15.74 / 16.32 (p99 14.60 to 18.37) |
+| develop, pan, frame time | 0.90 / 1.05 (0.82 to 1.14 / 1.01 to 1.42) | 1.08 / 1.23 (0.89 to 1.14 / 1.01 to 1.33) |
+| develop, pan, interval | 17.14 / 17.25 | 17.19 / 17.48 |
+
+All rows in `results/smooth-table.txt`. The gate (`compare`): capture, 7 of 7 pairs pass (two A/A, five B
+against N). Develop: the five B against N pairs pass; one A/A pair (B 07 against B 08) **fails**, zoom latency
+p99 15.41 to 18.00 ms against a limit of 17.95, a single sample of 25, as candidate 15's one failed pair. **No
+regression** (ARGUED): every N median lies inside or at the edge of B's own range, and the only failed gate is
+B against B. **Peak memory** (one extra run per arm and cell, a psutil sampler every 100 ms on the arm's
+`Strehl.exe`; these runs not timed): capture B 874.8 MB working set / 1,292.9 MB private, N 875.3 / 1,292.0;
+develop B 1,806.2 / 2,388.9, N 1,831.1 / 2,452.8 (one run each, so +25 and +64 MB on develop are within what a
+single run can vary: UNVERIFIED as a difference).
+
+### The payloads
+
+- **PC:** `C:\strehl-scratch\impl\integration\c16\package\`, from `scripts/package-desktop.ps1` at 08840c436
+  (exit 0, 8 min 5 s, its own version probes passed). The source snapshot equals the head's `crates`
+  (`git diff --no-index`, exit 0). Receipt `desktop-package.json`, 9 files, 0 mismatches.
+  - Build **`desktop-273690463d57a228`**. `Strehl.exe --engine-worker --version` and `strehl-cli.exe --version`
+    each give `strehl 0.1.0-alpha.6 (desktop-273690463d57a228)`, exit 0.
+  - `Strehl.exe` `86dd48a3310f6624f5f30cea71b3c60056cfdb55633e20d9f88197b863729a06`.
+  - `strehl-cli.exe` `1c7888632a2decdab01167a4a396fb3a267dff21a5954bb673496b6da7faf94f`.
+  - `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`): `strehl-raw-codec` is not in
+    the diff.
+- **Pi:** `C:\strehl-scratch\impl\integration\c16\pi\` (above).
+
+**What changes at install:** on the PC, `Strehl.exe` (desktop, receiver and watchdog helper) and
+`strehl-cli.exe` in `%LOCALAPPDATA%\Programs\Strehl`; on the Pi, `strehl-capture-headless` (and the phone page in
+it). Not the bridge, not `strehl-raw-archive.exe`, not the receiver's start script, not `holds.json`. For the
+owner: after a stack the Heating hold stays on for up to its settle (15 minutes) for the next stack, and a
+Start in that time begins without the settle; the kept row shows the time left, the words above and Release
+now; leaving Capture no longer releases a kept hold (the host's clock does); a sleep or a shut-down gives the
+desktop's holds back first; the receiver gives back at log-on any hold a stopped desktop left.
+
+### Install (for the rig agent, on the owner's word)
+
+**Together, in one sitting, with no capture between:** the Pi first, then the PC, as candidate 10 was. Either
+order is safe for a few minutes: candidate 15's desktop with the new host shows a kept hold as held to its cap,
+and the new desktop with the old host behaves as candidate 8 (MEASURED above).
+
+**Before either:** no hold on, kept or standing. A kept hold is on for up to 15 minutes after each stack, and
+`deploy-pi.py` refuses while any hold may be on: press Release now on the kept row, or wait out its time, and
+read the thermostat back at 21 C.
+
+**The Pi** (the candidate 8 / 10 install):
+1. Check `c16\pi\` against its `SHA256SUMS.txt` (all OK; host `ed5946aa...`).
+2. `python C:\strehl-scratch\impl\integration\c16\pi\deploy\deploy-pi.py HOST install
+   C:\strehl-scratch\impl\integration\c16\pi` (the same SSH options as before). Expect host `bc2bffff56ac` ->
+   **`ed5946aafd4a`**, bridge `fa00af42953c` unchanged, a backup `/root/strehl-before-deploy-<time>`, and the host
+   restarted. The watchdog units are unchanged.
+3. The host answers; its `holds.json` (`settle_s` 900) is byte-equal to before.
+
+**The PC** (as candidate 15's install in `rig-day7.md`):
+1. Nothing in progress: `idle.ps1`, the receiver idle, no desktop window open (never close the owner's).
+2. Check the package against its receipt (0 mismatches; `Strehl.exe` `86dd48a3...`).
+3. Back up: `robocopy "%LOCALAPPDATA%\Programs\Strehl" "%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c16"
+   /E` (it holds candidate 15, `desktop-5a08dae8bbe8f782`).
+4. Hash the owner's files (the list in `rig-day7.md`), and list `%LOCALAPPDATA%\Strehl\holds\`: expected
+   empty of hold records. The new receiver sweeps that folder at its start and releases any record whose owner
+   is gone.
+5. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`.
+6. `robocopy C:\strehl-scratch\impl\integration\c16\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`.
+   The firewall rule and the shortcuts stay as they are; the start script needs no change.
+7. Check the installed files against the receipt; `strehl-cli --version` gives `desktop-273690463d57a228`.
+8. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`; port 8789
+   answers `/api/status`. Its log shows the sweep ("hold sweep: ..." or nothing when there is no record).
+9. Hash the owner's files again: equal.
+10. Then the rig acceptance night (`session-hold.md` section 6, steps 1 to 17) and the owner's short acceptance
+    (a real sleep, a real shut-down, Release now then shut-down at once).
+
+**Roll-back to candidate 15 and candidate 8's host, together:** first no hold on (Release now; deploys refuse
+otherwise). Pi: `python ...\c16\pi\deploy\deploy-pi.py HOST rollback --latest` (the newest
+`/root/strehl-before-deploy-*`, candidate 8's host). PC: the Stop script, then `robocopy
+"%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c16" "%LOCALAPPDATA%\Programs\Strehl" /E`, then the Start
+script. A hold left by candidate 16 is released by candidate 15 at its start: the host's start-up sweep (364
+ms) and the desktop's (126 ms), MEASURED above. After a roll-back, a stack's hold is released at its end
+again.
+
+### Not proven
+
+- **A real sleep, shut-down, restart or log-off** with a kept hold: not run (notices by handle to test windows
+  only). The owner's short acceptance shows it, and whether the owner's real main window ends the process
+  before the hidden window's release is done.
+- **The rig acceptance** (section 6, steps 1 to 17, with the R1 case at step 17), and the host's aarch64 test
+  binary on the Pi (step 8). Linux was run on x86_64 WSL, serially only.
+- **This agent's word change** has had no second reader.
+- `rule.py` (62 runs) and the lane's mutation controls (17 of 17) were not rerun on candidate 16's binaries;
+  the lane ran them on its frozen binaries of the same host code (the merge adds nothing to the host binary but
+  the words, MEASURED by the control cross-build).
+- The phone page on a real phone; its cramped kept row (above).
+- The other masters (DERIVED from the diff); smoothness with a hold kept (the cells have no hold).
+- The scenarios ran the debug host, agent and fixture of 08840c436 beside the release desktop; the release host
+  is the Pi's.
+- Open from the lane and the review, unchanged: a hold program left suspended if its owner is killed between
+  its start and its job (harmless to the heating, `session-hold.md` 9.4); a forced update restart does not
+  wait; put back by hand and held again by hand during the kept time is taken over with no settle (8.6); the
+  installed risk that a PC put to sleep or shut down while a hold is applied leaves the heating held is what
+  this candidate reduces, not removes (a power cut still leaves it held until the PC starts again).
+
+**Processes:** every host, desktop, receiver, helper, fixture and browser this agent started was stopped by its
+script or seen gone (checked by image path at the end); none was left. The owner's receiver (pid 73368) and
+browser were not touched.
+
+**Scratch kept** (154 MB): `C:\strehl-scratch\impl\integration\c16\package\` and `c16\pi\` (the payloads), the
+scripts' logs and small reports, the suite logs (`c16\checks\`), the pictures (`c16\pictures\`), and
+`c16chk\out\c16-prod\` (the render's log and hash; the master and cache deleted by the script). Deleted: the
+build folders (`c16\target-ui`, the worktree's `target`, including `wsl-cross`), the host programs (`bins15`,
+`bins16`), the `wt-c15` and `wt-pre` worktrees, every scenario and smoothness scratch folder, a `git archive`
+of main, and the WSL copy.

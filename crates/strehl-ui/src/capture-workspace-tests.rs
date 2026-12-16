@@ -368,3 +368,37 @@ fn every_capture_settings_file_follows_the_capture_settings_path() {
     assert!(ws.lens_memory_path().is_file());
     assert!(ws.light_on_since.is_some());
 }
+
+/// Lane session-hold: leaving the Capture station releases the holds kept
+/// for a calibration, not one kept after a stack for the next Start: the
+/// host releases that one at its time, and its row has Release now.
+#[test]
+fn leaving_capture_releases_a_calibrations_hold_not_one_kept_for_the_next_stack() {
+    for kept in [false, true] {
+        let (_dir, mut ws) = workspace();
+        let mut state = ready();
+        state["capabilities"] = json!({"holds": true, "hold_stand": true});
+        let mut active = json!({"name":"Heating","route":"command","state":"held","test":false,
+            "standing":true,"until_unix_ms":4_000_000_000_000u64});
+        if kept {
+            active["kept_until_unix_ms"] = json!(4_000_000_000_000u64);
+        }
+        state["holds"] = json!({"entries":[{"name":"Heating","route":"command","on":"host",
+            "enabled":true,"settle_s":900,"max_minutes":90,"on_fail":"stop"}],"active":[active]});
+        let s = snapshot(state);
+        let (connection, inbox) = Connection::detached(s.clone());
+        ws.connection = Some(connection);
+        ws.set_station_open(true);
+        ws.set_station_open(false);
+        ws.poll_hold_measure(&s, Instant::now());
+        let sent = inbox.command().map(|r| r.command);
+        if kept {
+            assert!(sent.is_none(), "kept: {sent:?}");
+        } else {
+            assert!(
+                matches!(sent, Some(Command::HoldReleaseStanding {})),
+                "a calibration's: {sent:?}"
+            );
+        }
+    }
+}

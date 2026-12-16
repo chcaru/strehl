@@ -202,6 +202,9 @@ struct HoldsRun {
     settled_at: Option<u64>,
     /// (name, plane or none, reason).
     marks: Vec<(String, Option<u64>, String)>,
+    /// Lane session-hold: the settle left of holds kept from the stack
+    /// before (their hold-on time is that stack's, not this run's).
+    kept_left_s: Option<u64>,
 }
 
 /// Words for a hold's route.
@@ -234,7 +237,11 @@ impl HoldsRun {
                 let route = d["route"].as_str().unwrap_or_default();
                 self.applied
                     .push((name.clone(), route_word(route).to_owned()));
-                if let Some(t) = d["held_at_unix_ms"].as_u64() {
+                let kept = d["kept_from_stack"] == true;
+                if kept {
+                    let left = d["settle_left_s"].as_u64().unwrap_or(0);
+                    self.kept_left_s = Some(self.kept_left_s.map_or(left, |k| k.max(left)));
+                } else if let Some(t) = d["held_at_unix_ms"].as_u64() {
                     self.held_at = Some(self.held_at.map_or(t, |h| h.max(t)));
                 }
                 match d["outcome"].as_str() {
@@ -263,7 +270,9 @@ impl HoldsRun {
                         format!(
                             "{name} held ({}){}",
                             route_word(route),
-                            if d["adopted"] == true {
+                            if kept {
+                                ", kept from the stack before"
+                            } else if d["adopted"] == true {
                                 ", kept from the calibration"
                             } else {
                                 ""
@@ -322,6 +331,13 @@ impl HoldsRun {
                 )),
                 None => Some((Weight::Note, None, format!("{name} released"))),
             },
+            // Lane session-hold: not released at the end; kept for the next
+            // Start, and released by the host at its time if none comes.
+            "hold_kept" => Some((
+                Weight::Note,
+                None,
+                format!("{name} kept for the next stack, not released at the capture's end"),
+            )),
             "hold_release_failed" => Some((
                 Weight::Look,
                 None,
@@ -342,11 +358,14 @@ impl HoldsRun {
         }
     }
     fn settle_s(&self) -> Option<u64> {
-        Some(
-            self.settled_at?
-                .saturating_sub(self.held_at?)
-                .div_ceil(1000),
-        )
+        let settled = self.settled_at?;
+        let waited = self
+            .held_at
+            .map(|h| settled.saturating_sub(h).div_ceil(1000));
+        match (waited, self.kept_left_s) {
+            (Some(w), Some(k)) => Some(w.max(k)),
+            (w, k) => w.or(k),
+        }
     }
     /// The run's line and whether it was shot held (its `holds` event).
     fn summary(&self, d: &Value) -> (String, bool) {
@@ -386,6 +405,9 @@ impl HoldsRun {
                 let name = h["name"].as_str()?;
                 if h.get("release_failure").is_some_and(|f| !f.is_null()) {
                     return Some(format!("{name} not released"));
+                }
+                if h["kept"] == true {
+                    return Some(format!("{name} kept for the next stack"));
                 }
                 let e = h["ended"].as_str()?;
                 Some(format!("{name} released {}", ended_words(e)))

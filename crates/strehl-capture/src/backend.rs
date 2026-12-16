@@ -940,6 +940,9 @@ pub(crate) mod sim {
         pub during: Vec<(usize, Box<dyn FnMut() + Send>)>,
         /// A checker on a busy PC (lane capture-fixes); `None`: `late`.
         pub checker: Option<SlowChecker>,
+        /// Session-hold round 2: saving the RAWs on the PC fails at the end
+        /// (a fault after the stack's end).
+        pub finish_fails: bool,
     }
 
     /// A checker on a busy PC (lane capture-fixes): it checks every group
@@ -1079,6 +1082,7 @@ pub(crate) mod sim {
                 late: 0,
                 during: Vec::new(),
                 checker: None,
+                finish_fails: false,
             }
         }
         /// The tries of `plane` taken, in order.
@@ -1175,6 +1179,13 @@ pub(crate) mod sim {
             self.planes = planes;
             self.retake = None;
             self.repeat = false;
+            Ok(())
+        }
+        fn finish_transfers(&mut self) -> Result<()> {
+            anyhow::ensure!(
+                !self.finish_fails,
+                "the RAWs could not be saved (simulated)"
+            );
             Ok(())
         }
         fn verdict(&mut self, group: &str) -> Result<Option<Value>> {

@@ -1,0 +1,8 @@
+7af50a54d03e73cbb7685e3abf4ffda108f50c38
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.26s
+build exit 0
+2db15ec72a666fc878c8c38a2191f8330ad04fa9a60e9a1621cf0edb0a368a5c *strehl-capture-headless.exe
+c6070e67d615ee1c552d1bd497e1f1b204b7580da6a945d1e96fb6eb4088c917 *strehl-capture-receiver.exe
+f9936cb9a676f86ab452fac3890556d00534ca54386ad44045d01a903a2d7dd9 *examples/hold-desktop-agent.exe
+27294db57b01114c19103eadc82cfadd6a7f2599767e91e963b8ab9961d41a4c *examples/hold-fixture.exe
+copied

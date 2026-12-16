@@ -723,8 +723,14 @@ impl super::CaptureWorkspace {
         if self.calibrating() || self.still_probe.running() {
             return Some("Wait for the calibration and its probe to finish".into());
         }
-        if super::holds::View::read(s).is_some_and(|v| v.standing().next().is_some()) {
-            return Some("Release the holds kept for the calibration first".into());
+        if let Some(v) = super::holds::View::read(s) {
+            if v.stood().next().is_some() {
+                return Some("Release the holds kept for the calibration first".into());
+            }
+            // Lane session-hold.
+            if v.kept().next().is_some() {
+                return Some("Release the holds kept for the next stack first".into());
+            }
         }
         None
     }
@@ -920,8 +926,10 @@ impl super::CaptureWorkspace {
                 .as_mut()
                 .map(HoldMeasure::stop)
                 .unwrap_or_default();
-            let standing =
-                super::holds::View::read(s).is_some_and(|v| v.standing().next().is_some());
+            // Lane session-hold: not a hold kept after a stack for the next
+            // Start (the host releases it at its time; Release now is on its
+            // row).
+            let standing = super::holds::View::read(s).is_some_and(|v| v.stood().next().is_some());
             if standing && !todo.contains(&Do::Release) {
                 todo.push(Do::Release);
             }

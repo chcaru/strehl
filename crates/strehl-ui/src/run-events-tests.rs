@@ -227,3 +227,77 @@ fn a_hold_whose_check_could_not_say_is_looked_at() {
         .expect("the line");
     assert!(matches!(e.weight, Weight::Look), "{:?}", e.weight);
 }
+
+/// Lane session-hold: a hold kept after a stack reads "kept for the next
+/// stack", not released; the next stack's hold taken over from it reads
+/// "kept from the stack before", with the settle it still had (none), not
+/// the time since the first stack held it. Control: a hold kept from a
+/// calibration keeps its words and its settle as before.
+#[test]
+fn a_hold_kept_between_stacks_is_told_as_kept_not_released() {
+    let first = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","on":"desktop","held_at_unix_ms":1500,"outcome":"held","on_fail":"stop"}}"#,
+        r#"{"event":"holds_settled","unix_ms":901500,"data":{"settled_at_unix_ms":901500,"holds":["Heating"]}}"#,
+        r#"{"event":"hold_kept","unix_ms":2000000,"data":{"name":"Heating","route":"command","held_at_unix_ms":1500,"settled_at_unix_ms":901500,"released_at_unix_ms":null,"ended":null,"outcome":"held","kept":true,"kept_until_unix_ms":2900000}}"#,
+        r#"{"event":"holds","unix_ms":2000001,"data":{"held":true,"holds":[{"name":"Heating","route":"command","held_at_unix_ms":1500,"settled_at_unix_ms":901500,"released_at_unix_ms":null,"ended":null,"outcome":"held","kept":true}]}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&first));
+    let line = &record.holds[0];
+    for words in [
+        "Heating (command)",
+        "settle 900 s",
+        "Heating kept for the next stack",
+        "shot held",
+    ] {
+        assert!(line.contains(words), "{words:?} in {line}");
+    }
+    assert!(!line.contains("released"), "{line}");
+    assert!(
+        record
+            .events
+            .iter()
+            .any(|e| e.text == "Heating kept for the next stack, not released at the capture's end")
+    );
+    let second = [
+        r#"{"event":"hold_applied","unix_ms":2100000,"data":{"name":"Heating","route":"command","on":"desktop","held_at_unix_ms":1500,"outcome":"held","on_fail":"stop","adopted":true,"kept_from_stack":true,"settle_left_s":0}}"#,
+        r#"{"event":"holds_settled","unix_ms":2100001,"data":{"settled_at_unix_ms":2100001,"holds":["Heating"]}}"#,
+        r#"{"event":"hold_released","unix_ms":3000000,"data":{"name":"Heating","route":"command","ended":"capture_end","outcome":"held"}}"#,
+        r#"{"event":"holds","unix_ms":3000001,"data":{"held":true,"holds":[{"name":"Heating","route":"command","ended":"capture_end","outcome":"held"}]}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&second));
+    let line = &record.holds[0];
+    assert!(!line.contains("settle"), "no settle waited: {line}");
+    assert!(
+        record
+            .events
+            .iter()
+            .any(|e| e.text.contains("kept from the stack before"))
+    );
+    assert!(
+        record
+            .events
+            .iter()
+            .any(|e| e.text == "First exposure straight after the holds")
+    );
+    // Control: kept from a calibration, as before (its settle from its hold).
+    let calibration = [
+        r#"{"event":"hold_applied","unix_ms":1500,"data":{"name":"Heating","route":"command","held_at_unix_ms":1500,"outcome":"held","adopted":true}}"#,
+        r#"{"event":"holds_settled","unix_ms":121500,"data":{"settled_at_unix_ms":121500,"holds":["Heating"]}}"#,
+        r#"{"event":"holds","unix_ms":200000,"data":{"held":true,"holds":[{"name":"Heating","route":"command","ended":"capture_end","outcome":"held"}]}}"#,
+    ]
+    .map(String::from);
+    let record = read(&journal(&calibration));
+    assert!(
+        record.holds[0].contains("settle 120 s"),
+        "{}",
+        record.holds[0]
+    );
+    assert!(
+        record
+            .events
+            .iter()
+            .any(|e| e.text.contains("kept from the calibration"))
+    );
+}

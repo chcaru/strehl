@@ -1,0 +1,44 @@
+== /tmp/session-hold-r2/cmp-base-1.log: test result: FAILED. 273 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.72s stalled: 1
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+   hold::tests::a_watchdog_waits_for_a_hold_that_may_still_be_running ... FAILED
+   hold::tests::the_host_says_when_its_timer_watchdog_has_not_run ... FAILED
+   hold::tests::the_sweep_releases_a_dead_owners_hold_and_a_live_one_only_after_its_deadline ... FAILED
+   hold::tests::a_stalled_holder_is_told_truly ... FAILED
+   worker::camera_safe_tests::an_unclean_death_then_a_start_cuts_only_what_the_host_powered ... FAILED
+== /tmp/session-hold-r2/cmp-base-2.log: test result: FAILED. 279 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.76s stalled: 0
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+== /tmp/session-hold-r2/cmp-base-3.log: test result: FAILED. 277 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.65s stalled: 0
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+   hold::tests::a_watchdog_waits_for_a_hold_that_may_still_be_running ... FAILED
+== /tmp/session-hold-r2/cmp-base-4.log: test result: FAILED. 278 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.63s stalled: 0
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+== /tmp/session-hold-r2/cmp-branch-1.log: test result: FAILED. 288 passed; 8 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.70s stalled: 1
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+   hold::tests::a_skipped_idle_restore_runs_when_the_next_hold_ends ... FAILED
+   hold::tests::the_start_up_sweep_releases_what_a_previous_run_left ... FAILED
+   hold::tests::the_sweep_releases_a_dead_owners_hold_and_a_live_one_only_after_its_deadline ... FAILED
+   hold::tests::a_stalled_holder_is_told_truly ... FAILED
+   worker::camera_safe_tests::a_camera_opened_by_reconnect_is_cut_after_a_death ... FAILED
+== /tmp/session-hold-r2/cmp-branch-2.log: test result: FAILED. 292 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.69s stalled: 0
+   hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+   hold::power_tests::a_debt_left_by_a_host_that_died_too_is_still_paid ... FAILED
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+== /tmp/session-hold-r2/cmp-branch-3.log: test result: FAILED. 294 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.65s stalled: 0
+   hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+== /tmp/session-hold-r2/cmp-branch-4.log: test result: FAILED. 294 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 106.72s stalled: 0
+   hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+   hold::tests::the_start_up_sweep_releases_what_a_previous_run_left ... FAILED
+exit 0
+
+[exited with code 0]

@@ -1,0 +1,20 @@
+== r2 Tue, Dec 15, 2026 11:59:14 PM
+   exit 0
+== lane9 Wed, Dec 16, 2026 12:05:30 AM
+   exit 0
+== a2 Wed, Dec 16, 2026 12:12:59 AM
+   exit 1
+== mixed Wed, Dec 16, 2026 12:19:51 AM
+   new desktop, c15 host: exit 1
+   new agent, c15 host, sleep during a capture: exit 0
+   c15 desktop, new host: exit 0
+   new desktop, new host: exit 0
+   rollback to the c15 host: exit 0
+== rollback Wed, Dec 16, 2026 12:22:40 AM
+   exit 1
+== shots Wed, Dec 16, 2026 12:24:17 AM
+   exit 0
+DONE Wed, Dec 16, 2026 12:29:30 AM
+== rollback Wed, Dec 16, 2026 12:29:37 AM
+   exit 0
+DONE Wed, Dec 16, 2026 12:30:15 AM
