@@ -1,0 +1,8 @@
+{"ref": "F1", "size": 64, "grid": 32, "margin": 48, "band": [24071, 24455], "counts": {"positions": 56842, "subject": 15954, "focus_measured": 9919, "inband": 9338, "visible_inband": 4460, "kept": 4425, "glint": 223, "flat": 5372, "beyond": 490, "ground": 37493}, "glint_threshold": 8.837484359741211, "top_level": 0.5902111178636548}
+kept focus p0/p10/p50/p90/p100 [24077.0, 24170.7, 24338.8, 24430.4, 24454.8]
+F2             vs F1       geom rms 0.463 (382/393) field 0.260 scatter 0.086 refine rms 0.096 | fieldonly T2 1.0719 p10 1.003 | rho2 0.9948 [p10 0.967] P2 1.171 | detail n 4202 T2 1.0737 [p10 1.008 p1 0.859 min 0.331] T3 1.032 T1 1.0429 | glint n 223 T2 1.0160 [p10 0.945] | ground n 5372 T2 0.004 P3 1.08 | beyond n 490 T2 1.074 P3 1.14
+C1             vs F1       geom rms 0.173 (367/394) field 0.083 scatter 0.045 refine rms 0.069 | fieldonly T2 0.9755 p10 0.915 | rho2 0.9949 [p10 0.951] P2 0.968 | detail n 4202 T2 0.9754 [p10 0.915 p1 0.706 min 0.224] T3 0.943 T1 0.9925 | glint n 223 T2 0.9719 [p10 0.904] | ground n 5372 T2 0.056 P3 1.02 | beyond n 490 T2 0.969 P3 0.97
+P              vs F1       geom rms 0.772 (373/386) field 0.615 scatter 0.137 refine rms 0.126 | fieldonly T2 0.9948 p10 0.904 | rho2 0.9903 [p10 0.929] P2 1.025 | detail n 4202 T2 0.9982 [p10 0.912 p1 0.650 min -0.214] T3 0.939 T1 1.0140 | glint n 223 T2 1.0308 [p10 0.932] | ground n 5372 T2 -0.025 P3 1.04 | beyond n 490 T2 1.002 P3 1.04
+lane rule F1__F2 rho2 p10 by brightness tercile: 0.988 0.974 0.944 | T2 median 1.079 1.078 1.059
+lane rule F1__C1 rho2 p10 by brightness tercile: 0.990 0.969 0.888 | T2 median 0.981 0.977 0.964
+lane rule F1__P rho2 p10 by brightness tercile: 0.972 0.945 0.882 | T2 median 1.005 0.999 0.984

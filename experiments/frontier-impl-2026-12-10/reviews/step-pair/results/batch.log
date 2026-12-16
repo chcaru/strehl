@@ -1,0 +1,14 @@
+06:21:09 F1k3 exit 0 | F1k3 exit 0 master cf60d87c12c49e8f068ea7a2a3201fe3cf0a0599cb0b789b88d780e2976b2244 arm-unchanged True start-available-gb 34.5 lowest-available-gb 12.9 peak-private-gb 37.9
+06:21:34 F1k4-fit exit 0 | F1k4-fit exit 0 master 8eda6b59a86bb1df30ff7f92e0c0eefe1730b63f40da7bbb8863b43786769bbe arm-unchanged True start-available-gb 34.0 lowest-available-gb 11.1 peak-private-gb 39.0
+06:21:58 F1k4g2-fit exit 0 | F1k4g2-fit exit 0 master a1ef1e2ada92ae0d9c08bde4df6d744d71695d5ac5d419e10205824bc103b24b arm-unchanged True start-available-gb 33.8 lowest-available-gb 15.7 peak-private-gb 33.0
+06:22:23 WF1-fit exit 0 | WF1-fit exit 0 master 121dceb1ca49773cb5cfb9518e353a41f366e272ccb16b5af960b690645a6063 arm-unchanged True start-available-gb 33.9 lowest-available-gb 14.6 peak-private-gb 36.8
+06:22:48 WF2-fit exit 0 | WF2-fit exit 0 master 00efcfa6efdc1043e715fd12e71d01edd1d5199501b4b58fe28d33ae3ae15fb0 arm-unchanged True start-available-gb 34.0 lowest-available-gb 14.0 peak-private-gb 36.5
+06:23:11 WC1-fit exit 0 | WC1-fit exit 0 master 41e3ac9af09a9df8380a4b106d0ff269f5bede2bec7857a490eecaeb71dcd359 arm-unchanged True start-available-gb 34.1 lowest-available-gb 14.2 peak-private-gb 35.9
+06:23:32 WC1g2-fit exit 0 | WC1g2-fit exit 0 master 0fd90e315d5ce7c574ee0d3c7b58a4b2972d40badcb7588fa9c5a4cb8fa3d49e arm-unchanged True start-available-gb 34.2 lowest-available-gb 17.4 peak-private-gb 31.7
+06:24:04 WF1-off exit 0 | WF1-off exit 0 master f325bb77d27d576f761d82edb91749a02d2402550f1d1a82a585e1798fa04da7 arm-unchanged True start-available-gb 34.4 lowest-available-gb 16.1 peak-private-gb 36.4
+06:24:20 WF1k4-off exit 0 | WF1k4-off exit 0 master ac1c770d0d09b9d69749e17a91a3e01ff9d0f76e12fdcbaff35bf881230c8f31 arm-unchanged True start-available-gb 34.2 lowest-available-gb 24.4 peak-private-gb 26.1
+06:24:37 WC1-off exit 0 | WC1-off exit 0 master 1f28143ae55dbae375810e2525e25c0a16c4c73a520466a041bd7428bb687dbc arm-unchanged True start-available-gb 34.1 lowest-available-gb 17.7 peak-private-gb 34.1
+06:24:58 WF2-off exit 0 | WF2-off exit 0 master 3bb42d8dd0af583da846271b0f0026e7f032aad655c71319f2d45964b0db0f63 arm-unchanged True start-available-gb 34.0 lowest-available-gb 16.3 peak-private-gb 35.6
+06:25:13 WF1k4-fit exit 0 | WF1k4-fit exit 0 master d53016d70def26cd31bafb43ad6b77be0d1efc280dc49c0f86e8831c2f0495c5 arm-unchanged True start-available-gb 34.1 lowest-available-gb 24.7 peak-private-gb 26.1
+06:30:06 WP-off exit 0 | WP-off exit 0 master c2e46577e7d75403627b5866ee89437c5521719332756b111db44e8a0c6a71fe arm-unchanged True start-available-gb 34.8 lowest-available-gb 19.3 peak-private-gb 34.6
+06:30:23 WF1s-off exit 0 | WF1s-off exit 0 master 83122c1e03c2556496bfb6a78f65130ed39182903695bd63fc65386366e0553a arm-unchanged True start-available-gb 34.9 lowest-available-gb 22.7 peak-private-gb 29.5

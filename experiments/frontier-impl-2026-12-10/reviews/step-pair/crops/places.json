@@ -1,0 +1,67 @@
+[
+ {
+  "name": "bright-worst-subject",
+  "x": 7728,
+  "y": 3696,
+  "gain_rule": "subject",
+  "focus": 24324.707580566406,
+  "rule": "bright-third tile, lowest rho2 C1/F1 where the null is at or above its median",
+  "C1_rho2": 0.8366209268569946,
+  "C1_T2": 0.566727340221405,
+  "F2_rho2": 0.9900001287460327,
+  "F2_T2": 1.1027086973190308,
+  "max": 5.238980770111084
+ },
+ {
+  "name": "bright-worst-peak",
+  "x": 7728,
+  "y": 3696,
+  "gain_rule": "peak",
+  "focus": 24324.707580566406,
+  "rule": "bright-third tile, lowest rho2 C1/F1 where the null is at or above its median",
+  "C1_rho2": 0.8366209268569946,
+  "C1_T2": 0.566727340221405,
+  "F2_rho2": 0.9900001287460327,
+  "F2_T2": 1.1027086973190308,
+  "max": 5.238980770111084
+ },
+ {
+  "name": "detail-worst",
+  "x": 3856,
+  "y": 976,
+  "gain_rule": "subject",
+  "focus": 24379.657028198242,
+  "rule": "dim or middle-third tile, lowest T2 C1/F1 where the null is at or above its median",
+  "C1_rho2": 0.4929336607456207,
+  "C1_T2": 0.7625354528427124,
+  "F2_rho2": 0.9474264979362488,
+  "F2_T2": 1.1202025413513184,
+  "max": 1.0409164428710938
+ },
+ {
+  "name": "glint-worst",
+  "x": 1840,
+  "y": 2320,
+  "gain_rule": "peak",
+  "focus": 24326.21844482422,
+  "rule": "glint tile, lowest rho2 C1/F1",
+  "C1_rho2": 0.7177003622055054,
+  "C1_T2": 0.6460438966751099,
+  "F2_rho2": 0.8964892625808716,
+  "F2_T2": 1.2509592771530151,
+  "max": 9.002544403076172
+ },
+ {
+  "name": "texture",
+  "x": 8112,
+  "y": 4912,
+  "gain_rule": "subject",
+  "focus": 24209.905548095703,
+  "rule": "detail tile with the most B2 power over its floor in F1",
+  "C1_rho2": 0.9987689852714539,
+  "C1_T2": 0.9523059129714966,
+  "F2_rho2": 0.9980230331420898,
+  "F2_T2": 0.9205288887023926,
+  "max": 3.0619020462036133
+ }
+]

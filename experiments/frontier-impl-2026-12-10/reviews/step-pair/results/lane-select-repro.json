@@ -1,0 +1,24 @@
+{
+ "ref": "F1",
+ "size": 64,
+ "grid": 32,
+ "margin": 48,
+ "band": [
+  24071,
+  24455
+ ],
+ "counts": {
+  "positions": 56842,
+  "subject": 15954,
+  "focus_measured": 9919,
+  "inband": 9338,
+  "visible_inband": 4460,
+  "kept": 4425,
+  "glint": 223,
+  "flat": 5372,
+  "beyond": 490,
+  "ground": 37493
+ },
+ "glint_threshold": 8.837484359741211,
+ "top_level": 0.5902111178636548
+}

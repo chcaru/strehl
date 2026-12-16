@@ -1,0 +1,9 @@
+F1 depth meta {'cell_plane_px': 8, 'image': 'result.depth.tif', 'placed_frames': 61, 'plane_px_sensor_px': 2, 'schema': 'strehl-depth-map-v1'}
+F2        cells  42296 | focus minus F1: median  +5.63  p10  -0.49  p90 +12.81  mad 5.08 | own fraction between planes: quartiles [0.34, 0.5, 0.67]
+C1        cells  34342 | focus minus F1: median  +3.71  p10  -2.76  p90  +8.27  mad 3.64 | own fraction between planes: quartiles [0.06, 0.35, 0.68]
+P         cells  34649 | focus minus F1: median  +7.48  p10  -1.60  p90 +16.44  mad 6.56 | own fraction between planes: quartiles [0.15, 0.36, 0.68]
+F1k3      cells  28693 | focus minus F1: median  +0.01  p10 -17.13  p90  +2.20  mad 1.31 | own fraction between planes: quartiles [0.3, 0.43, 0.69]
+F1k4-fit  cells  25520 | focus minus F1: median  -0.04  p10 -29.15  p90  +2.63  mad 1.57 | own fraction between planes: quartiles [0.27, 0.58, 0.71]
+F2  offset by F1 focus (48-unit bins): 24071:+13.2 24119:+12.3 24167:+12.5 24215:+10.4 24263:+8.3 24311:+7.0 24359:+0.6 24407:+6.7
+C1  offset by F1 focus (48-unit bins): 24071:+8.2 24119:+7.8 24167:+8.1 24215:+6.2 24263:+5.3 24311:+4.4 24359:-2.8 24407:+3.5
+P   offset by F1 focus (48-unit bins): 24071:+15.9 24119:+15.2 24167:+16.2 24215:+13.3 24263:+10.3 24311:+9.0 24359:-1.6 24407:+7.0
