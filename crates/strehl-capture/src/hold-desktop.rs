@@ -869,12 +869,10 @@ fn give_back_taken(shared: &Shared, name: &str, why: &'static str) {
 /// give back (a release the host asked for of a hold that was not to be
 /// given back does not count).
 fn all_left(shared: &Shared) -> bool {
-    !shared
-        .leaving
-        .lock()
-        .unwrap()
-        .values()
-        .any(|notice| *notice)
+    // One snapshot: the set first, then the holds (the order every taker
+    // locks them in).
+    let leaving = shared.leaving.lock().unwrap();
+    !leaving.values().any(|notice| *notice)
         && !shared.held.lock().unwrap().values().any(|h| h.leave)
 }
 /// Waits until nothing is being given back, or `until`; then [`all_left`].
@@ -1112,12 +1110,17 @@ fn handle(
             // for it rather than run it twice.
             take_name(shared, name, Duration::from_secs(2 * 600 + 30));
             let answer = (|| {
-                let held = shared.held.lock().unwrap().remove(name);
                 // One a notice gives back, its release run here: counted as
-                // the notice's until it ends.
-                if held.as_ref().is_some_and(|h| h.leave) {
-                    shared.leaving.lock().unwrap().insert(name.to_owned(), true);
-                }
+                // the notice's until it ends (taken and marked at once, so a
+                // notice waiting never sees it neither held nor under way).
+                let held = {
+                    let mut leaving = shared.leaving.lock().unwrap();
+                    let held = shared.held.lock().unwrap().remove(name);
+                    if held.as_ref().is_some_and(|h| h.leave) {
+                        leaving.insert(name.to_owned(), true);
+                    }
+                    held
+                };
                 let Some(h) = held else {
                     // Put back already, in order, by this desktop: as released.
                     if shared.in_order.lock().unwrap().contains_key(name) {

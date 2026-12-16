@@ -119,6 +119,9 @@ def desktop_host(bins, out, name, settle_s, timeout_s=10, holds=None):
 
 
 def stop_all(agent, folder, h):
+    # As a power cut: the watchdog helpers first, so none sweeps after the desktop dies.
+    if folder:
+        sess.kill_helpers(folder)
     if agent is not None and agent.poll() is None:
         agent.kill()
         agent.wait()
@@ -144,7 +147,7 @@ def scenario_sleep_kept(bins, out, **_):
             t = now_ms()
             r['notice'] = deliver(w, WM_POWERBROADCAST, PBT_APMSUSPEND)
             ok = wait(lambda: read(st) == 'released', 10)
-            rel = log_times(st, ' release arg=')
+            rel = log_times(st, 'release arg=')
             r['released_after_notice_ms'] = (rel[-1] - t) if ok and rel else None
             wait(lambda: (row(h, 'Fan') or {}).get('state') == 'released', 10)
             fan = row(h, 'Fan') or {}
@@ -207,7 +210,7 @@ def scenario_session_end_kept(bins, out, **_):
             t = now_ms()
             r['query'] = deliver(w, WM_QUERYENDSESSION, 0)
             r['end'] = deliver(w, WM_ENDSESSION, 1)
-            started, rel = log_times(st, 'release started'), log_times(st, ' release arg=')
+            started, rel = log_times(st, 'release started'), log_times(st, 'release arg=')
             r['release_took_ms'] = (rel[-1] - started[-1]) if rel and started else None
             r['release_done_after_notice_ms'] = (rel[-1] - t) if rel else None
             r['block_ms'] = r['query']['held_ms'] + r['end']['held_ms']
@@ -224,7 +227,7 @@ def scenario_session_end_kept(bins, out, **_):
 def receiver_config(out, name):
     folder = os.path.join(out, name)
     os.makedirs(folder, exist_ok=True)
-    cfg = dict(bind=f'127.0.0.1:{e2e.free_port()}', lan='127.0.0.0/8', key=secrets.token_hex(32),
+    cfg = dict(bind=f'127.0.0.1:{e2e.free_port()}', lan='192.168.250.0/24', key=secrets.token_hex(32),
                folder=os.path.join(folder, 'runs'))
     path = os.path.join(folder, 'receiver.json')
     with open(path, 'w') as f:
@@ -277,7 +280,7 @@ def scenario_session_end_hang_then_next_start(bins, out, receiver_exe=None, **_)
         t = now_ms()
         rec, log = start_receiver(receiver_exe, out, 'n-hang-receiver', local)
         ok = wait(lambda: read(st) == 'released', 30)
-        rel = log_times(st, ' release arg=')
+        rel = log_times(st, 'release arg=')
         r['released_after_receiver_start_ms'] = (rel[-1] - t) if ok and rel else None
         r['token_used'] = any('arg=[TOKEN-SECRET-456' in l for l in read(st + '.log').splitlines()[-2:])
         time.sleep(1)
@@ -313,7 +316,7 @@ def scenario_wake_finishes(bins, out, **_):
             t = now_ms()
             r['wake'] = deliver(w, WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC)
             ok = wait(lambda: read(st) == 'released', 20)
-            rel = log_times(st, ' release arg=')
+            rel = log_times(st, 'release arg=')
             r['released_after_wake_ms'] = (rel[-1] - t) if ok and rel else None
         r['passed'] = (r['kept'] and r['window'] and r['held_after_sleep_notice']
                        and r.get('released_after_wake_ms') is not None and r['released_after_wake_ms'] < 5000)
@@ -360,7 +363,8 @@ def scenario_receiver_sweep(bins, out, receiver_exe=None, **_):
             p, log = start_receiver(receiver_exe, out, 'r-left', local)
             procs.append(p)
             ok = wait(lambda: read(st) == 'released', 30)
-            rel = log_times(st, ' release arg=')
+            rel = log_times(st, 'release arg=')
+            time.sleep(1.5)  # the receiver logs after its pass
             r['left_over'] = dict(held_before=held, released=ok,
                                   after_start_ms=(rel[-1] - t) if ok and rel else None, log=read(log)[-300:])
         finally:
@@ -395,7 +399,12 @@ def scenario_start_through_warm_up(bins, out, **_):
         h.command({'op': 'disconnect'})
         h.until('off', lambda s: not s.get('connected') and not s['busy'], 30)
         h.command({'op': 'connect'})
-        h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'], 30)
+        s = h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'], 30)
+        here = s['position']
+        h.command({'op': 'mark', 'start': True})
+        h.command({'op': 'focus', 'target': here + 2})
+        h.until('moved', lambda s: s['position'] == here + 2 and s['phase'] == 'ready' and not s['busy'])
+        h.command({'op': 'mark', 'start': False})
         h.command({'op': 'camera_warm_up', 'rule': {'mode': 'minutes', 'max_rate_px_min': 0.2,
                                                    'minutes': 0.25, 'max_wait_min': 1.0}})
         h.command({'op': 'warm_up_wait', 'wait': True})
@@ -406,7 +415,7 @@ def scenario_start_through_warm_up(bins, out, **_):
         r['warm_up_s'] = warm[0]['data'].get('waited_s') if warm else None
         r['hold_applied_after_stack1_s'] = round((a[0]['unix_ms'] - end1) / 1000, 1) if a else None
         r['stack2'] = dict(kept_from_stack=a and a[0]['data'].get('kept_from_stack'), settle_ms=settle_ms(e2),
-                           hold_runs=sess.hold_runs(st), releases=len(log_times(st, ' release arg=')))
+                           hold_runs=sess.hold_runs(st), releases=len(log_times(st, 'release arg=')))
         h.command({'op': 'hold_release_now', 'name': 'Heating'})
         wait(lambda: read(st) == 'released', 20)
         r['passed'] = (r['kept'] and r['warm_up'] == 'waited' and (r['hold_applied_after_stack1_s'] or 0) > 8
@@ -431,7 +440,7 @@ def scenario_switched_off_while_kept(bins, out, **_):
         t = now_ms()
         h.command({'op': 'hold_enable', 'name': 'Heating', 'enabled': False})
         ok = wait(lambda: read(st) == 'released', 30)
-        rel = log_times(st, ' release arg=')
+        rel = log_times(st, 'release arg=')
         r['released_after_switch_off_ms'] = (rel[-1] - t) if ok and rel else None
         wait(lambda: (row(h) or {}).get('state') == 'released', 5)
         r['ended'] = (row(h) or {}).get('ended')
@@ -461,10 +470,11 @@ def scenario_start_during_release(bins, out, **_):
         s, e2 = stack(h, timeout=120)
         a = named(e2, 'hold_applied')
         refused = s.get('message') if not a else None
-        rel = log_times(st, ' release arg=')
+        rel = log_times(st, 'release arg=')
         holds_after = [x for x in log_times(st, 'hold was=') if x > t]
+        rel = [x for x in rel if x > t - 5000]
         r['stack2'] = dict(refused=refused, settle_ms=settle_ms(e2), adopted=a and a[0]['data'].get('adopted'),
-                           held_again_after_release=bool(rel and holds_after and holds_after[0] > rel[-1]),
+                           held_again_after_release=bool(rel and holds_after and holds_after[0] > rel[0]),
                            phase=s.get('phase'))
         os.remove(st + '.slow-release')
         wait(lambda: read(st) == 'released', 30)
@@ -530,7 +540,7 @@ def scenario_desktop_sleep(bins, out, exe=None, **_):
             t = now_ms()
             r['notice'] = deliver(wins[0][1], WM_POWERBROADCAST, PBT_APMSUSPEND)
             ok = wait(lambda: read(st) == 'released', 10)
-            rel = log_times(st, ' release arg=')
+            rel = log_times(st, 'release arg=')
             r['released_after_notice_ms'] = (rel[-1] - t) if ok and rel else None
             deliver(wins[0][1], WM_POWERBROADCAST, PBT_APMRESUMEAUTOMATIC)
         wait(lambda: (row(h, 'Fan') or {}).get('state') == 'released', 10)

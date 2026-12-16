@@ -964,6 +964,15 @@ fn a_session_end_waits_for_the_release_no_longer_than_its_time_limit() {
         t.elapsed()
     );
     assert_eq!(fan(&dir), "running");
+    // A release that takes 6 s, longer than the query is held (4 s) and inside
+    // the time limit (10 s): the end holds the session end for the rest.
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    assert!(!q.done, "{q:?}");
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(e.done && e.waited >= Duration::from_secs(1), "{q:?} {e:?}");
+    assert_eq!(fan(&dir), "running");
     // A release that hangs past the hold's time limit (2 s): the session end
     // is held 2 s, not more; the record stays for the next start's sweep.
     let (_rig, _holds, one, dir) = kept_desktop(2);
@@ -995,11 +1004,19 @@ fn a_release_that_did_not_finish_before_the_sleep_is_finished_on_waking() {
     let out = one.agent.notice(PowerNotice::Suspend);
     assert!(!out.done, "{out:?}");
     assert_eq!(fan(&dir), "held", "its release failed");
-    // Asleep; the appliance answers again by the time the PC wakes.
+    // Asleep; the host's own retries of the release it was told of (60 ms
+    // apart here, five) are spent meanwhile, so only the wake can finish it.
+    thread::sleep(Duration::from_secs(2));
+    // The appliance answers again by the time the PC wakes.
     std::fs::remove_file(dir.join("fan.fail-release")).unwrap();
     let back = one.agent.notice(PowerNotice::Resume);
     assert!(back.waited < Duration::from_secs(15), "{back:?}");
-    wait_for("finished on waking", || fan(&dir) == "running");
+    // Finished by the wake itself, well before its retry (24 s) would run it.
+    let end = Instant::now() + Duration::from_secs(5);
+    while fan(&dir) != "running" {
+        assert!(Instant::now() < end, "not finished on waking");
+        thread::sleep(Duration::from_millis(20));
+    }
     // A release still running when the PC slept (frozen) is waited out on
     // waking, not run twice over it.
     let (_rig, _holds, one, dir) = kept_desktop(10);
