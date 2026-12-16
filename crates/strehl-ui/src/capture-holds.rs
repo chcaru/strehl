@@ -1455,7 +1455,7 @@ pub(crate) fn kept_line(a: &Active) -> String {
     };
     if a.on_desktop {
         line += &format!(
-            ". A shut-down waits until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves {} held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off",
+            ". A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves {} held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off",
             a.name
         );
     }
