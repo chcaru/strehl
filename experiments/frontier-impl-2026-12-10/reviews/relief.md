@@ -424,6 +424,7 @@ it says nothing at 0.50 that it does not say at 1.25; and the held slider still 
 
 ## Scratch
 
-`C:\strehl-scratch\impl\review-relief\` (renders, run copies, binaries) and this worktree's `target` are
-deleted at the end, except the four owner pairs' sources, which are deterministic renders of kept
-masters by the commands in `relief/scripts/` (rule 58).
+`C:\strehl-scratch\impl\review-relief\` (renders, run copies, binaries) and this worktree's `target` were
+deleted at the end. The renders are deterministic renders of the lane's kept copies of the masters and can
+be made again with `review-relief-dump` and the scripts in `relief/scripts/` (rule 58); the owner pairs and
+panels committed here are the ones to show.
