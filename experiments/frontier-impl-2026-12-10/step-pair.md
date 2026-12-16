@@ -278,5 +278,7 @@ Enlarged twice (192 px windows): [glint, F1 | C1 | F2 | step 24 | step 32](step-
   `an.py`, `phase.py`, `web.py`, `crops.py`; `crates/strehl-edit/examples/step-pair-develop.rs`.
 - [results/](step-pair/results/): `renders.txt` and `batch.log` (masters, memory), each render's log
   (`render-*.txt`), `pairs.log`, `pair-*.json`, `phase.log`, `tail.log`, `web.log`, the selection, the lamp
-  readings, the fitted look, F1's display placement, the first pass's wait log.
+  readings, the fitted look, F1's display placement, the first pass's wait log. The first pass's pairs (the plants,
+  P against C1, P at Web size) are in `pairs-first-pass.log` and their `pair-*.json` (the same masters and tile
+  set; the second pass named the rig lane's masters `rig<arm>`).
 - [crops/](step-pair/crops/): eight strips and four enlargements.
