@@ -46,6 +46,7 @@ fn fixture() -> StrehlApp {
         recipe: Default::default(),
         warnings: Vec::new(),
         spots: Default::default(),
+        relief: Default::default(),
     });
     app.editor.recipe.regions.push(RegionAdjustment {
         id: "reflection".into(),
@@ -234,4 +235,33 @@ fn agent_rejects_unsavable_pretty_recipes_including_preserved_fields() {
         !app.editor.undo(),
         "rejected operations must not enter Undo"
     );
+}
+
+/// Relief through the agent (lane relief): `set_relief` sets it as one undo
+/// step, a whole-recipe replacement keeps it (the wire never carries it), and
+/// the snapshot reports it.
+#[test]
+fn set_relief_is_one_undo_step_and_set_develop_keeps_it() {
+    let mut app = fixture();
+    app.apply_agent_command(AgentCommand::SetRelief { strength: 1.0 })
+        .unwrap();
+    assert_eq!(app.editor.recipe.relief, 1.0);
+    assert!(
+        AgentCommand::SetRelief { strength: 1.5 }
+            .validate()
+            .is_err()
+    );
+    let mut replacement = app.editor.recipe.clone();
+    replacement.relief = 0.0;
+    replacement.global.exposure = 0.3;
+    app.apply_agent_command(AgentCommand::SetDevelop {
+        recipe: replacement,
+    })
+    .unwrap();
+    assert_eq!(app.editor.recipe.relief, 1.0, "kept across a replacement");
+    assert_eq!(app.editor.recipe.global.exposure, 0.3);
+    assert!(app.editor.undo());
+    assert_eq!(app.editor.recipe.global.exposure, 0.0);
+    assert!(app.editor.undo());
+    assert_eq!(app.editor.recipe.relief, 0.0, "the set was one step");
 }

@@ -1,0 +1,90 @@
+start Tue, Dec 15, 2026  5:06:35 PM
+idle_s=26,592 wow=0 cpu_load=2 time=17:06
+load Code:0.06 claude:0.05 strehl-capture-headless:0.05 powershell:0.03 Code:0.03
+{"n": 0, "arm": "B", "idle": "idle_s=26,597 wow=0 cpu_load=2 time=17:06", "exit": 0, "seconds": 11.1}
+{"n": 1, "arm": "N0", "idle": "idle_s=26,610 wow=0 cpu_load=1 time=17:06", "exit": 0, "seconds": 11.1}
+{"n": 2, "arm": "N1", "idle": "idle_s=26,622 wow=0 cpu_load=4 time=17:07", "exit": 0, "seconds": 12.6}
+{"n": 3, "arm": "N1", "idle": "idle_s=26,636 wow=0 cpu_load=15 time=17:07", "exit": 0, "seconds": 12.5}
+{"n": 4, "arm": "N0", "idle": "idle_s=26,650 wow=0 cpu_load=2 time=17:07", "exit": 0, "seconds": 11.1}
+{"n": 5, "arm": "B", "idle": "idle_s=26,663 wow=0 cpu_load=4 time=17:07", "exit": 0, "seconds": 11.0}
+{"n": 6, "arm": "B", "idle": "idle_s=26,675 wow=0 cpu_load=4 time=17:08", "exit": 0, "seconds": 11.1}
+{"n": 7, "arm": "N0", "idle": "idle_s=26,688 wow=0 cpu_load=2 time=17:08", "exit": 0, "seconds": 11.1}
+{"n": 8, "arm": "N1", "idle": "idle_s=26,700 wow=0 cpu_load=18 time=17:08", "exit": 0, "seconds": 12.6}
+load lghub_agent:0.16 Code:0.05 grep:0.03 grep:0.03 powershell:0.03
+{"n": 0, "arm": "B", "idle": "idle_s=26,718 wow=0 cpu_load=3 time=17:08", "exit": 0, "seconds": 15.2}
+{"n": 1, "arm": "N0", "idle": "idle_s=26,735 wow=0 cpu_load=3 time=17:08", "exit": 0, "seconds": 15.2}
+{"n": 2, "arm": "N1", "idle": "idle_s=26,751 wow=0 cpu_load=7 time=17:09", "exit": 0, "seconds": 16.7}
+{"n": 3, "arm": "N1", "idle": "idle_s=26,769 wow=0 cpu_load=0 time=17:09", "exit": 0, "seconds": 16.7}
+{"n": 4, "arm": "N0", "idle": "idle_s=26,787 wow=0 cpu_load=2 time=17:09", "exit": 0, "seconds": 15.2}
+{"n": 5, "arm": "B", "idle": "idle_s=26,804 wow=0 cpu_load=1 time=17:10", "exit": 0, "seconds": 15.2}
+load claude:0.25 Code:0.06 ChatGPT:0.05 powershell:0.05 bash:0.03
+{"n": 0, "arm": "R1", "idle": "idle_s=26,825 wow=0 cpu_load=2 time=17:10", "exit": 0, "seconds": 16.9}
+{"n": 1, "arm": "R1t28", "idle": "idle_s=26,843 wow=0 cpu_load=0 time=17:10", "exit": 0, "seconds": 16.8}
+{"n": 2, "arm": "R1t28", "idle": "idle_s=26,861 wow=0 cpu_load=2 time=17:11", "exit": 0, "seconds": 16.8}
+{"n": 3, "arm": "R1", "idle": "idle_s=26,879 wow=0 cpu_load=4 time=17:11", "exit": 0, "seconds": 16.9}
+{"n": 4, "arm": "R1", "idle": "idle_s=26,898 wow=0 cpu_load=1 time=17:11", "exit": 0, "seconds": 16.8}
+{"n": 5, "arm": "R1t28", "idle": "idle_s=26,916 wow=0 cpu_load=4 time=17:12", "exit": 0, "seconds": 16.8}
+load Code:0.08 Code:0.08 claude:0.06 Code:0.03 powershell:0.03
+{"n": 0, "arm": "N0", "idle": "idle_s=26,938 wow=0 cpu_load=3 time=17:12", "exit": 0, "seconds": 8.6}
+{"n": 1, "arm": "N1", "idle": "idle_s=26,948 wow=0 cpu_load=3 time=17:12", "exit": 0, "seconds": 10.0}
+{"n": 2, "arm": "N1", "idle": "idle_s=26,959 wow=0 cpu_load=0 time=17:12", "exit": 0, "seconds": 10.0}
+{"n": 3, "arm": "N0", "idle": "idle_s=26,971 wow=0 cpu_load=0 time=17:12", "exit": 0, "seconds": 8.6}
+{"n": 4, "arm": "N0", "idle": "idle_s=26,981 wow=0 cpu_load=2 time=17:13", "exit": 0, "seconds": 8.6}
+{"n": 5, "arm": "N1", "idle": "idle_s=26,991 wow=0 cpu_load=2 time=17:13", "exit": 0, "seconds": 10.0}
+idle_s=27,002 wow=0 cpu_load=1 time=17:13
+load claude:0.11 Code:0.08 ChatGPT:0.05 powershell:0.05 ChatGPT:0.03
+{"exposure": 0.1, "call_s": 0.376, "final_after_s": 1.031, "last": [1.031, false, true, null, 17.686899999999998], "polls": 3, "first": [[0.552, false, true, null, 17.686899999999998], [0.792, false, true, null, 17.686899999999998], [1.031, false, true, null, 17.686899999999998]]}
+{"exposure": 0.2, "call_s": 0.35, "final_after_s": 1.005, "last": [1.005, false, true, null, 17.403], "polls": 3, "first": [[0.527, false, true, null, 17.403], [0.767, false, true, null, 17.403], [1.005, false, true, null, 17.403]]}
+{"exposure": 0.3, "call_s": 0.438, "final_after_s": 1.073, "last": [1.073, false, true, null, 17.2563], "polls": 3, "first": [[0.613, false, true, null, 17.2563], [0.835, false, true, null, 17.2563], [1.073, false, true, null, 17.2563]]}
+{"exposure": 0.4, "call_s": 0.366, "final_after_s": 1.021, "last": [1.021, false, true, null, 17.211000000000002], "polls": 3, "first": [[0.542, false, true, null, 17.211000000000002], [0.782, false, true, null, 17.211000000000002], [1.021, false, true, null, 17.211000000000002]]}
+shutdown exit 0; process 90008 gone
+{"exposure": 0.1, "call_s": 0.368, "final_after_s": 1.018, "last": [1.018, false, true, null, 36.4101], "polls": 3, "first": [[0.545, false, true, null, 36.4101], [0.784, false, true, null, 36.4101], [1.018, false, true, null, 36.4101]]}
+{"exposure": 0.2, "call_s": 0.379, "final_after_s": 1.066, "last": [1.066, false, true, null, 30.2048], "polls": 3, "first": [[0.557, false, true, null, 30.2048], [0.828, false, true, null, 30.2048], [1.066, false, true, null, 30.2048]]}
+{"exposure": 0.3, "call_s": 0.362, "final_after_s": 1.08, "last": [1.08, false, true, null, 28.882499999999997], "polls": 3, "first": [[0.585, false, true, null, 28.882499999999997], [0.822, false, true, null, 28.882499999999997], [1.08, false, true, null, 28.882499999999997]]}
+{"exposure": 0.4, "call_s": 0.351, "final_after_s": 1.114, "last": [1.114, false, true, null, 28.8187], "polls": 3, "first": [[0.539, false, true, null, 28.8187], [0.81, false, true, null, 28.8187], [1.114, false, true, null, 28.8187]]}
+shutdown exit 0; process 86932 gone
+load Code:0.06 strehl-capture-headless:0.05 python:0.05 powershell:0.05 grep:0.03
+harl export.tiff idle_s=27,050 wow=0 cpu_load=0 time=17:14
+{"photo": "harl", "export": "export.tiff", "order": 0, "arm": "B", "exit": 0, "export_s": 0.5, "process_wall_s": 0.781, "peak_working_set_gb": 1.019, "peak_private_gb": 1.018, "cpu_load_before": 2.3, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 1, "arm": "N0", "exit": 0, "export_s": 0.5, "process_wall_s": 0.771, "peak_working_set_gb": 1.019, "peak_private_gb": 1.018, "cpu_load_before": 0.9, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 2, "arm": "N1", "exit": 0, "export_s": 2.7, "process_wall_s": 2.945, "peak_working_set_gb": 2.412, "peak_private_gb": 2.417, "cpu_load_before": 1.6, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 3, "arm": "N1", "exit": 0, "export_s": 2.9, "process_wall_s": 3.15, "peak_working_set_gb": 2.411, "peak_private_gb": 2.416, "cpu_load_before": 2.0, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 4, "arm": "N0", "exit": 0, "export_s": 0.7, "process_wall_s": 0.975, "peak_working_set_gb": 1.019, "peak_private_gb": 1.018, "cpu_load_before": 1.9, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 5, "arm": "B", "exit": 0, "export_s": 1.4, "process_wall_s": 1.633, "peak_working_set_gb": 1.019, "peak_private_gb": 1.018, "cpu_load_before": 1.7, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 6, "arm": "B", "exit": 0, "export_s": 0.5, "process_wall_s": 0.784, "peak_working_set_gb": 1.019, "peak_private_gb": 1.019, "cpu_load_before": 0.7, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 7, "arm": "N0", "exit": 0, "export_s": 0.6, "process_wall_s": 0.825, "peak_working_set_gb": 1.019, "peak_private_gb": 1.019, "cpu_load_before": 1.1, "stderr": ""}
+{"photo": "harl", "export": "export.tiff", "order": 8, "arm": "N1", "exit": 0, "export_s": 2.7, "process_wall_s": 2.884, "peak_working_set_gb": 2.411, "peak_private_gb": 2.416, "cpu_load_before": 1.9, "stderr": ""}
+harl web-hdr.avif idle_s=27,071 wow=0 cpu_load=7 time=17:14
+{"photo": "harl", "export": "web-hdr.avif", "order": 0, "arm": "B", "exit": 0, "export_s": 1.5, "process_wall_s": 1.744, "peak_working_set_gb": 1.587, "peak_private_gb": 1.588, "cpu_load_before": 4.5, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 1, "arm": "N0", "exit": 0, "export_s": 1.5, "process_wall_s": 1.741, "peak_working_set_gb": 1.587, "peak_private_gb": 1.588, "cpu_load_before": 1.0, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 2, "arm": "N1", "exit": 0, "export_s": 3.7, "process_wall_s": 3.921, "peak_working_set_gb": 2.506, "peak_private_gb": 2.512, "cpu_load_before": 3.3, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 3, "arm": "N1", "exit": 0, "export_s": 3.7, "process_wall_s": 3.922, "peak_working_set_gb": 2.507, "peak_private_gb": 2.513, "cpu_load_before": 1.2, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 4, "arm": "N0", "exit": 0, "export_s": 1.5, "process_wall_s": 1.707, "peak_working_set_gb": 1.587, "peak_private_gb": 1.589, "cpu_load_before": 2.5, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 5, "arm": "B", "exit": 0, "export_s": 1.5, "process_wall_s": 1.702, "peak_working_set_gb": 1.587, "peak_private_gb": 1.588, "cpu_load_before": 2.1, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 6, "arm": "B", "exit": 0, "export_s": 1.5, "process_wall_s": 1.739, "peak_working_set_gb": 1.587, "peak_private_gb": 1.589, "cpu_load_before": 0.6, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 7, "arm": "N0", "exit": 0, "export_s": 1.5, "process_wall_s": 1.753, "peak_working_set_gb": 1.587, "peak_private_gb": 1.588, "cpu_load_before": 0.9, "stderr": ""}
+{"photo": "harl", "export": "web-hdr.avif", "order": 8, "arm": "N1", "exit": 0, "export_s": 3.7, "process_wall_s": 3.927, "peak_working_set_gb": 2.506, "peak_private_gb": 2.511, "cpu_load_before": 2.0, "stderr": ""}
+scarab export.tiff idle_s=27,098 wow=0 cpu_load=0 time=17:15
+{"photo": "scarab", "export": "export.tiff", "order": 0, "arm": "B", "exit": 0, "export_s": 0.8, "process_wall_s": 1.061, "peak_working_set_gb": 1.691, "peak_private_gb": 1.692, "cpu_load_before": 2.1, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 1, "arm": "N0", "exit": 0, "export_s": 0.8, "process_wall_s": 1.046, "peak_working_set_gb": 1.692, "peak_private_gb": 1.692, "cpu_load_before": 3.3, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 2, "arm": "N1", "exit": 0, "export_s": 3.7, "process_wall_s": 3.96, "peak_working_set_gb": 3.085, "peak_private_gb": 3.091, "cpu_load_before": 7.0, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 3, "arm": "N1", "exit": 0, "export_s": 3.7, "process_wall_s": 3.968, "peak_working_set_gb": 3.084, "peak_private_gb": 3.09, "cpu_load_before": 5.1, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 4, "arm": "N0", "exit": 0, "export_s": 0.8, "process_wall_s": 1.052, "peak_working_set_gb": 1.692, "peak_private_gb": 1.692, "cpu_load_before": 1.4, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 5, "arm": "B", "exit": 0, "export_s": 0.8, "process_wall_s": 1.063, "peak_working_set_gb": 1.691, "peak_private_gb": 1.692, "cpu_load_before": 3.4, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 6, "arm": "B", "exit": 0, "export_s": 0.8, "process_wall_s": 1.056, "peak_working_set_gb": 1.692, "peak_private_gb": 1.692, "cpu_load_before": 2.3, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 7, "arm": "N0", "exit": 0, "export_s": 0.8, "process_wall_s": 1.059, "peak_working_set_gb": 1.692, "peak_private_gb": 1.692, "cpu_load_before": 0.5, "stderr": ""}
+{"photo": "scarab", "export": "export.tiff", "order": 8, "arm": "N1", "exit": 0, "export_s": 3.4, "process_wall_s": 3.642, "peak_working_set_gb": 3.085, "peak_private_gb": 3.09, "cpu_load_before": 1.8, "stderr": ""}
+scarab web-hdr.avif idle_s=27,122 wow=0 cpu_load=1 time=17:15
+{"photo": "scarab", "export": "web-hdr.avif", "order": 0, "arm": "B", "exit": 0, "export_s": 1.3, "process_wall_s": 1.602, "peak_working_set_gb": 2.259, "peak_private_gb": 2.262, "cpu_load_before": 1.3, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 1, "arm": "N0", "exit": 0, "export_s": 1.3, "process_wall_s": 1.61, "peak_working_set_gb": 2.259, "peak_private_gb": 2.262, "cpu_load_before": 3.2, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 2, "arm": "N1", "exit": 0, "export_s": 4.0, "process_wall_s": 4.264, "peak_working_set_gb": 3.085, "peak_private_gb": 3.091, "cpu_load_before": 1.9, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 3, "arm": "N1", "exit": 0, "export_s": 4.0, "process_wall_s": 4.218, "peak_working_set_gb": 3.086, "peak_private_gb": 3.091, "cpu_load_before": 4.1, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 4, "arm": "N0", "exit": 0, "export_s": 1.3, "process_wall_s": 1.555, "peak_working_set_gb": 2.26, "peak_private_gb": 2.262, "cpu_load_before": 2.1, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 5, "arm": "B", "exit": 0, "export_s": 1.4, "process_wall_s": 1.63, "peak_working_set_gb": 2.26, "peak_private_gb": 2.262, "cpu_load_before": 1.0, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 6, "arm": "B", "exit": 0, "export_s": 1.4, "process_wall_s": 1.617, "peak_working_set_gb": 2.26, "peak_private_gb": 2.262, "cpu_load_before": 4.7, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 7, "arm": "N0", "exit": 0, "export_s": 1.4, "process_wall_s": 1.65, "peak_working_set_gb": 2.26, "peak_private_gb": 2.262, "cpu_load_before": 1.6, "stderr": ""}
+{"photo": "scarab", "export": "web-hdr.avif", "order": 8, "arm": "N1", "exit": 0, "export_s": 3.9, "process_wall_s": 4.184, "peak_working_set_gb": 3.085, "peak_private_gb": 3.091, "cpu_load_before": 3.4, "stderr": ""}
+done None
+idle_s=27,151 wow=0 cpu_load=1 time=17:15
+load claude:0.23 Code:0.11 ChatGPT:0.03 powershell:0.03 Code:0.03
+end Tue, Dec 15, 2026  5:15:59 PM

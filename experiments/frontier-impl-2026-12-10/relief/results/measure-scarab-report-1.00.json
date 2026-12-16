@@ -1,0 +1,48 @@
+{
+  "field_seconds_indicative": 3.1216678,
+  "hdr_full_pq0_px": 41154847,
+  "hdr_full_zero_px": 41152074,
+  "hdr_web_pq0_px": 2941090,
+  "hdr_web_zero_px": 2929401,
+  "overview_report": {
+    "beta": 0.6000000238418579,
+    "exposure": 1.9158965349197388,
+    "held_light_relief": 0.09534041722810269,
+    "held_light_today": 0.09535843757703855,
+    "hold_iterations": 3,
+    "levels": 9,
+    "pivot_log2": -6.106228828430176,
+    "samples": 15,
+    "strength": 1.0,
+    "subject_pixels": 479881
+  },
+  "report": {
+    "beta": 0.6000000238418579,
+    "exposure": 1.8577762842178345,
+    "held_light_relief": 0.09310480921524944,
+    "held_light_today": 0.0931143266036952,
+    "hold_iterations": 3,
+    "levels": 11,
+    "pivot_log2": -6.188204288482666,
+    "samples": 19,
+    "strength": 1.0,
+    "subject_pixels": 16717089
+  },
+  "size_fit": [
+    1600,
+    1067
+  ],
+  "size_full": [
+    9504,
+    6336
+  ],
+  "size_view": [
+    1600,
+    1067
+  ],
+  "size_web": [
+    2546,
+    1697
+  ],
+  "strength": 1.0
+}

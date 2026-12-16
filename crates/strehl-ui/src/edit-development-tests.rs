@@ -20,6 +20,7 @@ fn editor() -> EditorState {
             source: "same-path.tiff".into(),
             warnings: vec![],
             spots: Default::default(),
+            relief: Default::default(),
         }),
         ..Default::default()
     }
@@ -260,6 +261,7 @@ fn split_before_half_shows_native_tiles_left_of_the_line() {
             source: "split.tiff".into(),
             warnings: vec![],
             spots: Default::default(),
+            relief: Default::default(),
         }),
         ..Default::default()
     };
@@ -354,7 +356,7 @@ fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
     let without = recipe.clone();
     recipe.ground_spots = vec![spot.clone()];
     let mut basis = SpotsBasis::Unknown;
-    save_recipe_checked(&edits, &recipe, &mut basis).unwrap();
+    save_recipe_checked(&edits, &recipe, &mut basis, &mut SpotsBasis::Unknown).unwrap();
     // The edits file is exactly what is written without the dots.
     assert_eq!(
         std::fs::read(&edits).unwrap(),
@@ -369,7 +371,7 @@ fn ground_spots_live_beside_the_edits_and_survive_an_older_builds_save() {
     assert_eq!(read, older);
     assert_eq!(load_ground_spots(&edits).unwrap(), vec![spot.clone()]);
     // No dots: the file goes; none is read.
-    save_recipe_checked(&edits, &without, &mut basis).unwrap();
+    save_recipe_checked(&edits, &without, &mut basis, &mut SpotsBasis::Unknown).unwrap();
     assert!(!spots_file.exists());
     assert!(load_ground_spots(&edits).unwrap().is_empty());
     // A copy never replaces a file, and writes nothing without dots.

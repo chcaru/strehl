@@ -1,0 +1,92 @@
+[
+ {
+  "n": 0,
+  "arm": "B",
+  "idle": "idle_s=26,597 wow=0 cpu_load=2 time=17:06",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.11    17.12    19.92    36.71     11     1\nscrub    frame_time         149     0.59     1.12     1.40     1.76      0     0\nscrub    interval           113    16.69    17.51    18.01    37.70     61     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.71    15.49    15.50    15.50      0     0\nzoom     frame_time          94     0.60     1.11     2.38     2.38      0     0\nzoom     spikes 0\npan      latency            117    13.42    17.33    17.64    17.68     11     0\npan      frame_time         152     0.69     1.21     1.42     1.45      0     0\npan      interval           116    16.65    17.18    17.50    18.59     51     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\00-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 1,
+  "arm": "N0",
+  "idle": "idle_s=26,610 wow=0 cpu_load=1 time=17:06",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.00    17.05    17.78    37.01     10     1\nscrub    frame_time         149     0.60     0.87     1.03     1.03      0     0\nscrub    interval           113    16.66    17.14    17.39    38.76     56     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.60    15.25    15.72    15.72      0     0\nzoom     frame_time          94     0.63     1.14     1.84     1.84      0     0\nzoom     spikes 0\npan      latency            117    13.07    17.01    17.25    17.61      9     0\npan      frame_time         152     0.58     0.81     1.13     1.17      0     0\npan      interval           116    16.62    17.26    17.46    17.50     57     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\01-N0\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 2,
+  "arm": "N1",
+  "idle": "idle_s=26,622 wow=0 cpu_load=4 time=17:07",
+  "env": {},
+  "exit": 0,
+  "seconds": 12.6,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    12.99    16.94    17.18    17.18     10     0\nscrub    frame_time         150     0.62     1.03     1.18     1.22      0     0\nscrub    interval           114    16.62    17.15    17.67    18.14     49     0\nscrub    spikes 0\nzoom     latency             25     8.21    14.95    15.20    15.20      0     0\nzoom     frame_time          94     0.66     2.04     4.16     4.16      0     0\nzoom     spikes 0\npan      latency            117    13.52    16.99    17.56    17.73     12     0\npan      frame_time         152     0.64     1.20     1.37     1.51      0     0\npan      interval           116    16.64    17.28    17.62    17.96     55     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\02-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 3,
+  "arm": "N1",
+  "idle": "idle_s=26,636 wow=0 cpu_load=15 time=17:07",
+  "env": {},
+  "exit": 0,
+  "seconds": 12.5,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    13.22    17.21    17.63    18.05      8     0\nscrub    frame_time         150     0.62     1.13     1.45     1.49      0     0\nscrub    interval           114    16.64    17.40    18.31    18.62     52     0\nscrub    spikes 0\nzoom     latency             25     8.08    15.33    15.34    15.34      0     0\nzoom     frame_time          94     0.71     1.44     2.64     2.64      0     0\nzoom     spikes 0\npan      latency            117    13.47    17.27    17.78    17.83     16     0\npan      frame_time         152     0.65     1.21     1.38     1.60      0     0\npan      interval           116    16.65    17.43    17.86    18.04     56     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\03-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 4,
+  "arm": "N0",
+  "idle": "idle_s=26,650 wow=0 cpu_load=2 time=17:07",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    12.81    16.88    19.46    35.53     11     1\nscrub    frame_time         149     0.59     0.82     1.09     1.13      0     0\nscrub    interval           113    16.66    17.28    18.10    37.69     54     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.10    15.09    16.12    16.12      0     0\nzoom     frame_time          94     0.64     1.21     2.41     2.41      0     0\nzoom     spikes 0\npan      latency            117    13.66    17.15    17.69    18.03     16     0\npan      frame_time         152     0.73     1.28     1.43     1.52      0     0\npan      interval           116    16.64    17.42    17.84    18.02     54     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\04-N0\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 5,
+  "arm": "B",
+  "idle": "idle_s=26,663 wow=0 cpu_load=4 time=17:07",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.0,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.05    17.10    20.13    36.01     11     1\nscrub    frame_time         149     0.60     1.09     1.31     1.39      0     0\nscrub    interval           113    16.64    17.14    17.35    37.96     52     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.36    15.15    15.38    15.38      0     0\nzoom     frame_time          94     0.65     1.24     1.96     1.96      0     0\nzoom     spikes 0\npan      latency            117    13.40    17.21    17.38    17.56     10     0\npan      frame_time         152     0.62     1.12     1.25     1.33      0     0\npan      interval           116    16.63    17.24    17.70    17.83     54     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\05-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 6,
+  "arm": "B",
+  "idle": "idle_s=26,675 wow=0 cpu_load=4 time=17:08",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.04    16.86    17.40    36.24     11     1\nscrub    frame_time         149     0.62     1.16     1.38     1.85      0     0\nscrub    interval           113    16.66    17.18    18.07    38.13     56     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.96    15.10    15.55    15.55      0     0\nzoom     frame_time          94     0.69     1.31     2.29     2.29      0     0\nzoom     spikes 0\npan      latency            117    13.36    16.98    17.56    17.57     12     0\npan      frame_time         152     0.69     1.08     1.42     1.66      0     0\npan      interval           116    16.69    17.12    17.29    17.71     64     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\06-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 7,
+  "arm": "N0",
+  "idle": "idle_s=26,688 wow=0 cpu_load=2 time=17:08",
+  "env": {},
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.49    17.04    17.49    32.60     11     0\nscrub    frame_time         149     0.61     0.98     1.24     1.37      0     0\nscrub    interval           113    16.63    17.46    18.02    37.67     51     1\nscrub    spikes 0\nzoom     latency             25     8.38    15.18    15.32    15.32      0     0\nzoom     frame_time          94     0.68     1.42     2.55     2.55      0     0\nzoom     spikes 0\npan      latency            117    13.01    16.98    17.20    17.29     10     0\npan      frame_time         152     0.69     1.00     1.64     1.64      0     0\npan      interval           116    16.65    17.10    17.47    17.50     55     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\07-N0\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 8,
+  "arm": "N1",
+  "idle": "idle_s=26,700 wow=0 cpu_load=18 time=17:08",
+  "env": {},
+  "exit": 0,
+  "seconds": 12.6,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    13.20    17.11    17.60    18.56     10     0\nscrub    frame_time         150     0.63     0.98     1.14     1.15      0     0\nscrub    interval           114    16.65    17.21    17.79    20.58     52     0\nscrub    spikes 0\nzoom     latency             25     8.89    15.60    16.85    16.85      1     0\nzoom     frame_time          94     0.72     2.14     3.21     3.21      0     0\nzoom     spikes 0\npan      latency            117    13.40    16.86    17.48    17.90      9     0\npan      frame_time         152     0.63     1.10     1.50     1.92      0     0\npan      interval           116    16.68    17.31    17.66    17.97     59     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\default\\08-N1\\result.json\n",
+  "stderr": ""
+ }
+]

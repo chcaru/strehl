@@ -1,0 +1,306 @@
+{
+ "tag": "moth",
+ "m": "m",
+ "rows": [
+  {
+   "strength": "1.00",
+   "tenth": 1,
+   "today_light": [
+    0.0010000010952353477,
+    0.002174047753214836
+   ],
+   "today_grey_code_median": 5.570799827575684,
+   "after_grey_code_median": 7.143199920654297,
+   "change_stops_median": 0.3599720299243927,
+   "fine_noise_rms_codes_today_after": [
+    0.8004935383796692,
+    1.4588122367858887
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 2,
+   "today_light": [
+    0.002174047753214836,
+    0.003261058637872339
+   ],
+   "today_grey_code_median": 8.728400230407715,
+   "after_grey_code_median": 13.92140007019043,
+   "change_stops_median": 0.7242017984390259,
+   "fine_noise_rms_codes_today_after": [
+    1.0622400045394897,
+    1.6401593685150146
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 3,
+   "today_light": [
+    0.003261058637872339,
+    0.005083480849862099
+   ],
+   "today_grey_code_median": 12.800600051879883,
+   "after_grey_code_median": 20.7007999420166,
+   "change_stops_median": 0.8836765289306641,
+   "fine_noise_rms_codes_today_after": [
+    1.4737521409988403,
+    1.8279774188995361
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 4,
+   "today_light": [
+    0.005083480849862099,
+    0.008529523760080343
+   ],
+   "today_grey_code_median": 18.78380012512207,
+   "after_grey_code_median": 26.716800689697266,
+   "change_stops_median": 0.7292999029159546,
+   "fine_noise_rms_codes_today_after": [
+    1.9758350849151611,
+    2.087921619415283
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 5,
+   "today_light": [
+    0.008529523760080343,
+    0.013126067817211151
+   ],
+   "today_grey_code_median": 26.364999771118164,
+   "after_grey_code_median": 32.363399505615234,
+   "change_stops_median": 0.4881783425807953,
+   "fine_noise_rms_codes_today_after": [
+    2.3885881900787354,
+    2.551332950592041
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 6,
+   "today_light": [
+    0.013126067817211151,
+    0.018309827893972397
+   ],
+   "today_grey_code_median": 32.46540069580078,
+   "after_grey_code_median": 38.235801696777344,
+   "change_stops_median": 0.4282055199146271,
+   "fine_noise_rms_codes_today_after": [
+    2.893723487854004,
+    3.1598081588745117
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 7,
+   "today_light": [
+    0.018309827893972397,
+    0.02711474075913428
+   ],
+   "today_grey_code_median": 39.181800842285156,
+   "after_grey_code_median": 46.164798736572266,
+   "change_stops_median": 0.4504588544368744,
+   "fine_noise_rms_codes_today_after": [
+    4.02542781829834,
+    4.251081466674805
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 8,
+   "today_light": [
+    0.02711474075913428,
+    0.050411278009414695
+   ],
+   "today_grey_code_median": 50.56560134887695,
+   "after_grey_code_median": 59.12260055541992,
+   "change_stops_median": 0.4455990195274353,
+   "fine_noise_rms_codes_today_after": [
+    5.874295234680176,
+    5.702754974365234
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 9,
+   "today_light": [
+    0.050411278009414695,
+    0.14876817464828496
+   ],
+   "today_grey_code_median": 76.50469970703125,
+   "after_grey_code_median": 83.36919403076172,
+   "change_stops_median": 0.26979002356529236,
+   "fine_noise_rms_codes_today_after": [
+    8.412428855895996,
+    7.9323410987854
+   ]
+  },
+  {
+   "strength": "1.00",
+   "tenth": 10,
+   "today_light": [
+    0.14876817464828496,
+    0.9950637817382812
+   ],
+   "today_grey_code_median": 143.35079956054688,
+   "after_grey_code_median": 136.36399841308594,
+   "change_stops_median": -0.08696210384368896,
+   "fine_noise_rms_codes_today_after": [
+    14.889459609985352,
+    13.602190971374512
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 1,
+   "today_light": [
+    0.0010000010952353477,
+    0.002174047753214836
+   ],
+   "today_grey_code_median": 5.570799827575684,
+   "after_grey_code_median": 7.573599815368652,
+   "change_stops_median": 0.445029616355896,
+   "fine_noise_rms_codes_today_after": [
+    0.8004935383796692,
+    1.6659754514694214
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 2,
+   "today_light": [
+    0.002174047753214836,
+    0.003261058637872339
+   ],
+   "today_grey_code_median": 8.728400230407715,
+   "after_grey_code_median": 15.481800079345703,
+   "change_stops_median": 0.9128199815750122,
+   "fine_noise_rms_codes_today_after": [
+    1.0622400045394897,
+    1.8264973163604736
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 3,
+   "today_light": [
+    0.003261058637872339,
+    0.005083480849862099
+   ],
+   "today_grey_code_median": 12.800600051879883,
+   "after_grey_code_median": 22.973600387573242,
+   "change_stops_median": 1.1080048084259033,
+   "fine_noise_rms_codes_today_after": [
+    1.4737521409988403,
+    1.9378491640090942
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 4,
+   "today_light": [
+    0.005083480849862099,
+    0.008529523760080343
+   ],
+   "today_grey_code_median": 18.78380012512207,
+   "after_grey_code_median": 28.51580047607422,
+   "change_stops_median": 0.889701783657074,
+   "fine_noise_rms_codes_today_after": [
+    1.9758350849151611,
+    2.1245665550231934
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 5,
+   "today_light": [
+    0.008529523760080343,
+    0.013126067817211151
+   ],
+   "today_grey_code_median": 26.364999771118164,
+   "after_grey_code_median": 34.0,
+   "change_stops_median": 0.6079674363136292,
+   "fine_noise_rms_codes_today_after": [
+    2.3885881900787354,
+    2.657062292098999
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 6,
+   "today_light": [
+    0.013126067817211151,
+    0.018309827893972397
+   ],
+   "today_grey_code_median": 32.46540069580078,
+   "after_grey_code_median": 40.05220031738281,
+   "change_stops_median": 0.5459954738616943,
+   "fine_noise_rms_codes_today_after": [
+    2.893723487854004,
+    3.2758357524871826
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 7,
+   "today_light": [
+    0.018309827893972397,
+    0.02711474075913428
+   ],
+   "today_grey_code_median": 39.181800842285156,
+   "after_grey_code_median": 48.094200134277344,
+   "change_stops_median": 0.5731616616249084,
+   "fine_noise_rms_codes_today_after": [
+    4.02542781829834,
+    4.3591766357421875
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 8,
+   "today_light": [
+    0.02711474075913428,
+    0.050411278009414695
+   ],
+   "today_grey_code_median": 50.56560134887695,
+   "after_grey_code_median": 61.39120101928711,
+   "change_stops_median": 0.5599765181541443,
+   "fine_noise_rms_codes_today_after": [
+    5.874295234680176,
+    5.693172931671143
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 9,
+   "today_light": [
+    0.050411278009414695,
+    0.14876817464828496
+   ],
+   "today_grey_code_median": 76.50469970703125,
+   "after_grey_code_median": 85.07640075683594,
+   "change_stops_median": 0.3302377164363861,
+   "fine_noise_rms_codes_today_after": [
+    8.412428855895996,
+    7.797210216522217
+   ]
+  },
+  {
+   "strength": "1.25",
+   "tenth": 10,
+   "today_light": [
+    0.14876817464828496,
+    0.9950637817382812
+   ],
+   "today_grey_code_median": 143.35079956054688,
+   "after_grey_code_median": 134.72120666503906,
+   "change_stops_median": -0.1276395320892334,
+   "fine_noise_rms_codes_today_after": [
+    14.889459609985352,
+    13.226789474487305
+   ]
+  }
+ ]
+}

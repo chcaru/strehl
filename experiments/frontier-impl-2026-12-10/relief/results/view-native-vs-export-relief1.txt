@@ -1,0 +1,1 @@
+native view vs export at 100%: max 0 share over 0: 0.0 over 1: 0.0

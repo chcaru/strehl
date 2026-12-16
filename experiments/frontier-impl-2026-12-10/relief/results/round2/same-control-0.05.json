@@ -1,0 +1,45 @@
+{
+ "base_exe": "538be522d6de556efe7aef97392697633ee3503444ca10d28cbffe368fbad22a",
+ "new_exe": "c77cc2f747d1852ab1c2bee3b027b495a1e5e9660782a47afb7fb1a37e2bd209",
+ "photographs": {
+  "weevil": {
+   "exits": [
+    0,
+    0
+   ],
+   "files": 13,
+   "identical": 1,
+   "differ": [
+    "export-gainmap.avif",
+    "export-hdr.avif",
+    "export-sdr.avif",
+    "export.jpg",
+    "export.png",
+    "export.tiff",
+    "view-native.u8",
+    "view-overview.u8",
+    "view-stride4.u8",
+    "web-gainmap.avif",
+    "web-hdr.avif",
+    "web-sdr.tiff"
+   ],
+   "sha256": {
+    "export-gainmap.avif": "24fa028e864455e24c02e8d81d290b9976974b723296587ef62253cd28fc3423",
+    "export-hdr.avif": "a96bea2e9dd986e8092608054285d9408115fcada794538ecbd739ff03f27de7",
+    "export-sdr.avif": "82c39169889e819dac32c2b0e433dbe0f24a83176a292065b8502b9be43387f9",
+    "export.jpg": "5d34f98b7a38fc03a823ba89322406d770a0bb1e3740e31d294dfbfdda3a1a0c",
+    "export.png": "e59946f87cb64cca500d962ff91fa0927ffffd72c127b48e933eadb1b19d5eb2",
+    "export.tiff": "69270427a3f4300e897806b7b380fb64e3c94a9ebd8d5d882636a638ea8ef210",
+    "recipe-used.json": "ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a",
+    "view-native.u8": "c76db52a0d042e4bb6f1193d30941a29b84d6082d9656477dd87a28f2f90b337",
+    "view-overview.u8": "a1e0a45a0d48ed1790e9befbb81454d0b17580e667e0ccc0b59ef4d5a54ada76",
+    "view-stride4.u8": "4df0a42548ce6ddd37babd871f7b81f097cae6e4cc1e6255a3cff49c867b46b9",
+    "web-gainmap.avif": "bbfed496b330ff8256f569e3da250744c846ce0da6275aec9110525068495a2b",
+    "web-hdr.avif": "7b890cdcebcdfd7500b4aa20f237e7116cc294f77652c43400f25731d3cec0c6",
+    "web-sdr.tiff": "002902f394157b53a734f969af6b85ebf5da857156c1a2850f00caeb921f02c5"
+   },
+   "stdout_new": "export.jpg\t5.8 s\t29470942 bytes\nexport.png\t1.9 s\t117339329 bytes\nexport.tiff\t1.5 s\t361309908 bytes\nexport-sdr.avif\t7.1 s\t41931052 bytes\nexport-hdr.avif\t10.8 s\t36638424 bytes\nweb-hdr.avif\t1.9 s\t3252863 bytes\nweb-sdr.tiff\t1.1 s\t25926608 bytes\nexport-gainmap.avif\t20.1 s\t82567304 bytes\nweb-gainmap.avif\t3.2 s\t9106115 bytes\nview-overview.u8\t[1600, 1067]\nview-native.u8\t[2048, 2048]\nview-stride4.u8\t[2376, 1584]\n"
+  }
+ },
+ "new_strength": "0.05"
+}

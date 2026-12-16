@@ -156,7 +156,9 @@ impl LinearImage {
         let max_edge = max_edge.max(1);
         let scale = self.width.max(self.height) as f32 / max_edge as f32;
         if scale <= 1.0 {
-            return self.clone();
+            let preview = self.clone();
+            crate::relief::register_preview(self, &preview, max_edge);
+            return preview;
         }
         let width = ((self.width as f32 / scale).round() as u32).max(1);
         let height = ((self.height as f32 / scale).round() as u32).max(1);
@@ -196,6 +198,8 @@ impl LinearImage {
         // The view's gamut knee is the photograph's (GT3): a preview drawn
         // beside full-size tiles must not take its own limit.
         crate::gamut::inherit_limit(self, &preview, crate::OutputColorSpace::Srgb);
+        // Relief's caches know the preview by its photograph's identity.
+        crate::relief::register_preview(self, &preview, max_edge);
         preview
     }
 
@@ -217,7 +221,7 @@ impl LinearImage {
         self.validate()?;
         recipe.validate()?;
         let knee = self.srgb_knee();
-        let staged = self.with_neighbourhood(recipe);
+        let staged = self.staged_for_finish(recipe, &std::sync::atomic::AtomicBool::new(false))?;
         let (image, recipe) = match &staged {
             Some(staged) => (staged, recipe.without_neighbourhood()),
             None => (self, recipe.clone()),
@@ -267,6 +271,49 @@ impl LinearImage {
         let knee = self.srgb_knee();
         let dither = crate::finish_switches::dither_on();
         let mut rgb = vec![0u8; (width * height * 3) as usize];
+        // Relief (lane relief): only when it is on; the paths below are the
+        // old code.
+        if let Some(relief) = crate::relief::relief(
+            self,
+            recipe,
+            None,
+            &std::sync::atomic::AtomicBool::new(false),
+        )? {
+            let stage = recipe
+                .has_neighbourhood()
+                .then(|| crate::Neighbourhood::new(self, recipe));
+            rgb.par_chunks_mut(width as usize * 3)
+                .enumerate()
+                .for_each(|(row, line)| {
+                    let y = y0 + (row as u32 * rh / height);
+                    let staged = stage
+                        .as_ref()
+                        .map(|s| s.region([x0, y, x1.max(x0 + 1), y + 1]));
+                    for (col, p) in line.chunks_mut(3).enumerate() {
+                        let x = x0 + (col as u32 * rw / width);
+                        let (raw, uv) = self.raw_uv((y * self.width + x) as usize);
+                        let raw = match &staged {
+                            Some(values) => {
+                                let i = ((x - x0) * 3) as usize;
+                                [values[i], values[i + 1], values[i + 2]]
+                            }
+                            None => raw,
+                        };
+                        let today = self.display_sample(raw, uv, &prepared, &knee);
+                        let g = relief
+                            .gain(relief.field.at(x, y), crate::relief::displayed_light(today));
+                        let c = if g == 1.0 {
+                            today
+                        } else {
+                            self.display_sample(raw.map(|v| v * g), uv, &prepared, &knee)
+                        };
+                        for ch in 0..3 {
+                            p[ch] = crate::dither::code8(c[ch], x, y, dither);
+                        }
+                    }
+                });
+            return Ok((width, height, rgb));
+        }
         if recipe.has_neighbourhood() {
             // Stage only the sampled rows, each with its halo.
             let stage = crate::Neighbourhood::new(self, recipe);
@@ -606,6 +653,9 @@ fn tiff_image(
         baked_recipe,
     };
     image.validate()?;
+    // Relief's caches know a loaded master by a number given to this load
+    // (no pixel is read here).
+    crate::relief::register_load(&image);
     Ok(image)
 }
 

@@ -1,0 +1,697 @@
+//! Relief (lane relief): the operator's controls, the ground, the hold, the
+//! seam into every renderer, and the saved file.
+use super::*;
+use crate::{
+    Backdrop, BackdropKey, DisplayBaseline, DisplayRegionRequest, ExportFormat, ExportSettings,
+    ImageOrigin, export_image,
+};
+
+/// A deterministic texture: fine sinusoids, rms `amp` stops.
+fn texture(w: usize, h: usize, amp: f32) -> Vec<f32> {
+    let mut t: Vec<f32> = (0..w * h)
+        .map(|i| {
+            let (x, y) = ((i % w) as f32, (i / w) as f32);
+            (x * 1.9 + y * 0.7).sin() + (x * 0.6 - y * 2.3).sin() + (x * 1.1 + y * 1.3 + 0.4).sin()
+        })
+        .collect();
+    let mean = t.iter().sum::<f32>() / t.len() as f32;
+    let rms = (t.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / t.len() as f32).sqrt();
+    for v in &mut t {
+        *v = (*v - mean) / rms * amp;
+    }
+    t
+}
+
+fn report() -> ReliefReport {
+    empty_report(0.0, 1.0)
+}
+
+/// The step scene of the research round's `llf_test.py`: a body at -4 stops
+/// with a 0.1 stop texture, a 5-stop step to a slab with the same texture.
+fn step_scene(n: usize) -> (Plane, Vec<f32>) {
+    let tex = texture(n, n, 0.1);
+    let data = (0..n * n)
+        .map(|i| if i % n >= n / 2 { 1.0 } else { -4.0 } + tex[i])
+        .collect();
+    (Plane::new(n, n, data), tex)
+}
+
+fn median(mut v: Vec<f32>) -> f32 {
+    let k = v.len() / 2;
+    *v.select_nth_unstable_by(k, f32::total_cmp).1
+}
+
+#[test]
+fn beta_one_is_the_identity() {
+    let (l, _) = step_scene(256);
+    let all = vec![true; 256 * 256];
+    let o = llf(&l, &all, 1.0, -4.0, &|| false, &mut report())
+        .unwrap()
+        .0;
+    let worst = o
+        .data
+        .iter()
+        .zip(&l.data)
+        .map(|(a, b)| (a - b).abs())
+        .fold(0.0f32, f32::max);
+    assert!(worst < 1e-4, "identity off by {worst} stops");
+}
+
+/// The specification's synthetic step control: the texture kept on both
+/// sides, the step compressed by the law (5 -> 1 + 0.5 x 4 = 3 stops), and
+/// the profile beside the step flat to 0.1 stop (no halo). A control: a
+/// global gamma 0.5 halves the texture, which this measure reads.
+#[test]
+fn a_step_is_compressed_and_its_texture_kept_without_a_halo() {
+    let n = 512;
+    let (l, tex) = step_scene(n);
+    let all = vec![true; n * n];
+    let o = llf(&l, &all, 0.5, -4.0, &|| false, &mut report())
+        .unwrap()
+        .0;
+    let gain = |out: &[f32], x0: usize, x1: usize| {
+        let (mut ab, mut aa) = (0.0f64, 0.0f64);
+        let sel: Vec<usize> = (40..n - 40)
+            .flat_map(|y| (x0..x1).map(move |x| y * n + x))
+            .collect();
+        let m = median(sel.iter().map(|&i| out[i]).collect());
+        for &i in &sel {
+            ab += f64::from(tex[i]) * f64::from(out[i] - m);
+            aa += f64::from(tex[i]) * f64::from(tex[i]);
+        }
+        ab / aa
+    };
+    let dark = gain(&o.data, 40, n / 2 - 60);
+    let bright = gain(&o.data, n / 2 + 60, n - 40);
+    assert!(dark > 0.97 && bright > 0.97, "texture {dark} {bright}");
+    let side = |x0: usize, x1: usize| {
+        median(
+            (40..n - 40)
+                .flat_map(|y| (x0..x1).map(move |x| y * n + x))
+                .map(|i| o.data[i])
+                .collect(),
+        )
+    };
+    let step = side(n / 2 + 60, n) - side(0, n / 2 - 60);
+    assert!((step - 3.0).abs() < 0.05, "step {step}");
+    // The profile beside the step, the texture taken out, flat to 0.1 stop
+    // 2 to 60 px either side (the research round's window and measure: the
+    // reference reads 0.008 and 0.070 stops on this scene).
+    let profile: Vec<f32> = (0..n)
+        .map(|x| median((0..n).map(|y| o.data[y * n + x] - tex[y * n + x]).collect()))
+        .collect();
+    for window in [
+        &profile[n / 2 - 60..n / 2 - 2],
+        &profile[n / 2 + 2..n / 2 + 60],
+    ] {
+        let lo = window.iter().copied().fold(f32::INFINITY, f32::min);
+        let hi = window.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!(hi - lo <= 0.1, "profile spans {lo} to {hi}");
+    }
+    // Control: a global gamma 0.5 reads half the texture here.
+    let gamma: Vec<f32> = l.data.iter().map(|v| -4.0 + 0.5 * (v + 4.0)).collect();
+    let g = gain(&gamma, 40, n / 2 - 60);
+    assert!((g - 0.5).abs() < 0.01, "control read {g}");
+}
+
+/// A photograph on a black ground: a textured body disc with a brighter
+/// band and a few glints; the ground at 0 with faint noise beside the disc.
+fn beetle(size: u32) -> LinearImage {
+    beetle_on(size, 0.0)
+}
+
+/// [`beetle`] on an unkeyed ground of light about `ground` (a texture of
+/// +-80 %), some of it over what is shown and some under.
+fn beetle_on(size: u32, ground: f32) -> LinearImage {
+    let n = size as usize;
+    let tex = texture(n, n, 0.3);
+    let mut pixels = Vec::with_capacity(n * n * 3);
+    for y in 0..n {
+        for x in 0..n {
+            let (dx, dy) = (x as f32 - n as f32 * 0.5, y as f32 - n as f32 * 0.5);
+            let r = (dx * dx + dy * dy).sqrt() / (n as f32 * 0.35);
+            let v = if r < 1.0 {
+                let body = if dx > 0.0 { 0.02 } else { 0.004 };
+                let glint = if (x % 37 == 5) && (y % 41 == 7) {
+                    40.0
+                } else {
+                    1.0
+                };
+                body * glint * tex[y * n + x].exp2()
+            } else if r < 1.05 {
+                // Faint light at the silhouette, under what is shown.
+                1e-6 * (1.05 - r)
+            } else {
+                ground * (1.0 + 0.8 * tex[y * n + x] / 0.3).max(0.0)
+            };
+            pixels.extend([v * 1.1, v, v * 0.7]);
+        }
+    }
+    LinearImage {
+        width: size,
+        height: size,
+        pixels,
+        origin: ImageOrigin::SceneLinear,
+        baseline: Some(DisplayBaseline {
+            black: 0.0002,
+            white: 0.5,
+            contrast: 0.55,
+            exposure_gain: 1.0,
+            shoulder: Some(0.85),
+        }),
+        baked_recipe: None,
+    }
+}
+
+fn shown(image: &LinearImage, recipe: &DevelopmentRecipe) -> Vec<u16> {
+    image.render_sdr16(recipe).unwrap()
+}
+
+/// Pixels whose shown light today is at or under the matte's light and
+/// whose 16-bit codes differ between two renditions.
+fn moved_ground(today: &[u16], other: &[u16], lights: &[f32]) -> usize {
+    lights
+        .iter()
+        .enumerate()
+        .filter(|(i, l)| **l <= MATTE_LIGHT && today[i * 3..i * 3 + 3] != other[i * 3..i * 3 + 3])
+        .count()
+}
+
+/// The ground keeps every bit: a pixel today's picture shows at or under the
+/// matte's light is untouched at every strength, in the SDR view, the HDR
+/// rendering and with the measured ground key, also where the field's own
+/// matte (the placement's light) holds it, as under a darker look on an
+/// unkeyed ground; and the subject does change. The measure is shown to fail
+/// on a planted lift of one ground pixel by one code.
+#[test]
+fn the_ground_is_never_lifted() {
+    let keyed = DevelopmentRecipe {
+        backdrop: Some(Backdrop {
+            threshold: 1e-5,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        ..Default::default()
+    };
+    let mut darker = DevelopmentRecipe::default();
+    darker.global.exposure = -1.5;
+    let cases = [
+        (beetle(256), DevelopmentRecipe::default()),
+        (beetle(256), keyed),
+        (beetle_on(256, 0.0006), DevelopmentRecipe::default()),
+        (beetle_on(256, 0.0006), darker),
+    ];
+    let mut planted = false;
+    let mut field_only = 0usize;
+    for (image, base) in cases {
+        let today = shown(&image, &base);
+        let staged_today = image.with_neighbourhood(&base);
+        let src_today = staged_today.as_ref().unwrap_or(&image);
+        let prepared = base.without_neighbourhood();
+        let knee = image.srgb_knee();
+        let placement = DevelopmentRecipe::default();
+        let lights: Vec<f32> = (0..(image.width * image.height) as usize)
+            .map(|i| {
+                let (raw, uv) = src_today.raw_uv(i);
+                shown_light(&image, raw, uv, &prepared.prepare(), &knee)
+            })
+            .collect();
+        // Ground today that the field's matte holds: the look, not the
+        // field, must keep it.
+        field_only += lights
+            .iter()
+            .enumerate()
+            .filter(|(i, l)| {
+                let (raw, uv) = src_today.raw_uv(*i);
+                **l <= MATTE_LIGHT
+                    && norm(raw) > 0.0
+                    && shown_light(&image, raw, uv, &placement.prepare(), &knee) > MATTE_LIGHT
+            })
+            .count();
+        if !planted {
+            // The control: one ground pixel lifted by one code is found.
+            let i = lights.iter().position(|l| *l <= MATTE_LIGHT).unwrap();
+            let mut lifted = today.clone();
+            lifted[i * 3] += 1;
+            assert_eq!(moved_ground(&today, &lifted, &lights), 1);
+            planted = true;
+        }
+        for strength in [RELIEF_REFERENCE, RELIEF_MAX] {
+            let recipe = DevelopmentRecipe {
+                relief: strength,
+                ..base.clone()
+            };
+            let relief = shown(&image, &recipe);
+            let staged = image
+                .staged_for_finish(&recipe, &AtomicBool::new(false))
+                .unwrap()
+                .unwrap();
+            assert_eq!(moved_ground(&today, &relief, &lights), 0);
+            let mut changed = 0;
+            for (i, light) in lights.iter().enumerate() {
+                if *light <= MATTE_LIGHT {
+                    // HDR: the same samples.
+                    let (raw, _) = src_today.raw_uv(i);
+                    let (r2, _) = staged.raw_uv(i);
+                    assert_eq!(raw.map(f32::to_bits), r2.map(f32::to_bits), "pixel {i}");
+                } else if today[i * 3..i * 3 + 3] != relief[i * 3..i * 3 + 3] {
+                    changed += 1;
+                }
+            }
+            assert!(
+                changed > 1000,
+                "Relief changed only {changed} subject pixels"
+            );
+            let zeros = |v: &[u16]| v.chunks(3).filter(|p| p.iter().all(|c| *c == 0)).count();
+            assert_eq!(zeros(&today), zeros(&relief));
+        }
+    }
+    assert!(
+        field_only > 100,
+        "the cases must hold ground the field's matte counts as subject ({field_only})"
+    );
+}
+
+/// The field reads no part of the look: an edit of exposure, contrast or a
+/// colour keeps the same field (no rebuild); the strength or the
+/// neighbourhood stage makes another. The hold follows the look.
+#[test]
+fn a_look_edit_keeps_the_field() {
+    let image = beetle(128);
+    let cancel = AtomicBool::new(false);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let first = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let mut edited = recipe.clone();
+    edited.global.exposure = 0.7;
+    edited.global.contrast = 30.0;
+    edited.global.saturation = 20.0;
+    let second = relief(&image, &edited, None, &cancel).unwrap().unwrap();
+    assert!(
+        Arc::ptr_eq(&first.field, &second.field),
+        "a look edit rebuilt the field"
+    );
+    assert_ne!(first.exposure, second.exposure, "the hold follows the look");
+    let stronger = DevelopmentRecipe {
+        relief: RELIEF_MAX,
+        ..edited.clone()
+    };
+    let third = relief(&image, &stronger, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&first.field, &third.field));
+    let keyed = DevelopmentRecipe {
+        backdrop: Some(Backdrop {
+            threshold: 1e-5,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        ..edited
+    };
+    let fourth = relief(&image, &keyed, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&first.field, &fourth.field));
+}
+
+/// A build the editor no longer wants stops once its caller has stopped
+/// waiting; one it still wants finishes for the caller that stopped waiting
+/// (a pan at 100 %), and an export's build is never stopped.
+#[test]
+fn a_superseded_build_stops_and_a_wanted_one_finishes() {
+    let image = beetle(96);
+    let recipe = DevelopmentRecipe {
+        relief: 0.5,
+        ..Default::default()
+    };
+    // Wanted and its caller gone: it finishes.
+    relief_want(&image, &recipe);
+    let gone = AtomicBool::new(true);
+    assert!(field(&image, &recipe, None, &gone).unwrap().is_some());
+    // Superseded and its caller gone: it stops.
+    let other = DevelopmentRecipe {
+        relief: 0.75,
+        ..recipe.clone()
+    };
+    relief_want(&image, &recipe);
+    let error = field(&image, &other, None, &gone).err().unwrap();
+    assert!(format!("{error}").contains("superseded"), "{error}");
+    // Superseded, but its caller (an export) still waits: it finishes.
+    assert!(
+        field(&image, &other, None, &AtomicBool::new(false))
+            .unwrap()
+            .is_some()
+    );
+}
+
+/// The hold: the subject's mean shown light is today's to the tolerance;
+/// unmatched, Relief would have changed it (the control).
+#[test]
+fn the_subject_keeps_its_mean_light() {
+    let image = beetle(256);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let (report, gain) = relief_gain(&image, &recipe).unwrap().unwrap();
+    let ratio = report.held_light_relief / report.held_light_today;
+    assert!((ratio.ln()).abs() < HOLD_TOLERANCE, "{report:?}");
+    assert!(
+        (report.exposure - 1.0).abs() > 0.02,
+        "the control: an unmatched Relief keeps the light by itself ({report:?})"
+    );
+    assert!(gain.iter().all(|g| g.is_finite() && *g > 0.0));
+    assert_eq!(report.beta, 0.6);
+}
+
+/// Off is no work: no field, and every renderer's bytes are those of a
+/// recipe that never knew Relief.
+#[test]
+fn off_enters_nothing() {
+    let image = beetle(128);
+    let recipe = DevelopmentRecipe::default();
+    assert!(
+        field(&image, &recipe, None, &AtomicBool::new(false))
+            .unwrap()
+            .is_none()
+    );
+    let staged = image
+        .staged_for_finish(&recipe, &AtomicBool::new(false))
+        .unwrap();
+    assert!(staged.is_none());
+}
+
+/// The Develop view at native stride, the thumbnail raster and the export
+/// give the same pixels with Relief on, with and without the ground key.
+#[test]
+fn the_view_and_the_export_agree() {
+    let dir = std::env::temp_dir().join(format!("strehl-relief-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut darker = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    darker.global.exposure = -1.5;
+    for (n, (image, recipe)) in [
+        (
+            beetle(192),
+            DevelopmentRecipe {
+                relief: RELIEF_REFERENCE,
+                ..Default::default()
+            },
+        ),
+        (
+            beetle(192),
+            DevelopmentRecipe {
+                relief: RELIEF_REFERENCE,
+                backdrop: Some(Backdrop {
+                    threshold: 1e-5,
+                    softness: 0.5,
+                    key: BackdropKey::Ground,
+                    enabled: true,
+                    pedestal: 0.0,
+                }),
+                ..Default::default()
+            },
+        ),
+        // The ease on an unkeyed ground under a darker look.
+        (beetle_on(192, 0.0006), darker),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let path = dir.join(format!("view-{n}.png"));
+        let _ = std::fs::remove_file(&path);
+        export_image(
+            &path,
+            &image,
+            &recipe,
+            &ExportSettings {
+                format: ExportFormat::Png,
+                hdr: false,
+                color_space: crate::OutputColorSpace::Srgb,
+                ..Default::default()
+            },
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        let exported = ::image::open(&path).unwrap().to_rgb16();
+        let region = image
+            .render_display_region(
+                &recipe,
+                DisplayRegionRequest {
+                    min: [0, 0],
+                    max: [192, 192],
+                    stride: 1,
+                },
+                &AtomicBool::new(false),
+            )
+            .unwrap();
+        let (_, _, thumb) = image
+            .render_region_sdr8(&recipe, [0.0, 0.0], [1.0, 1.0], 192)
+            .unwrap();
+        let mut worst = 0i32;
+        for (i, p) in exported.pixels().enumerate() {
+            for c in 0..3 {
+                let e = ((u32::from(p[c]) + 128) / 257) as i32;
+                worst = worst.max((e - i32::from(region.rgb[i * 3 + c])).abs());
+                worst = worst.max((e - i32::from(thumb[i * 3 + c])).abs());
+            }
+        }
+        assert!(worst <= 1, "view against export: {worst} codes");
+        let _ = std::fs::remove_file(&path);
+    }
+    let _ = std::fs::remove_dir(&dir);
+}
+
+/// The file: written and read back, unknown fields ignored, a later format
+/// refused, the recipe file never holding Relief, and the names beside the
+/// edits, a version and a recovery record.
+#[test]
+fn the_relief_file_round_trips_and_the_recipe_never_holds_it() {
+    let file = ReliefFile::new(1.0);
+    let bytes = serde_json::to_vec(&file).unwrap();
+    let back: ReliefFile = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(back, file);
+    back.validate().unwrap();
+    let later: ReliefFile =
+        serde_json::from_str(r#"{"format":1,"relief":0.5,"later_field":[1,2]}"#).unwrap();
+    later.validate().unwrap();
+    // A later build's field is kept and written back as it was.
+    let written = serde_json::to_string(&later).unwrap();
+    assert_eq!(written, r#"{"format":1,"relief":0.5,"later_field":[1,2]}"#);
+    // A file without one is written as before.
+    assert_eq!(
+        serde_json::to_string(&ReliefFile::new(1.0)).unwrap(),
+        r#"{"format":1,"relief":1.0}"#
+    );
+    let newer: ReliefFile = serde_json::from_str(r#"{"format":2,"relief":0.5}"#).unwrap();
+    assert!(newer.validate().is_err());
+    assert!(ReliefFile::new(RELIEF_MAX + 0.1).validate().is_err());
+    let recipe = DevelopmentRecipe {
+        relief: 0.8,
+        ..Default::default()
+    };
+    let json = serde_json::to_string(&recipe).unwrap();
+    assert!(!json.contains("relief"), "{json}");
+    assert_eq!(
+        json,
+        serde_json::to_string(&DevelopmentRecipe::default()).unwrap()
+    );
+    let read: DevelopmentRecipe = serde_json::from_str(&json).unwrap();
+    assert_eq!(read.relief, 0.0);
+    assert!(serde_json::from_str::<DevelopmentRecipe>(r#"{"relief":0.5}"#).is_err());
+    let p = std::path::Path::new("C:/x/result.strehl-edits.json");
+    assert_eq!(
+        relief_path(p),
+        std::path::Path::new("C:/x/result.strehl-relief.json")
+    );
+    assert_eq!(
+        relief_path(std::path::Path::new("C:/v/abc.json")),
+        std::path::Path::new("C:/v/abc.relief")
+    );
+}
+
+/// A TIFF that embeds the recipe says Relief beside it when it is on, so
+/// the recipe there is not taken for the whole; off, the text is as before.
+#[test]
+fn an_embedded_recipe_is_followed_by_relief_when_it_is_on() {
+    let image = beetle(64);
+    let dir = std::env::temp_dir().join(format!("strehl-relief-tiff-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let describe = |relief: f32, name: &str| {
+        let path = dir.join(name);
+        let _ = std::fs::remove_file(&path);
+        let recipe = DevelopmentRecipe {
+            relief,
+            ..Default::default()
+        };
+        export_image(
+            &path,
+            &image,
+            &recipe,
+            &ExportSettings {
+                format: ExportFormat::Tiff,
+                hdr: false,
+                color_space: crate::OutputColorSpace::Srgb,
+                embed_recipe: true,
+                ..Default::default()
+            },
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        let mut decoder = tiff::decoder::Decoder::new(std::io::BufReader::new(
+            std::fs::File::open(&path).unwrap(),
+        ))
+        .unwrap();
+        let text = decoder
+            .get_tag_ascii_string(tiff::tags::Tag::ImageDescription)
+            .unwrap();
+        let _ = std::fs::remove_file(&path);
+        text
+    };
+    let off = describe(0.0, "off.tiff");
+    let on = describe(1.0, "on.tiff");
+    assert!(!off.contains("Relief"), "{off}");
+    assert_eq!(on, format!("{off}\nStrehl Relief: 1.00"));
+    let _ = std::fs::remove_dir(&dir);
+}
+
+/// The field's cache knows a photograph by its content, not its buffer: a
+/// master changed below its top rows in the same buffer (as a re-stack or a
+/// repair could leave it, at the same address) is not served the old field.
+/// The control: the old key (address, size, baseline, 64 samples of the top
+/// rows) cannot tell the two apart.
+#[test]
+fn a_master_changed_below_its_top_rows_is_not_served_the_old_field() {
+    // Large enough that the old key's 64 samples (the first 1.5 million
+    // values) all lie above the change, as on a 9 504 px master.
+    let mut image = beetle(832);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let old_key = crate::gamut::image_key(&image);
+    let before = field(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let address = image.pixels.as_ptr();
+    // Brighten a band of the body's lower part, in place.
+    let w = image.width as usize;
+    assert!(64 * 7919 * 3 < 620 * w * 3);
+    for y in 620..700 {
+        for x in 0..w {
+            for c in 0..3 {
+                image.pixels[(y * w + x) * 3 + c] *= 3.0;
+            }
+        }
+    }
+    assert_eq!(image.pixels.as_ptr(), address);
+    assert_eq!(
+        crate::gamut::image_key(&image),
+        old_key,
+        "the control: the old key does not see the change"
+    );
+    let after = field(&image, &recipe, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&before, &after), "served the old field");
+    assert_ne!(before.gain, after.gain);
+}
+
+/// Two masters loaded from files, equal in their top rows and different
+/// below, have different identities and fields, also when the second is
+/// loaded after the first is gone.
+#[test]
+fn two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field() {
+    let dir = std::env::temp_dir().join(format!("strehl-relief-id-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let a = beetle(160);
+    let mut b = a.clone();
+    let w = b.width as usize;
+    for v in &mut b.pixels[120 * w * 3..140 * w * 3] {
+        *v *= 2.0;
+    }
+    let (pa, pb) = (dir.join("a.tiff"), dir.join("b.tiff"));
+    crate::save_linear_tiff(&pa, &a).unwrap();
+    crate::save_linear_tiff(&pb, &b).unwrap();
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let la = crate::load_tiff(&pa).unwrap();
+    let (ia, fa) = (
+        identity(&la),
+        field(&la, &recipe, None, &cancel).unwrap().unwrap(),
+    );
+    drop(la);
+    let lb = crate::load_tiff(&pb).unwrap();
+    let (ib, fb) = (
+        identity(&lb),
+        field(&lb, &recipe, None, &cancel).unwrap().unwrap(),
+    );
+    assert_ne!(ia, ib);
+    assert!(!Arc::ptr_eq(&fa, &fb));
+    assert_ne!(fa.gain, fb.gain);
+    // A loaded master is known by its load, not by a hash of its content, and
+    // a preview inherits its photograph's identity.
+    assert_ne!(ib, relief_content_hash(&lb));
+    let p1 = lb.preview(64);
+    let p2 = lb.preview(64);
+    assert_eq!(identity(&p1), identity(&p2));
+    drop(lb);
+    let _ = std::fs::remove_file(&pa);
+    let _ = std::fs::remove_file(&pb);
+    let _ = std::fs::remove_dir(&dir);
+}
+
+/// A buffer replaced at a loaded master's address without the loader (a
+/// render made in memory, the path a repair render might take) is not taken
+/// for the loaded master: the registration's samples no longer match, and the
+/// image is known by its content.
+#[test]
+fn a_buffer_replaced_in_memory_at_a_loaded_masters_address_gets_its_own_field() {
+    let dir = std::env::temp_dir().join(format!("strehl-relief-mem-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("a.tiff");
+    // Large enough that the old key's 64 samples lie above the change.
+    crate::save_linear_tiff(&path, &beetle(832)).unwrap();
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let mut loaded = crate::load_tiff(&path).unwrap();
+    let registered = identity(&loaded);
+    assert_ne!(
+        registered,
+        relief_content_hash(&loaded),
+        "known by its load"
+    );
+    let before = field(&loaded, &recipe, None, &cancel).unwrap().unwrap();
+    // Another render of the same size, written into the same buffer: the
+    // same above row 620, brighter in a band of the body below it.
+    let mut other = loaded.pixels.clone();
+    let w = loaded.width as usize;
+    for v in &mut other[620 * w * 3..700 * w * 3] {
+        *v *= 3.0;
+    }
+    let old_key = crate::gamut::image_key(&loaded);
+    let address = loaded.pixels.as_ptr();
+    loaded.pixels.copy_from_slice(&other);
+    assert_eq!(loaded.pixels.as_ptr(), address);
+    assert_eq!(
+        crate::gamut::image_key(&loaded),
+        old_key,
+        "the control: the old key does not see the change"
+    );
+    assert_ne!(identity(&loaded), registered);
+    assert_eq!(identity(&loaded), relief_content_hash(&loaded));
+    let after = field(&loaded, &recipe, None, &cancel).unwrap().unwrap();
+    assert!(
+        !Arc::ptr_eq(&before, &after),
+        "served the loaded master's field"
+    );
+    let _ = std::fs::remove_file(&path);
+    let _ = std::fs::remove_dir(&dir);
+}

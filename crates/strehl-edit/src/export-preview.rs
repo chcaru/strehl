@@ -47,7 +47,7 @@ pub fn render_export_preview(
     }
     // Heals and backdrop run on the master's samples before development.
     let knee = image.srgb_knee();
-    let staged = image.with_neighbourhood(recipe);
+    let staged = image.staged_for_finish(recipe, cancel)?;
     let source: Cow<'_, LinearImage> = staged.map_or(Cow::Borrowed(image), Cow::Owned);
     let extras = ExportExtras {
         coverage: None,

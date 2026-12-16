@@ -39,6 +39,10 @@ pub struct DevelopArgs {
     /// STREHL_GAIN_MAP=on (lane d6-gainmap; off by default).
     #[arg(long)]
     pub gain_map: bool,
+    /// Relief (finish.md D4; lane relief): 0 (off, the default) to 1.25; 1
+    /// is the look the owner was shown. A recipe file never holds it.
+    #[arg(long, default_value_t = 0.0)]
+    pub relief: f32,
 }
 
 #[derive(Debug, Args)]
@@ -57,11 +61,12 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
         !args.out.exists(),
         "output already exists; choose a new export filename"
     );
-    let recipe: DevelopmentRecipe = if let Some(path) = &args.recipe {
+    let mut recipe: DevelopmentRecipe = if let Some(path) = &args.recipe {
         serde_json::from_slice(&std::fs::read(path)?).context("reading development recipe")?
     } else {
         DevelopmentRecipe::default()
     };
+    recipe.relief = args.relief;
     recipe.validate()?;
     let extension = args
         .out

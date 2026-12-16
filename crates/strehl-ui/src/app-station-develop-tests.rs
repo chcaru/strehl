@@ -48,6 +48,7 @@ fn app(dir: &Path) -> StrehlApp {
         source: dir.join("run").join("master.tiff"),
         warnings: Vec::new(),
         spots: Default::default(),
+        relief: Default::default(),
     });
     app.export_pane.station.library = Some(crate::export_presets::Library::default());
     app

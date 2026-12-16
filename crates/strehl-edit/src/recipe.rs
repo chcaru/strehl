@@ -160,6 +160,12 @@ pub struct DevelopmentRecipe {
     /// here only from recipes saved by the lane's first build.
     #[serde(default, skip_serializing)]
     pub ground_spots: Vec<crate::GroundSpot>,
+    /// Relief (finish.md D4; lane relief), 0 (off) to [`crate::RELIEF_MAX`].
+    /// Never read from or written into a recipe file: older builds refuse a
+    /// recipe with a field they do not know, so the value lives in a file of
+    /// its own beside the edits ([`crate::ReliefFile`]).
+    #[serde(skip)]
+    pub relief: f32,
 }
 
 impl Default for DevelopmentRecipe {
@@ -178,6 +184,7 @@ impl Default for DevelopmentRecipe {
             ground_key_seeded: false,
             layers_order: Vec::new(),
             ground_spots: Vec::new(),
+            relief: 0.0,
         }
     }
 }
@@ -516,6 +523,12 @@ impl DevelopmentRecipe {
         for spot in &self.ground_spots {
             spot.validate()?;
         }
+        bounded(
+            self.relief,
+            *crate::RELIEF_RANGE.start(),
+            *crate::RELIEF_RANGE.end(),
+            "relief",
+        )?;
         Ok(())
     }
 
@@ -700,6 +713,7 @@ impl DevelopmentRecipe {
         recipe.backdrop = None;
         recipe.glints = None;
         recipe.ground_spots.clear();
+        recipe.relief = 0.0;
         recipe
     }
 

@@ -28,6 +28,7 @@ fn photo(bright: bool) -> LoadedPhoto {
         source: "unchanged-path.tiff".into(),
         warnings: vec![],
         spots: Default::default(),
+        relief: Default::default(),
     }
 }
 

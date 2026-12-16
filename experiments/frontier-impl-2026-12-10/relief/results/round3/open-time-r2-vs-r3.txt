@@ -1,0 +1,48 @@
+idle_s=32,901 wow=0 cpu_load=3 time=18:51
+arm R2
+0	load_s 0.166	9504
+1	load_s 0.165	9504
+2	load_s 0.164	9504
+3	load_s 0.165	9504
+4	load_s 0.165	9504
+exit 0
+idle_s=32,904 wow=0 cpu_load=0 time=18:51
+arm R3
+0	load_s 0.168	hash_s 0.0127	cf2d7b58e7cbae22
+1	load_s 0.168	hash_s 0.0116	cf2d7b58e7cbae22
+2	load_s 0.167	hash_s 0.0114	cf2d7b58e7cbae22
+3	load_s 0.167	hash_s 0.0119	cf2d7b58e7cbae22
+4	load_s 0.166	hash_s 0.0115	cf2d7b58e7cbae22
+exit 0
+idle_s=32,906 wow=0 cpu_load=0 time=18:51
+arm R3
+0	load_s 0.168	hash_s 0.0127	cf2d7b58e7cbae22
+1	load_s 0.171	hash_s 0.0115	cf2d7b58e7cbae22
+2	load_s 0.168	hash_s 0.0117	cf2d7b58e7cbae22
+3	load_s 0.175	hash_s 0.0120	cf2d7b58e7cbae22
+4	load_s 0.205	hash_s 0.0129	cf2d7b58e7cbae22
+exit 0
+idle_s=32,909 wow=0 cpu_load=3 time=18:51
+arm R2
+0	load_s 0.182	9504
+1	load_s 0.175	9504
+2	load_s 0.171	9504
+3	load_s 0.174	9504
+4	load_s 0.169	9504
+exit 0
+idle_s=32,911 wow=0 cpu_load=2 time=18:51
+arm R2
+0	load_s 0.177	9504
+1	load_s 0.184	9504
+2	load_s 0.186	9504
+3	load_s 0.183	9504
+4	load_s 0.178	9504
+exit 0
+idle_s=32,913 wow=0 cpu_load=5 time=18:51
+arm R3
+0	load_s 0.181	hash_s 0.0126	cf2d7b58e7cbae22
+1	load_s 0.175	hash_s 0.0116	cf2d7b58e7cbae22
+2	load_s 0.175	hash_s 0.0119	cf2d7b58e7cbae22
+3	load_s 0.184	hash_s 0.0118	cf2d7b58e7cbae22
+4	load_s 0.179	hash_s 0.0115	cf2d7b58e7cbae22
+exit 0

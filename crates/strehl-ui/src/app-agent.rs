@@ -387,7 +387,7 @@ impl StrehlApp {
             "stack_blocker":self.stack_start_blocker(), "settings":self.controls.settings,
             "session":session,
             "exposure_ev":self.controls.exposure,"pyramid_gate":self.controls.gate,"workers":self.controls.workers,
-            "photo_history":self.photo_history_snapshot(), "development":self.editor.recipe,"ground_spots":self.editor.recipe.ground_spots.len(),"before_preview":self.editor.before, "photo_ready":self.agent_photo_is_current(),
+            "photo_history":self.photo_history_snapshot(), "development":self.editor.recipe,"ground_spots":self.editor.recipe.ground_spots.len(),"relief":self.editor.recipe.relief,"relief_held":self.editor.relief_held,"before_preview":self.editor.before, "photo_ready":self.agent_photo_is_current(),
             "selected_region":self.editor.selected,
             "adaptive":self.adaptive_snapshot(),
             "display":self.editor.display_stats(),
@@ -612,6 +612,19 @@ impl StrehlApp {
                 return Ok(json!({"state":"applied","operation":"clear_ground_spot",
                     "result":result,"ground_spots":self.editor.recipe.ground_spots.len()}));
             }
+            SetRelief { strength } => {
+                anyhow::ensure!(
+                    self.agent_photo_is_current(),
+                    "The current photograph is still loading"
+                );
+                self.editor.apply_develop(
+                    &crate::develop_station::DevelopIntent::SetRelief(strength),
+                    0.0,
+                )?;
+                self.editor.commit_edit();
+                return Ok(json!({"state":"applied","operation":"set_relief",
+                    "relief":self.editor.recipe.relief}));
+            }
             RestoreGroundSpots {} => {
                 anyhow::ensure!(
                     self.agent_photo_is_current(),
@@ -647,6 +660,8 @@ impl StrehlApp {
                         .ground_spots
                         .clone_from(&self.editor.recipe.ground_spots);
                 }
+                // Nor Relief (its own file holds it); `set_relief` sets it.
+                recipe.relief = self.editor.recipe.relief;
                 self.editor.replace(recipe)?;
             }
             SetAdjustments {

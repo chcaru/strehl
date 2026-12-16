@@ -93,6 +93,7 @@ fn editor() -> EditorState {
             source: PathBuf::from("not-opened-master.tiff"),
             warnings: Vec::new(),
             spots: Default::default(),
+            relief: Default::default(),
         }),
         ..Default::default()
     }
@@ -484,6 +485,7 @@ fn measure_the_ground_runs_on_a_worker_and_lands_as_one_undo_step() {
             source: "velvet.tiff".into(),
             warnings: vec![],
             spots: Default::default(),
+            relief: Default::default(),
         });
         editor.path = Some("velvet.tiff".into());
         editor.recipe = DevelopmentRecipe::default();

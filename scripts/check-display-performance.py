@@ -301,7 +301,9 @@ def prepare_fixture(run, catalog_path, output):
     # files are copied, and no command is allowed to alter a development recipe.
     photo = Path(record["output"]).resolve()
     optional = [photo.with_suffix(".strehl-edits.json"), run / "master.tiff",
-                run / "confidence.tiff"]
+                run / "confidence.tiff",
+                # Relief's own file beside the edits (lane relief).
+                photo.with_suffix(".strehl-relief.json")]
     paths = sorted(required | {path for path in optional if path.is_file()})
     protected = {str(path): digest(path) for path in paths}
     fixture = output / "fixture"

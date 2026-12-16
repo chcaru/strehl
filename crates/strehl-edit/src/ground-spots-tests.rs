@@ -333,11 +333,13 @@ fn a_spot_is_removed_one_by_one_or_all_at_once_and_does_nothing_without_the_key(
         serde_json::from_slice(&serde_json::to_vec_pretty(&file).unwrap()).unwrap();
     back.validate().unwrap();
     assert_eq!(back.ground_spots, both.ground_spots);
-    // A later field in the dots' file is ignored; a later format is refused.
+    // A later field in the dots' file is read past and kept, so it is written
+    // back as it was (rule 56); a later format is refused.
     let mut later = serde_json::to_value(&file).unwrap();
     later["colour"] = serde_json::json!("later");
     let read: GroundSpotsFile = serde_json::from_value(later.clone()).unwrap();
-    assert_eq!(read, file);
+    assert_eq!(read.ground_spots, file.ground_spots);
+    assert_eq!(serde_json::to_value(&read).unwrap(), later);
     later["format"] = serde_json::json!(2);
     let newer: GroundSpotsFile = serde_json::from_value(later).unwrap();
     assert!(newer.validate().is_err());

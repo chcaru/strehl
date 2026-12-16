@@ -1,0 +1,21 @@
+{
+ "tag": "weevil",
+ "region": [
+  5888,
+  2560,
+  7936,
+  4608
+ ],
+ "1.00": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "control_one_planted_counted": 1,
+  "subject_share": 0.49498701095581055
+ },
+ "1.25": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "control_one_planted_counted": 1,
+  "subject_share": 0.4949967861175537
+ }
+}

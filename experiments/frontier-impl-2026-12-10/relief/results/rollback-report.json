@@ -1,0 +1,110 @@
+{
+ "new_exe_sha256": "80e94b7a264c6d2b24799526abaabd95341749085f7a5124a269b4470f0d1820",
+ "steps": [
+  {
+   "step": "n1",
+   "build": "new",
+   "relief_found": 0.0,
+   "relief_held": null,
+   "exposure_found": 0.0,
+   "warnings": null,
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 1.0, \"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "relief_after": 1.0,
+   "close": "shutdown exit 0; process 74316 gone",
+   "edits_sha": "a2959a4b772e762d6ff123e02683a310dd50b09b5c5f060bda7f750ebbd80212",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+  },
+  {
+   "step": "c7",
+   "build": "c7",
+   "exe_sha256": "0ca9c8cfa6ce96c458beb7dd5016e1ae03189ea3625a6af765cbe2fb589e67ba",
+   "development_equals_saved_edits": false,
+   "warnings": null,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "close": "shutdown exit 0; process 89804 gone",
+   "edits_sha": "2234d7ec99ae6611e93e7250af957f99c2bdc5f0e8f0f3977a5ef9e6a7ad4562",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n2",
+   "build": "new",
+   "relief_found": 1.0,
+   "relief_held": null,
+   "exposure_found": 0.3499999940395355,
+   "warnings": null,
+   "close": "shutdown exit 0; process 99144 gone",
+   "edits_sha": "2234d7ec99ae6611e93e7250af957f99c2bdc5f0e8f0f3977a5ef9e6a7ad4562",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+  },
+  {
+   "step": "c10",
+   "build": "c10",
+   "exe_sha256": "04b27bf65330294e349700ddab579ce77027e52064fb254caa326913a176878c",
+   "development_equals_saved_edits": false,
+   "warnings": null,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "close": "shutdown exit 0; process 77920 gone",
+   "edits_sha": "14ba47ccd77e48a4d5a3b07ccc9cf975cb955af0b87061e55ed2837f2c6d945a",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n3",
+   "build": "new",
+   "relief_found": 1.0,
+   "relief_held": null,
+   "exposure_found": 0.6000000238418579,
+   "warnings": null,
+   "close": "shutdown exit 0; process 98764 gone",
+   "edits_sha": "14ba47ccd77e48a4d5a3b07ccc9cf975cb955af0b87061e55ed2837f2c6d945a",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+  },
+  {
+   "step": "c14",
+   "build": "c14",
+   "exe_sha256": "e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3",
+   "development_equals_saved_edits": false,
+   "warnings": null,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "close": "shutdown exit 0; process 34488 gone",
+   "edits_sha": "b9346d1d23180e08b572a1ab2a513fa47953c85bd179456bb6cff1dc81e58ec4",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n4",
+   "build": "new",
+   "relief_found": 1.0,
+   "relief_held": null,
+   "exposure_found": 0.8500000238418579,
+   "warnings": null,
+   "close": "shutdown exit 0; process 98360 gone",
+   "edits_sha": "b9346d1d23180e08b572a1ab2a513fa47953c85bd179456bb6cff1dc81e58ec4",
+   "relief_sha": "f51c81bb9f39d8cb79391b3cde05d2d59607460d3fc079a6fee62f593be78ed1",
+   "relief_file": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+  }
+ ]
+}

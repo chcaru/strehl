@@ -594,6 +594,19 @@ opens Develop with the Heal tool in that mode (its cleared dots ruled in squares
 and `--photo-scale S` with `--photo-center X,Y` shows the photograph at S screen
 pixels per photograph pixel (1 is 100 %).
 
+### Relief
+
+`set_relief` sets Develop's **Relief** for the whole photograph: `strength` from 0
+(off) to 1.25; 1 is the look the owner was shown. It is one undo step and needs
+`expected_revision`. The value is never part of `development` (the recipe file
+cannot hold it; it lives in `<name>.strehl-relief.json` beside the edits), so a
+snapshot reports it as `relief`, and `relief_held` gives the control's words when
+that file could not be read. `set_develop` keeps the current Relief.
+
+```json
+{"expected_revision":12,"command":{"operation":"set_relief","strength":1.0}}
+```
+
 ## Measure smoothness: input-to-frame-out traces (U63)
 
 `--input-script SCRIPT.json --frame-trace OUT.json`, beside `--screenshot` or
