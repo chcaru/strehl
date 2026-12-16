@@ -673,3 +673,27 @@ No new worst place was found. The worst tiles of round 2 are those of round 1.
 Round 2's scratch (`C:\strehl-scratch\impl\review-relief\`, renders, run copies, binaries) and this
 worktree's `target` were deleted at the end; the renders can be made again with the scripts in
 `relief/round2/scripts/` and `relief/scripts/` (rule 58).
+
+## Round 3 (second read of ca52e316a and 5a4774a3d; records 2a9a112a1 and 757fdf61e)
+
+Only what changed since cd7d0b5d9. The lane's frozen build was used, not rebuilt
+(`C:\strehl-scratch\impl\relief\r3\bin`). The desktop `Strehl-relief-round3.exe` (`70e5a66e...`) embeds
+the commit string `5a4774a3d698`, the head's last code commit (757fdf61e is record only), so it is the head.
+The example tools carry no commit string; their times (18:42 to 18:43) follow that commit (18:41).
+Evidence in [relief/round3/](relief/round3/).
+
+**Verdict: fit to merge and package, as an option off by default.** One wording correction, not
+blocking: the row's new warning is wrong on a photograph whose ground a dark key blacks.
+
+| Claim | Status |
+| --- | --- |
+| 1. Half save: both side files decided before either is written; a refusal writes nothing either way; recovery holds the whole edit | **Stands** (MEASURED, `state3.py`, scarab copy). Dots changed elsewhere, then Relief 0.7: refused, Relief's file still 1.0, edits unchanged. Relief changed elsewhere, then the dots restored: refused, dots unchanged. Both changed, then exposure: refused, nothing written. Recovery records hold edits, Relief and (where there are dots) the dots. Refused, both files put back as opened, then an edit: Relief 0.7, exposure and dots saved, recovery cleared |
+| 2. Field identity by load number | **Stands** (code read). Reopening the same photograph, a re-stack or repair (both reopen through `load_tiff`) and a second photograph at a freed address all get new numbers. The registry stores addresses as numbers and is never dereferenced, and is capped at 256 entries: no leak, no stale pointer. The editor's master comes only from `load_tiff`, and `relief_want` runs once per edit on a registered image (256 reads). The full content hash is not reachable in the product's frame path. The stated limit (a rewrite in place away from the 256 samples) holds |
+| 3. Open time with Relief off as round 2's | Not re-measured; the load adds a read of 256 samples (code) |
+| 4. Staleness: dot, XMP preset, switch and back, master replaced and reopened | Not repeated; the code supports it (new load, new number) |
+| 5. The row says "no ground key: key the ground first" on an unkeyed photograph | **Corrected.** The warning tests for a measured Ground key only. On the weevil (a **dark** key that blacks the ground: 40.9 M pixels at code 0) it says "no ground key: key the ground first", which is wrong there and replaces "the look you were shown". On the harlequin it does not appear: Develop seeds a measured ground key on opening when the saved recipe has none, so in the desktop it reads "the look you were shown". The offline renders of the harlequin (the lane's and mine) used the saved recipe without that key ([screens](relief/round3/pictures/relief-row-weevil-darkkey-scarab-groundkey-harl-seeded-harl-off-x1340-y560-w340-h160.png): weevil, scarab, harlequin 1.00, harlequin 0) |
+| 6. Off-identity and the 100 % view on the head | **Closed** on the frozen build (MEASURED). Weevil, `STREHL_GAIN_MAP=on`, base `relief-exports-base` against the head's at 0: 13 of 13 files identical. The control (the head at 0.05) changes 12 of 13; the recipe written back is the same, as it must be. The 100 % view against the export, 2 048 px over the silhouette (x5888 y2560), 1.00 and 1.25: 0 codes; a planted code is counted |
+
+Fix for the words: warn only when no enabled backdrop key blacks the ground (any key kind), or test the
+ground's light rather than the key's kind. Kept: the worktree and branch `impl/review-relief`. Round 3's
+scratch, all of `C:\strehl-scratch\impl\review-relief\`, was deleted; no `target` was built this round.

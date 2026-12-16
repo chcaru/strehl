@@ -1,0 +1,17 @@
+base 0
+head 0
+ctl 0
+view 0
+export.jpg base=head:yes ctl-differs:yes
+export.png base=head:yes ctl-differs:yes
+export.tiff base=head:yes ctl-differs:yes
+export-gainmap.avif base=head:yes ctl-differs:yes
+export-hdr.avif base=head:yes ctl-differs:yes
+export-sdr.avif base=head:yes ctl-differs:yes
+recipe-used.json base=head:yes ctl-differs:no
+view-native.u8 base=head:yes ctl-differs:yes
+view-overview.u8 base=head:yes ctl-differs:yes
+view-stride4.u8 base=head:yes ctl-differs:yes
+web-gainmap.avif base=head:yes ctl-differs:yes
+web-hdr.avif base=head:yes ctl-differs:yes
+web-sdr.tiff base=head:yes ctl-differs:yes
