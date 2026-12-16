@@ -203,7 +203,8 @@ pub(crate) struct EditorState {
 
 impl EditorState {
     /// Reuse one immutable job for every consumer of this image/recipe state.
-    /// No pixel validation, hashing or asset work happens in this frame path.
+    /// No pixel validation, hashing or asset work happens in this frame path
+    /// (Relief's wish reads 64 samples of the photograph for its identity).
     /// Recipe mutations must use the existing changed/begin_edit/replace hooks;
     /// comparing all spatial coefficients here is more expensive than cloning.
     pub(crate) fn development_job(&mut self, before: bool) -> Option<DevelopmentJob> {
@@ -220,6 +221,11 @@ impl EditorState {
         } else {
             self.recipe.clone()
         };
+        if !before {
+            // The Relief the editor wants now: a field build for another
+            // strength stops once nothing waits for it (no pixel work here).
+            strehl_edit::relief_want(&loaded.image, &recipe);
+        }
         let job = DevelopmentJob::new(loaded.image.clone(), loaded.preview.clone(), recipe)
             .with_coverage(loaded.coverage.clone());
         self.development = Some((self.revision, before, job.clone()));
@@ -1750,10 +1756,20 @@ fn relief_bytes(relief: f32) -> anyhow::Result<Vec<u8>> {
     Ok(serde_json::to_vec_pretty(&file)?)
 }
 
+/// The words when another program changed Relief's file while the
+/// photograph was open (the save of the edits stops; the caller adds
+/// "Saving edits:").
+pub(crate) const RELIEF_CHANGED_ELSEWHERE: &str = "Relief's file beside this photograph was changed \
+     by another program after the photograph was opened. Nothing was saved and that file is kept as \
+     it is; your edits are kept for recovery. Open another photograph and then this one again: your \
+     edits come back and are saved, with your Relief, over the other program's file.";
+
 /// Write, replace or remove Relief's file beside `recipe_file` only when it
 /// is the file `basis` knows (or holds what is written), as the dots' file
 /// is saved: a file this session did not read is never deleted, and Relief
-/// is never written over it.
+/// is never written over it. Rule 56: a file that already holds this
+/// strength is left as it is, and a rewrite carries the fields a later
+/// build wrote (at 0 such a file is kept with Relief 0 instead of removed).
 fn save_relief_checked(
     recipe_file: &Path,
     relief: f32,
@@ -1765,7 +1781,20 @@ fn save_relief_checked(
         Err(_) if !path.exists() => None,
         Err(_) => Some(None),
     };
-    let want = if relief > 0.0 {
+    let read = match &current {
+        Some(Some(bytes)) => serde_json::from_slice::<strehl_edit::ReliefFile>(bytes)
+            .ok()
+            .filter(|file| file.validate().is_ok()),
+        _ => None,
+    };
+    if !matches!(basis, SpotsBasis::Held)
+        && let (Some(Some(bytes)), Some(file)) = (&current, &read)
+        && file.relief == relief
+    {
+        *basis = SpotsBasis::Read(sha256_hex(bytes));
+        return Ok(());
+    }
+    let plain = if relief > 0.0 {
         Some(relief_bytes(relief)?)
     } else {
         None
@@ -1775,18 +1804,23 @@ fn save_relief_checked(
         (_, None) => true,
         (_, Some(None)) => false,
         (SpotsBasis::Read(hash), Some(Some(bytes))) => {
-            *hash == sha256_hex(bytes) || want.as_ref() == Some(bytes)
+            *hash == sha256_hex(bytes) || plain.as_ref() == Some(bytes)
         }
-        (_, Some(Some(bytes))) => want.as_ref() == Some(bytes),
+        (_, Some(Some(bytes))) => plain.as_ref() == Some(bytes),
     };
     if !ours {
-        anyhow::ensure!(
-            want.is_none(),
-            "Relief was not saved: its file on disk is not the one this photograph opened with, \
-             and it is kept as it is"
-        );
+        anyhow::ensure!(plain.is_none(), "{RELIEF_CHANGED_ELSEWHERE}");
         return Ok(());
     }
+    // Carry a later build's fields through this rewrite.
+    let want = match read.filter(|file| !file.extra.is_empty()) {
+        Some(mut file) => {
+            file.relief = relief;
+            file.validate()?;
+            Some(serde_json::to_vec_pretty(&file)?)
+        }
+        None => plain,
+    };
     match want {
         None => {
             if current.is_some() {
@@ -1965,7 +1999,10 @@ fn save_recipe_checked(
 
 /// Write, replace or remove the dots file beside `recipe_file` only when it
 /// is the file `basis` knows (or holds what is written); a file this session
-/// did not read is never deleted, and dots are never written over it.
+/// did not read is never deleted, and dots are never written over it. Rule
+/// 56: a file that already holds these dots is left as it is, and a rewrite
+/// carries the fields a later build wrote (with no dots left such a file is
+/// kept with an empty list instead of removed).
 fn save_ground_spots_checked(
     recipe_file: &Path,
     spots: &[strehl_edit::GroundSpot],
@@ -1978,7 +2015,20 @@ fn save_ground_spots_checked(
         // There, but not readable here: never ours.
         Err(_) => Some(None),
     };
-    let want = if spots.is_empty() {
+    let read = match &current {
+        Some(Some(bytes)) => serde_json::from_slice::<strehl_edit::GroundSpotsFile>(bytes)
+            .ok()
+            .filter(|file| file.validate().is_ok()),
+        _ => None,
+    };
+    if !matches!(basis, SpotsBasis::Held)
+        && let (Some(Some(bytes)), Some(file)) = (&current, &read)
+        && file.ground_spots == spots
+    {
+        *basis = SpotsBasis::Read(sha256_hex(bytes));
+        return Ok(());
+    }
+    let plain = if spots.is_empty() {
         None
     } else {
         Some(ground_spots_bytes(spots)?)
@@ -1988,9 +2038,9 @@ fn save_ground_spots_checked(
         (_, None) => true,
         (_, Some(None)) => false,
         (SpotsBasis::Read(hash), Some(Some(bytes))) => {
-            *hash == sha256_hex(bytes) || want.as_ref() == Some(bytes)
+            *hash == sha256_hex(bytes) || plain.as_ref() == Some(bytes)
         }
-        (_, Some(Some(bytes))) => want.as_ref() == Some(bytes),
+        (_, Some(Some(bytes))) => plain.as_ref() == Some(bytes),
     };
     if !ours {
         anyhow::ensure!(
@@ -2000,6 +2050,20 @@ fn save_ground_spots_checked(
         );
         return Ok(());
     }
+    // Carry a later build's fields through this rewrite.
+    let want = match read.filter(|file| !file.extra.is_empty()) {
+        Some(mut file) => {
+            file.ground_spots = spots.to_vec();
+            file.validate()?;
+            let bytes = serde_json::to_vec_pretty(&file)?;
+            anyhow::ensure!(
+                bytes.len() <= 2 * 1024 * 1024,
+                "The cleared dust dots exceed the 2 MiB document limit"
+            );
+            Some(bytes)
+        }
+        None => plain,
+    };
     match want {
         None => {
             if current.is_some() {

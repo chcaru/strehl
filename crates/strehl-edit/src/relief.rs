@@ -8,9 +8,9 @@
 //! keeps variations under one stop at every scale and compresses larger
 //! steps by `beta`; the residual follows the same law about the subject's
 //! median level. Its result is a gain per pixel. One exposure factor on that
-//! gain then holds the subject's mean shown light (below), and the gain
-//! multiplies the samples before the per-pixel development, in the preview
-//! and in every export, SDR and HDR.
+//! gain then holds the light of the subject's brightest quarter (below), and
+//! the gain multiplies the samples before the per-pixel development, in the
+//! preview and in every export, SDR and HDR.
 //!
 //! The reference is lane screen-rest's matched picture (`d4match.py`, built on
 //! the research round's `llf.py`), which the owner was shown: sigma 1 stop,
@@ -18,30 +18,40 @@
 //! the pyramids normalised by the matte, the residual remapped about the
 //! matte's median, then the exposure matched. Strength 1.00 is beta 0.6.
 //!
-//! The matte is what today's picture shows: a pixel whose shown light (the
-//! SDR view's display-linear luminance, BT.709, with Relief off) is over
-//! [`MATTE_LIGHT`] and whose norm is positive. Outside it the gain is exactly
-//! 1, so every pixel today's picture shows at or near black keeps its value
-//! bit for bit: the ground cannot be lifted.
+//! Two parts, as the specification has it ("run once per (master, beta) ...
+//! cached; the preview multiplies by it"):
 //!
-//! What is held: the mean shown light over the brighter half of the matte
-//! (today's light at or over the matte's median), on a lattice of the whole
-//! photograph, equals today's to [`HOLD_TOLERANCE`].
+//! - **The field** ([`ReliefField`]): the local Laplacian's gain, built once
+//!   per photograph, neighbourhood stage (heals, backdrop, glints, dots: its
+//!   input samples) and strength, on [`pool`], and remembered. Its matte does
+//!   not read the look: it is the light the photograph's own placement shows
+//!   (the default development) over [`MATTE_LIGHT`]. A look edit never
+//!   rebuilds it.
+//! - **The look** ([`Relief`]): per recipe, cheap. The gain's ease and the
+//!   hold read today's shown light (the SDR view's display-linear luminance,
+//!   BT.709, with Relief off), so they follow every edit. The ease is applied
+//!   per sample where the sample is developed; the hold is one exposure factor
+//!   found on a lattice the field keeps.
+//!
+//! The ground: a sample today's picture shows at or under [`MATTE_LIGHT`]
+//! takes a gain of exactly 1, so every pixel today's picture shows at or near
+//! black keeps its value bit for bit, whatever the field holds there.
+//!
+//! What is held: the mean shown light over the subject's brightest quarter
+//! (lattice points at or over the 75th percentile of today's light among
+//! those over [`MATTE_LIGHT`]) equals today's to [`HOLD_TOLERANCE`].
 //!
 //! Two departures from the reference, both for the picture: the gain eases
-//! in over the matte's first [`EDGE_STOPS`] stops instead of starting at
-//! once, and the hold is over the subject's brighter half instead of a crop.
-//!
-//! The field depends on the photograph and the whole recipe (the matte and
-//! the hold read the development), so it is built once per (photograph,
-//! recipe, strength) and remembered.
+//! in over the matte's first [`EDGE_STOPS`] stops of today's light instead of
+//! starting at once, and the hold is over the subject's brightest quarter
+//! instead of a crop.
 use crate::{DevelopmentRecipe, LinearImage, gamut::GamutKnee, image::srgb_decode, recipe::luma};
-use anyhow::{Result, ensure};
+use anyhow::{Result, bail, ensure};
 use rayon::prelude::*;
 use serde::Serialize;
 use std::sync::{
-    Arc, Mutex,
-    atomic::{AtomicBool, AtomicU64, Ordering},
+    Arc, Condvar, Mutex, OnceLock,
+    atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering},
 };
 
 /// The control's range. 0 is off; 1 is the look the owner was shown.
@@ -61,12 +71,22 @@ pub const MATTE_LIGHT: f32 = 1e-3;
 /// above [`MATTE_LIGHT`], so the faintest tones (a silhouette's soft rim, the
 /// velvet between scales) keep their order and no outline is cut at the
 /// threshold. The reference's matte was hard (weight 1 at once): it cut a
-/// lifted outline round the silhouette and blotches in black velvet.
+/// lifted outline round the silhouette and blotches in black velvet. The
+/// price: across these two stops the curve is steeper than the gain alone,
+/// so the deepest tones' texture and noise rise more than their light.
 pub const EDGE_STOPS: f32 = 2.0;
 /// The hold's tolerance on the ratio of mean shown light.
 pub const HOLD_TOLERANCE: f64 = 1e-3;
+/// The share of the subject (by today's light) under the held part: the
+/// brightest quarter is held.
+pub const HOLD_FROM: f32 = 0.75;
 /// About this many lattice points for the pivot and the hold.
 const LATTICE_POINTS: f64 = 1.0e6;
+/// Fields remembered: the Develop view's photograph and overview, an export
+/// at another strength, and spares while the strength is dragged; bounded
+/// in bytes too (a full-size field is 4 bytes a pixel).
+const REMEMBERED: usize = 8;
+const REMEMBERED_BYTES: usize = 640 << 20;
 
 /// The filter's `beta` at a control strength: 1 at 0, 0.6 at 1.
 pub fn relief_beta(strength: f32) -> f32 {
@@ -75,12 +95,16 @@ pub fn relief_beta(strength: f32) -> f32 {
 
 /// Relief's own file beside a photograph's edits (rule 56): the recipe file
 /// is read strictly by every build, so a new field there would make an older
-/// build refuse the edits. Unknown fields are ignored here, so a later field
-/// cannot make this build refuse the file. Written only while Relief is on.
+/// build refuse the edits. Unknown fields are kept (`extra`) and written back
+/// as they were, so a later build's fields survive this build's saves.
+/// Written only while Relief is on.
 #[derive(Clone, Debug, PartialEq, Serialize, serde::Deserialize)]
 pub struct ReliefFile {
     pub format: u32,
     pub relief: f32,
+    /// Fields a later build wrote, kept as they were.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The format [`ReliefFile`] is written in.
@@ -91,6 +115,7 @@ impl ReliefFile {
         Self {
             format: RELIEF_FORMAT,
             relief,
+            extra: serde_json::Map::new(),
         }
     }
 
@@ -123,31 +148,47 @@ pub fn relief_path(recipe_file: &std::path::Path) -> std::path::PathBuf {
     }
 }
 
-/// What one field holds, for reports and tests.
+/// What one field and one look hold, for reports and tests.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct ReliefReport {
     pub strength: f32,
     pub beta: f32,
-    /// The matte's median log2 norm (lattice).
+    /// The field matte's median log2 norm (lattice).
     pub pivot_log2: f32,
-    /// The exposure factor that holds the subject's mean shown light.
+    /// The exposure factor that holds the brightest quarter's light.
     pub exposure: f32,
-    /// Matte pixels in the photograph.
+    /// Pixels today's look shows over [`MATTE_LIGHT`] (the gain acts there);
+    /// 0 where only the field was built.
     pub subject_pixels: u64,
+    /// Pixels in the field's own matte (the placement's light).
+    pub field_matte_pixels: u64,
     /// Pyramid levels and sample levels.
     pub levels: u32,
     pub samples: u32,
-    /// Mean shown light over the matte's lattice: today, and with Relief.
+    /// Mean shown light over the held lattice points: today, and with Relief.
     pub held_light_today: f64,
     pub held_light_relief: f64,
+    pub held_points: u64,
     pub hold_iterations: u32,
 }
 
-/// The gain of one photograph under one recipe: 1 outside the matte.
+/// One lattice point the hold reads: its index, its staged sample and the
+/// field's gain there.
+#[derive(Clone, Copy)]
+struct LatticePoint {
+    i: u32,
+    raw: [f32; 3],
+    gain: f32,
+}
+
+/// The local Laplacian's gain of one photograph (one neighbourhood stage,
+/// one strength), before the ease and the hold. Defined everywhere: outside
+/// its matte it is the gain of the subject's smooth extension there.
 pub(crate) struct ReliefField {
     pub width: u32,
     pub height: u32,
     pub gain: Vec<f32>,
+    lattice: Vec<LatticePoint>,
     pub report: ReliefReport,
 }
 
@@ -158,19 +199,86 @@ impl ReliefField {
         self.gain[y as usize * self.width as usize + x as usize]
     }
 
-    /// Multiply interleaved RGB samples of the whole photograph.
-    pub(crate) fn apply(&self, pixels: &mut [f32]) {
-        pixels
+    fn bytes(&self) -> usize {
+        self.gain.len() * 4 + self.lattice.len() * std::mem::size_of::<LatticePoint>()
+    }
+}
+
+/// The gain at exposure `k`, eased in by the weight `r`.
+#[inline]
+fn eased(g: f32, k: f32, r: f32) -> f32 {
+    if r >= 1.0 { g * k } else { (g * k).powf(r) }
+}
+
+/// Relief under one recipe: the field and the hold's exposure factor.
+pub(crate) struct Relief {
+    pub field: Arc<ReliefField>,
+    pub exposure: f32,
+    pub report: ReliefReport,
+}
+
+impl Relief {
+    /// The gain for a sample of field gain `g` whose shown light today is
+    /// `light`: exactly 1 at or under [`MATTE_LIGHT`].
+    #[inline]
+    pub(crate) fn gain(&self, g: f32, light: f32) -> f32 {
+        if light <= MATTE_LIGHT {
+            1.0
+        } else {
+            eased(g, self.exposure, edge_weight(light))
+        }
+    }
+
+    /// Multiply the staged samples of the whole photograph (`staged`, the
+    /// same size as the field) in place. `image` gives the development
+    /// (baseline) and `knee` is the photograph's own.
+    pub(crate) fn apply(
+        &self,
+        image: &LinearImage,
+        staged: &mut LinearImage,
+        recipe: &DevelopmentRecipe,
+        knee: &GamutKnee,
+    ) -> u64 {
+        let pixel_recipe = recipe.without_neighbourhood();
+        let prepared = pixel_recipe.prepare();
+        let (w, h) = (staged.width as f32, staged.height as f32);
+        let width = staged.width as usize;
+        staged
+            .pixels
             .par_chunks_mut(3)
-            .zip(self.gain.par_iter())
-            .for_each(|(p, &g)| {
+            .zip(self.field.gain.par_iter())
+            .enumerate()
+            .map(|(i, (p, &g))| {
+                let raw = [p[0], p[1], p[2]];
+                let uv = [
+                    ((i % width) as f32 + 0.5) / w,
+                    ((i / width) as f32 + 0.5) / h,
+                ];
+                let light = shown_light(image, raw, uv, &prepared, knee);
+                let g = self.gain(g, light);
                 if g != 1.0 {
                     for v in p {
                         *v *= g;
                     }
                 }
-            });
+                u64::from(light > MATTE_LIGHT)
+            })
+            .sum()
     }
+}
+
+/// Relief's own threads: every processor but two, so the display, its
+/// presenter and the UI keep theirs while a field builds.
+pub(crate) fn pool() -> &'static rayon::ThreadPool {
+    static POOL: OnceLock<rayon::ThreadPool> = OnceLock::new();
+    POOL.get_or_init(|| {
+        let n = std::thread::available_parallelism().map_or(2, |n| n.get());
+        rayon::ThreadPoolBuilder::new()
+            .num_threads(n.saturating_sub(2).max(1))
+            .thread_name(|i| format!("strehl-relief-{i}"))
+            .build()
+            .expect("Relief's threads")
+    })
 }
 
 /// Fields built since start, for the "off enters nothing" test.
@@ -181,32 +289,158 @@ pub fn relief_builds() -> u64 {
     BUILDS.load(Ordering::Relaxed)
 }
 
-type Slot = Arc<Mutex<Option<Arc<ReliefField>>>>;
-/// Remembered fields, newest last. A full-size field is 4 bytes a pixel;
-/// three entries hold the Develop view's overview, its photograph and one
-/// spare.
-static FIELDS: Mutex<Vec<(u64, Slot)>> = Mutex::new(Vec::new());
-const REMEMBERED: usize = 3;
+/// The hold's share for evidence tools only (a review's comparison with the
+/// first round's brighter half); the product holds [`HOLD_FROM`].
+static HOLD_SHARE: AtomicU32 = AtomicU32::new(0);
 
-fn fingerprint(image: &LinearImage, recipe: &DevelopmentRecipe) -> u64 {
-    let mut h = crate::gamut::image_key(image);
-    let mut mix = |bytes: &[u8]| {
-        for b in bytes {
-            h ^= u64::from(*b);
-            h = h.wrapping_mul(0x0100_0000_01b3);
-        }
-    };
-    // The recipe file's bytes (Relief and the dots are never in them), the
-    // dots, and the strength.
-    mix(&serde_json::to_vec(recipe).unwrap_or_default());
-    mix(&serde_json::to_vec(&recipe.ground_spots).unwrap_or_default());
-    mix(&recipe.relief.to_bits().to_le_bytes());
+#[doc(hidden)]
+pub fn relief_set_hold_from_for_evidence(share: f32) {
+    HOLD_SHARE.store(share.to_bits(), Ordering::Relaxed);
+}
+
+fn hold_from() -> f32 {
+    match HOLD_SHARE.load(Ordering::Relaxed) {
+        0 => HOLD_FROM,
+        bits => f32::from_bits(bits),
+    }
+}
+
+enum SlotState {
+    Empty,
+    Building,
+    Ready(Arc<ReliefField>),
+}
+
+struct Slot {
+    state: Mutex<SlotState>,
+    done: Condvar,
+}
+
+type Fields = Vec<(u64, Arc<Slot>)>;
+static FIELDS: Mutex<Fields> = Mutex::new(Vec::new());
+/// The field the editor wants now, per photograph (image key, field key):
+/// a build a newer edit of Relief has superseded stops when its caller has
+/// stopped waiting for it.
+static WANTED: Mutex<Vec<(u64, u64)>> = Mutex::new(Vec::new());
+/// Holds remembered: (field key, look key) -> exposure and report.
+type Looks = Vec<(u64, u64, f32, ReliefReport)>;
+static LOOKS: Mutex<Looks> = Mutex::new(Vec::new());
+const LOOKS_REMEMBERED: usize = 32;
+
+fn mix(h: &mut u64, bytes: &[u8]) {
+    for b in bytes {
+        *h ^= u64::from(*b);
+        *h = h.wrapping_mul(0x0100_0000_01b3);
+    }
+}
+
+/// The field's key: the photograph, its neighbourhood stage (the field's
+/// input samples) and the strength. Nothing of the look.
+fn field_key(image: &LinearImage, recipe: &DevelopmentRecipe) -> (u64, u64) {
+    let image_key = crate::gamut::image_key(image);
+    let mut h = image_key;
+    mix(
+        &mut h,
+        &serde_json::to_vec(&recipe.heals).unwrap_or_default(),
+    );
+    mix(
+        &mut h,
+        &serde_json::to_vec(&recipe.backdrop).unwrap_or_default(),
+    );
+    mix(&mut h, &recipe.glints().to_bits().to_le_bytes());
+    mix(
+        &mut h,
+        &serde_json::to_vec(&recipe.ground_spots).unwrap_or_default(),
+    );
+    mix(&mut h, &recipe.relief.to_bits().to_le_bytes());
+    (image_key, h)
+}
+
+/// The look's key for the hold: the recipe's development.
+fn look_key(recipe: &DevelopmentRecipe) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    mix(&mut h, &serde_json::to_vec(recipe).unwrap_or_default());
+    mix(&mut h, &hold_from().to_bits().to_le_bytes());
     h
 }
 
-/// The field for `image` under `recipe`, or `None` when Relief is off (no
-/// work at all). `staged` may give the samples after the neighbourhood
-/// stage when the caller already has them.
+/// The editor's Relief for `image` now (the Develop view's photograph). A
+/// field build for this photograph at another strength or stage stops at its
+/// next step once its caller has stopped waiting. Cheap: no pixel work.
+pub fn relief_want(image: &LinearImage, recipe: &DevelopmentRecipe) {
+    // Off wants no field (key 0): any build for this photograph may stop.
+    let (image_key, key) = if recipe.relief <= 0.0 {
+        (crate::gamut::image_key(image), 0)
+    } else {
+        field_key(image, recipe)
+    };
+    let mut wanted = WANTED.lock().unwrap_or_else(|e| e.into_inner());
+    wanted.retain(|(k, _)| *k != image_key);
+    if wanted.len() >= 16 {
+        wanted.remove(0);
+    }
+    wanted.push((image_key, key));
+}
+
+fn superseded(image_key: u64, key: u64) -> bool {
+    WANTED
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .any(|(i, k)| *i == image_key && *k != key)
+}
+
+/// The slot for `key`, made the newest; old ones are forgotten by count and
+/// bytes (never one being built).
+fn slot(key: u64) -> Arc<Slot> {
+    let mut fields = FIELDS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(i) = fields.iter().position(|(k, _)| *k == key) {
+        let entry = fields.remove(i);
+        let slot = entry.1.clone();
+        fields.push(entry);
+        return slot;
+    }
+    let slot = Arc::new(Slot {
+        state: Mutex::new(SlotState::Empty),
+        done: Condvar::new(),
+    });
+    fields.push((key, slot.clone()));
+    loop {
+        let bytes: Vec<usize> = fields
+            .iter()
+            .map(
+                |(_, s)| match &*s.state.lock().unwrap_or_else(|e| e.into_inner()) {
+                    SlotState::Ready(f) => f.bytes(),
+                    _ => 0,
+                },
+            )
+            .collect();
+        let total: usize = bytes.iter().sum();
+        if fields.len() <= REMEMBERED && total <= REMEMBERED_BYTES {
+            break;
+        }
+        // The oldest that is not being built, and not the new one.
+        let Some(i) = (0..fields.len() - 1).find(|&i| {
+            !matches!(
+                *fields[i].1.state.lock().unwrap_or_else(|e| e.into_inner()),
+                SlotState::Building
+            )
+        }) else {
+            break;
+        };
+        fields.remove(i);
+    }
+    slot
+}
+
+/// The field for `image` under `recipe`'s neighbourhood stage and strength,
+/// or `None` when Relief is off (no work at all). `staged` may give the
+/// samples after the neighbourhood stage when the caller has them.
+///
+/// One caller builds, on [`pool`]; others wait for it and stop waiting when
+/// their `cancel` is set. The builder finishes even when its own caller
+/// stops waiting (a pan at 100 % must not throw a field away), unless the
+/// editor has since asked for another field of this photograph.
 pub(crate) fn field(
     image: &LinearImage,
     recipe: &DevelopmentRecipe,
@@ -216,44 +450,125 @@ pub(crate) fn field(
     if recipe.relief <= 0.0 {
         return Ok(None);
     }
-    let key = fingerprint(image, recipe);
-    let slot = {
-        let mut fields = FIELDS.lock().unwrap_or_else(|e| e.into_inner());
-        match fields.iter().position(|(k, _)| *k == key) {
-            Some(i) => {
-                let entry = fields.remove(i);
-                let slot = entry.1.clone();
-                fields.push(entry);
-                slot
-            }
-            None => {
-                if fields.len() >= REMEMBERED {
-                    fields.remove(0);
+    let (image_key, key) = field_key(image, recipe);
+    let slot = slot(key);
+    {
+        let mut state = slot.state.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            match &*state {
+                SlotState::Ready(f) => return Ok(Some(f.clone())),
+                SlotState::Building => {
+                    ensure!(!cancel.load(Ordering::Relaxed), "Relief cancelled");
+                    state = slot
+                        .done
+                        .wait_timeout(state, std::time::Duration::from_millis(20))
+                        .unwrap_or_else(|e| e.into_inner())
+                        .0;
                 }
-                let slot: Slot = Arc::new(Mutex::new(None));
-                fields.push((key, slot.clone()));
-                slot
+                SlotState::Empty => {
+                    *state = SlotState::Building;
+                    break;
+                }
             }
         }
-    };
-    // One builder per field; others wait for it, and build themselves only
-    // if it was cancelled.
-    let mut held = slot.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(field) = held.as_ref() {
-        return Ok(Some(field.clone()));
     }
-    let built = Arc::new(build(image, recipe, staged, cancel)?);
-    *held = Some(built.clone());
-    Ok(Some(built))
+    // A builder that unwinds leaves the slot empty for the next caller.
+    struct Reset<'a>(&'a Slot, bool);
+    impl Drop for Reset<'_> {
+        fn drop(&mut self) {
+            if self.1 {
+                *self.0.state.lock().unwrap_or_else(|e| e.into_inner()) = SlotState::Empty;
+                self.0.done.notify_all();
+            }
+        }
+    }
+    let mut reset = Reset(&slot, true);
+    let stop = || cancel.load(Ordering::Relaxed) && superseded(image_key, key);
+    let built = pool().install(|| build(image, recipe, staged, &stop));
+    reset.1 = false;
+    let mut state = slot.state.lock().unwrap_or_else(|e| e.into_inner());
+    let out = match built {
+        Ok(f) => {
+            let f = Arc::new(f);
+            *state = SlotState::Ready(f.clone());
+            Ok(Some(f))
+        }
+        Err(e) => {
+            *state = SlotState::Empty;
+            Err(e)
+        }
+    };
+    slot.done.notify_all();
+    out
 }
 
-/// The field's report and gain, for evidence tools.
+/// Relief for `image` under `recipe`: the field and the hold, or `None` when
+/// it is off. The hold is remembered per field and look.
+pub(crate) fn relief(
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    staged: Option<&LinearImage>,
+    cancel: &AtomicBool,
+) -> Result<Option<Relief>> {
+    let Some(field) = field(image, recipe, staged, cancel)? else {
+        return Ok(None);
+    };
+    let (_, fkey) = field_key(image, recipe);
+    let lkey = look_key(recipe);
+    let remembered = LOOKS
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .find(|(f, l, _, _)| *f == fkey && *l == lkey)
+        .map(|(_, _, k, r)| (*k, *r));
+    let (exposure, report) = match remembered {
+        Some(found) => found,
+        None => {
+            let found = pool().install(|| hold(image, recipe, &field, cancel))?;
+            let mut looks = LOOKS.lock().unwrap_or_else(|e| e.into_inner());
+            if looks.len() >= LOOKS_REMEMBERED {
+                looks.remove(0);
+            }
+            looks.push((fkey, lkey, found.0, found.1));
+            found
+        }
+    };
+    Ok(Some(Relief {
+        field,
+        exposure,
+        report,
+    }))
+}
+
+/// The final gain over the photograph and its report, for evidence tools.
 #[doc(hidden)]
 pub fn relief_gain(
     image: &LinearImage,
     recipe: &DevelopmentRecipe,
 ) -> Result<Option<(ReliefReport, Vec<f32>)>> {
-    Ok(field(image, recipe, None, &AtomicBool::new(false))?.map(|f| (f.report, f.gain.clone())))
+    let cancel = AtomicBool::new(false);
+    let staged = image.with_neighbourhood(recipe);
+    let Some(relief) = relief(image, recipe, staged.as_ref(), &cancel)? else {
+        return Ok(None);
+    };
+    let src = staged.as_ref().unwrap_or(image);
+    let pixel_recipe = recipe.without_neighbourhood();
+    let prepared = pixel_recipe.prepare();
+    let knee = image.srgb_knee();
+    let (gain, subject): (Vec<f32>, Vec<bool>) = relief
+        .field
+        .gain
+        .par_iter()
+        .enumerate()
+        .map(|(i, &g)| {
+            let (raw, uv) = src.raw_uv(i);
+            let light = shown_light(image, raw, uv, &prepared, &knee);
+            (relief.gain(g, light), light > MATTE_LIGHT)
+        })
+        .unzip();
+    let mut report = relief.report;
+    report.subject_pixels = subject.iter().filter(|s| **s).count() as u64;
+    Ok(Some((report, gain)))
 }
 
 /// The operator alone on a log2 luminance plane and its matte, for checks
@@ -268,47 +583,60 @@ pub fn relief_llf(
     pivot: f32,
 ) -> Result<Vec<f32>> {
     ensure!(l.len() == width * height && matte.len() == l.len());
-    let mut report = ReliefReport {
-        strength: 0.0,
-        beta,
-        pivot_log2: pivot,
-        exposure: 1.0,
-        subject_pixels: 0,
-        levels: 0,
-        samples: 0,
-        held_light_today: 0.0,
-        held_light_relief: 0.0,
-        hold_iterations: 0,
-    };
+    let mut report = empty_report(0.0, beta);
     Ok(llf(
         &Plane::new(width, height, l),
         matte,
         beta,
         pivot,
-        &AtomicBool::new(false),
+        &|| false,
         &mut report,
     )?
+    .0
     .data)
+}
+
+fn empty_report(strength: f32, beta: f32) -> ReliefReport {
+    ReliefReport {
+        strength,
+        beta,
+        pivot_log2: 0.0,
+        exposure: 1.0,
+        subject_pixels: 0,
+        field_matte_pixels: 0,
+        levels: 0,
+        samples: 0,
+        held_light_today: 0.0,
+        held_light_relief: 0.0,
+        held_points: 0,
+        hold_iterations: 0,
+    }
 }
 
 /// The norm the placement uses: luminance, floored at blue's weight times
 /// the largest channel.
 #[inline]
-fn norm(v: [f32; 3]) -> f32 {
+pub(crate) fn norm(v: [f32; 3]) -> f32 {
     luma(v).max(0.0722 * v[0].max(v[1]).max(v[2]))
 }
 
-/// The light today's SDR view shows for a sample: display-linear BT.709
-/// luminance after the whole finish.
+/// The light the SDR view shows for a sample: display-linear BT.709
+/// luminance after the whole finish. `image` gives the baseline.
 #[inline]
-fn shown_light(
+pub(crate) fn shown_light<R: crate::recipe::PixelRecipe + ?Sized>(
     image: &LinearImage,
     raw: [f32; 3],
     uv: [f32; 2],
-    recipe: &crate::PreparedRecipe<'_>,
+    recipe: &R,
     knee: &GamutKnee,
 ) -> f32 {
-    luma(image.display_sample(raw, uv, recipe, knee).map(srgb_decode))
+    displayed_light(image.display_sample(raw, uv, recipe, knee))
+}
+
+/// The light of an SDR display value (sRGB coded).
+#[inline]
+pub(crate) fn displayed_light(display: [f32; 3]) -> f32 {
+    luma(display.map(srgb_decode))
 }
 
 /// The gain's weight at today's shown light: 0 at or under the matte's
@@ -323,16 +651,24 @@ fn edge_weight(light: f32) -> f32 {
     (t * t * (3.0 - 2.0 * t)).max(f32::MIN_POSITIVE)
 }
 
-fn cancelled(cancel: &AtomicBool) -> Result<()> {
-    ensure!(!cancel.load(Ordering::Relaxed), "Relief cancelled");
+fn stopped(stop: &dyn Fn() -> bool) -> Result<()> {
+    if stop() {
+        bail!("Relief cancelled: superseded");
+    }
     Ok(())
 }
 
+fn lattice_step(w: usize, h: usize) -> usize {
+    ((w as f64 * h as f64 / LATTICE_POINTS).sqrt().ceil() as usize).max(1)
+}
+
+/// The field: the local Laplacian on the staged samples' log norm, its matte
+/// the light the photograph's own placement shows. No part of the look.
 fn build(
     image: &LinearImage,
     recipe: &DevelopmentRecipe,
     staged: Option<&LinearImage>,
-    cancel: &AtomicBool,
+    stop: &dyn Fn() -> bool,
 ) -> Result<ReliefField> {
     BUILDS.fetch_add(1, Ordering::Relaxed);
     let strength = recipe.relief;
@@ -343,12 +679,10 @@ fn build(
         "relief",
     )?;
     let beta = relief_beta(strength);
-    let mut base = recipe.clone();
-    base.relief = 0.0;
     let own;
     let src = match staged {
         Some(s) => s,
-        None => match image.with_neighbourhood(&base) {
+        None => match image.with_neighbourhood(recipe) {
             Some(s) => {
                 own = s;
                 &own
@@ -356,129 +690,144 @@ fn build(
             None => image,
         },
     };
-    cancelled(cancel)?;
-    let pixel_recipe = base.without_neighbourhood();
-    let prepared = pixel_recipe.prepare();
+    stopped(stop)?;
+    // The placement's development: the matte reads no edit.
+    let placement = DevelopmentRecipe::default();
+    let prepared = placement.prepare();
     let knee = image.srgb_knee();
     let (w, h) = (image.width as usize, image.height as usize);
-    // The log norm, the matte and its edge ramp.
     let mut l = vec![0.0f32; w * h];
-    let mut ramp = vec![0.0f32; w * h];
+    let mut matte = vec![false; w * h];
     l.par_chunks_mut(w)
-        .zip(ramp.par_chunks_mut(w))
+        .zip(matte.par_chunks_mut(w))
         .enumerate()
-        .for_each(|(y, (lrow, rrow))| {
+        .for_each(|(y, (lrow, mrow))| {
             for x in 0..w {
                 let (raw, uv) = src.raw_uv(y * w + x);
                 let n = norm(raw);
                 lrow[x] = n.max(1e-9).log2();
-                if n > 0.0 {
-                    let light = shown_light(src, raw, uv, &prepared, &knee);
-                    rrow[x] = edge_weight(light);
-                }
+                mrow[x] = n > 0.0 && shown_light(image, raw, uv, &prepared, &knee) > MATTE_LIGHT;
             }
         });
-    let matte: Vec<bool> = ramp.par_iter().map(|r| *r > 0.0).collect();
-    cancelled(cancel)?;
-    let step = ((w as f64 * h as f64 / LATTICE_POINTS).sqrt().ceil() as usize).max(1);
-    let lattice: Vec<usize> = (0..h)
+    stopped(stop)?;
+    let step = lattice_step(w, h);
+    let mut report = empty_report(strength, beta);
+    report.field_matte_pixels = matte.par_iter().filter(|m| **m).count() as u64;
+    let points: Vec<usize> = (0..h)
         .step_by(step)
         .flat_map(|y| (0..w).step_by(step).map(move |x| y * w + x))
-        .filter(|&i| matte[i])
         .collect();
-    let subject_pixels = matte.iter().filter(|m| **m).count() as u64;
-    let mut report = ReliefReport {
-        strength,
-        beta,
-        pivot_log2: 0.0,
-        exposure: 1.0,
-        subject_pixels,
-        levels: 0,
-        samples: 0,
-        held_light_today: 0.0,
-        held_light_relief: 0.0,
-        hold_iterations: 0,
-    };
-    if lattice.is_empty() {
+    let mut pivots: Vec<f32> = points
+        .iter()
+        .filter(|&&i| matte[i])
+        .map(|&i| l[i])
+        .collect();
+    if pivots.is_empty() {
         return Ok(ReliefField {
             width: image.width,
             height: image.height,
             gain: vec![1.0; w * h],
+            lattice: Vec::new(),
             report,
         });
     }
-    let mut levels_at: Vec<f32> = lattice.iter().map(|&i| l[i]).collect();
-    let mid = levels_at.len() / 2;
-    let pivot = *levels_at.select_nth_unstable_by(mid, f32::total_cmp).1;
+    let mid = pivots.len() / 2;
+    let pivot = *pivots.select_nth_unstable_by(mid, f32::total_cmp).1;
     report.pivot_log2 = pivot;
-    let filtered = llf(
-        &Plane::new(w, h, l.clone()),
-        &matte,
-        beta,
-        pivot,
-        cancel,
-        &mut report,
-    )?;
-    // The gain before the hold, on the matte only.
-    let mut gain: Vec<f32> = filtered
+    drop(pivots);
+    let (filtered, filled) = llf(&Plane::new(w, h, l), &matte, beta, pivot, stop, &mut report)?;
+    drop(matte);
+    // The gain against the input the operator saw: the sample's own level in
+    // the matte, the subject's smooth extension outside it.
+    let gain: Vec<f32> = filtered
         .data
         .par_iter()
-        .zip(l.par_iter())
-        .zip(matte.par_iter())
-        .map(|((o, l), m)| if *m { (o - l).exp2() } else { 1.0 })
+        .zip(filled.data.par_iter())
+        .map(|(o, l)| (o - l).exp2())
         .collect();
-    // The gain at exposure `k`, eased in over the matte's first stops.
-    let eased = |g: f32, k: f32, r: f32| {
-        if r >= 1.0 { g * k } else { (g * k).powf(r) }
-    };
-    drop(l);
     drop(filtered);
-    cancelled(cancel)?;
-    // The hold: one exposure factor so the mean shown light over the
-    // matte's lattice is today's.
-    // Held over the brighter half of the subject (today's light at or over
-    // its median): the light the picture is seen by keeps its level, and
-    // the darks rise. Holding the whole subject's mean instead put the
-    // harlequin's orange 0.20 stops under the approved picture (0.16 here)
-    // and the scarab's crop further from it too (lane relief's record).
-    let held: Vec<usize> = {
-        let lights: Vec<f32> = lattice
-            .par_iter()
-            .map(|&i| {
-                let (raw, uv) = src.raw_uv(i);
-                shown_light(src, raw, uv, &prepared, &knee)
+    drop(filled);
+    let lattice = points
+        .into_iter()
+        .filter_map(|i| {
+            let (raw, _) = src.raw_uv(i);
+            (norm(raw) > 0.0).then_some(LatticePoint {
+                i: i as u32,
+                raw,
+                gain: gain[i],
             })
-            .collect();
-        let mut sorted = lights.clone();
-        let mid = sorted.len() / 2;
-        let median = *sorted.select_nth_unstable_by(mid, f32::total_cmp).1;
-        lattice
-            .iter()
-            .zip(&lights)
-            .filter(|(_, l)| **l >= median)
-            .map(|(i, _)| *i)
-            .collect()
+        })
+        .collect();
+    Ok(ReliefField {
+        width: image.width,
+        height: image.height,
+        gain,
+        lattice,
+        report,
+    })
+}
+
+/// The hold for one look: the exposure factor on the field's gain that keeps
+/// the mean shown light of the subject's brightest quarter, found by a secant
+/// in log space on the field's lattice.
+fn hold(
+    image: &LinearImage,
+    recipe: &DevelopmentRecipe,
+    field: &ReliefField,
+    cancel: &AtomicBool,
+) -> Result<(f32, ReliefReport)> {
+    let pixel_recipe = recipe.without_neighbourhood();
+    let prepared = pixel_recipe.prepare();
+    let knee = image.srgb_knee();
+    let mut report = field.report;
+    let (w, h) = (field.width as usize, field.height as usize);
+    let uv = |i: u32| {
+        let i = i as usize;
+        [
+            ((i % w) as f32 + 0.5) / w as f32,
+            ((i / w) as f32 + 0.5) / h as f32,
+        ]
     };
-    let lattice = held;
+    let lights: Vec<f32> = field
+        .lattice
+        .par_iter()
+        .map(|p| shown_light(image, p.raw, uv(p.i), &prepared, &knee))
+        .collect();
+    let mut subject: Vec<f32> = lights
+        .iter()
+        .copied()
+        .filter(|l| *l > MATTE_LIGHT)
+        .collect();
+    if subject.is_empty() {
+        return Ok((1.0, report));
+    }
+    let at = ((subject.len() as f64 * f64::from(hold_from())) as usize).min(subject.len() - 1);
+    let from = *subject.select_nth_unstable_by(at, f32::total_cmp).1;
+    drop(subject);
+    let held: Vec<(LatticePoint, f32)> = field
+        .lattice
+        .iter()
+        .zip(&lights)
+        .filter(|(_, l)| **l > MATTE_LIGHT && **l >= from)
+        .map(|(p, l)| (*p, *l))
+        .collect();
+    report.held_points = held.len() as u64;
+    let target = held.par_iter().map(|(_, l)| f64::from(*l)).sum::<f64>() / held.len() as f64;
     let mean_light = |k: f32| -> f64 {
-        lattice
-            .par_iter()
-            .map(|&i| {
-                let (raw, uv) = src.raw_uv(i);
-                let g = eased(gain[i], k, ramp[i]);
-                f64::from(shown_light(src, raw.map(|v| v * g), uv, &prepared, &knee))
+        held.par_iter()
+            .map(|(p, l)| {
+                let g = eased(p.gain, k, edge_weight(*l));
+                f64::from(shown_light(
+                    image,
+                    p.raw.map(|v| v * g),
+                    uv(p.i),
+                    &prepared,
+                    &knee,
+                ))
             })
             .sum::<f64>()
-            / lattice.len() as f64
+            / held.len() as f64
     };
-    let target = lattice
-        .par_iter()
-        .map(|&i| {
-            let (raw, uv) = src.raw_uv(i);
-            f64::from(shown_light(src, raw, uv, &prepared, &knee))
-        })
-        .sum::<f64>()
-        / lattice.len() as f64;
     report.held_light_today = target;
     let mut k = 1.0f64;
     let mut light = mean_light(1.0);
@@ -486,7 +835,7 @@ fn build(
         let (mut lk_prev, mut r_prev) = (0.0f64, (light / target).ln());
         let mut lk = (target / light).ln();
         for iteration in 1..=12 {
-            cancelled(cancel)?;
+            ensure!(!cancel.load(Ordering::Relaxed), "Relief cancelled");
             light = mean_light(lk.exp() as f32);
             report.hold_iterations = iteration;
             let r = (light / target).ln();
@@ -501,18 +850,7 @@ fn build(
     }
     report.exposure = k as f32;
     report.held_light_relief = light;
-    let k = k as f32;
-    gain.par_iter_mut().zip(ramp.par_iter()).for_each(|(g, r)| {
-        if *r > 0.0 {
-            *g = eased(*g, k, *r);
-        }
-    });
-    Ok(ReliefField {
-        width: image.width,
-        height: image.height,
-        gain,
-        report,
-    })
+    Ok((k as f32, report))
 }
 
 /// A single-channel image, row major.
@@ -644,7 +982,7 @@ pub(crate) fn pyramid_levels(w: usize, h: usize) -> usize {
 
 /// The matte's smooth extension: the ground takes the subject's levels from
 /// coarser normalised levels, so no level sees the ground.
-fn fill_ground(l: &Plane, matte: &[bool], levels: usize, cancel: &AtomicBool) -> Result<Plane> {
+fn fill_ground(l: &Plane, matte: &[bool], levels: usize, stop: &dyn Fn() -> bool) -> Result<Plane> {
     let mut g = vec![l.clone()];
     let mut ws = vec![Plane::new(
         l.w,
@@ -652,7 +990,7 @@ fn fill_ground(l: &Plane, matte: &[bool], levels: usize, cancel: &AtomicBool) ->
         matte.iter().map(|&m| if m { 1.0 } else { 0.0 }).collect(),
     )];
     for _ in 0..levels + 1 {
-        cancelled(cancel)?;
+        stopped(stop)?;
         let (a, w) = (g.last().unwrap(), ws.last().unwrap());
         let weighted = Plane::new(
             a.w,
@@ -698,17 +1036,18 @@ fn fill_ground(l: &Plane, matte: &[bool], levels: usize, cancel: &AtomicBool) ->
 
 /// The local Laplacian filter on log2 luminance `l` with the subject
 /// `matte`: sigma 1 stop, alpha 1, `beta`, sample levels every stop, the
-/// residual remapped about `pivot`. Returns the filtered log2 luminance.
+/// residual remapped about `pivot`. Returns the filtered log2 luminance and
+/// the input it filtered (`l` in the matte, its smooth extension outside).
 pub(crate) fn llf(
     l: &Plane,
     matte: &[bool],
     beta: f32,
     pivot: f32,
-    cancel: &AtomicBool,
+    stop: &dyn Fn() -> bool,
     report: &mut ReliefReport,
-) -> Result<Plane> {
+) -> Result<(Plane, Plane)> {
     let levels = pyramid_levels(l.w, l.h);
-    let l_in = fill_ground(l, matte, levels, cancel)?;
+    let l_in = fill_ground(l, matte, levels, stop)?;
     let mut big_g = vec![l_in.clone()];
     for _ in 1..levels {
         let next = down(big_g.last().unwrap());
@@ -733,7 +1072,7 @@ pub(crate) fn llf(
         .map(|p| Plane::new(p.w, p.h, vec![0.0; p.w * p.h]))
         .collect();
     for j in 0..count {
-        cancelled(cancel)?;
+        stopped(stop)?;
         let gj = lo + j as f32 * STEP;
         let remapped = Plane::new(
             l_in.w,
@@ -775,7 +1114,7 @@ pub(crate) fn llf(
             .for_each(|(u, v)| *u += v);
         img = upv;
     }
-    Ok(img)
+    Ok((img, l_in))
 }
 
 #[cfg(test)]

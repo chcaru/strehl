@@ -23,18 +23,7 @@ fn texture(w: usize, h: usize, amp: f32) -> Vec<f32> {
 }
 
 fn report() -> ReliefReport {
-    ReliefReport {
-        strength: 0.0,
-        beta: 1.0,
-        pivot_log2: 0.0,
-        exposure: 1.0,
-        subject_pixels: 0,
-        levels: 0,
-        samples: 0,
-        held_light_today: 0.0,
-        held_light_relief: 0.0,
-        hold_iterations: 0,
-    }
+    empty_report(0.0, 1.0)
 }
 
 /// The step scene of the research round's `llf_test.py`: a body at -4 stops
@@ -56,7 +45,9 @@ fn median(mut v: Vec<f32>) -> f32 {
 fn beta_one_is_the_identity() {
     let (l, _) = step_scene(256);
     let all = vec![true; 256 * 256];
-    let o = llf(&l, &all, 1.0, -4.0, &AtomicBool::new(false), &mut report()).unwrap();
+    let o = llf(&l, &all, 1.0, -4.0, &|| false, &mut report())
+        .unwrap()
+        .0;
     let worst = o
         .data
         .iter()
@@ -75,7 +66,9 @@ fn a_step_is_compressed_and_its_texture_kept_without_a_halo() {
     let n = 512;
     let (l, tex) = step_scene(n);
     let all = vec![true; n * n];
-    let o = llf(&l, &all, 0.5, -4.0, &AtomicBool::new(false), &mut report()).unwrap();
+    let o = llf(&l, &all, 0.5, -4.0, &|| false, &mut report())
+        .unwrap()
+        .0;
     let gain = |out: &[f32], x0: usize, x1: usize| {
         let (mut ab, mut aa) = (0.0f64, 0.0f64);
         let sel: Vec<usize> = (40..n - 40)
@@ -124,6 +117,12 @@ fn a_step_is_compressed_and_its_texture_kept_without_a_halo() {
 /// A photograph on a black ground: a textured body disc with a brighter
 /// band and a few glints; the ground at 0 with faint noise beside the disc.
 fn beetle(size: u32) -> LinearImage {
+    beetle_on(size, 0.0)
+}
+
+/// [`beetle`] on an unkeyed ground of light about `ground` (a texture of
+/// +-80 %), some of it over what is shown and some under.
+fn beetle_on(size: u32, ground: f32) -> LinearImage {
     let n = size as usize;
     let tex = texture(n, n, 0.3);
     let mut pixels = Vec::with_capacity(n * n * 3);
@@ -143,7 +142,7 @@ fn beetle(size: u32) -> LinearImage {
                 // Faint light at the silhouette, under what is shown.
                 1e-6 * (1.05 - r)
             } else {
-                0.0
+                ground * (1.0 + 0.8 * tex[y * n + x] / 0.3).max(0.0)
             };
             pixels.extend([v * 1.1, v, v * 0.7]);
         }
@@ -168,12 +167,24 @@ fn shown(image: &LinearImage, recipe: &DevelopmentRecipe) -> Vec<u16> {
     image.render_sdr16(recipe).unwrap()
 }
 
+/// Pixels whose shown light today is at or under the matte's light and
+/// whose 16-bit codes differ between two renditions.
+fn moved_ground(today: &[u16], other: &[u16], lights: &[f32]) -> usize {
+    lights
+        .iter()
+        .enumerate()
+        .filter(|(i, l)| **l <= MATTE_LIGHT && today[i * 3..i * 3 + 3] != other[i * 3..i * 3 + 3])
+        .count()
+}
+
 /// The ground keeps every bit: a pixel today's picture shows at or under the
 /// matte's light is untouched at every strength, in the SDR view, the HDR
-/// rendering and with the measured ground key; and the subject does change.
+/// rendering and with the measured ground key, also where the field's own
+/// matte (the placement's light) holds it, as under a darker look on an
+/// unkeyed ground; and the subject does change. The measure is shown to fail
+/// on a planted lift of one ground pixel by one code.
 #[test]
 fn the_ground_is_never_lifted() {
-    let image = beetle(256);
     let keyed = DevelopmentRecipe {
         backdrop: Some(Backdrop {
             threshold: 1e-5,
@@ -184,10 +195,49 @@ fn the_ground_is_never_lifted() {
         }),
         ..Default::default()
     };
-    for base in [DevelopmentRecipe::default(), keyed] {
+    let mut darker = DevelopmentRecipe::default();
+    darker.global.exposure = -1.5;
+    let cases = [
+        (beetle(256), DevelopmentRecipe::default()),
+        (beetle(256), keyed),
+        (beetle_on(256, 0.0006), DevelopmentRecipe::default()),
+        (beetle_on(256, 0.0006), darker),
+    ];
+    let mut planted = false;
+    let mut field_only = 0usize;
+    for (image, base) in cases {
         let today = shown(&image, &base);
         let staged_today = image.with_neighbourhood(&base);
         let src_today = staged_today.as_ref().unwrap_or(&image);
+        let prepared = base.without_neighbourhood();
+        let knee = image.srgb_knee();
+        let placement = DevelopmentRecipe::default();
+        let lights: Vec<f32> = (0..(image.width * image.height) as usize)
+            .map(|i| {
+                let (raw, uv) = src_today.raw_uv(i);
+                shown_light(&image, raw, uv, &prepared.prepare(), &knee)
+            })
+            .collect();
+        // Ground today that the field's matte holds: the look, not the
+        // field, must keep it.
+        field_only += lights
+            .iter()
+            .enumerate()
+            .filter(|(i, l)| {
+                let (raw, uv) = src_today.raw_uv(*i);
+                **l <= MATTE_LIGHT
+                    && norm(raw) > 0.0
+                    && shown_light(&image, raw, uv, &placement.prepare(), &knee) > MATTE_LIGHT
+            })
+            .count();
+        if !planted {
+            // The control: one ground pixel lifted by one code is found.
+            let i = lights.iter().position(|l| *l <= MATTE_LIGHT).unwrap();
+            let mut lifted = today.clone();
+            lifted[i * 3] += 1;
+            assert_eq!(moved_ground(&today, &lifted, &lights), 1);
+            planted = true;
+        }
         for strength in [RELIEF_REFERENCE, RELIEF_MAX] {
             let recipe = DevelopmentRecipe {
                 relief: strength,
@@ -198,20 +248,15 @@ fn the_ground_is_never_lifted() {
                 .staged_for_finish(&recipe, &AtomicBool::new(false))
                 .unwrap()
                 .unwrap();
-            let prepared = base.without_neighbourhood();
-            let knee = image.srgb_knee();
+            assert_eq!(moved_ground(&today, &relief, &lights), 0);
             let mut changed = 0;
-            for i in 0..(image.width * image.height) as usize {
-                let (raw, uv) = src_today.raw_uv(i);
-                let light = shown_light(src_today, raw, uv, &prepared.prepare(), &knee);
-                let a = &today[i * 3..i * 3 + 3];
-                let b = &relief[i * 3..i * 3 + 3];
-                if light <= MATTE_LIGHT {
-                    assert_eq!(a, b, "pixel {i} at light {light} moved");
+            for (i, light) in lights.iter().enumerate() {
+                if *light <= MATTE_LIGHT {
                     // HDR: the same samples.
+                    let (raw, _) = src_today.raw_uv(i);
                     let (r2, _) = staged.raw_uv(i);
-                    assert_eq!(raw.map(f32::to_bits), r2.map(f32::to_bits));
-                } else if a != b {
+                    assert_eq!(raw.map(f32::to_bits), r2.map(f32::to_bits), "pixel {i}");
+                } else if today[i * 3..i * 3 + 3] != relief[i * 3..i * 3 + 3] {
                     changed += 1;
                 }
             }
@@ -223,6 +268,82 @@ fn the_ground_is_never_lifted() {
             assert_eq!(zeros(&today), zeros(&relief));
         }
     }
+    assert!(
+        field_only > 100,
+        "the cases must hold ground the field's matte counts as subject ({field_only})"
+    );
+}
+
+/// The field reads no part of the look: an edit of exposure, contrast or a
+/// colour keeps the same field (no rebuild); the strength or the
+/// neighbourhood stage makes another. The hold follows the look.
+#[test]
+fn a_look_edit_keeps_the_field() {
+    let image = beetle(128);
+    let cancel = AtomicBool::new(false);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let first = relief(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let mut edited = recipe.clone();
+    edited.global.exposure = 0.7;
+    edited.global.contrast = 30.0;
+    edited.global.saturation = 20.0;
+    let second = relief(&image, &edited, None, &cancel).unwrap().unwrap();
+    assert!(
+        Arc::ptr_eq(&first.field, &second.field),
+        "a look edit rebuilt the field"
+    );
+    assert_ne!(first.exposure, second.exposure, "the hold follows the look");
+    let stronger = DevelopmentRecipe {
+        relief: RELIEF_MAX,
+        ..edited.clone()
+    };
+    let third = relief(&image, &stronger, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&first.field, &third.field));
+    let keyed = DevelopmentRecipe {
+        backdrop: Some(Backdrop {
+            threshold: 1e-5,
+            softness: 0.5,
+            key: BackdropKey::Ground,
+            enabled: true,
+            pedestal: 0.0,
+        }),
+        ..edited
+    };
+    let fourth = relief(&image, &keyed, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&first.field, &fourth.field));
+}
+
+/// A build the editor no longer wants stops once its caller has stopped
+/// waiting; one it still wants finishes for the caller that stopped waiting
+/// (a pan at 100 %), and an export's build is never stopped.
+#[test]
+fn a_superseded_build_stops_and_a_wanted_one_finishes() {
+    let image = beetle(96);
+    let recipe = DevelopmentRecipe {
+        relief: 0.5,
+        ..Default::default()
+    };
+    // Wanted and its caller gone: it finishes.
+    relief_want(&image, &recipe);
+    let gone = AtomicBool::new(true);
+    assert!(field(&image, &recipe, None, &gone).unwrap().is_some());
+    // Superseded and its caller gone: it stops.
+    let other = DevelopmentRecipe {
+        relief: 0.75,
+        ..recipe.clone()
+    };
+    relief_want(&image, &recipe);
+    let error = field(&image, &other, None, &gone).err().unwrap();
+    assert!(format!("{error}").contains("superseded"), "{error}");
+    // Superseded, but its caller (an export) still waits: it finishes.
+    assert!(
+        field(&image, &other, None, &AtomicBool::new(false))
+            .unwrap()
+            .is_some()
+    );
 }
 
 /// The hold: the subject's mean shown light is today's to the tolerance;
@@ -266,27 +387,41 @@ fn off_enters_nothing() {
 /// give the same pixels with Relief on, with and without the ground key.
 #[test]
 fn the_view_and_the_export_agree() {
-    let image = beetle(192);
     let dir = std::env::temp_dir().join(format!("strehl-relief-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    for (n, backdrop) in [
-        None,
-        Some(Backdrop {
-            threshold: 1e-5,
-            softness: 0.5,
-            key: BackdropKey::Ground,
-            enabled: true,
-            pedestal: 0.0,
-        }),
+    let mut darker = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    darker.global.exposure = -1.5;
+    for (n, (image, recipe)) in [
+        (
+            beetle(192),
+            DevelopmentRecipe {
+                relief: RELIEF_REFERENCE,
+                ..Default::default()
+            },
+        ),
+        (
+            beetle(192),
+            DevelopmentRecipe {
+                relief: RELIEF_REFERENCE,
+                backdrop: Some(Backdrop {
+                    threshold: 1e-5,
+                    softness: 0.5,
+                    key: BackdropKey::Ground,
+                    enabled: true,
+                    pedestal: 0.0,
+                }),
+                ..Default::default()
+            },
+        ),
+        // The ease on an unkeyed ground under a darker look.
+        (beetle_on(192, 0.0006), darker),
     ]
     .into_iter()
     .enumerate()
     {
-        let recipe = DevelopmentRecipe {
-            relief: RELIEF_REFERENCE,
-            backdrop,
-            ..Default::default()
-        };
         let path = dir.join(format!("view-{n}.png"));
         let _ = std::fs::remove_file(&path);
         export_image(
@@ -344,6 +479,14 @@ fn the_relief_file_round_trips_and_the_recipe_never_holds_it() {
     let later: ReliefFile =
         serde_json::from_str(r#"{"format":1,"relief":0.5,"later_field":[1,2]}"#).unwrap();
     later.validate().unwrap();
+    // A later build's field is kept and written back as it was.
+    let written = serde_json::to_string(&later).unwrap();
+    assert_eq!(written, r#"{"format":1,"relief":0.5,"later_field":[1,2]}"#);
+    // A file without one is written as before.
+    assert_eq!(
+        serde_json::to_string(&ReliefFile::new(1.0)).unwrap(),
+        r#"{"format":1,"relief":1.0}"#
+    );
     let newer: ReliefFile = serde_json::from_str(r#"{"format":2,"relief":0.5}"#).unwrap();
     assert!(newer.validate().is_err());
     assert!(ReliefFile::new(RELIEF_MAX + 0.1).validate().is_err());
