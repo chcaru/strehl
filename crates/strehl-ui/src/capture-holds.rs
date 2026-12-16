@@ -200,6 +200,13 @@ pub(crate) struct Active {
     /// Lane session-hold: kept after a stack for the next Start until then;
     /// the host releases it at that time.
     pub kept_until_unix_ms: Option<u64>,
+    /// Session-hold round 2: a Start pressed has taken the kept hold; it
+    /// stays through that Start's warm-ups.
+    pub taken_by_start: bool,
+    /// Its programs run on a desktop (`on: desktop`): a PC that loses power
+    /// or sleeps before its release gets out leaves it held until that PC
+    /// next starts.
+    pub on_desktop: bool,
 }
 /// The host's holds.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -293,6 +300,10 @@ impl View {
                     outcome: text(&a["outcome"]),
                     failure: text(&a["failure"]),
                     kept_until_unix_ms: a["kept_until_unix_ms"].as_u64(),
+                    taken_by_start: a["taken_by_start"] == true,
+                    on_desktop: h["entries"].as_array().into_iter().flatten().any(|e| {
+                        e["name"] == a["name"] && e["route"] == "command" && e["on"] == "desktop"
+                    }),
                 })
             })
             .collect();
@@ -394,6 +405,8 @@ impl View {
             .enumerate()
             .map(|(i, c)| {
                 if self.caps_kept.get(i) == Some(&true) {
+                    // Its cap was set when it went on: raising it now does
+                    // not move it (the review's words).
                     format!(
                         "{c}: release it now and Start holds it afresh after its settle, or split the stack"
                     )
@@ -1417,17 +1430,38 @@ pub(crate) fn rig_rows(
 /// Lane session-hold: "Heating held for the next stack until 22:15 (12 min
 /// left): a Start before then begins without its settle; after that it is
 /// released".
+///
+/// Session-hold round 2: taken by a Start that was pressed, "Heating held
+/// for the Start under way: it goes into the stack without its settle"; and
+/// for a hold run on a desktop, what remains and what to do: "...if this PC
+/// loses power, or sleeps before that gets out, Heating stays held until the
+/// PC starts again and Strehl or its receiver runs: press Release now before
+/// you switch it off".
 pub(crate) fn kept_line(a: &Active) -> String {
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_millis() as u64);
     let until = a.kept_until_unix_ms.unwrap_or(now);
-    format!(
-        "{} held for the next stack until {} ({} min left): a Start before then begins without its settle; after that it is released",
-        a.name,
-        clock_at(until),
-        until.saturating_sub(now).div_ceil(60_000)
-    )
+    let mut line = if a.taken_by_start {
+        format!(
+            "{} held for the Start under way: it goes into the stack without its settle",
+            a.name
+        )
+    } else {
+        format!(
+            "{} held for the next stack until {} ({} min left): a Start before then begins without its settle; after that it is released",
+            a.name,
+            clock_at(until),
+            until.saturating_sub(now).div_ceil(60_000)
+        )
+    };
+    if a.on_desktop {
+        line += &format!(
+            ". Sleep or shut-down gives it back first; if this PC loses power, or sleeps before that gets out, {} stays held until the PC starts again and Strehl or its receiver runs: press Release now before you switch it off",
+            a.name
+        );
+    }
+    line
 }
 
 /// "Heating held for the calibration until 03:40 (52 min left)".

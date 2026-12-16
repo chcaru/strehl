@@ -415,16 +415,23 @@ fn a_kept_hold_is_released_when_the_host_dies_or_restarts() {
         assert!(sweep(&rig.config().records).is_empty(), "{how}");
         assert_eq!(rig.read("heating"), "held", "{how}");
         drop(holds);
-        if how == "watchdog" {
-            let swept = sweep(&rig.config().records);
-            assert!(
-                swept.iter().any(|s| s.name == "Heating" && s.released),
-                "{swept:?}"
-            );
+        // Session-hold round 2 (the review: on Linux, with the hold tests in
+        // parallel, a lock held across another test's fork can make one pass
+        // see the dropped lease as alive): swept until released, as the
+        // timer's next pass would, within a few seconds.
+        let until = Instant::now() + Duration::from_secs(10);
+        let released = |swept: &[Swept]| swept.iter().any(|s| s.name == "Heating" && s.released);
+        let mut done = if how == "watchdog" {
+            released(&sweep(&rig.config().records))
         } else {
             let again = Holds::open_for_test(rig.config());
-            assert_eq!(again.public()["startup_sweep"][0]["released"], true);
+            again.public()["startup_sweep"][0]["released"] == true
+        };
+        while !done && Instant::now() < until {
+            thread::sleep(Duration::from_millis(200));
+            done = released(&sweep(&rig.config().records));
         }
+        assert!(done, "{how}: released by a sweep");
         assert_eq!(rig.read("heating"), "released", "{how}");
         assert!(
             rig.log("heating")
@@ -582,4 +589,504 @@ fn stacks_in_a_row_through_the_worker_take_the_kept_hold_and_stop_releases_it() 
     assert_eq!(released.len(), 1, "{ev:#?}");
     assert_eq!(released[0]["data"]["ended"], "capture_end");
     assert_eq!(runs(&rig), 1);
+}
+
+// ----- session-hold round 2 -----
+
+/// Writes the holds file with Heating as `heating(settle_s, extra)` makes it.
+fn rewrite(rig: &Rig, settle_s: u32, extra: Value) {
+    let mut e = command_entry("Heating", &rig.dir.path().join("heating"), extra);
+    e["settle_s"] = json!(settle_s);
+    std::fs::write(
+        &rig.settings,
+        serde_json::to_vec(&json!({"watchdog":"timer","holds":[e]})).unwrap(),
+    )
+    .unwrap();
+}
+
+/// Decision 3 (the review's case 1 and its patch, read again): a settle
+/// raised in the settings while a hold is kept counts from when the hold went
+/// on; the plan and the next Start wait the rest. Lowered or set to 0, the
+/// kept hold is still taken over with no settle (its settle has passed).
+#[test]
+fn a_settle_raised_while_kept_counts_from_the_hold_on() {
+    let (rig, holds) = session(heating(1, json!({})));
+    stack(&holds, &rig, "s1", true, true);
+    rewrite(&rig, 30, json!({}));
+    // What is left of 30 s from the hold-on (the clock is the test's, so
+    // compared with the held time, not with a fixed figure).
+    let held_at = row(&holds, "Heating").unwrap()["held_at_unix_ms"]
+        .as_u64()
+        .unwrap();
+    let due = || (held_at + 30_000).saturating_sub(unix_ms()) / 1000;
+    let left = holds.plan(None, None, None, Duration::ZERO)["settle_s"]
+        .as_u64()
+        .unwrap();
+    assert!(
+        left > 0 && left + 2 >= due(),
+        "the plan's settle: {left}, due {}",
+        due()
+    );
+    assert!(holds.settle_for(None) > Duration::ZERO);
+    let mut log = journal(&rig, "s2");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    assert!(
+        begun.settle > Duration::ZERO && begun.settle.as_secs() + 2 >= due(),
+        "taken over, with the rest of the raised settle: {begun:?}, due {}",
+        due()
+    );
+    assert!(journal_text(&log).contains("\"kept_from_stack\":true"));
+    assert_eq!(runs(&rig), 1, "taken over, not applied again");
+    holds.end(&mut log).unwrap();
+    assert_eq!(rig.read("heating"), "released");
+    // Lowered to 0 while kept: kept (a settle of 0 keeps nothing new, but
+    // this one went on with a settle), and taken over with none left.
+    for lowered in [0u32, 1] {
+        let (rig, holds) = session(heating(2, json!({})));
+        stack(&holds, &rig, "s1", true, true);
+        rewrite(&rig, lowered, json!({}));
+        holds.release_kept_changed();
+        assert_eq!(
+            rig.read("heating"),
+            "held",
+            "a settle changed is no reason to release"
+        );
+        let mut log = journal(&rig, "s2");
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(
+            begun.settle < Duration::from_millis(100),
+            "{lowered}: {begun:?}"
+        );
+        assert_eq!(runs(&rig), 1, "{lowered}");
+        holds.end(&mut log).unwrap();
+    }
+}
+
+/// Decision 3, the neighbours: a kept hold switched off, taken off the list,
+/// or redefined (its check, its programs, its time limit) is released at
+/// once, not at its time; the next Start holds it afresh with its settle.
+#[test]
+fn a_kept_hold_switched_off_removed_or_redefined_is_released_at_once() {
+    for how in [
+        "switched off",
+        "removed",
+        "check changed",
+        "time limit changed",
+        "unreadable",
+    ] {
+        let (rig, holds) = session(heating(30, json!({})));
+        let mut log = journal(&rig, "s0");
+        let begun = holds.begin(None, &mut log).unwrap();
+        assert!(begun.refused.is_none(), "{how}");
+        holds.settled(&mut log).unwrap();
+        holds.end_complete(&mut log, true).unwrap();
+        assert_eq!(rig.read("heating"), "held", "{how}: kept");
+        holds.release_kept_changed();
+        assert_eq!(rig.read("heating"), "held", "{how}: nothing changed yet");
+        match how {
+            "switched off" => holds.set_enabled("Heating", false).unwrap(),
+            "removed" => {
+                std::fs::write(&rig.settings, br#"{"watchdog":"timer","holds":[]}"#).unwrap()
+            }
+            "check changed" => {
+                let fx = fixture();
+                let st = rig
+                    .dir
+                    .path()
+                    .join("heating")
+                    .to_string_lossy()
+                    .into_owned();
+                rewrite(&rig, 30, json!({"check": [fx, "check", st, "again"]}));
+            }
+            "time limit changed" => rewrite(&rig, 30, json!({"timeout_s": 20})),
+            _ => std::fs::write(&rig.settings, b"{ not json").unwrap(),
+        }
+        holds.release_kept_changed();
+        assert_eq!(rig.read("heating"), "released", "{how}: released at once");
+        let r = row(&holds, "Heating").unwrap();
+        assert_eq!(
+            (r["state"].clone(), r["ended"].clone()),
+            (json!("released"), json!("by_hand")),
+            "{how}: {r}"
+        );
+        if how == "time limit changed" || how == "check changed" {
+            let mut log = journal(&rig, "s2");
+            let begun = holds.begin(None, &mut log).unwrap();
+            assert_eq!(begun.settle, Duration::from_secs(30), "{how}: held afresh");
+            assert_eq!(runs(&rig), 2, "{how}");
+            holds.end(&mut log).unwrap();
+        }
+    }
+}
+
+/// Decision 2: a Start pressed takes the kept hold. Its time no longer
+/// releases it (the Start's warm-ups may outlast it); the Start's holds take
+/// it over with no settle; its cap still releases it. A Start that ends before
+/// its holds go on gives it back at once.
+#[test]
+fn a_start_pressed_takes_the_kept_hold_through_its_warm_ups() {
+    let (rig, holds) = session(heating(1, json!({})));
+    stack(&holds, &rig, "s1", true, true);
+    assert_eq!(holds.claim_kept(None), vec!["Heating".to_owned()]);
+    assert_eq!(row(&holds, "Heating").unwrap()["taken_by_start"], true);
+    holds.release_kept_due(Instant::now() + Duration::from_secs(3600));
+    assert_eq!(
+        rig.read("heating"),
+        "held",
+        "taken by the Start: its time does not release it"
+    );
+    let mut log = journal(&rig, "s2");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.settle < Duration::from_millis(100), "{begun:?}");
+    assert!(journal_text(&log).contains("\"kept_from_stack\":true"));
+    assert_eq!(runs(&rig), 1);
+    holds.end_complete(&mut log, true).unwrap();
+    assert!(
+        row(&holds, "Heating")
+            .unwrap()
+            .get("taken_by_start")
+            .is_none()
+    );
+    // Taken, then the Start ends before its holds (refused, stopped, failed).
+    holds.claim_kept(None);
+    holds.unclaim();
+    wait_for("given back", || rig.read("heating") == "released");
+    wait_for("the row", || {
+        row(&holds, "Heating").is_some_and(|r| r["state"] == "released")
+    });
+    assert_eq!(row(&holds, "Heating").unwrap()["ended"], "capture_end");
+    // Taken, and its cap comes: released by the cap.
+    let (rig, holds) = session(heating(30, json!({})));
+    stack(&holds, &rig, "s1", true, false);
+    holds.claim_kept(None);
+    holds._cap_now("Heating");
+    holds.tick();
+    wait_for("the cap", || rig.read("heating") == "released");
+    wait_for("the row", || {
+        row(&holds, "Heating").is_some_and(|r| r["ended"] == "cap")
+    });
+    // A hold this Start would not take (its `when` not met) is not taken.
+    let (rig, holds) = session(heating(30, json!({"when": {"shutter_at_least_s": 2.0}})));
+    let mut log = journal(&rig, "s1");
+    assert!(holds.begin(Some(4.0), &mut log).unwrap().refused.is_none());
+    holds.settled(&mut log).unwrap();
+    holds.end_complete(&mut log, true).unwrap();
+    assert_eq!(rig.read("heating"), "held");
+    assert!(holds.claim_kept(Some(0.5)).is_empty());
+    holds.release_kept_due(Instant::now() + Duration::from_secs(3600));
+    assert_eq!(
+        rig.read("heating"),
+        "released",
+        "not taken: released at its time"
+    );
+}
+
+/// Decision 4 (the review's case C): a Start that comes while a kept hold's
+/// release is under way waits for it, then holds afresh with the full
+/// settle. One whose wait runs out is refused in words that are true and
+/// say what to do.
+#[test]
+fn a_start_while_a_kept_hold_is_being_given_back_waits_then_settles_in_full() {
+    for wait_long in [true, false] {
+        let (rig, holds) = session(heating(30, json!({})));
+        stack(&holds, &rig, "s1", true, false);
+        std::fs::write(rig.state("heating.slow-release"), "1.5").unwrap();
+        if !wait_long {
+            holds.inner.lock().unwrap().stand_wait = Duration::from_millis(300);
+        }
+        let h = holds.clone();
+        let releasing =
+            thread::spawn(move || h.release_kept_due(Instant::now() + Duration::from_secs(31)));
+        wait_for("the release started", || {
+            rig.log("heating").contains("release started")
+        });
+        let mut log = journal(&rig, "s2");
+        let begun = holds.begin(None, &mut log).unwrap();
+        releasing.join().unwrap();
+        if wait_long {
+            assert!(begun.refused.is_none(), "{begun:?}");
+            assert_eq!(begun.settle, Duration::from_secs(30), "the full settle");
+            assert_eq!(runs(&rig), 2, "held afresh after the release");
+            let log_text = rig.log("heating");
+            let released = log_text.find("release arg").unwrap();
+            let held_again = log_text.rfind("hold was=").unwrap();
+            assert!(released < held_again, "{log_text}");
+            assert_eq!(rig.read("heating"), "held");
+        } else {
+            let why = begun.refused.clone().unwrap_or_default();
+            assert!(
+                why == "Heating is being given back now; press Start again in a few seconds (it then settles in full)",
+                "{why}"
+            );
+            assert_eq!(runs(&rig), 1, "nothing held over it");
+        }
+        holds.end(&mut log).unwrap();
+        wait_for("released", || rig.read("heating") == "released");
+    }
+}
+
+/// Decision 5: a hold made in the UI that is kept says how to change it now.
+#[test]
+fn a_kept_hold_made_here_says_release_now_is_the_way_to_change_it() {
+    let (rig, holds) = session(heating(30, json!({})));
+    let fan: UiHold = serde_json::from_value(
+        json!({"name":"Fan","route":"ask","line":"Fan off?","settle_s":30,"max_minutes":20}),
+    )
+    .unwrap();
+    holds.define(fan.clone(), None).unwrap();
+    holds.set_enabled("Fan", false).unwrap();
+    stack(&holds, &rig, "s1", true, false);
+    // A kept row of a hold made here (as an outlet hold would be).
+    holds.inner.lock().unwrap().active[0].entry.name = "Fan".into();
+    let e = holds.define(fan, None).unwrap_err().to_string();
+    assert_eq!(
+        e,
+        "Fan is held for the next stack; press Release now to give it back, then change it"
+    );
+    let e = holds.remove("Fan").unwrap_err().to_string();
+    assert_eq!(
+        e,
+        "Fan is held for the next stack; press Release now to give it back, then remove it"
+    );
+    holds.inner.lock().unwrap().active[0].entry.name = "Heating".into();
+    holds.release_standing().unwrap();
+    wait_for("released", || rig.read("heating") == "released");
+}
+
+/// A desktop agent (the `Fan` hold of [`FedAgent`]) with a check, its host,
+/// and a completed stack that kept its hold.
+fn kept_desktop(limit_s: u32) -> (Rig, Arc<Holds>, FedAgent, PathBuf) {
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":30})]
+    });
+    let holds = Arc::new(Holds::open_for_test(rig.config()));
+    let dir = rig.dir.path().join("one");
+    let one = FedAgent::start(&holds, &dir, Some(0.0), limit_s);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    stack(&holds, &rig, "s1", true, false);
+    (rig, holds, one, dir)
+}
+fn fan(dir: &Path) -> String {
+    std::fs::read_to_string(dir.join("fan")).unwrap_or_default()
+}
+
+/// Decision 1a: a sleep notice with a kept desktop hold. The release starts
+/// at once and the notice waits a moment for it; the host is told (its row
+/// reads released, by hand); nothing is held again until the PC is back.
+#[test]
+fn a_sleep_notice_gives_back_a_kept_desktop_hold() {
+    use super::desktop::PowerNotice;
+    let (_rig, holds, one, dir) = kept_desktop(10);
+    assert_eq!(fan(&dir), "held", "kept");
+    let out = one.agent.notice(PowerNotice::Suspend);
+    assert_eq!(out.held, 1);
+    // A sleep is not held off: at most a moment, then the release goes on.
+    assert!(
+        out.waited <= super::desktop::SLEEP_WAIT + Duration::from_millis(500),
+        "{out:?}"
+    );
+    wait_for("given back", || fan(&dir) == "running");
+    wait_for("the host's row", || {
+        row(&holds, "Fan").is_some_and(|r| r["state"] == "released")
+    });
+    assert_eq!(row(&holds, "Fan").unwrap()["ended"], "by_hand");
+    let status = one.agent.status();
+    assert!(status["held"].as_array().unwrap().is_empty(), "{status}");
+    // Held again only once the PC is back.
+    let (outcome, detail) = one.agent.handle("Fan", "hold", 90);
+    assert_eq!(outcome, "refused", "{detail:?}");
+    assert!(detail.unwrap().contains("this PC is going to sleep"));
+    let back = one.agent.notice(PowerNotice::Resume);
+    assert!(back.done, "{back:?}");
+    let (outcome, _) = one.agent.handle("Fan", "hold", 90);
+    assert_eq!(outcome, "held");
+    let _ = one.agent.handle("Fan", "release", 90);
+}
+
+/// Decision 1a: a sleep notice during a capture: the hold is given back and
+/// the stack is marked from the shot under way (as Release now marks it).
+#[test]
+fn a_sleep_notice_during_a_capture_gives_back_its_hold_and_marks_the_stack() {
+    use super::desktop::PowerNotice;
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":0})]
+    });
+    let holds = Arc::new(Holds::open_for_test(rig.config()));
+    let dir = rig.dir.path().join("one");
+    let one = FedAgent::start(&holds, &dir, Some(0.0), 10);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    let mut log = journal(&rig, "s1");
+    let begun = holds.begin(None, &mut log).unwrap();
+    assert!(begun.refused.is_none(), "{begun:?}");
+    holds.settled(&mut log).unwrap();
+    holds.journal_marks(1, &mut log).unwrap();
+    assert_eq!(fan(&dir), "held");
+    let out = one.agent.notice(PowerNotice::Suspend);
+    assert!(
+        out.waited <= super::desktop::SLEEP_WAIT + Duration::from_millis(500),
+        "{out:?}"
+    );
+    wait_for("given back", || fan(&dir) == "running");
+    wait_for("marked", || !holds.inner.lock().unwrap().marks.is_empty());
+    holds.journal_marks(2, &mut log).unwrap();
+    holds.end_complete(&mut log, true).unwrap();
+    let text = journal_text(&log);
+    assert!(
+        text.contains("\"event\":\"hold_marked\"") && text.contains("\"from_plane\":2"),
+        "{text}"
+    );
+    assert!(text.contains("\"held\":false"), "{text}");
+    assert!(!text.contains("hold_kept"), "{text}");
+    one.agent.notice(PowerNotice::Resume);
+}
+
+/// Decision 1a: a session end with a kept desktop hold: the release is held
+/// for (in `WM_QUERYENDSESSION`, the rest in `WM_ENDSESSION`), no longer than
+/// the hold's own time limit. A release that hangs is given up at that limit,
+/// and its record stays for the next start's sweep.
+#[test]
+fn a_session_end_waits_for_the_release_no_longer_than_its_time_limit() {
+    use super::desktop::PowerNotice;
+    // A release that takes 1 s: the session end is held while it runs (in
+    // the query, the rest in the end; under load it may need both), and let
+    // go once it is done, inside the hold's time limit (10 s).
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.slow-release"), "1").unwrap();
+    let t = Instant::now();
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    assert!(q.waited >= Duration::from_millis(900), "{q:?}");
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(e.done, "{q:?} {e:?}");
+    assert!(
+        t.elapsed() < Duration::from_millis(10_500),
+        "{:?}",
+        t.elapsed()
+    );
+    assert_eq!(fan(&dir), "running");
+    // A release that takes 6 s, longer than the query is held (4 s) and inside
+    // the time limit (10 s): the end holds the session end for the rest.
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    assert!(!q.done, "{q:?}");
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(e.done && e.waited >= Duration::from_secs(1), "{q:?} {e:?}");
+    assert_eq!(fan(&dir), "running");
+    // A release that hangs past the hold's time limit (2 s): the session end
+    // is held 2 s, not more; the record stays for the next start's sweep.
+    let (_rig, _holds, one, dir) = kept_desktop(2);
+    std::fs::write(dir.join("fan.slow-release"), "30").unwrap();
+    let t = Instant::now();
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(!q.done && !e.done, "{q:?} {e:?}");
+    let held_for = t.elapsed();
+    assert!(
+        held_for >= Duration::from_millis(1900) && held_for < Duration::from_secs(4),
+        "{held_for:?}"
+    );
+    let records = std::fs::read_dir(dir.join("holds"))
+        .unwrap()
+        .flatten()
+        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        .count();
+    assert_eq!(records, 1, "kept for the next start's sweep");
+}
+
+/// Decision 1a: a release that fails at the notice is tried again; on the
+/// wake notice it is finished before anything is held.
+#[test]
+fn a_release_that_did_not_finish_before_the_sleep_is_finished_on_waking() {
+    use super::desktop::PowerNotice;
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.fail-release"), "always").unwrap();
+    let out = one.agent.notice(PowerNotice::Suspend);
+    assert!(!out.done, "{out:?}");
+    assert_eq!(fan(&dir), "held", "its release failed");
+    // Asleep; the host's own retries of the release it was told of (60 ms
+    // apart here, five) are spent meanwhile, so only the wake can finish it.
+    thread::sleep(Duration::from_secs(2));
+    // The appliance answers again by the time the PC wakes.
+    std::fs::remove_file(dir.join("fan.fail-release")).unwrap();
+    let back = one.agent.notice(PowerNotice::Resume);
+    assert!(back.waited < Duration::from_secs(15), "{back:?}");
+    // Finished by the wake itself, well before its retry (24 s) would run it.
+    let end = Instant::now() + Duration::from_secs(5);
+    while fan(&dir) != "running" {
+        assert!(Instant::now() < end, "not finished on waking");
+        thread::sleep(Duration::from_millis(20));
+    }
+    // A release still running when the PC slept (frozen) is waited out on
+    // waking, not run twice over it.
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.slow-release"), "2.5").unwrap();
+    let out = one.agent.notice(PowerNotice::Suspend);
+    assert!(!out.done, "{out:?}");
+    let back = one.agent.notice(PowerNotice::Resume);
+    assert!(back.done, "{back:?}");
+    assert_eq!(fan(&dir), "running");
+    let log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    assert_eq!(log.matches("release arg").count(), 1, "{log}");
+}
+
+/// Decision 1a: a session end called off leaves what was given back given
+/// back, and holding works again.
+#[test]
+fn a_session_end_called_off_lets_holds_go_on_again() {
+    use super::desktop::PowerNotice;
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    one.agent.notice(PowerNotice::QueryEndSession);
+    assert_eq!(fan(&dir), "running");
+    let (outcome, _) = one.agent.handle("Fan", "hold", 90);
+    assert_eq!(outcome, "refused");
+    one.agent.notice(PowerNotice::EndSession { ending: false });
+    // Held again; under load its give-back may still be reading the appliance
+    // back, and until then the words say so.
+    let end = Instant::now() + Duration::from_secs(10);
+    loop {
+        let (outcome, detail) = one.agent.handle("Fan", "hold", 90);
+        if outcome == "held" {
+            break;
+        }
+        let detail = detail.unwrap_or_default();
+        assert!(
+            detail.contains("being given back now") && Instant::now() < end,
+            "{outcome} {detail}"
+        );
+        thread::sleep(Duration::from_millis(100));
+    }
+    let _ = one.agent.handle("Fan", "release", 90);
+}
+
+/// Decision 1b: the receiver's start-up sweep of a desktop's records: a
+/// record left by a desktop that is gone is released; one whose holder is
+/// alive is never; no record, nothing.
+#[test]
+fn the_receivers_sweep_releases_a_left_hold_and_never_a_living_one() {
+    let quick = Duration::from_millis(50);
+    // No record.
+    let empty = tempfile::tempdir().unwrap();
+    assert!(
+        crate::receiver_service::sweep_desktop_holds(&empty.path().join("holds"), quick, quick)
+            .is_empty()
+    );
+    // A living holder: its lock is held; the sweep leaves it.
+    let (_rig, _holds, one, dir) = kept_desktop(10);
+    let swept = crate::receiver_service::sweep_desktop_holds(&dir.join("holds"), quick, quick);
+    assert!(swept.is_empty(), "{swept:?}");
+    assert_eq!(fan(&dir), "held", "never a living holder's");
+    // Its holder gone (the agent dropped, as a process that died): released.
+    drop(one);
+    let until = Instant::now() + Duration::from_secs(10);
+    let mut swept = Vec::new();
+    while fan(&dir) != "running" && Instant::now() < until {
+        swept = crate::receiver_service::sweep_desktop_holds(&dir.join("holds"), quick, quick);
+    }
+    assert_eq!(fan(&dir), "running", "{swept:?}");
+    let log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    assert!(
+        log.contains("release arg=[TOKEN-SECRET-456"),
+        "with its own token: {log}"
+    );
 }

@@ -1,0 +1,21 @@
+{"mutation": "retakes that were stopped keep the holds (followup end)", "test": "worker::hold_tests::retakes_that_are_stopped_give_back_the_kept_hold", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a fault after the end keeps the holds (the worker gives nothing back)", "test": "worker::hold_tests::a_fault_after_a_completed_stack_gives_back_the_kept_hold_through_the_worker", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "the settle raised while kept is not waited (the review patch undone)", "test": "hold::tests::session::a_settle_raised_while_kept_counts_from_the_hold_on", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a Start pressed takes nothing", "test": "hold::tests::session::a_start_pressed_takes_the_kept_hold_through_its_warm_ups", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a Start pressed takes nothing (through the worker)", "test": "worker::hold_tests::a_start_takes_a_kept_hold_when_pressed_and_keeps_it_through_its_warm_up", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "the kept time releases a hold a Start has taken", "test": "hold::tests::session::a_start_pressed_takes_the_kept_hold_through_its_warm_ups", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a Start that ends before its holds keeps what it took", "test": "hold::tests::session::a_start_pressed_takes_the_kept_hold_through_its_warm_ups", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a kept hold switched off or redefined is kept to its time", "test": "hold::tests::session::a_kept_hold_switched_off_removed_or_redefined_is_released_at_once", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a Start does not wait for a release under way", "test": "hold::tests::session::a_start_while_a_kept_hold_is_being_given_back_waits_then_settles_in_full", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a sleep notice gives nothing back", "test": "hold::tests::session::a_sleep_notice_gives_back_a_kept_desktop_hold", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a sleep notice during a capture gives nothing back", "test": "hold::tests::session::a_sleep_notice_during_a_capture_gives_back_its_hold_and_marks_the_stack", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "waking does not finish an unfinished release", "test": "hold::tests::session::a_release_that_did_not_finish_before_the_sleep_is_finished_on_waking", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a session end is not held for the release", "test": "hold::tests::session::a_session_end_waits_for_the_release_no_longer_than_its_time_limit", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a hold goes on during a notice", "test": "hold::tests::session::a_session_end_called_off_lets_holds_go_on_again", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "the receiver sweeps nothing", "test": "hold::tests::session::the_receivers_sweep_releases_a_left_hold_and_never_a_living_one", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "a kept hold made here says nothing of Release now", "test": "hold::tests::session::a_kept_hold_made_here_says_release_now_is_the_way_to_change_it", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"mutation": "the desktop says nothing of what a power cut leaves", "test": "capture_workspace::holds::tests::a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so", "exit": 101, "rebuilt": true, "caught": true, "compile_error": false}
+{"restored": "strehl-capture", "filter": "hold::tests::session", "exit": 0, "rebuilt": true}
+{"restored": "strehl-capture", "filter": "worker::hold_tests", "exit": 0, "rebuilt": false}
+{"restored": "strehl-ui", "filter": "holds::tests", "exit": 0, "rebuilt": true}
+exit 0

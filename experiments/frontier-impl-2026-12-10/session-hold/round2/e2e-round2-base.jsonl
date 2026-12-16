@@ -1,0 +1,11 @@
+{"scenario": "sleep notice with a kept hold", "kept": true, "window": false, "held_10s_later": true, "passed": false}
+{"scenario": "sleep notice during a capture", "window": false, "released": false, "marks": [], "held": true, "passed": false, "journal_leaks": []}
+{"scenario": "session end with a kept hold", "kept": true, "window": false, "fixture": "held", "passed": false}
+{"scenario": "session end, the release hanging; the next start", "kept": true, "window": false, "held_after_session_end": true, "records_left": 1, "held_before_next_start": true, "released_after_receiver_start_ms": null, "token_used": false, "receiver_log": "", "passed": false}
+{"scenario": "wake after an unfinished release", "kept": true, "window": false, "passed": false}
+{"scenario": "receiver sweep at start", "no_record": {"running": true, "log": ""}, "live_holder": {"kept": true, "still_held": true, "log": ""}, "left_over": {"held_before": true, "released": false, "after_start_ms": null, "log": ""}, "passed": false}
+{"scenario": "a Start whose warm-up outlasts the kept time", "kept": true, "warm_up": "waited", "warm_up_s": 14.5947228, "hold_applied_after_stack1_s": 15.3, "stack2": {"kept_from_stack": null, "settle_ms": 8027, "hold_runs": 2, "releases": 1}, "passed": false}
+{"scenario": "a kept hold switched off is released at once", "kept": true, "released_after_switch_off_ms": 20136, "ended": "between_stacks", "passed": false}
+{"scenario": "a Start while the kept release runs", "kept": true, "stack2": {"refused": "Not started \u00b7 A hold from an earlier capture or test is still applied or coming off; start again when it has come off", "settle_ms": null, "adopted": [], "held_again_after_release": false, "phase": "stopped"}, "passed": false}
+{"scenario": "the desktop itself: sleep notice", "kept": true, "words": ["Fan held until 20:08 (90 min left); the next capture keeps it, and leaving Capture releases it"], "notice_windows": 0, "host_row": "held", "passed": false}
+exit 1

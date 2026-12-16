@@ -722,7 +722,9 @@ fn receiver_config(config: &Config) -> Result<(ReceiverConfig, String)> {
         format!("http://127.0.0.1:{}", value.bind.port()),
     ))
 }
-fn start_receiver(config: &Config, client: &Client) -> Result<()> {
+/// Session-hold round 2: `capture_json` is this desktop's Capture settings;
+/// the receiver sweeps their hold records once it has its port.
+fn start_receiver(config: &Config, client: &Client, capture_json: &Path) -> Result<()> {
     let (settings, url) = receiver_config(config)?;
     if get_json(client, &url, "/api/status", &settings.key).is_ok() {
         return Ok(());
@@ -739,6 +741,8 @@ fn start_receiver(config: &Config, client: &Client) -> Result<()> {
     process
         .args(["--capture-receiver", "--config"])
         .arg(&config.receiver_config)
+        .arg("--capture-settings")
+        .arg(capture_json)
         .stdin(std::process::Stdio::null())
         .stdout(log.try_clone()?)
         .stderr(log);
@@ -819,7 +823,7 @@ fn run(
                             Ok("Connection saved")
                         }
                         Work::StartReceiver => {
-                            start_receiver(&config, &client)?;
+                            start_receiver(&config, &client, &path)?;
                             Ok("Receiver started or already available")
                         }
                         Work::Storage {

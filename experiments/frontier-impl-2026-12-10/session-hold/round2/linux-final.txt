@@ -1,0 +1,27 @@
+unpacked: 33M
+== /tmp/session-hold-r2/final-cross.log
+   Compiling strehl-capture v0.1.0-alpha.6 (/tmp/session-hold-r2/src/crates/strehl-capture)
+exit 0
+== /tmp/session-hold-r2/final-parallel-1.log
+test hold::tests::a_restarted_host_still_knows_a_desktop_hold_it_had_applied ... FAILED
+test hold::tests::a_stalled_holder_is_told_truly ... FAILED
+test hold::tests::the_sweep_releases_a_dead_owners_hold_and_a_live_one_only_after_its_deadline ... FAILED
+test hold::tests::a_start_up_alert_is_cleared_by_retry ... FAILED
+test result: FAILED. 292 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 107.21s
+exit 101
+== /tmp/session-hold-r2/final-parallel-2.log
+test hold::power_tests::a_connect_takes_the_camera_back_and_drops_the_debt ... FAILED
+test hold::power_tests::the_owed_cut_is_paid_once_the_plug_answers_unless_the_camera_is_taken_back ... FAILED
+test hold::power_tests::the_start_up_sweep_switches_off_what_a_dead_host_managed ... FAILED
+test hold::tests::a_sweep_waits_for_a_hold_being_put_on ... FAILED
+test result: FAILED. 292 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 107.32s
+exit 101
+== /tmp/session-hold-r2/final-serial.log
+   Compiling strehl-capture v0.1.0-alpha.6 (/tmp/session-hold-r2/src/crates/strehl-capture)
+test result: ok. 296 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 724.90s
+exit 0
+2a979822d914dceb3dfdb1ed6fdb2909846606085d313ae4f329c8cb3472ba9c  /tmp/session-hold-r2/src/target/wsl-cross/aarch64-unknown-linux-gnu/release/strehl-capture-headless
+fa00af42953cf4ee024e7fd434154712fb8ab5fa6056ea0b91b316a69b944501  /tmp/session-hold-r2/src/target/wsl-cross/aarch64-unknown-linux-gnu/release/strehl-sony-ptp
+exit 0
+
+[exited with code 0]

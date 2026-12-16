@@ -17,10 +17,16 @@ use std::{
     collections::HashMap,
     ffi::OsString,
     path::{Path, PathBuf},
-    sync::{Arc, Mutex, mpsc},
+    sync::{Arc, Condvar, Mutex, mpsc},
     thread,
     time::{Duration, Instant},
 };
+
+/// Session-hold round 2 (the root's decision 1): the hidden window that
+/// hears Windows say it is going to sleep or ending the session.
+#[cfg(windows)]
+#[path = "hold-notice.rs"]
+mod notice;
 
 /// One hold this desktop runs: its programs, defined only here.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -153,6 +159,57 @@ struct Held {
     /// hold-state: a desktop that dropped its record here lost the token
     /// that knew the appliance's state before any hold).
     elsewhere: bool,
+    /// Session-hold round 2: to be given back because this PC is going to
+    /// sleep or its session is ending ([`PowerNotice`]), whatever the host
+    /// wants; tried again until it is.
+    leave: bool,
+}
+
+/// Session-hold round 2 (the root's decision 1): what Windows tells this
+/// desktop. Delivered by the agent's hidden window (Windows), or by a test.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PowerNotice {
+    /// `WM_POWERBROADCAST` with `PBT_APMSUSPEND`: going to sleep now. A
+    /// sleep cannot be held off: the releases start, and are waited for a
+    /// moment ([`SLEEP_WAIT`]).
+    Suspend,
+    /// `PBT_APMRESUMEAUTOMATIC` or `PBT_APMRESUMESUSPEND`: awake again.
+    /// Releases begun at the sleep and not finished are finished first.
+    Resume,
+    /// `WM_QUERYENDSESSION`: a shut-down, restart or log-off is asked.
+    QueryEndSession,
+    /// `WM_ENDSESSION`: `ending` true, the session ends; false, it was
+    /// called off.
+    EndSession { ending: bool },
+}
+/// What a [`PowerNotice`] came to.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct NoticeOutcome {
+    /// Holds this desktop had applied when it came.
+    pub held: usize,
+    /// Every hold given back by the time it returned.
+    pub done: bool,
+    /// How long it held the notice (the session end's block).
+    pub waited: Duration,
+}
+/// How long a sleep notice waits for its releases before it lets the PC
+/// sleep (Windows allows about two seconds).
+pub const SLEEP_WAIT: Duration = Duration::from_millis(1500);
+/// How long `WM_QUERYENDSESSION` is held at most; the rest of a hold's time
+/// limit is waited in `WM_ENDSESSION` (Windows waits about five seconds for
+/// each before it may end the program).
+pub const QUERY_END_WAIT: Duration = Duration::from_secs(4);
+/// A notice older than this no longer refuses a hold (a sleep that never
+/// came, or a resume that was missed).
+const NOTICE_STALE: Duration = Duration::from_secs(120);
+const SLEEP: &str = "this PC is going to sleep";
+const SESSION_END: &str = "this PC's session is ending";
+#[derive(Clone, Copy, Debug)]
+struct Notice {
+    at: Instant,
+    why: &'static str,
+    /// The longest time limit of the holds it gives back.
+    limit: Duration,
 }
 
 struct Shared {
@@ -174,11 +231,27 @@ struct Shared {
     poster: Poster,
     /// Lane c8b: the last helper was started inside this process's job.
     watchdog_in_job: Mutex<bool>,
+    /// Session-hold round 2: the holds being given back now for a
+    /// [`PowerNotice`] or a release the host asked for (true: for a notice,
+    /// or a release of a hold a notice gives back), and its signal when one
+    /// is done.
+    leaving: Mutex<HashMap<String, bool>>,
+    left: Condvar,
+    /// The last sleep or session-end notice.
+    notice: Mutex<Option<Notice>>,
+    /// The host's state as last read, to tell it at a notice.
+    seen: Mutex<Option<Observed>>,
+    /// The host could not be told at a notice: no call to it until then, so
+    /// it takes this desktop as lost and marks a capture from its last
+    /// contact, as for a PC that slept.
+    quiet_until: Mutex<Option<Instant>>,
 }
 /// The desktop side of the holds.
 pub struct Agent {
     tx: mpsc::Sender<Observed>,
     shared: Arc<Shared>,
+    #[cfg(windows)]
+    _window: Option<notice::Window>,
 }
 
 /// Posts `command` to the host's `/api/command` with a fresh request id.
@@ -230,13 +303,37 @@ impl Agent {
             in_order: Mutex::new(HashMap::new()),
             poster,
             watchdog_in_job: Mutex::new(false),
+            leaving: Mutex::new(HashMap::new()),
+            left: Condvar::new(),
+            notice: Mutex::new(None),
+            seen: Mutex::new(None),
+            quiet_until: Mutex::new(None),
         });
         let (tx, rx) = mpsc::channel::<Observed>();
         let s = shared.clone();
         let _ = thread::Builder::new()
             .name("desktop-holds".into())
             .spawn(move || run(s, rx));
-        Self { tx, shared }
+        // Session-hold round 2: in this process, on a thread of its own, so it
+        // hears Windows whether the desktop's own window is open, hidden or
+        // closed; it goes with the agent.
+        #[cfg(windows)]
+        let _window = notice::Window::start(Arc::downgrade(&shared));
+        Self {
+            tx,
+            shared,
+            #[cfg(windows)]
+            _window,
+        }
+    }
+    /// Session-hold round 2 (the root's decision 1): this PC is going to
+    /// sleep, waking, or ending its session. Every hold this desktop has
+    /// applied (kept between stacks, a stand, or a capture's own) is given
+    /// back at a sleep or a session end, the host told first (so a capture
+    /// in flight is marked from here, as "Release now" marks it). The
+    /// agent's hidden window calls this; a test may too.
+    pub fn notice(&self, n: PowerNotice) -> NoticeOutcome {
+        on_notice(&self.shared, n)
     }
     /// The host's state after a poll.
     pub fn observe(&self, state: &Value, controller: &str, key: &str) {
@@ -334,11 +431,20 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
             latest = Some(seen);
             fresh = true;
         }
+        // Session-hold round 2: holds a sleep or session-end notice gives
+        // back come off before anything else (after a wake, first).
+        retry_leaving(&shared);
+        let quiet = shared
+            .quiet_until
+            .lock()
+            .unwrap()
+            .is_some_and(|t| Instant::now() < t);
         if fresh {
             contact = Instant::now();
             woke = None;
             if let Some(seen) = &latest {
                 note_wanted(&shared, &seen.state);
+                *shared.seen.lock().unwrap() = Some(seen.clone());
             }
         }
         if woke.is_some_and(|t| t.elapsed() >= shared.config.lost_after) {
@@ -354,6 +460,12 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
         let Some(seen) = latest.clone() else {
             continue;
         };
+        if quiet {
+            // Session-hold round 2: the host could not be told of a notice;
+            // it is to take this desktop as lost (no call, no answer) until
+            // then, and mark a capture from its last contact.
+            continue;
+        }
         let names: Vec<String> = DesktopFile::load(&shared.config.settings)
             .map(|f| f.holds.into_iter().map(|h| h.name).collect())
             .unwrap_or_default();
@@ -505,6 +617,9 @@ fn release_unwanted(shared: &Shared, contact: Instant) {
     let due: Vec<(String, &'static str)> = {
         let held = shared.held.lock().unwrap();
         held.iter()
+            // Session-hold round 2: those a notice gives back have their own
+            // retries ([`retry_leaving`]).
+            .filter(|(_, h)| !h.leave)
             .filter(|(_, h)| h.retry_at.is_none_or(|t| t <= now))
             .filter_map(|(name, h)| {
                 // Unreachable first: with no host to ask, it is put back
@@ -570,6 +685,241 @@ fn note_in_order(shared: &Shared, name: &str) {
     in_order.insert(name.to_owned(), Instant::now());
 }
 
+// ----- sleep and session end (session-hold round 2, decision 1) -----
+
+/// The last notice, while it still counts.
+fn notice_active(shared: &Shared) -> Option<Notice> {
+    (*shared.notice.lock().unwrap()).filter(|n| n.at.elapsed() < NOTICE_STALE)
+}
+/// A record's own time limit (its release, and its check after it).
+fn record_limit(h: &Held) -> Duration {
+    match &h.lease.record.undo {
+        Undo::Command { timeout_s, .. } => Duration::from_secs(u64::from(*timeout_s)),
+        _ => Duration::from_secs(u64::from(DEFAULT_TIMEOUT_S)),
+    }
+}
+fn on_notice(shared: &Arc<Shared>, n: PowerNotice) -> NoticeOutcome {
+    let t = Instant::now();
+    let held = shared.held.lock().unwrap().len();
+    let done = match n {
+        PowerNotice::Suspend => {
+            let limit = leave(shared, SLEEP);
+            wait_left(shared, t + SLEEP_WAIT.min(limit))
+        }
+        PowerNotice::QueryEndSession => {
+            let limit = leave(shared, SESSION_END);
+            wait_left(shared, t + QUERY_END_WAIT.min(limit))
+        }
+        PowerNotice::EndSession { ending: true } => {
+            // No longer than the holds' own time limit from the notice.
+            let until = notice_active(shared).map_or(t, |n| n.at + n.limit);
+            wait_left(shared, until)
+        }
+        PowerNotice::EndSession { ending: false } => {
+            // Called off: what was given back stays given back; a Start
+            // holds it afresh, with its settle.
+            *shared.notice.lock().unwrap() = None;
+            all_left(shared)
+        }
+        PowerNotice::Resume => {
+            // Awake: a release the sleep froze finishes (its program is
+            // waited out), and one that failed or never ran is run now,
+            // before this desktop holds anything again.
+            let limit = notice_active(shared).map_or(Duration::ZERO, |n| n.limit);
+            wait_left(shared, t + limit);
+            let names: Vec<String> = shared
+                .held
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|(_, h)| h.leave)
+                .map(|(n, _)| n.clone())
+                .collect();
+            let why = notice_active(shared).map_or(SLEEP, |n| n.why);
+            for name in names {
+                give_back_now(shared, &name, why);
+            }
+            *shared.notice.lock().unwrap() = None;
+            all_left(shared)
+        }
+    };
+    NoticeOutcome {
+        held,
+        done,
+        waited: t.elapsed(),
+    }
+}
+/// Starts giving back every hold this desktop holds (one under another
+/// desktop's hold waits for that one, as ever: they come off in the reverse
+/// order they went on), each on a thread of its own, and tells the host.
+/// Returns the longest time limit among them.
+fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
+    let names: Vec<(String, Duration)> = {
+        let mut held = shared.held.lock().unwrap();
+        held.iter_mut()
+            .filter(|(_, h)| !h.elsewhere)
+            .map(|(n, h)| {
+                h.leave = true;
+                h.retry_at = None;
+                (n.clone(), record_limit(h))
+            })
+            .collect()
+    };
+    let limit = names.iter().map(|(_, l)| *l).max().unwrap_or_default();
+    *shared.notice.lock().unwrap() = Some(Notice {
+        at: Instant::now(),
+        why,
+        limit,
+    });
+    if names.is_empty() {
+        return limit;
+    }
+    // The host first: a capture in flight is marked from here, as "Release
+    // now" marks it, and its row reads released (not lost). If it cannot be
+    // told, this desktop stays silent until the host takes it as lost and
+    // marks the capture from its last contact, as it does for a PC asleep.
+    let seen = shared.seen.lock().unwrap().clone();
+    let (s, told) = (shared.clone(), names.clone());
+    let _ = thread::Builder::new()
+        .name("desktop-hold-notice-host".into())
+        .spawn(move || {
+            let ok = seen.is_some_and(|seen| {
+                told.iter().all(|(name, _)| {
+                    (s.poster)(&seen, Command::HoldReleaseNow { name: name.clone() }).is_ok()
+                })
+            });
+            if !ok {
+                *s.quiet_until.lock().unwrap() = Some(Instant::now() + s.config.lost_after);
+            }
+        });
+    for (name, _) in names {
+        {
+            // One the host asked to release now is waited for as this
+            // notice's (it may be the release that gives it back).
+            let mut leaving = shared.leaving.lock().unwrap();
+            let under_way = leaving.contains_key(&name);
+            leaving.insert(name.clone(), true);
+            if under_way {
+                continue;
+            }
+        }
+        let s = shared.clone();
+        let spawned = thread::Builder::new()
+            .name("desktop-hold-leave".into())
+            .spawn({
+                let name = name.clone();
+                move || give_back_taken(&s, &name, why)
+            });
+        if spawned.is_err() {
+            give_back_taken(shared, &name, why);
+        }
+    }
+    limit
+}
+/// Gives `name` back now unless that is under way already.
+fn give_back_now(shared: &Shared, name: &str, why: &'static str) {
+    {
+        let mut leaving = shared.leaving.lock().unwrap();
+        let under_way = leaving.contains_key(name);
+        leaving.insert(name.to_owned(), true);
+        if under_way {
+            return;
+        }
+    }
+    give_back_taken(shared, name, why);
+}
+/// Gives `name` back (it is in `leaving`, by the caller): its release with
+/// this desktop's own record and token; on success the record goes, as in
+/// order; on failure it stays, to be tried again ([`retry_leaving`]).
+fn give_back_taken(shared: &Shared, name: &str, why: &'static str) {
+    let taken = shared.held.lock().unwrap().remove(name);
+    if let Some(h) = taken {
+        let started = Instant::now();
+        let present = h.lease.present();
+        let result = if present {
+            undo(&h.lease.record)
+        } else {
+            Ok(())
+        };
+        match result {
+            Ok(()) => {
+                h.lease.remove();
+                if present {
+                    note_in_order(shared, name);
+                }
+                let _ = sweep(&shared.config.records);
+                // Names, reasons and times only; never a program or a token.
+                shared.released.lock().unwrap().push(json!({
+                    "name": name, "why": why, "took_ms": started.elapsed().as_millis() as u64,
+                }));
+            }
+            Err(e) => {
+                *shared.error.lock().unwrap() = Some(format!("{name} could not be released: {e}"));
+                let mut h = h;
+                h.leave = true;
+                h.retry_at = Some(Instant::now() + shared.config.retry_every);
+                shared.held.lock().unwrap().insert(name.to_owned(), h);
+            }
+        }
+    }
+    shared.leaving.lock().unwrap().remove(name);
+    shared.left.notify_all();
+}
+/// Whether nothing is being given back for a notice and nothing is left to
+/// give back (a release the host asked for of a hold that was not to be
+/// given back does not count).
+fn all_left(shared: &Shared) -> bool {
+    // One snapshot: the set first, then the holds (the order every taker
+    // locks them in).
+    let leaving = shared.leaving.lock().unwrap();
+    !leaving.values().any(|notice| *notice)
+        && !shared.held.lock().unwrap().values().any(|h| h.leave)
+}
+/// Waits until nothing is being given back, or `until`; then [`all_left`].
+fn wait_left(shared: &Shared, until: Instant) -> bool {
+    let mut leaving = shared.leaving.lock().unwrap();
+    while leaving.values().any(|notice| *notice) {
+        let now = Instant::now();
+        if now >= until {
+            break;
+        }
+        leaving = shared.left.wait_timeout(leaving, until - now).unwrap().0;
+    }
+    drop(leaving);
+    all_left(shared)
+}
+/// Waits while `name` is being given back (at most `limit`), then marks it
+/// as being released by the caller, who removes it and signals when done.
+fn take_name(shared: &Shared, name: &str, limit: Duration) {
+    let until = Instant::now() + limit;
+    let mut leaving = shared.leaving.lock().unwrap();
+    while leaving.contains_key(name) {
+        let now = Instant::now();
+        if now >= until {
+            break;
+        }
+        leaving = shared.left.wait_timeout(leaving, until - now).unwrap().0;
+    }
+    leaving.insert(name.to_owned(), false);
+}
+/// A hold a notice gives back whose release failed is tried again when its
+/// retry is due.
+fn retry_leaving(shared: &Shared) {
+    let now = Instant::now();
+    let due: Vec<String> = shared
+        .held
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(_, h)| h.leave && h.retry_at.is_none_or(|t| t <= now))
+        .map(|(n, _)| n.clone())
+        .collect();
+    let why = notice_active(shared).map_or(SLEEP, |n| n.why);
+    for name in due {
+        give_back_now(shared, &name, why);
+    }
+}
+
 /// [`super::ensure_watchdog_started`] for this desktop's records, noting a
 /// helper left in this process's job (lane c8b: a standing notice).
 fn ensure_watchdog_noting(shared: &Shared) -> Result<()> {
@@ -604,6 +954,25 @@ fn handle(
             // Fifteenth reading: after a silent check, the host asks it held
             // again without its check (it would wait the whole limit twice).
             let unchecked = action == "hold_unchecked";
+            // Session-hold round 2: nothing is held while this PC is going
+            // to sleep or ending its session, nor over one being given back.
+            if let Some(n) = notice_active(shared) {
+                return (
+                    "refused".to_owned(),
+                    Some(format!(
+                        "{name} is not held now: {}; press Start again when this PC is back (it then settles in full)",
+                        n.why
+                    )),
+                );
+            }
+            if shared.leaving.lock().unwrap().get(name) == Some(&true) {
+                return (
+                    "refused".to_owned(),
+                    Some(format!(
+                        "{name} is being given back now; press Start again in a few seconds (it then settles in full)"
+                    )),
+                );
+            }
             // R4: one record per hold. One not yet released (its release
             // failing) is not applied again over it.
             if shared.held.lock().unwrap().contains_key(name) {
@@ -715,80 +1084,116 @@ fn handle(
                     retry_at: None,
                     host_restarted: false,
                     elsewhere: false,
+                    leave: false,
                 },
             );
             // Applied again: an earlier "put back in order" no longer answers.
             shared.in_order.lock().unwrap().remove(name);
+            // Session-hold round 2: a sleep or session-end notice came while
+            // `hold` ran: given back at once, and the host told it failed.
+            if let Some(n) = notice_active(shared) {
+                if let Some(h) = shared.held.lock().unwrap().get_mut(name) {
+                    h.leave = true;
+                }
+                give_back_now(shared, name, n.why);
+                return (
+                    "failed".into(),
+                    Some(format!("{name} was given back: {}", n.why)),
+                );
+            }
             result
         }
         "release" | "release_unchecked" => {
-            let held = shared.held.lock().unwrap().remove(name);
-            let Some(h) = held else {
-                // Put back already, in order, by this desktop: as released.
-                if shared.in_order.lock().unwrap().contains_key(name) {
-                    return ("released".into(), None);
-                }
-                // Released already: by this desktop's watchdog, its own
-                // release of a hold the host could not be reached for, or
-                // its start-up sweep after a restart.
-                return ("released".into(), Some("watchdog".into()));
-            };
-            if h.elsewhere {
-                shared.held.lock().unwrap().insert(name.to_owned(), h);
-                return failed(format!(
-                    "another desktop holds {name} now; this desktop puts it back after that hold ends"
-                ));
-            }
-            if !h.lease.present() {
-                h.lease.remove();
-                return ("released".into(), Some("watchdog".into()));
-            }
-            // Rig night 3: "checked" when its `check` read the appliance
-            // released after the release (the host then knows it is back).
-            let mut record = h.lease.record.clone();
-            if action == "release_unchecked"
-                && let Undo::Command { check, .. } = &mut record.undo
-            {
-                check.clear();
-            }
-            // Sixteenth reading: "checked" only when its check read the
-            // appliance released (a check that could not say is no read-back;
-            // MEASURED: a release that did nothing settled the hold).
-            match super::undo_read(&record) {
-                Ok(_) if action == "release_unchecked" => {
-                    // Sixteenth reading: run without its check, so nothing
-                    // confirms it: "release_run", not released, and not in
-                    // order (a broken release would read as put back).
-                    h.lease.remove();
-                    let _ = sweep(&shared.config.records);
-                    ("release_run".into(), None)
-                }
-                Ok(checked) => {
-                    h.lease.remove();
-                    note_in_order(shared, name);
-                    // Eighth reading: an earlier hold of this name that this
-                    // one was put on over, whose owner is gone, comes off
-                    // now, after this one (the sweep takes newest first). It
-                    // put back what the first hold found: the host may
-                    // settle the name as with a check.
-                    let below = sweep(&shared.config.records)
-                        .iter()
-                        .any(|s| s.name == name && s.released);
-                    (
-                        "released".into(),
-                        (checked || below).then(|| "checked".to_owned()),
-                    )
-                }
-                Err(why) => {
-                    // Fifteenth reading: a release the host asked for that
-                    // failed is a failing release here too (its refusal then
-                    // says Retry), and is tried again.
-                    let mut h = h;
-                    h.retry_at = Some(Instant::now() + shared.config.retry_every);
+            // Session-hold round 2: being given back for a notice: answered
+            // when that is done (each program has its own time limit). This
+            // release is then the one under way, so a notice meanwhile waits
+            // for it rather than run it twice.
+            take_name(shared, name, Duration::from_secs(2 * 600 + 30));
+            let answer = (|| {
+                // One a notice gives back, its release run here: counted as
+                // the notice's until it ends (taken and marked at once, so a
+                // notice waiting never sees it neither held nor under way).
+                let held = {
+                    let mut leaving = shared.leaving.lock().unwrap();
+                    let held = shared.held.lock().unwrap().remove(name);
+                    if held.as_ref().is_some_and(|h| h.leave) {
+                        leaving.insert(name.to_owned(), true);
+                    }
+                    held
+                };
+                let Some(h) = held else {
+                    // Put back already, in order, by this desktop: as released.
+                    if shared.in_order.lock().unwrap().contains_key(name) {
+                        return ("released".into(), None);
+                    }
+                    // Released already: by this desktop's watchdog, its own
+                    // release of a hold the host could not be reached for, or
+                    // its start-up sweep after a restart.
+                    return ("released".into(), Some("watchdog".into()));
+                };
+                if h.elsewhere {
                     shared.held.lock().unwrap().insert(name.to_owned(), h);
-                    failed(why)
+                    return failed(format!(
+                        "another desktop holds {name} now; this desktop puts it back after that hold ends"
+                    ));
                 }
-            }
+                if !h.lease.present() {
+                    h.lease.remove();
+                    return ("released".into(), Some("watchdog".into()));
+                }
+                // Rig night 3: "checked" when its `check` read the appliance
+                // released after the release (the host then knows it is back).
+                let mut record = h.lease.record.clone();
+                if action == "release_unchecked"
+                    && let Undo::Command { check, .. } = &mut record.undo
+                {
+                    check.clear();
+                }
+                // Sixteenth reading: "checked" only when its check read the
+                // appliance released (a check that could not say is no read-back;
+                // MEASURED: a release that did nothing settled the hold).
+                match super::undo_read(&record) {
+                    Ok(_) if action == "release_unchecked" => {
+                        // Sixteenth reading: run without its check, so nothing
+                        // confirms it: "release_run", not released, and not in
+                        // order (a broken release would read as put back).
+                        h.lease.remove();
+                        let _ = sweep(&shared.config.records);
+                        ("release_run".into(), None)
+                    }
+                    Ok(checked) => {
+                        h.lease.remove();
+                        note_in_order(shared, name);
+                        // Eighth reading: an earlier hold of this name that this
+                        // one was put on over, whose owner is gone, comes off
+                        // now, after this one (the sweep takes newest first). It
+                        // put back what the first hold found: the host may
+                        // settle the name as with a check.
+                        let below = sweep(&shared.config.records)
+                            .iter()
+                            .any(|s| s.name == name && s.released);
+                        (
+                            "released".into(),
+                            (checked || below).then(|| "checked".to_owned()),
+                        )
+                    }
+                    Err(why) => {
+                        // Fifteenth reading: a release the host asked for that
+                        // failed is a failing release here too (its refusal then
+                        // says Retry), and is tried again.
+                        let mut h = h;
+                        h.retry_at = Some(Instant::now() + shared.config.retry_every);
+                        // Session-hold round 2: with a sleep or session end under
+                        // way, it is one to give back whatever the host wants.
+                        h.leave |= notice_active(shared).is_some();
+                        shared.held.lock().unwrap().insert(name.to_owned(), h);
+                        failed(why)
+                    }
+                }
+            })();
+            shared.leaving.lock().unwrap().remove(name);
+            shared.left.notify_all();
+            answer
         }
         // Eleventh reading: alive, answered at once from this desktop's own
         // records (no program run): "held" (detail "check" when its record

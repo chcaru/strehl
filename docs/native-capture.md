@@ -165,6 +165,14 @@ example, launch `Strehl.exe --capture`. The receiver can run at sign-in with
 `Strehl.exe --capture-receiver --config <existing-receiver.json>`; retain the
 adjacent source/relink kit when installing a portable desktop package.
 
+Since 2026-12-15 the receiver, once it holds its port, also gives back any
+hold this PC's desktop left applied (a power cut, or a release that did not
+get out before a sleep or shut-down): it runs the desktop's start-up sweep of
+the hold records beside its Capture settings, by default those of
+`%LOCALAPPDATA%/Strehl/capture.json`; `--capture-settings PATH` after the
+config names others. A hold whose desktop is running is left alone. Its log
+names the hold and the outcome, never a program or a token.
+
 ## Boundary for streaming processing
 
 This integration retains the original focus plan, per-plane camera events,
