@@ -1508,7 +1508,8 @@ below are relative to it); its README has the installs, the timings and the owne
 
 (Brought up to date on the evening of 2026-12-13, from section 14.6. "Parked" means built behind a
 switch that is off, with the code left on its lane branch and not on main. Brought up to date again on
-2026-12-15, from sections 14.7 and 14.8: candidate 14 is installed and on main.)
+2026-12-15, from sections 14.7 and 14.8: candidate 14 is installed and on main. And again on the evening
+of 2026-12-15, from section 14.9: candidate 15 is installed and on main.)
 
 Each row: the state on main and in the installed build, its switch and the record. "On" means on by
 default; "off" means built behind a switch that is off by default. Records are in
@@ -1520,7 +1521,7 @@ default; "off" means built behind a switch that is off by default. Records are i
 | C6 storage admission | built, on (a bug fix) | none | `c6.md` |
 | X1 a lost graphics device | built, on: a lost device retries | `STREHL_GPU_LOST` (`retry` by default; `cpu`, `fail`) | `x1.md` |
 | C5 the lamp | built, off: the lamp check in each calibration, the rung rule | `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | `c5.md` |
-| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, settle 900 s since 2026-12-13, row 46); "Measure this hold" built; a lost holder's hold put on again (rig night 4); the hold lane closed (candidate 8); the settle kept at 900 s after rig night 6 (row 57) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
+| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, settle 900 s since 2026-12-13, row 46); "Measure this hold" built; a lost holder's hold put on again (rig night 4); the hold lane closed (candidate 8); the settle kept at 900 s after rig night 6 (row 57); a hold kept between a session's stacks built and reviewed, in a fix round, not installed (row 64) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
 | C3 stillness from RAWs | built, off | `plan.stillness_probe` | `c3c2.md`, `c1.md` |
 | C2 the measured step | built, off; step 20 holds thin structures within 3.4 % (not independently reviewed); the planner's final form reviewed and in candidate 13, one rig night owed before it is offered (row 51) | `plan.step` | `c3c2.md`, `step-gap.md`, `step-thin.md` |
 | C1 expose by capture time | built, off; as built a stillness guard that never lengthens at base ISO (14.1). A change that may choose a base past the full exposure with a covering rung is parked (row 36) | `plan.exposure` | `c1.md`, `expose-long.md` |
@@ -1542,8 +1543,9 @@ default; "off" means built behind a switch that is off by default. Records are i
 | R4, R5 | not started | | |
 | D2 one roll-off, white cores | not built: the Glints control already grades cores (row 38) | | `finish-export.md` |
 | D5 reduced exports in linear light | stopped: no gain at the owner's export size (row 37) | `STREHL_RESIZE_ORDER=linear-first` (off, on its branch) | `finish-export.md` |
-| D3, D4 | not started: D3 a small change, D4 a look; pairs for the owner, nothing built (row 49) | | `screen-rest.md` |
-| D6 one file for SDR and HDR | built, off: an SDR base with a gain map, and a desktop choice "Both in one file"; the owner's look and a rule 51 timing owed (row 50) | `STREHL_GAIN_MAP` (off) | `d6-gainmap.md` |
+| D3 hue held through the finish | not built: the owner keeps today's hue (row 62) | | `screen-rest.md` |
+| D4 Relief | built, an option in Develop, off by default, per photograph; in candidate 15, installed (row 62) | none: `<name>.strehl-relief.json` absent or 0 | `relief.md` |
+| D6 one file for SDR and HDR | built, off: an SDR base with a gain map, and a desktop choice "Both in one file"; the owner's look and a rule 51 timing owed (row 50; the timing measured, row 63) | `STREHL_GAIN_MAP` (off) | `d6-gainmap.md` |
 | D7 to D9 | not started | | |
 
 Built outside the items, from the rig's findings: the host cuts the camera's power when it dies
@@ -1614,3 +1616,15 @@ earlier rig night, was off (the owner's word). The records are as in 14.7.
 | 59 | (Frame-blur round 17) night 5's ordinary Start was soft in its first 25 seconds, 15 minutes into its settle | Against its own retake 17 s later the loss is in plane 1's member 1 and less in member 2, gone by member 3: a ring-down of a few seconds at the Start, not the furnace's decay tail (MEASURED by the review). The product path's own start on night 5 was still (MEASURED by the lane). Cause unknown (the approach move, the first actuation after 15 idle minutes: UNVERIFIED) | `frame-blur.md`, round 17 (not reviewed on its own); `night6-analysis.md`, 2.5; `reviews/night6-analysis.md`, 2.6 | No item rests on it. The product's retake caught it. A rig test is listed |
 | 60 | (The analysis) larger savings than a shorter settle: a hold standing between stacks; no settle when the furnace has not run | A hold standing across a session's stacks pays the settle once: supported by the records (night 5's stand held from 02:31 to 03:32 through ten arms, every report silent), not built. No settle when the furnace has not run: not supported, since the settle also warms the lamp and the hold program does not keep a record of the last run | `reviews/night6-analysis.md`, section 6 | The first is a build item for the owner's word; the second waits on the lamp question (row 61) |
 | 61 | (Found by the review) the lamp is settled when a capture starts | The lamp's first minutes coincide with softer frames twice: night 6's P1 and P2 also lose 2 to 5 % of detail in every direction, and night 5's A1, shot in its lamp's first 4 minutes, reads 1.4 % low (MEASURED); that the lamp causes it is not shown | `reviews/night6-analysis.md`, sections 2.1, 2.2 and 4 | Suspected, unshown: a rig test is listed |
+
+### 14.9 The evening of 2026-12-15
+
+Added on the evening of 2026-12-15. Candidate 15 (candidate 14 and Relief) was installed on the PC at
+20:25 and is on main (d54de24be); the Pi is unchanged since candidate 10. The records are as in 14.7.
+
+| # | What was said | What is true | Where it was established | Rank or wording |
+| --- | --- | --- | --- | --- |
+| 62 | Row 49: D3 and D4 are pairs for the owner, nothing built | The owner: "I would make it an option in Develop. it's a tradeoff." D4 is built as Relief, one control in Develop under Glints, off by default and set per photograph; its value in `<name>.strehl-relief.json`, never in a recipe or preset. Off, every export equals candidate 14's byte for byte bar the time stamp (MEASURED). At 1.00 it gives the approved look on the scarab and the harlequin (within 2 and 3 codes); the ground keyed to black stays code 0 at full size; the cost is the darkest body tones, the weevil's black band turning to blue-grey grain (fine noise 1.75 to 3.18 codes rms). With it on: opening about 1.5 s longer, the fit view about 30 updates a second against 55 on another slider, exports 2.1 to 2.9 s and 0.8 to 1.4 GB more (the lane's cells). D3: the owner keeps today's hue (relayed by the root) | `relief.md`; `reviews/relief.md`, three rounds; `integration.md`, "Candidate 15"; `briefs/relief.md` | D4 ships as an option, never a default (the refusal of a body lift stands). D3 not built |
+| 63 | Row 50: the gain map's rule 51 timing owed | Measured on the candidate 14 package, 36 runs: one "Both" file costs 1.57 to 1.81 times one SDR export and is 12 to 25 % quicker than the SDR and HDR files written separately (DERIVED from separate runs); at full size it peaks at 6.3 to 6.5 GB private against 4.5 to 4.7 GB (MEASURED; not independently reviewed) | `d6-gainmap-timing.md` | Still off; only the owner's look at the shadows is left |
+| 64 | Row 60: a hold kept across a session's stacks is supported, not built | Built (lane `session-hold`) and reviewed "fit after named changes": a settle raised while a hold is kept is not waited (MEASURED); a Start whose warm-ups outlast the kept time pays the full settle or is refused; and, for the owner's hold, which runs on the PC, a PC put to sleep or shut down while a hold is kept leaves the heating held until Strehl next runs (ARGUED). The last applies to today's installed build too, during a stack or a stand | `session-hold.md` and `reviews/session-hold.md` on `impl/session-hold` and `impl/review-hold2` (not on main) | C8: in a fix round; the PC and the Pi together, then a rig acceptance night |
+| 65 | Row 61: the lamp's first minutes are suspected of softening frames | Rig day 7, session 1: a cold lamp with a cold camera was not softer in its first minutes; the re-lit lamp's phase was the softest of the day; a cold camera moved the four-shot positions more (0.22 to 0.26 px rms against 0.11 to 0.16). The day's still null was softer than night 6's, so the day cannot settle it. A first look, UNVERIFIED and not reviewed | `rig-day7.md`, session 1 | Open; the Start's ring-down (row 59) was not tested (session 2 not run) |

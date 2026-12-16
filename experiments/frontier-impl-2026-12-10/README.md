@@ -7,7 +7,110 @@ steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side item
 then a review with the owner. Section 12 of the plan records what the owner granted. The work went on
 from 2026-12-11 to 2026-12-15 with the owner's word on each install and default (below).
 
+## State of the machine and the rig on the evening of 2026-12-15 (candidate 15 installed)
+
+Read this first. Sources: [integration.md](integration.md), "Candidate 15"; [rig-day7.md](rig-day7.md);
+[relief.md](relief.md) and [reviews/relief.md](reviews/relief.md);
+[d6-gainmap-timing.md](d6-gainmap-timing.md). The morning's sections follow and stand as that morning's
+record. What each built item is, and where the product's own documents describe it, is in
+[documentation-audit.md](documentation-audit.md).
+
+- **Installed: candidate 15 on the PC**, since 20:25 on 2026-12-15: desktop and receiver
+  `desktop-5a08dae8bbe8f782`, `Strehl.exe` `1f0bb7b0…2ef9` (VERIFIED by hash, `rig-day7.md`, "install of
+  candidate 15"). The receiver was down for 18 s; the owner's files were equal before and after.
+- **Rollback:** `%LOCALAPPDATA%\Programs\Strehl-backup-20261215-pre-c15` holds candidate 14; every earlier
+  backup is kept. **The Pi is unchanged since candidate 10's install** (host bc2bffff56ac, candidate 8's
+  payload): candidate 15 touches no crate the host builds from (DERIVED from the dependency tree).
+- **On main:** candidate 15 at d54de24be.
+- **The rig, as left at 14:55 on 2026-12-15** (`rig-day7.md`, "Restore and read-back"): camera and lamp
+  plugs read off; thermostat Heat 21 C (the furnace running on its own call); no hold standing, no alert;
+  the camera at ISO 100, 1 s, f/8, four-shot; the owner's settings files and the Pi's `holds.json`
+  byte-equal to what the session found. Nothing was done on the rig after that.
+- **The Heating hold's settle stays 900 s**, as rig night 6's review said.
+
+**Candidate 15** (`integration.md`, "Candidate 15"; checks MEASURED there; scripts in
+[integration/c15/](integration/c15/)): candidate 14, main's test fix (74d1e89bb) and **Relief**, plan item
+D4, an optional control in Develop.
+- Built `desktop-5a08dae8bbe8f782` from 7af861377. Host 267 in both configurations, desktop 1898,
+  `strehl-edit` 255, CLI lib 670 with the base line's 13 failures. The product master `dbbd6f27` as
+  candidate 14's (the others DERIVED). `scripts/check-defaults.py`: 37 undeclared, as before; Relief adds
+  no switch.
+- **Off is free and identical:** with no Relief file beside a photograph, or a file at 0, every export is
+  candidate 14's byte for byte apart from the export time (15 of 15 files, gain map on and off; the
+  control at 0.05 changes 15 of 15). Develop's smoothness with Relief off is within the base's own spread.
+- **Saved state:** the value lives in `<name>.strehl-relief.json` beside the edits (`<id>.relief` beside a
+  version or a recovery record); never in a recipe, a preset or the activity file. Relief's file and the
+  dots' file now keep fields a later build writes. Both side files are checked before either is written,
+  so a refused save writes nothing; the edits go to recovery. Candidates 14, 13, 10 and 7 open a Relief
+  photograph without a warning and leave Relief's file alone; 14, 13 and 10 drop a later field from the
+  dots' file when they save (their own code).
+- **The owner's decision** (2026-12-15, `briefs/relief.md`): "I would make it an option in Develop. it's a
+  tradeoff. but yes, my feedback still stands, but some other parts I do like. hence the optionality." The
+  refusal of a body lift as a default stands: Relief is off by default, per photograph, never in a preset.
+
+**What the owner should know when using Relief** (`reviews/relief.md`, three rounds; the cost figures are
+the lane's, MEASURED, not re-measured by the review):
+- **The trade.** At 1.00 (the "SET 1.00" tick, the look the owner approved) the pits and the dark cuticle
+  open and the brightest quarter keeps its light. The darkest body tones rise and show their noise: the
+  weevil's black scale band becomes a blue-grey grain (fine noise 1.75 to 3.18 codes rms), and the black
+  between its jewel scales fills in. The ground keyed to black stays code 0 at full size at every
+  strength.
+- **Judge it at 100 %.** The fit view shows about half the darkest tenth's lift (harlequin 0.30 stop
+  against 0.65 in the export); the 100 % view equals the export to 0 codes.
+- **Key the ground first.** Relief lifts a visible ground that no key blacks. The row says "ground not
+  keyed to black: key it first" when Relief is on and no enabled Ground or Dark key cleans the ground.
+- **Speed with it on:** opening a photograph takes about 1.5 s longer (its field is built once); the fit
+  view follows another slider at about 30 updates a second instead of about 55; dragging Relief itself has
+  no stand-in, so the picture lags while frames stay smooth (ARGUED by the review). An export takes 2.1 to
+  2.9 s longer and peaks 0.8 to 1.4 GB higher.
+
+**The gain map ("Both in one file")** stays off behind `STREHL_GAIN_MAP`. Its rule 51 timing is now
+measured (`d6-gainmap-timing.md`, 36 runs on the candidate 14 package, not independently reviewed): one
+"Both" file costs 1.57 to 1.81 times one SDR export and is 12 to 25 % quicker than writing the SDR and HDR
+files one after the other (DERIVED from separate runs); at full size it peaks at 6.3 to 6.5 GB private
+against 4.5 to 4.7 GB for either plain file. The choice waits on the owner's look at the check page.
+
+**The session hold** (the heating hold kept between a session's stacks, so only the first stack waits the
+settle) is built and reviewed: "fit after named changes" (`impl/review-hold2` 5603d9109). It is in a fix
+round on `impl/session-hold` (e1b356aad), not on main and not installed. Its Pi payload changes, so the PC
+and the Pi must be updated together, followed by a rig acceptance night.
+
+**Rig day 7** (2026-12-15, 13:37 to 14:55, the owner at work; `rig-day7.md`): session 1, the lamp (cold,
+re-lit with the camera warm, camera cold with the lamp warm), 14 fixed-focus blocks, 22.96 GB kept in
+`C:\strehl-scratch\impl\rig\caps\day7\`. A first look only, UNVERIFIED and not reviewed: the day's still
+null was softer than night 6's; the lamp's cold start was not softer; the camera's cold start moved the
+four-shot positions more. Session 2 (the Start's ring-down) was not run, because the day was not quiet
+enough. **Rig night 7**, planned by the root for 02:30 on 2026-12-16: the coarser-step pair on the weevil,
+which decides whether `plan.step` can be offered. As planned, not done; no brief or record of it is on
+main yet.
+
+## For the owner on the evening of 2026-12-15
+
+### Decided on 2026-12-15, afternoon and evening
+
+1. **Relief, an option in Develop:** "I would make it an option in Develop. it's a tradeoff" (above).
+   Built, reviewed, installed with candidate 15.
+2. **Install candidate 15 on the PC:** yes (relayed by the root, `rig-day7.md`). Installed 20:24 to 20:25.
+3. **Rig use during the day:** "I'm at work, so you can go ahead with any rig use as you normally would at
+   night" (`rig-day7.md`).
+4. **D3, the hue held through the finish:** hue stays as today (relayed by the root; no record holds the
+   owner's words). Item 3 of the morning's "waiting on the owner" list closes with it.
+
+### The open list
+
+The morning's open list below ("Open on 2026-12-15") is brought up to the evening in place: items done or
+changed carry "(evening)". One risk applies to what is installed today and is put first:
+
+- **A PC put to sleep or shut down while a hold is applied leaves the heating held** until Strehl is next
+  opened on the PC. The owner's Heating hold runs on the PC; while the PC sleeps or is off nothing runs
+  its release, and the thermostat has no timed hold of its own. Today this can happen during a stack or a
+  stand; the session hold would add 15 minutes after every stack. ARGUED from the code, not run
+  (`reviews/session-hold.md` on `impl/review-hold2`, case A). Until a fix lands: release the hold, or let
+  the stack end and wait for the heating to come back, before putting the PC to sleep or shutting it down.
+
 ## State of the machine and the rig on 2026-12-15 (after rig night 6)
+
+(Evening of 2026-12-15: superseded by the evening's state section above; kept as the morning's record.)
 
 Read this first. Sources: [integration.md](integration.md), "Candidate 11" to "Candidate 14";
 [rig-night5.md](rig-night5.md), its two install sections of 2026-12-14 and 15;
@@ -95,6 +198,9 @@ engine crates being candidate 13's).
     stopped try.
 
 ## For the owner on 2026-12-15
+
+(Evening of 2026-12-15: the decisions of the afternoon and evening are in "For the owner on the evening of
+2026-12-15" above. The open list below is kept up to date in place.)
 
 ### Decided on 2026-12-14 and 15
 
@@ -208,9 +314,10 @@ engine crates being candidate 13's).
    beetle also has a clean export of 2026-12-02.
 2. **Look at the HDR check page** `C:\strehl-scratch\impl\d6-gainmap\for-owner\index.html` on a real HDR
    screen in a dark room: is anything wrong in the deepest shadows of the gain-map files? If not, the
-   open-loop design ships behind its switch (`d6-gainmap.md`, "the architect's rulings").
-3. **The harlequin hue crop, left or right:** D3 on the SDR path, approximately, as the review's pair
-   shows it (`reviews/screen-rest.md`, "The lane's other claims"). It is not the Web picture.
+   open-loop design ships behind its switch (`d6-gainmap.md`, "the architect's rulings"). (Evening: its
+   rule 51 timings are measured, `d6-gainmap-timing.md`; only this look is left.)
+3. ~~The harlequin hue crop, left or right~~ (evening: decided, hue stays as today; relayed by the
+   root).
 4. **The site:** merge the branch `site/sdr-from-strehl-export`, add an `SDR` preset beside `HDR` in
    Strehl's Export (AVIF, sRGB, SDR, quality 100, the same size, sharpening and scale bar as `HDR`), and
    export each site photograph again with both ticked. Then the README's steps 3 to 5 (`site-sdr.md`,
@@ -223,17 +330,21 @@ engine crates being candidate 13's).
    limit, the wording, a click near a cleared dot; `spot-tool.md`), and whether dots kept beside a
    photograph whose edits file was deleted should apply again once new edits are saved (`spot-tool.md`,
    round 4); F4's crops `owner-1` and `owner-4` (`f4-proto.md`); P2's dots, dust or bristles
-   (`p2-hits.md`); D4's matched Relief pair, if wanted (`screen-rest.md`, section 3).
+   (`p2-hits.md`). (Evening: D4's Relief is decided and built as an option, candidate 15.)
 
 **Needs a rig night**
 1. **The step pair** on one of the owner's usual subjects, spanning at least 20 widths: today's step
    against the planner's, highlight groups on every plane (`reviews/step-thin.md`, "Final delta read").
+   (Evening: planned as rig night 7, 02:30 on 2026-12-16, on the weevil; not done.)
 2. **Several product stacks under one standing hold**, read against each other, and the room's cooling
    against the 90-minute cap (`reviews/night6-analysis.md`, section 6).
 3. **Whether the lamp's first minutes soften frames:** blocks within a minute of lamp-on, with no
-   furnace run for 30 minutes, against blocks 15 minutes later (the same section).
+   furnace run for 30 minutes, against blocks 15 minutes later (the same section). (Evening: rig day
+   7's session 1 shot it; a first look only, unreviewed, and the day's still null was soft, so it is not
+   settled; `rig-day7.md`.)
 4. **The cause of the Start's ring-down:** one product Start 13 or more minutes after a stopped short
    call, the checker on, read against a survey block at the same planes (`night6-analysis.md`, 2.5).
+   (Evening: rig day 7's session 2, not run; notes for it in `rig-day7.md`.)
 5. **A same-night fan on and off test,** only if the owner wants the fan on during captures: about 35 to
    40 minutes, the owner switching the fan to a printed list (`reviews/night6-analysis.md`, section 5).
    Otherwise leave it off on capture nights.
@@ -244,8 +355,10 @@ engine crates being candidate 13's).
 
 **To build next if the owner agrees**
 1. **Keep the hold standing across a session's stacks,** so only the first stack pays the settle.
-2. **The gain-map export timings under rule 51:** the commands are written and were read by the review,
-   which asked for peak private bytes; a329a1994 samples them (not re-read). Not run.
+   (Evening: built as lane `session-hold`, reviewed "fit after named changes", in a fix round; then the
+   PC and the Pi together, and a rig acceptance night.)
+2. ~~The gain-map export timings under rule 51~~ (evening: measured, `d6-gainmap-timing.md`; not
+   independently reviewed).
 3. **The gain-map closed loop,** only if the owner sees the shadow defect: the encoder's own
    reconstruction is exposed (rav1e `Packet.rec`), no decoder needed; the file grows to about +78 to
    +110 % of today's HDR file.
@@ -283,6 +396,24 @@ engine crates being candidate 13's).
 10. AVIF exports written before candidate 14 stay unreadable by ffmpeg until they are exported again; a
     container repair in place would change each file's hash, so the site's guard and Strehl's history
     would not match.
+11. (Evening, Relief and candidate 15; `integration.md`, "Candidate 15", `relief.md` and
+    `reviews/relief.md`.) Owed or unshown: the "SET 1.00" tick pressed with a pointer (tests only); the
+    fit view's rate while Relief itself is dragged; Develop's peak memory with Relief off against on; a
+    re-stack from the captures with Relief on (a master replaced and reopened was shown).
+12. The gamut cache's key keeps the blind spot Relief's field key had: the buffer's address and a few
+    samples of the top rows (`relief.md`, round 3, item 2). It holds one number per photograph.
+13. An unkeyed, visible ground and its dust specks are lifted by Relief (`reviews/relief.md`, round 2,
+    section 1); the row's warning covers only a missing Ground or Dark key, not a dark key set too high.
+14. A later field inside a dot makes the whole dots' file unreadable to this build: it is kept and no dot
+    applies. A later build that needs such a field must bump the file's format.
+15. The dots' refusal words name the cause but state no remedy (the remedy Relief's words state works).
+16. The desktop snapshot's `error` keeps the last refusal after a good save (`integration.md`, "Candidate
+    15", "The remedy").
+17. The example `native-cfa-develop` (under `experiments/raw-quality-2026-10-27`) does not compile:
+    "missing field body in image_out::Tone". Not in Relief's diff; the suites build.
+18. In every arm of the gain-map timings a Web-size export took longer than a full-size one (for example
+    the harlequin's HDR file 34.8 s against 19.9 s). Not looked into; the Web preset encodes at speed 0,
+    the full size at speed 6.
 
 **Still open from the lists of 2026-12-13** (unchanged unless said): the member-1 fallback's limits
 (evening item 7); the CPU fold's first-render cost, measured on one pair (item 8); the parked code (item
@@ -489,6 +620,7 @@ candidate 7; the rig records' times are used here and the difference is not reco
 | 12 (added 2026-12-15) | 2672df976 | an early `plan.step` planner (off); the capture minutes corrected | built, never installed | `desktop-870d6e7518f37665` |
 | 13 (added 2026-12-15) | 2984278c4 | the final `plan.step` planner (off); the plain "Not restored" line; the gain-map AVIF (off); the dust tool through round 6 and the re-stack fix | 2026-12-14 18:59, PC only (`rig-night5.md`, "2026-12-14 18:58 to 19:00") | `desktop-9a32c7ee14a2ed8f`; Pi as candidate 10 |
 | 14 (added 2026-12-15) | b0a457c0d | AVIF exports with the Exif item in one extent | 2026-12-15 01:06, PC only (`rig-night5.md`, "2026-12-15 01:06") | `desktop-d8ec74bdbf584e08`; Pi as candidate 10 |
+| 15 (added 2026-12-15, evening) | 7af861377 | Relief, an option in Develop, off by default (plan item D4) | 2026-12-15 20:24 to 20:25, PC only (`rig-day7.md`, the install section) | `desktop-5a08dae8bbe8f782`; Pi as candidate 10 |
 
 **Defaults that changed since day 2** (both installed and on main):
 - **The four-shot gate measures each group from its own windows first.** `STREHL_PIXEL_SHIFT_OFFSETS`;
@@ -647,8 +779,8 @@ The rows of those lanes and of `integrate`, `docs`, `expose-long` and `rig-night
 | `pair` | The rendered equal-time pair (1 s at step 9 against 3.2 s at step 20) | 07ddeaac2 | done; NOT independently reviewed; one subject only |
 | `rig` | Day sessions of 2026-12-10 | 8208094be | done |
 | `rig-night` | Night session 1: the furnace at 1 s; session 2: on-rig acceptance | be8bb52d8 | session 1 done; session 2 stopped at 05:38 at d2 (`rig-session2.md`); the rest of the acceptance ran on day 2 in `rig-day2` |
-| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3`, `impl/docs4` and `impl/docs5` | done to the morning of 2026-12-15 |
-| `integrate` | One branch for every reviewed lane | 7efb41aa0 (candidate 14; payload b0a457c0d); main 0482bbfcc (candidate 14) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section of 2026-12-13, 8 to 10 in the evening's, 11 to 14 in the state section of 2026-12-15 |
+| `docs` | Corrections to the research record, the plan and the specifications; the ledger rows | bfc6d01d2, then `impl/docs2` (61250d794), `impl/docs3`, `impl/docs4`, `impl/docs5` and `impl/docs6` | done to the evening of 2026-12-15; the documentation audit in `documentation-audit.md` |
+| `integrate` | One branch for every reviewed lane | 7af861377 (candidate 15, its payload); main d54de24be (candidate 15) | day 1 closed at bb14d439c; day 2 below; candidates 1 to 7 in the morning's state section of 2026-12-13, 8 to 10 in the evening's, 11 to 14 in the morning's state section of 2026-12-15, 15 in the evening's |
 | `camera-safe` | The host cuts the camera's power when it dies or the camera does not answer (rig failure d2) | b6bf79b5d | first review REWORK of one piece, second pass ACCEPT, third pass one case fixed (d52aa046d); rig-proven; on main, installed |
 | `hold-state` | A desktop-run hold whose desktop was lost (rig failure d3): honest state, Release now, Dismiss | ba9b7af95 (final; code 576b37ee2, tests to dad1ba9c9) | DONE 2026-12-13: seventeen readings reviewed, the last "Yes: fit to install as candidate 8" (`impl/review-day2` 77c3147b0); in candidates 8 to 10, installed with candidate 10 on the night of 2026-12-14. One later-candidate item in the review's last section |
 | `restore-bright` | Restoration refused on a well-exposed stack ("near clipping") | 55726ebd8 | a finding; round 1 reviewed ACCEPT WITH FIXES, round 2 (an evidence gate of mass 12) not reviewed; code not merged. `restore-gear` took the other route (a stored fit for short stacks) |
@@ -698,6 +830,12 @@ The rows of those lanes and of `integrate`, `docs`, `expose-long` and `rig-night
 | `rig-night6` | Night of 2026-12-15 on `impl/rig-day2`: the settle probe and two fan-off arms | 6c42d6e41 (records) | done: part 1 and the fan-off arms; part 2 (the step pair) not run; no install; the rig restored, Heat 21; seven captures kept (18.6 GB) |
 | `night6-analysis` | The settle and the fan, from night 6's frames | b98c95c48 | proposed a 13-minute settle (overturned by its review); the fan: the data cannot tell |
 | `review-night6` | Review of `night6-analysis` | ccada9c5f | keep 15 minutes; the fan bounded below the furnace aftermath's size; the lamp's first minutes a confound; night 5's soft start a ring-down of seconds |
+| `relief` | D4: Relief as an optional control in Develop | 1a5433009 | three rounds; candidate 15, installed on the PC 2026-12-15; off by default, per photograph, `<name>.strehl-relief.json`; owed items in the open list |
+| `review-relief` | Review of `relief`, three rounds | 6559dd833 | round 1 fit after named changes; round 2 fit after one change (the half save); round 3 "fit to merge and package, as an option off by default", the warning fix read by diff |
+| `d6-timing` | The rule 51 export timings of the gain map's "Both in one file" | e08e2cc47 | done, 36 runs on the candidate 14 package; not independently reviewed; the switch stays off |
+| `session-hold` | The heating hold kept between the stacks of a session | e1b356aad (round two) | reviewed "fit after named changes" (`impl/review-hold2` 5603d9109); in a fix round; not on main, not installed; the Pi payload changes |
+| `review-hold2` | Review of `session-hold` | 5603d9109 | fit after named changes: a raised settle not waited; the PC asleep or off with a kept desktop hold; a Start whose warm-ups outlast the kept time; two wordings |
+| `rig-day7` | 2026-12-15 on `impl/rig-day2`: the lamp's first minutes; the Start's ring-down; then candidate 15's install | ddea11a2b (records) | session 1 shot (14 blocks kept), a first look only, unreviewed; session 2 not run; the rig restored; candidate 15 installed on the PC at 20:24 to 20:25 |
 
 Details, from the records:
 
