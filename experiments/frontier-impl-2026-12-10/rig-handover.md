@@ -69,7 +69,7 @@ for captures, `STREHL_RIG_KEEP` (the session's capture folder).
 | `deadman2.py watch STALE_S HH:MM` | The timed restore: fires on a stale heartbeat or at the deadline |
 | `thermolog.py` | Reads the thermostat every 30 s into `<scratch>\thermostat.jsonl` until `STOP-THERMO` |
 | `d3log.py` | Logs host phase, holds, alerts, plugs and hold-program lines to `<scratch>\d3log.txt` until `STOP-D3LOG` |
-| `launch.py NAME` | Starts a headless test desktop on the scratch Capture settings; session file `<scratch>\desk\NAME.json` |
+| `launch.py NAME --scratch-local DIR [--source CAPTURE]` | Starts a headless test desktop on scratch everything: Capture settings, library, output, and `LOCALAPPDATA=DIR` for its cache, restoration store and warp maps (seeded with a copy of the owner's store). Refuses (exit 2) without `--scratch-local` or when any location is not scratch (`scratchguard.py`); session file `<scratch>\desk\NAME.json` |
 | `desk.py snap PATH...`, `desk.py op OP JSON`, `desk.py cmd JSON`, `desk.py helper ARGS` | Drive that desktop (set `DESK_SESSION` to its session file) |
 | `detach.py LOG script.py ARGS` | Starts a script detached; output to `<scratch>\LOG.log` and `.err`; prints its pid |
 | `wait.py proc PID S`, `wait.py host S`, `wait.py search S` | Blocks in the foreground up to S seconds (keep S under 170) |
@@ -210,8 +210,9 @@ Common settings (the beetle, nights 3 to 6): f/8 (`aperture` 800), ISO 100, four
 - **A product Start, headless:**
   1. Copy the owner's `capture.json`, `holds.json` and `capture-lens-memory.json` into
      `<scratch>\settings\`.
-  2. Run `python launch.py S`. The test desktop runs the owner's hold program, by the absolute path in
-     `holds.json`, and the checker.
+  2. Make `<scratch>\..\local` and run `python launch.py S --scratch-local <scratch>\..\local`. The test desktop
+     runs the owner's hold program, by the absolute path in `holds.json` (the program finds its own files from its
+     own path, so the scratch `LOCALAPPDATA` does not touch it), and the checker.
   3. Set the plan with `rigx.cmd('settings', step=..., settle_ms=500, approach=128,
      capture_timeout_s=120)`,
      `rigx.cmd('highlight', highlight=None or {...})`, then `rigx.cmd('focus', target=T)` and
@@ -312,12 +313,28 @@ hold the pairing key.
 - The host's state includes the controller address in some fields. Never commit raw state dumps. Grep
   the results
   for the address prefix before every commit.
-- **A test desktop's renders and checker write into the owner's cache and restoration store** (night 7).
-  `launch.py` gives the test desktop scratch Capture settings, a scratch catalog and output folder, but not a
-  scratch cache, so a product Start through it ran its follower and its render during the capture in
-  `%LOCALAPPDATA%\strehl\warpmaps`. On night 7 that changed the owner's `optical-cutoffs.json` (put back from the
-  session backup; 13 added files moved to scratch). Check the whole `warpmaps` folder, not only the two store
-  files, before and after any session with a product Start, until `launch.py` gives the desktop a scratch cache.
+- **A test desktop's renders and checker wrote into the owner's cache and restoration store** (nights 3, 5 and 7;
+  **closed 2026-12-16**). `launch.py` gave the test desktop scratch Capture settings, catalog and output folder,
+  but the desktop finds its cache, restoration store, warp maps and source previews from its own `LOCALAPPDATA`
+  (`strehl_cli::default_cache_root`; it removes inherited `STREHL_*` and sets `STREHL_CACHE_DIR` itself, so
+  `STREHL_CACHE_DIR` cannot redirect it). On night 7 that changed the owner's `optical-cutoffs.json` (put back from
+  the session backup; 13 added files moved to scratch).
+  - **Now:** `launch.py NAME --scratch-local DIR` starts the desktop with `LOCALAPPDATA=DIR`, its cache seeded
+    with a copy of the owner's store and choices. `scratchguard.py` refuses (exit 2, nothing started) when
+    `--scratch-local` is missing, or any location (scratch folder, settings, desk, output, `DIR`, the cache) does
+    not exist, is not under `C:\strehl-scratch`, or overlaps the owner's `Strehl` / `strehl` folder, the
+    receiver's folder, `D:\StrehlCaptures` or a folder the owner's library lists. `n7render.py` (CLI renders, which
+    honour `STREHL_CACHE_DIR`) checks its cache and output the same way and refuses an arm word that sets
+    `STREHL_CACHE_DIR` or `LOCALAPPDATA`.
+  - **Proof (2026-12-16, 06:19 to 06:20, MEASURED):** a listing with SHA-256 of the owner's `Strehl` folder
+    (cache and store included), the receiver's folder and the source capture (1 438 files), then a test desktop
+    from the installed candidate 16 through the fixed launcher. Scratch everything; its Capture settings pointed
+    at no host, and no holds file. It imported and stacked night 5's 8-plane `stack-1797248726810-52011` ("Stack
+    saved"; 18 files written in the scratch cache). It was closed and the listing taken again: **equal**, by path,
+    size, modification time and hash. Left out, the owner's `LOCALAPPDATA` given, or a missing folder given,
+    `launch.py` printed "REFUSED: …" and exited 2. `n7render.py` with `STREHL_CACHE_DIR` as an arm word was
+    refused too. Scripts: `ownerlist.py` (the listing), `scratchguard.py`, `launch.py`.
+  - CLI renders with a scratch `STREHL_CACHE_DIR` wrote nothing to the owner's folder on night 7 (checked).
 - **Left in the owner's `warpmaps` by nights 3 and 5** (not moved or deleted; the root asks the owner), 43 files:
 
   | File | Bytes | Written |
