@@ -697,3 +697,14 @@ blocking: the row's new warning is wrong on a photograph whose ground a dark key
 Fix for the words: warn only when no enabled backdrop key blacks the ground (any key kind), or test the
 ground's light rather than the key's kind. Kept: the worktree and branch `impl/review-relief`. Round 3's
 scratch, all of `C:\strehl-scratch\impl\review-relief\`, was deleted; no `target` was built this round.
+
+**Claim 5 after 1a5433009 (read by diff only; no build, no run).** The row now warns only when Relief is
+on and no enabled Ground or Dark key exists (`develop-station.rs`); only the condition, the two strings
+and the row's test moved, plus the record. As the desktop opens them: the weevil keeps its saved dark
+key (no seeding when a backdrop exists), so no warning and "the look you were shown"; the harlequin gets
+the seeded measured key, so no warning either; the warning appears only if seeding fails or the key is
+removed or switched off, where "ground not keyed to black: key it first" is true. A light key, no key,
+or a dark key switched off warn; off and at 0 do not; a held file's words still come first. The
+condition reads only the recipe's backdrop. **Stands.** One limit, by reading: a dark key blacks the
+ground only under its threshold (the weevil measured 40.9 M pixels at code 0), so on a poorly set dark
+key the row says nothing while a ground left above the threshold would be lifted.
