@@ -1,0 +1,226 @@
+{
+  "dir": "C:\\strehl-scratch\\impl\\rig\\caps\\night7\\stack-1797419796505-52011",
+  "source": "journal",
+  "shutter": 3276810,
+  "other_exposures": 41,
+  "frames": [
+    {
+      "name": "frame-000001.ARW",
+      "level": 628.6205496044463,
+      "relative": 1.0074824571433858
+    },
+    {
+      "name": "frame-000009.ARW",
+      "level": 629.3288570150155,
+      "relative": 1.0086176527568003
+    },
+    {
+      "name": "frame-000017.ARW",
+      "level": 628.6351787949995,
+      "relative": 1.0075059031679452
+    },
+    {
+      "name": "frame-000025.ARW",
+      "level": 626.7138714055538,
+      "relative": 1.0044266473420507
+    },
+    {
+      "name": "frame-000033.ARW",
+      "level": 624.0323191604066,
+      "relative": 1.0001289563954228
+    },
+    {
+      "name": "frame-000041.ARW",
+      "level": 621.2705256977126,
+      "relative": 0.9957026638320181
+    },
+    {
+      "name": "frame-000049.ARW",
+      "level": 624.4453447000253,
+      "relative": 1.0007909073701082
+    },
+    {
+      "name": "frame-000057.ARW",
+      "level": 627.6180083598506,
+      "relative": 1.005875696567187
+    },
+    {
+      "name": "frame-000065.ARW",
+      "level": 630.7795827228779,
+      "relative": 1.0109427130840802
+    },
+    {
+      "name": "frame-000073.ARW",
+      "level": 625.8484430332896,
+      "relative": 1.0030396358873361
+    },
+    {
+      "name": "frame-000081.ARW",
+      "level": 631.4916494324293,
+      "relative": 1.0120839336799394
+    },
+    {
+      "name": "frame-000089.ARW",
+      "level": 626.2714123027413,
+      "relative": 1.00371752355606
+    },
+    {
+      "name": "frame-000097.ARW",
+      "level": 623.7564387761772,
+      "relative": 0.9996868062818829
+    },
+    {
+      "name": "frame-000105.ARW",
+      "level": 625.070759945839,
+      "relative": 1.0017932527261164
+    },
+    {
+      "name": "frame-000113.ARW",
+      "level": 625.582830355321,
+      "relative": 1.0026139417008881
+    },
+    {
+      "name": "frame-000121.ARW",
+      "level": 624.6030113516797,
+      "relative": 1.0010435977820242
+    },
+    {
+      "name": "frame-000129.ARW",
+      "level": 628.7660413418432,
+      "relative": 1.0077156349693077
+    },
+    {
+      "name": "frame-000137.ARW",
+      "level": 637.1108702668787,
+      "relative": 1.0210897901017262
+    },
+    {
+      "name": "frame-000145.ARW",
+      "level": 634.5451147928411,
+      "relative": 1.0169776852221784
+    },
+    {
+      "name": "frame-000153.ARW",
+      "level": 621.8252651428797,
+      "relative": 0.9965917379477832
+    },
+    {
+      "name": "frame-000161.ARW",
+      "level": 622.4477074578381,
+      "relative": 0.9975893186239142
+    },
+    {
+      "name": "frame-000169.ARW",
+      "level": 618.8339480399534,
+      "relative": 0.9917975906567861
+    },
+    {
+      "name": "frame-000177.ARW",
+      "level": 624.8332623903173,
+      "relative": 1.0014126183021335
+    },
+    {
+      "name": "frame-000185.ARW",
+      "level": 622.9217441739045,
+      "relative": 0.9983490514639864
+    },
+    {
+      "name": "frame-000193.ARW",
+      "level": 620.2872417953206,
+      "relative": 0.9941267667623553
+    },
+    {
+      "name": "frame-000201.ARW",
+      "level": 623.5971051297115,
+      "relative": 0.999431444197796
+    },
+    {
+      "name": "frame-000209.ARW",
+      "level": 619.294067320538,
+      "relative": 0.9925350181934363
+    },
+    {
+      "name": "frame-000217.ARW",
+      "level": 618.089447684707,
+      "relative": 0.9906043890541345
+    },
+    {
+      "name": "frame-000225.ARW",
+      "level": 617.2187402685845,
+      "relative": 0.9892089169404722
+    },
+    {
+      "name": "frame-000233.ARW",
+      "level": 615.1625131125013,
+      "relative": 0.9859134268567338
+    },
+    {
+      "name": "frame-000241.ARW",
+      "level": 613.892205259003,
+      "relative": 0.983877520015355
+    },
+    {
+      "name": "frame-000249.ARW",
+      "level": 616.6924843613162,
+      "relative": 0.9883654930421054
+    },
+    {
+      "name": "frame-000257.ARW",
+      "level": 624.3381501183446,
+      "relative": 1.0006191079266888
+    },
+    {
+      "name": "frame-000265.ARW",
+      "level": 621.3958885167701,
+      "relative": 0.9959035812870043
+    },
+    {
+      "name": "frame-000273.ARW",
+      "level": 623.8826089539916,
+      "relative": 0.9998890176808622
+    },
+    {
+      "name": "frame-000281.ARW",
+      "level": 620.3684973385741,
+      "relative": 0.9942569940265215
+    },
+    {
+      "name": "frame-000289.ARW",
+      "level": 623.6503247137568,
+      "relative": 0.9995167385734505
+    },
+    {
+      "name": "frame-000297.ARW",
+      "level": 620.1421879882314,
+      "relative": 0.9938942908019749
+    },
+    {
+      "name": "frame-000305.ARW",
+      "level": 621.4665026076209,
+      "relative": 0.9960167536257133
+    },
+    {
+      "name": "frame-000313.ARW",
+      "level": 623.951856578065,
+      "relative": 1.0
+    },
+    {
+      "name": "frame-000321.ARW",
+      "level": 624.1448488329211,
+      "relative": 1.0003093063235913
+    }
+  ],
+  "steadiness": {
+    "frames": 41,
+    "rms": 0.007705615746284652,
+    "min": 0.983877520015355,
+    "max": 1.0210897901017262,
+    "largest_step": 0.020385947274395133,
+    "largest_step_at": 19,
+    "step_rms": 0.006305985651893379,
+    "trend": -0.013822849739662194,
+    "steady": false,
+    "threshold": 0.005
+  },
+  "summary": "The lamp is not steady: 0.77 % rms over 41 frames, over the 0.50 % limit (largest step 2.04 % into frame 20, trend -1.38 %)"
+}

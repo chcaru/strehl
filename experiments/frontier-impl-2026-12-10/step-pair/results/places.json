@@ -1,0 +1,32 @@
+[
+ {
+  "place": "texture",
+  "y": 3600,
+  "x": 8144,
+  "rule": "kept detail tile, highest B2 power over floor (F1)",
+  "focus": 24239.787826538086
+ },
+ {
+  "place": "glint",
+  "y": 2384,
+  "x": 6480,
+  "rule": "kept glint tile, brightest green sample (F1)",
+  "focus": 24373.16195678711
+ },
+ {
+  "place": "worst",
+  "y": 1808,
+  "x": 8400,
+  "rule": "detail tile with the lowest T2 in F1__C1",
+  "T2": 0.22352561354637146,
+  "focus": 24122.307056427002
+ },
+ {
+  "place": "worst-glint",
+  "y": 1168,
+  "x": 4368,
+  "rule": "glint tile with the lowest T2 in F1__C1",
+  "T2": 0.5559108853340149,
+  "focus": 24453.337615966797
+ }
+]

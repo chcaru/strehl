@@ -1,0 +1,420 @@
+{
+ "tags": [
+  "F1",
+  "C1",
+  "F2",
+  "P"
+ ],
+ "size": 384,
+ "transform": "product SDR export (sRGB) of each master with the weevil look fitted on F1; 16-bit codes / 257, rounded",
+ "places": [
+  {
+   "place": "texture",
+   "size": "full",
+   "origin_F1": [
+    7952,
+    3408
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      7952,
+      3408
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      7951,
+      3409
+     ],
+     "shift_px": [
+      -1.322,
+      0.696
+     ]
+    },
+    "F2": {
+     "origin": [
+      7950,
+      3408
+     ],
+     "shift_px": [
+      -1.825,
+      0.269
+     ]
+    },
+    "P": {
+     "origin": [
+      7949,
+      3408
+     ],
+     "shift_px": [
+      -3.159,
+      -0.455
+     ]
+    }
+   },
+   "file": "texture-full-x7952-y3408-384px.png"
+  },
+  {
+   "place": "glint",
+   "size": "full",
+   "origin_F1": [
+    6288,
+    2192
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      6288,
+      2192
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      6287,
+      2193
+     ],
+     "shift_px": [
+      -1.139,
+      0.79
+     ]
+    },
+    "F2": {
+     "origin": [
+      6286,
+      2192
+     ],
+     "shift_px": [
+      -1.879,
+      0.06
+     ]
+    },
+    "P": {
+     "origin": [
+      6285,
+      2191
+     ],
+     "shift_px": [
+      -2.636,
+      -0.525
+     ]
+    }
+   },
+   "file": "glint-full-x6288-y2192-384px.png"
+  },
+  {
+   "place": "worst",
+   "size": "full",
+   "origin_F1": [
+    8208,
+    1616
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      8208,
+      1616
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      8207,
+      1617
+     ],
+     "shift_px": [
+      -1.349,
+      0.901
+     ]
+    },
+    "F2": {
+     "origin": [
+      8206,
+      1616
+     ],
+     "shift_px": [
+      -1.756,
+      0.205
+     ]
+    },
+    "P": {
+     "origin": [
+      8205,
+      1616
+     ],
+     "shift_px": [
+      -3.132,
+      -0.219
+     ]
+    }
+   },
+   "file": "worst-full-x8208-y1616-384px.png"
+  },
+  {
+   "place": "worst-glint",
+   "size": "full",
+   "origin_F1": [
+    4176,
+    976
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      4176,
+      976
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      4175,
+      977
+     ],
+     "shift_px": [
+      -0.908,
+      0.872
+     ]
+    },
+    "F2": {
+     "origin": [
+      4174,
+      976
+     ],
+     "shift_px": [
+      -1.958,
+      -0.188
+     ]
+    },
+    "P": {
+     "origin": [
+      4174,
+      975
+     ],
+     "shift_px": [
+      -1.991,
+      -0.652
+     ]
+    }
+   },
+   "file": "worst-glint-full-x4176-y976-384px.png"
+  },
+  {
+   "place": "texture",
+   "size": "web",
+   "origin_F1": [
+    1990,
+    772
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      1990,
+      772
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      1990,
+      772
+     ],
+     "shift_px": [
+      -0.354,
+      0.186
+     ]
+    },
+    "F2": {
+     "origin": [
+      1990,
+      772
+     ],
+     "shift_px": [
+      -0.489,
+      0.072
+     ]
+    },
+    "P": {
+     "origin": [
+      1989,
+      772
+     ],
+     "shift_px": [
+      -0.846,
+      -0.122
+     ]
+    }
+   },
+   "file": "texture-web-x1990-y772-384px.png"
+  },
+  {
+   "place": "glint",
+   "size": "web",
+   "origin_F1": [
+    1544,
+    447
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      1544,
+      447
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      1544,
+      447
+     ],
+     "shift_px": [
+      -0.305,
+      0.212
+     ]
+    },
+    "F2": {
+     "origin": [
+      1543,
+      447
+     ],
+     "shift_px": [
+      -0.503,
+      0.016
+     ]
+    },
+    "P": {
+     "origin": [
+      1543,
+      447
+     ],
+     "shift_px": [
+      -0.706,
+      -0.141
+     ]
+    }
+   },
+   "file": "glint-web-x1544-y447-384px.png"
+  },
+  {
+   "place": "worst",
+   "size": "web",
+   "origin_F1": [
+    2058,
+    292
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      2058,
+      292
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      2058,
+      292
+     ],
+     "shift_px": [
+      -0.361,
+      0.241
+     ]
+    },
+    "F2": {
+     "origin": [
+      2058,
+      292
+     ],
+     "shift_px": [
+      -0.47,
+      0.055
+     ]
+    },
+    "P": {
+     "origin": [
+      2057,
+      292
+     ],
+     "shift_px": [
+      -0.839,
+      -0.059
+     ]
+    }
+   },
+   "file": "worst-web-x2058-y292-384px.png"
+  },
+  {
+   "place": "worst-glint",
+   "size": "web",
+   "origin_F1": [
+    978,
+    121
+   ],
+   "arms": {
+    "F1": {
+     "origin": [
+      978,
+      121
+     ],
+     "shift_px": [
+      0.0,
+      0.0
+     ]
+    },
+    "C1": {
+     "origin": [
+      978,
+      121
+     ],
+     "shift_px": [
+      -0.243,
+      0.234
+     ]
+    },
+    "F2": {
+     "origin": [
+      977,
+      121
+     ],
+     "shift_px": [
+      -0.525,
+      -0.05
+     ]
+    },
+    "P": {
+     "origin": [
+      977,
+      121
+     ],
+     "shift_px": [
+      -0.533,
+      -0.175
+     ]
+    }
+   },
+   "file": "worst-glint-web-x978-y121-384px.png"
+  }
+ ]
+}

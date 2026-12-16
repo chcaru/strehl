@@ -1,0 +1,2 @@
+The lamp is not steady: 0.72 % rms over 61 frames, over the 0.50 % limit (largest step 1.86 % into frame 34, trend +0.34 %)
+  31 frame(s) at another exposure left out
