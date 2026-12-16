@@ -1,0 +1,74 @@
+diff --git a/crates/strehl-capture/src/hold-session-tests.rs b/crates/strehl-capture/src/hold-session-tests.rs
+index 4b4b3f99d..7298de50a 100644
+--- a/crates/strehl-capture/src/hold-session-tests.rs
++++ b/crates/strehl-capture/src/hold-session-tests.rs
+@@ -583,3 +583,43 @@ fn stacks_in_a_row_through_the_worker_take_the_kept_hold_and_stop_releases_it()
+     assert_eq!(released[0]["data"]["ended"], "capture_end");
+     assert_eq!(runs(&rig), 1);
+ }
++
++/// Review of session-hold: a settle raised in the settings while a hold is
++/// kept counts from when the hold went on; the next Start waits the rest.
++#[test]
++fn a_settle_raised_while_kept_counts_from_the_hold_on() {
++    let (rig, holds) = session(heating(1, json!({})));
++    stack(&holds, &rig, "s1", true, true);
++    let mut e = command_entry("Heating", &rig.dir.path().join("heating"), json!({}));
++    e["settle_s"] = json!(30);
++    std::fs::write(
++        &rig.settings,
++        serde_json::to_vec(&json!({"watchdog":"timer","holds":[e]})).unwrap(),
++    )
++    .unwrap();
++    // What is left of 30 s from the hold-on (the clock is the test's, so
++    // compared with the held time, not with a fixed figure).
++    let held_at = row(&holds, "Heating").unwrap()["held_at_unix_ms"]
++        .as_u64()
++        .unwrap();
++    let due = |slack: u64| (held_at + 30_000).saturating_sub(unix_ms() + slack) / 1000;
++    let left = holds.plan(None, None, None, Duration::ZERO)["settle_s"]
++        .as_u64()
++        .unwrap();
++    assert!(
++        left > 0 && left + 2 >= due(0),
++        "the plan says the settle left: {left}, due {}",
++        due(0)
++    );
++    let mut log = journal(&rig, "s2");
++    let begun = holds.begin(None, &mut log).unwrap();
++    assert!(begun.refused.is_none(), "{begun:?}");
++    assert!(
++        begun.settle > Duration::ZERO && begun.settle.as_secs() + 2 >= due(0),
++        "taken over, with the rest of the raised settle: {begun:?}, due {}",
++        due(0)
++    );
++    assert_eq!(runs(&rig), 1, "taken over, not applied again");
++    holds.end(&mut log).unwrap();
++    assert_eq!(rig.read("heating"), "released");
++}
+diff --git a/crates/strehl-capture/src/hold.rs b/crates/strehl-capture/src/hold.rs
+index 68b0f8c57..8ba695500 100644
+--- a/crates/strehl-capture/src/hold.rs
++++ b/crates/strehl-capture/src/hold.rs
+@@ -3631,6 +3631,11 @@ impl Holds {
+                 if entry.route == RouteKind::Command {
+                     data["on"] = json!(entry.on);
+                 }
++                // Review of session-hold: a settle raised in the settings since
++                // the hold went on counts from its hold-on too (MEASURED: raised
++                // from 6 s to 40 s while kept, the next stack shot 8 s after it).
++                let settle_until =
++                    settle_until.max(Some(held_at + u64::from(entry.settle_s) * 1000));
+                 let left = settle_until.map_or(0, |u| u.saturating_sub(unix_ms()));
+                 // Lane session-hold: kept from the stack before (not from a
+                 // calibration), with the settle it still had.
+@@ -4214,7 +4219,9 @@ impl Holds {
+                     && a.entry.name == entry.name
+             })
+             .map_or(u64::from(entry.settle_s), |a| {
++                // Review of session-hold: the settle as the settings say now.
+                 a.settle_until
++                    .max(Some(a.held_at + u64::from(entry.settle_s) * 1000))
+                     .map_or(0, |u| u.saturating_sub(now).div_ceil(1000))
+             })
+     }

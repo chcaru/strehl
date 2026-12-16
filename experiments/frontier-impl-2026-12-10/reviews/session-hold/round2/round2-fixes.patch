@@ -1,0 +1,127 @@
+diff --git a/crates/strehl-capture/src/hold-desktop.rs b/crates/strehl-capture/src/hold-desktop.rs
+index dbeb65803..2633dfa9c 100644
+--- a/crates/strehl-capture/src/hold-desktop.rs
++++ b/crates/strehl-capture/src/hold-desktop.rs
+@@ -765,7 +765,40 @@ fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
+             })
+             .collect()
+     };
+-    let limit = names.iter().map(|(_, l)| *l).max().unwrap_or_default();
++    // Review of session-hold, round 2: a release already under way (one the
++    // host asked for: the kept time's end, Release now, a cap) counts as this
++    // notice's too, so a session end is held for it and a sleep waits for it
++    // (MEASURED: a session end 0.5 s into a 3 s release returned at once, and
++    // a real one would have ended the desktop with its release).
++    let under_way: Vec<String> = {
++        let mut leaving = shared.leaving.lock().unwrap();
++        leaving
++            .iter_mut()
++            .filter(|(_, notice)| !**notice)
++            .map(|(name, notice)| {
++                *notice = true;
++                name.clone()
++            })
++            .collect()
++    };
++    let file = DesktopFile::load(&shared.config.settings).ok();
++    let under_way_limit = under_way
++        .iter()
++        .map(|name| {
++            let s = file
++                .as_ref()
++                .and_then(|f| f.holds.iter().find(|h| h.name == *name))
++                .map_or(DEFAULT_TIMEOUT_S, |h| h.timeout_s);
++            Duration::from_secs(u64::from(s))
++        })
++        .max()
++        .unwrap_or_default();
++    let limit = names
++        .iter()
++        .map(|(_, l)| *l)
++        .max()
++        .unwrap_or_default()
++        .max(under_way_limit);
+     *shared.notice.lock().unwrap() = Some(Notice {
+         at: Instant::now(),
+         why,
+diff --git a/crates/strehl-capture/src/hold-notice.rs b/crates/strehl-capture/src/hold-notice.rs
+index b7ceb840e..1db451b2a 100644
+--- a/crates/strehl-capture/src/hold-notice.rs
++++ b/crates/strehl-capture/src/hold-notice.rs
+@@ -149,7 +149,13 @@ unsafe extern "system" fn proc(hwnd: Hwnd, msg: u32, wparam: usize, lparam: isiz
+         }
+         WM_QUERYENDSESSION => {
+             if let Some(shared) = agent() {
+-                let held: Vec<String> = shared.held.lock().unwrap().keys().cloned().collect();
++                let mut held: Vec<String> = shared.held.lock().unwrap().keys().cloned().collect();
++                // Review of session-hold, round 2: one being released now too.
++                for name in shared.leaving.lock().unwrap().keys() {
++                    if !held.contains(name) {
++                        held.push(name.clone());
++                    }
++                }
+                 if !held.is_empty() {
+                     // Shown by Windows beside this program while it waits.
+                     let reason = wide(&format!(
+diff --git a/crates/strehl-ui/src/main.rs b/crates/strehl-ui/src/main.rs
+index f2afd172e..8d91b1dc0 100644
+--- a/crates/strehl-ui/src/main.rs
++++ b/crates/strehl-ui/src/main.rs
+@@ -304,9 +304,25 @@ fn main() -> eframe::Result {
+         // Capture settings, whose hold records the receiver sweeps once it
+         // has its port (by default the desktop's own, as the desktop finds
+         // them); a test passes a scratch one.
++        // Review of session-hold, round 2: the default records (the owner's,
++        // whose programs switch a real appliance) only for the default
++        // receiver, as the PC starts it at log-on; a receiver started with any
++        // other `--config` (a test's) sweeps only what `--capture-settings`
++        // names, and nothing without it.
++        let is_default_receiver = |config: &std::ffi::OsStr| {
++            let given = PathBuf::from(config);
++            let default = capture_client::Config::default().receiver_config;
++            match (
++                std::fs::canonicalize(&given),
++                std::fs::canonicalize(&default),
++            ) {
++                (Ok(a), Ok(b)) => a == b,
++                _ => false,
++            }
++        };
+         let settings = match args.len() {
+-            2 => Some(capture_client::default_path()),
+-            4 if args[2] == "--capture-settings" => Some(PathBuf::from(&args[3])),
++            2 => Some(is_default_receiver(&args[1]).then(capture_client::default_path)),
++            4 if args[2] == "--capture-settings" => Some(Some(PathBuf::from(&args[3]))),
+             _ => None,
+         };
+         let Some(settings) = settings.filter(|_| args[0] == "--config") else {
+@@ -315,9 +331,9 @@ fn main() -> eframe::Result {
+             );
+             std::process::exit(2);
+         };
+-        let records = capture_client::holds_agent_config(&settings).records;
++        let records = settings.map(|s| capture_client::holds_agent_config(&s).records);
+         if let Err(error) =
+-            strehl_capture::receiver_service::run_sweeping(PathBuf::from(&args[1]), Some(records))
++            strehl_capture::receiver_service::run_sweeping(PathBuf::from(&args[1]), records)
+         {
+             eprintln!("Receiver: {error:#}");
+             std::process::exit(1);
+diff --git a/experiments/frontier-impl-2026-12-10/session-hold/e2e-round2.py b/experiments/frontier-impl-2026-12-10/session-hold/e2e-round2.py
+index abbec3acd..cceb42792 100644
+--- a/experiments/frontier-impl-2026-12-10/session-hold/e2e-round2.py
++++ b/experiments/frontier-impl-2026-12-10/session-hold/e2e-round2.py
+@@ -239,6 +239,13 @@ def start_receiver(exe, out, name, local):
+     """The receiver as the PC starts it at log-on (`--capture-receiver --config`), with
+     `LOCALAPPDATA` in scratch, so the desktop's records it sweeps are the test's."""
+     cfg = receiver_config(out, name)
++    # Review of round 2: the default records are swept only by the default receiver, so its
++    # config goes where the PC keeps it, under this scratch LOCALAPPDATA.
++    default = os.path.join(local, 'StrehlCaptureReceiver', 'receiver.json')
++    os.makedirs(os.path.dirname(default), exist_ok=True)
++    with open(cfg) as f_in, open(default, 'w') as f_out:
++        f_out.write(f_in.read())
++    cfg = default
+     log = open(os.path.join(out, name, 'receiver.log'), 'ab')
+     env = dict(os.environ, LOCALAPPDATA=local)
+     p = subprocess.Popen([exe, '--capture-receiver', '--config', cfg], env=env, stdout=log, stderr=log,
