@@ -70,14 +70,37 @@ def compare(a_path, b_path):
     ys, xs = np.nonzero(diff)
     y0, y1, x0, x1 = int(ys.min()), int(ys.max()) + 1, int(xs.min()), int(xs.max()) + 1
     r = {'same': False, 'pixels': int(diff.sum()), 'box': [x0, y0, x1, y1]}
-    # The lane's picture as the base's with `h` rows inserted at y0, inside the box's columns.
-    for h in range(1, 120):
-        if y1 - h <= y0:
-            break
-        if np.array_equal(a[y0:y1 - h, x0:x1], b[y0 + h:y1, x0:x1]):
-            r['inserted_rows'] = h
-            r['band'] = [x0, y0, x1, y0 + h]
-            break
+    # The inspector's scroll bars: the last 36 columns of the window (the
+    # body's thumb is longer when the body is taller).
+    bars = a.shape[1] - 36
+    rest = diff[:, :bars]
+    r['outside_scroll_bars'] = int(rest.sum())
+    if not rest.any():
+        return r
+    ys, xs = np.nonzero(rest)
+    y0, y1, x0 = int(ys.min()), int(ys.max()) + 1, int(xs.min())
+    r['body_box'] = [x0, y0, bars, y1]
+    # Everything outside rows y0..y1 is identical (asserted here); inside,
+    # the lane's rows are the base's moved down by `h` (the option's row
+    # inserted at y0, its height not a whole pixel, so text below it is
+    # drawn at another sub-pixel phase: the largest channel difference is
+    # reported).
+    out_a = np.delete(a[:, :bars], range(y0, y1), axis=0)
+    out_b = np.delete(b[:, :bars], range(y0, y1), axis=0)
+    r['identical_outside_body_box'] = bool(np.array_equal(out_a, out_b))
+    ai, bi = a[:, x0:bars, :3].astype(int), b[:, x0:bars, :3].astype(int)
+    best = None
+    # The shift with the smallest share of differing pixels over at least
+    # 30 compared rows.
+    for h in range(1, min(120, y1 - y0 - 30)):
+        m = np.abs(ai[y0:y1 - h] - bi[y0 + h:y1])
+        n = int((m.max(axis=2) > 0).sum())
+        share = n / m[..., 0].size
+        if best is None or share < best[4]:
+            best = (h, n, int(m.max()), y1 - h - y0, share)
+    if best:
+        r['moved_down'] = {'rows': best[0], 'pixels_differing': best[1], 'max_channel_diff': best[2],
+                           'rows_compared': best[3], 'share_differing': round(best[4], 4)}
     return r
 
 

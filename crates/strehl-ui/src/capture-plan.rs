@@ -3343,9 +3343,9 @@ fn depth_step(
     });
 }
 
-/// Lane step-offer: the measured step as a row like the exposure rule's:
-/// its button (Use step N; shown on and idle once in use) and the line, with
-/// Keep mine under it.
+/// Lane step-offer: the measured step, ruled above and below like the
+/// review card: a caps heading, the line at the column's width, then Use
+/// step N and Keep mine. In use: the heading and one line, no actions.
 fn step_offer_row(
     ui: &mut Ui,
     v: &super::step_offer::View,
@@ -3353,54 +3353,61 @@ fn step_offer_row(
     palette: &CapturePalette,
     out: &mut Vec<PlanIntent>,
 ) {
-    const CHOICE: f32 = 124.0;
     let in_use = v.state == super::step_offer::State::InUse;
-    ui.add_space(4.0);
-    ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        let r = ui
-            .allocate_ui_with_layout(
-                egui::vec2(CHOICE, 22.0),
-                egui::Layout::left_to_right(egui::Align::Min),
-                |ui| {
-                    ui.set_min_width(CHOICE);
-                    style::button(
-                        ui,
-                        &v.use_label,
-                        if in_use {
-                            ButtonKind::On
-                        } else {
-                            ButtonKind::Plain
-                        },
-                        22.0,
-                        editable && !in_use,
-                        palette,
-                    )
-                },
-            )
-            .inner;
-        if r.clicked() && !in_use {
-            out.push(PlanIntent::UseStepOffer);
-        }
-        let text = format!(
-            "{} {}",
-            if in_use { "In use." } else { "Suggested." },
-            v.line
-        );
-        ui.vertical(|ui| {
-            ui.set_max_width(ui.available_width());
-            ui.add(egui::Label::new(style::job(&text, 12.0, palette.ink2, 0.0)).wrap());
-            if !in_use
-                && style::link(ui, &v.keep, true, palette)
-                    .on_hover_text(
-                        "Keep the step, Start and End as they are; the next calibration offers again",
-                    )
-                    .clicked()
+    let (left, right) = (ui.max_rect().left(), ui.max_rect().right());
+    ui.add_space(6.0);
+    let top = ui.cursor().top();
+    ui.add_space(6.0);
+    style::caps(
+        ui,
+        if in_use {
+            "Measured step · in use"
+        } else {
+            "Measured step · suggested"
+        },
+        palette,
+    );
+    ui.add_space(3.0);
+    let mut job = style::job(
+        &v.line,
+        12.0,
+        if in_use { palette.ink2 } else { palette.ink },
+        0.0,
+    );
+    job.wrap.max_width = ui.available_width();
+    ui.label(job);
+    if !in_use {
+        ui.add_space(5.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 12.0;
+            if style::button(ui, &v.use_label, ButtonKind::Plain, 22.0, editable, palette)
+                .on_hover_text(
+                    "Set this step, move Start and End out as the line says; the step is then yours",
+                )
+                .clicked()
+            {
+                out.push(PlanIntent::UseStepOffer);
+            }
+            if style::link(ui, &v.keep, true, palette)
+                .on_hover_text(
+                    "Keep the step, Start and End as they are; the next calibration offers again",
+                )
+                .clicked()
             {
                 out.push(PlanIntent::KeepStepOffer);
             }
         });
-    });
+    }
+    ui.add_space(6.0);
+    let bottom = ui.cursor().top();
+    for y in [top + 0.5, bottom - 0.5] {
+        style::hairline(
+            ui.painter(),
+            egui::pos2(left, y),
+            egui::pos2(right, y),
+            palette.line2,
+        );
+    }
 }
 
 /// The settle choices with what each costs and what the rig measured.

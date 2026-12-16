@@ -620,6 +620,15 @@ impl CaptureWorkspace {
         if open == "all" {
             fixture::add_crowd(&mut snapshot, which != Fixture::Plan);
         }
+        // Lane step-offer, `plan+step-offer-used`: the plan as Use leaves it
+        // (step 12, Start and End where the measured step needs them).
+        if which == Fixture::Plan && open == "step-offer-used" {
+            let mut state = snapshot.state.clone();
+            state["plan"]["step"] = serde_json::json!(12);
+            state["plan"]["start"] = serde_json::json!(37_053);
+            state["plan"]["end"] = serde_json::json!(37_817);
+            snapshot.set_state(state);
+        }
         let open = match open {
             "holds" | "holds-c8b" | "holds-c8b-form" | "holds-c8b-form-ask"
                 if which == Fixture::Plan =>
@@ -703,7 +712,7 @@ impl CaptureWorkspace {
         if which == Fixture::Plan
             && (matches!(
                 open,
-                "calibrated" | "calibrating" | "readout" | "step-offer"
+                "calibrated" | "calibrating" | "readout" | "step-offer" | "step-offer-used"
             ) || lens.is_some())
         {
             self.station.plan.calibration_details = open == "readout";
@@ -736,7 +745,7 @@ impl CaptureWorkspace {
             // Lane step-offer (`plan+step-offer`): a survey whose finest
             // detail's width the planner can use (23.1 units); with the
             // option on, the measured step's line.
-            if open == "step-offer"
+            if open.starts_with("step-offer")
                 && let Some(v) = self.pass.facts.survey.as_mut()
             {
                 v["step"]["coherent"] = fixture::measured_width();
