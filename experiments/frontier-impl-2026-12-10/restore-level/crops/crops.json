@@ -1,0 +1,97 @@
+{
+ "display": "linear RGB master x1, sRGB curve, 8 bits; 1.0 = white",
+ "panels": [
+  "F2w2-fit8",
+  "F2w2-fitF1",
+  "F2w2-step",
+  "F1w2-step"
+ ],
+ "places": {
+  "largest": {
+   "file": "largest-x7920-y3120-384px.png",
+   "origin_xy": [
+    7920,
+    3120
+   ],
+   "size": 384,
+   "shifts_dy_dx": {
+    "F2w2-fit8": [
+     0,
+     0
+    ],
+    "F2w2-fitF1": [
+     0,
+     0
+    ],
+    "F2w2-step": [
+     0,
+     0
+    ],
+    "F1w2-step": [
+     0,
+     2
+    ]
+   },
+   "tile_B2_gain": {
+    "F2w2-fit8": 1.5070288093055282,
+    "F2w2-fitF1": 1.5527461175135937
+   }
+  },
+  "second": {
+   "file": "second-x1200-y3824-384px.png",
+   "origin_xy": [
+    1200,
+    3824
+   ],
+   "size": 384,
+   "shifts_dy_dx": {
+    "F2w2-fit8": [
+     0,
+     0
+    ],
+    "F2w2-fitF1": [
+     0,
+     0
+    ],
+    "F2w2-step": [
+     0,
+     0
+    ],
+    "F1w2-step": [
+     0,
+     3
+    ]
+   },
+   "tile_B2_gain": {
+    "F2w2-fit8": 1.4755785189160948,
+    "F2w2-fitF1": 1.5211517267528722
+   }
+  },
+  "ground": {
+   "file": "ground-x400-y5520-384px.png",
+   "origin_xy": [
+    400,
+    5520
+   ],
+   "size": 384,
+   "shifts_dy_dx": {
+    "F2w2-fit8": [
+     0,
+     0
+    ],
+    "F2w2-fitF1": [
+     0,
+     0
+    ],
+    "F2w2-step": [
+     0,
+     0
+    ],
+    "F1w2-step": [
+     0,
+     2
+    ]
+   }
+  }
+ }
+}

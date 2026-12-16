@@ -1,0 +1,9 @@
+C:\Users\chris\AppData\Local\strehl: 1405 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\calibration: 73 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\stack-1797418181422-52011: 372 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\stack-1797419796505-52011: 332 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\stack-1797422515933-52011: 372 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\stack-1797424137435-52011: 496 files; added 0, removed 0, changed 0 []
+C:\strehl-scratch\impl\rig\caps\night7\stack-1797425524828-52011: 12 files; added 0, removed 0, changed 0 []
+D:\StrehlCaptures: 17658 files; added 0, removed 0, changed 0 []
+UNCHANGED

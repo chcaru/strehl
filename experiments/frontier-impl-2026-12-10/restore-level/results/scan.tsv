@@ -1,0 +1,288 @@
+file	used	planned	missing	hot	raised	fused_planes	member	fallback	target	fit	eff	capture
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-A-warm\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-cpu-B-warm\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-A-warm\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing\out\g-gpu-B-warm\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-cpu-B-warm\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing\out\product-gpu-B-warm\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-cpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\g-gpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-cpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-cold\out\product-gpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\ab-g-gpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-bb08-0\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-bb08-1\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-bb08-2\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-c7-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-c7-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-final\out\first-product-gpu-c7-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-A-warm\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-cpu-B-warm\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-A-0\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-A-1\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-A-2\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-A-warm\log.txt	13	13	0	0		20			0.70	measured-stored	8.8	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-B-0\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-B-1\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-B-2\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	stack-1797014497191-1156
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\g-gpu-B-warm\log.txt	13	13	0	0		20	0/13		0.70	measured-stored	8.7	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-cpu-B-warm\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	stack-1796903300319-8919
+C:\strehl-scratch\impl\gate-windows\timing-tip\out\product-gpu-B-warm\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-cpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-cpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-cpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-B-0\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-B-1\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\gate-windows\timing-tip-cold\out\product-gpu-B-2\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	
+C:\strehl-scratch\impl\integration\c15chk\out\c15-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c16chk\out\c16-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-b7\log.txt	2	7	0	5			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-b7-cpu\log.txt	2	7	0	5			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-b7-off\log.txt	1	7	0	6					0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-b7-off-cpu\log.txt	1	7	0	6					0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-bf\log.txt	42	200	0	158		99	158/200		0.68	measured-stored	18.1	D:/StrehlCaptures/stack-1796648455445-2293
+C:\strehl-scratch\impl\integration\c4\out\c4-bf-cpu\log.txt	42	200	0	158		99	158/200		0.68	measured-stored	18.1	D:/StrehlCaptures/stack-1796648455445-2293
+C:\strehl-scratch\impl\integration\c4\out\c4-bf-off\log.txt	53	200	0	147		99			0.67	measured-stored	19.2	D:/StrehlCaptures/stack-1796648455445-2293
+C:\strehl-scratch\impl\integration\c4\out\c4-bf-off-cpu\log.txt	53	200	0	147		99			0.67	measured-stored	19.2	D:/StrehlCaptures/stack-1796648455445-2293
+C:\strehl-scratch\impl\integration\c4\out\c4-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-prod-cpu\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-prod-off\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-prod-off-cpu\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c4\out\c4-sc\log.txt	21	200	0	179		182	179/200		0.53	stored-fit		D:/StrehlCaptures/stack-1796268703331-23913
+C:\strehl-scratch\impl\integration\c4\out\c4-sc-cpu\log.txt	21	200	0	179		182	179/200		0.53	stored-fit		D:/StrehlCaptures/stack-1796268703331-23913
+C:\strehl-scratch\impl\integration\c4\out\c4-sc-off\log.txt	37	200	0	163		182			0.70	stored-fit		D:/StrehlCaptures/stack-1796268703331-23913
+C:\strehl-scratch\impl\integration\c4\out\c4-sc-off-cpu\log.txt	37	200	0	163		182			0.70	stored-fit		D:/StrehlCaptures/stack-1796268703331-23913
+C:\strehl-scratch\impl\integration\c5\out\c5-b7\log.txt	2	7	0	5			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\integration\c5\out\c5-bf\log.txt	42	200	0	158		99	158/200		0.68	measured-stored	18.1	D:/StrehlCaptures/stack-1796648455445-2293
+C:\strehl-scratch\impl\integration\c5\out\c5-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c5\out\c5-sc\log.txt	21	200	0	179		182	179/200		0.53	stored-fit		D:/StrehlCaptures/stack-1796268703331-23913
+C:\strehl-scratch\impl\integration\c6\out\c6-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\integration\c6\out\c6-prod-witness\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\out\rp-b7\log.txt	1	7	0	6			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\out\rp-b7-cpu\log.txt	1	7	0	6			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\out\rp-b7-off\log.txt	2	7	0	5			5/7		0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\out\rp-dn1\log.txt	8	8	0	0			0/8		0.70	fails-screen	7.4	C:/strehl-scratch/impl/rig/caps/day2/stack-1797018102476-643
+C:\strehl-scratch\impl\restore-gear\out\rp-held\log.txt	63	65	0	2			2/65		0.70	measured-stored	53.8	C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643
+C:\strehl-scratch\impl\restore-gear\out\rp-ld\log.txt	116	200	0	84		135	84/200		0.55	stored-fit		D:/StrehlCaptures/stack-1796555766941-2293
+C:\strehl-scratch\impl\restore-gear\out\rp-n1\log.txt	106	106	0	0			0/106		0.70	measured-stored	84.7	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\restore-gear\out\rp-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\out\rp2-b7\log.txt	2	7	0	5			5/7	2->1	0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\out\rp2-b7-cpu\log.txt	2	7	0	5			5/7	2->1	0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\out\rp2-e1\log.txt	83	200	0	117	4.00	16	200/200	0->83	0.70	measured-stored	72.0	D:/StrehlCaptures/stack-1796817766087-6379
+C:\strehl-scratch\impl\restore-gear\out\rp2-n1\log.txt	106	106	0	0			0/106		0.70	measured-stored	84.7	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\restore-gear\out\rp2-prod\log.txt	35	40	0	5		52	5/40		0.70	measured-stored	22.0	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-cpu-B-0\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-cpu-B-1\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-cpu-B-2\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-cpu-B-warm\log.txt	1	7	0	6					0.70	stored-fit	20.4	
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-gpu-B-0\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-gpu-B-1\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-gpu-B-2\log.txt	1	7	0	6					0.70	stored-fit		stack-1796952883206-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\b7-gpu-B-warm\log.txt	1	7	0	6					0.70	stored-fit	20.4	
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-B-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-B-1\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-B-2\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-cpu-B-warm\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-A-0\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-A-1\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-A-2\log.txt	33	40	0	7		52			0.70	measured-stored		stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-A-warm\log.txt	33	40	0	7		52			0.70	measured-stored		
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-B-0\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-B-1\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-B-2\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	stack-1796903300319-8919
+C:\strehl-scratch\impl\restore-gear\timing\out\product-gpu-B-warm\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	
+C:\strehl-scratch\impl\rig-night3\seed\proof-b7\log.txt	1	7	0	6					0.70	stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/stack-1796952883206-8919
+C:\strehl-scratch\impl\rig-night3\seed\seed-held\log.txt	65	67	0	2					0.70	measured-stored	54.4	C:/strehl-scratch/impl/rig/caps/day2/stack-1797021511920-643
+C:\strehl-scratch\impl\rig-night3\seed\seed-product\log.txt	33	40	0	7		52			0.70	measured-stored	20.4	C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\rig-night7\render\out\C1\log.txt	56	85	0	29	9.98	41	83/85	2->56	0.69	measured-stored	17.4	C:/strehl-scratch/impl/rig-night7/arms/C1
+C:\strehl-scratch\impl\rig-night7\render\out\F1\log.txt	59	88	0	29	9.89	61	86/88	2->59	0.61	measured-stored	19.8	C:/strehl-scratch/impl/rig-night7/arms/F1
+C:\strehl-scratch\impl\rig-night7\render\out\F2\log.txt	8	86	0	78		61	84/86	2->8	0.67	fails-screen	3.8	C:/strehl-scratch/impl/rig-night7/arms/F2
+C:\strehl-scratch\impl\rig-night7\render\out\P\log.txt	59	81	0	22	9.96	41	80/81	1->59	0.67	measured-stored	19.4	C:/strehl-scratch/impl/rig/caps/night7/stack-1797424137435-52011
+C:\strehl-scratch\impl\rig-night7\s\out\strehl-1797425520445-62028-0\render.log	59	81	0	22	9.96	41	80/81	1->59	0.67	measured-stored	19.4	stack-1797424137435-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\a7cr-stacking-performance-2026-11-19\evidence\timeline-tl-ca3-1.txt	200	200	0	0					0.70	other		stack-1794786793543-11226
+C:\strehl-scratch\impl\wt\restore-level\experiments\a7cr-stacking-performance-2026-11-19\evidence\timeline-tl-desk-1.txt	200	200	0	0					0.70	other		stack-1794786793543-11226
+C:\strehl-scratch\impl\wt\restore-level\experiments\a7cr-stacking-performance-2026-11-19\evidence\timeline-tl-head-1.txt	200	200	0	0					0.70	other		stack-1794786793543-11226
+C:\strehl-scratch\impl\wt\restore-level\experiments\a7cr-stacking-performance-2026-11-19\evidence\timeline-tl-r2-check2.txt	200	200	0	0					0.70	other		stack-1794786793543-11226
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-2026-12-10\rig\product-1s-log.txt	40	41	0	1		52			0.70	measured-stored		C:/strehl-scratch/frontier/caps/stack-1796910417935-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-2026-12-10\rig\product-b-log.txt	37	40	0	3		52			0.70	measured-stored		C:/strehl-scratch/frontier/caps/stack-1796909687643-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\F\log.txt	64	66	0	2					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/F
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\F-even\log.txt	42	43	0	1					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/F-even
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\F-odd\log.txt	40	42	0	2					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/F-odd
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\H\log.txt	65	67	0	2					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/H
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\H-even\log.txt	42	43	0	1					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/H-even
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\hold-picture\results\render\H-odd\log.txt	40	42	0	2					0.70	measured-stored		C:/strehl-scratch/impl/hold-picture/in/H-odd
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	135	135	0	0					0.70	measured-stored	106.4	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	115	116	0	1					0.70	measured-stored	84.9	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	113	113	0	0					0.70	other		C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	99	100	0	1					0.70	measured-stored	67.1	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	106	106	0	0			0/106		0.70	measured-stored	84.7	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	96	99	0	3			3/99		0.70	measured-stored	72.3	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	120	120	0	0			0/120		0.70	other		C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\night3\lines.txt	62	63	0	1			1/63		0.70	measured-stored	45.5	C:/strehl-scratch/impl/rig/caps/night3/stack-1797077710177-12054
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\part1\lines.txt	8	8	0	0					0.66	measured-stored		C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\part1\lines.txt	8	8	0	0					0.70	measured-stored		C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\part1\lines.txt	37	200	0	163			0/7		0.70	stored-fit		C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\part1\lines.txt	21	200	0	179			179/200		0.53	stored-fit		C:/strehl-scratch/impl/rig/caps/stack-1796952361956-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\round2\item5-lines.txt	7	7	0	0						given		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\round2\item5-lines.txt	2	7	0	5						given		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-gear\results\round2\item5-lines.txt	1	5	0	4						given		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cause-lines.txt	11	39	0	28			0/0	0->0	0.50	stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cause-lines.txt	98	200	0	102			102/200		0.50	stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	5	28	0	23						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	5	28	0	23						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	11	39	0	28						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	11	39	0	28						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	98	200	0	102						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	98	200	0	102						stored-fit		C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	2	7	0	5						stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\cure-lines.txt	2	7	0	5						stored-fit	20.4	C:/strehl-scratch/impl/rig/caps/night5/stack-1797247677323-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\line-a1.txt	79	79	0	0						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\line-a1.txt	19	19	0	0						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	35	40	0	5						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	33	40	0	7						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	83	200	0	117						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	2	7	0	5						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	2	7	0	5						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	35	40	0	5						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	98	200	0	102						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	79	79	0	0						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	19	19	0	0						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	10	10	0	0						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	93	200	0	107						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\restore-short\results\peak-lines.txt	97	200	0	103						other		C:/strehl-scratch/frontier/caps/stack-1796903300319-8919
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\expose-long\results\night5\lines-review.txt	107	107	0	0					0.70	given		C:/strehl-scratch/impl/expose-long/arms/A2
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\expose-long\results\night5\lines-review.txt	89	97	0	8					0.70	given		C:/strehl-scratch/impl/expose-long/arms/A2
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\expose-long\results\night5\lines-review.txt	89	97	0	8					0.70	given		C:/strehl-scratch/impl/expose-long/arms/A2
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\gate-windows\round5\restoration-lines.txt	37	200	0	163						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\gate-windows\round5\restoration-lines.txt	21	200	0	179						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\gate-windows\round5\restoration-lines.txt	53	200	0	147						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\reviews\gate-windows\round5\restoration-lines.txt	42	200	0	158						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\rig-night\results\night7\render-C1.txt	56	85	0	29	9.98	41	83/85	2->56	0.69	measured-stored	17.4	C:/strehl-scratch/impl/rig-night7/arms/C1
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\rig-night\results\night7\render-F1.txt	59	88	0	29	9.89	61	86/88	2->59	0.61	measured-stored	19.8	C:/strehl-scratch/impl/rig-night7/arms/F1
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\rig-night\results\night7\render-F2.txt	8	86	0	78		61	84/86	2->8	0.67	fails-screen	3.8	C:/strehl-scratch/impl/rig-night7/arms/F2
+C:\strehl-scratch\impl\wt\restore-level\experiments\frontier-impl-2026-12-10\rig-night\results\night7\render-P.txt	59	81	0	22	9.96	41	80/81	1->59	0.67	measured-stored	19.4	C:/strehl-scratch/impl/rig/caps/night7/stack-1797424137435-52011
+C:\strehl-scratch\impl\wt\restore-level\experiments\green-scarab-quality-2026-12-04\results\engine-log-base.txt	37	200	0	163		94			0.70	stored-fit		stack-1796268703331-23913
+C:\strehl-scratch\impl\wt\restore-level\experiments\green-scarab-quality-2026-12-04\results\engine-log-fixz.txt	33	200	0	167		94			0.70	measured-stored		stack-1796268703331-23913
+C:\strehl-scratch\impl\wt\restore-level\experiments\green-scarab-quality-2026-12-04\results\engine-log-pcbase.txt	37	200	0	163		94			0.70	stored-fit		stack-1796268703331-23913
+C:\strehl-scratch\impl\wt\restore-level\experiments\green-scarab-quality-2026-12-04\results\engine-log-pcfix.txt	33	200	0	167		94			0.70	measured-stored		stack-1796268703331-23913
+C:\strehl-scratch\impl\wt\restore-level\experiments\improvement-opportunities-2026-11-28\results\noise-gate-default.log	175	200	0	25		151			0.62	stored-fit		stack-1795713444768-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\improvement-opportunities-2026-11-28\results\noise-gate-half.log	175	200	0	25		151			0.62	stored-fit		stack-1795713444768-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\improvement-opportunities-2026-11-28\results\stack-render.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\n11-measured-assembly-2026-11-29\results\log-s26-measured-gpu-switch.log	174	200	0	26		151			0.61	stored-fit		stack-1795713444768-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\n11-measured-assembly-2026-11-29\results\log-s28-refused-cpu-switch.log	149	200	0	51		170			0.70	stored-fit		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\n11-measured-assembly-2026-11-29\results\log-s29-default-gpu-default.log	169	200	0	31		120			0.54	measured-stored		stack-1795947971615-23060
+C:\strehl-scratch\impl\wt\restore-level\experiments\n11-measured-assembly-2026-11-29\results\log-s29-measured-gpu-switch.log	169	200	0	31		120			0.66	measured-stored		stack-1795947971615-23060
+C:\strehl-scratch\impl\wt\restore-level\experiments\n11-measured-assembly-2026-11-29\results\log-s29-refused-gpu-switch.log	171	200	0	29		120			0.68	measured-stored		stack-1795947971615-23060
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-members-2026-11-28\results\gpu-base-old-build.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-members-2026-11-28\results\gpu-default.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-members-2026-11-28\results\gpu-switch.log	154	200	0	46		170			0.56	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\depth-default.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\dump-default.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\dump-fold.log	154	200	0	46		170			0.56	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\dump-model.log	156	200	0	44		170			0.54	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\dump-placebo.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\dump-relative.log	156	200	0	44		170			0.54	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-default.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-fold-relative-switch.log	150	200	0	50		170			0.51	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-fold-switch.log	154	200	0	46		170			0.56	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-model-switch.log	156	200	0	44		170			0.54	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-placebo-switch.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\gpu-relative-switch.log	156	200	0	44		170			0.54	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\new-cpu.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\new-gpu.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\ref-cpu.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\q26-demoted-noise-2026-11-28\results\ref-gpu.log	155	200	0	45		170			0.55	measured-stored		stack-1795860804269-14989
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\ga-controls.txt	148	200	0	52						other		
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	36	200	0	164						stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	36	200	0	164						stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	36	200	0	164						stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	36	200	0	164						stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	149	200	0	51						measured-stored		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\next-gr1.txt	149	200	0	51						measured-stored		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	30	200	0	170		182				stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	38	200	0	162		182				stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	38	200	0	162		182				stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	30	200	0	170		182				stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	31	200	0	169		180				stored-fit		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	148	200	0	52		180				measured-stored		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	146	200	0	54		180				measured-stored		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	146	200	0	54		180				measured-stored		stack-1795371396674-6430
+C:\strehl-scratch\impl\wt\restore-level\experiments\specular-subject-impl-2026-12-04\results\render-log-excerpts.txt	141	200	0	59		180				measured-stored		stack-1795371396674-6430

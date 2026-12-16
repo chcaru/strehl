@@ -1,0 +1,364 @@
+=== F2w1-step
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w1 env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:03:49 available_gb: 34.2 idle_s: 19605 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 5 of 5 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1 and 5 in the merged planes, fewer than 8 either way: member 1's verdicts kept
+optical restore : this render's plan: 5 tiles, 5 near clipping; tiles (4096,896)f14-15h (4224,896)f15-14h (4096,1024)f12-13h (4224,1024)f12-13h (3584,1152)f13-12h
+reference tiles : 0 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.0 s; 0.0 slot-seconds, 0.0 of them decoding rows)
+STREHL_UI_PROGRESS event=optical-restore state=off reason=optical-restoration:-0-usable-in%2Dfocus-tiles-(5-planned,-0-missing-a-reference-frame,-5-near-clipping)%3B-at-least-8-are-needed-to-measure-the-system plain=of-5-areas-sharp-enough-to-measure-the-lens,-5-were-too-bright-(near-clipping),-leaving-none-of-the-8-it-needs,-so-the-lens-could-not-be-measured.-Fine-detail-is-softer-than-in-a-restored-picture.
+exit 0
+sha256 32c5c6014ef0c8e78342deb43177f6fc65ada8b260e77b6ba98a4f1e258b38e3
+=== F2w2-step
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:04:16 available_gb: 33.8 idle_s: 19632 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.2 s; 3.3 slot-seconds, 0.6 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.71 (0.72) 0.32->0.47 (0.48) 0.17->0.25 (0.27); kernel radius 16 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.094 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.71 (0.72) 0.35->0.47 (0.48) 0.21->0.26 (0.27); kernel radius 32 delivers 0.962 of the designed gain in 0.25-0.40 cycles/px (worst 0.037 of the peak gain there, 0.038 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.71 (0.72) 0.39->0.46 (0.48) 0.25->0.25 (0.27); kernel radius 31 delivers 0.979 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.021 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.63
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\F2w2-step\cache\optical-cutoffs.json); screened: 9.7 effective tiles, red 1.03 x green, green signal past the cutoff -; highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 907aa9c419534b73b7befb3bdeedca880d6e02735b7c5e002ab3dff0c5a5695b
+=== F2w3-step
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w3 env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:04:43 available_gb: 33.6 idle_s: 19659 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 31 of 31 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x10.02 13; step takes x10.02, pass takes x10.02 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.02 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 18 of 31 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 31 tiles, 18 near clipping; tiles (3712,2304)f12-11h (1664,384)f8-7 (384,1920)f5-4 (256,1920)f11-12 (1536,384)f13-12 (1024,1024)f8-9h (3840,1664)f7-8h (512,1920)f4-3 (3200,2048)f8-7h (3840,1536)f8-9h (768,2048)f8-7h (2560,896)f12-11 (3072,2048)f10-11h (3712,896)f5-4h (2048,512)f12-13h (3584,896)f11-12h (2688,896)f13-12 (1152,1024)f14-13h (384,1792)f5-6 (896,2048)f11-10h (256,1792)f10-11 (1792,896)f15-14 (3584,768)f13-12h (3200,1024)f12-13h (2176,512)f17-16h (3584,2304)f16-15h (1536,256)f14-13 (3072,1152)f9-8h (1920,384)f6-7 (1920,512)f5-6h (2688,2176)f15-1
+reference tiles : 13 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.4 s; 3.5 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.63 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (31 planned; 0 missing a reference frame, 18 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.616, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.96/0.93/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.72 (0.73) 0.34->0.48 (0.49) 0.17->0.26 (0.29); kernel radius 24 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.051 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.656, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.95/0.91/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.57->0.72 (0.73) 0.37->0.48 (0.49) 0.22->0.27 (0.29); kernel radius 32 delivers 0.967 of the designed gain in 0.25-0.40 cycles/px (worst 0.034 of the peak gain there, 0.041 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.96/0.93/0.88; system -> restored (target) MTF at 0.2/0.3/0.4 0.62->0.72 (0.73) 0.43->0.48 (0.49) 0.27->0.27 (0.29); kernel radius 15 delivers 0.981 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.019 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.63 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.59
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0008; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (7.0 effective tiles by power (fewer than 8); 7.0 effective tiles, red 0.94 x green, green signal past the cutoff -); highlight guard covers 2.45% of the frame (around the 0.0701% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=13 planned=31 hot=18 glints=carried
+exit 0
+sha256 108a52857a91c8ac045d80d3f5f24b44d28f981674480e79edb8b307c61065b5
+=== F2w2-base
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env:  exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-base.exe start: 2026-12-16 07:07:57 available_gb: 34.4 idle_s: 19853 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.0 s; 2.6 slot-seconds, 0.6 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.71 (0.72) 0.32->0.47 (0.48) 0.17->0.25 (0.27); kernel radius 16 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.094 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.71 (0.72) 0.35->0.47 (0.48) 0.21->0.26 (0.27); kernel radius 32 delivers 0.962 of the designed gain in 0.25-0.40 cycles/px (worst 0.037 of the peak gain there, 0.038 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.71 (0.72) 0.39->0.46 (0.48) 0.25->0.25 (0.27); kernel radius 31 delivers 0.979 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.021 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.63
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\F2w2-base\cache\optical-cutoffs.json); screened: 9.7 effective tiles, red 1.03 x green, green signal past the cutoff -; highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.0 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 907aa9c419534b73b7befb3bdeedca880d6e02735b7c5e002ab3dff0c5a5695b
+=== F2w2-pass
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_RESTORE_CLIP=pass exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:08:26 available_gb: 34.0 idle_s: 19882 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Pass; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.9 s; 2.2 slot-seconds, 0.6 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.71 (0.72) 0.32->0.47 (0.48) 0.17->0.25 (0.27); kernel radius 16 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.094 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.71 (0.72) 0.35->0.47 (0.48) 0.21->0.26 (0.27); kernel radius 32 delivers 0.962 of the designed gain in 0.25-0.40 cycles/px (worst 0.037 of the peak gain there, 0.038 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.71 (0.72) 0.39->0.46 (0.48) 0.25->0.25 (0.27); kernel radius 31 delivers 0.979 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.021 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.63
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\F2w2-pass\cache\optical-cutoffs.json); screened: 9.7 effective tiles, red 1.03 x green, green signal past the cutoff -; highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.9 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 907aa9c419534b73b7befb3bdeedca880d6e02735b7c5e002ab3dff0c5a5695b
+=== F2w3-pass
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w3 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_RESTORE_CLIP=pass exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:08:52 available_gb: 33.9 idle_s: 19907 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 31 of 31 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x10.02 13; step takes x10.02, pass takes x10.02 (STREHL_RESTORE_CLIP=Pass; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.02 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 18 of 31 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 31 tiles, 18 near clipping; tiles (3712,2304)f12-11h (1664,384)f8-7 (384,1920)f5-4 (256,1920)f11-12 (1536,384)f13-12 (1024,1024)f8-9h (3840,1664)f7-8h (512,1920)f4-3 (3200,2048)f8-7h (3840,1536)f8-9h (768,2048)f8-7h (2560,896)f12-11 (3072,2048)f10-11h (3712,896)f5-4h (2048,512)f12-13h (3584,896)f11-12h (2688,896)f13-12 (1152,1024)f14-13h (384,1792)f5-6 (896,2048)f11-10h (256,1792)f10-11 (1792,896)f15-14 (3584,768)f13-12h (3200,1024)f12-13h (2176,512)f17-16h (3584,2304)f16-15h (1536,256)f14-13 (3072,1152)f9-8h (1920,384)f6-7 (1920,512)f5-6h (2688,2176)f15-1
+reference tiles : 13 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.0 s; 2.3 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.63 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (31 planned; 0 missing a reference frame, 18 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.616, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.96/0.93/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.72 (0.73) 0.34->0.48 (0.49) 0.17->0.26 (0.29); kernel radius 24 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.051 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.656, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.95/0.91/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.57->0.72 (0.73) 0.37->0.48 (0.49) 0.22->0.27 (0.29); kernel radius 32 delivers 0.967 of the designed gain in 0.25-0.40 cycles/px (worst 0.034 of the peak gain there, 0.041 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0018); blend transfer at 0.2/0.3/0.4 0.96/0.93/0.88; system -> restored (target) MTF at 0.2/0.3/0.4 0.62->0.72 (0.73) 0.43->0.48 (0.49) 0.27->0.27 (0.29); kernel radius 15 delivers 0.981 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.019 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.63 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.59
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0008; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (7.0 effective tiles by power (fewer than 8); 7.0 effective tiles, red 0.94 x green, green signal past the cutoff -); highlight guard covers 2.45% of the frame (around the 0.0701% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.9 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=13 planned=31 hot=18 glints=carried
+exit 0
+sha256 108a52857a91c8ac045d80d3f5f24b44d28f981674480e79edb8b307c61065b5
+=== F1w2-step
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w2 env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:09:17 available_gb: 33.8 idle_s: 19932 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 18 of 18 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x10.01 13; step takes x10.01, pass takes x10.01 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.01 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 5 of 18 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 18 tiles, 5 near clipping; tiles (4096,2304)f5-6 (4224,2432)f5-4 (3968,2304)f7-8 (768,1152)f12-11 (3840,896)f14-15h (3584,1920)f10-11 (384,1280)f12-13 (3968,1536)f15-16h (3968,2176)f12-11h (4224,2304)f3-4 (640,1408)f9-10 (512,1280)f7-8 (640,1152)f7-6 (896,1152)f15-14h (640,1280)f5-6 (512,1408)f11-10 (3968,1664)f16-17h (384,1408)f13-14
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.2 s; 3.4 slot-seconds, 0.6 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.68 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (18 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.581 cycles/px (fitted 0.584, cube-root 0.567, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.91/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.68 (0.69) 0.29->0.43 (0.44) 0.14->0.21 (0.23); kernel radius 27 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.064 anywhere)
+G: cutoff 0.652 cycles/px (fitted 0.616, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.86/0.86/0.86; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.68 (0.69) 0.32->0.42 (0.44) 0.18->0.22 (0.23); kernel radius 32 delivers 0.943 of the designed gain in 0.25-0.40 cycles/px (worst 0.056 of the peak gain there, 0.057 anywhere)
+B: cutoff 0.750 cycles/px (fitted 0.864, cube-root -, fit rms 0.0019); blend transfer at 0.2/0.3/0.4 0.86/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.68 (0.69) 0.37->0.42 (0.44) 0.23->0.23 (0.23); kernel radius 32 delivers 0.959 of the designed gain in 0.25-0.40 cycles/px (worst 0.040 of the peak gain there, 0.050 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.68 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.60
+cutoffs R/G/B 0.581/0.652/0.750: one aperture fitted to all three reference channels (relative residual 0.0007; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\F1w2-step\cache\optical-cutoffs.json); screened: 9.1 effective tiles, red 0.95 x green, green signal past the cutoff -; highlight guard covers 0.91% of the frame (around the 0.0180% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.652 tiles=13 planned=18 hot=5 glints=carried
+exit 0
+sha256 fdaec330171ba5819d850198984edacc8baf34c6035faf4372721444294dd7db
+=== F1w3-step
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w3 env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:09:44 available_gb: 34.0 idle_s: 19960 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 32 of 32 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 15 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 0, x9.94 15; step takes x9.94, pass takes x9.94 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.94 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 17 of 32 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 32 tiles, 17 near clipping; tiles (1664,384)f7-8 (3712,2304)f11-10h (1536,384)f12-13 (256,1920)f10-11 (1024,1024)f7-8h (384,1920)f4-5 (3840,1664)f7-6h (512,1920)f3-2 (3200,2048)f7-8h (2560,896)f12-11 (3840,1536)f8-7h (768,2048)f7-6h (2176,512)f16-17h (2688,896)f13-12 (3584,2304)f16-15h (1152,1024)f13-14h (2048,512)f11-12h (1792,896)f15-14 (3584,896)f10-11h (3072,2048)f10-9h (896,2048)f9-10h (2688,2176)f15-16 (1536,256)f14-13 (256,1792)f9-10 (384,1792)f5-4 (3200,1024)f11-12h (3584,768)f12-13h (3712,896)f5-4h (3200,2176)f14-15 (3072,1152)f7-8h (3072,1024)f16
+reference tiles : 15 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.2 s; 3.4 slot-seconds, 0.8 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.62 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+15 in-focus tiles of 256 px (32 planned; 0 missing a reference frame, 17 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.620, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.98/0.98/0.95; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.73 (0.74) 0.35->0.49 (0.51) 0.18->0.27 (0.30); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.028 of the peak gain there, 0.036 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.668, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.97/0.94/0.93; system -> restored (target) MTF at 0.2/0.3/0.4 0.59->0.73 (0.74) 0.39->0.50 (0.51) 0.22->0.29 (0.30); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.029 of the peak gain there, 0.039 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0022); blend transfer at 0.2/0.3/0.4 0.97/0.97/0.92; system -> restored (target) MTF at 0.2/0.3/0.4 0.63->0.73 (0.74) 0.45->0.49 (0.51) 0.28->0.28 (0.30); kernel radius 32 delivers 0.961 of the designed gain in 0.25-0.40 cycles/px (worst 0.038 of the peak gain there, 0.039 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.62 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.63
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (6.7 effective tiles by power (fewer than 8); 6.7 effective tiles, red 0.93 x green, green signal past the cutoff -); highlight guard covers 2.51% of the frame (around the 0.0743% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.3 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=15 planned=32 hot=17 glints=carried
+exit 0
+sha256 3c301b756040ab9cbbacb75df88f9d027a66a19f3b12968089b0f2fcc9bf775d
+=== F1w2-pass
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_RESTORE_CLIP=pass exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:10:11 available_gb: 34.0 idle_s: 19987 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 18 of 18 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x10.01 13; step takes x10.01, pass takes x10.01 (STREHL_RESTORE_CLIP=Pass; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.01 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 5 of 18 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 18 tiles, 5 near clipping; tiles (4096,2304)f5-6 (4224,2432)f5-4 (3968,2304)f7-8 (768,1152)f12-11 (3840,896)f14-15h (3584,1920)f10-11 (384,1280)f12-13 (3968,1536)f15-16h (3968,2176)f12-11h (4224,2304)f3-4 (640,1408)f9-10 (512,1280)f7-8 (640,1152)f7-6 (896,1152)f15-14h (640,1280)f5-6 (512,1408)f11-10 (3968,1664)f16-17h (384,1408)f13-14
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.0 s; 2.7 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.68 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (18 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.581 cycles/px (fitted 0.584, cube-root 0.567, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.91/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.68 (0.69) 0.29->0.43 (0.44) 0.14->0.21 (0.23); kernel radius 27 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.064 anywhere)
+G: cutoff 0.652 cycles/px (fitted 0.616, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.86/0.86/0.86; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.68 (0.69) 0.32->0.42 (0.44) 0.18->0.22 (0.23); kernel radius 32 delivers 0.943 of the designed gain in 0.25-0.40 cycles/px (worst 0.056 of the peak gain there, 0.057 anywhere)
+B: cutoff 0.750 cycles/px (fitted 0.864, cube-root -, fit rms 0.0019); blend transfer at 0.2/0.3/0.4 0.86/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.68 (0.69) 0.37->0.42 (0.44) 0.23->0.23 (0.23); kernel radius 32 delivers 0.959 of the designed gain in 0.25-0.40 cycles/px (worst 0.040 of the peak gain there, 0.050 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.68 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.60
+cutoffs R/G/B 0.581/0.652/0.750: one aperture fitted to all three reference channels (relative residual 0.0007; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\F1w2-pass\cache\optical-cutoffs.json); screened: 9.1 effective tiles, red 0.95 x green, green signal past the cutoff -; highlight guard covers 0.91% of the frame (around the 0.0180% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.652 tiles=13 planned=18 hot=5 glints=carried
+exit 0
+sha256 fdaec330171ba5819d850198984edacc8baf34c6035faf4372721444294dd7db
+=== F1w3-pass
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w3 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_RESTORE_CLIP=pass exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:10:36 available_gb: 34.0 idle_s: 20012 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 32 of 32 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 15 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 0, x9.94 15; step takes x9.94, pass takes x9.94 (STREHL_RESTORE_CLIP=Pass; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.94 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 17 of 32 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 32 tiles, 17 near clipping; tiles (1664,384)f7-8 (3712,2304)f11-10h (1536,384)f12-13 (256,1920)f10-11 (1024,1024)f7-8h (384,1920)f4-5 (3840,1664)f7-6h (512,1920)f3-2 (3200,2048)f7-8h (2560,896)f12-11 (3840,1536)f8-7h (768,2048)f7-6h (2176,512)f16-17h (2688,896)f13-12 (3584,2304)f16-15h (1152,1024)f13-14h (2048,512)f11-12h (1792,896)f15-14 (3584,896)f10-11h (3072,2048)f10-9h (896,2048)f9-10h (2688,2176)f15-16 (1536,256)f14-13 (256,1792)f9-10 (384,1792)f5-4 (3200,1024)f11-12h (3584,768)f12-13h (3712,896)f5-4h (3200,2176)f14-15 (3072,1152)f7-8h (3072,1024)f16
+reference tiles : 15 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 2.9 slot-seconds, 0.8 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.62 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+15 in-focus tiles of 256 px (32 planned; 0 missing a reference frame, 17 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.631 cycles/px (fitted 0.620, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.98/0.98/0.95; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.73 (0.74) 0.35->0.49 (0.51) 0.18->0.27 (0.30); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.028 of the peak gain there, 0.036 anywhere)
+G: cutoff 0.708 cycles/px (fitted 0.668, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.97/0.94/0.93; system -> restored (target) MTF at 0.2/0.3/0.4 0.59->0.73 (0.74) 0.39->0.50 (0.51) 0.22->0.29 (0.30); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.029 of the peak gain there, 0.039 anywhere)
+B: cutoff 0.815 cycles/px (fitted 0.900, cube-root -, fit rms 0.0022); blend transfer at 0.2/0.3/0.4 0.97/0.97/0.92; system -> restored (target) MTF at 0.2/0.3/0.4 0.63->0.73 (0.74) 0.45->0.49 (0.51) 0.28->0.28 (0.30); kernel radius 32 delivers 0.961 of the designed gain in 0.25-0.40 cycles/px (worst 0.038 of the peak gain there, 0.039 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.62 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.63
+cutoffs R/G/B 0.631/0.708/0.815: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); not stored: it fails the screen (6.7 effective tiles by power (fewer than 8); 6.7 effective tiles, red 0.93 x green, green signal past the cutoff -); highlight guard covers 2.51% of the frame (around the 0.0743% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.3 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.708 tiles=15 planned=32 hot=17 glints=carried
+exit 0
+sha256 3c301b756040ab9cbbacb75df88f9d027a66a19f3b12968089b0f2fcc9bf775d
+=== C1w-step
+capture: C:\strehl-scratch\impl\restore-level\arms\C1w env: STREHL_RESTORE_PLAN_LOG=1 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:12:28 available_gb: 34.1 idle_s: 20124 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 20 of 20 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x9.99 14; step takes x9.99, pass takes x9.99 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.99 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 6 of 20 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 20 tiles, 6 near clipping; tiles (4096,2304)f4-5 (4224,2432)f4-5 (3968,2304)f6-5 (3840,896)f10-11h (768,1152)f9-8 (4224,2304)f3-4 (3584,1920)f8-7 (3968,1536)f11-10h (384,1280)f9-8 (3968,2176)f9-8h (3968,1664)f12-11h (896,1152)f11-10h (512,1280)f5-6 (640,1280)f4-5 (640,1408)f7-6 (640,1152)f6-5 (3456,2048)f3-2 (384,1408)f10-9 (512,1408)f8-9 (3840,2176)f12-11h
+reference tiles : 9 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 3.3 slot-seconds, 0.6 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.69 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (20 planned; 0 missing a reference frame, 6 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.560 cycles/px (fitted 0.560, cube-root 0.531, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.90/0.90/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.69) 0.27->0.41 (0.43) 0.12->0.19 (0.22); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.028 of the peak gain there, 0.043 anywhere)
+G: cutoff 0.628 cycles/px (fitted 0.600, cube-root 0.573, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.83; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.69) 0.30->0.41 (0.43) 0.16->0.20 (0.22); kernel radius 32 delivers 0.936 of the designed gain in 0.25-0.40 cycles/px (worst 0.064 of the peak gain there, 0.065 anywhere)
+B: cutoff 0.723 cycles/px (fitted 0.876, cube-root -, fit rms 0.0020); blend transfer at 0.2/0.3/0.4 0.83/0.82/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.67 (0.69) 0.34->0.41 (0.43) 0.21->0.21 (0.22); kernel radius 32 delivers 0.925 of the designed gain in 0.25-0.40 cycles/px (worst 0.073 of the peak gain there, 0.076 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.69 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+cutoffs R/G/B 0.560/0.628/0.723: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\C1w-step\cache\optical-cutoffs.json); screened: 8.9 effective tiles, red 0.93 x green, green signal past the cutoff -; highlight guard covers 1.07% of the frame (around the 0.0212% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.2 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.628 tiles=14 planned=20 hot=6 glints=carried
+exit 0
+sha256 4b086a008a0dee31b4e81555ff238003e2b4255cf2aef360d614a6cb80137595
+=== C1w-pass
+capture: C:\strehl-scratch\impl\restore-level\arms\C1w env: STREHL_RESTORE_PLAN_LOG=1 STREHL_RESTORE_CLIP=pass exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:12:53 available_gb: 34.2 idle_s: 20149 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 20 of 20 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x9.99 14; step takes x9.99, pass takes x9.99 (STREHL_RESTORE_CLIP=Pass; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.99 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 6 of 20 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 20 tiles, 6 near clipping; tiles (4096,2304)f4-5 (4224,2432)f4-5 (3968,2304)f6-5 (3840,896)f10-11h (768,1152)f9-8 (4224,2304)f3-4 (3584,1920)f8-7 (3968,1536)f11-10h (384,1280)f9-8 (3968,2176)f9-8h (3968,1664)f12-11h (896,1152)f11-10h (512,1280)f5-6 (640,1280)f4-5 (640,1408)f7-6 (640,1152)f6-5 (3456,2048)f3-2 (384,1408)f10-9 (512,1408)f8-9 (3840,2176)f12-11h
+reference tiles : 9 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.8 s; 2.0 slot-seconds, 0.5 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.69 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (20 planned; 0 missing a reference frame, 6 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.560 cycles/px (fitted 0.560, cube-root 0.531, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.90/0.90/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.69) 0.27->0.41 (0.43) 0.12->0.19 (0.22); kernel radius 32 delivers 0.972 of the designed gain in 0.25-0.40 cycles/px (worst 0.028 of the peak gain there, 0.043 anywhere)
+G: cutoff 0.628 cycles/px (fitted 0.600, cube-root 0.573, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.83; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.67 (0.69) 0.30->0.41 (0.43) 0.16->0.20 (0.22); kernel radius 32 delivers 0.936 of the designed gain in 0.25-0.40 cycles/px (worst 0.064 of the peak gain there, 0.065 anywhere)
+B: cutoff 0.723 cycles/px (fitted 0.876, cube-root -, fit rms 0.0020); blend transfer at 0.2/0.3/0.4 0.83/0.82/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.67 (0.69) 0.34->0.41 (0.43) 0.21->0.21 (0.22); kernel radius 32 delivers 0.925 of the designed gain in 0.25-0.40 cycles/px (worst 0.073 of the peak gain there, 0.076 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.69 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+cutoffs R/G/B 0.560/0.628/0.723: one aperture fitted to all three reference channels (relative residual 0.0009; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\restore-level\render\C1w-pass\cache\optical-cutoffs.json); screened: 8.9 effective tiles, red 0.93 x green, green signal past the cutoff -; highlight guard covers 1.07% of the frame (around the 0.0212% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.6 s
+STREHL_UI_PROGRESS event=optical-restore state=measured cutoff=0.628 tiles=14 planned=20 hot=6 glints=carried
+exit 0
+sha256 4b086a008a0dee31b4e81555ff238003e2b4255cf2aef360d614a6cb80137595
+=== F2w2-fit8
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.599,0.672,0.773 STREHL_OPTICAL_RESTORE_SIGMA=0.67 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:14:08 available_gb: 34.8 idle_s: 20224 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 3.0 slot-seconds, 0.8 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.67 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.599 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.69 (0.70) 0.30->0.44 (0.45) 0.15->0.22 (0.24); kernel radius 17 delivers 0.984 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.091 anywhere)
+G: cutoff 0.672 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.69 (0.70) 0.33->0.44 (0.45) 0.19->0.23 (0.24); kernel radius 32 delivers 0.962 of the designed gain in 0.25-0.40 cycles/px (worst 0.038 of the peak gain there, 0.039 anywhere)
+B: cutoff 0.773 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.69 (0.70) 0.37->0.43 (0.45) 0.23->0.23 (0.24); kernel radius 32 delivers 0.979 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.049 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.599/0.672/0.773: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.708); highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.672 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 849170bd62a1f03a2199e5bdd881cab68a55ba28a47376156cbe06a1a9c09bd8
+=== F2w2-fitF1
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.646,0.724,0.833 STREHL_OPTICAL_RESTORE_SIGMA=0.61 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:14:33 available_gb: 34.4 idle_s: 20249 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 2.8 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.61 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.646 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.73 (0.75) 0.33->0.50 (0.52) 0.18->0.28 (0.31); kernel radius 16 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.083 anywhere)
+G: cutoff 0.724 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.73 (0.75) 0.36->0.50 (0.52) 0.22->0.29 (0.31); kernel radius 32 delivers 0.963 of the designed gain in 0.25-0.40 cycles/px (worst 0.037 of the peak gain there, 0.039 anywhere)
+B: cutoff 0.833 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.73 (0.75) 0.39->0.49 (0.52) 0.26->0.29 (0.31); kernel radius 32 delivers 0.980 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.020 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.646/0.724/0.833: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.708); highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.8 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.724 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 c47d18b85da12c3157b058ebc535ad3cc124c0fa5e212260d75eb0b5d03d28ff
+=== F2w2-fitC1
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.556,0.624,0.718 STREHL_OPTICAL_RESTORE_SIGMA=0.69 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:14:58 available_gb: 34.2 idle_s: 20274 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (0.9 s; 2.2 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.69 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.556 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.46->0.68 (0.69) 0.27->0.42 (0.43) 0.12->0.20 (0.22); kernel radius 19 delivers 0.986 of the designed gain in 0.25-0.40 cycles/px (worst 0.015 of the peak gain there, 0.181 anywhere)
+G: cutoff 0.624 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.68 (0.69) 0.30->0.42 (0.43) 0.16->0.21 (0.22); kernel radius 32 delivers 0.961 of the designed gain in 0.25-0.40 cycles/px (worst 0.039 of the peak gain there, 0.055 anywhere)
+B: cutoff 0.718 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.67 (0.69) 0.34->0.41 (0.43) 0.20->0.20 (0.22); kernel radius 32 delivers 0.978 of the designed gain in 0.25-0.40 cycles/px (worst 0.021 of the peak gain there, 0.027 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.556/0.624/0.718: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.708); highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 1.9 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.624 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 f4330fed277fcec31b8d60268cc22a339e25462e8b283f2b7dd637dc0a4a2145
+=== F2w2-fitP
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.564,0.632,0.727 STREHL_OPTICAL_RESTORE_SIGMA=0.67 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:15:24 available_gb: 34.3 idle_s: 20299 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 17 of 17 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 14 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 2, x9.89 14; step takes x9.89, pass takes x9.89 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.89 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 3 of 17 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 17 tiles, 3 near clipping; tiles (4096,2304)f7-6 (4224,2432)f6-7 (3968,2304)f9-10 (768,1152)f13-12 (4224,2304)f4-5 (3584,1920)f12-13 (3840,896)f15-14h (384,1280)f13-12 (3968,2176)f13-12h (512,1280)f8-7 (640,1280)f6-5 (3456,2048)f4-5 (3968,1536)f16-15h (640,1152)f9-8 (640,1408)f11-10 (512,1408)f12-13 (3456,2176)f3-2
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.0 s; 2.6 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.67 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+14 in-focus tiles of 256 px (17 planned; 0 missing a reference frame, 3 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.564 cycles/px (fitted 0.644, cube-root -, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.69 (0.70) 0.27->0.44 (0.45) 0.12->0.22 (0.24); kernel radius 18 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.175 anywhere)
+G: cutoff 0.632 cycles/px (fitted 0.628, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.85/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.69 (0.70) 0.31->0.44 (0.45) 0.16->0.23 (0.24); kernel radius 32 delivers 0.961 of the designed gain in 0.25-0.40 cycles/px (worst 0.039 of the peak gain there, 0.057 anywhere)
+B: cutoff 0.727 cycles/px (fitted 0.900, cube-root -, fit rms 0.0021); blend transfer at 0.2/0.3/0.4 0.84/0.83/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.69 (0.70) 0.35->0.43 (0.45) 0.21->0.22 (0.24); kernel radius 32 delivers 0.978 of the designed gain in 0.25-0.40 cycles/px (worst 0.021 of the peak gain there, 0.033 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.564/0.632/0.727: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.708); highlight guard covers 0.87% of the frame (around the 0.0174% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.0 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.632 tiles=14 planned=17 hot=3 glints=carried
+exit 0
+sha256 6aaacfbd612036489ed1d84a0b919a8feafa5c355c62416323f97ef3eaa15e03
+=== F1w2-fit8
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.599,0.672,0.773 STREHL_OPTICAL_RESTORE_SIGMA=0.67 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:15:49 available_gb: 34.4 idle_s: 20324 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 18 of 18 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x10.01 13; step takes x10.01, pass takes x10.01 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.01 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 5 of 18 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 18 tiles, 5 near clipping; tiles (4096,2304)f5-6 (4224,2432)f5-4 (3968,2304)f7-8 (768,1152)f12-11 (3840,896)f14-15h (3584,1920)f10-11 (384,1280)f12-13 (3968,1536)f15-16h (3968,2176)f12-11h (4224,2304)f3-4 (640,1408)f9-10 (512,1280)f7-8 (640,1152)f7-6 (896,1152)f15-14h (640,1280)f5-6 (512,1408)f11-10 (3968,1664)f16-17h (384,1408)f13-14
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.1 s; 2.9 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.67 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (18 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.599 cycles/px (fitted 0.584, cube-root 0.567, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.91/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.69 (0.70) 0.30->0.44 (0.45) 0.15->0.22 (0.24); kernel radius 27 delivers 0.982 of the designed gain in 0.25-0.40 cycles/px (worst 0.020 of the peak gain there, 0.052 anywhere)
+G: cutoff 0.672 cycles/px (fitted 0.616, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.86/0.86/0.86; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.69 (0.70) 0.33->0.43 (0.45) 0.19->0.23 (0.24); kernel radius 32 delivers 0.944 of the designed gain in 0.25-0.40 cycles/px (worst 0.056 of the peak gain there, 0.057 anywhere)
+B: cutoff 0.773 cycles/px (fitted 0.864, cube-root -, fit rms 0.0019); blend transfer at 0.2/0.3/0.4 0.86/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.69 (0.70) 0.38->0.43 (0.45) 0.24->0.24 (0.24); kernel radius 32 delivers 0.960 of the designed gain in 0.25-0.40 cycles/px (worst 0.039 of the peak gain there, 0.045 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.599/0.672/0.773: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.652); highlight guard covers 0.91% of the frame (around the 0.0180% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.0 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.672 tiles=13 planned=18 hot=5 glints=carried
+exit 0
+sha256 618a1cbfb4ad6bb074f44d6562bfeb254f904b56cfcc5b904cd1cf11a9689468
+=== F1w2-fitF1
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w2 env: STREHL_RESTORE_PLAN_LOG=1 STREHL_OPTICAL_RESTORE_CUTOFF=0.646,0.724,0.833 STREHL_OPTICAL_RESTORE_SIGMA=0.61 exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:16:14 available_gb: 34.2 idle_s: 20349 raws: 128
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+reference tiles : member-1 plan: 18 of 18 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 0 cool in member 1, fewer than the 8 the cutoff fit needs, and 13 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : cool tiles by clip level (x the base's range): x1.00 1, x10.01 13; step takes x10.01, pass takes x10.01 (STREHL_RESTORE_CLIP=Step; pass passes over a level under 16)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x10.01 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 5 of 18 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+optical restore : this render's plan: 18 tiles, 5 near clipping; tiles (4096,2304)f5-6 (4224,2432)f5-4 (3968,2304)f7-8 (768,1152)f12-11 (3840,896)f14-15h (3584,1920)f10-11 (384,1280)f12-13 (3968,1536)f15-16h (3968,2176)f12-11h (4224,2304)f3-4 (640,1408)f9-10 (512,1280)f7-8 (640,1152)f7-6 (896,1152)f15-14h (640,1280)f5-6 (512,1408)f11-10 (3968,1664)f16-17h (384,1408)f13-14
+reference tiles : 12 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (1.0 s; 2.5 slot-seconds, 0.7 of them decoding rows)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.61 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+13 in-focus tiles of 256 px (18 planned; 0 missing a reference frame, 5 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+R: cutoff 0.646 cycles/px (fitted 0.584, cube-root 0.567, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.91/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.73 (0.75) 0.34->0.50 (0.52) 0.18->0.28 (0.31); kernel radius 25 delivers 0.983 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.044 anywhere)
+G: cutoff 0.724 cycles/px (fitted 0.616, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.86/0.86/0.86; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.73 (0.75) 0.36->0.50 (0.52) 0.22->0.29 (0.31); kernel radius 32 delivers 0.945 of the designed gain in 0.25-0.40 cycles/px (worst 0.056 of the peak gain there, 0.057 anywhere)
+B: cutoff 0.833 cycles/px (fitted 0.864, cube-root -, fit rms 0.0019); blend transfer at 0.2/0.3/0.4 0.86/0.84/0.84; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.73 (0.75) 0.40->0.49 (0.52) 0.26->0.29 (0.31); kernel radius 32 delivers 0.960 of the designed gain in 0.25-0.40 cycles/px (worst 0.040 of the peak gain there, 0.040 anywhere)
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+cutoffs R/G/B 0.646/0.724/0.833: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.652); highlight guard covers 0.91% of the frame (around the 0.0180% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.0 s
+STREHL_UI_PROGRESS event=optical-restore state=given cutoff=0.724 tiles=13 planned=18 hot=5 glints=carried
+exit 0
+sha256 6a015973359092dc4e8c65b6c753421051c951f69d659e8783844e37551777c9
+=== F2w2-off
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w2 env: STREHL_OPTICAL_RESTORE=off exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:11:04 available_gb: 34.1 idle_s: 20039 raws: 128
+exit 0
+sha256 e515820ac03ca6f30a96d1eaa1da86225d71d7f567a94316108c72d519122599
+=== F2w3-off
+capture: C:\strehl-scratch\impl\restore-level\arms\F2w3 env: STREHL_OPTICAL_RESTORE=off exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:11:25 available_gb: 34.1 idle_s: 20060 raws: 128
+exit 0
+sha256 6893a277ab379465a7669c298e77ab143c5edf2a8dbe090f926bdcbf50e4daa6
+=== F1w2-off
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w2 env: STREHL_OPTICAL_RESTORE=off exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:11:46 available_gb: 34.0 idle_s: 20081 raws: 128
+exit 0
+sha256 9092c131f9af00bd0988523c49702852eab1ce2024bc9c47cd0cf54524385207
+=== F1w3-off
+capture: C:\strehl-scratch\impl\restore-level\arms\F1w3 env: STREHL_OPTICAL_RESTORE=off exe: C:\strehl-scratch\impl\restore-level\bin\strehl-cli-level.exe start: 2026-12-16 07:12:07 available_gb: 34.0 idle_s: 20103 raws: 128
+exit 0
+sha256 f75aa929a7e3f6bf68b94393c41894ab8de5a3860e68d555844efa5672cf4581
