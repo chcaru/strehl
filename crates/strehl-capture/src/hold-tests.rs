@@ -1345,6 +1345,9 @@ fn desktop_poster(holds: &Arc<Holds>) -> super::desktop::Poster {
             assert!(detail.as_deref().is_none_or(|d| !d.contains("TOKEN")));
             h.desktop_reply(desktop.as_deref().unwrap_or(""), request, &outcome, detail)
         }
+        // Session-hold round 2: a desktop tells its host at a sleep or a
+        // session end, as "Release now".
+        crate::session::Command::HoldReleaseNow { name } => h.release_now(&name),
         _ => unreachable!(),
     })
 }
@@ -4969,6 +4972,9 @@ fn a_released_standing_record_leaves_the_list_after_ten_minutes() {
             run: 0,
             standing: true,
             settle_until: None,
+            kept_until: None,
+            kept_until_unix_ms: None,
+            claimed: false,
         };
         let lost = record(900, super::Phase::Released, "desktop-gone", true);
         let failing = record(901, super::Phase::Failing, "desktop-one", false);
@@ -5310,3 +5316,7 @@ fn a_silent_check_once_and_a_release_that_did_nothing_are_told_at_the_end() {
         assert!(told(), "{broken}: nothing said: {}", holds.public());
     }
 }
+
+/// Lane session-hold: holds kept between the stacks of a session.
+#[path = "hold-session-tests.rs"]
+mod session;

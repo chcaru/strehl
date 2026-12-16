@@ -66,6 +66,33 @@ pub(crate) fn holds_agent_config(
 ) -> strehl_capture::hold::desktop::AgentConfig {
     strehl_capture::hold::desktop::AgentConfig::in_folder(&settings_folder(capture_json))
 }
+/// Session-hold round 3 (the review's R2): the desktop hold records a
+/// receiver started as `--capture-receiver --config <config>
+/// [--capture-settings <settings>]` sweeps once it holds its port. Named
+/// settings: their records. Without: the default desktop's records
+/// (`default_settings`, whose programs switch a real appliance) only when
+/// `config` is the default receiver's own file (`default_config`, the
+/// receiver the PC starts at log-on, as the owner's start script does);
+/// a receiver started on any other config (a test's, a copy) sweeps
+/// nothing. Both paths are compared as the file system resolves them.
+pub(crate) fn receiver_sweep_records(
+    config: &Path,
+    settings: Option<&Path>,
+    default_config: &Path,
+    default_settings: &Path,
+) -> Option<PathBuf> {
+    if let Some(settings) = settings {
+        return Some(holds_agent_config(settings).records);
+    }
+    let default_receiver = matches!(
+        (
+            std::fs::canonicalize(config),
+            std::fs::canonicalize(default_config)
+        ),
+        (Ok(a), Ok(b)) if a == b
+    );
+    default_receiver.then(|| holds_agent_config(default_settings).records)
+}
 /// The folder this desktop's Capture settings live in: the folder of
 /// `capture.json` (`--capture-settings` moves it). Every settings file the
 /// Capture step keeps (`capture-*.json`, the holds' `holds.json` and their
@@ -722,7 +749,9 @@ fn receiver_config(config: &Config) -> Result<(ReceiverConfig, String)> {
         format!("http://127.0.0.1:{}", value.bind.port()),
     ))
 }
-fn start_receiver(config: &Config, client: &Client) -> Result<()> {
+/// Session-hold round 2: `capture_json` is this desktop's Capture settings;
+/// the receiver sweeps their hold records once it has its port.
+fn start_receiver(config: &Config, client: &Client, capture_json: &Path) -> Result<()> {
     let (settings, url) = receiver_config(config)?;
     if get_json(client, &url, "/api/status", &settings.key).is_ok() {
         return Ok(());
@@ -739,6 +768,8 @@ fn start_receiver(config: &Config, client: &Client) -> Result<()> {
     process
         .args(["--capture-receiver", "--config"])
         .arg(&config.receiver_config)
+        .arg("--capture-settings")
+        .arg(capture_json)
         .stdin(std::process::Stdio::null())
         .stdout(log.try_clone()?)
         .stderr(log);
@@ -819,7 +850,7 @@ fn run(
                             Ok("Connection saved")
                         }
                         Work::StartReceiver => {
-                            start_receiver(&config, &client)?;
+                            start_receiver(&config, &client, &path)?;
                             Ok("Receiver started or already available")
                         }
                         Work::Storage {
@@ -1270,6 +1301,52 @@ fn finished_captures(
 #[cfg(test)]
 mod tests {
     use super::*;
+    /// Session-hold round 3 (the review's R2): every way a receiver is
+    /// started, and the hold records it sweeps. Only the default receiver
+    /// (its config the default file) sweeps the default desktop's records
+    /// unasked; a named `--capture-settings` sweeps its own; anything else
+    /// sweeps nothing.
+    #[test]
+    fn a_receiver_sweeps_the_default_records_only_as_the_default_receiver() {
+        let local = tempfile::tempdir().unwrap();
+        let default_config = local.path().join("StrehlCaptureReceiver/receiver.json");
+        let default_settings = local.path().join("Strehl/capture.json");
+        let default_records = local.path().join("Strehl/holds");
+        std::fs::create_dir_all(default_config.parent().unwrap()).unwrap();
+        std::fs::write(&default_config, "{}").unwrap();
+        let sweep = |config: &Path, settings: Option<&Path>| {
+            receiver_sweep_records(config, settings, &default_config, &default_settings)
+        };
+        // The default receiver, as the owner's start script starts it.
+        assert_eq!(sweep(&default_config, None), Some(default_records.clone()));
+        // The same file by another spelling of its path.
+        let spelled = local
+            .path()
+            .join("StrehlCaptureReceiver/../StrehlCaptureReceiver/receiver.json");
+        assert_eq!(sweep(&spelled, None), Some(default_records));
+        // A test's scratch config, no settings: nothing.
+        let scratch = tempfile::tempdir().unwrap();
+        let config = scratch.path().join("receiver.json");
+        std::fs::write(&config, "{}").unwrap();
+        assert_eq!(sweep(&config, None), None);
+        // A copy of the default config at another path: nothing.
+        let copy = scratch.path().join("StrehlCaptureReceiver/receiver.json");
+        std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
+        std::fs::copy(&default_config, &copy).unwrap();
+        assert_eq!(sweep(&copy, None), None);
+        // A config that does not exist: nothing (the receiver then fails).
+        assert_eq!(sweep(&scratch.path().join("missing.json"), None), None);
+        // Settings named: their records, whatever the config.
+        let named = scratch.path().join("desk/capture.json");
+        assert_eq!(
+            sweep(&config, Some(&named)),
+            Some(scratch.path().join("desk/holds"))
+        );
+        assert_eq!(
+            sweep(&default_config, Some(&named)),
+            Some(scratch.path().join("desk/holds"))
+        );
+    }
     #[test]
     fn pairing_is_numeric_lan_only_and_removes_secret_from_url() {
         let mut c = Config {

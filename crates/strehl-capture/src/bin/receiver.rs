@@ -7,7 +7,12 @@ use std::path::PathBuf;
 struct Args {
     #[arg(long)]
     config: PathBuf,
+    /// A desktop's hold records folder, swept once the receiver has its port
+    /// (session-hold round 2): holds a stopped desktop left are given back.
+    #[arg(long)]
+    hold_records: Option<PathBuf>,
 }
 fn main() -> Result<()> {
-    strehl_capture::receiver_service::run(Args::parse().config)
+    let args = Args::parse();
+    strehl_capture::receiver_service::run_sweeping(args.config, args.hold_records)
 }

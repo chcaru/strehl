@@ -374,6 +374,31 @@ pub(crate) fn add_holds_c8b(s: &mut Snapshot, flight: bool) {
     s.set_state(state);
 }
 
+/// Lane session-hold (`plan+holds-kept`): the holds above before a Start,
+/// Heating kept after the last stack for the next one (12 min left, its cap
+/// counted from its first hold-on 38 min ago), so no settle, and a plan that
+/// runs past that cap.
+pub(crate) fn add_holds_kept(s: &mut Snapshot) {
+    add_holds(s, false);
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let mut state = s.state.clone();
+    state["capabilities"]["hold_stand"] = json!(true);
+    let h = &mut state["holds"];
+    h["active"] = json!([{"name":"Heating","route":"command","state":"held","test":false,
+        "standing":true,"outcome":"held","held_at_unix_ms": now - 38 * 60_000,
+        "settle_until_unix_ms": now - 36 * 60_000, "until_unix_ms": now - 38 * 60_000 + 90 * 60_000,
+        "kept_until_unix_ms": now + 12 * 60_000}]);
+    h["entries"][0]["max_minutes"] = json!(90);
+    h["plan"]["settle_s"] = json!(0);
+    h["plan"]["caps"] = json!([{"name":"Heating","after_plane":212,"planned":300,"kept":true,"held_min":38,
+        "message":"Heating will be released after plane 212 of 300: it has been held 38 of its 90 minutes"}]);
+    h["test"] = Value::Null;
+    s.set_state(state);
+}
+
 /// Every lane's additions to the Capture step at once, for layout checks
 /// (`plan+all`, `flight+all`): the holds above, the lamp on for 12 min by
 /// the host's count, and 20 GB free on the PC, less than the plan needs.

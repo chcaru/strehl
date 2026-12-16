@@ -299,3 +299,106 @@ fn a_hold_whose_check_could_not_say_reads_so() {
         "Heating: its check could not say whether it held"
     );
 }
+
+/// Lane session-hold: a hold kept after a stack for the next Start reads so,
+/// with until when, in the plan's rows and the flight rows alike; it has its
+/// own Release now (by name); a cap counted from its first hold-on says what
+/// the owner can do. Control: a calibration's standing hold (an older host
+/// sends no `kept_until_unix_ms`) reads as before, and leaving Capture
+/// releases it.
+#[test]
+fn a_hold_kept_for_the_next_stack_reads_so_with_its_own_release() {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let state = |kept: bool| {
+        let mut h = holds();
+        let mut a = json!({"name":"Heating","route":"command","state":"held","test":false,
+            "standing":true,"until_unix_ms": now + 60 * 60_000,"held_at_unix_ms": now - 30 * 60_000});
+        if kept {
+            a["kept_until_unix_ms"] = json!(now + 12 * 60_000);
+        }
+        h["active"] = json!([a]);
+        h["plan"]["settle_s"] = json!(0);
+        h["plan"]["caps"][0]["kept"] = json!(kept);
+        h
+    };
+    let v = View::read(&snapshot(state(true), true)).unwrap();
+    assert_eq!(v.kept().count(), 1);
+    assert_eq!(v.stood().count(), 0);
+    let line = held_line(&v.active[0]);
+    assert_eq!(line, kept_line(&v.active[0]));
+    assert_eq!(standing_line(&v.active[0]), line);
+    assert!(
+        line.starts_with(&format!(
+            "Heating held for the next stack until {} (12 min left)",
+            clock_at(now + 12 * 60_000)
+        )) && line
+            .ends_with("a Start before then begins without its settle; after that it is released"),
+        "{line}"
+    );
+    let release = HoldIntent::ReleaseNow("Heating".into());
+    assert!(shown(&v, &Local::default(), &release).is_ok());
+    assert!(matches!(
+        command(&v, release),
+        Some(Command::HoldReleaseNow { name }) if name == "Heating"
+    ));
+    assert_eq!(
+        v.cap_lines(),
+        [
+            "Heating will be released after plane 212 of 300: release it now and Start holds it afresh after its settle, or split the stack"
+        ]
+    );
+    // Control: a calibration's standing hold, as before.
+    let v = View::read(&snapshot(state(false), true)).unwrap();
+    assert_eq!((v.kept().count(), v.stood().count()), (0, 1));
+    assert!(
+        standing_line(&v.active[0])
+            .contains("the next capture keeps it, and leaving Capture releases it"),
+        "{}",
+        standing_line(&v.active[0])
+    );
+    assert_eq!(
+        v.cap_lines(),
+        ["Heating will be released after plane 212 of 300: raise its cap or split the stack"]
+    );
+}
+
+/// Session-hold round 2: a kept desktop hold says what a sleep or power cut
+/// leaves and what to do; a kept hold a Start has taken says so; a host hold
+/// gets no PC sentence.
+#[test]
+fn a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so() {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let state = |name: &str, taken: bool| {
+        let mut h = holds();
+        let mut a = json!({"name":name,"route":"command","state":"held","test":false,
+            "standing":true,"until_unix_ms": now + 60 * 60_000,"held_at_unix_ms": now - 30 * 60_000,
+            "kept_until_unix_ms": now + 12 * 60_000});
+        if taken {
+            a["taken_by_start"] = json!(true);
+        }
+        h["active"] = json!([a]);
+        h
+    };
+    let v = View::read(&snapshot(state("Fan", false), true)).unwrap();
+    let line = kept_line(&v.active[0]);
+    assert!(
+        line.starts_with("Fan held for the next stack until")
+            && line.ends_with(
+                ". A shut-down waits until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Fan held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
+            ),
+        "{line}"
+    );
+    let v = View::read(&snapshot(state("Heating", true), true)).unwrap();
+    assert_eq!(
+        kept_line(&v.active[0]),
+        "Heating held for the Start under way: it goes into the stack without its settle"
+    );
+    let v = View::read(&snapshot(state("Heating", false), true)).unwrap();
+    assert!(!kept_line(&v.active[0]).contains("this PC"));
+}
