@@ -653,8 +653,9 @@ fn tiff_image(
         baked_recipe,
     };
     image.validate()?;
-    // Relief's caches know a loaded master by its content, hashed once here.
-    crate::relief::register_identity(&image, crate::relief::relief_content_hash(&image));
+    // Relief's caches know a loaded master by a number given to this load
+    // (no pixel is read here).
+    crate::relief::register_load(&image);
     Ok(image)
 }
 

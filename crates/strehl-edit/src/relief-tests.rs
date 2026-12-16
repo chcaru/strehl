@@ -633,13 +633,65 @@ fn two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field() {
     assert_ne!(ia, ib);
     assert!(!Arc::ptr_eq(&fa, &fb));
     assert_ne!(fa.gain, fb.gain);
-    // A loaded master's identity is its content's, and a preview inherits it.
-    assert_eq!(ib, relief_content_hash(&lb));
+    // A loaded master is known by its load, not by a hash of its content, and
+    // a preview inherits its photograph's identity.
+    assert_ne!(ib, relief_content_hash(&lb));
     let p1 = lb.preview(64);
     let p2 = lb.preview(64);
     assert_eq!(identity(&p1), identity(&p2));
     drop(lb);
     let _ = std::fs::remove_file(&pa);
     let _ = std::fs::remove_file(&pb);
+    let _ = std::fs::remove_dir(&dir);
+}
+
+/// A buffer replaced at a loaded master's address without the loader (a
+/// render made in memory, the path a repair render might take) is not taken
+/// for the loaded master: the registration's samples no longer match, and the
+/// image is known by its content.
+#[test]
+fn a_buffer_replaced_in_memory_at_a_loaded_masters_address_gets_its_own_field() {
+    let dir = std::env::temp_dir().join(format!("strehl-relief-mem-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("a.tiff");
+    // Large enough that the old key's 64 samples lie above the change.
+    crate::save_linear_tiff(&path, &beetle(832)).unwrap();
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let mut loaded = crate::load_tiff(&path).unwrap();
+    let registered = identity(&loaded);
+    assert_ne!(
+        registered,
+        relief_content_hash(&loaded),
+        "known by its load"
+    );
+    let before = field(&loaded, &recipe, None, &cancel).unwrap().unwrap();
+    // Another render of the same size, written into the same buffer: the
+    // same above row 620, brighter in a band of the body below it.
+    let mut other = loaded.pixels.clone();
+    let w = loaded.width as usize;
+    for v in &mut other[620 * w * 3..700 * w * 3] {
+        *v *= 3.0;
+    }
+    let old_key = crate::gamut::image_key(&loaded);
+    let address = loaded.pixels.as_ptr();
+    loaded.pixels.copy_from_slice(&other);
+    assert_eq!(loaded.pixels.as_ptr(), address);
+    assert_eq!(
+        crate::gamut::image_key(&loaded),
+        old_key,
+        "the control: the old key does not see the change"
+    );
+    assert_ne!(identity(&loaded), registered);
+    assert_eq!(identity(&loaded), relief_content_hash(&loaded));
+    let after = field(&loaded, &recipe, None, &cancel).unwrap().unwrap();
+    assert!(
+        !Arc::ptr_eq(&before, &after),
+        "served the loaded master's field"
+    );
+    let _ = std::fs::remove_file(&path);
     let _ = std::fs::remove_dir(&dir);
 }

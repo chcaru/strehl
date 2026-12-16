@@ -334,15 +334,21 @@ fn mix(h: &mut u64, bytes: &[u8]) {
     }
 }
 
-/// A photograph's identity for Relief's caches: a hash of its whole
-/// content (every sample, its size, origin and baseline), never its
-/// address. A master is hashed once, as it is loaded ([`crate::load_tiff`]),
-/// and registered under its buffer; a preview inherits its photograph's. An
-/// image nobody registered is hashed again at every call (tests, and
-/// images built in memory), so a stale identity cannot be served. A
-/// registration is found only by the buffer's address and length and a
-/// fingerprint of samples spread over the whole buffer; a new load at the
-/// same address replaces it.
+/// A photograph's identity for Relief's caches, never its address alone.
+/// A loaded master ([`crate::load_tiff`]) gets a number of its own, unique
+/// in this process, registered under its buffer when it is loaded (only the
+/// 256 samples below are read, so the load costs nothing measurable whether
+/// or not Relief is ever used); a new load at the same address replaces the
+/// entry. A preview inherits its photograph's. A registration is found only
+/// by the buffer's address and length and 256 samples spread over the whole
+/// buffer, so a buffer replaced at that address without the loader (a render
+/// made in memory) whose samples differ is not taken for the loaded one. An
+/// image nobody registered (tests, images built in memory) is identified by
+/// a hash of its whole content, computed at every call, so it cannot be
+/// served a stale field. The limit: a buffer rewritten in place without the
+/// loader, and only away from those 256 samples, would keep its old number;
+/// no product path does that (the editor's masters come from `load_tiff`
+/// and are shared read-only).
 pub(crate) fn identity(image: &LinearImage) -> u64 {
     let (address, len, print) = (
         image.pixels.as_ptr() as usize,
@@ -365,9 +371,18 @@ type Identities = Vec<(usize, usize, u64, u64)>;
 static IDENTITIES: Mutex<Identities> = Mutex::new(Vec::new());
 const IDENTITIES_REMEMBERED: usize = 256;
 
-/// Register `image`'s identity (a loaded master: its content hash; a
-/// preview: derived from its photograph's).
-pub(crate) fn register_identity(image: &LinearImage, id: u64) {
+/// Loads numbered since start; 0 is never given.
+static LOADS: AtomicU64 = AtomicU64::new(1);
+
+/// Register a just-loaded master under a number of its own.
+pub(crate) fn register_load(image: &LinearImage) {
+    let mut h: u64 = 0x6c6f_6164_6564_0000;
+    mix(&mut h, &LOADS.fetch_add(1, Ordering::Relaxed).to_le_bytes());
+    register_identity(image, h);
+}
+
+/// Register `image`'s identity under its buffer.
+fn register_identity(image: &LinearImage, id: u64) {
     let (address, len, print) = (
         image.pixels.as_ptr() as usize,
         image.pixels.len(),
