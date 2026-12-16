@@ -49,9 +49,9 @@ fn space_name(space: OutputColorSpace, hdr: bool) -> &'static str {
     }
 }
 
-/// The Range row's third choice (lane d6-gainmap, `STREHL_GAIN_MAP=on`): one
-/// AVIF whose SDR picture SDR screens show and whose HDR picture HDR screens
-/// show.
+/// The Range row's third choice (lane d6-gainmap; `STREHL_GAIN_MAP`, on by
+/// default, `off` hides it): one AVIF whose SDR picture SDR screens show and
+/// whose HDR picture HDR screens show.
 pub(crate) const ONE_FILE: &str = "Both in one file";
 
 /// Whether the Export station offers the one-file choice.

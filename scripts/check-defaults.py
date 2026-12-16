@@ -1959,19 +1959,27 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GAIN_MAP": Declared(
         kind='control',
-        default='off (no gain-map export is offered)',
+        default=(
+            'on (since lane gain-map-on, 2026-12-16: the desktop offers "Both in one file" and the '
+            'command line accepts `--gain-map`; `off` hides the choice and refuses the flag, the '
+            'build before)'
+        ),
         verified='code',
         backend='any',
         evidence=(
-            'strehl-edit finish-switches.rs gain_map_offered(): `on` -> true, else off. Read by '
-            'strehl-cli develop_cmd.rs, which refuses `--gain-map` without it. The engine writes a '
-            'gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); with it unset '
-            'every export is byte-identical to the build before (tests/export-freeze.rs).'
+            'strehl-edit finish-switches.rs gain_map_offered(): unset, empty or `on` -> true; `off` '
+            '-> false; anything else reported and read as on. Read by strehl-cli develop_cmd.rs, '
+            'which refuses `--gain-map` when off, and by strehl-ui gain-map-marks.rs offered(): the '
+            'Export station Range row, the marks files, the agent export. The engine writes a gain '
+            'map only when ExportSettings::gain_map is set (avif-gainmap.rs); an export that does '
+            'not choose it is byte-identical either way (tests/export-freeze.rs; MEASURED through '
+            'the desktop batch in experiments/frontier-impl-2026-12-10/gain-map-on.md).'
         ),
         note=(
             'd6-gainmap: offers one AVIF with the SDR rendition as base and an ISO 21496-1 gain map '
-            'to the HDR rendition. A new export format, not a pixel change, so off is not a dark '
-            'default. Record: experiments/frontier-impl-2026-12-10/d6-gainmap.md'
+            'to the HDR rendition. A new export format chosen per preset, not a pixel change, so '
+            'on changes no existing export. Records: experiments/frontier-impl-2026-12-10/'
+            'd6-gainmap.md, d6-gainmap-timing.md, gain-map-on.md'
         ),
     ),
     "STREHL_AVIF_EXIF": Declared(
