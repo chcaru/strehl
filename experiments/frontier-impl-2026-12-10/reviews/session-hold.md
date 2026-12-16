@@ -337,3 +337,249 @@ It is safe as written (the hand-over's safety order, dead-man armed, loggers, pl
 - The WSL copy (`/tmp/review-hold2-linux`) is deleted. That deletion also took the three parallel runs'
   logs by my mistake; their tallies above are from the runs' output. The serial run's log is kept.
 - The lane's worktree was not touched.
+
+## Round 2 (2026-12-15, night): the named changes, b351fecaa to e1b356aad
+
+Delta review of `impl/session-hold` at 56fc8e157 (code b351fecaa, fbedcc8e3, e1b356aad), merged into
+`impl/review-hold2`. Binaries of the head built here (`bins-r2`: host, receiver, agent example, fixture,
+`Strehl.exe`). My fixes are
+[session-hold/round2/round2-fixes.patch](session-hold/round2/round2-fixes.patch),
+not committed to the lane's branch; `bins-r2fix` is the head with them. Scripts:
+[session-hold/attacks2.py](session-hold/attacks2.py) (new) and the round-1
+[session-hold/attacks.py](session-hold/attacks.py). Results in [session-hold/round2/](session-hold/round2/).
+Every notice went by handle to the hidden window of a process this review started (class and image
+checked); nothing was broadcast, and this PC was never put to sleep, locked, logged off or shut down.
+Every host, agent, desktop and receiver used scratch folders and a scratch `LOCALAPPDATA`.
+
+### In three sentences
+
+**The heating can still be left held**, in three ways. First, a shut-down or sleep that comes while a
+release is already running is not held for it: the notice returned in 0 ms with 2.5 s of the release
+left (MEASURED). That release can be the kept time's own end, a cap, or Release now pressed just before
+switching off, which is what the new words tell the owner to do. My patch fixes it. Second, a real
+sleep allows about 2 s, and the owner's thermostat program takes about that long, so a sleep may freeze
+the release until the PC wakes (ARGUED). Third, a power cut leaves it held until the receiver runs at
+the next log-on (by design, and said). **A stack still cannot shoot unsettled through the new code**:
+the taken-over hold, the wait for a release and `settle_end` all hold (MEASURED). The one way left is
+the accepted case of an appliance changed by hand and put back. **A test could touch the owner's
+heating**: `Strehl --capture-receiver --config <any file>` without `--capture-settings` sweeps the hold
+records under the real `%LOCALAPPDATA%` and runs the owner's own release programs (MEASURED with a
+scratch `LOCALAPPDATA` standing in). My patch limits the default sweep to the default receiver.
+
+### Verdict
+
+**Fit after named changes**, both in [round2-fixes.patch](session-hold/round2/round2-fixes.patch), and
+both needing another reader:
+
+1. **A notice waits for a release already under way** (`hold-desktop.rs`, `leave`; the shut-down reason
+   names it, `hold-notice.rs`). Without it, Release now followed by a shut-down can leave the heating
+   held until the next log-on.
+2. **The receiver sweeps the default records only when it is the default receiver** (`main.rs`: its
+   `--config` is the default `%LOCALAPPDATA%\StrehlCaptureReceiver\receiver.json`). Otherwise it sweeps
+   only what `--capture-settings` names. The owner's start script passes exactly the default config
+   (read from the running receiver's command line), so it needs no change. The lane's
+   `e2e-round2.py` receiver helper now puts its scratch config at that default place under its scratch
+   `LOCALAPPDATA` (in the patch).
+
+With both: host 296 passed in both feature sets, exit 0; clippy `-D warnings` on the host and the
+desktop, and fmt, clean. The three tests that failed under load passed 3 of 3 each, alone. My
+failing cases pass, and the lane's ten round-2 scenarios pass (10 of 10, exit 0, with the receiver
+config moved). After that, it is fit to package for an install on the PC and the Pi, with the rig
+acceptance night and the owner's short acceptance below.
+
+### The claims
+
+| Claim | Verdict |
+| --- | --- |
+| 1. Sleep and session end give back every hold the agent applied; the host is told first; a hold asked during a notice is refused | **Corrected**: true for holds the agent holds, MEASURED (sleep: released, host row `by_hand`; a capture marked from plane 4; a hold going on during the notice given back as soon as it is on, the Start refused in plain words; a call-off leaves holds given back, and the next Start holds afresh with its settle). **But a release already running is not waited for** (defect R1) |
+| Sleep waits at most 1.5 s; the wake finishes the rest | **Stands** as built (MEASURED: notice 1,507 ms; with agent and release frozen 25 s past the kept time, released 3.1 s after the wake notice, host row `released`, no alert). In a real sleep, 1.5 s is less than the owner's program needs (ARGUED) |
+| Session end: block reason; up to 4 s in the query, the rest in the end, never past `timeout_s` | **Stands** for holds the agent holds (MEASURED on the real test desktop, release 3 s: the query held 3.2 s and the release ended 0.09 s before it returned). Whether Windows waits that long on a real shut-down is unshown |
+| The receiver sweeps at start, never a living holder's hold, retries every 30 s for up to 12 h | **Stands** (MEASURED: left-over record released; with a desktop starting at the same moment, one release; two receivers, the second exits on the port and sweeps nothing; a failing release logged three passes in 70 s as "not released: `release` exited with 4", no secret, released once the fault cleared) |
+| The receiver's default records | **Overturned as safe for tests** (defect R2, blocking by the root's rule) |
+| The kept row and the docs say what remains | **Corrected**: "Sleep or shut-down gives it back first" is not true for a sleep whose release outlasts about 2 s, nor (before my patch) for a release already running |
+| 2. A Start takes the kept hold when pressed; cap and Stop release it; a Start that ends first gives it back | **Stands** (the lane's process run: warm-up 14.5 s, kept time 8 s, taken over, settle 2 ms; its worker tests; by reading, `StartHolds`'s drop runs on every return and on a panic's unwind; surveys and test shots take no holds and claim nothing) |
+| 3. `settle_end`; a kept hold switched off, removed, redefined or unreadable released at once | **Stands** (MEASURED on the head: settle raised from 6 s to 40 s, first exposure 40.1 s after hold-on; switched off, released within a tick) |
+| 4. A Start waits for a release under way, then settles in full; refused with plain words if the wait runs out | **Stands** (the lane's run: 5,017 ms settle; my last-second runs on the head, below) |
+| 5. Words | **Stand**, except the kept row's sleep clause (above) |
+| 6. Tests for the retakes' end, the worker's give-back, the host-dies sweep | **Stand** (the lane's mutations 17 of 17; my two surviving mutations of round 1 are now caught) |
+| 7. Results | **Stand** where rerun: host 296 and 296 (with my patch), the three load-failed tests 3 of 3 each alone, the lane's ten scenarios 10 of 10 (on my fixed build). Not rerun: the UI suite (1,891), Linux, `rule.py` |
+| 8. Pi payload `2a979822...ba9c` | Not rebuilt here. My patch changes `hold-desktop.rs`, which is in the host's crate though the host never runs that code: rebuild the payload with it and record the new hash |
+| 9. The suspended `check` left behind | **Traced** (E below): pre-existing, harmless to the heating, a leaked process |
+
+### Failing cases
+
+**R1. A notice during a release already running (MEASURED, fixed by my patch).** A kept desktop hold
+whose release takes 3 s; its kept time ends and the host asks the release; 0.5 s in, a session end.
+
+| Build | `WM_QUERYENDSESSION` held | `WM_ENDSESSION` held | Release done after the notice |
+| --- | --- | --- | --- |
+| head (56fc8e157) | **0 ms** | 0 ms | 2,489 ms, outlasting the block by **2,489 ms** |
+| with my patch | 2,572 ms | 0 ms | 2,491 ms (81 ms before the block ended) |
+
+The same for a sleep 0.5 s into a Release now: the notice held 0 ms on the head and 1,502 ms with the
+patch. The cause is in `leave`: it gives back only what is still in `held`, and a release the host asked
+for has already taken its hold out of `held`, marked "not the notice's" in `leaving`, so the wait sees
+nothing to wait for. On a real shut-down Windows would end the desktop, and the release program with
+it, which runs in the agent's kill-on-close job. The record stays, and the receiver releases it at the
+next log-on, so the heating is held overnight. The new words tell the owner to "press Release now before
+you switch it off", which is exactly this sequence.
+
+**R2. A test's receiver can run the owner's programs (MEASURED, blocking, fixed by my patch).**
+`Strehl.exe --capture-receiver --config <scratch>\receiver.json`, with no `--capture-settings`, swept
+`<LOCALAPPDATA>\Strehl\holds` and released a left-over record there ("hold sweep: Fan (owner gone):
+released"). The scratch `LOCALAPPDATA` stood in for the real one. Run without that override, by any
+test, script or rig lane that wants a receiver on scratch settings, it would release the owner's
+records with the owner's thermostat program. It only ever releases (puts the heating back), and only
+records whose owner is gone or past its deadline. Even so, it is a test process switching the house
+heating. With the patch, the same run swept nothing, and the default receiver (its config at the default
+place) still swept (MEASURED: one release with a desktop starting at the same moment).
+
+### A. Does the notice reach the code on this PC?
+
+`powercfg /a` (read only): **Standby (S3), Hibernate and Fast Startup** are available. Modern Standby
+(S0 Low Power Idle), S1, S2 and Hybrid Sleep are not. So the Modern Standby problem (no
+`PBT_APMSUSPEND` to windows) does not arise here. The code registers only for window messages, on a
+hidden top-level window of its own thread (no `RegisterSuspendResumeNotification` or
+`PowerRegisterSuspendResumeNotification`).
+
+| Case | What the code gets | Label |
+| --- | --- | --- |
+| Sleep from the Start menu, the power or sleep button, or a sleep timer (S3) | `WM_POWERBROADCAST` / `PBT_APMSUSPEND` to every top-level window, hidden ones included; Windows allows about 2 s (Microsoft's documentation) | ARGUED; the handling MEASURED with a delivered message |
+| Hibernate | the same notice | ARGUED |
+| Shut-down with Fast Startup, restart, sign-out | the session ends first: `WM_QUERYENDSESSION`, then `WM_ENDSESSION`, to every top-level window; the reason is shown if the program holds the end beyond a few seconds, and the user can "Shut down anyway" | ARGUED; the handling MEASURED with delivered messages |
+| A restart forced by Windows Update | the same messages, but a forced end does not wait for block reasons; a program still busy is ended after a few seconds | ARGUED: a release longer than that is cut, and the receiver releases at the next log-on |
+| A lid or a low battery | not on this desktop PC | n/a |
+| Modern Standby | not available here | n/a |
+| The desktop's window closed | the process ends, and its close releases (the earlier rounds) | MEASURED earlier |
+| Only the receiver running | no live desktop holds exist then, only records, which the receiver sweeps at its start | by design |
+| The desktop's main window answering the session end first, and the process ending before the notice window's release | **unshown**: the test desktop launched by `strehl-control.py` has no main top-level window (its windows were `StrehlHoldNotice` and `IME`), so only a real shut-down with the owner's window open shows it | UNSHOWN |
+
+The facts that settle the owner's acceptance are the second, third and last rows, and the 2 s for a
+sleep.
+
+### B. Leave it on, again, through the new code (MEASURED unless marked)
+
+| Case | Result |
+| --- | --- |
+| A notice while a release runs | **R1** above |
+| A sleep notice while a hold is going on (3 s `hold`) | the notice held 0 ms (nothing held yet); the hold was given back as soon as it was on; the Start refused, "Fan was given back: this PC is going to sleep; the capture did not start"; after the wake a new Start held afresh, settle 4.0 s |
+| A session end asked, then called off, mid capture | given back; the stack marked `by_hand` from plane 4, `held: false`, no alert; the next Start held afresh, settle 3.0 s |
+| A sleep longer than the kept time, the release frozen mid-run (agent and program suspended 25 s) | host row `releasing` while asleep, appliance held; released 3.1 s after the wake notice; host row `released`, `by_hand`; no alert; `hold` ran once |
+| A sleep notice with no wake after it | the next Start refused at once ("Fan is not held now: this PC is going to sleep; press Start again when this PC is back..."); after 125 s a Start held again, settle 2.0 s. The refusal clears by itself after 120 s |
+| The receiver and a desktop starting together over a left-over record | one release |
+| Two receivers | the second could not open the port and exited; one release |
+| The receiver with a failing release | three passes in 70 s, each "not released: `release` exited with 4", no secret; released once the fault cleared |
+| The receiver with the pairing gone or the network down for 12 h | retries every 30 s for 12 h, about 1,440 log lines, then stops with the record left (ARGUED from the code). Its log names the hold and the failure's words only |
+| The receiver and a hold on a second PC | records are per PC (local `%LOCALAPPDATA%`), so it cannot see it (ARGUED) |
+| A wake with the host unreachable | the release is local; the host is told when the agent next reaches it; `quiet_until` silences the agent for 30 s if the host could not be told (by reading; not run separately) |
+
+### C. A test's receiver and the owner's records
+
+See **R2**. The default path was chosen from `LOCALAPPDATA` alone. A test receiver with scratch settings
+was safe only if it also set `LOCALAPPDATA` or passed `--capture-settings`, and nothing enforced that.
+The installed receiver runs as `Strehl.exe --capture-receiver --config
+%LOCALAPPDATA%\StrehlCaptureReceiver\receiver.json` (its command line, read only), so with the patch it
+keeps sweeping the owner's records, and its start script needs nothing.
+
+### D. Shoot unsettled, again
+
+- The claim and the timer: both under the holds' lock. A claimed hold is never taken by the kept time,
+  and one the timer took first is not claimed. The Start then waits for the release and holds afresh
+  with its full settle (MEASURED, last second on the head: 24 Starts from 1,500 ms before to 500 ms
+  after the kept time, host and desktop hold; none refused, 15 taken over, 9 held afresh with 5.01 to
+  5.02 s settles, none unheld, none unsettled. Release now racing a Start, 8 rounds: Release now won
+  each, full 4.0 s settle. Check cannot say: afresh, 8.0 s. Rollback to the old host: released 374
+  and 524 ms after it started. No
+  secret in any file).
+- A claimed hold whose check then reads released or cannot say: the existing re-apply with the full
+  settle (MEASURED in round 1, unchanged code).
+- A claim never unclaimed: `StartHolds` is made before the warm-ups and its drop unclaims on every
+  return, a `?` and a panic's unwind included. A crash ends the host, and the records are swept. My
+  attempt to force a refusal after a claim (a hold test during it) was refused itself ("A hold is
+  applied; test between captures"), so that path rests on the lane's worker test and on reading.
+- `settle_end` raised, lowered or set to 0: the later end is waited (the lane's test). Raised from 6 s
+  to 40 s on the head: first exposure 40.1 s after hold-on.
+
+### E. The suspended program left behind
+
+On Windows, `spawn_contained` starts the program suspended, then creates a kill-on-close job, assigns
+the program to it, and resumes it. If the owner (host, desktop agent, helper or receiver) is killed
+between the start and the assignment (microseconds), the program stays suspended for good: it is in no
+job that dies with the owner, and nothing resumes it. That is what the lane found (a `check`). Any of
+`hold`, `release` or `check` can be caught so:
+
+- a suspended `check` or `release` never runs; the record stays and the next sweep runs the release
+  itself;
+- a suspended `hold` never applies the hold. The sweep waits out its time limit (the program is not
+  gone) and then runs the release, so the appliance ends released.
+
+So it cannot leave the heating held or a release never run. It leaks a suspended process until the
+next reboot (by reading; pre-existing, the same on the base). The fix is to start the program directly
+in its job (`PROC_THREAD_ATTRIBUTE_JOB_LIST`). Not blocking.
+
+### F. "The release fails at its time"
+
+Confirmed: my round-1 script reads the alerts 49 s after the failure, before the five retries (24 s
+apart) are spent. Its result (failing row, appliance held, Start refused with "Retry it", Retry released
+it) is the same as on 60434f181. The script's criterion was too early, not the code.
+
+### G. Words
+
+| State | Words | Verdict |
+| --- | --- | --- |
+| Taken by a Start | "Heating held for the Start under way: it goes into the stack without its settle" | true, unless its read-back then fails (then it settles in full) |
+| A release under way at a Start | "Heating is being given back now; press Start again in a few seconds (it then settles in full)" | true |
+| A hold asked during a notice | "Fan is not held now: this PC is going to sleep; press Start again when this PC is back (it then settles in full)" | true |
+| A hold given back while it went on | "Not started · Fan: Fan was given back: this PC is going to sleep; the capture did not start" | true |
+| The shut-down reason | "Strehl is giving back Heating before Windows ends the session" | plain and true; with my patch also shown for a release already running |
+| The kept row (desktop) | "...Sleep or shut-down gives it back first; if this PC loses power, or sleeps before that gets out, Heating stays held until the PC starts again..." | "before that gets out" is unclear, and a sleep will often be "before that gets out" with a 2 s program. Suggest: "Shut-down gives it back first. A sleep starts giving it back and may finish only when the PC wakes. A power cut leaves it held until the PC starts again. Press Release now, and wait until it reads released, before you switch off" |
+| The phone page's kept row | "If the PC that runs it loses power or sleeps first, it stays held until that PC starts again: Release now before you switch it off" | the same point: add "wait until it reads released" |
+
+### H. Tests
+
+- The lane's 17 mutations stand as its control (not rerun). My two surviving round-1 mutations now have
+  tests.
+- The three that failed under load, alone, three times each (with my patch, which touches only the
+  agent's `leave`): `a_start_during_a_long_stand_is_refused_plainly_and_stop_ends_the_wait`,
+  `worker::program_tests::a_lower_bound_age_is_not_held` and
+  `a_session_end_called_off_lets_holds_go_on_again`: 9 of 9 pass, exit 0. All three are wall-clock
+  bound (a stand's wait, a warm-up age, a give-back's read-back time).
+- No unit test covers R1. My process scenario fails on the head and passes with the patch; a unit test
+  in `hold-session-tests.rs` (a host release with a slow fixture, then `Agent::notice`) is owed with
+  the patch.
+
+### I. The rig acceptance and the owner's own
+
+Section 6, steps 8 to 16, is safe as written (notices only to the test desktop's own window, never a
+broadcast) and covers the rig's part. Add to step 16: a session-end notice **0.5 s into a Release now**
+(the R1 case), with the patch, timed against the thermostat.
+
+**The owner's short acceptance** (a real sleep and a real shut-down; once each, at the end of a normal
+session, with the new desktop and receiver installed):
+
+1. **Sleep.** After the last stack, with the desktop's row reading "Heating held for the next stack
+   until ...", choose Start > Power > Sleep. After one minute, read the thermostat on the phone.
+   - Expected: it reads 21 °C (given back), or still 15 °C if the release was frozen.
+   - Wake the PC: within 30 s the thermostat reads 21 °C and the desktop row reads released.
+   - If it does not: press Release now, or set 21 °C on the thermostat by hand, and tell the root which
+     reading you saw.
+2. **Shut-down.** Next time, with the same row showing, choose Start > Power > Shut down. Windows may show
+   "Strehl is giving back Heating before Windows ends the session" for a few seconds; let it finish (do
+   not press "Shut down anyway"). When the PC is off, read the thermostat.
+   - Expected: 21 °C.
+   - If 15 °C: set 21 °C by hand. At the next start, after signing in, check that it reads 21 °C again
+     without Strehl being opened (the receiver's sweep).
+3. **Release now, then switch off** (only with my patch): press Release now and choose Shut down at once.
+   Expected: 21 °C when the PC is off.
+
+Leave out a pulled-plug power cut: the process tests show the receiver's sweep, and pulling power risks
+the PC more than the test tells.
+
+### Not shown
+
+- A real sleep, hibernate, shut-down, restart, sign-out or forced update restart (owner's acceptance).
+- How long a real S3 sleep lets the release run, against the owner's program's 2 s.
+- The order in which the owner's real desktop windows receive the session end, and whether its main
+  window ends the process first (the test desktop has no main window).
+- The UI suite, Linux and `rule.py` on the head: not rerun here (the lane's runs stand unreviewed).
+- The Pi payload's hash with my patch (expected unchanged; to be rebuilt and compared).

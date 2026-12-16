@@ -1,0 +1,4 @@
+{"scenario": "session end during a release the host asked for", "kept": true, "release_started": true, "query": {"sent": true, "held_ms": 2572, "result": 1}, "end": {"sent": true, "held_ms": 0, "result": 0}, "block_ms": 2572, "release_done_after_notice_ms": 2491, "released": true, "release_outlasted_block_ms": -81, "passed": true}
+{"scenario": "sleep notice during Release now", "notice": {"sent": true, "held_ms": 1502, "result": 1}, "release_done_after_notice_ms": 2484, "host_row": {"state": "released", "ended": "by_hand"}, "released": true, "releases": 1, "passed": true}
+{"scenario": "a receiver with a scratch --config and no --capture-settings", "kept": true, "held_before": true, "swept_the_localappdata_records": false, "log": "", "passed": true}
+{"scenario": "the receiver and a desktop start together over a left-over record", "kept": true, "released": true, "releases": 1, "log": "Receiver: hold sweep: Fan (owner gone): released", "passed": true}
