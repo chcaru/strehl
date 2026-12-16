@@ -312,6 +312,59 @@ hold the pairing key.
 - The host's state includes the controller address in some fields. Never commit raw state dumps. Grep
   the results
   for the address prefix before every commit.
+- **A test desktop's renders and checker write into the owner's cache and restoration store** (night 7).
+  `launch.py` gives the test desktop scratch Capture settings, a scratch catalog and output folder, but not a
+  scratch cache, so a product Start through it ran its follower and its render during the capture in
+  `%LOCALAPPDATA%\strehl\warpmaps`. On night 7 that changed the owner's `optical-cutoffs.json` (put back from the
+  session backup; 13 added files moved to scratch). Check the whole `warpmaps` folder, not only the two store
+  files, before and after any session with a product Start, until `launch.py` gives the desktop a scratch cache.
+- **Left in the owner's `warpmaps` by nights 3 and 5** (not moved or deleted; the root asks the owner), 43 files:
+
+  | File | Bytes | Written |
+  | --- | --- | --- |
+  | `warpmaps\follow\stack-1797077710177-12054-21b9f285f1ed6aef.lock` | 0 | 2026-12-12 04:15 |
+  | `warpmaps\verified\stack-1797077710177-12054-dc66cdfb7eec2cda.tsv` | 14508 | 2026-12-12 04:24 |
+  | `warpmaps\edges\stack-1797077710177-12054-df37000b24c7b3ad.jsonl` | 50439 | 2026-12-12 04:24 |
+  | `warpmaps\groups\stack-1797077710177-12054-df37000b24c7b3ad.jsonl` | 32966 | 2026-12-12 04:24 |
+  | `warpmaps\follow\stack-1797077710177-12054-21b9f285f1ed6aef.jsonl` | 21638 | 2026-12-12 04:24 |
+  | `warpmaps\follow\stack-1797077710177-12054-21b9f285f1ed6aef.log` | 2841 | 2026-12-12 04:24 |
+  | `warpmaps\stack-1797077710177-12054-b8842f1008c3585a.warpmap.txt` | 4817 | 2026-12-12 04:24 |
+  | `warpmaps\stack-1797077710177-12054-efb4b1b5e7764768.warpmap.txt` | 4929 | 2026-12-12 04:24 |
+  | `warpmaps\groups\stack-1797077710177-12054-df37000b24c7b3ad.fields.jsonl` | 586 | 2026-12-12 04:24 |
+  | `warpmaps\follow\stack-1797078314399-12054-d17acdf4d002bcd4.lock` | 0 | 2026-12-12 04:25 |
+  | `warpmaps\verified\stack-1797078314399-12054-ad2bbde0c08cfc69.tsv` | 14508 | 2026-12-12 04:35 |
+  | `warpmaps\edges\stack-1797078314399-12054-e808965ecf4c5d34.jsonl` | 50439 | 2026-12-12 04:35 |
+  | `warpmaps\groups\stack-1797078314399-12054-e808965ecf4c5d34.jsonl` | 33165 | 2026-12-12 04:35 |
+  | `warpmaps\follow\stack-1797078314399-12054-d17acdf4d002bcd4.jsonl` | 21646 | 2026-12-12 04:35 |
+  | `warpmaps\follow\stack-1797078314399-12054-d17acdf4d002bcd4.log` | 2687 | 2026-12-12 04:35 |
+  | `warpmaps\follow\stack-1797078967033-12054-d5954ebc7ad22a75.lock` | 0 | 2026-12-12 04:36 |
+  | `warpmaps\verified\stack-1797078967033-12054-8b43ddd3205ad310.tsv` | 14976 | 2026-12-12 04:42 |
+  | `warpmaps\edges\stack-1797078967033-12054-f0bc1f46e2c3fa29.jsonl` | 52785 | 2026-12-12 04:42 |
+  | `warpmaps\groups\stack-1797078967033-12054-f0bc1f46e2c3fa29.jsonl` | 34409 | 2026-12-12 04:42 |
+  | `warpmaps\follow\stack-1797078967033-12054-d5954ebc7ad22a75.jsonl` | 22406 | 2026-12-12 04:42 |
+  | `warpmaps\follow\stack-1797078967033-12054-d5954ebc7ad22a75.log` | 2760 | 2026-12-12 04:42 |
+  | `warpmaps\follow\stack-1797079348439-12054-40d43bf481ed6da2.lock` | 0 | 2026-12-12 04:42 |
+  | `warpmaps\verified\stack-1797079348439-12054-77258ac31258659a.tsv` | 14976 | 2026-12-12 04:53 |
+  | `warpmaps\edges\stack-1797079348439-12054-6b483cb3a4f8d875.jsonl` | 52785 | 2026-12-12 04:53 |
+  | `warpmaps\groups\stack-1797079348439-12054-6b483cb3a4f8d875.jsonl` | 33605 | 2026-12-12 04:53 |
+  | `warpmaps\follow\stack-1797079348439-12054-40d43bf481ed6da2.jsonl` | 22407 | 2026-12-12 04:53 |
+  | `warpmaps\follow\stack-1797079348439-12054-40d43bf481ed6da2.log` | 3367 | 2026-12-12 04:53 |
+  | `warpmaps\follow\stack-1797247677323-52011-ac0ab6a57ab407f6.lock` | 0 | 2026-12-14 03:27 |
+  | `warpmaps\edges\stack-1797247677323-52011-dcc39c454d43606b.jsonl` | 6647 | 2026-12-14 03:32 |
+  | `warpmaps\verified\stack-1797247677323-52011-c5d3831c1c784ac7.tsv` | 7020 | 2026-12-14 03:32 |
+  | `warpmaps\groups\stack-1797247677323-52011-dcc39c454d43606b.jsonl` | 16273 | 2026-12-14 03:32 |
+  | `warpmaps\follow\stack-1797247677323-52011-ac0ab6a57ab407f6.jsonl` | 10545 | 2026-12-14 03:32 |
+  | `warpmaps\follow\stack-1797247677323-52011-ac0ab6a57ab407f6.log` | 1974 | 2026-12-14 03:32 |
+  | `warpmaps\stack-1797247677323-52011-44b6baf9eadf01f9.warpmap.txt` | 1596 | 2026-12-14 03:32 |
+  | `warpmaps\stack-1797247677323-52011-cde305780620807c.warpmap.txt` | 1708 | 2026-12-14 03:32 |
+  | `warpmaps\groups\stack-1797247677323-52011-dcc39c454d43606b.windows.jsonl` | 47636 | 2026-12-14 03:32 |
+  | `warpmaps\highlight-plans\stack-1797247677323-52011-dcc39c454d43606b.jsonl` | 3568 | 2026-12-14 03:32 |
+  | `warpmaps\follow\stack-1797248726810-52011-2d31809076060a13.lock` | 0 | 2026-12-14 03:45 |
+  | `warpmaps\verified\stack-1797248726810-52011-48649644f1375e3e.tsv` | 3744 | 2026-12-14 04:01 |
+  | `warpmaps\edges\stack-1797248726810-52011-63183abd5b943c77.jsonl` | 8211 | 2026-12-14 04:01 |
+  | `warpmaps\groups\stack-1797248726810-52011-63183abd5b943c77.jsonl` | 9378 | 2026-12-14 04:01 |
+  | `warpmaps\follow\stack-1797248726810-52011-2d31809076060a13.jsonl` | 6188 | 2026-12-14 04:01 |
+  | `warpmaps\follow\stack-1797248726810-52011-2d31809076060a13.log` | 1509 | 2026-12-14 04:01 |
 
 ## 7. The record and the hand-back
 
