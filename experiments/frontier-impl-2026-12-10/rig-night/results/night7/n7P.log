@@ -1,0 +1,332 @@
+04:28:57 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "pre", "tag": "N7-P", "start_set": true, "end_set": true, "position": 24503, "exposure": [100, 3276810, 800], "shots": 4, "light": true, "camera_on_for_s": 7333, "manage": true, "holds": [["Heating", "held", true]], "alerts": [], "thermostat": [1, 15, 0, 20], "at": "04:28:57"}
+04:28:57 EVENT start {"tag": "N7-P"}
+{"step": "start-sent", "tag": "N7-P", "sent": "04:28:57", "at": "04:28:57"}
+{"step": "host", "phase": "complete", "msg": "Complete ? 92 planes / 368 RAWs on PC; metadata saved", "holds": [["Heating", "held", true]], "light": true, "at": "04:28:57"}
+{"step": "host", "phase": "capturing", "msg": "Holding Heating ? settling 0 s before the first exposure", "holds": [["Heating", "held", false]], "light": true, "at": "04:29:00"}
+{"step": "host", "phase": "capturing", "msg": "Plane 1 of 41 ? focus 24023", "holds": [["Heating", "held", false]], "light": true, "at": "04:29:03"}
+{"step": "host", "phase": "capturing", "msg": "Plane 2 of 41 ? focus 24035", "holds": [["Heating", "held", false]], "light": true, "at": "04:29:36"}
+{"step": "host", "phase": "capturing", "msg": "Plane 3 of 41 ? focus 24047", "holds": [["Heating", "held", false]], "light": true, "at": "04:30:09"}
+{"step": "host", "phase": "capturing", "msg": "Plane 4 of 41 ? focus 24059", "holds": [["Heating", "held", false]], "light": true, "at": "04:30:43"}
+{"step": "host", "phase": "capturing", "msg": "Plane 5 of 41 ? focus 24071", "holds": [["Heating", "held", false]], "light": true, "at": "04:31:19"}
+{"step": "host", "phase": "capturing", "msg": "Plane 6 of 41 ? focus 24083", "holds": [["Heating", "held", false]], "light": true, "at": "04:31:52"}
+{"step": "host", "phase": "capturing", "msg": "Plane 7 of 41 ? focus 24095", "holds": [["Heating", "held", false]], "light": true, "at": "04:32:25"}
+{"step": "host", "phase": "capturing", "msg": "Plane 8 of 41 ? focus 24107", "holds": [["Heating", "held", false]], "light": true, "at": "04:32:58"}
+{"step": "host", "phase": "capturing", "msg": "Plane 9 of 41 ? focus 24119", "holds": [["Heating", "held", false]], "light": true, "at": "04:33:32"}
+{"step": "host", "phase": "capturing", "msg": "Plane 10 of 41 ? focus 24131", "holds": [["Heating", "held", false]], "light": true, "at": "04:34:05"}
+{"step": "host", "phase": "capturing", "msg": "Plane 11 of 41 ? focus 24143", "holds": [["Heating", "held", false]], "light": true, "at": "04:34:38"}
+{"step": "host", "phase": "capturing", "msg": "Plane 12 of 41 ? focus 24155", "holds": [["Heating", "held", false]], "light": true, "at": "04:35:11"}
+{"step": "host", "phase": "capturing", "msg": "Plane 13 of 41 ? focus 24167", "holds": [["Heating", "held", false]], "light": true, "at": "04:35:45"}
+{"step": "host", "phase": "capturing", "msg": "Plane 14 of 41 ? focus 24179", "holds": [["Heating", "held", false]], "light": true, "at": "04:36:19"}
+{"step": "host", "phase": "capturing", "msg": "Plane 15 of 41 ? focus 24191", "holds": [["Heating", "held", false]], "light": true, "at": "04:36:52"}
+{"step": "host", "phase": "capturing", "msg": "Plane 16 of 41 ? focus 24203", "holds": [["Heating", "held", false]], "light": true, "at": "04:37:26"}
+{"step": "host", "phase": "capturing", "msg": "Plane 17 of 41 ? focus 24215", "holds": [["Heating", "held", false]], "light": true, "at": "04:37:59"}
+{"step": "host", "phase": "capturing", "msg": "Plane 18 of 41 ? focus 24227", "holds": [["Heating", "held", false]], "light": true, "at": "04:38:32"}
+{"step": "host", "phase": "capturing", "msg": "Plane 19 of 41 ? focus 24239", "holds": [["Heating", "held", false]], "light": true, "at": "04:39:05"}
+{"step": "host", "phase": "capturing", "msg": "Plane 20 of 41 ? focus 24251", "holds": [["Heating", "held", false]], "light": true, "at": "04:39:38"}
+{"step": "host", "phase": "capturing", "msg": "Plane 21 of 41 ? focus 24263", "holds": [["Heating", "held", false]], "light": true, "at": "04:40:11"}
+{"step": "host", "phase": "capturing", "msg": "Plane 22 of 41 ? focus 24275", "holds": [["Heating", "held", false]], "light": true, "at": "04:40:48"}
+{"step": "host", "phase": "capturing", "msg": "Plane 23 of 41 ? focus 24287", "holds": [["Heating", "held", false]], "light": true, "at": "04:41:18"}
+{"step": "host", "phase": "capturing", "msg": "Plane 24 of 41 ? focus 24299", "holds": [["Heating", "held", false]], "light": true, "at": "04:41:54"}
+{"step": "host", "phase": "capturing", "msg": "Plane 25 of 41 ? focus 24311", "holds": [["Heating", "held", false]], "light": true, "at": "04:42:28"}
+{"step": "host", "phase": "capturing", "msg": "Plane 26 of 41 ? focus 24323", "holds": [["Heating", "held", false]], "light": true, "at": "04:43:01"}
+{"step": "host", "phase": "capturing", "msg": "Plane 27 of 41 ? focus 24335", "holds": [["Heating", "held", false]], "light": true, "at": "04:43:34"}
+{"step": "host", "phase": "capturing", "msg": "Plane 28 of 41 ? focus 24347", "holds": [["Heating", "held", false]], "light": true, "at": "04:44:07"}
+{"step": "host", "phase": "capturing", "msg": "Plane 29 of 41 ? focus 24359", "holds": [["Heating", "held", false]], "light": true, "at": "04:44:41"}
+{"step": "host", "phase": "capturing", "msg": "Plane 30 of 41 ? focus 24371", "holds": [["Heating", "held", false]], "light": true, "at": "04:45:14"}
+{"step": "host", "phase": "capturing", "msg": "Plane 31 of 41 ? focus 24383", "holds": [["Heating", "held", false]], "light": true, "at": "04:45:47"}
+{"step": "host", "phase": "capturing", "msg": "Plane 32 of 41 ? focus 24395", "holds": [["Heating", "held", false]], "light": true, "at": "04:46:20"}
+{"step": "host", "phase": "capturing", "msg": "Plane 33 of 41 ? focus 24407", "holds": [["Heating", "held", false]], "light": true, "at": "04:46:53"}
+{"step": "host", "phase": "capturing", "msg": "Plane 34 of 41 ? focus 24419", "holds": [["Heating", "held", false]], "light": true, "at": "04:47:27"}
+{"step": "host", "phase": "capturing", "msg": "Plane 35 of 41 ? focus 24431", "holds": [["Heating", "held", false]], "light": true, "at": "04:48:00"}
+{"step": "host", "phase": "capturing", "msg": "Plane 36 of 41 ? focus 24443", "holds": [["Heating", "held", false]], "light": true, "at": "04:48:33"}
+{"step": "host", "phase": "capturing", "msg": "Plane 37 of 41 ? focus 24455", "holds": [["Heating", "held", false]], "light": true, "at": "04:49:06"}
+{"step": "host", "phase": "capturing", "msg": "Plane 38 of 41 ? focus 24467", "holds": [["Heating", "held", false]], "light": true, "at": "04:49:43"}
+{"step": "host", "phase": "capturing", "msg": "Plane 39 of 41 ? focus 24479", "holds": [["Heating", "held", false]], "light": true, "at": "04:50:16"}
+{"step": "host", "phase": "capturing", "msg": "Plane 40 of 41 ? focus 24491", "holds": [["Heating", "held", false]], "light": true, "at": "04:50:49"}
+{"step": "host", "phase": "capturing", "msg": "Plane 41 of 41 ? focus 24503", "holds": [["Heating", "held", false]], "light": true, "at": "04:51:22"}
+{"step": "host", "phase": "capturing", "msg": "Checking the last planes on the PC? ? 1 check to come", "holds": [["Heating", "releasing", false]], "light": true, "at": "04:51:55"}
+{"step": "host", "phase": "complete", "msg": "Complete ? 41 planes / 164 RAWs on PC; metadata saved", "holds": [], "light": true, "at": "04:52:01"}
+04:52:04 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 19.5, 'target_c': 21, 'display_unit': 1}
+{"step": "end", "tag": "N7-P", "run": "stack-1797424137435-52011", "phase": "complete", "wall_s": 1385, "msg": "Complete ? 41 planes / 164 RAWs on PC; metadata saved", "retakes_off": null, "thermostat": [1, 21, 1, 19.5], "at": "04:52:04"}
+04:52:56 N7-P-retake done D:\StrehlCaptures\stack-1797425524828-52011 52 s D: free 41.5 GB
+04:52:58 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 19.5, 'target_c': 21, 'display_unit': 1}
+04:52:58 moved D:\StrehlCaptures\stack-1797425524828-52011 -> C:\strehl-scratch\impl\rig\caps\night7\stack-1797425524828-52011
+{"step": "retake", "tag": "N7-P-retake", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night7\\stack-1797425524828-52011", "frames": 8, "gb": 0.292, "start": "04:52:04", "end": "04:52:56", "after_stack_end_s": 3, "thermostat_after": [1, 21, 1, 19.5], "at": "04:52:58"}
+04:53:18 moved D:\StrehlCaptures\stack-1797424137435-52011 -> C:\strehl-scratch\impl\rig\caps\night7\stack-1797424137435-52011
+{"step": "adopted", "tag": "N7-P", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night7\\stack-1797424137435-52011", "frames": 492, "gb": 14.744, "at": "04:53:18"}
+{"step": "event", "t": -0.01, "local": "04:28:57", "event": "created", "info": {}, "at": "04:53:18"}
+{"step": "event", "t": 0.11, "local": "04:28:57", "event": "error_correction", "info": {}, "at": "04:53:18"}
+{"step": "event", "t": 0.12, "local": "04:28:57", "event": "camera_power", "info": {"on_for_s": 7335, "known": true}, "at": "04:53:18"}
+{"step": "event", "t": 0.12, "local": "04:28:57", "event": "program", "info": {}, "at": "04:53:18"}
+{"step": "event", "t": 0.13, "local": "04:28:57", "event": "camera_warm_up", "info": {"outcome": "warm", "wait_s": 0.0, "age_s": 7335.578835614, "lead_s": 0.0}, "at": "04:53:18"}
+{"step": "event", "t": 1.99, "local": "04:28:59", "event": "hold_applied", "info": {"name": "Heating", "outcome": "held"}, "at": "04:53:18"}
+{"step": "event", "t": 2.0, "local": "04:28:59", "event": "holds_settled", "info": {}, "at": "04:53:18"}
+{"step": "event", "t": 2.01, "local": "04:28:59", "event": "approach_intent", "info": {"target": 23895}, "at": "04:53:18"}
+{"step": "event", "t": 2.78, "local": "04:29:00", "event": "approach_complete", "info": {"before": 24503, "readback": 23895, "seconds": 0.765887465, "completion": "focus-result-event-and-readback"}, "at": "04:53:18"}
+{"step": "event", "t": 2.79, "local": "04:29:00", "event": "focus_intent", "info": {"target": 24023, "ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 5.06, "local": "04:29:02", "event": "focus_complete", "info": {"ordinal": 0, "before": 23895, "readback": 24023, "seconds": 2.267138232, "completion": "focus-result-event-and-readback"}, "at": "04:53:18"}
+{"step": "event", "t": 5.08, "local": "04:29:02", "event": "capture_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 28.38, "local": "04:29:25", "event": "capture_buffered", "info": {"ordinal": 0, "lamp_on_for_s": 7354.776050271, "watts": 179.5}, "at": "04:53:18"}
+{"step": "event", "t": 28.46, "local": "04:29:25", "event": "exposure_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 28.74, "local": "04:29:26", "event": "exposure_complete", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 28.75, "local": "04:29:26", "event": "capture_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 34.01, "local": "04:29:31", "event": "capture_buffered", "info": {"ordinal": 0, "lamp_on_for_s": 7360.409237767, "watts": 179.4}, "at": "04:53:18"}
+{"step": "event", "t": 34.09, "local": "04:29:31", "event": "exposure_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 34.32, "local": "04:29:31", "event": "exposure_complete", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 34.34, "local": "04:29:31", "event": "capture_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 38.02, "local": "04:29:35", "event": "capture_buffered", "info": {"ordinal": 0, "lamp_on_for_s": 7364.419227642, "watts": 179.4}, "at": "04:53:18"}
+{"step": "event", "t": 38.06, "local": "04:29:35", "event": "exposure_intent", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 38.35, "local": "04:29:35", "event": "exposure_complete", "info": {"ordinal": 0}, "at": "04:53:18"}
+{"step": "event", "t": 38.4, "local": "04:29:35", "event": "focus_intent", "info": {"target": 24035, "ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 38.42, "local": "04:29:35", "event": "focus_complete", "info": {"ordinal": 1, "before": 24035, "readback": 24035, "seconds": 0.01455126, "completion": "moved-during-previous-group"}, "at": "04:53:18"}
+{"step": "event", "t": 38.43, "local": "04:29:35", "event": "capture_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 61.79, "local": "04:29:59", "event": "capture_buffered", "info": {"ordinal": 1, "lamp_on_for_s": 7388.191861688, "watts": 179.6}, "at": "04:53:18"}
+{"step": "event", "t": 61.91, "local": "04:29:59", "event": "exposure_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 62.13, "local": "04:29:59", "event": "exposure_complete", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 62.17, "local": "04:29:59", "event": "capture_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 67.41, "local": "04:30:04", "event": "capture_buffered", "info": {"ordinal": 1, "lamp_on_for_s": 7393.803905321, "watts": 179.5}, "at": "04:53:18"}
+{"step": "event", "t": 67.51, "local": "04:30:04", "event": "exposure_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 67.76, "local": "04:30:05", "event": "exposure_complete", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 67.78, "local": "04:30:05", "event": "capture_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 71.54, "local": "04:30:09", "event": "capture_buffered", "info": {"ordinal": 1, "lamp_on_for_s": 7397.932255529, "watts": 179.5}, "at": "04:53:18"}
+{"step": "event", "t": 71.57, "local": "04:30:09", "event": "exposure_intent", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 71.77, "local": "04:30:09", "event": "exposure_complete", "info": {"ordinal": 1}, "at": "04:53:18"}
+{"step": "event", "t": 95.33, "local": "04:30:32", "event": "exposure_intent", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 95.59, "local": "04:30:33", "event": "exposure_complete", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 100.88, "local": "04:30:38", "event": "exposure_intent", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 101.2, "local": "04:30:38", "event": "exposure_complete", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 104.98, "local": "04:30:42", "event": "exposure_intent", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 105.21, "local": "04:30:42", "event": "exposure_complete", "info": {"ordinal": 2}, "at": "04:53:18"}
+{"step": "event", "t": 128.71, "local": "04:31:06", "event": "exposure_intent", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 128.98, "local": "04:31:06", "event": "exposure_complete", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 134.31, "local": "04:31:11", "event": "exposure_intent", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 134.59, "local": "04:31:12", "event": "exposure_complete", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 138.42, "local": "04:31:15", "event": "exposure_intent", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 138.65, "local": "04:31:16", "event": "exposure_complete", "info": {"ordinal": 3}, "at": "04:53:18"}
+{"step": "event", "t": 162.26, "local": "04:31:39", "event": "exposure_intent", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 162.43, "local": "04:31:39", "event": "exposure_complete", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 167.82, "local": "04:31:45", "event": "exposure_intent", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 168.03, "local": "04:31:45", "event": "exposure_complete", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 171.81, "local": "04:31:49", "event": "exposure_intent", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 172.04, "local": "04:31:49", "event": "exposure_complete", "info": {"ordinal": 4}, "at": "04:53:18"}
+{"step": "event", "t": 195.59, "local": "04:32:13", "event": "exposure_intent", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 195.87, "local": "04:32:13", "event": "exposure_complete", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 201.19, "local": "04:32:18", "event": "exposure_intent", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 201.51, "local": "04:32:18", "event": "exposure_complete", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 205.29, "local": "04:32:22", "event": "exposure_intent", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 205.47, "local": "04:32:22", "event": "exposure_complete", "info": {"ordinal": 5}, "at": "04:53:18"}
+{"step": "event", "t": 229.0, "local": "04:32:46", "event": "exposure_intent", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 229.32, "local": "04:32:46", "event": "exposure_complete", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 234.61, "local": "04:32:52", "event": "exposure_intent", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 234.89, "local": "04:32:52", "event": "exposure_complete", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 238.69, "local": "04:32:56", "event": "exposure_intent", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 238.94, "local": "04:32:56", "event": "exposure_complete", "info": {"ordinal": 6}, "at": "04:53:18"}
+{"step": "event", "t": 262.44, "local": "04:33:19", "event": "exposure_intent", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 262.77, "local": "04:33:20", "event": "exposure_complete", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 268.1, "local": "04:33:25", "event": "exposure_intent", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 268.32, "local": "04:33:25", "event": "exposure_complete", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 272.01, "local": "04:33:29", "event": "exposure_intent", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 272.36, "local": "04:33:29", "event": "exposure_complete", "info": {"ordinal": 7}, "at": "04:53:18"}
+{"step": "event", "t": 295.86, "local": "04:33:53", "event": "exposure_intent", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 296.18, "local": "04:33:53", "event": "exposure_complete", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 301.5, "local": "04:33:58", "event": "exposure_intent", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 301.81, "local": "04:33:59", "event": "exposure_complete", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 305.58, "local": "04:34:03", "event": "exposure_intent", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 305.8, "local": "04:34:03", "event": "exposure_complete", "info": {"ordinal": 8}, "at": "04:53:18"}
+{"step": "event", "t": 329.32, "local": "04:34:26", "event": "exposure_intent", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 329.64, "local": "04:34:27", "event": "exposure_complete", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 334.97, "local": "04:34:32", "event": "exposure_intent", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 335.25, "local": "04:34:32", "event": "exposure_complete", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 339.02, "local": "04:34:36", "event": "exposure_intent", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 339.23, "local": "04:34:36", "event": "exposure_complete", "info": {"ordinal": 9}, "at": "04:53:18"}
+{"step": "event", "t": 362.71, "local": "04:35:00", "event": "exposure_intent", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 363.05, "local": "04:35:00", "event": "exposure_complete", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 368.41, "local": "04:35:05", "event": "exposure_intent", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 368.68, "local": "04:35:06", "event": "exposure_complete", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 372.32, "local": "04:35:09", "event": "exposure_intent", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 372.64, "local": "04:35:10", "event": "exposure_complete", "info": {"ordinal": 10}, "at": "04:53:18"}
+{"step": "event", "t": 396.21, "local": "04:35:33", "event": "exposure_intent", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 396.53, "local": "04:35:33", "event": "exposure_complete", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 401.91, "local": "04:35:39", "event": "exposure_intent", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 402.1, "local": "04:35:39", "event": "exposure_complete", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 405.78, "local": "04:35:43", "event": "exposure_intent", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 406.1, "local": "04:35:43", "event": "exposure_complete", "info": {"ordinal": 11}, "at": "04:53:18"}
+{"step": "event", "t": 429.65, "local": "04:36:07", "event": "exposure_intent", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 429.93, "local": "04:36:07", "event": "exposure_complete", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 435.26, "local": "04:36:12", "event": "exposure_intent", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 435.49, "local": "04:36:12", "event": "exposure_complete", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 439.04, "local": "04:36:16", "event": "exposure_intent", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 439.36, "local": "04:36:16", "event": "exposure_complete", "info": {"ordinal": 12}, "at": "04:53:18"}
+{"step": "event", "t": 463.02, "local": "04:36:40", "event": "exposure_intent", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 463.38, "local": "04:36:40", "event": "exposure_complete", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 468.73, "local": "04:36:46", "event": "exposure_intent", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 468.96, "local": "04:36:46", "event": "exposure_complete", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 472.74, "local": "04:36:50", "event": "exposure_intent", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 472.96, "local": "04:36:50", "event": "exposure_complete", "info": {"ordinal": 13}, "at": "04:53:18"}
+{"step": "event", "t": 496.47, "local": "04:37:13", "event": "exposure_intent", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 496.78, "local": "04:37:14", "event": "exposure_complete", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 502.15, "local": "04:37:19", "event": "exposure_intent", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 502.41, "local": "04:37:19", "event": "exposure_complete", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 506.15, "local": "04:37:23", "event": "exposure_intent", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 506.42, "local": "04:37:23", "event": "exposure_complete", "info": {"ordinal": 14}, "at": "04:53:18"}
+{"step": "event", "t": 529.96, "local": "04:37:47", "event": "exposure_intent", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 530.23, "local": "04:37:47", "event": "exposure_complete", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 535.52, "local": "04:37:52", "event": "exposure_intent", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 535.85, "local": "04:37:53", "event": "exposure_complete", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 539.73, "local": "04:37:57", "event": "exposure_intent", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 540.04, "local": "04:37:57", "event": "exposure_complete", "info": {"ordinal": 15}, "at": "04:53:18"}
+{"step": "event", "t": 563.62, "local": "04:38:21", "event": "exposure_intent", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 563.88, "local": "04:38:21", "event": "exposure_complete", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 569.17, "local": "04:38:26", "event": "exposure_intent", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 569.49, "local": "04:38:26", "event": "exposure_complete", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 573.26, "local": "04:38:30", "event": "exposure_intent", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 573.45, "local": "04:38:30", "event": "exposure_complete", "info": {"ordinal": 16}, "at": "04:53:18"}
+{"step": "event", "t": 596.98, "local": "04:38:54", "event": "exposure_intent", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 597.29, "local": "04:38:54", "event": "exposure_complete", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 602.64, "local": "04:39:00", "event": "exposure_intent", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 602.9, "local": "04:39:00", "event": "exposure_complete", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 606.66, "local": "04:39:04", "event": "exposure_intent", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 606.91, "local": "04:39:04", "event": "exposure_complete", "info": {"ordinal": 17}, "at": "04:53:18"}
+{"step": "event", "t": 630.42, "local": "04:39:27", "event": "exposure_intent", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 630.74, "local": "04:39:28", "event": "exposure_complete", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 636.08, "local": "04:39:33", "event": "exposure_intent", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 636.32, "local": "04:39:33", "event": "exposure_complete", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 640.03, "local": "04:39:37", "event": "exposure_intent", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 640.36, "local": "04:39:37", "event": "exposure_complete", "info": {"ordinal": 18}, "at": "04:53:18"}
+{"step": "event", "t": 663.83, "local": "04:40:01", "event": "exposure_intent", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 664.16, "local": "04:40:01", "event": "exposure_complete", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 669.52, "local": "04:40:06", "event": "exposure_intent", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 669.72, "local": "04:40:07", "event": "exposure_complete", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 673.5, "local": "04:40:10", "event": "exposure_intent", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 673.78, "local": "04:40:11", "event": "exposure_complete", "info": {"ordinal": 19}, "at": "04:53:18"}
+{"step": "event", "t": 697.27, "local": "04:40:34", "event": "exposure_intent", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 697.63, "local": "04:40:35", "event": "exposure_complete", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 702.96, "local": "04:40:40", "event": "exposure_intent", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 703.19, "local": "04:40:40", "event": "exposure_complete", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 707.29, "local": "04:40:44", "event": "exposure_intent", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 707.59, "local": "04:40:45", "event": "exposure_complete", "info": {"ordinal": 20}, "at": "04:53:18"}
+{"step": "event", "t": 731.03, "local": "04:41:08", "event": "exposure_intent", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 731.25, "local": "04:41:08", "event": "exposure_complete", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 736.54, "local": "04:41:14", "event": "exposure_intent", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 736.81, "local": "04:41:14", "event": "exposure_complete", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 740.64, "local": "04:41:18", "event": "exposure_intent", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 740.82, "local": "04:41:18", "event": "exposure_complete", "info": {"ordinal": 21}, "at": "04:53:18"}
+{"step": "event", "t": 764.32, "local": "04:41:41", "event": "exposure_intent", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 764.68, "local": "04:41:42", "event": "exposure_complete", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 770.06, "local": "04:41:47", "event": "exposure_intent", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 770.24, "local": "04:41:47", "event": "exposure_complete", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 773.98, "local": "04:41:51", "event": "exposure_intent", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 774.27, "local": "04:41:51", "event": "exposure_complete", "info": {"ordinal": 22}, "at": "04:53:18"}
+{"step": "event", "t": 797.79, "local": "04:42:15", "event": "exposure_intent", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 798.12, "local": "04:42:15", "event": "exposure_complete", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 803.43, "local": "04:42:20", "event": "exposure_intent", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 803.7, "local": "04:42:21", "event": "exposure_complete", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 807.34, "local": "04:42:24", "event": "exposure_intent", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 807.5, "local": "04:42:24", "event": "exposure_complete", "info": {"ordinal": 23}, "at": "04:53:18"}
+{"step": "event", "t": 831.04, "local": "04:42:48", "event": "exposure_intent", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 831.3, "local": "04:42:48", "event": "exposure_complete", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 836.64, "local": "04:42:54", "event": "exposure_intent", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 836.91, "local": "04:42:54", "event": "exposure_complete", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 840.59, "local": "04:42:58", "event": "exposure_intent", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 840.91, "local": "04:42:58", "event": "exposure_complete", "info": {"ordinal": 24}, "at": "04:53:18"}
+{"step": "event", "t": 864.46, "local": "04:43:21", "event": "exposure_intent", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 864.77, "local": "04:43:22", "event": "exposure_complete", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 870.1, "local": "04:43:27", "event": "exposure_intent", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 870.32, "local": "04:43:27", "event": "exposure_complete", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 874.56, "local": "04:43:32", "event": "exposure_intent", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 874.74, "local": "04:43:32", "event": "exposure_complete", "info": {"ordinal": 25}, "at": "04:53:18"}
+{"step": "event", "t": 898.24, "local": "04:43:55", "event": "exposure_intent", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 898.62, "local": "04:43:56", "event": "exposure_complete", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 903.94, "local": "04:44:01", "event": "exposure_intent", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 904.2, "local": "04:44:01", "event": "exposure_complete", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 907.94, "local": "04:44:05", "event": "exposure_intent", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 908.17, "local": "04:44:05", "event": "exposure_complete", "info": {"ordinal": 26}, "at": "04:53:18"}
+{"step": "event", "t": 931.72, "local": "04:44:29", "event": "exposure_intent", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 932.02, "local": "04:44:29", "event": "exposure_complete", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 937.29, "local": "04:44:34", "event": "exposure_intent", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 937.6, "local": "04:44:35", "event": "exposure_complete", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 941.8, "local": "04:44:39", "event": "exposure_intent", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 942.03, "local": "04:44:39", "event": "exposure_complete", "info": {"ordinal": 27}, "at": "04:53:18"}
+{"step": "event", "t": 965.48, "local": "04:45:02", "event": "exposure_intent", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 965.64, "local": "04:45:03", "event": "exposure_complete", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 971.03, "local": "04:45:08", "event": "exposure_intent", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 971.26, "local": "04:45:08", "event": "exposure_complete", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 975.06, "local": "04:45:12", "event": "exposure_intent", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 975.28, "local": "04:45:12", "event": "exposure_complete", "info": {"ordinal": 28}, "at": "04:53:18"}
+{"step": "event", "t": 998.79, "local": "04:45:36", "event": "exposure_intent", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 999.07, "local": "04:45:36", "event": "exposure_complete", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 1004.44, "local": "04:45:41", "event": "exposure_intent", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 1004.71, "local": "04:45:42", "event": "exposure_complete", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 1008.46, "local": "04:45:45", "event": "exposure_intent", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 1008.72, "local": "04:45:46", "event": "exposure_complete", "info": {"ordinal": 29}, "at": "04:53:18"}
+{"step": "event", "t": 1032.24, "local": "04:46:09", "event": "exposure_intent", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1032.52, "local": "04:46:09", "event": "exposure_complete", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1037.84, "local": "04:46:15", "event": "exposure_intent", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1038.12, "local": "04:46:15", "event": "exposure_complete", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1041.89, "local": "04:46:19", "event": "exposure_intent", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1042.16, "local": "04:46:19", "event": "exposure_complete", "info": {"ordinal": 30}, "at": "04:53:18"}
+{"step": "event", "t": 1065.7, "local": "04:46:43", "event": "exposure_intent", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1065.92, "local": "04:46:43", "event": "exposure_complete", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1071.29, "local": "04:46:48", "event": "exposure_intent", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1071.55, "local": "04:46:49", "event": "exposure_complete", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1075.71, "local": "04:46:53", "event": "exposure_intent", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1075.94, "local": "04:46:53", "event": "exposure_complete", "info": {"ordinal": 31}, "at": "04:53:18"}
+{"step": "event", "t": 1099.4, "local": "04:47:16", "event": "exposure_intent", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1099.6, "local": "04:47:17", "event": "exposure_complete", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1104.95, "local": "04:47:22", "event": "exposure_intent", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1105.2, "local": "04:47:22", "event": "exposure_complete", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1108.99, "local": "04:47:26", "event": "exposure_intent", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1109.17, "local": "04:47:26", "event": "exposure_complete", "info": {"ordinal": 32}, "at": "04:53:18"}
+{"step": "event", "t": 1132.66, "local": "04:47:50", "event": "exposure_intent", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1132.82, "local": "04:47:50", "event": "exposure_complete", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1138.18, "local": "04:47:55", "event": "exposure_intent", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1138.43, "local": "04:47:55", "event": "exposure_complete", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1142.21, "local": "04:47:59", "event": "exposure_intent", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1142.47, "local": "04:47:59", "event": "exposure_complete", "info": {"ordinal": 33}, "at": "04:53:18"}
+{"step": "event", "t": 1166.0, "local": "04:48:23", "event": "exposure_intent", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1166.27, "local": "04:48:23", "event": "exposure_complete", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1171.56, "local": "04:48:29", "event": "exposure_intent", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1171.86, "local": "04:48:29", "event": "exposure_complete", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1175.58, "local": "04:48:33", "event": "exposure_intent", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1175.85, "local": "04:48:33", "event": "exposure_complete", "info": {"ordinal": 34}, "at": "04:53:18"}
+{"step": "event", "t": 1199.41, "local": "04:48:56", "event": "exposure_intent", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1199.72, "local": "04:48:57", "event": "exposure_complete", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1205.02, "local": "04:49:02", "event": "exposure_intent", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1205.33, "local": "04:49:02", "event": "exposure_complete", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1209.08, "local": "04:49:06", "event": "exposure_intent", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1209.26, "local": "04:49:06", "event": "exposure_complete", "info": {"ordinal": 35}, "at": "04:53:18"}
+{"step": "event", "t": 1232.75, "local": "04:49:30", "event": "exposure_intent", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1232.94, "local": "04:49:30", "event": "exposure_complete", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1238.33, "local": "04:49:35", "event": "exposure_intent", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1238.51, "local": "04:49:35", "event": "exposure_complete", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1242.44, "local": "04:49:39", "event": "exposure_intent", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1242.72, "local": "04:49:40", "event": "exposure_complete", "info": {"ordinal": 36}, "at": "04:53:18"}
+{"step": "event", "t": 1266.29, "local": "04:50:03", "event": "exposure_intent", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1266.58, "local": "04:50:04", "event": "exposure_complete", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1271.9, "local": "04:50:09", "event": "exposure_intent", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1272.17, "local": "04:50:09", "event": "exposure_complete", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1276.03, "local": "04:50:13", "event": "exposure_intent", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1276.35, "local": "04:50:13", "event": "exposure_complete", "info": {"ordinal": 37}, "at": "04:53:18"}
+{"step": "event", "t": 1299.85, "local": "04:50:37", "event": "exposure_intent", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1300.22, "local": "04:50:37", "event": "exposure_complete", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1305.58, "local": "04:50:43", "event": "exposure_intent", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1305.76, "local": "04:50:43", "event": "exposure_complete", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1309.46, "local": "04:50:46", "event": "exposure_intent", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1309.81, "local": "04:50:47", "event": "exposure_complete", "info": {"ordinal": 38}, "at": "04:53:18"}
+{"step": "event", "t": 1333.34, "local": "04:51:10", "event": "exposure_intent", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1333.6, "local": "04:51:11", "event": "exposure_complete", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1339.01, "local": "04:51:16", "event": "exposure_intent", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1339.23, "local": "04:51:16", "event": "exposure_complete", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1342.98, "local": "04:51:20", "event": "exposure_intent", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1343.27, "local": "04:51:20", "event": "exposure_complete", "info": {"ordinal": 39}, "at": "04:53:18"}
+{"step": "event", "t": 1366.87, "local": "04:51:44", "event": "exposure_intent", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1367.05, "local": "04:51:44", "event": "exposure_complete", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1372.4, "local": "04:51:49", "event": "exposure_intent", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1372.63, "local": "04:51:50", "event": "exposure_complete", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1376.56, "local": "04:51:54", "event": "exposure_intent", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1376.85, "local": "04:51:54", "event": "exposure_complete", "info": {"ordinal": 40}, "at": "04:53:18"}
+{"step": "event", "t": 1381.97, "local": "04:51:59", "event": "hold_released", "info": {"name": "Heating", "outcome": "held", "ended": "capture_end"}, "at": "04:53:18"}
+{"step": "event", "t": 1381.98, "local": "04:51:59", "event": "holds", "info": {}, "at": "04:53:18"}
+{"step": "event", "t": 1382.0, "local": "04:51:59", "event": "finished", "info": {"outcome": "complete"}, "at": "04:53:18"}
+{"step": "done", "tag": "N7-P", "holds": [], "alerts": [], "at": "04:53:18"}

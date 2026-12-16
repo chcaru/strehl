@@ -1,0 +1,328 @@
+capture: C:/strehl-scratch/impl/rig-night7/arms/C1 env:  store_in: C:\strehl-scratch\impl\rig-night7\render\store\optical-cutoffs.json choices_in: C:\strehl-scratch\impl\rig-night7\render\store\optical-restore-choices.json exe: C:\Users\chris\AppData\Local\Programs\Strehl\strehl-cli.exe start: 2026-12-16 04:58:25 free_gb: 34.3
+pid 88976
+build           : strehl 0.1.0-alpha.6 (desktop-5a08dae8bbe8f782)
+merge backend   : pyramid (--merge)
+optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes
+align: track prior on, lambda=1 huber=Some(1.0) px
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 4420 DN (0.298 of full scale; the lit samples' median 552 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 41 planes from the follower's journal, 41 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0585; 41.0 % of cells are content
+alignment      : scale model, held-out census score: track 0.540 px, Chebyshev degree 3 0.539 px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.066 / 0.446 (188)   0.100 / 0.469 (640)   0.117 / 0.407 (1063)
+                  span 2: 0.091 / 0.888 (149)   0.122 / 0.878 (485)   0.209 / 0.847 (918)
+                  span 4: 0.100 / 0.326 (82)   0.145 / 1.040 (348)   0.221 / 1.572 (628)
+                  span 8: 0.115 / 0.231 (32)   0.147 / 0.683 (211)   0.193 / 1.372 (364)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.107 / 0.488 (188)   0.114 / 0.470 (640)   0.131 / 0.407 (1063)
+                  span 2: 0.152 / 0.869 (149)   0.148 / 0.871 (485)   0.224 / 0.839 (918)
+                  span 4: 0.207 / 0.543 (82)   0.202 / 1.064 (348)   0.257 / 1.549 (628)
+                  span 8: 0.150 / 0.415 (32)   0.288 / 0.736 (211)   0.252 / 1.303 (364)
+alignment      : in-focus census, span 4: 0.18 px (the ordinary map 0.23 px); score 0.539 against 0.564 px; in-focus map chosen
+alignment      : in-focus solve: 183 pairs measured, 0 absent (nothing in focus in both); 25102 tiles, 10953 kept; kappa 109.5; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 1.0 s, tiles 2.4 s (prepared frames held at most 2.7 GB), solve 0.0 s (thread-seconds: decode 23.3, prepare 11.6, tile fits 32.5)
+CA refinement   : PREVIEW pass over every 8th of 328 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 41 focal planes: 41 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 41 of 41 four-shot planes have a highlight companion (41 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\rig-night7\render\out\C1\cache\highlight-plans\C1-fd387a9e7eb0cd5b.jsonl
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 109.5, scale poly3; in-focus census, span 4: 0.18 px (the ordinary map 0.23 px); score 0.539 against 0.564 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+frames          : 41 from C:/strehl-scratch/impl/rig-night7/arms/C1  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 20, 41 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9949 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 32 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+[2m2026-12-16T12:58:32.130183Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 6 cooperative matrix configurations supported by wgpu
+[2m2026-12-16T12:58:32.159417Z[0m [32m INFO[0m [2mwgpu_hal::vulkan::adapter[0m[2m:[0m Found 3 cooperative matrix configurations supported by wgpu
+gpu memory      : 29165 MB free (31216 MB left of this process's budget; 29165 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+site lift       : on (STREHL_SITE_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 8 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1226 DN: m2 (-0.029, -0.983) +- (0.009, 0.005) sigma (0.0019, 0.0020), m3 (+0.970, -0.992) +- (0.010, 0.014) sigma (0.0033, 0.0053), m4 (+0.942, +0.014) +- (0.003, 0.002) sigma (0.0026, 0.0010) (witness: )
+pixel shift     : frame 16 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1258 DN: m2 (-0.005, -1.022) +- (0.005, 0.013) sigma (0.0017, 0.0036), m3 (+0.984, -1.006) +- (0.009, 0.015) sigma (0.0027, 0.0040), m4 (+0.927, -0.011) +- (0.015, 0.012) sigma (0.0034, 0.0028) (witness: )
+pixel shift     : frame 0 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1190 DN: m2 (+0.049, -1.016) +- (0.009, 0.010) sigma (0.0031, 0.0031), m3 (+1.021, -1.032) +- (0.008, 0.011) sigma (0.0025, 0.0037), m4 (+0.989, -0.097) +- (0.005, 0.005) sigma (0.0027, 0.0012) (witness: )
+pixel shift     : frame 40 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1265 DN: m2 (-0.013, -1.039) +- (0.005, 0.016) sigma (0.0020, 0.0065), m3 (+0.902, -1.010) +- (0.012, 0.011) sigma (0.0042, 0.0042), m4 (+0.851, +0.022) +- (0.019, 0.006) sigma (0.0062, 0.0040) (witness: )
+pixel shift     : frame 24 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1101 DN: m2 (+0.051, -0.987) +- (0.009, 0.008) sigma (0.0041, 0.0030), m3 (+1.068, -0.987) +- (0.004, 0.011) sigma (0.0024, 0.0038), m4 (+1.110, -0.001) +- (0.008, 0.009) sigma (0.0046, 0.0030) (witness: )
+pixel shift     : frame 32 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1289 DN: m2 (+0.020, -1.028) +- (0.003, 0.011) sigma (0.0012, 0.0026), m3 (+0.975, -1.015) +- (0.007, 0.012) sigma (0.0019, 0.0028), m4 (+0.937, -0.021) +- (0.009, 0.004) sigma (0.0031, 0.0016) (witness: )
+archive checks  : 83 decodes verified against their SHA-256 (and recorded), 90 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+reference crops : not predicted (STREHL_FUSION=depth: 6 placed frames; a depth map needs at least 7); gathered after the fold
+
+folded          : 6 / 41 frames in 4.4 s (0.73 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0625 0.0494 0.0099 0.0024
+                  x white       : 1.1941 0.9336 0.9829 1.0071
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 6 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 74.5% 11.8% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 72.4% of coefficients averaged, mean selection 0.249, measured noise 0.294 of the model; null measured -- dominance 4.28..5.97, coherence 2.03..2.47, wide 1.224..1.300
+ensemble band 1 : 58.2% of coefficients averaged, mean selection 0.396, measured noise 0.050 of the model; null measured -- dominance 3.51..4.60, coherence 2.12..2.59, wide 1.254..1.344
+ensemble band 2 : 43.5% of coefficients averaged, mean selection 0.513, measured noise 0.010 of the model; null measured -- dominance 3.66..4.96, coherence 2.17..2.67, wide 1.266..1.378
+ensemble band 3 : 12.7% of coefficients averaged, mean selection 0.818, measured noise 0.003 of the model; null measured -- dominance 3.73..4.89, coherence 2.15..2.63, wide 1.279..1.405
+ensemble band 4 : 2.6% of coefficients averaged, mean selection 0.966, measured noise 0.001 of the model; null measured -- dominance 3.73..4.86, coherence 2.15..2.68, wide 1.253..1.312
+ensemble band 5 : 0.6% of coefficients averaged, mean selection 0.991, measured noise 0.001 of the model; null measured -- dominance 3.95..4.97, coherence 2.14..2.66, wide 1.248..1.333
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.46..4.35, coherence 2.17..2.69, wide 1.283..1.370
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +0.21 stops (gain 1.157x).
+                  Nothing was applied. Pass --exposure=0.21 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+CA refinement   : the preview measured on its full-resolution colour (Band, STREHL_CA_PREVIEW_MEASURE)
+collapse+write  : 1.6 s
+total           : 6.1 s
+group journal   : 0 measurements reused, 18 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\rig-night7\render\out\C1\cache\groups\C1-fd387a9e7eb0cd5b.jsonl); 12 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+four-shot groups: 6 groups: 6 assembled from four shots (6 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 6 of 6 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.030 / 0.062 photosite rms down / across over 6 groups
+highlights      : 6 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.989-10.233; 2928565 sites replaced or blended (528675 with a pinned sample in their footprint, 0 of those not fully replaced; 99 near the companion's own pin); hand-over median 0.9967 (planes 0.9965-0.9968); 1.0 s summed over the frames (prepared on the decoder threads at once: not wall time); highlight plan journal: 0 measurements read, 12 kept
+CA refinement   : measured red t (+0.053, -0.159) px, scale +295.6 ppm (340 of 341 tiles, rms 0.236 px)
+                  measured blue t (-0.101, +0.012) px, scale -228.7 ppm (341 of 341 tiles, rms 0.233 px)
+                  APPLIED on top of the profile for the render below
+                  exact red 0.00029557430674561345 0.05340582992904748 -0.15941001731500135 blue -0.00022865295506635047 -0.10114541234586652 0.01182179372817703 (scale, tx, ty)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 41 focal planes: 41 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 41 of 41 four-shot planes have a highlight companion (41 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\rig-night7\render\out\C1\cache\highlight-plans\C1-fd387a9e7eb0cd5b.jsonl
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 109.5, scale poly3; in-focus census, span 4: 0.18 px (the ordinary map 0.23 px); score 0.539 against 0.564 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 41 from C:/strehl-scratch/impl/rig-night7/arms/C1  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 20, 41 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9949 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 32 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+gpu memory      : 26425 MB free (28477 MB left of this process's budget; 26425 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+                  two half-stack accumulators on the device (8734 MB in all)
+site lift       : on (STREHL_SITE_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+glint layer     : on (STREHL_GLINT_LAYER, default; =off disables it): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+pixel shift     : frame 4 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1364 DN: m2 (+0.070, -0.970) +- (0.012, 0.003) sigma (0.0034, 0.0013), m3 (+1.050, -0.989) +- (0.016, 0.003) sigma (0.0034, 0.0015), m4 (+1.097, -0.016) +- (0.005, 0.003) sigma (0.0025, 0.0020) (witness: )
+pixel shift     : frame 5 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1418 DN: m2 (-0.020, -0.999) +- (0.006, 0.006) sigma (0.0017, 0.0028), m3 (+0.938, -0.939) +- (0.012, 0.010) sigma (0.0023, 0.0054), m4 (+0.848, +0.044) +- (0.004, 0.013) sigma (0.0015, 0.0030) (witness: )
+pixel shift     : frame 9 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1221 DN: m2 (+0.001, -0.967) +- (0.007, 0.006) sigma (0.0032, 0.0021), m3 (+1.075, -0.962) +- (0.014, 0.013) sigma (0.0047, 0.0045), m4 (+1.030, +0.061) +- (0.003, 0.009) sigma (0.0015, 0.0021) (witness: )
+pixel shift     : frame 13 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1254 DN: m2 (-0.047, -0.987) +- (0.005, 0.016) sigma (0.0020, 0.0049), m3 (+0.862, -0.927) +- (0.008, 0.013) sigma (0.0024, 0.0045), m4 (+0.877, +0.087) +- (0.005, 0.008) sigma (0.0020, 0.0030) (witness: )
+pixel shift     : frame 2 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1305 DN: m2 (+0.067, -1.017) +- (0.012, 0.006) sigma (0.0029, 0.0026), m3 (+1.078, -0.989) +- (0.012, 0.013) sigma (0.0044, 0.0063), m4 (+0.978, -0.028) +- (0.008, 0.006) sigma (0.0019, 0.0032) (witness: )
+pixel shift     : frame 1 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1307 DN: m2 (-0.011, -0.948) +- (0.006, 0.005) sigma (0.0015, 0.0017), m3 (+0.926, -0.909) +- (0.003, 0.011) sigma (0.0013, 0.0025), m4 (+0.996, -0.030) +- (0.004, 0.010) sigma (0.0016, 0.0028) (witness: )
+pixel shift     : frame 3 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1365 DN: m2 (-0.116, -1.003) +- (0.005, 0.004) sigma (0.0014, 0.0021), m3 (+0.881, -0.986) +- (0.007, 0.015) sigma (0.0042, 0.0043), m4 (+0.906, -0.010) +- (0.005, 0.006) sigma (0.0016, 0.0014) (witness: )
+pixel shift     : frame 12 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 1200 DN: m2 (-0.044, -1.025) +- (0.008, 0.018) sigma (0.0033, 0.0041), m3 (+0.972, -1.053) +- (0.011, 0.015) sigma (0.0038, 0.0081) [uncertainty above the limit], m4 (+1.078, -0.059) +- (0.002, 0.011) sigma (0.0008, 0.0041) (witness: )
+pixel shift     : frame 14 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1189 DN: m2 (-0.054, -1.048) +- (0.015, 0.008) sigma (0.0039, 0.0027), m3 (+0.955, -0.984) +- (0.019, 0.020) sigma (0.0040, 0.0055), m4 (+0.996, +0.019) +- (0.021, 0.016) sigma (0.0049, 0.0055) (witness: )
+pixel shift     : frame 11 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1107 DN: m2 (-0.120, -0.939) +- (0.009, 0.005) sigma (0.0019, 0.0028), m3 (+0.776, -0.909) +- (0.008, 0.017) sigma (0.0035, 0.0045), m4 (+0.675, +0.072) +- (0.016, 0.003) sigma (0.0048, 0.0008) (witness: )
+pixel shift     : frame 10 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1243 DN: m2 (+0.054, -0.990) +- (0.006, 0.009) sigma (0.0046, 0.0050), m3 (+1.026, -0.995) +- (0.006, 0.009) sigma (0.0043, 0.0069), m4 (+1.107, -0.064) +- (0.002, 0.008) sigma (0.0008, 0.0016) (witness: )
+pixel shift     : frame 6 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1452 DN: m2 (+0.016, -1.040) +- (0.012, 0.004) sigma (0.0037, 0.0016), m3 (+0.986, -1.020) +- (0.010, 0.010) sigma (0.0042, 0.0024), m4 (+0.943, -0.062) +- (0.004, 0.004) sigma (0.0027, 0.0013) (witness: )
+pixel shift     : frame 15 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1233 DN: m2 (+0.113, -1.041) +- (0.009, 0.006) sigma (0.0024, 0.0034), m3 (+1.020, -1.053) +- (0.016, 0.013) sigma (0.0038, 0.0065), m4 (+0.921, -0.064) +- (0.014, 0.011) sigma (0.0034, 0.0038) (witness: )
+pixel shift     : frame 7 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1452 DN: m2 (+0.124, -1.002) +- (0.007, 0.005) sigma (0.0017, 0.0017), m3 (+1.092, -0.934) +- (0.009, 0.010) sigma (0.0020, 0.0039), m4 (+1.113, -0.011) +- (0.003, 0.008) sigma (0.0010, 0.0018) (witness: )
+pixel shift     : frame 17 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1273 DN: m2 (-0.024, -1.009) +- (0.010, 0.022) sigma (0.0024, 0.0054), m3 (+1.015, -1.006) +- (0.014, 0.017) sigma (0.0036, 0.0048), m4 (+0.967, +0.027) +- (0.006, 0.005) sigma (0.0015, 0.0021) (witness: )
+pixel shift     : frame 18 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1355 DN: m2 (-0.021, -1.005) +- (0.007, 0.008) sigma (0.0018, 0.0031), m3 (+1.150, -1.023) +- (0.010, 0.023) sigma (0.0026, 0.0064), m4 (+1.228, -0.015) +- (0.008, 0.011) sigma (0.0027, 0.0033) (witness: )
+pixel shift     : frame 22 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 1097 DN: m2 (-0.053, -0.936) +- (0.008, 0.014) sigma (0.0029, 0.0050), m3 (+0.939, -0.893) +- (0.011, 0.020) sigma (0.0050, 0.0088) [uncertainty above the limit], m4 (+0.897, +0.072) +- (0.015, 0.016) sigma (0.0033, 0.0055) (witness: )
+pixel shift     : frame 19 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1029 DN: m2 (+0.048, -1.037) +- (0.013, 0.023) sigma (0.0031, 0.0061), m3 (+1.033, -0.984) +- (0.015, 0.027) sigma (0.0038, 0.0062), m4 (+0.997, -0.038) +- (0.014, 0.011) sigma (0.0036, 0.0033) (witness: )
+pixel shift     : frame 23 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1115 DN: m2 (+0.049, -0.976) +- (0.008, 0.015) sigma (0.0027, 0.0058), m3 (+1.009, -0.986) +- (0.015, 0.015) sigma (0.0054, 0.0061), m4 (+1.042, +0.037) +- (0.009, 0.006) sigma (0.0050, 0.0018) (witness: )
+pixel shift     : frame 25 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1211 DN: m2 (+0.023, -0.960) +- (0.008, 0.004) sigma (0.0040, 0.0013), m3 (+0.987, -0.886) +- (0.009, 0.012) sigma (0.0036, 0.0038), m4 (+1.075, +0.039) +- (0.018, 0.006) sigma (0.0051, 0.0016) (witness: )
+pixel shift     : frame 20 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 955 DN: m2 (-0.114, -1.034) +- (0.015, 0.014) sigma (0.0042, 0.0049), m3 (+0.939, -1.022) +- (0.010, 0.021) sigma (0.0034, 0.0059), m4 (+0.954, -0.079) +- (0.018, 0.006) sigma (0.0039, 0.0025) (witness: )
+pixel shift     : frame 28 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1387 DN: m2 (-0.197, -0.995) +- (0.009, 0.003) sigma (0.0030, 0.0018), m3 (+0.765, -0.952) +- (0.015, 0.007) sigma (0.0056, 0.0052), m4 (+0.643, +0.055) +- (0.010, 0.004) sigma (0.0073, 0.0030) (witness: )
+pixel shift     : frame 21 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 955 DN: m2 (+0.039, -0.974) +- (0.010, 0.009) sigma (0.0031, 0.0039), m3 (+0.924, -0.987) +- (0.012, 0.010) sigma (0.0040, 0.0059), m4 (+0.917, +0.000) +- (0.016, 0.015) sigma (0.0037, 0.0048) (witness: )
+pixel shift     : frame 29 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1425 DN: m2 (-0.042, -1.004) +- (0.006, 0.005) sigma (0.0028, 0.0039), m3 (+0.942, -0.953) +- (0.003, 0.003) sigma (0.0017, 0.0020), m4 (+0.942, +0.013) +- (0.005, 0.005) sigma (0.0016, 0.0022) (witness: )
+pixel shift     : frame 27 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1351 DN: m2 (-0.016, -1.058) +- (0.003, 0.009) sigma (0.0008, 0.0026), m3 (+1.156, -1.014) +- (0.008, 0.010) sigma (0.0045, 0.0038), m4 (+1.265, -0.142) +- (0.007, 0.009) sigma (0.0051, 0.0024) (witness: )
+pixel shift     : frame 26 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1308 DN: m2 (+0.072, -1.049) +- (0.007, 0.003) sigma (0.0018, 0.0025), m3 (+1.026, -1.071) +- (0.014, 0.011) sigma (0.0037, 0.0037), m4 (+1.090, -0.051) +- (0.019, 0.005) sigma (0.0047, 0.0018) (witness: )
+pixel shift     : frame 30 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1354 DN: m2 (+0.104, -0.956) +- (0.009, 0.009) sigma (0.0019, 0.0028), m3 (+1.136, -0.975) +- (0.014, 0.010) sigma (0.0031, 0.0037), m4 (+1.135, +0.000) +- (0.008, 0.012) sigma (0.0027, 0.0028) (witness: )
+pixel shift     : frame 31 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1415 DN: m2 (+0.008, -0.968) +- (0.002, 0.005) sigma (0.0011, 0.0029), m3 (+0.998, -0.953) +- (0.007, 0.012) sigma (0.0033, 0.0044), m4 (+0.993, -0.031) +- (0.005, 0.008) sigma (0.0034, 0.0031) (witness: )
+pixel shift     : frame 33 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1274 DN: m2 (-0.011, -0.979) +- (0.009, 0.006) sigma (0.0033, 0.0016), m3 (+0.952, -0.922) +- (0.014, 0.017) sigma (0.0038, 0.0041), m4 (+0.974, +0.057) +- (0.012, 0.005) sigma (0.0035, 0.0015) (witness: )
+pixel shift     : frame 34 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1142 DN: m2 (-0.137, -1.028) +- (0.007, 0.004) sigma (0.0024, 0.0020), m3 (+0.838, -1.088) +- (0.012, 0.004) sigma (0.0040, 0.0020), m4 (+0.704, -0.141) +- (0.018, 0.006) sigma (0.0055, 0.0018) (witness: )
+pixel shift     : frame 35 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1086 DN: m2 (-0.007, -0.980) +- (0.008, 0.017) sigma (0.0024, 0.0039), m3 (+1.023, -1.005) +- (0.015, 0.021) sigma (0.0038, 0.0066), m4 (+1.042, +0.066) +- (0.018, 0.014) sigma (0.0034, 0.0037) (witness: )
+pixel shift     : frame 36 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1298 DN: m2 (+0.024, -1.002) +- (0.007, 0.010) sigma (0.0027, 0.0030), m3 (+0.977, -1.023) +- (0.010, 0.012) sigma (0.0034, 0.0032), m4 (+1.174, -0.013) +- (0.008, 0.014) sigma (0.0038, 0.0043) (witness: )
+pixel shift     : frame 37 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 935 DN: m2 (-0.078, -0.967) +- (0.017, 0.006) sigma (0.0038, 0.0018), m3 (+0.858, -0.967) +- (0.020, 0.011) sigma (0.0044, 0.0035), m4 (+0.865, +0.035) +- (0.015, 0.005) sigma (0.0037, 0.0012) (witness: )
+pixel shift     : frame 38 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 976 DN: m2 (+0.001, -0.988) +- (0.007, 0.015) sigma (0.0026, 0.0036), m3 (+0.998, -1.025) +- (0.007, 0.014) sigma (0.0029, 0.0046), m4 (+1.185, -0.072) +- (0.012, 0.004) sigma (0.0028, 0.0027) (witness: )
+pixel shift     : frame 39 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 914 DN: m2 (+0.049, -1.092) +- (0.004, 0.010) sigma (0.0009, 0.0035), m3 (+1.025, -1.040) +- (0.006, 0.014) sigma (0.0016, 0.0041), m4 (+1.002, -0.067) +- (0.005, 0.007) sigma (0.0013, 0.0023) (witness: )
+archive checks  : 245 decodes verified against their SHA-256 (and recorded), 64 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+file reads      : 32 from the file cache, 132 from the drive unbuffered, 0 buffered; 6.3 GB, 2.0 reader-seconds (STREHL_READ_MODE)
+depth map       : measured from member 1 of every group for the optical restoration's in-focus tiles (594 x 396 cells of 8 plane px from 41 placed frames, 14.7 s since the fold began; lane gate-windows, windows-first)
+depth map       : WRITTEN (STREHL_DEPTH_MAP=on) 594 x 396 cells of 8 plane px to C:\strehl-scratch\impl\rig-night7\render\out\C1\result.depth.tif
+half-stacks     : alternate folded frames finished separately for the optical              restoration's noise measurement (0.5 s)
+
+folded          : 41 / 41 frames in 15.2 s (0.37 s per frame, 32 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0624 0.0494 0.0099 0.0024
+                  x white       : 1.1940 0.9335 0.9826 1.0041
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 41 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 72.4% 1.9% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 62.2% of coefficients averaged, mean selection 0.353, measured noise 0.290 of the model; null measured -- dominance 4.72..6.15, coherence 2.24..2.97, wide 1.243..1.326
+ensemble band 1 : 22.5% of coefficients averaged, mean selection 0.683, measured noise 0.047 of the model; null measured -- dominance 3.72..4.55, coherence 2.33..3.07, wide 1.302..1.416
+ensemble band 2 : 0.2% of coefficients averaged, mean selection 0.992, measured noise 0.010 of the model; null measured -- dominance 3.90..4.80, coherence 2.44..3.26, wide 1.307..1.454
+ensemble band 3 : 0.3% of coefficients averaged, mean selection 0.995, measured noise 0.003 of the model; null measured -- dominance 3.95..4.86, coherence 2.40..3.18, wide 1.310..1.456
+ensemble band 4 : 0.1% of coefficients averaged, mean selection 0.998, measured noise 0.001 of the model; null measured -- dominance 3.94..4.90, coherence 2.43..3.23, wide 1.296..1.503
+ensemble band 5 : 0.0% of coefficients averaged, mean selection 1.000, measured noise 0.000 of the model; null measured -- dominance 3.97..4.66, coherence 2.37..2.94, wide 1.255..1.341
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.76..4.41, coherence 2.29..2.85, wide 1.235..1.319
+reference tiles : member-1 plan: 83 of 85 planned tiles near clipping in member 1 of their reference frames (over 0.8 of the base's range); the restoration refuses them
+reference tiles : only 2 cool in member 1, fewer than the 8 the cutoff fit needs, and 56 in the merged planes: judged on the merged planes instead, as the witness gate does (STREHL_RESTORE_MEMBER_FALLBACK=off keeps member 1's verdicts)
+reference tiles : near clipping = over 0.8 of a fused exposure's ceiling, x9.98 the base's range (STREHL_RESTORE_CLIP=base tests the base's)
+reference tiles : 29 of 85 planned tiles near clipping in the merged planes; the restoration refuses them, so their reference frames are not gathered
+reference tiles : 28 frames gathered again over the rows and columns of the optical restoration's in-focus tiles (2.8 s; 9.5 slot-seconds, 2.3 of them decoding rows)
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +0.28 stops (gain 1.214x).
+                  Nothing was applied. Pass --exposure=0.28 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+glint layer     : 41 frames; 1032 core samples (4990 candidates at least 8 x the body level; 0 refused by light conservation at 2 x), 1.49 % of the picture to be blended (224192 samples, rows 128..5272), subject level 1370.0; 0.1 s
+glint layer     : split at 4 x the local body level (RESTORE=split): 45181 samples carried around the development; 0.3 s
+                  glints carried around the filter (STREHL_RESTORE_GLINTS=carry): no highlight guard; samples over 4 x the local body level (32 px block medians) R/G/B 0.024/0.037/0.038 % of the frame
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.69 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  56 in-focus tiles of 256 px (85 planned; 0 missing a reference frame, 29 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+                  R: cutoff 0.556 cycles/px (fitted 0.560, cube-root 0.534, fit rms 0.0003); blend transfer at 0.2/0.3/0.4 0.95/0.94/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.67 (0.69) 0.28->0.41 (0.43) 0.12->0.19 (0.22); kernel radius 32 delivers 0.937 of the designed gain in 0.25-0.40 cycles/px (worst 0.064 of the peak gain there, 0.067 anywhere)
+                  G: cutoff 0.624 cycles/px (fitted 0.604, cube-root 0.575, fit rms 0.0007); blend transfer at 0.2/0.3/0.4 0.91/0.89/0.88; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.67 (0.69) 0.31->0.41 (0.43) 0.16->0.21 (0.22); kernel radius 32 delivers 0.915 of the designed gain in 0.25-0.40 cycles/px (worst 0.085 of the peak gain there, 0.085 anywhere)
+                  B: cutoff 0.718 cycles/px (fitted 0.820, cube-root -, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 0.90/0.88/0.88; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.67 (0.69) 0.36->0.41 (0.43) 0.22->0.22 (0.22); kernel radius 32 delivers 0.951 of the designed gain in 0.25-0.40 cycles/px (worst 0.048 of the peak gain there, 0.050 anywhere)
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.69 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.62
+noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+                  R: mean weight 0.119; under 0.1 on 85.6 %, over 0.9 on 8.9 % of the samples
+                  G: mean weight 0.183; under 0.1 on 78.0 %, over 0.9 on 13.5 % of the samples
+                  B: mean weight 0.210; under 0.1 on 75.1 %, over 0.9 on 15.4 % of the samples
+                  R: noise power in 0.30-0.50 cycles/px x2.19 designed, x1.92 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.23/x1.31/x1.39/x1.45
+                  G: noise power in 0.30-0.50 cycles/px x1.62 designed, x1.36 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.18/x1.21/x1.19/x1.13
+                  B: noise power in 0.30-0.50 cycles/px x1.06 designed, x0.96 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.16/x1.14/x1.00/x0.95
+                  cutoffs R/G/B 0.556/0.624/0.718: one aperture fitted to all three reference channels (relative residual 0.0003; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (C:\strehl-scratch\impl\rig-night7\render\out\C1\cache\optical-cutoffs.json); screened: 17.4 effective tiles, red 0.93 x green, green signal past the cutoff -; highlight guard covers 2.66% of the frame (around the 0.0671% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.4 s
+tone            : black 0.00002, white 0.84002 (linear), contrast 0.55
+gamut           : knee on (limit 1.312, the p99.9 distance below the largest channel over 299622 visible samples; threshold 0.8); it moves 25.0 % of them; measured in 0.00 s (STREHL_GAMUT_KNEE=off for the grey blend alone)
+linear master   : C:\strehl-scratch\impl\rig-night7\render\out\C1\master.tiff (9504 x 6336, RGB32-float, BT.709/D65, pre-tone)
+tone ground key : background 48.8 % of the frame, median luminance 0.000318; key = luminance over that, blurred sigma 1.5 quads, maximum over a disc of 4 quads; threshold 0.000317 (the background's p99.9 0.000158, +1 stop), feather 1 stop; 59.9 % of the frame developed black, 5.27 % feathered (STREHL_TONE_GROUND=key)
+
+wrote           : C:\strehl-scratch\impl\rig-night7\render\out\C1\result.tiff (9504 x 6336, 16-bit RGB, sRGB (BT.709 primaries, D65, sRGB transfer) -- for looking at, colour carried through the merge, no demosaic, optically restored)
+collapse+write  : 7.6 s
+total           : 22.9 s
+group journal   : 0 measurements reused, 105 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\rig-night7\render\out\C1\cache\groups\C1-fd387a9e7eb0cd5b.jsonl); 82 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+stillness       : base members 0.106 / 0.046 px rms across / down over 41 groups; highlight members 0.073 / 0.058 px rms across / down over 41 groups (I6: each member against its mean placement over the stack, the actuator's own offsets removed; the estimator alone reads about 0.02)
+four-shot groups: 41 groups: 41 assembled from four shots (41 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 39 of 41 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.047 / 0.101 photosite rms down / across over 41 groups
+four-shot record: C:\strehl-scratch\impl\rig-night7\render\out\C1\result.four-shot-groups.json
+highlights      : 41 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.976-10.233; 18779935 sites replaced or blended (3255510 with a pinned sample in their footprint, 0 of those not fully replaced; 546 near the companion's own pin); hand-over median 0.9968 (planes 0.9964-0.9973); 9.8 s summed over the frames (prepared on the decoder threads at once: not wall time); highlight plan journal: 6 measurements read, 70 kept
+
+exit 0

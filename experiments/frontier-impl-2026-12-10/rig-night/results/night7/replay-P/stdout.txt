@@ -1,0 +1,132 @@
+run             : C:/strehl-scratch/impl/rig/caps/night7/stack-1797424137435-52011
+journal         : C:\strehl-scratch\impl\rig-night7\s\replay\P\cache\follow\stack-1797424137435-52011-3eb2502712e5cc9c.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on)
+subject         : manifest (2 ring(s)); a demoted group asks for a retake only when the subject's tiles fail
+plane    1      : pass  (0.29 s), 0 alignment pairs
+plane    2      : pass  (0.27 s), 1 alignment pairs
+plane    3      : pass  (0.26 s), 2 alignment pairs
+plane    4      : pass  (0.29 s), 2 alignment pairs
+plane    5      : pass  (0.27 s), 3 alignment pairs
+plane    6      : pass  (0.29 s), 3 alignment pairs
+plane    7      : pass  (0.27 s), 3 alignment pairs
+plane    8      : pass  (0.29 s), 3 alignment pairs
+plane    9      : pass  (0.28 s), 4 alignment pairs
+plane   10      : pass  (0.31 s), 4 alignment pairs
+plane   11      : pass  (0.27 s), 4 alignment pairs
+plane   12      : pass  (0.27 s), 4 alignment pairs
+plane   13      : pass  (0.27 s), 4 alignment pairs
+plane   14      : pass  (0.31 s), 4 alignment pairs
+plane   15      : pass  (0.28 s), 4 alignment pairs
+plane   16      : pass  (0.29 s), 4 alignment pairs
+plane   17      : pass  (0.27 s), 5 alignment pairs
+plane   18      : pass  (0.28 s), 5 alignment pairs
+plane   19      : pass  (0.28 s), 5 alignment pairs
+plane   20      : pass  (0.27 s), 5 alignment pairs
+plane   21      : pass  (0.28 s), 5 alignment pairs
+plane   22      : pass  (0.28 s), 5 alignment pairs
+plane   23      : pass  (0.27 s), 5 alignment pairs
+plane   24      : pass  (0.27 s), 5 alignment pairs
+plane   25      : pass  (0.31 s), 5 alignment pairs
+plane   26      : pass  (0.28 s), 5 alignment pairs
+plane   27      : pass  (0.27 s), 5 alignment pairs
+plane   28      : pass  (0.27 s), 5 alignment pairs
+plane   29      : pass  (0.31 s), 5 alignment pairs
+plane   30      : pass  (0.27 s), 5 alignment pairs
+plane   31      : pass  (0.26 s), 5 alignment pairs
+plane   32      : pass  (0.27 s), 5 alignment pairs
+plane   33      : pass  (0.30 s), 6 alignment pairs
+plane   34      : pass  (0.27 s), 6 alignment pairs
+plane   35      : pass  (0.27 s), 6 alignment pairs
+plane   36      : pass  (0.28 s), 6 alignment pairs
+plane   37      : pass  (0.28 s), 6 alignment pairs
+plane   38      : pass  (0.29 s), 6 alignment pairs
+plane   39      : pass  (0.28 s), 6 alignment pairs
+plane   40      : pass  (0.27 s), 6 alignment pairs
+plane   41      : pass  (0.28 s), 6 alignment pairs
+plane    1      : highlight group pass (0.20 s)
+plane    1      : highlight group demote (0.36 s)
+plane    2      : highlight group pass (0.21 s)
+plane    2      : highlight group demote (0.35 s)
+plane    3      : highlight group pass (0.21 s)
+plane    3      : highlight group demote (0.47 s)
+plane    4      : highlight group pass (0.19 s)
+plane    4      : highlight group demote (0.42 s)
+plane    5      : highlight group pass (0.20 s)
+plane    5      : highlight group demote (0.49 s)
+plane    6      : highlight group pass (0.24 s)
+plane    6      : highlight group demote (0.40 s)
+plane    7      : highlight group pass (0.30 s)
+plane    7      : highlight group demote (0.50 s)
+plane    8      : highlight group pass (0.20 s)
+plane    8      : highlight group demote (0.42 s)
+plane    9      : highlight group pass (0.20 s)
+plane    9      : highlight group demote (0.57 s)
+plane   10      : highlight group pass (0.22 s)
+plane   10      : highlight group demote (0.48 s)
+plane   11      : highlight group pass (0.20 s)
+plane   11      : highlight group demote (0.47 s)
+plane   12      : highlight group pass (0.21 s)
+plane   12      : highlight group demote (0.44 s)
+plane   13      : highlight group pass (0.20 s)
+plane   13      : highlight group demote (0.49 s)
+plane   14      : highlight group pass (0.26 s)
+plane   14      : highlight group demote (0.40 s)
+plane   15      : highlight group pass (0.21 s)
+plane   15      : highlight group demote (0.49 s)
+plane   16      : highlight group pass (0.20 s)
+plane   16      : highlight group demote (0.42 s)
+plane   17      : highlight group pass (0.21 s)
+plane   17      : highlight group demote (0.44 s)
+plane   18      : highlight group pass (0.21 s)
+plane   18      : highlight group demote (0.56 s)
+plane   19      : highlight group pass (0.23 s)
+plane   19      : highlight group demote (0.44 s)
+plane   20      : highlight group pass (0.20 s)
+plane   20      : highlight group demote (0.50 s)
+plane   21      : highlight group pass (0.20 s)
+plane   21      : highlight group demote (0.49 s)
+plane   22      : highlight group pass (0.20 s)
+plane   22      : highlight group demote (0.66 s)
+plane   23      : highlight group pass (0.21 s)
+plane   23      : highlight group demote (0.52 s)
+plane   24      : highlight group pass (0.29 s)
+plane   24      : highlight group demote (0.52 s)
+plane   25      : highlight group pass (0.22 s)
+plane   25      : highlight group demote (0.57 s)
+plane   26      : highlight group pass (0.28 s)
+plane   26      : highlight group demote (0.52 s)
+plane   27      : highlight group pass (0.25 s)
+plane   27      : highlight group pass (0.20 s)
+plane   28      : highlight group pass (0.20 s)
+plane   28      : highlight group pass (0.19 s)
+plane   29      : highlight group pass (0.30 s)
+plane   29      : highlight group pass (0.20 s)
+plane   30      : highlight group pass (0.20 s)
+plane   30      : highlight group pass (0.18 s)
+plane   31      : highlight group pass (0.20 s)
+plane   31      : highlight group pass (0.23 s)
+plane   32      : highlight group pass (0.21 s)
+plane   32      : highlight group pass (0.20 s)
+plane   33      : highlight group pass (0.20 s)
+plane   33      : highlight group pass (0.20 s)
+plane   34      : highlight group pass (0.25 s)
+plane   34      : highlight group pass (0.21 s)
+plane   35      : highlight group pass (0.20 s)
+plane   35      : highlight group pass (0.18 s)
+plane   36      : highlight group pass (0.20 s)
+plane   36      : highlight group pass (0.23 s)
+plane   37      : highlight group pass (0.22 s)
+plane   37      : highlight group pass (0.19 s)
+plane   38      : highlight group pass (0.20 s)
+plane   38      : highlight group pass (0.20 s)
+plane   39      : highlight group pass (0.21 s)
+plane   39      : highlight group pass (0.20 s)
+plane   40      : highlight group pass (0.20 s)
+plane   40      : highlight group pass (0.19 s)
+plane   41      : highlight group pass (0.20 s)
+plane   41      : highlight group pass (0.23 s)
+checked         : 41 planes, 41 four-shot groups pass, 0 need attention
+moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the planes from 16; a smear alike in every frame is not seen)
+alignment pairs : 183 measured this session, window 128 planes

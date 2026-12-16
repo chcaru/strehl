@@ -26,6 +26,20 @@ TARGET = {'start': 55760, 'end': 56780, 'step': 8, 'settle_ms': 500, 'approach':
                         'shots': 4, 'shutter': 65556},
           'error_correction': True, 'max_retakes': 2, 'manage_stack': True, 'reference_focus': 22642}
 
+# Night 7 (2026-12-16): the owner's settings change with the subject (the weevil's marks are 23850 / 25206), so the
+# target is the session's own as-found read whenever it exists; the constants above are the beetle's, kept for
+# sessions without one. The subject outline then comes from found.json too (the old manifest is not read).
+_FOUND = nl.SCR / 'found.json'
+if _FOUND.exists():
+    _f = json.loads(_FOUND.read_text())
+    _p = _f['plan']
+    TARGET = {'start': _p['start'], 'end': _p['end'], 'step': _p['step'], 'settle_ms': _p['settle_ms'],
+              'approach': _p['approach'], 'capture_timeout_s': _p['capture_timeout_s'], 'highlight': _p.get('highlight'),
+              'error_correction': bool(_f.get('error_correction')), 'max_retakes': (_f.get('retakes') or {}).get('max'),
+              'manage_stack': bool(_f['power']['manage_stack']),
+              'reference_focus': (_p.get('subject') or {}).get('reference_focus')}
+    SUBJECT_FROM = pathlib.Path('C:/nonexistent-night7')
+
 
 def _rpc(role, method, params=''):
     ip = BENCH_ROLES[role]['ip']
