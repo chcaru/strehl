@@ -2,7 +2,9 @@
 
 Analysis lane, 2026-12-16 (morning). Worktree `C:\strehl-scratch\impl\wt\step-pair`, branch `impl/step-pair`,
 from main d7f7d4daf. No product code changed; one evidence tool added (`crates/strehl-edit/examples/
-step-pair-develop.rs`). Scripts, logs, results and crops are in [step-pair/](step-pair/). Not reviewed.
+step-pair-develop.rs`). Scripts, logs, results and crops are in [step-pair/](step-pair/). **Reviewed:**
+[reviews/step-pair.md](reviews/step-pair.md) (`impl/review-step-pair` d4afe60f6). Its eight corrections are applied
+below; struck text is kept beside its correction. The reviewed answer is in "After the review" at the end.
 
 ## Status
 
@@ -14,28 +16,33 @@ step-pair-develop.rs`). Scripts, logs, results and crops are in [step-pair/](ste
   thinned to step 16) was stopped by the watchdog** (7.3 GB available, peak private 45.6 GB). By the rule nothing
   larger was tried. So C1, F1 and F2 could not be rendered again: no restoration-off or one-fit render of C1, no C1
   with groups on every second plane (248 RAWs), no clip-rule renders of F2 (368), no P rebuilt (492).
-- What did run gives the brief's first item: **the known-bad arms (steps 24 and 32), as installed and with one
-  restoration fit**, measured against the rig lane's F1, F2 and C1 masters.
+- What did run gives the brief's first item: **the known-bad arms (steps 24 and 32), as installed and with F1's
+  cutoff and target given** (not restoration-equal; review), measured against the rig lane's F1, F2 and C1 masters.
 
-## The answer (the lane's opinion, unreviewed)
+## The answer (corrected after the review; the reviewed answer is in "After the review")
 
-- **Step 12 cost nothing I can see, and the measure that ignores restoration strength puts C1 with the null.**
-  That measure (rho2, below) reads the null and C1 alike, 0.9948 and 0.9949, and reads the known-bad arms (steps
-  24 and 32) at 0.9894 to 0.9902 whether their restoration is their own or F1's. So it is shown to flag a coarse
-  step and not to move with the restoration. MEASURED.
-- **The detail transfer T says the same, with C1 at a disadvantage.** Against F1, C1 keeps 0.975 of the mid band
-  with its own gentler restoration (target 0.69 px against F1's 0.61); F2 thinned to step 24 keeps 0.904 and to
-  step 32 0.853 **with F1's own restoration given to them**. The null reads 1.074. MEASURED.
-- **One thing is not settled: a tail in bright tiles.** In the brightest third of tiles C1's correlation at the
-  10th percentile is 0.888, like the known-bad arms (0.850 to 0.884) and unlike the null (0.944); in the middle
-  third C1 reads 0.969 like the null (0.973) where the known-bad arms read 0.928 to 0.941. Either C1's highlight
-  groups on every plane change bright places, or bright places are the most step-sensitive. The render that
-  separates them (C1 with groups every second plane) needs 248 RAWs and could not run. At native size I see no
-  difference in any bright place (crops).
-- **Can `plan.step` be offered?** In my opinion yes, on this subject, with the bright-tile tail stated as open:
-  the median and the middle of the distribution say step 12 is the null, the known-bad arms show the measure would
-  have caught a real loss, and nothing is visible at native or Web size. A reviewer should weigh that the
-  restoration-equal reading of C1 itself is missing (argued below to favour C1).
+- ~~**Step 12 cost nothing I can see, and the measure that ignores restoration strength puts C1 with the
+  null.**~~ **Nothing is visible at native size. With the restoration off, step 12 loses 1.2 to 2.0 % of B2 and
+  about 4 % of B3 against the repeat, on both step-12 captures** (the review's window renders). MEASURED (review).
+- ~~That measure (rho2) ... is shown to flag a coarse step and not to move with the restoration.~~ rho2 reads the
+  null and C1 alike (0.9948, 0.9949) and the F2-thinned arms at 0.989 to 0.990. **rho2 drops by about 0.005
+  between independent captures at step 24, but F1's own frames at step 24 read above the null and P, a step-12
+  capture, reads as low as step 24: rho2 does not isolate the step.** It does not move with the cutoff and target
+  given (0.9898 against 0.9896). MEASURED.
+- The detail transfer T as installed: against F1, C1 keeps 0.975 with its own gentler restoration (target 0.69
+  px against F1's 0.61); F2 thinned to step 24 keeps 0.904 and to step 32 0.853 ~~with F1's own restoration given
+  to them~~ **with F1's cutoff and target given; the blend transfer and Wiener noise are still each capture's,
+  worth 8.9 % of B2 between the F1 and F2 windows** (review). The null reads 1.074. So as installed, a loss under
+  about 9 % of B2 is hidden between captures. MEASURED.
+- **A tail in bright tiles.** In the brightest third C1's correlation at the 10th percentile is 0.888, like the
+  known-bad arms (0.850 to 0.884) and unlike the null (0.944); in the middle third C1 reads 0.969, ~~like the null
+  (0.973)~~ **slightly below the null** (0.973 here; 0.962 against 0.970 on the review's tiles, 0.945 against
+  0.960 with the restoration off). ~~Either C1's highlight groups on every plane change bright places, or bright
+  places are the most step-sensitive.~~ **Not the groups (C1's window with groups every second plane reads the
+  same); P, also step 12, has the same tail** (review). At native size I see no difference in any bright place.
+- ~~**Can `plan.step` be offered?** In my opinion yes ... step 12 is the null~~ **Can `plan.step` be offered?**
+  As an option, off by default: yes (the review's verdict, which I share). Step 12 is not free: a few per cent of
+  the finest detail, largest on glints, not visible at native or Web size, about 30 % fewer planes.
 
 ## Inputs
 
@@ -52,9 +59,10 @@ F1, F2: 61 planes, groups on planes 1, 3, .... C1, P: 41 planes, groups on every
 
 **Known-bad arms** (`arm.py`, hard links, plan form as the rig lane built F1, C1, F2): F1 or F2 keeping planes
 1, 1+K, ...: K = 3 is step 24 (21 planes, groups on every second arm plane: 48 units apart), K = 4 is step 32 (16
-planes, groups on every plane). "-fit" renders give F1's own fit to the arm (`STREHL_OPTICAL_RESTORE_CUTOFF=
-0.646,0.724,0.833`, `STREHL_OPTICAL_RESTORE_SIGMA=0.61`; the log reads "GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF",
-target 0.61 px). The Wiener filter is still designed on each arm's own noise.
+planes, groups on every plane). "-fit" renders give F1's cutoff and target to the arm
+(`STREHL_OPTICAL_RESTORE_CUTOFF=0.646,0.724,0.833`, `STREHL_OPTICAL_RESTORE_SIGMA=0.61`; the log reads "GIVEN by
+STREHL_OPTICAL_RESTORE_CUTOFF", target 0.61 px). **They are not restoration-equal:** the blend transfer and Wiener
+noise are still each capture's, worth 8.9 % of B2 between the F1 and F2 windows (review, section 1).
 
 ## Renders and memory (rule 53; no timings)
 
@@ -89,7 +97,8 @@ Unchanged from the first pass; scripts in [step-pair/scripts/](step-pair/scripts
   (24 071 to 24 455); B2 power over 100 times a level-dependent floor; at least 75 % of the tile above the look's
   dark key (added after the first trial found its worst tile in keyed black: the only rule changed after looking).
   Glint: the 5 % of kept tiles with the brightest sample. 4 202 detail tiles, 223 glint tiles; controls: 5 372
-  ground tiles and 490 subject tiles past the far end.
+  ground tiles and 490 subject tiles ~~past the far end~~ **focused in the band's last 48 units** (24 455 to
+  24 487; the depth map is empty past the band, so the "beyond" class never held a tile past it; review).
 - **Registration:** affine field from 256 px phase correlation, then a local field (128 px windows, phase slope
   in 0.02-0.15 cycles/px, median of 7 x 7 neighbours), then each tile's own residual, all as Fourier phases. Scatter
   about the field 0.045 px (C1 on F1) to 0.124 (F2k3 on F1).
@@ -106,19 +115,22 @@ Unchanged from the first pass; scripts in [step-pair/scripts/](step-pair/scripts
 | F1 blurred 0.3 px / 0.5 px (Fourier Gaussian) | T2 0.9305 / 0.8203 | 0.9317 / 0.8231; rho2 0.9996 / 0.997 |
 | Ground tiles, disjoint pairs | near 0 | 0.004 to 0.056 |
 | **Step 24 and 32 (F2 thinned) against F1, own restoration** | below the null | T2 0.942 / 0.916 (null 1.074); rho2 0.9898 / 0.9902 (null 0.9948) |
-| **The same with F1's restoration** | below, and rho2 unmoved | T2 0.904 / 0.853; rho2 0.9896 / 0.9894 |
-| **Shared frames, F1 thinned against F1, F1's restoration** | below 1 | step 24 T2 0.931, T3 0.868; step 32 0.900, 0.816 |
+| **The same with F1's cutoff and target given** | below, and rho2 unmoved | T2 0.904 / 0.853; rho2 0.9896 / 0.9894 |
+| **Shared frames, F1 thinned against F1, F1's cutoff and target** | below 1 | step 24 T2 0.931, T3 0.868; step 32 0.900, 0.816 |
 | Step 32 (shared, one fit) by distance to its planes | lowest half a step out | 0.919, 0.910, 0.889, 0.880 (bins of 4 units) |
 
-So T and rho both flag a too-coarse step on this subject, and rho does not move with the restoration (0.9898
-against 0.9896 for the same frames restored two ways). The phase binning sees step 32; at step 24 its trend is
-weak (0.935 to 0.926), so the depth map's focus error blurs it; a flat reading for C1 at step 12 is therefore
-weak evidence on its own.
+~~So T and rho both flag a too-coarse step on this subject, and rho does not move with the restoration.~~ T flags
+a too-coarse step. **rho2 drops by about 0.005 between independent captures at step 24, but F1's own frames at
+step 24 read above the null and P, a step-12 capture, reads as low as step 24: rho2 does not isolate the step**
+(review, section 1). It does not move with the cutoff and target given (0.9898 against 0.9896). As installed, T
+cannot see a step-12 loss either: the restoration differs by up to 8.9 % of B2 between two step-8 captures given
+the same cutoff and target. The phase binning sees step 32 on shared frames; the other phase readings are not
+measurable here (see Results).
 
 ## Results
 
 **Full size, 4 202 detail tiles, B2. Median [10th percentile].** "own": the render's own restoration, as the product
-does it; "F1 fit": F1's cutoffs and target given.
+does it; "F1 fit": F1's cutoffs and target given (not restoration-equal: see the known-bad arms above).
 
 | X against F1 | Restoration | T2 | rho2 | T3 | T1 | Glint T2 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -138,12 +150,11 @@ does it; "F1 fit": F1's cutoffs and target given.
 
 All MEASURED (`results/pairs.log`, `results/pair-*.json`).
 
-- **Restoration made equal.** Only the known-bad arms could be given F1's fit; C1 (328 RAWs) could not be
-  re-rendered. Two readings stand in. (1) rho2 is shown above not to move with the restoration, and it puts C1 at
-  the null's median. (2) C1's own restoration is gentler than F1's (target 0.69 against 0.61 px), and a gentler
-  target lowers T: on the same frames (F1 at step 24), its own 0.58 px target reads 2.5 % above F1's 0.61
-  (0.954 against 0.931). So an equal
-  restoration would raise C1's T2 against F1 from 0.975, not lower it. ARGUED (direction), not measured (size).
+- **Restoration made equal: not achieved in this record.** Only the known-bad arms could be given F1's cutoff and
+  target, and that is not restoration-equal (8.9 % of B2 between captures, review). ~~Two readings stand in. (1)
+  rho2 ... puts C1 at the null's median. (2) ... an equal restoration would raise C1's T2.~~ The restoration-equal
+  reading is the review's: windows of the band rendered with the restoration off, where C1 loses 2.0 % of B2
+  [-2.5, -1.4] and P 1.2 % [-1.8, -0.7] against the null, about 4.3 % of B3 for both. MEASURED (review).
 - **The bright-tile tail.** rho2 10th percentile by the tile's brightest sample (terciles, `results/tail.log`):
 
   | Against F1 | Dim | Middle | Bright |
@@ -153,11 +164,16 @@ All MEASURED (`results/pairs.log`, `results/pair-*.json`).
   | F2 step 24 (own / F1 fit) | 0.979 / 0.979 | 0.938 / 0.939 | 0.883 / 0.884 |
   | F2 step 32, F1 fit | 0.982 | 0.928 | 0.850 |
 
-  A coarse step lowers the middle third too; C1 does not. C1's deviation is confined to bright tiles. Two causes fit
-  it: its highlight groups on every plane against F1's every second, or the sensitivity of sharp bright points to
-  focus. Not separated (C1 with groups every second plane did not render). ARGUED.
-- **By where a surface lies between C1's planes:** C1 0.976, 0.974, 0.976, 0.976 (bins of 1.5 units): flat; weak
-  evidence, see the controls.
+  A coarse step lowers the middle third clearly; C1 ~~does not~~ reads **slightly below the null** there (0.969
+  against 0.973 here; 0.962 against 0.970 on the review's tiles; 0.945 against 0.960 with the restoration off).
+  ~~Two causes fit it: its highlight groups ... or the sensitivity of sharp bright points to focus.~~ **Not the
+  groups (C1's window with groups every second plane reads the same); P, also step 12, has the same tail**
+  (review, section 2). The tail fits the step; the review could not apportion it further (bright tiles also move
+  when the same step-8 frames are merged in a shorter window).
+- **By where a surface lies between C1's planes:** C1 0.976, 0.974, 0.976, 0.976 (bins of 1.5 units). ~~Flat.~~
+  **Not measurable here: C1's focus is offset from F1's by 3 to 8 units through the band, so F1's depth does not
+  give C1's phase; the expected contrast at step 12 is under 1 %.** The same offset (F2 5 to 13 units) explains
+  why the F2-thinned arms' phase bins rise away from their planes (`results/phase.log`). (review, error 5)
 
 **Web size (273 Web tiles, F1's display placement), T2 [10th percentile].**
 
@@ -189,12 +205,14 @@ Enlarged twice (192 px windows): [glint, F1 | C1 | F2 | step 24 | step 32](step-
 (also [at the worst glint](step-pair/crops/worst-glint-2x-F1-vs-step32-sameRestoration-x4272-y1072-192px.png)).
 
 - At native size the four panels of every strip look alike to me, the step-24 panel included.
-- **What "too coarse" looks like here:** enlarged twice, step 32 with F1's restoration has slightly softer scale
+- **What "too coarse" looks like here:** enlarged twice, step 32 with F1's cutoff and target has slightly softer scale
   edges and smaller sparkle than F1. As the product restores it (a crisper target is chosen for a thinner stack:
   0.55 to 0.58 px), step 24 and 32 are hard to tell from F1 even enlarged. So on this subject the visible margin
-  is wide: the measure finds losses the eye barely sees (shared frames, F1's restoration: 7 % of B2 and 13 % of
-  B3 at step 24, 10 % and 18 % at step 32).
-- C1 cannot be told from F1 or F2 at any place, at native size, twice enlarged or at Web size.
+  is wide: the measure finds losses the eye barely sees (shared frames, F1's cutoff and target: 7 % of B2 and 13 %
+  of B3 at step 24, 10 % and 18 % at step 32).
+- C1 cannot be told from F1 or F2 at any place in my strips, at native size, twice enlarged or at Web size. The
+  review's 3x strips at its own worst bright and glint places show the small glint cores of C1 and P a shade
+  dimmer and less white than F1 and F2 (review, section 5).
 
 ## The worst place
 
@@ -207,8 +225,10 @@ Enlarged twice (192 px windows): [glint, F1 | C1 | F2 | step 24 | step 32](step-
 ## The complications, and how each was handled
 
 1. **The null is not clean** (stand 2, 72 minutes later, an 8-tile restoration). Both F1 and F2 serve as
-   references; the gain-free rho carries the verdict, since it does not move with the restoration; the known-bad
-   arms are read against both. C1 sits at the null's median against both, and inside the null's middle third.
+   references; ~~the gain-free rho carries the verdict~~ the known-bad arms are read against both. C1 sits at the
+   null's median in rho2 against F1 (0.0013 below it against F2). As installed the null was inflated enough to
+   hide a C1 loss (+7 % against F1, mostly the per-capture blend transfer and noise); with the restoration off
+   the null is clean and C1's loss shows (review, section 3).
 2. **F2's restoration kept 8 tiles where F1 kept 59.**
    - Not the capture (MEASURED): same exposure codes; RAW levels of the same planes F2 / F1 median 1.005 (p10 0.993,
      p90 1.028; `lamp-check`, member 1 of each base group); glint layer cores 994 against 1 067; sites replaced by
@@ -221,8 +241,9 @@ Enlarged twice (192 px windows): [glint, F1 | C1 | F2 | step 24 | step 32](step-
      level at which at least 8 tiles are cool is taken**. `fused` would always take the highest; `base` always the
      base's.
    - So the two thresholds are 0.8 of a level's range for "near clipping" and 8 cool tiles for "enough". **A
-     capture with 8 to 15 cool tiles at the base range is measured on those 8 to 15 tiles**, even when the next
-     level would give about 59. Its fit is then used for that stack even if it fails the screen (code at
+     capture with ~~8 to 15 cool tiles at the base range~~ 8 or more cool tiles at a lower level, however many the
+     next would give, is measured on those tiles**; 8 is the worst case. For F2 the next level's count (about 59)
+     is inferred from F1, C1, P and F2's thinned arms (52, 53), not measured on F2. Its fit is then used for that stack even if it fails the screen (code at
      `Some(s) => "not stored: it fails the screen"`, then `cutoffs: from_green(joint)`): F2's 8 tiles gave 3.8
      effective tiles by power, under the screen's 8, so the fit was not stored but was applied (0.599/0.672/0.773
      against F1's 0.646/0.724/0.833). With fewer than 8 at every level, a stored fit stands in.
@@ -271,6 +292,35 @@ Enlarged twice (192 px windows): [glint, F1 | C1 | F2 | step 24 | step 32](step-
   watchdog.
 - Whether this lane's empty-cache renders of F1, C1 or F2 would reproduce the rig lane's masters.
 - HDR: the crops and the Web measure are the SDR rendition.
+
+## After the review
+
+Review: [reviews/step-pair.md](reviews/step-pair.md), `impl/review-step-pair` d4afe60f6. It reproduced this
+record's pair lines digit for digit and two of its masters byte for byte, then rendered windows of the band with
+the restoration off, which this record could not.
+
+**The reviewed answer.** `plan.step` can be offered as an option, off by default. Step 12 is not free: with the
+restoration off, both step-12 captures lose against the step-8 repeat, C1 2.0 % of B2 [-2.5, -1.4] and P 1.2 %
+[-1.8, -0.7], about 4.3 % of B3, more in the bright third (up to 2.5 % and 7 %). It is not visible at native size
+or Web size; at 3x the small glint cores of C1 and P are a shade dimmer. The bright-tile tail is not the
+highlight-group rule. About 30 % fewer planes (86 instead of 121). One subject, one band, crossed polarisers.
+Before it could be a default, the review lists a glossy subject, a second null, full-band restoration-off
+renders, the restoration's per-capture spread, and a blind A/B (its section 7).
+
+**The eight corrections, all applied above** (struck text kept beside each): 1 the 490 tiles are in the band's
+last 48 units; 2 rho2 does not isolate the step; 3 step 12 loses 1.2 to 2.0 % of B2 with the restoration off; 4
+the "-fit" arms are not restoration-equal; 5 the phase bins are not measurable here; 6 not the highlight groups,
+and P has the same tail; 7 the middle third is slightly below the null; 8 "8 or more cool tiles at a lower level".
+
+**Where I would add a word, not disagree:**
+- Correction 2 cites F1's own frames at step 24 reading above the null (0.9954 against 0.9946). Those are shared
+  frames: F1 thinned shares its noise with F1, so its rho2 is raised by that and is not a like quantity with the
+  null, which shares no frames (this record's own wording of T in Method applies to rho2 too). That one example
+  does not show rho2 is blind to the step. The rest of the review's argument stands without it: P, an independent
+  step-12 capture, reads 0.9899, as low as step 24 from independent frames, so capture and route move rho2 as much
+  as the step. I accept the correction.
+- My record's opinion before the review ("step 12 is the null") rested on rho2 and on T as installed. Both were
+  blind at this size, as the review shows; the opinion is withdrawn.
 
 ## Files
 
