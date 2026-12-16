@@ -583,3 +583,86 @@ the PC more than the test tells.
   window ends the process first (the test desktop has no main window).
 - The UI suite, Linux and `rule.py` on the head: not rerun here (the lane's runs stand unreviewed).
 - The Pi payload's hash with my patch (expected unchanged; to be rebuilt and compared).
+
+## Round 3 (2026-12-15, late night): R1 and R2 as built, 56fc8e157 to bbb8a4645
+
+A confirmation by diff and by my R1 and R2 scenarios, against the lane's frozen binaries of 5039c5f38
+(`bins-r4`, read only) and its head bbb8a4645, merged into `impl/review-hold2`. Results:
+[session-hold/round3/attacks2-bins-r4.jsonl](session-hold/round3/attacks2-bins-r4.jsonl). Scratch
+folders, a scratch `LOCALAPPDATA` and scratch ports only. Notices went only to this review's own test
+processes' windows. No build or test of mine ran in this round.
+
+### Verdict
+
+**Fit to merge and package** for an install on the PC and the Pi, with the rig acceptance night
+(section 6, steps 1 to 16, with the R1 case added to step 16) and the owner's short acceptance (round
+2, I). Nothing found in this round blocks it.
+
+### By diff
+
+- **R1** (`hold-desktop.rs` `leave`, `hold-notice.rs`): the added lines are mine, line for line (34 and
+  7 added lines, compared mechanically). The effect is unchanged. The new unit test
+  `a_notice_waits_for_a_release_already_under_way` covers both a session end (held at least 1.5 s, under
+  10.5 s, released once) and a sleep (waits at least 1.2 s). By reading, it fails on 56fc8e157, where
+  both notices returned at once (my round-2 measurement: 0 ms). I did not run it.
+- **R2** (`capture_client::receiver_sweep_records`, `main.rs`): the same rule in a testable form.
+  Named `--capture-settings`: their records. Without them: the default records only when `--config`
+  resolves to the same file as the default receiver config; otherwise nothing, with the log line
+  "Receiver: not the default receiver and no --capture-settings: no hold records swept". Its unit test
+  checks the default config, another spelling of it, a scratch config, a copy of the default config at
+  another path, a missing config, and named settings with either config. A wrong rule (always the
+  default records, a name-only compare, or sweeping when the config is missing) fails one of those
+  assertions (by reading; not run as a mutation).
+- **The lane's table of nine ways to start a receiver**: none sweeps records it should not, read
+  against the root's rule. Two rows need care, and neither is new or a test hazard by itself:
+  - (a) The packaged `Strehl.exe` with no arguments opens the desktop, whose own start-up sweep (since
+    C8) reads the owner's records. A test that opens a desktop without `--capture-settings` and a
+    scratch `LOCALAPPDATA` is already the owner's desktop. The standing rule (scratch settings for every
+    test instance) covers it.
+  - (b) Any receiver started on the owner's real default config sweeps the owner's records. That is the
+    owner's receiver by definition: a test that uses the owner's receiver config already breaks the
+    standing rule, and it would also contend for the owner's port.
+- **The raised limit** (67e416e3d, 10 s to 20 s for a 6 s release): it does not hide anything. The case
+  it changes checks that the end holds the session for a release longer than the query's 4 s. The same
+  test's first case, a hanging release, still checks that the hold on a session end never passes the
+  time limit.
+
+### R1 and R2 against bins-r4 (MEASURED)
+
+| Case | Result |
+| --- | --- |
+| A session end 0.5 s into a 3 s release the host asked for | query held 2,605 ms; the release done 2,486 ms after the notice, 119 ms before the block ended (head of round 2: 0 ms) |
+| A sleep notice 0.5 s into a Release now | held 1,514 ms (head of round 2: 0 ms); released once, host row `by_hand` |
+| The real test desktop, a session end to all its windows, release 3 s | query held 3,159 ms; the release done 82 ms before the last end returned |
+| A receiver with a scratch `--config`, no `--capture-settings`, over a left-over record | swept nothing; logged "not the default receiver and no --capture-settings: no hold records swept"; the record stayed held |
+| The default receiver (config at the default place in the scratch `LOCALAPPDATA`) and a desktop starting together over a left-over record | one release |
+| Two receivers on one scratch config | the second exited on the port; neither swept, as the rule now says (my script still expected a sweep from a scratch config, so it counted this as a failure; the rule, not the code, changed) |
+
+### The new words, against round 2's measurements
+
+- Desktop kept row: "A shut-down waits until it is given back; a sleep starts giving it back and, if
+  Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until
+  the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads
+  released before you switch off". True to what I measured, with one limit: a shut-down waits at most
+  the hold's own time limit, and a forced update restart or "Shut down anyway" does not wait. Suggest
+  "waits (up to its time limit) until it is given back". Not blocking.
+- Phone page: "...a shut-down of the PC that runs it waits until it is given back; a sleep may finish
+  that only when the PC wakes; a power cut leaves it held until that PC starts again: press Release now
+  and wait until it reads released before you switch off". The same point. The page was not rendered,
+  by the lane or by me.
+- `docs/pi-capture.md` and `docs/native-capture.md`: they now say a release already running is waited
+  for, and a sleep may finish only on waking. True.
+
+### What remains
+
+- **The owner's acceptance** (round 2, I): a real sleep, a real shut-down, and Release now followed at
+  once by a shut-down, each with a kept hold, read from the thermostat. These show what no test here
+  can: how long a real S3 sleep lets the 2 s program run, and whether the owner's real main window ends
+  the process before the hidden window's release.
+- **The rig acceptance**: section 6, steps 1 to 16, plus a session-end notice 0.5 s into a Release now
+  at step 16, timed against the thermostat. Before it: the host test binary on the Pi (step 8) and the
+  Pi payload's hash recorded for this head.
+- **Not rerun by me in this round**: the suites, `rule.py`, Linux and the lane's scenarios (its figures:
+  host 297 in both feature sets, UI 1,892, `rule.py` 62 of 62, Linux serial 297, its scenarios 11 of 11
+  and 9 of 9).
+- The suspended-program leak (round 2, E): pre-existing, harmless to the heating, a later change.
