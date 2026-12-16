@@ -414,6 +414,13 @@ no stage consumes it.
 A third, PRNU term is **measured but off**: κ = 0.3102% R / 0.3096% G / 0.2528% B. The
 shipped model is consequently over-confident above S = 504 DN, by −12.8% at S = 8000.
 
+**Filled blue rows (OFF by default).** On the A7CR, 520 of the 3168 blue rows of the active
+area hold values the camera fills in rather than measures; the body's data profile lists them,
+with their variance factor (0.59 at ISO 100, about 0.537 from ISO 400; MEASURED on flat sets).
+`STREHL_FILLED_SITES=noise` makes the injected noise model use that map where a blue site's
+noise is read; `off` (the default) leaves the model as before, and `assemble` is refused because
+it needs the exact four-shot assembly. See `experiments/frontier-impl-2026-12-10/p6.md`.
+
 ### Lateral chromatic aberration — OPT-OUT, default-on for matching gear
 
 Modelled as a per-channel radial magnification error ("scale minus one") plus an optional
@@ -563,6 +570,26 @@ clears the stored fits and the recorded values; `strehl session` keeps its own c
 short stacks find no fit; fits that fail the screen are no longer stored. See
 `experiments/frontier-impl-2026-12-10/restore-gear.md`.
 
+**The member-1 fallback (ON by default since 2026-12-14).** Under windows-first the restoration
+plans its tiles from member 1 of each group, which on a highlight-ladder stack holds no fused
+ceiling, so nearly every in-focus tile read as near clipping and the stack went unrestored.
+When member 1 leaves fewer than eight tiles clear of clipping and the merged planes leave eight
+or more, the tiles are now judged on the merged planes. Stacks restored before keep their bytes
+(MEASURED on the product stack, n1 and B7). `STREHL_RESTORE_MEMBER_FALLBACK=off` gives the
+behaviour before. See `experiments/frontier-impl-2026-12-10/restore-plan.md`.
+
+**Why a stack is written unrestored, in plain words (ON by default since 2026-12-14).** Every
+branch that skips a defaulted restoration now gives a sentence the owner can read, ending
+"Fine detail is softer than in a restored picture.", in the log and the Checks row;
+`STREHL_RESTORE_SAY_WHY=off` gives the engine's own text. No pixel changes. The common causes,
+MEASURED: a stack too shallow for its subject (no area comes into focus and goes out of it
+again within its planes, so no tile can be planned or the depth map fails; what decides is the
+span in through-focus widths, every case at 8 widths or less failing and every case at 10 or
+more holding, ARGUED from eight cases); and a glinting subject whose planned tiles are nearly
+all near clipping, with no screened stored fit near its focus. Neither is a regression: the
+build of 2026-12-09 restores none of them either. See
+`experiments/frontier-impl-2026-12-10/restore-short.md`.
+
 ### Sensor defects — OPT-IN, off by default
 
 Two defect classes with two different arithmetics: **hot** pixels are additive
@@ -622,6 +649,13 @@ model's white level of 15360), and `highlight.rs` handles the *approach* to the 
 which the census cannot see because only 21.02% of ever-pinned sensels are pinned in every
 frame. The roll-off is **luminance-preserving exactly**, because every row of
 `camera_to_srgb` sums to 1 — pinned by test. Below the knee it is bit-exact identity.
+
+A saturated colour whose luminance is zero or negative (a deep blue outside the output
+gamut) is no longer rendered black: placement and the gamut blend take as their norm the
+larger of the luminance and the blue weight times the largest channel, in the engine and the
+desktop alike (D1, a fix since 2026-12-11, no switch). A colour with no negative channel is
+placed exactly as before; pixels with one negative channel and positive luminance move by at
+most one 8-bit code (MEASURED). See `experiments/frontier-impl-2026-12-10/d1.md`.
 
 ### Wiener restore — OPT-IN
 
@@ -946,6 +980,17 @@ Another device or driver must pass `cargo test -p strehl-gpu -- --ignored` befor
 trusted. With the GPU fold the desktop's live mid-chunk accumulator preview and per-band
 surfaces are not produced (the device does not hand full fields back); stage progress is.
 
+**A lost device is retried** (since 2026-12-11; a fix, so on by default). If the graphics
+device is lost during a pass, every wait on it returns an error and the pass stops; under
+`STREHL_GPU_LOST=retry` (the default) the render waits, takes a fresh device and runs the
+interrupted pass again from its start, reusing the journals and the solved warp map, so it
+writes the same photograph. A second loss in the same render finishes on the CPU fold and
+says so. `cpu` finishes on the CPU at the first loss; `fail` stops with the cause. Before a
+GPU fold allocates, its memory estimate is checked against the device's budget; when it does
+not fit, the render waits up to `STREHL_GPU_ROOM_WAIT` seconds, then folds on the CPU
+(`auto`) or stops (`on`). The desktop offers Retry and reports a stalled render. See
+`experiments/frontier-impl-2026-12-10/x1.md`.
+
 **Frame preparation on the GPU.** When the fold is on the GPU and the render uses the
 default preparation (sidecar or no alignment, Catmull-Rom, Malvar, no defect correction, an
 integral black level; `STREHL_GPU_PREP=off` declines), the decoded u16 CFA is uploaded once
@@ -1141,6 +1186,14 @@ timings and colour handling.
 The system is byte-frozen: a regression suite pins whole-output SHA-256 hashes across
 backends, so any unintended change to the merge is caught as a hash movement.
 
+**Files beside a render's output.** A render that assembles four-shot groups writes
+`<out>.four-shot-groups.json` beside its output, a record of each group (version 2 adds
+its members' noise and times and the exact assembly's fields), about 2.6 KB a group. The
+"Moved while shooting" record is not kept with the render: the desktop copies it into
+`capture-checks.json` beside its catalog, keyed by the capture folder's name, never into a
+capture or render folder. See `experiments/frontier-impl-2026-12-10/p4a.md`, `p4b.md`
+and `frame-blur.md`.
+
 ### Measured performance
 
 These figures are A7C II single-shot brackets. A7CR four-shot timings on the GPU fold
@@ -1186,6 +1239,7 @@ are in [the A7CR status](a7cr-status.md).
 | `noise.rs`, `profile.rs` | **DEFAULT** | Injected once; PRNU term measured but off |
 | `defect_map.rs` | **OPT-IN**, off | Dust arm real; hot arm a measured null on this body |
 | `restore.rs` | **OPT-IN**, off | `STREHL_RESTORE` carries the gain cap; read on both backends |
+| `measured-assembly.rs` (exact four-shot assembly) | **OPT-IN**, off | `STREHL_PIXEL_SHIFT_ASSEMBLY=exact`; less noise, but the restoration then lifts it less; not a default before that changes |
 | `merge.rs` (estimation, `n_eff`, veil) | **ESTIMATOR-ONLY** | Where the thesis is literally implemented |
 | `focus.rs`, `edgeaware.rs` | **ESTIMATOR-ONLY** | Absent from the default backend entirely |
 | `photometric.rs` | **ESTIMATOR-ONLY** | `--photometric` REFUSED on default |

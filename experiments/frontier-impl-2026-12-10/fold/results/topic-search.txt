@@ -1,0 +1,21 @@
+four-shot                    0 rows: 
+pixel.shift                  1 rows: 1595
+witness                      1 rows: 1092
+windows-first                0 rows: 
+matched fusion               0 rows: 
+matched filter               6 rows: 264 1074 1076 1077 1078 1650
+stored fit|stored cutoff|cutoff store 0 rows: 
+short stack                  0 rows: 
+gain.map                     0 rows: 
+linear light|linear-first    5 rows: 1261 1297 1350 1426 1796
+heater|heating|thermostat|furnace 0 rows: 
+settle                       54 rows: 12 63 92 124 272 280 430 505 607 615 640 678 782 783 898 935 939 966 975 979 1033 1059 1071 1086 1088 1102 1116 1133 1140 1142 1151 1156 1173 1175 1201 1272 1273 1298 1332 1338
+smear                        14 rows: 62 783 797 1067 1279 1280 1281 1290 1295 1314 1327 1641 1826 1858
+retake                       0 rows: 
+stillness                    0 rows: 
+step of|measured step|coarser step 8 rows: 503 1074 1115 1159 1315 1690 1711 1757
+exposure rule|light per capture 1 rows: 1397
+relief|local laplacian       0 rows: 
+Glints                       1 rows: 1986
+hue                          4 rows: 1516 1748 1865 1885
+exact assembly               0 rows: 

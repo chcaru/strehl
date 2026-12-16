@@ -1,0 +1,16 @@
+run             : C:\strehl-scratch\impl\rig\caps\day7\stack-1797372743003-52011
+journal         : C:\strehl-scratch\impl\rig-day7\s\replay\D7-L1-6-10min\cache\follow\stack-1797372743003-52011-b6f48a105bcdf728.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on)
+plane    1      : pass  (0.31 s), 0 alignment pairs
+plane    2      : pass  (0.30 s), 1 alignment pairs
+plane    3      : pass  (0.31 s), 2 alignment pairs
+plane    4      : pass  (0.40 s), 2 alignment pairs
+plane    5      : pass  (0.88 s), 3 alignment pairs
+plane    6      : pass  (0.80 s), 3 alignment pairs
+plane    7      : pass  (0.33 s), 3 alignment pairs
+plane    8      : pass  (0.46 s), 3 alignment pairs
+checked         : 8 planes, 8 four-shot groups pass, 0 need attention
+moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the planes from 16; a smear alike in every frame is not seen)
+alignment pairs : 17 measured this session, window 128 planes

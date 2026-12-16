@@ -1,0 +1,78 @@
+{"step": "begin", "phase": "L1", "holds": [["Heating", "held", true]], "alerts": [], "at": "13:43:21"}
+14:02:11 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+14:02:11 EVENT camera-up-command {}
+{
+ "phase": "ready",
+ "connected": true,
+ "busy": false,
+ "position": 56780,
+ "shots": 4,
+ "iso": 100,
+ "shutter": 655370,
+ "f": 800,
+ "ec": true,
+ "start": 55760,
+ "end": 56780,
+ "step": 8,
+ "highlight": {
+  "every": 2,
+  "first_plane": 1,
+  "last_plane": 4294967295,
+  "react": true,
+  "shorter": 65736,
+  "shots": 4,
+  "shutter": 65556
+ },
+ "usb": 5000,
+ "preview_generation": 19696,
+ "preview_age_s": 0.057498534,
+ "sequence_id": 23,
+ "message": "Connected \u00b7 A7CR four-shot pixel shift saves to the PC \u00b7 lens returned to 56780 (it woke at 55306)",
+ "camera_on": true,
+ "camera_w": 5.4,
+ "on_for_s": 8,
+ "on_for_known": true,
+ "light_on": false,
+ "light_w": 0.0,
+ "manage": false
+}
+14:02:20 EVENT camera-connected {"on_for_s": 8, "camera_on_unix_ms": 1797372132556}
+{"step": "camera-up", "command": "14:02:11", "camera_on": "14:02:12", "on_for_s": 8, "connected": "14:02:20", "exposure_at_connect": [100, 655370, 800], "shots": 4, "manage": false, "usb": 5000, "at": "14:02:20"}
+14:02:21 EVENT lamp {"on": true, "command_unix_ms": 1797372141495, "confirmed_unix_ms": 1797372141734}
+{"step": "lamp", "on": true, "command": "14:02:21", "confirmed": "14:02:21", "host_light": true, "watts": 0.0, "at": "14:02:21"}
+14:02:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+14:03:25 D7-L1-1-0min done D:\StrehlCaptures\stack-1797372143232-52011 62 s D: free 53.9 GB
+14:03:25 moved D:\StrehlCaptures\stack-1797372143232-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372143232-52011
+14:03:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-1-0min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372143232-52011", "frames": 32, "gb": 1.646, "start": "14:02:23", "end": "14:03:25", "start_after_s": 2, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 20.5], "thermostat_after": [1, 15, 0, 20.5], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:03:27"}
+14:04:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:05:24 D7-L1-2-2min done D:\StrehlCaptures\stack-1797372263005-52011 62 s D: free 54.0 GB
+14:05:25 moved D:\StrehlCaptures\stack-1797372263005-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372263005-52011
+14:05:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-2-2min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372263005-52011", "frames": 32, "gb": 1.631, "start": "14:04:23", "end": "14:05:24", "start_after_s": 122, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:05:26"}
+14:06:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:07:24 D7-L1-3-4min done D:\StrehlCaptures\stack-1797372382984-52011 62 s D: free 54.0 GB
+14:07:25 moved D:\StrehlCaptures\stack-1797372382984-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372382984-52011
+14:07:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-3-4min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372382984-52011", "frames": 32, "gb": 1.628, "start": "14:06:23", "end": "14:07:24", "start_after_s": 242, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:07:26"}
+14:08:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:09:25 D7-L1-4-6min done D:\StrehlCaptures\stack-1797372503463-52011 62 s D: free 54.0 GB
+14:09:25 moved D:\StrehlCaptures\stack-1797372503463-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372503463-52011
+14:09:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-4-6min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372503463-52011", "frames": 32, "gb": 1.632, "start": "14:08:23", "end": "14:09:25", "start_after_s": 362, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:09:27"}
+14:10:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:11:24 D7-L1-5-8min done D:\StrehlCaptures\stack-1797372623017-52011 62 s D: free 54.0 GB
+14:11:25 moved D:\StrehlCaptures\stack-1797372623017-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372623017-52011
+14:11:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-5-8min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372623017-52011", "frames": 32, "gb": 1.632, "start": "14:10:23", "end": "14:11:24", "start_after_s": 482, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:11:27"}
+14:12:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:13:24 D7-L1-6-10min done D:\StrehlCaptures\stack-1797372743003-52011 62 s D: free 53.9 GB
+14:13:25 moved D:\StrehlCaptures\stack-1797372743003-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372743003-52011
+14:13:27 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-6-10min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372743003-52011", "frames": 32, "gb": 1.638, "start": "14:12:23", "end": "14:13:24", "start_after_s": 602, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:13:27"}
+14:16:23 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+14:17:24 D7-L1-7-14min done D:\StrehlCaptures\stack-1797372983179-52011 61 s D: free 54.0 GB
+14:17:25 moved D:\StrehlCaptures\stack-1797372983179-52011 -> C:\strehl-scratch\impl\rig\caps\day7\stack-1797372983179-52011
+14:17:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+{"step": "block", "tag": "D7-L1-7-14min", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\day7\\stack-1797372983179-52011", "frames": 32, "gb": 1.636, "start": "14:16:23", "end": "14:17:24", "start_after_s": 842, "after": "the lamp lit (camera powered 14:02:12)", "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 21], "holds": [["Heating", "held", true]], "alerts": [], "at": "14:17:26"}
+{"step": "done", "phase": "L1", "at": "14:17:26"}

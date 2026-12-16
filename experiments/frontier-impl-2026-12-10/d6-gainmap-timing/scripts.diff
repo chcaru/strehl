@@ -1,0 +1,118 @@
+--- d6-gainmap/round5/scripts/batch.py	2026-12-15 15:12:08.059080800 -0800
++++ d6-gainmap-timing/batch.py	2026-12-15 15:13:15.906190900 -0800
+@@ -20,7 +20,7 @@
+ import time
+ from pathlib import Path
+ 
+-HELPER = Path(r"C:\strehl-scratch\impl\wt\d6-gainmap\scripts\strehl-control.py")
++HELPER = Path(r"C:\strehl-scratch\impl\wt\d6-timing\scripts\strehl-control.py")  # timing lane: main f80dbdd37's copy
+ OWNER_RUN = Path(r"C:\Users\chris\Pictures\Strehl\strehl-1795373067952-16708-0")
+ COPY = ("master.tiff", "result.tiff", "result.strehl-edits.json", "render.log", "evidence.strehl", "live.strehl")
+ WEB, WEB_SDR, FULL, FULL_SDR = ("%032x" % n for n in (1, 2, 3, 4))
+--- d6-gainmap/round5/scripts/timing.py	2026-12-15 15:12:08.059080800 -0800
++++ d6-gainmap-timing/timing.py	2026-12-15 15:13:44.242398300 -0800
+@@ -1,7 +1,10 @@
+ """Lane d6-gainmap: the rule 51 timing of the desktop's one-file ("Both in one file") export against today's HDR file
+ alone. Written for the root to run in a quiet window; the lane has not run it (no timings by the lane).
+ 
+-usage: python -I timing.py EXE WORK [--runs 3] [--dry-run]
++usage: python -I timing.py EXE WORK [--runs 3] [--dry-run] [--until HH:MM]
++
++Timing lane copy (2026-12-15): adds the sdr arm, full size first, the root's idle probe before each run, a start
++deadline and a stop file (WORK/stop); see d6-gainmap-timing.md for the diff. The measurement per run is unchanged.
+ 
+ Arms, each a fresh headless desktop (scripts/strehl-control.py) with one ticked preset, run by `export-ticked`:
+   photograph  harlequin (typical) and moth (the largest export of the three: 7.85 MB at Web size today);
+@@ -49,8 +52,24 @@
+     "harlequin": Path(r"C:\Users\chris\Pictures\Strehl\strehl-1795373067952-16708-0"),
+     "moth": Path(r"C:\Users\chris\Pictures\Strehl\strehl-1796662060204-26336-0"),
+ }
+-SIZES = {"web": B.WEB_SETTINGS, "full": B.FULL_SETTINGS}
++SIZES = {"full": B.FULL_SETTINGS, "web": B.WEB_SETTINGS}  # timing lane: full first, so a short window keeps it
+ PRESET = "%032x" % 1
++# timing lane: a third arm, sdr (the sRGB SDR twin of the same preset, unmarked), in a Latin square per photograph
++# and size, so each arm takes each position once over three runs.
++ORDERS = (("both", "hdr", "sdr"), ("hdr", "sdr", "both"), ("sdr", "both", "hdr"))
++IDLE = r"C:\strehl-scratch\impl\root\idle.ps1"
++
++
++def idle_line():
++    """timing lane: the root's idle probe; stop when the owner is back (idle_s < 300) or a game runs (wow=1)."""
++    line = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", IDLE],
++                          capture_output=True, text=True).stdout.strip()
++    fields = dict(f.split("=", 1) for f in line.split() if "=" in f)
++    try:
++        ok = float(fields["idle_s"].replace(",", "")) >= 300 and fields["wow"] == "0"
++    except (KeyError, ValueError):
++        ok = False
++    return line, ok
+ 
+ 
+ def host_load():
+@@ -146,8 +165,9 @@
+               "frames": 0, "sources": [], "settings": {}, "exposure": None, "gate": None, "workers": 1}
+     (work / "catalog.json").write_text(json.dumps({"layout": {}, "runs": [record], "nodes": [], "selected": None,
+                                                    "next_node_id": 1}), encoding="utf-8")
++    settings = B.sdr(SIZES[size]) if arm == "sdr" else SIZES[size]  # timing lane: the sRGB SDR twin, unmarked
+     presets = {"version": 1, "template": "{subject}-{view}-{preset}",
+-               "presets": [B.preset(PRESET, f"{size}-{arm}", SIZES[size])]}
++               "presets": [B.preset(PRESET, f"{size}-{arm}", settings)]}
+     (work / "export-presets.json").write_text(json.dumps(presets), encoding="utf-8")
+     if arm == "both":
+         (work / "export-presets.gain-map.json").write_text(json.dumps({"format": 1, "ids": [PRESET]}),
+@@ -162,6 +182,7 @@
+     try:
+         workspace(work, run, size, arm)
+         d = B.Desk(exe, work, True, label)
++        d.run = run  # timing lane: Desk defaults to WORK/run; open this photograph's copy, as the catalog names
+         d.launch()  # a launch that fails after starting the desktop still leaves its pid for the stop below
+         result["pid"] = d.pid
+         result["load"] = host_load()
+@@ -225,26 +246,42 @@
+     dry = "--dry-run" in sys.argv
+     work.mkdir(parents=True, exist_ok=True)
+     log = work / "timing.json"
++    until = sys.argv[sys.argv.index("--until") + 1] if "--until" in sys.argv else None  # HH:MM, no run starts after
+     plan = []
+-    for photo in PHOTOGRAPHS:
+-        for size in SIZES:
++    for size in SIZES:
++        for photo in PHOTOGRAPHS:
+             for n in range(runs):
+-                arms = ("both", "hdr") if n % 2 == 0 else ("hdr", "both")
+-                plan += [(photo, size, arm, n + 1) for arm in arms]
++                plan += [(photo, size, arm, n + 1) for arm in ORDERS[n % 3]]
+     header = {"exe": str(exe), "exe_sha256": hashlib.sha256(exe.read_bytes()).hexdigest(), "runs": runs,
+               "plan": plan, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+     if dry:
+         print(json.dumps(header, indent=1))
+         return
+     records = json.loads(log.read_text(encoding="utf-8")) if log.exists() else {"header": header, "cells": []}
++    records["header"]["until"] = until
++    records.setdefault("stops", [])
+     for photo, size, arm, n in plan:
++        line, ok = idle_line()
++        why = None if ok else f"idle probe: {line}"
++        if why is None and until and time.strftime("%H:%M") >= until:
++            why = f"the start deadline {until} passed"
++        if why is None and (work / "stop").exists():
++            why = "stop file"
++        if why:
++            records["stops"].append({"before": [photo, size, arm, n], "why": why, "idle": line,
++                                     "time": time.strftime("%H:%M:%S")})
++            records["summary"] = summary(records["cells"], plan)
++            log.write_text(json.dumps(records, indent=1), encoding="utf-8")
++            print(json.dumps({"stopped": why}))
++            return
+         run = work / f"run-{photo}"
+         if not run.exists():
+             run.mkdir()
+             for name in B.COPY:
+                 shutil.copyfile(PHOTOGRAPHS[photo] / name, run / name)
+         label = f"{photo}-{size}-{arm}-{n}-{int(time.time())}"
+-        cell = {"photograph": photo, "size": size, "arm": arm, "run": n, **one(exe, work, run, size, arm, label)}
++        cell = {"photograph": photo, "size": size, "arm": arm, "run": n, "idle": line,
++                **one(exe, work, run, size, arm, label)}
+         records["cells"].append(cell)
+         records["summary"] = summary(records["cells"], plan)
+         log.write_text(json.dumps(records, indent=1), encoding="utf-8")

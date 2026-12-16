@@ -1,0 +1,19 @@
+collision check: facts 1996-2011 free (highest fact 1995, discipline 925, question 203)
+content check 1996: no match  [the default four-shot gate now reads each group's offsets from its own]
+content check 1997: no match  [a short stack (1 to 7 usable restoration tiles) is now restored on a s]
+content check 1998: no match  [under windows-first the restoration plans its tiles from member 1 of e]
+content check 1999: no match  [a short stack comes out unrestored for want of span, or for glints, no]
+content check 2000: no match  [the exact four-shot assembly is right and stays off: the restoration, ]
+content check 2001: no match  [c1 (expose by capture time) as built is a stillness guard: on a survey]
+content check 2002: no match  [matched fusion (f2, with f1's depth product) gets no engine work now: ]
+content check 2003: no match  [on this rig the house's heating smears every frame while its furnace r]
+content check 2004: no match  [on this rig a household fan, on during the earlier rig nights, shows n]
+content check 2005: no match  [retaking or leaving out smeared frames does not cure a stand that shak]
+content check 2006: no match  [d5 (reduced exports resized in linear light before the tone curve) is ]
+content check 2007: no match  [f4 (hairs drawn over the detail behind them) is not built, and p2 (sin]
+content check 2008: no match  [r3 (a restoration target from the aperture's own transfer, so that the]
+content check 2009: no match  [d4 is built as relief, an option in develop and never a default; d3 (t]
+content check 2010: no match  [d6, one web file for sdr and hdr screens (an sdr avif base with an iso]
+content check 2011: no match  [the measured step (c2) is built off behind plan.step: 0.6 of the fines]
+rows built: 16, each with 5 unescaped pipes
+folded facts 1996-2011 after fact 1995

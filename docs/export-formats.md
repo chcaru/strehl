@@ -53,6 +53,21 @@ On a 60 MP HDR master at quality 100, effort 10 takes about 2.8 minutes
 true-lossless AVIF would need another encoder;
 [the libaom proposal](proposals/2026-12-avif-libaom-backend.md) records how.
 
+An AVIF export stores its Exif item in one piece. Exports made before 2026-12-14 stored it
+in two, which ffmpeg 8.1.1 refuses to open ("iloc: extent_count > 1 is not implemented");
+export such a photograph again to get a file it opens. The pixels, the AV1 data and the Exif
+bytes are the same either way, and the file is 8 bytes smaller. `STREHL_AVIF_EXIF=off`
+writes the old layout (VERIFIED by an independent review;
+[record](../experiments/frontier-impl-2026-12-10/avif-exif.md)).
+
+Behind `STREHL_GAIN_MAP=on`, off by default, an AVIF preset can be marked **Both in one
+file**: an SDR picture equal to the SDR export, with an ISO 21496-1 gain map that an HDR
+viewer applies to show the HDR rendition. It is not offered yet: its deepest shadows are
+worse than the HDR export's, and it waits on a look at a real HDR screen. One such file takes
+1.6 to 1.8 times as long as an SDR export (MEASURED, not reviewed;
+[record](../experiments/frontier-impl-2026-12-10/d6-gainmap.md),
+[timings](../experiments/frontier-impl-2026-12-10/d6-gainmap-timing.md)).
+
 Exports publish a complete, synced file under a new name. They never overwrite
 an existing destination, including one created by another process during
 encoding. Cancellation is checked during pixel preparation and before

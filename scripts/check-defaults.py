@@ -5785,6 +5785,234 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Exists to attribute the one-time output change of 2026-11-08, not as a mode (doc comment).",
     ),
+    # ---- Declared 2026-12-16 (docs round 6, the documentation audit): the 23 switches the frontier
+    # ---- implementation (2026-12-10 on) added without a declaration. Defaults read from the code.
+    "STREHL_GPU_LOST": Declared(
+        kind="control",
+        default="retry (a lost graphics device: the pass runs again on a fresh device; a second loss finishes on the CPU fold)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/gpu-lost.rs parse_policy(): unset, empty or `retry` -> Policy::Retry; `cpu` -> "
+            "Policy::Cpu (the first loss finishes on the CPU fold); `fail` -> Policy::Fail (the render stops "
+            "with the cause); anything else refused. Read only when a GPU fold loses its device."
+        ),
+        note=(
+            "Frontier X1, a bug fix, so on by default since 2026-12-11: the retried master equals an "
+            "undisturbed one (experiments/frontier-impl-2026-12-10/x1.md, reviews/x1.md). Control, not quality: "
+            "it decides how a render survives a lost device and changes no pixel. It has no off value; `fail` "
+            "(the render stops with the cause) is the nearest to the behaviour before X1."
+        ),
+    ),
+    "STREHL_GPU_ROOM_WAIT": Declared(
+        kind="control",
+        default="30 (seconds a GPU fold waits for device memory before folding on the CPU, or stopping under STREHL_GPU_FOLD=on)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/gpu-lost.rs room_wait(): unset -> ROOM_WAIT_DEFAULT (30 s); a whole number of seconds "
+            "otherwise. Set but empty or not a whole number: room_wait() errs, room_refusal() returns it, and "
+            "try_gpu() refuses the GPU for that fold (merge_cmd.rs: under the default `auto` the fold runs on "
+            "the CPU; under STREHL_GPU_FOLD=on the render stops). It never falls back to 30."
+        ),
+        note="Frontier X1: the room check before a GPU fold allocates. Infrastructure, no pixel change.",
+    ),
+    "STREHL_GPU_LOSE_AT": Declared(
+        kind="control",
+        default="unset (no device is destroyed; one atomic load a frame)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "strehl-gpu lost.rs LOSE_AT_ENV (doc hidden): `N[,M...]` destroys the process's device when a fold "
+            "has folded its N-th frame, `0` as a fold is created; each count used once."
+        ),
+        note=(
+            "A test hook: the hook that proves X1's retry. Not build-gated: a release binary honours it too "
+            "(lost.rs reads it in every build; malformed entries are dropped silently)."
+        ),
+    ),
+    "STREHL_FILLED_SITES": Declared(
+        kind="control",
+        default="off (the noise model carries no filled-sites map)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "filled-sites.rs parse(): unset, empty, `0` or `off` -> nothing changes; `noise` -> the injected noise model "
+            "carries the body's filled-sites map from its data profile; `assemble` is refused (it needs the "
+            "exact four-shot assembly, not built)."
+        ),
+        note=(
+            "Opt-in, frontier P6: the A7CR's 520 filled blue rows of 3168 (experiments/frontier-impl-2026-12-10/"
+            "p6.md, reviews/p6.md). Built and off; not offered."
+        ),
+    ),
+    "STREHL_C5_RPC_LOG": Declared(
+        kind="control",
+        default="unset (the test writes nothing)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-capture worker.rs, the test plug_requests_are_unchanged_and_groups_carry_the_lamp: when "
+            "set, appends the plug requests it saw to that file, for the C5 lane's record."
+        ),
+        note="Test only (frontier C5). Read inside a unit test, never by the host.",
+    ),
+    "STREHL_D1_MASTER": Declared(
+        kind="control",
+        default="unset (the ignored D1 census test does not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit d1-census-tests.rs d1_census (#[ignore], by hand): the master to census.",
+        note="Test only (frontier D1): a by-hand census of the desktop's HDR and identity-knee SDR outputs.",
+    ),
+    "STREHL_D1_OUT": Declared(
+        kind="control",
+        default="unset (the ignored D1 census test does not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit d1-census-tests.rs d1_census (#[ignore], by hand): the folder the census writes.",
+        note="Test only (frontier D1).",
+    ),
+    "STREHL_HOLD_TOKEN": Declared(
+        kind="control",
+        default="set by Strehl, not by a user (a hold's token, given to its release and check programs)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-capture hold.rs TOKEN_ENV: the first line `hold` printed (up to 256 bytes) is passed to "
+            "`release` and `check` in this variable and as their last argument; examples/hold-fixture.rs reads it."
+        ),
+        note="An interface to hold programs (frontier C8), documented in docs/pi-capture.md, 'Optional holds during capture'.",
+    ),
+    "STREHL_HOLD_WATCHDOG_EVERY_MS": Declared(
+        kind="control",
+        default="5000 (the hold watchdog helper checks every 5 s)",
+        verified="code",
+        backend="any",
+        evidence="strehl-capture hold.rs, the watchdog helper's loop: unset or unparsable -> 5 s; a number of milliseconds otherwise.",
+        note=(
+            "Test infrastructure (frontier C8): process tests shorten the period. Not build-gated: a release "
+            "host reads it too (hold.rs, the watchdog helper); no product path sets it."
+        ),
+    ),
+    "STREHL_HOLD_TEST_REFUSE_WMI": Declared(
+        kind="control",
+        default="unset (Windows debug builds only; a release build never reads it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-capture hold.rs test_hooks::wmi_refused(): `1` makes Windows' process service refuse to "
+            "start the watchdog helper, in debug builds on Windows only."
+        ),
+        note="Test only (frontier C8): the notice that release after a crash is not guaranteed. Documented in docs/pi-capture.md.",
+    ),
+    "STREHL_TEST_CAMERA_WEDGE": Declared(
+        kind="control",
+        default="unset (the demo rig's simulated camera answers)",
+        verified="code",
+        backend="any",
+        evidence="strehl-capture demo-rig.rs WEDGE_ENV: a file; while it exists the simulated camera answers nothing.",
+        note="Test only (frontier camera-safe): the demo host's wedged-camera case.",
+    ),
+    "STREHL_TEST_CAPTURE_MS": Declared(
+        kind="control",
+        default="unset (the demo rig's own capture time)",
+        verified="code",
+        backend="any",
+        evidence="strehl-capture demo-rig.rs CAPTURE_MS_ENV: how long a simulated capture takes, ms, its RAW's download included.",
+        note="Test only (frontier camera-safe).",
+    ),
+    "STREHL_TEST_PLUG_PROXY": Declared(
+        kind="control",
+        default="unset (debug builds only; a release build never reads it)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-capture power.rs TEST_PLUG_PROXY_ENV: in a debug build routes every plug request through a "
+            "loopback proxy, for process tests of the demo host and its watchdog against a simulated plug."
+        ),
+        note="Test only (frontier camera-safe).",
+    ),
+    "STREHL_TEST_FILL_GB": Declared(
+        kind="control",
+        default="unset (the ignored fill test returns at once)",
+        verified="code",
+        backend="pyramid",
+        evidence="strehl-gpu tests/room.rs fill_the_card_for_a_room_check (#[ignore]): GiB of device memory to hold.",
+        note="Test only (frontier X1): fills the card so a render beside it meets the room check.",
+    ),
+    "STREHL_TEST_FILL_SECS": Declared(
+        kind="control",
+        default="60 (seconds the fill test holds the memory)",
+        verified="code",
+        backend="pyramid",
+        evidence="strehl-gpu tests/room.rs fill_the_card_for_a_room_check: unset or unparsable -> 60.",
+        note="Test only (frontier X1).",
+    ),
+    "STREHL_SMEAR_TIMING_RUN": Declared(
+        kind="control",
+        default="unset (the ignored timing test is not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-ui capture-checks-tests.rs the_checkers_end_timed (#[ignore]): the capture run timed.",
+        note="Test only (frontier frame-blur, rule 51's desktop cell).",
+    ),
+    "STREHL_SMEAR_TIMING_CACHE": Declared(
+        kind="control",
+        default="unset (the ignored timing test is not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-ui capture-checks-tests.rs the_checkers_end_timed: the checker's cache.",
+        note="Test only (frontier frame-blur).",
+    ),
+    "STREHL_SMEAR_TIMING_STORE": Declared(
+        kind="control",
+        default="unset (the ignored timing test is not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-ui capture-checks-tests.rs the_checkers_end_timed: the record store.",
+        note="Test only (frontier frame-blur).",
+    ),
+    "STREHL_GAINMAP_CHECK": Declared(
+        kind="control",
+        default="unset (the ignored check is not run)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit avif-gainmap-tests.rs: `both|sdr` pairs of exported files for the strict gain-map check.",
+        note="Test only (frontier D6).",
+    ),
+    "STREHL_GAINMAP_FIXTURE": Declared(
+        kind="control",
+        default="unset (the ignored fixture writer returns)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit avif-gainmap-tests.rs write_swapped_fixture: the path of the viewer fixture to write.",
+        note="Test only (frontier D6): the fixture that shows whether a viewer applies Strehl's map.",
+    ),
+    "STREHL_GAINMAP_FIXTURE_BITS": Declared(
+        kind="control",
+        default="unset (10 bits; 8 is the control of a viewer's 10-bit path)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit avif-gainmap-tests.rs write_swapped_fixture: the fixture's bit depth.",
+        note="Test only (frontier D6).",
+    ),
+    "STREHL_GAINMAP_FIXTURE_GAMMA": Declared(
+        kind="control",
+        default="unset (map gamma 1; 10-bit only)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit avif-gainmap-tests.rs write_swapped_fixture: the fixture's map gamma.",
+        note="Test only (frontier D6).",
+    ),
+    "STREHL_GAINMAP_FIXTURE_OFFSET": Declared(
+        kind="control",
+        default="unset (offsets 0; linear, 1 = SDR white)",
+        verified="code",
+        backend="any",
+        evidence="strehl-edit avif-gainmap-tests.rs write_swapped_fixture: the fixture's map offsets.",
+        note="Test only (frontier D6).",
+    ),
 }
 
 # Matches a STREHL_* literal anywhere in the crates. Deliberately broad: the

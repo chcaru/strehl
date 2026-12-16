@@ -1,0 +1,6 @@
+verify: facts 1996-2011 in SYNTHESIS equal the script's rows
+folded file                  expect=PASS got=PASS ok 
+one character changed        expect=FAIL got=FAIL ok row differs from the script: | 2003 | **On this rig, while the house'
+row dropped                  expect=FAIL got=FAIL ok row differs from the script: | 2004 | **On this rig a household fan, 
+row duplicated               expect=FAIL got=FAIL ok row differs from the script: | 2003 | **On this rig, while the house'
+COMMISSION PASSED 4/4

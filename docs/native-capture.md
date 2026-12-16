@@ -56,6 +56,11 @@ supplies the camera's dummy battery and waits for the A7CR to appear over USB.
 **Shut down camera** restores the camera settings, requests Sony standby, checks
 that the body has left USB, then switches off the camera outlet. The Pi and PC
 receiver keep their independent supplies.
+With **Manage power** on, a failure does not leave the camera powered: if the camera
+host dies, the restarted host cuts the camera and lamp outlets (about 6 s after a kill),
+or the Pi's watchdog timer does (about 19 s); and **Shut down camera** cuts the outlet of a
+camera that no longer answers (MEASURED on the rig, 2026-12-11;
+[record](../experiments/frontier-impl-2026-12-10/camera-safe.md)).
 
 For an unattended stack, connect the camera, review the marks, then select
 **Warm light at start, power both off after saving** before starting. The Pi
@@ -78,6 +83,29 @@ against the camera host's own ranges before it is sent. **What changes** beside
 the exposure and the step table compares ISO and exposure, step, settle and
 warm-up by noise, detail kept, time and disk, from the rig's measurements
 (`experiments/desktop-studio-2-impl/fb-plan.md`).
+
+**Settings that are off and not offered.** Two files beside `capture.json` hold
+planning settings that were built and reviewed but are off, and the desktop shows
+no control for them; leave them off. `capture-plan.json`:
+- `plan.step` (`as-today`; `coherent-width` plans the step from the calibration's
+  measured through-focus width: 0.6 of the finest band's width, held so a sharp
+  surface stays over 30 % of its peak for five frames, and only when Start to End
+  spans at least 20 widths). It waits on one rig night that shoots a usual subject
+  over its whole depth at today's step and at the planned one and shows the coarser
+  stack restores, looks the same at 100 % and takes the shorter time. Do not switch
+  it on before that.
+- `plan.stillness_probe` (off): a finished calibration pass also takes a stillness
+  probe, two one-position runs, which measures slow motion and the blur a short
+  exposure escapes, not a fast disturbance such as a furnace.
+- `plan.exposure` (`as-today`; `by-capture-time` applies an exposure rule that, on
+  a calibration at base ISO, only keeps today's exposure or shortens it on measured
+  motion).
+
+`capture-lamp.json`: `check_in_calibration` (false; true adds a lamp steadiness
+check of about twenty frames to every calibration) and `rung_rule` (false; true
+puts highlight rungs on whole periods of the mains ripple, `ripple_hz` 120 or 100).
+Records: `experiments/frontier-impl-2026-12-10/` (`c3c2.md`, `c1.md`, `c5.md`,
+`step-thin.md` and their reviews).
 
 ### Schedule one stack
 

@@ -1,0 +1,1 @@
+annotate --check: pointer on fact 1820 and the column-order note present once each
