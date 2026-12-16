@@ -60,6 +60,16 @@ cache = out / 'cache'
 if cache.exists():
     shutil.rmtree(cache)
 cache.mkdir()
+# After night 7: the render's cache, store and maps must be scratch (scratchguard.py); an arm word may not move them.
+import scratchguard as G  # noqa: E402
+try:
+    G.check('render output folder', out)
+    G.check('render cache', cache)
+    if any(k.upper() in ('STREHL_CACHE_DIR', 'LOCALAPPDATA') for k, _ in envs):
+        raise G.Refused('REFUSED: an arm word may not set STREHL_CACHE_DIR or LOCALAPPDATA')
+except G.Refused as e:
+    print(e, flush=True)
+    sys.exit(2)
 if store_in is not None:
     shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
 if choices_in is not None:
