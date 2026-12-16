@@ -61,7 +61,7 @@ Records are in this folder: `<lane>.md`, its review `reviews/<lane>.md`.
 | 33 | outside the plan | Error correction goes off only when the checker is silent 60 s; Start refused at once without a hold's desktop | default on | candidate 1 | `capture-fixes.md`; `reviews/capture-fixes.md` | yes: `crates/strehl-ui/README.md`, "Error correction" and "Holds" paragraphs |
 | 34 | outside the plan (frame-blur) | The "Moved while shooting" report from the capture checker | default on from 16 judged planes: `STREHL_FOLLOW_SMEAR` (`off`; `on` also 8 to 15) | candidate 11, installed with 13 | `frame-blur.md`; `reviews/frame-blur.md` | `check-defaults.py` only; added (round 6): `crates/strehl-ui/README.md`, "Stack while capturing" |
 | 35 | outside the plan | The dust spot tool, Clear to ground | default on (no switch); dots in `<name>.strehl-ground-spots.json` | candidates 10 and 13 | `spot-tool.md`, `spot-flake.md`; `reviews/spot-tool.md` | partly and out of date: `crates/strehl-ui/README.md`, "Dust on the black ground" said the dots are kept in the photograph's edits; `docs/desktop-control.md`, "Clear dust on the ground". Corrected (round 6): the dots' own file |
-| 36 | outside the plan | A re-stack from Develop keeps colour carry and the restoration (`--region-recipe` only for a real repair) | default on: `STREHL_REGION_RECIPE` (`always`) | candidate 13 | `spot-tool.md`, round 6; `region-recipe-survey.md`; reviews | `check-defaults.py` only; added (round 6): `crates/strehl-ui/README.md` (the defaults paragraph) |
+| 36 | outside the plan | A re-stack from Develop keeps colour carry and the restoration (`--region-recipe` only for a real repair) | default on: `STREHL_REGION_RECIPE` (`always`) | candidate 13 | `spot-tool.md`, round 6; `region-recipe-survey.md`; reviews | `check-defaults.py` only; added (round 6): `crates/strehl-ui/README.md`, the **Source repair** paragraph |
 | 37 | outside the plan | AVIF exports keep their Exif item in one piece, so ffmpeg opens them | default on: `STREHL_AVIF_EXIF` (`off`) | candidate 14 | `avif-exif.md`; `reviews/avif-exif.md` | `check-defaults.py` only; added (round 6): `docs/export-formats.md` |
 | 38 | outside the plan | The desktop's capture minutes corrected (a highlight group 4.1 s; every rung counted) | default on (no switch) | candidate 12 | `integration.md`, "Candidate 12"; `step-thin.md` | not needed: a corrected estimate; no product document gives the old figure |
 | 39 | C8 (session hold) | The hold kept between a session's stacks | built, reviewed "fit after named changes", in a fix round; not on main | none yet | `session-hold.md`, `reviews/session-hold.md` on `impl/session-hold`, `impl/review-hold2` | the lane adds to `docs/pi-capture.md` on its branch; lands with its candidate |
@@ -148,7 +148,10 @@ lanes' switches (`STREHL_RESIZE_ORDER`, `STREHL_SITE_HITS`, `STREHL_GROUND_ISLAN
 
 ## 4. What this round added to the product documents
 
-Filled in the round's second commit, each from the reviewed record and in the document's own style:
-rows 1, 3, 15, 22, 23, 26, 29, 30, 32, 34, 35, 36 and 37 above. Left, with a suggested home: rows 4,
+Filled in the round's second commit, each from the record and in the document's own style:
+rows 1, 3, 15, 22, 23, 26, 29, 30, 32, 34, 35, 36 and 37 above, in `crates/strehl-ui/README.md`,
+`docs/ARCHITECTURE.md`, `docs/development-and-hdr.md`, `docs/export-formats.md` and
+`docs/native-capture.md`. Each carries the evidence label its record gives; the gain map's timing
+is the one figure that no review covers, and it says so. Left, with a suggested home: rows 4,
 8, 9 and 14 (no document lists plan file keys or a render's side files today), and the switches of
 section 3 (the script). What remains is listed in the README's open list.

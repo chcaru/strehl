@@ -176,7 +176,15 @@ stored, screened fit of the same lens set-up when one exists; the render log nam
 the fit. The desktop removes inherited `STREHL_*` variables from its renders, so a
 desktop render always uses both. Their off values are for `strehl stack` on the
 command line: `STREHL_PIXEL_SHIFT_OFFSETS=witness` and
-`STREHL_RESTORE_STORED_WHEN_SHORT=off`. See
+`STREHL_RESTORE_STORED_WHEN_SHORT=off`. Since 2026-12-14 a stack whose member 1
+leaves fewer than eight tiles clear of clipping is judged on its merged planes
+when they leave eight or more (`STREHL_RESTORE_MEMBER_FALLBACK=off` for before),
+and a render that skips its restoration says why in plain words in the Checks
+row, ending "Fine detail is softer than in a restored picture."
+(`STREHL_RESTORE_SAY_WHY=off` for the engine's own text). A stack too shallow
+for the subject to come into focus and go out of it again within its planes, or
+whose in-focus areas are nearly all glints, may be written unrestored; more
+planes, running past the subject at both ends, may let it restore. See
 [ARCHITECTURE](../../docs/ARCHITECTURE.md).
 
 Renders share the engine's cache (`%LOCALAPPDATA%\strehl\warpmaps` on Windows, the
@@ -194,7 +202,12 @@ has a capture journal and no result yet, the desktop runs the engine's
 durable receipts, it decodes the plane, checks a four-shot group as the stack
 will, and measures the plane's alignment pairs. The panel shows the planes checked,
 the four-shot groups that pass, the planes the stack will not assemble as recorded
-and the focus positions worth retaking. **Stack when the capture finishes** then
+and the focus positions worth retaking. On a four-shot capture of 16 planes or
+more the checker also measures whether a frame was smeared along one direction
+during its exposure; when half the judged planes have one, the Checks row and the
+render say "Moved while shooting: ... Fine detail is likely reduced." It only
+reports: nothing is retaken or left out. `STREHL_FOLLOW_SMEAR=off` turns it off;
+`on` also judges captures of 8 to 15 planes. **Stack when the capture finishes** then
 opens the completed capture in its subject and starts the stack with the current
 settings, which reads those measurements instead of repeating them (the checker
 records the green witness's offsets only, so the stack still measures each group's
@@ -418,13 +431,35 @@ master, becomes ground, pure black in the view and in every export. A lit area
 larger than that is part of the subject and is left as it is; the tool says so.
 It never repairs dust on the subject (use **Heal** for that). Cleared dots are
 ruled in squares while the tool is out; click one again to restore it, or
-**Restore all**. Each clear is one undo step, kept in the photograph's edits,
-and listed in **Layers** as **Ground spots**. The master is never changed.
+**Restore all**. Each clear is one undo step, kept beside the photograph's edits
+in its own file, `<name>.strehl-ground-spots.json`, and listed in **Layers** as
+**Ground spots**. The master is never changed. A dots file that another program
+changed after the photograph opened is kept as it is: the save is refused and the
+edits are kept for recovery.
+
+**Relief** (Light, under **Glints**) opens the darks of the subject's body while
+the brightest quarter keeps its light: pits, hair roots and the cuticle between
+ridges come up. It is off by default and set per photograph; **SET 1.00** gives
+the look it was tuned to, and the slider reaches 1.25. The trade is grain: the
+darkest body tones rise and show their noise, and a black area on the subject,
+such as a weevil's black scales, turns to a blue-grey grain. Judge it at 100 %:
+the fit view shows about half of the darkest tones' lift. A ground stays black
+only where a key cleans it, so key the ground first; with Relief on and no Ground
+or Dark key the row says "ground not keyed to black: key it first". With Relief
+on, a photograph opens about 1.5 s later, an export takes about 2 to 3 s longer,
+and at fit the picture follows other sliders a little less quickly. The value is
+kept beside the edits in `<name>.strehl-relief.json`, never in a preset; an older
+build opens the photograph without it and leaves the file alone. On the command
+line, `strehl develop --relief` applies it.
 
 **Source repair** restricts a region to a chosen capture span. Press
 **Stack** to rebuild it; changing that span or region does not change the already
-rendered pixels. Each run saves a new result and editable float master. Export a
-new TIFF, PNG, JPEG, or HDR AVIF from the **Export** station. Older SDR
+rendered pixels. Such a repair renders without colour carry and the restoration;
+a Start from Develop without one renders as a first stack does, with both
+(`STREHL_REGION_RECIPE=always` gives the behaviour before 2026-12-14, when an
+edited Start of a four-shot stack lost them). Each run saves a new result and
+editable float master. Export a new TIFF, PNG, JPEG, or HDR AVIF from the
+**Export** station. Older SDR
 results remain editable but need a new stack for HDR. See the
 [development guide](../../docs/development-and-hdr.md)
 for supported preset controls and HDR limits.

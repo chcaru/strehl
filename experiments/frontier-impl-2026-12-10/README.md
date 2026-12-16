@@ -414,6 +414,12 @@ engine crates being candidate 13's).
 18. In every arm of the gain-map timings a Web-size export took longer than a full-size one (for example
     the harlequin's HDR file 34.8 s against 19.9 s). Not looked into; the Web preset encodes at speed 0,
     the full size at speed 6.
+19. (Documentation, [documentation-audit.md](documentation-audit.md).) No product document has a home
+    yet for the plan file's keys (`plan.step`, `plan.stillness_probe`, `plan.exposure`), the lamp
+    file's keys or a render's side files such as `<out>.four-shot-groups.json` (audit rows 4, 8, 9, 14);
+    23 switches this effort added are undeclared in `scripts/check-defaults.py`, two of them user-facing
+    (`STREHL_GPU_LOST`, `STREHL_FILLED_SITES`; audit section 3); none of this effort's decisions is
+    folded into `docs/research/SYNTHESIS.md` (audit section 2).
 
 **Still open from the lists of 2026-12-13** (unchanged unless said): the member-1 fallback's limits
 (evening item 7); the CPU fold's first-render cost, measured on one pair (item 8); the parked code (item

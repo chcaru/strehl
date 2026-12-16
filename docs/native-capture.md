@@ -56,6 +56,11 @@ supplies the camera's dummy battery and waits for the A7CR to appear over USB.
 **Shut down camera** restores the camera settings, requests Sony standby, checks
 that the body has left USB, then switches off the camera outlet. The Pi and PC
 receiver keep their independent supplies.
+With **Manage power** on, a failure does not leave the camera powered: if the camera
+host dies, the restarted host cuts the camera and lamp outlets (about 6 s after a kill),
+or the Pi's watchdog timer does (about 19 s); and **Shut down camera** cuts the outlet of a
+camera that no longer answers (MEASURED on the rig, 2026-12-11;
+[record](../experiments/frontier-impl-2026-12-10/camera-safe.md)).
 
 For an unattended stack, connect the camera, review the marks, then select
 **Warm light at start, power both off after saving** before starting. The Pi
