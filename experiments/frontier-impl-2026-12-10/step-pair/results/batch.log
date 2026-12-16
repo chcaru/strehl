@@ -1,0 +1,11 @@
+06:01:34 F1k4 exit 0 idle_s 15841 | F1k4 exit 0 master 31f2a65a38ab257a7032b90bedceeebd80ebe3048246b5dbabc15f2011fc6ebd capture-unchanged True start-available-gb 34.5 lowest-available-gb 12.5 peak-private-gb 39.8
+06:01:58 F2k4 exit 0 idle_s 15871 | F2k4 exit 0 master 258655c3b28a8fc73adbd7195f5f66f110bc62c43d6c7b5a697b39cee974fba9 capture-unchanged True start-available-gb 34.3 lowest-available-gb 15.7 peak-private-gb 38.3
+06:02:24 F1k3 exit 0 idle_s 15895 | F1k3 exit 0 master cf60d87c12c49e8f068ea7a2a3201fe3cf0a0599cb0b789b88d780e2976b2244 capture-unchanged True start-available-gb 34.1 lowest-available-gb 16.8 peak-private-gb 37.4
+06:02:48 F2k3 exit 0 idle_s 15921 | F2k3 exit 0 master 5beb4388d86bcb2c16dcfe01b34461f303f21c5d67c2be204c8e74dd4758ef4b capture-unchanged True start-available-gb 34.0 lowest-available-gb 13.3 peak-private-gb 37.4
+06:03:06 F1k2 exit 3 idle_s 15945 | F1k2 exit 1 master None capture-unchanged True start-available-gb 34.1 lowest-available-gb 7.3 peak-private-gb 45.6 STOPPED
+06:03:06 STOP: F1k2 was stopped by the watchdog; not retried
+--- second batch: only arms of 128 RAWs (the 248-RAW F1k2 was stopped by the watchdog)
+06:04:06 F2k3-fit exit 0 idle_s 15999 | F2k3-fit exit 0 master ab2abf52493d2a63c46824e3c2e4ef9169b3f55e017d7253429a6257b81d7295 capture-unchanged True start-available-gb 35.0 lowest-available-gb 13.2 peak-private-gb 37.1
+06:04:30 F2k4-fit exit 0 idle_s 16023 | F2k4-fit exit 0 master 10f5de66af3d1fb6e5be04c514eed49e59d33b3ae455f72de26d5fae52d2803d capture-unchanged True start-available-gb 34.5 lowest-available-gb 14.9 peak-private-gb 39.3
+06:04:54 F1k3-fit exit 0 idle_s 16047 | F1k3-fit exit 0 master a65162e01c11c82c8efd28d8489a127e402f4b242c99e7e970f08c646fbd040d capture-unchanged True start-available-gb 34.3 lowest-available-gb 13.6 peak-private-gb 37.6
+06:05:18 F1k4-fit exit 0 idle_s 16071 | F1k4-fit exit 0 master 8eda6b59a86bb1df30ff7f92e0c0eefe1730b63f40da7bbb8863b43786769bbe capture-unchanged True start-available-gb 34.4 lowest-available-gb 17.4 peak-private-gb 38.4

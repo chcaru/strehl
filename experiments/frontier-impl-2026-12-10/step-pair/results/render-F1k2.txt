@@ -1,0 +1,577 @@
+capture: C:\strehl-scratch\impl\step-pair\arms\F1k2 env:  exe: C:\strehl-scratch\impl\integration\c16\package\strehl-cli.exe start: 2026-12-16 06:02:50 available_gb: 34.1
+pid 103356
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+merge backend   : pyramid (--merge)
+optical restore : windows-first plans the restoration from member 1 of every group, which the gate cannot move: depth from its green luma, near clipping from its planes
+STREHL_UI_PROGRESS event=stage name=alignment total=31
+STREHL_UI_PROGRESS event=align-phase name=planes total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=0 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=0 completed=1 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=1 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=2 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=3 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=19 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=8 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=25 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=26 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=10 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=16 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=17 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=23 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=30 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=20 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=18 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=29 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=11 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=15 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=12 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=24 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=14 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=6 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=7 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=5 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=9 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=4 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=13 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=27 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=21 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=28 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane-start index=22 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=30 completed=2 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=2 completed=3 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=21 completed=4 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=24 completed=5 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=6 completed=6 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=12 completed=7 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=9 completed=8 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=4 completed=9 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=14 completed=10 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=7 completed=11 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=29 completed=12 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=15 completed=13 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=10 completed=14 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=18 completed=15 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=16 completed=16 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=25 completed=17 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=23 completed=18 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=20 completed=19 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=17 completed=20 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=5 completed=21 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=3 completed=22 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=11 completed=23 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=1 completed=24 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=27 completed=25 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=8 completed=26 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=13 completed=27 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=26 completed=28 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=19 completed=29 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=22 completed=30 total=31 frames=31
+STREHL_UI_PROGRESS event=align-plane index=28 completed=31 total=31 frames=31
+STREHL_UI_PROGRESS event=align-phase name=pairs total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=1 started=1 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=5 started=2 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=2 started=3 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=8 started=4 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=18 j=19 started=5 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=7 started=6 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=9 started=7 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=8 started=8 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=12 started=9 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=9 started=10 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=12 started=11 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=12 started=12 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=19 j=21 started=13 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=23 j=24 started=14 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=17 j=19 started=15 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=16 j=18 started=16 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=5 started=17 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=26 j=27 started=18 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=15 started=19 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=13 started=20 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=11 started=21 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=3 started=22 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=11 started=23 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=20 started=24 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=19 started=25 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=14 started=26 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=13 started=27 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=2 started=28 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=15 j=19 started=29 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=9 started=30 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=6 started=31 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=4 started=32 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=2 j=6 completed=1 accepted=1 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=6 started=33 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=19 j=21 completed=2 accepted=2 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=20 j=21 started=34 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=18 j=19 completed=3 accepted=3 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=0 j=2 completed=4 accepted=4 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=13 started=35 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=0 j=1 completed=5 accepted=5 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=17 j=18 started=36 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=1 j=3 completed=6 accepted=6 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=3 started=37 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=5 j=9 completed=7 accepted=7 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=19 started=38 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=7 j=9 completed=8 accepted=8 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=9 started=39 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=15 j=19 completed=9 accepted=9 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=10 started=40 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=5 j=7 completed=10 accepted=10 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=7 started=41 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=17 j=19 completed=11 accepted=11 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=10 j=12 completed=12 accepted=12 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=18 j=26 started=42 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=1 j=9 completed=13 accepted=13 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=6 started=43 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=11 j=12 completed=14 accepted=14 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=5 started=44 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=4 j=20 completed=15 accepted=15 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=20 started=45 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=10 j=14 completed=16 accepted=16 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=14 started=46 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=7 j=8 completed=17 accepted=17 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=8 started=47 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=9 j=11 completed=18 accepted=18 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=13 started=48 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=1 j=2 completed=19 accepted=19 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=21 j=25 started=49 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=11 j=15 completed=20 accepted=20 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=15 started=50 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=4 started=51 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=25 j=29 started=52 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=3 j=5 completed=21 accepted=21 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=8 started=53 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=11 j=19 completed=22 accepted=22 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=7 started=54 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=10 j=11 completed=23 accepted=23 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=4 j=12 started=55 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=8 j=12 completed=24 accepted=24 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=11 j=27 started=56 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=1 j=5 completed=25 accepted=25 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=24 j=26 started=57 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=6 j=8 completed=26 accepted=26 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=22 j=26 started=58 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=23 j=24 completed=27 accepted=27 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=25 started=59 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=9 j=13 completed=28 accepted=28 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=26 j=28 started=60 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=26 j=27 completed=29 accepted=29 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=28 started=61 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=3 j=4 completed=30 accepted=30 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=25 j=26 started=62 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=16 j=18 completed=31 accepted=31 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=23 j=27 started=63 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=12 j=13 completed=32 accepted=32 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=14 started=64 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=4 j=6 completed=33 accepted=33 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=4 j=5 completed=34 accepted=34 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=15 j=23 started=65 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=20 j=28 started=66 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=12 j=20 completed=35 accepted=35 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=20 j=21 completed=36 accepted=36 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=5 j=13 completed=37 accepted=37 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=29 started=67 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=4 j=12 completed=38 accepted=38 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=24 j=28 started=68 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=16 j=20 started=69 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=22 started=70 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=3 j=19 completed=39 accepted=39 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=19 j=27 started=71 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=8 j=9 completed=40 accepted=40 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=3 j=7 completed=41 accepted=41 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=1 j=17 started=72 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=10 started=73 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=5 j=6 completed=42 accepted=42 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=12 j=14 completed=43 accepted=43 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=21 j=29 started=74 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=14 started=75 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=6 j=7 completed=44 accepted=44 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=22 j=30 started=76 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=0 j=8 completed=45 accepted=45 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=16 j=17 started=77 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=18 j=26 completed=46 accepted=46 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=16 started=78 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=2 j=3 completed=47 accepted=47 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=17 started=79 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=0 j=4 completed=48 accepted=48 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=4 started=80 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=22 j=26 completed=49 accepted=49 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=8 j=24 started=81 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=11 j=27 completed=50 accepted=50 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=28 j=30 started=82 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=24 j=26 completed=51 accepted=51 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=13 j=15 completed=52 accepted=52 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=15 started=83 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=24 j=25 started=84 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=17 j=18 completed=53 accepted=53 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=20 j=24 started=85 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=11 j=13 completed=54 accepted=54 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=23 j=25 started=86 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=25 j=29 completed=55 accepted=55 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=27 j=29 started=87 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=4 j=8 completed=56 accepted=56 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=3 j=11 started=88 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=21 j=25 completed=57 accepted=57 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=15 j=17 started=89 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=9 j=25 completed=58 accepted=58 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=17 j=25 started=90 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=12 j=28 completed=59 accepted=59 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=15 started=91 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=26 j=28 completed=60 accepted=60 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=27 j=28 started=92 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=8 j=10 completed=61 accepted=61 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=10 started=93 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=25 j=26 completed=62 accepted=62 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=28 j=29 started=94 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=23 j=27 completed=63 accepted=63 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=25 j=27 started=95 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=6 j=14 completed=64 accepted=64 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=18 j=22 started=96 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=15 j=23 completed=65 accepted=65 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=19 j=23 started=97 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=24 j=28 completed=66 accepted=66 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=16 started=98 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=13 j=29 completed=67 accepted=67 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=16 j=24 started=99 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=20 j=28 completed=68 accepted=68 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=9 j=17 started=100 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=6 j=22 completed=69 accepted=69 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=22 started=101 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=16 j=20 completed=70 accepted=70 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=18 j=20 started=102 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=13 j=17 completed=71 accepted=71 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=19 j=20 started=103 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=1 j=17 completed=72 accepted=72 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=11 started=104 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=28 j=30 completed=73 accepted=73 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=29 j=30 started=105 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=19 j=27 completed=74 accepted=74 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=6 j=10 started=106 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=2 j=4 completed=75 accepted=75 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=18 started=107 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=2 j=10 completed=76 accepted=76 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=26 j=30 started=108 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=24 j=25 completed=77 accepted=77 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=10 j=26 started=109 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=13 j=14 completed=78 accepted=78 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=18 started=110 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=22 j=30 completed=79 accepted=79 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=12 j=16 started=111 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=15 j=17 completed=80 accepted=80 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=0 j=16 started=112 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=16 j=17 completed=81 accepted=81 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=2 j=18 started=113 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=17 j=25 completed=82 accepted=82 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=21 j=23 started=114 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=20 j=24 completed=83 accepted=83 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=22 j=24 started=115 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=8 j=24 completed=84 accepted=84 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=14 j=30 started=116 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=27 j=29 completed=85 accepted=85 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=13 j=21 started=117 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=23 j=25 completed=86 accepted=86 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=15 j=16 started=118 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=8 j=16 completed=87 accepted=87 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=5 j=21 started=119 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=14 j=15 completed=88 accepted=88 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=21 j=22 started=120 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=7 j=15 completed=89 accepted=89 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=22 j=23 started=121 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=3 j=11 completed=90 accepted=90 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=20 j=22 started=122 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=21 j=29 completed=91 accepted=91 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=17 j=21 started=123 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=9 j=10 completed=92 accepted=92 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair-start i=7 j=23 started=124 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=27 j=28 completed=93 accepted=93 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=28 j=29 completed=94 accepted=94 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=25 j=27 completed=95 accepted=95 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=18 j=22 completed=96 accepted=96 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=19 j=20 completed=97 accepted=97 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=19 j=23 completed=98 accepted=98 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=14 j=18 completed=99 accepted=99 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=20 j=22 completed=100 accepted=100 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=16 j=24 completed=101 accepted=101 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=18 j=20 completed=102 accepted=102 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=14 j=16 completed=103 accepted=103 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=29 j=30 completed=104 accepted=104 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=7 j=23 completed=105 accepted=105 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=9 j=17 completed=106 accepted=106 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=14 j=22 completed=107 accepted=107 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=14 j=30 completed=108 accepted=108 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=26 j=30 completed=109 accepted=109 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=7 j=11 completed=110 accepted=110 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=6 j=10 completed=111 accepted=111 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=10 j=26 completed=112 accepted=112 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=12 j=16 completed=113 accepted=113 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=10 j=18 completed=114 accepted=114 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=22 j=23 completed=115 accepted=115 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=0 j=16 completed=116 accepted=116 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=15 j=16 completed=117 accepted=117 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=21 j=23 completed=118 accepted=118 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=21 j=22 completed=119 accepted=119 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=13 j=21 completed=120 accepted=120 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=2 j=18 completed=121 accepted=121 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=22 j=24 completed=122 accepted=122 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=17 j=21 completed=123 accepted=123 total=124 frames=31
+STREHL_UI_PROGRESS event=align-pair i=5 j=21 completed=124 accepted=124 total=124 frames=31
+STREHL_UI_PROGRESS event=align-phase name=cycle-check total=124 frames=31
+align: track prior on, lambda=1 huber=Some(1.0) px
+STREHL_UI_PROGRESS event=align-phase name=solve total=31 frames=31
+STREHL_UI_PROGRESS event=align-phase name=validate total=124 frames=31
+STREHL_UI_PROGRESS event=align-phase name=solve total=31 frames=31
+alignment      : in-focus tiles (STREHL_ALIGN_TILES=infocus): cap 4148 DN (0.279 of full scale; the lit samples' median 518 DN; each plane's survey capped on its own frame), glints masked, in focus at 0.30 of a cell's best
+alignment      : in-focus survey: 0 of 31 planes from the follower's journal, 31 surveyed here
+alignment      : in-focus content floor 4.0 x the band's noise energy 0.0566 (STREHL_ALIGN_INFOCUS_FLOOR); the reference plane's quietest 5 % of cells read 0.0554; 41.2 % of cells are content
+alignment      : scale model, held-out census score: track 0.512 px, Chebyshev degree 3 0.513 px
+in-focus census, this solve (fitted on even tiles): |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.076 / 0.613 (142)   0.095 / 0.519 (391)   0.142 / 0.549 (733)
+                  span 2: 0.083 / 0.348 (96)   0.117 / 0.749 (301)   0.181 / 1.013 (543)
+                  span 4: 0.130 / 0.352 (52)   0.124 / 0.705 (206)   0.199 / 1.772 (372)
+                  span 8: 0.216 / 0.398 (15)   0.143 / 0.447 (107)   0.214 / 0.805 (182)
+in-focus census, the ordinary map: |residual| along each tile's best direction, plane px, median / p90 (tiles) by third
+                  span 1: 0.089 / 0.642 (142)   0.105 / 0.501 (391)   0.153 / 0.533 (733)
+                  span 2: 0.100 / 0.494 (96)   0.137 / 0.735 (301)   0.203 / 0.984 (543)
+                  span 4: 0.142 / 0.377 (52)   0.185 / 0.689 (206)   0.200 / 1.842 (372)
+                  span 8: 0.155 / 0.431 (15)   0.230 / 0.540 (107)   0.263 / 0.866 (182)
+alignment      : in-focus census, span 4: 0.16 px (the ordinary map 0.19 px); score 0.513 against 0.539 px; in-focus map chosen
+STREHL_UI_PROGRESS event=alignment-census span4=0.161 ordinary_span4=0.187 score=0.513 ordinary_score=0.539 chosen=infocus
+alignment      : in-focus solve: 124 pairs measured, 0 absent (nothing in focus in both); 17054 tiles, 6589 kept; kappa 135.6; scale Chebyshev degree 3 in focus position; rotation zero; 0 planes on the prior alone; spans [1, 2, 4, 8, 16, 32]; survey 0.9 s, tiles 1.7 s (prepared frames held at most 2.5 GB), solve 0.1 s (thread-seconds: decode 17.3, prepare 8.7, tile fits 21.7)
+STREHL_UI_PROGRESS event=align-result source=solved reference=15 placed=31 refused=0 total=31 frames=31
+CA refinement   : PREVIEW pass over every 7th of 248 frames, measuring the lateral CA the profile leaves (default; --refine-ca=off skips it)
+STREHL_UI_PROGRESS event=fringe-preview state=started completed=0 total=5
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 31 focal planes: 31 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 31 of 31 four-shot planes have a highlight companion (31 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\step-pair\render\F1k2\cache\highlight-plans\F1k2-177694705c845fa3.jsonl
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 135.6, scale poly3; in-focus census, span 4: 0.16 px (the ordinary map 0.19 px); score 0.513 against 0.539 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+frames          : 31 from C:\strehl-scratch\impl\step-pair\arms\F1k2  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 15, 31 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9948 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 2 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 31 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+2026-12-16T14:02:54.056157Z  INFO wgpu_hal::vulkan::adapter: Found 6 cooperative matrix configurations supported by wgpu
+2026-12-16T14:02:54.056343Z  INFO wgpu_hal::vulkan::adapter: Found 3 cooperative matrix configurations supported by wgpu
+gpu memory      : 29164 MB free (31216 MB left of this process's budget; 29164 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+site lift       : on (STREHL_SITE_LIFT)
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=1 total=5
+pixel shift     : frame 28 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 976 DN: m2 (-0.107, -0.938) +- (0.014, 0.012) sigma (0.0043, 0.0028), m3 (+0.826, -0.884) +- (0.010, 0.012) sigma (0.0047, 0.0032), m4 (+0.859, +0.069) +- (0.011, 0.005) sigma (0.0029, 0.0016) (witness: )
+pixel shift     : frame 0 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1257 DN: m2 (+0.097, -1.027) +- (0.005, 0.004) sigma (0.0028, 0.0019), m3 (+1.033, -0.978) +- (0.006, 0.013) sigma (0.0031, 0.0053), m4 (+0.990, +0.024) +- (0.007, 0.010) sigma (0.0051, 0.0021) (witness: offsets unmeasurable (too little scene structure))
+pixel shift     : frame 7 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1237 DN: m2 (-0.011, -0.933) +- (0.009, 0.011) sigma (0.0027, 0.0057), m3 (+1.008, -0.958) +- (0.011, 0.012) sigma (0.0043, 0.0067), m4 (+1.000, +0.021) +- (0.007, 0.002) sigma (0.0018, 0.0010) (witness: )
+pixel shift     : frame 21 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1469 DN: m2 (+0.050, -0.977) +- (0.006, 0.009) sigma (0.0034, 0.0038), m3 (+1.003, -0.940) +- (0.008, 0.009) sigma (0.0036, 0.0041), m4 (+0.983, +0.066) +- (0.006, 0.003) sigma (0.0021, 0.0016) (witness: )
+pixel shift     : frame 14 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1014 DN: m2 (+0.017, -0.954) +- (0.005, 0.015) sigma (0.0021, 0.0055), m3 (+1.037, -0.929) +- (0.004, 0.024) sigma (0.0019, 0.0065), m4 (+0.973, +0.091) +- (0.016, 0.006) sigma (0.0038, 0.0028) (witness: )
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=2 total=5
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=3 total=5
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=4 total=5
+STREHL_UI_PROGRESS event=fringe-preview state=folded completed=5 total=5
+archive checks  : 66 decodes verified against their SHA-256 (and recorded), 69 vouched for by a transfer receipt or an earlier verification (STREHL_ARCHIVE_VERIFY=always verifies every decode)
+reference crops : not predicted (STREHL_FUSION=depth: 5 placed frames; a depth map needs at least 7); gathered after the fold
+
+folded          : 5 / 31 frames in 4.3 s (0.85 s per frame, 31 execution threads)
+band noise gain : 0.8898 0.0529 0.0101 0.0024 0.0006 0.0001 0.0000 0.0000
+                  (E[L_k^2] / sigma_0^2, MEASURED on these operators, not derived.)
+measured floor  : 1.0622 0.0494 0.0099 0.0024
+                  x white       : 1.1937 0.9338 0.9816 1.0054
+                  THE FLOOR THE GATE ACTUALLY USED, averaged over 5 warped
+  frames. The line above it is the white-noise constant, which is
+  exact only for an UNWARPED frame; resampling correlates neighbours
+                  and moves the per-band split. Bands past this list kept the constant.
+                  STREHL_GATE_FLOOR=white restores it everywhere.
+averaged        : 75.7% 14.0% 0.0% 0.0% 0.0% 0.0% 0.0% 0.0%
+                  per level, the fraction of coefficients where NO frame cleared the noise
+                  floor and the merge therefore averaged instead of selecting. Near 0%
+                  everywhere would mean the gate is not gating and this is a naive
+                  pyramid stacker.
+
+ensemble depth  : STREHL_ENSEMBLE_N_REF=17: coherence thresholds below scaled by max(1, N / 17) at use
+ensemble band 0 : 74.0% of coefficients averaged, mean selection 0.232, measured noise 0.293 of the model; null measured -- dominance 4.37..6.18, coherence 1.98..2.40, wide 1.218..1.291
+ensemble band 1 : 59.0% of coefficients averaged, mean selection 0.390, measured noise 0.049 of the model; null measured -- dominance 3.54..4.72, coherence 2.05..2.46, wide 1.255..1.329
+ensemble band 2 : 47.8% of coefficients averaged, mean selection 0.479, measured noise 0.010 of the model; null measured -- dominance 3.74..5.11, coherence 2.10..2.52, wide 1.266..1.371
+ensemble band 3 : 12.3% of coefficients averaged, mean selection 0.834, measured noise 0.003 of the model; null measured -- dominance 3.78..5.11, coherence 2.09..2.51, wide 1.239..1.324
+ensemble band 4 : 2.7% of coefficients averaged, mean selection 0.967, measured noise 0.001 of the model; null measured -- dominance 3.73..4.92, coherence 2.10..2.50, wide 1.246..1.337
+ensemble band 5 : 0.6% of coefficients averaged, mean selection 0.990, measured noise 0.001 of the model; null measured -- dominance 3.74..4.75, coherence 2.21..2.75, wide 1.361..1.454
+ensemble band 6 : 0.0% of coefficients averaged, mean selection 1.000, measured noise - of the model; null measured -- dominance 3.50..4.44, coherence 2.37..2.95, wide 1.284..1.371
+colour          : camera RGB -> sRGB (BT.709 primaries, D65 white)
+                  characterisation: decoder color_matrix[D65]
+                  XYZ->cam rows: [0.8200 -0.2976 -0.0719] [-0.4296 1.2053 0.2532] [-0.0429 0.1282 0.5774]
+                  implied daylight WB R 2.6584 B 1.4979, against as-shot R 1.7842 B 2.5732
+                  Order: black, as-shot WB, demosaic, matrix, clamp, sRGB curve.
+exposure        : none -- this is a FAITHFUL render of the capture, which is not the same
+                  thing as a flattering one. --auto-exposure would choose +0.24 stops (gain 1.181x).
+                  Nothing was applied. Pass --exposure=0.24 to apply it. (--auto-exposure is
+                  superseded by the tone rendering on this path and applies
+                  nothing -- see the M100/M109 guard above.)
+CA refinement   : the preview measured on its full-resolution colour (Band, STREHL_CA_PREVIEW_MEASURE)
+collapse+write  : 1.5 s
+total           : 5.8 s
+group journal   : 0 measurements reused, 15 measured and kept (STREHL_GROUP_JOURNAL; C:\strehl-scratch\impl\step-pair\render\F1k2\cache\groups\F1k2-177694705c845fa3.jsonl); 10 measured on the device in this process (STREHL_GROUP_CHECK_DEVICE)
+four-shot groups: 5 groups: 5 assembled from four shots (5 with residuals compensated to first order), 0 rebuilt from measured positions, 0 folded as one shot; 5 of 5 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.060 / 0.072 photosite rms down / across over 5 groups
+highlights      : 5 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.979-10.117; 2311875 sites replaced or blended (410276 with a pinned sample in their footprint, 0 of those not fully replaced; 82 near the companion's own pin); hand-over median 0.9968 (planes 0.9967-0.9970); 0.8 s summed over the frames (prepared on the decoder threads at once: not wall time); highlight plan journal: 0 measurements read, 10 kept
+STREHL_UI_PROGRESS event=highlights planes=5 used=5
+STREHL_UI_PROGRESS event=fringe-preview state=finished completed=5 total=5
+CA refinement   : measured red t (+0.046, -0.165) px, scale +295.4 ppm (340 of 340 tiles, rms 0.249 px)
+                  measured blue t (-0.114, +0.004) px, scale -228.3 ppm (340 of 340 tiles, rms 0.253 px)
+                  APPLIED on top of the profile for the render below
+                  exact red 0.000295352573080348 0.04617907578552708 -0.16475093124082427 blue -0.00022826070775955286 -0.11414605800069162 0.0041665036437950765 (scale, tx, ty)
+pixel shift     : REMOSAIC (STREHL_PIXEL_SHIFT) -- 31 focal planes: 31 four-shot groups assembled from measured channels at the gather, 0 single-shot, 0 incomplete (first durable member as an ordinary frame). Each group's offsets are measured; a group that fails is folded as its member 1 and reported.
+                  members' measured sub-photosite residuals COMPENSATED at the assembly (first order); the witness gate judges what compensation leaves (STREHL_PIXEL_SHIFT_RESIDUAL=compensate)
+                  N11: the groups the gate refuses, incomplete groups and groups of other than four members (passing groups as above) ASSEMBLED FROM MEASURED POSITIONS (STREHL_PIXEL_SHIFT_ASSEMBLY=refused): each colour rebuilt on member 1's grid from every placed member's samples, robustness-weighted per member and tile; 0 incomplete or other-sized groups among them; such a plane is gated at its own noise
+                  gate-windows arm: EVERY group measured from its own windows first; the gate judges their positions and its pair test reads them (STREHL_PIXEL_SHIFT_OFFSETS=windows-first)
+highlights      : 31 of 31 four-shot planes have a highlight companion (31 their own plane's, 0 the nearest plane's; every 1); replaced near the raw pin at the gather, ratio measured per pair
+highlight plan  : journal ON (STREHL_HIGHLIGHT_PLAN_JOURNAL=on): shifts and ratio fits measured by an earlier render with the same files and settings are read from C:\strehl-scratch\impl\step-pair\render\F1k2\cache\highlight-plans\F1k2-177694705c845fa3.jsonl
+STREHL_UI_PROGRESS event=stage name=read total=31
+STREHL_UI_PROGRESS event=stage name=alignment total=31
+STREHL_UI_PROGRESS event=align-phase name=cache total=31 frames=31
+STREHL_UI_PROGRESS event=align-result source=cache reference=15 placed=31 refused=0 total=31 frames=31
+alignment      : strehl align, in-focus tiles, spans [1, 2, 4, 8, 16, 32], kappa 135.6, scale poly3; in-focus census, span 4: 0.16 px (the ordinary map 0.19 px); score 0.513 against 0.539 px; in-focus map chosen
+strehl stack -- LAPLACIAN MULTI-BAND MERGE (--merge pyramid; THE DEFAULT PATH)
+camera          : ILCE-7CR
+lateral CA      : CORRECTING, profile "a7cr-fe100gm-2xtc" (gear matched; default on)
+iso             : 100
+levels          : black 512, white 15360
+noise model     : PROVENANCE=Profile -- camera profile at ISO 100. Trustworthy for ranking.
+                  GAIN: anchored by a PHOTON-TRANSFER MEASUREMENT on signal (M25 fact 200,
+                  SYNTHESIS fact 550). The divisor was originally DERIVED by reproducing the
+                  camera's own white level, which checks one relation and is not a PTC; the
+                  PTC now exists and the relation survives it at true gain steps -- the ISO 160
+                  control measures 0.3273 DN/e- against the relation's 0.3663, 10.7% low.
+                  READ NOISE: not photon-transfer measured. DERIVED from dark frames, and below
+                  ISO 400 it carries a shape error `profile.rs` asserts rather than hides.
+                  This is a PROFILE, NOT A PER-BODY CALIBRATION: the constants describe the
+                  camera MODEL and nothing here was fitted from this stack. Below the profile's
+                  base ISO the sensor reads out at base-ISO gain (extended/pull ISO); that floor
+                  is measured, but the ISO at which it starts is not (SYNTHESIS question 126
+                  -- the corpus holds no ISO 64 or 80 capture).
+defect map      : off (STREHL_DEFECT=off)
+colour carry    : ON (default for pixel-shift stacks; to be confirmed on a second subject) -- every site's red, green and blue gathered (measured for a pixel-shift group, Malvar otherwise) and merged as 12 planes on one green election; written as full-resolution RGB with no second demosaic; red and blue = green + their difference from green smoothed at 1 px
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+frames          : 31 from C:\strehl-scratch\impl\step-pair\arms\F1k2  (first decode 0.02 s)
+planes          : 4752 x 3168 per CFA plane
+--- the merge ---
+bands           : 7 Laplacian levels + 1 base, coarsest 38 x 25
+selection       : SOFT -- weight = (band power above the noise floor)^exponent, a convex combination.
+                  Sign coherence is free: a convex combination cannot take adjacent
+                  coefficients from opposite-signed frames, which is the ringing a
+                  coefficient-wise argmax produces.
+noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+                  merge averages -- which is the correct estimator when there is no
+                  information, and the only operation that gets below single-frame noise.
+ensemble gate   : ON -- a coefficient selects only where the stack as a whole shows signal (one
+                  frame dominating the rest, or detail adding coherently across
+                  frames); elsewhere it is the plain mean of every frame.
+                  STREHL_PYRAMID_ENSEMBLE=0 turns it off.
+pooled evidence : ON -- each band selects on its own and every finer band's energy, so coarse bands
+                  follow the frames that are in focus there instead of a defocused frame's
+                  spread light. STREHL_PYRAMID_POOLED_EVIDENCE=0 turns it off.
+pooled ratio    : 2.00 -- each finer level counts this many times its next coarser one (STREHL_PYRAMID_POOLED_RATIO).
+exponent        : 4.00
+per-band exp    : 4 6 8 8 8 8 8   (coarsest -> finest)
+                  sharpness ramps 1.4x per octave toward the fine bands. A wrong pick in a
+                  fine band is one high-frequency coefficient nobody can see; a wrong pick
+                  in a coarse band IS the rim.
+base band       : weighted by the coarsest band's weight, reduced once onto the base grid
+not applied     : photometric gain, clip census, outlier rejection, halo correction, through-focus
+                  statistics. Those are the --merge estimator path's stages; this arm is the merge only.
+alignment       : ON (sidecar), reference frame 15, 31 placed / 0 refused, 0.0 s
+  held-out err  : NOT MEASURED   resampler: CatmullRom
+  coverage      : field of view scaled to 0.9948 so that EVERY frame covers every pixel (0.5% of width dropped, then upsampled to keep the output dimensions).
+memory plan     : 1 canonical chunks, 1 reusable frame worker, 1 retained + 1 scratch accumulator, 31 execution threads
+                  CONSTANT in the frame count and reduction order. Chunks run serially; spatial work uses
+                  the execution pool. STREHL_PYRAMID_WORKERS=N changes threads, never arithmetic.
+                  2 frame(s) prepared ahead in parallel and folded in index order (STREHL_PYRAMID_LOOKAHEAD=1 is serial).
+gpu memory      : 26424 MB free (28477 MB left of this process's budget; 26424 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+gpu fold        : ON, NVIDIA GeForce RTX 5090 (5121 MB device memory); bit-identical to the CPU fold
+                  preparation: GPU (gather, probe, extraction, variance)
+                  two half-stack accumulators on the device (8734 MB in all)
+site lift       : on (STREHL_SITE_LIFT)
+STREHL_UI_PROGRESS event=evidence-file path=evidence.strehl version=1
+STREHL_UI_PROGRESS event=live-file path=live.strehl version=1
+depth energies  : on the device (STREHL_DEPTH_DEVICE=off measures them on the CPU)
+glint layer     : on (STREHL_GLINT_LAYER, default; =off disables it): weight = (3 x 3 cells' finest-band energy above 1.25 x its expected noise (the injected model), / 1024)^4, core 8 x the body level (the election's or the layer's green, the election holding at least half), grown 4 plane px, the ring the picture less its low-pass excess over the layer (sigma 0.6 px), restored with the picture up to a cap, the excess carried (RESTORE=split)
+glint layer     : accumulated on the device
+STREHL_UI_PROGRESS event=stage name=merge total=31
+decode ahead    : 16 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+STREHL_UI_PROGRESS event=frame-started index=0 total=31
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=started level=none total=31
+STREHL_UI_PROGRESS event=merge-step index=0 name=decode state=finished level=none total=31
+STREHL_UI_PROGRESS event=merge-step index=0 name=gather state=started level=none total=31
+STREHL_UI_PROGRESS event=heartbeat cpu_s=161.4
+STREHL_UI_PROGRESS event=frame-started index=1 total=31
+STREHL_UI_PROGRESS event=merge-step index=1 name=decode state=started level=none total=31
+pixel shift     : frame 3 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 1284 DN: m2 (-0.022, -0.968) +- (0.005, 0.008) sigma (0.0024, 0.0058), m3 (+1.030, -0.954) +- (0.010, 0.012) sigma (0.0024, 0.0089) [uncertainty above the limit], m4 (+1.054, +0.056) +- (0.003, 0.011) sigma (0.0020, 0.0039) (witness: offsets unmeasurable (too little scene structure))
+pixel shift     : frame 3 demoted to member 1: offsets unmeasurable (too little scene structure)
+pixel shift     : frame 18 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1139 DN: m2 (-0.091, -0.939) +- (0.008, 0.007) sigma (0.0019, 0.0043), m3 (+0.853, -0.918) +- (0.009, 0.007) sigma (0.0033, 0.0027), m4 (+0.848, +0.101) +- (0.005, 0.004) sigma (0.0014, 0.0012) (witness: )
+pixel shift     : frame 4 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1440 DN: m2 (-0.014, -0.987) +- (0.007, 0.002) sigma (0.0022, 0.0008), m3 (+0.963, -0.966) +- (0.017, 0.011) sigma (0.0054, 0.0061), m4 (+0.965, +0.050) +- (0.007, 0.003) sigma (0.0015, 0.0008) (witness: offsets unmeasurable (too little scene structure))
+pixel shift     : frame 6 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1221 DN: m2 (-0.178, -0.993) +- (0.008, 0.007) sigma (0.0049, 0.0019), m3 (+0.750, -1.013) +- (0.009, 0.012) sigma (0.0051, 0.0061), m4 (+0.766, -0.040) +- (0.009, 0.008) sigma (0.0045, 0.0033) (witness: )
+pixel shift     : frame 16 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1024 DN: m2 (+0.124, -0.955) +- (0.003, 0.009) sigma (0.0019, 0.0028), m3 (+1.003, -0.959) +- (0.009, 0.013) sigma (0.0037, 0.0038), m4 (+0.915, +0.070) +- (0.008, 0.008) sigma (0.0018, 0.0021) (witness: )
+pixel shift     : frame 17 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1156 DN: m2 (-0.010, -0.921) +- (0.007, 0.010) sigma (0.0033, 0.0052), m3 (+0.997, -0.930) +- (0.009, 0.014) sigma (0.0053, 0.0077), m4 (+1.010, +0.012) +- (0.006, 0.006) sigma (0.0034, 0.0040) (witness: )
+pixel shift     : frame 11 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1219 DN: m2 (-0.035, -1.009) +- (0.006, 0.008) sigma (0.0018, 0.0034), m3 (+0.884, -1.074) +- (0.009, 0.018) sigma (0.0024, 0.0060), m4 (+0.966, -0.140) +- (0.010, 0.013) sigma (0.0022, 0.0049) (witness: )
+pixel shift     : frame 13 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1324 DN: m2 (+0.079, -0.999) +- (0.008, 0.008) sigma (0.0028, 0.0027), m3 (+1.034, -0.969) +- (0.013, 0.019) sigma (0.0032, 0.0051), m4 (+0.980, +0.093) +- (0.011, 0.007) sigma (0.0026, 0.0019) (witness: )
+pixel shift     : frame 2 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1339 DN: m2 (-0.025, -0.982) +- (0.007, 0.007) sigma (0.0018, 0.0029), m3 (+0.959, -0.953) +- (0.003, 0.010) sigma (0.0022, 0.0028), m4 (+0.924, -0.003) +- (0.005, 0.004) sigma (0.0014, 0.0016) (witness: )
+pixel shift     : frame 12 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1274 DN: m2 (+0.045, -0.937) +- (0.006, 0.006) sigma (0.0022, 0.0019), m3 (+1.046, -0.925) +- (0.006, 0.013) sigma (0.0035, 0.0035), m4 (+1.021, -0.018) +- (0.008, 0.005) sigma (0.0017, 0.0017) (witness: )
+pixel shift     : frame 1 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1359 DN: m2 (+0.016, -0.888) +- (0.010, 0.012) sigma (0.0025, 0.0035), m3 (+0.894, -0.822) +- (0.017, 0.027) sigma (0.0042, 0.0055), m4 (+0.891, +0.169) +- (0.009, 0.012) sigma (0.0038, 0.0033) (witness: )
+pixel shift     : frame 8 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): NOT placed (too few windows, a spread over 0.05 photosite or an uncertainty over the limit) from 10 windows at 1215 DN: m2 (+0.000, -0.932) +- (0.005, 0.004) sigma (0.0017, 0.0024), m3 (+1.040, -0.950) +- (0.005, 0.023) sigma (0.0019, 0.0093) [uncertainty above the limit], m4 (+1.053, +0.076) +- (0.005, 0.010) sigma (0.0016, 0.0037) (witness: )
+pixel shift     : frame 9 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1237 DN: m2 (-0.081, -0.937) +- (0.003, 0.005) sigma (0.0011, 0.0020), m3 (+0.825, -0.918) +- (0.005, 0.014) sigma (0.0015, 0.0029), m4 (+0.709, +0.055) +- (0.007, 0.009) sigma (0.0020, 0.0024) (witness: )
+pixel shift     : frame 15 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 976 DN: m2 (+0.173, -0.947) +- (0.008, 0.007) sigma (0.0026, 0.0023), m3 (+1.120, -0.941) +- (0.009, 0.013) sigma (0.0032, 0.0031), m4 (+1.030, +0.061) +- (0.006, 0.002) sigma (0.0019, 0.0012) (witness: )
+pixel shift     : frame 5 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1437 DN: m2 (-0.005, -0.963) +- (0.009, 0.007) sigma (0.0024, 0.0019), m3 (+0.951, -0.950) +- (0.008, 0.009) sigma (0.0015, 0.0026), m4 (+0.903, +0.010) +- (0.004, 0.005) sigma (0.0020, 0.0014) (witness: )
+pixel shift     : frame 10 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 1183 DN: m2 (+0.001, -1.000) +- (0.006, 0.023) sigma (0.0015, 0.0066), m3 (+1.148, -1.025) +- (0.010, 0.031) sigma (0.0027, 0.0074), m4 (+1.121, -0.027) +- (0.010, 0.022) sigma (0.0032, 0.0056) (witness: )
+
+STOPPED by the watchdog: available 7.3 GB under 10
+
+exit 1
