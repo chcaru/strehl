@@ -1,0 +1,6 @@
+{"step_": "plan", "arm": "C1", "planes": 41, "first": 24023, "last": 24503, "step": 12, "groups": 82, "highlight_groups": 41, "frames": 328, "est_min": 23.2, "stand_left_min": 39.7, "c_free_gb": 251.6, "c_after_gb": 234.6}
+03:16:36 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 15, 'display_unit': 1}
+03:36:31 N7-C1 done D:\StrehlCaptures\stack-1797419796505-52011 1195 s D: free 45.2 GB
+03:36:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+03:36:37 moved D:\StrehlCaptures\stack-1797419796505-52011 -> C:\strehl-scratch\impl\rig\caps\night7\stack-1797419796505-52011
+{"step_": "done", "arm": "C1", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night7\\stack-1797419796505-52011", "groups": 82, "frames": 328, "gb": 11.039, "start": "03:16:36", "end": "03:36:31", "moved": "03:36:37", "first_exposure": "03:16:39", "lamp_on_to_first_min": 49.8, "thermostat_before": [1, 15, 0, 20.5], "thermostat_after": [1, 15, 0, 20], "stand_left_min": 19.6}

@@ -1,0 +1,11 @@
+run             : C:/strehl-scratch/impl/rig/caps/night7/stack-1797425524828-52011
+journal         : C:\strehl-scratch\impl\rig-night7\s\replay\Pretake\cache\follow\stack-1797425524828-52011-6c957cc9301ee315.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on)
+subject         : manifest (2 ring(s)); a demoted group asks for a retake only when the subject's tiles fail
+plane    1      : pass  (0.29 s), 0 alignment pairs
+plane    2      : pass  (0.26 s), 1 alignment pairs
+checked         : 2 planes, 2 four-shot groups pass, 0 need attention
+moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the planes from 16; a smear alike in every frame is not seen)
+alignment pairs : 1 measured this session, window 128 planes

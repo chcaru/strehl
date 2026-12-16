@@ -1,0 +1,145 @@
+{
+ "tags": [
+  "F1",
+  "C1",
+  "F2"
+ ],
+ "size": 384,
+ "f1_subject_p995_lum": 0.6901037693023682,
+ "glint_peak_green": 10.693096160888672,
+ "glint_at": [
+  6484,
+  2403
+ ],
+ "places": [
+  {
+   "place": "texture-1",
+   "origin_ref": [
+    6272,
+    2304
+   ],
+   "gain": 1.304151694331155,
+   "arms": {
+    "F1": {
+     "origin": [
+      6272,
+      2304
+     ],
+     "shift": [
+      0,
+      0
+     ],
+     "phase_response": null
+    },
+    "C1": {
+     "origin": [
+      6271,
+      2305
+     ],
+     "shift": [
+      -1,
+      1
+     ],
+     "phase_response": 0.9274865205710133
+    },
+    "F2": {
+     "origin": [
+      6270,
+      2304
+     ],
+     "shift": [
+      -2,
+      0
+     ],
+     "phase_response": 0.9692219033087086
+    }
+   }
+  },
+  {
+   "place": "texture-2",
+   "origin_ref": [
+    6272,
+    3968
+   ],
+   "gain": 1.304151694331155,
+   "arms": {
+    "F1": {
+     "origin": [
+      6272,
+      3968
+     ],
+     "shift": [
+      0,
+      0
+     ],
+     "phase_response": null
+    },
+    "C1": {
+     "origin": [
+      6271,
+      3969
+     ],
+     "shift": [
+      -1,
+      1
+     ],
+     "phase_response": 0.9487852657006847
+    },
+    "F2": {
+     "origin": [
+      6270,
+      3968
+     ],
+     "shift": [
+      -2,
+      0
+     ],
+     "phase_response": 0.9633846966963675
+    }
+   }
+  },
+  {
+   "place": "glint",
+   "origin_ref": [
+    6292,
+    2211
+   ],
+   "gain": 0.09351828366209071,
+   "arms": {
+    "F1": {
+     "origin": [
+      6292,
+      2211
+     ],
+     "shift": [
+      0,
+      0
+     ],
+     "phase_response": null
+    },
+    "C1": {
+     "origin": [
+      6291,
+      2212
+     ],
+     "shift": [
+      -1,
+      1
+     ],
+     "phase_response": 0.9224833118108412
+    },
+    "F2": {
+     "origin": [
+      6290,
+      2211
+     ],
+     "shift": [
+      -2,
+      0
+     ],
+     "phase_response": 0.9704971922975447
+    }
+   }
+  }
+ ]
+}

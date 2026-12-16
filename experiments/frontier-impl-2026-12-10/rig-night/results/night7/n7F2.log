@@ -1,0 +1,9 @@
+03:47:12 waiting for the settle to end at 04:01:52
+04:01:54 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+04:01:54 settle ended; thermostat 1 15 0 21
+{"step_": "plan", "arm": "F2", "planes": 61, "first": 24023, "last": 24503, "step": 8, "groups": 92, "highlight_groups": 31, "frames": 368, "est_min": 30.6, "stand_left_min": 74.9, "c_free_gb": 238.5, "c_after_gb": 219.4}
+04:01:55 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 15, 'display_unit': 1}
+04:28:38 N7-F2 done D:\StrehlCaptures\stack-1797422515933-52011 1603 s D: free 43.4 GB
+04:28:40 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+04:28:50 moved D:\StrehlCaptures\stack-1797422515933-52011 -> C:\strehl-scratch\impl\rig\caps\night7\stack-1797422515933-52011
+{"step_": "done", "arm": "F2", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night7\\stack-1797422515933-52011", "groups": 92, "frames": 368, "gb": 12.937, "start": "04:01:55", "end": "04:28:38", "moved": "04:28:50", "first_exposure": "04:01:59", "lamp_on_to_first_min": 95.1, "thermostat_before": [1, 15, 0, 21], "thermostat_after": [1, 15, 0, 20], "stand_left_min": 47.9}
