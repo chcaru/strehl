@@ -1,0 +1,191 @@
+{
+ "tag": "weevil",
+ "today_r1_vs_r2_max_code16": 0,
+ "half_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   0.562,
+   1.0,
+   2.0,
+   75
+  ],
+  "pixels_differing": 9666783,
+  "ground_pixels_differing": 2,
+  "stops_subject_p5_p50_p95": [
+   -0.028,
+   0.0,
+   0.045
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.0
+   ],
+   [
+    3,
+    0.0
+   ],
+   [
+    4,
+    0.0
+   ],
+   [
+    5,
+    0.0
+   ],
+   [
+    6,
+    0.0
+   ],
+   [
+    7,
+    0.0
+   ],
+   [
+    8,
+    0.0
+   ],
+   [
+    9,
+    0.0
+   ],
+   [
+    10,
+    0.0
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   6352,
+   719,
+   1.74
+  ]
+ },
+ "r2_vs_half": {
+  "codes_subject_mean_p95_p99_max": [
+   3.034,
+   5.0,
+   6.0,
+   166
+  ],
+  "pixels_differing": 17631464,
+  "ground_pixels_differing": 0,
+  "stops_subject_p5_p50_p95": [
+   0.0,
+   0.089,
+   0.126
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.01
+   ],
+   [
+    2,
+    0.073
+   ],
+   [
+    3,
+    0.062
+   ],
+   [
+    4,
+    0.062
+   ],
+   [
+    5,
+    0.093
+   ],
+   [
+    6,
+    0.111
+   ],
+   [
+    7,
+    0.116
+   ],
+   [
+    8,
+    0.106
+   ],
+   [
+    9,
+    0.096
+   ],
+   [
+    10,
+    0.081
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   5241,
+   3314,
+   5.33
+  ]
+ },
+ "r2_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   3.128,
+   6.0,
+   7.0,
+   166
+  ],
+  "pixels_differing": 17786182,
+  "ground_pixels_differing": 2,
+  "stops_subject_p5_p50_p95": [
+   0.01,
+   0.091,
+   0.138
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.021
+   ],
+   [
+    2,
+    0.078
+   ],
+   [
+    3,
+    0.066
+   ],
+   [
+    4,
+    0.066
+   ],
+   [
+    5,
+    0.095
+   ],
+   [
+    6,
+    0.117
+   ],
+   [
+    7,
+    0.116
+   ],
+   [
+    8,
+    0.112
+   ],
+   [
+    9,
+    0.094
+   ],
+   [
+    10,
+    0.081
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   5238,
+   3319,
+   6.01
+  ]
+ },
+ "panel_half_vs_r1_worst": "C:\\strehl-scratch\\impl\\relief\\r2\\pics\\r1r2-weevil-full-x6352-y719-s200-today-r1-r2half-r2-absdiffx8.png"
+}

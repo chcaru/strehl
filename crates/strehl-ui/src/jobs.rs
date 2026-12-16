@@ -726,6 +726,11 @@ fn run_render(
                 &directory.join("result.strehl-edits.json"),
                 &recipe.ground_spots,
             )?;
+            // And its Relief (lane relief).
+            crate::edit_workspace::write_new_relief(
+                &directory.join("result.strehl-edits.json"),
+                recipe.relief,
+            )?;
         }
         let mut command = render_command(request, &source, &partial)?;
         command.env("STREHL_CACHE_DIR", &cache);

@@ -1,0 +1,6 @@
+c7 pixels equal to the offline export (Relief off): True ; "relief" in its description: False
+n2 pixels equal to the offline export (Relief 1.00): True ; "relief" in its description: False
+c10 pixels equal to the offline export (Relief off): True ; "relief" in its description: False
+n3 pixels equal to the offline export (Relief 1.00): True ; "relief" in its description: False
+c14 pixels equal to the offline export (Relief off): True ; "relief" in its description: False
+n4 pixels equal to the offline export (Relief 1.00): True ; "relief" in its description: False

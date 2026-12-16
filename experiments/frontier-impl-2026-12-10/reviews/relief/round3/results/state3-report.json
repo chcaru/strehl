@@ -1,0 +1,183 @@
+[
+ {
+  "case": "dots-elsewhere-then-relief",
+  "before": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "ext": {
+   "reply": "\"dots changed elsewhere\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 1.0,
+   "error": ""
+  },
+  "relief0.7": {
+   "reply": "[0, {\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.699999988079071, \"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+  },
+  "close": "shutdown exit 0; process 25884 gone",
+  "after_close": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+  },
+  "recovery": [
+   "photo-2ae3034218bed8cf.ground-spots",
+   "photo-2ae3034218bed8cf.json",
+   "photo-2ae3034218bed8cf.relief"
+  ]
+ },
+ {
+  "case": "relief-elsewhere-then-dots",
+  "before": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "ext": {
+   "reply": "\"relief changed elsewhere\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 0.5}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+   },
+   "relief": 1.0,
+   "error": ""
+  },
+  "restore-dots": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 0.5}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+   },
+   "relief": 1.0,
+   "error": "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. O"
+  },
+  "close": "shutdown exit 0; process 53416 gone",
+  "after_close": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 0.5}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "recovery": [
+   "photo-2ae3034218bed8cf.json",
+   "photo-2ae3034218bed8cf.relief"
+  ]
+ },
+ {
+  "case": "both-elsewhere-then-exposure",
+  "before": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "ext1": {
+   "reply": "\"dots changed elsewhere\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 1.0,
+   "error": ""
+  },
+  "ext2": {
+   "reply": "\"relief changed elsewhere\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 0.5}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 1.0,
+   "error": ""
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 0.5}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 1.0,
+   "error": "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. O"
+  },
+  "close": "shutdown exit 0; process 21748 gone",
+  "after_close": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 0.5}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+  },
+  "recovery": [
+   "photo-2ae3034218bed8cf.ground-spots",
+   "photo-2ae3034218bed8cf.json",
+   "photo-2ae3034218bed8cf.relief"
+  ]
+ },
+ {
+  "case": "refused-then-remedy-then-retry",
+  "before": {
+   "edits_sha": "e3bed4e56ef8",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "ext": {
+   "reply": "\"dots changed elsewhere\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 1.0,
+   "error": ""
+  },
+  "relief0.7": {
+   "reply": "[0, {\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.699999988079071, \"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+  },
+  "remedy": {
+   "reply": "\"both put back as opened\"",
+   "files": {
+    "edits_sha": "e3bed4e56ef8",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 8}}]",
+   "files": {
+    "edits_sha": "55d5dd7961f1",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": ""
+  },
+  "close": "shutdown exit 0; process 99312 gone",
+  "after_close": {
+   "edits_sha": "55d5dd7961f1",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "recovery": []
+ }
+]

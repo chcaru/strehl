@@ -305,6 +305,11 @@ pub(crate) enum AgentCommand {
     },
     /// Restore every cleared dust dot. One undo step.
     RestoreGroundSpots {},
+    /// Develop's Relief (lane relief): 0 (off) to 1.25 for the whole
+    /// photograph; 1 is the look the owner was shown. One undo step.
+    SetRelief {
+        strength: f32,
+    },
     StartStack {},
     /// Put a catalog stack, with its saved recipe, on the serial stack queue
     /// (Studio 2 P5). It starts when the Heavy lane is free.
@@ -644,6 +649,10 @@ impl AgentCommand {
                 annotation.region.validate().map_err(|e| e.to_string())
             }
             Self::RemoveAnnotation { id } => identifier(id),
+            Self::SetRelief { strength } => ensure(
+                strength.is_finite() && strehl_edit::RELIEF_RANGE.contains(strength),
+                "Relief must be 0..1.25",
+            ),
             Self::ClearGroundSpot { at, reach_px } => ensure(
                 at.iter().all(|v| v.is_finite() && (0.0..=1.0).contains(v))
                     && reach_px.is_none_or(|r| (1..=256).contains(&r)),

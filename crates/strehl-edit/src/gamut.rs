@@ -238,6 +238,14 @@ fn key(image: &LinearImage, space: OutputColorSpace) -> u64 {
     h
 }
 
+/// The gamut cache's identity, as Relief keyed its field until round 3; kept
+/// for the test that shows it cannot see a change below the top rows (the
+/// gamut cache still uses `key`, with the same blind spot).
+#[cfg(test)]
+pub(crate) fn image_key(image: &LinearImage) -> u64 {
+    key(image, OutputColorSpace::Srgb)
+}
+
 /// Limits remembered (16 bytes each): far more than a session keeps open, so
 /// a preview never loses the limit it inherited.
 const CACHED: usize = 64;

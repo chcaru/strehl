@@ -46,6 +46,7 @@ impl EditorState {
             // A failed cleanup cannot lose edits: the sidecar has already been
             // saved and startup offers any leftover record explicitly.
             let _ = std::fs::remove_file(strehl_edit::ground_spots_path(&file));
+            let _ = std::fs::remove_file(strehl_edit::relief_path(&file));
             let _ = std::fs::remove_file(file);
         }
     }
@@ -71,6 +72,7 @@ impl EditorState {
             // The dots beside the record, never in it: an older build reads
             // these records too.
             save_ground_spots(&file, &recipe.ground_spots).context("Saving recovered dust dots")?;
+            save_relief(&file, recipe.relief).context("Saving recovered Relief")?;
             let record = Record {
                 version: 1,
                 photograph,
@@ -131,6 +133,7 @@ impl EditorState {
                 if record.recipe.ground_spots.is_empty() {
                     record.recipe.ground_spots = load_ground_spots(&entry.path())?;
                 }
+                record.recipe.relief = load_relief(&entry.path())?;
                 ensure!(
                     record.version == 1 && record.photograph.is_absolute(),
                     "Invalid recovery record"

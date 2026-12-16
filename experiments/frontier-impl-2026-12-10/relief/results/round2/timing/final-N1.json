@@ -1,0 +1,184 @@
+{
+ "exe": "2aa53118e94c74332b88deb9dd87950d48e409072382cb7993094f41e3e62060",
+ "steps": [
+  {
+   "exposure": 0.1,
+   "call_s": 0.368,
+   "final_after_s": 1.018,
+   "last": [
+    1.018,
+    false,
+    true,
+    null,
+    36.4101
+   ],
+   "polls": 3,
+   "first": [
+    [
+     0.545,
+     false,
+     true,
+     null,
+     36.4101
+    ],
+    [
+     0.784,
+     false,
+     true,
+     null,
+     36.4101
+    ],
+    [
+     1.018,
+     false,
+     true,
+     null,
+     36.4101
+    ]
+   ]
+  },
+  {
+   "exposure": 0.2,
+   "call_s": 0.379,
+   "final_after_s": 1.066,
+   "last": [
+    1.066,
+    false,
+    true,
+    null,
+    30.2048
+   ],
+   "polls": 3,
+   "first": [
+    [
+     0.557,
+     false,
+     true,
+     null,
+     30.2048
+    ],
+    [
+     0.828,
+     false,
+     true,
+     null,
+     30.2048
+    ],
+    [
+     1.066,
+     false,
+     true,
+     null,
+     30.2048
+    ]
+   ]
+  },
+  {
+   "exposure": 0.3,
+   "call_s": 0.362,
+   "final_after_s": 1.08,
+   "last": [
+    1.08,
+    false,
+    true,
+    null,
+    28.882499999999997
+   ],
+   "polls": 3,
+   "first": [
+    [
+     0.585,
+     false,
+     true,
+     null,
+     28.882499999999997
+    ],
+    [
+     0.822,
+     false,
+     true,
+     null,
+     28.882499999999997
+    ],
+    [
+     1.08,
+     false,
+     true,
+     null,
+     28.882499999999997
+    ]
+   ]
+  },
+  {
+   "exposure": 0.4,
+   "call_s": 0.351,
+   "final_after_s": 1.114,
+   "last": [
+    1.114,
+    false,
+    true,
+    null,
+    28.8187
+   ],
+   "polls": 3,
+   "first": [
+    [
+     0.539,
+     false,
+     true,
+     null,
+     28.8187
+    ],
+    [
+     0.81,
+     false,
+     true,
+     null,
+     28.8187
+    ],
+    [
+     1.114,
+     false,
+     true,
+     null,
+     28.8187
+    ]
+   ]
+  }
+ ],
+ "set_view": 0,
+ "relief": 1.0,
+ "display_before": {
+  "cache_bytes": 0,
+  "cache_reuses": 0,
+  "cancelled": 0,
+  "display": null,
+  "evictions": 0,
+  "export": {
+   "jobs": 0,
+   "last_ms": null,
+   "outcome": null,
+   "pending": false,
+   "shown": null,
+   "wanted": false
+  },
+  "failed_tiles": 0,
+  "hdr_pixels": false,
+  "jobs": 0,
+  "last_development_ms": 92.53160000000001,
+  "last_error": null,
+  "last_publication_ms": 0.0052,
+  "last_sharp_ms": null,
+  "max_publication_ms": 0.0052,
+  "peak_cache_bytes": 0,
+  "pending": false,
+  "published": null,
+  "refined_pixels": 0,
+  "requested": null,
+  "settled": true,
+  "source_samples": 1707200,
+  "tiles_cached": 0,
+  "tiles_carried": 0
+ },
+ "close": "shutdown exit 0; process 86932 gone"
+}

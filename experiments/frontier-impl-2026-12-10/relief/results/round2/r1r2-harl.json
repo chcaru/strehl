@@ -1,0 +1,191 @@
+{
+ "tag": "harl",
+ "today_r1_vs_r2_max_code16": 0,
+ "half_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   3.02,
+   9.0,
+   16.0,
+   68
+  ],
+  "pixels_differing": 22412395,
+  "ground_pixels_differing": 14,
+  "stops_subject_p5_p50_p95": [
+   -0.241,
+   0.007,
+   0.159
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.034
+   ],
+   [
+    3,
+    0.03
+   ],
+   [
+    4,
+    0.0
+   ],
+   [
+    5,
+    0.0
+   ],
+   [
+    6,
+    0.0
+   ],
+   [
+    7,
+    0.021
+   ],
+   [
+    8,
+    0.023
+   ],
+   [
+    9,
+    0.045
+   ],
+   [
+    10,
+    0.045
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   6956,
+   569,
+   19.47
+  ]
+ },
+ "r2_vs_half": {
+  "codes_subject_mean_p95_p99_max": [
+   2.63,
+   5.0,
+   5.0,
+   38
+  ],
+  "pixels_differing": 23969092,
+  "ground_pixels_differing": 3,
+  "stops_subject_p5_p50_p95": [
+   0.0,
+   0.088,
+   0.121
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.046
+   ],
+   [
+    3,
+    0.081
+   ],
+   [
+    4,
+    0.07
+   ],
+   [
+    5,
+    0.099
+   ],
+   [
+    6,
+    0.111
+   ],
+   [
+    7,
+    0.104
+   ],
+   [
+    8,
+    0.098
+   ],
+   [
+    9,
+    0.088
+   ],
+   [
+    10,
+    0.077
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   6996,
+   3104,
+   4.8
+  ]
+ },
+ "r2_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   4.011,
+   11.0,
+   13.0,
+   57
+  ],
+  "pixels_differing": 23664317,
+  "ground_pixels_differing": 17,
+  "stops_subject_p5_p50_p95": [
+   -0.144,
+   0.1,
+   0.25
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.118
+   ],
+   [
+    3,
+    0.117
+   ],
+   [
+    4,
+    0.082
+   ],
+   [
+    5,
+    0.099
+   ],
+   [
+    6,
+    0.109
+   ],
+   [
+    7,
+    0.122
+   ],
+   [
+    8,
+    0.116
+   ],
+   [
+    9,
+    0.133
+   ],
+   [
+    10,
+    0.122
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   6956,
+   568,
+   15.96
+  ]
+ },
+ "panel_half_vs_r1_worst": "C:\\strehl-scratch\\impl\\relief\\r2\\pics\\r1r2-harl-full-x6956-y569-s200-today-r1-r2half-r2-absdiffx8.png"
+}

@@ -1,0 +1,16 @@
+{"file": "run-result-Both.avif", "size_old": 781929, "size_new": 781929, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-HDR.avif", "size_old": 6984328, "size_new": 6984328, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-JPEG.jpg", "size_old": 382050, "size_new": 382050, "size_difference": 0, "verdict": "same pixels and size", "pixels": ["0ea9e1d751bce4a6", "0ea9e1d751bce4a6"]}
+{"file": "run-result-OwnerHDR.avif", "size_old": 23751236, "size_new": 23751236, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-OwnerPrint.tiff", "size_old": 361310458, "size_new": 361310458, "size_difference": 0, "verdict": "same pixels and size", "pixels": ["3e9c89247185c325", "3e9c89247185c325"]}
+{"file": "run-result-OwnerWeb.avif", "size_old": 2009094, "size_new": 2009094, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-P3.avif", "size_old": 5138738, "size_new": 5138738, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-P3HDR.avif", "size_old": 4262212, "size_new": 4262212, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-PNG.png", "size_old": 1074148, "size_new": 1074148, "size_difference": 0, "verdict": "same pixels and size", "pixels": ["6060303d7d881891", "6060303d7d881891"]}
+{"file": "run-result-R2020SDR.avif", "size_old": 617806, "size_new": 617806, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-SDR.avif", "size_old": 8543551, "size_new": 8543551, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-TIFF.tiff", "size_old": 9003858, "size_new": 9003858, "size_difference": 0, "verdict": "same pixels and size", "pixels": ["3a025b0b06e0a7e6", "3a025b0b06e0a7e6"]}
+{"file": "run-result-Tiny.avif", "size_old": 604, "size_new": 604, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-WebHDR.avif", "size_old": 101419, "size_new": 101419, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"file": "run-result-WebSDR.avif", "size_old": 190759, "size_new": 190759, "size_difference": 0, "verdict": "identical bar the export time", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""]}
+{"files": 15, "ALL": true}

@@ -1,0 +1,16 @@
+{"file": "run-result-Both.avif", "size_old": 1659296, "size_new": 1662045, "size_difference": 2749, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-HDR.avif", "size_old": 6984328, "size_new": 7004474, "size_difference": 20146, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-JPEG.jpg", "size_old": 382050, "size_new": 382566, "size_difference": 516, "verdict": "DIFFERENT", "pixels": ["0ea9e1d751bce4a6", "697c397923b8b14e"], "differs": true}
+{"file": "run-result-OwnerHDR.avif", "size_old": 23751236, "size_new": 23783821, "size_difference": 32585, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-OwnerPrint.tiff", "size_old": 361310458, "size_new": 361310458, "size_difference": 0, "verdict": "DIFFERENT", "pixels": ["3e9c89247185c325", "602163e536819e54"], "differs": true}
+{"file": "run-result-OwnerWeb.avif", "size_old": 2009094, "size_new": 2010831, "size_difference": 1737, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-P3.avif", "size_old": 5138738, "size_new": 5153256, "size_difference": 14518, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-P3HDR.avif", "size_old": 4262212, "size_new": 4272087, "size_difference": 9875, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-PNG.png", "size_old": 1074148, "size_new": 1074566, "size_difference": 418, "verdict": "DIFFERENT", "pixels": ["6060303d7d881891", "6fbc39b8abde8e73"], "differs": true}
+{"file": "run-result-R2020SDR.avif", "size_old": 617806, "size_new": 618994, "size_difference": 1188, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-SDR.avif", "size_old": 8543551, "size_new": 8572550, "size_difference": 28999, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-TIFF.tiff", "size_old": 9003858, "size_new": 9003858, "size_difference": 0, "verdict": "DIFFERENT", "pixels": ["3a025b0b06e0a7e6", "4a62b9a657ec9937"], "differs": true}
+{"file": "run-result-Tiny.avif", "size_old": 604, "size_new": 604, "size_difference": 0, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-WebHDR.avif", "size_old": 101419, "size_new": 101367, "size_difference": -52, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"file": "run-result-WebSDR.avif", "size_old": 190759, "size_new": 190986, "size_difference": 227, "verdict": "DIFFERENT", "ffmpeg_old": [0, ""], "ffmpeg_new": [0, ""], "differs": true}
+{"files": 15, "differing": 15}

@@ -1,0 +1,83 @@
+{
+ "export e0-scarab-off-export": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16"
+ },
+ "export e1-scarab-relief100-export": {
+  "shape": [
+   6336,
+   9504,
+   3
+  ],
+  "dtype": "uint16"
+ },
+ "100 % view against export, e0-scarab-off": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000,
+  "control_planted_counted": 1
+ },
+ "100 % view against export, e1-scarab-relief1.00": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000,
+  "control_planted_counted": 1
+ },
+ "Relief changes the preview (e1 against e0)": {
+  "max_codes": 60,
+  "pixels_differing": 342511,
+  "pixels": 1000000
+ },
+ "undo returns the picture (e2 against e0)": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000
+ },
+ "redo (e3 against e1)": {
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000
+ },
+ "ground at full size": {
+  "code0_pixels_off_8bit": 41280334,
+  "lit_at_1.00_8bit": 0,
+  "code0_pixels_off_16bit": 41160646,
+  "lit_at_1.00_16bit": 0,
+  "control_patch_ground_pixels": 2500,
+  "control_patch_counted": 2500,
+  "pixels_changed_anywhere_8bit": 16077466
+ },
+ "preview against a fresh offline render, e3-scarab-redo": {
+  "exit": 0,
+  "relief": 1.0,
+  "stderr": "",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000
+ },
+ "preview against a fresh offline render, e4-scarab-look-edit": {
+  "exit": 0,
+  "relief": 1.0,
+  "stderr": "",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000
+ },
+ "preview against a fresh offline render, e5-weevil-relief1.00-look-edit": {
+  "exit": 0,
+  "relief": 1.0,
+  "stderr": "",
+  "max_codes": 0,
+  "pixels_differing": 0,
+  "pixels": 1000000
+ },
+ "look edit changed the preview (e4 against e3)": {
+  "max_codes": 22,
+  "pixels_differing": 463579,
+  "pixels": 1000000
+ }
+}

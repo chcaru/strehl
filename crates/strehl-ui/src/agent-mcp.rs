@@ -551,6 +551,12 @@ pub(crate) fn tool_definitions() -> Value {
         ),
         command("restore_ground_spots", json!({}), &[]),
         command(
+            "set_relief",
+            json!({"strength":{"type":"number","minimum":0,"maximum":1.25,
+                "description":"Relief for the whole photograph: 0 is off, 1 the look the owner was shown."}}),
+            &["strength"],
+        ),
+        command(
             "inspect_session_diagnostic",
             json!({
                 "map":{"anyOf":[{"type":"null"},{"type":"string","maxLength":256}],"description":"Exact saved_diagnostics.available name; null returns to photograph only."},

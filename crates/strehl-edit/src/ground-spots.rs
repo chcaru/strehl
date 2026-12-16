@@ -60,12 +60,16 @@ pub struct GroundSpot {
 }
 
 /// The dots' own file: `format` and the list. It carries no field an older
-/// build must understand, and unknown fields are ignored, so a later field
-/// added here cannot make an older build refuse it.
+/// build must understand. Unknown fields are kept (`extra`) and written back
+/// as they were (rule 56), so a later field added here can neither make an
+/// older build refuse the file nor be lost by its saves.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GroundSpotsFile {
     pub format: u32,
     pub ground_spots: Vec<GroundSpot>,
+    /// Fields a later build wrote, kept as they were.
+    #[serde(flatten)]
+    pub extra: serde_json::Map<String, serde_json::Value>,
 }
 
 /// The format [`GroundSpotsFile`] is written in.
@@ -76,6 +80,7 @@ impl GroundSpotsFile {
         Self {
             format: GROUND_SPOTS_FORMAT,
             ground_spots,
+            extra: serde_json::Map::new(),
         }
     }
 

@@ -1,0 +1,260 @@
+[
+ {
+  "case": "dots",
+  "opened": {
+   "error": null,
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.0,
+   "notices": []
+  },
+  "files_opened": {
+   "edits": "e3bed4e56ef8b1e5",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.0
+  },
+  "first_edit": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":6}}\n"
+  ],
+  "files_after_first_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.05
+  },
+  "change_elsewhere": "dots file changed elsewhere (two dots)",
+  "files_before_refused_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "a47ba0c1c5aa9dcd",
+   "dots_count": 2,
+   "exposure_saved": 0.05
+  },
+  "refused_edit": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":8}}\n"
+  ],
+  "words_after_refused_edit": {
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.10000000149011612,
+   "notices": [
+    "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+   ]
+  },
+  "files_after_refused_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "a47ba0c1c5aa9dcd",
+   "dots_count": 2,
+   "exposure_saved": 0.05
+  },
+  "byte_for_byte": {
+   "edits": true,
+   "relief": true,
+   "dots": true
+  },
+  "recovery": [
+   "catalog.recovered-edits",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.ground-spots",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.json",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.relief"
+  ],
+  "remedy_open_weevil": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":10}}\n"
+  ],
+  "remedy_open_scarab": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":14}}\n"
+  ],
+  "words_after_remedy": {
+   "error": "Saving previous photo edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.10000000149011612,
+   "notices": [
+    "Saving previous photo edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is",
+    "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+   ]
+  },
+  "files_after_remedy": {
+   "edits": "6fe9b2bd29b8e2b9",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "f2748ffc433a3449",
+   "dots_count": 1,
+   "exposure_saved": 0.1
+  },
+  "edit_after_remedy": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":18}}\n"
+  ],
+  "words_after_edit": {
+   "error": "Saving previous photo edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.15000000596046448,
+   "notices": [
+    "Saving previous photo edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is",
+    "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+   ]
+  },
+  "files_after_edit": {
+   "edits": "be1739a9774283ec",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "f2748ffc433a3449",
+   "dots_count": 1,
+   "exposure_saved": 0.15
+  },
+  "close": "shutdown exit 0; process 6988 gone",
+  "files_after_close": {
+   "edits": "be1739a9774283ec",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "f2748ffc433a3449",
+   "dots_count": 1,
+   "exposure_saved": 0.15
+  }
+ },
+ {
+  "case": "relief",
+  "opened": {
+   "error": null,
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.0,
+   "notices": []
+  },
+  "files_opened": {
+   "edits": "e3bed4e56ef8b1e5",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.0
+  },
+  "first_edit": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":6}}\n"
+  ],
+  "files_after_first_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.05
+  },
+  "change_elsewhere": "relief file changed elsewhere (0.50)",
+  "files_before_refused_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 0.5}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.05
+  },
+  "refused_edit": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":8}}\n"
+  ],
+  "words_after_refused_edit": {
+   "error": "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file.",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.10000000149011612,
+   "notices": [
+    "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file."
+   ]
+  },
+  "files_after_refused_edit": {
+   "edits": "55d5dd7961f1e386",
+   "relief": "{\"format\": 1, \"relief\": 0.5}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.05
+  },
+  "byte_for_byte": {
+   "edits": true,
+   "relief": true,
+   "dots": true
+  },
+  "recovery": [
+   "catalog.recovered-edits",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.ground-spots",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.json",
+   "catalog.recovered-edits\\photo-7ad8b8b9c8b6a6be.relief"
+  ],
+  "remedy_open_weevil": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":10}}\n"
+  ],
+  "remedy_open_scarab": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":14}}\n"
+  ],
+  "words_after_remedy": {
+   "error": "Saving previous photo edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file.",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.10000000149011612,
+   "notices": [
+    "Saving previous photo edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file.",
+    "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file."
+   ]
+  },
+  "files_after_remedy": {
+   "edits": "6fe9b2bd29b8e2b9",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.1
+  },
+  "edit_after_remedy": [
+   0,
+   "{\"data\":{\"result\":{\"state\":\"applied\"},\"revision\":19}}\n"
+  ],
+  "words_after_edit": {
+   "error": "Saving previous photo edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file.",
+   "status": "182 source frames",
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1,
+   "exposure": 0.15000000596046448,
+   "notices": [
+    "Saving previous photo edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file.",
+    "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file."
+   ]
+  },
+  "files_after_edit": {
+   "edits": "be1739a9774283ec",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.15
+  },
+  "close": "shutdown exit 0; process 92764 gone",
+  "files_after_close": {
+   "edits": "be1739a9774283ec",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}",
+   "dots": "bf58b5cb73c83d85",
+   "dots_count": 1,
+   "exposure_saved": 0.15
+  }
+ }
+]

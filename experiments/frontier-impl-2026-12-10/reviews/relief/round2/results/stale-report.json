@@ -1,0 +1,98 @@
+{
+ "log": [
+  {
+   "name": "e00-base",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e00-base-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e01-glints0.7",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e01-glints0.7-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e02-heal",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e02-heal-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e03-backdrop",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e03-backdrop-preview.png",
+   "reply": null
+  },
+  {
+   "name": "dot",
+   "code": 0,
+   "reply": "{\"data\": {\"result\": {\"ground_spots\": 0, \"operation\": \"clear_ground_spot\", \"result\": \"needs the measured ground key\", \"state\": \"applied\"}, \"revision\": 12}}"
+  },
+  {
+   "name": "e04-dot",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e04-dot-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e05-warmth",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e05-warmth-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e06-exposure+2",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e06-exposure+2-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e07-undo",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e07-undo-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e08-redo",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e08-redo-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e09-exposure-2",
+   "relief": 1.0,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e09-exposure-2-preview.png",
+   "reply": null
+  },
+  {
+   "name": "e10-relief1.25",
+   "relief": 1.25,
+   "preview_code": 0,
+   "preview": "C:\\strehl-scratch\\impl\\review-relief\\work\\stale\\e10-relief1.25-preview.png",
+   "reply": null
+  }
+ ],
+ "memory": {
+  "peak_private_gb": 4.52,
+  "peak_working_set_gb": 4.32,
+  "private_now_gb": 4.22
+ },
+ "close": "shutdown exit 0; process 93696 gone",
+ "box": [
+  0.3,
+  0.6,
+  0.34,
+  0.66
+ ]
+}

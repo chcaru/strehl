@@ -1,0 +1,22 @@
+0 B idle_s=36,065 wow=0 cpu_load=1 time=19:44
+0 B exit 0
+1 B idle_s=36,077 wow=0 cpu_load=0 time=19:44
+1 B exit 0
+2 N0 idle_s=36,090 wow=0 cpu_load=1 time=19:44
+2 N0 exit 0
+3 N0 idle_s=36,103 wow=0 cpu_load=2 time=19:45
+3 N0 exit 0
+4 B idle_s=36,116 wow=0 cpu_load=16 time=19:45
+4 B exit 0
+5 N0 idle_s=36,129 wow=0 cpu_load=1 time=19:45
+5 N0 exit 0
+DONE
+6 N0 idle_s=36,162 wow=0 cpu_load=1 time=19:46
+6 N0 exit 0
+7 B idle_s=36,175 wow=0 cpu_load=2 time=19:46
+7 B exit 0
+8 B idle_s=36,188 wow=0 cpu_load=0 time=19:46
+8 B exit 0
+9 N0 idle_s=36,200 wow=0 cpu_load=1 time=19:46
+9 N0 exit 0
+DONE

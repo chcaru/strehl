@@ -1,0 +1,107 @@
+{
+ "tag": "moth",
+ "full": [
+  9504,
+  6336
+ ],
+ "web": [
+  2546,
+  1697
+ ],
+ "subject_px": 52388599,
+ "code0_px_today": 5427913,
+ "control_full": {
+  "off_vs_off_lit": 0,
+  "planted_patch_px": 2500,
+  "planted_patch_code0_today": 2500,
+  "planted_lit_counted": 2500,
+  "patch_at": [
+   3143,
+   6045
+  ]
+ },
+ "full_sdr_1.00": {
+  "code0_today_lit": 0,
+  "code0_today_lit_max_distance_px": 0.0,
+  "code0_today_lit_outside_matte": 0,
+  "changed_outside_matte_margin": 0,
+  "changed_near_threshold": 0,
+  "code0_px_on": 5427913
+ },
+ "full_sdr_1.25": {
+  "code0_today_lit": 0,
+  "code0_today_lit_max_distance_px": 0.0,
+  "code0_today_lit_outside_matte": 0,
+  "changed_outside_matte_margin": 0,
+  "changed_near_threshold": 0,
+  "code0_px_on": 5427913
+ },
+ "web_ground_by_footprint_px": 509578,
+ "web_sdr_code0_today": 392092,
+ "web_hdr_zero_today": 325,
+ "web_sdr_code0_today_on_ground_fp": 391434,
+ "web_ground_fp_lit_today_max_code": 10,
+ "control_web": {
+  "off_vs_off_lit": 0,
+  "planted_code0_today": 900,
+  "planted_lit_counted": 900
+ },
+ "web_1.00": {
+  "sdr_code0_today_lit": 67,
+  "sdr_lit_on_ground_fp": 7,
+  "sdr_lit_on_ground_fp_max_code": 1,
+  "sdr_lit_on_ground_fp_codes_hist": [
+   0,
+   7
+  ],
+  "sdr_lit_on_ground_fp_distance_px_p50_max": [
+   7.071067810058594,
+   7.6157732009887695
+  ],
+  "sdr_ground_fp_changed": 2179,
+  "sdr_ground_fp_changed_beyond_18px": 0,
+  "sdr_ground_fp_max_abs_change_codes": 2,
+  "sdr_ground_fp_changed_up_down": [
+   26,
+   2153
+  ],
+  "hdr_zero_today_lit": 306,
+  "hdr_lit_on_ground_fp": 0,
+  "hdr_lit_on_ground_fp_max_nits": 0.0,
+  "hdr_ground_fp_changed": 26815,
+  "hdr_ground_fp_changed_beyond_18px": 0,
+  "densest_window_web_xy": [
+   417,
+   1234
+  ]
+ },
+ "web_1.25": {
+  "sdr_code0_today_lit": 77,
+  "sdr_lit_on_ground_fp": 14,
+  "sdr_lit_on_ground_fp_max_code": 1,
+  "sdr_lit_on_ground_fp_codes_hist": [
+   0,
+   14
+  ],
+  "sdr_lit_on_ground_fp_distance_px_p50_max": [
+   7.071067810058594,
+   7.6157732009887695
+  ],
+  "sdr_ground_fp_changed": 2709,
+  "sdr_ground_fp_changed_beyond_18px": 0,
+  "sdr_ground_fp_max_abs_change_codes": 3,
+  "sdr_ground_fp_changed_up_down": [
+   38,
+   2671
+  ],
+  "hdr_zero_today_lit": 315,
+  "hdr_lit_on_ground_fp": 0,
+  "hdr_lit_on_ground_fp_max_nits": 0.0,
+  "hdr_ground_fp_changed": 26836,
+  "hdr_ground_fp_changed_beyond_18px": 0,
+  "densest_window_web_xy": [
+   766,
+   1266
+  ]
+ }
+}

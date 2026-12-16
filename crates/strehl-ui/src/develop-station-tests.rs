@@ -252,6 +252,7 @@ fn view<'a>(
         ground_status: None,
         ground_robust: true,
         spot_status: None,
+        relief_held: None,
     }
 }
 
@@ -546,6 +547,7 @@ fn dusty_editor() -> EditorState {
         source: "dusty.tiff".into(),
         warnings: vec![],
         spots: Default::default(),
+        relief: Default::default(),
     });
     editor.recipe = recipe;
     editor

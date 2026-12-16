@@ -690,6 +690,7 @@ fn drawing_on_zoomed_final_photo_uses_its_real_crop_and_does_not_pan() {
             source: "unopened-fixture".into(),
             warnings: vec![],
             spots: Default::default(),
+            relief: Default::default(),
         });
         editor.tool = DrawingTool::Rectangle;
         let a = painted.rect.min + painted.rect.size() * egui::vec2(0.2, 0.3);

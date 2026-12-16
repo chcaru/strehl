@@ -1,0 +1,116 @@
+{
+ "tag": "weevil",
+ "full": [
+  9504,
+  6336
+ ],
+ "web": [
+  2546,
+  1697
+ ],
+ "subject_px": 18583600,
+ "code0_px_today": 40954190,
+ "control_full": {
+  "off_vs_off_lit": 0,
+  "planted_patch_px": 2500,
+  "planted_patch_code0_today": 2500,
+  "planted_lit_counted": 2500,
+  "patch_at": [
+   9032,
+   2315
+  ]
+ },
+ "full_sdr_1.00": {
+  "code0_today_lit": 0,
+  "code0_today_lit_max_distance_px": 0.0,
+  "code0_today_lit_outside_matte": 0,
+  "changed_outside_matte_margin": 0,
+  "changed_near_threshold": 0,
+  "code0_px_on": 40954190
+ },
+ "full_sdr_1.25": {
+  "code0_today_lit": 0,
+  "code0_today_lit_max_distance_px": 0.0,
+  "code0_today_lit_outside_matte": 0,
+  "changed_outside_matte_margin": 0,
+  "changed_near_threshold": 0,
+  "code0_px_on": 40954190
+ },
+ "hdr_full_zero_today": 40721770,
+ "full_hdr_1.00": {
+  "zero_today_lit": 0,
+  "zero_today_lit_in_matte": 0,
+  "zero_today_lit_max_distance_px": 0.0,
+  "zero_today_lit_max_nits": 0.0,
+  "changed_outside_matte_margin": 0,
+  "zero_on": 40721770
+ },
+ "web_ground_by_footprint_px": 2935476,
+ "web_sdr_code0_today": 2931285,
+ "web_hdr_zero_today": 2892118,
+ "web_sdr_code0_today_on_ground_fp": 2927037,
+ "web_ground_fp_lit_today_max_code": 6,
+ "control_web": {
+  "off_vs_off_lit": 0,
+  "planted_code0_today": 900,
+  "planted_lit_counted": 900
+ },
+ "web_1.00": {
+  "sdr_code0_today_lit": 209,
+  "sdr_lit_on_ground_fp": 3,
+  "sdr_lit_on_ground_fp_max_code": 1,
+  "sdr_lit_on_ground_fp_codes_hist": [
+   0,
+   3
+  ],
+  "sdr_lit_on_ground_fp_distance_px_p50_max": [
+   5.0,
+   5.830951690673828
+  ],
+  "sdr_ground_fp_changed": 449,
+  "sdr_ground_fp_changed_beyond_18px": 0,
+  "sdr_ground_fp_max_abs_change_codes": 1,
+  "sdr_ground_fp_changed_up_down": [
+   4,
+   445
+  ],
+  "hdr_zero_today_lit": 376,
+  "hdr_lit_on_ground_fp": 221,
+  "hdr_lit_on_ground_fp_max_nits": 0.0020648373756557703,
+  "hdr_ground_fp_changed": 22600,
+  "hdr_ground_fp_changed_beyond_18px": 0,
+  "densest_window_web_xy": [
+   1636,
+   399
+  ]
+ },
+ "web_1.25": {
+  "sdr_code0_today_lit": 232,
+  "sdr_lit_on_ground_fp": 4,
+  "sdr_lit_on_ground_fp_max_code": 1,
+  "sdr_lit_on_ground_fp_codes_hist": [
+   0,
+   4
+  ],
+  "sdr_lit_on_ground_fp_distance_px_p50_max": [
+   5.328427314758301,
+   5.830951690673828
+  ],
+  "sdr_ground_fp_changed": 569,
+  "sdr_ground_fp_changed_beyond_18px": 0,
+  "sdr_ground_fp_max_abs_change_codes": 2,
+  "sdr_ground_fp_changed_up_down": [
+   6,
+   563
+  ],
+  "hdr_zero_today_lit": 471,
+  "hdr_lit_on_ground_fp": 300,
+  "hdr_lit_on_ground_fp_max_nits": 0.0006359778344631195,
+  "hdr_ground_fp_changed": 22692,
+  "hdr_ground_fp_changed_beyond_18px": 0,
+  "densest_window_web_xy": [
+   1781,
+   399
+  ]
+ }
+}

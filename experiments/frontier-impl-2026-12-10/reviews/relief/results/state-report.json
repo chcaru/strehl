@@ -1,0 +1,346 @@
+{
+ "exe": "d768cd406aa65fe185641de69eccda5098ac89941085f94c59e632bb03d76860",
+ "cases": [
+  {
+   "case": "set-1.00",
+   "before": {
+    "edits_sha": "ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a",
+    "relief": null
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": null,
+    "warnings": null
+   },
+   "during": [
+    0,
+    1.0,
+    {
+     "edits_sha": "ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a",
+     "relief": null
+    }
+   ],
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 8}}"
+   ],
+   "after_edit": {
+    "relief": 1.0,
+    "relief_held": null,
+    "error": null,
+    "files_now": {
+     "edits_sha": "f9d9721e798994377bf9dc6db5552714abf5abc7e3be50149f82e0d77f8eaa2a",
+     "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+    }
+   },
+   "close": "shutdown exit 0; process 84520 gone",
+   "after_close": {
+    "edits_sha": "f9d9721e798994377bf9dc6db5552714abf5abc7e3be50149f82e0d77f8eaa2a",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "empty",
+   "before": {
+    "edits_sha": "f9d9721e798994377bf9dc6db5552714abf5abc7e3be50149f82e0d77f8eaa2a",
+    "relief": ""
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "error": null,
+    "files_now": {
+     "edits_sha": "260a689dd32305d2d3aa6b0e6b7bdbd0b63b652894de687364e913ef55430127",
+     "relief": ""
+    }
+   },
+   "close": "shutdown exit 0; process 84392 gone",
+   "after_close": {
+    "edits_sha": "260a689dd32305d2d3aa6b0e6b7bdbd0b63b652894de687364e913ef55430127",
+    "relief": ""
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "truncated",
+   "before": {
+    "edits_sha": "260a689dd32305d2d3aa6b0e6b7bdbd0b63b652894de687364e913ef55430127",
+    "relief": "{\"format\": 1, \"rel"
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "error": null,
+    "files_now": {
+     "edits_sha": "9fceb7632985ab1477a8cf6013278a11a9dc91c3f5e53fd80b110e1dacd08355",
+     "relief": "{\"format\": 1, \"rel"
+    }
+   },
+   "close": "shutdown exit 0; process 75092 gone",
+   "after_close": {
+    "edits_sha": "9fceb7632985ab1477a8cf6013278a11a9dc91c3f5e53fd80b110e1dacd08355",
+    "relief": "{\"format\": 1, \"rel"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "format-2",
+   "before": {
+    "edits_sha": "9fceb7632985ab1477a8cf6013278a11a9dc91c3f5e53fd80b110e1dacd08355",
+    "relief": "{\"format\": 2, \"relief\": 1.0}"
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "error": null,
+    "files_now": {
+     "edits_sha": "508617d4878537f85ed8bab3bd16213b05701d6d4c0805484a6e340a35384bf9",
+     "relief": "{\"format\": 2, \"relief\": 1.0}"
+    }
+   },
+   "close": "shutdown exit 0; process 98672 gone",
+   "after_close": {
+    "edits_sha": "508617d4878537f85ed8bab3bd16213b05701d6d4c0805484a6e340a35384bf9",
+    "relief": "{\"format\": 2, \"relief\": 1.0}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "out-of-range",
+   "before": {
+    "edits_sha": "508617d4878537f85ed8bab3bd16213b05701d6d4c0805484a6e340a35384bf9",
+    "relief": "{\"format\": 1, \"relief\": 2.0}"
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.0,
+    "relief_held": "its file could not be read and is kept as it was: off here",
+    "error": null,
+    "files_now": {
+     "edits_sha": "4419be053e7a42c107c9b4298d59290dea2a024926c88dfd3855d7eca3586469",
+     "relief": "{\"format\": 1, \"relief\": 2.0}"
+    }
+   },
+   "close": "shutdown exit 0; process 68556 gone",
+   "after_close": {
+    "edits_sha": "4419be053e7a42c107c9b4298d59290dea2a024926c88dfd3855d7eca3586469",
+    "relief": "{\"format\": 1, \"relief\": 2.0}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "extra-field",
+   "before": {
+    "edits_sha": "4419be053e7a42c107c9b4298d59290dea2a024926c88dfd3855d7eca3586469",
+    "relief": "{\"format\": 1, \"relief\": 0.8, \"radius_px\": 12}"
+   },
+   "opened": {
+    "relief": 0.800000011920929,
+    "relief_held": null,
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.800000011920929,
+    "relief_held": null,
+    "error": null,
+    "files_now": {
+     "edits_sha": "80d4a01bcd44b0e5b6977f3b94389959df067cf194294fe1631fff281884db4b",
+     "relief": "{\n  \"format\": 1,\n  \"relief\": 0.8\n}"
+    }
+   },
+   "close": "shutdown exit 0; process 68544 gone",
+   "after_close": {
+    "edits_sha": "80d4a01bcd44b0e5b6977f3b94389959df067cf194294fe1631fff281884db4b",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.8\n}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "zero",
+   "before": {
+    "edits_sha": "80d4a01bcd44b0e5b6977f3b94389959df067cf194294fe1631fff281884db4b",
+    "relief": "{\"format\": 1, \"relief\": 0.0}"
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": null,
+    "warnings": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 0.0,
+    "relief_held": null,
+    "error": null,
+    "files_now": {
+     "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+     "relief": null
+    }
+   },
+   "close": "shutdown exit 0; process 81360 gone",
+   "after_close": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": null
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "changed-while-open",
+   "before": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": "{\"format\": 1, \"relief\": 1.0}"
+   },
+   "opened": {
+    "relief": 1.0,
+    "relief_held": null,
+    "warnings": null
+   },
+   "during": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": "{\"format\": 1, \"relief\": 0.5}"
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 1.0,
+    "relief_held": null,
+    "error": "Saving edits: Relief was not saved: its file on disk is not the one this photograph opened with, and it is kept as it is",
+    "files_now": {
+     "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+     "relief": "{\"format\": 1, \"relief\": 0.5}"
+    }
+   },
+   "close": "shutdown exit 0; process 99772 gone",
+   "after_close": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": "{\"format\": 1, \"relief\": 0.5}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "removed-while-open",
+   "before": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": "{\"format\": 1, \"relief\": 1.0}"
+   },
+   "opened": {
+    "relief": 1.0,
+    "relief_held": null,
+    "warnings": null
+   },
+   "during": {
+    "edits_sha": "9e4aab171a2ed2118aea0c65f54dcc2778d3d3bcbbe967eb10d8875d4e452e1e",
+    "relief": null
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_edit": {
+    "relief": 1.0,
+    "relief_held": null,
+    "error": null,
+    "files_now": {
+     "edits_sha": "610336befdbd6eee689be9688d24d8f49fe45035d955a56fb0f65c4458f20241",
+     "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+    }
+   },
+   "close": "shutdown exit 0; process 98336 gone",
+   "after_close": {
+    "edits_sha": "610336befdbd6eee689be9688d24d8f49fe45035d955a56fb0f65c4458f20241",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   },
+   "recovery_files": []
+  },
+  {
+   "case": "versions",
+   "before": {
+    "edits_sha": "610336befdbd6eee689be9688d24d8f49fe45035d955a56fb0f65c4458f20241",
+    "relief": null
+   },
+   "opened": {
+    "relief": 0.0,
+    "relief_held": null,
+    "warnings": null
+   },
+   "during": {
+    "set": 0,
+    "save": [
+     0,
+     "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 6}}"
+    ],
+    "version_id": "34f27a4272e57bafbadf22c9a0763efd",
+    "set_0.30": 0,
+    "restore": [
+     0,
+     "{\"data\": {\"result\": {\"operation\": \"restore_edit_version\", \"state\": \"queued\"}, \"revision\": 9}}"
+    ],
+    "relief_after_restore": 1.0,
+    "state_relief_files": []
+   },
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 12}}"
+   ],
+   "after_edit": {
+    "relief": 1.0,
+    "relief_held": null,
+    "error": null,
+    "files_now": {
+     "edits_sha": "807b6b0b3bf0086596f03132396b1b91c23fdb133b526e095eb2bb3eec776ac5",
+     "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+    }
+   },
+   "close": "shutdown exit 0; process 79788 gone",
+   "after_close": {
+    "edits_sha": "807b6b0b3bf0086596f03132396b1b91c23fdb133b526e095eb2bb3eec776ac5",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   },
+   "recovery_files": []
+  }
+ ]
+}

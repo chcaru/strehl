@@ -1,0 +1,66 @@
+[
+ {
+  "file": "export.tiff",
+  "relief": "0",
+  "exit": 0,
+  "peak_working_set_gb": 1.02,
+  "peak_private_gb": 1.02,
+  "stdout": "export.tiff\t2.2 s\t361309908 bytes"
+ },
+ {
+  "file": "export.tiff",
+  "relief": "1.0",
+  "exit": 0,
+  "peak_working_set_gb": 2.86,
+  "peak_private_gb": 2.86,
+  "stdout": "export.tiff\t3.3 s\t361309908 bytes"
+ },
+ {
+  "file": "export.tiff",
+  "relief": "1.0",
+  "exit": 0,
+  "peak_working_set_gb": 2.86,
+  "peak_private_gb": 2.86,
+  "stdout": "export.tiff\t3.4 s\t361309908 bytes"
+ },
+ {
+  "file": "export.tiff",
+  "relief": "0",
+  "exit": 0,
+  "peak_working_set_gb": 1.02,
+  "peak_private_gb": 1.02,
+  "stdout": "export.tiff\t0.5 s\t361309908 bytes"
+ },
+ {
+  "file": "web-hdr.avif",
+  "relief": "0",
+  "exit": 0,
+  "peak_working_set_gb": 1.59,
+  "peak_private_gb": 1.59,
+  "stdout": "web-hdr.avif\t1.5 s\t5848397 bytes"
+ },
+ {
+  "file": "web-hdr.avif",
+  "relief": "1.0",
+  "exit": 0,
+  "peak_working_set_gb": 2.86,
+  "peak_private_gb": 2.86,
+  "stdout": "web-hdr.avif\t3.6 s\t5983839 bytes"
+ },
+ {
+  "file": "web-hdr.avif",
+  "relief": "1.0",
+  "exit": 0,
+  "peak_working_set_gb": 2.86,
+  "peak_private_gb": 2.86,
+  "stdout": "web-hdr.avif\t3.9 s\t5983839 bytes"
+ },
+ {
+  "file": "web-hdr.avif",
+  "relief": "0",
+  "exit": 0,
+  "peak_working_set_gb": 1.59,
+  "peak_private_gb": 1.59,
+  "stdout": "web-hdr.avif\t1.5 s\t5848397 bytes"
+ }
+]

@@ -1,0 +1,205 @@
+{
+ "log": [
+  {
+   "name": "e00-scarab-relief1.00",
+   "tag": "scarab",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\scarab-master-original.tiff",
+   "master_sha": "13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad",
+   "relief": 1.0,
+   "spots": 0,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e00-scarab-relief1.00-body-preview.png",
+     "box": [
+      0.8501683501683502,
+      0.4577020202020202,
+      0.8901515151515151,
+      0.5176767676767676
+     ]
+    },
+    "dot": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e00-scarab-relief1.00-dot-preview.png",
+     "box": [
+      0.09154040404040403,
+      0.26910354,
+      0.13152357,
+      0.32907197
+     ]
+    }
+   }
+  },
+  {
+   "name": "dot",
+   "code": 0,
+   "reply": "{\"data\": {\"result\": {\"ground_spots\": 1, \"operation\": \"clear_ground_spot\", \"result\": \"cleared 9 px\", \"state\": \"applied\"}, \"revision\": 8}}"
+  },
+  {
+   "name": "e01-scarab-dot",
+   "tag": "scarab",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\scarab-master-original.tiff",
+   "master_sha": "13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad",
+   "relief": 1.0,
+   "spots": 1,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e01-scarab-dot-body-preview.png",
+     "box": [
+      0.8501683501683502,
+      0.4577020202020202,
+      0.8901515151515151,
+      0.5176767676767676
+     ]
+    },
+    "dot": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e01-scarab-dot-dot-preview.png",
+     "box": [
+      0.09154040404040403,
+      0.26910354,
+      0.13152357,
+      0.32907197
+     ]
+    }
+   }
+  },
+  {
+   "name": "preset",
+   "code": 0,
+   "reply": "{\"data\": {\"result\": {\"operation\": \"preset_import\", \"state\": \"queued\"}, \"revision\": 9}}"
+  },
+  {
+   "name": "e02-scarab-preset",
+   "tag": "scarab",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\scarab-master-original.tiff",
+   "master_sha": "13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad",
+   "relief": 1.0,
+   "spots": 1,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e02-scarab-preset-body-preview.png",
+     "box": [
+      0.8501683501683502,
+      0.4577020202020202,
+      0.8901515151515151,
+      0.5176767676767676
+     ]
+    },
+    "dot": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e02-scarab-preset-dot-preview.png",
+     "box": [
+      0.09154040404040403,
+      0.26910354,
+      0.13152357,
+      0.32907197
+     ]
+    }
+   }
+  },
+  {
+   "name": "e03-weevil-relief1.00",
+   "tag": "weevil",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\run-weevil\\master.tiff",
+   "master_sha": "a679824d2bd71ac0610a477c6f917fe5420c0f15c44e69d153b50fe5b64dca86",
+   "relief": 1.0,
+   "spots": 0,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e03-weevil-relief1.00-body-preview.png",
+     "box": [
+      0.7070707070707071,
+      0.5366161616161617,
+      0.7470538720538721,
+      0.5965909090909091
+     ]
+    }
+   }
+  },
+  {
+   "name": "e04-scarab-again",
+   "tag": "scarab",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\scarab-master-original.tiff",
+   "master_sha": "13fb338fe2faa90db0969486deacd50a46355e288612ffac747a5af47fe89cad",
+   "relief": 1.0,
+   "spots": 1,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e04-scarab-again-body-preview.png",
+     "box": [
+      0.8501683501683502,
+      0.4577020202020202,
+      0.8901515151515151,
+      0.5176767676767676
+     ]
+    },
+    "dot": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e04-scarab-again-dot-preview.png",
+     "box": [
+      0.09154040404040403,
+      0.26910354,
+      0.13152357,
+      0.32907197
+     ]
+    }
+   }
+  },
+  {
+   "name": "e05-scarab-new-master",
+   "tag": "scarab",
+   "master": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\scarab-master-altered.tiff",
+   "master_sha": "73df1ed75c416fe91dfef1c00fdfb464851173a0efdefdfff625acef641f1f94",
+   "relief": 1.0,
+   "spots": 1,
+   "previews": {
+    "body": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e05-scarab-new-master-body-preview.png",
+     "box": [
+      0.8501683501683502,
+      0.4577020202020202,
+      0.8901515151515151,
+      0.5176767676767676
+     ]
+    },
+    "dot": {
+     "png": "C:\\strehl-scratch\\impl\\relief\\r3\\stale\\e05-scarab-new-master-dot-preview.png",
+     "box": [
+      0.09154040404040403,
+      0.26910354,
+      0.13152357,
+      0.32907197
+     ]
+    }
+   }
+  }
+ ],
+ "boxes": {
+  "scarab": {
+   "body": [
+    0.8501683501683502,
+    0.4577020202020202,
+    0.8901515151515151,
+    0.5176767676767676
+   ],
+   "dot": [
+    0.09154040404040403,
+    0.26910354,
+    0.13152357,
+    0.32907197
+   ]
+  },
+  "weevil": {
+   "body": [
+    0.7070707070707071,
+    0.5366161616161617,
+    0.7470538720538721,
+    0.5965909090909091
+   ]
+  }
+ },
+ "dot_at": [
+  0.11153198653198652,
+  0.29908459595959597
+ ],
+ "shutdown": [
+  0,
+  true
+ ]
+}

@@ -1961,3 +1961,217 @@ settings, and 12 presets. Against candidate 13's batch:
   `strehl 0.1.0-alpha.6 (desktop-d8ec74bdbf584e08)`.
 - `Strehl.exe` `e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3`.
 - `strehl-cli.exe` `7842bc6b9a2ecda60ef7da3e2ef9a0404e2f263b76016252e4de3acd88fc09ff`.
+
+## Candidate 15 (2026-12-15, evening): candidate 14, main's test fix and Relief (not installed)
+
+Candidate 15 adds one optional control, **Relief**, in Develop. It is **off by default**: with no Relief file
+beside a photograph, or a file at 0, every export is candidate 14's byte for byte, the export time aside.
+
+**Merges** on 7efb41aa0 (candidate 14), each with `--no-ff` after a dry run (`git merge-tree --write-tree
+--name-only`, exit 0, no conflict listed). **No conflicts**; nothing was edited:
+
+| Merge | Branch at | What |
+| --- | --- | --- |
+| 73c441448 | main f80dbdd37 | the restart test's race fixed, test only (74d1e89bb, `app-activities-tests.rs`); the rig hand-over, night 6, site-sdr and frame-blur records; the ledger rows for relief and session-hold |
+| 300202847 | `impl/relief` 1a5433009 | Relief (plan item D4), round 3 and the row's warning fix (1a5433009, read by the reviewer by diff) |
+| 7af861377 | `impl/review-relief` 6559dd833 | the review, rounds 1 to 3 and the last note on 1a5433009 (fit to merge and package). Beyond records and pictures under `reviews/relief*` it brings one evidence tool, `crates/strehl-edit/examples/review-relief-dump.rs` |
+
+`git diff --stat 7efb41aa0 7af861377 -- crates Cargo.lock Cargo.toml scripts tools` lists `strehl-cli` (only
+`develop_cmd.rs`: `develop --relief`, default 0), `strehl-edit` and `strehl-ui` (Relief, its tests and evidence
+examples; the dots' file save), and `scripts/check-display-performance.py`. `Cargo.lock`, `Cargo.toml`,
+`tools/`, `strehl-core`, `strehl-raw`, `strehl-gpu`, `strehl-plugin`, `strehl-capture` and `strehl-raw-codec`
+are untouched.
+
+The scripts are under [integration/c15/](integration/c15/), with their results in `results/` and the screenshots
+in `pictures/`. Everything ran in scratch (`C:\strehl-scratch\impl\integration\c15\`): scratch `LOCALAPPDATA`,
+catalogs, presets and dead-end capture settings for every desktop; the owner's runs, catalog and presets were read
+only, as sources to copy; the lane's master copies (`C:\strehl-scratch\impl\relief\photos`) were read only. Every
+desktop was driven through `scripts/strehl-control.py`, shut down through it and seen gone. The owner's installed
+copy and receiver (pid 78676) were not touched.
+
+**The Pi** (DERIVED from the dependency tree, so no cross-build): `cargo tree --locked -p strehl-capture
+--no-default-features -e normal,build` (exit 0) lists `strehl-capture` and `strehl-raw-codec` only, and with
+default features the same two plus `third-party/egui-wgpu`. None is in the diff, and neither are `Cargo.lock` or
+`tools/` (the bridge). **The Pi payload stays `c8\pi\`.** `strehl-raw-archive` (`strehl-raw-codec`) is unchanged
+too.
+
+**Suites** (MEASURED at 7af861377; a fresh `target`, **Compiling** of `strehl-edit`, `strehl-capture`,
+`strehl-ui` and `strehl-cli` in the build logs, **Checking** in clippy):
+
+| Suite | Exit | Result | Against candidate 14 |
+| --- | --- | --- | --- |
+| host, default | 0 | 267 passed | the same |
+| host, `--no-default-features` | 0 | 267 passed | the same |
+| strehl-edit | 0 | **255** passed, 4 ignored (lib 139) | +13; the lane's 255 |
+| strehl-ui (GPU lock) | 0 | **1898** passed, 61 ignored | +11; the lane's 1898. No wall-clock test tripped, so none was rerun |
+| strehl-cli `--lib --bins --tests` (GPU lock) | 101 | lib 670 passed, 13 failed (the base line's set exactly), 31 ignored; the test targets 7 passed | the same |
+| strehl-cli doc | 101 | 1 failed | as in the base line |
+| strehl-cli `--no-run` (all targets) | 101 | the example `native-cfa-develop` (under `experiments/raw-quality-2026-10-27`) does not compile: `missing field body in image_out::Tone` | not in Relief's diff; the suite targets above build |
+| clippy `-D warnings` | edit, ui, raw, gpu, capture (both) 0; core, cli 101 | core 44 and cli 32 findings, the base line's lists (line numbers aside) | same |
+| fmt | edit, ui, gpu, capture 0; core, raw, cli 1 | the base line's files (cli: one fewer, `survey-cmd.rs`; `develop_cmd.rs` clean) | same |
+
+**`scripts/check-defaults.py`**: exit 1, **37 undeclared**, the same list as candidate 14's tree (run on a
+`git archive` of 7efb41aa0: the UNDECLARED blocks are equal). Both trees print the script's own "the partition
+does not sum to the total found" line. **Relief adds no switch**: no `STREHL_*` variable; `develop --relief` is a
+CLI flag, which the script lists as unaudited; `RELIEF_EVIDENCE_HOLD_FROM` is read only by evidence examples.
+
+**Settings and files Relief adds** (for the table above):
+
+| Name | Default | Where |
+| --- | --- | --- |
+| `<name>.strehl-relief.json` (`{"format": 1, "relief": 0..1.25}`) | absent: off | beside a photograph's edits; never in a recipe, version payload, preset or the activity file |
+| `<id>.relief` | absent | beside a version payload or a recovery record (`catalog.recovered-edits\`) |
+| `strehl develop --relief` | 0 | CLI |
+| `<name>.strehl-ground-spots.json` | unchanged format | now keeps unknown fields, and is planned with Relief's file before either is written |
+
+**Masters.** Product default from the packaged `strehl-cli.exe` (GPU fold, GPU lock, a fresh private cache, 36 GB
+free at the start, capture listing unchanged): **`dbbd6f27`**, candidate 14's. Only this witness was rendered. The
+others (`witness` `8a3fde3a`, E1 `dcc1f031`, A1 `4a6aeac4`, S-on `ea7e9cea`) are **DERIVED**: the engine crates
+are byte-identical to candidate 14's, and in `strehl-cli` only `develop_cmd.rs` changed, which a stack does not
+run.
+
+**Off is free and identical** (MEASURED, `exports15.sh`, `desk15.py`, `cmp15.py`). One ticked batch per arm
+through `export-ticked`, headless, on a fresh scratch copy of the owner's run `strehl-1796517716087-30520-0`:
+candidate 14's 12 presets (JPEG, PNG, TIFF sRGB, AVIF SDR and HDR in three spaces and five sizes, the one-file
+preset) plus the owner's three image presets copied from his `export-presets.json` (Web, HDR and Print, the
+full-size TIFF Display P3, ticked here). 15 files per batch.
+- **The control first:** Relief 0.05 in the file changes **15 of 15** files against candidate 14 (pixels, not only
+  bytes).
+- **With `STREHL_GAIN_MAP=on`** (the one-file preset writes the gain-map AVIF): candidate 15 with no Relief file,
+  and with a file at 0, against candidate 14: **15 of 15 the same**. The 11 AVIFs are identical once the old file
+  takes the new export time; JPEG, PNG and both TIFFs have the same size and decoded pixels, and differ in 9 bytes
+  (10 for the PNG, its CRC), the export date and time.
+- **Unset** (the one-file preset writes a plain HDR AVIF): the same, 15 of 15, both arms.
+- ffmpeg 8.1.1 opens every AVIF of every batch (exit 0).
+- In every session the edits file stayed byte for byte, and the Relief file at 0 (or 0.05) was read and left as it
+  was. The batch folders were deleted after hashing; the reports are kept.
+
+**Relief on in the packaged desktop** (MEASURED, `relief15.py`, `relief15_cmp.py`). One desktop, a scratch catalog
+holding copies of the scarab (measured ground key) and the weevil (dark key) made from the lane's master copies:
+
+| Check | Result |
+| --- | --- |
+| `set_relief 1.0` | Relief's file written: `{"format": 1, "relief": 1.0}`; the snapshot reads 1.0 |
+| The 100 % view against the export, scarab, a 1000 px native region across the silhouette (x7770 y2590; 53 % ground) | Relief off: **0 codes**, 0 of 1,000,000 pixels. At 1.00: **0 codes**, 0 pixels. A planted one-code change is counted (1). Relief changes 342,511 pixels of the region (the control) |
+| The ground at full size (the off and 1.00 full-size TIFF exports) | 41,280,334 pixels at 8-bit code 0 with Relief off: **0 lit** at 1.00 (16 bits: 41,160,646, 0 lit). A planted +1 patch of 2,500 ground pixels is counted in full. 16,077,466 pixels change in all (the subject) |
+| Undo | Relief 0, its file removed, the preview **equal** to the one before Relief (0 codes). Redo: equal to the one at 1.00 |
+| A look edit after the redo (exposure +0.3) | the preview against a fresh offline render (`relief-dump view`, built from the merged tree, a new process): **0 codes**. The edit changed 463,579 pixels |
+| The weevil: Relief 1.00, then contrast +10 | the preview against a fresh offline render: **0 codes** (region x6410 y3090, 37 % at code 0) |
+
+The row's "SET 1.00" tick itself was not pressed: the helper drives no pointer outside its scripted phases, so
+Relief was set with `set_relief`. The tick is covered by the lane's desktop tests, which passed in the suite.
+
+**The row in Develop** (`shots15.py`, offscreen through the helper, scratch scarab copy, GPU lock), at 0 and at
+1.00, at 1680x1050, 1440x900 and 1060x720. At 1060x720 the row lies below the panel's fold (the panel scrolls, as
+before), so 1060x1050 shows it at the window's minimum width. The row sits under Glints, drawn as Glints is: the
+square slider, "0.00 off SET 1.00", or "1.00 the look you were shown" in the accent colour. Nothing clips or
+overlaps at any width; the panel keeps the same width at every window size. Kept: `pictures/develop-relief0.00-`
+and `develop-relief1.00-` at `1680x1050` and `1060x1050`.
+
+**Rule 56** (MEASURED, `r56_15.py`, `r56sum.py`). One scratch copy of the scarab's run and **one shared scratch
+library** for every session (catalog with its export history, presets with a gain-map mark). Relief's file was
+seeded at 1.00 and the dots' file with two dots, each with a field a later build wrote (`"later_field": "kept"`).
+Then candidate 15, 14, 15, 13, 15, 10, 15, 7, 15:
+- **Candidate 15 (n1)**, gain map on: a contrast edit left both side files byte for byte; a third dot cleared
+  ("cleared 9 px") rewrote the dots' file with the later field kept; Relief 0.70 rewrote Relief's file with the
+  later field kept; a one-file gain-map export and a TIFF went into the history.
+- **Each older build** opened the photograph **without a warning**, edited contrast, saved a version and exported
+  a JPEG. **Relief's file was untouched by all four**. The catalog's gain-map mark, the presets, their mark and
+  every earlier export stayed byte for byte, and the history grew by one row each, all files present.
+- **The dots' file:** **candidates 14, 13 and 10 each rewrote it without the later field** (their own save code,
+  unchanged; confirmed, not fixed). Candidate 7 has no dust tool and left it as it was. Before candidates 13, 10
+  and 7 the field was given back between sessions.
+- **Candidate 15 after each** read every earlier contrast edit (10, 20, 30 and 40 after candidates 14, 13, 10
+  and 7), its own Relief (0.70, 1.25, 1.00, 0.85) and 3 dots. Its contrast edit left both side files byte for
+  byte, and each new strength (1.25, 1.00, 0.85, 1.10) kept Relief's later field. Where the dots' file still had its field
+  (after candidate 7) it was kept.
+- **The queue, its history and the extras file** (`queue15.sh`): candidate 15's demonstration test wrote a library
+  (one history entry, two queued Starts, the edited one with a dot). Candidates 14, 13, 10 and 7 in turn listed
+  it, moved a Start and saved: the extras file `activities.ground-spots` stayed byte for byte throughout;
+  `activities.json` and `projects.json` changed once, at candidate 14's move, and not again. Candidate 15's
+  `demo_check_the_queued_start` then passed: history 1, order [2, 1], the edited Start with its photograph, crop,
+  1 heal, contrast 20 and 1 dot.
+
+Nothing was lost.
+
+**A refused save writes nothing** (MEASURED, `refuse15.py`; the scarab with Relief 1.00 and one dot, and the
+weevil in the same catalog; a fresh desktop per case):
+
+| Case | The next edit (exposure) | Words | Files |
+| --- | --- | --- | --- |
+| the dots' file changed from outside (two dots) | refused | "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is" | edits, Relief and dots **byte for byte**; a recovery record holds the edits, `.relief` and `.ground-spots` |
+| Relief's file changed from outside (1.00 to 0.50) | refused | "Saving edits: Relief's file beside this photograph was changed by another program after the photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for recovery. Open another photograph and then this one again: your edits come back and are saved, with your Relief, over the other program's file." | the same: **byte for byte**, recovery complete |
+
+**The remedy** Relief's words state (open the weevil, then the scarab): in both cases the edits came back and
+were saved (exposure 0.10), and the next edit saved (0.15). Relief's file was written over the other program's
+at 1.00, as the words say. In the dots case the editor's one dot was written over the other program's two.
+Two remarks, neither blocking:
+- The dots' words (candidate 14's, unchanged) name the cause but state no remedy. The same remedy works.
+- The snapshot's `error` keeps the last refusal, now prefixed "Saving previous photo edits:", after the remedy
+  and after the next edit has saved. The files show the saves.
+
+**Smoothness** (MEASURED; the machine quiet: `idle.ps1` read `idle_s` 36,065 to 36,200, `wow=0`, `cpu_load` 0 to
+16 % before each run, 19:44 to 19:46; no compiler running; the GPU lock held per run).
+`scripts/check-smoothness.py run`, offscreen, 1680x1050, `--route develop`, the default script, the owner's
+harlequin run copied by the harness. B is candidate 14's package, N0 candidate 15's with no Relief file. Order
+B B N0 N0 B N0, then N0 B B N0. p95 / p99 in ms, the median of five runs per arm, with the five runs' range:
+
+| Phase, metric | B | N0 |
+| --- | --- | --- |
+| scrub, frame time | 0.93 / 1.08 (0.85 to 1.06 / 0.98 to 1.23) | 0.89 / 1.12 (0.83 to 1.07 / 1.02 to 1.24) |
+| zoom, frame time | 1.23 / 1.89 (1.08 to 1.55 / 1.60 to 2.49) | 1.43 / 2.03 (1.15 to 1.79 / 1.90 to 2.58) |
+| pan, frame time | 0.98 / 1.19 (0.91 to 0.99 / 1.15 to 1.36) | 1.08 / 1.33 (0.93 to 1.11 / 1.21 to 1.40) |
+| pan, interval | 17.16 / 17.43 | 17.25 / 17.52 |
+| zoom, latency | 15.20 / 15.83 (p99 15.00 to 16.98) | 15.45 / 16.43 (p99 14.74 to 18.06) |
+
+The A/A gates (`compare`, B against B) passed twice (exit 0). B against N0 passed in five of six pairs (exit 0)
+and failed in one (exit 1): the zoom phase's latency p99, 15.25 to 18.06 ms against a limit of 17.78, from 25
+samples (so its maximum). Every frame stays under 2.6 ms. **Within the A/A noise** (ARGUED): the N0 medians
+differ from B's by -0.04 to +0.2 ms, inside or at the edge of the ranges B's own runs span, and the one failed
+gate is a single sample.
+
+**The desktop payload:** `C:\strehl-scratch\impl\integration\c15\package\`, the same layout as candidate 14's,
+from `scripts/package-desktop.ps1` at 7af861377 (exit 0; its own version probes passed). The source snapshot
+equals the head's `crates` (`git diff --no-index`, exit 0). The receipt is `desktop-package.json`.
+- Build **`desktop-5a08dae8bbe8f782`**. The version line of both binaries is
+  `strehl 0.1.0-alpha.6 (desktop-5a08dae8bbe8f782)` (`Strehl.exe --engine-worker --version`, `strehl-cli.exe
+  --version`, exit 0 each).
+- `Strehl.exe` `1f0bb7b069b8c4f71339cd9e34b297a207b0b8981ba47202b825f7ffe5ef2df9`.
+- `strehl-cli.exe` `090fa6fcf91b8d87039c71725f57322102d68de44dcb1e7153ad5ec036c67132`.
+- `strehl-raw-archive`: unchanged (`c10\strehl-raw-archive.exe`, `aab57bf8...`). The Pi payload is `c8\pi\`.
+
+**What changes at install:** `Strehl.exe` (the desktop, and the receiver, which runs from it) and
+`strehl-cli.exe` in `%LOCALAPPDATA%\Programs\Strehl`, with the package's notices and source. Not
+`strehl-raw-archive.exe` in `%LOCALAPPDATA%\StrehlCaptureReceiver\`, not the Pi. For the owner: a Relief row
+under Glints in Develop, off until he sets it, per photograph. Nothing else he sees changes.
+
+**Install on the PC** (for the rig agent, on the owner's word; the same steps as candidates 13 and 14):
+1. Nothing in progress: `idle.ps1`, the receiver idle, no desktop window open (never close the owner's).
+2. Check the package against its receipt (0 mismatches; `Strehl.exe` `1f0bb7b0...`).
+3. Back up: `robocopy "%LOCALAPPDATA%\Programs\Strehl" "%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c15"
+   /E` (it holds candidate 14, `desktop-d8ec74bdbf584e08`). Keep two backups and delete the oldest.
+4. Hash the owner's files (`%LOCALAPPDATA%\Strehl\*.json`, `optical-cutoffs.json`,
+   `optical-restore-choices.json`, `receiver.json`, the `D:\StrehlCaptures` listing).
+5. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`.
+6. Delete the install folder's `source` snapshot, then `robocopy C:\strehl-scratch\impl\integration\c15\package
+   "%LOCALAPPDATA%\Programs\Strehl" /E`. The firewall rule and the shortcuts stay as they are.
+7. Check the installed files against the receipt, and `strehl-cli --version` gives `desktop-5a08dae8bbe8f782`.
+8. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`; port 8789
+   answers `/api/status`.
+9. Hash the owner's files again: equal.
+
+**Rollback to candidate 14:** the Stop script, then `robocopy
+"%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c15" "%LOCALAPPDATA%\Programs\Strehl" /E`, then the Start
+script. After a rollback a photograph with Relief opens without it and without a warning, and its Relief file
+stays; candidate 15 shows it again. Candidate 14 drops a later field from a dots' file when it saves (no such
+field exists today).
+
+**Owed and unshown:**
+- The "SET 1.00" tick pressed with a pointer (covered by tests only).
+- The other masters rendered (DERIVED from the diff).
+- The lane's and review's open items stand: the overview's rate while Relief itself is dragged, Develop's peak
+  memory with Relief on against off, a re-stack from the captures with Relief on.
+
+**Scratch kept:** `C:\strehl-scratch\impl\integration\c15\` (the package, the scripts, small reports, previews and
+the queue demonstration library) and `c15chk\` (the render's log and hash). Deleted after hashing: every batch,
+run copy, export and the smoothness copies, and the `target` folders once this record was written.
