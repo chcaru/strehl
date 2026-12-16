@@ -1749,8 +1749,8 @@ fn glints_row(ui: &mut Ui, pal: &StudioPalette, glints: f32, intents: &mut Vec<D
 
 /// Relief (finish.md D4, lane relief), for the whole photograph: a local
 /// Laplacian step that keeps fine detail and compresses large steps of
-/// light, with the light of the subject's brighter half held; the ground
-/// keeps its black.
+/// light, with the light of the subject's brightest quarter held; the
+/// ground keeps its black.
 /// From 0 (off) to [`strehl_edit::RELIEF_MAX`]; 1.00 is the look the owner
 /// was shown, ticked on the track and one click away.
 fn relief_row(
@@ -1795,8 +1795,10 @@ fn relief_row(
             ui.add_space(6.0);
             let hover = "Relief keeps fine detail and compresses large steps of light: form opens \
                  in the body, glints lose a little brilliance. It lifts the body's darkest tones \
-                 and shows their noise; that is the trade. The light of the subject's brighter half \
-                 is held, and the ground keeps its black. Off by default; 1.00 is the look you were shown.";
+                 and shows their noise; that is the trade. The light of the subject's brightest \
+                 quarter is held, and the ground keeps its black. Judge the darkest tones at 100 %: \
+                 the whole-photograph view shows less of their lift. Off by default; 1.00 is the \
+                 look you were shown.";
             if let Some(held) = held {
                 style::text(ui, held, style::SMALL, pal.ink_3).on_hover_text(hover);
             } else if relief <= 0.0 {

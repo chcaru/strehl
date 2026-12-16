@@ -220,3 +220,176 @@ fn relief_goes_with_every_copy_of_the_edits() {
     save_relief(&record, 0.0).unwrap();
     assert!(!temporary.0.join("photo-0123.relief").exists());
 }
+
+/// Rule 56 one level down: a field a later build wrote into Relief's file is
+/// read past, the file is left as it is while the strength is unchanged, and
+/// the field is carried when this build writes a new strength.
+#[test]
+fn a_later_field_in_relief_survives_every_save() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &subject()).unwrap();
+    let edits = recipe_path(&path);
+    save_recipe(&edits, &DevelopmentRecipe::default()).unwrap();
+    let file = strehl_edit::relief_path(&edits);
+    let later = b"{\n  \"format\": 1,\n  \"relief\": 0.8,\n  \"radius_px\": 12\n}".to_vec();
+    std::fs::write(&file, &later).unwrap();
+    let mut editor = opened(&path);
+    assert_eq!(editor.recipe.relief, 0.8);
+    assert!(editor.relief_held.is_none());
+    // An edit of another control leaves the file as it is.
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.25),
+            1.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    editor.flush().unwrap();
+    assert_eq!(std::fs::read(&file).unwrap(), later, "kept byte for byte");
+    // A new strength is written with the later field carried.
+    editor
+        .apply_develop(&DevelopIntent::SetRelief(1.0), 2.0)
+        .unwrap();
+    editor.commit_edit();
+    editor.flush().unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    assert_eq!(
+        written,
+        serde_json::json!({"format": 1, "relief": 1.0, "radius_px": 12})
+    );
+    // And again after reopening, through another edit and another strength.
+    editor.reset_document();
+    let mut editor = opened(&path);
+    assert_eq!(editor.recipe.relief, 1.0);
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.5),
+            3.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    editor
+        .apply_develop(&DevelopIntent::SetRelief(0.6), 4.0)
+        .unwrap();
+    editor.commit_edit();
+    editor.flush().unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    assert_eq!(
+        written,
+        serde_json::json!({"format": 1, "relief": 0.6, "radius_px": 12})
+    );
+}
+
+/// The same for the dust dots' file: a later top-level field survives an
+/// edit that leaves the dots alone and one that changes them.
+#[test]
+fn a_later_field_in_the_dots_file_survives_every_save() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &subject()).unwrap();
+    let edits = recipe_path(&path);
+    save_recipe(&edits, &DevelopmentRecipe::default()).unwrap();
+    let file = strehl_edit::ground_spots_path(&edits);
+    let spot = |x: u32| strehl_edit::GroundSpot {
+        frame: [256, 192],
+        origin: [x, 4],
+        lit: vec![[0, 0, 2], [1, 0, 2]],
+        edge: Vec::new(),
+        enabled: true,
+    };
+    let mut later =
+        serde_json::to_value(strehl_edit::GroundSpotsFile::new(vec![spot(4), spot(20)])).unwrap();
+    later["colour"] = serde_json::json!("later");
+    let later = serde_json::to_vec_pretty(&later).unwrap();
+    std::fs::write(&file, &later).unwrap();
+    let mut editor = opened(&path);
+    assert_eq!(editor.recipe.ground_spots.len(), 2);
+    assert!(editor.spots_held.is_none());
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.25),
+            1.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    editor.flush().unwrap();
+    assert_eq!(std::fs::read(&file).unwrap(), later, "kept byte for byte");
+    // One dot removed: the later field is carried.
+    editor.recipe.ground_spots.pop();
+    editor.changed();
+    editor.flush().unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    assert_eq!(written["colour"], serde_json::json!("later"));
+    assert_eq!(written["ground_spots"].as_array().unwrap().len(), 1);
+}
+
+/// Relief's file changed by another program while the photograph is open:
+/// the edits are not saved, the other file is kept, and the words say why
+/// and what to do.
+#[test]
+fn relief_changed_by_another_program_says_why_and_what_to_do() {
+    let temporary = TemporaryDirectory::new();
+    let path = temporary.0.join("result.tiff");
+    strehl_edit::save_linear_tiff(&path, &subject()).unwrap();
+    let edits = recipe_path(&path);
+    save_recipe(&edits, &DevelopmentRecipe::default()).unwrap();
+    let file = strehl_edit::relief_path(&edits);
+    std::fs::write(&file, b"{\"format\":1,\"relief\":1.0}").unwrap();
+    let mut editor = opened(&path);
+    editor.recovery_root = Some(temporary.0.join("recovered"));
+    let other = b"{\"format\":1,\"relief\":0.5}".to_vec();
+    std::fs::write(&file, &other).unwrap();
+    editor
+        .apply_develop(
+            &DevelopIntent::Adjust(crate::develop_station::AdjustmentField::Exposure, 0.25),
+            1.0,
+        )
+        .unwrap();
+    editor.commit_edit();
+    let error = format!("{:#}", editor.flush().unwrap_err());
+    assert!(error.contains("another program"), "{error}");
+    assert!(error.contains("then this one again"), "{error}");
+    assert_eq!(std::fs::read(&file).unwrap(), other);
+    // What the words tell the owner to do works: the save fails in the
+    // editor's own autosave, the edits are kept, and reopening saves them
+    // with this Relief.
+    editor.changed();
+    poll_until(&mut editor, |state| {
+        state
+            .error
+            .as_deref()
+            .is_some_and(|e| e.starts_with("Saving edits"))
+    });
+    assert_eq!(std::fs::read(&file).unwrap(), other);
+    assert!(
+        temporary
+            .0
+            .join("recovered")
+            .read_dir()
+            .unwrap()
+            .next()
+            .is_some()
+    );
+    // Another photograph, then this one again.
+    let elsewhere = temporary.0.join("other").join("result.tiff");
+    std::fs::create_dir(elsewhere.parent().unwrap()).unwrap();
+    strehl_edit::save_linear_tiff(&elsewhere, &subject()).unwrap();
+    editor.open(elsewhere);
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() && state.loading.is_none()
+    });
+    editor.open(path.clone());
+    poll_until(&mut editor, |state| {
+        state.loaded.is_some() && state.loading.is_none()
+    });
+    assert_eq!(editor.recipe.relief, 1.0);
+    assert_eq!(editor.recipe.global.exposure, 0.25);
+    editor.flush().unwrap();
+    assert_eq!(load_relief(&edits).unwrap(), 1.0);
+    let saved: DevelopmentRecipe = serde_json::from_slice(&std::fs::read(&edits).unwrap()).unwrap();
+    assert_eq!(saved.global.exposure, 0.25);
+}

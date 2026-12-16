@@ -94,9 +94,10 @@ impl LinearImage {
         let stage = recipe
             .has_neighbourhood()
             .then(|| crate::neighbourhood::Neighbourhood::new(self, recipe));
-        // Relief's gain (lane relief), built once per photograph and recipe;
-        // `None` when it is off, and nothing of it runs.
-        let relief = crate::relief::field(self, recipe, None, cancelled)?;
+        // Relief (lane relief): its field is built once per photograph and
+        // strength, its ease and hold follow the look; `None` when it is off,
+        // and nothing of it runs.
+        let relief = crate::relief::relief(self, recipe, None, cancelled)?;
         let band_rows = match &stage {
             Some(_) => (NEIGHBOURHOOD_BAND / region.stride).max(1) as usize,
             None => size[1] as usize,
@@ -116,7 +117,7 @@ impl LinearImage {
                 .map(|s| s.region([region.min[0], top, region.max[0], bottom]));
             let staged_width = (region.max[0] - region.min[0]) as usize;
             let fetch = |sx: u32, sy: u32| -> [f32; 3] {
-                let p = match &staged {
+                match &staged {
                     None => {
                         let i = (sy as usize * self.width as usize + sx as usize) * 3;
                         [self.pixels[i], self.pixels[i + 1], self.pixels[i + 2]]
@@ -126,13 +127,6 @@ impl LinearImage {
                             + (sx - region.min[0]) as usize)
                             * 3;
                         [values[i], values[i + 1], values[i + 2]]
-                    }
-                };
-                match &relief {
-                    None => p,
-                    Some(field) => {
-                        let g = field.at(sx, sy);
-                        p.map(|v| v * g)
                     }
                 }
             };
@@ -162,6 +156,10 @@ impl LinearImage {
                         let x1 = region.min[0]
                             + (u64::from(x + 1) * u64::from(extent[0]) / u64::from(size[0])) as u32;
                         let mut raw = [0.0f32; 3];
+                        // Relief: the field's gain over the bin, weighted by
+                        // the samples' norm (sum of norm, of norm x gain, of
+                        // gain). One sample at native size: its own gain.
+                        let mut field = [0.0f32; 3];
                         for sy in y0..y1 {
                             if sy % 16 == 0 {
                                 ensure!(
@@ -173,6 +171,13 @@ impl LinearImage {
                                 let p = fetch(sx, sy);
                                 for (c, value) in raw.iter_mut().enumerate() {
                                     *value += p[c];
+                                }
+                                if let Some(relief) = &relief {
+                                    let g = relief.field.at(sx, sy);
+                                    let n = crate::relief::norm(p).max(0.0);
+                                    field[0] += n;
+                                    field[1] += n * g;
+                                    field[2] += g;
                                 }
                             }
                         }
@@ -186,7 +191,28 @@ impl LinearImage {
                             (x0 as f32 + x1 as f32) * 0.5 / self.width as f32,
                             (y0 as f32 + y1 as f32) * 0.5 / self.height as f32,
                         ];
-                        let display = self.display_sample(raw, uv, &prepared, &knee);
+                        let today = self.display_sample(raw, uv, &prepared, &knee);
+                        // Relief's ease and hold read today's light; the
+                        // ground (at or under the matte's light) keeps 1.
+                        let (raw, display) = match &relief {
+                            None => (raw, today),
+                            Some(relief) => {
+                                let g = if samples == 1.0 {
+                                    field[2]
+                                } else if field[0] > 0.0 {
+                                    field[1] / field[0]
+                                } else {
+                                    field[2] / samples
+                                };
+                                let g = relief.gain(g, crate::relief::displayed_light(today));
+                                if g == 1.0 {
+                                    (raw, today)
+                                } else {
+                                    let raw = raw.map(|v| v * g);
+                                    (raw, self.display_sample(raw, uv, &prepared, &knee))
+                                }
+                            }
+                        };
                         ensure!(
                             display.iter().all(|v| v.is_finite()),
                             "Non-finite SDR display sample"

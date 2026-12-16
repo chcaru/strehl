@@ -1,0 +1,68 @@
+[
+ {
+  "n": 0,
+  "arm": "R1",
+  "idle": "idle_s=26,825 wow=0 cpu_load=2 time=17:10",
+  "env": {},
+  "exit": 0,
+  "seconds": 16.9,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             24    10.22    17.00    46.23    46.23      3     1\nzoom     frame_time          90     0.62     1.20     2.33     2.33      0     0\nzoom     interval             1    76.28    76.28    76.28    76.28      1     1\nzoom     spikes 1 (wait 1)\ndrag     latency            117    13.47    17.40    18.42    20.52     12     0\ndrag     frame_time         152     0.96     2.61     3.37     3.48      0     0\ndrag     interval           116    16.63    17.74    18.29    19.77     52     0\ndrag     spikes 0\nwatch    latency            354    14.00    20.78    33.10    75.15     78     3\nwatch    frame_time         389     0.73     6.09     8.26    10.70      0     0\nwatch    interval           353    16.65    21.28    38.46    75.19    169     4\nwatch    spikes 3 (wait 3)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\00-R1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 1,
+  "arm": "R1t28",
+  "idle": "idle_s=26,843 wow=0 cpu_load=0 time=17:10",
+  "env": {
+   "RAYON_NUM_THREADS": "28"
+  },
+  "exit": 0,
+  "seconds": 16.8,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             24     9.76    16.63    63.86    63.86      1     1\nzoom     frame_time          90     0.60     1.10     1.32     1.32      0     0\nzoom     spikes 1 (wait 1)\ndrag     latency            115    13.11    17.09    21.01    42.84     13     1\ndrag     frame_time         151     0.79     1.79     3.52     3.58      0     0\ndrag     interval           113    16.64    17.46    20.71    45.42     55     1\ndrag     spikes 1 (wait 1)\nwatch    latency            351    13.97    19.30    35.48   115.83     58     4\nwatch    frame_time         386     0.64     4.38     8.01    22.21      3     0\nwatch    interval           350    16.68    18.68    34.45   115.67    179     4\nwatch    spikes 5 (wait 3, tessellate 2)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\01-R1t28\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 2,
+  "arm": "R1t28",
+  "idle": "idle_s=26,861 wow=0 cpu_load=2 time=17:11",
+  "env": {
+   "RAYON_NUM_THREADS": "28"
+  },
+  "exit": 0,
+  "seconds": 16.8,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             24    10.50    17.63    55.52    55.52      6     1\nzoom     frame_time          90     0.69     1.19     1.44     1.44      0     0\nzoom     spikes 1 (wait 1)\ndrag     latency            116    13.46    17.59    31.87    44.17     15     1\ndrag     frame_time         151     0.99     2.00     3.62    30.29      1     0\ndrag     interval           115    16.70    17.15    20.83    45.68     61     1\ndrag     spikes 1 (tessellate 1)\nwatch    latency            353    13.99    19.48    41.15    69.71     66     4\nwatch    frame_time         388     0.64     4.77     6.84    17.59      1     0\nwatch    interval           352    16.66    19.73    40.80    73.88    169     4\nwatch    spikes 5 (wait 5)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\02-R1t28\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 3,
+  "arm": "R1",
+  "idle": "idle_s=26,879 wow=0 cpu_load=4 time=17:11",
+  "env": {},
+  "exit": 0,
+  "seconds": 16.9,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25    10.88    18.06    40.84    40.84      4     1\nzoom     frame_time          89     0.62     1.20     2.08     2.08      0     0\nzoom     interval             2    10.04    73.96    73.96    73.96      1     1\nzoom     spikes 1 (wait 1)\ndrag     latency            117    13.32    17.19    17.35    20.29     11     0\ndrag     frame_time         152     0.96     2.43     3.32     3.50      0     0\ndrag     interval           116    16.66    17.57    19.01    20.59     58     0\ndrag     spikes 0\nwatch    latency            350    14.18    21.60    51.20    92.84     69     4\nwatch    frame_time         385     0.68     6.21     9.78    11.00      0     0\nwatch    interval           349    16.64    21.11    54.98    99.07    166     4\nwatch    spikes 4 (wait 4)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\03-R1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 4,
+  "arm": "R1",
+  "idle": "idle_s=26,898 wow=0 cpu_load=1 time=17:11",
+  "env": {},
+  "exit": 0,
+  "seconds": 16.8,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             24    10.48    18.51    66.69    66.69      6     1\nzoom     frame_time          90     0.64     1.09     2.56     2.56      0     0\nzoom     spikes 1 (wait 1)\ndrag     latency            117    13.28    17.58    18.80    21.69     11     0\ndrag     frame_time         152     0.94     2.71     4.13     4.49      0     0\ndrag     interval           116    16.64    17.39    18.91    21.11     54     0\ndrag     spikes 0\nwatch    latency            353    14.14    20.30    25.61   109.57     74     3\nwatch    frame_time         388     0.64     6.07     8.83    13.53      0     0\nwatch    interval           352    16.65    20.86    27.65   116.36    169     3\nwatch    spikes 3 (wait 3)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\04-R1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 5,
+  "arm": "R1t28",
+  "idle": "idle_s=26,916 wow=0 cpu_load=4 time=17:12",
+  "env": {
+   "RAYON_NUM_THREADS": "28"
+  },
+  "exit": 0,
+  "seconds": 16.8,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             24    10.26    17.29    52.45    52.45      4     1\nzoom     frame_time          90     0.63     1.15     1.27     1.27      0     0\nzoom     spikes 1 (wait 1)\ndrag     latency            117    13.26    17.09    17.25    17.27      9     0\ndrag     frame_time         152     0.93     2.00     2.45     2.49      0     0\ndrag     interval           116    16.69    17.34    17.44    17.46     61     0\ndrag     spikes 0\nwatch    latency            354    14.06    18.91    32.75   113.91     61     3\nwatch    frame_time         389     0.66     4.25     7.35    42.90      1     1\nwatch    interval           353    16.64    19.58    29.89   113.69    161     3\nwatch    spikes 3 (wait 3)\nresult: C:\\strehl-scratch\\impl\\relief\\r2\\timing\\cause\\05-R1t28\\result.json\n",
+  "stderr": ""
+ }
+]

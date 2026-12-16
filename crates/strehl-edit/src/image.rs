@@ -269,7 +269,7 @@ impl LinearImage {
         let mut rgb = vec![0u8; (width * height * 3) as usize];
         // Relief (lane relief): only when it is on; the paths below are the
         // old code.
-        if let Some(field) = crate::relief::field(
+        if let Some(relief) = crate::relief::relief(
             self,
             recipe,
             None,
@@ -295,8 +295,14 @@ impl LinearImage {
                             }
                             None => raw,
                         };
-                        let g = field.at(x, y);
-                        let c = self.display_sample(raw.map(|v| v * g), uv, &prepared, &knee);
+                        let today = self.display_sample(raw, uv, &prepared, &knee);
+                        let g = relief
+                            .gain(relief.field.at(x, y), crate::relief::displayed_light(today));
+                        let c = if g == 1.0 {
+                            today
+                        } else {
+                            self.display_sample(raw.map(|v| v * g), uv, &prepared, &knee)
+                        };
                         for ch in 0..3 {
                             p[ch] = crate::dither::code8(c[ch], x, y, dither);
                         }

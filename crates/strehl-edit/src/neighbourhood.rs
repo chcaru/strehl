@@ -786,11 +786,11 @@ impl LinearImage {
             return Ok(self.with_neighbourhood(recipe));
         }
         let staged = self.with_neighbourhood(recipe);
-        let Some(field) = crate::relief::field(self, recipe, staged.as_ref(), cancel)? else {
+        let Some(relief) = crate::relief::relief(self, recipe, staged.as_ref(), cancel)? else {
             return Ok(staged);
         };
         let mut out = staged.unwrap_or_else(|| self.clone());
-        field.apply(&mut out.pixels);
+        relief.apply(self, &mut out, recipe, &self.srgb_knee());
         Ok(Some(out))
     }
 

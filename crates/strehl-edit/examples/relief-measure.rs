@@ -41,6 +41,9 @@ fn main() -> Result<()> {
         .collect();
     std::fs::create_dir_all(&out)?;
     let t = Instant::now();
+    if let Ok(v) = std::env::var("RELIEF_EVIDENCE_HOLD_FROM") {
+        relief_set_hold_from_for_evidence(v.parse()?);
+    }
     let image = load_tiff(&master)?;
     let overview = image.preview(1600);
     println!("loaded in {:.1} s", t.elapsed().as_secs_f64());
