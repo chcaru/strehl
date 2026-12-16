@@ -1,0 +1,191 @@
+{
+ "tag": "scarab",
+ "today_r1_vs_r2_max_code16": 0,
+ "half_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   0.0,
+   0.0,
+   0.0,
+   0
+  ],
+  "pixels_differing": 0,
+  "ground_pixels_differing": 0,
+  "stops_subject_p5_p50_p95": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.0
+   ],
+   [
+    3,
+    0.0
+   ],
+   [
+    4,
+    0.0
+   ],
+   [
+    5,
+    0.0
+   ],
+   [
+    6,
+    0.0
+   ],
+   [
+    7,
+    0.0
+   ],
+   [
+    8,
+    0.0
+   ],
+   [
+    9,
+    0.0
+   ],
+   [
+    10,
+    0.0
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   0,
+   0,
+   0.0
+  ]
+ },
+ "r2_vs_half": {
+  "codes_subject_mean_p95_p99_max": [
+   1.087,
+   3.0,
+   4.0,
+   5
+  ],
+  "pixels_differing": 12685331,
+  "ground_pixels_differing": 2,
+  "stops_subject_p5_p50_p95": [
+   0.0,
+   0.046,
+   0.091
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.0
+   ],
+   [
+    3,
+    0.034
+   ],
+   [
+    4,
+    0.037
+   ],
+   [
+    5,
+    0.032
+   ],
+   [
+    6,
+    0.029
+   ],
+   [
+    7,
+    0.047
+   ],
+   [
+    8,
+    0.054
+   ],
+   [
+    9,
+    0.075
+   ],
+   [
+    10,
+    0.063
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   5387,
+   3005,
+   2.13
+  ]
+ },
+ "r2_vs_r1": {
+  "codes_subject_mean_p95_p99_max": [
+   1.087,
+   3.0,
+   4.0,
+   5
+  ],
+  "pixels_differing": 12685331,
+  "ground_pixels_differing": 2,
+  "stops_subject_p5_p50_p95": [
+   0.0,
+   0.046,
+   0.091
+  ],
+  "tenths_of_today_median_stops": [
+   [
+    1,
+    0.0
+   ],
+   [
+    2,
+    0.0
+   ],
+   [
+    3,
+    0.034
+   ],
+   [
+    4,
+    0.037
+   ],
+   [
+    5,
+    0.032
+   ],
+   [
+    6,
+    0.029
+   ],
+   [
+    7,
+    0.047
+   ],
+   [
+    8,
+    0.054
+   ],
+   [
+    9,
+    0.075
+   ],
+   [
+    10,
+    0.063
+   ]
+  ],
+  "worst_200px_window_xy_mean_codes": [
+   5387,
+   3005,
+   2.13
+  ]
+ },
+ "panel_half_vs_r1_worst": "C:\\strehl-scratch\\impl\\relief\\r2\\pics\\r1r2-scarab-full-x0-y0-s200-today-r1-r2half-r2-absdiffx8.png"
+}

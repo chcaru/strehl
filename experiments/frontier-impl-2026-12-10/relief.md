@@ -5,424 +5,595 @@ Brief: [briefs/relief.md](briefs/relief.md). Allocation `frontier-impl-relief-20
 candidate 14's: `git diff 0482bbfcc f80dbdd37 -- crates scripts` is empty). Scripts, results and
 pictures are in [relief/](relief/). Labels: MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED.
 
+Two rounds. Round 1 (cc23892bb, a8df7b61f) built the control; an independent review
+(`impl/review-relief`, 36dfd5c42, `reviews/relief.md`) found it fit to merge after named changes. Round 2
+(code a382383e8 and 418314c81, this record after them) makes them: the field built as the specification
+says, the rule 56 defect in both side files, the hold over the brightest quarter, the corrected record
+and new crops. This record describes the build as it is after round 2; round 1's figures appear where
+they are the "before". Round 2's scripts are in [relief/scripts-r2/](relief/scripts-r2/), its results in
+[relief/results/round2/](relief/results/round2/).
+
+Round 2's binaries (release, `--locked`, the brief's environment, "Compiling" seen, exit 0), in
+`C:\strehl-scratch\impl\relief\r2\bin\`: the desktop the measurements and the round trip used,
+`Strehl-relief-round2.exe` `2aa53118e94c7433...` (a382383e8's code; `cargo fmt` changed whitespace only
+afterwards), and the head's, `Strehl-relief-round2-head.exe` `ecea6a7be1dc1eda...` (418314c81: only the
+order of the two side files' checks differs); `relief-dump` `0a497d7e9f27a775...`, `relief-exports`
+`c77cc2f747d1852a...`, `relief-measure` `4e2ac412de2a96cf...`. Round 1's are in
+`C:\strehl-scratch\impl\relief\bin\` (desktop `80e94b7a...`, `relief-measure-r2` `e48e17ae...`).
+
 ## The picture
 
-At 1.00, the strength the owner was shown, Relief does on the four photographs what the approved pair
-showed: the dark pits, the brown cuticle between the scarab's ridges and the black velvet of the
-harlequin open up, the bright tenth of the subject loses 0.09 to 0.16 stops, and the ground stays black.
-The trade is the body's darks: tones that sit at 8-bit grey 7 to 16 today rise about one stop (to 13 to
-28), and their fine noise rises with them. MEASURED on the build's own renditions (`relief-measure`,
-`analyse.py`, `deciles.py`); look judged by eye, ARGUED.
+At 1.00 the build now gives the approved look on both crops the owner judged: the scarab within 2
+codes on average and the harlequin within 3 (round 1: 9.2, visibly darker orange). The pits, the
+cuticle between the scarab's ridges and the harlequin's velvet open as before. The trade is unchanged
+in kind: the darkest body tones rise and show their noise, worst on the weevil's black scale band,
+where black becomes a granular blue-grey. The ground stays black at full size. MEASURED unless marked.
 
-Pairs for the owner, today against Relief 1.00, native 400 px crops, one display transform (the SDR
-rendition's 16-bit sRGB codes rounded to 8 bits), origin and size in each name, in
-[relief/pictures/owner/](relief/pictures/owner/):
+**Against the approved picture** (`refpanel.py`, the screen-rest panels cut back to their 400 px
+crops, one display transform; the build's "today" equals the panel's "today", 0 codes, the control):
 
-| Photograph | Best place, full size | Worst place, full size | Web size (2546 px), best and worst |
-| --- | --- | --- | --- |
-| harlequin | `relief-harl-full-best-x6800-y3000-s400-...` (the approved crop: pits open, orange kept) | `...-worst-x5800-y600-...` (dark blue scale band: noise shows) | `relief-harl-web-best-x1675-y657-...`, `...-web-worst-x1407-y14-...` |
-| scarab | `relief-scarab-full-best-x6400-y3000-...` (the approved crop: cuticle between ridges lighter) | `...-worst-x5200-y1600-...` (pitted dark field: pits and grain lifted) | `...-web-best-x1568-y657-...`, `...-web-worst-x1247-y282-...` |
-| moth | `relief-moth-full-best-x7800-y5000-...` (hair: form opens) | `...-worst-x1200-y5000-...` | `...-web-best-x1943-y1193-...`, `...-web-worst-x175-y1193-...` |
-| weevil | `relief-weevil-full-best-x6000-y2300-...` (pronotum scales) | `...-worst-x3400-y2800-...` (black band: grey scales and their noise lifted) | `...-web-best-x1461-y470-...`, `...-web-worst-x764-y604-...` |
+| Crop | Round 2, codes from approved: mean / p95 / p99 | Round 1 | Change in stops p5 / p50 / p95: round 2 | Approved |
+| --- | --- | --- | --- | --- |
+| harlequin x6800 y3000 | 2.9 / 5 / 16 | 9.2 / 13 / 32 | -0.13 / -0.04 / +1.45 | -0.08 / 0.00 / +1.57 |
+| scarab x6400 y3000 | 2.0 / 7 / 8 | 1.6 / 4 / 8 | -0.17 / +0.55 / +1.08 | -0.25 / +0.51 / +1.16 |
 
-The worst place is chosen by measure (the 400 px tile, half overlapping, with the largest rise of fine
-noise in its darkest tenth). The best is the approved crop where one exists, the weevil's pronotum by
-eye (the automatic pick was an edge) and the moth's automatic pick (largest gain of mid-tone form). Halo
-and edge panels at 1.00 and at the maximum 1.25 are in [relief/pictures/](relief/pictures/)
-(`relief-<tag>-full-edge-...`, `-glint-...`, `-reference-...`).
+What is left, and why: one exposure factor of +0.045 stop would bring the harlequin crop to 2.0 codes;
+one of -0.056 stop would bring the scarab to 1.8 (DERIVED, linear scaling). The two factors have
+opposite signs, so no single held share matches both better: holding a brighter share lifts both
+crops, which helps the harlequin and moves the scarab further away (round 1's measures: whole subject
+11.0 / 1.8 codes, brighter half 9.2 / 1.6, brightest quarter on round 1's field 5.1 / 2.0). The
+approved panels each held their own crop's mean light, which a product cannot do. By eye the approved
+crop and the build's are hard to tell apart side by side (ARGUED; panels
+[harlequin](relief/pictures/ref-harl-x6800-y3000-s400-today-approved-build1.00-build1.25-absdiffx8.png),
+[scarab](relief/pictures/ref-scarab-x6400-y3000-s400-today-approved-build1.00-build1.25-absdiffx8.png):
+today / approved / build 1.00 / build 1.25 / difference x8). The rest was not chased.
 
-**Against the approved picture** (MEASURED, `refcmp.py`, the screen-rest panels cut back to their 400 px
-crops; the build's "today" equals the panel's "today", 0 codes):
+**Crops for the owner** (in [relief/pictures/owner/](relief/pictures/owner/)): the review's four places,
+from round 2's build, native, one display transform (the SDR rendition's 16-bit sRGB codes rounded to
+8 bits), today against Relief 1.00, origin and size in each name; the Web crops are at the owner's Web
+size (2546 px) and the same places.
 
-| Crop | Build 1.00 against approved, 8-bit codes mean / p95 | Change in stops p5 / p50 / p95, build | Approved |
-| --- | --- | --- | --- |
-| harlequin x6800 y3000 | 9.2 / 13 | -0.25 / -0.16 / +1.29 | -0.08 / 0.00 / +1.57 |
-| scarab x6400 y3000 | 1.6 / 4 | -0.23 / +0.50 / +1.04 | -0.25 / +0.51 / +1.16 |
+| Place | Full size | Web size |
+| --- | --- | --- |
+| Scarab, the approved place (best) | `scarab-full-owner-best-approved-place-x6400-y3000-s400-...` | `scarab-web-owner-best-approved-place-web-x1618-y707-s300-...` |
+| Harlequin, the approved place (best) | `harl-full-owner-best-approved-place-x6800-y3000-s400-...` | `harl-web-owner-best-approved-place-web-x1700-y750-s300-...` |
+| Weevil, the black band (worst) | `weevil-full-owner-worst-black-band-x2400-y3400-s400-...` | `weevil-web-owner-worst-black-band-web-x560-y820-s300-...` |
+| Weevil, the jewel scales' gaps (worst in colour) | `weevil-full-owner-worst-scale-gaps-x5600-y800-s400-...` | `weevil-web-owner-worst-scale-gaps-web-x1404-y118-s300-...` |
 
-The scarab is the approved picture to within 2 codes. The harlequin's orange is 0.16 stops darker than
-approved. The approved panel held the light of that crop alone (an orange crop), the product holds the
-subject's brighter half over the whole beetle, whose black velvet rises a lot; and the pyramid runs over
-the whole photograph, not a 1 600 px window. ARGUED: most of the remaining gap is the whole-picture
-pyramid; of the two holds tried, neither brought it under 0.15.
+Round 1's sixteen owner crops were removed: their worst places were not the worst tiles (below).
+
+## The record corrected (the review's five points)
+
+1. **The harlequin's gap.** Round 1 put it down to running the pyramid over the whole photograph. That
+   was wrong: it was the hold, one exposure factor (the review, MEASURED). Holding the brightest
+   quarter closes most of it (above).
+2. **The worst crops.** Round 1's worst places were in the right regions but ranked 29th of 859
+   (harlequin), 5th of 520 (scarab), 10th of 606 (weevil) and 2nd of 969 (moth) by its own measure on
+   the review's renders. The owner crops are now the review's places, and the worst tiles of round 2's
+   build are listed under the darks below.
+3. **The view at fit.** Round 1 said the fit view (the overview) differs from the export by 0.7 to
+   2.6 codes on average. By tenths of light it shows about half the darkest tenth's lift on the
+   harlequin (0.30 stop in the overview against 0.65 in the export, round 2; round 1 0.28 / 0.57).
+   The hover text now says to judge the darkest tones at 100 %.
+4. **The Web-size ground.** Round 1 said every changed Web pixel near the subject is the subject's own
+   edge. By the review's stricter rule (a Web pixel is ground when no subject pixel lies in its
+   full-size footprint grown by 1 px) a few are ground and go from code 0 to code 1 (counts below).
+5. **"About 90 ms".** That was the median of runs of the longest wait between frames after a drag.
+   The worst runs held 136 ms (hover after opening) and 105 ms (after a drag) (review, from round 1's
+   traces).
 
 ## What was built
 
 | File | What |
 | --- | --- |
-| `crates/strehl-edit/src/relief.rs` | The operator (`llf`, a port of the research round's `llf.py`), the field (`field`: matte, pivot, gain, hold, cache), `ReliefFile`, `relief_path`, constants |
-| `crates/strehl-edit/src/neighbourhood.rs` | `staged_for_finish`: the neighbourhood stage, then Relief's gain; with Relief off it returns `with_neighbourhood` and nothing else runs |
-| `export.rs`, `export-preview.rs`, `image.rs`, `display-region.rs` | Every renderer takes the gain: exports (all formats, SDR, HDR, gain map), the export preview, the whole SDR view, thumbnails, the Develop view's tiles and overview |
-| `recipe.rs` | `DevelopmentRecipe::relief` (`#[serde(skip)]`: never read from or written to a recipe file), validated `0..=1.25` |
-| `crates/strehl-ui/src/develop-station.rs` | The Relief row under Glints, `DevelopIntent::SetRelief` |
-| `edit-workspace.rs`, `edit-recovery.rs`, `photo-history.rs`, `jobs.rs`, `export-station.rs`, `app-develop.rs` | Relief's own file beside the edits, a version, a recovery record, a re-stacked run, an Archive export's recipe and a repair carry |
-| `agent-interface.rs`, `app-agent.rs`, `agent-mcp.rs` | `set_relief {strength}`; `set_develop` keeps Relief; snapshots report `relief`, `relief_held` |
+| `crates/strehl-edit/src/relief.rs` | The operator (`llf`, a port of the research round's `llf.py`), the field (`field`: per photograph, neighbourhood stage and strength, on `pool`), the look (`relief`: the hold per recipe), `Relief::gain` (the ease and the ground's 1), `relief_want`, `ReliefFile` (keeps unknown fields), constants |
+| `crates/strehl-edit/src/neighbourhood.rs` | `staged_for_finish`: the neighbourhood stage, then Relief per sample; with Relief off it returns `with_neighbourhood` and nothing else runs |
+| `display-region.rs`, `image.rs`, `export.rs`, `export-preview.rs` | Every renderer: exports (all formats, SDR, HDR, gain map), the export preview, the whole SDR view, thumbnails, the Develop view's tiles and overview |
+| `ground-spots.rs` | `GroundSpotsFile` keeps unknown fields |
+| `recipe.rs` | `DevelopmentRecipe::relief` (`#[serde(skip)]`), validated `0..=1.25` |
+| `crates/strehl-ui/src/develop-station.rs` | The Relief row under Glints, `DevelopIntent::SetRelief`; hover text |
+| `edit-workspace.rs` | Relief's own file beside the edits and its save; the dots' save; `relief_want` when the editor's job changes |
+| `edit-workspace.rs` and others (round 1) | Versions, recovery records, re-stacked runs, Archive export, repair carry, the agent's `set_relief` |
 | `crates/strehl-cli/src/develop_cmd.rs` | `develop --relief <0..1.25>` (default 0) |
-| `examples/relief-exports.rs`, `relief-measure.rs`, `relief-llf.rs`, `relief-diag.rs` | Evidence tools |
-| `docs/desktop-control.md` | `set_relief` |
+| `examples/relief-dump.rs` (round 2, the review's tool), `relief-exports.rs`, `relief-measure.rs`, `relief-llf.rs`, `relief-diag.rs` | Evidence tools; `RELIEF_EVIDENCE_HOLD_FROM` sets the hold for a comparison only |
 
 New public interface: `strehl_edit::{RELIEF_RANGE, RELIEF_MAX, RELIEF_REFERENCE, MATTE_LIGHT,
-HOLD_TOLERANCE, RELIEF_FORMAT, ReliefFile, ReliefReport, relief_beta, relief_path}` and, hidden,
-`relief_gain`, `relief_llf`, `relief_builds`. No environment switch: Relief is off until a photograph
-has it, and off runs the old code.
+EDGE_STOPS, HOLD_FROM, HOLD_TOLERANCE, RELIEF_FORMAT, ReliefFile, ReliefReport, relief_beta,
+relief_path, relief_want}` and, hidden, `relief_gain`, `relief_llf`, `relief_builds`,
+`relief_set_hold_from_for_evidence`. No environment switch in the product: Relief is off until a
+photograph has it, and off runs the old code.
 
-### How it works
+### How it works (round 2)
 
+Two parts, as finish.md D4 says ("run once per (master, beta) ... cached; the preview multiplies by
+it").
+
+**The field**, per photograph, neighbourhood stage and strength:
 1. The samples the finish develops (the master after heals, backdrop, glints and dots) give a log2 norm
    (the placement's: luminance floored at 0.0722 times the largest channel).
-2. The matte: pixels whose shown light today (the SDR view's display-linear BT.709 luminance with Relief
-   off) is over `MATTE_LIGHT` = 1e-3, the reference's threshold. Outside it the gain is exactly 1.
+2. Its matte reads no part of the look: a sample whose light under the photograph's own placement (the
+   default development) is over `MATTE_LIGHT` = 1e-3.
 3. The operator, as `llf.py`: sigma 1 stop, alpha 1, beta = 1 - 0.4 x strength (0.6 at 1.00), sample
-   levels every stop, levels to the coarsest (11 on a 9504 x 6336 master), pyramids normalised by the
-   matte (the ground filled from the subject), the residual remapped about the matte's median.
-4. The gain eases in over the matte's first two stops (smoothstep in log light from 1e-3 to 4e-3)
-   instead of starting at once. This is one departure from the reference, below.
-5. The hold: one exposure factor on the gain, found by a secant in log space (3 iterations, to 0.1 %),
-   so that the mean shown light over the brighter half of the subject (lattice points at or over the
-   subject's median today, a lattice of about a million points of the whole photograph) equals today's.
-   The second departure, below.
-6. The field (4 bytes a pixel) is built once per photograph, recipe and strength and remembered (three
-   entries: the Develop overview, the photograph, a spare); concurrent requests wait for one builder; a
-   superseded view build is cancelled through the tile worker's flag.
+   levels every stop, levels to the coarsest, pyramids normalised by the matte (the ground filled from
+   the subject), the residual remapped about the matte's median (a lattice of about a million points).
+4. The field is the gain against the input the operator filtered: the sample's own level in the matte,
+   the subject's smooth extension outside it. It is defined everywhere.
+5. The field keeps its lattice points' staged samples and gains for the hold.
+6. It is built on its own thread pool (every processor but two, `strehl-relief-<i>`), once, and
+   remembered (eight fields, at most 640 MB). One caller builds; others wait and stop waiting when
+   they are cancelled. The builder finishes even when its own caller stops waiting (a pan at 100 %
+   must not throw a field away), unless the editor has since asked for another field of the same
+   photograph (`relief_want`, called when the editor's development job changes): then it stops at its
+   next step. An export's build is never stopped that way.
 
-**Departure 1, the eased matte** (MEASURED, panels
-`cmp-harl-velvet-x1850-y4620-s130-x3view-today-hardmatte1.00-final1.00-final1.25.png` and the weevil's
-edge). The reference's hard matte multiplied a pixel just over 1e-3 by about 3.3 and left its neighbour
-just under it alone. On the harlequin a quarter of the subject lies between 1e-3 and 4e-3 (3 % in the
-approved crop). The hard matte cut blotches into the black velvet and a lifted 1 to 3 px rim round the
-weevil's silhouette: the silhouette's edge band (0 to 4 px inside) rose 1.33 stops against 0.76 inside
-(harlequin) and 1.25 against 0.46 (weevil). Eased, the edge band rises with the inside: 0.67 against
-0.74, 0.51 against 0.49. The approved crops did not move (harlequin 11.0 codes from the approved picture
-either way, scarab 1.8). The eased tone curve stays monotonic (its log-log slope is at most 2.3).
+**The look**, per recipe, cheap:
+7. The ease: the gain at a sample is `(field x k) ^ w`, where `w` rises smoothly from 0 at today's
+   shown light 1e-3 to 1 at 4e-3 (`EDGE_STOPS` = 2), today's light being the SDR view's
+   display-linear BT.709 luminance with Relief off. At or under 1e-3 the gain is exactly 1. The ease is
+   applied where the sample is developed: per sample in the export, per texel in the view.
+8. The hold: one exposure factor `k`, found by a secant in log space (3 to 4 iterations, to 0.1 %),
+   so that the mean shown light over the subject's brightest quarter (the field's lattice points
+   whose light today is at or over the 75th percentile of those over 1e-3) equals today's. It is
+   remembered per field and recipe.
 
-**Departure 2, the hold over the brighter half.** The reference held the mean light of its 400 px crop.
-Holding the whole subject's mean left the harlequin's orange 0.20 stops under the approved picture (11.0
-codes); the brighter half leaves it 0.16 under (9.2 codes), and the scarab moved from 1.8 to 1.6 codes.
-Over the whole subject the mean shown light rises 2.5 to 3.1 % (the darks rise and the brights stay);
-over the brighter half it is held to 0.1 % (MEASURED, `report-1.00.json` and `analyse.py`).
+At a stride over 1 (the view zoomed out from 100 %) a texel takes the norm-weighted mean of the field
+over its bin, and the ease reads the bin's mean sample. At 100 % that is the sample's own
+gain, so the view is the export (below).
 
-**The operator** (VERIFIED, `llfcheck.py`): on two real windows (harlequin 1600 px, scarab 1200 px) the
-product's operator equals `llf.py` to 4e-6 stops at most. Its controls in `relief-tests.rs`: beta 1
-returns the input to 1e-4 stops; the specification's synthetic step (5 stops, 0.1 stop texture, beta
-0.5) keeps the texture at 0.97 or more on both sides, leaves a 3.00 stop step within 0.05, and its
-profile 2 to 60 px beside the step spans no more than 0.1 stop; a global gamma 0.5 read by the same
-measure gives 0.50 (the control).
+**The overview** (the 1 600 px picture the view shows while detail develops, and at fit where it is
+enough) has its own field, built once per strength on that reduced picture, with its own hold. It shows
+the general look right and less of the darkest tones' lift (correction 3).
 
-## Off is candidate 14, byte for byte (MEASURED)
+**Departure 1, the eased matte.** The reference's hard matte multiplied a pixel just over 1e-3 by about
+3.3 and left its neighbour just under it alone: blotches in the harlequin's black velvet and a lifted 1
+to 3 px rim round the weevil (round 1's panels `cmp-harl-velvet-...` and `cmp-weevil-edge-...`). The
+ease removes both. Its cost, as the review corrected it: across the ease the curve is steeper than the
+gain alone, because the weight rises with each pixel's own noisy light. In the 1e-3 to 2e-3 band the
+darks rise 0.23 to 0.32 stop and their log contrast (rms of log light less its 1 px blur, Relief over
+today) by 1.53 to 1.83 times; in 2e-3 to 4e-3 they rise 0.80 to 1.42 stops with a log contrast gain of
+1.33 to 1.72 (four photographs, 1.00; MEASURED, `darks.py`). So in the deepest tones the noise is not
+only "noise that was hidden": the matte steepens the curve there. Kept, on the review's default: the
+hard matte's blotches were worse. An ease on a smoothed light would remove the steepening (ARGUED;
+not built).
 
-`same.py`: `relief-exports` built at the base (`git archive f80dbdd37`, the one `RELIEF` line removed,
-sha256 `538be522...`) and on this branch with strength 0 (`b3c845db...`), `STREHL_GAIN_MAP=on`, on all
-four photographs with the owner's recipes: JPEG, PNG, 16-bit TIFF, SDR AVIF, HDR AVIF, the gain-map AVIF
-at full and at Web size, the owner's Web preset (HDR AVIF, 2546 px, sharpening 0.5 / 0.8 / 0.016), the
-same as SDR TIFF, the recipe written back, and the Develop view's overview, a 2048 px native region and
-the whole photograph at stride 4. **52 of 52 files identical** (`relief/results/same.json`). The code
-path is not entered: `field` returns `None` before any work when the strength is 0 and
-`staged_for_finish` returns `with_neighbourhood` (test `off_enters_nothing`); the per-sample check in
-the view is one untaken branch. The recipe file of a photograph without Relief is byte-identical (test
-`the_relief_file_round_trips_and_the_recipe_never_holds_it`).
+**Departure 2, the hold over the brightest quarter.** The reference held its crop's mean light. Over
+the whole subject the harlequin's orange sat 0.20 stop under the approved picture; over the brighter
+half 0.17; over the brightest quarter the crop is within 3 codes (above).
 
-## The ground (MEASURED)
+**The operator** (VERIFIED in round 1, `llfcheck.py`; the operator is unchanged): on two real windows
+the product's operator equals `llf.py` to 4e-6 stops at most. Its controls in `relief-tests.rs`: beta 1
+returns the input to 1e-4 stops; the specification's synthetic step keeps the texture at 0.97 or more on
+both sides, leaves a 3.00 stop step within 0.05, and its profile beside the step spans no more than 0.1
+stop; a global gamma 0.5 read by the same measure gives 0.50 (the control).
 
-At full size outside the matte the gain is exactly 1, so the ground cannot change. Counted on the SDR
-rendition (8-bit) and the HDR rendition (light in nits), before any codec, on the four photographs, at
-1.00 and 1.25:
+## What moved against round 1 (MEASURED, `r1r2.py`, `bands.py`)
 
-| Photograph | Full SDR, pixels at code 0: off / 1.00 / 1.25 | Pixels at 0 today lit with Relief | Web-size ground at code 0, SDR: off / on | HDR ground at 0, Web: off / on |
+Full-size SDR renditions at 1.00 of round 1's build (`relief-measure-r2`), of this build with round 1's
+hold (`RELIEF_EVIDENCE_HOLD_FROM=0.5`, "half") and of this build. "Today" is equal in round 1 and round
+2 on all four, 0 codes (the control). Codes are 8-bit, the largest channel, over the subject.
+
+| Photograph | The new field (half against round 1): mean / p99 / max codes | The hold (round 2 against half): mean / p99 / max | The hold by tenths of today's light, stops |
+| --- | --- | --- | --- |
+| scarab | 0 / 0 / 0 (byte for byte) | 1.1 / 4 / 5 | +0.03 to +0.08 |
+| moth | 0.4 / 2 / 10 | 1.4 / 4 / 5 | +0.02 to +0.08 |
+| weevil | 0.6 / 2 / 75 | 3.0 / 6 / 166 | +0.01 to +0.12 |
+| harlequin | 3.0 / 16 / 68 | 2.6 / 5 / 38 | +0.05 to +0.11 |
+
+- **The scarab** moves by the hold and nothing else: its recipe has no global edit, so the placement
+  matte is the look's matte, and the new field reproduces round 1 bit for bit.
+- **The harlequin** moves by more than the hold. Its look darkens the ground (Blacks -100): under the
+  placement 11.7 % of the frame is ground over 1e-3 that today's look shows under it (`m-default`
+  dump). The field's matte counts that ground as subject, so the pyramid sees the step to the ground
+  and lifts the parts beside the silhouette less: by distance inside the outline, the lift with round
+  1's hold is 0.05 to 0.13 stop smaller from 4 to 256 px inside, and within 0.02 stop at the outline
+  and deeper. The worst 200 px
+  window is the yellow leg crossing the ground at x6956 y569: round 1 lifted it 10 codes over today,
+  round 2 leaves it 6 codes under today. No dark rim: the profiles fall smoothly from the outline in
+  both builds ([panel](relief/pictures/r1r2-harl-full-x6956-y569-s200-today-r1-r2half-r2-absdiffx8.png),
+  today / round 1 / half / round 2 / difference x8; overview
+  [box 4](relief/pictures/look-harl-x5600-y0-w2400-h1600-box4-today-r1-r2.png)). It is the price of a
+  matte that does not read the look: an unkeyed ground the look crushes is subject to the field. With a
+  ground key the ground is 0 and counts as nothing.
+- **The moth and the weevil** move by less than a code on average from the field. The large single
+  values are glints: white today, they take a pale colour when Relief lowers them under white (their
+  own colour, clipped today). Of the weevil's 55 176 pixels white today, 10 606 take a cast of over 30
+  codes at 1.00 (round 1: 14 984); [crop](relief/pictures/weevil-full-glint-colour-x6107-y2952-s200-today-round1-relief1.00-relief1.25.png),
+  today / round 1 / round 2 1.00 / 1.25. ARGUED: at native size the white points read a little warmer.
+
+## Off is candidate 14, byte for byte (MEASURED, `same.py`)
+
+`relief-exports` built at the base (`538be522...`, `git archive f80dbdd37` with the one `RELIEF` line
+removed) against round 2's (`c77cc2f7...`) at strength 0, `STREHL_GAIN_MAP=on`, the four photographs
+with the owner's recipes: JPEG, PNG, 16-bit TIFF, SDR AVIF, HDR AVIF, the gain-map AVIF at full and
+Web size, the owner's Web preset, the same as SDR TIFF, the recipe written back, and the Develop view's
+overview, a 2 048 px native region and the whole photograph at stride 4. **52 of 52 files identical**
+(`results/round2/same.json`). The control: the same comparison with the new build at 0.05 finds 12 of
+the weevil's 13 files different (the recipe written back is the same, as it must be). The code path is
+not entered: `field` returns `None` before any work at 0 and `staged_for_finish` returns
+`with_neighbourhood` (test `off_enters_nothing`); in the view the per-texel branch is not taken.
+
+## The ground (MEASURED, `ground.py`, controls first)
+
+Controls: the metric on today against today counts 0; a +1 code patch planted on the ground is counted
+in full (2 500 of 2 500 at full size and 900 of 900 at Web size on the scarab, moth and weevil; the
+harlequin's ground is codes 1 to 12, so its code-0 control has 26 pixels and counts them).
+
+At full size outside today's matte the gain is exactly 1, whatever the field holds there, so the
+ground cannot change. That holds for a look that darkens what the field's matte counts as subject: the
+test `the_ground_is_never_lifted` plants that case (an unkeyed ground under a darker look; more than
+100 such pixels) and a one-code lift its measure must find.
+
+| At 1.00 (1.25) | harlequin | scarab | moth | weevil |
 | --- | --- | --- | --- | --- |
-| harlequin | 2 662 895 / 2 662 895 / 2 662 895 | 0 / 0 | 146 630 / 146 630 | 0 / 0 (no key) |
-| scarab | 41 280 334 / same / same | 0 / 0 | 2 912 976 / 2 912 976 | 2 906 902 / 2 906 902 |
-| moth | 5 427 913 / same / same | 0 / 0 | 365 156 / 365 156 | 0 / 0 (no key) |
-| weevil | 40 954 190 / same / same | 0 / 0 | 2 818 754 / 2 818 754 | 2 817 269 / 2 817 269 |
+| Full SDR: pixels at code 0 today lit | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
+| Full SDR: pixels outside the matte's margin changed | 0 (0) | 0 (0) | 0 (0) | 0 (0) |
+| Full HDR: pixels at 0 today lit | not written | 112 (128), all inside the matte, at most 0.40 (0.59) nits | not written | 0 (0) |
+| Web SDR, strict rule: ground pixels at code 0 today lit | 12 (10), to code 1 | 0 (0) | 7 (14), to code 1 | 3 (5), to code 1 |
+| their distance from the subject, full px | 4 to 7.6 | | 7.1 to 7.6 | 5 to 5.8 |
+| Web HDR, strict rule: ground pixels at 0 today lit | 0 | 0 | 0 | 257 (344), at most 0.0022 nits |
+| Any ground change beyond 18 px, SDR or HDR | 0 | 0 | 0 | 0 |
 
-At the Web size, "ground" is every pixel farther than the resize kernel and the sharpening can reach (18
-full-size pixels) from any subject pixel: not one of them changes, SDR or HDR, at 1.00 or 1.25
-(`webground.py`). Nearer the subject, 63 to 276 Web pixels that are code 0 today become 1 to 31 codes:
-they are the subject's own darkest edge (an undershoot of today's sharpening, or a dark rim) lifted with
-the body, not ground. The HDR rendition at full size has the same counts of pixels at exactly 0 on and
-off on three photographs; on the scarab 108 pixels at 0 today are lit with Relief, all inside the
-subject: saturated reds of non-positive luminance that the SDR view shows and today's HDR rendition
-renders black (`relief-diag`, raw e.g. [0.0105, -0.0085, -0.0162]). That is an HDR defect of today, not
-a ground lift; Relief happens to reveal it. The desktop's 100 % view equals the export, 0 codes, over a
-2048 px region of the harlequin at 1.00 (`relief/results/view-native-vs-export-relief1.txt`).
+So by the strict rule the Web renditions lift a few ground pixels beside the silhouette from code 0 to
+code 1 (0.03 % of white): spill from the subject's lifted dark rim through the resize and sharpening,
+as in round 1 (14, 0, 6 and 3 at 1.00). Where: the harlequin's densest place is Web x954 y164, the
+moth's x417 y1234 (1.25: x766 y1266), the weevil's x1636 y399 (1.25: x1781 y399). The scarab's 112
+HDR pixels are saturated reds of non-positive luminance that today's HDR rendition shows black and
+the SDR view shows coloured: an HDR defect of today that Relief reveals (round 1 found 108 to 109). In
+coded files the coder decides these pixels: any change to the subject churns the ground (the review's
+control, an exposure edit of +0.05, moved 5 369 ground pixels of the owner's Web file).
 
-## The body's darks and their noise (MEASURED, `deciles.py`, 1.00)
+## The body's darks and their noise (MEASURED, `darks.py`, round 2's build at 1.00)
 
-Tenths of the subject by today's shown light; 8-bit grey (luma of the codes) today and with Relief;
-change in stops; fine noise (grey less its 1 px Gaussian blur, rms codes):
+The worst place by the rise of fine noise (grey less its 1 px blur, rms codes) over the subject's
+darkest fifth, per 400 px tile:
 
-| Tenth | harlequin | scarab | moth | weevil |
-| --- | --- | --- | --- | --- |
-| 1 (darkest) | 4 -> 5, +0.15, noise 0.99 -> 2.26 | 4 -> 5, +0.11, 0.67 -> 1.17 | 6 -> 7, +0.36, 0.80 -> 1.46 | 7 -> 10, +0.67, 1.38 -> 2.52 |
-| 2 | 7 -> 13, +0.93, 1.57 -> 2.96 | 6 -> 9, +0.55, 0.81 -> 1.39 | 9 -> 14, +0.72, 1.06 -> 1.64 | 16 -> 27, +1.09, 2.03 -> 2.25 |
-| 3 | 13 -> 28, +1.46, 2.44 -> 3.27 | 9 -> 16, +0.91, 0.95 -> 1.44 | 13 -> 21, +0.88, 1.47 -> 1.83 | 26 -> 35, +0.69, 2.34 -> 2.45 |
-| 4 | 26 -> 38, +0.93 | 12 -> 21, +1.07 | 19 -> 27, +0.73 | 35 -> 43, +0.53 |
-| 5 | 41 -> 53, +0.66 | 16 -> 26, +1.00 | 26 -> 32, +0.49 | 45 -> 54, +0.49 |
-| 10 (brightest) | 168 -> 161, -0.16 | 145 -> 139, -0.10 | 143 -> 136, -0.09 | 175 -> 167, -0.15 |
+| Photograph | Worst tile | Fine noise today -> 1.00 (1.25) | Grey today -> 1.00 |
+| --- | --- | --- | --- |
+| harlequin | x3200 y800 | 3.17 -> 5.64 (6.40) | 5.7 -> 9.5 |
+| scarab | x2800 y2400 | 0.94 -> 1.97 (2.29) | 5.4 -> 7.1 |
+| moth | x1200 y5200 | 2.61 -> 3.92 (4.32) | 7.0 -> 10.1 |
+| weevil | x2400 y3400 (the black band, an owner crop) | 1.75 -> 3.18 (3.63) | 9.7 -> 16.6 |
 
-So the darkest body tones rise up to about one and a half stops (the harlequin's third tenth, grey 13 to
-28), and their fine noise rises by 1.1 to 2.3 times in the two darkest tenths: the lift shows noise that
-was hidden. The very darkest tenth moves least, because the gain eases in there. At 1.25 the third tenth
-of the harlequin rises 1.76 stops (13 to 31). Where: the black bands and velvet (harlequin, weevil), the
-pitted dark field and the cuticle between the ridges (scarab), the dark wing base (moth); the worst
-tiles are named above. At the worst tile the fine noise of the darkest tenth rises by 2.2 codes
-(harlequin), 0.9 (scarab), 1.6 (moth), 1.5 (weevil).
+Blotches (1.5 to 6 px band) rise less: at most 7.8 -> 11.1 codes (harlequin x3400 y3000). Colour noise
+rises most on the weevil's jewel scales (x5600 y800, 6.5 -> 11.6; an owner crop). The harlequin's worst
+tile is a panel in [relief/pictures/](relief/pictures/)
+(`harl-full-darks-fine-worst-x3200-y800-s400-...`). In plain words: the darkest body tones rise by a
+quarter stop at the very bottom and by about one to one and a half stops just above it; where they
+were black and grainless today (the weevil's band) they become a visible blue-grey grain.
 
-## Halos and edges (MEASURED, panels at 1.00 and 1.25)
+## Halos and edges (MEASURED, `halos.py`; panels at 1.00 and 1.25)
 
-- The silhouette against the black ground: its edge band (subject pixels 0 to 4 px from the outer
-  ground; holes in the body are not ground) rises no more than the subject 12 to 30 px inside: harlequin
-  0.67 / 0.74 stops, scarab 0.17 / 0.60, moth 0.51 / 0.63, weevil 0.51 / 0.49 (1.25: 0.84 / 0.94 and
-  alike). No rim is drawn (`relief-<tag>-full-edge-...`); the weevil's faint fringe setae are lifted
-  with the body, as visible as their neighbours.
-- Glints: the brightest 0.05 % of the subject lose 0.00 to 0.20 stops at 1.00 (0.26 at 1.25). A ring 2
-  to 8 px round them changes about as the cores do (harlequin -0.19 against -0.20 in the core; scarab
-  -0.01 against 0.00; moth -0.11 against -0.03; weevil +0.02 against 0.00), while 16 to 32 px away the
-  subject rises (+0.26 to +0.60; the harlequin -0.05). The moth's ring is 0.08 stop under its cores: a
-  faint darkening round its glints at most. No dark ring is seen in the glint panels
-  (`relief-<tag>-full-glint-...`; ARGUED by eye).
-- The maximum is 1.25 (beta 0.5), where the research round put the start of a processed look. At 1.25
-  the panels above still show no rim and no ring; the darks rise a fifth more than at 1.00. The control
-  cannot go further.
+- **The silhouette.** By distance inside the outline, the change rises from the outline and falls
+  smoothly inward; the outermost pixel rises least (the ease): harlequin +0.25 / +0.93 / +0.97 stop at
+  1, 2, 3 px, +0.79 at 8 px; weevil +0.15 / +0.67 / +0.85, +0.71 at 8 px. The outline's contrast (6 to
+  10 px inside over 1 to 3 px inside) rises: harlequin 2.64 -> 2.89 stops, scarab 0.87 -> 1.47, moth
+  0.98 -> 1.21, weevil 2.72 -> 3.08. The edge gets a little harder; no dark line in the edge panels
+  (`relief-<tag>-full-edge-...`, remade from round 2's build; ARGUED by eye).
+- **Glints.** Median change by rings round the 300 brightest groups, core / 2-4 / 4-8 / 8-16 / 16-32 /
+  32-64 px: harlequin -0.19 / -0.19 / -0.17 / -0.15 / -0.12 / -0.01 (no ring); scarab -0.00 / -0.00 /
+  +0.06 / +0.49 / +0.60 / +0.62 (the glint and 8 px round it keep today's light while the body rises);
+  moth -0.04 / -0.11 / -0.07 / -0.01 / +0.04 / +0.15 (the 2 to 4 px ring 0.07 stop under the core,
+  0.12 at 1.25); weevil -0.08 / +0.08 / +0.13 / +0.15 / +0.18 / +0.24. No ring is seen in the glint
+  panels (`relief-<tag>-full-glint-...`; ARGUED by eye).
+- **Reversals** (neighbours over a quarter stop apart that swap order): harlequin 0, moth 1 204, scarab
+  14 276, weevil 26 076 at 1.00, at most 0.3 % of such pairs; saturated scales where luminance through
+  the gamut step is not monotonic in the gain. None seen.
+- **The maximum** stays 1.25: in the panels it adds a fifth to the lift and to the grain and breaks
+  no picture.
 
-## Where it runs, and the preview at fit
+## Where it runs; the view against the export
 
 The gain multiplies the samples before the per-pixel development in every export (full and reduced,
-every format, SDR and HDR, the gain-map file) and in every Develop render: the 100 % view equals the
-export (above). Zoomed out, the view's tiles average the gained samples of the full-size field, as they
-average any samples. At fit the Develop view shows its 1 600 px overview, which builds its own field
-from that reduced picture (its own hold: an exposure factor within 4 % of the full picture's). Against
-the export reduced to the same 1 600 px (MEASURED, `analyse.py`, `preview_fit`): the view and the export
-already differ today by 1.5 to 6.6 codes on average (the view develops averaged samples); Relief adds a
-difference of 0.7 to 2.6 codes on average, p99 7 to 16 codes (1.25: 0.9 to 3.2, p99 8 to 20), largest on
-the moth's fine bright scales. The export is the truth; the overview is a stand-in.
+every format, SDR and HDR, the gain-map file) and in every Develop render.
+
+- **100 %** (MEASURED, `view100.py`): the Develop view's region against the export's SDR rendition, 2 048
+  px regions straddling the silhouette (weevil x5888 y2560, harlequin x6400 y2560, half subject, half
+  ground), 1.00 and 1.25: **0 codes, 0 pixels differ**. Control: one planted code is counted.
+- **The overview** (MEASURED, `fit.py`, the 1 600 px overview with its own field against the export
+  reduced to the same size): Relief adds a difference of 2.5 to 3.0 codes on average, p99 9 to 16. The
+  darkest tenth's lift in the overview against the export: harlequin 0.30 / 0.65 stop, scarab 0.24 /
+  0.30, moth 0.48 / 0.54, weevil 0.91 / 0.96. The middle tenths agree within 0.1 to 0.2 stop. The
+  export is the truth; in the overview the darkest tones are under-lifted on the harlequin.
+- **What the view shows at fit.** The overview is the view at fit only where it is enough. On the
+  1 680 x 1 050 window of the cells the photograph at fit takes stride-4 detail (9 504 px over about
+  1 270 screen px; the overview has 1 600), so once its tiles arrive the view at fit shows the full
+  photograph's field, averaged over each 4 x 4 bin, and the overview is the stand-in until then
+  (VERIFIED in code: `target_stride`, `overview_enough`). That is also why the full-size field is
+  built when such a photograph opens (cost below). How far the stride-4 view is from the export
+  reduced was not measured; the hover's advice (judge the darkest tones at 100 %) stands for both.
 
 ## Saved state and the rollback round trip (rule 56)
 
-Relief never enters a recipe, a version payload, a recovery record, the activity file or a preset: older
-builds read those strictly. It lives in `<name>.strehl-relief.json` beside `<name>.strehl-edits.json`
-(`{"format": 1, "relief": 1.0}`; unknown fields ignored; written only while Relief is on), and beside a
-version payload or a recovery record as `<id>.relief`. It is written and removed with the edits under
-the dust tool's rule: only a file this session read or wrote is replaced or removed; a file this build
-cannot read (damaged, or a later format) is kept byte for byte, Relief stays off and the control says
-why; Relief found without its edits file is held and not applied. Tests:
-`relief_lives_in_its_own_file_and_undoes_like_a_look_control`,
-`an_unread_relief_file_is_kept_and_relief_stays_off`, `relief_without_its_edits_is_held`,
-`relief_goes_with_every_copy_of_the_edits` (`edit-relief-tests.rs`).
+Relief never enters a recipe, a version payload, a recovery record, the activity file or a preset:
+older builds read those strictly. It lives in `<name>.strehl-relief.json` beside
+`<name>.strehl-edits.json` (`{"format": 1, "relief": 1.0}`), and beside a version payload or a
+recovery record as `<id>.relief`. It is written and removed with the edits under the dust tool's rule:
+only a file this session read or wrote is replaced or removed; a file this build cannot read is kept
+byte for byte, Relief stays off and the control says why; Relief found without its edits file is held.
 
-**The round trip** (MEASURED, `rollback.py`, `relief/results/rollback-report.json`): a scratch copy of
-the harlequin's run, each desktop headless with scratch `LOCALAPPDATA`, catalog, output and a dead-end
-capture settings file. This branch's desktop (`80e94b7a...`) set Relief 1.00 and exposure 0.10; then
-candidate 7 (`0ca9c8cf...`), this branch, candidate 10 (`04b27bf6...`), this branch, candidate 14
-(`e55a9250...`), this branch. Each older candidate opened the photograph without a warning, exported a
-TIFF, added 0.25 to exposure and saved; its edits file then differed from the one it opened only in that
-exposure, and Relief's file was untouched (`f51c81bb...` throughout). Each time this branch reopened it
-with Relief 1.00 and the older build's exposure (0.35, 0.60, 0.85). Every export's pixels equal an
-offline render of the same edits: the older builds' without Relief, this branch's with Relief 1.00
-(`rollback-exports-check.txt`). Every process was shut down through the helper and seen gone.
+**The defect the review found, fixed for both files.** Round 1 read a Relief file with a field it did
+not know and then rewrote it without that field on the next save of any edit; the dots' file
+(`<name>.strehl-ground-spots.json`) was saved the same way. Now both files keep unknown fields
+(`ReliefFile::extra`, `GroundSpotsFile::extra`), a file that already holds the value is left as it
+is, and a rewrite of a new value carries the later fields (a file with later fields is kept with
+Relief 0 or an empty list rather than removed). Tests, written first and seen to fail on round 1's save
+code (exit 101: the file was rewritten without the field, "kept byte for byte" failed), then pass:
+`a_later_field_in_relief_survives_every_save`, `a_later_field_in_the_dots_file_survives_every_save`
+(`edit-relief-tests.rs`); in the engine, the files' round trips in `relief-tests.rs` and
+`ground-spots-tests.rs`.
 
-**When an older build exports**, Relief is absent from the picture, and the file says nothing false:
-none of the older builds' exports above mentions Relief, and a TIFF that embeds the recipe holds the
-recipe that build developed, without Relief. This build's TIFF with an embedded recipe adds a line
-`Strehl Relief: 1.00` when Relief is on, so its recipe is not taken for the whole; off, the description
-is unchanged (test `an_embedded_recipe_is_followed_by_relief_when_it_is_on`).
+**When another program changes Relief's file while the photograph is open**, the save of the edits
+stops (nothing is saved), the other file is kept, and the edits go to a recovery record. The words now
+say: "Saving edits: Relief's file beside this photograph was changed by another program after the
+photograph was opened. Nothing was saved and that file is kept as it is; your edits are kept for
+recovery. Open another photograph and then this one again: your edits come back and are saved, with
+your Relief, over the other program's file." Test
+`relief_changed_by_another_program_says_why_and_what_to_do` drives the editor's own autosave to the
+failure and then does what the words say: the edits and this Relief are saved. Relief's file is now
+checked before the dots' file is written, so "nothing was saved" is true also when the same edit
+changed the dots.
 
-**Treated as the other look controls:** undo and redo (one step per drag or click; test above), reset by
-double-click to 0, the Before view (always without Relief), versions, recovery, re-stack and repair
-carry, Archive export, the agent's replacement (`set_develop` keeps Relief). **Not as the others:** a
-saved look (preset) never carries Relief and applying one keeps the photograph's Relief (the owner:
-never in a preset by default); a queued Start that survives a restart reads Relief from the photograph's
-file when its run begins (as for the dust dots), but the frozen copy that stands in when neither the
-editor nor the files can be read has no Relief (the queue's extras file was not extended). There is no
+**The round trip** (MEASURED, `rollback3.py`, `rollback3b.py`, `results/round2/rollback-*.json`): a
+scratch copy of the scarab's run (it has the measured ground key, so its dots act), each desktop
+headless with scratch `LOCALAPPDATA`, catalog, output and a dead-end capture settings file; every
+process shut down through the helper and seen gone. The run was seeded with Relief 1.00 and two dots,
+each file with `"later_field": "kept"`. This build (`2aa53118...`), then candidate 14 (`e55a9250...`),
+this build, candidate 10, this build, candidate 7, this build. Each older build edited contrast, saved a
+version and exported a JPEG; this build edited contrast and set a new strength.
+
+| Step | Relief's file | Dots' file |
+| --- | --- | --- |
+| This build, contrast edit | byte for byte as it was | byte for byte as it was |
+| This build, new strength (0.70, 1.25, 1.00, 0.85) | rewritten with `later_field` kept | as it was |
+| Candidate 14 | untouched | **rewritten without `later_field`** (its own save, unchanged) |
+| Candidate 10 (seeded again) | untouched | **rewritten without `later_field`** |
+| Candidate 7 (seeded again) | untouched | untouched (it has no dust tool) |
+
+Every older build opened the photograph without a warning, and this build read every older build's
+edits back (contrast 0 -> 10 -> 20 -> 30) and its own Relief (0.70, 1.25, 1.00). So the Relief file is
+safe across all three older builds. The dots' later fields are lost when candidate 14 or 10 saves
+edits: that is those builds' own save code, which this build cannot change; from this build on, they
+survive. Older builds' exports carry no Relief and say nothing of it (round 1 checked their pixels
+against a render without Relief; not repeated).
+
+**Treated as the other look controls:** undo and redo, reset by double-click, the Before view (always
+without Relief), versions, recovery, re-stack and repair carry, Archive export, the agent's
+`set_develop` (keeps Relief). **Not as the others:** a saved look (preset) never carries Relief; a
+queued Start that survives a restart reads Relief from the photograph's file when its run begins, but
+the frozen copy used when neither the editor nor the files can be read has none. There is no
 copy-edits-between-photographs command in the desktop today.
 
-## Cost (rule 51), measured in the root's quiet window on 2026-12-15
+## Cost and smoothness (rule 51)
 
-The root's quiet flag was up and the owner away. The idle lines run from `idle_s=21,552 wow=0 cpu_load=0
-time=15:42` before the first cell to `idle_s=22,150 wow=0 cpu_load=0 time=15:52` before the last;
-cpu_load was 0 to 6 % before each cell (19 and 20 % once each, between smoothness runs). Every line is
-in `relief/results/timing/`. The host has 32 logical processors, Windows 11. No cell was stopped and
-none is incomplete.
+### What round 1 cost (measured in the root's quiet window, 2026-12-15 15:42 to 15:52)
 
-**Exports** (MEASURED, `relief/scripts/timing2.py`, `relief/results/timing/exports.json`). Each run is a
-fresh process of `relief-exports` that loads the master from the file cache, exports once and exits.
-Arms:
-- B: the base build, sha256 `538be522...`;
-- N0: this branch at 0;
-- N1: this branch at 1.00, sha256 `b3c845db...` for both N0 and N1.
+Round 1 rebuilt the full-size field after every edit with Relief on, because its matte and hold read
+the recipe. Its cells (`results/timing/`, kept): exports +2.07 to +2.60 s and +1.27 to +1.84 GB on;
+with Relief on, whole drag-final runs 3.1 s longer (11.7 s against 8.6 s), which round 1 read as the
+100 % view's delay after an edit. About 1.5 s of that was the opening (its default cell's whole runs,
+with no look edit, were 1.5 s longer too), so the delay after an edit was about 1.6 s (DERIVED). The
+fit overview developed in 94 to 108 ms per edit against 17 to 23 ms off; after a drag, frames took 6
+to 12 ms and the longest wait between frames was 88 ms as a median of runs, 105 and 136 ms in the
+worst runs (correction 5).
 
-Order per cell: B N0 N1 N1 N0 B B N0 N1. Each cell reports the process wall time in seconds, three runs
-and their median, then the peak private bytes and peak working set in GB. B against B is the A/A noise.
+### What round 2 changed
+
+- A look edit with Relief on never rebuilds the field (test `a_look_edit_keeps_the_field`, which fails
+  when the field's key reads the recipe). Per edit the build does the hold (about 2 million display
+  samples on the full photograph's lattice, on Relief's pool) and, where it develops a subject texel,
+  a second development of that texel (the ease needs today's light). Ground texels with gain 1 reuse
+  today's.
+- Only a change of the strength or of the neighbourhood stage (heals, backdrop, glints, dots: the
+  field's input samples) builds a field; it is built on Relief's pool, every processor but two, so the
+  UI thread and the presenter keep theirs. A superseded build stops at its next step.
+- The tile worker no longer throws a field away on a pan: the builder finishes for the next tile.
+
+### Round 2's cells
+
+MEASURED on 2026-12-15 from 17:06, with `scripts-r2/run-timings.sh`. The root's idle line before each
+cell ran from `idle_s=26,592 wow=0 cpu_load=2 time=17:06` to `idle_s=27,151 wow=0 cpu_load=1 time=17:15`
+after the last; cpu_load was 0 to 15 % (every line in `results/round2/timing/runs.log`). No other lane
+was building; another reviewer's script (`review-hold2`, a headless capture demo) was running throughout
+at about 0.05 to 0.1 s of processor per 3 s (the load lines in the same log). No rig session. The host
+has 32 logical processors. No cell was stopped and none is incomplete. Offscreen, 1 680 x 1 050, the
+Develop route, a scratch copy of the harlequin's run, under the GPU lock (`smooth2.py`, round 1's
+harness and scripts). Arms: B = candidate 14's packaged desktop; N0 = round 2's desktop without a Relief
+file; N1 = round 2's desktop with Relief 1.00; R1 = round 1's desktop with Relief 1.00; R1t28 = R1 with
+`RAYON_NUM_THREADS=28`. Medians over three runs each; all times in ms; every run's `result.json` is kept
+(`results/round2/timing/`, summaries from `smoothsum2.py`). The desktop seeds the measured ground key
+when it opens the harlequin (its log: "ground key: seeded on opening"), so in these cells its ground is
+keyed, unlike the renders above.
+
+**Hover after opening, zoom, pan** (the default script; order B N0 N1 N1 N0 B B N0 N1):
+
+| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval, median / worst |
+| --- | --- | --- | --- | --- | --- |
+| hover | B | 0.60 / 1.12 / 1.38 | 1.76 / 1.85 | 17.1 / 36.2 | 38.0 / 38.1 |
+| hover | N0 | 0.60 / 0.87 / 1.09 | 1.13 / 1.37 | 17.0 / 35.5 | 37.7 / 38.8 |
+| hover | N1 | 0.62 / 1.03 / 1.18 | 1.22 / 1.49 | 17.1 / 18.0 | 18.6 / 20.6 |
+| zoom | B | 0.65 / 1.24 / 2.29 | 2.29 / 2.38 | 15.2 / 15.5 | n/a |
+| zoom | N0 | 0.64 / 1.21 / 2.41 | 2.41 / 2.55 | 15.2 / 15.7 | n/a |
+| zoom | N1 | 0.71 / 2.04 / 3.21 | 3.21 / 4.16 | 15.3 / 15.3 | n/a |
+| pan | B | 0.69 / 1.12 / 1.42 | 1.45 / 1.66 | 17.2 / 17.6 | 17.8 / 18.6 |
+| pan | N0 | 0.69 / 1.00 / 1.43 | 1.52 / 1.64 | 17.0 / 17.6 | 17.5 / 18.0 |
+| pan | N1 | 0.64 / 1.20 / 1.38 | 1.60 / 1.92 | 17.0 / 17.8 | 18.0 / 18.0 |
+
+Round 1's N1 in the hover phase: worst frame 21 ms, latency maximum 83 ms, longest interval 90 ms
+(136 ms in its worst run). Round 2's N1 hover is at the base's; the base's own runs show a 38 ms
+interval in every run, so that is the harness's A/A, not Relief. The zoom with Relief on, when the
+full-size field is being built on Relief's pool, has frames up to 3 to 4 ms against 2.3 to 2.6 (round
+1: 23 to 43 ms in its drag cell's zoom).
+
+**A drag of another look slider with Relief on** (zoom in, drag Exposure 240 moves over 2 s, then 6 s
+still; order B N0 N1 N1 N0 B):
+
+| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval, median / worst |
+| --- | --- | --- | --- | --- | --- |
+| zoom | B | 0.64 / 1.42 / 11.95 | 11.95 / 21.85 | 18.6 / 24.7 | n/a |
+| zoom | N0 | 0.63 / 1.32 / 2.29 | 2.29 / 2.33 | 17.8 / 23.4 | n/a |
+| zoom | N1 | 0.63 / 1.37 / 2.27 | 2.27 / 2.66 | 16.3 / 17.3 | n/a |
+| drag | B | 0.85 / 1.23 / 1.81 | 2.37 / 2.68 | 17.2 / 18.0 | 18.5 / 18.7 |
+| drag | N0 | 0.86 / 1.39 / 2.55 | 3.10 / 3.39 | 17.5 / 18.6 | 18.5 / 18.8 |
+| drag | N1 | 0.71 / 1.51 / 2.24 | 2.67 / 3.37 | 17.0 / 18.5 | 19.3 / 19.4 |
+| after the drag | B | 0.69 / 1.18 / 1.39 | 1.88 / 2.05 | 17.0 / 17.9 | 18.4 / 18.6 |
+| after the drag | N0 | 0.65 / 1.11 / 1.30 | 1.49 / 1.67 | 16.8 / 18.1 | 18.2 / 18.2 |
+| after the drag | N1 | 0.66 / 1.22 / 1.39 | 2.16 / 2.72 | 17.0 / 18.1 | 18.8 / 18.8 |
+
+So with Relief on, the settle after the drag shows no wait between frames beyond the base's own A/A
+spread (the longest interval 18.8 ms in both runs against 18.2 to 18.6; round 1: 88 ms median, 105 ms
+worst; the worst frames 2.2 to 2.7 ms against round 1's 10.6 to 11.8). During the drag the longest
+interval is 19.1 to 19.4 ms against 18.2 to 18.8: about half a millisecond over the base's spread, with
+frames under 3.4 ms (round 1: 20.3 ms).
+
+**The cause of round 1's stalls** (the review's test, round 1's build, the drag script, order R1 R1t28
+R1t28 R1 R1 R1t28):
+
+| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval, each run |
+| --- | --- | --- | --- | --- | --- |
+| drag | R1 | 0.96 / 2.61 / 3.37 | 3.50 / 4.49 | 17.4 / 20.5 | 19.8, 20.6, 21.1 |
+| drag | R1t28 | 0.93 / 2.00 / 3.52 | 3.58 / 30.29 | 17.1 / 42.8 | 45.4, 45.7, 17.5 |
+| after the drag | R1 | 0.68 / 6.09 / 8.83 | 11.00 / 13.53 | 20.8 / 92.8 | 75.2, 99.1, 116.4 |
+| after the drag | R1t28 | 0.64 / 4.38 / 7.35 | 22.21 / 42.90 | 19.3 / 113.9 | 115.7, 73.9, 113.7 |
+
+With four processors left free the waits after the drag stay near 0.1 s (74 to 116 ms) and the worst
+frames get longer, not shorter. By the review's criterion the cause was not processor starvation: it
+was the rebuilds themselves, each allocating and freeing 2 to 3 GB (memory churn, ARGUED from the
+test; the test does not separate churn from other per-build work outside the threads). Round 2 removes
+the rebuilds, which is the cure; the capped pool alone would not have been.
+
+**How long until the 100 % view is final** (the drag-final script: zoom in, drag Exposure, then the
+offscreen screenshot, which waits until the Develop view is settled with nothing pending; order N0 N1
+N1 N0 N0 N1). Whole runs: N0 8.6 s (three runs, 8.6 each), N1 10.0 s (three, 10.0 each); round 1:
+8.6 and 11.7. The traces show where the 1.4 s goes: the script starts 1.46 to 1.50 s later with Relief
+on (at 3 461 to 3 478 ms against 1 975 to 2 048 ms after launch), because the harness waits for the
+view to settle on opening, and from the script's start to the process's end N0 and N1 take the same
+time to the 0.1 s the harness reports. So after an edit the 100 % view is final as soon as the base's,
+within 0.1 s (DERIVED from those two figures; round 1: about 3.1 s later). The 1.4 s is the opening:
+when a photograph with Relief opens, its full-size field is built once (on this window the view at fit
+needs it, above), about 1.5 s on Relief's pool here. The overview shows the photograph meanwhile, and
+the hover phase above shows the UI does not wait. That is the option's irreducible work, once per
+photograph and strength.
+
+**The overview's development per edit** (`final2.py`, round 1's probe: a headless desktop, the view at
+zoom 4, four exposure edits through the agent; `last_development_ms` is the overview's development
+time): N0 17.2 to 17.7 ms per edit; N1 28.8 to 36.4 (the first edit 36.4, then 28.8 to 30.2); round 1:
+17 to 23 off, 94 to 108 on. So with Relief on the overview follows an edit about 34 times a second
+against 57 off (round 1: about 10). **The target (the base's rate) is missed by about 12 ms per
+edit.** Why (ARGUED from the work counted; the parts were not timed apart): the ease reads today's
+light, so every subject texel is developed twice (on the harlequin about 45 % of the overview's 1.7
+million texels), and the hold adds about 0.4 million display samples on the overview's lattice. Both
+are per-edit work the look-free field cannot remove: the ease must know today's light to keep the
+ground at 1 exactly.
+
+**Exports** (`timing3.py`, round 1's cell with round 2's binaries; each run a fresh process; B = the
+base build `538be522...`, N0 / N1 = round 2's `relief-exports` at 0 / 1.00; order B N0 N1 N1 N0 B B N0
+N1; wall seconds of three runs and their median; peak private and working set, GB):
 
 | Photograph, export | B | N0 | N1 | N1 against N0 |
 | --- | --- | --- | --- | --- |
-| harlequin, full TIFF | 0.77 0.80 0.82 (0.80); 1.02 / 1.02 | 0.79 0.79 0.79 (0.79); 1.02 / 1.02 | 2.87 2.86 2.85 (2.86); 2.86 / 2.86 | +2.07 s, +1.84 GB |
-| harlequin, Web HDR AVIF | 1.73 1.72 1.73 (1.73); 1.59 / 1.59 | 1.73 1.71 1.74 (1.73); 1.59 / 1.59 | 3.81 3.81 3.80 (3.81); 2.86 / 2.86 | +2.08 s, +1.27 GB |
-| scarab, full TIFF | 1.06 1.05 1.06 (1.06); 1.69 / 1.69 | 1.07 1.08 1.05 (1.07); 1.69 / 1.69 | 3.64 3.62 4.27 (3.64); 3.53 / 3.53 | +2.57 s, +1.84 GB |
-| scarab, Web HDR AVIF | 1.56 1.56 1.57 (1.56); 2.26 / 2.26 | 1.61 1.58 1.57 (1.58); 2.26 / 2.26 | 4.18 4.21 4.17 (4.18); 3.53 / 3.53 | +2.60 s, +1.27 GB |
+| harlequin, full TIFF | 0.78 1.63 0.78 (0.78); 1.02 / 1.02 | 0.77 0.97 0.82 (0.82); 1.02 / 1.02 | 2.94 3.15 2.88 (2.94); 2.42 / 2.41 | +2.12 s, +1.40 GB |
+| harlequin, Web HDR AVIF | 1.74 1.70 1.74 (1.74); 1.59 / 1.59 | 1.74 1.71 1.75 (1.74); 1.59 / 1.59 | 3.92 3.92 3.93 (3.92); 2.51 / 2.51 | +2.18 s, +0.92 GB |
+| scarab, full TIFF | 1.06 1.06 1.06 (1.06); 1.69 / 1.69 | 1.05 1.05 1.06 (1.05); 1.69 / 1.69 | 3.96 3.97 3.64 (3.96); 3.09 / 3.08 | +2.91 s, +1.40 GB |
+| scarab, Web HDR AVIF | 1.60 1.63 1.62 (1.62); 2.26 / 2.26 | 1.61 1.55 1.65 (1.61); 2.26 / 2.26 | 4.26 4.22 4.18 (4.22); 3.09 / 3.08 | +2.61 s, +0.83 GB |
 
-- Off costs nothing. N0 lies within the base's own spread: A/A 0.05 s at most, N0 against B 0.02 s at
-  most in the medians. Its peak memory is equal to the base's to 0.01 GB.
-- On, the added time is the field: 2.1 s on the harlequin (11 sample levels) and 2.6 s on the scarab
-  (19). It is the same at full size and at Web size, because the field is always built at full size.
-- On, the peak memory rises by 1.84 GB on a full-size TIFF and by 1.27 GB on the Web export.
-- The scarab's third N1 full-size run took 4.27 s against 3.62 and 3.64. It is one outlier, and the
-  medians are given.
-
-**Develop smoothness** (MEASURED, `scripts/check-smoothness.py run`, offscreen, 1680 x 1050, Develop
-route, under the GPU lock).
-- Fixture: a scratch copy of the harlequin's run. The harness's fixture copy now also takes
-  `result.strehl-relief.json`; that is a one-line change to `scripts/check-display-performance.py`.
-- Arms: B is candidate 14's packaged desktop (`e55a9250...`); N0 is this build with no Relief file; N1
-  is this build with Relief 1.00 (`80e94b7a...`).
-- Each cell gives the frame time from begin to GPU done (p50 / p95 / p99), the median of each run's
-  worst frame and the worst frame of all, then input latency (p95 / max) and the longest interval
-  between frames. All are in ms, medians over the runs (`smoothness-summary.txt`; every run's
-  `result.json` is kept).
-
-The default script hovers over the Exposure slider (240 moves, twice), zooms in 24 notches and out 8,
-then pans 240 moves. Order: B N0 N1 N1 N0 B B N0 N1, three runs each.
-
-| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval |
-| --- | --- | --- | --- | --- | --- |
-| hover | B | 0.60 / 1.14 / 1.41 | 1.50 / 1.60 | 17.5 / 36.7 | 37.6 |
-| hover | N0 | 0.64 / 1.15 / 1.31 | 1.47 / 1.50 | 17.2 / 36.1 | 38.4 |
-| hover | N1 | 0.64 / 1.23 / 1.41 | 2.89 / 21.05 | 17.2 / 83.1 | 90.1 |
-| zoom | B | 0.68 / 1.44 / 2.16 | 2.16 / 2.26 | 15.4 / 15.7 | n/a |
-| zoom | N0 | 0.66 / 1.37 / 1.77 | 1.77 / 1.79 | 15.1 / 15.3 | n/a |
-| zoom | N1 | 0.67 / 1.34 / 1.89 | 1.89 / 2.42 | 15.4 / 16.0 | n/a |
-| pan | B | 0.70 / 1.30 / 1.44 | 1.48 / 1.50 | 17.2 / 18.4 | 18.1 |
-| pan | N0 | 0.71 / 1.28 / 1.42 | 1.44 / 1.68 | 17.1 / 17.8 | 18.3 |
-| pan | N1 | 0.64 / 1.20 / 1.36 | 1.45 / 1.49 | 17.1 / 17.7 | 18.0 |
-
-- A/A, B against B: the worst frame varies by up to 0.1 ms and the latency maximum by about 2 ms over
-  the runs.
-- N0 against B lies within that noise in every phase. Off does not change Develop.
-- N1 pans and zooms as off does.
-- In the hover phase, which comes first after the photograph opens, one N1 run had a 21 ms frame and a
-  90 ms gap between frames. That is while the opening's fields are built.
-
-**A drag of another look slider with Relief on** (the slider-drag cell). The script zooms in 24 notches,
-then drags Exposure along its track, pressed, 240 moves over 2 s, then watches 6 s with the pointer
-still. Exposure ends at +3.84; the drag reaches the photograph. Order: B N0 N1 N1 N0 B.
-
-| Phase | Arm | Frame p50 / p95 / p99 | Worst frame, median / of all | Latency p95 / max | Longest interval |
-| --- | --- | --- | --- | --- | --- |
-| zoom | B | 0.64 / 1.63 / 2.48 | 2.48 / 2.64 | 18.0 / 22.9 | 38.4 |
-| zoom | N0 | 0.68 / 1.54 / 2.03 | 2.03 / 2.15 | 19.5 / 28.5 | n/a |
-| zoom | N1 | 0.83 / 1.34 / 22.86 | 22.86 / 43.37 | 17.6 / 47.2 | 17.2 |
-| drag | B | 0.84 / 1.31 / 1.62 | 2.11 / 2.17 | 17.4 / 18.8 | 18.4 |
-| drag | N0 | 0.83 / 1.39 / 1.95 | 2.31 / 2.58 | 17.3 / 17.6 | 18.5 |
-| drag | N1 | 0.86 / 2.47 / 3.54 | 4.14 / 4.59 | 17.3 / 20.0 | 20.3 |
-| after the drag | B | 0.73 / 1.32 / 1.48 | 1.68 / 1.71 | 17.2 / 18.3 | 18.3 |
-| after the drag | N0 | 0.67 / 1.26 / 1.41 | 1.49 / 1.58 | 17.1 / 18.6 | 18.4 |
-| after the drag | N1 | 0.92 / 5.95 / 9.37 | 10.62 / 11.84 | 21.3 / 85.2 | 88.0 |
-
-- **During the drag** the UI thread does not block. Frames stay under 5 ms, the longest interval is 20
-  ms and the latency stays at the base's.
-- **After the drag**, while the new fields are built and the detail tiles arrive, frames grow to 6 to 12
-  ms. The UI thread then waits up to about 90 ms between two frames (latency maximum 85 ms; off: 18 ms).
-- The zoom with Relief on also shows one frame of 23 to 43 ms, when the zoom first asks for full-size
-  detail and the full-size field is built.
-- ARGUED: the field build runs on every core (rayon), so the UI thread is starved for CPU. It does not
-  wait on a lock: the build runs on the tile and overview workers. Building the field on fewer threads
-  would be the fix. Not done.
-
-**How long until the picture is final** (MEASURED).
-- *At 100 %:* the same zoom and drag, then the offscreen screenshot. The screenshot waits until the
-  Develop view is settled, with nothing pending (`app-offscreen.rs`, `viewport.settled()`). Whole runs
-  took 8.6 s off (three runs, 8.6 each) and 11.7 s on (three runs, 11.7 each). So the zoomed picture is
-  final about 3.1 s later with Relief on: the last field build after the drag (2 to 2.6 s, as in the
-  exports) plus the tiles (DERIVED from the difference).
-- *At fit:* the Develop view shows its overview, measured through the agent with the whole photograph in
-  view. It developed in 17 to 23 ms per exposure edit off and in 94 to 108 ms on (one 22 ms, a field
-  already remembered) (`final-N0.json`, `final-N1.json`; the view's own development time).
-- Whole runs of the default script took 11.1 s off and 12.6 s on: the fields built when the photograph
-  opens.
-
-Command, for a rerun (the root's idle check is run before each cell): `python -I
-relief/scripts/timing2.py <new dir>`, then `python -I relief/scripts/smooth.py <dir> B N0 N1 N1 N0 B B
-N0 N1`, `... --script <drag-script.json>`, `... --script <drag-final-script.json>`, `python
-relief/scripts/smoothsum.py <dirs>` and `python -I relief/scripts/final.py <exe> <run copy> <dir> 4`.
-The scripts are in this record's folder; the binaries are in `C:\strehl-scratch\impl\relief\bin\`.
+- A/A (B against B): 0.01 to 0.04 s, except one harlequin TIFF run of 1.63 s against 0.78 (an
+  outlier; the medians are given). N0 lies within the base's spread and its peak memory equals the
+  base's: off costs nothing.
+- On, an export in a fresh process builds the field: +2.1 to +2.9 s (round 1: +2.1 to +2.6) and +0.8 to
+  +1.4 GB (round 1: +1.3 to +1.8). The time is a little longer on the scarab (19 sample levels) than in
+  round 1: the field is built on every processor but two, and every subject sample is developed twice
+  (the ease). The memory is lower: the build no longer keeps the ease's plane or a copy of the log plane.
+- In the desktop an export of the photograph being edited reuses the field the view built when the
+  strength and stage are the same (the same key), so it does not pay the build again (ARGUED from the
+  code; not timed).
 
 ## The control and its screenshots (VERIFIED by screenshot)
 
 One row in Develop's Light section, under Glints, as Glints is drawn: the square slider with its
-hairline track, "Relief", the number, a tick at 0 (the reset) and a second tick at 1.00 (the shown
-strength). Beside it, in small grey: "off" and a link "SET 1.00" (one click to the shown strength), "the
-look you were shown" at 1.00, "darks lifted, light held" elsewhere, or the held file's words. Its hover
-states the trade. No new panel. Offscreen screenshots of this build through the helper, 1680 x 1050, the
-harlequin's run copy with and without a Relief file:
-[relief/pictures/screens/](relief/pictures/screens/) (`develop-relief-on-1680x1050.png`, the zoomed
-view, and the row off and on at 2x). Tests:
-`relief_is_off_and_one_click_sets_the_strength_the_owner_was_shown` (the row is drawn, "off", the link
-sets 1.00 and the words change, undo restores 0) and the agent's
-`set_relief_is_one_undo_step_and_set_develop_keeps_it`.
-
-One existing test changed: `adjust_exposure` in `app-station-develop-actions-tests.rs` pressed the
-Exposure slider 150 px right of its label, at the track's end. With the new row the Develop panel
-scrolls in that test's 1680 x 1050 frame and its sliders are 6 px narrower, so the press missed and six
-tests failed; it now presses at 60 px, inside the track. The real 1680 x 1050 screenshot shows the whole
-panel without scrolling.
+hairline track, "Relief", the number, a tick at 0 (the reset) and a second tick at 1.00. Beside it in
+small grey: "off" and "SET 1.00", "the look you were shown" at 1.00, "darks lifted, light held"
+elsewhere, or the held file's words. Its hover states the trade, that the brightest quarter's light is
+held, and that the darkest tones are judged at 100 %. Round 1's screenshots are in
+[relief/pictures/screens/](relief/pictures/screens/); round 2's build drew the same row and a settled
+zoomed view (`round2-develop-relief-on-zoom-1680x1050.png`, offscreen through the helper, the
+harlequin's run copy at 1.00).
 
 ## Tests and checks (MEASURED; env `CARGO_BUILD_JOBS=8`, `CARGO_INCREMENTAL=0`, line-tables-only)
 
 | Command | Result |
 | --- | --- |
-| `cargo test --locked -p strehl-edit` | exit 0, 249 passed in 22 targets (7 new); "Compiling strehl-edit". Then an eighth relief test (the embedded Relief line): `--lib relief` exit 0, 8 passed; clippy and fmt again exit 0 |
-| `cargo test --locked -p strehl-ui` | exit 0, 1893 passed, 61 ignored (6 new); "Compiling strehl-ui" |
-| `cargo test --locked -p strehl-cli --lib` | exit 101: 670 passed, 13 failed, the base line's count (`integration.md`, candidate 14) |
-| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking") |
-| `cargo clippy ... -p strehl-cli` | exit 101 on the base line's lints only (`image_out.rs`, `merge_cmd`, experiments); none in `develop_cmd.rs` |
-| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 0 |
-| `cargo fmt -p strehl-cli -- --check` | exit 1 on the base line's files only (`image_out.rs`, `merge_cmd.rs`, ...); `develop_cmd.rs` clean |
-| `cargo build --locked --release -p strehl-ui --bin strehl-ui` | exit 0, `80e94b7a264c6d2b...` (copied to `C:\strehl-scratch\impl\relief\bin\Strehl-relief-r2.exe`) |
+| `cargo test --locked -p strehl-ui --bin strehl-ui -- a_later_field relief_changed_by_another_program` on round 1's save code | exit 101, 3 failed (the fail-first runs: rewritten without the field; the words) |
+| `cargo test --locked -p strehl-edit` | exit 0, 252 passed, 4 ignored, 22 targets; "Compiling strehl-edit" |
+| `cargo test --locked -p strehl-ui` | exit 0, 1 896 passed, 61 ignored; "Compiling strehl-ui" |
+| Mutation: `Relief::gain` without the ease and the ground's 1 | exit 101, `the_ground_is_never_lifted` fails ("pixel 8829"); restored |
+| Mutation: the field's key reads the recipe | exit 101, `a_look_edit_keeps_the_field` fails ("a look edit rebuilt the field"); restored |
+| `cargo clippy --locked -p strehl-edit -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 ("Checking"), again after `cargo fmt` |
+| `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 1 at first (layout only, in the files round 2 touched), `cargo fmt` applied, then exit 0 |
+| `cargo build --locked --release -p strehl-ui --bin strehl-ui` and the three examples | exit 0, hashes above |
+| After the save-order change (Relief's file checked first): `cargo test --locked -p strehl-ui --bin strehl-ui -- relief ground_spots spots` | exit 0, 12 passed; "Compiling strehl-ui" |
+| Then `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings`; `cargo fmt -p strehl-edit -p strehl-ui -- --check` | exit 0 ("Checking"); exit 0 |
+
+New tests in round 2: `a_look_edit_keeps_the_field`, `a_superseded_build_stops_and_a_wanted_one_finishes`,
+the planted case and control in `the_ground_is_never_lifted`, the darker-look case in
+`the_view_and_the_export_agree`, the later-field cases in both files' round trips, and the three UI
+tests above. `strehl-cli` was not touched in round 2.
 
 ## The specification's acceptance lines (finish.md D4)
 
 | Line | Status |
 | --- | --- |
-| Synthetic step control: profile flat to 0.1 stop | pass (test; the reference reads the same) |
+| Synthetic step control: profile flat to 0.1 stop | pass (test; the operator is unchanged) |
 | Planted texture log gain at least 0.85 mid, 0.75 bright and glint at beta 0.6 | not run in the product; the operator equals `llf.py` to 4e-6 stops, on which the research round measured 0.88 / 0.78 / 0.76 (DERIVED) |
-| The band beside the silhouette not above the picture's without Relief | pass: unchanged at full size (gain 1); at Web size no ground pixel changes |
-| Ground exactly 0 | pass, four photographs, full and Web, SDR and HDR, 1.00 and 1.25 |
-| Interactive preview through the cache | partly: the overview follows within 0.1 s; the 100 % view is final about 3.1 s after an edit with Relief on; the UI does not block during a drag but waits up to about 90 ms between frames while fields build (MEASURED, Cost) |
+| The band beside the silhouette not above the picture's without Relief | pass at full size (gain 1 outside the matte); at Web size a few ground pixels reach code 1 (strict count above) |
+| Ground exactly 0 | pass at full size, four photographs, SDR and HDR, 1.00 and 1.25; at Web size the strict count above |
+| Run once per (master, beta), cached; the preview multiplies by it | built (round 2); see the cells for what each edit still costs |
 
 ## Not done, risks, questions
 
-- **Timings:** measured in the root's quiet window (Cost). Found there: while fields build after an edit
-  with Relief on, the UI waits up to about 90 ms between frames. Building the field on fewer threads
-  would cure it; not done.
-- **The field is rebuilt after every edit with Relief on** (the matte and the hold read the recipe). If
-  the owner drags other sliders with Relief on, the 100 % view lags by the field's build; the overview
-  does not. A field keyed only on the photograph (a recipe-free matte) would avoid it, at the cost of
-  the ground guarantee by construction.
-- **The harlequin's orange is 0.16 stops under the approved picture.** Question for the architect: is
-  that close enough to "that look", or should the hold read a higher share of the subject (the brightest
-  third, say), which moves the scarab away from its match?
-- **Two departures from the reference** (the eased matte, the brighter-half hold) change the picture the
-  owner was shown only where it was weakest (rims, velvet) or not at all on the approved crops; both are
-  measured above. They are my choices inside the item and are reported for the review.
-- **The planted-texture acceptance** was not re-measured on the product's own field.
-- **HDR defect found, not mine:** on the scarab 108 saturated red pixels of non-positive luminance are
-  black in today's HDR rendition and coloured in the SDR view (`relief-diag`); worth its own item (D1's
-  HDR side).
-- The overview's own field differs from the export by 0.7 to 2.6 codes on average at fit (above).
-- A queued Start across a restart whose photograph's files cannot be read carries no Relief (above).
+- **Not shown (code reading only):** a re-stack writes the Relief file beside the new run's edits; a
+  queued Start reads the photograph's files when it runs, and its frozen queue copy carries no Relief.
+- **Not built:** the specification's stand-in while Relief's own slider is dragged (a half-size gain
+  upsampled). A drag of Relief itself builds a field per strength the view reaches (the overview's in
+  about a tenth of a second, the full-size field for 100 % in the export's added time); superseded
+  full-size builds stop.
+- **The overview's rate:** with Relief on it develops in about 29 ms per edit against 17.5 off (the
+  target was the base's rate; the cause is the ease's second development and the hold, above). Not
+  closed.
+- **Relief's file and the dots' file under older builds:** candidates 14 and 10 drop a later field
+  from the dots' file when they save edits; nothing in this build can change that.
+- **The planted-texture acceptance** was not re-measured on the product's field.
+- **Unkeyed-ground dust:** on a ground without a key (harlequin, moth) a speck above the matte's light
+  is subject to Relief and is brightened a little (the review: 4 pixels by up to 3 codes on the
+  harlequin's top-left ground). Not addressed.
+- **The harlequin's field** counts its unkeyed ground as subject (above). A ground key removes that.
+  Question for the architect: keep the placement's light as the field's matte (my default: it reads no
+  look, and with a key the ground counts as nothing), or give the field a ground measure of its own
+  for unkeyed photographs.
+- **HDR defect found, not Relief's:** the scarab's saturated reds of non-positive luminance are black in
+  today's HDR rendition.
+- Two words the review named on the row are unchanged: "darks lifted, light held" says the same at
+  0.50 and 1.25, and a held slider still looks movable.
 
 ## Files and scratch
 
-- Scripts: [relief/scripts/](relief/scripts/) (`rdesk.py`, `rollback.py`, `shot.py`, `same.py`,
-  `analyse.py`, `deciles.py`, `webground.py`, `refcmp.py`, `owner.py`, `llfcheck.py`; the timing cells'
-  `timing2.py`, `smooth.py`, `smoothsum.py`, `final.py`, `dragfinal.py`; `timing.py` is the first,
-  unused draft).
-- Results: [relief/results/](relief/results/): `same.json`, `rollback-report.json`,
-  `rollback-exports-check.txt`, `<tag>.json`, `deciles-*.json`, `webground-*.json`, `refcmp-*.json`,
-  `llfcheck-*.json`, `measure-<tag>-report-<strength>.json`, and `timing/` (the export rows, every
-  smoothness run's `result.json`, the run log with its idle lines, the summary, the drag scripts, the
-  fit-view probe).
-- Pictures: [relief/pictures/](relief/pictures/) (owner pairs, halo and edge panels, matte comparison,
-  screens).
-- Scratch: everything under `C:\strehl-scratch\impl\relief\` was deleted (one folder at a time) except
-  `bin\` (this branch's desktop, its `relief-exports` and `relief-measure`, the base's `relief-exports`;
-  0.1 GB) and `photos\` (scratch copies of the four masters and recipes, 2.7 GB), kept for the reviews.
-  The worktree's `target` is left for the root.
+- Scripts: round 1's in [relief/scripts/](relief/scripts/); round 2's in
+  [relief/scripts-r2/](relief/scripts-r2/): `rr.py`, `refpanel.py`, `ground.py`, `fit.py`, `crops.py`,
+  `darks.py`, `halos.py`, `desk.py` (the review's, paths changed), `r1r2.py`, `bands.py`, `view100.py`,
+  `same.py`, `rollback3.py`, `rollback3b.py`, `shot.py`, `rdesk.py`, and the timing cells
+  `smooth2.py`, `smoothsum2.py`, `dragfinal.py`, `exportsum.py`, `timing3.py`, `final2.py`, the runners
+  `dump-r1.sh`, `dump-r2.sh`, `run-timings.sh`, `load.ps1`, and `renders.py` (rule 58).
+- Results: [relief/results/round2/](relief/results/round2/) (every JSON named above).
+- Pictures: owner crops in [relief/pictures/owner/](relief/pictures/owner/); the edge, glint and
+  reference panels `relief-<tag>-full-...` remade from round 2's build; the comparison panels named
+  above.
+- Scratch, kept for the delta review: `C:\strehl-scratch\impl\relief\r2\bin\` (round 2's two desktops
+  and `relief-dump`, `relief-exports`, `relief-measure`; 0.14 GB), round 1's
+  `C:\strehl-scratch\impl\relief\bin\` (0.15 GB; the cause test ran its desktop), the scratch copies
+  of the four masters and recipes in `C:\strehl-scratch\impl\relief\photos\` (2.7 GB), and the
+  round's small logs in
+  `C:\strehl-scratch\impl\relief\r2\` (under 1 MB: builds, tests, mutations, clippy, fmt, the
+  measurement scripts' output). Deleted, one folder at a time: the renders (about 15 GB), the run
+  copies of the round trip, the screenshots and the timing fixtures. The renders are deterministic: the
+  SHA-256 of all 136 files is in `results/round2/renders-sha256.txt`, and `scripts-r2/dump-r1.sh` and
+  `dump-r2.sh` with the binaries above make them again (rule 58). The worktree's `target` was deleted
+  at the end.
