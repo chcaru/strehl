@@ -1,0 +1,850 @@
+{
+ "exe": {
+  "c7": "0ca9c8cfa6ce96c4",
+  "c10": "04b27bf65330294e",
+  "c13": "7838009941d3ee8c",
+  "c14": "e55a92508662b7db",
+  "c15": "1f0bb7b069b8c4f7"
+ },
+ "steps": [
+  {
+   "step": "n1",
+   "build": "c15",
+   "files_before": {
+    "edits": "e3bed4e56ef8b1e5",
+    "relief": "33266d9d4d57d6c6",
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots": "2e885908bede44eb",
+    "dots_count": 2,
+    "dots_later_field": "kept",
+    "catalog.json": "032f52bf21653dfc",
+    "catalog.gain-map.json": null,
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94"
+   },
+   "opened": {
+    "relief": 1.0,
+    "relief_held": null,
+    "ground_spots": 2,
+    "contrast": 0.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_look_edit_side_files_byte_for_byte": {
+    "relief": true,
+    "dots": true
+   },
+   "dot": [
+    0,
+    "{\"data\": {\"result\": {\"ground_spots\": 3, \"operation\": \"clear_ground_spot\", \"result\": \"cleared 9 px\", \"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "after_dot": {
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "relief": "33266d9d4d57d6c6"
+   },
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.699999988079071, \"state\": \"applied\"}, \"revision\": 9}}"
+   ],
+   "after_set": {
+    "relief_value": 0.7,
+    "relief_later_field": "kept",
+    "dots_later_field": "kept"
+   },
+   "export_gain_map": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"rec2020\", \"format\": \"avif\", \"gain_map\": true, \"hdr\": true, \"quality\": 90, \"speed\": 10}, \"state\": \"queued\"}, \"revision\": 10}}"
+   ],
+   "export_tiff": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"tiff\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 11}}"
+   ],
+   "close": "shutdown exit 0; process 91688 gone",
+   "files": {
+    "edits": "84bbdf6bbd09eae9",
+    "relief": "7074cb5cbd19cff1",
+    "relief_value": 0.7,
+    "relief_later_field": "kept",
+    "dots": "f121d8cd01c84cdd",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "c8ad8f14a1a7d9e7",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "c14",
+   "build": "c14",
+   "files_before": {
+    "edits": "84bbdf6bbd09eae9",
+    "relief": "7074cb5cbd19cff1",
+    "relief_value": 0.7,
+    "relief_later_field": "kept",
+    "dots": "f121d8cd01c84cdd",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "c8ad8f14a1a7d9e7",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": null,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 5.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 6}}"
+   ],
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"jpeg\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 7}}"
+   ],
+   "close": "shutdown exit 0; process 91412 gone",
+   "files": {
+    "edits": "1970430305e84662",
+    "relief": "7074cb5cbd19cff1",
+    "relief_value": 0.7,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "81234fd9d1ee0472",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "unchanged": {
+    "relief": true,
+    "dots": false,
+    "catalog.gain-map.json": true,
+    "export-presets.json": true,
+    "export-presets.gain-map.json": true,
+    "n1-both.avif": true,
+    "n1-tiff.tiff": true
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "n2",
+   "build": "c15",
+   "files_before": {
+    "edits": "1970430305e84662",
+    "relief": "7074cb5cbd19cff1",
+    "relief_value": 0.7,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "81234fd9d1ee0472",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": 0.699999988079071,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 10.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_look_edit_side_files_byte_for_byte": {
+    "relief": true,
+    "dots": true
+   },
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 1.25, \"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "after_set": {
+    "relief_value": 1.25,
+    "relief_later_field": "kept",
+    "dots_later_field": null
+   },
+   "close": "shutdown exit 0; process 100016 gone",
+   "files": {
+    "edits": "82877d62f5b458c9",
+    "relief": "adea0acfb3ef2ebe",
+    "relief_value": 1.25,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "81234fd9d1ee0472",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "dots later field given again before c13"
+  },
+  {
+   "step": "c13",
+   "build": "c13",
+   "files_before": {
+    "edits": "82877d62f5b458c9",
+    "relief": "adea0acfb3ef2ebe",
+    "relief_value": 1.25,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "81234fd9d1ee0472",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": null,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 15.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 7}}"
+   ],
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"jpeg\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 8}}"
+   ],
+   "close": "shutdown exit 0; process 91464 gone",
+   "files": {
+    "edits": "8fd60ed8cd7da1fc",
+    "relief": "adea0acfb3ef2ebe",
+    "relief_value": 1.25,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "d678889271757ff4",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "unchanged": {
+    "relief": true,
+    "dots": false,
+    "catalog.gain-map.json": true,
+    "export-presets.json": true,
+    "export-presets.gain-map.json": true,
+    "export-c14.jpg": true,
+    "n1-both.avif": true,
+    "n1-tiff.tiff": true
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "n3",
+   "build": "c15",
+   "files_before": {
+    "edits": "8fd60ed8cd7da1fc",
+    "relief": "adea0acfb3ef2ebe",
+    "relief_value": 1.25,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "d678889271757ff4",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": 1.25,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 20.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "after_look_edit_side_files_byte_for_byte": {
+    "relief": true,
+    "dots": true
+   },
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 1.0, \"state\": \"applied\"}, \"revision\": 8}}"
+   ],
+   "after_set": {
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots_later_field": null
+   },
+   "close": "shutdown exit 0; process 98456 gone",
+   "files": {
+    "edits": "4fe3ba82653129bf",
+    "relief": "46995fdf53392ed4",
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "d678889271757ff4",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "dots later field given again before c10"
+  },
+  {
+   "step": "c10",
+   "build": "c10",
+   "files_before": {
+    "edits": "4fe3ba82653129bf",
+    "relief": "46995fdf53392ed4",
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "d678889271757ff4",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": null,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 25.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 7}}"
+   ],
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"jpeg\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 8}}"
+   ],
+   "close": "shutdown exit 0; process 27312 gone",
+   "files": {
+    "edits": "72a61b9f67e01dad",
+    "relief": "46995fdf53392ed4",
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "013e7be78d80fa2d",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "unchanged": {
+    "relief": true,
+    "dots": false,
+    "catalog.gain-map.json": true,
+    "export-presets.json": true,
+    "export-presets.gain-map.json": true,
+    "export-c13.jpg": true,
+    "export-c14.jpg": true,
+    "n1-both.avif": true,
+    "n1-tiff.tiff": true
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c10.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "n4",
+   "build": "c15",
+   "files_before": {
+    "edits": "72a61b9f67e01dad",
+    "relief": "46995fdf53392ed4",
+    "relief_value": 1.0,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "013e7be78d80fa2d",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": 1.0,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 30.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_look_edit_side_files_byte_for_byte": {
+    "relief": true,
+    "dots": true
+   },
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.8500000238418579, \"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "after_set": {
+    "relief_value": 0.85,
+    "relief_later_field": "kept",
+    "dots_later_field": null
+   },
+   "close": "shutdown exit 0; process 83764 gone",
+   "files": {
+    "edits": "9a6b6b957f1758b7",
+    "relief": "02e6fda0cc401bf9",
+    "relief_value": 0.85,
+    "relief_later_field": "kept",
+    "dots": "b79aab775174df7a",
+    "dots_count": 3,
+    "dots_later_field": null,
+    "catalog.json": "013e7be78d80fa2d",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c10.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "dots later field given again before c7"
+  },
+  {
+   "step": "c7",
+   "build": "c7",
+   "files_before": {
+    "edits": "9a6b6b957f1758b7",
+    "relief": "02e6fda0cc401bf9",
+    "relief_value": 0.85,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "013e7be78d80fa2d",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": null,
+    "relief_held": null,
+    "ground_spots": null,
+    "contrast": 35.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 7}}"
+   ],
+   "export": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export\", \"settings\": {\"color_space\": \"srgb\", \"format\": \"jpeg\", \"hdr\": false, \"quality\": 100, \"speed\": 6}, \"state\": \"queued\"}, \"revision\": 8}}"
+   ],
+   "close": "shutdown exit 0; process 92936 gone",
+   "files": {
+    "edits": "6a2de9ce0179d351",
+    "relief": "02e6fda0cc401bf9",
+    "relief_value": 0.85,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "d983b89d5bb150c1",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "export-c7.jpg": "295846aecc9697d6",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "unchanged": {
+    "relief": true,
+    "dots": true,
+    "catalog.gain-map.json": true,
+    "export-presets.json": true,
+    "export-presets.gain-map.json": true,
+    "export-c10.jpg": true,
+    "export-c13.jpg": true,
+    "export-c14.jpg": true,
+    "n1-both.avif": true,
+    "n1-tiff.tiff": true
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c10.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c7.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  },
+  {
+   "step": "n5",
+   "build": "c15",
+   "files_before": {
+    "edits": "6a2de9ce0179d351",
+    "relief": "02e6fda0cc401bf9",
+    "relief_value": 0.85,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "d983b89d5bb150c1",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "export-c7.jpg": "295846aecc9697d6",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "opened": {
+    "relief": 0.8500000238418579,
+    "relief_held": null,
+    "ground_spots": 3,
+    "contrast": 40.0,
+    "warnings": null,
+    "error": null,
+    "load_error": null
+   },
+   "contrast_edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "after_look_edit_side_files_byte_for_byte": {
+    "relief": true,
+    "dots": true
+   },
+   "set_relief": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 1.100000023841858, \"state\": \"applied\"}, \"revision\": 7}}"
+   ],
+   "after_set": {
+    "relief_value": 1.1,
+    "relief_later_field": "kept",
+    "dots_later_field": "kept"
+   },
+   "close": "shutdown exit 0; process 95452 gone",
+   "files": {
+    "edits": "e24b3afe363640cf",
+    "relief": "d14fabe7a1c641a8",
+    "relief_value": 1.1,
+    "relief_later_field": "kept",
+    "dots": "afac3afe36a2e4a6",
+    "dots_count": 3,
+    "dots_later_field": "kept",
+    "catalog.json": "d983b89d5bb150c1",
+    "catalog.gain-map.json": "1cb55d23373d5efb",
+    "export-presets.json": "b76bab9a824fab31",
+    "export-presets.gain-map.json": "1cc4345a2b21de94",
+    "export-c10.jpg": "785c3d3db4edfbdf",
+    "export-c13.jpg": "dce095918a013225",
+    "export-c14.jpg": "eea5e35e311c7a75",
+    "export-c7.jpg": "295846aecc9697d6",
+    "n1-both.avif": "ae52d9a101980c44",
+    "n1-tiff.tiff": "370d731835664c10"
+   },
+   "history": [
+    {
+     "path": "n1-both.avif",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "n1-tiff.tiff",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c14.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c13.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c10.jpg",
+     "exists": true,
+     "gain_map_field": false
+    },
+    {
+     "path": "export-c7.jpg",
+     "exists": true,
+     "gain_map_field": false
+    }
+   ]
+  }
+ ]
+}
