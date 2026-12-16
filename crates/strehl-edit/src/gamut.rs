@@ -238,7 +238,10 @@ fn key(image: &LinearImage, space: OutputColorSpace) -> u64 {
     h
 }
 
-/// The same identity for other per-photograph caches (Relief).
+/// The gamut cache's identity, as Relief keyed its field until round 3; kept
+/// for the test that shows it cannot see a change below the top rows (the
+/// gamut cache still uses `key`, with the same blind spot).
+#[cfg(test)]
 pub(crate) fn image_key(image: &LinearImage) -> u64 {
     key(image, OutputColorSpace::Srgb)
 }

@@ -558,3 +558,88 @@ fn an_embedded_recipe_is_followed_by_relief_when_it_is_on() {
     assert_eq!(on, format!("{off}\nStrehl Relief: 1.00"));
     let _ = std::fs::remove_dir(&dir);
 }
+
+/// The field's cache knows a photograph by its content, not its buffer: a
+/// master changed below its top rows in the same buffer (as a re-stack or a
+/// repair could leave it, at the same address) is not served the old field.
+/// The control: the old key (address, size, baseline, 64 samples of the top
+/// rows) cannot tell the two apart.
+#[test]
+fn a_master_changed_below_its_top_rows_is_not_served_the_old_field() {
+    // Large enough that the old key's 64 samples (the first 1.5 million
+    // values) all lie above the change, as on a 9 504 px master.
+    let mut image = beetle(832);
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let old_key = crate::gamut::image_key(&image);
+    let before = field(&image, &recipe, None, &cancel).unwrap().unwrap();
+    let address = image.pixels.as_ptr();
+    // Brighten a band of the body's lower part, in place.
+    let w = image.width as usize;
+    assert!(64 * 7919 * 3 < 620 * w * 3);
+    for y in 620..700 {
+        for x in 0..w {
+            for c in 0..3 {
+                image.pixels[(y * w + x) * 3 + c] *= 3.0;
+            }
+        }
+    }
+    assert_eq!(image.pixels.as_ptr(), address);
+    assert_eq!(
+        crate::gamut::image_key(&image),
+        old_key,
+        "the control: the old key does not see the change"
+    );
+    let after = field(&image, &recipe, None, &cancel).unwrap().unwrap();
+    assert!(!Arc::ptr_eq(&before, &after), "served the old field");
+    assert_ne!(before.gain, after.gain);
+}
+
+/// Two masters loaded from files, equal in their top rows and different
+/// below, have different identities and fields, also when the second is
+/// loaded after the first is gone.
+#[test]
+fn two_loaded_masters_equal_in_their_top_rows_do_not_share_a_field() {
+    let dir = std::env::temp_dir().join(format!("strehl-relief-id-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let a = beetle(160);
+    let mut b = a.clone();
+    let w = b.width as usize;
+    for v in &mut b.pixels[120 * w * 3..140 * w * 3] {
+        *v *= 2.0;
+    }
+    let (pa, pb) = (dir.join("a.tiff"), dir.join("b.tiff"));
+    crate::save_linear_tiff(&pa, &a).unwrap();
+    crate::save_linear_tiff(&pb, &b).unwrap();
+    let recipe = DevelopmentRecipe {
+        relief: RELIEF_REFERENCE,
+        ..Default::default()
+    };
+    let cancel = AtomicBool::new(false);
+    let la = crate::load_tiff(&pa).unwrap();
+    let (ia, fa) = (
+        identity(&la),
+        field(&la, &recipe, None, &cancel).unwrap().unwrap(),
+    );
+    drop(la);
+    let lb = crate::load_tiff(&pb).unwrap();
+    let (ib, fb) = (
+        identity(&lb),
+        field(&lb, &recipe, None, &cancel).unwrap().unwrap(),
+    );
+    assert_ne!(ia, ib);
+    assert!(!Arc::ptr_eq(&fa, &fb));
+    assert_ne!(fa.gain, fb.gain);
+    // A loaded master's identity is its content's, and a preview inherits it.
+    assert_eq!(ib, relief_content_hash(&lb));
+    let p1 = lb.preview(64);
+    let p2 = lb.preview(64);
+    assert_eq!(identity(&p1), identity(&p2));
+    drop(lb);
+    let _ = std::fs::remove_file(&pa);
+    let _ = std::fs::remove_file(&pb);
+    let _ = std::fs::remove_dir(&dir);
+}

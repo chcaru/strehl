@@ -772,7 +772,29 @@ fn relief_is_off_and_one_click_sets_the_strength_the_owner_was_shown() {
     assert_eq!(app.editor.recipe.relief, strehl_edit::RELIEF_REFERENCE);
     time += 0.05;
     let output = frame(&mut app, &ctx, time, vec![]);
+    // Without a ground key the row says to key the ground first; with one,
+    // it names the shown strength.
+    let keyed = |app: &StrehlApp| {
+        app.editor
+            .recipe
+            .backdrop
+            .is_some_and(|b| b.enabled && b.key == strehl_edit::BackdropKey::Ground)
+    };
+    assert!(!keyed(&app), "this photograph has no ground key");
+    assert!(find(&output, "no ground key: key the ground first").is_some());
+    assert!(find(&output, "the look you were shown").is_none());
+    app.editor.recipe.backdrop = Some(strehl_edit::Backdrop {
+        threshold: 1e-4,
+        softness: 1.0,
+        key: strehl_edit::BackdropKey::Ground,
+        enabled: true,
+        pedestal: 0.0,
+    });
+    time += 0.05;
+    let output = frame(&mut app, &ctx, time, vec![]);
     assert!(find(&output, "the look you were shown").is_some());
+    assert!(find(&output, "no ground key: key the ground first").is_none());
+    app.editor.recipe.backdrop = None;
     assert!(app.editor.undo());
     assert_eq!(app.editor.recipe.relief, 0.0);
 }

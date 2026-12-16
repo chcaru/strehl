@@ -334,10 +334,118 @@ fn mix(h: &mut u64, bytes: &[u8]) {
     }
 }
 
+/// A photograph's identity for Relief's caches: a hash of its whole
+/// content (every sample, its size, origin and baseline), never its
+/// address. A master is hashed once, as it is loaded ([`crate::load_tiff`]),
+/// and registered under its buffer; a preview inherits its photograph's. An
+/// image nobody registered is hashed again at every call (tests, and
+/// images built in memory), so a stale identity cannot be served. A
+/// registration is found only by the buffer's address and length and a
+/// fingerprint of samples spread over the whole buffer; a new load at the
+/// same address replaces it.
+pub(crate) fn identity(image: &LinearImage) -> u64 {
+    let (address, len, print) = (
+        image.pixels.as_ptr() as usize,
+        image.pixels.len(),
+        spread(image),
+    );
+    if let Some(&(.., id)) = IDENTITIES
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .iter()
+        .find(|(a, l, p, _)| *a == address && *l == len && *p == print)
+    {
+        return id;
+    }
+    content_hash(image)
+}
+
+/// Registered identities: (address, length, fingerprint, identity).
+type Identities = Vec<(usize, usize, u64, u64)>;
+static IDENTITIES: Mutex<Identities> = Mutex::new(Vec::new());
+const IDENTITIES_REMEMBERED: usize = 256;
+
+/// Register `image`'s identity (a loaded master: its content hash; a
+/// preview: derived from its photograph's).
+pub(crate) fn register_identity(image: &LinearImage, id: u64) {
+    let (address, len, print) = (
+        image.pixels.as_ptr() as usize,
+        image.pixels.len(),
+        spread(image),
+    );
+    let mut ids = IDENTITIES.lock().unwrap_or_else(|e| e.into_inner());
+    ids.retain(|(a, l, ..)| !(*a == address && *l == len));
+    if ids.len() >= IDENTITIES_REMEMBERED {
+        ids.remove(0);
+    }
+    ids.push((address, len, print, id));
+}
+
+/// A preview's identity: its photograph's and the reduction.
+pub(crate) fn register_preview(parent: &LinearImage, preview: &LinearImage, max_edge: u32) {
+    let mut h = identity(parent);
+    mix(&mut h, b"preview");
+    mix(&mut h, &max_edge.to_le_bytes());
+    mix(&mut h, &preview.width.to_le_bytes());
+    mix(&mut h, &preview.height.to_le_bytes());
+    register_identity(preview, h);
+}
+
+/// 256 samples spread over the whole buffer, and its size.
+fn spread(image: &LinearImage) -> u64 {
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    let n = image.pixels.len();
+    mix(&mut h, &(n as u64).to_le_bytes());
+    mix(&mut h, &image.width.to_le_bytes());
+    if n > 0 {
+        for k in 0..256usize {
+            let i = ((k as u128 * n as u128) / 256) as usize + k % 3;
+            mix(&mut h, &image.pixels[i.min(n - 1)].to_bits().to_le_bytes());
+        }
+    }
+    h
+}
+
+/// A hash of every sample (in chunks, in parallel, combined in order) and
+/// of the size, origin and baseline.
+#[doc(hidden)]
+pub fn relief_content_hash(image: &LinearImage) -> u64 {
+    content_hash(image)
+}
+
+fn content_hash(image: &LinearImage) -> u64 {
+    const CHUNK: usize = 1 << 16;
+    let chunks: Vec<u64> = image
+        .pixels
+        .par_chunks(CHUNK)
+        .map(|chunk| {
+            let mut h: u64 = 0x9E37_79B9_7F4A_7C15;
+            for v in chunk {
+                h = (h ^ u64::from(v.to_bits()))
+                    .wrapping_mul(0xFF51_AFD7_ED55_8CCD)
+                    .rotate_left(29);
+            }
+            h
+        })
+        .collect();
+    let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+    mix(&mut h, &image.width.to_le_bytes());
+    mix(&mut h, &image.height.to_le_bytes());
+    mix(&mut h, &[image.origin as u8]);
+    mix(
+        &mut h,
+        &serde_json::to_vec(&image.baseline).unwrap_or_default(),
+    );
+    for c in chunks {
+        mix(&mut h, &c.to_le_bytes());
+    }
+    h
+}
+
 /// The field's key: the photograph, its neighbourhood stage (the field's
 /// input samples) and the strength. Nothing of the look.
 fn field_key(image: &LinearImage, recipe: &DevelopmentRecipe) -> (u64, u64) {
-    let image_key = crate::gamut::image_key(image);
+    let image_key = identity(image);
     let mut h = image_key;
     mix(
         &mut h,
@@ -370,7 +478,7 @@ fn look_key(recipe: &DevelopmentRecipe) -> u64 {
 pub fn relief_want(image: &LinearImage, recipe: &DevelopmentRecipe) {
     // Off wants no field (key 0): any build for this photograph may stop.
     let (image_key, key) = if recipe.relief <= 0.0 {
-        (crate::gamut::image_key(image), 0)
+        (identity(image), 0)
     } else {
         field_key(image, recipe)
     };

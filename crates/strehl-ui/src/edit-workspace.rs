@@ -1770,11 +1770,9 @@ pub(crate) const RELIEF_CHANGED_ELSEWHERE: &str = "Relief's file beside this pho
 /// is never written over it. Rule 56: a file that already holds this
 /// strength is left as it is, and a rewrite carries the fields a later
 /// build wrote (at 0 such a file is kept with Relief 0 instead of removed).
-fn save_relief_checked(
-    recipe_file: &Path,
-    relief: f32,
-    basis: &mut SpotsBasis,
-) -> anyhow::Result<()> {
+/// Planned only: [`save_recipe_checked`] writes nothing until both side
+/// files have been checked.
+fn plan_relief(recipe_file: &Path, relief: f32, basis: &SpotsBasis) -> anyhow::Result<SideSave> {
     let path = strehl_edit::relief_path(recipe_file);
     let current = match read_bounded(&path, 64 * 1024) {
         Ok(bytes) => Some(Some(bytes)),
@@ -1791,15 +1789,14 @@ fn save_relief_checked(
         && let (Some(Some(bytes)), Some(file)) = (&current, &read)
         && file.relief == relief
     {
-        *basis = SpotsBasis::Read(sha256_hex(bytes));
-        return Ok(());
+        return Ok(SideSave::adopt(path, SpotsBasis::Read(sha256_hex(bytes))));
     }
     let plain = if relief > 0.0 {
         Some(relief_bytes(relief)?)
     } else {
         None
     };
-    let ours = match (&*basis, &current) {
+    let ours = match (basis, &current) {
         (SpotsBasis::Held, _) => false,
         (_, None) => true,
         (_, Some(None)) => false,
@@ -1810,7 +1807,7 @@ fn save_relief_checked(
     };
     if !ours {
         anyhow::ensure!(plain.is_none(), "{RELIEF_CHANGED_ELSEWHERE}");
-        return Ok(());
+        return Ok(SideSave::none(path));
     }
     // Carry a later build's fields through this rewrite.
     let want = match read.filter(|file| !file.extra.is_empty()) {
@@ -1821,21 +1818,7 @@ fn save_relief_checked(
         }
         None => plain,
     };
-    match want {
-        None => {
-            if current.is_some() {
-                std::fs::remove_file(&path)?;
-            }
-            *basis = SpotsBasis::Absent;
-        }
-        Some(bytes) => {
-            if current != Some(Some(bytes.clone())) {
-                write_json_atomic(&path, &bytes)?;
-            }
-            *basis = SpotsBasis::Read(sha256_hex(&bytes));
-        }
-    }
-    Ok(())
+    Ok(SideSave::write(path, current, want))
 }
 
 /// Replace Relief's file beside `recipe_file` (a recovery record), or
@@ -1992,10 +1975,70 @@ fn save_recipe_checked(
     relief_basis: &mut SpotsBasis,
 ) -> anyhow::Result<()> {
     let bytes = recipe_bytes(recipe)?;
-    // Relief first: when its file was changed elsewhere nothing is written.
-    save_relief_checked(path, recipe.relief, relief_basis)?;
-    save_ground_spots_checked(path, &recipe.ground_spots, basis)?;
+    // Both side files are checked before either is written: a save one of
+    // them refuses (changed by another program) writes nothing at all.
+    let relief = plan_relief(path, recipe.relief, relief_basis)?;
+    let spots = plan_ground_spots(path, &recipe.ground_spots, basis)?;
+    relief.apply(relief_basis)?;
+    spots.apply(basis)?;
     write_json_atomic(path, &bytes)
+}
+
+/// What one side file's save does, decided before anything is written.
+struct SideSave {
+    path: PathBuf,
+    /// `None`: leave the file; `Some(None)`: remove it; `Some(Some(bytes))`:
+    /// write it.
+    change: Option<Option<Vec<u8>>>,
+    /// The basis after the save; `None` leaves it.
+    basis: Option<SpotsBasis>,
+}
+
+impl SideSave {
+    fn none(path: PathBuf) -> Self {
+        Self {
+            path,
+            change: None,
+            basis: None,
+        }
+    }
+
+    fn adopt(path: PathBuf, basis: SpotsBasis) -> Self {
+        Self {
+            path,
+            change: None,
+            basis: Some(basis),
+        }
+    }
+
+    /// Ours: write `want` (or remove the file when `want` is `None`),
+    /// touching the disk only where it differs from `current`.
+    fn write(path: PathBuf, current: Option<Option<Vec<u8>>>, want: Option<Vec<u8>>) -> Self {
+        match want {
+            None => Self {
+                path,
+                change: current.is_some().then_some(None),
+                basis: Some(SpotsBasis::Absent),
+            },
+            Some(bytes) => Self {
+                path,
+                basis: Some(SpotsBasis::Read(sha256_hex(&bytes))),
+                change: (current != Some(Some(bytes.clone()))).then_some(Some(bytes)),
+            },
+        }
+    }
+
+    fn apply(self, basis: &mut SpotsBasis) -> anyhow::Result<()> {
+        match self.change {
+            None => {}
+            Some(None) => std::fs::remove_file(&self.path)?,
+            Some(Some(bytes)) => write_json_atomic(&self.path, &bytes)?,
+        }
+        if let Some(new) = self.basis {
+            *basis = new;
+        }
+        Ok(())
+    }
 }
 
 /// Write, replace or remove the dots file beside `recipe_file` only when it
@@ -2003,12 +2046,13 @@ fn save_recipe_checked(
 /// did not read is never deleted, and dots are never written over it. Rule
 /// 56: a file that already holds these dots is left as it is, and a rewrite
 /// carries the fields a later build wrote (with no dots left such a file is
-/// kept with an empty list instead of removed).
-fn save_ground_spots_checked(
+/// kept with an empty list instead of removed). Planned only, as
+/// [`plan_relief`].
+fn plan_ground_spots(
     recipe_file: &Path,
     spots: &[strehl_edit::GroundSpot],
-    basis: &mut SpotsBasis,
-) -> anyhow::Result<()> {
+    basis: &SpotsBasis,
+) -> anyhow::Result<SideSave> {
     let path = strehl_edit::ground_spots_path(recipe_file);
     let current = match read_bounded(&path, 2 * 1024 * 1024) {
         Ok(bytes) => Some(Some(bytes)),
@@ -2026,15 +2070,14 @@ fn save_ground_spots_checked(
         && let (Some(Some(bytes)), Some(file)) = (&current, &read)
         && file.ground_spots == spots
     {
-        *basis = SpotsBasis::Read(sha256_hex(bytes));
-        return Ok(());
+        return Ok(SideSave::adopt(path, SpotsBasis::Read(sha256_hex(bytes))));
     }
     let plain = if spots.is_empty() {
         None
     } else {
         Some(ground_spots_bytes(spots)?)
     };
-    let ours = match (&*basis, &current) {
+    let ours = match (basis, &current) {
         (SpotsBasis::Held, _) => false,
         (_, None) => true,
         (_, Some(None)) => false,
@@ -2049,7 +2092,7 @@ fn save_ground_spots_checked(
             "The dust dots were not saved: their file on disk is not the one this photograph opened \
              with, and it is kept as it is"
         );
-        return Ok(());
+        return Ok(SideSave::none(path));
     }
     // Carry a later build's fields through this rewrite.
     let want = match read.filter(|file| !file.extra.is_empty()) {
@@ -2065,21 +2108,7 @@ fn save_ground_spots_checked(
         }
         None => plain,
     };
-    match want {
-        None => {
-            if current.is_some() {
-                std::fs::remove_file(&path)?;
-            }
-            *basis = SpotsBasis::Absent;
-        }
-        Some(bytes) => {
-            if current != Some(Some(bytes.clone())) {
-                write_json_atomic(&path, &bytes)?;
-            }
-            *basis = SpotsBasis::Read(sha256_hex(&bytes));
-        }
-    }
-    Ok(())
+    Ok(SideSave::write(path, current, want))
 }
 
 /// The ground spots' file contents (lane spot-tool).
