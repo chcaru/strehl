@@ -281,3 +281,74 @@ and the renders' masters and pictures in `C:\strehl-scratch\impl\rig-night7\rend
 
 - **A1 (f/7.1):** not shot. The four arms ended at 04:52, past the root's 04:30 line.
 - **Full-depth arms:** not shot, by the band ruling above.
+
+## Candidate 16 installed (2026-12-16, 05:09 to 05:12), on the Pi and the PC
+
+The owner's word, through the root: asked "Install candidate 16 on the PC (replacing the Strehl desktop and receiver,
+with an 18-second receiver restart) and on the Pi (replacing the capture host)?", he answered "yeah" (about 01:30 on
+12-16). Install only: no capture, no hold, no camera power. Steps: the "Candidate 16" section of
+[integration.md](integration.md) (main c3b2d9804). Candidate 16 is candidate 15 plus the session hold; the engine is
+untouched. Scratch `C:\strehl-scratch\impl\c16-install\`.
+
+**Guards (VERIFIED, 05:09):**
+- `idle.ps1` gave `idle_s=12,751 wow=0 cpu_load=2`. The only Strehl process was the receiver (pid 73368, no window);
+  it used 0.00 s of CPU in 10 s.
+- `%LOCALAPPDATA%\Strehl\holds\` was empty (0 files) before and after.
+- The host: disconnected, holds active [], alerts []. Camera and lamp plugs off, 0 W (05:09:3x, again 05:10:43 and
+  05:12:03). Thermostat Heat 21 C.
+
+**The Pi (VERIFIED):**
+- `c16\pi\` against its `SHA256SUMS.txt`: 6 of 6 OK. Host `ed5946aafd4a43d4…f58f`, bridge `fa00af42953c…4501`, as
+  named.
+- `deploy-pi.py HOST install C:\strehl-scratch\impl\integration\c16\pi` with the rig's SSH options
+  (`C:\strehl-scratch\impl\c16-install\deploy.py`, which blanks addresses in what it prints). Dry run first, then the
+  install, **05:10:17 to 05:10:36**: "replace /opt/strehl-capture/strehl-capture-headless (bc2bffff56ac ->
+  ed5946aafd4a)", the units unchanged, backup **`/root/strehl-before-deploy-1797426617`**, `ok: true`, the watchdog
+  heartbeat present.
+- **Read back:** host **ed5946aafd4a**, bridge **fa00af42953c**, MainPID 91147, the timer active. Holds active [],
+  alerts [], the Heating entry listed. The host's settings files (`headless.json`, `holds.json` `886447b0698d0119…`,
+  `holds.json.before-settle-900`): equal by hash, size and modification time.
+- **The host's plan did not survive the restart** (as the hand-over notes for every deploy): it reads Start 0, End 0,
+  step 1, no ladder, no subject outline, error correction off. Managed power stayed on. Error correction was sent back
+  (on, 2) and read back. Step, ladder and outline were refused without the camera ("Connect a ready camera first"),
+  and the marks need it too. This job allowed no camera power, so they stay at the host's defaults until the next
+  connect. **The owner's values to send again** at the next connect (`day2.settings()` does it with the camera
+  connected): Start 23850, End 25206, step 8, ladder every 2 at 1/20 s with a reactive 1/200 s, subject outline
+  reference 22642.
+
+**The PC (VERIFIED):**
+- Package `C:\strehl-scratch\impl\integration\c16\package\`: 9 of 9 receipt files match. Build
+  `desktop-273690463d57a228`; `Strehl.exe` `86dd48a3310f6624f5f30cea71b3c60056cfdb55633e20d9f88197b863729a06`;
+  `strehl-cli.exe` `1c7888632a2decdab01167a4a396fb3a267dff21a5954bb673496b6da7faf94f`.
+- The owner's files hashed at 05:11:26 (the 21 entries of the candidate 15 install, in
+  `C:\strehl-scratch\impl\c16-install\owner-before.tsv`).
+- **Backup** `%LOCALAPPDATA%\Programs\Strehl-backup-20261216-pre-c16` (robocopy exit 1, files copied): 10 files,
+  110 759 782 bytes, equal to the installed folder; its `Strehl.exe` is candidate 15's `1f0bb7b0…2ef9`. Every earlier
+  backup is kept.
+- **Receiver stopped 05:11:34** by its own `Stop receiver.ps1` (exit 0; pid 73368 gone, port 8789 free).
+- `robocopy C:\strehl-scratch\impl\integration\c16\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source` (exit 1,
+  05:11:37). Installed: 9 of 9 receipt files match; `Strehl.exe` `86dd48a3…9a06`; `strehl-cli --version` gives
+  `strehl 0.1.0-alpha.6 (desktop-273690463d57a228)`.
+- **Receiver started 05:11:44** by `Start receiver automatically.ps1` (exit 0): **pid 32716**, listening on
+  0.0.0.0:8789; `/api/status` with its own key (not printed) answered HTTP 200, `ok: true`, at 05:11:50. Its logs are
+  empty (no sweep line: there was no hold record). **Down about 11 s.**
+- **The owner's files after (05:11:56): all 21 entries equal** (hash, size, write time, and the D: listing). The holds
+  folder still empty.
+- **Shortcuts unchanged:** `Strehl Capture.lnk` targets the installed `Strehl.exe --capture`; the Startup `Strehl RAW
+  Receiver.lnk` runs `Start receiver automatically.ps1`.
+- The owner's desktop was not opened; no hold was tested.
+
+**Rollback to candidate 15 and candidate 8's host, together** (first no hold on):
+- Pi: `python C:\strehl-scratch\impl\c16-install\deploy.py rollback` (runs c16's `deploy-pi.py HOST rollback
+  --latest` with the rig's SSH options; the newest backup is `/root/strehl-before-deploy-1797426617`, host
+  bc2bffff56ac).
+- PC: `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`, then
+  `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261216-pre-c16" "%LOCALAPPDATA%\Programs\Strehl" /E`, then
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`.
+
+**Hand-over:** [rig-handover.md](rig-handover.md) section 6 now carries tonight's cache trap and the list of the 43
+files nights 3 and 5 left in the owner's `warpmaps` folder (left in place).
+
+The install's two scripts are kept as [rig-night/c16-deploy.py](rig-night/c16-deploy.py) (the deploy wrapper used
+for the install and named in the rollback) and [rig-night/c16-pihash.py](rig-night/c16-pihash.py) (the Pi's settings
+files by hash).
