@@ -1,0 +1,17 @@
+PASS  step 1: the choice offered and the Web preset shown as one file
+PASS  step 1: one file written, with the tmap brand
+PASS  step 1: the branch rewrote the presets' marks file: the stale id dropped, Web kept
+PASS  step 1: the branch wrote the presets file (a folder remembered), without a gain_map field
+PASS  step 1: the catalog records the export without a gain_map field, its marks file names it
+PASS  step 2: candidate 16 opens with no error, the photograph ready, the choice hidden
+PASS  step 2: candidate 16 shows the Web preset as HDR
+PASS  step 2: candidate 16 wrote an HDR file (no tmap brand), and said why
+PASS  step 2: candidate 16 saved the presets (a second folder) and kept every preset as it was
+PASS  step 2: candidate 16 saved the catalog with both exports, the first unchanged
+PASS  step 2: both marks files untouched by candidate 16
+PASS  step 3: the branch shows the choice again, the Web preset as one file
+PASS  step 3: the harlequin's history whole (one export); opening changed only the selected stack; presets and both marks files untouched
+PASS  step 3: the catalog's marks file still names the one-file export
+PASS  step 4: switch off: the choice hidden, Web shown as HDR, no error, nothing written
+PASS  step 4: switch off shows what candidate 16 showed for the same preset
+ALL PASS: True

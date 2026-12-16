@@ -1,0 +1,34 @@
+A-harlequin vs B-harlequin: files ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif'] / ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif']; names equal True
+  harlequin-result-HDR.avif: 40123378 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Print.tiff: 361310458 bytes; same but the date: True (9 bytes differ, 0 outside 3 date strings)
+  harlequin-result-Web SDR.avif: 4533595 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Web.avif: 4095305 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  verdict True
+A-scarab vs B-scarab: files ['scarab-result-HDR.avif', 'scarab-result-Print.tiff', 'scarab-result-Web SDR.avif', 'scarab-result-Web.avif'] / ['scarab-result-HDR.avif', 'scarab-result-Print.tiff', 'scarab-result-Web SDR.avif', 'scarab-result-Web.avif']; names equal True
+  scarab-result-HDR.avif: 30411297 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  scarab-result-Print.tiff: 361310458 bytes; same but the date: True (9 bytes differ, 0 outside 3 date strings)
+  scarab-result-Web SDR.avif: 2550523 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  scarab-result-Web.avif: 2572689 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  verdict True
+C-harlequin vs D-harlequin: files ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif'] / ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif']; names equal True
+  harlequin-result-HDR.avif: 40123378 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Print.tiff: 361310458 bytes; same but the date: True (9 bytes differ, 0 outside 3 date strings)
+  harlequin-result-Web SDR.avif: 4533595 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Web.avif: 4095305 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  verdict True
+A-harlequin vs D-harlequin: files ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif'] / ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif']; names equal True
+  harlequin-result-HDR.avif: 40123378 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Print.tiff: 361310458 bytes; same but the date: True (12 bytes differ, 0 outside 3 date strings)
+  harlequin-result-Web SDR.avif: 4533595 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Web.avif: 4095305 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  verdict True
+A-harlequin vs B-harlequin: ticked summaries equal True; result line equal True; one_file hidden / offered
+A-scarab vs B-scarab: ticked summaries equal True; result line equal True; one_file hidden / offered
+C-harlequin vs D-harlequin: ticked summaries equal True; result line equal True; one_file hidden / hidden
+A-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\harlequin'
+B-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\harlequin'
+A-scarab: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\scarab'
+B-scarab: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\scarab'
+C-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\harlequin. The Web preset asks for both in one file, which is switched off in this build; its HDR file was written'
+D-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\gain-map-on\\runs\\harlequin. The Web preset asks for both in one file, which is switched off in this build; its HDR file was written'
+ALL PASS: True

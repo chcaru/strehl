@@ -1,0 +1,10 @@
+c16-marked vs off-marked, whole window: 23483 pixels differ; bounding box (1086, 143, 1245, 463)
+c16-marked vs off-marked, inspector: 0 pixels differ; bounding box None
+c16-plain vs off-marked, whole window: 2609 pixels differ; bounding box (1118, 0, 1539, 42)
+c16-plain vs off-marked, inspector: 0 pixels differ; bounding box None
+c16-plain vs on-plain, whole window: 26058 pixels differ; bounding box (1086, 143, 1641, 682)
+c16-plain vs on-plain, inspector: 2575 pixels differ; bounding box (1465, 659, 1641, 682)
+on-plain vs on-marked, whole window: 52216 pixels differ; bounding box (501, 55, 1662, 967)
+on-plain vs on-marked, inspector: 28472 pixels differ; bounding box (1348, 224, 1662, 967)
+c16-marked vs c16-plain, whole window: 26092 pixels differ; bounding box (1086, 0, 1539, 463)
+c16-marked vs c16-plain, inspector: 0 pixels differ; bounding box None
