@@ -55,8 +55,10 @@ Independent review of [step-pair.md](../step-pair.md) at 5384dbae2, rig night 7'
 | F2 thinned to step 24 (lane) | 0.9898 | 0.925 | the lane's "known bad" |
 
 - **rho2 does not measure the step.** The lane's 0.005 gap between "fine" and "bad" exists only between
-  independent captures. The same frames thinned to step 24 read above the null, and P, a step-12 capture, reads
-  0.990 like step 24. So capture and route move rho2 as much as a step of 24 does. MEASURED.
+  independent captures. P, an independent step-12 capture, reads 0.990 like step 24 from independent frames. So
+  capture and route move rho2 as much as a step of 24 does. MEASURED. (The same frames thinned to step 24 read
+  above the null, but they share F1's noise, so that row is not a like quantity with the null and is not part of
+  the argument; see "Applied".)
 - **Sampling resolution of the median:** C1 minus null, against F1, −0.00004 [5 to 95 %: −0.0007, +0.0006];
   against F2, −0.0013 [−0.0019, −0.0008] (`results/boot.jsonl`). Scaling the step-24 gap with step squared
   (the sampling model) predicts about −0.0008 for step 12: inside both intervals. rho2 cannot tell step 12 from
@@ -200,8 +202,9 @@ correlation; places by rule, chosen before looking (`scripts/places.py`); origin
    the band's last 48 units (`results/lane-select-repro.json`; the depth map is empty past the band). Read:
    "490 subject tiles focused in the band's last 48 units". VERIFIED.
 2. *"rho2 ... is shown to flag a coarse step and not to move with the restoration."* The second half stands.
-   Read: "rho2 drops by about 0.005 between independent captures at step 24, but F1's own frames at step 24 read
-   above the null and P, a step-12 capture, reads as low as step 24: rho2 does not isolate the step." MEASURED.
+   Read: "rho2 drops by about 0.005 between independent captures at step 24, but P, an independent step-12
+   capture, reads as low as step 24: rho2 does not isolate the step." MEASURED. (Amended after the lane's
+   remark: the shared-frame example first given here is not a like quantity; see "Applied".)
 3. *"Step 12 cost nothing I can see, and the measure that ignores restoration strength puts C1 with the null."*
    Read: "Nothing is visible at native size. With the restoration off, step 12 loses 1.2 to 2.0 % of B2 and
    about 4 % of B3 against the repeat, on both step-12 captures." MEASURED.
@@ -219,6 +222,20 @@ correlation; places by rule, chosen before looking (`scripts/places.py`); origin
    against 0.970, and restoration-off in the window 0.945 against 0.960. Read "slightly below the null".
 8. *"A capture with 8 to 15 cool tiles at the base range"* (complication 2). Read "with 8 or more cool tiles at
    a lower level, however many the next would give". DERIVED (code).
+
+## Applied
+
+Read by diff, record only (5384dbae2..22f1b4fdc on `impl/step-pair`, `step-pair.md`; no renders).
+
+- **All eight corrections are applied**, struck text kept beside each, and the lane's opinion is withdrawn in
+  favour of this verdict in a new section "After the review". The numbers it quotes from this review match.
+  VERIFIED.
+- **Nothing wrong in substance.** One formatting slip: the corrected clip-rule sentence (complication 2) runs to
+  156 columns and its bold opens before a struck phrase; worth wrapping, not worth a round.
+- **The lane's remark on correction 2 is fair.** F1 thinned to step 24 shares F1's frames and so its noise; its
+  rho2 is raised by that and is not a like quantity with the null, which shares nothing. That example does not
+  show rho2 is blind to the step. The correction stands on P alone: an independent step-12 capture reading as
+  low as step 24 from independent frames. Section 1 now says so.
 
 ## What remains unshown
 
