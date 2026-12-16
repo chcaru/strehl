@@ -364,3 +364,41 @@ fn a_hold_kept_for_the_next_stack_reads_so_with_its_own_release() {
         ["Heating will be released after plane 212 of 300: raise its cap or split the stack"]
     );
 }
+
+/// Session-hold round 2: a kept desktop hold says what a sleep or power cut
+/// leaves and what to do; a kept hold a Start has taken says so; a host hold
+/// gets no PC sentence.
+#[test]
+fn a_kept_desktop_hold_says_what_remains_and_one_taken_by_a_start_says_so() {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let state = |name: &str, taken: bool| {
+        let mut h = holds();
+        let mut a = json!({"name":name,"route":"command","state":"held","test":false,
+            "standing":true,"until_unix_ms": now + 60 * 60_000,"held_at_unix_ms": now - 30 * 60_000,
+            "kept_until_unix_ms": now + 12 * 60_000});
+        if taken {
+            a["taken_by_start"] = json!(true);
+        }
+        h["active"] = json!([a]);
+        h
+    };
+    let v = View::read(&snapshot(state("Fan", false), true)).unwrap();
+    let line = kept_line(&v.active[0]);
+    assert!(
+        line.starts_with("Fan held for the next stack until")
+            && line.ends_with(
+                ". Sleep or shut-down gives it back first; if this PC loses power, or sleeps before that gets out, Fan stays held until the PC starts again and Strehl or its receiver runs: press Release now before you switch it off"
+            ),
+        "{line}"
+    );
+    let v = View::read(&snapshot(state("Heating", true), true)).unwrap();
+    assert_eq!(
+        kept_line(&v.active[0]),
+        "Heating held for the Start under way: it goes into the stack without its settle"
+    );
+    let v = View::read(&snapshot(state("Heating", false), true)).unwrap();
+    assert!(!kept_line(&v.active[0]).contains("this PC"));
+}

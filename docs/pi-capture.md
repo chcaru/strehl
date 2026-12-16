@@ -197,12 +197,18 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   The simplest safe program ignores the token. Its `release` always sets the
   normal setting (a fixed restore), and no order of releases can leave the
   appliance quiet. Two limits to know:
-  - *When no process is alive to run a release* (the PC is off or asleep, or
-    its watchdog helper was killed), nothing puts the appliance back: it stays
-    quiet until Strehl starts again on that PC (a desktop's start sweeps the
-    hold records, newest first) or until the appliance ends the hold itself.
+  - *When no process is alive to run a release* (the PC lost power, slept
+    before its release got out, or its watchdog helper was killed), nothing
+    puts the appliance back: it stays quiet until that PC starts again and
+    Strehl's receiver (started at log-on) or Strehl runs there (each sweeps the
+    hold records, newest first), or until the appliance ends the hold itself.
     That is why a hold whose loss would matter should be a timed hold in the
-    appliance too. The host still shows the hold's state as unknown.
+    appliance too. The host still shows the hold's state as unknown. Since
+    2026-12-15 a desktop gives back every hold it has applied when Windows says
+    the PC is going to sleep, shutting down, restarting or logging off: a
+    shut-down waits for the release (at most the hold's own `timeout_s`, with a
+    reason Windows shows), a sleep cannot wait, so the release starts at the
+    notice and finishes on waking if it did not get out.
   - *A fixed restore sets your fixed setting, not what was there before.* If
     the appliance was on another setting when the hold went on (a schedule, or
     a change by hand), the release puts back the fixed one, and once a `check`
@@ -317,9 +323,16 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   that the next Start can read back (a `command` with a `check`, an `outlet`,
   or a desktop command whose desktop file gives it a `check`) is not released.
   It is kept for its own `settle_s`, never past its `max_minutes` from when it
-  first went on. A Start in that time takes it over after reading it back
-  held, and its first exposure follows at once: the appliance has not run
-  since. If no Start comes, the host releases it at that time, by its own
+  first went on. A Start pressed in that time takes it at once, so it stays
+  through the Start's warm-ups (still bounded by the cap and by Stop; a Start
+  refused, stopped or failing before its holds go on gives it back). When the
+  Start's holds go on it is read back; if it reads held, it is taken over and
+  the first exposure follows without the settle. A read-back says what is now,
+  not what was: an appliance put back by hand and held again by hand in that
+  time also reads held. A settle raised meanwhile still counts from the hold-on;
+  a hold switched off, removed or redefined meanwhile is released at once. A
+  Start pressed while its release is under way waits for it, then holds afresh
+  with the full settle. If no Start comes, the host releases it at that time, by its own
   release, and the appliance goes back as found. Keeping it that long holds
   the appliance off no longer than releasing it and holding it again would,
   so `settle_s` 0 keeps nothing. A stack that is stopped, fails or is refused
@@ -333,7 +346,12 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   The host's clock owns the time: closing the desktop or leaving the Capture
   station does not release a kept host hold, and a kept desktop hold is put
   back by its desktop as any desktop hold is when the desktop closes, dies or
-  loses the host. The journal says `hold_kept` instead of `hold_released`,
+  loses the host, and when the PC goes to sleep or ends its session (above).
+  What remains: a PC that loses power, or sleeps before the release got out,
+  leaves a kept desktop hold on until it starts again and Strehl's receiver or
+  Strehl runs; press Release now before switching the PC off. Install the PC
+  and the Pi together: an older desktop shows a kept hold as held to its cap.
+  The journal says `hold_kept` instead of `hold_released`,
   and the next stack's `hold_applied` says `kept_from_stack`.
 - The journal records each hold's name, route, times and outcome, never its
   arguments or its token. A hold released while the stack runs (its cap,

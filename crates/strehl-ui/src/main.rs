@@ -300,11 +300,25 @@ fn main() -> eframe::Result {
         .is_some_and(|a| a == "--capture-receiver")
     {
         let args: Vec<_> = std::env::args_os().skip(2).collect();
-        if args.len() != 2 || args[0] != "--config" {
-            eprintln!("Usage: Strehl --capture-receiver --config receiver.json");
+        // Session-hold round 2: `--capture-settings PATH` names the desktop's
+        // Capture settings, whose hold records the receiver sweeps once it
+        // has its port (by default the desktop's own, as the desktop finds
+        // them); a test passes a scratch one.
+        let settings = match args.len() {
+            2 => Some(capture_client::default_path()),
+            4 if args[2] == "--capture-settings" => Some(PathBuf::from(&args[3])),
+            _ => None,
+        };
+        let Some(settings) = settings.filter(|_| args[0] == "--config") else {
+            eprintln!(
+                "Usage: Strehl --capture-receiver --config receiver.json [--capture-settings capture.json]"
+            );
             std::process::exit(2);
-        }
-        if let Err(error) = strehl_capture::receiver_service::run(PathBuf::from(&args[1])) {
+        };
+        let records = capture_client::holds_agent_config(&settings).records;
+        if let Err(error) =
+            strehl_capture::receiver_service::run_sweeping(PathBuf::from(&args[1]), Some(records))
+        {
             eprintln!("Receiver: {error:#}");
             std::process::exit(1);
         }

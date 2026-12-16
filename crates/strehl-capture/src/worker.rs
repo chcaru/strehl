@@ -2563,6 +2563,11 @@ fn capture_program(
             .chain(shutters.iter().flatten().map(|&v| Some(v)))
             .chain(highlight.iter().flat_map(|h| h.shutters()).map(Some)),
     );
+    // Session-hold round 2 (the root's decision 2): a hold kept from the
+    // stack before is taken now, as the Start is pressed, so it stays through
+    // the warm-ups; given back if this Start ends before its holds go on, and
+    // a kept hold is given back after a fault ([`StartHolds`]).
+    let mut start_holds = StartHolds::claim(holds.clone(), longest);
     let cycle = property(&status, "ShutterSpeed")
         .and_then(|shutter| timing::initial_plane(shutter, plan.settle_ms, shots))
         .context("Cannot estimate timed shutter speed")?;
@@ -3079,14 +3084,14 @@ fn capture_program(
                     ),
                 },
             );
+            start_holds.done();
             Ok(())
         }
         Err(e) => {
             // Lane session-hold: a fault after the end (its RAWs could not be
-            // saved) keeps nothing for the next Start.
-            if let Some(h) = &holds {
-                h.give_back_kept();
-            }
+            // saved) keeps nothing for the next Start: `start_holds` gives
+            // kept holds back when it goes (session-hold round 2: on every
+            // fault path, a `?` after the end included).
             let exposure_known = !s.lock().unwrap().exposure_uncertain;
             if let Some((rig, _)) = managed
                 && light_requested
@@ -3108,6 +3113,40 @@ fn capture_program(
                 );
             }
             Err(e)
+        }
+    }
+}
+
+/// Session-hold round 2: a Start's part in the holds kept from the stack
+/// before. Made as the Start is pressed, it takes them
+/// ([`crate::hold::Holds::claim_kept`]), so they stay through its warm-ups.
+/// When it goes, any it took and its holds did not take over is given back
+/// ([`crate::hold::Holds::unclaim`]), and, unless the Start ended without a
+/// fault ([`StartHolds::done`]), every kept hold is given back: a fault after
+/// a completed stack's end (its RAWs could not be saved) keeps nothing.
+struct StartHolds {
+    holds: Option<Arc<crate::hold::Holds>>,
+    done: bool,
+}
+impl StartHolds {
+    fn claim(holds: Option<Arc<crate::hold::Holds>>, shutter_s: Option<f64>) -> Self {
+        if let Some(h) = &holds {
+            h.claim_kept(shutter_s);
+        }
+        Self { holds, done: false }
+    }
+    /// The Start ended without a fault.
+    fn done(&mut self) {
+        self.done = true;
+    }
+}
+impl Drop for StartHolds {
+    fn drop(&mut self) {
+        if let Some(h) = &self.holds {
+            h.unclaim();
+            if !self.done {
+                h.give_back_kept();
+            }
         }
     }
 }
@@ -4600,6 +4639,14 @@ fn followup(
     // C8 (R3): every frame that ends up in the stack is taken under its
     // holds, these too: hold, settle, frames, release, as a capture does.
     let holds = s.lock().unwrap().holds.clone();
+    // Session-hold round 2: as a capture's Start, kept holds are taken now
+    // (the light's warm-up comes first) and given back after a fault.
+    let mut start_holds = StartHolds::claim(
+        holds.clone(),
+        crate::hold::longest_shutter([pass
+            .and_then(|p| p.tier.shutter)
+            .or_else(|| property(&record.initial, "ShutterSpeed"))]),
+    );
     let mut hold_refused: Option<String> = None;
     let result = (|| -> Result<bool> {
         if let Some((rig, warmup)) = managed {
@@ -4795,13 +4842,12 @@ fn followup(
                     ),
                 };
             });
+            start_holds.done();
             Ok(())
         }
         Err(e) => {
-            // Lane session-hold: a fault after the end keeps nothing.
-            if let Some(h) = &holds {
-                h.give_back_kept();
-            }
+            // Lane session-hold: a fault after the end keeps nothing
+            // (`start_holds` gives kept holds back when it goes).
             if let Some((rig, _)) = managed
                 && light_requested
                 && !s.lock().unwrap().exposure_uncertain

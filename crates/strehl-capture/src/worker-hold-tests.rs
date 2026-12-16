@@ -373,3 +373,192 @@ fn every_shot_of_a_capture_its_retakes_and_a_pass_is_held() {
         );
     }
 }
+
+/// Waits until `f` holds, at most 30 s.
+fn wait_until(what: &str, f: impl Fn() -> bool) {
+    let end = Instant::now() + Duration::from_secs(30);
+    while !f() {
+        assert!(Instant::now() < end, "Timeout waiting for {what}");
+        thread::sleep(Duration::from_millis(10));
+    }
+}
+
+/// Session-hold round 2 (the root's decision 2; the review's question 3): a
+/// Start takes a kept hold when it is pressed. Here the kept time ends while
+/// the Start's warm-up runs (a camera warm-up the owner asked to wait out):
+/// the hold stays, and the Start's holds take it over with no settle and no
+/// second `hold`. Before, the kept time released it mid warm-up and the
+/// Start held it afresh with its full settle.
+#[test]
+fn a_start_takes_a_kept_hold_when_pressed_and_keeps_it_through_its_warm_up() {
+    use crate::program::WarmUpMode;
+    let bench = Bench::new_with(3, json!({"settle_s": 1}), false);
+    let mut camera = PcSim::new(vec![]);
+    bench.capture(&mut camera, None);
+    assert_eq!(bench.state(), "held", "kept for the next Start");
+    {
+        let mut v = bench.shared.lock().unwrap();
+        v.connected = true;
+        v.connected_at = Some(Instant::now() - Duration::from_millis(58_000));
+        v.wait_warm_up = true;
+    }
+    // The kept time runs out while the Start waits for its warm-up.
+    let (shared, holds) = (bench.shared.clone(), bench.holds.clone());
+    let watcher = thread::spawn(move || {
+        let end = Instant::now() + Duration::from_secs(20);
+        loop {
+            let warming = shared
+                .lock()
+                .unwrap()
+                .starting
+                .as_ref()
+                .is_some_and(|st| st.stage == "camera");
+            if warming {
+                holds.release_kept_due(Instant::now() + Duration::from_secs(3600));
+                return true;
+            }
+            if Instant::now() > end {
+                return false;
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+    });
+    bench.control.store(RUN, Ordering::SeqCst);
+    let settings = ProgramSettings {
+        warm_up: WarmUpRule {
+            mode: WarmUpMode::Minutes,
+            minutes: 1.0,
+            ..WarmUpRule::default()
+        },
+        ..ProgramSettings::off()
+    };
+    capture_program(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        bench.plan.clone(),
+        bench.temp.path().into(),
+        None,
+        None,
+        None,
+        &settings,
+    )
+    .unwrap();
+    assert!(watcher.join().unwrap(), "the warm-up was seen");
+    let ev = bench.events();
+    let warm = at(&ev, "camera_warm_up");
+    assert_eq!(
+        ev[warm[0]]["data"]["outcome"], "waited",
+        "{:?}",
+        ev[warm[0]]
+    );
+    let applied = &ev[at(&ev, "hold_applied")[0]]["data"];
+    assert_eq!(applied["kept_from_stack"], true, "{applied}");
+    assert_eq!(applied["settle_left_s"], 0, "{applied}");
+    assert_eq!(bench.log().matches("hold was=").count(), 1, "taken over");
+    assert!(!bench.log().contains("release arg"), "{}", bench.log());
+    assert_eq!(ev[*at(&ev, "holds").last().unwrap()]["data"]["held"], true);
+    bench.holds.release_now("Heating").unwrap();
+    wait_until("released by hand", || bench.state() == "released");
+}
+
+/// Session-hold round 2: a Start that took a kept hold and fails before its
+/// holds go on (its journal cannot be made) gives it back at once, not at the
+/// end of its kept time.
+#[test]
+fn a_start_that_fails_before_its_holds_gives_back_the_kept_hold_at_once() {
+    let bench = Bench::new_with(3, json!({"settle_s": 30}), false);
+    let mut camera = PcSim::new(vec![]);
+    bench.capture(&mut camera, None);
+    assert_eq!(bench.state(), "held", "kept for the next Start");
+    let not_a_folder = bench.temp.path().join("a-file");
+    std::fs::write(&not_a_folder, "").unwrap();
+    bench.control.store(RUN, Ordering::SeqCst);
+    let failed = capture(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        bench.plan.clone(),
+        not_a_folder,
+        None,
+        None,
+    );
+    assert!(failed.is_err(), "the journal cannot be made");
+    wait_until("given back", || bench.state() == "released");
+    assert_eq!(bench.log().matches("release arg").count(), 1);
+}
+
+/// The review's mutation (the retakes' own end): retakes that are stopped
+/// keep nothing; the hold the capture kept and they took over is released at
+/// their end.
+#[test]
+fn retakes_that_are_stopped_give_back_the_kept_hold() {
+    let bench = Bench::new_with(3, json!({"settle_s": 1}), false);
+    let mut camera = PcSim::new(vec![((2, 1), Fail::Kept), ((3, 1), Fail::Kept)]);
+    bench.capture(&mut camera, None);
+    assert_eq!(bench.state(), "held", "kept for the next Start");
+    // Stop at the first retake's exposure: the second is never taken.
+    camera.stop_at = Some((camera.groups.len() + 1, bench.control.clone()));
+    bench.control.store(RUN, Ordering::SeqCst);
+    followup(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        vec![2, 3],
+        None,
+        None,
+    )
+    .unwrap();
+    let ev = bench.events();
+    let started = at(&ev, "followup_started")[0];
+    let finished = &ev[*at(&ev, "followup_finished").last().unwrap()]["data"];
+    assert_eq!(finished["outcome"], "stopped", "{finished}");
+    assert_eq!(bench.state(), "released", "given back at the retakes' end");
+    assert!(
+        !at(&ev, "hold_kept").into_iter().any(|i| i > started),
+        "nothing kept after the retakes: {ev:?}"
+    );
+    let released: Vec<&Value> = at(&ev, "hold_released")
+        .into_iter()
+        .filter(|&i| i > started)
+        .map(|i| &ev[i]["data"])
+        .collect();
+    assert_eq!(released.len(), 1, "{ev:?}");
+    assert_eq!(released[0]["ended"], "capture_end");
+}
+
+/// The review's mutation (the worker's call after a fault): a stack that
+/// completes and then cannot save its RAWs keeps nothing for the next Start;
+/// the worker gives the kept hold back.
+#[test]
+fn a_fault_after_a_completed_stack_gives_back_the_kept_hold_through_the_worker() {
+    let bench = Bench::new_with(3, json!({"settle_s": 30}), false);
+    let mut camera = PcSim::new(vec![]);
+    camera.finish_fails = true;
+    let failed = capture(
+        &mut camera,
+        &bench.shared,
+        &bench.control,
+        bench.plan.clone(),
+        bench.temp.path().into(),
+        None,
+        None,
+    );
+    assert!(failed.is_err(), "the RAWs could not be saved");
+    let ev = bench.events();
+    assert_eq!(
+        at(&ev, "hold_kept").len(),
+        1,
+        "kept at the stack's end: {ev:?}"
+    );
+    wait_until("given back", || bench.state() == "released");
+    let r = bench.holds.public()["active"][0].clone();
+    wait_until("the row", || {
+        bench.holds.public()["active"][0]["state"] == "released"
+    });
+    assert_eq!(
+        bench.holds.public()["active"][0]["ended"],
+        "capture_end",
+        "{r}"
+    );
+}
