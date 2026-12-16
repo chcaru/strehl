@@ -1041,8 +1041,21 @@ fn a_session_end_called_off_lets_holds_go_on_again() {
     let (outcome, _) = one.agent.handle("Fan", "hold", 90);
     assert_eq!(outcome, "refused");
     one.agent.notice(PowerNotice::EndSession { ending: false });
-    let (outcome, _) = one.agent.handle("Fan", "hold", 90);
-    assert_eq!(outcome, "held");
+    // Held again; under load its give-back may still be reading the appliance
+    // back, and until then the words say so.
+    let end = Instant::now() + Duration::from_secs(10);
+    loop {
+        let (outcome, detail) = one.agent.handle("Fan", "hold", 90);
+        if outcome == "held" {
+            break;
+        }
+        let detail = detail.unwrap_or_default();
+        assert!(
+            detail.contains("being given back now") && Instant::now() < end,
+            "{outcome} {detail}"
+        );
+        thread::sleep(Duration::from_millis(100));
+    }
     let _ = one.agent.handle("Fan", "release", 90);
 }
 
