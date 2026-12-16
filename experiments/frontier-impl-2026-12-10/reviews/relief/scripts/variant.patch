@@ -1,0 +1,33 @@
+diff --git a/crates/strehl-edit/src/relief.rs b/crates/strehl-edit/src/relief.rs
+index 3da1c24ac..edc8da7d3 100644
+--- a/crates/strehl-edit/src/relief.rs
++++ b/crates/strehl-edit/src/relief.rs
+@@ -318,7 +318,14 @@ fn edge_weight(light: f32) -> f32 {
+     if light <= MATTE_LIGHT {
+         return 0.0;
+     }
+-    let t = ((light / MATTE_LIGHT).log2() / EDGE_STOPS).clamp(0.0, 1.0);
++    static STOPS: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
++    let stops = *STOPS.get_or_init(|| {
++        std::env::var("REVIEW_EDGE_STOPS")
++            .ok()
++            .and_then(|v| v.parse().ok())
++            .unwrap_or(EDGE_STOPS)
++    });
++    let t = ((light / MATTE_LIGHT).log2() / stops).clamp(0.0, 1.0);
+     // Never 0 inside the matte: the smallest weight a matte pixel takes.
+     (t * t * (3.0 - 2.0 * t)).max(f32::MIN_POSITIVE)
+ }
+@@ -450,7 +457,11 @@ fn build(
+             })
+             .collect();
+         let mut sorted = lights.clone();
+-        let mid = sorted.len() / 2;
++        let q: f64 = std::env::var("REVIEW_HOLD_Q")
++            .ok()
++            .and_then(|v| v.parse().ok())
++            .unwrap_or(0.5);
++        let mid = ((sorted.len() as f64 * q) as usize).min(sorted.len() - 1);
+         let median = *sorted.select_nth_unstable_by(mid, f32::total_cmp).1;
+         lattice
+             .iter()

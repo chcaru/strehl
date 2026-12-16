@@ -1,0 +1,192 @@
+{
+ "tag": "weevil",
+ "exe": {
+  "c14": "e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3",
+  "new": "d768cd406aa65fe185641de69eccda5098ac89941085f94c59e632bb03d76860"
+ },
+ "sessions": {
+  "c14": {
+   "relief": null,
+   "relief_held": null,
+   "files": {
+    "jpeg": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\jpeg.jpg",
+     "sha256": "afcba813ffd6b8d124b4270d8909948e28211364dc99e2643ee5b4ef9b1b410d",
+     "seconds_indicative": 8.6
+    },
+    "png": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\png.png",
+     "sha256": "61ef5de150eb0c1ac3160f74132aaf641de09ea394bd8df3275685a298baaafe",
+     "seconds_indicative": 6.7
+    },
+    "tiff": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\tiff.tiff",
+     "sha256": "5c3110d3a36565dafafc287e092dec601247fa503595ae33ee3d4792c04e4ab0",
+     "seconds_indicative": 7.1
+    },
+    "tiff-p3": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\tiff-p3.tiff",
+     "sha256": "3e6319f547112874a1e454718ca180e26aff3cd1062a8e2af487dedfe680e0bd",
+     "seconds_indicative": 6.9
+    },
+    "avif-sdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\avif-sdr.avif",
+     "sha256": "b8c88dead00abf6da5c64e7b6c2e751d4f7ef101acc81ecd609a057751dd32a8",
+     "seconds_indicative": 12.8
+    },
+    "avif-hdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\avif-hdr.avif",
+     "sha256": "352d763c25d4848b329522d434d096660a2c5a1cba0e2a1ef0129d67a67e8b8e",
+     "seconds_indicative": 16.6
+    },
+    "avif-gainmap": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\avif-gainmap.avif",
+     "sha256": "4ccc9326041b06ee755d7d318f840b249fcd432280236c71ab3539cddb99170e",
+     "seconds_indicative": 31.0
+    },
+    "ticked-69e445c00fe2ea533c53f4c0dafe9d6d.json": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\ticked-69e445c00fe2ea533c53f4c0dafe9d6d.json",
+     "sha256": "4f22a2f2d4ce79bcacb1838fb3470ba8d94d6177e222fbeaa19f7a09ed118589"
+    },
+    "ticked-stack-1795460665629-8651-result-HDR.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\ticked-stack-1795460665629-8651-result-HDR.avif",
+     "sha256": "9d1bed6810f65e098d22eabf76cd85e99c9edf449ab582d35701dd593d7cba89"
+    },
+    "ticked-stack-1795460665629-8651-result-Web.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\c14\\ticked-stack-1795460665629-8651-result-Web.avif",
+     "sha256": "be24cc52bd0e868846071eb1037a30c87c0619bef0319d892da9ffd32b760b8b"
+    }
+   },
+   "ticked": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export_ticked_presets\", \"presets\": [\"Web\", \"HDR\"], \"state\": \"queued\"}, \"revision\": 11}}"
+   ],
+   "station": "{\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": \"Wrote 2 files to C:\\\\strehl-scratch\\\\impl\\\\review-relief\\\\work\\\\same\\\\run\", \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}",
+   "close": "shutdown exit 0; process 94428 gone",
+   "edits_unchanged": true,
+   "relief_file_after": null
+  },
+  "new": {
+   "relief": 0.0,
+   "relief_held": null,
+   "files": {
+    "jpeg": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\jpeg.jpg",
+     "sha256": "afcba813ffd6b8d124b4270d8909948e28211364dc99e2643ee5b4ef9b1b410d",
+     "seconds_indicative": 6.6
+    },
+    "png": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\png.png",
+     "sha256": "61ef5de150eb0c1ac3160f74132aaf641de09ea394bd8df3275685a298baaafe",
+     "seconds_indicative": 6.9
+    },
+    "tiff": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\tiff.tiff",
+     "sha256": "5c3110d3a36565dafafc287e092dec601247fa503595ae33ee3d4792c04e4ab0",
+     "seconds_indicative": 7.0
+    },
+    "tiff-p3": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\tiff-p3.tiff",
+     "sha256": "3e6319f547112874a1e454718ca180e26aff3cd1062a8e2af487dedfe680e0bd",
+     "seconds_indicative": 7.0
+    },
+    "avif-sdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\avif-sdr.avif",
+     "sha256": "b8c88dead00abf6da5c64e7b6c2e751d4f7ef101acc81ecd609a057751dd32a8",
+     "seconds_indicative": 14.7
+    },
+    "avif-hdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\avif-hdr.avif",
+     "sha256": "352d763c25d4848b329522d434d096660a2c5a1cba0e2a1ef0129d67a67e8b8e",
+     "seconds_indicative": 18.8
+    },
+    "avif-gainmap": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\avif-gainmap.avif",
+     "sha256": "4ccc9326041b06ee755d7d318f840b249fcd432280236c71ab3539cddb99170e",
+     "seconds_indicative": 24.8
+    },
+    "ticked-028d9eed47e1ef16c4ab8a42e1976681.json": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\ticked-028d9eed47e1ef16c4ab8a42e1976681.json",
+     "sha256": "8048b7a863c2831bd038cb24cdbf15ae66e79cd485205c6d124bb63a000431ce"
+    },
+    "ticked-stack-1795460665629-8651-result-HDR.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\ticked-stack-1795460665629-8651-result-HDR.avif",
+     "sha256": "8f950ddfac19de632205354b6700eae116ccf1795ae5a671b3a4264dbbca8632"
+    },
+    "ticked-stack-1795460665629-8651-result-Web.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new\\ticked-stack-1795460665629-8651-result-Web.avif",
+     "sha256": "822573195750f6a07adccbfa6b141db3439c1efa0c80d0ccafee9de667c93019"
+    }
+   },
+   "ticked": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export_ticked_presets\", \"presets\": [\"Web\", \"HDR\"], \"state\": \"queued\"}, \"revision\": 11}}"
+   ],
+   "station": "{\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": \"Wrote 2 files to C:\\\\strehl-scratch\\\\impl\\\\review-relief\\\\work\\\\same\\\\run\", \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}",
+   "close": "shutdown exit 0; process 23332 gone",
+   "edits_unchanged": true,
+   "relief_file_after": null
+  },
+  "new-relief0": {
+   "relief": 0.0,
+   "relief_held": null,
+   "files": {
+    "jpeg": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\jpeg.jpg",
+     "sha256": "afcba813ffd6b8d124b4270d8909948e28211364dc99e2643ee5b4ef9b1b410d",
+     "seconds_indicative": 6.6
+    },
+    "png": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\png.png",
+     "sha256": "61ef5de150eb0c1ac3160f74132aaf641de09ea394bd8df3275685a298baaafe",
+     "seconds_indicative": 6.7
+    },
+    "tiff": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\tiff.tiff",
+     "sha256": "5c3110d3a36565dafafc287e092dec601247fa503595ae33ee3d4792c04e4ab0",
+     "seconds_indicative": 6.8
+    },
+    "tiff-p3": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\tiff-p3.tiff",
+     "sha256": "3e6319f547112874a1e454718ca180e26aff3cd1062a8e2af487dedfe680e0bd",
+     "seconds_indicative": 4.8
+    },
+    "avif-sdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\avif-sdr.avif",
+     "sha256": "b8c88dead00abf6da5c64e7b6c2e751d4f7ef101acc81ecd609a057751dd32a8",
+     "seconds_indicative": 12.7
+    },
+    "avif-hdr": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\avif-hdr.avif",
+     "sha256": "352d763c25d4848b329522d434d096660a2c5a1cba0e2a1ef0129d67a67e8b8e",
+     "seconds_indicative": 14.6
+    },
+    "avif-gainmap": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\avif-gainmap.avif",
+     "sha256": "4ccc9326041b06ee755d7d318f840b249fcd432280236c71ab3539cddb99170e",
+     "seconds_indicative": 22.7
+    },
+    "ticked-20ddda03625b92461d86880be3a17121.json": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\ticked-20ddda03625b92461d86880be3a17121.json",
+     "sha256": "cb4a3d6fe3a403f12296b481f6704de10614c324ba392a4365c3567174a31783"
+    },
+    "ticked-stack-1795460665629-8651-result-HDR.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\ticked-stack-1795460665629-8651-result-HDR.avif",
+     "sha256": "17360facf4dcd6427081cf599487d39b4914afb48f76a07c554145028f6925c9"
+    },
+    "ticked-stack-1795460665629-8651-result-Web.avif": {
+     "path": "C:\\strehl-scratch\\impl\\review-relief\\work\\same\\files\\new-relief0\\ticked-stack-1795460665629-8651-result-Web.avif",
+     "sha256": "1e3079bd2752aa9058d730500bcde2f76fbf4dd4f012f872413679a71a608f74"
+    }
+   },
+   "ticked": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"export_ticked_presets\", \"presets\": [\"Web\", \"HDR\"], \"state\": \"queued\"}, \"revision\": 11}}"
+   ],
+   "station": "{\"error\": null, \"loaded\": true, \"one_file\": \"offered\", \"result\": \"Wrote 2 files to C:\\\\strehl-scratch\\\\impl\\\\review-relief\\\\work\\\\same\\\\run\", \"running\": false, \"ticked\": [{\"id\": \"00000000000000000000000000000001\", \"name\": \"Web\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 2546 px long edge \\u00b7 10-bit\"}, {\"id\": \"00000000000000000000000000000002\", \"name\": \"HDR\", \"summary\": \"AVIF \\u00b7 Rec.2020 PQ \\u00b7 full size \\u00b7 10-bit\"}]}",
+   "close": "shutdown exit 0; process 90616 gone",
+   "edits_unchanged": true,
+   "relief_file_after": "{\"format\": 1, \"relief\": 0.0}"
+  }
+ }
+}
