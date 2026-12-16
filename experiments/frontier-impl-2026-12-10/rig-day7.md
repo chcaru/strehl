@@ -161,3 +161,62 @@ worse than night 6's), stop after session 1, restore, and say so"), session 2 wa
 - `d7end.py`'s last line (the host's settings) printed nothing: a key clash in its print. The same read was taken by
   hand at 14:54:32 and is above. The script is fixed.
 - Nothing else. The dead-man never fired.
+
+## 2026-12-15 20:23 to 20:25: install of candidate 15 on the PC (install only)
+
+The owner's word, through the root: yes to installing candidate 15 on the PC. Candidate 15 is candidate 14 plus
+Relief, an optional control in Develop that is off by default. Steps: the "Candidate 15" section of
+[integration.md](integration.md) (main d54de24be). PC only: no Pi, rig, camera, lamp or heating action.
+
+- **20:23:38, nothing in progress (VERIFIED):**
+  - `idle.ps1` gave `idle_s=1,024 wow=0 cpu_load=5`. The owner was at the PC recently.
+  - The only Strehl process was the receiver (pid 78676, started 01:06, no window). It used 0.00 s of CPU in 10 s.
+  - The newest file in `D:\StrehlCaptures` is from 12-09. No render and no `strehl-cli` was running.
+  - Another lane's scratch test host (`session-hold`, `strehl-capture-headless.exe` on its own config) was running.
+    It was left alone. No quiet flag.
+- **Package** `C:\strehl-scratch\impl\integration\c15\package\`, receipt `desktop-package.json`,
+  build `desktop-5a08dae8bbe8f782`. All 9 receipt files matched (0 mismatches). Hashes as named:
+  - `Strehl.exe` `1f0bb7b069b8c4f71339cd9e34b297a207b0b8981ba47202b825f7ffe5ef2df9`
+  - `strehl-cli.exe` `090fa6fcf91b8d87039c71725f57322102d68de44dcb1e7153ad5ec036c67132`
+
+  Checked with `python C:\strehl-scratch\impl\rig-day7\c15check.py <folder>`, which hashes every receipt file.
+- **The owner's files before (20:24:20)**, SHA-256 prefix, with size and write time kept in
+  `C:\strehl-scratch\impl\rig-day7\owner-before-c15.tsv`. Script:
+  `pwsh -NoProfile -ExecutionPolicy Bypass -File C:\strehl-scratch\impl\rig-day7\ownerhash.ps1 <out>`.
+  - `capture.json` `71d24ac36f880444`, `holds.json` `77ad0fba61a94369`, `capture-lens-memory.json` `f2441b35b775d9b5`
+  - `projects.json` (the library) `371d6ec9bd60aaff`, `activities.json` `6eced2afdab59d74`, `studio.json`
+    `ae0ae19c88a394e8`, `workspace.json` `e783ec2459526395`
+  - `export-presets.json` `6f547d35f2d4e971`, `develop-presets.json` `6f83d4b2e28a828c`, `depth-signatures.json`
+    `2edbfe484a7d317a`, and the four older `projects.*.json` copies
+  - the hold programs (`heating-hold.py` `f455c662b6b667a3`, `t6-heat-target.py` `f12f0dbc3a6c0bf4`) and
+    `heating-hold.log` `45c7fa9115951e38`
+  - `optical-cutoffs.json` `e5fb843603eee9d1`, `optical-restore-choices.json` `c67b6a05ea3015dd`
+  - `receiver.json` `6251d567ef82c581`
+  - `D:\StrehlCaptures`: 17 470 files, 674 571 414 885 bytes, newest 2026-12-09 22:35:15 UTC. Nothing writes to D:
+    in this install.
+- **Backup:** `robocopy "%LOCALAPPDATA%\Programs\Strehl" "%LOCALAPPDATA%\Programs\Strehl-backup-20261215-pre-c15" /E`
+  (exit 1: files copied, none failed). It holds 10 files and 110 137 486 bytes, equal to the installed folder.
+  `Strehl.exe` `e55a92508662b7db…64c6c3` (candidate 14), `strehl-cli.exe` `7842bc6b9a2ecda6…`. Every earlier backup
+  is kept (the root's word).
+- **Receiver stopped 20:24:43** by `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`
+  (exit 0). Pid 78676 was gone and port 8789 was free. Nothing else was stopped.
+- **The `source` subfolder:** the install folder had none (candidate 14's install left none), so nothing was deleted.
+  The package was copied without its `source` snapshot, to keep candidate 14's layout:
+  `robocopy C:\strehl-scratch\impl\integration\c15\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source` (exit 1,
+  20:24:53). The firewall rule and the shortcuts were not touched.
+- **Installed (VERIFIED):** 9 of 9 receipt files match (0 mismatches). `Strehl.exe` `1f0bb7b0…2ef9`, `strehl-cli.exe`
+  `090fa6fc…c132`. `strehl-cli.exe --version` gives `strehl 0.1.0-alpha.6 (desktop-5a08dae8bbe8f782)` (exit 0).
+- **Receiver started 20:25:01** by
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"` (exit 0), from the
+  installed copy with the same config. **Pid 73368**, listening on 0.0.0.0:8789. `/api/status` with the receiver's own
+  key (not printed) answered HTTP 200, `ok: true`, at 20:25:18. **The receiver was down for 18 s.**
+- **The owner's files after (20:25:24): all 21 lines equal** (hash, size and write time, and the D: count, bytes and
+  newest time).
+- **Shortcuts:** `Desktop\Strehl Capture.lnk` still targets the installed `Strehl.exe --capture`. The Startup
+  `Strehl RAW Receiver.lnk` still runs `Start receiver automatically.ps1`.
+- The installed desktop was not opened. Nothing ran from the installed folder except the version line and the
+  receiver's start script.
+- **Rollback to candidate 14:**
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`, then
+  `robocopy "%LOCALAPPDATA%\Programs\Strehl-backup-20261215-pre-c15" "%LOCALAPPDATA%\Programs\Strehl" /E`, then
+  `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`.
