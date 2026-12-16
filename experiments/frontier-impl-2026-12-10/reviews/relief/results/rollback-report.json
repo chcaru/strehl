@@ -1,0 +1,119 @@
+{
+ "exe": {
+  "c7": "0ca9c8cfa6ce96c458beb7dd5016e1ae03189ea3625a6af765cbe2fb589e67ba",
+  "c10": "04b27bf65330294e349700ddab579ce77027e52064fb254caa326913a176878c",
+  "c14": "e55a92508662b7db7b30d7c8830da817935643b76804e5ee620306fc9264c6c3",
+  "new": "d768cd406aa65fe185641de69eccda5098ac89941085f94c59e632bb03d76860"
+ },
+ "steps": [
+  {
+   "step": "n1",
+   "opened_relief": 0.0,
+   "held": null,
+   "contrast": 20.0,
+   "warnings": null,
+   "set": 0,
+   "close": "shutdown exit 0; process 79000 gone",
+   "files": {
+    "edits_sha": "ed0d1cf795a0d7414f62bd8079afee41d07359fd537222953272dc6f870e193a",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   }
+  },
+  {
+   "step": "c14",
+   "warnings": null,
+   "development_equals_saved_edits": false,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 6}}"
+   ],
+   "close": "shutdown exit 0; process 94404 gone",
+   "files": {
+    "edits_sha": "5a3935351a307b6095665d4696ad6ad0e3e25f1fe48815c385e646fe75f47165",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   },
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n2",
+   "opened_relief": 1.0,
+   "held": null,
+   "contrast": 25.0,
+   "warnings": null,
+   "set": 0,
+   "close": "shutdown exit 0; process 79224 gone",
+   "files": {
+    "edits_sha": "5a3935351a307b6095665d4696ad6ad0e3e25f1fe48815c385e646fe75f47165",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}"
+   }
+  },
+  {
+   "step": "c10",
+   "warnings": null,
+   "development_equals_saved_edits": false,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 6}}"
+   ],
+   "close": "shutdown exit 0; process 94920 gone",
+   "files": {
+    "edits_sha": "2670514c89e397662796f7d5dc9752c29b162c9f7c61d347987b536358dd2609",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}"
+   },
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n3",
+   "opened_relief": 0.699999988079071,
+   "held": null,
+   "contrast": 30.0,
+   "warnings": null,
+   "set": 0,
+   "close": "shutdown exit 0; process 83068 gone",
+   "files": {
+    "edits_sha": "2670514c89e397662796f7d5dc9752c29b162c9f7c61d347987b536358dd2609",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.25\n}"
+   }
+  },
+  {
+   "step": "c7",
+   "warnings": null,
+   "development_equals_saved_edits": false,
+   "edit": [
+    0,
+    "{\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 5}}"
+   ],
+   "version": [
+    0,
+    "{\"data\": {\"result\": {\"operation\": \"save_edit_version\", \"state\": \"queued\"}, \"revision\": 6}}"
+   ],
+   "close": "shutdown exit 0; process 87424 gone",
+   "files": {
+    "edits_sha": "92a18b9ed137327fff260acb7115a0ee572e1f978385719b91a835d90600204f",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.25\n}"
+   },
+   "relief_file_unchanged": true
+  },
+  {
+   "step": "n4",
+   "opened_relief": 1.25,
+   "held": null,
+   "contrast": 35.0,
+   "warnings": null,
+   "set": 0,
+   "close": "shutdown exit 0; process 91424 gone",
+   "files": {
+    "edits_sha": "92a18b9ed137327fff260acb7115a0ee572e1f978385719b91a835d90600204f",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 1.0\n}"
+   }
+  }
+ ]
+}

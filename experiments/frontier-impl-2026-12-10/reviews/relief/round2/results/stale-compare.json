@@ -1,0 +1,68 @@
+{
+ "e00-base": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e01-glints0.7": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e02-heal": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e03-backdrop": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e04-dot": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e05-warmth": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e06-exposure+2": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e07-undo": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e08-redo": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e09-exposure-2": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ },
+ "e10-relief1.25": {
+  "max": 0,
+  "over1": 0,
+  "mean": 0.0,
+  "exit": 0
+ }
+}

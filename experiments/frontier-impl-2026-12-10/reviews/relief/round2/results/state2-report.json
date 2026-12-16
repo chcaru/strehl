@@ -1,0 +1,226 @@
+[
+ {
+  "case": "nested-extra",
+  "before": {
+   "edits_sha": "e3bed4e56ef8b1e52f29b8528cb588265e8558b186cc8d8c1fd75fbc428cdf06",
+   "relief": "{\"format\": 1, \"relief\": 0.8, \"later\": {\"deep\": {\"x\": [1, 2, null]}, \"s\": \"kept\"}}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}], \"later\": {\"n\": [1, {\"m\": null}]}}"
+  },
+  "opened": {
+   "relief": 0.800000011920929,
+   "relief_held": null,
+   "ground_spots": 1
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+    "relief": "{\"format\": 1, \"relief\": 0.8, \"later\": {\"deep\": {\"x\": [1, 2, null]}, \"s\": \"kept\"}}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}], \"later\": {\"n\": [1, {\"m\": null}]}}"
+   },
+   "relief": 0.800000011920929,
+   "error": null
+  },
+  "relief-0.6": {
+   "reply": "[0, {\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.6000000238418579, \"state\": \"applied\"}, \"revision\": 8}}]",
+   "files": {
+    "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.6,\n  \"later\": {\n    \"deep\": {\n      \"x\": [\n        1,\n        2,\n        null\n      ]\n    },\n    \"s\": \"kept\"\n  }\n}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}], \"later\": {\"n\": [1, {\"m\": null}]}}"
+   },
+   "relief": 0.6000000238418579,
+   "error": null
+  },
+  "restore-dots": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 10}}]",
+   "files": {
+    "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.6,\n  \"later\": {\n    \"deep\": {\n      \"x\": [\n        1,\n        2,\n        null\n      ]\n    },\n    \"s\": \"kept\"\n  }\n}",
+    "dots": "{\n  \"format\": 1,\n  \"ground_spots\": [],\n  \"later\": {\n    \"n\": [\n      1,\n      {\n        \"m\": null\n      }\n    ]\n  }\n}"
+   },
+   "relief": 0.6000000238418579,
+   "error": null
+  },
+  "relief-0": {
+   "reply": "[0, {\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.0, \"state\": \"applied\"}, \"revision\": 12}}]",
+   "files": {
+    "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.0,\n  \"later\": {\n    \"deep\": {\n      \"x\": [\n        1,\n        2,\n        null\n      ]\n    },\n    \"s\": \"kept\"\n  }\n}",
+    "dots": "{\n  \"format\": 1,\n  \"ground_spots\": [],\n  \"later\": {\n    \"n\": [\n      1,\n      {\n        \"m\": null\n      }\n    ]\n  }\n}"
+   },
+   "relief": 0.0,
+   "error": null
+  },
+  "close": "shutdown exit 0; process 28120 gone",
+  "after_close": {
+   "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 0.0,\n  \"later\": {\n    \"deep\": {\n      \"x\": [\n        1,\n        2,\n        null\n      ]\n    },\n    \"s\": \"kept\"\n  }\n}",
+   "dots": "{\n  \"format\": 1,\n  \"ground_spots\": [],\n  \"later\": {\n    \"n\": [\n      1,\n      {\n        \"m\": null\n      }\n    ]\n  }\n}"
+  },
+  "recovery": []
+ },
+ {
+  "case": "relief-as-string",
+  "before": {
+   "edits_sha": "55d5dd7961f1e3869b7dab3bb63296ab845a6130b9fa9a55f73f0cd83be6d9e5",
+   "relief": "{\"format\": 1, \"relief\": \"0.8\"}",
+   "dots": null
+  },
+  "opened": {
+   "relief": 0.0,
+   "relief_held": "its file could not be read and is kept as it was: off here",
+   "ground_spots": 0
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "6fe9b2bd29b8e2b9fbbc676b4684b59b3427605b4d5f077c1b7806b1d6106c7a",
+    "relief": "{\"format\": 1, \"relief\": \"0.8\"}",
+    "dots": null
+   },
+   "relief": 0.0,
+   "error": null
+  },
+  "close": "shutdown exit 0; process 84360 gone",
+  "after_close": {
+   "edits_sha": "6fe9b2bd29b8e2b9fbbc676b4684b59b3427605b4d5f077c1b7806b1d6106c7a",
+   "relief": "{\"format\": 1, \"relief\": \"0.8\"}",
+   "dots": null
+  },
+  "recovery": []
+ },
+ {
+  "case": "duplicate-key",
+  "before": {
+   "edits_sha": "6fe9b2bd29b8e2b9fbbc676b4684b59b3427605b4d5f077c1b7806b1d6106c7a",
+   "relief": "{\"format\": 1, \"relief\": 0.8, \"relief\": 0.9}",
+   "dots": null
+  },
+  "opened": {
+   "relief": 0.0,
+   "relief_held": "its file could not be read and is kept as it was: off here",
+   "ground_spots": 0
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "be1739a9774283ec11efdb51c751fc28f0ba5be630ac330d58b57f71badf72d1",
+    "relief": "{\"format\": 1, \"relief\": 0.8, \"relief\": 0.9}",
+    "dots": null
+   },
+   "relief": 0.0,
+   "error": null
+  },
+  "close": "shutdown exit 0; process 94852 gone",
+  "after_close": {
+   "edits_sha": "be1739a9774283ec11efdb51c751fc28f0ba5be630ac330d58b57f71badf72d1",
+   "relief": "{\"format\": 1, \"relief\": 0.8, \"relief\": 0.9}",
+   "dots": null
+  },
+  "recovery": []
+ },
+ {
+  "case": "format-as-string",
+  "before": {
+   "edits_sha": "be1739a9774283ec11efdb51c751fc28f0ba5be630ac330d58b57f71badf72d1",
+   "relief": "{\"format\": \"1\", \"relief\": 0.8}",
+   "dots": null
+  },
+  "opened": {
+   "relief": 0.0,
+   "relief_held": "its file could not be read and is kept as it was: off here",
+   "ground_spots": 0
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "840b01abaf5363ffd5a4ae7fb79de28c6129736b20337af83a4bbc1518b805d2",
+    "relief": "{\"format\": \"1\", \"relief\": 0.8}",
+    "dots": null
+   },
+   "relief": 0.0,
+   "error": null
+  },
+  "close": "shutdown exit 0; process 72260 gone",
+  "after_close": {
+   "edits_sha": "840b01abaf5363ffd5a4ae7fb79de28c6129736b20337af83a4bbc1518b805d2",
+   "relief": "{\"format\": \"1\", \"relief\": 0.8}",
+   "dots": null
+  },
+  "recovery": []
+ },
+ {
+  "case": "spot-with-later-field",
+  "before": {
+   "edits_sha": "840b01abaf5363ffd5a4ae7fb79de28c6129736b20337af83a4bbc1518b805d2",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]], \"later\": 1}]}"
+  },
+  "opened": {
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 0
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+    "relief": "{\"format\": 1, \"relief\": 1.0}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]], \"later\": 1}]}"
+   },
+   "relief": 1.0,
+   "error": null
+  },
+  "close": "shutdown exit 0; process 90996 gone",
+  "after_close": {
+   "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]], \"later\": 1}]}"
+  },
+  "recovery": []
+ },
+ {
+  "case": "dots-changed-elsewhere-then-relief",
+  "before": {
+   "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+   "relief": "{\"format\": 1, \"relief\": 1.0}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}]}"
+  },
+  "opened": {
+   "relief": 1.0,
+   "relief_held": null,
+   "ground_spots": 1
+  },
+  "change": {
+   "reply": "[0, {\"data\": {\"result\": {\"operation\": \"set_relief\", \"relief\": 0.699999988079071, \"state\": \"applied\"}, \"revision\": 6}}]",
+   "files": {
+    "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+  },
+  "exposure": {
+   "reply": "[0, {\"data\": {\"result\": {\"state\": \"applied\"}, \"revision\": 8}}]",
+   "files": {
+    "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+    "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}",
+    "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+   },
+   "relief": 0.699999988079071,
+   "error": "Saving edits: The dust dots were not saved: their file on disk is not the one this photograph opened with, and it is kept as it is"
+  },
+  "close": "shutdown exit 0; process 79328 gone",
+  "after_close": {
+   "edits_sha": "d31dd5a42b00e1fd905a2a4d36b0b4cda9cf5730870181dc4c7c86b70808bd3b",
+   "relief": "{\n  \"format\": 1,\n  \"relief\": 0.7\n}",
+   "dots": "{\"format\": 1, \"ground_spots\": [{\"frame\": [9504, 6336], \"origin\": [120, 120], \"lit\": [[0, 0, 2], [1, 0, 2]]}, {\"frame\": [9504, 6336], \"origin\": [300, 300], \"lit\": [[0, 0, 3]]}]}"
+  },
+  "recovery": [
+   "photo-a048a5721cec3307.ground-spots",
+   "photo-a048a5721cec3307.json",
+   "photo-a048a5721cec3307.relief"
+  ]
+ }
+]

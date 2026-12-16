@@ -1,0 +1,78 @@
+{
+ "new": {
+  "avif-gainmap.avif": "identical bytes",
+  "avif-hdr.avif": "identical bytes",
+  "avif-sdr.avif": "identical bytes",
+  "jpeg.jpg": "identical bytes",
+  "png.png": "identical bytes",
+  "ticked-69e445c00fe2ea533c53f4c0dafe9d6d.json": "missing in new",
+  "ticked-stack-1795460665629-8651-result-HDR.avif": {
+   "bytes": [
+    34622986,
+    34622986
+   ],
+   "first_last_count_diff_bytes": [
+    400,
+    404,
+    4
+   ],
+   "pixels_identical": true,
+   "a_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:08:49\u0000\u0012\u0000\n\u000b?\u00f7%\u001f\u00c5\u00f9xH\u0080N\u00802\u00e0\u0098\u00c1\u0010g\u00bc\u0000\u0080X\u0018\u0011\u0080\u0000@\u0000 \u0000\u0010\b\b\u0004\u0004",
+   "b_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:12:17\u0000\u0012\u0000\n\u000b?\u00f7%\u001f\u00c5\u00f9xH\u0080N\u00802\u00e0\u0098\u00c1\u0010g\u00bc\u0000\u0080X\u0018\u0011\u0080\u0000@\u0000 \u0000\u0010\b\b\u0004\u0004"
+  },
+  "ticked-stack-1795460665629-8651-result-Web.avif": {
+   "bytes": [
+    2904976,
+    2904976
+   ],
+   "first_last_count_diff_bytes": [
+    400,
+    404,
+    4
+   ],
+   "pixels_identical": true,
+   "a_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:08:49\u0000\u0012\u0000\n\n?\u00ee\u00a7\u00c7P\u0017\u0084\u0088\u0004\u00e82\u00e7\u00a3\u00b1\u0001g\u00b0 \u0016\u0006\u0004`\u0000\u0010\u0000\b\u0000\u0004\u0000\u0002\u0001\u0001\u0000\u0080",
+   "b_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:12:17\u0000\u0012\u0000\n\n?\u00ee\u00a7\u00c7P\u0017\u0084\u0088\u0004\u00e82\u00e7\u00a3\u00b1\u0001g\u00b0 \u0016\u0006\u0004`\u0000\u0010\u0000\b\u0000\u0004\u0000\u0002\u0001\u0001\u0000\u0080"
+  },
+  "tiff-p3.tiff": "identical bytes",
+  "tiff.tiff": "identical bytes"
+ },
+ "new-relief0": {
+  "avif-gainmap.avif": "identical bytes",
+  "avif-hdr.avif": "identical bytes",
+  "avif-sdr.avif": "identical bytes",
+  "jpeg.jpg": "identical bytes",
+  "png.png": "identical bytes",
+  "ticked-69e445c00fe2ea533c53f4c0dafe9d6d.json": "missing in new-relief0",
+  "ticked-stack-1795460665629-8651-result-HDR.avif": {
+   "bytes": [
+    34622986,
+    34622986
+   ],
+   "first_last_count_diff_bytes": [
+    400,
+    404,
+    4
+   ],
+   "pixels_identical": true,
+   "a_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:08:49\u0000\u0012\u0000\n\u000b?\u00f7%\u001f\u00c5\u00f9xH\u0080N\u00802\u00e0\u0098\u00c1\u0010g\u00bc\u0000\u0080X\u0018\u0011\u0080\u0000@\u0000 \u0000\u0010\b\b\u0004\u0004",
+   "b_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:15:13\u0000\u0012\u0000\n\u000b?\u00f7%\u001f\u00c5\u00f9xH\u0080N\u00802\u00e0\u0098\u00c1\u0010g\u00bc\u0000\u0080X\u0018\u0011\u0080\u0000@\u0000 \u0000\u0010\b\b\u0004\u0004"
+  },
+  "ticked-stack-1795460665629-8651-result-Web.avif": {
+   "bytes": [
+    2904976,
+    2904976
+   ],
+   "first_last_count_diff_bytes": [
+    400,
+    404,
+    4
+   ],
+   "pixels_identical": true,
+   "a_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:08:49\u0000\u0012\u0000\n\n?\u00ee\u00a7\u00c7P\u0017\u0084\u0088\u0004\u00e82\u00e7\u00a3\u00b1\u0001g\u00b0 \u0016\u0006\u0004`\u0000\u0010\u0000\b\u0000\u0004\u0000\u0002\u0001\u0001\u0000\u0080",
+   "b_text": "\u0000\u00002\u0001\u0002\u0000\u0014\u0000\u0000\u0000.\u0000\u0000\u0000\u0000\u0000\u0000\u0000Strehl\u0000\u00002026:12:15 16:15:13\u0000\u0012\u0000\n\n?\u00ee\u00a7\u00c7P\u0017\u0084\u0088\u0004\u00e82\u00e7\u00a3\u00b1\u0001g\u00b0 \u0016\u0006\u0004`\u0000\u0010\u0000\b\u0000\u0004\u0000\u0002\u0001\u0001\u0000\u0080"
+  },
+  "tiff-p3.tiff": "identical bytes",
+  "tiff.tiff": "identical bytes"
+ }
+}

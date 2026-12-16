@@ -1,0 +1,62 @@
+[
+ {
+  "n": 0,
+  "arm": "B",
+  "idle": "idle_s=28,849 wow=0 cpu_load=2 time=17:44",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 15.3,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25     8.69    14.74    14.81    14.81      0     0\nzoom     frame_time          92     0.65     1.28     2.20     2.20      0     0\nzoom     interval             1    38.12    38.12    38.12    38.12      1     1\nzoom     spikes 0\ndrag     latency            117    13.66    17.50    17.94    18.00     11     0\ndrag     frame_time         152     0.90     1.38     1.86     1.98      0     0\ndrag     interval           116    16.65    17.69    17.86    18.59     56     0\ndrag     spikes 0\nwatch    latency            362    13.50    17.06    17.66    17.93     35     0\nwatch    frame_time         397     0.71     1.24     1.52     2.54      0     0\nwatch    interval           361    16.64    17.31    18.07    19.24    169     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\00-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 1,
+  "arm": "B",
+  "idle": "idle_s=28,866 wow=0 cpu_load=1 time=17:44",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 15.2,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25     8.00    14.99    25.74    25.74      1     0\nzoom     frame_time          92     0.64     1.11     1.76     1.76      0     0\nzoom     spikes 0\ndrag     latency            117    13.71    17.27    17.55    17.69     12     0\ndrag     frame_time         152     0.79     1.43     1.94     2.04      0     0\ndrag     interval           116    16.69    17.48    17.71    18.07     62     0\ndrag     spikes 0\nwatch    latency            362    13.24    17.18    18.18    18.32     33     0\nwatch    frame_time         397     0.71     1.31     1.48     1.95      0     0\nwatch    interval           361    16.65    17.38    17.77    18.43    168     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\01-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 2,
+  "arm": "N1",
+  "idle": "idle_s=28,882 wow=0 cpu_load=1 time=17:44",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 16.9,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25    10.25    17.26    17.36    17.36      4     0\nzoom     frame_time          93     0.65     1.60     2.42     2.42      0     0\nzoom     spikes 0\ndrag     latency            117    13.46    17.38    18.34    18.43     12     0\ndrag     frame_time         152     0.90     1.44     3.23     4.85      0     0\ndrag     interval           116    16.62    18.20    18.76    18.86     54     0\ndrag     spikes 0\nwatch    latency            362    13.47    17.06    17.90    18.30     32     0\nwatch    frame_time         397     0.63     1.23     1.33     1.46      0     0\nwatch    interval           361    16.65    17.35    17.73    18.03    169     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\02-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 3,
+  "arm": "N1",
+  "idle": "idle_s=28,901 wow=0 cpu_load=1 time=17:45",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 16.7,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25    10.20    16.83    17.46    17.46      3     0\nzoom     frame_time          93     0.60     1.52     3.58     3.58      0     0\nzoom     spikes 0\ndrag     latency            117    13.26    17.15    17.55    18.24     13     0\ndrag     frame_time         152     0.73     1.34     2.17     3.51      0     0\ndrag     interval           116    16.64    17.76    18.30    18.50     56     0\ndrag     spikes 0\nwatch    latency            362    13.48    16.99    17.61    17.94     33     0\nwatch    frame_time         397     0.69     1.26     1.41     1.54      0     0\nwatch    interval           361    16.66    17.31    17.64    18.07    179     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\03-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 4,
+  "arm": "B",
+  "idle": "idle_s=28,919 wow=0 cpu_load=0 time=17:45",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 15.2,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25    10.62    18.77    28.81    28.81      4     0\nzoom     frame_time          92     0.64     1.46     2.21     2.21      0     0\nzoom     interval             1    12.36    12.36    12.36    12.36      0     0\nzoom     spikes 0\ndrag     latency            117    13.21    17.30    17.48    17.53     12     0\ndrag     frame_time         152     0.73     1.34     2.21     2.31      0     0\ndrag     interval           116    16.66    17.60    17.85    18.00     58     0\ndrag     spikes 0\nwatch    latency            362    13.37    17.04    18.00    18.34     34     0\nwatch    frame_time         397     0.71     1.26     1.42     1.61      0     0\nwatch    interval           361    16.65    17.27    17.70    18.04    178     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\04-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 5,
+  "arm": "N1",
+  "idle": "idle_s=28,936 wow=0 cpu_load=4 time=17:45",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 16.7,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nzoom     latency             25     7.73    17.10    19.02    19.02      2     0\nzoom     frame_time          93     0.62     1.60     3.76     3.76      0     0\nzoom     spikes 0\ndrag     latency            117    13.32    17.65    17.86    18.74     14     0\ndrag     frame_time         152     0.89     1.40     2.02     3.47      0     0\ndrag     interval           116    16.66    18.29    18.77    19.42     56     0\ndrag     spikes 0\nwatch    latency            362    13.37    17.25    17.89    18.22     38     0\nwatch    frame_time         397     0.71     1.28     1.44     1.55      0     0\nwatch    interval           361    16.65    17.32    18.17    18.72    173     0\nwatch    spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-drag\\05-N1\\result.json\n",
+  "stderr": ""
+ }
+]

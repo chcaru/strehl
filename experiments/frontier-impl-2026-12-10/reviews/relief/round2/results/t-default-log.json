@@ -1,0 +1,62 @@
+[
+ {
+  "n": 0,
+  "arm": "B",
+  "idle": "idle_s=28,954 wow=0 cpu_load=1 time=17:45",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.65    17.07    17.59    33.05     10     0\nscrub    frame_time         149     0.62     1.12     1.45     1.51      0     0\nscrub    interval           113    16.67    17.20    17.48    37.58     57     1\nscrub    spikes 0\nzoom     latency             25     8.25    15.34    15.42    15.42      0     0\nzoom     frame_time          94     0.67     1.22     2.17     2.17      0     0\nzoom     spikes 0\npan      latency            117    13.09    16.90    17.16    17.32     11     0\npan      frame_time         152     0.60     1.09     1.25     1.42      0     0\npan      interval           116    16.66    17.08    17.24    17.88     57     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\00-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 1,
+  "arm": "B",
+  "idle": "idle_s=28,967 wow=0 cpu_load=1 time=17:46",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    13.75    17.14    18.24    34.08     12     1\nscrub    frame_time         149     0.61     1.18     1.26     1.34      0     0\nscrub    interval           113    16.65    17.43    17.90    37.54     54     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     9.47    16.10    16.16    16.16      0     0\nzoom     frame_time          94     0.66     1.30     2.08     2.08      0     0\nzoom     spikes 0\npan      latency            117    13.00    16.95    17.51    17.73     10     0\npan      frame_time         152     0.71     1.32     1.50     1.63      0     0\npan      interval           116    16.62    17.20    17.73    17.88     51     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\01-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 2,
+  "arm": "N1",
+  "idle": "idle_s=28,979 wow=0 cpu_load=2 time=17:46",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 12.6,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    13.12    17.25    17.87    18.19     11     0\nscrub    frame_time         150     0.64     1.17     1.33     1.40      0     0\nscrub    interval           114    16.65    17.36    17.73    17.95     49     0\nscrub    spikes 0\nzoom     latency             25     8.90    15.78    16.85    16.85      1     0\nzoom     frame_time          94     0.94     2.05     3.40     3.40      0     0\nzoom     spikes 0\npan      latency            117    13.64    17.00    18.02    18.19     11     0\npan      frame_time         152     0.63     1.20     1.29     1.30      0     0\npan      interval           116    16.65    17.45    17.84    17.91     52     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\02-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 3,
+  "arm": "N1",
+  "idle": "idle_s=28,993 wow=0 cpu_load=0 time=17:46",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 12.6,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    13.37    17.09    17.37    17.49     12     0\nscrub    frame_time         150     0.63     1.12     1.25     1.31      0     0\nscrub    interval           114    16.62    17.31    17.58    18.03     49     0\nscrub    spikes 0\nzoom     latency             25     8.80    16.01    16.45    16.45      0     0\nzoom     frame_time          94     0.68     1.53     2.33     2.33      0     0\nzoom     spikes 0\npan      latency            117    13.79    17.28    17.45    17.55     12     0\npan      frame_time         152     0.62     1.21     1.29     1.34      0     0\npan      interval           116    16.64    17.34    17.75    17.75     54     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\03-N1\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 4,
+  "arm": "B",
+  "idle": "idle_s=29,007 wow=0 cpu_load=0 time=17:46",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 11.1,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build desktop-d8ec74bdbf584e08, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            114    12.78    17.14    19.76    36.22      9     1\nscrub    frame_time         149     0.64     1.13     1.27     1.40      0     0\nscrub    interval           113    16.64    17.33    18.01    37.77     53     1\nscrub    spikes 1 (wait 1)\nzoom     latency             25     8.46    15.16    15.89    15.89      0     0\nzoom     frame_time          94     0.68     1.60     2.38     2.38      0     0\nzoom     spikes 0\npan      latency            117    13.57    17.10    17.28    17.63     12     0\npan      frame_time         152     0.64     1.19     1.33     1.40      0     0\npan      interval           116    16.66    17.15    17.34    17.50     55     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\04-B\\result.json\n",
+  "stderr": ""
+ },
+ {
+  "n": 5,
+  "arm": "N1",
+  "idle": "idle_s=29,020 wow=0 cpu_load=0 time=17:47",
+  "rustc_running": false,
+  "exit": 0,
+  "seconds": 12.6,
+  "stdout": "mode offscreen (frame out = gpu_done_ms), build development, test delay 0.0 ms\nphase    metric               n      p50      p95      p99      max  >16.7   >33\nscrub    latency            115    13.37    16.94    17.44    17.64     12     0\nscrub    frame_time         150     0.68     1.20     1.41     1.44      0     0\nscrub    interval           114    16.65    17.34    17.79    18.00     54     0\nscrub    spikes 0\nzoom     latency             25     7.53    14.33    14.58    14.58      0     0\nzoom     frame_time          94     0.65     1.86     2.49     2.49      0     0\nzoom     spikes 0\npan      latency            117    13.33    16.92    17.14    17.35     11     0\npan      frame_time         152     0.61     1.10     1.24     1.30      0     0\npan      interval           116    16.66    17.11    17.26    17.61     58     0\npan      spikes 0\nresult: C:\\strehl-scratch\\impl\\review-relief\\work\\t-default\\05-N1\\result.json\n",
+  "stderr": ""
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "tag": "weevil",
+ "label": "ownerweb",
+ "web-hdr.avif": {
+  "size": [
+   2546,
+   1697
+  ],
+  "dtype": "uint16",
+  "max_code": 750,
+  "ground_px": 2935476,
+  "ground_zero_today": 2899723,
+  "ground_zero_with_relief": 2900178,
+  "zero_today_lit": 6748,
+  "zero_today_lit_on_ground": 6617,
+  "lit_on_ground_max_code": 9,
+  "lit_on_ground_distance_p50_max": [
+   8.246211051940918,
+   44.0113639831543
+  ],
+  "lit_on_ground_beyond_18px": 165,
+  "ground_changed": 31692,
+  "ground_changed_beyond_18px": 774,
+  "ground_changed_beyond_64px": 1,
+  "ground_max_abs_change": 42,
+  "ground_lit_today": 35753
+ }
+}
