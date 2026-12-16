@@ -1,0 +1,1 @@
+verify: facts 1996-2011 in SYNTHESIS equal the script's rows

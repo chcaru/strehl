@@ -1,0 +1,6 @@
+settl.{0,80}(stand|hold|vibrat|minute|tripod) 2 rows: 615 1102
+(stand|tripod|vibrat).{0,80}settl 0 rows: 
+sway|vibration               0 rows: 
+gain map|ultra ?hdr|21496    0 rows: 
+four shots|pixel shift|16-shot 1 rows: 1595
+depth of field|under-sample  6 rows: 301 413 1020 1159 1179 1820

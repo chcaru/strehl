@@ -1,0 +1,7 @@
+  positive: all numbers present              expect=GREEN got=GREEN  ok
+  sabotage: 60.9 -> 69.0 (transposed)        expect=RED got=RED  ok
+  sabotage: invented 88.2%                   expect=RED got=RED  ok
+  null: no numbers at all                    expect=GREEN got=GREEN  ok
+  null: cross-references only                expect=GREEN got=GREEN  ok
+
+COMMISSION PASSED: 5/5, including 2 sabotages that had to read RED.
