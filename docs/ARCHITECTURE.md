@@ -1186,6 +1186,14 @@ timings and colour handling.
 The system is byte-frozen: a regression suite pins whole-output SHA-256 hashes across
 backends, so any unintended change to the merge is caught as a hash movement.
 
+**Files beside a render's output.** A render that assembles four-shot groups writes
+`<out>.four-shot-groups.json` beside its output, a record of each group (version 2 adds
+its members' noise and times and the exact assembly's fields), about 2.6 KB a group. The
+"Moved while shooting" record is not kept with the render: the desktop copies it into
+`capture-checks.json` beside its catalog, keyed by the capture folder's name, never into a
+capture or render folder. See `experiments/frontier-impl-2026-12-10/p4a.md`, `p4b.md`
+and `frame-blur.md`.
+
 ### Measured performance
 
 These figures are A7C II single-shot brackets. A7CR four-shot timings on the GPU fold
@@ -1231,6 +1239,7 @@ are in [the A7CR status](a7cr-status.md).
 | `noise.rs`, `profile.rs` | **DEFAULT** | Injected once; PRNU term measured but off |
 | `defect_map.rs` | **OPT-IN**, off | Dust arm real; hot arm a measured null on this body |
 | `restore.rs` | **OPT-IN**, off | `STREHL_RESTORE` carries the gain cap; read on both backends |
+| `measured-assembly.rs` (exact four-shot assembly) | **OPT-IN**, off | `STREHL_PIXEL_SHIFT_ASSEMBLY=exact`; less noise, but the restoration then lifts it less; not a default before that changes |
 | `merge.rs` (estimation, `n_eff`, veil) | **ESTIMATOR-ONLY** | Where the thesis is literally implemented |
 | `focus.rs`, `edgeaware.rs` | **ESTIMATOR-ONLY** | Absent from the default backend entirely |
 | `photometric.rs` | **ESTIMATOR-ONLY** | `--photometric` REFUSED on default |
