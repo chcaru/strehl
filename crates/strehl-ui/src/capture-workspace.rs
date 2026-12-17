@@ -4955,6 +4955,11 @@ pub(crate) mod step_offer_tests;
 #[path = "capture-step-offer-review-tests.rs"]
 mod step_offer_review_tests;
 
+// Review of lane step-offer, round 2: the reviewer's tests.
+#[cfg(test)]
+#[path = "capture-step-offer-review2-tests.rs"]
+mod step_offer_review2_tests;
+
 #[cfg(test)]
 mod tests {
     #[test]
