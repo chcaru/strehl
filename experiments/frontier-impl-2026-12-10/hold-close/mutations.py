@@ -10,19 +10,25 @@ FILE = os.path.join('crates', 'strehl-capture', 'src', 'hold-desktop.rs')
 
 MUTATIONS = [
     dict(name='a failed release is not unconfirmed',
-         old="        if names.iter().any(|n| held.contains_key(n)) || held.values().any(|h| h.leave) {\n"
-             "            return CloseState::Unconfirmed;\n",
-         new="        if false {\n"
-             "            return CloseState::Unconfirmed;\n",
+         old="        if closing.names.iter().any(|n| held.contains_key(n)) || held.values().any(|h| h.leave) {\n",
+         new="        if false {\n",
          test='a_close_whose_release_fails_is_not_confirmed'),
-    dict(name='confirmed without the host',
-         old="    let seen = shared.seen.lock().unwrap();\n    match seen.as_ref() {\n        Some(seen)\n            if names",
-         new="    let seen = shared.seen.lock().unwrap();\n    match seen.as_ref() {\n        Some(seen)\n            if true || names",
+    dict(name='confirmed once told, without the host releasing',
+         old="        Told::Telling | Told::Yes => CloseState::Waiting,\n",
+         new="        Told::Telling | Told::Yes => CloseState::Confirmed,\n",
          test='a_close_gives_back_a_kept_desktop_hold_and_the_host_has_it'),
     dict(name='the close does not give back',
-         old="        let (limit, names) = leave(&self.shared, CLOSING);\n",
+         old="        let (limit, names) = leave(&self.shared, CLOSING, true);\n",
          new="        let (limit, names) = (Duration::from_secs(10), vec![\"Fan\".to_owned()]);\n",
          test='a_close_gives_back_a_kept_desktop_hold_and_the_host_has_it'),
+    dict(name='the host told before the release (the first build)',
+         old="    if !close {\n",
+         new="    if true {\n",
+         test='a_close_whose_release_fails_is_not_confirmed'),
+    dict(name="a capture's own hold given back at a close",
+         old="            .filter(|(n, h)| !h.elsewhere && (!close || standing(n)))\n",
+         new="            .filter(|(n, h)| !h.elsewhere && (!close || standing(n) || true))\n",
+         test='a_close_leaves_a_captures_own_hold_as_before'),
 ]
 
 
