@@ -179,6 +179,49 @@ shutter, twice the noise" and add the equal-light figure.
 - **D5 Oneshot:** yes, but as a second arm of step 0 (no move needed), compared at equal light (E11).
 - **D6 Storage:** no.
 
+## Applied (second pass, `a8b863fd8`)
+
+Read by diff `b89762d9e..a8b863fd8` (the document, `tile_budget.py`, `tile-budget.txt`).
+
+**E1 to E12 and the missing parts: all applied as written** (VERIFIED by reading each place section 9
+names). Arithmetic rechecked: step 0 13 + 15 + 7 + 33 to 66 min = 1.1 to 1.7 h and 29 to 57 GB; pilot 3 x
+(33 to 66 + 34) + 57 + 35 min = 4.9 to 6.5 h, 100 to 190 GB; step-target shift 33 to 71 px for a 1.5 mm
+step; single shot 6 h and 13 h; inset 1.1 to 7.3 h; the 126-plane base is 0.74 of 171 (all DERIVED,
+agree). My 4.5 to 6.7 h used the older marks, so the lane's figures replace mine.
+
+**(1) The new figures.** Right, with three cautions.
+- Step 0's 1.1 to 1.7 h and 30 to 60 GB leave out the single-shot arm that D5 recommends. With it: **1.8
+  to 2.8 h and 36 to 71 GB** (DERIVED: 111 to 222 planes at 14.8 s plus a 13-minute warm-up), and the two
+  stacks together pass one hold's 75 minutes. Section 1 should give the figure with the arm.
+- The whole weevil's 8 to 26 h and 0.4 to 1.3 TB are for 14 tiles, while the text says 14 to 16; 16 tiles
+  give up to 29 h and 1.5 TB. They are capture only: with a 15-minute settle and about 10 minutes of
+  furnace for every 75 minutes of capture, rig time is about **10 to 39 h** (DERIVED, x1.33), before any
+  warm-ups.
+- "Today's f/8 step of 14" at closest focus (2.3) is DERIVED from the depth of field, not measured.
+
+**(2) Step 0's pass line** (1.4 times at signal over noise power 10, the reduced-and-enlarged tile as the
+failing input) is sound, with two additions: apply the reduction to each half-stack render separately, as
+the method needs halves; and first reproduce the f/5.6 reading (1.96 from the 2026-11-23 renders) with the
+same script, as the known-real positive.
+
+**(3) "Holes: yes".** A cheap, reversible option (this review suggested it), but not evidence: the 0.32
+to 0.72 rests on an unrecorded lamp distance and an assumed D, and nothing yet shows glints at seams are a
+problem. Label it ARGUED and say the pilot's glint count can overturn it. It is not advice beyond the
+evidence in the way "Hold" was, because it gates nothing.
+
+**Smaller.** The step target's "fail input" (two windows on one level) is a null, not a failing input; a
+planted step of known size is the failing input. k's expected size is per focus unit; the depth map's index
+may be a plane index, so say which.
+
+**The first half page** answers the owner honestly: step 0 first, the pilot conditional and attended,
+whole animals last; no gain is presented as measured (1.7 to 1.9 DERIVED; 1.96 DERIVED from the f/5.6
+table, with its caveat). Only the step 0 cost and the whole-weevil range need the two corrections above.
+
+**Figures for the owner:** step 0 about 2 to 3 h of rig with the single-shot arm (1.1 to 1.7 h without),
+36 to 71 GB, 15 minutes of his time; pilot about 5 to 6.5 h of a late evening, about an hour hands-on, up
+to 190 GB; a whole weevil 14 to 16 tiles, 8 to 29 h of capture (about 10 to 39 h of rig with the heating
+holds) and 0.4 to 1.5 TB; expected gain 1.7 to 1.9 times finer detail, not yet measured.
+
 ## Not checked
 
 - The Sony and B&H specifications, the PMC papers and PTGui or Helicon pages (not opened).
