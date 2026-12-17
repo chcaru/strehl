@@ -235,6 +235,18 @@ pub(crate) struct View {
 pub(crate) struct Shown {
     pub on: bool,
     pub view: Option<View>,
+    /// While a Use's groups' spacing stands (review round 2, R1): the plan's
+    /// spacing and the one Accept all puts back, for the review card.
+    pub spacing: Option<(u16, u16)>,
+}
+
+/// What ending a Use puts back that the calibration's values do not name
+/// (review round 2, R1): the groups' spacing the plan had before Use, and
+/// whether Use took the exposure hold (not one the owner held by hand).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Restore {
+    pub every: u16,
+    pub took_exposure: bool,
 }
 
 /// What Use sends: Start and End (moved out only), the step, and the
@@ -245,6 +257,9 @@ pub(crate) struct Change {
     /// Where the planner needs Start and End (moved with the aperture,
     /// inside the lens's travel).
     pub ends: (u16, u16),
+    /// The same before the lens's travel: an end the travel stops short of
+    /// what the planner needs differs here (review round 2, R3).
+    pub wanted: (u16, u16),
     pub step: u16,
     pub every: Option<u16>,
     pub planes: usize,
@@ -279,7 +294,8 @@ pub(crate) fn change(offer: &Offer, s: &Snapshot, units: f64) -> Option<Change> 
     let (near, far) = s.host.lens_travel.range();
     let (first, last) = (near.min(far), near.max(far));
     let travel = |p: u16| p.clamp(first, last);
-    let (lo, hi) = (travel(shift(offer.bounds.0)), travel(shift(offer.bounds.1)));
+    let wanted = (shift(offer.bounds.0), shift(offer.bounds.1));
+    let (lo, hi) = (travel(wanted.0), travel(wanted.1));
     let now = (plan.start.min(plan.end), plan.start.max(plan.end));
     let target = if s.host.bounds_set() {
         (now.0.min(lo), now.1.max(hi))
@@ -320,6 +336,7 @@ pub(crate) fn change(offer: &Offer, s: &Snapshot, units: f64) -> Option<Change> 
     Some(Change {
         bounds: (!s.host.bounds_set() || target != now).then_some(target),
         ends: (lo, hi),
+        wanted,
         step: offer.step,
         every,
         planes,
@@ -376,19 +393,38 @@ pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64, edge: Option<u16>) -
         parts.push(format!("{} planes instead of {}", c.planes, c.planes_now));
     }
     if s.host.bounds_set() {
-        // Each mark by its own move (Start may be the higher one).
+        // Each mark by its own move (Start may be the higher one), against
+        // the move it needs before the lens's travel.
+        let now = (plan.start.min(plan.end), plan.start.max(plan.end));
+        let full = (now.0.min(c.wanted.0), now.1.max(c.wanted.1));
+        let low = (now.0 - target.0, now.0 - full.0);
+        let high = (target.1 - now.1, full.1 - now.1);
         let (start, end) = if plan.start <= plan.end {
-            (target.0, target.1)
+            (low, high)
         } else {
-            (target.1, target.0)
+            (high, low)
         };
-        let (ds, de) = (plan.start.abs_diff(start), plan.end.abs_diff(end));
+        let short = start.0 < start.1 || end.0 < end.1;
+        let mark = |name: &str, (got, need): (u16, u16)| match (got, need) {
+            (0, 0) => None,
+            (g, n) if g == n => Some(format!("{name} {g} units further out")),
+            (0, n) => Some(format!(
+                "{name} cannot move the {n} units out it needs, as the lens's travel ends there"
+            )),
+            (g, n) => Some(format!(
+                "{name} {g} of the {n} units further out it needs, as the lens's travel ends there"
+            )),
+        };
         let seen = "so the subject's ends are seen in focus";
-        parts.push(match (ds, de) {
-            (0, 0) => "Start and End stay where they are".to_owned(),
-            (d, 0) => format!("Start {d} units further out {seen}"),
-            (0, d) => format!("End {d} units further out {seen}"),
-            (a, b) => format!("Start {a} and End {b} units further out {seen}"),
+        parts.push(match (mark("Start", start), mark("End", end)) {
+            (None, None) => "Start and End stay where they are".to_owned(),
+            (Some(a), None) | (None, Some(a)) if !short => format!("{a} {seen}"),
+            (Some(a), None) | (None, Some(a)) => a,
+            (Some(_), Some(_)) if !short => format!(
+                "Start {} and End {} units further out {seen}",
+                start.0, end.0
+            ),
+            (Some(a), Some(b)) => format!("{a}, {b}"),
         });
     } else {
         parts.push(format!(
@@ -398,8 +434,13 @@ pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64, edge: Option<u16>) -
         ));
     }
     match c.every {
-        Some(1) => parts.push("highlight groups on every plane".into()),
-        Some(n) => parts.push(format!("highlight groups every {n} planes")),
+        // Root's ruling on (a): Use then holds the exposure as the owner's.
+        Some(1) => {
+            parts.push("highlight groups on every plane; the exposure is then kept as yours".into())
+        }
+        Some(n) => parts.push(format!(
+            "highlight groups every {n} planes; the exposure is then kept as yours"
+        )),
         None => {}
     }
     let minutes = |s: f64| match (s / 60.0).round().max(1.0) as u64 {

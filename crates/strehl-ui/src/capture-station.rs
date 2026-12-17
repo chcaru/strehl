@@ -1912,6 +1912,7 @@ impl CaptureWorkspace {
             PlanIntent::SetSubject(_) | PlanIntent::SetStackName(_) => {}
             PlanIntent::NewCapture => {
                 self.held = Default::default();
+                self.step_offer_restore = None;
                 self.drop_survey_run();
                 self.new_capture(false)
             }
@@ -2170,6 +2171,24 @@ impl CaptureWorkspace {
                 for field in super::plan::differing(s, self.draft.step, &result, values) {
                     self.apply_plan(s, PlanIntent::TakeCalibrated(field));
                 }
+                // Review round 2, R1: Accept all ends a Use in force, and
+                // puts back what Use set that the calibration's values do not
+                // name: the groups' spacing, and the exposure hold Use took
+                // (not one the owner set by hand before it).
+                if let Some(r) = self.step_offer_restore.take() {
+                    if r.took_exposure {
+                        self.held.exposure = false;
+                    }
+                    self.fill_queue
+                        .push_back(PlanIntent::SetHighlightEvery(r.every));
+                }
+                if let Some(offer) = self
+                    .step_offer
+                    .as_mut()
+                    .filter(|o| o.answer == Some(super::step_offer::Answer::Used))
+                {
+                    offer.answer = None;
+                }
             }
             PlanIntent::SearchFurther(at) => {
                 let result = self.calibrate_pass_at(Some(at));
@@ -2280,6 +2299,14 @@ impl CaptureWorkspace {
                         self.marked_at = Some(std::time::SystemTime::now());
                     }
                     if change.every.is_some() {
+                        // What ending this Use puts back (review round 2):
+                        // the spacing before it, and the hold if Use took it.
+                        if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight) {
+                            self.step_offer_restore = Some(super::step_offer::Restore {
+                                every: h.every,
+                                took_exposure: !self.held.exposure,
+                            });
+                        }
                         self.held.exposure = true;
                     }
                     self.fill_queue.extend(super::step_offer::intents(&change));

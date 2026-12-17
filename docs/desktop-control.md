@@ -430,7 +430,9 @@ needs the subject's ends seen in focus, never in and never past the lens's trave
 the step; highlight groups spaced no wider in focus), each sent once the camera is ready
 and each held as a hand edit holds it, so a later calibration does not move it. Marks
 set by hand are offered too: never narrowed, moved out only with Use. Accept all takes
-the calibration's values as it says, which ends the Use. `keep` is "Keep mine": the line
+the calibration's values as it says, which ends the Use: it also puts back the highlight
+groups' spacing Use set (the review card names it while it stands) and releases the
+exposure hold Use took. `keep` is "Keep mine": the line
 goes until the next calibration. Both are refused, with the reason, when no line is
 offered; `use` also while the camera is not ready for a change.
 `capture.tools.step_offer` reports `on`, the last calibration's `offer` (`step`,

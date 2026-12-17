@@ -97,8 +97,8 @@ fn listing(root: &Path) -> Vec<String> {
     names
 }
 
-/// The review's gap (its mutation B): the survey's command line, the one
-/// engine-facing change. Off (no file, or `{"offer": false}`), the survey is
+/// The review's gap (its mutation B, and round 2's call site): the survey's
+/// command line, the one engine-facing change, as the calibration builds it. Off (no file, or `{"offer": false}`), the survey is
 /// asked exactly what main asks (`--coherent-width` only with C2's switch).
 #[test]
 fn off_the_survey_is_asked_what_main_asks() {
@@ -121,7 +121,9 @@ fn off_the_survey_is_asked_what_main_asks() {
         }
         let ws = CaptureWorkspace::new(Some(dir.path().join("capture.json")));
         assert_eq!(ws.measures_width(), wants, "{files:?}");
-        let args = tools::measure_args(true, run, ws.measures_width());
+        // The call site's own arguments (review round 2, (e)): what the
+        // calibration hands the engine for its survey.
+        let args = ws.calibration_args(true, run);
         assert_eq!(
             args.iter().any(|a| a == "--coherent-width"),
             wants,
@@ -432,12 +434,64 @@ fn accept_all_takes_the_calibrations_values_and_the_line_is_offered_again() {
     let v = ws.pass_view(&s, Instant::now());
     let fields = plan::differing(&s, 12, &ws.calibration_result(), v.values);
     assert!(fields.contains(&"step"), "{fields:?}");
+    // Review round 2, R1: the card names the Use's groups while they stand.
+    assert_eq!(v.step_offer.spacing, Some((1, 2)));
     ws.apply_plan(&s, plan::PlanIntent::TakeAllCalibrated);
     settle(&session, root.path(), &mut ws, &inbox);
     let p = host_plan(&session);
     assert_eq!(p.2, json!(measure::step_for(45.0)), "{p:?}");
+    // Everything Use set is undone: the groups' spacing and its hold.
+    assert_eq!(p.3, json!(2), "{p:?}");
     assert_eq!((p.0, p.1), (json!(37_087), json!(37_783)));
+    assert_eq!(ws.held, measure::Held::default());
+    let s = ws.snapshot_typed();
+    assert_eq!(ws.pass_view(&s, Instant::now()).step_offer.spacing, None);
     assert_eq!(ws.snapshot()["plan_view"]["step_offer"]["state"], "offered");
+    assert!(ws.snapshot()["tools"]["step_offer"]["offer"]["answer"].is_null());
+}
+
+/// A hold the owner set by hand before Use is the owner's: ending the Use
+/// leaves it (Use did not take it), and puts back only Use's spacing.
+#[test]
+fn ending_a_use_leaves_an_exposure_hold_the_owner_set_before_it() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), None);
+    ws.held.exposure = true;
+    ws.answer_step_offer(true).unwrap();
+    settle(&session, root.path(), &mut ws, &inbox);
+    assert_eq!(host_plan(&session).3, json!(1));
+    let s = ws.snapshot_typed();
+    ws.apply_plan(&s, plan::PlanIntent::TakeAllCalibrated);
+    settle(&session, root.path(), &mut ws, &inbox);
+    assert_eq!(host_plan(&session).3, json!(2));
+    assert!(ws.held.exposure, "the owner's own hold stays");
+}
+
+/// Found, not fixed (round 2, R1's constraint): main has the same hole for
+/// a spacing set by hand. Groups set every plane by hand with the
+/// calibration's shutter: the card says the plan is the calibration's
+/// (`differing` compares the shutter and ISO only), and Accept all leaves the
+/// groups every plane and the exposure held. Kept ignored: fixing it would
+/// change the card with the option off.
+#[test]
+#[ignore = "found, not fixed: main's Accept all ignores a hand-set groups' spacing"]
+fn found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), None);
+    let s = ws.snapshot_typed();
+    // As the station does for a highlight row's choice (rule 2).
+    ws.held.exposure = true;
+    ws.apply_plan(&s, plan::PlanIntent::SetHighlight(Some((1, 65_541))));
+    settle(&session, root.path(), &mut ws, &inbox);
+    assert_eq!(host_plan(&session).3, json!(1), "precondition");
+    let s = ws.snapshot_typed();
+    ws.apply_plan(&s, plan::PlanIntent::TakeAllCalibrated);
+    settle(&session, root.path(), &mut ws, &inbox);
+    assert_eq!(
+        host_plan(&session).3,
+        json!(2),
+        "Accept all left the groups"
+    );
 }
 
 /// Review D9: with marks set by hand the offer still comes. Marks narrower

@@ -1220,6 +1220,24 @@ pub(crate) fn review_card(inputs: &PlanInputs<'_>) -> Option<ReviewCard> {
             calibrated: style::shutter_label(shutter),
         });
     }
+    // Lane step-offer, review round 2 (R1): while a Use's groups' spacing
+    // stands, the card names it; Accept all puts it back. None with the
+    // option off, so the card is main's.
+    if let Some((plan_every, back)) = inputs.pass.step_offer.spacing {
+        let every = |n: u16| {
+            if n <= 1 {
+                "every plane".to_owned()
+            } else {
+                format!("every {n} planes")
+            }
+        };
+        differs.push(Differs {
+            field: "spacing",
+            what: "Highlight groups",
+            held: every(plan_every),
+            calibrated: every(back),
+        });
+    }
     // The plan after Accept all: the calibration's value where the card
     // names a difference, the plan's own where it already agrees (marks that
     // fit the in-focus range stay where they are).
