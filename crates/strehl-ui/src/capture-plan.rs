@@ -504,89 +504,102 @@ pub(crate) fn stored_at_stops(
     })
 }
 
-/// Lane closeup-cal: the stops below its longest shutter that a run's
-/// shutters span (first, last).
-pub(crate) fn stops_span(by: &[crate::capture_client::ShutterStored]) -> Option<(f64, f64)> {
+/// Lane closeup-cal: an exposure past a sample's darkest stored one by more
+/// than this many stops is not one it stored.
+pub(crate) const STOPS_NEAR: f64 = 0.5;
+
+/// Lane closeup-cal (after rig day 10, R3): a RAW at an exposure the size
+/// sample never stored is counted at the sample's nearest stored exposure,
+/// its darkest (a darker RAW stores smaller, so this reads high), and this
+/// much more again.
+pub(crate) const UNSTORED_MARGIN: f64 = 1.05;
+
+/// Lane closeup-cal: the sample's stored bytes per RAW `below` stops under
+/// its base: [`stored_at_stops`] inside the stops it stored (within
+/// [`STOPS_NEAR`] of its darkest), its darkest times [`UNSTORED_MARGIN`]
+/// beyond.
+pub(crate) fn sample_at_stops(
+    by: &[crate::capture_client::ShutterStored],
+    below: f64,
+) -> Option<f64> {
     use strehl_capture::timing::shutter_seconds;
     let secs: Vec<f64> = by
         .iter()
         .filter_map(|x| shutter_seconds(x.shutter))
         .collect();
     let longest = secs.iter().copied().fold(f64::NAN, f64::max);
-    let stops = secs.iter().map(|t| (longest / t).log2());
-    let lo = stops.clone().fold(f64::INFINITY, f64::min);
-    let hi = stops.fold(f64::NEG_INFINITY, f64::max);
-    (lo.is_finite() && hi.is_finite()).then_some((lo, hi))
+    let darkest = secs
+        .iter()
+        .map(|t| (longest / t).log2())
+        .fold(f64::NEG_INFINITY, f64::max);
+    let v = stored_at_stops(by, below)?;
+    Some(if darkest.is_finite() && below > darkest + STOPS_NEAR {
+        v * UNSTORED_MARGIN
+    } else {
+        v
+    })
 }
 
-/// Lane closeup-cal: a rung is priced from a run whose shutters reach
-/// within this many stops of its exposure below the base.
-pub(crate) const STOPS_NEAR: f64 = 0.5;
+/// Lane closeup-cal (after rig day 10, R5): what the host's admission ("needs
+/// up to") counts for `raws` RAWs of this camera: its first group at the
+/// camera's limit and every other RAW at the bound it reports
+/// (`storage_frame_bytes`), with its headroom (`capacity::required_in_flight`).
+/// `None` from a host that reports no bound.
+pub(crate) fn host_bound(s: &Snapshot, raws: usize) -> Option<u64> {
+    let bound = s.host.storage_frame_bytes?;
+    let limit = s
+        .host
+        .raw_max_bytes
+        .unwrap_or(strehl_capture::transport::MAX_RAW);
+    strehl_capture::capacity::required_in_flight(raws, s.host.shots() as usize, bound, limit).ok()
+}
 
-/// Lane closeup-cal (`STREHL_PLAN_BYTES`): the expected bytes on disk of a
-/// stack of `planes` planes with the base groups at `base` (a shutter
-/// code): every RAW of [`stack_raws`], each at what a finished stack of
-/// this camera stored at the same exposure below its own base
-/// ([`stored_at_stops`]: a RAW's stored size falls with its exposure; on
-/// night 9's tile 38.0 MB at the 2.5 s base, 26.4 MB at 1/8 s, 21.9 MB at
-/// 1/80 s). Review N2: each exposure from the newest stack that stored it
-/// (the newest run, then `earlier`; base frames from the newest with
-/// sizes; a rung from the newest whose shutters reach within
-/// [`STOPS_NEAR`] of it), and a rung no stack stored at the base size,
-/// which reads high, never low. Each run scaled as [`StoredRaws::expected`]
-/// scales its mean. Without sizes by shutter anywhere, or for RAWs stored
-/// uncompressed, every RAW at [`expected_per_raw`]. No margin: the host's
-/// admission ("needs up to") keeps the worst case.
+/// Lane closeup-cal (`STREHL_PLAN_BYTES`; the sample's rule after rig day
+/// 10): the expected bytes on disk of a stack of `planes` planes with its
+/// base groups at `base` (a shutter code). Every RAW of [`stack_raws`] is
+/// priced from one run only: the newest size sample (a finished capture
+/// stack, never a test shot, proof plane, survey or aperture arm) of this
+/// camera at the plan's ISO (`Snapshot::samples`). Base RAWs at its base
+/// frames' mean; each rung at the mean it stored the same stops below its
+/// base ([`sample_at_stops`]: linear between the exposures it stored; one it
+/// never stored at its darkest stored plus [`UNSTORED_MARGIN`], never from an
+/// older run). Scaled as [`StoredRaws::expected`] scales the run's mean, and
+/// never above the host's own upper bound for the same RAWs ([`host_bound`]).
+/// `None` without a sample at the plan's ISO, or without a ready receiver:
+/// then no expected figure is shown (the host's "needs up to" still is),
+/// never the camera's worst case.
 pub(crate) fn expected_stack_bytes(s: &Snapshot, planes: usize, base: Option<u64>) -> Option<u64> {
     use strehl_capture::timing::shutter_seconds;
     let model = s.host.camera_model.as_deref()?;
-    let past = s.stored.iter().find(|p| p.model == model)?;
-    let per_raw = expected_per_raw(s)?;
+    let iso = s.host.exposure.as_ref().and_then(|e| e.iso)?;
+    let sample = s
+        .samples
+        .iter()
+        .find(|p| p.model == model && p.iso == Some(iso))?;
+    let by = sample.by_shutter.as_deref().filter(|b| !b.is_empty())?;
+    if s.receiver["ok"] != true {
+        return None;
+    }
     let compress = s.receiver["compress_raw"].as_bool().unwrap_or(true);
     let format = s.receiver["archive_format"].as_u64().unwrap_or(1) as u8;
+    let per_raw = sample.expected(compress, format).0;
     let (base_raws, rungs) = stack_raws(s, planes);
     let all = base_raws + rungs.iter().map(|r| r.1).sum::<usize>();
-    let base_s = base.and_then(shutter_seconds);
-    // The runs with sizes, newest first, each with its scale.
-    let sources: Vec<(&[crate::capture_client::ShutterStored], f64)> = std::iter::once(past)
-        .chain(past.earlier.iter())
-        .filter(|r| r.encoding.starts_with("strehl-archive"))
-        .filter_map(|r| {
-            let by = r.by_shutter.as_deref().filter(|b| !b.is_empty())?;
-            let scale = r.expected(compress, format).0 as f64 / r.stored.max(1) as f64;
-            Some((by, scale))
-        })
-        .collect();
-    let (true, Some(base_s), Some(&(newest, newest_scale))) = (compress, base_s, sources.first())
-    else {
-        return Some(per_raw * all as u64);
+    let total = match (compress, base.and_then(shutter_seconds)) {
+        (true, Some(base_s)) => {
+            let scale = per_raw as f64 / sample.stored.max(1) as f64;
+            let at = |below: f64| sample_at_stops(by, below).map_or(per_raw as f64, |b| b * scale);
+            let mut total = at(0.0) * base_raws as f64;
+            for (code, n) in rungs {
+                let size =
+                    shutter_seconds(code).map_or(at(0.0), |t| at((base_s / t).log2().max(0.0)));
+                total += size * n as f64;
+            }
+            total.round() as u64
+        }
+        _ => per_raw * all as u64,
     };
-    let base_size = stored_at_stops(newest, 0.0).map_or(per_raw as f64, |b| b * newest_scale);
-    // A rung: the newest stack whose shutters reach its exposure; else the
-    // newest with any rung, held at its darkest (stored size falls with
-    // exposure, so a darker rung reads high, never low); else the base size.
-    let with_rungs = |(by, _): &&(&[crate::capture_client::ShutterStored], f64)| {
-        stops_span(by).is_some_and(|(lo, hi)| hi > lo)
-    };
-    let rung_size = |below: f64| {
-        sources
-            .iter()
-            .filter(with_rungs)
-            .find(|(by, _)| {
-                stops_span(by)
-                    .is_some_and(|(lo, hi)| below >= lo - STOPS_NEAR && below <= hi + STOPS_NEAR)
-            })
-            .or_else(|| sources.iter().find(with_rungs))
-            .and_then(|(by, scale)| stored_at_stops(by, below).map(|b| b * scale))
-            .unwrap_or(base_size)
-    };
-    let mut total = base_size * base_raws as f64;
-    for (code, n) in rungs {
-        let size =
-            shutter_seconds(code).map_or(base_size, |t| rung_size((base_s / t).log2().max(0.0)));
-        total += size * n as f64;
-    }
-    Some(total.round() as u64)
+    Some(host_bound(s, all).map_or(total, |b| total.min(b)))
 }
 
 /// The worst case a stack of `raws` must find free to start.
@@ -643,11 +656,13 @@ pub(crate) fn step_row(
     let shots = s.host.shots() as usize;
     let planes = plane_count(start, end, candidate);
     let overlap = width.map(|w| w / f64::from(candidate.max(1)));
-    // Lane closeup-cal: every RAW, each by its kind (off: the base groups'
-    // RAWs at the newest run's mean).
+    // Lane closeup-cal: every RAW, each by its kind, from the size sample;
+    // with none, no figure (never the camera's worst case, which can read
+    // above the host's own bound). Off: the base groups' RAWs at the newest
+    // run's mean, else the worst case, as before.
     let bytes = if crate::capture_client::plan_bytes_on() {
         let base = s.host.exposure.as_ref().and_then(|e| e.shutter);
-        expected_stack_bytes(s, planes, base).or_else(|| worst_bytes(s, stack_raw_count(s, planes)))
+        expected_stack_bytes(s, planes, base)
     } else {
         expected_per_raw(s)
             .map(|b| b * (planes * shots) as u64)
@@ -1444,7 +1459,6 @@ pub(crate) fn review_card(inputs: &PlanInputs<'_>) -> Option<ReviewCard> {
     // Lane closeup-cal: every RAW by its kind (off: the base groups' RAWs).
     let bytes = if crate::capture_client::plan_bytes_on() {
         expected_stack_bytes(s, planes, shutter)
-            .or_else(|| worst_bytes(s, stack_raw_count(s, planes)))
     } else {
         expected_per_raw(s)
             .map(|b| b * raws as u64)

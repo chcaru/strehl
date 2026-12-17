@@ -1,0 +1,20 @@
+M1 a lens end is treated as open | compiled | exit 101 | failed: past_the_lens_end_is_cut_there_and_said, review_a_stale_far_end_is_taken_for_the_lens_end, review_detail_past_the_lens_end_beside_a_subject_that_fits
+M2 the latest sweep read alone (no union) | compiled | exit 101 | failed: on_the_close_up_finds_both_ends, past_the_lens_end_is_cut_there_and_said, review_one_move_case_on_and_off, review_detail_past_the_lens_end_beside_a_subject_that_fits
+M3 no window may be added | compiled | exit 101 | failed: on_the_close_up_finds_both_ends, review_both_sides_grow, a_subject_deeper_than_the_windows_allowed_still_fails, review_one_move_case_on_and_off, review_detail_past_the_lens_end_beside_a_subject_that_fits
+M4 any off-end accepted as found | compiled | exit 101 | failed: on_the_close_up_finds_both_ends, a_subject_deeper_than_the_windows_allowed_still_fails, review_one_move_case_on_and_off
+M5 highlight groups' RAWs not counted | compiled | exit 101 | failed: the_sample_is_the_newest_stack_at_the_plan_iso, the_expected_size_counts_every_raw_by_its_kind
+M6 every RAW at the run's mean (no kinds) | compiled | exit 101 | failed: the_expected_size_counts_every_raw_by_its_kind, the_sample_is_the_newest_stack_at_the_plan_iso
+M7 sizes extrapolated past the darkest | compiled | exit 101 | failed: stored_sizes_by_stops_interpolate_and_hold_at_the_ends, the_expected_size_counts_every_raw_by_its_kind, the_sample_is_the_newest_stack_at_the_plan_iso
+M8 receipts paired without the size check | compiled | exit 101 | failed: sizes_by_shutter_pair_receipts_with_the_journal
+M9 F1: a lens end named without the kept range reaching it | compiled | exit 101 | failed: review_detail_past_the_lens_end_beside_a_subject_that_fits
+M10 F2: a recorded end said as certain (wording) | compiled | exit 101 | failed: review_a_stale_far_end_is_taken_for_the_lens_end, past_the_lens_end_is_cut_there_and_said
+M11 F2: a recorded end taken as met | compiled | exit 101 | failed: review_a_stale_far_end_is_taken_for_the_lens_end, past_the_lens_end_is_cut_there_and_said
+M12 F3: the survey starts at the near end | compiled | exit 101 | failed: the_use_marks_are_ones_the_host_accepts
+M13 F3: Use offers a Start at the near end | compiled | exit 101 | failed: the_use_marks_are_ones_the_host_accepts
+M14 N1: no cap on added windows | compiled | exit 101 | failed: a_subject_deeper_than_the_windows_allowed_still_fails
+M16 R1: a test shot or proof plane taken as a sample | compiled | exit 101 | failed: sizes_by_shutter_pair_receipts_with_the_journal
+M17 R1: a sample of another ISO | compiled | exit 101 | failed: the_sample_is_the_newest_stack_at_the_plan_iso
+M18 R3: no margin for an exposure never stored | compiled | exit 101 | failed: the_expected_size_counts_every_raw_by_its_kind
+M19 R5: not held under the host's bound | compiled | exit 101 | failed: the_sample_is_the_newest_stack_at_the_plan_iso
+M20 R6: the camera's worst case back as the expected figure | compiled | exit 101 | failed: the_sample_is_the_newest_stack_at_the_plan_iso
+M21 R1: fewer than eight RAWs taken as a sample | compiled | exit 101 | failed: sizes_by_shutter_pair_receipts_with_the_journal

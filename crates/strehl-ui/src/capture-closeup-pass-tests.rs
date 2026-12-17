@@ -105,6 +105,9 @@ struct Outcome {
     focus: Vec<u16>,
     stage: &'static str,
     error: Option<String>,
+    /// Any request other than a focus move sent while the pass swept
+    /// (question 1 after rig day 10: a window's seam asks the host nothing).
+    others: Vec<String>,
 }
 
 /// Runs a pass from `stage` (a sweep or a search) until it leaves the
@@ -127,6 +130,7 @@ fn run(
         ..Default::default()
     };
     let mut focus = Vec::new();
+    let mut others = Vec::new();
     for _ in 0..20_000 {
         rig.generation += 1;
         ws.connection.as_ref().unwrap().replace(rig.snapshot());
@@ -137,6 +141,8 @@ fn run(
             if let Command::Focus { target } = r.command {
                 focus.push(target);
                 rig.move_to(target);
+            } else {
+                others.push(format!("{:?}", r.command));
             }
             sent = true;
         }
@@ -155,6 +161,7 @@ fn run(
         focus,
         stage: ws.pass.stage_name(),
         error,
+        others,
     };
     (outcome, std::mem::take(&mut ws.pass))
 }
@@ -267,6 +274,9 @@ fn on_the_close_up_finds_both_ends() {
         assert_eq!(pass.facts.lens_cut, (None, None));
         assert!(pass.extended >= 1 && pass.extended <= sweep::MAX_EXTENSIONS);
         assert!(pass.public().get("lens_cut").is_none());
+        // Question 1 after rig day 10: across the windows' seams the pass
+        // sends the host focus moves only, as one long sweep would.
+        assert!(o.others.is_empty(), "from {position}: {:?}", o.others);
         // Review N4: the bars keep a sweep's spacing over a grown window.
         let bars = p.histogram();
         assert!(bars.len() > sweep::POSITIONS, "{}", bars.len());
@@ -560,7 +570,7 @@ fn night9_tile() -> StoredRaws {
                 stored: 37_984_608,
             },
         ]),
-        earlier: Vec::new(),
+        iso: Some(100),
     }
 }
 
@@ -586,18 +596,23 @@ fn night7() -> StoredRaws {
                 stored: 29_191_498,
             },
         ]),
-        earlier: Vec::new(),
+        iso: Some(100),
     }
 }
 
 /// The tile's plan: 58,197 to 60,220 at step 17 (120 planes), four-shot,
-/// 2.5 s, highlight groups every second plane at 1/8 s and 1/80 s.
-fn tile_snapshot(past: StoredRaws) -> Snapshot {
+/// 2.5 s, highlight groups every second plane at 1/8 s and 1/80 s, ISO 100;
+/// `sample` the newest run and the size sample at ISO 100.
+fn tile_snapshot(sample: StoredRaws) -> Snapshot {
     let mut s = Snapshot {
         online: true,
         observed: Some(Instant::now()),
         receiver: json!({"ok":true,"free_bytes":56_000_000_000u64,"compress_raw":true,"archive_format":2}),
-        stored: vec![past],
+        stored: vec![sample.clone()],
+        samples: vec![StoredRaws {
+            iso: Some(100),
+            ..sample
+        }],
         ..Default::default()
     };
     s.set_state(json!({"camera_revision":4,"plan_revision":3,"sequence_id":2,"phase":"ready",
@@ -611,10 +626,10 @@ fn tile_snapshot(past: StoredRaws) -> Snapshot {
     s
 }
 
-/// The tile priced from its own sizes is what it stored (29.83 GB), and
-/// from night 7's within 10 % (32.3 GB: night 7 has no rung as dark as
-/// 1/80 s, held at its 0.5 s size); the estimate before read 14.9 GB (the
-/// base groups' 480 RAWs at the run's mean). Every RAW is counted: 960.
+/// The tile priced from its own sizes is what it stored (29.83 GB); from
+/// night 7's, +10.6 % (night 7 stored no rung as dark as 1/8 s or 1/80 s:
+/// both at its darkest, 0.5 s, plus 5 %); the estimate before read 14.9 GB
+/// (the base groups' 480 RAWs at the run's mean). Every RAW is counted: 960.
 #[test]
 fn the_expected_size_counts_every_raw_by_its_kind() {
     let s = tile_snapshot(night9_tile());
@@ -631,11 +646,9 @@ fn the_expected_size_counts_every_raw_by_its_kind() {
     assert!((before as f64 / stored - 0.5).abs() < 0.001);
     let s7 = tile_snapshot(night7());
     let from7 = plan::expected_stack_bytes(&s7, 120, base).unwrap() as f64;
-    assert!(
-        from7 / stored > 1.0 && from7 / stored < 1.10,
-        "{}",
-        from7 / stored
-    );
+    let want = 480.0 * 38_073_902.0 + 480.0 * 29_191_498.0 * plan::UNSTORED_MARGIN;
+    assert!((from7 - want).abs() < 2.0, "{from7} against {want}");
+    assert!((from7 / stored - 1.106).abs() < 0.002, "{}", from7 / stored);
     // A plan without highlight groups: the base RAWs at the base size.
     let mut plain = tile_snapshot(night9_tile());
     plain.host.plan.as_mut().unwrap().highlight = None;
@@ -644,56 +657,119 @@ fn the_expected_size_counts_every_raw_by_its_kind() {
         plan::expected_stack_bytes(&plain, 120, base),
         Some(37_984_608 * 480)
     );
-    // Without sizes by shutter (an older run, or a journal that does not
-    // pair): every RAW at the run's mean.
+    // A sample without sizes by shutter is no sample: no figure.
     let mut flat = night9_tile();
     flat.by_shutter = None;
-    let s = tile_snapshot(flat);
     assert_eq!(
-        plan::expected_stack_bytes(&s, 120, base),
-        Some(31_068_664 * 960)
+        plan::expected_stack_bytes(&tile_snapshot(flat), 120, base),
+        None
     );
 }
 
-/// Review N2: the newest run stored no rungs (a stack without a ladder, its
-/// base at the tile's size). Its rungs come from the newest earlier stack
-/// that stored them (the tile: within 0.1 % of what it stored), and with
-/// none, from the base size, which reads high (about +22 %), never low.
+/// After rig day 10 (R1, R3, R5, R6): the figure is priced from the newest
+/// size sample at the plan's ISO only, never from a run of another ISO or a
+/// run that is not a stack; an exposure the sample never stored is priced
+/// from its nearest stored one plus 5 %, never from an older run; it never
+/// exceeds the host's own bound for the same RAWs; with no sample there is
+/// no figure (never the camera's worst case), and the step row, the strip and
+/// the review card agree.
 #[test]
-fn each_exposure_is_priced_from_the_newest_stack_that_stored_it() {
-    let stored = 29_825_918_005.0;
+fn the_sample_is_the_newest_stack_at_the_plan_iso() {
     let base = Some(code(25, 10));
-    let plain_run = || StoredRaws {
-        folder: "stack-plain".into(),
-        raws: 400,
-        stored: 37_984_608,
+    let stored = 29_825_918_005.0;
+    // The owner's ISO 800 stack of 2026-12-09 (MEASURED, its receipts and
+    // journal: 1.6 s 99.2 MB, 0.4 s 86.5 MB, 1/40 s 55.3 MB), newest of all.
+    let iso800 = StoredRaws {
+        folder: "stack-1796854665711-8919".into(),
+        raws: 192,
+        stored: 80_314_705,
+        original: 134_422_165,
+        by_shutter: Some(vec![
+            ShutterStored {
+                shutter: 1_048_586,
+                raws: 64,
+                stored: 99_200_000,
+            },
+            ShutterStored {
+                shutter: 262_154,
+                raws: 64,
+                stored: 86_490_000,
+            },
+            ShutterStored {
+                shutter: 65_576,
+                raws: 64,
+                stored: 55_260_000,
+            },
+        ]),
+        iso: Some(800),
+        ..night9_tile()
+    };
+    let mut s = tile_snapshot(night9_tile());
+    s.stored = vec![iso800.clone()];
+    s.samples.insert(0, iso800.clone());
+    let got = plan::expected_stack_bytes(&s, 120, base).unwrap() as f64;
+    assert!((got / stored - 1.0).abs() < 0.001, "{}", got / stored);
+    // Only the ISO 800 stack: no sample at ISO 100, so no figure, and the
+    // step table, the strip and the review card show none.
+    let mut only800 = tile_snapshot(night9_tile());
+    only800.stored = vec![iso800.clone()];
+    only800.samples = vec![iso800];
+    assert_eq!(plan::expected_stack_bytes(&only800, 120, base), None);
+    // The step row and strip take this path only with the switch on; off,
+    // they keep main's figure (rule R7).
+    let on = crate::capture_client::plan_bytes_on();
+    let row = plan::step_row(&only800, 17, 17, 500, Some(121.0));
+    if on {
+        assert_eq!(row.bytes, None);
+        assert!(!plan::strip_summary(&only800, &[row]).contains("GB"));
+    }
+    // A sample that stored the base only: the rungs at the base plus 5 %.
+    let base_only = StoredRaws {
         by_shutter: Some(vec![ShutterStored {
             shutter: code(25, 10),
             raws: 400,
             stored: 37_984_608,
         }]),
-        earlier: Vec::new(),
         ..night9_tile()
     };
-    let mut newest = plain_run();
-    newest.earlier = vec![night9_tile()];
-    let s = tile_snapshot(newest);
-    let got = plan::expected_stack_bytes(&s, 120, base).unwrap() as f64;
-    assert!((got / stored - 1.0).abs() < 0.001, "{}", got / stored);
-    let s = tile_snapshot(plain_run());
+    let s = tile_snapshot(base_only);
     let high = plan::expected_stack_bytes(&s, 120, base).unwrap() as f64;
-    assert_eq!(high, 37_984_608.0 * 960.0);
-    assert!(high / stored > 1.2, "{}", high / stored);
-    // A rung darker than any stored is held at the darkest stored rung
-    // (night 7's 0.5 s for the tile's 1/80 s): high, not low.
-    let s7 = tile_snapshot(night7());
-    let from7 = plan::expected_stack_bytes(&s7, 120, base).unwrap() as f64;
-    assert!(from7 > stored, "{}", from7 / stored);
+    let want = 37_984_608.0 * (480.0 + 480.0 * plan::UNSTORED_MARGIN);
+    assert!((high - want).abs() < 2.0, "{high} against {want}");
+    // The host's bound: 1.15 x the largest at the ISO (39,070,310 on the
+    // tile), the first group at the camera's limit, 512 MiB: 44.22 GB. A
+    // bound below the figure clips it.
+    let mut bounded = tile_snapshot(night9_tile());
+    bounded.host.storage_frame_bytes = Some(44_930_857);
+    let bound = plan::host_bound(&bounded, 960).unwrap();
+    assert!((bound as f64 / 1e9 - 44.22).abs() < 0.01, "{bound}");
+    assert!(plan::expected_stack_bytes(&bounded, 120, base).unwrap() <= bound);
+    bounded.host.storage_frame_bytes = Some(20_000_000);
+    assert_eq!(
+        plan::expected_stack_bytes(&bounded, 120, base),
+        plan::host_bound(&bounded, 960)
+    );
+    // The step row, the strip and the review card's figure: one number
+    // (with the switch on; off is main's figure).
+    if !on {
+        return;
+    }
+    let s = tile_snapshot(night9_tile());
+    let row = plan::step_row(&s, 17, 17, 500, Some(121.0));
+    let expected = plan::expected_stack_bytes(&s, 120, base);
+    assert_eq!(row.bytes, expected);
+    assert!(
+        plan::strip_summary(&s, &[row])
+            .ends_with(&super::super::style::gigabytes(expected.unwrap())),
+        "{}",
+        plan::strip_summary(&s, &[plan::step_row(&s, 17, 17, 500, Some(121.0))])
+    );
 }
 
 /// Night 9's tile read by the product's own reader (read only; run by hand
-/// with `CLOSEUP_RUN=<the tile's folder>`): three shutters, 960 RAWs, and
-/// the plan priced from them equal to what it stored.
+/// with `CLOSEUP_RUN=<the tile's folder>`): a size sample at ISO 100 with
+/// three shutters and 960 RAWs, and the plan priced from it equal to what it
+/// stored.
 #[test]
 #[ignore = "needs night 9's capture folder"]
 fn the_night9_tile_reads_by_shutter() {
@@ -702,11 +778,12 @@ fn the_night9_tile_reads_by_shutter() {
     };
     let folder = std::path::PathBuf::from(folder);
     let mut past = crate::capture_client::stored_raws(&folder).unwrap();
-    let sizes = crate::capture_client::shutter_sizes(&folder);
+    let (iso, sizes) = crate::capture_client::size_sample(&folder).unwrap();
     eprintln!(
-        "{} RAWs, mean {}; by shutter {sizes:?}",
+        "{} RAWs, mean {}; ISO {iso}; by shutter {sizes:?}",
         past.raws, past.stored
     );
+    assert_eq!(iso, 100);
     assert_eq!(sizes.iter().map(|x| x.raws).sum::<usize>(), 960);
     assert_eq!(sizes, night9_tile().by_shutter.unwrap());
     past.by_shutter = Some(sizes);
@@ -717,7 +794,8 @@ fn the_night9_tile_reads_by_shutter() {
 }
 
 /// Sizes between and past the shutters a run took: linear in stops
-/// between, held at the ends (never below the darkest measured).
+/// between, held at the ends (never below the darkest measured); past the
+/// darkest by more than half a stop, plus 5 %.
 #[test]
 fn stored_sizes_by_stops_interpolate_and_hold_at_the_ends() {
     let by = night7().by_shutter.unwrap();
@@ -727,10 +805,19 @@ fn stored_sizes_by_stops_interpolate_and_hold_at_the_ends() {
     let mid = at(10f64.log2() / 2.0);
     assert!((mid - 0.5 * (38_073_902.0 + 29_191_498.0)).abs() < 1.0);
     assert!(plan::stored_at_stops(&[], 0.0).is_none());
+    let sample = |s: f64| plan::sample_at_stops(&by, s).unwrap();
+    assert_eq!(
+        sample(10f64.log2() + 0.4),
+        29_191_498.0,
+        "within half a stop"
+    );
+    assert_eq!(sample(10.0), 29_191_498.0 * plan::UNSTORED_MARGIN);
 }
 
-/// The receipts pair with the journal's RAWs in order and by size; any
-/// mismatch gives no sizes by shutter.
+/// R1 and R2: a size sample is a finished capture stack (`capture_kind`
+/// `plan`, `result.json`, at least eight RAWs, one ISO) whose receipts pair
+/// with the journal's RAWs in order and by size; the bytes are each RAW's
+/// stored bytes. Anything else is no sample.
 #[test]
 fn sizes_by_shutter_pair_receipts_with_the_journal() {
     let receipts = vec![
@@ -754,50 +841,84 @@ fn sizes_by_shutter_pair_receipts_with_the_journal() {
             }
         ]
     );
-    // A finished run's folder, as the receiver and host write it.
-    let dir = tempfile::tempdir().unwrap();
-    let run = dir.path();
-    let mut receipts_text = String::from(
-        "{\"logical_name\":\"manifest.json\",\"ok\":true,\"bytes\":10,\"storage_bytes\":10}\n",
-    );
-    for (name, b, s) in &receipts {
-        receipts_text.push_str(
-            &json!({"logical_name":name,"ok":true,"bytes":b,"storage_bytes":s,
-                "storage_encoding":"strehl-archive-v2"})
-            .to_string(),
-        );
-        receipts_text.push('\n');
-    }
-    std::fs::write(run.join("transfer-receipts.jsonl"), receipts_text).unwrap();
-    let group = |shutter: u64, bytes: &[u64]| {
-        json!({"event":"capture_buffered","data":{"exposure":{"iso":100,"shutter":shutter},
-            "response":{"camera_reply":{"files":bytes.iter().map(|b| json!({"bytes":b})).collect::<Vec<_>>()}}}})
-        .to_string()
-    };
-    std::fs::write(
-        run.join("events.jsonl"),
-        format!(
-            "{}\n{}\n{}\n",
-            json!({"event":"created"}),
-            group(7, &[100, 101]),
-            group(9, &[102])
-        ),
-    )
-    .unwrap();
-    assert!(
-        crate::capture_client::shutter_sizes(run).is_empty(),
-        "not finished"
-    );
-    std::fs::write(run.join("result.json"), "{}").unwrap();
-    // A survey's or a test shot's exposures are not a stack's (review N2).
-    std::fs::write(run.join("manifest.json"), r#"{"capture_kind":"survey"}"#).unwrap();
-    assert!(
-        crate::capture_client::shutter_sizes(run).is_empty(),
-        "survey"
-    );
-    std::fs::write(run.join("manifest.json"), "{}").unwrap();
-    assert_eq!(crate::capture_client::shutter_sizes(run).len(), 2);
     let mismatch = vec![(7, 100), (7, 999), (9, 102)];
     assert!(crate::capture_client::stored_by_shutter(&receipts, &mismatch).is_empty());
     assert!(crate::capture_client::stored_by_shutter(&receipts, &journal[..2]).is_empty());
+    // A run folder, as the receiver and host write it: two four-shot groups
+    // at 7 and one at 9 (12 RAWs), original sizes 100 + i, stored 40 + i.
+    let dir = tempfile::tempdir().unwrap();
+    let run = dir.path();
+    let write_run = |isos: [u64; 3], raws: usize| {
+        let mut receipts_text = String::from(
+            "{\"logical_name\":\"manifest.json\",\"ok\":true,\"bytes\":10,\"storage_bytes\":10}\n",
+        );
+        for i in 0..raws {
+            receipts_text.push_str(
+                &json!({"logical_name":format!("frame-{:06}.ARW", i + 1),"ok":true,"bytes":100 + i,
+                    "storage_bytes":40 + i,"storage_encoding":"strehl-archive-v2"})
+                .to_string(),
+            );
+            receipts_text.push('\n');
+        }
+        std::fs::write(run.join("transfer-receipts.jsonl"), receipts_text).unwrap();
+        let group = |iso: u64, shutter: u64, from: usize, n: usize| {
+            json!({"event":"capture_buffered","data":{"exposure":{"iso":iso,"shutter":shutter},
+                "response":{"camera_reply":{"files":(from..from + n).map(|b| json!({"bytes":100 + b})).collect::<Vec<_>>()}}}})
+            .to_string()
+        };
+        let n = raws / 3;
+        std::fs::write(
+            run.join("events.jsonl"),
+            format!(
+                "{}\n{}\n{}\n{}\n",
+                json!({"event":"created"}),
+                group(isos[0], 7, 0, n),
+                group(isos[1], 7, n, n),
+                group(isos[2], 9, 2 * n, raws - 2 * n)
+            ),
+        )
+        .unwrap();
+    };
+    write_run([100, 100, 100], 12);
+    std::fs::write(run.join("manifest.json"), r#"{"capture_kind":"plan"}"#).unwrap();
+    assert_eq!(
+        crate::capture_client::size_sample(run),
+        None,
+        "not finished"
+    );
+    std::fs::write(run.join("result.json"), "{}").unwrap();
+    let (iso, sizes) = crate::capture_client::size_sample(run).unwrap();
+    assert_eq!(iso, 100);
+    assert_eq!(
+        sizes,
+        vec![
+            ShutterStored {
+                shutter: 7,
+                raws: 8,
+                stored: (40..48).sum::<u64>() / 8
+            },
+            ShutterStored {
+                shutter: 9,
+                raws: 4,
+                stored: (48..52).sum::<u64>() / 4
+            }
+        ]
+    );
+    // Not a stack: a test shot (a proof plane is one), a survey, an aperture
+    // arm, or a host too old to say.
+    for kind in [
+        r#"{"capture_kind":"test"}"#,
+        r#"{"capture_kind":"survey"}"#,
+        r#"{"capture_kind":"positions"}"#,
+        "{}",
+    ] {
+        std::fs::write(run.join("manifest.json"), kind).unwrap();
+        assert_eq!(crate::capture_client::size_sample(run), None, "{kind}");
+    }
+    std::fs::write(run.join("manifest.json"), r#"{"capture_kind":"plan"}"#).unwrap();
+    // Two ISOs in one run, or fewer than eight RAWs: no sample.
+    write_run([100, 800, 100], 12);
+    assert_eq!(crate::capture_client::size_sample(run), None, "mixed ISO");
+    write_run([100, 100, 100], 6);
+    assert_eq!(crate::capture_client::size_sample(run), None, "six RAWs");
 }

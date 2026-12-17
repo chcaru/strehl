@@ -1,0 +1,255 @@
+{
+ "name": "new-owner-on",
+ "scenario": "owner",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":92564,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\closeup-cal\\\\desk\\\\new-owner-on\\\\desk\\\\new-owner-on.json\",\"session\":\"\nlaunch new-owner-on exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\closeup-cal\\desk\\new-owner-on\\local cache C:\\strehl-scratch\\impl\\closeup-cal\\desk\\new-owner-on\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "size_samples",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": "Server refused request (HTTP 503 Service Unavailable)",
+  "receiver_error": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free \u00b7 needs up to 72.6 GB \u00b7 does not fit",
+     "disk_refused": "Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack",
+     "ends": "13:27",
+     "remedies": [
+      "Compact older stacks",
+      "choose another disk"
+     ]
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "marks",
+       "chip": "Marks",
+       "fix": "go_to_marks",
+       "sentence": "The lens is at 62,000, 36,794 units from your marks (23,850 \u2013 25,206): they may be for another staging. Go to the marks and look, or calibrate"
+      },
+      {
+       "check": "capacity",
+       "chip": "Disk",
+       "fix": "connection_settings",
+       "sentence": "Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "go_to_marks",
+       "label": "Bounds",
+       "mark": "warn",
+       "sentence": "The lens is at 62,000, 36,794 units from your marks (23,850 \u2013 25,206): they may be for another staging. Go to the marks and look, or calibrate"
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "connection_settings",
+       "label": "Disk",
+       "mark": "warn",
+       "sentence": "Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "171 planes \u00b7 1372 RAWs \u00b7 35 min \u00b7 60.7 GB"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ],
+ "size_samples": [
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65576,
+     "stored": 55259186
+    },
+    {
+     "raws": 64,
+     "shutter": 262154,
+     "stored": 86487597
+    },
+    {
+     "raws": 64,
+     "shutter": 1048586,
+     "stored": 99197333
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "iso": 800,
+   "model": "ILCE-7CR",
+   "raws": 192,
+   "stored": 80314705
+  },
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65546,
+     "stored": 91084297
+    },
+    {
+     "raws": 64,
+     "shutter": 65696,
+     "stored": 64528216
+    },
+    {
+     "raws": 64,
+     "shutter": 262154,
+     "stored": 102265214
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796817766087-6379",
+   "iso": 3200,
+   "model": "ILCE-7CR",
+   "raws": 192,
+   "stored": 85959242
+  },
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65556,
+     "stored": 34267018
+    },
+    {
+     "raws": 64,
+     "shutter": 65736,
+     "stored": 22639077
+    },
+    {
+     "raws": 124,
+     "shutter": 327690,
+     "stored": 61347666
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796815577662-6379",
+   "iso": 100,
+   "model": "ILCE-7CR",
+   "raws": 252,
+   "stored": 44639288
+  }
+ ],
+ "host_figures": {
+  "storage_frame_bytes": 52127669,
+  "storage_required_bytes": 72608526136,
+  "planned": 171
+ },
+ "host_requests": [],
+ "state_reads": {
+  "count": 90,
+  "first": 1797540740.143,
+  "longest_gaps_s": [
+   [
+    0.419,
+    10.5
+   ],
+   [
+    0.381,
+    21.0
+   ],
+   [
+    0.38,
+    15.8
+   ],
+   [
+    0.344,
+    0.0
+   ],
+   [
+    0.337,
+    5.2
+   ]
+  ]
+ }
+}

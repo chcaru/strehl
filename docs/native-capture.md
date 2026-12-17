@@ -163,18 +163,18 @@ Beside that worst case, the desktop shows the size the stack is expected to take
 on disk. It counts every RAW the plan takes, the highlight groups' as well as the
 base groups', and prices each by its exposure: a RAW's stored size falls as its
 exposure falls (on rig night 9's tile, 38.0 MB at the 2.5 s base, 26.4 MB at
-1/8 s, 21.9 MB at 1/80 s). Each exposure is priced from the newest finished stack
-of the connected camera model that stored it, as stops below that stack's base
-(its receipts paired with its journal); a rung no stack stored is counted at the
-darkest stored rung, or at the base size, so the figure then reads high rather
-than low. Test shots and surveys are not used. A format-1 capture of uncompressed
-RAWs counts 4 % less once the receiver writes format 2 (the measured difference).
-Without sizes by exposure every RAW counts at the newest capture's mean stored
-size; with no earlier capture from that camera only the worst case is shown. Out
-of sample the figure was within -0.5 % to +8.3 % on stacks exposed alike, and
--16 % to +21 % where a stack's base was exposed differently by hand. These figures
-were measured before the final rule, each stack priced from one other stack; the
-final rule gives the same figure when one stack stored every exposure.
+1/8 s, 21.9 MB at 1/80 s). Every RAW is priced from one run: the newest finished
+capture stack of the connected camera model at the plan's ISO (its receipts
+paired with its journal; never a test shot, proof plane, survey or aperture arm),
+as stops below that stack's base; an exposure it never stored is counted at its
+darkest stored one plus 5 %, so the figure then reads high rather than low. A
+format-1 capture of uncompressed RAWs counts 4 % less once the receiver writes
+format 2 (the measured difference). With no such stack no expected size is shown,
+only the worst case; the expected size never exceeds it. Stored size depends on
+the subject as much as on the exposure: priced from the stack before it, each of
+the owner's ISO 100 stacks came within 10 % of what it stored in the median, but
+from -43 % to +73 % at the extremes, where the subject changed (a backtest over 13
+stacks, 2026-12-17).
 `STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at the
 newest capture's mean).
 

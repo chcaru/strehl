@@ -1,0 +1,16 @@
+stack-1795638138175-14989 | base 55.3 MB | newest 0.783 | median5 0.783 | median9 0.783
+stack-1795640925619-14989 | base 54.7 MB | newest 1.014 | median5 0.898 | median9 0.898
+stack-1795649995211-14989 | base 57.0 MB | newest 0.955 | median5 0.955 | median9 0.955
+stack-1795713444768-14989 | base 38.2 MB | newest 1.729 | median5 1.664 | median9 1.664
+stack-1795860804269-14989 | base 36.4 MB | newest 1.043 | median5 1.689 | median9 1.689
+stack-1795947971615-23060 | base 42.3 MB | newest 0.900 | median5 1.541 | median9 1.323
+stack-1796268703331-23913 | base 35.6 MB | newest 1.170 | median5 1.170 | median9 1.259
+stack-1796516720085-650 | base 28.9 MB | newest 1.226 | median5 1.301 | median9 1.460
+stack-1796555766941-2293 | base 28.9 MB | newest 1.039 | median5 1.212 | median9 1.387
+stack-1796590004308-2293 | base 58.6 MB | newest 0.567 | median5 0.665 | median9 0.700
+stack-1796648455445-2293 | base 61.7 MB | newest 0.953 | median5 0.640 | median9 0.669
+stack-1796815577662-6379 | base 61.3 MB | newest 1.078 | median5 0.704 | median9 0.722
+stack-1797504313105-91147 | base 38.0 MB | newest 1.426 | median5 1.400 | median9 1.019
+newest: n 13, median ratio 1.039, min 0.567, max 1.729, median |error| 0.100, worst |error| 0.729
+median5: n 13, median ratio 1.170, min 0.640, max 1.689, median |error| 0.301, worst |error| 0.689
+median9: n 13, median ratio 1.019, min 0.669, max 1.689, median |error| 0.300, worst |error| 0.689
