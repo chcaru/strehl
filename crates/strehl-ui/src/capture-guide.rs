@@ -565,12 +565,19 @@ pub(crate) fn detail_label(d: &DetailKept) -> String {
     }
 }
 
+/// The coarsest step that keeps the detail at the sharp depth `width`
+/// (width / 5, the knee): the table's amber rule and the line under it
+/// ("Steps up to N keep the detail"); lane step-offer's line names it too.
+pub(crate) fn detail_edge(width: f64) -> u16 {
+    (width / KNEE).floor().clamp(1.0, 65535.0) as u16
+}
+
 /// The depth step's line about the table, under it.
 pub(crate) fn step_line(rows: &[StepRow], calibration: &CalibrationView) -> String {
     let width = calibration.result["width"].as_f64();
     match width {
         Some(w) => {
-            let edge = (w / KNEE).floor().max(1.0);
+            let edge = detail_edge(w);
             let finer = rows
                 .iter()
                 .filter(|r| r.current)
@@ -1244,8 +1251,8 @@ fn step_tab(
         ui,
         &match width {
             Some(w) => format!(
-                "Calibrated: detail stays sharp over about {w:.0} units, so steps up to {:.0} keep it{}.",
-                (w / KNEE).floor().max(1.0),
+                "Calibrated: detail stays sharp over about {w:.0} units, so steps up to {} keep it{}.",
+                detail_edge(w),
                 suggested.map(|s| format!("; the calibration suggests {s}")).unwrap_or_default()
             ),
             None => "Not calibrated: the table cannot say what a step keeps on this subject. Calibrate step (25 single RAWs, about a minute) first.".into(),

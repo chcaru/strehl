@@ -413,6 +413,33 @@ rig settings' lamp rows: `check_in_calibration`, `rung_rule` and `ripple_hz` (10
 120); absent fields stay, and the file beside `capture.json` is written as the rows
 write it (`capture.tools.lamp_check.setting`).
 
+`set_step_offer` with `enabled` is the Depth step's "Offer the measured step after a
+calibration" (off by default; saved in `capture-step-offer.json` beside `capture.json`,
+`{"offer": true}`, written only when the option is changed). With it on, a calibration's
+survey also measures the finest detail's through-focus width, and the planner works out
+the step that width allows; the calibration still fills its own step. Once its fill is
+on the camera host, the Depth step shows the measured step as a line under the step
+table: `capture.plan_view.step_offer` gives its `state` (`offered`, or `in_use` after
+Use while the plan still is the offer), its `line`, the actions' words (`use`, `keep`),
+the `step`, the `bounds` Use leaves, the `ends` the planner needs, and the `planes`
+against `planes_now`; null when nothing is offered (option off, no calibration, no width
+measured, one the planner cannot use, a stale calibration, a measured step finer than the
+plan's, or nothing to change). `step_offer` with `answer` `use` is "Use step N": the
+owner setting by hand what the line lists (Start and End moved out where the planner
+needs the subject's ends seen in focus, never in and never past the lens's travel ends;
+the step; highlight groups spaced no wider in focus), each sent once the camera is ready
+and each held as a hand edit holds it, so a later calibration does not move it. Marks
+set by hand are offered too: never narrowed, moved out only with Use. Accept all takes
+the calibration's values as it says, which ends the Use: it also puts back the highlight
+groups' spacing Use set (the review card names it while it stands) and releases the
+exposure hold Use took. `keep` is "Keep mine": the line
+goes until the next calibration. Both are refused, with the reason, when no line is
+offered; `use` also while the camera is not ready for a change.
+`capture.tools.step_offer` reports `on`, the last calibration's `offer` (`step`,
+`bounds`, `today`, `every`, `answer`) and `why` there is none. With `capture-plan.json`'s
+`plan.step` set to `coherent-width` the planner already sets the step and nothing is
+offered.
+
 `capture.plan_view` gives the Capture step's words, so they are read without a
 screenshot: `preflight` (`ready`, `summary`, the strip's `chips` with `label`, `mark`,
 `sentence` and `fix`, the lamp's among them, and every `blocker` with `check`, `chip`,
@@ -429,8 +456,9 @@ station's, in English, and may change with the interface; key on the codes (`che
 Helper commands of the same form: `hold ACTION --name NAME` (with `--enabled on|off`,
 `--ticked on|off`, `--settle-s N`, or for `define` `--hold FORM.json` and
 `--previous NAME`), `use-exposure-rule`, `set-lamp-setting [--check-in-calibration
-on|off] [--rung-rule on|off] [--ripple-hz 100|120]`, and `plan-view`, which reads
-`capture.plan_view` from one snapshot and changes nothing.
+on|off] [--rung-rule on|off] [--ripple-hz 100|120]`, `step-offer on|off|use|keep`,
+and `plan-view`, which reads `capture.plan_view` from one snapshot and changes nothing,
+as `step-offer state` reads `capture.tools.step_offer` and the line.
 
 `start_capture` is the plan's Start with its preflight (`{"op":"start_capture"}`;
 `"subject"` names the plan's subject as the owner would type it, which the preflight
@@ -531,6 +559,7 @@ More of the shell and the stations can be drawn without input:
 | `--plane-hold N` | the Stack station holding plane N (from 1) beside the photograph |
 | `--capture-fixture plan` / `flight` / `glance` | Capture from a fabricated state (a synthetic subject); no camera host is reached |
 | `--capture-fixture plan+survey` | The plan with a two-shutter survey's choices, highlight groups' row, an outline and the automatic selection's panel (pass it to the executable; the helper lists the three base fixtures) |
+| `--capture-fixture plan+step-offer` | The plan calibrated, its survey with a measured width the planner can use: with `capture-step-offer.json` `{"offer": true}` beside `--capture-settings`, the measured step's line in Depth; `plan+step-offer-used`: the plan as Use leaves it, after Use, the line in use; `plan+step-offer-marked`: Start and End marked by hand, wider than needed, the offer the step only |
 | `--capture-fixture plan+picker-iso` / `-shutter` / `-aperture` | The plan with that exposure picker's list open (use a tall `--size`, such as 1440x1700, to reach the Exposure step) |
 
 The helper's `screenshot` forwards all of them; `--route` alone is enough to

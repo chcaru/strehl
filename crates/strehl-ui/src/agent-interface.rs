@@ -95,6 +95,14 @@ pub(crate) enum AdaptiveDevelopIntent {
     Highlights,
 }
 
+/// Lane step-offer: the answer to the measured step's line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum StepOfferAnswer {
+    Use,
+    Keep,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum AgentCommand {
@@ -193,6 +201,17 @@ pub(crate) enum AgentCommand {
     /// Lane ctl, C1: the exposure rule's "By capture time" (the rule's
     /// exposure and highlight groups, as its button applies them).
     UseExposureRule {},
+    /// Lane step-offer: the Depth step's "Offer the measured step after a
+    /// calibration" (off by default; `capture-step-offer.json`).
+    SetStepOffer {
+        enabled: bool,
+    },
+    /// Lane step-offer: the measured step's line, `use` ("Use step N": its
+    /// Start, End, step and groups' spacing, the step then held) or `keep`
+    /// ("Keep mine"). Refused where no line is offered.
+    StepOffer {
+        answer: StepOfferAnswer,
+    },
     /// Lane ctl, C5: the rig settings' lamp rows; absent fields stay.
     SetLampSetting {
         #[serde(default)]

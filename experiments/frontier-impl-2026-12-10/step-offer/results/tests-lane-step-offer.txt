@@ -1,0 +1,36 @@
+test capture_workspace::step_offer::tests::a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one ... ok
+test capture_workspace::plan::tests::the_review_card_names_a_uses_groups_spacing_while_it_stands ... ok
+test capture_workspace::plan::tests::the_review_card_names_what_the_plan_holds_against_the_calibration ... ok
+test capture_workspace::step_offer::tests::groups_are_spaced_no_wider_in_focus_and_a_finer_step_keeps_them ... ok
+test capture_workspace::step_offer::tests::a_moved_end_stays_inside_the_lens_travel ... ok
+test capture_workspace::step_offer::tests::in_use_only_after_use_kept_and_moved_by_the_aperture ... ok
+test capture_workspace::step_offer::tests::the_groups_are_spaced_from_the_calibrations_step ... ok
+test capture_workspace::step_offer::tests::the_line_says_the_step_the_planes_each_end_the_groups_and_the_cost ... ok
+test capture_workspace::step_offer::tests::without_marks_the_line_names_start_and_end ... ok
+test capture_workspace::step_offer::tests::a_missing_file_is_off_and_unknown_fields_survive_a_save ... ok
+test capture_workspace::step_offer_review2_tests::r3_a_clamped_end_is_not_said_to_see_the_subject_in_focus ... ok
+test capture_workspace::step_offer_review2_tests::r4_keep_then_off_and_on ... ok
+test capture_workspace::step_offer_review2_tests::r1_accept_all_after_use_leaves_nothing_half_held ... ok
+test capture_workspace::step_offer_review2_tests::r5_probe_exposure_hold ... ok
+test capture_workspace::step_offer_review_tests::d2_after_a_later_calibration_the_groups_are_not_said_in_use ... ok
+test capture_workspace::step_offer_review2_tests::r2_probe_hand_marks ... ok
+test app::agent::capture_command_tests::the_measured_step_is_offered_used_and_kept_through_the_interface ... ok
+test capture_workspace::step_offer_review_tests::d4_a_measured_step_equal_to_the_calibrations_offers_nothing ... ok
+test capture_workspace::step_offer_review_tests::d5_no_offer_from_a_stale_calibration ... ok
+test capture_workspace::step_offer_review_tests::d3_in_use_only_after_use ... ok
+test capture_workspace::step_offer_tests::accept_all_takes_the_calibrations_values_and_the_line_is_offered_again ... ok
+test capture_workspace::step_offer_review_tests::d1_a_later_calibration_keeps_the_ends_use_set ... ok
+test capture_workspace::step_offer_tests::found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing ... ignored, found, not fixed: main's Accept all ignores a hand-set groups' spacing
+test capture_workspace::step_offer_tests::in_use_the_card_stays_true_and_the_table_shows_the_step ... ok
+test capture_workspace::step_offer_review_tests::review_probe_held_marks ... ok
+test capture_workspace::step_offer_tests::off_nothing_is_offered_and_no_file_is_written ... ok
+test capture_workspace::step_offer_tests::off_the_survey_is_asked_what_main_asks ... ok
+test capture_workspace::step_offer_tests::ending_a_use_leaves_an_exposure_hold_the_owner_set_before_it ... ok
+test capture_workspace::step_offer_tests::off_digest ... ok
+test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
+test capture_workspace::step_offer_tests::use_is_held_through_a_later_calibration_groups_included ... ok
+test capture_workspace::step_offer_tests::on_without_a_usable_width_nothing_is_offered ... ok
+test capture_workspace::step_offer_tests::with_marks_set_by_hand_the_offer_moves_them_out_or_keeps_them ... ok
+test capture_workspace::step_offer_review_tests::review_probe ... ok
+test result: ok. 33 passed; 0 failed; 1 ignored; 0 measured; 1963 filtered out; finished in 9.75s
+exit=0

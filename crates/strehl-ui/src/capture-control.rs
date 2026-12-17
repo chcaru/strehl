@@ -60,6 +60,49 @@ impl CaptureWorkspace {
         Ok(())
     }
 
+    /// Lane step-offer: the Depth step's option (`set_step_offer`), saved as
+    /// the switch saves it.
+    pub(crate) fn set_step_offer(&mut self, on: bool) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .map(crate::capture_client::Connection::snapshot)
+            .unwrap_or_default();
+        let before = self.error.take();
+        self.apply_plan(&s, PlanIntent::SetStepOffer(on));
+        let failed = self.error.take();
+        self.error = before;
+        match failed {
+            Some(e) => anyhow::bail!(e),
+            None => Ok(()),
+        }
+    }
+
+    /// Lane step-offer: the measured step's line (`step_offer`): "Use step
+    /// N" or "Keep mine", refused where the line does not offer it.
+    pub(crate) fn answer_step_offer(&mut self, use_it: bool) -> anyhow::Result<()> {
+        let s = self
+            .connection
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
+            .snapshot();
+        let offered = self
+            .step_offer_shown(&s)
+            .view
+            .is_some_and(|v| v.state == super::step_offer::State::Offered);
+        anyhow::ensure!(offered, "No measured step is offered now");
+        if use_it {
+            anyhow::ensure!(
+                s.fresh() && s.host.editable && !s.pending,
+                "The camera is not ready for a change"
+            );
+            self.apply_plan(&s, PlanIntent::UseStepOffer);
+        } else {
+            self.apply_plan(&s, PlanIntent::KeepStepOffer);
+        }
+        Ok(())
+    }
+
     /// C5's lamp settings in the rig settings (`set_lamp_setting`): absent
     /// fields stay; the ripple is one of the two the row offers. Saved as
     /// the toggles save it.

@@ -173,6 +173,17 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
     }
 }
 
+/// Lane step-offer (`plan+step-offer`): a survey's `step.coherent` whose
+/// finest band is 23.1 units wide (as measured on a weevil, rig night 7), so
+/// the planner offers a coarser step over the fixture's range.
+pub(crate) fn measured_width() -> Value {
+    json!({"positions":25,"step":9.0,"tiles":24,"tiles_considered":61,
+        "bands":[{"lo":0.06,"hi":0.12,"width":41.0,"width_planes":4.6,"snr":40.0,"signal":true},
+                 {"lo":0.12,"hi":0.18,"width":29.5,"width_planes":3.3,"snr":9.0,"signal":true},
+                 {"lo":0.18,"hi":0.26,"width":23.1,"width_planes":2.6,"snr":2.6,"signal":true}],
+        "finest_band":2,"width":23.1,"step_offered":10,"no_signal":[],"notes":[]})
+}
+
 /// A textured oval on black, as a camera preview of a small subject.
 pub(crate) fn subject_image(width: usize, height: usize, sharp: f32) -> ColorImage {
     let mut image = ColorImage::filled([width, height], Color32::BLACK);

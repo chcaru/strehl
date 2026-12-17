@@ -1,0 +1,7 @@
+test capture_workspace::step_offer_tests::found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing ... FAILED
+thread 'capture_workspace::step_offer_tests::found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing' (86612) panicked at crates\strehl-ui\src\capture-step-offer-tests.rs:490:5:
+assertion `left == right` failed: Accept all left the groups
+  left: Number(1)
+ right: Number(2)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1996 filtered out; finished in 0.53s
+exit=101

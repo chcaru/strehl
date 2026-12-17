@@ -128,6 +128,11 @@ impl CaptureWorkspace {
     pub(crate) fn probe_cancelled_for_tests(&self) -> bool {
         self.probe_cancelled.is_some()
     }
+    /// The values still to be sent once the camera is ready (lane
+    /// step-offer).
+    pub(crate) fn fill_queue_for_tests(&self) -> Vec<super::plan::PlanIntent> {
+        self.fill_queue.iter().cloned().collect()
+    }
 }
 
 /// The run the simulator is writing or wrote last, as this PC has it.
