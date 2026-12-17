@@ -1,0 +1,41 @@
+fail-F1-enlarged (model/mean/T10), m 2.8494, 46 pairs
+  noise power per px at 0.30 to 0.45 cycles/own px, 1x over close-up: 13.393 -> light per area of subject, close-up over 1x: 108.74 (the level says 1.001 per px -> 8.12)
+  contrast transfer close-up / 1x at subject frequency (cycles/close px): 0.015: 1.10, 0.045: 1.14, 0.065: 1.16, 0.095: 1.17, 0.115: 1.17, 0.145: 1.09, 0.175: 0.76
+  at equal light (level-based, S/N / 8.12): f close 0.1132 (crossed), ratio 0.751
+  at equal light (noise-based, S/N / 108.74): f close 0.0595 (crossed), ratio 0.395
+main-F1-lanepairs (model/mean/T10), m 2.8494, 46 pairs
+  noise power per px at 0.30 to 0.45 cycles/own px, 1x over close-up: 0.412 -> light per area of subject, close-up over 1x: 3.34 (the level says 0.346 per px -> 2.81)
+  contrast transfer close-up / 1x at subject frequency (cycles/close px): 0.015: 1.37, 0.045: 1.64, 0.065: 1.93, 0.095: 2.80, 0.115: 3.61, 0.145: 6.00, 0.175: 9.82
+  the same, over the enlarged-1x calibration: 0.015: 1.25, 0.025: 1.29, 0.045: 1.44, 0.065: 1.67, 0.095: 2.39, 0.115: 3.09, 0.145: 5.51
+  at equal light (level-based, S/N / 2.81): f close 0.2757 (crossed), ratio 1.830
+    and over the low-frequency contrast excess (x1.27 in amplitude): ratio 1.691
+  at equal light (noise-based, S/N / 3.34): f close 0.2678 (crossed), ratio 1.777
+    and over the low-frequency contrast excess (x1.27 in amplitude): ratio 1.643
+  as shot, over the low-frequency contrast excess only: ratio 1.983
+main-F2-lanepairs (model/mean/T10), m 2.8483, 42 pairs
+  noise power per px at 0.30 to 0.45 cycles/own px, 1x over close-up: 0.295 -> light per area of subject, close-up over 1x: 2.39 (the level says 0.312 per px -> 2.53)
+  contrast transfer close-up / 1x at subject frequency (cycles/close px): 0.015: 1.51, 0.045: 1.91, 0.065: 2.23, 0.095: 3.11, 0.115: 3.94, 0.145: 6.17, 0.175: 8.71
+  the same, over the enlarged-1x calibration: 0.015: 1.38, 0.025: 1.47, 0.045: 1.68, 0.065: 1.92, 0.095: 2.66, 0.115: 3.38, 0.145: 5.67
+  at equal light (level-based, S/N / 2.53): f close 0.2821 (crossed), ratio 1.739
+    and over the low-frequency contrast excess (x1.42 in amplitude): ratio 1.549
+  at equal light (noise-based, S/N / 2.39): f close 0.2847 (crossed), ratio 1.755
+    and over the low-frequency contrast excess (x1.42 in amplitude): ratio 1.564
+  as shot, over the low-frequency contrast excess only: ratio 1.799
+main-F1-ownpairs (model/mean/T10), m 2.8494, 62 pairs
+  noise power per px at 0.30 to 0.45 cycles/own px, 1x over close-up: 0.673 -> light per area of subject, close-up over 1x: 5.47 (the level says 0.310 per px -> 2.52)
+  contrast transfer close-up / 1x at subject frequency (cycles/close px): 0.015: 1.12, 0.045: 1.31, 0.065: 1.56, 0.095: 2.26, 0.115: 2.91, 0.145: 4.67, 0.175: 7.32
+  the same, over the enlarged-1x calibration: 0.015: 1.02, 0.025: 1.06, 0.045: 1.15, 0.065: 1.35, 0.095: 1.93, 0.115: 2.49, 0.145: 4.29
+  at equal light (level-based, S/N / 2.52): f close 0.2735 (crossed), ratio 1.854
+    and over the low-frequency contrast excess (x1.04 in amplitude): ratio 1.830
+  at equal light (noise-based, S/N / 5.47): f close 0.2382 (crossed), ratio 1.615
+    and over the low-frequency contrast excess (x1.04 in amplitude): ratio 1.586
+  as shot, over the low-frequency contrast excess only: ratio 2.105
+main-F2-ownpairs (model/mean/T10), m 2.8483, 58 pairs
+  noise power per px at 0.30 to 0.45 cycles/own px, 1x over close-up: 0.455 -> light per area of subject, close-up over 1x: 3.69 (the level says 0.314 per px -> 2.55)
+  contrast transfer close-up / 1x at subject frequency (cycles/close px): 0.015: 1.15, 0.045: 1.35, 0.065: 1.59, 0.095: 2.24, 0.115: 2.87, 0.145: 4.48, 0.175: 6.10
+  the same, over the enlarged-1x calibration: 0.015: 1.05, 0.025: 1.08, 0.045: 1.18, 0.065: 1.37, 0.095: 1.91, 0.115: 2.46, 0.145: 4.11
+  at equal light (level-based, S/N / 2.55): f close 0.2758 (crossed), ratio 1.684
+    and over the low-frequency contrast excess (x1.07 in amplitude): ratio 1.648
+  at equal light (noise-based, S/N / 3.69): f close 0.2589 (crossed), ratio 1.581
+    and over the low-frequency contrast excess (x1.07 in amplitude): ratio 1.547
+  as shot, over the low-frequency contrast excess only: ratio 1.900

@@ -1,0 +1,124 @@
+{
+ "config": {
+  "name": "four-vs-single",
+  "size": 384,
+  "places": {
+   "detail-both": 2,
+   "detail-ref": 0,
+   "glint": 1
+  },
+  "ref": {
+   "master": "C:/strehl-scratch/impl/step0-analysis/render/W-base/master.tiff",
+   "photo": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.tiff",
+   "label": "four-shot 4 x 2.5 s, base only",
+   "depth": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.tif",
+   "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.json"
+  },
+  "others": [
+   {
+    "master": "C:/strehl-scratch/impl/step0-analysis/render/S-base/master.tiff",
+    "photo": "C:/strehl-scratch/impl/step0-analysis/render/S-base/result.tiff",
+    "label": "single shot 10 s, base only",
+    "M_ref_to_this": [
+     [
+      1,
+      0,
+      -1
+     ],
+     [
+      0,
+      1,
+      1
+     ]
+    ],
+    "placement": {
+     "dx": -1.2145595453066562,
+     "dy": 0.7798458985316756,
+     "response": 0.9088402141809264
+    }
+   }
+  ]
+ },
+ "places": [
+  {
+   "kind": "detail-both",
+   "cy": 3968,
+   "cx": 2560,
+   "power": 1432.6640270435807,
+   "all_in_focus": true,
+   "origin_ref": [
+    2368,
+    3776
+   ],
+   "size": 384,
+   "level_gains": [
+    0.2522744834423065
+   ],
+   "white_luma": 0.5316352248191833,
+   "files": {
+    "lin": "four-vs-single-detail-both-lin-x2368-y3776-384px.png",
+    "photo": "four-vs-single-detail-both-photo-x2368-y3776-384px.png"
+   }
+  },
+  {
+   "kind": "detail-both",
+   "cy": 1856,
+   "cx": 2816,
+   "power": 1117.240428228376,
+   "all_in_focus": true,
+   "origin_ref": [
+    2624,
+    1664
+   ],
+   "size": 384,
+   "level_gains": [
+    0.25032034516334534
+   ],
+   "white_luma": 0.6275047659873962,
+   "files": {
+    "lin": "four-vs-single-detail-both-lin-x2624-y1664-384px.png",
+    "photo": "four-vs-single-detail-both-photo-x2624-y1664-384px.png"
+   }
+  },
+  {
+   "kind": "detail-ref",
+   "cy": 4672,
+   "cx": 3776,
+   "power": 1013.0441878474246,
+   "all_in_focus": true,
+   "origin_ref": [
+    3584,
+    4480
+   ],
+   "size": 384,
+   "level_gains": [
+    0.2539995014667511
+   ],
+   "white_luma": 0.6276015043258667,
+   "files": {
+    "lin": "four-vs-single-detail-ref-lin-x3584-y4480-384px.png",
+    "photo": "four-vs-single-detail-ref-photo-x3584-y4480-384px.png"
+   }
+  },
+  {
+   "kind": "glint",
+   "cy": 1740,
+   "cx": 2497,
+   "power": null,
+   "all_in_focus": null,
+   "origin_ref": [
+    2305,
+    1548
+   ],
+   "size": 384,
+   "level_gains": [
+    0.2534744143486023
+   ],
+   "white_luma": 0.6116116642951965,
+   "files": {
+    "lin": "four-vs-single-glint-lin-x2305-y1548-384px.png",
+    "photo": "four-vs-single-glint-photo-x2305-y1548-384px.png"
+   }
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+positive control: 2026-11-23 close tile (f/5.6) against the life-size stack (f/5.6), half-stacks, restoration off -- the most textured third (C1's selection): close (6336, 9504), wide (6336, 9504)
+register: SIFT 20000/20000 keypoints, 5433 ratio matches, 4612 RANSAC inliers; scale 0.34528 (m 2.8962), rotation -0.941 deg
+register: 125 patch correspondences
+register: refined on 125 of 125 patches; m 2.9008 +- 0.0004 (1 s.e. from the fit), rotation -0.924 deg; residual rms 3.65 px, p90 5.05 px (wide px)
+depth maps: close C:/strehl-scratch/impl/step0-analysis/render/X-odd-r/result.depth.tif, wide C:/strehl-scratch/impl/step0-analysis/render/Y-odd-r/result.depth.tif
+tiles: 227 pairs kept (close 512 px, wide 177 px); rejected {'edge': 0, 'depth_close': 514, 'depth_wide': 26, 'clipped': 8, 'dark': 30, 'clipped_channel': 23}
+top_third: kept the 75 most textured pairs
+flat control close defocused: 48 tiles; S/N above 0.3 of Nyquist: median 0.009, max 0.044
+flat control close ground   : 59 tiles; S/N above 0.3 of Nyquist: median 0.003, max 0.043
+flat control wide ground   : 45 tiles; S/N above 0.3 of Nyquist: median 0.025, max 0.116
+none                               f10 close 0.2482 (crossed) wide 0.1378 (crossed) cycles/close px; ratio 1.801 [1.597, 1.951]; halves shift close 0.768 px (p90 1.534), wide 0.467 px
+none (no shift correction)         f10 close 0.1089 (crossed) wide 0.0683 (crossed) cycles/close px; ratio 1.594 [1.396, 1.793]; halves shift close 0.000 px (p90 0.000), wide 0.000 px

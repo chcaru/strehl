@@ -1,0 +1,24 @@
+registration: {"given": true}; m used 2.8494
+plant: none
+pairs: the lane's 46 close-up tile centres from C:/strehl-scratch/impl/wt/review-step0/experiments/tiled-step0-2026-12-17/results/detail-main.json
+pairs kept 46 (close 512 px, wide 180 px); rejected {}
+halves model close: {"tiles": 464, "kept": 208, "scale_ppm": -398.1727788914504, "rotation_urad": 7.063745021935744, "residual_rms_px": 0.05420948506307478, "shift_median_px": 1.3826778770651185}
+halves model wide: {"tiles": 1698, "kept": 1137, "scale_ppm": 122.38516581899488, "rotation_urad": 0.381122732988523, "residual_rms_px": 0.0357153465635316, "shift_median_px": 0.44181444068749043}
+none/mean/T3           f close 0.2292 (crossed) f wide 0.1274 (crossed) ratio 1.799 [1.580, 2.069]; shift median close 0.00, wide 0.00 px
+none/mean/T10          f close 0.1393 (crossed) f wide 0.0768 (crossed) ratio 1.815 [1.558, 2.033]; shift median close 0.00, wide 0.00 px
+none/mean/T30          f close 0.0748 (crossed) f wide 0.0436 (crossed) ratio 1.719 [1.518, 1.895]; shift median close 0.00, wide 0.00 px
+none/median/T3         f close 0.1796 (crossed) f wide 0.1245 (crossed) ratio 1.442 [1.183, 2.003]; shift median close 0.00, wide 0.00 px
+none/median/T10        f close 0.1052 (crossed) f wide 0.0716 (crossed) ratio 1.470 [1.132, 1.734]; shift median close 0.00, wide 0.00 px
+none/median/T30        f close 0.0563 (crossed) f wide 0.0444 (crossed) ratio 1.267 [0.990, 1.441]; shift median close 0.00, wide 0.00 px
+model/mean/T3          f close 0.3776 (crossed) f wide 0.1674 (crossed) ratio 2.255 [2.157, 2.366]; shift median close 0.91, wide 0.45 px
+model/mean/T10         f close 0.3190 (crossed) f wide 0.1507 (crossed) ratio 2.117 [2.064, 2.179]; shift median close 0.91, wide 0.45 px
+model/mean/T30         f close 0.2728 (crossed) f wide 0.1318 (crossed) ratio 2.069 [2.002, 2.152]; shift median close 0.91, wide 0.45 px
+model/median/T3        f close 0.3509 (crossed) f wide 0.1652 (crossed) ratio 2.124 [2.000, 2.213]; shift median close 0.91, wide 0.45 px
+model/median/T10       f close 0.3069 (crossed) f wide 0.1465 (crossed) ratio 2.095 [1.939, 2.184]; shift median close 0.91, wide 0.45 px
+model/median/T30       f close 0.2578 (crossed) f wide 0.1221 (crossed) ratio 2.112 [1.873, 2.203]; shift median close 0.91, wide 0.45 px
+free/mean/T3           f close 0.3789 (crossed) f wide 0.1674 (crossed) ratio 2.264 [2.162, 2.377]; shift median close 0.94, wide 0.46 px
+free/mean/T10          f close 0.3205 (crossed) f wide 0.1508 (crossed) ratio 2.126 [2.073, 2.188]; shift median close 0.94, wide 0.46 px
+free/mean/T30          f close 0.2758 (crossed) f wide 0.1321 (crossed) ratio 2.088 [2.023, 2.168]; shift median close 0.94, wide 0.46 px
+free/median/T3         f close 0.3510 (crossed) f wide 0.1653 (crossed) ratio 2.123 [2.005, 2.219]; shift median close 0.94, wide 0.46 px
+free/median/T10        f close 0.3079 (crossed) f wide 0.1466 (crossed) ratio 2.100 [1.957, 2.189]; shift median close 0.94, wide 0.46 px
+free/median/T30        f close 0.2630 (crossed) f wide 0.1225 (crossed) ratio 2.147 [1.914, 2.231]; shift median close 0.94, wide 0.46 px

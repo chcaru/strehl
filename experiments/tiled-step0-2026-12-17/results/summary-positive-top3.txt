@@ -1,0 +1,34 @@
+## positive control: 2026-11-23 close tile (f/5.6) against the life-size stack (f/5.6), half-stacks, restoration off -- the most textured third (C1's selection)
+registration: m 2.9008 (fit s.e. 0.0004; SIFT alone 2.8962, 4612 inliers), rotation -0.924 deg, 125 of 125 patches, residual rms 3.65 px p90 5.05 px
+tile pairs: 75 (close 512 px, wide 177 px); rejected {'edge': 0, 'depth_close': 514, 'depth_wide': 26, 'clipped': 8, 'dark': 30, 'clipped_channel': 23}
+flat_close defocused: 48 tiles, S/N above 0.3 of its Nyquist median 0.009 max 0.044
+flat_close ground: 59 tiles, S/N above 0.3 of its Nyquist median 0.003 max 0.043
+flat_wide ground: 45 tiles, S/N above 0.3 of its Nyquist median 0.025 max 0.116
+| Reading | f10 close-up (cycles/close px) | f10 wide | ratio [5 %, 95 %] | expected |
+| --- | --- | --- | --- | --- |
+| none | 0.2482 (crossed) [0.2207, 0.2685] | 0.1378 (crossed) | 1.801 [1.597, 1.951] |  |
+| none (no shift correction) | 0.1089 (crossed) [0.0955, 0.1218] | 0.0683 (crossed) | 1.594 [1.396, 1.793] |  |
+halves shift (corrected): close median 0.768 px p90 1.534; wide median 0.467 px
+S/N power at fixed subject frequency (unplanted):
+| cycles/close px | cycles/wide px |  close-up | wide |
+| --- | --- | --- | --- |
+| 0.0063 | 0.018 | 3539.3 | 7633.8 |
+| 0.0312 | 0.091 | 1680.9 | 2925.8 |
+| 0.0563 | 0.163 | 425.5 | 569.0 |
+| 0.0813 | 0.236 | 182.7 | 143.0 |
+| 0.1063 | 0.308 | 86.8 | 52.4 |
+| 0.1313 | 0.381 | 53.6 | 14.3 |
+| 0.1562 | 0.453 | 33.1 | 3.8 |
+| 0.1813 | 0.526 | 22.6 | beyond its pixels |
+| 0.2063 | 0.598 | 16.5 | beyond its pixels |
+| 0.2313 | 0.671 | 12.9 | beyond its pixels |
+| 0.2562 | 0.743 | 9.4 | beyond its pixels |
+| 0.2812 | 0.816 | 6.9 | beyond its pixels |
+| 0.3063 | 0.888 | 4.7 | beyond its pixels |
+| 0.3313 | 0.961 | 3.4 | beyond its pixels |
+| 0.3563 | 1.033 | 2.5 | beyond its pixels |
+| 0.3812 | 1.106 | 1.5 | beyond its pixels |
+| 0.4062 | 1.178 | 0.8 | beyond its pixels |
+| 0.4313 | 1.251 | 0.5 | beyond its pixels |
+| 0.4563 | 1.324 | 0.3 | beyond its pixels |
+| 0.4813 | 1.396 | 0.2 | beyond its pixels |

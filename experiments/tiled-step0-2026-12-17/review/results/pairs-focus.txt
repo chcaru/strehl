@@ -1,0 +1,10 @@
+main-F1-lanepairs: 46 pairs; per-pair S/N in 0.09 to 0.14 cycles/close px: 1x median 68 (p10 31), close-up median 536; rank correlation of the two 0.45
+  best 100 % of the 1x tiles (46 pairs): mean 2.117 [2.070, 2.175] (1x f10 0.1507); median 2.095 [1.954, 2.192] (1x f10 0.1465)
+  best  75 % of the 1x tiles (34 pairs): mean 2.072 [2.029, 2.130] (1x f10 0.1549); median 2.038 [1.818, 2.136] (1x f10 0.1482)
+  best  50 % of the 1x tiles (23 pairs): mean 2.050 [1.994, 2.104] (1x f10 0.1579); median 1.965 [1.704, 2.182] (1x f10 0.1513)
+  best  25 % of the 1x tiles (12 pairs): mean 2.041 [1.999, 2.118] (1x f10 0.1610); median 2.056 [1.965, 2.134] (1x f10 0.1575)
+main-F1-ownpairs: 62 pairs; per-pair S/N in 0.09 to 0.14 cycles/close px: 1x median 55 (p10 24), close-up median 519; rank correlation of the two 0.19
+  best 100 % of the 1x tiles (62 pairs): mean 2.128 [2.061, 2.221] (1x f10 0.1475); median 2.173 [2.046, 2.244] (1x f10 0.1430)
+  best  75 % of the 1x tiles (46 pairs): mean 2.056 [2.005, 2.139] (1x f10 0.1538); median 2.119 [1.954, 2.189] (1x f10 0.1461)
+  best  50 % of the 1x tiles (31 pairs): mean 2.021 [1.964, 2.096] (1x f10 0.1577); median 1.905 [1.825, 2.170] (1x f10 0.1488)
+  best  25 % of the 1x tiles (16 pairs): mean 1.974 [1.902, 2.067] (1x f10 0.1615); median 1.914 [1.871, 2.135] (1x f10 0.1585)

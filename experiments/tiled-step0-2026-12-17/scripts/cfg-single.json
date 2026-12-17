@@ -1,0 +1,23 @@
+{
+  "label": "four-shot band (tile planes 72 to 112) against the single-shot arm (the same 41 positions, equal light), half-stacks, base groups only, restoration off",
+  "close": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/W-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/W-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/W-base/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.json"
+  },
+  "wide": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/S-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/S-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/S-base/master.tiff"
+  },
+  "m0": 1.0,
+  "tile": 512,
+  "stride": 256,
+  "boot": 400,
+  "plants": [
+    "none"
+  ],
+  "clip_channels": true
+}

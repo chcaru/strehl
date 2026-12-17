@@ -1,0 +1,4 @@
+# Lane step0-analysis, queue 3: the single-shot arm and its four-shot band as the product makes them (highlight groups
+# kept, every setting at its default, the owner's restoration store as seed), for the crops only.
+W-grp C:\strehl-scratch\impl\step0-analysis\arms\W-grp STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json
+S-full C:\strehl-scratch\impl\rig\caps\night9\stack-1797507535283-91147 STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json

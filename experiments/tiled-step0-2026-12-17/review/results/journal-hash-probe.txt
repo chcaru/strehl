@@ -1,0 +1,2 @@
+stack-1797507535283-91147: journal 83 RAWs, on disk 83 .straw, hashed 2, mismatched 2, missing 0, extra 0, 0 s probe: frame-000001.ARW.straw want 7524463209d3e35a got d2ecd506f7ae7cc5; frame-000002.ARW.straw want 8b65f690bc97762d got 04006a82e994fd4f
+  first mismatches: frame-000001.ARW.straw, frame-000002.ARW.straw

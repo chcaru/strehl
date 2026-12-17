@@ -1,0 +1,43 @@
+## night 9 tile (f/8, 2.83x) against night 7 F1 (f/8, 1x), half-stacks, restoration off
+registration: m 2.8494 (fit s.e. 0.0015; SIFT alone 2.8497, 205 inliers), rotation 9.821 deg, 9 of 9 patches, residual rms 3.04 px p90 4.54 px
+tile pairs: 46 (close 512 px, wide 180 px); rejected {'edge': 0, 'depth_close': 477, 'depth_wide': 277, 'clipped': 9, 'dark': 4, 'clipped_channel': 15}
+flat_close defocused: 24 tiles, S/N above 0.3 of its Nyquist median 0.011 max 0.079
+flat_close ground: 60 tiles, S/N above 0.3 of its Nyquist median 0.011 max 0.038
+flat_wide defocused: 80 tiles, S/N above 0.3 of its Nyquist median 0.495 max 2.813
+flat_wide ground: 60 tiles, S/N above 0.3 of its Nyquist median 0.022 max 0.091
+| Reading | f10 close-up (cycles/close px) | f10 wide | ratio [5 %, 95 %] | expected |
+| --- | --- | --- | --- | --- |
+| none | 0.3079 (crossed) [0.2880, 0.3164] | 0.1463 (crossed) | 2.104 [1.967, 2.206] |  |
+| none (no shift correction) | 0.1024 (crossed) [0.0832, 0.1570] | 0.0731 (crossed) | 1.401 [1.103, 2.081] |  |
+| lanczos | 0.1809 (crossed) [0.1739, 0.1877] | 0.1463 (crossed) | 1.236 [1.189, 1.294] | about 1.0 or less, under 1.4 |
+| blur-signal:0.8 | 0.2238 (crossed) [0.2105, 0.2319] | 0.1463 (crossed) | 1.530 [1.444, 1.592] | predicted f10 0.2442, ratio 1.669 |
+| blur-signal:1.6 | 0.1326 (crossed) [0.1305, 0.1427] | 0.1463 (crossed) | 0.907 [0.897, 0.980] | predicted f10 0.1673, ratio 1.143 |
+| post-blur:1.0 | 0.3084 (crossed) [0.2881, 0.3167] | 0.1463 (crossed) | 2.107 [1.968, 2.207] | unchanged: 1.001 of none |
+| sharpen:1.0 | 0.3080 (crossed) [0.2881, 0.3164] | 0.1463 (crossed) | 2.105 [1.968, 2.206] | unchanged: 1.000 of none |
+| level:0.5 | 0.3079 (crossed) [0.2880, 0.3164] | 0.1463 (crossed) | 2.104 [1.967, 2.206] | unchanged: 1.000 of none |
+| noise:0.01 | 0.2322 (crossed) [0.1929, 0.2515] | 0.1463 (crossed) | 1.587 [1.319, 1.755] | lower than none |
+| noise:0.02 | 0.1841 (crossed) [0.1610, 0.2153] | 0.1463 (crossed) | 1.258 [1.093, 1.485] | lower than none |
+halves shift (corrected): close median 0.941 px p90 1.642; wide median 0.454 px
+S/N power at fixed subject frequency (unplanted):
+| cycles/close px | cycles/wide px |  close-up | wide |
+| --- | --- | --- | --- |
+| 0.0063 | 0.018 | 28277.9 | 16211.0 |
+| 0.0312 | 0.089 | 7428.0 | 5139.0 |
+| 0.0563 | 0.160 | 2819.0 | 828.8 |
+| 0.0813 | 0.232 | 1113.8 | 225.5 |
+| 0.1063 | 0.303 | 576.4 | 74.3 |
+| 0.1313 | 0.374 | 366.0 | 19.6 |
+| 0.1562 | 0.445 | 218.3 | 6.0 |
+| 0.1813 | 0.516 | 142.6 | beyond its pixels |
+| 0.2063 | 0.588 | 94.7 | beyond its pixels |
+| 0.2313 | 0.659 | 55.5 | beyond its pixels |
+| 0.2562 | 0.730 | 35.9 | beyond its pixels |
+| 0.2812 | 0.801 | 17.6 | beyond its pixels |
+| 0.3063 | 0.873 | 10.5 | beyond its pixels |
+| 0.3313 | 0.944 | 5.0 | beyond its pixels |
+| 0.3563 | 1.015 | 2.5 | beyond its pixels |
+| 0.3812 | 1.086 | 1.3 | beyond its pixels |
+| 0.4062 | 1.158 | 0.6 | beyond its pixels |
+| 0.4313 | 1.229 | 0.3 | beyond its pixels |
+| 0.4563 | 1.300 | 0.2 | beyond its pixels |
+| 0.4813 | 1.371 | 0.1 | beyond its pixels |

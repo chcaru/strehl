@@ -1,0 +1,30 @@
+== X
+robust fit on 191 of 215 tiles
+tiles 215; shift |d| median 1.244 px, p90 3.086 px
+similarity between halves: scale - 1 = 3.69e-04 (369 ppm), rotation -3.12e-05 rad, translation (-0.278, -0.097) px
+  shift change across one 512 px tile from the scale: 0.189 px
+residual after the similarity: rms 0.643 px, p90 1.040 px
+== Y
+robust fit on 120 of 213 tiles
+tiles 213; shift |d| median 0.679 px, p90 74.043 px
+similarity between halves: scale - 1 = 2.14e-04 (214 ppm), rotation -2.69e-06 rad, translation (0.034, -0.186) px
+  shift change across one 512 px tile from the scale: 0.110 px
+residual after the similarity: rms 0.057 px, p90 0.081 px
+== T
+robust fit on 88 of 172 tiles
+tiles 172; shift |d| median 1.140 px, p90 4.670 px
+similarity between halves: scale - 1 = -3.94e-04 (-394 ppm), rotation 2.28e-05 rad, translation (0.374, 0.286) px
+  shift change across one 512 px tile from the scale: 0.202 px
+residual after the similarity: rms 0.157 px, p90 0.278 px
+== F1
+robust fit on 121 of 141 tiles
+tiles 141; shift |d| median 0.353 px, p90 0.540 px
+similarity between halves: scale - 1 = 1.23e-04 (123 ppm), rotation -7.67e-07 rad, translation (0.075, -0.037) px
+  shift change across one 512 px tile from the scale: 0.063 px
+residual after the similarity: rms 0.114 px, p90 0.197 px
+== F2
+robust fit on 125 of 144 tiles
+tiles 144; shift |d| median 0.212 px, p90 0.419 px
+similarity between halves: scale - 1 = 6.54e-05 (65 ppm), rotation -1.36e-06 rad, translation (-0.028, 0.059) px
+  shift change across one 512 px tile from the scale: 0.033 px
+residual after the similarity: rms 0.114 px, p90 0.182 px

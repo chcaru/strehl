@@ -1,0 +1,12 @@
+registration: {"given": true}; m used 2.8494
+plant: reduce
+pairs: the lane's 46 close-up tile centres from C:/strehl-scratch/impl/wt/review-step0/experiments/tiled-step0-2026-12-17/results/detail-main.json
+pairs kept 46 (close 512 px, wide 180 px); rejected {}
+halves model close: {"tiles": 402, "kept": 209, "scale_ppm": -399.52577921753704, "rotation_urad": 7.8231359285752236, "residual_rms_px": 0.05563075656685452, "shift_median_px": 1.2927103258409498}
+halves model wide: {"tiles": 1698, "kept": 1137, "scale_ppm": 122.38516581899488, "rotation_urad": 0.381122732988523, "residual_rms_px": 0.0357153465635316, "shift_median_px": 0.44181444068749043}
+none/mean/T10          f close 0.1411 (crossed) f wide 0.0768 (crossed) ratio 1.838 [1.567, 2.033]; shift median close 0.00, wide 0.00 px
+none/median/T10        f close 0.1054 (crossed) f wide 0.0716 (crossed) ratio 1.471 [1.132, 1.705]; shift median close 0.00, wide 0.00 px
+model/mean/T10         f close 0.1776 (crossed) f wide 0.1507 (crossed) ratio 1.179 [1.150, 1.214]; shift median close 0.91, wide 0.45 px
+model/median/T10       f close 0.1802 (crossed) f wide 0.1465 (crossed) ratio 1.230 [1.181, 1.285]; shift median close 0.91, wide 0.45 px
+free/mean/T10          f close 0.1778 (crossed) f wide 0.1508 (crossed) ratio 1.180 [1.153, 1.215]; shift median close 0.93, wide 0.46 px
+free/median/T10        f close 0.1804 (crossed) f wide 0.1466 (crossed) ratio 1.231 [1.180, 1.287]; shift median close 0.93, wide 0.46 px

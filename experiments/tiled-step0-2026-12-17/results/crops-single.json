@@ -1,0 +1,24 @@
+{
+ "name": "four-vs-single",
+ "size": 384,
+ "places": {
+  "detail-both": 2,
+  "detail-ref": 0,
+  "glint": 1
+ },
+ "ref": {
+  "master": "C:/strehl-scratch/impl/step0-analysis/render/W-base/master.tiff",
+  "photo": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.tiff",
+  "label": "four-shot 4 x 2.5 s, base only",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.json"
+ },
+ "others": [
+  {
+   "master": "C:/strehl-scratch/impl/step0-analysis/render/S-base/master.tiff",
+   "photo": "C:/strehl-scratch/impl/step0-analysis/render/S-base/result.tiff",
+   "label": "single shot 10 s, base only",
+   "M_ref_to_this": null
+  }
+ ]
+}

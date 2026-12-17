@@ -1,0 +1,11 @@
+level per pixel, close over wide, median over 46 pairs: 0.361 (p10 0.201, p90 0.532)
+light per area of subject, close over wide: 0.361 x 2.849^2 = 2.93 (DERIVED)
+close-up f10 at threshold 29.3 (S/N scaled by 1/2.93): 0.2647 (crossed); ratio to the wide 1.809
+close-up f10 at threshold 27.7 (S/N scaled by 1/2.77): 0.2670 (crossed); ratio to the wide 1.825
+-- F2
+level per pixel, close over wide, median over 42 pairs: 0.319 (p10 0.203, p90 0.540)
+light per area of subject, close over wide: 0.319 x 2.848^2 = 2.59 (DERIVED)
+close-up f10 at threshold 25.9 (S/N scaled by 1/2.59): 0.2675 (crossed); ratio to the wide 1.698
+close-up f10 at threshold 31.4 (S/N scaled by 1/3.14): 0.2594 (crossed); ratio to the wide 1.647
+-- four-shot over single
+level per pixel, close over wide, median over 14 pairs: 0.263 (p10 0.255, p90 0.271)
