@@ -3095,3 +3095,89 @@ of 2026-12-09 in `D:\StrehlCaptures` (`stack-1796854665711-8919`, `stack-1796817
 
 Part 2. The second cut's size fix. The rig (the root's rig day 10 used this package). The sweep with three added
 windows on the package. HDR decoding and CLI exports (unchanged code).
+
+## Candidate 18, second cut (2026-12-17, afternoon): the size priced from one stack (not installed)
+
+Rig day 10 found the first cut's expected size wrong on the real registry (235.6 GB and 472.5 GB for a plan that
+would store about 100 GB; it was priced from a calibration proof plane, then from an old run). The lane's round 3
+(`impl/closeup-cal` acd54dfe8) prices the plan from one finished stack at the plan's ISO, clamped to the host's
+bound, with no worst-case fallback, and reads the registry on a thread of its own. Its review's third pass (5c0d39be3)
+reads it "fit to integrate". The root built this cut in parallel with that review. Nothing was installed. Scratch:
+`C:\strehl-scratch\impl\integration\c18\` (`package2\`, `cut2\`, `registry8\`).
+
+**Merges on `impl/integration`:**
+- **81d909eaa**: `impl/closeup-cal` acd54dfe8. One conflict, in `docs/native-capture.md`'s paragraph on the
+  expected size: round 3 rewrote it for the new rule, and the first cut had added a sentence about figures
+  measured before the final rule. Resolved by taking round 3's paragraph whole (the sentence no longer applied).
+- **ffba55784**: `impl/review-closeup-cal` 5c0d39be3 (which merges round 3 as ac0acdde5): records only. `git diff
+  --stat 81d909eaa HEAD -- crates scripts/check-defaults.py Cargo.lock Cargo.toml` is empty, and the package's
+  source snapshot equals the head's `crates` (`git diff --no-index`, exit 0).
+
+**The package** (MEASURED): `C:\strehl-scratch\impl\integration\c18\package2\`, beside the first cut's (kept for
+the rig's comparison), from `package2.ps1` at 81d909eaa (`--release --locked`, exit 0). Receipt: 9 files, 0
+mismatches. Build **`desktop-4cb376ae6fe46497`**. `Strehl.exe`
+`876946e81fffcc0d417a3672de3f1e082df91b77ff7d291c85f63544d974c9bc`, `strehl-cli.exe`
+`8c8abb1a4f7938c3e78f4f949ccb61d5f2fcacbdb97d069bd7f6aa87ad3791a3`. Sent to the root before any other check.
+**No Pi payload** (VERIFIED): since candidate 17's source, `strehl-capture`, `strehl-raw-codec`, `Cargo.lock` and
+`Cargo.toml` are unchanged; the diff is 11 files of `strehl-ui`.
+
+### The quick checks (MEASURED)
+
+- `strehl-ui`: exit 0, **1964** passed, 63 ignored ("Compiling strehl-ui" seen).
+- **Switches off against candidate 17, fixtures:** the nine plan fixtures (three at each of 1680, 1440 and 1060 by
+  1800) and the three step-offer states: **12 of 12 identical, every pixel**.
+- **Switches off against candidate 17, the stand-in strip** (night 9's tile as the only registered run): the
+  words are equal ("120 planes · 480 RAWs · 37 min · 14.9 GB", the step table's DISK column the same). The
+  pixels are not a fixed reference here: two screenshots of the same build differ (candidate 17 against itself:
+  11,138 and then 54 pixels in the inspector, about 2,400 in the window; the live view, the rail's scale and the
+  clock move with timing). Candidate 17 against this cut with the switches off differs by 54 pixels in the
+  inspector and 2,437 in the window, the same as the A/A pair (43 and 2,478). So **no difference beyond a
+  build's own**; the first cut's "0 px" there was a quiet pair.
+- **The strip and the DISK column, first cut against second, with what each registry stored**
+  (`results/cut2-disk-columns.png`):
+
+| Registry | Truth (what the plan's own stack stored) | First cut, step 17 | Second cut, step 17 | The second cut's sample |
+| --- | --- | --- | --- | --- |
+| night 9's tile only | 29.83 GB (the tile, 960 RAWs) | 29.8 GB | 29.8 GB | the tile itself, ISO 100 (in sample) |
+| `registry8` (8 stacks, true times) | 29.83 GB | 35.6 GB | 35.6 GB | `stack-1797507535283-91147`, ISO 100, 83 RAWs at three exposures: +19 % |
+| `registry8`, copies with fresh times (the first build) | 29.83 GB | 72.5 GB | 50.8 GB | first cut: the newest by copy time, an ISO 3200 stack; second cut: `stack-1797248726810-52011`, ISO 100, 36 RAWs at one exposure: +70 % |
+
+  The third row is a test artefact, kept because it shows two of the ways the rules miss. The desktop orders
+  registered runs by the run folder's and its two records' modification times (`capture-client.rs`,
+  `registered_runs` and `last_activity`). The first build of `registry8` copied the files with fresh times, so
+  the last copied run read as the newest. On it, the first cut priced from a stack at another ISO (fixed in this
+  cut), and the second cut priced a ladder plan from a single-exposure sample, which reads high (one of the
+  review's notes below). The 72.5 GB reported to the root after the first cut came from that build; with the
+  runs' true times both cuts give 35.6 GB. `registry8.py` now keeps file and folder times.
+- **The review card:** not shown. It appears only after a finished calibration, which needs RAWs; the stand-in
+  takes none. The fixtures that show a card have no registry. Not checked.
+- **A fresh start with the stand-in receiver refused** (`FAKE_RECEIVER_DOWN=1`, the tile registered): this cut
+  shows **no figure anywhere**: the strip reads "120 planes · 960 RAWs · 37 min", every DISK cell "—", and the
+  only warning is "Start the receiver on this PC". The first cut showed the worst case, 161.7 GB at step 17 and
+  545.7 GB at step 5.
+
+### Notes left open by the review (third pass), and one finding not explained
+
+The reviewed error, on the owner's 13 finished ISO 100 stacks, each priced from the one before: median 1.04 times
+what it stored, 10 of the 12 with a figure within 25 %, range -43 % to +73 %, one stack with no figure; main's rule
+read 12 % to 71 % low. The four notes left open:
+1. A plan base brighter or longer than the sample's reads low: the 1.05 margin covers only exposures the sample
+   never stored, not the base.
+2. A single-exposure sample pricing a ladder plan reads high (seen above: +70 %).
+3. A plan stack stopped early that wrote `result.json` can become the sample.
+4. The figure is never shown above the host's "needs up to", and the clamp is silent; "needs up to" decides
+   whether a stack fits.
+
+**The hold request lost at a seam between sweep windows on rig day 10** (12:03:30, "the desktop did not answer in
+time", no stop sent): **cause UNVERIFIED**. The reviewer measured the first cut's client-thread stall on a slow
+registry at about 2.3 s, against 0.42 s for this cut: real, and fixed by reading the registry on its own thread,
+but too short to explain 41 s. The rig's block C result is to be added when the root has it.
+
+**Docs** (this agent's words): `docs/native-capture.md`'s paragraph on the expected size states the reviewed error,
+the three ways the figure misses, and that the figure is never above "needs up to" and is cut to it silently.
+`docs/desktop-control.md` gives no error figures and is unchanged.
+
+### Not checked
+
+Part 2 (rule 51), waiting for the root's word after the rig restore. The rig with this cut. The review card with a
+registry. The other suites on this cut (only `strehl-ui` was run; no other crate changed).

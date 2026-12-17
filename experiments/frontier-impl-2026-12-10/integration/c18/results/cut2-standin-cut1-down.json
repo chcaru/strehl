@@ -1,0 +1,176 @@
+{
+ "name": "cut1-down",
+ "scenario": "strip",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":109460,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\si\\\\cut1-down\\\\desk\\\\cut1-down.json\",\"sessio\nlaunch cut1-down exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut1-down\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut1-down\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": "Server refused request (HTTP 503 Service Unavailable)"
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": null,
+     "disk_refused": null,
+     "ends": "14:54",
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "receiver",
+       "chip": "Receiver",
+       "fix": "start_receiver",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Bounds",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "start_receiver",
+       "label": "Receiver",
+       "mark": "warn",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "120 planes \u00b7 960 RAWs \u00b7 37 min \u00b7 161.7 GB"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut1-down\\runs\\stack-1797504313105-91147",
+   "model": "ILCE-7CR",
+   "original": 124642824,
+   "raw_format": "sony-uncompressed",
+   "raws": 960,
+   "stored": 31068664
+  }
+ ],
+ "size_samples": null,
+ "host_figures": {
+  "storage_frame_bytes": null,
+  "storage_required_bytes": null,
+  "planned": 120
+ },
+ "screenshot": [
+  0,
+  "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\cut1-down.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\cut1-down.png.log\",\"pid\":105012,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1600,1000],\"byte_length\":1699518}}"
+ ],
+ "host_requests": [],
+ "state_reads": {
+  "count": 334,
+  "first": 1797545824.214,
+  "longest_gaps_s": [
+   [
+    0.986,
+    71.8
+   ],
+   [
+    0.248,
+    45.5
+   ],
+   [
+    0.239,
+    0.0
+   ],
+   [
+    0.233,
+    17.9
+   ],
+   [
+    0.232,
+    61.4
+   ]
+  ]
+ }
+}

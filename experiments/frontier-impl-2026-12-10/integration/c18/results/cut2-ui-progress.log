@@ -1,0 +1,4 @@
+   idle: idle_s=14,095 wow=0 cpu_load=1 time=14:12 -> CARGO_BUILD_JOBS=8
+== test-strehl-ui: cargo test --locked -p strehl-ui --no-fail-fast (Thu, Dec 17, 2026  2:12:22 PM)
+   exit 0 (Thu, Dec 17, 2026  2:13:54 PM)
+DONE Thu, Dec 17, 2026  2:13:54 PM

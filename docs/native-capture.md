@@ -170,13 +170,20 @@ as stops below that stack's base; an exposure it never stored is counted at its
 darkest stored one plus 5 %, so the figure then reads high rather than low. A
 format-1 capture of uncompressed RAWs counts 4 % less once the receiver writes
 format 2 (the measured difference). With no such stack no expected size is shown,
-only the worst case; the expected size never exceeds it. Stored size depends on
-the subject as much as on the exposure: priced from the stack before it, each of
-the owner's ISO 100 stacks came within 10 % of what it stored in the median, but
-from -43 % to +73 % at the extremes, where the subject changed (a backtest over 13
-stacks, 2026-12-17).
-`STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at the
-newest capture's mean).
+only the worst case. The expected size is never shown above the host's "needs up
+to" figure: where it would be higher, it is cut to that figure, and nothing says
+so. "Needs up to" is what decides whether a stack fits; the expected size does not.
+Stored size depends on the subject as much as on the exposure. Each of the owner's
+13 finished ISO 100 stacks was priced from the stack before it (a backtest,
+2026-12-17, reviewed): the median was 1.04 times what the stack stored, 10 of the
+12 with a figure came within 25 %, the range was -43 % to +73 %, and one stack got
+no figure. The earlier rule read 12 % to 71 % low on the same stacks. The figure
+misses in three ways. A plan whose base exposure is brighter or longer than the
+sample's reads low: the 5 % margin covers only exposures the sample never stored,
+not the base. A sample taken at one exposure prices a plan with a ladder high. A
+plan stack that was stopped early but still wrote `result.json` can become the
+sample. `STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at
+the newest capture's mean).
 
 An older receiver already running at upgrade can be used while its default folder
 still matches the registered stack. Changing it mid-stack requires restarting the
