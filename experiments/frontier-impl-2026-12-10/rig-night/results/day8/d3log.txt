@@ -1,0 +1,220 @@
+13:20:15 HOST phase=disconnected conn=False cam=False light=False msg=Connect the camera by USB in Remote Shoot mode. active=[] alerts=[] off=null
+13:20:42 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[] alerts=[] off=null
+13:20:42 PLUGS camera/light [True, False]
+13:20:45 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC active=[] alerts=[] off=null
+13:20:48 HOST phase=ready conn=True cam=True light=True msg=Connected ? A7CR four-shot pixel shift saves to the PC ? lens returned to 25206 (it woke at 55306) active=[] alerts=[] off=null
+13:20:57 HOST phase=moving conn=True cam=True light=True msg=Moving to 23850? active=[] alerts=[] off=null
+13:21:00 HOST phase=ready conn=True cam=True light=True msg=End marked at 25206 active=[] alerts=[] off=null
+13:21:03 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[] alerts=[] off=null
+13:21:06 HOLDPROG {"unix_ms": 1797456064810, "local": "2026-12-16 13:21:04", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+13:21:09 HOLDPROG {"unix_ms": 1797456068714, "local": "2026-12-16 13:21:08", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+13:21:12 HOST phase=moving conn=True cam=True light=True msg=Moving to 9962? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:12 HOLDPROG {"unix_ms": 1797456070163, "local": "2026-12-16 13:21:10", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+13:21:12 PLUGS camera/light [True, True]
+13:21:27 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:30 HOST phase=moving conn=True cam=True light=True msg=Moving to 27804? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:46 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:52 HOST phase=moving conn=True cam=True light=True msg=Moving to 49213? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:55 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:21:58 HOST phase=moving conn=True cam=True light=True msg=Moving to 55161? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:01 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:04 HOST phase=moving conn=True cam=True light=True msg=Moving to 61108? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:07 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:10 HOST phase=moving conn=True cam=True light=True msg=Moving to 21423? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:19 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:22 HOST phase=moving conn=True cam=True light=True msg=Moving to 23673? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:25 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:28 HOST phase=moving conn=True cam=True light=True msg=Moving to 24611? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:40 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:43 HOST phase=moving conn=True cam=True light=True msg=Moving to 27048? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:22:46 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:23:19 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:23:22 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 2 ? focus 24654 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:23:28 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:23:34 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 77 ? focus 23642 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:07 HOST phase=complete conn=True cam=True light=True msg=Complete ? 77 planes / 77 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:19 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:22 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 9 ? focus 24558 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:43 HOST phase=complete conn=True cam=True light=True msg=Complete ? 9 planes / 9 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:46 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:27:49 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 9 ? focus 24544 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:28:29 HOST phase=complete conn=True cam=True light=True msg=4 RAWs per focal plane active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:28:32 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:28:35 HOST phase=ready conn=True cam=True light=True msg=Exposure updated active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:28:38 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:28:41 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 1 ? focus 24654 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:02 HOST phase=capturing conn=True cam=True light=True msg=Saving remaining RAWs and metadata on the PC? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:05 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:08 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 1 ? focus 24654 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:14 HOST phase=complete conn=True cam=True light=True msg=Aperture f/7.1 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:17 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:17 HOLDPROG {"unix_ms": 1797456556479, "local": "2026-12-16 13:29:16", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+13:29:26 HOST phase=moving conn=True cam=True light=True msg=Moving to 23154? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:32 HOST phase=ready conn=True cam=True light=True msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:38 HOST phase=moving conn=True cam=True light=True msg=Moving to 25216? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:53 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:29:56 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 2 ? focus 24487 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:30:02 HOST phase=complete conn=True cam=True light=True msg=Complete ? 2 planes / 2 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:30:05 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:30:08 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 72 ? focus 23423 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:33:26 HOST phase=complete conn=True cam=True light=True msg=Complete ? 72 planes / 72 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:33:38 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:33:41 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 9 ? focus 24360 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:02 HOST phase=capturing conn=True cam=True light=True msg=Saving remaining RAWs and metadata on the PC? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:05 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:08 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 9 ? focus 24347 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:45 HOST phase=capturing conn=True cam=True light=True msg=Saving remaining RAWs and metadata on the PC? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:48 HOST phase=complete conn=True cam=True light=True msg=4 RAWs per focal plane active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:51 HOST phase=moving conn=True cam=True light=True msg=Moving to 24047? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:54 HOST phase=ready conn=True cam=True light=True msg=Exposure updated active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:34:57 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:00 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 1 ? focus 24487 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:12 HOST phase=capturing conn=True cam=True light=True msg=Saving remaining RAWs and metadata on the PC? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:15 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:18 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 1 ? focus 24487 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:21 HOST phase=capturing conn=True cam=True light=True msg=Saving remaining RAWs and metadata on the PC? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:24 HOST phase=complete conn=True cam=True light=True msg=Exposure updated active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:35:51 HOST phase=ready conn=True cam=True light=True msg=End marked at 24415 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+13:36:00 HOST phase=ready conn=True cam=True light=True msg=End marked at 24415 active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+13:36:00 HOLDPROG {"unix_ms": 1797456960564, "local": "2026-12-16 13:36:00", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 21}, "ok": true}
+13:36:03 HOST phase=ready conn=True cam=True light=True msg=End marked at 24415 active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+13:36:03 HOLDPROG {"unix_ms": 1797456961989, "local": "2026-12-16 13:36:01", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+13:36:12 HOST phase=capturing conn=True cam=True light=True msg=Studio light on and warm active=[] alerts=[] off=null
+13:36:15 HOLDPROG {"unix_ms": 1797456973499, "local": "2026-12-16 13:36:13", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+13:36:18 HOLDPROG {"unix_ms": 1797456977635, "local": "2026-12-16 13:36:17", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+13:36:21 HOST phase=capturing conn=True cam=True light=True msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+13:36:21 HOLDPROG {"unix_ms": 1797456979299, "local": "2026-12-16 13:36:19", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+13:51:23 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 31 ? focus 24175 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+14:06:08 HOST phase=complete conn=True cam=True light=False msg=Complete ? 31 planes / 124 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:06:08 PLUGS camera/light [True, False]
+14:06:11 HOST phase=complete conn=False cam=False light=False msg=Complete ? 31 planes / 124 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:06:17 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:06:23 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC ? lens returned to 24415 (it woke at 55306) active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:07:18 HOST phase=moving conn=True cam=True light=False msg=Moving to 24175? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:07:21 HOST phase=ready conn=True cam=True light=False msg=End marked at 24415 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:07:30 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 1.29 px/min now ? about 13 min active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:19:51 HOST phase=capturing conn=True cam=True light=True msg=Studio light on ? warming for 10 s active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:20:00 HOST phase=capturing conn=True cam=True light=True msg=Checking that Heating is still held active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:20:03 HOST phase=capturing conn=True cam=True light=True msg=Holding Heating ? settling 0 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+14:20:03 HOLDPROG {"unix_ms": 1797459601150, "local": "2026-12-16 14:20:01", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+14:20:06 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 31 ? focus 24175 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+14:20:15 PLUGS camera/light [True, True]
+14:32:35 HOST phase=capturing conn=True cam=True light=True msg=Checking the last planes on the PC? ? 2 checks to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+14:32:38 HOST phase=complete conn=False cam=False light=False msg=Complete ? 31 planes / 124 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:41 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:47 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:50 HOST phase=ready conn=True cam=True light=False msg=Aperture f/8 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:53 HOST phase=moving conn=True cam=True light=False msg=Moving to 24175? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:53 PLUGS camera/light [True, False]
+14:32:56 HOST phase=ready conn=True cam=True light=False msg=End marked at 24415 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+14:32:59 HOST phase=ready conn=True cam=True light=False msg=End marked at 24415 active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+14:33:02 HOLDPROG {"unix_ms": 1797460381321, "local": "2026-12-16 14:33:01", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20}, "ok": true}
+14:33:05 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 1.46 px/min now ? about 14 min active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+14:33:05 HOLDPROG {"unix_ms": 1797460383574, "local": "2026-12-16 14:33:03", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+14:43:04 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 0.33 px/min now ? about 4 min active=[] alerts=[] off=null
+14:46:15 HOST phase=capturing conn=True cam=True light=True msg=Studio light on ? warming for 10 s active=[] alerts=[] off=null
+14:46:27 HOLDPROG {"unix_ms": 1797461185623, "local": "2026-12-16 14:46:25", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+14:46:30 HOLDPROG {"unix_ms": 1797461189515, "local": "2026-12-16 14:46:29", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+14:46:30 PLUGS camera/light [True, True]
+14:46:33 HOST phase=capturing conn=True cam=True light=True msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+14:46:33 HOLDPROG {"unix_ms": 1797461192036, "local": "2026-12-16 14:46:32", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+15:01:37 HOST phase=capturing conn=True cam=True light=True msg=Plane 1 of 31 ? focus 24175 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:16:22 HOST phase=complete conn=False cam=False light=False msg=Complete ? 31 planes / 124 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:16:31 HOST phase=connecting conn=False cam=True light=False msg=Camera supply on ? waiting for the A7CR over USB? active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:16:37 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:16:40 HOST phase=ready conn=True cam=True light=False msg=Connected ? A7CR four-shot pixel shift saves to the PC ? lens returned to 24415 (it woke at 55306) active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:16:46 PLUGS camera/light [True, False]
+15:19:51 HOST phase=ready conn=True cam=True light=False msg=Focus settled active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:19:54 HOST phase=ready conn=True cam=True light=False msg=End marked at 24287 active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:20:00 HOST phase=capturing conn=True cam=True light=False msg=Warming the camera ? drift under 0.2 px/min ? drift 0.92 px/min now ? about 11 min active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:30:13 HOST phase=capturing conn=True cam=True light=False msg=Checking that Heating is still held active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:30:19 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 0 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:30:19 HOLDPROG {"unix_ms": 1797463816682, "local": "2026-12-16 15:30:16", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+15:30:22 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:32:15 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:32:18 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:32:24 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+15:32:24 HOLDPROG {"unix_ms": 1797463944023, "local": "2026-12-16 15:32:24", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20}, "ok": true}
+15:32:30 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+15:32:30 HOLDPROG {"unix_ms": 1797463947737, "local": "2026-12-16 15:32:27", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+15:35:53 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+15:35:53 HOLDPROG {"unix_ms": 1797464152592, "local": "2026-12-16 15:35:52", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+15:35:59 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:35:59 HOLDPROG {"unix_ms": 1797464156901, "local": "2026-12-16 15:35:56", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 20}, "ok": true}
+15:35:59 HOLDPROG {"unix_ms": 1797464158500, "local": "2026-12-16 15:35:58", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+15:51:03 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:52:58 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+15:53:04 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+15:53:07 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+15:53:07 HOLDPROG {"unix_ms": 1797465184893, "local": "2026-12-16 15:53:04", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+15:53:07 HOLDPROG {"unix_ms": 1797465186338, "local": "2026-12-16 15:53:06", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+15:55:42 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+15:55:42 HOLDPROG {"unix_ms": 1797465342129, "local": "2026-12-16 15:55:42", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+15:55:48 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+15:55:48 HOLDPROG {"unix_ms": 1797465346104, "local": "2026-12-16 15:55:46", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+15:55:48 HOLDPROG {"unix_ms": 1797465347575, "local": "2026-12-16 15:55:47", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+16:10:52 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+16:12:47 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+16:12:53 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+16:12:56 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+16:12:56 HOLDPROG {"unix_ms": 1797466374496, "local": "2026-12-16 16:12:54", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+16:12:56 HOLDPROG {"unix_ms": 1797466376148, "local": "2026-12-16 16:12:56", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:15:34 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+16:15:37 HOLDPROG {"unix_ms": 1797466534345, "local": "2026-12-16 16:15:34", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:15:40 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+16:15:40 HOLDPROG {"unix_ms": 1797466538184, "local": "2026-12-16 16:15:38", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 20}, "ok": true}
+16:15:40 HOLDPROG {"unix_ms": 1797466539623, "local": "2026-12-16 16:15:39", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+16:30:44 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+16:32:39 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+16:32:42 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+16:32:51 HOLDPROG {"unix_ms": 1797467568434, "local": "2026-12-16 16:32:48", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+16:32:51 HOLDPROG {"unix_ms": 1797467570927, "local": "2026-12-16 16:32:50", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:32:57 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "unknown", "held", true, true, false, null]] alerts=[] off=null
+16:35:07 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+16:35:10 HOLDPROG {"unix_ms": 1797467708534, "local": "2026-12-16 16:35:08", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:35:13 HOLDPROG {"unix_ms": 1797467712541, "local": "2026-12-16 16:35:12", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 20}, "ok": true}
+16:35:16 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+16:35:16 HOLDPROG {"unix_ms": 1797467713984, "local": "2026-12-16 16:35:13", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+16:50:20 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+16:52:12 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+16:52:15 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "releasing", "held", false, false, false, null]] alerts=[["Heating", "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after lo", {"unknown": true}]] off=null
+16:52:18 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[] alerts=[] off=null
+16:52:18 HOLDPROG {"unix_ms": 1797468736179, "local": "2026-12-16 16:52:16", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+16:52:18 HOLDPROG {"unix_ms": 1797468737631, "local": "2026-12-16 16:52:17", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:55:53 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+16:55:53 HOLDPROG {"unix_ms": 1797468952571, "local": "2026-12-16 16:55:52", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+16:55:59 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+16:55:59 HOLDPROG {"unix_ms": 1797468956619, "local": "2026-12-16 16:55:56", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+16:55:59 HOLDPROG {"unix_ms": 1797468958062, "local": "2026-12-16 16:55:58", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+17:11:03 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:12:58 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+17:13:07 HOLDPROG {"unix_ms": 1797469986335, "local": "2026-12-16 17:13:06", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+17:13:10 HOLDPROG {"unix_ms": 1797469987866, "local": "2026-12-16 17:13:07", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+17:13:19 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "unknown", "held", true, true, false, null]] alerts=[] off=null
+17:15:17 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "dismissed", "held", true, true, true, null]] alerts=[] off=null
+17:15:29 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+17:15:32 HOLDPROG {"unix_ms": 1797470130342, "local": "2026-12-16 17:15:30", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+17:15:35 HOLDPROG {"unix_ms": 1797470134276, "local": "2026-12-16 17:15:34", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+17:15:38 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:15:38 HOLDPROG {"unix_ms": 1797470135931, "local": "2026-12-16 17:15:35", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+17:30:42 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:32:34 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:32:37 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "releasing", "held", false, false, false, null]] alerts=[] off=null
+17:32:40 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[] alerts=[] off=null
+17:32:40 HOLDPROG {"unix_ms": 1797471158493, "local": "2026-12-16 17:32:38", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20.5}, "ok": true}
+17:32:40 HOLDPROG {"unix_ms": 1797471160001, "local": "2026-12-16 17:32:40", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+17:33:11 HOST phase=capturing conn=True cam=True light=False msg=Approaching the start from the capture direction? active=[] alerts=[] off=null
+17:33:14 HOLDPROG {"unix_ms": 1797471193284, "local": "2026-12-16 17:33:13", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+17:33:20 HOST phase=capturing conn=True cam=True light=False msg=Holding Heating ? settling 900 s before the first exposure active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:33:20 HOLDPROG {"unix_ms": 1797471197273, "local": "2026-12-16 17:33:17", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+17:33:20 HOLDPROG {"unix_ms": 1797471198724, "local": "2026-12-16 17:33:18", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+17:48:24 HOST phase=capturing conn=True cam=True light=False msg=Plane 1 of 10 ? focus 24215 active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:50:16 HOST phase=capturing conn=True cam=True light=False msg=Checking the last planes on the PC? ? 1 check to come active=[["Heating", "held", "held", false, false, false, null]] alerts=[] off=null
+17:50:19 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "held", "held", true, false, false, null]] alerts=[] off=null
+18:05:20 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "releasing", "held", true, false, false, null]] alerts=[] off=null
+18:05:23 HOST phase=complete conn=True cam=True light=False msg=Complete ? 10 planes / 40 RAWs on PC; metadata saved active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+18:05:23 HOLDPROG {"unix_ms": 1797473121327, "local": "2026-12-16 18:05:21", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20}, "ok": true}
+18:05:23 HOLDPROG {"unix_ms": 1797473122777, "local": "2026-12-16 18:05:22", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+18:05:42 HOST phase=ready conn=True cam=True light=False msg=Focus settled active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+18:05:45 HOST phase=disconnected conn=False cam=True light=False msg=Disconnected active=[["Heating", "released", "held", true, false, false, null]] alerts=[] off=null
+18:08:04 stopped

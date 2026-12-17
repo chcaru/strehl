@@ -1,0 +1,72 @@
+run             : C:/strehl-scratch/impl/rig/caps/day8/stack-1797456971587-91147
+journal         : C:\strehl-scratch\impl\rig-day8\replay\G1\cache\follow\stack-1797456971587-91147-053fe66ffb9db9b7.jsonl (0 planes already checked)
+in-focus survey : measured as planes arrive (survey journal)
+alignment pairs : measured as planes arrive (edge journal)
+moved           : each four-shot group measured for a smear in one direction (STREHL_FOLLOW_SMEAR=on)
+subject         : manifest (2 ring(s)); a demoted group asks for a retake only when the subject's tiles fail
+plane    1      : demote offsets unmeasurable (too little scene structure) (0.60 s), 0 alignment pairs
+plane    2      : pass  (0.28 s), 1 alignment pairs
+plane    3      : pass  (0.30 s), 2 alignment pairs
+plane    4      : demote offsets unmeasurable (too little scene structure) (0.57 s), 2 alignment pairs
+plane    5      : pass  (0.28 s), 3 alignment pairs
+plane    6      : demote offsets unmeasurable (too little scene structure) (0.61 s), 3 alignment pairs
+plane    7      : pass  (0.36 s), 3 alignment pairs
+plane    8      : pass  (0.29 s), 3 alignment pairs
+plane    9      : pass  (0.27 s), 4 alignment pairs
+plane   10      : pass  (0.32 s), 4 alignment pairs
+plane   11      : pass  (0.28 s), 4 alignment pairs
+plane   12      : pass  (0.28 s), 4 alignment pairs
+plane   13      : pass  (0.28 s), 4 alignment pairs
+plane   14      : pass  (0.28 s), 4 alignment pairs
+plane   15      : pass  (0.27 s), 4 alignment pairs
+plane   16      : pass  (0.29 s), 4 alignment pairs
+plane   17      : pass  (0.27 s), 5 alignment pairs
+plane   18      : pass  (0.28 s), 5 alignment pairs
+plane   19      : pass  (0.29 s), 5 alignment pairs
+plane   20      : demote offsets unmeasurable (too little scene structure) (0.63 s), 5 alignment pairs
+plane   21      : pass  (0.29 s), 5 alignment pairs
+plane   22      : pass  (0.28 s), 5 alignment pairs
+plane   23      : pass  (0.31 s), 5 alignment pairs
+plane   24      : pass  (0.33 s), 5 alignment pairs
+plane   25      : pass  (0.29 s), 5 alignment pairs
+plane   26      : pass  (0.29 s), 5 alignment pairs
+plane   27      : pass  (0.26 s), 5 alignment pairs
+plane   28      : pass  (0.27 s), 5 alignment pairs
+plane   29      : pass  (0.30 s), 5 alignment pairs
+plane   30      : pass  (0.27 s), 5 alignment pairs
+plane   31      : pass  (0.27 s), 5 alignment pairs
+plane    1      : highlight group pass (0.20 s)
+plane    1      : highlight group demote (0.44 s)
+plane    3      : highlight group pass (0.20 s)
+plane    3      : highlight group demote (0.45 s)
+plane    5      : highlight group demote (0.52 s)
+plane    5      : highlight group demote (0.52 s)
+plane    7      : highlight group pass (0.20 s)
+plane    7      : highlight group demote (0.62 s)
+plane    9      : highlight group pass (0.26 s)
+plane    9      : highlight group demote (0.48 s)
+plane   11      : highlight group pass (0.35 s)
+plane   11      : highlight group demote (0.57 s)
+plane   13      : highlight group pass (0.21 s)
+plane   13      : highlight group demote (0.55 s)
+plane   15      : highlight group pass (0.30 s)
+plane   15      : highlight group demote (0.58 s)
+plane   17      : highlight group pass (0.22 s)
+plane   17      : highlight group demote (0.52 s)
+plane   19      : highlight group pass (0.28 s)
+plane   19      : highlight group demote (0.63 s)
+plane   21      : highlight group demote (0.58 s)
+plane   21      : highlight group pass (0.21 s)
+plane   23      : highlight group demote (0.70 s)
+plane   23      : highlight group demote (0.60 s)
+plane   25      : highlight group pass (0.24 s)
+plane   25      : highlight group demote (0.71 s)
+plane   27      : highlight group pass (0.23 s)
+plane   27      : highlight group pass (0.20 s)
+plane   29      : highlight group pass (0.20 s)
+plane   29      : highlight group demote (0.57 s)
+plane   31      : highlight group pass (0.21 s)
+plane   31      : highlight group pass (0.20 s)
+checked         : 31 planes, 27 four-shot groups pass, 4 need attention
+moved           : nothing to report (fewer than 8 judged four-shot planes; under one member in 4 smeared below 16 planes; under half the planes from 16; a smear alike in every frame is not seen)
+alignment pairs : 124 measured this session, window 128 planes

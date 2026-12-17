@@ -1,0 +1,172 @@
+{
+ "pass": {
+  "stage": "done",
+  "busiest": 24654,
+  "test_top": 0.25525323275862066,
+  "shutters": [
+   851978,
+   65561
+  ],
+  "f_number": 800,
+  "light_on_seconds": 150.0031913,
+  "seconds": 455.2684303,
+  "looked": {
+   "where": "near 24,236",
+   "why": "search of the whole travel, 53 positions in 65 s: 308 tiles sharpest there"
+  },
+  "error": null,
+  "stopped_in": null
+ },
+ "survey_depth": {
+  "contrast_reference": 0.34193954,
+  "core_first_focus": 24002.0,
+  "core_last_focus": 24992.0,
+  "first_focus": 23642.0,
+  "first_plane": 1,
+  "in_focus_first": 24047.0,
+  "in_focus_last": 24992.0,
+  "last_focus": 25127.0,
+  "last_plane": 76,
+  "reaches_first": false,
+  "reaches_last": false,
+  "subject_tiles": 13172,
+  "suggested_end": 25021.0,
+  "suggested_start": 24018.0,
+  "tiles_needed": 7,
+  "width": 57.52053756509122
+ },
+ "aperture": {
+  "before": 800,
+  "left": 800,
+  "note": null,
+  "check": {
+   "arms": [
+    {
+     "dir": "\\\\?\\D:\\StrehlCaptures\\stack-1797456208625-91147",
+     "f_number": 800,
+     "first": 24546.0,
+     "frames": 29,
+     "last": 24762.0,
+     "shutter_code": 851978
+    },
+    {
+     "dir": "\\\\?\\D:\\StrehlCaptures\\stack-1797456438294-91147",
+     "f_number": 560,
+     "first": 24558.0,
+     "frames": 9,
+     "last": 24774.0,
+     "shutter_code": 393226
+    },
+    {
+     "dir": "\\\\?\\D:\\StrehlCaptures\\stack-1797456464363-91147",
+     "f_number": 1100,
+     "first": 24544.0,
+     "frames": 9,
+     "last": 24760.0,
+     "shutter_code": 1638410
+    }
+   ],
+   "choice": 800,
+   "clean": 1829,
+   "compare_seconds": 73.2805736,
+   "compared": [
+    {
+     "by_ring": [
+      0.9526997326978278,
+      0.9469923732636698,
+      0.884922250662664,
+      0.81923601606252,
+      0.7806846779266193,
+      0.7943970964285924
+     ],
+     "by_ring_error": [
+      0.0032311305718804987,
+      0.003132023936851565,
+      0.004852832478167206,
+      0.006765026683815208,
+      0.008358672157015457,
+      0.025780570027533086
+     ],
+     "f_number": 560,
+     "fine": 0.8063199124404066,
+     "fine_error": 0.007960922200737021,
+     "focus_shift": 25.0,
+     "focus_shift_error": 0.16423815234118336,
+     "measured": true,
+     "mid": 0.9166599829261142,
+     "mid_error": 0.003775767446808467,
+     "tiles": 128,
+     "width_ratio": 0.8823529411764706
+    },
+    {
+     "by_ring": [
+      1.0151064844535054,
+      0.9821941580820579,
+      0.9562595362143557,
+      0.9409932245620807,
+      0.9072930076808409,
+      0.8747756044500444
+     ],
+     "by_ring_error": [
+      0.008389434812930287,
+      0.007006489541630385,
+      0.008259652831925148,
+      0.009124660516058042,
+      0.008348966164161873,
+      0.009800134893671191
+     ],
+     "f_number": 1100,
+     "fine": 0.9245466289451444,
+     "fine_error": 0.008391808977679351,
+     "focus_shift": -2.0,
+     "focus_shift_error": 0.1703356510350123,
+     "measured": true,
+     "mid": 0.969715901284429,
+     "mid_error": 0.007650474943319075,
+     "tiles": 119,
+     "width_ratio": 1.3888888888888888
+    }
+   ]
+  }
+ },
+ "result_summary": "Subject found, in focus from 24047 to 24992. Detail stays sharp over about 58 focus units; a step of 8 suits it. At 1.3 s the body's diffuse top (green, 99.9th percentile) sits at 0.19 of full scale. The short frames measured 0.0314 of the long (0.0312 commanded). Highlights: the brightest subject site reads 22.6 times the 1.3 s full scale; with a stop of margin (a sparse survey sees glints off their focus) plan for 45.2. Choices: a highlight pass at 5 (code 3276810) with a short group at 1/40 (code 65576); protect highlights with one exposure at 1/40 (code 65576); or accept specks at 5 (code 3276810), about 11568 pinned subject sites a plane. Suggested: the highlight pass.",
+ "suggested_step": 8,
+ "readout": [
+  [
+   "Looked",
+   "near 24,236",
+   "search of the whole travel, 53 positions in 65 s: 308 tiles sharpest there"
+  ],
+  [
+   "In focus",
+   "24,047 \u2013 24,992",
+   "survey, 59 frames"
+  ],
+  [
+   "Plan",
+   "set Start and End, Step 8 and the exposure with an exposure ladder",
+   "from this calibration"
+  ],
+  [
+   "Aperture",
+   "f/8: finest detail \u00d71.24 over f/5.6; f/11 no better and twice the exposure",
+   "9 RAWs each at f/5.6 and f/11 against the survey's 29 at f/8; 128 tiles, 73 s"
+  ],
+  [
+   "Sharp depth",
+   "58 units",
+   "49 to 85 across the subject \u00b7 59 RAWs 9 apart"
+  ],
+  [
+   "Body",
+   "full scale at 6.7 s; median 0.0 %",
+   "18 positions, light on 3 min"
+  ],
+  [
+   "Highlights",
+   "up to 6.9 stops over the body's top",
+   "18 positions, short frames"
+  ]
+ ],
+ "plan_view_summary": "127 planes \u00b7 508 RAWs \u00b7 62 min \u00b7 15.5 GB"
+}
