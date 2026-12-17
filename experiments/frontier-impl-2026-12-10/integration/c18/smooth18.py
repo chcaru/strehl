@@ -153,9 +153,13 @@ def standin(base, scenario, registry):
     return host, settings
 
 
-def env_for(base, switches_off=False):
+def env_for(base, switches_off=False, for_launcher=False):
+    """The environment for a test desktop's processes. For rig-night/launch.py the caller's own LOCALAPPDATA is
+    kept: the launcher sets the scratch one itself, and its guard refuses a scratch folder that overlaps the
+    LOCALAPPDATA it is given (the sweep cell's first dry run was refused so, exit 2)."""
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
-    env['LOCALAPPDATA'] = os.path.join(base, 'local')
+    if not for_launcher:
+        env['LOCALAPPDATA'] = os.path.join(base, 'local')
     env['STREHL_RIG_SCR'] = base
     if switches_off:
         env['STREHL_SWEEP_EXTEND'] = 'off'
@@ -213,7 +217,7 @@ def run_ladder(arm, d, log):
 
 def run_sweep(arm, d, log):
     host, settings = standin(d, 'wide', registry=False)
-    env = env_for(d)
+    env = env_for(d, for_launcher=True)
     session = os.path.join(d, 'desk', f'sweep.json')
     ctl = [sys.executable, '-I', CTL, '--exe', EXE[arm], '--session-file', session, '--timeout', '120']
     res = {'arm': arm}
@@ -224,6 +228,8 @@ def run_sweep(arm, d, log):
         m = re.search(r'"pid":(\d+)', r.stdout)
         pid = int(m.group(1)) if m else None
         res['launch'] = (r.stdout + r.stderr)[-300:]
+        if r.returncode != 0 or pid is None:
+            raise RuntimeError(f'launch refused or failed (exit {r.returncode}): {res["launch"]}')
 
         def snap():
             p = subprocess.run(ctl + ['snapshot'], capture_output=True, text=True, env=env)
@@ -247,12 +253,24 @@ def run_sweep(arm, d, log):
         subprocess.run(ctl + ['call', '--request', '-'], input=json.dumps(
             {"expected_revision": rev, "command": {"operation": "calibrate"}}), capture_output=True, text=True, env=env)
         stage, cpu1, t1, p = 'sweep', cpu0, t0, {}
+        seen = {'alerts': set(), 'notices': set(), 'errors': set()}
         end = time.time() + 420
         while time.time() < end:
             time.sleep(0.2)
             j, c = snap()
             p = ((c.get('tools') or {}).get('calibration') or {}).get('pass') or {}
             stage = p.get('stage')
+            # The rig day 10 finding (a hold request lost at a seam between sweep windows): every alert,
+            # notice and error the desktop shows while the pass runs is kept, with the window it was in.
+            holds = (c.get('plan_view') or {}).get('holds') or {}
+            win = json.dumps((p.get('sweep') or {}).get('window'))
+            for a in holds.get('alerts') or []:
+                seen['alerts'].add((win, json.dumps(a, sort_keys=True)[:300]))
+            if c.get('notice'):
+                seen['notices'].add((win, json.dumps(c.get('notice'), sort_keys=True)[:300]))
+            for k in c:
+                if 'error' in k and c.get(k):
+                    seen['errors'].add((win, f'{k}: {str(c.get(k))[:250]}'))
             if stage in ('aperture', 'sweep', None):
                 cpu1, t1 = sum(proc.cpu_times()[:2]), time.time()
             else:
@@ -260,17 +278,31 @@ def run_sweep(arm, d, log):
         sw = p.get('sweep') or {}
         res.update(stage_after=stage, positions=sw.get('positions'), windows=sw.get('window'),
                    sweep_seconds=sw.get('seconds'), cpu_s=round(cpu1 - cpu0, 3), wall_s=round(t1 - t0, 2),
-                   lens_cut=p.get('lens_cut'), error=p.get('error'))
+                   lens_cut=p.get('lens_cut'), error=p.get('error'),
+                   seen_during_pass={k: sorted(v) for k, v in seen.items()})
         if sw.get('positions'):
             res['cpu_ms_per_position'] = round(1000 * (cpu1 - cpu0) / sw['positions'], 2)
-        subprocess.run(ctl + ['shutdown'], capture_output=True, text=True, env=env)
-        try:
-            proc.wait(timeout=60)
-        except psutil.TimeoutExpired:
-            proc.kill()
     finally:
+        # Always end this run's own test desktop (by its session, then by its pid), and the stand-in host.
+        if pid is not None:
+            subprocess.run(ctl + ['shutdown'], capture_output=True, text=True, env=env)
+            try:
+                psutil.Process(pid).wait(timeout=60)
+            except psutil.TimeoutExpired:
+                psutil.Process(pid).kill()
+            except psutil.NoSuchProcess:
+                pass
         host.kill()
         host.wait()
+    # What reached the stand-in host, by operation (focus moves, any hold_* request, anything else). The stand-in
+    # defines no holds, so a hold request at a seam cannot arise here; a hold_* line would be unexpected.
+    ops = {}
+    reqs = os.path.join(d, 'host-requests.jsonl')
+    if os.path.exists(reqs):
+        for line in open(reqs, encoding='utf-8'):
+            op = json.loads(line).get('op')
+            ops[op] = ops.get(op, 0) + 1
+    res['host_requests_by_op'] = ops
     with open(os.path.join(d, 'summary.json'), 'w') as f:
         json.dump(res, f, indent=1)
     with open(log, 'w') as f:

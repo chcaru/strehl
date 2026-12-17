@@ -1,8 +1,10 @@
 """Candidate 18, part 2 (rule 51): a copy of the review's fakehost.py with two scenarios added.
 - `stripnow`: `strip` without the 8 s hold on the live view, so a traced screenshot is ready while the desktop's
   first read of the stored runs (eight stacks' records) is still under way (part 2, (iii)).
-- `wide`: bands sharp from 41,000 to 63,050 (lens at 56,000), so the sweep should grow by three windows (two below,
-  one above to the lens's far end); checked by a functional run before part 2 (part 2, (ii)).
+- `wide`: each of the 200 live tiles sharp at its own depth, 41,000 + 110 x tile (41,000 to 62,890; lens at
+  56,000), so some tile is sharp at every lens position and the sweep runs off both ends of each window; it should
+  grow by three windows (two below, one above to the lens's far end). A first form (ten bands 2,450 apart) left
+  gaps at the window's ends and did not grow the sweep (dry run, 33 positions). Part 2, (ii).
 Nothing else changed.
 
 Review of lane closeup-cal: a loopback stand-in for the camera host and the receiver, so a scratch test
@@ -47,7 +49,7 @@ def foci():
         elif scenario == 'cut':
             out.append(59500.0 + 600.0 * (c // 2))
         elif scenario == 'wide':
-            out.append(41000.0 + 2450.0 * (c // 2))
+            out.append(41000.0 + 110.0 * t)
         elif scenario in ('night9', 'pastend') and c >= COLS - 4 and r < 4:
             out.append(60600.0 if scenario == 'night9' else 63900.0)
         else:
