@@ -31,7 +31,8 @@ released at its end instead of kept.
 
 **At process level (MEASURED).**
 `python -I -B experiments/frontier-impl-2026-12-10/hold-close/e2e-close.py --bin <bins>`
-`--exe <bins>\strehl-ui.exe --out <scratch>`: the real `strehl-capture-headless --demo` on a scratch port, the hold fixture (a state file), and the real desktop launched by `scripts/strehl-control.py
+`--exe <bins>\strehl-ui.exe --out <scratch>`: the real `strehl-capture-headless --demo` on a scratch
+port, the hold fixture (a state file), and the real desktop launched by `scripts/strehl-control.py
 launch --capture` (with `--gui` for a window) on scratch Capture settings, catalog and `LOCALAPPDATA`.
 The host's entry: `Heating`, `on: desktop`, settle 90 s. One stack of 3 planes completes and keeps the
 hold; 2 s later the desktop is closed; the host's row is watched for 22 s; then a second desktop is
@@ -172,18 +173,13 @@ not the agent this lane changed. It passed 5 of 5 alone (exit 0 each) and in the
 
 ## 4. Not done, risks
 
-- **The review.** One independent review is owed; the root runs it.
+- **The review.** Done; its changes are in section 5.
 - **The rig.** Not run here: the next rig night should repeat step 12 (close the test desktop by its
   window in the kept time, read the thermostat and the row, then Start) on the installed build.
 - **The window's wait.** While the close waits, the window stays open with the status line. Not
   exercised on screen beyond `WM_CLOSE` and the process's exit times; no screenshot of the line (the
-  offscreen helper has no close). Whether eframe keeps calling `update` while the window is minimised
-  was not checked; closing from the taskbar of a minimised window may then wait the full limit or until
-  closed again (UNVERIFIED).
-- **A close in the instant the kept time ends.** If the host's own release of the kept hold is asked at
-  the same moment, `hold_release_now` may be refused ("not held"); the close is then `Unconfirmed` and
-  ends at once, but the host's own release is answered by the desktop first (it waits for the give-back),
-  so its row still reads released (ARGUED).
+  offscreen helper has no close). A minimised window's close finishes by itself (the review, and 5.4).
+- **A close in the instant the kept time ends.** Handled since 736f00f26 (section 5.2).
 - **The Pi payload.** None is needed for the behaviour (ARGUED: the host's code is unchanged). Whether
   the host binary's bytes change with the agent's code was not checked by a cross-build.
 - **Mixed versions.** A new desktop with an old host: the new desktop uses only `hold_release_now` and
@@ -191,13 +187,130 @@ not the agent this lane changed. It passed 5 of 5 alone (exit 0 each) and in the
   and the host is unchanged). An old desktop with a new host: the host is unchanged, so as main.
 - Saved state: none changed (rule 56 not engaged).
 
-## 5. Scratch
+## 5. After the review
 
-Kept for the reviewer in `C:\strehl-scratch\impl\hold-close\bin\`: `base-fc52adab2\` and
-`branch-2fd6b0141\`, each with `strehl-capture-headless.exe`, `strehl-ui.exe` (the desktop, also its own
-watchdog helper) and `examples\hold-fixture.exe`, `examples\hold-desktop-agent.exe` (debug builds, 314 MB
-in all). The scenario script takes either folder as `--bin` and its `strehl-ui.exe` as `--exe`. Run
-outputs (`run-base-2.jsonl`, `run-br1.jsonl`, `run-br2.jsonl`, with their scratch folders) and the logs of
-the suites, lint and mutations are beside it. The worktree's `target` folder was deleted. No process of
+Review: [reviews/hold-close.md](reviews/hold-close.md) on `impl/review-hold-close` (1c4de68de), verdict
+"fit after one named change (H1)". The root asked for H1, H2 if small, and desktop-side unit tests.
+Code: 736f00f26.
+
+### 5.1 H1: a sleep or session end during the close's own release (fixed)
+
+**The patch, read as its second reader.** `leave` counted in a notice's time limit only the releases in
+`leaving` not yet marked as a notice's. The close marks its own, so a later notice counted nothing and
+returned at once. The patch deletes that one `.filter`. Why it is safe for the notice path the three
+earlier rounds checked:
+
+- R1's case (a release the host asked for, under way, unmarked) is counted exactly as before: it was
+  in the filter's output and still is.
+- An entry already marked stays marked: setting `true` on `true` changes nothing.
+- `wait_left` already waited on every marked entry; the only change is the bound it waits to. That bound
+  is each release's own `timeout_s`, the same limit the earlier rounds accepted for a notice.
+- A second notice after a first (a sleep after a query, say) was the same hole; it is now closed too.
+- `Resume` reads the same limit to wait for releases the sleep froze; a longer limit only waits longer
+  for a release that is still running, and returns as soon as none is.
+
+**Evidence (MEASURED).**
+
+- Unit, the reviewer's three tests taken as they are: on 2fd6b0141's agent all three fail
+  (`failing-first.py`, below); on 736f00f26 they pass.
+- Real desktop (`hold-close/attacks.py`, the reviewer's script copied with two scenarios added; kept
+  Heating, release 3 s or 6 s):
+
+| Scenario | 2fd6b0141 | 736f00f26 |
+| --- | --- | --- |
+| `WM_CLOSE`, then a session end 0.5 s into the 3 s release | query 0 ms, end 0 ms; release done 2,493 ms after the notice: **fail** | query held 2,577 ms; release done 2,491 ms after the notice, inside the block: pass |
+| `WM_CLOSE`, then a sleep 0.5 s in | sleep held 0 ms: **fail** | sleep held 1,514 ms (its 1.5 s): pass |
+| Session end first (6 s release, limit 20 s), `WM_CLOSE` between the query and the end (added here) | query 4,007 ms, end 0 ms; the release finished 10.5 s after the end (the process had gone; the helper ran it again): **fail** | query 4,015 ms, end held 1,653 ms, the release done 98 ms before the end returned; one release: pass |
+
+### 5.2 H2: a close as the kept time ends (fixed)
+
+**The change (small, in the agent).** At a close, a hold of this desktop that the host's last state
+shows it releasing itself (row `releasing`, or a release asked of this desktop) is given back too, and
+the host is not told of it; the close waits until the host's own request is answered, in order. When
+"Release now" is refused (the host began its own release after this desktop's last read), the next
+state read decides: the host releasing them is waited for; otherwise, or with no read within 3 s, the
+close goes on Unconfirmed, as before. Never reported released on hope: the desktop answers the host's
+request "released" only from a give-back that succeeded; a failed one leaves the record and the
+helper, as on main. The second close and the time limit are unchanged.
+
+**Evidence.**
+
+- Unit (MEASURED): two tests, deterministic (the desktop's readings fed by hand).
+  `a_close_gives_back_a_hold_the_host_is_releasing_and_waits_for_its_answer` (the reviewer's case: last
+  reading `releasing`, no request yet) and `a_close_as_the_kept_time_ends_waits_for_the_hosts_own_release`
+  (last reading still standing; "Release now" refused). Both fail on 2fd6b0141's agent and pass on
+  736f00f26; each ends with the row `released` `between_stacks`, one release, no alert.
+- Process (MEASURED): not reproduced failing here. On 2fd6b0141's binaries the reviewer's
+  `close_at_kept_end_late` (close 400 ms after `kept_until`) passed 3 of 3, and a sweep at 60, 120, 200
+  and 300 ms after it passed 4 of 4: each time the desktop had picked up the host's request before the
+  close. (The reviewer saw 1 failure in 2.) On 736f00f26: `close_at_kept_end_late` 3 of 3 pass (gone
+  2,175 to 2,197 ms after the close, row `released` `between_stacks`, next stack complete, unmarked);
+  the sweep 4 of 4 pass, three of them through the new path (log "Heating: given back; the host has
+  it").
+
+### 5.3 Desktop-side tests and mutations
+
+- `app-hold-close-tests.rs` (8 tests, `cargo test --locked -p strehl-ui -- hold_close_tests`: 8 passed,
+  exit 0): the wait until confirmed and its log line said once; Unconfirmed goes on at once; the limit;
+  the second close; "a release under way" when no name was given back (the review's L2); only `off`
+  turns the close off; a workspace with no connection waits for nothing. The pure step is
+  `HoldClose::{begin, step, closed_again}`; `hold_close_off` holds the off value's rule.
+- Five more agent tests: the host's rows read (released, standing, releasing) for this desktop only; the
+  two H2 cases; a refused telling with no read afterwards is Unconfirmed within 6 s; a close during a
+  release the host asked for waits for it.
+- `failing-first.py` (2fd6b0141's `hold-desktop.rs` written in with only the test reader added, the
+  session tests run, the file restored byte for byte): 31 passed, **6 failed**, exit 101: the three
+  review tests, the two H2 tests, and the reads test (that commit had no "releasing" read).
+- `mutations.py`, **15 of 15 caught** (exit 101 each): the earlier five; the reviewer's four survivors
+  (`!asked` dropped, a watchdog's row counted, a refused telling counted Confirmed, the wait zero
+  without names); H1 undone; H2 undone twice (no give-back of a releasing hold; a refused telling not
+  decided by a fresh read); three on the desktop side (the wait past its limit, a second close that does
+  not stop it, the off value never off). The last H2 mutation first survived a parallel run, because the
+  test's telling happened later than intended under load; the test now waits for the give-back and
+  feeds its readings by hand, and the mutation is caught.
+
+### 5.4 The lane's five and the reviewer's other attacks (736f00f26, MEASURED)
+
+- `e2e-close.py`: **5 of 5 pass, exit 0**. Window: gone 802 ms after the close, released 68 ms after
+  it, row `released` `by_hand`, next stack unmarked and kept. `shutdown`: 996 ms, 289 ms, the same.
+  Release fails: row `held` then `unknown` from 12.8 s, next stack marked, as main. Killed and off: as
+  main.
+- `attacks.py`, all ten: **10 of 10 pass, exit 0**: the three H1 rows above, closed twice (gone at once,
+  "closed again before it was confirmed"), minimised (gone 828 ms after, `by_hand`), host down
+  (Unconfirmed, gone 5.3 s after: the 3 s wait for a read added 2.3 s), Release now then close (waited,
+  `by_hand`, "a release under way"), 300 ms before the kept end, 400 ms after it, during a capture (left
+  as main: gone 169 ms after, row `unknown`).
+
+### 5.5 Suites, lint, format (736f00f26)
+
+Run alone, nothing else of this lane running (Windows, debug, `CARGO_BUILD_JOBS=4`, line-tables debug
+info, NASM on `PATH`):
+
+| Check | Result |
+| --- | --- |
+| `cargo test --locked -p strehl-capture` | **309 passed**, exit 0 (301 before; 8 new) |
+| the same, `--no-default-features` | **309 passed**, exit 0 |
+| `cargo test --locked -p strehl-ui` | **1911 passed**, 61 ignored, exit 0 (8 new) |
+| `cargo clippy --locked -p strehl-capture [--no-default-features] --all-targets --no-deps -- -D warnings` | exit 0, both |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
+| `cargo fmt -p strehl-capture -p strehl-ui -- --check` | exit 0 |
+
+"Compiling strehl-capture" and "Compiling strehl-ui" (tests), "Checking strehl-capture" (clippy) seen.
+
+### 5.6 Not fixed, found
+
+- L1 (the review): with two holds standing, one refused "Release now" leaves the whole close
+  Unconfirmed. Unchanged; safe, conservative.
+- L3: a second headless `shutdown` waits the same limit. Unchanged (rig scripts only).
+- Host down: the close now waits up to 3 s for a fresh read before it goes on Unconfirmed.
+
+## 6. Scratch
+
+Kept for the reviewer in `C:\strehl-scratch\impl\hold-close\bin\`: `base-fc52adab2\`,
+`branch-2fd6b0141\` (the reviewed code) and `branch-736f00f26\` (after the review), each with
+`strehl-capture-headless.exe`, `strehl-ui.exe` (the desktop, also its own watchdog helper) and
+`examples\hold-fixture.exe`, `examples\hold-desktop-agent.exe` (debug builds, about 470 MB in all).
+The scenario scripts take any folder as `--bin` and its `strehl-ui.exe` as `--exe`. Run outputs (`run-*.jsonl`, `r2-*.jsonl`, `r3-*.jsonl`, with their scratch folders) and the logs of the
+suites, lint and mutations are beside it. The worktree's `target` folder was deleted. No process of
 this lane is left running (`Get-CimInstance Win32_Process`, by path and command line under the scratch
 folder).

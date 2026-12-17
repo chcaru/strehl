@@ -1,7 +1,8 @@
 """Review of lane hold-close: attacks on a clean close of the real desktop, as processes.
 
 Copied by the lane after the review from `../reviews/hold-close/attacks.py` (1c4de68de), with its
-harness path made local and one scenario added, `session_end_then_close` (H1, the other order).
+harness path made local and two scenarios added, `session_end_then_close` (H1, the other order)
+and `close_at_kept_end_sweep` (H2).
 
 Built on the lane's harness (`../../hold-close/e2e-close.py`, itself on session-hold's). The real
 `strehl-capture-headless --demo` on a scratch port, the hold fixture (a state file, never an
@@ -414,6 +415,14 @@ def scenario_close_during_capture(bins, exe, out):
         finish(h, desk, [d1])
 
 
+def scenario_close_at_kept_end_sweep(bins, exe, out):
+    """H2 (added by the lane): the window closed 60, 120, 200 and 300 ms after the kept time ends,
+    where the host's row may read releasing before this desktop has picked up its request. Each
+    must leave nothing releasing and the next Start unblocked."""
+    runs = [scenario_close_at_kept_end(bins, exe, out, lead_ms=-ms) for ms in (60, 120, 200, 300)]
+    return dict(scenario='kept-end-sweep', runs=runs, passed=all(r.get('passed') for r in runs))
+
+
 def scenario_session_end_then_close(bins, exe, out):
     """H1, the other order (added by the lane): a session end begins giving the kept hold back (its
     release 6 s, time limit 20 s; `WM_QUERYENDSESSION` holds 4 s at most); the window is closed
@@ -458,6 +467,7 @@ def scenario_session_end_then_close(bins, exe, out):
 
 
 SCENARIOS = (scenario_close_then_session_end, scenario_close_then_sleep, scenario_session_end_then_close,
+             scenario_close_at_kept_end_sweep,
              scenario_close_twice,
              scenario_minimised, scenario_host_down, scenario_release_now_then_close,
              scenario_close_at_kept_end, scenario_close_at_kept_end_late, scenario_close_during_capture)
