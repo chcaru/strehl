@@ -243,6 +243,36 @@ gn; the glint tile with the lowest gn. Origins in [crops.json](c4-pair/crops/cro
 8. *"Placement: G2 places on G1 better than G3 does"* is right; add "and inside tiles too (quadrant
    scatter 0.107 against 0.129 px); misregistration does not explain G2's reading." MEASURED.
 
+## Applied
+
+Read by diff, record only (52df8704c..72743d384 on `impl/c4-pair`: `c4-pair.md`, `scripts/plants2.py`,
+`results/reports-3.log`; no renders).
+
+- **All eight corrections are applied as written**, struck text kept, each marked "(review N)": 1 to 6 word
+  for word, 7 and 8 in shorter words with the same content. The lane disputes none. VERIFIED.
+- **"After the review" says no more than the verdict allows.** It keeps "not an aperture effect established
+  on one f/7.1 capture", keeps noise undecided and the light shortfall unexplained. The lane's second level
+  correction (by its RAW level ratios) gives as made 0.958 (null 0.997), restoration off 0.983 (null 0.994),
+  two planes 0.983 to 0.997: within 0.006 of mine. DERIVED.
+- **Its warp plant does not change my bound.** Its warp is 0.3 px rms per component (0.42 px in total); mine
+  was 0.3 px in total (0.21 per component). The cost scales with the square of the displacement: 1.5 % x
+  (0.42 / 0.3)^2 = 2.9 %, against its 3.5 % beyond the resampler (3.9 % from 1). The same instrument. My
+  bound of about 0.5 % on the real pairs did not come from a plant size; it came from the measured quadrant
+  scatter (G2 on G3 0.149 against G1 on G3 0.132 px) and from the two f/8 references agreeing (0.961 and
+  0.960). DERIVED.
+- **Three small overstatements, none worth a round:**
+  1. "the real pairs' within-tile scatter is a third of it" compares my quadrant scatter (which includes
+     noise and underreads a smooth warp: my 0.21 px plant raised it only from 0.132 to 0.207) with its plant's
+     field rms. These are not like quantities. And "so it cannot favour G3" should read "so it cannot explain
+     G2's lower reading".
+  2. "rules out the lamp's draw as its cause" holds for the draw only. The lamp's light output was not
+     measured.
+  3. Sections 2 and 5 (brightness thirds, glints, depth phase, tail, thirds of the band) still quote g without
+     the level correction, and unlike section 3 they carry no note saying so. Their relative pattern stands;
+     their levels are about 0.95 low.
+- One formatting slip: the rewritten last paragraph of "What differs between the arms" runs to about 190
+  columns.
+
 ## What I did not check
 
 - No render: nothing here re-makes a picture with G2's level matched at capture, or with the restoration
