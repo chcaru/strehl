@@ -264,3 +264,61 @@ All MEASURED from the devices.
 The pass's proof plane (`stack-1797538955092-115392`, 4 RAWs, named by `stored_raws` at 12:22) was deleted by the
 product before it could be kept (proof planes are removed after their check). Candidates 17, 18 and 18's second cut
 remain copied in `C:\strehl-scratch\impl\rig-day10\` (about 0.4 GB) until the merge.
+
+| Folder (`caps\day10\`) | RAWs | Bytes (every file) |
+| --- | --- | --- |
+| `stack-1797539142451-115392` (B1) | 64 | 1 941 921 986 |
+| `stack-1797540981576-115392` (B2) | 64 | 1 991 973 500 |
+| `stack-1797541913614-115392` (B3) | 64 | 1 992 289 932 |
+| `stack-1797542845536-115392` (B4) | 64 | 1 993 890 032 |
+| `stack-1797543597643-115392` (B5) | 560 | 17 446 641 958 |
+| `stack-1797544874471-115392` (B6) | 64 | 1 994 005 335 |
+| `calibration\stack-1797538211272-115392` (A5's survey) | 225 | 6 961 601 400 |
+| `calibration\stack-1797537845280-115392` (A3a's stopped test pair) | 0 | 10 353 |
+| `calibration\stack-1797537924648-115392` (A3b's) | 0 | 10 352 |
+| `calibration\stack-1797538113040-115392` (A3c's) | 0 | 10 353 |
+| `calibration\stack-1797546256197-115392` (C1b's) | 0 | 10 099 |
+| `calibration\stack-1797546628677-115392` (C2a's) | 0 | 10 100 |
+| `calibration\stack-1797546774287-115392` (C2b's) | 0 | 10 100 |
+
+34 322 385 500 bytes in all (MEASURED at 14:45, listing every file).
+
+## After the session: the root's questions (from the logs; no rig time)
+
+1. **What differed between the launches that lost the hold (A2, A3a) and those that kept it.** Every test desktop
+   of the day was started by the same command (`launch.py S --scratch-local C:\strehl-scratch\impl\rig-day10\local
+   --exe <copy>`) on the same scratch Capture settings, copied once at 12:00 (the owner's `capture.json`,
+   `holds.json` and lens memory, unchanged after): the hold program was configured the same way for every launch.
+   What differed, MEASURED from the drivers' lines and `d3log.txt`:
+   - A2's desktop (pid 93252) alone ran with `STREHL_SWEEP_EXTEND=off`. It was started at about 12:01:0x, the
+     second desktop of the session (the first, pid 84724, ran 12:00:4x to 12:01:0x and took no part); the pass started
+     12:01:12. No hold row appeared at any time in A2 (12:01:12 to 12:02:29), not even a failed one.
+   - A3a's desktop (first cut, no variable) was started at about 12:02:39; the pass at 12:02:48. The row appeared only
+     at 12:03:30, as `failed` "the desktop did not answer in time".
+   - The camera had been connected once, at 12:00:55, before both; it stayed connected through block A.
+   - In A2, A3a and A3b the lens was moved to the start position by the driver **after** the desktop had connected
+     and just before the pass (62,000; 62,000; 60,400). A3b's desktop was then about 90 s old and its hold was
+     applied at once. In block C the lens was moved **before** the desktop started, and every hold was applied at
+     once, also 0.9 s after the desktop's start.
+   - So the two losses share: a desktop under about 10 s old at the pass start and a lens moved after it connected.
+     Block C's six runs had the first without the second and all held. Which of the two matters is not shown
+     (ARGUED; not tested).
+2. **C2b's low end** ([cal-C2b.json](rig-night/results/day10/cal-C2b.json), `sweep.kept_by_position`): 3 kept tiles
+   at 55,434, then none at 55,621, 55,808 and 55,995, 1 at 56,183, 7 at 56,370 and more above. The isolated 3 tiles
+   at 55,434 carried the range down to 55,477; C2a, the same window, had 0 there (its first tiles at 55,995 and
+   56,370). What the 3 tiles showed is not in the data (no image of them). MEASURED.
+3. **C1a, "The lens did not reach its position"** ([C1a.log](rig-night/results/day10/C1a.log), `d3log.txt`):
+   desktop started 14:20:12.8; `calibrate` sent at 14:20:13.69 (0.88 s after); stage `sweep` at 14:20:13.88; the hold
+   applied (`held_at` 14:20:13, the program's `hold` at 14:20:19, row `held` at 14:20:21); **the host read "Focus
+   settled" at 62,000 throughout and logged no move from 14:20:13 to 14:20:58**; the pass `failed` at 14:20:53.8
+   ("The lens did not reach its position", 40.1 s after its start); the stand released at 14:20:57 (Heat 21 at
+   14:21:00). C1b, the same build 61 s after its desktop's start, swept normally.
+4. **The host's camera power-off timing out at the session's end** (second session in a row). Today: disconnect
+   sent about 14:38:2x; `d3log` 14:38:30 "phase=disconnected conn=False cam=True"; the host's `power camera off`
+   then waited 120 s and timed out: `RuntimeError('Timed out', {'phase': 'disconnected', 'busy': False, 'connected':
+   False, 'message': 'Disconnected', 'power': {... 'camera': {... 'on': True ...}}})`; the plug was cut directly
+   (14:39:2x) and read off, 0 W (14:39:34). Night 9: `d3log` 06:13:11 "phase=disconnected conn=False cam=True", the
+   same timeout in `d8end.py`'s line (`camera_host_error`), the plug cut directly (`d3log` 06:15:13 "PLUGS
+   camera/light [False, False]"). Both times the power-off was asked after the disconnect; the lamp's went through.
+   Not looked into further.
+5. **The stacks** in `caps\day10` with RAW counts and bytes: the table above.
