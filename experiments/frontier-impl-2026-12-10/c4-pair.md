@@ -4,23 +4,35 @@ Analysis lane, 2026-12-16 (evening, 18:14 to 19:10). Worktree `C:\strehl-scratch
 `impl/c4-pair`, from main fc52adab2. Ledger row `frontier-impl-c4-pair-2026-12-16`. No product code changed. One
 evidence tool changed: `crates/strehl-edit/examples/step-pair-develop.rs` gained a `baseline` mode (it prints a
 master's display placement as the JSON its `export` mode takes; the other modes are unchanged). Scripts, results and
-crops are in [c4-pair/](c4-pair/). Not yet reviewed.
+crops are in [c4-pair/](c4-pair/). **Reviewed:** [reviews/c4-pair.md](reviews/c4-pair.md) (`impl/review-c4-pair`
+6c8ddd87e). Its eight corrections are applied in place below (struck text kept beside each, marked "(review N)");
+the reviewed answer is in "After the review" at the end.
 
 ## The answer
 
-- **No. As a finished picture today f/7.1 is not better than f/8: it carries slightly less fine detail.** At native
-  size, as the product makes them, G2 (f/7.1) carries 0.913 [0.909, 0.917] of G1's (f/8) coherent detail in the mid
-  band B2 and 0.952 in the fine band B3, against a null (G3, f/8 again) of 1.000 [0.996, 1.003] and 0.989. Through
-  the other f/8 arm the same: 0.916 and 0.960. MEASURED.
-- The loss is there before the restoration (restoration off: B2 0.937, null 0.997), with the restoration made equal
-  (B2 0.908, null 1.005), and in two adjacent planes alone (B2 0.929 to 0.967, null 0.984 to 1.022). At the owner's
+- **No. As a finished picture today f/7.1 is not better than f/8: ~~it carries slightly less fine detail~~ it
+  carries no more detail: about 4 % less in the mid band after restoration, the same in the fine band** (review 2).
+  ~~At native size, as the product makes them, G2 (f/7.1) carries 0.913 [0.909, 0.917] of G1's (f/8) coherent
+  detail in the mid band B2 and 0.952 in the fine band B3, against a null (G3, f/8 again) of 1.000 [0.996, 1.003]
+  and 0.989. Through the other f/8 arm the same: 0.916 and 0.960.~~ **At native size, at equal brightness (as the
+  product's own placement shows it), G2 carries 0.961 [0.956, 0.966] of G1's coherent detail in B2 and 1.001 in B3,
+  against a null of 1.002 and 0.992; through the other f/8 arm 0.960 and 1.009. Without the level correction the
+  measure reads 0.913, of which 0.952 is the exposure** (review 1). MEASURED.
+- ~~The loss is there before the restoration (restoration off: B2 0.937, null 0.997), with the restoration made
+  equal (B2 0.908, null 1.005), and in two adjacent planes alone (B2 0.929 to 0.967, null 0.984 to 1.022).~~ **At
+  equal level: restoration off B2 0.985 (null 1.001); with G1's fit given 0.955 (null 1.006; not equal, G2's blend
+  transfer is its own); in two adjacent planes 0.985 to 0.998 (null 0.991 to 0.998), and B3 there 0.987 to 1.034
+  (null 0.958 to 0.971): no loss in the frames** (review 3). At the owner's
   Web size it shrinks to 1 to 3 % below the null. Nothing is visible at native size in my crops. MEASURED (numbers),
   ARGUED (the eye).
 - **Noise could not be compared reliably.** Every noise measure I had reads the two f/8 captures 13 to 28 % apart
   (flat places) or 1.5 times apart in amplitude (the dark ground). On those measures f/7.1 reads 8 to 26 % less
   noisy than G1 and lower still than G3; I do not claim it (see "Noise").
-- This contradicts the calibration's sensor reading (f/7.1 1.16 to 1.80 times f/8's contrast from 0.27 to 0.33
-  cycles/px). I did not find why. The arms differ in ways I did not test (below, "What differs between the arms").
+- ~~This contradicts the calibration's sensor reading (f/7.1 1.16 to 1.80 times f/8's contrast from 0.27 to 0.33
+  cycles/px). I did not find why.~~ **Partly explained: most of the lane's deficit is exposure, and single frames
+  at best focus are equal at f/7.1 in the mid band (0.992, null 0.999) and about 5 % ahead in the fine band (1.045,
+  null 0.987); that is the calibration's direction but not its size (16 to 80 %)** (review 6). The arms differ in
+  ways I did not test (below, "What differs between the arms").
 
 ## Inputs
 
@@ -111,7 +123,9 @@ step-pair's `an.py`, copied unchanged.
   level third, all out of the band's focus) and 5 368 ground tiles. [select.json](c4-pair/results/select.json).
 - **Placement:** an.py's affine field, local field and per-tile refinement. Affine residual about 1 px between
   captures (the stands differ), local scatter 0.12 to 0.23 px, refinement p90 0.18 to 0.30 px (pair JSONs in
-  [results/pairs/](c4-pair/results/pairs/)): G2 on G1 0.128 px scatter, G3 on G1 0.178, G2 on G3 0.231.
+  [results/pairs/](c4-pair/results/pairs/)): G2 on G1 0.128 px scatter, G3 on G1 0.178, G2 on G3 0.231, **and
+  inside tiles too (quadrant scatter 0.107 against 0.129 px); misregistration does not explain G2's reading**
+  (review 8).
 - **The detail measure, coherent gain through a probe:** g(X : Y | Z) = Re sum C(Z, X) / Re sum C(Z, Y) over a band,
   per tile, with Z an independent third capture. Its expected value is the ratio of X's and Y's transfer of the
   scene; the noise of all three averages out of C. Read as the median of per-tile ratios with a 5 to 95 % block
@@ -138,7 +152,10 @@ step-pair's `an.py`, copied unchanged.
 | G1 thinned to step 16, as the product renders it | a loss, if step 16 costs here | 1.014 | 1.004 | 1.019 | 0.97 |
 | the same, base only, restoration off | the same | 0.994 | 0.988 | 0.953 | 1.01 |
 
-- g sees a loss of the size reported: the 0.3 px blur reads 0.932 in B2, less than f/7.1's deficit (0.913). Q is
+- g sees a loss of the size reported: the 0.3 px blur reads 0.932 in B2, less than f/7.1's deficit (0.913). **g is
+  linear in level (planted x0.953 reads 0.953) and reads a 0.3 px sub-tile misregistration as 1.5 to 2.4 % of B2;
+  at equal level f/7.1's deficit (0.961) is about that of a 0.2 px blur (0.969)** (review 5; the plants are
+  repeated by this lane in "After the review"). Q is
   blind to blur and to sharpening (0.995 to 1.001; the unsharp mask leaves G2's Q as it was) and sees added noise
   (0.558). The noise measure sees doubled noise (1.95).
 - **The planned "known bad" arm was not bad:** step 16 against step 8 costs 0.6 % of B2 with the restoration off,
@@ -172,7 +189,8 @@ step-pair's `an.py`, copied unchanged.
 By brightness third f/7.1 over f/8 reads 0.914 (dim), 0.914 (middle) and 0.910 (bright); glint tiles 0.913
 [0.889, 0.939] B2 and 0.914 B3 (null 1.013, 0.989). MEASURED ([report-rig.json](c4-pair/results/report-rig.json)).
 
-On the developed full-size pictures (one transform), the median B2 power of detail tiles: G2 0.912, G3 1.008 of G1's;
+On the developed full-size pictures (one transform), the median B2 power of detail tiles: G2 0.912, G3 1.008 of G1's
+(**a power ratio: G2's 4.7 % lower level accounts for it, 0.952^2 = 0.906**, review 7);
 with each picture's own placement (the product's) G2 0.944 ([fullnoise json](c4-pair/results/fullnoise-rigG1-rigG2-rigG3-rigG2-own-rigG3-own.json)).
 
 ### 3. Restoration off: the optics and the fold alone
@@ -185,15 +203,20 @@ with each picture's own placement (the product's) G2 0.944 ([fullnoise json](c4-
 
 The two-plane rows are planes 10-11 (232 tiles), 16-17 (256) and 22-23 (467): f/7.1 over the repeat 0.943, 0.929,
 0.947. MEASURED ([report-off.json](c4-pair/results/report-off.json), [report-baseoff.json](c4-pair/results/report-baseoff.json),
-[sensor.json](c4-pair/results/sensor.json)). So f/7.1's frames carry about 5 to 7 % less B2 than f/8's even inside
-one focus slice; the restoration then widens it to about 9 %.
+[sensor.json](c4-pair/results/sensor.json)). ~~So f/7.1's frames carry about 5 to 7 % less B2 than f/8's even inside
+one focus slice; the restoration then widens it to about 9 %.~~ **Inside one focus slice f/7.1's frames carry the
+same B2 as f/8's within 1 % at equal level; the whole fold leaves 1.5 %, and the restoration, which read G2 as
+sharper and gave it 2.3 % less gain, widens it to about 4 %** (review 4). All numbers in this table are without the
+level correction.
 
 ### 4. Detail at equal noise
 
 - **The restoration made equal** (G1's cutoffs and target given to G2 and G3): f/7.1 over f/8 B2 0.908 [0.904,
   0.912], B3 0.917; null 1.005, 0.983. The other way (G2's fit given to G1): G1 moves by +0.6 % in B2 and +3.9 % in
   B3, and G2 as made over that G1 reads 0.908 and 0.917. As before, a given fit leaves the blend transfer and Wiener
-  noise per capture (step-pair review, section 1). MEASURED.
+  noise per capture (step-pair review, section 1). MEASURED, without the level correction; at equal level 0.955
+  (null 1.006), and not equal: G2's blend transfer stayed its own (0.92 against 0.89), so its gain stayed lower
+  (review, section 6).
 - **The unsharp-mask control, turned round** (f/7.1 is the one with less band energy here): G2 sharpened until it
   carries 0.964 of G1's B2 and 1.009 of its B3 has flat-tile noise 0.82 to 1.01 of G1's. So the sharpened f/7.1
   picture is not noisier than f/8 on that measure; but the measure's null is 13 to 28 %, so I cannot say it is
@@ -273,8 +296,9 @@ For the owner (three):
 - Heating: G2 44 min after the last furnace run, G1 and G3 15 min after.
 - Restoration fits: G2's cutoffs 10 % above G1's, but G3's (f/8) are 8.6 % above G1's too.
 - Placement: G2 places on G1 better than G3 does (scatter 0.128 against 0.178 px).
-Any of these, or the lens at f/7.1 with the 2x converter, could explain why f/7.1's frames are not sharper. None was
-tested. The calibration's f/7.1 reading came from another time and its own method; it was not repeated here.
+~~Any of these, or the lens at f/7.1 with the 2x converter, could explain why f/7.1's frames are not sharper.~~ The
+review's single RAW frames show f/7.1's frames are not less sharp (mid band equal, fine band about 5 % ahead); the
+first difference, the light, was the main part of the reading. The others were not tested. The calibration's f/7.1 reading came from another time and its own method; it was not repeated here.
 
 ## What one subject, one band and these captures cannot show
 
@@ -315,3 +339,52 @@ The sRGB `result.tiff` of my renders and the planted arrays were deleted (rebuil
 - [results/](c4-pair/results/): reports, levels, renders, memory, highlights, Web, depth offsets, selection, pair
   JSONs, the look and placement, build logs.
 - [crops/](c4-pair/crops/): six native strips, six Web strips, six 3x aids, `crops.json`.
+
+## After the review
+
+Review: [reviews/c4-pair.md](reviews/c4-pair.md), `impl/review-c4-pair` 6c8ddd87e. It reproduced this record's rig and
+restoration-off reports exactly with these scripts, and the headline with its own code (0.914, null 1.002), then
+found that g is linear in the picture's level and that G2 received 4.7 % less light.
+
+**The reviewed answer.** f/7.1 gave no gain over f/8 on this weevil and band. At equal brightness (what the
+product's own display placement shows) the finished f/7.1 picture holds about 4 % less mid-band detail (B2 0.961
+[0.956, 0.966], null 1.002) and the same fine detail (B3 1.001, null 0.992); invisible at native and Web size. The
+frames are not less sharp: single RAW frames at best focus read B2 0.992 (null 0.999) and B3 1.045 (null 0.987). The
+4 % comes from the fold (about 1.5 %) and from a restoration fit that read G2 as sharper and gave it less gain
+(about 2.5 %), inside what two captures at one aperture can differ by. f/8 stays the default; this is not an
+aperture effect established on one f/7.1 capture.
+
+**The eight corrections, all applied in place above** (struck text kept beside each, marked "(review N)"): 1 the
+headline at equal level, 0.961 and 1.001; 2 "no more detail", not "less fine detail"; 3 restoration off, the given
+fit and the two planes at equal level; 4 the focus-slice sentence; 5 g is linear in level and reads sub-tile
+misregistration; 6 the calibration contradiction partly explained; 7 the full-size power ratio is the level; 8
+misregistration inside tiles favours G2. I dispute none of them.
+
+**My own checks of the corrections (MEASURED, from kept files, no render;** [plants2.py](c4-pair/scripts/plants2.py),
+[reports-3.log](c4-pair/results/reports-3.log)**):**
+
+| Plant on G1's master, through G3 / through G2 | g B2 | g B3 |
+| --- | --- | --- |
+| level x 0.953 | 0.953 / 0.953 | 0.953 / 0.953 |
+| uniform shift 0.3 px total, cubic resampling (the resampler alone) | 0.996 / 0.997 | 0.963 / 0.961 |
+| smooth random warp 0.3 px rms per component, correlation 8 px, the same resampler | 0.961 / 0.964 | 0.876 / 0.877 |
+
+- The level plant confirms the review's finding 1 exactly. My warp (0.3 px rms per component, 0.42 px in total) is
+  at least as large as the review's "0.3 px rms" and costs 3.5 % of B2 beyond the resampler; the real pairs' within-tile scatter is a third
+  of it and smaller for G2 than for G3 (review, section 1), so it cannot favour G3.
+- **Level correction by a second route.** The review divides each tile's g by its own level ratio from the
+  masters. Dividing instead by the RAW level ratios this record measured (G2 / G1 0.953, G3 / G1 1.003, whole run;
+  per plane for the two-plane renders, [levels.json](c4-pair/results/levels.json)) gives: as made B2 0.958, null
+  0.997, B3 0.999, null 0.986; restoration off B2 0.983, null 0.994; two planes 10-11, 16-17, 22-23: B2 0.992,
+  0.997, 0.983 against null 1.000, 0.992, 0.991. DERIVED from MEASURED. The same as the review's within 0.006.
+- **Where I add a word, not disagree:** the noise section stands as it was: undecided, because every spatial
+  noise measure reads the two f/8 captures 13 to 28 % apart; the review did not re-measure noise in the pictures.
+  The light shortfall (6 % under what the settings promise) remains unexplained; the review's lamp log (177.3 W
+  against 178.6 W) rules out the lamp's draw as its cause.
+- The crops for the owner still stand as places, but under G1's placement G2 is a shade darker; the review's
+  `level` strips (each panel at its own level) are the fairer view for the eye
+  ([reviews/c4-pair/crops/](reviews/c4-pair/crops/)).
+
+**What would settle it** (the review's section 8, which I share): one session with the lamp lit 30 minutes first,
+f/8, f/7.1, f/7.1, f/8, the f/7.1 RAW level matched within 1 % before the run, restoration-off pictures and single
+frames read first.
