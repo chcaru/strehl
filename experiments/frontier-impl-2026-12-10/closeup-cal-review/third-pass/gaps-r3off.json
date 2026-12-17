@@ -1,0 +1,35 @@
+{
+ "name": "r3off",
+ "switch": "off",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "launch": "ed\",\"pid\":101488,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-closeup-cal\\\\desk\\\\r3off\\\\desk\\\\r3off.json\",\"session\":\"\\\\\\\\?\\\nlaunch r3off exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\r3off\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\r3off\\local\\strehl\\warpmaps",
+ "strip": "120 planes \u00b7 480 RAWs \u00b7 37 min \u00b7 18.2 GB",
+ "state_reads": 278,
+ "first_read_after_launch_s": 0.8,
+ "longest_gaps_s": [
+  [
+   0.35,
+   0.0
+  ],
+  [
+   0.297,
+   36.0
+  ],
+  [
+   0.294,
+   48.3
+  ],
+  [
+   0.294,
+   7.5
+  ],
+  [
+   0.292,
+   61.4
+  ],
+  [
+   0.292,
+   39.3
+  ]
+ ]
+}

@@ -1,0 +1,19 @@
+== third | compiled strehl-ui: True | test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2027 filtered out; finished in 0.03s | EXIT=0
+clamp: frame bound None: expected Some(2640000000), host bound None, unclamped 2640000000
+clamp: frame bound Some(20000000): expected Some(2010843136), host bound Some(2010843136), unclamped 2640000000
+sample: plan stack: Some((100, 64))
+sample: proof plane (test run): None
+sample: survey: None
+sample: test shot: None
+sample: aperture arm (positions): None
+sample: in flight: None
+sample: two ISOs: None
+sample: 7 RAWs: None
+sample: not paired: None
+sample: ISO 800 stack: Some((800, 64))
+sample: stopped early, 8 RAWs, result written: Some((100, 8))
+sample: no capture_kind: None
+== traces-off | compiled strehl-ui: False | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2023 filtered out; finished in 34.35s | EXIT=0
+== traces-on | compiled strehl-ui: False | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2023 filtered out; finished in 34.32s | EXIT=0
+== full | compiled strehl-ui: False | test result: ok. 1966 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 19.95s | EXIT=0
+== full-off | compiled strehl-ui: False | test result: ok. 1966 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 19.72s | EXIT=0
