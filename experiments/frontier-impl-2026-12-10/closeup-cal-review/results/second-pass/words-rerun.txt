@@ -1,0 +1,9 @@
+cargo test --locked -p strehl-ui second_pass_met_and_recorded_words -- --nocapture (banded subject 59,700 to 63,300, patch at 63,900; after the first version's ramp kept nothing near the end)
+exit 0, "Compiling strehl-ui" seen, 1 passed
+words: far end on record: light None met (None, None) cut (None, Some(LensEnd { at: 63487, met: false })) row "59,720 - 63,487, to the lens's recorded end of travel" host far now Some(63487)
+words: far end on record: Depth line "In focus. Still in focus at the lens's recorded end, 63,487: the plan stops there. If the lens can focus further, move it past that end and calibrate again." Use (59640, 63487)
+words: far end unknown: light None met (None, Some(63487)) cut (None, Some(LensEnd { at: 63487, met: true })) row "59,719 - 63,487, cut off at the lens's end of travel"
+words: far end unknown: Depth line "In focus. Still in focus at the lens's end of travel, 63,487, met in this calibration: the lens cannot focus past it, so the stack ends there and the subject is cut off." Use (59640, 63487)
+words: stall at 61,500 this session (once): met (None, Some(63487)) cut (None, Some(LensEnd { at: 63487, met: true })) row "59,710 - 63,487, cut off at the lens's end of travel" host far now Some(63487)
+words: stall at 63,300, persistent: met (None, Some(63300)) cut (None, Some(LensEnd { at: 63300, met: true })) row "59,719 - 63,300, cut off at the lens's end of travel" host far now Some(63300)
+words: stall at 63,300, persistent: Depth line "In focus. Still in focus at the lens's end of travel, 63,300, met in this calibration: the lens cannot focus past it, so the stack ends there and the subject is cut off." Use (59640, 63300)

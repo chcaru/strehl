@@ -1,0 +1,78 @@
+== second | compiled strehl-ui: True | test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2027 filtered out; finished in 39.80s | EXIT=0
+end_reach 375 spacing 187.5
+boundary: 374 short -> Found { cut: (None, Some(LensEnd { at: 63487, met: true })) }
+boundary: 375 short -> Found { cut: (None, Some(LensEnd { at: 63487, met: true })) }
+boundary: 376 short -> Found { cut: (None, None) }
+short travel window: 33 positions, spacing 108
+through: top 62950 -> light None kept hi Some(62975.0) short Some(512.0) cut (None, None) row "56,240 – 62,975"
+through: top 62975 -> light None kept hi Some(63000.0) short Some(487.0) cut (None, None) row "56,239 – 63,000"
+through: top 63000 -> light None kept hi Some(63023.0) short Some(464.0) cut (None, None) row "56,241 – 63,023"
+through: top 63025 -> light None kept hi Some(63055.0) short Some(432.0) cut (None, None) row "56,240 – 63,055"
+through: top 63050 -> light None kept hi Some(63078.0) short Some(409.0) cut (None, None) row "56,240 – 63,078"
+through: top 63075 -> light None kept hi Some(63107.0) short Some(380.0) cut (None, None) row "56,240 – 63,107"
+through: top 63100 -> light None kept hi Some(63129.0) short Some(358.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63125 -> light None kept hi Some(63152.0) short Some(335.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63150 -> light None kept hi Some(63177.0) short Some(310.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63175 -> light None kept hi Some(63201.0) short Some(286.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63200 -> light None kept hi Some(63231.0) short Some(256.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63225 -> light None kept hi Some(63273.0) short Some(214.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63250 -> light None kept hi Some(63303.0) short Some(184.0) cut (None, Some(LensEnd { at: 63487, met: 
+words: far end on record: light None cut (None, None) row "59,719 – 62,930" host far now Some(63487)
+words: far end unknown: light None cut (None, None) row "59,720 – 62,933" host far now Some(63487)
+words: stall at 61,500 this session: light None cut (None, None) row "59,710 – 62,931" host far now Some(63487)
+startable: approach 128 plan 23850->25206 marks 1509..4450 -> Start 1637 End 4450, approach from 1509: accepted
+startable: approach 128 plan 23850->25206 marks 59340..63487 -> Start 59340 End 63487, approach from 59212: accepted
+startable: approach 128 plan 23850->25206 marks 1509..63487 -> Start 1637 End 63487, approach from 1509: accepted
+startable: approach 128 plan 25206->23850 marks 1509..4450 -> Start 4450 End 1509, approach from 4578: accepted
+startable: approach 128 plan 25206->23850 marks 59340..63487 -> Start 63359 End 59340, approach from 63487: accepted
+startable: approach 128 plan 25206->23850 marks 1509..63487 -> Start 63359 End 1509, approach from 63487: accepted
+startable: approach 300 plan 23850->25206 marks 1509..4450 -> Start 1809 End 4450, approach from 1509: accepted
+startable: approach 300 plan 23850->25206 marks 59340..63487 -> Start 59340 End 63487, approach from 59040: accepted
+startable: approach 300 plan 23850->25206 marks 1509..63487 -> Start 1809 End 63487, approach from 1509: accepted
+startable: approach 300 plan 25206->23850 marks 1509..4450 -> Start 4450 End 1509, approach from 4750: accepted
+startable: approach 300 plan 25206->23850 marks 59340..63487 -> Start 63187 End 59340, approach from 63487: accepted
+startable: approach 300 plan 25206->23850 marks 1509..63487 -> Start 63187 End 1509, approach from 63487: accepted
+stray: stray at 63,300 extend false: light None range Some((56240.0, 60176.0)) cut (None, None) row "56,240 – 60,176"
+stray: stray at 63,300 extend true: light None range Some((56240.0, 63358.0)) cut (None, None) row "56,240 – 63,358"
+stray: stray 63,250 to past the end extend false: light None range Some((56240.0, 60176.0)) cut (None, None) row 
+stray: stray 63,250 to past the end extend true: light None range Some((56240.0, 63296.0)) cut (None, Some(LensEnd { 
+== closeup-all | compiled strehl-ui: False | test result: ok. 24 passed; 0 failed; 1 ignored; 0 measured; 2007 filtered out; finished in 89.45s | EXIT=0
+end_reach 375 spacing 187.5
+boundary: 374 short -> Found { cut: (None, Some(LensEnd { at: 63487, met: true })) }
+boundary: 375 short -> Found { cut: (None, Some(LensEnd { at: 63487, met: true })) }
+boundary: 376 short -> Found { cut: (None, None) }
+short travel window: 33 positions, spacing 108
+through: top 62950 -> light None kept hi Some(62975.0) short Some(512.0) cut (None, None) row "56,240 – 62,975"
+through: top 62975 -> light None kept hi Some(63000.0) short Some(487.0) cut (None, None) row "56,239 – 63,000"
+through: top 63000 -> light None kept hi Some(63023.0) short Some(464.0) cut (None, None) row "56,241 – 63,023"
+through: top 63025 -> light None kept hi Some(63055.0) short Some(432.0) cut (None, None) row "56,240 – 63,055"
+through: top 63050 -> light None kept hi Some(63078.0) short Some(409.0) cut (None, None) row "56,240 – 63,078"
+through: top 63075 -> light None kept hi Some(63107.0) short Some(380.0) cut (None, None) row "56,240 – 63,107"
+through: top 63100 -> light None kept hi Some(63129.0) short Some(358.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63125 -> light None kept hi Some(63152.0) short Some(335.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63150 -> light None kept hi Some(63177.0) short Some(310.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63175 -> light None kept hi Some(63201.0) short Some(286.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63200 -> light None kept hi Some(63231.0) short Some(256.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63225 -> light None kept hi Some(63273.0) short Some(214.0) cut (None, Some(LensEnd { at: 63487, met: 
+through: top 63250 -> light None kept hi Some(63303.0) short Some(184.0) cut (None, Some(LensEnd { at: 63487, met: 
+words: far end on record: light None cut (None, None) row "59,719 – 62,930" host far now Some(63487)
+words: far end unknown: light None cut (None, None) row "59,720 – 62,933" host far now Some(63487)
+words: stall at 61,500 this session: light None cut (None, None) row "59,710 – 62,931" host far now Some(63487)
+startable: approach 128 plan 23850->25206 marks 1509..4450 -> Start 1637 End 4450, approach from 1509: accepted
+startable: approach 128 plan 23850->25206 marks 59340..63487 -> Start 59340 End 63487, approach from 59212: accepted
+startable: approach 128 plan 23850->25206 marks 1509..63487 -> Start 1637 End 63487, approach from 1509: accepted
+startable: approach 128 plan 25206->23850 marks 1509..4450 -> Start 4450 End 1509, approach from 4578: accepted
+startable: approach 128 plan 25206->23850 marks 59340..63487 -> Start 63359 End 59340, approach from 63487: accepted
+startable: approach 128 plan 25206->23850 marks 1509..63487 -> Start 63359 End 1509, approach from 63487: accepted
+startable: approach 300 plan 23850->25206 marks 1509..4450 -> Start 1809 End 4450, approach from 1509: accepted
+startable: approach 300 plan 23850->25206 marks 59340..63487 -> Start 59340 End 63487, approach from 59040: accepted
+startable: approach 300 plan 23850->25206 marks 1509..63487 -> Start 1809 End 63487, approach from 1509: accepted
+startable: approach 300 plan 25206->23850 marks 1509..4450 -> Start 4450 End 1509, approach from 4750: accepted
+startable: approach 300 plan 25206->23850 marks 59340..63487 -> Start 63187 End 59340, approach from 63487: accepted
+startable: approach 300 plan 25206->23850 marks 1509..63487 -> Start 63187 End 1509, approach from 63487: accepted
+stray: stray at 63,300 extend false: light None range Some((56240.0, 60176.0)) cut (None, None) row "56,240 – 60,176"
+stray: stray at 63,300 extend true: light None range Some((56240.0, 63358.0)) cut (None, None) row "56,240 – 63,358"
+stray: stray 63,250 to past the end extend false: light None range Some((56240.0, 60176.0)) cut (None, None) row 
+stray: stray 63,250 to past the end extend true: light None range Some((56240.0, 63296.0)) cut (None, Some(LensEnd { 
+== full | compiled strehl-ui: True | test result: ok. 1969 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 39.28s | EXIT=0
+== full-off | compiled strehl-ui: False | test result: ok. 1969 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 40.48s | EXIT=0

@@ -184,3 +184,47 @@ line-table debug info, NASM on PATH, one target dir per tree under `C:\strehl-sc
 | `python scripts/check-defaults.py` (branch) | 1 | 14 undeclared as on main, 363 found, both new switches declared |
 | `python -I closeup-cal-review/sizes.py ...` over the four stacks (read only) | 0 | [sizes.json](closeup-cal-review/sizes.json) |
 | `python -I closeup-cal-review/drive.py ...` eight runs | 0 | [results/desktop/](closeup-cal-review/results/desktop/) |
+
+## Second pass (head 9fd9f93df, 2026-12-17)
+
+The lane merged this review (e56838766) and answered it in one commit, 9fd9f93df (its record, section 10). I
+reviewed `git diff e56838766 9fd9f93df` and ran what follows on my own build of 9fd9f93df (scratch target, 4 jobs,
+"Compiling strehl-ui" seen). New inputs are in [second-pass-tests.rs](closeup-cal-review/second-pass-tests.rs),
+included by a `#[path]` module only while testing; results in [results/second-pass/](closeup-cal-review/results/second-pass/).
+
+**Verdict: fit to integrate at 9fd9f93df.** Every finding of the first pass is fixed or answered. What remains is
+notes, listed below; none sends a request the host refuses on the default path.
+
+| # | Point | Result | Label |
+| --- | --- | --- | --- |
+| 1 | F1's 375 | `end_reach` is `2 * spacing()`, and `spacing()` is computed from the constants `HALF_WINDOW` and `POSITIONS` (187.5), not read from the sweep. A window on a travel shorter than 6,000 units has a real spacing of 108, so 375 is then 3.5 spacings. At the threshold, `next_extending` names the end at 374 and 375 short and not at 376. Through the pass (band top moved, patch past the end), the switch falls between kept ranges 380 and 358 short: it is decided on the kept range, which carries the coarse-to-fine offset, not on the subject. | VERIFIED (test) |
+| 1a | strays | A stray at 63,300 inside the travel: on, range 56,240 to 63,358; off and main, 56,240 to 60,176. A stray from 63,250 to past the end: on, the end is named, "56,240 - 63,487, to the lens's recorded end of travel". Both are the union keeping every coherent cluster (by design, note). The original F1 input: no end, 56,240 to 60,175, as main. | MEASURED (test, desktop) |
+| 1b | sparse end | A subject that runs past the end with no kept tile in its last 375 units (bands 533 apart) gets no end named: Light, range ending 557 short, no word about the end at the sweep (main fails "still in focus at the far end"). The survey's Depth line then says the subject may go on (ARGUED). Note. | MEASURED (test) |
+| 2 | F2's "met" | With the far end on record (the owner's rig) the windows never ask past it, so the wording is always "to the lens's recorded end of travel" and the Depth line "If the lens can focus further, move it past that end and calibrate again." That is shown in the real desktop on a true end (63,487): the advice invites a recalibration that cannot help, but it is conditional and Use still sets 63,487. Harmless; note. A stall once in this session self-corrects: the host lets the next move from the end go on, widens the end, and "met" is the true 63,487. Only a stall repeated on every ask (63,300 here) reads "met in this calibration: the lens cannot focus past it", which is then true of the lens as it stands. | MEASURED (test, desktop) |
+| 3 | F3's mirror | Read against `session.rs` `within_travel` and `model.rs` `Plan::direction`, `prestart`, `positions`: the same rule (first position = Start; approach from `Start - direction * approach`; every position and the approach inside the recorded ends; direction up when End >= Start). `plan::startable` checked with the host's own `Plan` (deserialised) and `LensTravel::outside`, both directions, approach 128 and 300, marks at either end: 12 of 12 accepted. | VERIFIED (test) |
+| 3a | unfenced | Measured-step offer's Use (`capture-station.rs:2314`, option off by default): its bounds are not fenced, and `step_plan::ends` (`capture-step-plan.rs:419`) widens End by `past` with no clamp to the travel, so a cut at the far end would give an End past 63,487. The host then refuses at Start with "Focus ... is past the lens's far end: move the mark inside the lens's travel". Note (off by default; refused with a clear sentence, nothing moves). Review card on a downward plan cut at the far end: the comparison keeps naming Start 128 units apart and Accept all fences it again; cosmetic, nothing refused. Note. | ARGUED (code) |
+| 4 | N2 | `stored_by_model` runs on the client's thread every 5 s (`capture-client.rs` run loop, `history_due`); each finished run's sizes are read once and cached with its receipts' time (manifest, receipts, journal), at most 8 stacks a camera. Pricing (`expected_stack_bytes`) runs on the UI thread per step-table row and redraw but reads no file. The registry is the one named by the desktop's own Capture settings; under `launch.py` that and `LOCALAPPDATA` are scratch (my runs read only the scratch registry). No rule 51 file read per frame. | VERIFIED (code, desktop) |
+| 5 | off = main | My traces on 9fd9f93df against main's from the first pass: off identical in all four cases; on identical to off for the ordinary subject seeded (34 requests) and searched (88). Full suite default: 1,969 passed, 0 failed, 63 ignored, exit 0 (1,964 + my 5); both switches `off`: 1,969 passed, exit 0. All `closeup` tests: 24 passed, 1 ignored. | MEASURED |
+| 6 | F4 words | The four documents match the code, with two small imprecisions: `desktop-control.md` says an end is named "when the kept range itself reaches it" (the code: within 375 units); `native-capture.md` quotes this review's -0.5 % to +8.3 %, measured with the first rule (newest run only), which gives the same figures for single-source pairs. Note. | VERIFIED (read) |
+| 7 | outside the findings | `PassView.lens_cut`, the snapshot's `lens_cut` sides now `{at, met}`; `survey_reach` applies to every survey with the switch on, but it moves only positions below near + approach, which the host refused anyway; the review's tests became product tests (`capture-closeup-review-tests.rs`); the lane edited this review's `fakehost.py` (a `stale` scenario with `keep_inside`), which I used and checked. Nothing else. | VERIFIED (diff) |
+
+**The real desktop** (my build of 9fd9f93df through `launch.py`, the stand-in host, `calibrate`; records in
+[results/second-pass/desktop/](closeup-cal-review/results/second-pass/desktop/)):
+
+| Input | On | Off |
+| --- | --- | --- |
+| F1 (patch past the end) | no `lens_cut`, "56,240 - 60,175", 65 bars | "56,239 - 60,176" |
+| F2 (far end recorded at 60,000, real 63,487) | `lens_cut` {60,000, met false}, "56,243 - 60,000, to the lens's recorded end of travel" | failed: "still in focus at the sweep's far end, 60,000: move the lens past it" |
+| subject past the true end 63,487 (on record) | {63,487, met false}, "59,520 - 63,487, to the lens's recorded end of travel" | |
+| night 9's input | "56,240 - 60,633", no `lens_cut` | |
+| strip, night 9's tile plan | "120 planes · 960 RAWs · 37 min · 29.8 GB" | "120 planes · 480 RAWs · 37 min · 14.9 GB" |
+
+Only focus moves and one `pixel_shift` reached the host in the pass runs (no capture).
+
+**What an integration smoothness run must cover:** Capture's Depth step with a two-rung ladder plan and eight
+stored stacks with sizes (the step table prices every row from them on each redraw); the readout and rail during a
+sweep grown by three windows (65 to 129 bars); the first history read after start-up with a full registry (up to
+eight journals read once on the client thread).
+
+**Not checked:** the rig; timings; the measured-step offer and the review card with a lens end in the real desktop
+(argued from code); clippy and fmt (no product code changed here); the lane's mutation check.
