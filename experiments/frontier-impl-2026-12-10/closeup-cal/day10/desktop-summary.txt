@@ -1,0 +1,72 @@
+== c18-accept-on-receiverdown
+  strip: ['351 planes � 2812 RAWs � 251 min � 472.5 GB']
+  GB words: ['needs up to 147.8 GB � 52 MB a RAW', '351 planes � 2812 RAWs � 251 min � 472.5 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 147766741336, 'planned': 351}  state reads: {'count': 302, 'first': 1797540820.822, 'longest_gaps_s': [[0.777, 0.0], [0.449, 11.1], [0.415, 64.0], [0.405, 21.7], [0.404, 58.7]]}
+== c18-accept-on
+  strip: ['351 planes � 2812 RAWs � 251 min � 235.6 GB']
+  GB words: ['56 GB free � needs up to 147.8 GB � does not fit', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', '351 planes � 2812 RAWs � 251 min � 235.6 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 147766741336, 'planned': 351}  state reads: {'count': 88, 'first': 1797540632.996, 'longest_gaps_s': [[1.081, 0.0], [0.459, 16.2], [0.397, 11.0], [0.394, 21.6], [0.332, 5.9]]}
+== c18-blockb-on
+  strip: ['8 planes � 64 RAWs � 2 min � 5.2 GB']
+  GB words: ['56 GB free � needs up to 4.3 GB � 52 MB a RAW', '8 planes � 64 RAWs � 2 min � 5.2 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 4339813996, 'planned': 8}  state reads: {'count': 88, 'first': 1797540686.098, 'longest_gaps_s': [[0.802, 0.0], [0.397, 10.9], [0.387, 16.2], [0.385, 21.5], [0.335, 5.6]]}
+== c18-idle-on-gaps
+  strip: []
+  GB words: ['56 GB free']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': None, 'storage_required_bytes': None, 'planned': 0}  state reads: {'count': 169, 'first': 1797540992.315, 'longest_gaps_s': [[0.859, 0.0], [0.427, 16.5], [0.426, 11.1], [0.415, 32.4], [0.413, 37.7]]}
+== c18-owner-on
+  strip: ['171 planes � 1372 RAWs � 35 min � 110.4 GB']
+  GB words: ['56 GB free � needs up to 72.6 GB � does not fit', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', '171 planes � 1372 RAWs � 35 min � 110.4 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 72608526136, 'planned': 171}  state reads: {'count': 89, 'first': 1797540659.626, 'longest_gaps_s': [[0.787, 0.0], [0.409, 21.4], [0.407, 10.9], [0.383, 16.2], [0.353, 5.6]]}
+== new-accept-off
+  strip: ['351 planes � 1404 RAWs � 251 min � 112.8 GB']
+  GB words: ['56 GB free � needs up to 147.8 GB � does not fit', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', '351 planes � 1404 RAWs � 251 min � 112.8 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 147766741336, 'planned': 351}  state reads: {'count': 89, 'first': 1797540794.269, 'longest_gaps_s': [[0.447, 10.6], [0.447, 0.0], [0.395, 21.1], [0.38, 15.8], [0.357, 5.3]]}
+== new-accept-on-receiverdown
+  strip: ['351 planes � 2812 RAWs � 251 min']
+  GB words: ['needs up to 147.8 GB � 52 MB a RAW']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: [('s\\stack-1796854665711-8919', 800, 192, 80314705), ('s\\stack-1796817766087-6379', 3200, 192, 85959242), ('s\\stack-1796815577662-6379', 100, 252, 44639288)]
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 147766741336, 'planned': 351}  state reads: {'count': 304, 'first': 1797540906.642, 'longest_gaps_s': [[0.43, 47.2], [0.405, 10.3], [0.391, 73.5], [0.389, 68.2], [0.389, 36.6]]}
+== new-accept-on
+  strip: ['351 planes � 2812 RAWs � 251 min � 131.8 GB']
+  GB words: ['56 GB free � needs up to 147.8 GB � does not fit', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', '351 planes � 2812 RAWs � 251 min � 131.8 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: [('s\\stack-1796854665711-8919', 800, 192, 80314705), ('s\\stack-1796817766087-6379', 3200, 192, 85959242), ('s\\stack-1796815577662-6379', 100, 252, 44639288)]
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 147766741336, 'planned': 351}  state reads: {'count': 89, 'first': 1797540713.306, 'longest_gaps_s': [[0.442, 10.3], [0.425, 15.6], [0.382, 20.9], [0.339, 0.0], [0.337, 5.2]]}
+== new-blockb-on
+  strip: ['8 planes � 64 RAWs � 2 min � 2.8 GB']
+  GB words: ['56 GB free � needs up to 4.3 GB � 52 MB a RAW', '8 planes � 64 RAWs � 2 min � 2.8 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: [('s\\stack-1796854665711-8919', 800, 192, 80314705), ('s\\stack-1796817766087-6379', 3200, 192, 85959242), ('s\\stack-1796815577662-6379', 100, 252, 44639288)]
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 4339813996, 'planned': 8}  state reads: {'count': 90, 'first': 1797540766.519, 'longest_gaps_s': [[0.383, 21.0], [0.382, 15.7], [0.381, 10.4], [0.344, 5.2], [0.334, 0.0]]}
+== new-idle-off-gaps
+  strip: []
+  GB words: ['56 GB free']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: []
+  host: {'storage_frame_bytes': None, 'storage_required_bytes': None, 'planned': 0}  state reads: {'count': 172, 'first': 1797541096.025, 'longest_gaps_s': [[0.53, 0.0], [0.415, 10.7], [0.414, 42.6], [0.411, 26.7], [0.406, 32.0]]}
+== new-idle-on-gaps
+  strip: []
+  GB words: ['56 GB free']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: [('s\\stack-1796854665711-8919', 800, 192, 80314705), ('s\\stack-1796817766087-6379', 3200, 192, 85959242), ('s\\stack-1796815577662-6379', 100, 252, 44639288)]
+  host: {'storage_frame_bytes': None, 'storage_required_bytes': None, 'planned': 0}  state reads: {'count': 172, 'first': 1797541044.207, 'longest_gaps_s': [[0.416, 10.5], [0.412, 31.9], [0.411, 21.2], [0.408, 0.0], [0.398, 37.3]]}
+== new-owner-on
+  strip: ['171 planes � 1372 RAWs � 35 min � 60.7 GB']
+  GB words: ['56 GB free � needs up to 72.6 GB � does not fit', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', 'Stack needs up to 72.61 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack', '171 planes � 1372 RAWs � 35 min � 60.7 GB']
+  stored_raws: [('s\\stack-1796854665711-8919', 192, 80314705)]
+  size_samples: [('s\\stack-1796854665711-8919', 800, 192, 80314705), ('s\\stack-1796817766087-6379', 3200, 192, 85959242), ('s\\stack-1796815577662-6379', 100, 252, 44639288)]
+  host: {'storage_frame_bytes': 52127669, 'storage_required_bytes': 72608526136, 'planned': 171}  state reads: {'count': 90, 'first': 1797540740.143, 'longest_gaps_s': [[0.419, 10.5], [0.381, 21.0], [0.38, 15.8], [0.344, 0.0], [0.337, 5.2]]}

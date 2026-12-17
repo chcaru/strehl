@@ -244,10 +244,14 @@ with `capture_command` `{"op":"error_correction","enabled":true}`. `note` says w
 finished capture. `capture.stored_raws` lists, per camera model, the newest
 registered run with RAW receipts and its mean original and stored bytes per RAW
 and storage encoding. The expected stack size beside the worst case counts every
-RAW the plan takes, its highlight groups' too, each at what the newest finished
-stack of that camera stored at the same exposure below its base (read once from
-the run's receipts paired with its journal; not in the snapshot); a rung no stack
-stored is counted at the darkest stored rung or the base size, which reads high.
+RAW the plan takes, its highlight groups' too, each at what one run stored at the
+same exposure below its base: the newest size sample of that camera at the plan's
+ISO, listed as `capture.size_samples` (a finished capture stack, `capture_kind`
+`plan`, at least eight RAWs at one ISO, its receipts paired with its journal; read
+once on a thread of its own, never the one that polls the host). An exposure the
+sample never stored counts at its darkest stored one plus 5 %. With no sample there
+is no expected size (never the camera's worst case), and it never exceeds the host's
+`storage_required_bytes` for the same RAWs.
 `STREHL_PLAN_BYTES=off` gives the size before: the base groups' RAWs at the
 newest run's mean. The receiver status carries `archive_format` (2, or 1 when the receiver
 writes format 1). `scripts/replay-capture.py` re-creates a recorded run file by file

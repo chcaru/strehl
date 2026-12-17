@@ -1,0 +1,9696 @@
+[
+ {
+  "name": "stack-1797539142451-115392",
+  "folder": "D:\\StrehlCaptures\\stack-1797539142451-115392",
+  "last_activity": 1797539142.6566193,
+  "files": {
+   "events.jsonl": [
+    1,
+    67
+   ],
+   "manifest.json": [
+    1,
+    7672
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    706
+   ]
+  },
+  "result": false,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 8,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1796854665711-8919",
+  "folder": "D:\\StrehlCaptures\\stack-1796854665711-8919",
+  "last_activity": 1796855715.8898666,
+  "files": {
+   "events.jsonl": [
+    1,
+    331724
+   ],
+   "straw": [
+    192,
+    15420423542
+   ],
+   "manifest.json": [
+    1,
+    7762
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    76971
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 192,
+  "stored": 15420423542,
+  "original": 25809055744,
+  "encodings": {
+   "strehl-archive-v2": 192
+  },
+  "stored_per_raw": 80314705,
+  "original_per_raw": 134422165
+ },
+ {
+  "name": "stack-1796817766087-6379",
+  "folder": "D:\\StrehlCaptures\\stack-1796817766087-6379",
+  "last_activity": 1796818094.239113,
+  "files": {
+   "events.jsonl": [
+    1,
+    326461
+   ],
+   "straw": [
+    192,
+    16504174637
+   ],
+   "manifest.json": [
+    1,
+    31210
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    77017
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 192,
+  "stored": 16504174637,
+  "original": 25951215616,
+  "encodings": {
+   "strehl-archive-v2": 192
+  },
+  "stored_per_raw": 85959242,
+  "original_per_raw": 135162581
+ },
+ {
+  "name": "stack-1796815577662-6379",
+  "folder": "D:\\StrehlCaptures\\stack-1796815577662-6379",
+  "last_activity": 1796815881.4707675,
+  "files": {
+   "events.jsonl": [
+    1,
+    438350
+   ],
+   "straw": [
+    252,
+    11249100720
+   ],
+   "manifest.json": [
+    1,
+    31375
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    100593
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 31,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 252,
+  "stored": 11249100720,
+  "original": 32401461248,
+  "encodings": {
+   "strehl-archive-v2": 252
+  },
+  "stored_per_raw": 44639288,
+  "original_per_raw": 128577227
+ },
+ {
+  "name": "stack-1796648455445-2293",
+  "folder": "D:\\StrehlCaptures\\stack-1796648455445-2293",
+  "last_activity": 1796649609.9166574,
+  "files": {
+   "events.jsonl": [
+    1,
+    1387261
+   ],
+   "straw": [
+    796,
+    38424585711
+   ],
+   "manifest.json": [
+    1,
+    32122
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    315473
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 99,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 796,
+  "stored": 38424585711,
+  "original": 101792854016,
+  "encodings": {
+   "strehl-archive-v2": 796
+  },
+  "stored_per_raw": 48272092,
+  "original_per_raw": 127880469
+ },
+ {
+  "name": "stack-1796590004308-2293",
+  "folder": "D:\\StrehlCaptures\\stack-1796590004308-2293",
+  "last_activity": 1796591042.5607204,
+  "files": {
+   "events.jsonl": [
+    1,
+    1439468
+   ],
+   "straw": [
+    828,
+    38498074331
+   ],
+   "manifest.json": [
+    1,
+    32122
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    328113
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 99,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 828,
+  "stored": 38498074331,
+  "original": 105431023616,
+  "encodings": {
+   "strehl-archive-v2": 828
+  },
+  "stored_per_raw": 46495258,
+  "original_per_raw": 127332154
+ },
+ {
+  "name": "stack-1796555766941-2293",
+  "folder": "D:\\StrehlCaptures\\stack-1796555766941-2293",
+  "last_activity": 1796557011.2882984,
+  "files": {
+   "events.jsonl": [
+    1,
+    1864244
+   ],
+   "straw": [
+    1084,
+    28346308304
+   ],
+   "manifest.json": [
+    1,
+    34421
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    429233
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 135,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1084,
+  "stored": 28346308304,
+  "original": 134922973184,
+  "encodings": {
+   "strehl-archive-v2": 1084
+  },
+  "stored_per_raw": 26149730,
+  "original_per_raw": 124467687
+ },
+ {
+  "name": "stack-1796516720085-650",
+  "folder": "D:\\StrehlCaptures\\stack-1796516720085-650",
+  "last_activity": 1796517714.7210755,
+  "files": {
+   "events.jsonl": [
+    1,
+    1420561
+   ],
+   "straw": [
+    812,
+    22374949584
+   ],
+   "manifest.json": [
+    1,
+    34397
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    320978
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 135,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 812,
+  "stored": 22374949584,
+  "original": 101225512960,
+  "encodings": {
+   "strehl-archive-v2": 812
+  },
+  "stored_per_raw": 27555356,
+  "original_per_raw": 124661961
+ },
+ {
+  "name": "stack-1796268703331-23913",
+  "folder": "D:\\StrehlCaptures\\stack-1796268703331-23913",
+  "last_activity": 1796271673.2116635,
+  "files": {
+   "events.jsonl": [
+    1,
+    2011797
+   ],
+   "straw": [
+    1124,
+    35254700392
+   ],
+   "manifest.json": [
+    1,
+    30027
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    446160
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 182,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1124,
+  "stored": 35254700392,
+  "original": 140558360576,
+  "encodings": {
+   "strehl-archive-v2": 1124
+  },
+  "stored_per_raw": 31365391,
+  "original_per_raw": 125051922
+ },
+ {
+  "name": "stack-1795947971615-23060",
+  "folder": "D:\\StrehlCaptures\\stack-1795947971615-23060",
+  "last_activity": 1795951482.7841573,
+  "files": {
+   "events.jsonl": [
+    1,
+    2313491
+   ],
+   "straw": [
+    1296,
+    46146621335
+   ],
+   "manifest.json": [
+    1,
+    9918
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    514269
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 216,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1296,
+  "stored": 46146621335,
+  "original": 162089807872,
+  "encodings": {
+   "strehl-archive-v2": 1296
+  },
+  "stored_per_raw": 35606960,
+  "original_per_raw": 125069296
+ },
+ {
+  "name": "stack-1795860804269-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795860804269-14989",
+  "last_activity": 1795863658.0234327,
+  "files": {
+   "events.jsonl": [
+    1,
+    2716388
+   ],
+   "straw": [
+    1548,
+    50255255577
+   ],
+   "manifest.json": [
+    1,
+    12085
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    614064
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 216,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1548,
+  "stored": 50255255577,
+  "original": 193019592704,
+  "encodings": {
+   "strehl-archive-v2": 1548
+  },
+  "stored_per_raw": 32464635,
+  "original_per_raw": 124689659
+ },
+ {
+  "name": "stack-1795713444768-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795713444768-14989",
+  "last_activity": 1795715291.7887628,
+  "files": {
+   "events.jsonl": [
+    1,
+    1654867
+   ],
+   "straw": [
+    952,
+    31632047972
+   ],
+   "manifest.json": [
+    1,
+    11369
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    378048
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 151,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 952,
+  "stored": 31632047972,
+  "original": 119012319232,
+  "encodings": {
+   "strehl-archive-v2": 952
+  },
+  "stored_per_raw": 33226941,
+  "original_per_raw": 125012940
+ },
+ {
+  "name": "stack-1795713134478-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795713134478-14989",
+  "last_activity": 1795713145.9406993,
+  "files": {
+   "events.jsonl": [
+    1,
+    7619
+   ],
+   "straw": [
+    4,
+    151496306
+   ],
+   "manifest.json": [
+    1,
+    9717
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2637
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 151496306,
+  "original": 503255040,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 37874076,
+  "original_per_raw": 125813760
+ },
+ {
+  "name": "stack-1795649995211-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795649995211-14989",
+  "last_activity": 1795650206.6860938,
+  "files": {
+   "events.jsonl": [
+    1,
+    135337
+   ],
+   "straw": [
+    76,
+    4299607046
+   ],
+   "manifest.json": [
+    1,
+    33632
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    31152
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 11,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 76,
+  "stored": 4299607046,
+  "original": 9697308672,
+  "encodings": {
+   "strehl-archive-v2": 76
+  },
+  "stored_per_raw": 56573776,
+  "original_per_raw": 127596166
+ },
+ {
+  "name": "stack-1795642117786-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642117786-14989",
+  "last_activity": 1795642128.5491784,
+  "files": {
+   "events.jsonl": [
+    1,
+    7120
+   ],
+   "straw": [
+    4,
+    292036758
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292036758,
+  "original": 522944512,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73009189,
+  "original_per_raw": 130736128
+ },
+ {
+  "name": "stack-1795642106916-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642106916-14989",
+  "last_activity": 1795642117.7485585,
+  "files": {
+   "events.jsonl": [
+    1,
+    7121
+   ],
+   "straw": [
+    4,
+    292154503
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292154503,
+  "original": 522960896,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73038625,
+  "original_per_raw": 130740224
+ },
+ {
+  "name": "stack-1795642096289-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642096289-14989",
+  "last_activity": 1795642107.0519395,
+  "files": {
+   "events.jsonl": [
+    1,
+    7121
+   ],
+   "straw": [
+    4,
+    292178772
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292178772,
+  "original": 522985472,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73044693,
+  "original_per_raw": 130746368
+ },
+ {
+  "name": "stack-1795642085613-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642085613-14989",
+  "last_activity": 1795642096.2960112,
+  "files": {
+   "events.jsonl": [
+    1,
+    7100
+   ],
+   "straw": [
+    4,
+    292357297
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292357297,
+  "original": 523001856,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73089324,
+  "original_per_raw": 130750464
+ },
+ {
+  "name": "stack-1795642075118-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642075118-14989",
+  "last_activity": 1795642085.7419136,
+  "files": {
+   "events.jsonl": [
+    1,
+    7104
+   ],
+   "straw": [
+    4,
+    292367935
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292367935,
+  "original": 523018240,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73091983,
+  "original_per_raw": 130754560
+ },
+ {
+  "name": "stack-1795642064505-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642064505-14989",
+  "last_activity": 1795642075.1023352,
+  "files": {
+   "events.jsonl": [
+    1,
+    7106
+   ],
+   "straw": [
+    4,
+    292302783
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292302783,
+  "original": 523001856,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73075695,
+  "original_per_raw": 130750464
+ },
+ {
+  "name": "stack-1795642053811-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642053811-14989",
+  "last_activity": 1795642064.5249455,
+  "files": {
+   "events.jsonl": [
+    1,
+    7106
+   ],
+   "straw": [
+    4,
+    292211187
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292211187,
+  "original": 523001856,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73052796,
+  "original_per_raw": 130750464
+ },
+ {
+  "name": "stack-1795642042983-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642042983-14989",
+  "last_activity": 1795642053.8233075,
+  "files": {
+   "events.jsonl": [
+    1,
+    7111
+   ],
+   "straw": [
+    4,
+    292171265
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292171265,
+  "original": 522989568,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73042816,
+  "original_per_raw": 130747392
+ },
+ {
+  "name": "stack-1795642032250-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642032250-14989",
+  "last_activity": 1795642042.9999382,
+  "files": {
+   "events.jsonl": [
+    1,
+    7106
+   ],
+   "straw": [
+    4,
+    292050597
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292050597,
+  "original": 522985472,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73012649,
+  "original_per_raw": 130746368
+ },
+ {
+  "name": "stack-1795642021537-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642021537-14989",
+  "last_activity": 1795642032.3513086,
+  "files": {
+   "events.jsonl": [
+    1,
+    7102
+   ],
+   "straw": [
+    4,
+    292057591
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292057591,
+  "original": 522977280,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73014397,
+  "original_per_raw": 130744320
+ },
+ {
+  "name": "stack-1795642010633-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795642010633-14989",
+  "last_activity": 1795642021.500908,
+  "files": {
+   "events.jsonl": [
+    1,
+    7054
+   ],
+   "straw": [
+    4,
+    292127892
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 292127892,
+  "original": 522993664,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 73031973,
+  "original_per_raw": 130748416
+ },
+ {
+  "name": "stack-1795641999314-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795641999314-14989",
+  "last_activity": 1795642010.602862,
+  "files": {
+   "events.jsonl": [
+    1,
+    7103
+   ],
+   "straw": [
+    4,
+    291889942
+   ],
+   "manifest.json": [
+    1,
+    33517
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2640
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 291889942,
+  "original": 522948608,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 72972485,
+  "original_per_raw": 130737152
+ },
+ {
+  "name": "stack-1795640925619-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795640925619-14989",
+  "last_activity": 1795641052.1153553,
+  "files": {
+   "events.jsonl": [
+    1,
+    93794
+   ],
+   "straw": [
+    52,
+    2818452139
+   ],
+   "manifest.json": [
+    1,
+    33564
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    21648
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 5,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 52,
+  "stored": 2818452139,
+  "original": 6623354880,
+  "encodings": {
+   "strehl-archive-v2": 52
+  },
+  "stored_per_raw": 54201002,
+  "original_per_raw": 127372209
+ },
+ {
+  "name": "stack-1795638138175-14989",
+  "folder": "D:\\StrehlCaptures\\stack-1795638138175-14989",
+  "last_activity": 1795638420.529656,
+  "files": {
+   "events.jsonl": [
+    1,
+    197324
+   ],
+   "straw": [
+    108,
+    5957913360
+   ],
+   "manifest.json": [
+    1,
+    33575
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    43824
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 6,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 108,
+  "stored": 5957913360,
+  "original": 13779193856,
+  "encodings": {
+   "strehl-archive-v2": 108
+  },
+  "stored_per_raw": 55165864,
+  "original_per_raw": 127585128
+ },
+ {
+  "name": "stack-1795583186775-12502",
+  "folder": "D:\\StrehlCaptures\\stack-1795583186775-12502",
+  "last_activity": 1795583295.1927445,
+  "files": {
+   "events.jsonl": [
+    1,
+    106254
+   ],
+   "straw": [
+    60,
+    2393013142
+   ],
+   "manifest.json": [
+    1,
+    7317
+   ],
+   "result.json": [
+    1,
+    269
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    24813
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 14,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 60,
+  "stored": 2393013142,
+  "original": 7532703744,
+  "encodings": {
+   "strehl-archive-v2": 60
+  },
+  "stored_per_raw": 39883552,
+  "original_per_raw": 125545062
+ },
+ {
+  "name": "stack-1795582878247-12502",
+  "folder": "D:\\StrehlCaptures\\stack-1795582878247-12502",
+  "last_activity": 1795582888.5150027,
+  "files": {
+   "events.jsonl": [
+    1,
+    7615
+   ],
+   "straw": [
+    4,
+    176599266
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2637
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 176599266,
+  "original": 504242176,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 44149816,
+  "original_per_raw": 126060544
+ },
+ {
+  "name": "stack-1795546206433-11344",
+  "folder": "D:\\StrehlCaptures\\stack-1795546206433-11344",
+  "last_activity": 1795546217.1987708,
+  "files": {
+   "events.jsonl": [
+    1,
+    7624
+   ],
+   "straw": [
+    4,
+    175007908
+   ],
+   "manifest.json": [
+    1,
+    7173
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2637
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 175007908,
+  "original": 503848960,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 43751977,
+  "original_per_raw": 125962240
+ },
+ {
+  "name": "stack-1795545993462-11344",
+  "folder": "D:\\StrehlCaptures\\stack-1795545993462-11344",
+  "last_activity": 1795546003.2230387,
+  "files": {
+   "events.jsonl": [
+    1,
+    7336
+   ],
+   "straw": [
+    4,
+    158604753
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2637
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 158604753,
+  "original": 502018048,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 39651188,
+  "original_per_raw": 125504512
+ },
+ {
+  "name": "stack-1795481648910-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795481648910-8651",
+  "last_activity": 1795481746.1025167,
+  "files": {
+   "events.jsonl": [
+    1,
+    135907
+   ],
+   "straw": [
+    30,
+    1067186473
+   ],
+   "manifest.json": [
+    1,
+    7355
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    12900
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 30,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 30,
+  "stored": 1067186473,
+  "original": 3748204544,
+  "encodings": {
+   "strehl-archive-v2": 30
+  },
+  "stored_per_raw": 35572882,
+  "original_per_raw": 124940151
+ },
+ {
+  "name": "stack-1795478933629-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795478933629-8651",
+  "last_activity": 1795480202.7998912,
+  "files": {
+   "events.jsonl": [
+    1,
+    691198
+   ],
+   "straw": [
+    380,
+    18413818418
+   ],
+   "manifest.json": [
+    1,
+    7531
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    151150
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 46,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 380,
+  "stored": 18413818418,
+  "original": 48069107712,
+  "encodings": {
+   "strehl-archive-v2": 380
+  },
+  "stored_per_raw": 48457416,
+  "original_per_raw": 126497651
+ },
+ {
+  "name": "stack-1795478818731-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795478818731-8651",
+  "last_activity": 1795478891.9306927,
+  "files": {
+   "events.jsonl": [
+    1,
+    7454
+   ],
+   "straw": [
+    4,
+    194445950
+   ],
+   "manifest.json": [
+    1,
+    7033
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 194445950,
+  "original": 506175488,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 48611487,
+  "original_per_raw": 126543872
+ },
+ {
+  "name": "stack-1795478739914-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795478739914-8651",
+  "last_activity": 1795478810.4357703,
+  "files": {
+   "events.jsonl": [
+    1,
+    7179
+   ],
+   "straw": [
+    4,
+    158649556
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 158649556,
+  "original": 502112256,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 39662389,
+  "original_per_raw": 125528064
+ },
+ {
+  "name": "stack-1795476520452-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795476520452-8651",
+  "last_activity": 1795477910.6311,
+  "files": {
+   "events.jsonl": [
+    1,
+    1285567
+   ],
+   "straw": [
+    760,
+    29815294695
+   ],
+   "manifest.json": [
+    1,
+    8708
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    301250
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 153,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 760,
+  "stored": 29815294695,
+  "original": 95290908672,
+  "encodings": {
+   "strehl-archive-v2": 760
+  },
+  "stored_per_raw": 39230650,
+  "original_per_raw": 125382774
+ },
+ {
+  "name": "stack-1795476012059-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795476012059-8651",
+  "last_activity": 1795476082.5280724,
+  "files": {
+   "events.jsonl": [
+    1,
+    7169
+   ],
+   "straw": [
+    4,
+    158253777
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 158253777,
+  "original": 501923840,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 39563444,
+  "original_per_raw": 125480960
+ },
+ {
+  "name": "stack-1795467615919-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467615919-8651",
+  "last_activity": 1795467623.0023723,
+  "files": {
+   "events.jsonl": [
+    1,
+    4987
+   ],
+   "straw": [
+    1,
+    24256011
+   ],
+   "manifest.json": [
+    1,
+    7028
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    1445
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 24256011,
+  "original": 124080128,
+  "encodings": {
+   "strehl-archive-v2": 1
+  },
+  "stored_per_raw": 24256011,
+  "original_per_raw": 124080128
+ },
+ {
+  "name": "stack-1795467606459-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467606459-8651",
+  "last_activity": 1795467615.6391156,
+  "files": {
+   "events.jsonl": [
+    1,
+    7015
+   ],
+   "straw": [
+    4,
+    96628512
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 96628512,
+  "original": 496287744,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 24157128,
+  "original_per_raw": 124071936
+ },
+ {
+  "name": "stack-1795467595929-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467595929-8651",
+  "last_activity": 1795467605.8560073,
+  "files": {
+   "events.jsonl": [
+    1,
+    7073
+   ],
+   "straw": [
+    4,
+    128902847
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128902847,
+  "original": 501723136,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32225711,
+  "original_per_raw": 125430784
+ },
+ {
+  "name": "stack-1795467585928-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467585928-8651",
+  "last_activity": 1795467595.81816,
+  "files": {
+   "events.jsonl": [
+    1,
+    7185
+   ],
+   "straw": [
+    4,
+    129425764
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129425764,
+  "original": 501809152,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32356441,
+  "original_per_raw": 125452288
+ },
+ {
+  "name": "stack-1795467575847-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467575847-8651",
+  "last_activity": 1795467585.7623718,
+  "files": {
+   "events.jsonl": [
+    1,
+    7125
+   ],
+   "straw": [
+    4,
+    129164638
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129164638,
+  "original": 501792768,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32291159,
+  "original_per_raw": 125448192
+ },
+ {
+  "name": "stack-1795467565787-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467565787-8651",
+  "last_activity": 1795467575.7349737,
+  "files": {
+   "events.jsonl": [
+    1,
+    7184
+   ],
+   "straw": [
+    4,
+    129308849
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129308849,
+  "original": 501792768,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32327212,
+  "original_per_raw": 125448192
+ },
+ {
+  "name": "stack-1795467555774-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467555774-8651",
+  "last_activity": 1795467565.6486335,
+  "files": {
+   "events.jsonl": [
+    1,
+    7191
+   ],
+   "straw": [
+    4,
+    128934760
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128934760,
+  "original": 501792768,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32233690,
+  "original_per_raw": 125448192
+ },
+ {
+  "name": "stack-1795467545783-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467545783-8651",
+  "last_activity": 1795467555.643695,
+  "files": {
+   "events.jsonl": [
+    1,
+    7183
+   ],
+   "straw": [
+    4,
+    129113133
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129113133,
+  "original": 501768192,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32278283,
+  "original_per_raw": 125442048
+ },
+ {
+  "name": "stack-1795467535799-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467535799-8651",
+  "last_activity": 1795467545.647626,
+  "files": {
+   "events.jsonl": [
+    1,
+    7126
+   ],
+   "straw": [
+    4,
+    129105747
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129105747,
+  "original": 501792768,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32276436,
+  "original_per_raw": 125448192
+ },
+ {
+  "name": "stack-1795467525526-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467525526-8651",
+  "last_activity": 1795467535.8185077,
+  "files": {
+   "events.jsonl": [
+    1,
+    7129
+   ],
+   "straw": [
+    4,
+    129013900
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129013900,
+  "original": 501694464,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32253475,
+  "original_per_raw": 125423616
+ },
+ {
+  "name": "stack-1795467515750-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467515750-8651",
+  "last_activity": 1795467525.5426452,
+  "files": {
+   "events.jsonl": [
+    1,
+    7135
+   ],
+   "straw": [
+    4,
+    128844183
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128844183,
+  "original": 501739520,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32211045,
+  "original_per_raw": 125434880
+ },
+ {
+  "name": "stack-1795467505728-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467505728-8651",
+  "last_activity": 1795467515.626974,
+  "files": {
+   "events.jsonl": [
+    1,
+    7125
+   ],
+   "straw": [
+    4,
+    129079371
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129079371,
+  "original": 501755904,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32269842,
+  "original_per_raw": 125438976
+ },
+ {
+  "name": "stack-1795467495685-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467495685-8651",
+  "last_activity": 1795467505.5673103,
+  "files": {
+   "events.jsonl": [
+    1,
+    7124
+   ],
+   "straw": [
+    4,
+    129214439
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129214439,
+  "original": 501760000,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32303609,
+  "original_per_raw": 125440000
+ },
+ {
+  "name": "stack-1795467485888-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467485888-8651",
+  "last_activity": 1795467495.7103057,
+  "files": {
+   "events.jsonl": [
+    1,
+    7187
+   ],
+   "straw": [
+    4,
+    129324542
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129324542,
+  "original": 501731328,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32331135,
+  "original_per_raw": 125432832
+ },
+ {
+  "name": "stack-1795467475886-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467475886-8651",
+  "last_activity": 1795467485.7701807,
+  "files": {
+   "events.jsonl": [
+    1,
+    7135
+   ],
+   "straw": [
+    4,
+    128913877
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128913877,
+  "original": 501751808,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32228469,
+  "original_per_raw": 125437952
+ },
+ {
+  "name": "stack-1795467465890-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467465890-8651",
+  "last_activity": 1795467475.7173765,
+  "files": {
+   "events.jsonl": [
+    1,
+    7183
+   ],
+   "straw": [
+    4,
+    128679829
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128679829,
+  "original": 501723136,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32169957,
+  "original_per_raw": 125430784
+ },
+ {
+  "name": "stack-1795467456091-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467456091-8651",
+  "last_activity": 1795467465.929882,
+  "files": {
+   "events.jsonl": [
+    1,
+    7130
+   ],
+   "straw": [
+    4,
+    128992038
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128992038,
+  "original": 501710848,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32248009,
+  "original_per_raw": 125427712
+ },
+ {
+  "name": "stack-1795467446083-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467446083-8651",
+  "last_activity": 1795467455.9776025,
+  "files": {
+   "events.jsonl": [
+    1,
+    7198
+   ],
+   "straw": [
+    4,
+    128976483
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128976483,
+  "original": 501690368,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32244120,
+  "original_per_raw": 125422592
+ },
+ {
+  "name": "stack-1795467436090-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467436090-8651",
+  "last_activity": 1795467445.9222696,
+  "files": {
+   "events.jsonl": [
+    1,
+    7124
+   ],
+   "straw": [
+    4,
+    128994460
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128994460,
+  "original": 501698560,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32248615,
+  "original_per_raw": 125424640
+ },
+ {
+  "name": "stack-1795467426082-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467426082-8651",
+  "last_activity": 1795467435.9510646,
+  "files": {
+   "events.jsonl": [
+    1,
+    7181
+   ],
+   "straw": [
+    4,
+    128769380
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128769380,
+  "original": 501714944,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32192345,
+  "original_per_raw": 125428736
+ },
+ {
+  "name": "stack-1795467416053-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467416053-8651",
+  "last_activity": 1795467425.9450355,
+  "files": {
+   "events.jsonl": [
+    1,
+    7129
+   ],
+   "straw": [
+    4,
+    128658454
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128658454,
+  "original": 501686272,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32164613,
+  "original_per_raw": 125421568
+ },
+ {
+  "name": "stack-1795467406223-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467406223-8651",
+  "last_activity": 1795467416.0818505,
+  "files": {
+   "events.jsonl": [
+    1,
+    7144
+   ],
+   "straw": [
+    4,
+    128876159
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128876159,
+  "original": 501682176,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32219039,
+  "original_per_raw": 125420544
+ },
+ {
+  "name": "stack-1795467396211-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467396211-8651",
+  "last_activity": 1795467406.0572836,
+  "files": {
+   "events.jsonl": [
+    1,
+    7130
+   ],
+   "straw": [
+    4,
+    128745442
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128745442,
+  "original": 501673984,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32186360,
+  "original_per_raw": 125418496
+ },
+ {
+  "name": "stack-1795467386150-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467386150-8651",
+  "last_activity": 1795467396.0630877,
+  "files": {
+   "events.jsonl": [
+    1,
+    7005
+   ],
+   "straw": [
+    4,
+    128802850
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128802850,
+  "original": 501682176,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32200712,
+  "original_per_raw": 125420544
+ },
+ {
+  "name": "stack-1795467376134-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467376134-8651",
+  "last_activity": 1795467386.0285976,
+  "files": {
+   "events.jsonl": [
+    1,
+    7126
+   ],
+   "straw": [
+    4,
+    128459833
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128459833,
+  "original": 501637120,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32114958,
+  "original_per_raw": 125409280
+ },
+ {
+  "name": "stack-1795467366066-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467366066-8651",
+  "last_activity": 1795467376.0273387,
+  "files": {
+   "events.jsonl": [
+    1,
+    7137
+   ],
+   "straw": [
+    4,
+    128675634
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128675634,
+  "original": 501649408,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32168908,
+  "original_per_raw": 125412352
+ },
+ {
+  "name": "stack-1795467356012-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467356012-8651",
+  "last_activity": 1795467365.9326684,
+  "files": {
+   "events.jsonl": [
+    1,
+    7130
+   ],
+   "straw": [
+    4,
+    128577805
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128577805,
+  "original": 501628928,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32144451,
+  "original_per_raw": 125407232
+ },
+ {
+  "name": "stack-1795467346041-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467346041-8651",
+  "last_activity": 1795467355.8683894,
+  "files": {
+   "events.jsonl": [
+    1,
+    7128
+   ],
+   "straw": [
+    4,
+    128554764
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128554764,
+  "original": 501624832,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32138691,
+  "original_per_raw": 125406208
+ },
+ {
+  "name": "stack-1795467335962-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467335962-8651",
+  "last_activity": 1795467345.9150555,
+  "files": {
+   "events.jsonl": [
+    1,
+    7125
+   ],
+   "straw": [
+    4,
+    129132266
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129132266,
+  "original": 501735424,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32283066,
+  "original_per_raw": 125433856
+ },
+ {
+  "name": "stack-1795467325932-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467325932-8651",
+  "last_activity": 1795467335.834397,
+  "files": {
+   "events.jsonl": [
+    1,
+    7184
+   ],
+   "straw": [
+    4,
+    129086077
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129086077,
+  "original": 501698560,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32271519,
+  "original_per_raw": 125424640
+ },
+ {
+  "name": "stack-1795467315889-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467315889-8651",
+  "last_activity": 1795467325.8032863,
+  "files": {
+   "events.jsonl": [
+    1,
+    7128
+   ],
+   "straw": [
+    4,
+    128929425
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128929425,
+  "original": 501723136,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32232356,
+  "original_per_raw": 125430784
+ },
+ {
+  "name": "stack-1795467305886-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467305886-8651",
+  "last_activity": 1795467315.7871287,
+  "files": {
+   "events.jsonl": [
+    1,
+    7183
+   ],
+   "straw": [
+    4,
+    128985159
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128985159,
+  "original": 501710848,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32246289,
+  "original_per_raw": 125427712
+ },
+ {
+  "name": "stack-1795467295858-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467295858-8651",
+  "last_activity": 1795467305.770475,
+  "files": {
+   "events.jsonl": [
+    1,
+    7183
+   ],
+   "straw": [
+    4,
+    128760661
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128760661,
+  "original": 501719040,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32190165,
+  "original_per_raw": 125429760
+ },
+ {
+  "name": "stack-1795467285149-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467285149-8651",
+  "last_activity": 1795467295.7145941,
+  "files": {
+   "events.jsonl": [
+    1,
+    7182
+   ],
+   "straw": [
+    4,
+    128530359
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128530359,
+  "original": 501735424,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32132589,
+  "original_per_raw": 125433856
+ },
+ {
+  "name": "stack-1795467275207-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467275207-8651",
+  "last_activity": 1795467285.1577723,
+  "files": {
+   "events.jsonl": [
+    1,
+    7138
+   ],
+   "straw": [
+    4,
+    130378802
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 130378802,
+  "original": 501714944,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32594700,
+  "original_per_raw": 125428736
+ },
+ {
+  "name": "stack-1795467265207-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467265207-8651",
+  "last_activity": 1795467275.071135,
+  "files": {
+   "events.jsonl": [
+    1,
+    7128
+   ],
+   "straw": [
+    4,
+    129181833
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129181833,
+  "original": 501710848,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32295458,
+  "original_per_raw": 125427712
+ },
+ {
+  "name": "stack-1795467255357-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467255357-8651",
+  "last_activity": 1795467265.199986,
+  "files": {
+   "events.jsonl": [
+    1,
+    7136
+   ],
+   "straw": [
+    4,
+    125599878
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 125599878,
+  "original": 500654080,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 31399969,
+  "original_per_raw": 125163520
+ },
+ {
+  "name": "stack-1795467246250-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467246250-8651",
+  "last_activity": 1795467255.140387,
+  "files": {
+   "events.jsonl": [
+    1,
+    6905
+   ],
+   "straw": [
+    4,
+    85030800
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 85030800,
+  "original": 495489024,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 21257700,
+  "original_per_raw": 123872256
+ },
+ {
+  "name": "stack-1795467237157-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467237157-8651",
+  "last_activity": 1795467246.1111817,
+  "files": {
+   "events.jsonl": [
+    1,
+    6956
+   ],
+   "straw": [
+    4,
+    84664883
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 84664883,
+  "original": 495468544,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 21166220,
+  "original_per_raw": 123867136
+ },
+ {
+  "name": "stack-1795467228019-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467228019-8651",
+  "last_activity": 1795467237.0105348,
+  "files": {
+   "events.jsonl": [
+    1,
+    6957
+   ],
+   "straw": [
+    4,
+    84688593
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 84688593,
+  "original": 495472640,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 21172148,
+  "original_per_raw": 123868160
+ },
+ {
+  "name": "stack-1795467218666-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467218666-8651",
+  "last_activity": 1795467227.5785885,
+  "files": {
+   "events.jsonl": [
+    1,
+    6898
+   ],
+   "straw": [
+    4,
+    88395604
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 88395604,
+  "original": 495636480,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 22098901,
+  "original_per_raw": 123909120
+ },
+ {
+  "name": "stack-1795467209523-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467209523-8651",
+  "last_activity": 1795467218.5141282,
+  "files": {
+   "events.jsonl": [
+    1,
+    7014
+   ],
+   "straw": [
+    4,
+    88333210
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 88333210,
+  "original": 495611904,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 22083302,
+  "original_per_raw": 123902976
+ },
+ {
+  "name": "stack-1795467200392-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467200392-8651",
+  "last_activity": 1795467209.512534,
+  "files": {
+   "events.jsonl": [
+    1,
+    6964
+   ],
+   "straw": [
+    4,
+    87991797
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 87991797,
+  "original": 495579136,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 21997949,
+  "original_per_raw": 123894784
+ },
+ {
+  "name": "stack-1795467190744-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467190744-8651",
+  "last_activity": 1795467199.8494964,
+  "files": {
+   "events.jsonl": [
+    1,
+    6899
+   ],
+   "straw": [
+    4,
+    96663854
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 96663854,
+  "original": 496320512,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 24165963,
+  "original_per_raw": 124080128
+ },
+ {
+  "name": "stack-1795467181410-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467181410-8651",
+  "last_activity": 1795467190.6267421,
+  "files": {
+   "events.jsonl": [
+    1,
+    6897
+   ],
+   "straw": [
+    4,
+    96943495
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 96943495,
+  "original": 496345088,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 24235873,
+  "original_per_raw": 124086272
+ },
+ {
+  "name": "stack-1795467172097-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467172097-8651",
+  "last_activity": 1795467181.2891135,
+  "files": {
+   "events.jsonl": [
+    1,
+    6959
+   ],
+   "straw": [
+    4,
+    96147774
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 96147774,
+  "original": 496177152,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 24036943,
+  "original_per_raw": 124044288
+ },
+ {
+  "name": "stack-1795467162403-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467162403-8651",
+  "last_activity": 1795467171.7039993,
+  "files": {
+   "events.jsonl": [
+    1,
+    6935
+   ],
+   "straw": [
+    4,
+    111165620
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 111165620,
+  "original": 498528256,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 27791405,
+  "original_per_raw": 124632064
+ },
+ {
+  "name": "stack-1795467152931-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467152931-8651",
+  "last_activity": 1795467162.2722814,
+  "files": {
+   "events.jsonl": [
+    1,
+    6944
+   ],
+   "straw": [
+    4,
+    110315460
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 110315460,
+  "original": 498491392,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 27578865,
+  "original_per_raw": 124622848
+ },
+ {
+  "name": "stack-1795467143585-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467143585-8651",
+  "last_activity": 1795467152.9232311,
+  "files": {
+   "events.jsonl": [
+    1,
+    6936
+   ],
+   "straw": [
+    4,
+    108411847
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 108411847,
+  "original": 497913856,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 27102961,
+  "original_per_raw": 124478464
+ },
+ {
+  "name": "stack-1795467129181-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467129181-8651",
+  "last_activity": 1795467143.1525736,
+  "files": {
+   "events.jsonl": [
+    1,
+    7452
+   ],
+   "straw": [
+    4,
+    161896475
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 161896475,
+  "original": 504025088,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 40474118,
+  "original_per_raw": 126006272
+ },
+ {
+  "name": "stack-1795467115184-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467115184-8651",
+  "last_activity": 1795467129.0501692,
+  "files": {
+   "events.jsonl": [
+    1,
+    7462
+   ],
+   "straw": [
+    4,
+    161167100
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 161167100,
+  "original": 503988224,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 40291775,
+  "original_per_raw": 125997056
+ },
+ {
+  "name": "stack-1795467101186-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467101186-8651",
+  "last_activity": 1795467115.0680294,
+  "files": {
+   "events.jsonl": [
+    1,
+    7394
+   ],
+   "straw": [
+    4,
+    156248276
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 156248276,
+  "original": 502362112,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 39062069,
+  "original_per_raw": 125590528
+ },
+ {
+  "name": "stack-1795467019483-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795467019483-8651",
+  "last_activity": 1795467089.6496234,
+  "files": {
+   "events.jsonl": [
+    1,
+    7112
+   ],
+   "straw": [
+    4,
+    131214357
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 131214357,
+  "original": 501850112,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32803589,
+  "original_per_raw": 125462528
+ },
+ {
+  "name": "stack-1795466949363-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795466949363-8651",
+  "last_activity": 1795467019.3734198,
+  "files": {
+   "events.jsonl": [
+    1,
+    7112
+   ],
+   "straw": [
+    4,
+    129425081
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 129425081,
+  "original": 501825536,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32356270,
+  "original_per_raw": 125456384
+ },
+ {
+  "name": "stack-1795466878560-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795466878560-8651",
+  "last_activity": 1795466949.2077477,
+  "files": {
+   "events.jsonl": [
+    1,
+    7176
+   ],
+   "straw": [
+    4,
+    126696406
+   ],
+   "manifest.json": [
+    1,
+    7027
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 126696406,
+  "original": 500760576,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 31674101,
+  "original_per_raw": 125190144
+ },
+ {
+  "name": "stack-1795460665629-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795460665629-8651",
+  "last_activity": 1795462014.9042583,
+  "files": {
+   "events.jsonl": [
+    1,
+    1368670
+   ],
+   "straw": [
+    820,
+    25956999311
+   ],
+   "manifest.json": [
+    1,
+    9213
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    324950
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 199,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 820,
+  "stored": 25956999311,
+  "original": 102542479360,
+  "encodings": {
+   "strehl-archive-v2": 820
+  },
+  "stored_per_raw": 31654877,
+  "original_per_raw": 125051804
+ },
+ {
+  "name": "stack-1795459150189-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795459150189-8651",
+  "last_activity": 1795459220.134974,
+  "files": {
+   "events.jsonl": [
+    1,
+    7034
+   ],
+   "straw": [
+    4,
+    128407082
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 128407082,
+  "original": 501522432,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 32101770,
+  "original_per_raw": 125380608
+ },
+ {
+  "name": "stack-1795433406862-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795433406862-8651",
+  "last_activity": 1795436070.5783186,
+  "files": {
+   "events.jsonl": [
+    1,
+    1320289
+   ],
+   "straw": [
+    748,
+    30713190981
+   ],
+   "manifest.json": [
+    1,
+    8519
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    296510
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 136,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 748,
+  "stored": 30713190981,
+  "original": 93995859968,
+  "encodings": {
+   "strehl-archive-v2": 748
+  },
+  "stored_per_raw": 41060415,
+  "original_per_raw": 125662914
+ },
+ {
+  "name": "stack-1795409616958-8651",
+  "folder": "D:\\StrehlCaptures\\stack-1795409616958-8651",
+  "last_activity": 1795409689.30114,
+  "files": {
+   "events.jsonl": [
+    1,
+    7451
+   ],
+   "straw": [
+    4,
+    142600106
+   ],
+   "manifest.json": [
+    1,
+    7032
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 142600106,
+  "original": 501751808,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 35650026,
+  "original_per_raw": 125437952
+ },
+ {
+  "name": "stack-1795371396674-6430",
+  "folder": "D:\\StrehlCaptures\\stack-1795371396674-6430",
+  "last_activity": 1795373066.8277764,
+  "files": {
+   "events.jsonl": [
+    1,
+    1457291
+   ],
+   "straw": [
+    828,
+    36855598862
+   ],
+   "manifest.json": [
+    1,
+    8807
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    328110
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 162,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 828,
+  "stored": 36855598862,
+  "original": 104854245376,
+  "encodings": {
+   "strehl-archive-v2": 828
+  },
+  "stored_per_raw": 44511592,
+  "original_per_raw": 126635562
+ },
+ {
+  "name": "stack-1795371027593-6430",
+  "folder": "D:\\StrehlCaptures\\stack-1795371027593-6430",
+  "last_activity": 1795371042.4956014,
+  "files": {
+   "events.jsonl": [
+    1,
+    7171
+   ],
+   "straw": [
+    4,
+    166183954
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 166183954,
+  "original": 508903424,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 41545988,
+  "original_per_raw": 127225856
+ },
+ {
+  "name": "stack-1795300522964-6430",
+  "folder": "D:\\StrehlCaptures\\stack-1795300522964-6430",
+  "last_activity": 1795302243.5945294,
+  "files": {
+   "events.jsonl": [
+    1,
+    1714621
+   ],
+   "straw": [
+    1040,
+    32500809506
+   ],
+   "manifest.json": [
+    1,
+    9345
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    411850
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 211,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1040,
+  "stored": 32500809506,
+  "original": 129944104960,
+  "encodings": {
+   "strehl-archive-v2": 1040
+  },
+  "stored_per_raw": 31250778,
+  "original_per_raw": 124946254
+ },
+ {
+  "name": "stack-1795300357869-6430",
+  "folder": "D:\\StrehlCaptures\\stack-1795300357869-6430",
+  "last_activity": 1795300371.1312134,
+  "files": {
+   "events.jsonl": [
+    1,
+    7106
+   ],
+   "straw": [
+    4,
+    136376686
+   ],
+   "manifest.json": [
+    1,
+    7030
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 136376686,
+  "original": 501501952,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 34094171,
+  "original_per_raw": 125375488
+ },
+ {
+  "name": "stack-1795291999414-6430",
+  "folder": "D:\\StrehlCaptures\\stack-1795291999414-6430",
+  "last_activity": 1795292014.6171162,
+  "files": {
+   "events.jsonl": [
+    1,
+    7439
+   ],
+   "straw": [
+    4,
+    188188374
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2630
+   ]
+  },
+  "result": true,
+  "capture_kind": "test",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 188188374,
+  "original": 503492608,
+  "encodings": {
+   "strehl-archive-v2": 4
+  },
+  "stored_per_raw": 47047093,
+  "original_per_raw": 125873152
+ },
+ {
+  "name": "stack-1795114440478-21246",
+  "folder": "D:\\StrehlCaptures\\stack-1795114440478-21246",
+  "last_activity": 1795114568.2914057,
+  "files": {
+   "events.jsonl": [
+    1,
+    43648
+   ],
+   "straw": [
+    28,
+    1472682027
+   ],
+   "manifest.json": [
+    1,
+    7057
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    17487
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 6,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 28,
+  "stored": 1472682027,
+  "original": 3511750656,
+  "encodings": {
+   "strehl-archive-v2": 28
+  },
+  "stored_per_raw": 52595786,
+  "original_per_raw": 125419666
+ },
+ {
+  "name": "stack-1795082306428-20449",
+  "folder": "D:\\StrehlCaptures\\stack-1795082306428-20449",
+  "last_activity": 1795082410.1365452,
+  "files": {
+   "events.jsonl": [
+    1,
+    37703
+   ],
+   "straw": [
+    24,
+    1284851631
+   ],
+   "manifest.json": [
+    1,
+    7057
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    15189
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 6,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 24,
+  "stored": 1284851631,
+  "original": 3012747264,
+  "encodings": {
+   "strehl-archive-v1": 24
+  },
+  "stored_per_raw": 53535484,
+  "original_per_raw": 125531136
+ },
+ {
+  "name": "stack-1795069686364-20317",
+  "folder": "D:\\StrehlCaptures\\stack-1795069686364-20317",
+  "last_activity": 1795069724.4020247,
+  "files": {
+   "events.jsonl": [
+    1,
+    12932
+   ],
+   "straw": [
+    8,
+    432850342
+   ],
+   "manifest.json": [
+    1,
+    7008
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    5997
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 2,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 8,
+  "stored": 432850342,
+  "original": 1004982272,
+  "encodings": {
+   "strehl-archive-v1": 8
+  },
+  "stored_per_raw": 54106292,
+  "original_per_raw": 125622784
+ },
+ {
+  "name": "stack-1795066704327-19315",
+  "folder": "D:\\StrehlCaptures\\stack-1795066704327-19315",
+  "last_activity": 1795066744.0756283,
+  "files": {
+   "events.jsonl": [
+    1,
+    12986
+   ],
+   "straw": [
+    8,
+    405305540
+   ],
+   "manifest.json": [
+    1,
+    7013
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    5643
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 2,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 8,
+  "stored": 405305540,
+  "original": 997179392,
+  "encodings": {
+   "strehl-archive-v1": 8
+  },
+  "stored_per_raw": 50663192,
+  "original_per_raw": 124647424
+ },
+ {
+  "name": "stack-1794786793543-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794786793543-11226",
+  "last_activity": 1794790009.4186587,
+  "files": {
+   "events.jsonl": [
+    1,
+    1220060
+   ],
+   "straw": [
+    784,
+    51210058733
+   ],
+   "manifest.json": [
+    1,
+    9119
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    444459
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 196,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 784,
+  "stored": 51210058733,
+  "original": 99027673088,
+  "encodings": {
+   "strehl-archive-v1": 784
+  },
+  "stored_per_raw": 65318952,
+  "original_per_raw": 126310807
+ },
+ {
+  "name": "stack-1794785495615-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794785495615-11226",
+  "last_activity": 1794786792.9548552,
+  "files": {
+   "events.jsonl": [
+    1,
+    835497
+   ],
+   "straw": [
+    196,
+    12797547786
+   ],
+   "manifest.json": [
+    1,
+    9116
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    203808
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 196,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 196,
+  "stored": 12797547786,
+  "original": 24756432896,
+  "encodings": {
+   "strehl-archive-v1": 196
+  },
+  "stored_per_raw": 65293611,
+  "original_per_raw": 126308331
+ },
+ {
+  "name": "stack-1794784427766-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794784427766-11226",
+  "last_activity": 1794784437.1426494,
+  "files": {
+   "events.jsonl": [
+    1,
+    4819
+   ],
+   "straw": [
+    1,
+    64497168
+   ],
+   "manifest.json": [
+    1,
+    6972
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 64497168,
+  "original": 126087168,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 64497168,
+  "original_per_raw": 126087168
+ },
+ {
+  "name": "stack-1794784320932-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794784320932-11226",
+  "last_activity": 1794784329.2859242,
+  "files": {
+   "events.jsonl": [
+    1,
+    4817
+   ],
+   "straw": [
+    1,
+    50622208
+   ],
+   "manifest.json": [
+    1,
+    6971
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 50622208,
+  "original": 126197760,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 50622208,
+  "original_per_raw": 126197760
+ },
+ {
+  "name": "stack-1794689780304-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794689780304-11226",
+  "last_activity": 1794691262.855666,
+  "files": {
+   "events.jsonl": [
+    1,
+    719234
+   ],
+   "straw": [
+    428,
+    25818797575
+   ],
+   "manifest.json": [
+    1,
+    8141
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    243528
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 107,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 428,
+  "stored": 25818797575,
+  "original": 55606296576,
+  "encodings": {
+   "strehl-archive-v1": 428
+  },
+  "stored_per_raw": 60324293,
+  "original_per_raw": 129921253
+ },
+ {
+  "name": "stack-1794689213508-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794689213508-11226",
+  "last_activity": 1794689779.8109443,
+  "files": {
+   "events.jsonl": [
+    1,
+    455386
+   ],
+   "straw": [
+    107,
+    6443703757
+   ],
+   "manifest.json": [
+    1,
+    8138
+   ],
+   "result.json": [
+    1,
+    277
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    115284
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 107,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 107,
+  "stored": 6443703757,
+  "original": 13895962624,
+  "encodings": {
+   "strehl-archive-v1": 107
+  },
+  "stored_per_raw": 60221530,
+  "original_per_raw": 129868809
+ },
+ {
+  "name": "stack-1794688969510-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794688969510-11226",
+  "last_activity": 1794689083.1896977,
+  "files": {
+   "events.jsonl": [
+    1,
+    89633
+   ],
+   "straw": [
+    21,
+    1426348510
+   ],
+   "manifest.json": [
+    1,
+    7195
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    22566
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 21,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 21,
+  "stored": 1426348510,
+  "original": 2796716032,
+  "encodings": {
+   "strehl-archive-v1": 21
+  },
+  "stored_per_raw": 67921357,
+  "original_per_raw": 133176953
+ },
+ {
+  "name": "stack-1794687527310-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794687527310-11226",
+  "last_activity": 1794687558.0336456,
+  "files": {
+   "events.jsonl": [
+    1,
+    27167
+   ],
+   "straw": [
+    16,
+    827220404
+   ],
+   "manifest.json": [
+    1,
+    7009
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    9525
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 4,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 827220404,
+  "original": 2034216960,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 51701275,
+  "original_per_raw": 127138560
+ },
+ {
+  "name": "stack-1794687317465-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794687317465-11226",
+  "last_activity": 1794687362.9066486,
+  "files": {
+   "events.jsonl": [
+    1,
+    40754
+   ],
+   "straw": [
+    24,
+    1235036221
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    13407
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 6,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 24,
+  "stored": 1235036221,
+  "original": 3049160704,
+  "encodings": {
+   "strehl-archive-v1": 24
+  },
+  "stored_per_raw": 51459842,
+  "original_per_raw": 127048362
+ },
+ {
+  "name": "stack-1794686724346-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794686724346-11226",
+  "last_activity": 1794686770.2410703,
+  "files": {
+   "events.jsonl": [
+    1,
+    40697
+   ],
+   "straw": [
+    24,
+    1238082864
+   ],
+   "manifest.json": [
+    1,
+    7031
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    14118
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 6,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 24,
+  "stored": 1238082864,
+  "original": 3050893312,
+  "encodings": {
+   "strehl-archive-v1": 24
+  },
+  "stored_per_raw": 51586786,
+  "original_per_raw": 127120554
+ },
+ {
+  "name": "stack-1794684439651-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794684439651-11226",
+  "last_activity": 1794684590.9362197,
+  "files": {
+   "events.jsonl": [
+    1,
+    68570
+   ],
+   "straw": [
+    16,
+    902086074
+   ],
+   "manifest.json": [
+    1,
+    7140
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    13809
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 902086074,
+  "original": 1993580544,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 56380379,
+  "original_per_raw": 124598784
+ },
+ {
+  "name": "stack-1794684263347-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794684263347-11226",
+  "last_activity": 1794684438.8613963,
+  "files": {
+   "events.jsonl": [
+    1,
+    136598
+   ],
+   "straw": [
+    32,
+    1645473031
+   ],
+   "manifest.json": [
+    1,
+    7316
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    25890
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 32,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 32,
+  "stored": 1645473031,
+  "original": 4000251904,
+  "encodings": {
+   "strehl-archive-v1": 32
+  },
+  "stored_per_raw": 51421032,
+  "original_per_raw": 125007872
+ },
+ {
+  "name": "stack-1794684207243-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794684207243-11226",
+  "last_activity": 1794684262.7070017,
+  "files": {
+   "events.jsonl": [
+    1,
+    68410
+   ],
+   "straw": [
+    16,
+    687365485
+   ],
+   "manifest.json": [
+    1,
+    7139
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    13809
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 687365485,
+  "original": 1994989568,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 42960342,
+  "original_per_raw": 124686848
+ },
+ {
+  "name": "stack-1794684170599-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794684170599-11226",
+  "last_activity": 1794684178.819345,
+  "files": {
+   "events.jsonl": [
+    1,
+    4824
+   ],
+   "straw": [
+    1,
+    51369862
+   ],
+   "manifest.json": [
+    1,
+    6973
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 51369862,
+  "original": 125009920,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 51369862,
+  "original_per_raw": 125009920
+ },
+ {
+  "name": "stack-1794683752817-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794683752817-11226",
+  "last_activity": 1794683843.6039753,
+  "files": {
+   "events.jsonl": [
+    1,
+    53915
+   ],
+   "straw": [
+    32,
+    1922448115
+   ],
+   "manifest.json": [
+    1,
+    7054
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    17289
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 8,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 32,
+  "stored": 1922448115,
+  "original": 4119195648,
+  "encodings": {
+   "strehl-archive-v1": 32
+  },
+  "stored_per_raw": 60076503,
+  "original_per_raw": 128724864
+ },
+ {
+  "name": "stack-1794683631859-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794683631859-11226",
+  "last_activity": 1794683696.1895194,
+  "files": {
+   "events.jsonl": [
+    1,
+    53701
+   ],
+   "straw": [
+    32,
+    1634783018
+   ],
+   "manifest.json": [
+    1,
+    7053
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    18003
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 8,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 32,
+  "stored": 1634783018,
+  "original": 4067377152,
+  "encodings": {
+   "strehl-archive-v1": 32
+  },
+  "stored_per_raw": 51086969,
+  "original_per_raw": 127105536
+ },
+ {
+  "name": "stack-1794683497219-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794683497219-11226",
+  "last_activity": 1794683503.8277147,
+  "files": {
+   "events.jsonl": [
+    1,
+    4817
+   ],
+   "straw": [
+    1,
+    51208472
+   ],
+   "manifest.json": [
+    1,
+    6972
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": "positions",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 51208472,
+  "original": 127102976,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 51208472,
+  "original_per_raw": 127102976
+ },
+ {
+  "name": "stack-1794647092116-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794647092116-11226",
+  "last_activity": 1794647120.5880835,
+  "files": {
+   "events.jsonl": [
+    1,
+    27313
+   ],
+   "straw": [
+    16,
+    356537515
+   ],
+   "manifest.json": [
+    1,
+    7002
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    10593
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 4,
+  "positions": 4,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 356537515,
+  "original": 1981730816,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 22283594,
+  "original_per_raw": 123858176
+ },
+ {
+  "name": "stack-1794647005639-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794647005639-11226",
+  "last_activity": 1794647089.29838,
+  "files": {
+   "events.jsonl": [
+    1,
+    68625
+   ],
+   "straw": [
+    16,
+    358863929
+   ],
+   "manifest.json": [
+    1,
+    7133
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    18804
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 358863929,
+  "original": 1981726720,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 22428995,
+  "original_per_raw": 123857920
+ },
+ {
+  "name": "stack-1794646957742-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646957742-11226",
+  "last_activity": 1794647003.078938,
+  "files": {
+   "events.jsonl": [
+    1,
+    68629
+   ],
+   "straw": [
+    16,
+    354420797
+   ],
+   "manifest.json": [
+    1,
+    7131
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 354420797,
+  "original": 1981624320,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 22151299,
+  "original_per_raw": 123851520
+ },
+ {
+  "name": "stack-1794646897331-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646897331-11226",
+  "last_activity": 1794646955.2063878,
+  "files": {
+   "events.jsonl": [
+    1,
+    68647
+   ],
+   "straw": [
+    16,
+    935522024
+   ],
+   "manifest.json": [
+    1,
+    7133
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    15591
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 935522024,
+  "original": 2012196864,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 58470126,
+  "original_per_raw": 125762304
+ },
+ {
+  "name": "stack-1794646838907-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646838907-11226",
+  "last_activity": 1794646894.9051538,
+  "files": {
+   "events.jsonl": [
+    1,
+    68630
+   ],
+   "straw": [
+    16,
+    795919123
+   ],
+   "manifest.json": [
+    1,
+    7133
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    16662
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 795919123,
+  "original": 1994936320,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 49744945,
+  "original_per_raw": 124683520
+ },
+ {
+  "name": "stack-1794646781346-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646781346-11226",
+  "last_activity": 1794646836.6016996,
+  "files": {
+   "events.jsonl": [
+    1,
+    68580
+   ],
+   "straw": [
+    16,
+    663920292
+   ],
+   "manifest.json": [
+    1,
+    7133
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    17376
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 663920292,
+  "original": 1986461696,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 41495018,
+  "original_per_raw": 124153856
+ },
+ {
+  "name": "stack-1794646725108-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646725108-11226",
+  "last_activity": 1794646779.0074916,
+  "files": {
+   "events.jsonl": [
+    1,
+    68625
+   ],
+   "straw": [
+    16,
+    531273842
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    17373
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 531273842,
+  "original": 1983455232,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 33204615,
+  "original_per_raw": 123965952
+ },
+ {
+  "name": "stack-1794646669791-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646669791-11226",
+  "last_activity": 1794646723.2351751,
+  "files": {
+   "events.jsonl": [
+    1,
+    68625
+   ],
+   "straw": [
+    16,
+    485103070
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    18444
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 485103070,
+  "original": 1982775296,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 30318941,
+  "original_per_raw": 123923456
+ },
+ {
+  "name": "stack-1794646615055-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646615055-11226",
+  "last_activity": 1794646668.1167326,
+  "files": {
+   "events.jsonl": [
+    1,
+    68558
+   ],
+   "straw": [
+    16,
+    442629112
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 442629112,
+  "original": 1982410752,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 27664319,
+  "original_per_raw": 123900672
+ },
+ {
+  "name": "stack-1794646559590-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646559590-11226",
+  "last_activity": 1794646612.7712588,
+  "files": {
+   "events.jsonl": [
+    1,
+    68629
+   ],
+   "straw": [
+    16,
+    411789145
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 411789145,
+  "original": 1982119936,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 25736821,
+  "original_per_raw": 123882496
+ },
+ {
+  "name": "stack-1794646504038-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646504038-11226",
+  "last_activity": 1794646557.1475005,
+  "files": {
+   "events.jsonl": [
+    1,
+    68548
+   ],
+   "straw": [
+    16,
+    501933263
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    17733
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 501933263,
+  "original": 1983041536,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 31370828,
+  "original_per_raw": 123940096
+ },
+ {
+  "name": "stack-1794646445728-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646445728-11226",
+  "last_activity": 1794646501.627342,
+  "files": {
+   "events.jsonl": [
+    1,
+    68578
+   ],
+   "straw": [
+    16,
+    460692690
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    18087
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 460692690,
+  "original": 1982550016,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 28793293,
+  "original_per_raw": 123909376
+ },
+ {
+  "name": "stack-1794646390130-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646390130-11226",
+  "last_activity": 1794646443.5130212,
+  "files": {
+   "events.jsonl": [
+    1,
+    68579
+   ],
+   "straw": [
+    16,
+    423128132
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 423128132,
+  "original": 1982124032,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 26445508,
+  "original_per_raw": 123882752
+ },
+ {
+  "name": "stack-1794646334587-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646334587-11226",
+  "last_activity": 1794646387.823617,
+  "files": {
+   "events.jsonl": [
+    1,
+    68529
+   ],
+   "straw": [
+    16,
+    396751701
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 396751701,
+  "original": 1982062592,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 24796981,
+  "original_per_raw": 123878912
+ },
+ {
+  "name": "stack-1794646279022-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646279022-11226",
+  "last_activity": 1794646332.2152698,
+  "files": {
+   "events.jsonl": [
+    1,
+    68541
+   ],
+   "straw": [
+    16,
+    375090527
+   ],
+   "manifest.json": [
+    1,
+    7132
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 375090527,
+  "original": 1981751296,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 23443157,
+  "original_per_raw": 123859456
+ },
+ {
+  "name": "stack-1794646224061-11226",
+  "folder": "D:\\StrehlCaptures\\stack-1794646224061-11226",
+  "last_activity": 1794646277.3494122,
+  "files": {
+   "events.jsonl": [
+    1,
+    68611
+   ],
+   "straw": [
+    16,
+    354348694
+   ],
+   "manifest.json": [
+    1,
+    7138
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    19158
+   ]
+  },
+  "result": true,
+  "capture_kind": "plan",
+  "model": "ILCE-7CR",
+  "raw_format": "sony-uncompressed",
+  "shots": 1,
+  "positions": 16,
+  "manifest_keys": [
+   "authority",
+   "build",
+   "camera",
+   "capture_kind",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "planned_planes",
+   "planned_raws",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 16,
+  "stored": 354348694,
+  "original": 1981300736,
+  "encodings": {
+   "strehl-archive-v1": 16
+  },
+  "stored_per_raw": 22146793,
+  "original_per_raw": 123831296
+ },
+ {
+  "name": "stack-1794645991941-10639",
+  "folder": "D:\\StrehlCaptures\\stack-1794645991941-10639",
+  "last_activity": 1794646097.2677963,
+  "files": {
+   "events.jsonl": [
+    1,
+    136547
+   ],
+   "straw": [
+    32,
+    711461406
+   ],
+   "manifest.json": [
+    1,
+    7035
+   ],
+   "result.json": [
+    1,
+    276
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    36975
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 32,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 32,
+  "stored": 711461406,
+  "original": 3963510784,
+  "encodings": {
+   "strehl-archive-v1": 32
+  },
+  "stored_per_raw": 22233168,
+  "original_per_raw": 123859712
+ },
+ {
+  "name": "stack-1794623749395-10639",
+  "folder": "D:\\StrehlCaptures\\stack-1794623749395-10639",
+  "last_activity": 1794623758.5651045,
+  "files": {
+   "events.jsonl": [
+    1,
+    7228
+   ],
+   "straw": [
+    4,
+    137334317
+   ],
+   "manifest.json": [
+    1,
+    6699
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3699
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 137334317,
+  "original": 496959488,
+  "encodings": {
+   "strehl-archive-v1": 4
+  },
+  "stored_per_raw": 34333579,
+  "original_per_raw": 124239872
+ },
+ {
+  "name": "stack-1794623743175-10639",
+  "folder": "D:\\StrehlCaptures\\stack-1794623743175-10639",
+  "last_activity": 1794623749.1164877,
+  "files": {
+   "events.jsonl": [
+    1,
+    4819
+   ],
+   "straw": [
+    1,
+    34339273
+   ],
+   "manifest.json": [
+    1,
+    6696
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 34339273,
+  "original": 124239872,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 34339273,
+  "original_per_raw": 124239872
+ },
+ {
+  "name": "stack-1794622816581-10510",
+  "folder": "D:\\StrehlCaptures\\stack-1794622816581-10510",
+  "last_activity": 1794622825.7728908,
+  "files": {
+   "events.jsonl": [
+    1,
+    7231
+   ],
+   "straw": [
+    4,
+    137356427
+   ],
+   "manifest.json": [
+    1,
+    6699
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3699
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 137356427,
+  "original": 496959488,
+  "encodings": {
+   "strehl-archive-v1": 4
+  },
+  "stored_per_raw": 34339106,
+  "original_per_raw": 124239872
+ },
+ {
+  "name": "stack-1794622810272-10510",
+  "folder": "D:\\StrehlCaptures\\stack-1794622810272-10510",
+  "last_activity": 1794622816.2730553,
+  "files": {
+   "events.jsonl": [
+    1,
+    4819
+   ],
+   "straw": [
+    1,
+    34338197
+   ],
+   "manifest.json": [
+    1,
+    6696
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2511
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 1,
+  "stored": 34338197,
+  "original": 124239872,
+  "encodings": {
+   "strehl-archive-v1": 1
+  },
+  "stored_per_raw": 34338197,
+  "original_per_raw": 124239872
+ },
+ {
+  "name": "stack-1794618614613-9932",
+  "folder": "D:\\StrehlCaptures\\stack-1794618614613-9932",
+  "last_activity": 1794618624.0744717,
+  "files": {
+   "events.jsonl": [
+    1,
+    7093
+   ],
+   "straw": [
+    4,
+    136574521
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3689
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 136574521,
+  "original": 496844800,
+  "encodings": {
+   "strehl-archive-v1": 4
+  },
+  "stored_per_raw": 34143630,
+  "original_per_raw": 124211200
+ },
+ {
+  "name": "stack-1794617090499-9932",
+  "folder": "D:\\StrehlCaptures\\stack-1794617090499-9932",
+  "last_activity": 1794617100.4604106,
+  "files": {
+   "events.jsonl": [
+    1,
+    7146
+   ],
+   "straw": [
+    4,
+    137153797
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3689
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 137153797,
+  "original": 496877568,
+  "encodings": {
+   "strehl-archive-v1": 4
+  },
+  "stored_per_raw": 34288449,
+  "original_per_raw": 124219392
+ },
+ {
+  "name": "stack-1794614074886-9932",
+  "folder": "D:\\StrehlCaptures\\stack-1794614074886-9932",
+  "last_activity": 1794614084.542295,
+  "files": {
+   "events.jsonl": [
+    1,
+    7101
+   ],
+   "straw": [
+    4,
+    149896988
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3689
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 4,
+  "stored": 149896988,
+  "original": 497643520,
+  "encodings": {
+   "strehl-archive-v1": 4
+  },
+  "stored_per_raw": 37474247,
+  "original_per_raw": 124410880
+ },
+ {
+  "name": "stack-1794612335049-9932",
+  "folder": "D:\\StrehlCaptures\\stack-1794612335049-9932",
+  "last_activity": 1794612344.2743099,
+  "files": {
+   "events.jsonl": [
+    1,
+    7068
+   ],
+   "arw": [
+    4,
+    497745920
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2790
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794611876360-9758",
+  "folder": "D:\\StrehlCaptures\\stack-1794611876360-9758",
+  "last_activity": 1794611885.5602982,
+  "files": {
+   "events.jsonl": [
+    1,
+    7017
+   ],
+   "arw": [
+    4,
+    497680384
+   ],
+   "manifest.json": [
+    1,
+    6458
+   ],
+   "result.json": [
+    1,
+    274
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2790
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 3,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794611747115-9758",
+  "folder": "D:\\StrehlCaptures\\stack-1794611747115-9758",
+  "last_activity": 1794611772.3243232,
+  "files": {
+   "events.jsonl": [
+    1,
+    20011
+   ],
+   "arw": [
+    12,
+    1493020672
+   ],
+   "manifest.json": [
+    1,
+    6458
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    6214
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 3,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794611692641-9758",
+  "folder": "D:\\StrehlCaptures\\stack-1794611692641-9758",
+  "last_activity": 1794611702.317278,
+  "files": {
+   "events.jsonl": [
+    1,
+    7069
+   ],
+   "arw": [
+    4,
+    497680384
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2790
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794611465892-9543",
+  "folder": "D:\\StrehlCaptures\\stack-1794611465892-9543",
+  "last_activity": 1794611472.810141,
+  "files": {
+   "events.jsonl": [
+    1,
+    3124
+   ],
+   "arw": [
+    2,
+    248832000
+   ],
+   "manifest.json": [
+    1,
+    6436
+   ],
+   "result.json": [
+    1,
+    240
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    1936
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": "ILCE-7CR",
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 1,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794549760762-7547",
+  "folder": "D:\\StrehlCaptures\\stack-1794549760762-7547",
+  "last_activity": 1794549772.5601707,
+  "files": {
+   "events.jsonl": [
+    1,
+    17850
+   ],
+   "arw": [
+    3,
+    99536896
+   ],
+   "manifest.json": [
+    1,
+    11772
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    3593
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": null,
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 3,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794546666339-2273",
+  "folder": "D:\\StrehlCaptures\\stack-1794546666339-2273",
+  "last_activity": 1794546674.363477,
+  "files": {
+   "events.jsonl": [
+    1,
+    12082
+   ],
+   "arw": [
+    2,
+    66334720
+   ],
+   "manifest.json": [
+    1,
+    11761
+   ],
+   "result.json": [
+    1,
+    275
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    2227
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": null,
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 2,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-1794466222200-2273",
+  "folder": "D:\\StrehlCaptures\\stack-1794466222200-2273",
+  "last_activity": 1794545889.1135757,
+  "files": {
+   "events.jsonl": [
+    1,
+    335
+   ],
+   "manifest.json": [
+    1,
+    11761
+   ],
+   "result.json": [
+    1,
+    278
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    662
+   ]
+  },
+  "result": true,
+  "capture_kind": null,
+  "model": null,
+  "raw_format": "sony-lossless-compressed-raw-l",
+  "shots": 1,
+  "positions": 2,
+  "manifest_keys": [
+   "build",
+   "camera",
+   "executable_sha256",
+   "file_binding",
+   "focus_positions",
+   "focus_units",
+   "initial_status",
+   "matching_note",
+   "pixel_shift_shots",
+   "plan",
+   "preview_saved",
+   "raw_destination",
+   "raw_format",
+   "raws_downloaded",
+   "schema",
+   "started_unix_ms"
+  ],
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ },
+ {
+  "name": "stack-wifi-check-1794458669",
+  "folder": "C:\\dev\\blog\\death-of-software\\projects\\strehl\\outputs\\pi-capture-2026-11-11\\wifi-transfer-check\\stack-wifi-check-1794458669",
+  "last_activity": 1794458673.1660979,
+  "files": {
+   "arw": [
+    1,
+    67108864
+   ],
+   "transfer-receipts.jsonl": [
+    1,
+    317
+   ]
+  },
+  "result": false,
+  "manifest": null,
+  "raws": 0,
+  "stored": 0,
+  "original": 0,
+  "encodings": {},
+  "stored_per_raw": null,
+  "original_per_raw": null
+ }
+]

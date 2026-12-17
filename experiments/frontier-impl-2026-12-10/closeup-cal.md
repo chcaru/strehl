@@ -6,6 +6,8 @@ results in [closeup-cal/](closeup-cal/). Every check here is author-run; an inde
 
 **After the review** ([closeup-cal-review.md](closeup-cal-review.md), "fit after the listed fixes"): sections 1 to
 9 stand as the first round's record; where a later fix changed what they say, section 10 says so and wins.
+**After rig day 10** (candidate 18 on the real lens): section 11 replaces section 10's N2 rule for the size
+figure and answers the root's two questions; where it differs from sections 3, 4 and 10, section 11 wins.
 
 ## 1. Gap (a): why the calibration could not finish at the close-up
 
@@ -462,3 +464,194 @@ objects (the key is still absent when no end is named). No switch, saved state o
   the far end (section 10, F3).
 - Rule 51 smoothness and timings (none allowed here); N2 adds one journal read per finished stack, at most eight
   per camera, once, on the client's thread (ARGUED small).
+
+## 11. After rig day 10 (2026-12-17, third round)
+
+Rig day 10 ran candidate 18 (9fd9f93df) on the real lens (`rig-day10.md` on the rig agent's branch, its
+record, MEASURED there, unreviewed). The sweep fix held; the size figure did not; two questions were
+asked. Scripts and results of this round: [closeup-cal/day10/](closeup-cal/day10/). Nothing was sent to the real
+host, receiver or rig; the owner's registry and `D:\StrehlCaptures` were read only (names, sizes and the small
+record files of each run: manifest, receipts, journal, result; never a RAW).
+
+### Why the figures were wrong
+
+| Figure (rig) | Cause | Label |
+| --- | --- | --- |
+| 235.6 GB for Accept's plan (strip, after a restart) | c18 priced the base RAWs from the newest registered run with sizes, `stack-1796854665711-8919`: an **ISO 800** stack whose base frames (1.6 s) store 99.2 MB, its 0.4 s frames 86.5 MB, its 1/40 s frames 55.3 MB; the rungs from older stacks (the 6-stop rung from an ISO 3200 stack). The plan is ISO 100. Its "80 MB a RAW" is its true mean: its 192 `.straw` files hold 15,420,423,542 B, as its receipts say; noise at ISO 800 compresses poorly. Not a unit error. | MEASURED (its journal and files, `day10/eligible.txt`, `registry-scan.json`); reproduced exactly on scratch (below) |
+| 472.5 GB (the Depth table, before the restart; 1597.7, 1141.8, 800.1, 502.0, 472.5 for steps 5, 7, 10, 16, 17) | Not 4 x 42. Every row equals the camera's worst case, every RAW at 160 MiB + 64 KiB plus 512 MiB (`worst_bytes`), to the digit. c18's step row fell back to it whenever its expected figure was unavailable: no camera model, no stored run of the camera, or the receiver's status not `ok`. | DERIVED (all five rows); reproduced exactly with the receiver's status refused (below); which of the three held on the rig is UNVERIFIED (no record of the receiver's status at that moment; the proof plane `stack-1797538955092`, a test run, is deleted) |
+| 5.2 GB before block B's first stack (8 planes, 2.5 s, 1/8 + 1/80) | The same ISO 800 stack. The stack stored **1.942 GB** (B2: 1.992 GB). | MEASURED (`day10/blockb-stored.json`, read only from `caps\day10`) |
+| Expected above "needs up to" (235.6 > 147.8; 5.2 > 4.3; the owner's plan 110.4 > 72.6) | Nothing held the expected figure under the host's bound; the bound uses the receiver's own history at the plan's ISO (1.15 x its largest, 45.3 MB: `receiver.stored-sizes.json`), the figure did not. The host's figure was the right one. | MEASURED |
+| A change across a restart | The newest registered run of the camera of any kind (here the proof plane, deleted after its check) decided `stored_raws`, and c18's scale. | ARGUED from the code and the rig's two readings |
+
+Failing inputs, on scratch (the c18 desktop built from 9fd9f93df, `Strehl.exe` `3000709A…FB92`, against the review's
+stand-in host with the plans added, and a scratch copy of the real registry's records, 156 runs, 39 MB; the host's
+admission figures computed as the host computes them from the owner's receiver history; `day10/desktop/`):
+- Accept's plan: "351 planes · 2812 RAWs · 251 min · **235.6 GB**" beside "needs up to 147.8 GB". MEASURED.
+- The same with the receiver's status refused (503, as the real receiver answers when its folder or free space
+  cannot be read): "… · **472.5 GB**". MEASURED.
+- Block B's plan: "8 planes · 64 RAWs · 2 min · **5.2 GB**" beside "needs up to 4.3 GB · 52 MB a RAW". MEASURED.
+
+### The rule now (`STREHL_PLAN_BYTES` on; off unchanged)
+
+- **R1, the sample** (`capture_client::size_sample`): a finished capture stack: `result.json` written, the
+  manifest's `capture_kind` `plan` (a test shot, a proof plane, a survey, an aperture arm (`positions`) and a run of
+  a host too old to say are never samples), at least 8 RAWs, every RAW at one ISO, receipts pairing with the journal.
+  The figure is priced from the **newest sample of the camera at the plan's ISO** (`Snapshot::samples`, listed in
+  the snapshot as `size_samples`). Why the newest and not a median of several: a backtest over the owner's 13 ISO
+  100 stacks, each priced from the stacks before it ([day10/backtest.txt](closeup-cal/day10/backtest.txt)): the
+  newest gives a median error of 10 % (range -43 % to +73 %), a median of five or nine 30 % (range -36 % to +69 %).
+- **R2, the bytes**: each RAW's `storage_bytes` from its receipt, paired with the journal's file of the same order
+  and original size (VERIFIED by the reader test on night 9's tile: 29,825,917,920 B priced against 29,825,918,005 B
+  stored).
+- **R3, an exposure never stored**: priced from the same sample, at its nearest stored exposure (its darkest; a
+  darker RAW stores smaller, so this reads high) **plus 5 %** (`UNSTORED_MARGIN`), never from an older run.
+- **R4**: the figure depends on the registry only (the newest sample by last activity; each run read once and
+  cached); three fresh desktops on the same registry read 131.8 GB each (MEASURED, `new-accept-on*.json`).
+- **R5**: never above the host's own bound for the same RAWs (`plan::host_bound`, the host's
+  `capacity::required_in_flight` over its reported `storage_frame_bytes`). Where they would disagree, the expected
+  figure is the wrong one: the host's bound is the receiver's own history at this ISO.
+- **R6**: one function, `plan::expected_stack_bytes`, gives the Depth table's DISK column (`step_rows` ->
+  `step_row`), the strip (`strip_summary`, the current row) and the review card's plan line. The footer's disk row
+  (`footer_lines`, the pre-flight's "needs up to … · 52 MB a RAW") is the host's upper bound and says so. With no
+  sample at the plan's ISO, or no ready receiver, no expected figure is shown (the strip leaves out its GB, the table
+  shows a dash): **never the camera's worst case** as an expected figure.
+- **R7**: off, main's path unchanged (MEASURED: off reads "351 planes · 1404 RAWs · 251 min · 112.8 GB", the rig's
+  off figure; the stored runs are read on the client thread exactly as main does).
+- The registry is read on a thread of its own when the switch is on (question 1).
+
+### Before and after
+
+| Plan | Truth | c18 | Now | Host "needs up to" |
+| --- | --- | --- | --- | --- |
+| (b) Accept's: 56,169 to 62,109, step 17, 351 planes, 2,812 RAWs, 8 s with 1.3 s and 1/8 s rungs | 92.1 GB priced from night 9's tile by stops (base 38.0 MB): DERIVED | 235.6 GB (2.56 x) | **131.8 GB (+43 %)** | 147.8 GB |
+| (a) the owner's: 23,850 to 25,206, step 8, 171 planes, 1,372 RAWs, 1 s with 1/20 s and 1/200 s rungs | 42.7 to 45.2 GB (night 7's F1 and F2: base 38.1 MB; rungs between 21.9 and 29.2 MB): DERIVED | 110.4 GB (2.4 to 2.6 x) | **60.7 GB (+34 to +42 %)** | 72.6 GB |
+| Block B: 8 planes, 64 RAWs, 2.5 s with 1/8 s and 1/80 s | 1.942 GB stored: MEASURED | 5.2 GB (2.68 x) | **2.8 GB (+44 %)** | 4.3 GB |
+| Block B's second stack, once the first is a sample | 1.992 GB stored: MEASURED | | 1.942 GB (-2.5 %): DERIVED | |
+| Accept's plan, receiver status refused | | 472.5 GB | **none shown** | 147.8 GB |
+
+"Now" is MEASURED from the new desktop's own strip on the scratch registry (`day10/desktop-summary.txt`). The
+newest ISO 100 sample in the owner's registry today is `stack-1796815577662-6379`, whose base frames (0.5 s) store
+61.3 MB: a different, brighter subject. **The error left is the subject, not the rule**: the owner's ISO 100 stacks
+store their base frames at 29 to 62 MB a RAW (MEASURED, `day10/eligible.txt`), and night 9's and day 10's stacks,
+whose 38 MB frames would have priced the close-up within 3 %, were moved off D: and so off the registry. A rule that
+reads high on a new subject and close on the next stack of the same one is what these records allow.
+
+**Proposed, not built:** price the first stack of a new subject from the calibration's own survey (the same
+subject, the same ISO, its exposures known), recording its RAWs' stored sizes by shutter before the pass deletes
+them. That would remove most of the error left; it is a change to what a calibration keeps, so it is the root's
+call.
+
+### Question 1: the hold request at 12:03:30
+
+**Which thread answers, and the time limit** (VERIFIED from the code). The host puts a request for the desktop in its
+state (`hold.rs` `desktop_send`) and waits for the reply up to the hold's `timeout_s` x 2 + 15 s (`desktop_call`).
+The desktop's holds agent runs on its own thread (`hold-desktop.rs` `run`), but it learns of requests only from the
+states the capture client thread passes it after each `/api/state` read (`capture-client.rs`, `holds.observe`). So
+anything that stalls the client thread delays the answer. c18 read the registry (with its new journal reads) on
+that thread every 5 s.
+
+**What a grown sweep asks at its seam**: nothing. An added window is a new `Sweep` that sends focus moves only
+(`capture-sweep.rs` `Sweep::poll`); no hold command is sent anywhere in the sweep's code. VERIFIED by the code and
+by the lane's test `on_the_close_up_finds_both_ends`, now asserting that across the seams of every grown sweep the
+pass sends the host nothing but focus moves.
+
+**The calibration's hold rule (main's, unchanged)**: a pass takes the heating as a stand at its start
+(`start_pass` -> `stand_for_calibration` -> `HoldStand`), for plain `calibrate` and for the search alike, and keeps
+it through the review. The rig's reading "plain calibrate takes it at its test stage" does not fit its own log:
+A3b started 12:04:12 and held at 12:04:18; A3c started 12:06:15 and held at 12:06:21 (`d3log.txt`); on scratch the
+request appears 0.4 s after `calibrate` and is held 0.4 s later (below).
+
+**What 12:03:30 was** (DERIVED from the times): A3a's own start-of-pass stand, sent at 12:02:49, failed 41 s later,
+the host's wait for a `timeout_s` of 13 s; the seam (12:03:2x to 12:03:36) only coincides with it. The hold program
+ran nothing (no `check`, no `hold` in its log), so the desktop never handled the request. Why is UNVERIFIED: A2's
+pass at 12:01:12 took no stand at all, A3b's and A3c's were answered within 6 s, and nothing in the records shows
+the desktop's state reads or the request's target desktop in those 41 s.
+
+**Measured on scratch** ([day10/q1/](closeup-cal/day10/q1/), the real `strehl-capture-headless --demo` built from
+9fd9f93df, a Heating hold run by the desktop through the hold fixture, a scratch test desktop):
+- c18, switch on: the request 0.39 s after `calibrate`, held at 0.85 s; held through 75 s of sweeping; no
+  failure, no alert. The new build: held at 0.86 s, the same.
+- A pass stopped 0.6 to 0.8 s after `calibrate`, while its request was pending (c18 with both switches off, as main;
+  and the new build): the stand is applied anyway (held at 1.3 to 1.4 s) and stays standing until released; no
+  "unknown", no "failed", no alert. So **"unknown / failed" with the lost-desktop alert is not what main does at a
+  stop**, and was not caused by the rig agent's stop at 12:04:07 (after the failure).
+- The client thread's service, as the longest gap between its state reads (the stand-in host logs each read), over
+  the first 45 s of a desktop on the scratch copy of the owner's registry (156 runs; files warm in the PC's cache,
+  on C:): c18 on 0.86 s (its first registry read, at start); new on 0.42 s; new off 0.53 s. MEASURED, indicative only
+  (the integrate lane and the rig session ran beside it; host load not recorded). A gap of under a second cannot
+  lose a request the host waits 35 s or more for. On the owner's `D:`, cold, c18's first read also read the journals
+  of the stacks it priced from; its length there is UNVERIFIED.
+
+**So**: c18's size reads could delay a hold answer by as long as one registry read takes on the client thread; the
+rig's 41 s is not explained by that (ARGUED: the sweep's moves, sent from the same thread, kept coming every few
+seconds through A3a: 12:03:17, 12:03:20, 12:03:36). The size reads are now on a thread of their own with the
+switch on, so they cannot delay it. No defect of the grown sweep was found, and the rig failure was not reproduced. **What the owner would see** if it
+recurs: one lost-desktop alert at a calibration's start, cleared by the next stand (as at 12:04:18). The run sheet
+below asks the rig to watch for it.
+
+### Question 2: "56,169 - 62,109, and past an end"
+
+**The words are main's, and right for what was measured.** The survey reads its own frames: its first frame
+(56,169) holds 15 subject tiles in focus and its last (62,109) holds 5, each above the 4 the survey needs
+(`tiles_needed`), so it reports `reaches_first` and `reaches_last` (MEASURED, `cal-A5.json`: `per_position` 15,
+29, 50 … at the start and … 31, 7, 5, 17, 29, 27, 18, 5 at the end). The survey's grid runs from the sweep's kept
+range less 3 sharp depths to the range plus 2 (`survey_grid`), and the sharp depth it used is the seed, 45 units
+(`seeded.sharp_depth` 45: no lens memory at this position), while the survey itself measured 126. So the grid
+stopped 135 and 90 units past the sweep's range, about one sharp width at this magnification, where the subject is
+fading but not gone. It is not an effect of the grown window (the range is the sweep's kept peaks either way; no end
+was named). The sweep's own bars show the subject thinning out within one sweep spacing past each end
+(`kept_by_position`: 1 tile at 56,174.5 and 0 below; 1 at 62,174.5 and 0 above). Not changed here: margins in measured sharp depths, or
+one sweep spacing, would let the survey see both ends, at the cost of about 4 to 8 more survey frames at the
+close-up and a change for every calibration; the root's call.
+
+### Note: the rail's START and END labels
+
+Not touched by this lane (`git diff 740ddf815 -- crates/strehl-ui/src/capture-rail.rs` is empty), so main draws
+them the same way. Not fixed, as asked.
+
+### Checks of this round
+
+All on the worktree at the commit of this section (strehl-ui only; `CARGO_BUILD_JOBS=4`; logs in scratch, deleted
+after). Each build line was seen (Compiling for test, Checking for clippy). MEASURED:
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| clippy `--all-targets --no-deps -D warnings`, default and `--features multi-stack` | 0, 0 | clean |
+| `cargo test --locked -p strehl-ui`, default | 0 | 1964 passed, 63 ignored |
+| the same, `--features multi-stack` | 0 | 1970 passed |
+| the same, `STREHL_SWEEP_EXTEND=off STREHL_PLAN_BYTES=off` | 0 | 1964 passed |
+| `closeup_review_tests` with `REVIEW_OUT`, on and both off | 0, 0 | 6 passed each; traces in [day10/traces/](closeup-cal/day10/traces/) |
+| the night 9 reader (`CLOSEUP_RUN`, ignored test) | 0 | 29,825,917,920 B priced against 29,825,918,005 B stored |
+| `mutate.py`, 20 wrong fixes (M15 retired with the rule it tested; M16 to M21 new for R1, R3, R5, R6) | 0 | all 20 caught ([day10/mutate.txt](closeup-cal/day10/mutate.txt)) |
+| `python scripts/check-defaults.py` | 1 | 14 undeclared, 363 found: main's baseline; `STREHL_PLAN_BYTES` re-declared to the new rule |
+
+The four request traces and the ordinary subject (23,850 to 25,206, seeded and searched), compared line by line
+with the review's traces of main 740ddf815: off equals main in all four (34, 88, 68, 68 requests); on equals off
+and main for the ordinary subject (34 and 88); one move and past end differ by design as in section 10 (67
+against 68), unchanged from round 2. MEASURED.
+
+The first run of the suites this round failed in two old tests and one new one: two tests of the step table and
+review card gave the snapshot no size sample, and the new test expected the new figure with the switch off. The
+fixture now carries a sample; the new test asks the new rule only with the switch on. The mutation run on that
+first tree is not counted; the rerun above is.
+
+The scratch desktop (`Strehl.exe` `62F10B0B…AA52`) was built before those test-only edits and a `cargo fmt`; its
+product code is the committed code (ARGUED: only test files and formatting changed after it).
+
+Not checked: the fix on the real rig; the cold read of the owner's `D:` registry on the client thread (c18) or the
+new thread; which of the three conditions blanked c18's figure on the rig; why A3a's stand went unanswered.
+
+### Rig run sheet (PC payload only; the reviewer's six steps, with this round's)
+
+1. Set-up as before; record `lens_travel` and `capture.size_samples` (which run, its ISO).
+2. Off control (`STREHL_SWEEP_EXTEND=off`) from 62,000: night 9's words at 60,487.
+3. On, from 62,000, 60,400 and the search; for each, read the host's `holds.desktop_requests` and the Heating row
+   every second for the first 60 s. Pass: no failure; at most 129 positions; `lens_cut` absent; the stand held
+   within 10 s of each start and no "did not answer in time". If it fails, keep the desktop's log and the host's
+   state reads of those 60 s.
+4. One full pass on from 62,000 through survey and compare; Accept. Pass: "Calibrated"; the host accepts Start.
+5. Size: before each short stack, record the strip and footer, `size_samples` and the stored bytes after. Pass: no
+   expected figure above "needs up to"; with no ISO 100 sample on D:, the strip shows no GB rather than a wrong
+   one; the second short stack of the same subject within 3 % (priced from the first, if it stays on D:).
+6. Restore as before; the camera's plug cut.

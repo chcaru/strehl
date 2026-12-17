@@ -1,0 +1,172 @@
+{
+ "name": "c18-accept-on-receiverdown",
+ "scenario": "accept",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":91664,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\closeup-cal\\\\desk\\\\c18-accept-on-receiverdown\\\\desk\\\\c18-accept-on-re\nlaunch c18-accept-on-receiverdown exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\closeup-cal\\desk\\c18-accept-on-receiverdown\\local cache C:\\strehl-scratch\\impl\\closeup-cal\\desk\\c18-accept-on-receiverdown\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": "Server refused request (HTTP 503 Service Unavailable)"
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": "needs up to 147.8 GB \u00b7 52 MB a RAW",
+     "disk_refused": null,
+     "ends": "17:05",
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "receiver",
+       "chip": "Receiver",
+       "fix": "start_receiver",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Bounds",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "start_receiver",
+       "label": "Receiver",
+       "mark": "warn",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "351 planes \u00b7 2812 RAWs \u00b7 251 min \u00b7 472.5 GB"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ],
+ "size_samples": null,
+ "host_figures": {
+  "storage_frame_bytes": 52127669,
+  "storage_required_bytes": 147766741336,
+  "planned": 351
+ },
+ "host_requests": [],
+ "state_reads": {
+  "count": 302,
+  "first": 1797540820.822,
+  "longest_gaps_s": [
+   [
+    0.777,
+    0.0
+   ],
+   [
+    0.449,
+    11.1
+   ],
+   [
+    0.415,
+    64.0
+   ],
+   [
+    0.405,
+    21.7
+   ],
+   [
+    0.404,
+    58.7
+   ]
+  ]
+ }
+}
