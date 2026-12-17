@@ -16,28 +16,45 @@ review"). Desktop only: no camera host, phone page or engine change, so no Pi pa
   step 7):
 
   > MEASURED STEP · SUGGESTED
-  > Step 12 from the measured depth, instead of 7: 65 planes instead of 96, Start and End 100 units further
-  > out so the subject's ends are seen in focus, about 2 minutes less. A coarser step saves planes and can
-  > cost a little fine detail in the brightest areas.
+  > Step 12 still covers the measured depth: 65 planes instead of 96, Start and End 100 units further out
+  > so the subject's ends are seen in focus, about 2 minutes less. It is coarser than the steps that keep
+  > all the detail (up to 9 here) and can cost a little fine detail in the brightest areas.
   > [Use step 12]  KEEP MINE
 
-  The line names only what Use would change: the step, the planes, the Start and End move (said only
-  when the planner moves them), "highlight groups on every plane" (or every N) when their spacing
-  changes, and the minutes by the host's timing. A finer measured step than the owner's ends "A finer step
-  takes more planes and keeps more of the finest detail." No number of one experiment is quoted.
+  (Revised after the root's ruling 1; the first version said "Step 12 from the measured depth, instead
+  of 7 ... A coarser step saves planes and can cost ...".) The line names only what Use would change: the
+  planes, the Start and End move (said only when the planner moves them), "highlight groups on every
+  plane" (or every N) when their spacing changes, and the minutes by the host's timing. The "up to N" is
+  the table's own rule, `guide::detail_edge` (sharp depth / 5), now one function used by the table's
+  amber rows, the line under the table ("Steps up to 9 keep the detail") and the offer; the trade
+  sentence is printed only when the offered step is above N, which is exactly when the table marks its row
+  amber. Without a sharp depth it reads "It is coarser than the plan's step and can cost a little fine
+  detail in the brightest areas." No number of one experiment is quoted.
+- **When the measured step is not coarser than the plan's step** (test
+  `a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one`): finer than the plan's step, no
+  block at all (the owner's coarser step stands; the offer is only ever a coarser step or the same one).
+  The same step: no block if nothing would change (or the block in use, below); if the planner needs the
+  ends further out, "Step 12 still covers the measured depth: 36 planes instead of 31, Start and End 60
+  units further out so the subject's ends are seen in focus, ..." with no cost sentence, and Use sends the
+  ends and the step only.
 - **Use step 12**: Start and End moved out (never in), then the step, then the highlight groups' spacing,
   each sent once the camera is ready, as a calibration's fill is sent. The step is then the owner's own
   (held, rule 2): an ordinary step value, editable in the table as before; a later calibration does not
   replace it and offers again. The block then reads "MEASURED STEP · IN USE / Step 12 from the measured
-  depth." and the Depth line reads "In focus from 37,112 to 37,758 · the marks fit it, with room past each
-  end for step 12." (fixture `plan+step-offer-used`).
+  depth."; the Depth line reads "In focus from 37,112 to 37,758 · the marks fit it, with room past each
+  end for step 12."; the step table shows 12 as its current row, amber by its own rule; and the review
+  card's heading reads "The plan is the calibration's, with the measured step in use" (fixture
+  `plan+step-offer-used`; root's rulings 2 and 3). While in use the calibration's values carry the
+  offer's step and ends, so Accept all can never undo a Use (test
+  `in_use_the_values_are_the_offers_and_the_table_shows_the_step`).
 - **Keep mine**: the block goes until the next calibration. Nothing is sent.
 - **No calibration, no width measured, or a width the planner cannot use** (too shallow, under 10 %
   saved, ends the owner's own marks hold in): no block; the step field as today. `capture.tools.step_offer.
   why` says why, for agents; the owner sees nothing new.
 - Screenshots (offscreen, `scripts/strehl-control.py screenshot`, inspector column cut out):
   [1680](step-offer/shots/suggested-1680-inspector.png), [1440](step-offer/shots/suggested-1440-inspector.png),
-  [1060](step-offer/shots/suggested-1060-inspector.png), in use at [1060](step-offer/shots/in-use-1060-inspector.png);
+  [1060](step-offer/shots/suggested-1060-inspector.png), in use at [1680](step-offer/shots/in-use-1680-inspector.png)
+  (the table, the Depth line and the review card's heading in view) and [1060](step-offer/shots/in-use-1060-inspector.png);
   off, main against the lane at 1680: [main](step-offer/shots/off-plan-1680-base.png),
   [lane](step-offer/shots/off-plan-1680-lane.png). Full PNGs were in scratch and are deleted.
 
@@ -87,8 +104,8 @@ each run showed `Compiling strehl-ui`. Host: the rig session ran beside it (shor
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Lane's tests | `cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step` | exit 0, 10 passed |
-| Whole crate | `cargo test --locked -p strehl-ui` | exit 0, 1913 passed, 61 ignored |
+| Lane's tests | `cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step` | exit 0, 13 passed |
+| Whole crate | `cargo test --locked -p strehl-ui` | exit 0, 1916 passed, 61 ignored |
 | Clippy | `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
 | Format | `cargo fmt -p strehl-ui -- --check` | exit 0 |
 | Same tests on main | main's `crates/strehl-ui/src` plus the test module only | exit 101: 2 passed, 2 failed |
@@ -166,20 +183,37 @@ each run showed `Compiling strehl-ui`. Host: the rig session ran beside it (shor
   is the first real one.
 - The window desktop (native, GPU window) was not opened; screenshots are the offscreen path.
 
-## For the root
+## The root's rulings (after f3208cddf), applied in one follow-up commit
 
-- **The step table's warning disagrees with the offer.** The table marks any step coarser than the
-  sharp-depth width / 5 in amber ("coarser than width / 5 loses detail between planes"); on the fixture
-  steps 10, 12 and 16 are amber, so "Use step 12" sits beside an amber 12. Both are honest (the review
-  measured 1.2 to 2.0 % of B2 lost at step 12), and the line says a coarser step can cost a little fine
-  detail. Whether the table's mark should name the measured width when the offer is in use is a change to
-  what the owner sees: not made.
-- Use also holds the step as the owner's, so the review card's "Accept all" then offers the calibration's
-  own step against it; with the offer in use the card's values are the offer's, so it reads "The plan is
-  the calibration's" until the owner changes the step by hand. Said here so the reviewer can judge it.
+The first hand-back asked two questions: the table's amber mark beside "Use step 12", and the review
+card reading "The plan is the calibration's" while the offer is in use. Rulings and what was done:
+
+1. **The amber mark stays; the panel tells one story.** The block now reads the offer as the trade it is,
+   against the table's rule printed under it: "Step 12 still covers the measured depth: ... It is coarser
+   than the steps that keep all the detail (up to 9 here) and can cost a little fine detail in the
+   brightest areas." The 9 is `guide::detail_edge`, the one function behind the table's amber rows and
+   its line (the two copies of `(width / KNEE).floor()` in `step_rows` and `step_line` now call it; same
+   values: the off digest and off screenshots are unchanged). The trade sentence only above that step. A
+   measured step not coarser than the plan's: see "What the owner sees". Tests:
+   `the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost` (edge 9, 12 and none),
+   `a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one`, and the simulator test with the
+   calibration's 45-unit sharp depth.
+2. **While in use the calibration's values carry the offer's step and ends**, so Accept all cannot undo a
+   Use, and the card says so: "The plan is the calibration's, with the measured step in use" ("The
+   calibration gives, with the measured step in use" when something else differs). Tests:
+   `the_review_card_says_when_the_measured_step_is_in_use`,
+   `in_use_the_values_are_the_offers_and_the_table_shows_the_step` (`differing` is empty in use).
+3. **After Use the table shows the step in use plainly**: 12 is the table's current row, amber by its rule
+   (same test; screenshot [in-use-1680](step-offer/shots/in-use-1680-inspector.png)).
+
+Re-checked after the follow-up (VERIFIED): the lane's 13 tests, the whole crate (1916 passed), clippy and
+format, all exit 0; the off digest again byte-identical to main's; the nine off screenshot pairs as
+before ([shots-off.jsonl](step-offer/results/shots-off.jsonl)). The rule 56 round trip was not rerun: the
+follow-up does not touch the option's file or its loader.
 
 ## Binaries for the review
 
-`C:\strehl-scratch\impl\step-offer\bin\strehl-ui.exe` (lane, release, SHA-256 in
-`bin\SHA256SUMS.txt`) and `bin\base\strehl-ui.exe` (main be667efa2, release). Scripts:
+`C:\strehl-scratch\impl\step-offer\bin\strehl-ui.exe` (lane, release, built from the follow-up commit's
+sources; SHA-256 in `bin\SHA256SUMS.txt`, commit in `bin\COMMIT.txt`) and `bin\base\strehl-ui.exe` (main
+be667efa2, release). Scripts:
 [step-offer/shots.py](step-offer/shots.py), [step-offer/roundtrip.py](step-offer/roundtrip.py).

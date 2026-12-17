@@ -148,21 +148,26 @@ fn on_a_finished_calibration_offers_the_measured_step_and_applies_nothing() {
     let plan = filled(&session, root.path(), &mut ws, &inbox);
     let today = measure::step_for(45.0);
     assert_eq!(plan["step"], today, "nothing applied unasked");
+    // The calibration's sharp depth as the pass reports it to the step
+    // table (45 units): the table's rule keeps all the detail up to step 9.
+    ws.calibration = tools::Calibration::Done(json!({"width":45.0,"suggested_step":6}));
+    let edge = guide::detail_edge(45.0);
     let snap = ws.snapshot();
     let offer = &snap["plan_view"]["step_offer"];
     let line = offer["line"].as_str().unwrap_or_default();
     let planes_now = (37_783 - 37_087_usize).div_ceil(usize::from(today)) + 1;
     assert!(
         line.starts_with(&format!(
-            "Step 12 from the measured depth, instead of {today}: 65 planes instead of {planes_now}, \
+            "Step 12 still covers the measured depth: 65 planes instead of {planes_now}, \
              Start and End 68 units further out so the subject's ends are seen in focus, about "
         )),
         "{snap}"
     );
     assert!(
-        line.ends_with(
-            "A coarser step saves planes and can cost a little fine detail in the brightest areas."
-        ),
+        line.ends_with(&format!(
+            ". It is coarser than the steps that keep all the detail (up to {edge} here) and can \
+             cost a little fine detail in the brightest areas."
+        )),
         "{line}"
     );
     assert_eq!(offer["state"], "suggested", "{offer}");
@@ -202,6 +207,43 @@ fn on_without_a_usable_width_nothing_is_offered() {
             .unwrap_or_default();
         assert!(said.contains(why), "{snap}");
     }
+}
+
+/// The root's rulings 2 and 3: in use, the calibration's values carry the
+/// offer's step and ends (so Accept all cannot undo a Use), and the step
+/// table shows the step in use as its current row, amber by its own rule.
+#[test]
+fn in_use_the_values_are_the_offers_and_the_table_shows_the_step() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("capture-step-offer.json"),
+        r#"{"offer":true}"#,
+    )
+    .unwrap();
+    let mut ws = CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    ws.load_fixture("plan+step-offer-used").unwrap();
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, Instant::now());
+    let shown = v.step_offer.view.clone().unwrap();
+    assert_eq!(shown.state, step_offer::State::InUse);
+    assert_eq!(shown.line, "Step 12 from the measured depth.");
+    assert_eq!(v.values.step, Some(12));
+    assert_eq!(v.values.bounds, Some((37_053, 37_817)));
+    let calibration = ws.calibration_result();
+    assert!(
+        plan::differing(&s, 12, &calibration, v.values).is_empty(),
+        "Accept all takes nothing back"
+    );
+    let rows = plan::step_rows(&s, 12, 500, &calibration);
+    let row = rows.iter().find(|r| r.current).unwrap();
+    assert_eq!((row.step, row.risk), (12, true), "{rows:?}");
+    // Off: the same plan, no line, the calibration's own values.
+    let mut off = CaptureWorkspace::new(Some(dir.path().join("off").join("capture.json")));
+    off.load_fixture("plan+step-offer-used").unwrap();
+    let s = off.snapshot_typed();
+    let v = off.pass_view(&s, Instant::now());
+    assert_eq!(v.step_offer, step_offer::Shown::default());
+    assert_ne!(v.values.step, Some(12));
 }
 
 /// What main and this lane must agree on with the option off, printed for

@@ -74,7 +74,8 @@ fn offer(step: u16, lo: u16, hi: u16) -> Offer {
 fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
     let s = host(24_083, 24_443, 8, 2);
     let o = offer(12, 24_053, 24_473);
-    let v = view(&o, &s, 0.0).unwrap();
+    // The table's rule keeps all the detail up to step 9 here.
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
     assert_eq!(v.state, State::Suggested);
     assert_eq!(
         (v.use_label.as_str(), v.keep.as_str()),
@@ -83,7 +84,7 @@ fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
     assert_eq!((v.planes, v.planes_now), (36, 46));
     assert!(
         v.line.starts_with(
-            "Step 12 from the measured depth, instead of 8: 36 planes instead of 46, Start and End \
+            "Step 12 still covers the measured depth: 36 planes instead of 46, Start and End \
              60 units further out so the subject's ends are seen in focus, highlight groups on \
              every plane, about "
         ),
@@ -92,7 +93,25 @@ fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
     );
     assert!(
         v.line.ends_with(
-            " A coarser step saves planes and can cost a little fine detail in the brightest areas."
+            ". It is coarser than the steps that keep all the detail (up to 9 here) and can cost \
+             a little fine detail in the brightest areas."
+        ),
+        "{}",
+        v.line
+    );
+    // The cost is said only past the table's rule; without a sharp depth,
+    // against the plan's step.
+    let v = view(&o, &s, 0.0, Some(12)).unwrap();
+    assert!(
+        !v.line.contains("coarser") && !v.line.contains("cost"),
+        "{}",
+        v.line
+    );
+    let v = view(&o, &s, 0.0, None).unwrap();
+    assert!(
+        v.line.ends_with(
+            ". It is coarser than the plan's step and can cost a little fine detail in the \
+             brightest areas."
         ),
         "{}",
         v.line
@@ -116,17 +135,72 @@ fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
     let c = change(&o, &s, 0.0).unwrap();
     assert_eq!(c.bounds, None);
     assert_eq!(intents(&c), vec![PlanIntent::SetStep(12)]);
-    // A finer measured step than the owner's says what it costs instead.
-    let s = host(24_053, 24_473, 20, 0);
-    let v = view(&o, &s, 0.0).unwrap();
+}
+
+/// The measured step not coarser than the plan's: finer, no line at all;
+/// the same step, a line only when its ends must move, with no cost.
+#[test]
+fn a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one() {
+    let o = offer(12, 24_053, 24_473);
+    for step in [13, 16, 20] {
+        let s = host(24_083, 24_443, step, 2);
+        assert_eq!(view(&o, &s, 0.0, Some(9)), None, "plan step {step}");
+    }
+    let s = host(24_083, 24_443, 12, 0);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert_eq!(v.state, State::Suggested);
     assert!(
         v.line.starts_with(
-            "Step 12 from the measured depth, instead of 20: 36 planes instead of 22, about "
-        ) && v.line.ends_with(
-            " more. A finer step takes more planes and keeps more of the finest detail."
+            "Step 12 still covers the measured depth: 36 planes instead of 31, Start and End 60 \
+             units further out so the subject's ends are seen in focus, "
         ),
         "{}",
         v.line
+    );
+    assert!(
+        !v.line.contains("coarser") && !v.line.contains("cost"),
+        "{}",
+        v.line
+    );
+    assert_eq!(
+        intents(&change(&o, &s, 0.0).unwrap()),
+        vec![
+            PlanIntent::UseSubjectBounds(24_053, 24_473),
+            PlanIntent::SetStep(12)
+        ]
+    );
+}
+
+#[test]
+fn the_review_card_says_when_the_measured_step_is_in_use() {
+    use crate::capture_workspace::plan::{ReviewCard, review_heading};
+    let card = |in_use: bool, differs: bool| ReviewCard {
+        plan: String::new(),
+        highlight: None,
+        differs: if differs {
+            vec![crate::capture_workspace::plan::Differs {
+                field: "exposure",
+                what: "Shutter",
+                held: "1/8 s".into(),
+                calibrated: "1/4 s".into(),
+            }]
+        } else {
+            Vec::new()
+        },
+        measured_in_use: in_use,
+    };
+    assert_eq!(
+        review_heading(&card(false, false)),
+        "The plan is the calibration's"
+    );
+    assert_eq!(
+        review_heading(&card(true, false)),
+        "The plan is the calibration's, with the measured step in use"
+    );
+    assert_eq!(review_heading(&card(false, true)), "The calibration gives");
+    assert_eq!(
+        review_heading(&card(true, true)),
+        "The calibration gives, with the measured step in use"
     );
 }
 
@@ -135,7 +209,7 @@ fn in_use_kept_and_moved_by_the_aperture() {
     // The plan is the offer: said as in use, no buttons' words change it.
     let s = host(24_053, 24_473, 12, 1);
     let o = offer(12, 24_053, 24_473);
-    let v = view(&o, &s, 0.0).unwrap();
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
     assert_eq!(v.state, State::InUse);
     assert_eq!(v.line, "Step 12 from the measured depth.");
     // Kept: no line until the next calibration.
@@ -143,14 +217,17 @@ fn in_use_kept_and_moved_by_the_aperture() {
         answer: Some(Answer::Kept),
         ..o.clone()
     };
-    assert_eq!(view(&kept, &s, 0.0), None);
+    assert_eq!(view(&kept, &s, 0.0, Some(9)), None);
     // Used, then the owner changed the step by hand: offered again.
     let used = Offer {
         answer: Some(Answer::Used),
         ..o.clone()
     };
     let s = host(24_053, 24_473, 9, 1);
-    assert_eq!(view(&used, &s, 0.0).unwrap().state, State::Suggested);
+    assert_eq!(
+        view(&used, &s, 0.0, Some(9)).unwrap().state,
+        State::Suggested
+    );
     // Measured at another aperture: the ends move with the focus offset.
     let s = host(24_083, 24_443, 8, 0);
     let c = change(&o, &s, 15.0).unwrap();
@@ -164,6 +241,6 @@ fn without_marks_the_line_names_start_and_end() {
     state["start_set"] = json!(false);
     state["end_set"] = json!(false);
     s.set_state(state);
-    let v = view(&offer(12, 24_053, 24_473), &s, 0.0).unwrap();
+    let v = view(&offer(12, 24_053, 24_473), &s, 0.0, Some(9)).unwrap();
     assert!(v.line.contains("Start 24,053 and End 24,473"), "{}", v.line);
 }

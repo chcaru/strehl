@@ -1292,7 +1292,7 @@ impl CaptureWorkspace {
         }
     }
 
-    fn calibration_result(&self) -> serde_json::Value {
+    pub(super) fn calibration_result(&self) -> serde_json::Value {
         match &self.calibration {
             Calibration::Done(v) | Calibration::Restoring { result: v, .. } => v.clone(),
             Calibration::Failed(e) => serde_json::json!({"error":e}),

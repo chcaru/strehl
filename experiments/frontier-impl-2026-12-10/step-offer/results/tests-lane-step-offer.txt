@@ -1,12 +1,15 @@
 test capture_workspace::step_offer::tests::groups_are_spaced_no_wider_in_focus_and_a_finer_step_keeps_them ... ok
 test capture_workspace::step_offer::tests::in_use_kept_and_moved_by_the_aperture ... ok
+test capture_workspace::step_offer::tests::a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one ... ok
+test capture_workspace::step_offer::tests::the_review_card_says_when_the_measured_step_is_in_use ... ok
 test capture_workspace::step_offer::tests::the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost ... ok
 test capture_workspace::step_offer::tests::without_marks_the_line_names_start_and_end ... ok
 test capture_workspace::step_offer::tests::a_missing_file_is_off_and_unknown_fields_survive_a_save ... ok
+test capture_workspace::step_offer_tests::in_use_the_values_are_the_offers_and_the_table_shows_the_step ... ok
 test capture_workspace::step_offer_tests::off_nothing_is_offered_and_no_file_is_written ... ok
 test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
 test capture_workspace::step_offer_tests::off_digest ... ok
 test capture_workspace::step_offer_tests::on_without_a_usable_width_nothing_is_offered ... ok
 test app::agent::capture_command_tests::the_measured_step_is_offered_used_and_kept_through_the_interface ... ok
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 1964 filtered out; finished in 2.94s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 1964 filtered out; finished in 2.95s
 exit=0

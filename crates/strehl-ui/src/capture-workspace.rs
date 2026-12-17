@@ -938,7 +938,13 @@ impl CaptureWorkspace {
             .as_ref()
             .filter(|_| on && settled && !self.plan_settings.coherent_step())
             .filter(|o| o.pass == self.pass.finished)
-            .and_then(|o| step_offer::view(o, s, self.calibration_focus_offset(s)));
+            .and_then(|o| {
+                // The table's own rule ("Steps up to N keep the detail").
+                let edge = self.calibration_result()["width"]
+                    .as_f64()
+                    .map(guide::detail_edge);
+                step_offer::view(o, s, self.calibration_focus_offset(s), edge)
+            });
         step_offer::Shown { on, view }
     }
 

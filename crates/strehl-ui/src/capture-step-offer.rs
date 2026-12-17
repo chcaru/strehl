@@ -267,9 +267,12 @@ pub(crate) fn change(offer: &Offer, s: &Snapshot, units: f64) -> Option<Change> 
     })
 }
 
-/// The line, or none: an offer the owner kept their own against, one in
-/// use is said as such, else what Use would change and what it costs.
-pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64) -> Option<View> {
+/// The line, or none: an offer the owner kept their own against, or one
+/// finer than the plan's step, has none; one in use is said as such; else
+/// what Use would change and, past `edge` (the coarsest step the table's
+/// rule keeps all the detail at, `guide::detail_edge`; `None` without a
+/// sharp depth), what it can cost.
+pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64, edge: Option<u16>) -> Option<View> {
     if offer.answer == Some(Answer::Kept) {
         return None;
     }
@@ -294,14 +297,12 @@ pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64) -> Option<View> {
             planes_now: c.planes_now,
         });
     }
-    let mut line = if step_now == offer.step {
-        format!("Step {} from the measured depth", offer.step)
-    } else {
-        format!(
-            "Step {} from the measured depth, instead of {step_now}",
-            offer.step
-        )
-    };
+    // A measured step finer than the owner's is not offered: the offer is a
+    // coarser step, or the same step with the ends it needs.
+    if offer.step < step_now {
+        return None;
+    }
+    let mut line = format!("Step {} still covers the measured depth", offer.step);
     let mut parts = Vec::new();
     if c.planes != c.planes_now {
         parts.push(format!("{} planes instead of {}", c.planes, c.planes_now));
@@ -346,14 +347,18 @@ pub(crate) fn view(offer: &Offer, s: &Snapshot, units: f64) -> Option<View> {
         line.push_str(&parts.join(", "));
     }
     line.push('.');
-    match offer.step.cmp(&step_now) {
-        std::cmp::Ordering::Greater => line.push_str(
-            " A coarser step saves planes and can cost a little fine detail in the brightest areas.",
-        ),
-        std::cmp::Ordering::Less => {
-            line.push_str(" A finer step takes more planes and keeps more of the finest detail.")
+    // The trade, against the table's own rule (`guide::detail_edge`, the
+    // steps it does not mark): said only when the step is past it.
+    if offer.step > step_now {
+        match edge {
+            Some(e) if offer.step > e => line.push_str(&format!(
+                " It is coarser than the steps that keep all the detail (up to {e} here) and can cost a little fine detail in the brightest areas."
+            )),
+            Some(_) => {}
+            None => line.push_str(
+                " It is coarser than the plan's step and can cost a little fine detail in the brightest areas.",
+            ),
         }
-        std::cmp::Ordering::Equal => {}
     }
     Some(View {
         state: State::Suggested,

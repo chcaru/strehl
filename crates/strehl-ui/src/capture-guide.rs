@@ -565,12 +565,19 @@ pub(crate) fn detail_label(d: &DetailKept) -> String {
     }
 }
 
+/// The coarsest step that keeps the detail at the sharp depth `width`
+/// (width / 5, the knee): the table's amber rule and the line under it
+/// ("Steps up to N keep the detail"); lane step-offer's line names it too.
+pub(crate) fn detail_edge(width: f64) -> u16 {
+    (width / KNEE).floor().clamp(1.0, 65535.0) as u16
+}
+
 /// The depth step's line about the table, under it.
 pub(crate) fn step_line(rows: &[StepRow], calibration: &CalibrationView) -> String {
     let width = calibration.result["width"].as_f64();
     match width {
         Some(w) => {
-            let edge = (w / KNEE).floor().max(1.0);
+            let edge = detail_edge(w);
             let finer = rows
                 .iter()
                 .filter(|r| r.current)
