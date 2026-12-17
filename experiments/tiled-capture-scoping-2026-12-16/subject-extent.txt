@@ -1,0 +1,25 @@
+picture 9504 x 6336, binned 1188 x 792 (bin 8)
+ground median luminance 0.000241, p99.9 of all bins 0.7420
+  subject share at threshold 0.0010: 32.1 % of the frame
+  subject share at threshold 0.0020: 30.7 % of the frame
+  subject share at threshold 0.0040: 28.9 % of the frame
+subject share after speck removal: 30.6 % (2026-11-23 mask: 35.6 %)
+bounding box 9064 x 6048 px = 34.0 x 22.7 mm at m = 1.0
+
+magnification x1.70 of the picture's: tile 21.0 x 14.0 mm, 2.21 um per px on the subject
+  overlap 20 %: grid 2 x 2 = 4, touching the subject 4; mosaic 17,107 x 11,405 px (195 MP)
+  overlap 25 %: grid 2 x 2 = 4, touching the subject 4; mosaic 16,632 x 11,088 px (184 MP)
+  overlap 30 %: grid 2 x 2 = 4, touching the subject 4; mosaic 16,157 x 10,771 px (174 MP)
+  overlap 40 %: grid 3 x 3 = 9, touching the subject 9; mosaic 20,909 x 13,939 px (291 MP)
+
+magnification x2.00 of the picture's: tile 17.8 x 11.9 mm, 1.88 um per px on the subject
+  overlap 20 %: grid 3 x 3 = 9, touching the subject 9; mosaic 24,710 x 16,474 px (407 MP)
+  overlap 25 %: grid 3 x 3 = 9, touching the subject 9; mosaic 23,760 x 15,840 px (376 MP)
+  overlap 30 %: grid 3 x 3 = 9, touching the subject 9; mosaic 22,810 x 15,206 px (347 MP)
+  overlap 40 %: grid 3 x 3 = 9, touching the subject 9; mosaic 20,909 x 13,939 px (291 MP)
+
+magnification x2.83 of the picture's: tile 12.6 x 8.4 mm, 1.33 um per px on the subject
+  overlap 20 %: grid 4 x 4 = 16, touching the subject 14; mosaic 32,314 x 21,542 px (696 MP)
+  overlap 25 %: grid 4 x 4 = 16, touching the subject 14; mosaic 30,888 x 20,592 px (636 MP)
+  overlap 30 %: grid 4 x 4 = 16, touching the subject 14; mosaic 29,462 x 19,642 px (579 MP)
+  overlap 40 %: grid 4 x 4 = 16, touching the subject 16; mosaic 26,611 x 17,741 px (472 MP)

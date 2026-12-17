@@ -1,0 +1,499 @@
+# Strehl: tiled capture, scoped (what can be shown by hand, and what waits for the XY stage)
+
+**Status:** Investigation. Nothing here is built, and nothing was shot on the rig for it.
+**Date:** 2026-12-16.
+**Origin:** the owner's question of the same day, verbatim: "tiled capture, sure, but how will this work
+without the new rig built and the stage 2 XY plane? I would make this last if there isn't a clear path
+without it. all the parts are still being delivered for the new rig stage 1 and I haven't ordered all
+stage 2 parts. so there is a good amount of work left to get there..."
+**Ledger row:** `frontier-tiled-capture-scoping-2026-12-16`.
+**Written against:** main at `b9f826343`.
+**Evidence:** [experiments/tiled-capture-scoping-2026-12-16/](../../experiments/tiled-capture-scoping-2026-12-16/):
+`subject_extent.py` (the weevil's extent and tile counts, read from a finished picture; output
+`subject-extent.txt` and `subject-extent-t008.txt`) and `tile_budget.py` (the planning arithmetic; output
+`tile-budget.txt`). Both commands are given where their numbers are used.
+**Labels:** the repository's. MEASURED (with where), VERIFIED, DERIVED (arithmetic on measured numbers),
+ARGUED, UNVERIFIED. Author-run; not yet independently reviewed.
+
+## How to read this
+
+Section 1 answers the owner's question. Section 2 says what tiling buys with this lens and what it costs,
+with one table for a phone. Section 3 lists the hard parts, each with what is known, what must be measured
+and the experiment that measures it. Section 4 is the by-hand path on today's rig. Section 5 is what the XY
+stage must do, so stage 2's parts can be checked before they are ordered. Section 6 is prior art, section
+7 the staged plan and the owner's decisions, section 8 what is not known.
+
+"Today's rig" is the printed B10 enclosure with its camera lift and the specimen on a printed pedestal
+base. "Stage 1" is the rigid aluminium frame whose parts are being delivered; "stage 2" is the THK KR20 XY
+stage and its batch 2 plates.
+
+## 1. The answer
+
+**There is a clear path without the stage, but it is short, and it is the right first step.** By hand,
+on today's rig, three things can be shown with no new engine code:
+
+1. **What one tile is worth at f/8.** One ordinary stack of part of the weevil at the lens's closest focus,
+   with no move at all, shows the gain at native scale. The only measurement so far was at f/5.6, before
+   f/8 became the default: about twice the real detail (MEASURED, 2026-11-23). At f/8 the arithmetic says
+   about 1.7 times (DERIVED, section 2). The owner can judge it from crops in one evening.
+2. **Whether tiles join cleanly.** Three tiles, moved by hand along a ruler between stacks, answer the
+   questions a stage cannot: how large the parallax between tiles is, whether the glints change from tile
+   to tile, whether the tone agrees, and whether a seam shows. A Python prototype outside the engine reads
+   the finished linear masters and their depth maps. These answers also decide part of stage 2's design
+   (whether the lights must ride with the specimen).
+3. **A detail inset.** Two to four tiles of the head and pronotum, joined, beside today's whole-animal
+   picture. That is a real photograph the owner can have before any stage exists.
+
+**What cannot be done by hand, and what the stage alone does not fix either.** A whole weevil at the
+closest focus is about 14 tiles. At today's exposure style that is roughly 10 to 35 hours of capture and
+0.5 to 1.8 TB as captured (DERIVED, table below), against 145 GB free on C: and 56 GB on D: today
+(MEASURED, rig-day8.md). By hand it would also mean a dozen moves, about an hour apart, through a night.
+A motorised stage removes the moves; it does not remove the hours, the disk or the heating holds (one hold
+covers 90 minutes, MEASURED, rig-night7.md). Whole-animal tiling waits for the stage **and** for answers
+on light, storage and capture time.
+
+**Recommendation.** Do step 0 (one f/8 tile, no move) whenever the rig is free: it costs one ordinary
+stack. If the owner likes the crops, do the by-hand pilot (section 4) before the batch 2 stage plates are
+ordered. If the crops do not convince, stop: "not yet" becomes "not with this lens", and stage 2 is
+judged on other grounds. Leave whole-animal tiling last, as the owner proposed.
+
+## 2. What tiling buys with this lens
+
+### 2.1 What has been measured
+
+The close-tile test of 2026-11-23
+([results-close-tile.md](../../experiments/subject-highlights-detail-2026-11-23/results-close-tile.md),
+section C1; [object-detail.txt](../../experiments/subject-highlights-detail-2026-11-23/evidence-close-tile/object-detail.txt)):
+
+- **Magnification.** The weevil's scale lattice repeats every 42.7 px at the lens's closest focus against
+  15.1 px in the morning's whole-weevil stack: 2.83 times (MEASURED). Sony specifies 2.8x for this lens with
+  the 2x converter ([Sony](https://www.sony.co.uk/electronics/camera-lenses/sel100m28gm/specifications),
+  [B&H](https://www.bhphotovideo.com/c/product/1924425-REG/sony_fe_100mm_f_2_8_macro.html/overview)), so the
+  morning framing was about 1.0x and a closest-focus tile is about 12.6 x 8.4 mm on the subject at 1.33 um
+  per photosite (DERIVED). The same 1.33 um is quoted for the razor at closest focus
+  ([razor.md](../../experiments/fixes2-2026-12-09/razor.md), line 133).
+- **Detail.** At one detail size on the subject, the close tile holds signal above noise to between 12 and
+  16 cycles per scale spacing; the whole-weevil stack runs out of pixels at 7.5. "About twice the real
+  detail" (MEASURED; caveat in the record: half-stack signal counts sensor pattern and election-made detail).
+- **Conditions.** Both stacks were shot at f/5.6, 1/4 s (results.md, "Rig state afterwards"). At f/5.6
+  the lens is aberrated at closest focus: it delivers 0.32 to 0.62 of diffraction against 0.83 to 0.93 at
+  f/8 (MEASURED, [frontier capture.md](2026-12-image-quality-frontier/capture.md), C4 mechanism 1). The
+  close tile also lost about two thirds of its vertical fine detail to a 0.5 px sway (MEASURED, C5), which
+  later rig work no longer sees at closest focus: on 2026-12-09, 1/8 s to 1 s kept the same B1 and B2 as a
+  frozen 1/30 s group, members 0.10 to 0.18 px rms (MEASURED,
+  [fixes-2026-12-09/rig.md](../../experiments/fixes-2026-12-09/rig.md), section 3).
+- **Aperture at closest focus.** f/8 is the best aperture there for B1 and B2: +79 % and +75 % contrast
+  power over f/5.6 on a matte target (MEASURED, same record, section 2).
+
+No stack of a specimen at the closest focus at f/8, with today's defaults, was found in the records read
+for this document (UNVERIFIED absence). That is step 0.
+
+### 2.2 What is derived at f/8
+
+`python experiments/tiled-capture-scoping-2026-12-16/tile_budget.py` (output `tile-budget.txt`). Inputs
+and their sources are constants at the top of the script. DERIVED throughout; the chain is:
+
+- Green diffraction cutoffs at f/8: 0.632 cycles/px for the weevil at about 1x (night 7's product render,
+  its log line "G: cutoff 0.632") and 0.382 at closest focus (the optics lane's value, frontier capture.md,
+  C4). The engine's fits are about 10 % high at closest focus (frontier summary, item 5), so these are
+  bounds within about 10 %.
+- From them: working f-numbers 11.1 and 18.4, object-side apertures 0.045 and 0.077. Between the two a
+  pupil model N(1 + m/p) with p = 2.38 (fitted to both ends; the two ends give 2.57 and 2.18).
+- Detail ends where the optics fall to about 0.1 (0.8 of the cutoff) or at the pixels' limit, whichever is
+  first. At 1x the pixels bind (133 cycles/mm on the subject); at 2.83x the optics do (230 cycles/mm).
+  Ratio **1.73**. At 2x 1.53, at 1.7x 1.39.
+- Planes per millimetre of depth grow with the square of the object-side aperture if the planner keeps
+  today's step against the depth of field: x2.93 at 2.83x. Exposure for the same brightness grows with the
+  square of the working f-number: x2.74.
+
+The 2x of 2.1 and the 1.73 of 2.2 are not in conflict: f/5.6 has a higher cutoff, and at f/5.6 the life-size
+stack was pixel-limited too. Step 0 measures the f/8 figure.
+
+### 2.3 Tiles, time and disk per finished picture
+
+Tile counts are MEASURED on the owner's whole-weevil picture of 2026-11-23 (the 199-plane render in the
+owner's Pictures folder, `strehl-1795462016034-76572-0\result.tiff`, read only):
+`python experiments/tiled-capture-scoping-2026-12-16/subject_extent.py <result.tiff>`. The subject's
+bounding box, legs and antennae included, is 34.0 x 22.7 mm at 1x, nearly the whole frame; the outline
+covers 31 % of the frame (26 % at four times the threshold; the earlier focus mask read 35.6 %). Tiles are
+counted on a grid over the bounding box at 25 % overlap, those touching the subject only.
+
+Everything else in the table is DERIVED by `tile_budget.py`, at the owner's own exposure style scaled for
+the magnification (1 s base at 1x with highlight groups every second plane at 1/20 s and 1/200 s, as on
+the host on night 7), the planner's step held to the depth of field, a four-shot group costing 4 T + 3.1 s
+(MEASURED, frontier summary item 3), a move and settle of 1.3 s a plane (fitted to G1 on rig day 8: 31
+planes in 884 s), 0.129 GB a four-shot group (G1: 8.11 GB for 63 groups) and two groups a plane on
+average. "Planes per tile" depends on how much of the animal's depth a tile spans, which is not measured:
+the middle figure assumes 60 % of the whole depth, the range 30 % to 100 %. The pronotum close tile, 153
+planes, sits at the low end.
+
+| Magnification | Tiles | Finer detail than today | Planes a tile | Capture a picture | Disk a picture (as captured) |
+| --- | --- | --- | --- | --- | --- |
+| 1x (today) | 1 | 1 | 171 | 0.5 h | 44 GB |
+| 1.7x | 4 | 1.4 times | 195 (98 to 324) | 3 h (1.5 to 5) | 0.2 TB (0.1 to 0.33) |
+| 2x | 9 | 1.5 times | 234 (117 to 390) | 8 h (4 to 14) | 0.54 TB (0.27 to 0.9) |
+| 2.83x (closest) | 14 | 1.7 times | 301 (151 to 501) | 21 h (10 to 35) | 1.1 TB (0.54 to 1.8) |
+| 2.83x, one shot, not four | 14 | not measured | 301 | 8 h | 0.27 TB |
+
+Notes on the table:
+
+- **At the calibration's exposure** (5 s base for this weevil at 1x on night 7 and rig day 8, MEASURED)
+  capture times are about three times longer: 2.83x would be 37 to 121 hours a picture.
+- **Compacted** (the calibrated compact keeps about 0.36 of the captured size, round 4) the disk figures
+  fall to about a third: 0.4 TB for the middle 2.83x case.
+- **Render.** A 52-plane product stack renders in about 43 s on the GPU fold and peaks at 41 to 43 GB of
+  private memory (MEASURED, frontier-impl README, "The final timing"). Scaled by planes, a 300-plane tile
+  is about 4 minutes and a 14-tile picture about an hour (DERIVED). Memory above 52 planes is not measured
+  in these records (UNVERIFIED); stacks of about 200 planes have rendered on this PC.
+- **The mosaic.** 14 tiles at 25 % overlap make about 30,900 x 20,600 px, 636 MP. Its linear master is
+  7.6 GB in 32-bit float, its 16-bit picture 3.8 GB, at the classic TIFF limit (DERIVED).
+- **The single-shot row** is an option, not a measurement. At 2.83x the optics end at 0.38 cycles/px, below
+  the photosites' 0.5, so four-shot buys less detail than at 1x (ARGUED); it still buys full colour at every
+  photosite and four times the light. A single-shot group costs about T + 1.6 s (MEASURED, results.md Q5).
+  Whether a single-shot tile is worse at native scale than a four-shot one is a pilot arm (section 4).
+
+### 2.4 What this says
+
+- The gain is real but moderate at f/8: about 1.7 times finer detail at the closest focus, 1.5 times at 2x.
+  It shows only where the picture is seen large. The owner's web preset is 2,546 px wide (MEASURED,
+  [c4-pair.md](../../experiments/frontier-impl-2026-12-10/c4-pair.md), section 7); today's 9,504 px
+  picture is already reduced 3.7 times for it, so a tiled picture adds nothing there (DERIVED). It shows at
+  full size, in prints and in zoomable views.
+- The cost is set by depth, not by area. Each tile is a deeper stack in planes than the whole animal is
+  today, because the depth of field falls faster than the field shrinks. That, the light, and four-shot are
+  what make whole-animal tiling a day of capture and a terabyte, with or without a stage.
+- An inset of 2 to 4 tiles at 2.83x is 1.5 to 10 hours and 80 to 520 GB as captured (DERIVED from the
+  same rows: 45 to 148 minutes and 39 to 129 GB a tile). Two or three shallow tiles are within reach by
+  hand in one evening.
+
+## 3. The hard parts
+
+Each part says what is known, what must be measured, and the experiment. "The pilot" is section 4.
+
+### H1. Parallax between tiles on a deep subject
+
+- **Known (DERIVED).** The lens is not telecentric. Each stacked tile is a central projection from the lens's
+  entrance pupil. A sideways move of s between tiles shifts a point lying dz off the reference plane by
+  s dz / D against that plane, D being the pupil's distance from the subject. The repository's October
+  proposal derived D = 120 to 260 mm and up to 205 px of disagreement between stacked tiles at 2.7x
+  ([multi-stack original-proposal.md](../../experiments/multi-stack-2026-10-28/original-proposal.md),
+  "The focal-plane argument" and Part B). At 25 % overlap the tile step is 9.45 mm across and 6.3 mm down;
+  that is **27 to 59 px across and 18 to 39 px down per millimetre of depth** (DERIVED). The weevil is
+  about 3 to 6 mm deep (DERIVED from its 945 in-focus focus units at 1x and a depth of field of about
+  0.26 mm per 57.5-unit sharp width; micrometres per focus unit are not measured), so features in one
+  overlap can disagree by **80 to 350 px**.
+- **Which motion.** Moving the subject and moving the camera give the same parallax: only the relative
+  position matters (ARGUED, geometry). Only a turn about the entrance pupil removes it; the October proposal
+  rejected that for specimens (a 5 mm deep subject tolerates 0.3 to 1.4 mm of pupil error, and internal
+  focusing moves the pupil). Telecentric optics remove it by placing the entrance pupil at infinity
+  ([Edmund Optics](https://www.edmundoptics.com/knowledge-center/application-notes/imaging/telecentric-design-topics/));
+  that is a different lens.
+- **What it means.** No single shift or similarity registers two stacked tiles. The join needs a warp that
+  depends on depth, which each tile's own depth map gives: the engine writes `result.depth.tif` (a focus
+  index for every 16 px cell, with its contrast; schema `strehl-depth-map-v1`, MEASURED by reading night 7's
+  P render). At depth edges (a leg over the body) one tile sees surface the other does not; the seam must go
+  round them.
+- **To measure.** D in the shooting configuration (UNVERIFIED today), and the parallax slope: shift in the
+  overlap per unit of focus index.
+- **Experiment (in the pilot).** Fit, over textured overlap blocks, shift = t + similarity + k x depth index.
+  Positive: the moved pair must give k clearly non-zero, with 1/k consistent with D in 120 to 260 mm.
+  Null: a tile shot twice without a move must give k within two standard errors of 0. Control: a flat
+  matte card moved by the same step must give no depth term and shows the lens's distortion at the tile
+  edges.
+
+### H2. The lights and the glints when the subject moves
+
+- **Known (ARGUED, geometry).** A glint sits where the surface bisects the directions to the lamp and to the
+  pupil. A tile step changes the view direction by s / D, 2.1 to 4.5 degrees across (DERIVED). If the
+  specimen moves under lights fixed to the enclosure, the light direction also turns, by s / L for a lamp L
+  away; the heads' distance is not recorded here (UNVERIFIED). Moving the camera, or carrying the lights
+  with the specimen, leaves only the view change. On a curved surface of 2 mm radius, a 3-degree view change
+  moves a glint by about 50 um, about 40 px at 2.83x (DERIVED, for illustration). The owner's crossed
+  polarisers leave "few" glints (night 7, owner's words); diffuse light reduces the effect.
+- **What it means.** In an overlap, the two tiles disagree about where the glints are, and a seam must take
+  each glint from one tile. Diffuse shading also changes slightly.
+- **To measure.** Glint mismatch in the overlap with the specimen moved under fixed lights.
+- **Experiment (in the pilot).** Count glints over 4 times the local body level (the engine's own glint
+  threshold, render log "split at 4 x the local body level") in each overlap, matched within 8 px between
+  tiles after the warp. Report the unmatched share and the diffuse gain ratio outside glints. If the
+  unmatched share is high and the seams show it, stage 2 should carry the lights with the specimen
+  (decision D4).
+
+### H3. Registering and joining on low-texture surfaces
+
+- **Known.** The ground is black and carries nothing to register on. Smooth cuticle carries little. The
+  engine's within-stack placement already demotes groups as "offsets unmeasurable (too little scene
+  structure)" (MEASURED, rig-day8.md, replay table). The repository's earlier free-framing mosaic work
+  produced no qualified real mosaic: its October pilot found zero reciprocal matches on sparse focus guides
+  (MEASURED, [pilot-01-diagnosis.md](../../experiments/multi-stack-2026-10-28/completion/mosaic/pilot-01-diagnosis.md);
+  [checkpoint](../../experiments/multi-stack-2026-10-28/completion/mosaic/checkpoint-2026-10-29-night.md)).
+  A known grid on finished stacks is the easier case.
+- **Prior art.** ASHLAR scores each overlap's phase correlation against a permutation null of non-adjacent
+  tiles and falls back on the recorded stage positions where an overlap is uninformative; MIST estimates the
+  stage's repeatability from the pairwise translations and searches within it (section 6).
+- **To measure.** The share of overlap blocks that pass a null, on the weevil and on a smooth beetle.
+- **Experiment (in the pilot).** 128 px blocks with normalised cross-correlation, admitted only above the
+  99th percentile of a permutation null (blocks from non-overlapping places). By hand, the ruler position
+  (plus or minus 1 mm, about 750 px) is the prior; with a stage, the commanded position.
+
+### H4. Depth: each tile's focus range and reference
+
+- **Known.** The camera height is fixed for all tiles, so the highest point of the animal must lie at or
+  beyond the lens's closest focus, and every tile stacks from its own top downward. Each tile needs its own
+  Start and End. The product's whole-travel search finds them: "53 positions in 63 s" (MEASURED, night 7);
+  a full calibration pass takes 414 to 455 s (MEASURED, night 7 and day 8). The lens's image scale changes
+  by 12 to 18 ppm per focus unit, depending on what it is fitted on (MEASURED,
+  [improvement-opportunities-2](2026-12-improvement-opportunities-2.md), section 3.4), so two tiles whose
+  references sit at different focus positions differ in scale. The best-focus position moves with aperture
+  (48 units at f/8 against f/5.6, MEASURED, fixes-2026-12-09/rig.md, section 2), so a tile's range must be
+  found at the aperture it is shot at.
+- **To measure.** Per-tile depth span in planes (this sets the table's middle column), and the scale
+  difference between tiles.
+- **Experiment (in the pilot).** Run the range search per tile at f/8; record planes per tile. Fit a scale
+  per tile in the join and compare it with 12 to 18 ppm times the difference of the tiles' reference
+  positions.
+  One calibration (exposure, aperture) serves all tiles; only the range is searched per tile (ARGUED).
+
+### H5. Tone and exposure agreement between tiles
+
+- **Known.** One shutter for every tile. The lamp holds 0.1 to 0.3 % when settled and 1.7 % for some minutes
+  after an off-on cycle (MEASURED, frontier summary). The restoration's fitted cutoff varies between repeat
+  stacks of one band with one plan: G1 0.696 against G3 0.756 (rig-day8.md), F1 0.724 against F2 0.672
+  (rig-night7.md), all MEASURED; restored sharpness would then differ across a seam. The develop places
+  white, black and the ground key per picture, so separately developed tiles would not match (ARGUED from
+  the render log's tone lines). Vignetting near tile edges, where the overlaps lie, is not measured at
+  closest focus (UNVERIFIED).
+- **What it means.** Restore every tile with one stored cutoff, join linear masters, develop once.
+- **Experiment (in the pilot).** Gain ratio of the two tiles over diffuse overlap areas, as a function of
+  position in each tile (this reads the fall-off). Pass line in section 4.
+
+### H6. Settling after a move, and the house
+
+- **Known.** By hand, the owner touches the rig between tiles. After a camera power-on the host's warm-up
+  rule waits about 13 minutes (MEASURED, rig-day8.md). With the furnace running every frame is smeared;
+  frames read still about 10 minutes after it stops; a hold settles 15 minutes and is capped at 90 minutes
+  from hold-on, kept 15 minutes after a stack (MEASURED, rig nights 4, 7 and day 8). Every render reports
+  the stack's stillness ("base members 0.093 / 0.044 px rms across / down", night 7's P), so settling is
+  read from the data at no cost.
+- **What it means.** A tile of 45 to 90 minutes fits one hold; a multi-tile session is a chain of holds with
+  furnace runs between them. Each Start under a kept hold skips the settle (MEASURED, rig day 8 step 2).
+- **To measure.** Stillness of the first groups after a hand move.
+- **Experiment (in the pilot).** Read the stillness line and the smear report for each tile's first ten
+  groups against its last ten.
+
+### H7. File sizes, export formats, and the desktop at several hundred megapixels
+
+- **Known.** Sizes in 2.3. The desktop previews an export whole only up to 40 Mi px and falls back to its
+  development tiles above that (MEASURED by reading `crates/strehl-ui/src/photo-export.rs`, line 23).
+  Smoothness at 200 to 640 MP, AVIF export at that size and the Library's handling are not measured
+  (UNVERIFIED).
+- **To measure.** Only once a joined picture exists: interaction smoothness before and after, as AGENTS.md
+  requires for desktop changes.
+- **Experiment.** Not in the pilot: the pilot's inset is 2 to 4 tiles (about 90 to 190 MP), handled by the
+  prototype outside the desktop.
+
+### H8. Where in the pipeline the join belongs
+
+Three places, in order of cost:
+
+| Place | What it gives | Against | Label |
+| --- | --- | --- | --- |
+| Developed pictures | Nothing to build | Tone, white, ground key and restoration differ per tile (H5) | ARGUED |
+| Linear masters, restored with one cutoff, then one develop | Joins what the engine already writes, with its depth maps; the prototype can do it | A second resampling of finished pixels, against ARCHITECTURE section 7's single resampling | ARGUED |
+| Every frame folded once into one canvas through a depth field | One resampling; the pyramid blends seams (the October design) | Large engine work; the fold must work in spatial tiles to fit memory | ARGUED |
+
+Recommendation: the prototype joins linear masters. The canvas fold is built only if the pilot shows seams
+or softness the masters' join cannot remove.
+
+### H9. Capture time, disk and heat: the practical blockers
+
+Not about joining at all, and not solved by a stage (2.3): a whole-animal picture at the closest focus is a
+day of capture and about a terabyte as captured. Levers, none measured for tiling: more light (the flash
+research of 2026-11-28; nothing bought), single-shot tiles (2.3, last row), the measured-step planner (86
+planes instead of 121 on night 7, MEASURED, behind a switch), compacting during capture, a lower
+magnification (2x is a third of the time of 2.83x for 1.5 rather than 1.7 times the detail, DERIVED), and
+insets instead of whole animals.
+
+## 4. The by-hand path on today's rig
+
+### 4.1 Step 0: one tile, no move
+
+- **What.** Lower the camera on the B10 lift until the top of the weevil's pronotum is in focus at the
+  lens's closest focus. Run the product's calibration at f/8 and an ordinary Start over a region of the
+  head, pronotum and the base of a leg (a depth edge). No move, no new software.
+- **Owner.** About 15 minutes to restage. Rig: about 1.2 hours (warm-up 13 minutes, hold settle 15, the
+  calibration pass about 7, the stack 45 to 90). Disk: about 40 to 80 GB as captured (DERIVED, 2.3).
+- **Analysis (agent, half a day).** The C1 method of 2026-11-23 at f/8: signal over noise per cycles per
+  scale spacing from half-stacks, against the whole-weevil picture. Native crops, 384 px, one display
+  transform, of the tile against the same region of today's picture enlarged 2.83 times with Lanczos, and
+  the two at the web preset's 2,546 px.
+- **Pass.** The tile holds signal above noise to at least 1.4 times the cycles per scale spacing of the
+  whole-weevil stack (the prediction is 1.7), and the owner sees the difference in the native crops. Fail:
+  under 1.2, or no visible difference at native scale. Rule 57 is met by exactly this picture: a finished
+  tile at the owner's settings against today's finished picture, at native scale and at the export sizes.
+
+### 4.2 Step 1: the pilot
+
+- **How the specimen moves.** The pedestal base (B100 or B150, a flat square plate with the felt on it)
+  slides on the enclosure floor against a straight edge taped along the sensor's long axis, with a steel
+  rule beside it. The felt moves with the specimen, so the ground does not change. The lights stay where
+  they are (H2 measures what that costs). The camera does not move.
+- **The moves.** Overlap 40 % for the pilot, to leave room for parallax and hand error: tile B is tile A
+  moved 7.6 mm along the long axis; tile C is tile A moved 5.0 mm along the short axis (DERIVED from 12.6 x
+  8.4 mm tiles). Hand accuracy is taken as plus or minus 0.5 mm (ARGUED), well inside the 5 mm overlap.
+- **Stacks, in order.**
+  1. A: the step 0 tile (or step 0 itself, if done the same night).
+  2. A0, the null: a 40-plane band through the middle of A's range, shot again with no touch.
+  3. B, after the first move; range searched at f/8.
+  4. C, after the second move.
+  5. F1 and F2, the flat control: a flat matte card (fine abrasive paper) on the base, 10 planes at its
+     focus, before and after the same 7.6 mm move.
+  6. Optional arm: B again as single shots, for the single-shot question (decision D5).
+- **Owner.** About 15 minutes to restage, three moves of about 5 minutes each, about an hour apart, and 15
+  minutes with the crops. About 45 minutes in all, over about four hours.
+- **Rig.** About 3 to 5.5 hours under chained holds: three tiles of 45 to 90 minutes, the null and the
+  flat pair about 20 minutes, warm-up, settle and calibration about 35 minutes (H6). Disk: about 130 to
+  250 GB as captured; the capture folders need compacting or moving before the next session (C: had 145
+  GB free on rig day 8, MEASURED).
+
+### 4.3 The prototype (outside the engine)
+
+Python under this experiment's folder, reading only each render's `master.tiff` (linear, 32-bit float,
+pre-tone, BT.709) and `result.depth.tif`. Renders use the installed CLI with every setting at its default,
+except one stored restoration cutoff for all tiles.
+
+1. Coarse placement by phase correlation on binned green, inside the window the ruler gives.
+2. Block shifts (128 px, normalised cross-correlation) in the overlap, each block tagged with its median
+   depth index and contrast; blocks admitted against the permutation null (H3).
+3. Fit: shift = translation + scale and rotation + k x depth index, Huber-weighted. Report k, its standard
+   error, and the residual.
+4. Warp tile B into A's frame with the fitted field at each pixel's own depth (the depth map, interpolated);
+   gain-match over diffuse overlap areas; choose the seam by least difference through the overlap, round
+   depth edges and glints; feather a few pixels in linear light.
+5. Develop the joined master once with one fixed tone for inspection, and cut native crops at every seam.
+   The prototype's develop is for looking only; it is not the product's develop.
+
+Controls before any reading: plant a known shift and a known depth term into a copy of A and recover both;
+run the fit on A against A0 and on F1 against F2.
+
+### 4.4 Pass and fail lines (declared before the pilot)
+
+| Gate | Pass | Fail input that must trip it |
+| --- | --- | --- |
+| Registration | After the depth-aware fit, textured overlap blocks misregister by at most 0.3 px rms and 0.7 px at the 95th percentile | The same blocks with the depth term removed must read over 1 px rms on the moved pair, or the depth term is not shown to matter |
+| Null | A against A0: k within 2 standard errors of 0, residual at most 0.2 px rms | A planted depth term of known size must be recovered within 10 % |
+| Parallax size | 1/k converted with the step gives D within 120 to 260 mm | A wrong step length (the ruler misread by 2 mm) must move D outside its interval |
+| Flat control | F1 against F2: no depth term; residual after a similarity at most 0.3 px rms, else the excess is the lens's distortion and must be modelled | A planted radial term on F2 must be read |
+| Tone | Diffuse overlap gain within 1 % after a single gain per tile; fall-off profile reported | A planted 3 % gain step must be found |
+| Glints | Unmatched glints in overlaps reported; seams cross no glint | A glint copied into the other tile 20 px away must be counted unmatched |
+| Seams | No seam visible to the owner in native 384 px crops at every seam, one display transform | A seam forced through a depth edge must be visible in the same crops |
+| Costs | Planes, minutes, GB per tile, render seconds and peak memory per tile recorded | A tile without its journal times is an incomplete record, not a zero |
+
+### 4.5 What the pilot does not show
+
+- That a grid of 14 tiles can be shot unattended (it needs the stage).
+- Repeatable positions, stage settling and stage heat.
+- The desktop at several hundred megapixels.
+- Any whole-animal picture.
+
+## 5. What the XY stage must do
+
+So the owner can check stage 2 before ordering. Requirements are DERIVED from section 2 unless marked; the
+KR20 column quotes the owner's notes (`Documents\macro-rigid-frame\v3-no-shield\README.md`, "Batch 2
+against THK's catalogue", and `shopping-list.md`, section 3).
+
+| Requirement | Value | Why | KR20 pair as noted |
+| --- | --- | --- | --- |
+| Travel, the weevil | 18.3 x 12.2 mm | Grid span 30.9 x 20.6 mm at 2.83x and 25 % overlap, less one tile | 130 mm rated (plus or minus 65) |
+| Travel, the largest specimens | 75 x 50 mm | A 70 mm specimen framed in 87.5 x 58.3 mm (the owner's pedestal README), less one tile | 130 mm |
+| Move per tile | 9.45 mm across, 6.3 mm down; resolution 0.05 mm or better | Tile step at 25 % overlap | 1 mm lead, 0.9-degree motor: 2.5 um a full step (DERIVED) |
+| Repeatability | 0.1 mm or better, approached from one side | A search window of about 75 px inside a 3.1 mm overlap; the images close the loop (MIST, ASHLAR) | 0.01 mm repeatability, 0.02 mm backlash (normal grade) |
+| Holding still during a tile | No added drift or vibration over 45 to 150 minutes: RAW stillness with the stage fitted no worse than 0.10 to 0.18 px member rms at closest focus (MEASURED baseline, 2026-12-09) | The stack is long; sway was once the largest loss at this magnification | Not specified; the stack of plates above the deck is the risk (ARGUED) |
+| Heat | Motors off or at reduced current during exposures | Camera heat, not the lamp, drives drift ([improvement-opportunities-2](2026-12-improvement-opportunities-2.md)); a warm motor beside the specimen would add to it (ARGUED) | Ball screw, 1 mm lead: holds position unpowered when level (ARGUED, to verify) |
+| Height change over travel | 20 um or less over 30 mm | About a quarter of the 90 um depth of field at f/8 and 2.83x (DERIVED: 0.535 um / 0.077 squared); each tile's range search absorbs more, at a cost in planes | Running parallelism not specified; the owner's notes ask for tooling-plate risers |
+| Orientation | X along the sensor's long side within about 1 degree, measured by image | 1 degree over 9.45 mm is 165 um, about 124 px of cross-shift that eats overlap | Set at assembly; calibrate by image (survey item R15) |
+| Load | Specimen, pedestal and plate: under 1 kg; more if the lights ride on the stage | Sets nothing hard; listed so the light mounts are counted | 6,300 N static per block |
+| Lights | Carried with the specimen, or not: decided by the pilot's glint result (H2) | Fixed lights turn by s / L at every move | Batch 2 plates not yet redrawn; mounts and cable slack would be added there |
+| Settling after a move | About 60 s or less to the stillness the warm-up rule accepts (ARGUED) | Small against a 45 to 150 minute tile | Not specified |
+| Command | The Pi moves, waits, and confirms before each tile; homing on end stops; motors disabled during exposures; positions recorded in the capture's manifest | The images use the recorded position as the prior (ASHLAR); the camera's USB-C trigger conflict keeps any rail on the Pi (2026-11-25 rail research) | Drivers, end stops and controller not chosen (shopping list, section 4) |
+| By hand | The same plan runs with no driver: the desktop says "move 7.6 mm along X" and waits for Continue | The owner's rule for equipment features: an automatic path, a by-hand path, optional parts | Not a stage property: software only |
+
+The KR20 pair exceeds every positional requirement by a wide margin. What decides stage 2 is not
+positioning but stillness, heat, height change over travel and whether the lights ride with the specimen,
+and the last of these is what the pilot answers.
+
+## 6. Prior art and products
+
+Papers and vendor documentation; read for method only, no source code was opened.
+
+- **Microscopy grid stitching.** MIST (Chalfoun et al., Scientific Reports 7, 2017) computes pairwise
+  translations, estimates the stage's repeatability from them and constrains each pair's search to that
+  window ([PMC5504007](https://pmc.ncbi.nlm.nih.gov/articles/PMC5504007)). ASHLAR (Muhlich et al.,
+  Bioinformatics 38, 2022) aligns overlap strips by phase correlation after a Laplacian filter, rejects
+  pairs whose score falls below a permutation null of non-adjacent tiles, solves positions over a minimum
+  spanning tree and fits an affine model against the recorded stage positions; where overlaps are
+  uninformative it relies on the stage positions; its benchmark overlap is 2 to 3 %
+  ([PMC9525007](https://pmc.ncbi.nlm.nih.gov/articles/PMC9525007)). Both assume a translation per tile,
+  which holds for thin samples under microscope objectives and does not hold for a deep subject under this
+  lens (H1).
+- **Telecentric optics.** An object-space telecentric lens has its entrance pupil at infinity, so a sideways
+  move gives no parallax
+  ([Edmund Optics, telecentric design](https://www.edmundoptics.com/knowledge-center/application-notes/imaging/telecentric-design-topics/)).
+- **Panorama software.** PTGui's viewpoint correction joins images taken from different positions only where
+  the subject is about flat; objects above or below the plane still show parallax
+  ([PTGui tutorial](https://ptgui.com/examples/vptutorial.html)). Helicon Focus lists "Creating a
+  micropanorama" from several microscope or camera images among its features
+  ([Helicon features](https://www.heliconsoft.com/features)); the October proposal read its help as
+  aligning by shift only.
+- **Insect digitisation.** DISC3D (Ströbel et al., ZooKeys 759, 2018) turns each view's focus stack into an
+  extended-depth image with a calibrated pinhole model and joins the views by structure from motion, noting
+  that commercial stacking software did not handle the camera position well
+  ([PMC5968080](https://pmc.ncbi.nlm.nih.gov/articles/PMC5968080)). Its answer to parallax is a 3-D model,
+  not a flat mosaic.
+- **Plane plus parallax and seam blending.** Sawhney (CVPR 1994) and Burt and Adelson (1983), as cited in
+  the October proposal; the engine's pyramid already is the latter.
+- **The lens.** 2.8x maximum with the 2x converter, minimum focus 0.26 m from the sensor
+  ([Sony](https://www.sony.co.uk/electronics/camera-lenses/sel100m28gm/specifications)).
+- **The stage.** THK KR catalogue figures as quoted in the owner's notes (section 5).
+
+## 7. Staged plan, costs and the owner's decisions
+
+| Stage | What it proves | Owner | Rig | Agent | Needs the stage |
+| --- | --- | --- | --- | --- | --- |
+| 0. One f/8 tile, no move | The gain at native scale (rule 57); planes, time and disk of a real tile | 15 min | about 1.2 h, 40 to 80 GB | half a day | no |
+| 1. By-hand pilot, three tiles and controls | Parallax size and the depth-aware fit; glints under fixed lights; tone; seams; a joined inset | about 45 min over 4 h | 3 to 5.5 h, 130 to 250 GB | 2 to 3 days, then an independent review | no |
+| 2. By-hand insets in the product | A guided "move by" step in the desktop (generic, no driver needed), a tile queue, the join behind a default-off switch | per inset: a few moves | 1.5 to 10 h an inset | 1 to 3 weeks (ARGUED) | no |
+| 3. Stage-driven tiling | Pi stage driver, a tile plan from an overview, per-tile range search, compacting during capture, whole-animal mosaics | assembly of stage 2 | acceptance nights | 2 to 4 weeks (ARGUED) | yes, plus answers on light and storage |
+
+Each stage stops if its own gate fails; nothing later is started on an argued gain.
+
+**The owner's decisions**, each a one-word question with a recommendation:
+
+- **D1. "Step0?"** Shoot one f/8 closest-focus tile of the weevil, no move, whenever the rig is free.
+  Recommended: **yes**.
+- **D2. "Pilot?"** If step 0's crops convince, run the by-hand pilot of section 4. Recommended: **yes**,
+  before the batch 2 stage plates are ordered.
+- **D3. "Insets?"** Aim first for 2 to 4 tile insets of chosen regions, not whole-animal mosaics.
+  Recommended: **yes**.
+- **D4. "Hold?"** Hold the batch 2 stage plates until the pilot says whether the lights must ride with the
+  specimen. Recommended: **yes**. The KR20s and motors themselves are not affected.
+- **D5. "Oneshot?"** Add a single-shot arm to the pilot to see whether four-shot is worth four times the
+  time and disk at the closest focus. Recommended: **yes**.
+- **D6. "Storage?"** Buy 2 to 4 TB for whole-animal tiling now. Recommended: **no**, not before stage 2
+  is in use.
+
+## 8. What is not known
+
+- The gain at f/8 at the closest focus on a specimen: derived (1.73 times), not measured. Step 0.
+- The entrance pupil's distance in the shooting configuration, and how far it moves through a stack. Only
+  bounds (120 to 260 mm, DERIVED). The pilot reads it.
+- Micrometres per lens focus unit at any magnification (also listed as unknown in the 2026-12-05 survey).
+  Depths in millimetres here could be wrong by a factor of 1.5.
+- How much of the animal's depth one tile spans: the table's middle column rests on an assumed 60 %.
+- The light heads' distance from the specimen, and so how far the light turns at a tile step.
+- Vignetting at the tile edges at the closest focus.
+- The engine's render time and peak memory above 52 planes, and the desktop's smoothness at 200 to 640 MP.
+- How a specimen settles after a hand move on the printed base.
+- Whether the measured-step planner and the light from a future flash change the time per tile enough to
+  make whole-animal tiling a one-night job.
+- Whether single-shot tiles are visibly worse than four-shot tiles at the closest focus.

@@ -1,0 +1,37 @@
+working f-number: 1x 11.1, 2.83x 18.4; pupil ratio p from each 2.57 / 2.18, used 2.38
+G1 seconds per plane (MEASURED) 28.52; planes of the whole weevil at 1x 171
+disk per plane as captured 0.257 GB; compacted x0.365
+
+m 1.00: tile 35.7 x 23.8 mm, 3.76 um/px, NA 0.045, detail ends 133 cyc/mm (optics 135, pixels 133) = x1.00; planes x1.00 per mm of depth; exposure x1.00; tiles 1; mosaic 60 MP, linear master 0.7 GB
+   owner 1 s: shutters 1 / 0.05 / 0.005 s, 11.6 s per plane
+      share 1.0: 171 planes/tile, 33 min/tile, 0.5 h/picture, 44 GB captured (16 compacted), render 2 min
+   calibration 5 s: shutters 5 / 0.5 / 0.025 s, 28.5 s per plane
+      share 1.0: 171 planes/tile, 81 min/tile, 1.4 h/picture, 44 GB captured (16 compacted), render 2 min
+m 1.70: tile 21.0 x 14.0 mm, 2.21 um/px, NA 0.062, detail ends 185 cyc/mm (optics 185, pixels 226) = x1.39; planes x1.89 per mm of depth; exposure x1.53; tiles 4; mosaic 184 MP, linear master 2.2 GB
+   owner 1 s: shutters 1.6 / 0.0769 / 0.008 s, 14.0 s per plane
+      share 0.3: 98 planes/tile, 23 min/tile, 1.5 h/picture, 101 GB captured (37 compacted), render 5 min
+      share 0.6: 195 planes/tile, 46 min/tile, 3.0 h/picture, 201 GB captured (73 compacted), render 11 min
+      share 1.0: 324 planes/tile, 76 min/tile, 5.1 h/picture, 334 GB captured (122 compacted), render 18 min
+   calibration 5 s: shutters 8 / 0.8 / 0.04 s, 41.1 s per plane
+      share 0.3: 98 planes/tile, 67 min/tile, 4.5 h/picture, 101 GB captured (37 compacted), render 5 min
+      share 0.6: 195 planes/tile, 134 min/tile, 8.9 h/picture, 201 GB captured (73 compacted), render 11 min
+      share 1.0: 324 planes/tile, 222 min/tile, 14.8 h/picture, 334 GB captured (122 compacted), render 18 min
+m 2.00: tile 17.9 x 11.9 mm, 1.88 um/px, NA 0.068, detail ends 203 cyc/mm (optics 203, pixels 266) = x1.53; planes x2.28 per mm of depth; exposure x1.76; tiles 9; mosaic 376 MP, linear master 4.5 GB
+   owner 1 s: shutters 1.6 / 0.1 / 0.008 s, 14.1 s per plane
+      share 0.3: 117 planes/tile, 27 min/tile, 4.1 h/picture, 271 GB captured (99 compacted), render 14 min
+      share 0.6: 234 planes/tile, 55 min/tile, 8.2 h/picture, 542 GB captured (198 compacted), render 29 min
+      share 1.0: 390 planes/tile, 92 min/tile, 13.7 h/picture, 904 GB captured (330 compacted), render 48 min
+   calibration 5 s: shutters 8 / 0.8 / 0.04 s, 41.1 s per plane
+      share 0.3: 117 planes/tile, 80 min/tile, 12.0 h/picture, 271 GB captured (99 compacted), render 14 min
+      share 0.6: 234 planes/tile, 160 min/tile, 24.1 h/picture, 542 GB captured (198 compacted), render 29 min
+      share 1.0: 390 planes/tile, 267 min/tile, 40.1 h/picture, 904 GB captured (330 compacted), render 48 min
+m 2.83: tile 12.6 x 8.4 mm, 1.33 um/px, NA 0.077, detail ends 230 cyc/mm (optics 230, pixels 377) = x1.73; planes x2.93 per mm of depth; exposure x2.74; tiles 14; mosaic 636 MP, linear master 7.6 GB
+   owner 1 s: shutters 2.5 / 0.125 / 0.0125 s, 17.7 s per plane
+      share 0.3: 151 planes/tile, 45 min/tile, 10.4 h/picture, 544 GB captured (198 compacted), render 29 min
+      share 0.6: 301 planes/tile, 89 min/tile, 20.8 h/picture, 1085 GB captured (396 compacted), render 58 min
+      share 1.0: 501 planes/tile, 148 min/tile, 34.6 h/picture, 1806 GB captured (659 compacted), render 96 min
+   calibration 5 s: shutters 13 / 1.3 / 0.0667 s, 62.2 s per plane
+      share 0.3: 151 planes/tile, 157 min/tile, 36.5 h/picture, 544 GB captured (198 compacted), render 29 min
+      share 0.6: 301 planes/tile, 312 min/tile, 72.8 h/picture, 1085 GB captured (396 compacted), render 58 min
+      share 1.0: 501 planes/tile, 519 min/tile, 121.2 h/picture, 1806 GB captured (659 compacted), render 96 min
+   single shot, owner style: 7.1 s per plane; share 0.6: 301 planes/tile, 36 min/tile, 8.3 h/picture, 271 GB captured
