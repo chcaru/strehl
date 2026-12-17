@@ -8,6 +8,9 @@ no RAWs: capture requests are refused. Binds 127.0.0.1 only.
 SCENARIO: night9 (band 56,225 to 60,149 and a patch sharp at 60,600, lens at 62,000), cut (in focus 59,500 to
 64,900, past the lens's far end 63,487), pastend (the band, and a patch that only sharpens toward the far end),
 strip (no sweep: the night 9 tile's plan, four-shot, 2.5 s, a two-rung ladder every second plane).
+Lane closeup-cal (after the review) adds `stale`: the band alone, the lens at 59,000, and a far end recorded at
+60,000 although the lens reaches 63,487; moves are kept at the recorded end from inside it, as the host's
+`LensTravel::keep_inside` does, and an end the lens lands beyond is widened.
 """
 import io
 import json
@@ -47,7 +50,8 @@ FOCI = foci()
 _y, _x = np.mgrid[0:ROWS * TILE, 0:COLS * TILE]
 SIGN = np.where((_x // 2 + _y // 2) % 2 == 0, 1.0, -1.0)
 code = lambda n, d: (n << 16) | d
-S = dict(position=62000 if scenario != 'strip' else 58197, generation=1, t0=time.time())
+S = dict(position={'strip': 58197, 'stale': 59000}.get(scenario, 62000), generation=1, t0=time.time(),
+         far=60000 if scenario == 'stale' else TRAVEL[1])
 
 
 def state():
@@ -65,7 +69,7 @@ def state():
             "exposure": {"iso": 100, "shutter": code(25, 10), "iso_options": [100],
                          "shutter_options": [code(25, 10), code(1, 8), code(1, 80)], "writable": True,
                          "mode": "M", "problem": None},
-            "lens_travel": {"near": TRAVEL[0], "far": TRAVEL[1], "lens": "Review stand-in lens"},
+            "lens_travel": {"near": TRAVEL[0], "far": S['far'], "lens": "Review stand-in lens"},
             "capabilities": {"test_shot": True, "exposure_check": True, "exposure_tiers": True,
                              "survey_kind": True},
             "preview": {"generation": int((time.time() - S['t0']) * 8) + 1, "available": True}}
@@ -133,7 +137,11 @@ class H(BaseHTTPRequestHandler):
         if op == 'focus':
             with LOCK:
                 target = int(cmd['target'])
+                # keep_inside: from inside the recorded end, a move past it stops there.
+                if S['position'] < S['far'] < target:
+                    target = S['far']
                 S['position'] = min(max(target, TRAVEL[0]), TRAVEL[1])
+                S['far'] = max(S['far'], S['position'])
                 return self.send(200, {"ok": True, "state": state()})
         if op in ('capture_positions', 'start', 'test_shot', 'capture', 'survey'):
             return self.send(409, {"error": "The review stand-in host takes no RAWs"})

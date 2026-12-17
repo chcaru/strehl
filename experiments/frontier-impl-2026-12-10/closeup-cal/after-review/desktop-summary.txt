@@ -1,0 +1,30 @@
+pastendon: connected True; stages sweep,sweep,sweep,sweep,sweep,sweep,test
+  stage test error None
+  sweep range [56239.63062842495, 60174.76565649652] window [51487.0, 63487.0] positions 65 bars 65
+  lens_cut null
+  In focus row ['56,240 – 60,175']
+  host requests {'focus': 67, 'pixel_shift': 1}
+pastendoff: connected True; stages sweep,sweep,sweep,sweep,sweep,sweep,test
+  stage test error None
+  sweep range [56239.12713678282, 60176.39376217446] window [54487.0, 60487.0] positions 33 bars 33
+  lens_cut null
+  In focus row ['56,239 – 60,176']
+  host requests {'focus': 68, 'pixel_shift': 1}
+staleon: connected True; stages sweep,sweep,sweep,test
+  stage test error None
+  sweep range [56243.1365487619, 59746.22175240364] window [54000.0, 60000.0] positions 33 bars 33
+  lens_cut {"high": {"at": 60000, "met": false}, "low": null}
+  In focus row ["56,243 – 60,000, to the lens's recorded end of travel"]
+  host requests {'focus': 34, 'pixel_shift': 1}
+staleoff: connected True; stages sweep,sweep,sweep,sweep,sweep,sweep,failed
+  stage failed error "The subject is still in focus at the sweep's far end, 60,000: move the lens past it and calibrate again"
+  sweep range [56243.1365487619, 59746.22175240364] window [54000.0, 60000.0] positions 33 bars 33
+  lens_cut null
+  In focus row ['56,243 – 59,746']
+  host requests {'focus': 68}
+night9on: connected True; stages sweep,sweep,sweep,sweep,sweep,sweep,test
+  stage test error None
+  sweep range [56239.63062842495, 60632.97289531641] window [51487.0, 63487.0] positions 65 bars 65
+  lens_cut null
+  In focus row ['56,240 – 60,633']
+  host requests {'focus': 67, 'pixel_shift': 1}

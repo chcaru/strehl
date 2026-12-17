@@ -1,0 +1,13 @@
+cargo test --locked -p strehl-ui closeup_review_tests (tree C:\strehl-scratch\impl\closeup-cal\before, target C:\strehl-scratch\impl\closeup-cal\target-before)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\closeup-cal\before\crates\strehl-ui)
+test capture_workspace::station::closeup_review_tests::review_both_sides_grow ... ok
+test capture_workspace::station::closeup_review_tests::review_cut_at_the_near_end ... FAILED
+test capture_workspace::station::closeup_review_tests::review_a_stale_far_end_is_taken_for_the_lens_end ... FAILED
+test capture_workspace::station::closeup_review_tests::review_one_move_case_on_and_off ... ok
+test capture_workspace::station::closeup_review_tests::review_detail_past_the_lens_end_beside_a_subject_that_fits ... FAILED
+test capture_workspace::station::closeup_review_tests::review_ordinary_whole_body_same_requests ... ok
+thread 'capture_workspace::station::closeup_review_tests::review_cut_at_the_near_end' (110240) panicked at crates\strehl-ui\src\capture-closeup-review-tests.rs:338:5:
+thread 'capture_workspace::station::closeup_review_tests::review_a_stale_far_end_is_taken_for_the_lens_end' (103100) panicked at crates\strehl-ui\src\capture-closeup-review-tests.rs:368:5:
+thread 'capture_workspace::station::closeup_review_tests::review_detail_past_the_lens_end_beside_a_subject_that_fits' (99464) panicked at crates\strehl-ui\src\capture-closeup-review-tests.rs:306:5:
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 2019 filtered out; finished in 8.01s
+EXIT=101

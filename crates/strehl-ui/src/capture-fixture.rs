@@ -467,6 +467,7 @@ fn snapshot_from(fixture: Fixture, mut state: Value) -> Snapshot {
             stored: 65_000_000,
             encoding: "strehl-archive-v2".into(),
             by_shutter: None,
+            earlier: Vec::new(),
         }],
         peaking: Some((7, Arc::new(Peaking::analyze(&image)))),
         levels: Some((7, Arc::new(PreviewLevels::analyze(&image)))),

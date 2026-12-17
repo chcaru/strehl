@@ -160,11 +160,21 @@ if that happens. Already captured RAM files are preserved by the existing recove
 path. Receiver folder changes do not redirect an active stack.
 
 Beside that worst case, the desktop shows the size the stack is expected to take
-on disk: the mean stored size per RAW of the newest registered capture made with
-the connected camera model, as the receiver stores RAWs now. A format-1 capture
-of uncompressed RAWs counts 4 % less once the receiver writes format 2 (the
-measured difference). With no earlier capture from that camera only the worst
-case is shown.
+on disk. It counts every RAW the plan takes, the highlight groups' as well as the
+base groups', and prices each by its exposure: a RAW's stored size falls as its
+exposure falls (on rig night 9's tile, 38.0 MB at the 2.5 s base, 26.4 MB at
+1/8 s, 21.9 MB at 1/80 s). Each exposure is priced from the newest finished stack
+of the connected camera model that stored it, as stops below that stack's base
+(its receipts paired with its journal); a rung no stack stored is counted at the
+darkest stored rung, or at the base size, so the figure then reads high rather
+than low. Test shots and surveys are not used. A format-1 capture of uncompressed
+RAWs counts 4 % less once the receiver writes format 2 (the measured difference).
+Without sizes by exposure every RAW counts at the newest capture's mean stored
+size; with no earlier capture from that camera only the worst case is shown. Out
+of sample the figure was within -0.5 % to +8.3 % on stacks exposed alike, and
+-16 % to +21 % where a stack's base was exposed differently by hand.
+`STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at the
+newest capture's mean).
 
 An older receiver already running at upgrade can be used while its default folder
 still matches the registered stack. Changing it mid-stack requires restarting the

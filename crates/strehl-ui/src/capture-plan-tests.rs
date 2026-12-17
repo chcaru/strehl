@@ -18,6 +18,7 @@ fn snapshot(state: Value) -> Snapshot {
             stored: 65_000_000,
             encoding: "strehl-archive-v2".into(),
             by_shutter: None,
+            earlier: Vec::new(),
         }],
         ..Default::default()
     };

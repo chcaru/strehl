@@ -4,6 +4,9 @@ Branch `impl/closeup-cal` from main 740ddf815, worktree `C:\strehl-scratch\impl\
 the root's message of 2026-12-17 (two gaps from rig night 9, [rig-night9.md](rig-night9.md)). Scripts and small
 results in [closeup-cal/](closeup-cal/). Every check here is author-run; an independent review follows.
 
+**After the review** ([closeup-cal-review.md](closeup-cal-review.md), "fit after the listed fixes"): sections 1 to
+9 stand as the first round's record; where a later fix changed what they say, section 10 says so and wins.
+
 ## 1. Gap (a): why the calibration could not finish at the close-up
 
 **The cause is in the desktop, not the host** (VERIFIED by reading the code; the host only moves the lens where it
@@ -272,3 +275,190 @@ released and Heat 21 read back; plugs as found; the short stacks moved off D:.
   with a cut side, beyond the survey range and the plan line in unit tests; rule 51 smoothness and timings (no
   timings in this lane; the new work is a few hundred frames' arithmetic once per sweep on the UI thread, and one
   journal read per finished run on the client's thread: ARGUED small); the admission (host) figure, left as is.
+
+## 10. After the review (2026-12-17, second round)
+
+The review's branch (`impl/review-closeup-cal` dd0d4af26) is merged (e56838766), so its record, stand-in host and
+traces are here. Its failing inputs are now product tests, `crates/strehl-ui/src/capture-closeup-review-tests.rs`,
+with the architect's rulings as their expectations; the lane's own tests are amended where a ruling changed them.
+
+### What changed (each labelled by the review's finding)
+
+- **F1, a lens end named for detail that is not the subject** (`capture-sweep.rs` `next_extending`, `end_reach`).
+  A side whose window stands at a lens end is still not swept further, but the end is named (`lens_cut`), surveyed
+  to and offered through Use only when the kept range itself reaches within two sweep spacings (375 units) of it.
+  Otherwise the range is the kept range, as on main, with no words about an end. The 3 % share of end-peaking
+  tiles still decides whether a window is added; it no longer decides the range's end.
+- **F2, a recorded end taken for the lens's end** (`next_extending`'s `met`; `Sweep.met`, set where a sweep asked
+  past an end and the lens stood there; `Pass.met`; `LensEnd { at, met }`). An end is "met" only when a sweep of
+  this pass asked past it and the lens stood at it; every other end is the host's recorded one, which may be a
+  stall. Words: readout "to the lens's recorded end of travel" (met: "cut off at the lens's end of travel"); Depth
+  line "Still in focus at the lens's recorded end, X: the plan stops there. If the lens can focus further, move it
+  past that end and calibrate again." (met: "... end of travel, X, met in this calibration: the lens cannot focus
+  past it, so the stack ends there and the subject is cut off."). Use still sets the end as the limit, so the plan
+  stays usable. On the owner's rig, whose ends are on record from `lens-travel.json`, the windows never ask past a
+  known end, so the recorded wording is the one the owner will see there (ARGUED from `window`, `extension` and
+  the host's `keep_inside`); "met" comes only from an end learnt during the sweep.
+- **F3, the near end** (fixed, not fenced). `measure::survey_reach`: with the switch on, the survey's lowest
+  position is held the plan's approach (128) inside the near end, so its upward approach starts inside the travel.
+  `plan::startable`: the starting mark (an upward plan's Start, a downward plan's Start at the far end) is held the
+  approach inside the lens end on its side; used by the Depth line's Use and, through
+  `CaptureWorkspace::fence_bounds`, by the pass's fill and "Use the calibrated values" when a lens end was named.
+  The line then adds "The starting mark is held 128 units inside it, where the lens can approach from." Checked
+  against the host's travel check (`within_travel`, mirrored with `LensTravel::outside` in the tests). Not fenced:
+  the measured-step offer's own Use (`capture-step-offer.rs`, an option off by default), and the review card's
+  comparison, which on a downward plan cut at the far end would still name the bounds as differing by 128 units.
+- **N1** (`next_extending`): after three added windows, "The subject is deeper than the calibration can follow:
+  still in focus at the sweep's far end, X, after 3 added windows. Mark Start and End by hand". With no room left
+  inside the lens's reach before the cap, the words of before.
+- **N2** (`capture-client.rs` `stored_by_model`, `SIZE_RUNS = 8`, `StoredRaws.earlier`; `capture-plan.rs`
+  `expected_stack_bytes`, `stops_span`, `STOPS_NEAR = 0.5`). Sizes by shutter are read once for each camera's
+  newest finished stacks (at most eight with sizes); test shots and surveys give none (`shutter_sizes` reads the
+  manifest's `capture_kind`). Base frames are priced from the newest stack with sizes; each rung from the newest
+  stack whose shutters reach within half a stop of its exposure below the base, else from the newest stack with
+  any rung held at its darkest, else at the base size. Each rule reads high rather than low where no stack stored
+  the exposure, since stored size falls with exposure. Expected error (the review's out-of-sample figures,
+  MEASURED there): -0.5 % to +8.3 % from a stack exposed as the owner exposes; -16 % to +21 % where the source's
+  base was exposed differently by hand; a newest run with no rungs and no earlier stack with any, +22 % (DERIVED,
+  `each_exposure_is_priced_from_the_newest_stack_that_stored_it`).
+- **N3, the pairing key**: not strengthened; the limit recorded. The receipts carry the frame name, sizes, a hash
+  and the save time; the journal's `capture_buffered` files carry the camera's names, the Pi's paths, group and
+  member and sizes. No key is shared but the order and the original size. The save time was tried: on the tile and
+  on night 7 a RAW was saved up to 8.2 s and 15.5 s *before* its group's `capture_buffered` line (the transfer runs
+  while the group is still being taken), so it cannot order groups (MEASURED, read only:
+  [after-review/timecheck.py](closeup-cal/after-review/timecheck.py), [timecheck.txt](closeup-cal/after-review/timecheck.txt)). Two neighbouring groups swapped with equal sizes would pass; the price then moves by the size
+  difference of those groups only.
+- **N4** (`Peaks::histogram`): over a grown window the bars keep one sweep spacing (187.5 units; 65 bars over the
+  12,000 units of night 9's input); one window keeps its 33 bars, so the off path is unchanged.
+- **F4, the words**: `docs/desktop-control.md` (the `calibrate` sweep, the expected size, `kept_by_position`,
+  `lens_cut`), `docs/native-capture.md` (the expected size and its error), `crates/strehl-ui/README.md` "Disk
+  space", and the calibration spec's 4.1 (an amendment under the old rule, which stays as the `off` behaviour).
+  Headings and anchors unchanged.
+- **A trap, recorded (on main too)**: the offscreen Capture screenshot is "ready" before the first stored-run read
+  (the client reads stored runs every 5 s), so a first shot can show the worst case in the disk column (the review
+  saw 161.7 GB on and 81.1 GB off). Hold the live view back a few seconds, as the review's stand-in does, or take
+  the figure from `plan-view` in a running session. Not fixed.
+
+### The review's failing inputs, before and after
+
+`capture-closeup-review-tests.rs` is written to compile on the code before these fixes too. Run there (a hand-made
+worktree at e56838766 with the file wired in, its own target; both deleted after): 3 passed, **3 failed**, exit 101
+([after-review/review-tests-before-fix.txt](closeup-cal/after-review/review-tests-before-fix.txt)). After the
+fixes: 6 passed.
+
+| Test (finding) | Before the fix | After |
+| --- | --- | --- |
+| `review_detail_past_the_lens_end_beside_a_subject_that_fits` (F1) | `lens_cut {"high":63487}`, row "... cut off at the lens's end of travel" | no `lens_cut`; row "56,240 - 60,175", the kept range, as main |
+| `review_a_stale_far_end_is_taken_for_the_lens_end` (F2) | "56,243 - 60,000, cut off at the lens's end of travel" | "56,243 - 60,000, to the lens's recorded end of travel" (off and main: "move the lens past it") |
+| `review_cut_at_the_near_end` (F3) | survey from 1,509: "The approach to 1509 would start at 1381, past the lens's near end (1509)" | the survey from 1,637; the travel check accepts every position and the approach |
+| `review_ordinary...`, `review_one_move...`, `review_both_sides_grow` | pass | pass |
+
+New lane tests: `the_use_marks_are_ones_the_host_accepts` (F3: Use (1,637, 4,450) at the near end; a downward plan
+cut at the far end gets Start 63,359; `survey_reach` off returns the travel as before);
+`each_exposure_is_priced_from_the_newest_stack_that_stored_it` (N2). Amended: `past_the_lens_end_is_cut_there_and_said`
+(bands from 59,700 so the last kept band, 63,300, lies within 375 of the end; recorded wording with the end known,
+"cut off" only when the sweep met the end), `the_plan_says_cut_off_at_the_lens_end` (both wordings; no end from the
+sweep gives the line of before), `a_subject_deeper_than_the_windows_allowed_still_fails` (N1's words),
+`on_the_close_up_finds_both_ends` (N4's bars), `sizes_by_shutter_pair_receipts_with_the_journal` (a survey gives none).
+
+### Off is main; on is main for ordinary subjects (the four traces and the 23,850 to 25,206 subject)
+
+`REVIEW_OUT` traces from the review tests on this build ([after-review/traces/](closeup-cal/after-review/traces/)),
+compared line by line with the review's `*-main.txt` traces of main 740ddf815
+([closeup-cal-review/results/traces/](closeup-cal-review/results/traces/)). MEASURED:
+
+| Case | Off against main | On against off | Focus requests on / off / main |
+| --- | --- | --- | --- |
+| ordinary seed (23,850 to 25,206, from the marks' middle) | identical | identical | 34 / 34 / 34 |
+| ordinary search (the same subject, whole-travel search) | identical | identical | 88 / 88 / 88 |
+| one move (20,000 to 23,400 seeded at 25,000) | identical | differs by design (one window added, same range within 60) | 67 / 68 / 68 |
+| past end (finding 1's input) | identical | differs by design (window grown down; same kept range, no end named) | 67 / 68 / 68 |
+
+The simulated host now keeps a move at a recorded end from inside it (`LensTravel::keep_inside`) and widens an end
+the lens lands beyond; for every case above no request crosses an end, so the traces are as the review's rig gave.
+
+### The real desktop on scratch, against the review's stand-in host
+
+`drive.py` and `fakehost.py` from the review (a `stale` scenario added to `fakehost.py`: the band, lens at 59,000,
+far end recorded at 60,000, real end 63,487, moves kept at the recorded end from inside it). The test desktop was
+this branch's debug build (built before the last clippy fix, `for folder in &runs`, which changes no behaviour, and
+the tests' bar tolerance) copied to `C:\strehl-scratch\impl\closeup-cal\desk\bin\Strehl.exe`, started only through
+`rig-night/launch.py` (scratch settings, receiver config, library and `LOCALAPPDATA`; `scratchguard.py` checks);
+never the installed Strehl, never the real host. `calibrate` through the control helper; the stand-in refuses every
+capture, so each pass stops at the test pair. Records in [after-review/desktop/](closeup-cal/after-review/desktop/),
+summary [after-review/desktop-summary.txt](closeup-cal/after-review/desktop-summary.txt). MEASURED:
+
+| Run | Pass | `lens_cut` | Readout's In focus row (`plan-view`) | Host requests |
+| --- | --- | --- | --- | --- |
+| F1 input, on | test pair next; window 51,487 to 63,487, 65 bars | absent | 56,240 - 60,175 | 67 focus, 1 pixel_shift |
+| F1 input, off | test pair next; window 54,487 to 60,487 | absent | 56,239 - 60,176 | 68 focus, 1 pixel_shift |
+| F2 input (`stale`), on | test pair next; window 54,000 to 60,000 | high {at 60,000, met false} | 56,243 - 60,000, to the lens's recorded end of travel | 34 focus, 1 pixel_shift |
+| F2 input, off | failed: "The subject is still in focus at the sweep's far end, 60,000: move the lens past it and calibrate again" | absent | 56,243 - 59,746 | 68 focus |
+| night 9's input, on | test pair next; 65 bars | absent | 56,240 - 60,633 | 67 focus, 1 pixel_shift |
+
+No sweep asked for a capture: every request before the test pair was a focus move (no shutter spent, VERIFIED from
+the stand-in's request log). Not shown on the desktop: the Depth line (it follows the survey, which the stand-in
+cannot take) and the near end (F3), which the unit tests cover against the host's travel check. No screenshot: the
+words above come from the running session's `plan-view`; an offscreen shot is a fresh process and cannot run a pass.
+
+### Rig run sheet (the review's six steps as the base; PC payload only; not run)
+
+1. **Set-up** as before: the close-up framed, the lens position, plan and exposure recorded; record
+   `lens_travel` from the host's state (and whether both ends are on record).
+2. **Off control** (`STREHL_SWEEP_EXTEND=off`) from 62,000. Pass: night 9's words at 60,487.
+3. **On**, from 62,000, from 60,400 and from the whole-travel search. Pass: no failure; at most 33 + 3 x 32
+   positions; `lens_cut` absent (the weevil does not reach the lens's end); the range's low end within a sharp
+   width or two of 56,225. Then move the lens to the range's high end and take a live-view screenshot: the sharp
+   detail there must be the weevil (if it is a pin, glint or fibre, say so: the range then includes it).
+4. **One full pass on** from 62,000 through survey and compare. Pass: "Calibrated"; In focus within two sharp
+   widths of step 3; Accept sets Start and End around it, and the host accepts Start (no travel refusal).
+5. **Size**: before the first short stack, note which run `capture.stored_raws` names (a stack, not a survey or a
+   test pair). Pass: the strip counts 8 RAWs a plane on ladder planes; the second 8-plane stack's estimate within
+   3 % of what it stores; the first's within 10 % only if its source was a stack at the same base exposure, and
+   never low where its rungs came from no stored exposure.
+6. **Restore**: plan, exposure and lens as found; test desktop closed; Heating hold released and Heat 21 read
+   back; the camera's plug cut (never left on); short stacks moved off D:. Optional, only with a subject really
+   sharp at 63,487: the readout says "to the lens's recorded end of travel" (the end is on record), the Depth line
+   keeps the advice to move past it, and Use's End is 63,487.
+
+About 60 minutes with the hold, as before.
+
+### Checks of this round
+
+Same environment as section 5 (`cargo.ps1`, 4 jobs, target in scratch). Each cargo run below showed "Compiling
+strehl-ui" first. MEASURED:
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean (a first run found an `iter().cloned()` in `stored_by_model`; fixed) |
+| the same with `--features multi-stack` | 0 | clean |
+| `cargo test --locked -p strehl-ui` | 0 | 1964 passed, 0 failed, 63 ignored |
+| `cargo test --locked -p strehl-ui --features multi-stack` | 0 | 1970 passed, 0 failed, 63 ignored |
+| `cargo test --locked -p strehl-ui`, `STREHL_SWEEP_EXTEND=off STREHL_PLAN_BYTES=off` | 0 | 1964 passed, 0 failed |
+| `cargo test --locked -p strehl-ui closeup_review_tests` with `REVIEW_OUT` (the traces) | 0 | 6 passed |
+| the review tests on the code before the fixes (e56838766) | 101 | 3 passed, 3 failed (F1, F2, F3) |
+| `python scripts/check-defaults.py` | 1 | as on main: 14 undeclared, all older; 363 found; no new switch |
+| `mutate.py` (15 wrong fixes, the first eight as before with two snippets updated) | 0 | every one compiled and failed at least one test ([mutate.txt](closeup-cal/mutate.txt)) |
+
+The mutations added for this round: M9 (F1, the reach test removed: fails the review's F1 test), M10 (F2, a recorded
+end worded as certain), M11 (F2, a recorded end taken as met), M12 (F3, the survey from the near end), M13 (F3, Use's
+Start at the near end), M14 (N1, no cap on windows), M15 (N2, rungs from the newest run only).
+
+New names (all `crates/strehl-ui`): `sweep::LensEnd { at, met }`, `sweep::spacing`, `sweep::end_reach`,
+`Sweep.met`, `Pass.met`, `PassView.lens_cut`, `measure::survey_reach`, `measure::lens_end_words`,
+`plan::startable`, `plan::stops_span`, `plan::STOPS_NEAR`, `CaptureWorkspace::fence_bounds`,
+`capture_client::SIZE_RUNS`, `StoredRaws.earlier` (not serialised). `next_extending` takes the met ends; `Facts.lens_cut`
+holds `LensEnd`s; `lens_end_line` takes the pass's `lens_cut`. The snapshot's `lens_cut` sides are now `{at, met}`
+objects (the key is still absent when no end is named). No switch, saved state or file format added.
+
+### What is still not checked
+
+- The real lens and live view (steps 3 to 5 above); what sat past 60,400 on night 9.
+- A "met" end on the rig: with both ends on record it cannot occur there (the windows stay inside them), so only
+  the recorded wording is reachable on the owner's rig (ARGUED).
+- The Depth line and Use in the real desktop (no survey against the stand-in); covered by unit tests only.
+- The measured-step offer's Use with a lens end (off by default), and the review card on a downward plan cut at
+  the far end (section 10, F3).
+- Rule 51 smoothness and timings (none allowed here); N2 adds one journal read per finished stack, at most eight
+  per camera, once, on the client's thread (ARGUED small).

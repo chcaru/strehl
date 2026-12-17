@@ -223,7 +223,17 @@ pub(crate) struct StoredRaws {
     /// receipts do not pair one to one). Not in snapshots.
     #[serde(skip)]
     pub by_shutter: Option<Vec<ShutterStored>>,
+    /// Lane closeup-cal (review N2): earlier finished stacks of this camera
+    /// with sizes by shutter, newest first (at most [`SIZE_RUNS`] in all
+    /// with this one), so each exposure a plan needs is priced from the
+    /// newest stack that stored it. Not in snapshots.
+    #[serde(skip)]
+    pub earlier: Vec<StoredRaws>,
 }
+
+/// Lane closeup-cal: finished stacks a camera's sizes by shutter are read
+/// from, newest first.
+pub(crate) const SIZE_RUNS: usize = 8;
 
 /// Lane closeup-cal: a run's RAWs at one shutter (its ShutterSpeed code),
 /// how many, and their mean bytes on disk.
@@ -381,14 +391,24 @@ pub(crate) fn stored_raws(folder: &Path) -> Option<StoredRaws> {
         stored: stored / raws,
         encoding,
         by_shutter: None,
+        earlier: Vec::new(),
     })
 }
 
 /// Lane closeup-cal: a finished run's mean stored bytes by shutter
 /// ([`stored_by_shutter`] over its receipts and journal). Empty for a run
-/// still being written (no `result.json`) or one that does not pair.
+/// still being written (no `result.json`), a test shot or a survey (its
+/// manifest's `capture_kind`: not a stack's exposures, review N2), or one
+/// that does not pair.
 pub(crate) fn shutter_sizes(folder: &Path) -> Vec<ShutterStored> {
     if !folder.join("result.json").is_file() {
+        return Vec::new();
+    }
+    let not_a_stack = read_file(&folder.join("manifest.json"), 4 * 1024 * 1024)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_none_or(|m| not_a_stack_kind(&m));
+    if not_a_stack {
         return Vec::new();
     }
     let (Ok(text), Ok(journal)) = (
@@ -427,16 +447,16 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
     let mut found: Vec<StoredRaws> = Vec::new();
     let runs = registered_runs(config_path)?;
     cache.retain(|folder, _| runs.contains(folder));
-    for folder in runs {
+    for folder in &runs {
         let changed = folder
             .join("transfer-receipts.jsonl")
             .metadata()
             .and_then(|m| m.modified())
             .ok();
-        let entry = match cache.get(&folder) {
+        let entry = match cache.get(folder) {
             Some((when, s)) if *when == changed => s.clone(),
             _ => {
-                let s = stored_raws(&folder);
+                let s = stored_raws(folder);
                 cache.insert(folder.clone(), (changed, s.clone()));
                 s
             }
@@ -447,19 +467,37 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
             found.push(s);
         }
     }
-    // Lane closeup-cal: the newest run of each camera, once finished, read
-    // by shutter once (kept in the cache with its receipts' time; a run
-    // still being written is read again when it finishes).
+    // Lane closeup-cal: each camera's newest finished stacks read by shutter
+    // once (kept in the cache with their receipts' time; a run still being
+    // written is read again when it finishes), at most SIZE_RUNS a camera
+    // with sizes, newest first (review N2).
     if plan_bytes_on() {
-        for s in &mut found {
-            if s.by_shutter.is_some() || !s.folder.join("result.json").is_file() {
+        let mut history: BTreeMap<String, Vec<StoredRaws>> = BTreeMap::new();
+        for folder in &runs {
+            let Some((_, Some(c))) = cache.get_mut(folder) else {
+                continue;
+            };
+            let kept = history.entry(c.model.clone()).or_default();
+            if kept.len() >= SIZE_RUNS {
                 continue;
             }
-            let sizes = shutter_sizes(&s.folder);
-            s.by_shutter = Some(sizes.clone());
-            if let Some((_, Some(c))) = cache.get_mut(&s.folder) {
-                c.by_shutter = Some(sizes);
+            if c.by_shutter.is_none() && folder.join("result.json").is_file() {
+                c.by_shutter = Some(shutter_sizes(folder));
             }
+            if c.by_shutter.as_ref().is_some_and(|v| !v.is_empty()) {
+                kept.push(c.clone());
+            }
+        }
+        for s in &mut found {
+            if let Some((_, Some(c))) = cache.get(&s.folder) {
+                s.by_shutter = c.by_shutter.clone();
+            }
+            s.earlier = history
+                .remove(&s.model)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|r| r.folder != s.folder)
+                .collect();
         }
     }
     Ok(found)

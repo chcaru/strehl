@@ -82,6 +82,9 @@ pub(crate) struct PassView {
     pub probe_line: Option<String>,
     /// Lane step-offer: the option, and the measured step's line.
     pub step_offer: super::step_offer::Shown,
+    /// Lane closeup-cal: the lens ends the pass's kept range reached
+    /// (`Facts::lens_cut`).
+    pub lens_cut: (Option<super::sweep::LensEnd>, Option<super::sweep::LensEnd>),
 }
 
 /// The test shot as the plan shows it.
@@ -501,36 +504,86 @@ pub(crate) fn stored_at_stops(
     })
 }
 
+/// Lane closeup-cal: the stops below its longest shutter that a run's
+/// shutters span (first, last).
+pub(crate) fn stops_span(by: &[crate::capture_client::ShutterStored]) -> Option<(f64, f64)> {
+    use strehl_capture::timing::shutter_seconds;
+    let secs: Vec<f64> = by
+        .iter()
+        .filter_map(|x| shutter_seconds(x.shutter))
+        .collect();
+    let longest = secs.iter().copied().fold(f64::NAN, f64::max);
+    let stops = secs.iter().map(|t| (longest / t).log2());
+    let lo = stops.clone().fold(f64::INFINITY, f64::min);
+    let hi = stops.fold(f64::NEG_INFINITY, f64::max);
+    (lo.is_finite() && hi.is_finite()).then_some((lo, hi))
+}
+
+/// Lane closeup-cal: a rung is priced from a run whose shutters reach
+/// within this many stops of its exposure below the base.
+pub(crate) const STOPS_NEAR: f64 = 0.5;
+
 /// Lane closeup-cal (`STREHL_PLAN_BYTES`): the expected bytes on disk of a
 /// stack of `planes` planes with the base groups at `base` (a shutter
-/// code): every RAW of [`stack_raws`], each at what the newest run of this
-/// camera stored at the same exposure below its own base
+/// code): every RAW of [`stack_raws`], each at what a finished stack of
+/// this camera stored at the same exposure below its own base
 /// ([`stored_at_stops`]: a RAW's stored size falls with its exposure; on
 /// night 9's tile 38.0 MB at the 2.5 s base, 26.4 MB at 1/8 s, 21.9 MB at
-/// 1/80 s), scaled as [`expected_per_raw`] scales the run's mean. Without
-/// that run's sizes by shutter, or for RAWs stored uncompressed, every RAW
-/// at [`expected_per_raw`]. No margin: the host's admission ("needs up
-/// to") keeps the worst case.
+/// 1/80 s). Review N2: each exposure from the newest stack that stored it
+/// (the newest run, then `earlier`; base frames from the newest with
+/// sizes; a rung from the newest whose shutters reach within
+/// [`STOPS_NEAR`] of it), and a rung no stack stored at the base size,
+/// which reads high, never low. Each run scaled as [`StoredRaws::expected`]
+/// scales its mean. Without sizes by shutter anywhere, or for RAWs stored
+/// uncompressed, every RAW at [`expected_per_raw`]. No margin: the host's
+/// admission ("needs up to") keeps the worst case.
 pub(crate) fn expected_stack_bytes(s: &Snapshot, planes: usize, base: Option<u64>) -> Option<u64> {
     use strehl_capture::timing::shutter_seconds;
     let model = s.host.camera_model.as_deref()?;
     let past = s.stored.iter().find(|p| p.model == model)?;
     let per_raw = expected_per_raw(s)?;
     let compress = s.receiver["compress_raw"].as_bool().unwrap_or(true);
+    let format = s.receiver["archive_format"].as_u64().unwrap_or(1) as u8;
     let (base_raws, rungs) = stack_raws(s, planes);
     let all = base_raws + rungs.iter().map(|r| r.1).sum::<usize>();
     let base_s = base.and_then(shutter_seconds);
-    let by = past.by_shutter.as_deref().unwrap_or(&[]);
-    let by_kind = compress && past.encoding.starts_with("strehl-archive") && !by.is_empty();
-    let (true, Some(base_s)) = (by_kind, base_s) else {
+    // The runs with sizes, newest first, each with its scale.
+    let sources: Vec<(&[crate::capture_client::ShutterStored], f64)> = std::iter::once(past)
+        .chain(past.earlier.iter())
+        .filter(|r| r.encoding.starts_with("strehl-archive"))
+        .filter_map(|r| {
+            let by = r.by_shutter.as_deref().filter(|b| !b.is_empty())?;
+            let scale = r.expected(compress, format).0 as f64 / r.stored.max(1) as f64;
+            Some((by, scale))
+        })
+        .collect();
+    let (true, Some(base_s), Some(&(newest, newest_scale))) = (compress, base_s, sources.first())
+    else {
         return Some(per_raw * all as u64);
     };
-    let scale = per_raw as f64 / past.stored.max(1) as f64;
-    let at = |below: f64| stored_at_stops(by, below).map_or(per_raw as f64, |b| b * scale);
-    let mut total = at(0.0) * base_raws as f64;
+    let base_size = stored_at_stops(newest, 0.0).map_or(per_raw as f64, |b| b * newest_scale);
+    // A rung: the newest stack whose shutters reach its exposure; else the
+    // newest with any rung, held at its darkest (stored size falls with
+    // exposure, so a darker rung reads high, never low); else the base size.
+    let with_rungs = |(by, _): &&(&[crate::capture_client::ShutterStored], f64)| {
+        stops_span(by).is_some_and(|(lo, hi)| hi > lo)
+    };
+    let rung_size = |below: f64| {
+        sources
+            .iter()
+            .filter(with_rungs)
+            .find(|(by, _)| {
+                stops_span(by)
+                    .is_some_and(|(lo, hi)| below >= lo - STOPS_NEAR && below <= hi + STOPS_NEAR)
+            })
+            .or_else(|| sources.iter().find(with_rungs))
+            .and_then(|(by, scale)| stored_at_stops(by, below).map(|b| b * scale))
+            .unwrap_or(base_size)
+    };
+    let mut total = base_size * base_raws as f64;
     for (code, n) in rungs {
         let size =
-            shutter_seconds(code).map_or(per_raw as f64, |t| at((base_s / t).log2().max(0.0)));
+            shutter_seconds(code).map_or(base_size, |t| rung_size((base_s / t).log2().max(0.0)));
         total += size * n as f64;
     }
     Some(total.round() as u64)
@@ -2259,39 +2312,91 @@ pub(crate) fn marks_fit_at(calibration: &Value, s: &Snapshot, step: u16) -> bool
         && plane_count(mlo, mhi, step) <= plane_count(lo, hi, step) + 1
 }
 
-/// Lane closeup-cal (`STREHL_SWEEP_EXTEND`): the survey still in focus at
-/// the lens's end of travel on every side it reaches. The lens cannot focus
-/// past that end, so "Search further" cannot help: the stack ends there and
-/// the line says the subject is cut off; Use sets the marks to the lens's
-/// end on that side. `None` when a side it reaches is not the lens's end
-/// (the subject may go on: the line before).
-pub(crate) fn lens_end_line(r: &InFocus, s: &Snapshot, range: &str) -> Option<guide::Line> {
+/// Lane closeup-cal (review F3): marks the host's travel check accepts for
+/// the plan's direction. The starting mark is approached from `approach`
+/// before it, so it is held that far inside the lens's end on its side
+/// (upward plans start at `lo`, downward at `hi`); the other mark may stand
+/// at the end itself.
+pub(crate) fn startable(lo: u16, hi: u16, s: &Snapshot) -> (u16, u16) {
     let t = &s.host.lens_travel;
-    let low = r
-        .reaches_first
-        .then_some(t.near.filter(|n| r.first <= f64::from(*n)));
+    let approach = s
+        .host
+        .plan
+        .as_ref()
+        .map_or(super::sweep::APPROACH, |p| p.approach);
+    let (start, end) = s.host.plan_bounds();
+    if start <= end {
+        let lo = t.near.map_or(lo, |n| lo.max(n.saturating_add(approach)));
+        (lo.min(hi), hi)
+    } else {
+        let hi = t.far.map_or(hi, |f| hi.min(f.saturating_sub(approach)));
+        (lo, hi.max(lo))
+    }
+}
+
+/// Lane closeup-cal (`STREHL_SWEEP_EXTEND`): the survey still in focus at a
+/// lens end the pass's sweep reached with its kept range (`cut`, the pass's
+/// `lens_cut`), on every side it reaches. "Search further" past that end
+/// cannot help, so Use sets the marks to it ([`startable`]: a starting mark
+/// is held inside by the approach). An end met in this pass is said as
+/// certain (the subject is cut off); an end the host only has on record may
+/// be a stall short of the real one, so the line keeps the advice to move
+/// the lens past it and calibrate again (review F2). `None` when a side it
+/// reaches is not such an end (the subject may go on: the line before).
+pub(crate) fn lens_end_line(
+    r: &InFocus,
+    s: &Snapshot,
+    range: &str,
+    cut: (Option<super::sweep::LensEnd>, Option<super::sweep::LensEnd>),
+) -> Option<guide::Line> {
+    let reach = super::sweep::end_reach();
+    // The survey's first frame stands an approach inside the near end.
+    let approach = s
+        .host
+        .plan
+        .as_ref()
+        .map_or(super::sweep::APPROACH, |p| p.approach);
+    let low = r.reaches_first.then_some(
+        cut.0
+            .filter(|e| r.first - f64::from(e.at) <= reach + f64::from(approach)),
+    );
     let high = r
         .reaches_last
-        .then_some(t.far.filter(|f| r.last >= f64::from(*f)));
-    // Every side it reaches must be a lens end.
+        .then_some(cut.1.filter(|e| f64::from(e.at) - r.last <= reach));
+    // Every side it reaches must be such an end.
     if low.is_some_and(|v| v.is_none()) || high.is_some_and(|v| v.is_none()) {
         return None;
     }
     let (low, high) = (low.flatten(), high.flatten());
-    let lo = low.or(r.start)?;
-    let hi = high.or(r.end)?;
+    let lo = low.map(|e| e.at).or(r.start)?;
+    let hi = high.map(|e| e.at).or(r.end)?;
+    let (lo, hi) = startable(lo, hi, s);
     let ends: Vec<String> = [low, high]
         .into_iter()
         .flatten()
-        .map(style::focus_units)
+        .map(|e| style::focus_units(e.at))
         .collect();
+    let ends = ends.join(" and ");
+    let met = [low, high].into_iter().flatten().all(|e| e.met);
+    let held = low.is_some_and(|e| lo != e.at) || high.is_some_and(|e| hi != e.at);
     let (start, end) = s.host.plan_bounds();
     let same = s.host.bounds_set() && start.min(end) == lo && start.max(end) == hi;
+    let mut text = if met {
+        format!(
+            "{range}. Still in focus at the lens's end of travel, {ends}, met in this calibration: the lens cannot focus past it, so the stack ends there and the subject is cut off."
+        )
+    } else {
+        format!(
+            "{range}. Still in focus at the lens's recorded end, {ends}: the plan stops there. If the lens can focus further, move it past that end and calibrate again."
+        )
+    };
+    if held {
+        text.push_str(&format!(
+            " The starting mark is held {approach} units inside it, where the lens can approach from."
+        ));
+    }
     Some(guide::Line {
-        text: format!(
-            "{range}. Still in focus at the lens's end of travel, {}: the lens cannot focus past it, so the stack ends there and the subject is cut off.",
-            ends.join(" and ")
-        ),
+        text,
         tone: Tone::Warn,
         action: (!same).then_some(("Use", PlanIntent::UseSubjectBounds(lo, hi))),
     })
@@ -2310,7 +2415,7 @@ fn in_focus_line(inputs: &PlanInputs<'_>) -> Option<guide::Line> {
     );
     if (r.reaches_first || r.reaches_last)
         && super::sweep::extend_on()
-        && let Some(line) = lens_end_line(&r, s, &range)
+        && let Some(line) = lens_end_line(&r, s, &range, inputs.pass.lens_cut)
     {
         return Some(line);
     }

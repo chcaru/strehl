@@ -195,7 +195,12 @@ impl Peaks {
     /// record shows.
     pub fn histogram(&self) -> Vec<[f64; 2]> {
         let (a, b) = self.window;
-        let n = POSITIONS.max(2);
+        // Lane closeup-cal (review N4): a window grown past one sweep keeps
+        // the sweep's bin width; one window (at most 6,000 units) keeps its
+        // 33 bins as before.
+        let n = POSITIONS
+            .max(((b - a) / spacing()).round() as usize + 1)
+            .max(2);
         let step = (b - a) / (n - 1) as f64;
         let mut counts = vec![0usize; n];
         for v in self.focus.iter().flatten() {
@@ -247,6 +252,30 @@ pub(crate) fn extend_off(value: Option<&str>) -> bool {
 /// Whether a pass started now extends its sweep ([`EXTEND_ENV`]).
 pub(crate) fn extend_on() -> bool {
     !extend_off(std::env::var(EXTEND_ENV).ok().as_deref())
+}
+
+/// A sweep's spacing: [`window`]'s `2 * HALF_WINDOW / (POSITIONS - 1)`,
+/// 187.5 units.
+pub(crate) fn spacing() -> f64 {
+    2.0 * f64::from(HALF_WINDOW) / (POSITIONS - 1) as f64
+}
+
+/// Lane closeup-cal (review F1): a lens end is named only when the kept
+/// range itself comes this close to it: two sweep spacings, 375 units. A
+/// share of tiles still sharpening at the end (a pin, a fibre, a glint's
+/// rim) adds a window elsewhere but never moves the range's end.
+pub(crate) fn end_reach() -> f64 {
+    2.0 * spacing()
+}
+
+/// Lane closeup-cal: an end of the lens's travel the kept range reaches.
+/// `met`: a sweep of this pass asked past it and the lens stood there (the
+/// lens cannot focus further); otherwise the end is the one the host has
+/// recorded, which may be a stall short of the real end (review F2).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct LensEnd {
+    pub at: u16,
+    pub met: bool,
 }
 
 /// Lane closeup-cal: windows a pass may add beside its first sweep while
@@ -311,10 +340,10 @@ pub(crate) fn union(earlier: &[FrameTiles], latest: &[FrameTiles]) -> Vec<FrameT
 /// the same place.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Next {
-    /// The range is found: inside the swept window, or cut off by the lens
-    /// at its travel's ends named here (low, high).
+    /// The range is found: inside the swept window, or reaching the lens's
+    /// travel ends named here (low, high).
     Found {
-        cut: (Option<u16>, Option<u16>),
+        cut: (Option<LensEnd>, Option<LensEnd>),
     },
     /// Sweep these positions beside the window, then read every frame.
     Extend(Vec<u16>),
@@ -322,25 +351,42 @@ pub(crate) enum Next {
 }
 
 /// Lane closeup-cal: [`Peaks`] of the swept window (all its sweeps) against
-/// the lens's travel. A side the subject runs off is cut by the lens when
-/// the window reaches the end the host found there (`ends`, the
-/// `lens_travel` near and far; `None` where none is known): the lens cannot
-/// focus past it, so nothing is moved and the range stops there. Another
+/// the lens's travel. A side the subject runs off where the window already
+/// stands at the lens's end (`ends`, the host's `lens_travel` near and far;
+/// `None` where none is known) cannot be swept further. That end is named
+/// only when the kept range itself reaches within [`end_reach`] of it
+/// (review F1), `met` when a sweep of this pass stopped there (`met`, the
+/// ends the sweeps stood at when asked past them), else as the recorded end
+/// (review F2); a kept range short of it names nothing, as on main. Another
 /// side is swept further, the side [`Peaks::off_end`] names first, while
 /// fewer than [`MAX_EXTENSIONS`] windows were added (`extended`) and the
-/// lens's reach leaves room; then the pass fails as before.
+/// lens's reach leaves room; then the pass fails.
 pub(crate) fn next_extending(
     p: &Peaks,
     ends: (Option<u16>, Option<u16>),
+    met: (Option<u16>, Option<u16>),
     reach: (u16, u16),
     extended: usize,
 ) -> Next {
     let (a, b) = p.window;
     let (low, high) = p.off_ends();
-    let low_cut = ends.0.filter(|n| low && a <= f64::from(*n));
-    let high_cut = ends.1.filter(|f| high && b >= f64::from(*f));
-    let open_low = low && low_cut.is_none();
-    let open_high = high && high_cut.is_none();
+    let at_low_end = ends.0.filter(|n| low && a <= f64::from(*n));
+    let at_high_end = ends.1.filter(|f| high && b >= f64::from(*f));
+    let range = p.range;
+    let low_cut = at_low_end
+        .filter(|n| range.is_some_and(|(lo, _)| lo - f64::from(*n) <= end_reach()))
+        .map(|n| LensEnd {
+            at: n,
+            met: met.0 == Some(n),
+        });
+    let high_cut = at_high_end
+        .filter(|f| range.is_some_and(|(_, hi)| f64::from(*f) - hi <= end_reach()))
+        .map(|f| LensEnd {
+            at: f,
+            met: met.1 == Some(f),
+        });
+    let open_low = low && at_low_end.is_none();
+    let open_high = high && at_high_end.is_none();
     if !open_low && !open_high {
         return Next::Found {
             cut: (low_cut, high_cut),
@@ -355,16 +401,19 @@ pub(crate) fn next_extending(
         a.round().clamp(0.0, 65535.0) as u16,
         b.round().clamp(0.0, 65535.0) as u16,
     );
-    let more = if extended < MAX_EXTENSIONS {
-        extension(lo, hi, dir, reach)
-    } else {
-        Vec::new()
-    };
+    let (side, at) = if dir > 0 { ("far", hi) } else { ("near", lo) };
+    if extended >= MAX_EXTENSIONS {
+        // Review N1: after 24,000 units of sweeping, more of it is no help.
+        return Next::Failed(format!(
+            "The subject is deeper than the calibration can follow: still in focus at the sweep's {side} end, {}, after {extended} added windows. Mark Start and End by hand",
+            super::style::focus_units(at)
+        ));
+    }
+    let more = extension(lo, hi, dir, reach);
     if more.is_empty() {
         Next::Failed(format!(
-            "The subject is still in focus at the sweep's {} end, {}: move the lens past it and calibrate again",
-            if dir > 0 { "far" } else { "near" },
-            super::style::focus_units(if dir > 0 { hi } else { lo })
+            "The subject is still in focus at the sweep's {side} end, {}: move the lens past it and calibrate again",
+            super::style::focus_units(at)
         ))
     } else {
         Next::Extend(more)
@@ -701,6 +750,9 @@ pub(crate) struct Sweep {
     /// The preview frame kept at the busiest position (the lens's picture
     /// under the Depth lens), and the last frame's size.
     pub size: Option<[usize; 2]>,
+    /// Lane closeup-cal: the ends (near, far) this sweep asked past and the
+    /// lens stood at: met in this pass.
+    pub met: (Option<u16>, Option<u16>),
 }
 
 impl Sweep {
@@ -714,6 +766,7 @@ impl Sweep {
             taken: false,
             started: now,
             size: None,
+            met: (None, None),
         }
     }
 
@@ -786,6 +839,11 @@ impl Sweep {
                 });
                 if let (false, Some(p)) = (host.busy, at_end) {
                     self.positions[self.next] = p;
+                    if target > p {
+                        self.met.1 = Some(p);
+                    } else {
+                        self.met.0 = Some(p);
+                    }
                 } else if host.busy || position != Some(target) {
                     return self.waiting_move(sent, now);
                 }

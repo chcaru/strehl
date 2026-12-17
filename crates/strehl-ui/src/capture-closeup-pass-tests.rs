@@ -267,22 +267,33 @@ fn on_the_close_up_finds_both_ends() {
         assert_eq!(pass.facts.lens_cut, (None, None));
         assert!(pass.extended >= 1 && pass.extended <= sweep::MAX_EXTENSIONS);
         assert!(pass.public().get("lens_cut").is_none());
+        // Review N4: the bars keep a sweep's spacing over a grown window.
+        let bars = p.histogram();
+        assert!(bars.len() > sweep::POSITIONS, "{}", bars.len());
+        // About one spacing: the span over a whole number of bins.
+        let width = bars[1][0] - bars[0][0];
+        assert!(
+            (width - sweep::spacing()).abs() < 10.0,
+            "from {position}: {width}"
+        );
         // Every request inside the lens's travel; every sweep move from
         // below (the approach) or upward.
         assert!(o.focus.iter().all(|&f| (1509..=63_487).contains(&f)));
     }
 }
 
-/// A subject that runs past the lens's end (in focus from 59,500 to
-/// 64,900; the lens stops at 63,487). Off, the pass tells the owner to move
-/// the lens past an end it cannot pass. On, the range stops at the end, the
-/// end is named, and nothing is moved past it.
+/// A subject that runs past the lens's end (in focus from 59,700 to
+/// 65,100 in bands 600 apart, the last kept at 63,300; the lens stops at
+/// 63,487). Off, the pass tells the owner to move the lens past an end it
+/// cannot pass. On, the range stops at the end and nothing is moved past
+/// it. The host's recorded end is named as recorded (review F2); an end the
+/// sweep itself stood at when asked past it is named as the lens's end.
 #[test]
 fn past_the_lens_end_is_cut_there_and_said() {
     let deep: Vec<Option<f64>> = (0..COLS * ROWS)
         .map(|t| {
             let (c, r) = (t % COLS, t / COLS);
-            (r < ROWS - 2).then_some(59_500.0 + 600.0 * (c / 2) as f64)
+            (r < ROWS - 2).then_some(59_700.0 + 600.0 * (c / 2) as f64)
         })
         .collect();
     let mut rig = Rig::new(62_000, deep.clone());
@@ -293,31 +304,47 @@ fn past_the_lens_end_is_cut_there_and_said() {
             "The subject is still in focus at the sweep's far end, 63,487: move the lens past it and calibrate again"
         )
     );
+    let recorded = sweep::LensEnd {
+        at: 63_487,
+        met: false,
+    };
     let mut rig = Rig::new(62_000, deep.clone());
     let (o, pass) = run(&mut rig, sweep_at, true);
     assert_eq!(o.stage, "light", "{o:?}");
-    assert_eq!(pass.facts.lens_cut, (None, Some(63_487)));
+    assert_eq!(pass.facts.lens_cut, (None, Some(recorded)));
     assert_eq!(
         pass.public()["lens_cut"],
-        json!({"low": null, "high": 63_487})
+        json!({"low": null, "high": {"at": 63_487, "met": false}})
     );
-    let row = pass
-        .rows()
-        .into_iter()
-        .find(|r| r[0] == "In focus")
-        .unwrap();
+    let row =
+        |p: &measure::Pass| p.rows().into_iter().find(|r| r[0] == "In focus").unwrap()[1].clone();
     assert!(
-        row[1].ends_with("63,487, cut off at the lens's end of travel"),
-        "{row:?}"
+        row(&pass).ends_with("63,487, to the lens's recorded end of travel"),
+        "{}",
+        row(&pass)
     );
     assert!(o.focus.iter().all(|&f| f <= 63_487));
-    // The host had not met the end yet: the lens stops there, the host
-    // learns it, and the pass reads it the same way.
+    // The host had not met the end yet: the sweep asks past it, the lens
+    // stops there, and that end is the lens's, met in this pass.
     let mut rig = Rig::new(62_000, deep);
     rig.known.1 = None;
     let (o, pass) = run(&mut rig, sweep_at, true);
     assert_eq!(o.stage, "light", "{o:?}");
-    assert_eq!(pass.facts.lens_cut, (None, Some(63_487)));
+    assert_eq!(
+        pass.facts.lens_cut,
+        (
+            None,
+            Some(sweep::LensEnd {
+                at: 63_487,
+                met: true
+            })
+        )
+    );
+    assert!(
+        row(&pass).ends_with("63,487, cut off at the lens's end of travel"),
+        "{}",
+        row(&pass)
+    );
 }
 
 /// A subject inside the first window (the dragonfly's kind, 32,400 to
@@ -349,8 +376,8 @@ fn an_ordinary_subject_is_swept_the_same_on_and_off() {
 }
 
 /// A subject deeper than four windows (fifty patches of 2 x 2 tiles in
-/// focus from 20,000 to 60,000, 816 apart) still fails, with the words of
-/// before, after three windows added.
+/// focus from 20,000 to 60,000, 816 apart) still fails after three windows
+/// added, and says to mark the ends by hand (review N1).
 #[test]
 fn a_subject_deeper_than_the_windows_allowed_still_fails() {
     let deep: Vec<Option<f64>> = (0..COLS * ROWS)
@@ -364,9 +391,10 @@ fn a_subject_deeper_than_the_windows_allowed_still_fails() {
     assert_eq!(o.stage, "failed", "{o:?}");
     assert_eq!(pass.extended, sweep::MAX_EXTENSIONS);
     assert!(
-        o.error
-            .as_deref()
-            .is_some_and(|e| e.starts_with("The subject is still in focus at the sweep's")),
+        o.error.as_deref().is_some_and(|e| e.starts_with(
+            "The subject is deeper than the calibration can follow: still in focus at the sweep's"
+        ) && e
+            .ends_with("after 3 added windows. Mark Start and End by hand")),
         "{o:?}"
     );
 }
@@ -388,9 +416,12 @@ fn an_extension_continues_the_grid_and_stops_at_the_lens() {
     assert!(low.iter().all(|&p| p >= 1509));
 }
 
-/// The plan's Depth line when the survey is still in focus at the lens's
-/// end: the subject is cut off there and Use sets the end as the limit;
-/// short of the end, the line of before ("the subject may go on").
+/// The plan's Depth line when the survey is still in focus at a lens end
+/// the sweep's kept range reached. Met in this pass: the subject is cut
+/// off. Only recorded by the host: the plan stops there and the line keeps
+/// main's advice to move past it and calibrate again (review F2). Use sets
+/// the end as the limit either way. No end from the sweep, or the survey
+/// short of it: the line of before ("the subject may go on").
 #[test]
 fn the_plan_says_cut_off_at_the_lens_end() {
     let rig = Rig::new(62_000, weevil(true));
@@ -398,11 +429,24 @@ fn the_plan_says_cut_off_at_the_lens_end() {
     let at_end = json!({"survey":{"depth":{"in_focus_first":59_400.0,"in_focus_last":63_487.0,
         "reaches_first":false,"reaches_last":true,"suggested_start":59_340.0,"suggested_end":null}}});
     let r = plan::in_focus(&at_end).unwrap();
-    let line = plan::lens_end_line(&r, &s, "In focus from 59,400 to 63,487").unwrap();
+    let end = |met| (None, Some(sweep::LensEnd { at: 63_487, met }));
+    let line = plan::lens_end_line(&r, &s, "In focus from 59,400 to 63,487", end(true)).unwrap();
     assert!(
+        line.text.contains(
+            "Still in focus at the lens's end of travel, 63,487, met in this calibration"
+        ) && line.text.contains("the subject is cut off"),
+        "{}",
         line.text
-            .contains("Still in focus at the lens's end of travel, 63,487")
-            && line.text.contains("the subject is cut off"),
+    );
+    assert_eq!(
+        line.action.map(|a| a.1),
+        Some(plan::PlanIntent::UseSubjectBounds(59_340, 63_487))
+    );
+    let line = plan::lens_end_line(&r, &s, "In focus from 59,400 to 63,487", end(false)).unwrap();
+    assert!(
+        line.text.contains(
+            "Still in focus at the lens's recorded end, 63,487: the plan stops there. If the lens can focus further, move it past that end and calibrate again."
+        ) && !line.text.contains("cut off"),
         "{}",
         line.text
     );
@@ -415,11 +459,67 @@ fn the_plan_says_cut_off_at_the_lens_end() {
         measure::measured_bounds(&at_end["survey"], None),
         Some((59_340, 63_487))
     );
+    // No end from the sweep (review F1): the line of before.
+    assert!(plan::lens_end_line(&r, &s, "x", (None, None)).is_none());
     // Short of the lens's end: not a lens end.
     let short = json!({"survey":{"depth":{"in_focus_first":59_400.0,"in_focus_last":62_000.0,
         "reaches_first":false,"reaches_last":true,"suggested_start":59_340.0}}});
     let r = plan::in_focus(&short).unwrap();
-    assert!(plan::lens_end_line(&r, &s, "x").is_none());
+    assert!(plan::lens_end_line(&r, &s, "x", end(true)).is_none());
+}
+
+/// Review F3: Use never offers marks the host's travel check refuses. The
+/// starting mark is approached from 128 units before it, so at a lens end
+/// on its side it is held 128 inside (an upward plan's Start at the near
+/// end; a downward plan's Start at the far end); the line says so.
+#[test]
+fn the_use_marks_are_ones_the_host_accepts() {
+    let rig = Rig::new(3_000, weevil(false));
+    let mut s = rig.snapshot();
+    let near = sweep::LensEnd {
+        at: 1509,
+        met: false,
+    };
+    // The survey after a near cut starts at 1,637 (`survey_reach`).
+    assert_eq!(
+        measure::survey_reach((1509, 63_487), 128, true),
+        (1637, 63_487)
+    );
+    assert_eq!(
+        measure::survey_reach((1509, 63_487), 128, false),
+        (1509, 63_487)
+    );
+    let low = json!({"survey":{"depth":{"in_focus_first":1_637.0,"in_focus_last":4_400.0,
+        "reaches_first":true,"reaches_last":false,"suggested_end":4_450.0}}});
+    let r = plan::in_focus(&low).unwrap();
+    let line = plan::lens_end_line(&r, &s, "x", (Some(near), None)).unwrap();
+    assert_eq!(
+        line.action.map(|a| a.1),
+        Some(plan::PlanIntent::UseSubjectBounds(1637, 4450))
+    );
+    assert!(line.text.contains("recorded end, 1,509"), "{}", line.text);
+    // A downward plan (Start above End) cut at the far end: Start, the
+    // high mark, held 128 inside 63,487.
+    let plan = s.host.plan.as_mut().unwrap();
+    (plan.start, plan.end) = (60_220, 58_197);
+    let high = json!({"survey":{"depth":{"in_focus_first":59_400.0,"in_focus_last":63_487.0,
+        "reaches_first":false,"reaches_last":true,"suggested_start":59_340.0}}});
+    let r = plan::in_focus(&high).unwrap();
+    let far = sweep::LensEnd {
+        at: 63_487,
+        met: true,
+    };
+    let line = plan::lens_end_line(&r, &s, "x", (None, Some(far))).unwrap();
+    assert_eq!(
+        line.action.map(|a| a.1),
+        Some(plan::PlanIntent::UseSubjectBounds(59_340, 63_359))
+    );
+    assert!(
+        line.text.contains("held 128 units inside it"),
+        "{}",
+        line.text
+    );
+    assert_eq!(plan::startable(59_340, 63_487, &s), (59_340, 63_359));
 }
 
 // ---------------------------------------------------------------------
@@ -460,6 +560,7 @@ fn night9_tile() -> StoredRaws {
                 stored: 37_984_608,
             },
         ]),
+        earlier: Vec::new(),
     }
 }
 
@@ -485,6 +586,7 @@ fn night7() -> StoredRaws {
                 stored: 29_191_498,
             },
         ]),
+        earlier: Vec::new(),
     }
 }
 
@@ -551,6 +653,42 @@ fn the_expected_size_counts_every_raw_by_its_kind() {
         plan::expected_stack_bytes(&s, 120, base),
         Some(31_068_664 * 960)
     );
+}
+
+/// Review N2: the newest run stored no rungs (a stack without a ladder, its
+/// base at the tile's size). Its rungs come from the newest earlier stack
+/// that stored them (the tile: within 0.1 % of what it stored), and with
+/// none, from the base size, which reads high (about +22 %), never low.
+#[test]
+fn each_exposure_is_priced_from_the_newest_stack_that_stored_it() {
+    let stored = 29_825_918_005.0;
+    let base = Some(code(25, 10));
+    let plain_run = || StoredRaws {
+        folder: "stack-plain".into(),
+        raws: 400,
+        stored: 37_984_608,
+        by_shutter: Some(vec![ShutterStored {
+            shutter: code(25, 10),
+            raws: 400,
+            stored: 37_984_608,
+        }]),
+        earlier: Vec::new(),
+        ..night9_tile()
+    };
+    let mut newest = plain_run();
+    newest.earlier = vec![night9_tile()];
+    let s = tile_snapshot(newest);
+    let got = plan::expected_stack_bytes(&s, 120, base).unwrap() as f64;
+    assert!((got / stored - 1.0).abs() < 0.001, "{}", got / stored);
+    let s = tile_snapshot(plain_run());
+    let high = plan::expected_stack_bytes(&s, 120, base).unwrap() as f64;
+    assert_eq!(high, 37_984_608.0 * 960.0);
+    assert!(high / stored > 1.2, "{}", high / stored);
+    // A rung darker than any stored is held at the darkest stored rung
+    // (night 7's 0.5 s for the tile's 1/80 s): high, not low.
+    let s7 = tile_snapshot(night7());
+    let from7 = plan::expected_stack_bytes(&s7, 120, base).unwrap() as f64;
+    assert!(from7 > stored, "{}", from7 / stored);
 }
 
 /// Night 9's tile read by the product's own reader (read only; run by hand
@@ -651,6 +789,13 @@ fn sizes_by_shutter_pair_receipts_with_the_journal() {
         "not finished"
     );
     std::fs::write(run.join("result.json"), "{}").unwrap();
+    // A survey's or a test shot's exposures are not a stack's (review N2).
+    std::fs::write(run.join("manifest.json"), r#"{"capture_kind":"survey"}"#).unwrap();
+    assert!(
+        crate::capture_client::shutter_sizes(run).is_empty(),
+        "survey"
+    );
+    std::fs::write(run.join("manifest.json"), "{}").unwrap();
     assert_eq!(crate::capture_client::shutter_sizes(run).len(), 2);
     let mismatch = vec![(7, 100), (7, 999), (9, 102)];
     assert!(crate::capture_client::stored_by_shutter(&receipts, &mismatch).is_empty());

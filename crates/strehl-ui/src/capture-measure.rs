@@ -384,9 +384,36 @@ pub(crate) struct Facts {
     /// is none (absent with the switch off).
     pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
     /// Lane closeup-cal (`STREHL_SWEEP_EXTEND`): the lens's travel ends
-    /// (low, high) the sweep found the subject still in focus at: the lens
-    /// cannot focus past them, so the range and the survey stop there.
-    pub lens_cut: (Option<u16>, Option<u16>),
+    /// (low, high) the kept range reaches with the subject still in focus
+    /// there (`met`: stood at in this pass; else the host's recorded end,
+    /// which may be short of the real one). The range and the survey stop
+    /// there.
+    pub lens_cut: (Option<sweep::LensEnd>, Option<sweep::LensEnd>),
+}
+
+/// Lane closeup-cal (review F3): the focus a survey may use. A survey runs
+/// upward and its first position is approached from `approach` below, which
+/// the host's travel check refuses past the near end; so with `extend` the
+/// low end is held `approach` inside the near end. Off, `travel` as before.
+pub(crate) fn survey_reach(travel: (u16, u16), approach: u16, extend: bool) -> (u16, u16) {
+    if extend {
+        (travel.0.saturating_add(approach).min(travel.1), travel.1)
+    } else {
+        travel
+    }
+}
+
+/// Lane closeup-cal: the readout's words for a range that reaches the
+/// lens's end: "cut off" only for an end met in this pass (review F2).
+pub(crate) fn lens_end_words(
+    cut: (Option<sweep::LensEnd>, Option<sweep::LensEnd>),
+) -> &'static str {
+    let ends = [cut.0, cut.1];
+    if ends.iter().flatten().all(|e| e.met) {
+        ", cut off at the lens's end of travel"
+    } else {
+        ", to the lens's recorded end of travel"
+    }
 }
 
 /// When a stillness probe's RAWs were taken (Unix ms): its
@@ -1381,6 +1408,9 @@ pub(crate) struct Pass {
     pub swept: Vec<sweep::FrameTiles>,
     pub extended: usize,
     pub swept_since: Option<Instant>,
+    /// The ends (near, far) a sweep of this pass asked past and the lens
+    /// stood at (`extend` only).
+    pub met: (Option<u16>, Option<u16>),
 }
 
 impl Default for Pass {
@@ -1408,6 +1438,7 @@ impl Default for Pass {
             swept: Vec::new(),
             extended: 0,
             swept_since: None,
+            met: (None, None),
         }
     }
 }
@@ -1605,11 +1636,10 @@ impl Pass {
                     units(b),
                     match (reaches, self.facts.lens_cut) {
                         (false, _) => "",
-                        // Lane closeup-cal: the end is the lens's.
-                        (true, (Some(_), _) | (_, Some(_))) => {
-                            ", cut off at the lens's end of travel"
-                        }
-                        (true, _) => ", and past an end",
+                        (true, (None, None)) => ", and past an end",
+                        // Lane closeup-cal: the end is the lens's, met in
+                        // this pass or as the host recorded it.
+                        (true, cut) => lens_end_words(cut),
                     }
                 ),
                 format!("survey, {n} frames"),
@@ -1619,11 +1649,11 @@ impl Pass {
         {
             // Lane closeup-cal: a side the lens cannot focus past is named.
             let (a, b, cut) = match self.facts.lens_cut {
-                (None, None) => (a, b, String::new()),
+                (None, None) => (a, b, ""),
                 (low, high) => (
-                    low.map_or(a, f64::from),
-                    high.map_or(b, f64::from),
-                    ", cut off at the lens's end of travel".to_string(),
+                    low.map_or(a, |e| f64::from(e.at)),
+                    high.map_or(b, |e| f64::from(e.at)),
+                    lens_end_words((low, high)),
                 ),
             };
             rows.push([
@@ -1838,6 +1868,7 @@ impl Pass {
             available,
             proof: proof_line(&self.facts.proofs),
             proving: false,
+            lens_cut: self.facts.lens_cut,
             ..Default::default()
         }
     }
