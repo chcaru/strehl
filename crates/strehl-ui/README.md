@@ -247,12 +247,24 @@ a heating system, can be put into a quiet state before each stack and put back
 after it, by a program, a smart plug or a line to tick by hand. A hold that the
 desktop runs needs that desktop open: with none, Start is refused at once and a
 scheduled stack waits up to 2 minutes, then fails with the reason. If the desktop
-that holds it closes or dies, it puts the appliance back itself (a closed
-desktop on its way out; a killed one through its watchdog helper, in about 3 to
+that holds it dies, its watchdog helper puts the appliance back (in about 3 to
 12 s), the host shows the hold's state as unknown with Dismiss, and the next
 Start or calibration puts the hold on again through the desktop now connected.
 A PC that crashes outright leaves the appliance quiet until Strehl starts again on
 it. See [Pi capture](../../docs/pi-capture.md), "Optional holds during capture".
+
+**Closing Strehl with a hold kept or standing** (on by default since 2026-12-16;
+`STREHL_HOLD_CLOSE=off` for the close before): a clean close (the window's close
+button, or `shutdown` through the control interface) first gives back each hold
+the host shows standing for this desktop, then tells the host. The status line
+reads, for a hold named Heating, "Giving back Heating before closing; close again
+to close now", and the window closes once the host's row reads released, at the
+hold's own time limit plus 10 s, or when you close again. The host's row then
+reads released, and the
+next stack starts without an alert or a mark. A release that fails is not told to
+the host: the record stays for the watchdog helper, as before. A stack running at
+the close keeps its own hold until the process has gone, as before. With the host
+out of reach, a close waits up to 3 s for a fresh reading of it first.
 
 **Disk space** (Capture screen): below the plan, the expected size of the stack
 on disk, measured from the newest capture made with the same camera model and

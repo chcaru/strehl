@@ -171,7 +171,9 @@ state was judged again (`rt.py --check-only`). Step 4 wrote nothing.
 | The desktop's SDR export differs from the command line's (review, up to 83 codes) | No: before this lane; each path's one-file base equals its own SDR export |
 
 Found here, not a blocker: the station's time estimate counts a one-file export as an SDR plus an HDR export.
-That is 12 to 25 % above the measured time (ARGUED from the timing's ratios); it errs long. Not changed.
+That is 14 to 33 % above the measured time (ARGUED from the timing's ratios: the one file takes 0.75 to
+0.88 of the pair; corrected by candidate 17's integration, which first read 12 to 25 % here); it errs long.
+Not changed.
 
 ## 6. Checks
 

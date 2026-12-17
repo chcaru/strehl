@@ -14,8 +14,13 @@ Read this first; the sections below stand as their days' records. Sources: [inte
 
 - **Installed: candidate 16 on the PC and the Pi** since 05:10 to 05:12 on 2026-12-16 (`rig-night7.md`):
   desktop and receiver `desktop-273690463d57a228`, host `ed5946aafd4a`. The session hold is in it.
-- **Built, not installed: candidate 17** (`desktop-c23b062ec84cecd3`, PC only; no Pi payload). It adds two
-  things to candidate 16:
+- **Built, not installed: candidate 17** (PC only; no Pi payload; the build id is in `integration.md`). It
+  adds three things to candidate 16:
+  - **A clean close gives holds back**, on by default (`STREHL_HOLD_CLOSE=off` for the close before).
+    Closing Strehl by its window, or `shutdown`, while a hold is kept or standing now gives the hold back
+    first and then tells the host, so the next stack starts with no lost-desktop alert and no mark. The
+    window waits for it (at most the hold's time limit plus 10 s; close again to close at once). With the
+    host out of reach, the close waits up to 3 s for a fresh reading. Reviewed in two passes.
   - **The measured step offered in Capture**, off by default: a last row in the Depth step, "Offer the
     measured step after a calibration", kept in `capture-step-offer.json`. With it on, a calibration that
     measured the width may offer a coarser step; Use sets it as if typed, Keep mine leaves the plan. Nothing

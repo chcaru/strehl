@@ -86,15 +86,18 @@ for p in $phases; do
       ;;
     edit) run test-strehl-edit cargo test --locked -p strehl-edit --no-fail-fast ;;
     cap) run test-strehl-capture cargo test --locked -p strehl-capture --no-fail-fast ;;
+    capnd) run test-strehl-capture-nd cargo test --locked -p strehl-capture --no-default-features --no-fail-fast ;;
     ui) acquire; run test-strehl-ui cargo test --locked -p strehl-ui --no-fail-fast; release ;;
     cli) acquire; run test-strehl-cli cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast; release ;;
     clippy)
-      for c in strehl-edit strehl-ui strehl-cli; do
+      # strehl-capture joined with impl/hold-close (the second pass, after the root's word).
+      for c in strehl-edit strehl-ui strehl-cli strehl-capture; do
         run "clippy-$c" cargo clippy --locked -p "$c" --all-targets --no-deps -- -D warnings
       done
+      run clippy-strehl-capture-nd cargo clippy --locked -p strehl-capture --no-default-features --all-targets --no-deps -- -D warnings
       ;;
     fmt)
-      for c in strehl-edit strehl-ui strehl-cli; do
+      for c in strehl-edit strehl-ui strehl-cli strehl-capture; do
         run "fmt-$c" cargo fmt -p "$c" -- --check
       done
       ;;

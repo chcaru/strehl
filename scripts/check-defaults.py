@@ -521,6 +521,21 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane frame-blur round 15: on by default from 16 planes after the review of rig night 5.",
     ),
+    "STREHL_HOLD_CLOSE": Declared(
+        kind="control",
+        default="on (a clean desktop close gives its kept or standing holds back, then tells the host; `off` is the close before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-client.rs hold_close_off(): only `off` (trimmed, any case) turns it off; unset or any "
+            "other value is on. Read when a close begins (the window's or headless `shutdown`); off, the close ends the process "
+            "as before and the watchdog helper releases the hold. On, hold-desktop.rs Agent::begin_close() gives back "
+            "only holds the host shows standing for this desktop, then close_state() tells the host "
+            "hold_release_now; a failed release is never told. Desktop only: the host binary is unchanged (the Pi "
+            "cross-build equals candidate 16's ed5946aafd4a). No saved state."
+        ),
+        note="Lane hold-close (reviewed, impl/review-hold-close 861d6bc43), candidate 17: on by default as a bug fix.",
+    ),
     "STREHL_CAPTURE_CHECKS": Declared(
         kind="control",
         default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",

@@ -1509,9 +1509,9 @@ below are relative to it); its README has the installs, the timings and the owne
 (Brought up to date on the evening of 2026-12-13, from section 14.6. "Parked" means built behind a
 switch that is off, with the code left on its lane branch and not on main. Brought up to date again on
 2026-12-15, from sections 14.7 and 14.8: candidate 14 is installed and on main. And again on the evening
-of 2026-12-15, from section 14.9: candidate 15 is installed and on main. On 2026-12-16 the rows for C2
-and D6 only: candidate 17 offers the measured step and switches the one-file export on; it is built, not
-installed.)
+of 2026-12-15, from section 14.9: candidate 15 is installed and on main. On 2026-12-16 the rows for C8,
+C2 and D6 only: candidate 17 gives holds back at a clean close, offers the measured step and switches the
+one-file export on; it is built, not installed.)
 
 Each row: the state on main and in the installed build, its switch and the record. "On" means on by
 default; "off" means built behind a switch that is off by default. Records are in
@@ -1523,7 +1523,7 @@ default; "off" means built behind a switch that is off by default. Records are i
 | C6 storage admission | built, on (a bug fix) | none | `c6.md` |
 | X1 a lost graphics device | built, on: a lost device retries | `STREHL_GPU_LOST` (`retry` by default; `cpu`, `fail`) | `x1.md` |
 | C5 the lamp | built, off: the lamp check in each calibration, the rung rule | `capture-lamp.json` `check_in_calibration`, `rung_rule` (false) | `c5.md` |
-| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, settle 900 s since 2026-12-13, row 46); "Measure this hold" built; a lost holder's hold put on again (rig night 4); the hold lane closed (candidate 8); the settle kept at 900 s after rig night 6 (row 57); a hold kept between a session's stacks built and reviewed, in a fix round, not installed (row 64) | `holds.json` (absent: no holds) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md` |
+| C8 holds | built; a hold runs only where a rig defines it. In use on the owner's rig for every capture (the heating hold, settle 900 s since 2026-12-13, row 46); "Measure this hold" built; a lost holder's hold put on again (rig night 4); the hold lane closed (candidate 8); the settle kept at 900 s after rig night 6 (row 57); a hold kept between a session's stacks built and reviewed, in a fix round, not installed (row 64). That kept hold installed with candidate 16 (2026-12-16). Candidate 17 (not installed): a clean close of the desktop gives its kept or standing holds back and tells the host, so the next stack starts without the lost-desktop alert or a mark (reviewed) | `holds.json` (absent: no holds); the close: `STREHL_HOLD_CLOSE` (`off`) | `c8a.md`, `c8b.md`, `hold-state.md`, `rig-night4.md`, `session-hold.md`, `hold-close.md` |
 | C3 stillness from RAWs | built, off | `plan.stillness_probe` | `c3c2.md`, `c1.md` |
 | C2 the measured step | built, off; step 20 holds thin structures within 3.4 % (not independently reviewed); the planner's final form reviewed and in candidate 13, one rig night owed before it is offered (row 51). Since 2026-12-16 in candidate 17 (not installed): after a calibration, Capture offers the measured step as an option, off by default; the owner presses Use or Keep mine, nothing is applied by itself (reviewed in three rounds) | `plan.step`; the offer: `capture-step-offer.json` `offer` (false) | `c3c2.md`, `step-gap.md`, `step-thin.md` |
 | C1 expose by capture time | built, off; as built a stillness guard that never lengthens at base ISO (14.1). A change that may choose a base past the full exposure with a covering rung is parked (row 36) | `plan.exposure` | `c1.md`, `expose-long.md` |
