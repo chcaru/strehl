@@ -1,0 +1,389 @@
+{
+ "tools.calibration": {
+  "core_sample": {
+   "error": null,
+   "reading": false,
+   "sample": null
+  },
+  "exposure_rule": null,
+  "gives_up_seconds": null,
+  "light_on_seconds": 9123.7646188,
+  "pass": {
+   "aperture": {
+    "before": 800,
+    "check": null,
+    "left": null,
+    "note": null
+   },
+   "busiest": 60720,
+   "error": "Calibration stopped",
+   "f_number": 800,
+   "light_on_seconds": 9118.5355162,
+   "looked": null,
+   "offset_measured": null,
+   "searched": false,
+   "seconds": 57.3501383,
+   "seeded": {
+    "offset": null,
+    "sharp_depth": 45.0
+   },
+   "shutters": null,
+   "stage": "failed",
+   "stopped_in": "test",
+   "survey_depth": null,
+   "sweep": {
+    "busiest": 60719.909168973114,
+    "kept_by_position": [
+     [
+      55059.0,
+      0.0
+     ],
+     [
+      55246.28888888889,
+      0.0
+     ],
+     [
+      55433.57777777778,
+      3.0
+     ],
+     [
+      55620.86666666667,
+      0.0
+     ],
+     [
+      55808.15555555555,
+      0.0
+     ],
+     [
+      55995.444444444445,
+      0.0
+     ],
+     [
+      56182.73333333333,
+      1.0
+     ],
+     [
+      56370.02222222222,
+      7.0
+     ],
+     [
+      56557.311111111114,
+      13.0
+     ],
+     [
+      56744.6,
+      8.0
+     ],
+     [
+      56931.88888888889,
+      9.0
+     ],
+     [
+      57119.177777777775,
+      3.0
+     ],
+     [
+      57306.46666666667,
+      1.0
+     ],
+     [
+      57493.75555555556,
+      6.0
+     ],
+     [
+      57681.044444444444,
+      4.0
+     ],
+     [
+      57868.333333333336,
+      8.0
+     ],
+     [
+      58055.62222222222,
+      8.0
+     ],
+     [
+      58242.91111111111,
+      11.0
+     ],
+     [
+      58430.2,
+      4.0
+     ],
+     [
+      58617.48888888889,
+      3.0
+     ],
+     [
+      58804.77777777778,
+      4.0
+     ],
+     [
+      58992.066666666666,
+      7.0
+     ],
+     [
+      59179.35555555556,
+      4.0
+     ],
+     [
+      59366.64444444444,
+      4.0
+     ],
+     [
+      59553.933333333334,
+      6.0
+     ],
+     [
+      59741.22222222222,
+      9.0
+     ],
+     [
+      59928.51111111111,
+      7.0
+     ],
+     [
+      60115.8,
+      17.0
+     ],
+     [
+      60303.08888888889,
+      7.0
+     ],
+     [
+      60490.37777777778,
+      9.0
+     ],
+     [
+      60677.666666666664,
+      14.0
+     ],
+     [
+      60864.955555555556,
+      12.0
+     ],
+     [
+      61052.24444444444,
+      9.0
+     ],
+     [
+      61239.53333333333,
+      8.0
+     ],
+     [
+      61426.822222222225,
+      8.0
+     ],
+     [
+      61614.11111111111,
+      8.0
+     ],
+     [
+      61801.4,
+      8.0
+     ],
+     [
+      61988.688888888886,
+      4.0
+     ],
+     [
+      62175.97777777778,
+      1.0
+     ],
+     [
+      62363.26666666666,
+      1.0
+     ],
+     [
+      62550.555555555555,
+      0.0
+     ],
+     [
+      62737.84444444445,
+      0.0
+     ],
+     [
+      62925.13333333333,
+      0.0
+     ],
+     [
+      63112.42222222222,
+      0.0
+     ],
+     [
+      63299.711111111115,
+      0.0
+     ],
+     [
+      63487.0,
+      0.0
+     ]
+    ],
+    "kept_tiles": 236,
+    "offset": 22.5,
+    "positions": 46,
+    "range": [
+     55477.409168973114,
+     62017.337355723976
+    ],
+    "seconds": 52.0894935,
+    "window": [
+     55059.0,
+     63487.0
+    ]
+   },
+   "test_top": null
+  },
+  "plan_settings": {
+   "plan": {
+    "exposure": "as-today",
+    "step": "as-today",
+    "stillness_probe": false
+   }
+  },
+  "proof": {
+   "error": null,
+   "line": null,
+   "results": [],
+   "running": false
+  },
+  "result": {
+   "error": "Calibration stopped. The survey may still be running on the camera; it is not checked or listed as a stack. Four-shot is set again"
+  },
+  "stage": "failed",
+  "stillness": {
+   "error": null,
+   "probe": null,
+   "row": null,
+   "running": false,
+   "wanted": false
+  },
+  "survey_kept": false
+ },
+ "plan_view": {
+  "calibration": {
+   "calibration_cost": null,
+   "doing": "Calibration stopped",
+   "probe_line": null,
+   "proof": null,
+   "readout": [
+    [
+     "In focus",
+     "55,477 \u2013 62,017",
+     "live sweep, 46 positions in 52 s"
+    ]
+   ],
+   "stage": "failed",
+   "stale": null
+  },
+  "footer": {
+   "disk": "60 GB free \u00b7 needs up to 3.8 GB \u00b7 44 MB a RAW",
+   "disk_refused": null,
+   "ends": "14:35",
+   "remedies": null
+  },
+  "holds": {
+   "alerts": [],
+   "asks": [],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Heating",
+     "route": "command",
+     "words": "command on this desktop \u00b7 settle 900 s \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [
+    "Heating held until 16:02"
+   ],
+   "measure_refused": "Release the holds kept for the calibration first",
+   "notices": [],
+   "reminders": [],
+   "standing": [
+    "Heating held until 16:02 (90 min left); the next capture keeps it, and leaving Capture releases it; settling for 843 s more"
+   ],
+   "test": null
+  },
+  "lamp": {
+   "history": "Lamp on for 2 h 32 min",
+   "line": null,
+   "measure_again": false,
+   "running": false
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Light warm",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Camera warm",
+     "mark": "ok",
+     "sentence": "Camera on 2 h 32 min: predicted drift 0.00 px/min"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Bounds",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Disk",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": "8 planes \u00b7 64 RAWs \u00b7 2 min \u00b7 2.8 GB"
+  },
+  "step_offer": null
+ }
+}

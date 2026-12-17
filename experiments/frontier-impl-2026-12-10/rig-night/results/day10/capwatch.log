@@ -1,0 +1,51 @@
+{"step": "capwatch", "until": "13:55:42", "at": "13:30:11"}
+{"step": "host", "s_from_until": -38.2, "rows": [{"name": "Heating", "state": "held", "standing": false, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 51 of 70 ? focus 58850", "completed": 50, "total": 70, "at": "13:55:04"}
+13:55:06 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -36.6, "thermostat": [1, 15, 0, 20], "at": "13:55:06"}
+{"step": "host", "s_from_until": -32.5, "rows": [{"name": "Heating", "state": "held", "standing": false, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 52 of 70 ? focus 58867", "completed": 51, "total": 70, "at": "13:55:10"}
+13:55:12 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -29.8, "thermostat": [1, 15, 0, 20], "at": "13:55:12"}
+13:55:19 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -23.1, "thermostat": [1, 15, 0, 20], "at": "13:55:19"}
+{"step": "host", "s_from_until": -19.0, "rows": [{"name": "Heating", "state": "held", "standing": false, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 53 of 70 ? focus 58884", "completed": 52, "total": 70, "at": "13:55:23"}
+13:55:26 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -16.2, "thermostat": [1, 15, 0, 20], "at": "13:55:26"}
+13:55:33 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -9.4, "thermostat": [1, 15, 0, 20], "at": "13:55:33"}
+13:55:40 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": -1.7, "thermostat": [1, 15, 0, 20], "at": "13:55:40"}
+{"step": "host", "s_from_until": 3.4, "rows": [{"name": "Heating", "state": "held", "standing": false, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 54 of 70 ? focus 58901", "completed": 53, "total": 70, "at": "13:55:46"}
+13:55:47 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 5.0, "thermostat": [1, 15, 0, 20], "at": "13:55:47"}
+{"step": "host", "s_from_until": 8.0, "rows": [{"name": "Heating", "state": "releasing", "standing": false, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 54 of 70 ? focus 58901", "completed": 53, "total": 70, "at": "13:55:50"}
+13:55:55 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 13.0, "thermostat": [1, 21, 1, 20], "at": "13:55:55"}
+{"step": "host", "s_from_until": 14.0, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 54 of 70 ? focus 58901", "completed": 53, "total": 70, "at": "13:55:56"}
+{"step": "host", "s_from_until": 16.1, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 55 of 70 ? focus 58918", "completed": 54, "total": 70, "at": "13:55:58"}
+13:56:02 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 19.7, "thermostat": [1, 21, 1, 20], "at": "13:56:02"}
+13:56:09 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 26.4, "thermostat": [1, 21, 1, 20], "at": "13:56:09"}
+13:56:15 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 33.1, "thermostat": [1, 21, 1, 20], "at": "13:56:15"}
+{"step": "host", "s_from_until": 38.2, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 56 of 70 ? focus 58935", "completed": 55, "total": 70, "at": "13:56:20"}
+13:56:22 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 39.8, "thermostat": [1, 21, 1, 20], "at": "13:56:22"}
+13:56:29 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 46.5, "thermostat": [1, 21, 1, 20], "at": "13:56:29"}
+{"step": "host", "s_from_until": 51.6, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 57 of 70 ? focus 58952", "completed": 56, "total": 70, "at": "13:56:34"}
+13:56:35 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 53.3, "thermostat": [1, 21, 1, 20], "at": "13:56:35"}
+13:56:42 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 60.1, "thermostat": [1, 21, 1, 20], "at": "13:56:42"}
+13:56:49 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 66.9, "thermostat": [1, 21, 1, 20], "at": "13:56:49"}
+13:56:56 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 74.1, "thermostat": [1, 21, 1, 20], "at": "13:56:56"}
+{"step": "host", "s_from_until": 75.1, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 58 of 70 ? focus 58969", "completed": 57, "total": 70, "at": "13:56:57"}
+13:57:03 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 80.8, "thermostat": [1, 21, 1, 20], "at": "13:57:03"}
+13:57:11 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_from_until": 88.7, "thermostat": [1, 21, 1, 20], "at": "13:57:11"}
+{"step": "host", "s_from_until": 89.7, "rows": [{"name": "Heating", "state": "released", "standing": false, "taken_by_start": null, "ended": "cap", "held_at_unix_ms": 1797539142628, "until_unix_ms": 1797544542628, "kept_until_unix_ms": null, "settle_until_unix_ms": null}], "alerts": [], "phase": "capturing", "msg": "Plane 59 of 70 ? focus 58986", "completed": 58, "total": 70, "at": "13:57:12"}
+{"step": "capwatch-end", "view": {"summary": "70 planes ? 560 RAWs ? 21 min ? 45.1 GB", "ready": false, "blockers": ["A sequence is running"], "ends": "14:18", "caps": [], "standing": [], "held": ["Heating released"], "alerts": []}, "at": "13:57:13"}

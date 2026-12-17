@@ -1,0 +1,496 @@
+{
+ "tools.calibration": {
+  "core_sample": {
+   "error": null,
+   "reading": false,
+   "sample": null
+  },
+  "exposure_rule": null,
+  "gives_up_seconds": null,
+  "light_on_seconds": 462.0212602,
+  "pass": {
+   "aperture": {
+    "before": 800,
+    "check": null,
+    "left": null,
+    "note": null
+   },
+   "busiest": 56610,
+   "error": "Calibration stopped",
+   "f_number": 800,
+   "light_on_seconds": 457.5217654,
+   "looked": {
+    "where": "near 59,918",
+    "why": "search of the whole travel, 53 positions in 62 s: 93 tiles sharpest there"
+   },
+   "offset_measured": null,
+   "searched": true,
+   "seconds": 141.5721001,
+   "seeded": {
+    "offset": null,
+    "sharp_depth": 45.0
+   },
+   "shutters": null,
+   "stage": "failed",
+   "stopped_in": "test",
+   "survey_depth": null,
+   "sweep": {
+    "busiest": 56610.33092099938,
+    "kept_by_position": [
+     [
+      50918.0,
+      0.0
+     ],
+     [
+      51105.5,
+      0.0
+     ],
+     [
+      51293.0,
+      0.0
+     ],
+     [
+      51480.5,
+      0.0
+     ],
+     [
+      51668.0,
+      0.0
+     ],
+     [
+      51855.5,
+      0.0
+     ],
+     [
+      52043.0,
+      0.0
+     ],
+     [
+      52230.5,
+      0.0
+     ],
+     [
+      52418.0,
+      0.0
+     ],
+     [
+      52605.5,
+      0.0
+     ],
+     [
+      52793.0,
+      0.0
+     ],
+     [
+      52980.5,
+      0.0
+     ],
+     [
+      53168.0,
+      0.0
+     ],
+     [
+      53355.5,
+      0.0
+     ],
+     [
+      53543.0,
+      0.0
+     ],
+     [
+      53730.5,
+      1.0
+     ],
+     [
+      53918.0,
+      0.0
+     ],
+     [
+      54105.5,
+      0.0
+     ],
+     [
+      54293.0,
+      0.0
+     ],
+     [
+      54480.5,
+      0.0
+     ],
+     [
+      54668.0,
+      0.0
+     ],
+     [
+      54855.5,
+      0.0
+     ],
+     [
+      55043.0,
+      1.0
+     ],
+     [
+      55230.5,
+      0.0
+     ],
+     [
+      55418.0,
+      0.0
+     ],
+     [
+      55605.5,
+      0.0
+     ],
+     [
+      55793.0,
+      0.0
+     ],
+     [
+      55980.5,
+      0.0
+     ],
+     [
+      56168.0,
+      1.0
+     ],
+     [
+      56355.5,
+      5.0
+     ],
+     [
+      56543.0,
+      17.0
+     ],
+     [
+      56730.5,
+      8.0
+     ],
+     [
+      56918.0,
+      7.0
+     ],
+     [
+      57105.5,
+      1.0
+     ],
+     [
+      57293.0,
+      4.0
+     ],
+     [
+      57480.5,
+      4.0
+     ],
+     [
+      57668.0,
+      1.0
+     ],
+     [
+      57855.5,
+      9.0
+     ],
+     [
+      58043.0,
+      10.0
+     ],
+     [
+      58230.5,
+      5.0
+     ],
+     [
+      58418.0,
+      5.0
+     ],
+     [
+      58605.5,
+      1.0
+     ],
+     [
+      58793.0,
+      4.0
+     ],
+     [
+      58980.5,
+      6.0
+     ],
+     [
+      59168.0,
+      4.0
+     ],
+     [
+      59355.5,
+      6.0
+     ],
+     [
+      59543.0,
+      8.0
+     ],
+     [
+      59730.5,
+      11.0
+     ],
+     [
+      59918.0,
+      8.0
+     ],
+     [
+      60105.5,
+      14.0
+     ],
+     [
+      60293.0,
+      6.0
+     ],
+     [
+      60480.5,
+      12.0
+     ],
+     [
+      60668.0,
+      11.0
+     ],
+     [
+      60855.5,
+      12.0
+     ],
+     [
+      61043.0,
+      9.0
+     ],
+     [
+      61230.5,
+      9.0
+     ],
+     [
+      61418.0,
+      7.0
+     ],
+     [
+      61605.5,
+      7.0
+     ],
+     [
+      61793.0,
+      7.0
+     ],
+     [
+      61980.5,
+      3.0
+     ],
+     [
+      62168.0,
+      0.0
+     ],
+     [
+      62355.5,
+      0.0
+     ],
+     [
+      62543.0,
+      0.0
+     ],
+     [
+      62730.5,
+      0.0
+     ],
+     [
+      62918.0,
+      0.0
+     ]
+    ],
+    "kept_tiles": 224,
+    "offset": 22.5,
+    "positions": 65,
+    "range": [
+     56407.83092099938,
+     62075.21174151488
+    ],
+    "seconds": 74.7045296,
+    "window": [
+     50918.0,
+     62918.0
+    ]
+   },
+   "test_top": null
+  },
+  "plan_settings": {
+   "plan": {
+    "exposure": "as-today",
+    "step": "as-today",
+    "stillness_probe": false
+   }
+  },
+  "proof": {
+   "error": null,
+   "line": null,
+   "results": [],
+   "running": false
+  },
+  "result": {
+   "error": "Calibration stopped. The survey may still be running on the camera; it is not checked or listed as a stack. Four-shot is set again"
+  },
+  "stage": "failed",
+  "stillness": {
+   "error": null,
+   "probe": null,
+   "row": null,
+   "running": false,
+   "wanted": false
+  },
+  "survey_kept": false
+ },
+ "plan_view": {
+  "calibration": {
+   "calibration_cost": null,
+   "doing": "Calibration stopped",
+   "probe_line": null,
+   "proof": null,
+   "readout": [
+    [
+     "Looked",
+     "near 59,918",
+     "search of the whole travel, 53 positions in 62 s: 93 tiles sharpest there"
+    ],
+    [
+     "In focus",
+     "56,408 \u2013 62,075",
+     "live sweep, 65 positions in 75 s"
+    ]
+   ],
+   "stage": "failed",
+   "stale": null
+  },
+  "footer": {
+   "disk": "60 GB free",
+   "disk_refused": null,
+   "ends": null,
+   "remedies": null
+  },
+  "holds": {
+   "alerts": [],
+   "asks": [],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Heating",
+     "route": "command",
+     "words": "command on this desktop \u00b7 settle 900 s \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [
+    "Heating held until 13:36"
+   ],
+   "measure_refused": "Release the holds kept for the calibration first",
+   "notices": [],
+   "reminders": [],
+   "standing": [
+    "Heating held until 13:36 (88 min left); the next capture keeps it, and leaving Capture releases it; settling for 759 s more"
+   ],
+   "test": null
+  },
+  "lamp": {
+   "history": "Lamp on for 7 min",
+   "line": null,
+   "measure_again": false,
+   "running": false
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "start_mark",
+     "chip": "Start mark",
+     "fix": "mark_start",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "check": "end_mark",
+     "chip": "End mark",
+     "fix": "mark_end",
+     "sentence": "Mark the end of the focus range"
+    },
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Light warm",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Camera warming",
+     "mark": "warn",
+     "sentence": "Camera on 7 min: predicted drift 0.48 px/min; a stack waits about 6 min more before its first plane"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "mark_start",
+     "label": "Bounds",
+     "mark": "warn",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Disk",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": ""
+  },
+  "step_offer": null
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "\\\\?\\D:\\StrehlCaptures\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ]
+}

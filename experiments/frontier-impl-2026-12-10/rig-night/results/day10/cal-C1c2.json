@@ -1,0 +1,341 @@
+{
+ "tools.calibration": {
+  "core_sample": {
+   "error": null,
+   "reading": false,
+   "sample": null
+  },
+  "exposure_rule": null,
+  "gives_up_seconds": null,
+  "light_on_seconds": 8888.6994199,
+  "pass": {
+   "aperture": {
+    "before": 800,
+    "check": null,
+    "left": null,
+    "note": null
+   },
+   "busiest": 61824,
+   "error": "The subject is still in focus at the sweep's near end, 57,487: move the lens past it and calibrate again",
+   "f_number": null,
+   "light_on_seconds": null,
+   "looked": null,
+   "offset_measured": null,
+   "searched": false,
+   "seconds": 79.335291,
+   "seeded": {
+    "offset": null,
+    "sharp_depth": 45.0
+   },
+   "shutters": null,
+   "stage": "failed",
+   "stopped_in": "unknown",
+   "survey_depth": null,
+   "sweep": {
+    "busiest": 61824.12781684907,
+    "kept_by_position": [
+     [
+      57487.0,
+      0.0
+     ],
+     [
+      57674.5,
+      1.0
+     ],
+     [
+      57862.0,
+      6.0
+     ],
+     [
+      58049.5,
+      8.0
+     ],
+     [
+      58237.0,
+      6.0
+     ],
+     [
+      58424.5,
+      2.0
+     ],
+     [
+      58612.0,
+      2.0
+     ],
+     [
+      58799.5,
+      5.0
+     ],
+     [
+      58987.0,
+      3.0
+     ],
+     [
+      59174.5,
+      4.0
+     ],
+     [
+      59362.0,
+      4.0
+     ],
+     [
+      59549.5,
+      5.0
+     ],
+     [
+      59737.0,
+      10.0
+     ],
+     [
+      59924.5,
+      7.0
+     ],
+     [
+      60112.0,
+      17.0
+     ],
+     [
+      60299.5,
+      4.0
+     ],
+     [
+      60487.0,
+      10.0
+     ],
+     [
+      60674.5,
+      15.0
+     ],
+     [
+      60862.0,
+      12.0
+     ],
+     [
+      61049.5,
+      9.0
+     ],
+     [
+      61237.0,
+      9.0
+     ],
+     [
+      61424.5,
+      8.0
+     ],
+     [
+      61612.0,
+      8.0
+     ],
+     [
+      61799.5,
+      8.0
+     ],
+     [
+      61987.0,
+      4.0
+     ],
+     [
+      62174.5,
+      2.0
+     ],
+     [
+      62362.0,
+      1.0
+     ],
+     [
+      62549.5,
+      1.0
+     ],
+     [
+      62737.0,
+      0.0
+     ],
+     [
+      62924.5,
+      1.0
+     ],
+     [
+      63112.0,
+      1.0
+     ],
+     [
+      63299.5,
+      0.0
+     ],
+     [
+      63487.0,
+      0.0
+     ]
+    ],
+    "kept_tiles": 173,
+    "offset": 22.5,
+    "positions": 33,
+    "range": [
+     57886.62781684907,
+     62048.814744006566
+    ],
+    "seconds": 37.3652583,
+    "window": [
+     57487.0,
+     63487.0
+    ]
+   },
+   "test_top": null
+  },
+  "plan_settings": {
+   "plan": {
+    "exposure": "as-today",
+    "step": "as-today",
+    "stillness_probe": false
+   }
+  },
+  "proof": {
+   "error": null,
+   "line": null,
+   "results": [],
+   "running": false
+  },
+  "result": null,
+  "stage": "idle",
+  "stillness": {
+   "error": null,
+   "probe": null,
+   "row": null,
+   "running": false,
+   "wanted": false
+  },
+  "survey_kept": false
+ },
+ "plan_view": {
+  "calibration": {
+   "calibration_cost": null,
+   "doing": "The subject is still in focus at the sweep's near end, 57,487: move the lens past it and calibrate again",
+   "probe_line": null,
+   "proof": null,
+   "readout": [
+    [
+     "In focus",
+     "57,887 \u2013 62,049",
+     "live sweep, 33 positions in 37 s"
+    ]
+   ],
+   "stage": "failed",
+   "stale": null
+  },
+  "footer": {
+   "disk": "60 GB free \u00b7 needs up to 3.8 GB \u00b7 44 MB a RAW",
+   "disk_refused": null,
+   "ends": "14:31",
+   "remedies": null
+  },
+  "holds": {
+   "alerts": [],
+   "asks": [],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Heating",
+     "route": "command",
+     "words": "command on this desktop \u00b7 settle 900 s \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [
+    "Heating held until 15:57"
+   ],
+   "measure_refused": "Release the holds kept for the calibration first",
+   "notices": [],
+   "reminders": [],
+   "standing": [
+    "Heating held until 15:57 (89 min left); the next capture keeps it, and leaving Capture releases it; settling for 821 s more"
+   ],
+   "test": null
+  },
+  "lamp": {
+   "history": "Lamp on for 2 h 28 min",
+   "line": null,
+   "measure_again": false,
+   "running": false
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "marks",
+     "chip": "Marks",
+     "fix": "go_to_marks",
+     "sentence": "The lens is at 63,487, 5,368 units from your marks (58,000 \u2013 58,119): they may be for another staging. Go to the marks and look, or calibrate"
+    },
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Light warm",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Camera warm",
+     "mark": "ok",
+     "sentence": "Camera on 2 h 28 min: predicted drift 0.00 px/min"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "go_to_marks",
+     "label": "Bounds",
+     "mark": "warn",
+     "sentence": "The lens is at 63,487, 5,368 units from your marks (58,000 \u2013 58,119): they may be for another staging. Go to the marks and look, or calibrate"
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Disk",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": "8 planes \u00b7 32 RAWs \u00b7 2 min \u00b7 2.6 GB"
+  },
+  "step_offer": null
+ }
+}
