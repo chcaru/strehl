@@ -172,7 +172,9 @@ RAWs counts 4 % less once the receiver writes format 2 (the measured difference)
 Without sizes by exposure every RAW counts at the newest capture's mean stored
 size; with no earlier capture from that camera only the worst case is shown. Out
 of sample the figure was within -0.5 % to +8.3 % on stacks exposed alike, and
--16 % to +21 % where a stack's base was exposed differently by hand.
+-16 % to +21 % where a stack's base was exposed differently by hand. These figures
+were measured before the final rule, each stack priced from one other stack; the
+final rule gives the same figure when one stack stored every exposure.
 `STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at the
 newest capture's mean).
 

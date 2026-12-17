@@ -2944,3 +2944,129 @@ logs (`c17\checks\`, `c17\checks2\`), the message files and the small logs. Dele
 one target folder (`c17\target`, 17 GB, with the WSL cross-build), the first package, the run copies and
 exports, the screenshot folders, the scenario folders, the host programs (`bins17`), candidate 16's scratch
 copies, the smoothness folders and the libavif download.
+
+## Candidate 18, first cut (2026-12-17): candidate 17 and the close-up calibration (not installed)
+
+Candidate 18 is candidate 17 (installed on the PC) plus the reviewed close-up calibration lane: the calibration
+sweep may grow by up to three windows to find a close-up's ends (`STREHL_SWEEP_EXTEND`), and the plan's expected
+size counts every RAW, priced from stored sizes by exposure (`STREHL_PLAN_BYTES`). Both are on by default as bug
+fixes; `off` gives candidate 17. Records: `closeup-cal.md`, `closeup-cal-review.md` (two passes, "fit to
+integrate at 9fd9f93df"). Nothing was installed. Scripts are in [integration/c18/](integration/c18/), results in
+`results/`; scratch in `C:\strehl-scratch\impl\integration\c18\`. Every test desktop and host used scratch
+settings, registry, catalog and `LOCALAPPDATA` and loopback ports; the real host, camera, plugs and thermostat
+were not touched.
+
+**This is the first cut, and it will be replaced.** After these checks the root reported that rig day 10 found the
+expected size wrong on the real registry (235.6 GB and 472.5 GB for a plan that would store about 100 GB: it was
+priced from a calibration proof plane, then from an old run). The lane is fixing it. Part 2 (rule 51) was not run.
+
+**Merges** on `impl/integration` 2f359f109 (candidate 17's install record), each `--no-ff` after `git merge-tree`
+(exit 0, no conflict): **f93dbbad0**, main 96b1d3c26 (records only since candidate 17; main already held
+2f359f109), and **1a55c98d7**, `impl/review-closeup-cal` 673bc7267 (the lane's head 9fd9f93df and the review).
+The diff from candidate 17's source (164d24ee4): 11 files, all in `crates/strehl-ui`, and
+`scripts/check-defaults.py`.
+
+**Two doc sentences tightened** (the review's note; this agent's words, read by nobody else yet):
+- `docs/desktop-control.md`, the calibration pass. Before: "the lens's travel nothing is added, and that end is
+  named only when the kept range / itself reaches it (`STREHL_SWEEP_EXTEND=off`: the window moved half its width
+  once,". After: "the lens's travel nothing is added, and that end is named only when the kept range / comes
+  within 375 units of it, two sweep spacings of 187.5 (`STREHL_SWEEP_EXTEND=off`: / the window moved half its
+  width once,".
+- `docs/native-capture.md`, the expected size. Before: "... Out / of sample the figure was within -0.5 % to +8.3 %
+  on stacks exposed alike, and / -16 % to +21 % where a stack's base was exposed differently by hand." After: the
+  same, then "These figures / were measured before the final rule, each stack priced from one other stack; the /
+  final rule gives the same figure when one stack stored every exposure." (`closeup-cal/predict.py` prices one
+  stack from one other, so a rerun would not measure the final rule; the sentence says so instead.)
+
+### The package (MEASURED)
+
+`C:\strehl-scratch\impl\integration\c18\package\`, `scripts/package-desktop.ps1` at 1a55c98d7
+(`integration/c18/package.ps1`; `--release --locked` inside, as candidate 17; exit 0, 7 min 54 s, 8 jobs). The
+source snapshot equals the head's `crates` (`git diff --no-index`, exit 0). Receipt: **9 files, 0 mismatches**.
+Build **`desktop-c8e5e28925ffaa62`** (`--version` of both programs, exit 0). `Strehl.exe`
+`5ede2d7035bb446757a447fc55006c26f782294b17a8f27707e9650e7e0b27d9` (68,181,504 bytes); `strehl-cli.exe`
+`15d306f4d1200c3b394fb164c631f2cfcf8497727273a1d60d2d725ef7dfa446`. The root was told at once; the rig lane
+uses this package as its scratch test desktop.
+
+**The Pi (VERIFIED from the diff):** the Pi's two programs are built from `strehl-capture` and its one workspace
+dependency `strehl-raw-codec`, with `Cargo.lock` and `Cargo.toml`. `git diff --stat 164d24ee4 HEAD -- crates/
+strehl-capture crates/strehl-raw-codec Cargo.lock Cargo.toml`: empty. No Pi payload; the Pi keeps candidate 16's
+host `ed5946aafd4a`, which candidate 17's cross-build matched.
+
+### Suites (MEASURED at 1a55c98d7)
+
+`checks18.sh` (one target folder, `c18\target`; 8 jobs; every `STREHL_*` unset; exit codes before any filter):
+
+| Suite | Exit | Result |
+| --- | --- | --- |
+| host, default and `--no-default-features` | 0, 0 | **309** passed each |
+| `strehl-ui` | 0 | **1964** passed, 63 ignored (candidate 17: 1945, 62) |
+| `strehl-edit` | 0 | **255** passed, 4 ignored |
+| `strehl-cli` `--lib --bins --tests` | 101 | lib 670 passed, the same 13 failures by name |
+| clippy `-D warnings` | edit, ui, capture (both) 0; cli 101 | cli: the same 32 findings |
+| fmt | edit, ui, capture 0; cli 1 | cli: the same 9 files |
+
+No test failed outside the known 13. `scripts/check-defaults.py`: exit 1, **14 undeclared**, 363 found; both
+new switches declared.
+
+### Checks on the package (MEASURED)
+
+**C, the screenshots** (`shots18.py`: the lane step-offer's script with a `--lane-env`; candidate 17's package
+against candidate 18's, offscreen, scratch settings, no host):
+- Switches `off`: the fixtures `plan`, `plan+calibrated`, `plan+readout` at 1680, 1440 and 1060 by 1800, and the
+  three step-offer states at 1680 by 1700: **12 of 12 identical, every pixel**.
+- Switches on: the same 12: **identical** too. The fixtures have no registry and no sweep, so neither change can
+  show there.
+- **Where it does show, against the review's stand-in host** (`closeup-cal-review/drive.py` and `fakehost.py`,
+  the `strip` scenario: the night 9 tile's plan, four-shot, 2.5 s, a two-rung ladder every second plane, and the
+  tile's own records as the only registered run): candidate 18 with both switches `off` is **0 pixels** from
+  candidate 17; with them on, 1,100 pixels differ, all in the step table's DISK column (five rows: 14.9 against
+  29.8 GB at step 17, 50.5 against 100.9 GB at step 5; `results/strip-c17-left-c18on-right.png`). The plan
+  strip's words: candidate 17 and `off` "120 planes · 480 RAWs · 37 min · 14.9 GB"; on "120 planes · 960 RAWs ·
+  37 min · 29.8 GB".
+
+**The sweep on the package** (the same stand-in, night 9's input, `calibrate` through the control helper):
+- On: the pass leaves the sweep for the test pair, 2 windows, 65 positions in 18 s, "In focus 56,240 - 60,633",
+  no lens end named; 67 focus requests and one `pixel_shift` reached the stand-in, no capture.
+- Off: "The subject is still in focus at the sweep's far end, 60,487: move the lens past it and calibrate again",
+  33 positions, "In focus 56,239 - 60,176"; 68 focus requests.
+These are the review's figures; the package carries the fix.
+
+**E, saved state** (VERIFIED from the diff): no file, field or saved type is added. The one new serialised type,
+`LensEnd`, is written only into the snapshot (`capture-measure.rs`, `public()`, line 1559). The size figure reads
+the receiver's existing records (manifest, receipts, journal, `result.json`) read only. **Round trip and
+roll-back to candidate 17** (`gm/rollback18.py`): candidate 18 wrote the step option and a one-file export;
+candidate 17's package copied over the scratch install started, showed them, and left every settings file byte
+for byte; candidate 18 read them back. **8 of 8 pass.**
+
+**Smoke runs of what the change cannot touch:** exports (`gm/ident.py --small`: Web, HDR, Print and Web SDR of the
+harlequin, candidate 17 against 18): 4 pairs equal apart from the date; the hold close (`hold-close/e2e-close.py
+--only window` on the package): pass, released 70 ms after the close, the host's row `released` `by_hand`. HDR
+decoding and the CLI were not rerun (no engine or export file changed).
+
+### What the stand-in run can and cannot catch
+
+The stand-in's `strip` registry holds one run, the night 9 tile, with its records. With one source, a wrong choice
+of source cannot show: there is nothing else to choose. It would not have caught pricing from a calibration proof
+plane or an old run. A functional dry run of part 2's ladder cell (not timed) used a scratch registry of eight
+stacks (records only, read only: night 9's two, night 5's two, two of 2026-12-10 in the rig lane's `caps`, two
+of 2026-12-09 from `D:\StrehlCaptures`). With the same tile plan the step table read **72.5 GB at step 17**
+where the tile itself stored 29.8 GB, so a mixed registry shows a wrong figure. It is not analysed here
+(`results/part2-dry-ladder-depth-x1340-y400.png`); the second cut's checks should run against such a registry.
+
+### Part 2 (rule 51), prepared and not run
+
+`smooth18.py`: candidate 17 (B) against candidate 18 (N); `capture` (flight) and `develop` cells as candidate
+17's; a **ladder** cell (the Depth step with the two-rung ladder plan and the eight-stack registry; a traced
+offscreen screenshot recording every redraw for 20 s, including the first read of the stored runs; update time,
+frame cost and interval, p50/p95/p99), and a **sweep** cell (the headless desktop's CPU per sweep position
+against a stand-in subject that grows the sweep by three windows; a headless desktop draws nothing, so this is
+the pass's work, not paint). The ladder cell's dry run worked (1,229 frames in 20 s). The sweep cell's did not
+start its pass (no focus request reached the stand-in) and must be fixed before part 2. Expected length: about
+45 minutes of quiet PC (capture and develop about 3 minutes each, ladder about 10, sweep about 15, plus memory
+runs).
+
+### Not checked
+
+Part 2. The second cut's size fix. The rig (the root's rig day 10 used this package). The sweep with three added
+windows on the package. HDR decoding and CLI exports (unchanged code).

@@ -273,7 +273,8 @@ until the lens has moved since it connected), read from the preview after each m
 Where the subject runs off an end of the window, another window of 32 positions is
 swept beside it and every sweep is read together, at most three more; at an end of
 the lens's travel nothing is added, and that end is named only when the kept range
-itself reaches it (`STREHL_SWEEP_EXTEND=off`: the window moved half its width once,
+comes within 375 units of it, two sweep spacings of 187.5 (`STREHL_SWEEP_EXTEND=off`:
+the window moved half its width once,
 as before). Then a wait until the light has been on 150 s; a test pair at the sweep's busiest position
 (the camera's shutter, at most 1.3 s, and five stops under) read by `strehl survey`,
 whose body top sets the survey's long shutter; and the survey around the sweep's
