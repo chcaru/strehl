@@ -92,6 +92,9 @@ def main():
             if os.path.exists(QUIET):
                 print(cell, n, arm, 'not run: quiet.flag', flush=True)
                 break
+            if '0220' <= time.strftime('%H%M') < '0600':
+                print(cell, n, arm, 'not run: the rig session window (from 02:20)', flush=True)
+                break
             line, ok = idle()
             print(cell, n, arm, line, flush=True)
             if not ok:
@@ -99,7 +102,15 @@ def main():
                 break
             d = os.path.join(out, cell, f'{n:02d}-{arm}')
             rc = run_one(cell, arm, d, catalog, os.path.join(out, f'{cell}-run-{n:02d}-{arm}.log'))
-            print(cell, n, arm, 'exit', rc, flush=True)
+            # The root's rule (second pass): the probe must read quiet after the run too; a run the owner may
+            # have disturbed is discarded (not compared, its folder renamed) and the cell stops there.
+            line2, ok2 = idle()
+            print(cell, n, arm, 'exit', rc, 'after:', line2, flush=True)
+            if not ok2 or os.path.exists(QUIET):
+                if os.path.exists(d):
+                    os.rename(d, d + '-discarded')
+                print(cell, n, arm, 'discarded: not quiet after the run', flush=True)
+                break
             done.append(n)
         cmps = {}
         for a, b in PAIRS:

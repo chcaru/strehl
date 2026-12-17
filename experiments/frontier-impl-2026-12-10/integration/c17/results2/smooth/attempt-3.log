@@ -1,0 +1,30 @@
+capture 0 B idle_s=349 wow=0 cpu_load=1 time=23:44
+capture 0 B exit 0 after: idle_s=359 wow=0 cpu_load=2 time=23:44
+capture 1 B idle_s=360 wow=0 cpu_load=7 time=23:44
+capture 1 B exit 0 after: idle_s=369 wow=0 cpu_load=2 time=23:44
+capture 2 N idle_s=371 wow=0 cpu_load=0 time=23:44
+capture 2 N exit 0 after: idle_s=380 wow=0 cpu_load=2 time=23:44
+capture 3 N idle_s=381 wow=0 cpu_load=3 time=23:44
+capture 3 N exit 0 after: idle_s=391 wow=0 cpu_load=0 time=23:44
+capture 4 B idle_s=392 wow=0 cpu_load=0 time=23:44
+capture 4 B exit 0 after: idle_s=402 wow=0 cpu_load=3 time=23:45
+capture 5 N idle_s=403 wow=0 cpu_load=0 time=23:45
+capture 5 N exit 0 after: idle_s=412 wow=0 cpu_load=3 time=23:45
+capture 6 N idle_s=414 wow=0 cpu_load=1 time=23:45
+capture 6 N exit 0 after: idle_s=423 wow=0 cpu_load=6 time=23:45
+capture 7 B idle_s=424 wow=0 cpu_load=1 time=23:45
+capture 7 B exit 0 after: idle_s=434 wow=0 cpu_load=3 time=23:45
+capture 8 B idle_s=435 wow=0 cpu_load=4 time=23:45
+capture 8 B exit 0 after: idle_s=444 wow=0 cpu_load=2 time=23:45
+capture 9 N idle_s=446 wow=0 cpu_load=5 time=23:45
+capture 9 N exit 0 after: idle_s=455 wow=0 cpu_load=1 time=23:45
+cmp-capture-00-B-01-B.txt exit 0
+cmp-capture-00-B-02-N.txt exit 0
+cmp-capture-01-B-03-N.txt exit 0
+cmp-capture-04-B-05-N.txt exit 0
+cmp-capture-07-B-06-N.txt exit 0
+cmp-capture-07-B-08-B.txt exit 0
+cmp-capture-08-B-09-N.txt exit 0
+capture memory B {"exit": 0, "pids": 1, "peak_wset_mb": 874.5, "peak_private_mb": 1291.0}
+capture memory N {"exit": 0, "pids": 1, "peak_wset_mb": 875.3, "peak_private_mb": 1291.8}
+DONE

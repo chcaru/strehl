@@ -2756,11 +2756,49 @@ DERIVED, the shadows measured with libavif and not on a screen, and the owner's 
 a second look on a real HDR screen owed. In `gain-map-on.md` the station's estimate now reads 14 to 33 % long.
 After the owner's yes (22:20), the README and the proposal's D6 row say so.
 
-### F. Smoothness (rule 51, desktop)
+### F. Smoothness (rule 51, desktop; MEASURED on the second package)
 
-Not run yet when this was written: it runs last, only with the owner away, and not across the rig session
-from about 02:30. `smooth17.py` (c16's `smooth16.py` with the arms moved on: B candidate 16's package copy,
-N candidate 17's; cells `capture` with `--capture-fixture flight` and `develop`; ABBA; peak memory) is ready.
+`smooth17.py` (c16's `smooth16.py` with the arms moved on: B candidate 16's `Strehl.exe`, a scratch copy,
+`86dd48a3...`; N the package, `a9487916...`), through `scripts/check-smoothness.py run`, offscreen, 1680x1050,
+the built-in scrub, zoom and pan, the GPU lock per run. Cells: **capture** (`--capture-fixture flight`) and
+**develop** (`--route develop` on a scratch copy of the owner's harlequin run; the catalog a scratch copy).
+Order per cell B B N N B N, then N B B N; seven compared pairs (two A/A). The idle probe read before and
+after every run; a run with the owner back after it was discarded and the cell stopped (`smooth17-wait.sh`
+waits for `idle_s` 300 or more and `wow=0`, one cell at a time). Logs in `results2/smooth/`.
+
+- **Attempts 1 and 2 were discarded** (22:52 and 23:28): the owner came back during the sixth and the tenth
+  capture run (`idle_s=0` after it). Their timings are not used.
+- **Attempts 3 (capture, 23:44 to 23:46) and 4 (develop, 23:46 to 23:49):** every run had `idle_s` 349 to 616
+  before and after, `wow=0`, `cpu_load` 0 to 10 %; nothing else of this agent ran. Capture: **7 of 7 pairs
+  pass**. Develop: 5 of 7; **two B against N pairs fail**, each on one sample of one N run: scrub latency p99
+  48.29 ms against 17.56 (limit 20.31) in run 06, and zoom frame time p99 3.94 ms against 2.27 (limit 3.50) in
+  run 09. B's own runs reach a zoom frame time p99 of 4.41 ms.
+- **Attempts 5 (develop, 23:49 to 23:52) and 6 (capture, 23:52 to 23:55)**, the same conditions (`idle_s` 679
+  to 956, `wow=0`, `cpu_load` 0 to 16 %): **14 of 14 pairs pass**, both cells.
+
+Medians of five runs per arm, p95 / p99 in ms (attempts 5 and 6; `table-attempts-5-6.txt`; attempts 3 and 4
+in `table-attempts-3-4.txt`):
+
+| Cell, phase, metric | B (candidate 16) | N (candidate 17) |
+| --- | --- | --- |
+| capture, scrub, frame time | 2.97 / 3.84 | 2.90 / 3.68 |
+| capture, scrub, latency | 18.75 / 19.19 | 18.55 / 19.37 |
+| capture, zoom, frame time | 1.86 / 2.34 | 1.59 / 2.36 |
+| capture, pan, interval | 17.46 / 18.22 | 17.47 / 17.99 |
+| develop, scrub, frame time | 1.23 / 1.71 | 1.43 / 1.71 |
+| develop, scrub, latency | 17.20 / 17.78 | 17.20 / 17.76 |
+| develop, zoom, frame time | 1.74 / 2.32 | 1.53 / 2.39 |
+| develop, zoom, latency | 15.45 / 16.43 | 15.49 / 16.32 |
+| develop, pan, frame time | 1.35 / 1.83 | 1.35 / 1.73 |
+
+**No regression shown** (ARGUED): the repeat passes every pair; the first develop failures were single
+samples in single runs, of a size B shows too; and the change adds no per-frame work (the option row and the
+offer's block are built from state the plan view already has; the close does nothing until a close). In
+attempts 3 and 4 one median sat just outside B's range: capture scrub interval p95, N 18.16 against B 17.82
+to 17.97; in attempts 5 and 6 it is 17.93 against 17.73 to 18.06. **Peak memory** (one extra run per arm and
+cell, not timed): capture B 878.7 MB working set / 1,283.2 MB private, N 875.1 / 1,291.4; develop B 1,806.4 /
+2,393.5, N 1,806.9 / 2,387.0 (attempts 5 and 6; attempts 3 and 4 alike).
+
 The gain map's export cost is not re-timed: `d6-gainmap-timing.md` (36 runs, 1.57 to 1.81 times one SDR
 export; 6.27 to 6.53 GB peak private at full size).
 
@@ -2825,7 +2863,7 @@ receipt. The README state and the proposal's D6 row then need "on by default" tu
 
 ### Not proven
 
-- F, smoothness: pending (above).
+- F: smoothness with a hold kept, or with the measured step's block on screen (the cells have neither).
 - The close on a real window by the owner's hand, a real sleep or shut-down, and on the rig: the scenarios
   sent messages to test windows only. The rig session planned for 02:30 uses this package as its test
   desktop.
@@ -2836,5 +2874,12 @@ receipt. The README state and the proposal's D6 row then need "on by default" tu
 - Nothing ran on the rig; the first real offer is the owner's first calibration with the option on.
 - `docs/native-capture.md`'s numbered steps do not mention the new option (`crates/strehl-ui/README.md` does).
 
-**Processes:** every desktop this agent started was shut down by its script and seen gone by pid; none was
-left. The owner's receiver (pid 32716) was not touched.
+**Processes:** every desktop, host, fixture and helper this agent started was shut down by its script and
+seen gone by pid; none was left (checked by image path under the scratch folder). The owner's receiver (pid
+32716) and the owner's own windows were not touched.
+
+**Scratch kept** (about 136 MB): `C:\strehl-scratch\impl\integration\c17\package\` (the payload), the suite
+logs (`c17\checks\`, `c17\checks2\`), the message files and the small logs. Deleted, each looked at first: the
+one target folder (`c17\target`, 17 GB, with the WSL cross-build), the first package, the run copies and
+exports, the screenshot folders, the scenario folders, the host programs (`bins17`), candidate 16's scratch
+copies, the smoothness folders and the libavif download.

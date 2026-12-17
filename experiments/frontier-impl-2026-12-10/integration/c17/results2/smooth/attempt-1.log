@@ -1,0 +1,22 @@
+capture 0 B idle_s=807 wow=0 cpu_load=1 time=22:52
+capture 0 B exit 0 after: idle_s=816 wow=0 cpu_load=1 time=22:52
+capture 1 B idle_s=817 wow=0 cpu_load=4 time=22:52
+capture 1 B exit 0 after: idle_s=827 wow=0 cpu_load=1 time=22:52
+capture 2 N idle_s=828 wow=0 cpu_load=4 time=22:52
+capture 2 N exit 0 after: idle_s=837 wow=0 cpu_load=2 time=22:52
+capture 3 N idle_s=839 wow=0 cpu_load=2 time=22:52
+capture 3 N exit 0 after: idle_s=848 wow=0 cpu_load=2 time=22:52
+capture 4 B idle_s=849 wow=0 cpu_load=4 time=22:52
+capture 4 B exit 0 after: idle_s=859 wow=0 cpu_load=3 time=22:52
+capture 5 N idle_s=860 wow=0 cpu_load=4 time=22:53
+capture 5 N exit 0 after: idle_s=0 wow=0 cpu_load=1 time=22:53
+capture 5 N discarded: not quiet after the run
+cmp-capture-00-B-01-B.txt exit 0
+cmp-capture-00-B-02-N.txt exit 0
+cmp-capture-01-B-03-N.txt exit 0
+capture memory B not run: idle_s=0 wow=0 cpu_load=1 time=22:53
+develop 0 B idle_s=0 wow=0 cpu_load=4 time=22:53
+develop 0 B not run: machine not quiet
+develop memory B not run: idle_s=0 wow=0 cpu_load=6 time=22:53
+DONE
+smooth exit 0

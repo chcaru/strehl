@@ -1,0 +1,6 @@
+attempt 3 (capture) starts: idle_s=348 wow=0 cpu_load=0 time=23:44
+attempt 3 (capture) complete (Wed, Dec 16, 2026 11:46:14 PM)
+attempt 4 (develop) starts: idle_s=476 wow=0 cpu_load=2 time=23:46
+attempt 4 (develop) complete (Wed, Dec 16, 2026 11:49:02 PM)
+all cells complete
+wait exit 0
