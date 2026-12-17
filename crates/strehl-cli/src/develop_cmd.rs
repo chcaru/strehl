@@ -35,8 +35,8 @@ pub struct DevelopArgs {
     #[arg(long, value_parser = clap::value_parser!(u8).range(0..=10))]
     pub speed: Option<u8>,
     /// One AVIF for SDR and HDR screens: the SDR rendition (sRGB) with an
-    /// ISO 21496-1 gain map to the HDR rendition. Implies --hdr. Needs
-    /// STREHL_GAIN_MAP=on (lane d6-gainmap; off by default).
+    /// ISO 21496-1 gain map to the HDR rendition. Implies --hdr. Refused
+    /// with STREHL_GAIN_MAP=off (lane d6-gainmap; on by default).
     #[arg(long)]
     pub gain_map: bool,
     /// Relief (finish.md D4; lane relief): 0 (off, the default) to 1.25; 1
@@ -82,7 +82,7 @@ pub fn run(args: &DevelopArgs) -> Result<()> {
     };
     ensure!(
         !args.gain_map || strehl_edit::finish_switches::gain_map_offered(),
-        "--gain-map is behind {}=on (lane d6-gainmap)",
+        "--gain-map is switched off here ({}=off; lane d6-gainmap)",
         strehl_edit::finish_switches::GAIN_MAP
     );
     let hdr = args.hdr || args.gain_map;

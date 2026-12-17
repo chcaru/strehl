@@ -1,0 +1,36 @@
+   idle: idle_s=32,484 wow=0 cpu_load=3 time=19:27 -> CARGO_BUILD_JOBS=8
+== build-strehl-edit: cargo test --locked -p strehl-edit --no-run (Wed, Dec 16, 2026  7:27:51 PM)
+   exit 0 (Wed, Dec 16, 2026  7:28:34 PM)
+== build-strehl-capture: cargo test --locked -p strehl-capture --no-run (Wed, Dec 16, 2026  7:28:34 PM)
+   exit 0 (Wed, Dec 16, 2026  7:29:24 PM)
+== build-strehl-ui: cargo test --locked -p strehl-ui --no-run (Wed, Dec 16, 2026  7:29:24 PM)
+   exit 0 (Wed, Dec 16, 2026  7:32:53 PM)
+== build-strehl-cli: cargo test --locked -p strehl-cli --no-run (Wed, Dec 16, 2026  7:32:53 PM)
+   exit 101 (Wed, Dec 16, 2026  7:33:57 PM)
+   idle: idle_s=32,851 wow=0 cpu_load=14 time=19:33 -> CARGO_BUILD_JOBS=8
+== test-strehl-edit: cargo test --locked -p strehl-edit --no-fail-fast (Wed, Dec 16, 2026  7:33:58 PM)
+   exit 0 (Wed, Dec 16, 2026  7:34:29 PM)
+   idle: idle_s=32,883 wow=0 cpu_load=42 time=19:34 -> CARGO_BUILD_JOBS=8
+== test-strehl-capture: cargo test --locked -p strehl-capture --no-fail-fast (Wed, Dec 16, 2026  7:34:30 PM)
+   exit 101 (Wed, Dec 16, 2026  7:36:58 PM)
+   idle: idle_s=33,033 wow=0 cpu_load=62 time=19:37 -> CARGO_BUILD_JOBS=8
+== test-strehl-ui: cargo test --locked -p strehl-ui --no-fail-fast (Wed, Dec 16, 2026  7:37:00 PM)
+   exit 0 (Wed, Dec 16, 2026  7:37:16 PM)
+   idle: idle_s=33,051 wow=0 cpu_load=97 time=19:37 -> CARGO_BUILD_JOBS=8
+== test-strehl-cli: cargo test --locked -p strehl-cli --lib --bins --tests --no-fail-fast (Wed, Dec 16, 2026  7:37:18 PM)
+   exit 101 (Wed, Dec 16, 2026  7:50:09 PM)
+   idle: idle_s=33,824 wow=0 cpu_load=3 time=19:50 -> CARGO_BUILD_JOBS=8
+== clippy-strehl-edit: cargo clippy --locked -p strehl-edit --all-targets --no-deps -- -D warnings (Wed, Dec 16, 2026  7:50:11 PM)
+   exit 0 (Wed, Dec 16, 2026  7:50:46 PM)
+== clippy-strehl-ui: cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings (Wed, Dec 16, 2026  7:50:47 PM)
+   exit 0 (Wed, Dec 16, 2026  7:52:08 PM)
+== clippy-strehl-cli: cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings (Wed, Dec 16, 2026  7:52:08 PM)
+   exit 101 (Wed, Dec 16, 2026  7:52:31 PM)
+   idle: idle_s=33,966 wow=0 cpu_load=0 time=19:52 -> CARGO_BUILD_JOBS=8
+== fmt-strehl-edit: cargo fmt -p strehl-edit -- --check (Wed, Dec 16, 2026  7:52:33 PM)
+   exit 0 (Wed, Dec 16, 2026  7:52:33 PM)
+== fmt-strehl-ui: cargo fmt -p strehl-ui -- --check (Wed, Dec 16, 2026  7:52:33 PM)
+   exit 0 (Wed, Dec 16, 2026  7:52:35 PM)
+== fmt-strehl-cli: cargo fmt -p strehl-cli -- --check (Wed, Dec 16, 2026  7:52:35 PM)
+   exit 1 (Wed, Dec 16, 2026  7:52:40 PM)
+DONE Wed, Dec 16, 2026  7:52:40 PM

@@ -658,6 +658,136 @@ fn the_exposure_rule_and_the_lamp_settings_through_the_interface() {
     assert_eq!(setting["check_in_calibration"], false, "{setting}");
 }
 
+/// Lane step-offer through the interface, against the host's simulator:
+/// with the option on, a finished calibration offers the measured step;
+/// `use` puts its Start, End and step on the host and holds the step, so a
+/// later calibration leaves it and offers again; `keep` sends nothing; both
+/// are refused where no line is offered; the option off hides the line and
+/// is saved. Controls first: nothing offered before the calibration.
+#[test]
+fn the_measured_step_is_offered_used_and_kept_through_the_interface() {
+    use crate::capture_workspace::step_offer_tests as offer;
+    let on = [("capture-step-offer.json", r#"{"offer":true}"#)];
+    // Use.
+    let root = tempfile::tempdir().unwrap();
+    let (session, ws, inbox) = offer::ended_pass(root.path(), &on, Some(offer::weevil_coherent()));
+    let mut app = StrehlApp::from_launch(4096, LaunchOptions::default());
+    app.catalog = Default::default();
+    app.capture = ws;
+    let e = call(&mut app, json!({"operation":"step_offer","answer":"use"})).unwrap_err();
+    assert!(e.contains("No measured step is offered now"), "{e}");
+    let today = offer::filled(&session, root.path(), &mut app.capture, &inbox)["step"].clone();
+    assert_ne!(today, 12);
+    let line = |app: &mut StrehlApp| {
+        call(app, json!({"operation":"snapshot"})).unwrap()["capture"]["plan_view"]["step_offer"]
+            .clone()
+    };
+    assert_eq!(line(&mut app)["state"], "offered");
+    // The button waits for the camera, as in the station.
+    sim::pump_until(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+        |ws, _| {
+            let s = ws.snapshot_typed();
+            s.fresh() && s.host.editable && !s.pending
+        },
+    );
+    call(&mut app, json!({"operation":"step_offer","answer":"use"})).unwrap();
+    assert!(app.capture.held.step, "the step is the owner's now");
+    let mut sent = Vec::new();
+    let refused = sim::pump_until(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut sent,
+        |ws, st| {
+            ws.fill_queue_for_tests().is_empty()
+                && st["plan"]["step"] == 12
+                && st["plan"]["start"] == 37_053
+                && st["plan"]["end"] == 37_817
+                && st["busy"] == false
+        },
+    );
+    assert!(refused.is_empty(), "{refused:?}");
+    // The desktop sees the host's plan as it now is.
+    sim::pump(&session, root.path(), &mut app.capture, &inbox, &mut sent);
+    let l = line(&mut app);
+    assert_eq!(l["state"], "in_use", "{l}");
+    assert_eq!(l["line"], "Step 12 from the measured depth.", "{l}");
+    let e = call(&mut app, json!({"operation":"step_offer","answer":"use"})).unwrap_err();
+    assert!(e.contains("No measured step is offered now"), "{e}");
+    // A later calibration: its own step is not sent (the owner's is held),
+    // and the measured step is offered again.
+    app.capture.pass.stage = crate::capture_workspace::measure::Stage::Return {
+        target: session.state()["position"].as_u64().unwrap() as u16,
+        exposure_sent: true,
+        moved: None,
+    };
+    app.capture.pass.finished = None;
+    sim::pump(
+        &session,
+        root.path(),
+        &mut app.capture,
+        &inbox,
+        &mut Vec::new(),
+    );
+    assert!(
+        !app.capture
+            .fill_queue_for_tests()
+            .iter()
+            .any(|i| matches!(i, crate::capture_workspace::plan::PlanIntent::SetStep(_))),
+        "the later calibration leaves the owner's step"
+    );
+    let (_, kept) = app.capture.pass.applied.clone().unwrap();
+    assert!(kept.contains(&"Step".to_string()), "{kept:?}");
+    let t = tools(&mut app);
+    assert_eq!(t["step_offer"]["offer"]["step"], 12, "{t}");
+    assert!(
+        t["step_offer"]["offer"]["answer"].is_null(),
+        "offered again: {t}"
+    );
+    // The option off: no line, and the file says so.
+    call(
+        &mut app,
+        json!({"operation":"set_step_offer","enabled":false}),
+    )
+    .unwrap();
+    assert!(line(&mut app).is_null());
+    let saved: Value = serde_json::from_slice(
+        &std::fs::read(root.path().join("desktop").join("capture-step-offer.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(saved, json!({"offer": false}));
+
+    // Keep: nothing sent, the line gone, then nothing to answer.
+    let root = tempfile::tempdir().unwrap();
+    let (session, ws, inbox) = offer::ended_pass(root.path(), &on, Some(offer::weevil_coherent()));
+    let mut app = StrehlApp::from_launch(4096, LaunchOptions::default());
+    app.catalog = Default::default();
+    app.capture = ws;
+    let plan = offer::filled(&session, root.path(), &mut app.capture, &inbox);
+    call(&mut app, json!({"operation":"step_offer","answer":"keep"})).unwrap();
+    assert!(line(&mut app).is_null());
+    assert!(!app.capture.held.step);
+    let mut sent = Vec::new();
+    for _ in 0..5 {
+        sim::pump(&session, root.path(), &mut app.capture, &inbox, &mut sent);
+    }
+    assert!(
+        !sent
+            .iter()
+            .any(|(_, c)| matches!(c, Command::Settings { .. })),
+        "{sent:?}"
+    );
+    assert_eq!(session.state()["plan"]["step"], plan["step"]);
+    let e = call(&mut app, json!({"operation":"step_offer","answer":"keep"})).unwrap_err();
+    assert!(e.contains("No measured step is offered now"), "{e}");
+}
+
 /// Root's ruling on lane ctl's question: the raw `capture_command` does not
 /// pass the desktop hold runner's own reports to the host (`hold_desktop`,
 /// `hold_result`): a script could make the host believe a hold was applied

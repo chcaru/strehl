@@ -1,0 +1,30 @@
+develop 0 B idle_s=681 wow=0 cpu_load=6 time=23:49
+develop 0 B exit 0 after: idle_s=694 wow=0 cpu_load=3 time=23:49
+develop 1 B idle_s=695 wow=0 cpu_load=5 time=23:49
+develop 1 B exit 0 after: idle_s=708 wow=0 cpu_load=1 time=23:50
+develop 2 N idle_s=709 wow=0 cpu_load=3 time=23:50
+develop 2 N exit 0 after: idle_s=722 wow=0 cpu_load=1 time=23:50
+develop 3 N idle_s=723 wow=0 cpu_load=2 time=23:50
+develop 3 N exit 0 after: idle_s=736 wow=0 cpu_load=1 time=23:50
+develop 4 B idle_s=738 wow=0 cpu_load=6 time=23:50
+develop 4 B exit 0 after: idle_s=750 wow=0 cpu_load=3 time=23:50
+develop 5 N idle_s=752 wow=0 cpu_load=2 time=23:50
+develop 5 N exit 0 after: idle_s=764 wow=0 cpu_load=0 time=23:51
+develop 6 N idle_s=766 wow=0 cpu_load=5 time=23:51
+develop 6 N exit 0 after: idle_s=779 wow=0 cpu_load=1 time=23:51
+develop 7 B idle_s=780 wow=0 cpu_load=6 time=23:51
+develop 7 B exit 0 after: idle_s=793 wow=0 cpu_load=1 time=23:51
+develop 8 B idle_s=794 wow=0 cpu_load=0 time=23:51
+develop 8 B exit 0 after: idle_s=807 wow=0 cpu_load=2 time=23:51
+develop 9 N idle_s=808 wow=0 cpu_load=0 time=23:51
+develop 9 N exit 0 after: idle_s=821 wow=0 cpu_load=4 time=23:52
+cmp-develop-00-B-01-B.txt exit 0
+cmp-develop-00-B-02-N.txt exit 0
+cmp-develop-01-B-03-N.txt exit 0
+cmp-develop-04-B-05-N.txt exit 0
+cmp-develop-07-B-06-N.txt exit 0
+cmp-develop-07-B-08-B.txt exit 0
+cmp-develop-08-B-09-N.txt exit 0
+develop memory B {"exit": 0, "pids": 1, "peak_wset_mb": 1806.4, "peak_private_mb": 2393.5}
+develop memory N {"exit": 0, "pids": 1, "peak_wset_mb": 1806.9, "peak_private_mb": 2387.0}
+DONE

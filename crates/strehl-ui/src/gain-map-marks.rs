@@ -1,6 +1,7 @@
-//! Which exports and presets are one-file gain-map AVIFs (lane d6-gainmap,
-//! `STREHL_GAIN_MAP=on`), kept in files of their own (engineering ledger
-//! rule 56, the dust tool's pattern).
+//! Which exports and presets are one-file gain-map AVIFs (lane d6-gainmap;
+//! `STREHL_GAIN_MAP`, on by default since 2026-12-16, `off` for the build
+//! before), kept in files of their own (engineering ledger rule 56, the dust
+//! tool's pattern).
 //!
 //! `ExportSettings::gain_map` is never serialised, so the presets file and
 //! the projects catalog stay exactly what older builds write and read (their

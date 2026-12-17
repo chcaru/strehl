@@ -521,6 +521,21 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane frame-blur round 15: on by default from 16 planes after the review of rig night 5.",
     ),
+    "STREHL_HOLD_CLOSE": Declared(
+        kind="control",
+        default="on (a clean desktop close gives its kept or standing holds back, then tells the host; `off` is the close before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-client.rs hold_close_off(): only `off` (trimmed, any case) turns it off; unset or any "
+            "other value is on. Read when a close begins (the window's or headless `shutdown`); off, the close ends the process "
+            "as before and the watchdog helper releases the hold. On, hold-desktop.rs Agent::begin_close() gives back "
+            "only holds the host shows standing for this desktop, then close_state() tells the host "
+            "hold_release_now; a failed release is never told. Desktop only: the host binary is unchanged (the Pi "
+            "cross-build equals candidate 16's ed5946aafd4a). No saved state."
+        ),
+        note="Lane hold-close (reviewed, impl/review-hold-close 861d6bc43), candidate 17: on by default as a bug fix.",
+    ),
     "STREHL_CAPTURE_CHECKS": Declared(
         kind="control",
         default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",
@@ -1959,19 +1974,27 @@ REGISTRY: dict[str, Declared] = {
     ),
     "STREHL_GAIN_MAP": Declared(
         kind='control',
-        default='off (no gain-map export is offered)',
+        default=(
+            'on (since lane gain-map-on, 2026-12-16: the desktop offers "Both in one file" and the '
+            'command line accepts `--gain-map`; `off` hides the choice and refuses the flag, the '
+            'build before)'
+        ),
         verified='code',
         backend='any',
         evidence=(
-            'strehl-edit finish-switches.rs gain_map_offered(): `on` -> true, else off. Read by '
-            'strehl-cli develop_cmd.rs, which refuses `--gain-map` without it. The engine writes a '
-            'gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); with it unset '
-            'every export is byte-identical to the build before (tests/export-freeze.rs).'
+            'strehl-edit finish-switches.rs gain_map_offered(): unset, empty or `on` -> true; `off` '
+            '-> false; anything else reported and read as on. Read by strehl-cli develop_cmd.rs, '
+            'which refuses `--gain-map` when off, and by strehl-ui gain-map-marks.rs offered(): the '
+            'Export station Range row, the marks files, the agent export. The engine writes a gain '
+            'map only when ExportSettings::gain_map is set (avif-gainmap.rs); an export that does '
+            'not choose it is byte-identical either way (tests/export-freeze.rs; MEASURED through '
+            'the desktop batch in experiments/frontier-impl-2026-12-10/gain-map-on.md).'
         ),
         note=(
             'd6-gainmap: offers one AVIF with the SDR rendition as base and an ISO 21496-1 gain map '
-            'to the HDR rendition. A new export format, not a pixel change, so off is not a dark '
-            'default. Record: experiments/frontier-impl-2026-12-10/d6-gainmap.md'
+            'to the HDR rendition. A new export format chosen per preset, not a pixel change, so '
+            'on changes no existing export. Records: experiments/frontier-impl-2026-12-10/'
+            'd6-gainmap.md, d6-gainmap-timing.md, gain-map-on.md'
         ),
     ),
     "STREHL_AVIF_EXIF": Declared(

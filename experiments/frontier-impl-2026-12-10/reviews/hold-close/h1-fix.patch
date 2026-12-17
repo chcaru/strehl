@@ -1,0 +1,12 @@
+diff --git a/crates/strehl-capture/src/hold-desktop.rs b/crates/strehl-capture/src/hold-desktop.rs
+index cd8b6ccae..982db8bc7 100644
+--- a/crates/strehl-capture/src/hold-desktop.rs
++++ b/crates/strehl-capture/src/hold-desktop.rs
+@@ -842,7 +842,6 @@ fn leave(shared: &Arc<Shared>, why: &'static str, close: bool) -> (Duration, Vec
+         let mut leaving = shared.leaving.lock().unwrap();
+         leaving
+             .iter_mut()
+-            .filter(|(_, notice)| !**notice)
+             .map(|(name, notice)| {
+                 *notice = true;
+                 name.clone()

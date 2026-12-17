@@ -1,0 +1,201 @@
+{
+ "written_here": {
+  "catalog.json": "41bd436c860c8c77d387f614c2ac7e1422193c4ba0014eec436afb9805bcccc1",
+  "catalog.gain-map.json": null,
+  "export-presets.json": "5adf93ace8e3325f4ef09b7a944e97f4606258b4c768736d721a19d1ee76ccdb",
+  "export-presets.gain-map.json": "a051b94c558e6e33d1773f13affbc376dda6c5a29697efbf7fee24568ab0b09f"
+ },
+ "steps": [
+  {
+   "step": 1,
+   "exe_sha256": "7781b52822a4dea01f140bdae2aad9b7cd079868c35193afc9f6a35ffd07a820",
+   "STREHL_GAIN_MAP": null,
+   "run": "harlequin",
+   "error": null,
+   "photo_ready": true,
+   "station_before": {
+    "ticked": [
+     {
+      "id": "00000000000000000000000000000001",
+      "name": "Web",
+      "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+     }
+    ],
+    "one_file": "offered",
+    "error": null
+   },
+   "history_before": {
+    "error": null,
+    "exports": 0
+   },
+   "export_ticked_exit": 0,
+   "station_after": {
+    "result": "Wrote C:\\strehl-scratch\\impl\\gain-map-on\\runs\\harlequin\\harlequin-result-Web.avif",
+    "error": null,
+    "one_file": "offered"
+   },
+   "error_after": null,
+   "close": "shutdown exit 0; process 104052 gone",
+   "files": {
+    "harlequin-result-Web.avif": {
+     "bytes": 6415452,
+     "brands": [
+      "avif",
+      "mif1",
+      "miaf",
+      "tmap"
+     ]
+    }
+   },
+   "state": {
+    "catalog.json": "0cabf92ad8c44264208e0ab99a0f7f60a11dc18f3b159d7f59b7d0bbff8a9ee1",
+    "catalog.gain-map.json": "85576eaafbd3d265a377eb3df57fdab9b88bf1c7fd279cd103ec873c3abefc78",
+    "export-presets.json": "d961556a55bfb04b4f1f1dfbe0d7ef14b262b1900b0b227f8b4a074f02d8cf4f",
+    "export-presets.gain-map.json": "3e8b45f74b2216482e6e4fb399381fc4fd44d17d59a7a3e77771456f05f9a83d"
+   }
+  },
+  {
+   "step": 2,
+   "exe_sha256": "86dd48a3310f6624f5f30cea71b3c60056cfdb55633e20d9f88197b863729a06",
+   "STREHL_GAIN_MAP": null,
+   "run": "scarab",
+   "error": null,
+   "photo_ready": true,
+   "station_before": {
+    "ticked": [
+     {
+      "id": "00000000000000000000000000000001",
+      "name": "Web",
+      "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+     }
+    ],
+    "one_file": "hidden",
+    "error": null
+   },
+   "history_before": {
+    "error": null,
+    "exports": 0
+   },
+   "export_ticked_exit": 0,
+   "station_after": {
+    "result": "Wrote C:\\strehl-scratch\\impl\\gain-map-on\\runs\\scarab\\scarab-result-Web.avif. The Web preset asks for both in one file, which is switched off in this build; its HDR file was written",
+    "error": null,
+    "one_file": "hidden"
+   },
+   "error_after": null,
+   "close": "shutdown exit 0; process 82688 gone",
+   "files": {
+    "scarab-result-Web.avif": {
+     "bytes": 2572689,
+     "brands": [
+      "mif1",
+      "miaf"
+     ]
+    }
+   },
+   "state": {
+    "catalog.json": "16dc5d40bb0ba50aca64f6007e3fc6309b2b84d532deb3d4383991e6a6008d02",
+    "catalog.gain-map.json": "85576eaafbd3d265a377eb3df57fdab9b88bf1c7fd279cd103ec873c3abefc78",
+    "export-presets.json": "352abda7fa74eac031df85b8fc4059c7c81088a45dce6a62bd8117b57446435a",
+    "export-presets.gain-map.json": "3e8b45f74b2216482e6e4fb399381fc4fd44d17d59a7a3e77771456f05f9a83d"
+   }
+  },
+  {
+   "step": 3,
+   "exe_sha256": "7781b52822a4dea01f140bdae2aad9b7cd079868c35193afc9f6a35ffd07a820",
+   "STREHL_GAIN_MAP": null,
+   "run": "harlequin",
+   "error": null,
+   "photo_ready": true,
+   "station_before": {
+    "ticked": [
+     {
+      "id": "00000000000000000000000000000001",
+      "name": "Web",
+      "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+     }
+    ],
+    "one_file": "offered",
+    "error": null
+   },
+   "history_before": {
+    "error": null,
+    "exports": 1
+   },
+   "close": "shutdown exit 0; process 86656 gone",
+   "files": {},
+   "state": {
+    "catalog.json": "462adc453024648955f2d75c8a19a56a6b97eb4c8038251a298a37b83173c43b",
+    "catalog.gain-map.json": "85576eaafbd3d265a377eb3df57fdab9b88bf1c7fd279cd103ec873c3abefc78",
+    "export-presets.json": "352abda7fa74eac031df85b8fc4059c7c81088a45dce6a62bd8117b57446435a",
+    "export-presets.gain-map.json": "3e8b45f74b2216482e6e4fb399381fc4fd44d17d59a7a3e77771456f05f9a83d"
+   }
+  },
+  {
+   "step": 4,
+   "exe_sha256": "7781b52822a4dea01f140bdae2aad9b7cd079868c35193afc9f6a35ffd07a820",
+   "STREHL_GAIN_MAP": "off",
+   "run": "harlequin",
+   "error": null,
+   "photo_ready": true,
+   "station_before": {
+    "ticked": [
+     {
+      "id": "00000000000000000000000000000001",
+      "name": "Web",
+      "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+     }
+    ],
+    "one_file": "hidden",
+    "error": null
+   },
+   "history_before": {
+    "error": null,
+    "exports": 1
+   },
+   "close": "shutdown exit 0; process 102600 gone",
+   "files": {},
+   "state": {
+    "catalog.json": "462adc453024648955f2d75c8a19a56a6b97eb4c8038251a298a37b83173c43b",
+    "catalog.gain-map.json": "85576eaafbd3d265a377eb3df57fdab9b88bf1c7fd279cd103ec873c3abefc78",
+    "export-presets.json": "352abda7fa74eac031df85b8fc4059c7c81088a45dce6a62bd8117b57446435a",
+    "export-presets.gain-map.json": "3e8b45f74b2216482e6e4fb399381fc4fd44d17d59a7a3e77771456f05f9a83d"
+   }
+  }
+ ],
+ "first_checks": [
+  "PASS  step 1: the choice offered and the Web preset shown as one file",
+  "PASS  step 1: one file written, with the tmap brand",
+  "PASS  step 1: the branch rewrote the presets' marks file: the stale id dropped, Web kept",
+  "PASS  step 1: the branch wrote the presets file (a folder remembered), without a gain_map field",
+  "PASS  step 1: the catalog records the export without a gain_map field, its marks file names it",
+  "PASS  step 2: candidate 16 opens with no error, the photograph ready, the choice hidden",
+  "PASS  step 2: candidate 16 shows the Web preset as HDR",
+  "PASS  step 2: candidate 16 wrote an HDR file (no tmap brand), and said why",
+  "PASS  step 2: candidate 16 saved the presets (a second folder) and kept every preset as it was",
+  "PASS  step 2: candidate 16 saved the catalog with both exports, the first unchanged",
+  "PASS  step 2: both marks files untouched by candidate 16",
+  "PASS  step 3: the branch shows the choice again, the Web preset as one file",
+  "FAIL  step 3: the harlequin's history whole (one export) and nothing rewritten by opening",
+  "FAIL  step 4: switch off: the choice hidden, Web shown as HDR, no error, nothing written",
+  "PASS  step 4: switch off shows what candidate 16 showed for the same preset"
+ ],
+ "checks": [
+  "PASS  step 1: the choice offered and the Web preset shown as one file",
+  "PASS  step 1: one file written, with the tmap brand",
+  "PASS  step 1: the branch rewrote the presets' marks file: the stale id dropped, Web kept",
+  "PASS  step 1: the branch wrote the presets file (a folder remembered), without a gain_map field",
+  "PASS  step 1: the catalog records the export without a gain_map field, its marks file names it",
+  "PASS  step 2: candidate 16 opens with no error, the photograph ready, the choice hidden",
+  "PASS  step 2: candidate 16 shows the Web preset as HDR",
+  "PASS  step 2: candidate 16 wrote an HDR file (no tmap brand), and said why",
+  "PASS  step 2: candidate 16 saved the presets (a second folder) and kept every preset as it was",
+  "PASS  step 2: candidate 16 saved the catalog with both exports, the first unchanged",
+  "PASS  step 2: both marks files untouched by candidate 16",
+  "PASS  step 3: the branch shows the choice again, the Web preset as one file",
+  "PASS  step 3: the harlequin's history whole (one export); opening changed only the selected stack; presets and both marks files untouched",
+  "PASS  step 3: the catalog's marks file still names the one-file export",
+  "PASS  step 4: switch off: the choice hidden, Web shown as HDR, no error, nothing written",
+  "PASS  step 4: switch off shows what candidate 16 showed for the same preset"
+ ]
+}

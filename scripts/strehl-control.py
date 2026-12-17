@@ -403,6 +403,18 @@ def hold_measure_state(args, info):
                      "refused": tools.get("hold_measure_refused")}}, 0
 
 
+def step_offer_state(args, info):
+    """Read `capture.tools.step_offer` and the Depth step's line, from one snapshot."""
+    reply, status = invoke(args, info["session"])
+    if status != 0:
+        return reply, status
+    data = reply.get("data") if isinstance(reply.get("data"), dict) else {}
+    capture = (data.get("result") or {}).get("capture") or {}
+    return {"data": {"revision": data.get("revision"),
+                     "step_offer": (capture.get("tools") or {}).get("step_offer"),
+                     "line": (capture.get("plan_view") or {}).get("step_offer")}}, 0
+
+
 def parser():
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--exe", required=True, type=Path, help="packaged Strehl executable")
@@ -482,6 +494,11 @@ def parser():
     lamp.add_argument("--rung-rule", type=on_off, help="on or off")
     lamp.add_argument("--ripple-hz", type=float, help="100 or 120 (twice the mains frequency)")
     commands.add_parser("plan-view", help="read capture.plan_view: the Capture step's words; changes nothing")
+    offer = commands.add_parser(
+        "step-offer", help="the measured step: read it, turn the option on or off, or answer the line once")
+    offer.add_argument("action", choices=["state", "on", "off", "use", "keep"],
+                       help="state reads capture.tools.step_offer and the line; on and off set the "
+                            "option; use and keep press Use step N or Keep mine; each after one snapshot")
     hold = commands.add_parser("hold", help="snapshot once, then press one of a hold's buttons once")
     hold.add_argument("action", choices=HOLD_ACTIONS)
     hold.add_argument("--name", help="the hold, as the host lists it")
@@ -520,6 +537,13 @@ def main(argv=None):
             reply, status = invoke(args, info["session"], request_path=args.request)
         elif args.command == "plan-view":
             reply, status = plan_view(args, info)
+        elif args.command == "step-offer" and args.action == "state":
+            reply, status = step_offer_state(args, info)
+        elif args.command == "step-offer" and args.action in ("on", "off"):
+            reply, status = revision_bound(
+                args, info, {"operation": "set_step_offer", "enabled": args.action == "on"})
+        elif args.command == "step-offer":
+            reply, status = revision_bound(args, info, {"operation": "step_offer", "answer": args.action})
         elif args.command == "set-lamp-setting":
             command = {"operation": "set_lamp_setting"}
             for field in ("check_in_calibration", "rung_rule", "ripple_hz"):

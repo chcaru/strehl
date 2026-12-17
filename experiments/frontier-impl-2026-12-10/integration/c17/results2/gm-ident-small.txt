@@ -1,0 +1,10 @@
+A-harlequin vs B-harlequin: files ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif'] / ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif']; names equal True
+  harlequin-result-HDR.avif: 40123378 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Print.tiff: 361310458 bytes; same but the date: True (9 bytes differ, 0 outside 3 date strings)
+  harlequin-result-Web SDR.avif: 4533595 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Web.avif: 4095305 bytes; same but the date: True (3 bytes differ, 0 outside 1 date strings)
+  verdict True
+A-harlequin vs B-harlequin: ticked summaries equal True; result line equal True; one_file hidden / offered
+A-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\harlequin'
+B-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\harlequin'
+ALL PASS: True

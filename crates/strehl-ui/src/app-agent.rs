@@ -497,6 +497,13 @@ impl StrehlApp {
             UseExposureRule {} => {
                 self.capture.use_exposure_rule()?;
             }
+            SetStepOffer { enabled } => {
+                self.capture.set_step_offer(enabled)?;
+            }
+            StepOffer { answer } => {
+                self.capture
+                    .answer_step_offer(answer == crate::agent_interface::StepOfferAnswer::Use)?;
+            }
             SetLampSetting {
                 check_in_calibration,
                 rung_rule,

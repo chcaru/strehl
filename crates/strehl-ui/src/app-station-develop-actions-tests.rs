@@ -666,7 +666,6 @@ fn a_one_file_preset_with_the_switch_off_says_it_wrote_hdr() {
     app.export_pane.station.marks =
         crate::gain_map_marks::Marks::of(std::iter::once(hdr).collect());
     let (marked, said) = run(&mut app, &mut time, &dir.path().join("marked"));
-    crate::gain_map_marks::set_offered_for_test(None);
     // Byte for byte but the Exif time of writing (a second apart, measured).
     let undated = |mut bytes: Vec<u8>| {
         let at = bytes
@@ -696,6 +695,8 @@ fn a_one_file_preset_with_the_switch_off_says_it_wrote_hdr() {
     // Shown whole where the owner reads an export's result.
     assert!(find(&output, &said).is_some(), "{said} is not shown");
     assert!(find(&output, crate::gain_map_marks::OFF_ROW).is_some());
+    // The switch stays off to the end: on is the default since 2026-12-16.
+    crate::gain_map_marks::set_offered_for_test(None);
 }
 
 /// The control operation for the station's "Export N files" runs the same

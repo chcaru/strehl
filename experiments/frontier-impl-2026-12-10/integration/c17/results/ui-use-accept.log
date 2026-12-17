@@ -1,0 +1,15 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src\main.rs (C:\strehl-scratch\impl\integration\c17\target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 8 tests
+test capture_workspace::step_offer_tests::found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing ... ignored, found, not fixed: main's Accept all ignores a hand-set groups' spacing
+test capture_workspace::step_offer_tests::use_is_held_through_a_later_calibration_groups_included ... ok
+test capture_workspace::step_offer_review2_tests::r1_accept_all_after_use_leaves_nothing_half_held ... ok
+test capture_workspace::step_offer_review3_tests::r7_a_hand_edit_of_the_spacing_after_use_is_named_then_taken ... ok
+test capture_workspace::step_offer_review3_tests::r6_a_hand_hold_before_use_survives_accept_all ... ok
+test capture_workspace::step_offer_tests::ending_a_use_leaves_an_exposure_hold_the_owner_set_before_it ... ok
+test capture_workspace::step_offer_tests::accept_all_takes_the_calibrations_values_and_the_line_is_offered_again ... ok
+test app::agent::capture_command_tests::the_measured_step_is_offered_used_and_kept_through_the_interface ... ok
+
+test result: ok. 7 passed; 0 failed; 1 ignored; 0 measured; 1991 filtered out; finished in 2.98s
+

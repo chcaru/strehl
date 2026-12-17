@@ -1,0 +1,14 @@
+python scripts/check-defaults.py: branch 202c5c944.. exit 1; main be667efa2 script on the same crates exit 1.
+Lines: main 467, branch 467. Lines that differ (<= main, => branch):
+=>   STREHL_GAIN_MAP              default=on (since lane gain-map-on, 2026-12-16: the desktop offers "Both in one file" and the command line accepts `--gain-map`; `off` hides the choice and refuses the flag, the build before) strehl-edit finish-switches.rs gain_map_offered(): unset, empty or `on` -> true; `off` -> false; anything else reported and read as on. Read by strehl-cli develop_cmd.rs, which refuses `--gain-map` when off, and by strehl-ui gain-map-marks.rs offered(): the Export station Range row, the marks files, the agent export. The engine writes a gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); an export that does not choose it is byte-identical either way (tests/export-freeze.rs; MEASURED through the desktop batch in experiments/frontier-impl-2026-12-10/gain-map-on.md).
+<=   STREHL_GAIN_MAP              default=off (no gain-map export is offered) strehl-edit finish-switches.rs gain_map_offered(): `on` -> true, else off. Read by strehl-cli develop_cmd.rs, which refuses `--gain-map` without it. The engine writes a gain map only when ExportSettings::gain_map is set (avif-gainmap.rs); with it unset every export is byte-identical to the build before (tests/export-freeze.rs).
+
+The branch run ends (the same as main):
+      --web-test-failure      --web-test-seconds      --web-test-session      --width
+      --window
+    These are not passing. They are unexamined. A dead --flag
+    cannot be reported by this script in its present form.
+
+FAIL: the partition does not sum to the total found.
+      This script's own bookkeeping is broken; fix it before
+      believing any other line it printed.

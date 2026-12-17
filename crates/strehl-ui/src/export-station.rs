@@ -49,10 +49,17 @@ fn space_name(space: OutputColorSpace, hdr: bool) -> &'static str {
     }
 }
 
-/// The Range row's third choice (lane d6-gainmap, `STREHL_GAIN_MAP=on`): one
-/// AVIF whose SDR picture SDR screens show and whose HDR picture HDR screens
-/// show.
+/// The Range row's third choice (lane d6-gainmap; `STREHL_GAIN_MAP`, on by
+/// default, `off` hides it): one AVIF whose SDR picture SDR screens show and
+/// whose HDR picture HDR screens show.
 pub(crate) const ONE_FILE: &str = "Both in one file";
+
+/// The line under the Range row when the one-file choice is made: what it is,
+/// then its cost. MEASURED 2026-12-15 through the station's batch
+/// (experiments/frontier-impl-2026-12-10/d6-gainmap-timing.md): 1.57 to 1.81
+/// times one SDR export, 0.75 to 0.88 of the SDR and HDR exports written one
+/// after the other; the file 1.2 to 1.7 times the HDR file (d6-gainmap.md).
+pub(crate) const ONE_FILE_COST: &str = "One AVIF: SDR screens show the SDR picture, HDR screens the HDR one. Takes about 1.6 to 1.8 times as long to write as one SDR file, less than writing the SDR and HDR files separately. Up to 1.7 times the size of the HDR file.";
 
 /// Whether the Export station offers the one-file choice.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -822,12 +829,7 @@ fn preset_editor(
                 }
             });
             if s.gain_map {
-                style::text(
-                    ui,
-                    "One AVIF: SDR screens show the SDR picture, HDR screens the HDR one. Larger than the HDR file, and slower to write.",
-                    style::SMALL,
-                    pal.ink_3,
-                );
+                style::text(ui, ONE_FILE_COST, style::SMALL, pal.ink_3);
             }
         } else {
             row(ui, pal, "Range", |ui| {

@@ -110,7 +110,7 @@ type PresetsSaved = (
 
 /// One recorded export's check: its id, its file's state, its version's
 /// recipe (to flag files older than the current edit), and whether its file
-/// is a one-file gain-map AVIF (only looked at with `STREHL_GAIN_MAP=on`).
+/// is a one-file gain-map AVIF (only looked at while the choice is offered).
 type HistoryCheck = (
     String,
     HistoryStatus,

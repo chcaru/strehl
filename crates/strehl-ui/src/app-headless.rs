@@ -183,7 +183,9 @@ pub(crate) fn run_headless(launch: LaunchOptions) -> Result<()> {
             app.agent_session_out.is_none() || started.elapsed() < Duration::from_secs(10),
             "Agent session did not become ready within 10 seconds"
         );
-        if app.headless_shutdown {
+        // Lane hold-close: the desktop's holds are given back, and the host
+        // seen to have it, before the process ends (as a window close).
+        if app.headless_shutdown && !app.hold_close_pending() {
             app.close_agent_session();
             return Ok(());
         }

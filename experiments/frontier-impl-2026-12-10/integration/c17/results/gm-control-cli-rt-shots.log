@@ -1,0 +1,66 @@
+== control web
+one byte flipped outside the dates: same but the date False (want False); 1 bytes differ, 1 outside 1 date strings
+one date digit changed: same but the date True (want True); 1 bytes differ, 0 outside 1 date strings
+the file itself: same but the date True (want True); identical
+CONTROL PASS: True
+exit 0
+== control print
+one byte flipped outside the dates: same but the date False (want False); 1 bytes differ, 1 outside 3 date strings
+one date digit changed: same but the date True (want True); 1 bytes differ, 0 outside 3 date strings
+the file itself: same but the date True (want True); identical
+CONTROL PASS: True
+exit 0
+== cli
+c16 C:\strehl-scratch\impl\integration\c17\c16copy\strehl-cli.exe 1c7888632a2decdab01167a4a396fb3a267dff21a5954bb673496b6da7faf94f
+branch C:\strehl-scratch\impl\integration\c17\package\strehl-cli.exe 9388baeca7ae871043e18907b47f65a49dfc8495c3678f3a65ae9384c749d3f1
+hdr.avif: c16 exit 0 b0c7386163b810bb2bf2815096ef193c82a0a10d775b3ca93153ea847ac9d18f | branch exit 0 b0c7386163b810bb2bf2815096ef193c82a0a10d775b3ca93153ea847ac9d18f | identical True
+sdr.avif: c16 exit 0 860a8aad1ee7124c6773fcc76f6457f8cb6aac109bcbe74bf4c1e9b3df3fedcf | branch exit 0 860a8aad1ee7124c6773fcc76f6457f8cb6aac109bcbe74bf4c1e9b3df3fedcf | identical True
+out.tiff: c16 exit 0 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba | branch exit 0 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba | identical True
+--gain-map, c16 unset: exit 1 (want 1); file False; tmap brand False; 'Error: --gain-map is behind STREHL_GAIN_MAP=on (lane d6-gainmap)'; PASS
+--gain-map, branch unset: exit 0 (want 0); file True; tmap brand True; ''; PASS
+--gain-map, branch off: exit 1 (want 1); file False; tmap brand False; 'Error: --gain-map is switched off here (STREHL_GAIN_MAP=off; lane d6-gainmap)'; PASS
+ALL PASS: True
+
+exit 0
+== rt
+{"step": 1, "error": null, "station_before": {"ticked": [{"id": "00000000000000000000000000000001", "name": "Web", "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"}], "one_file": "offered", "error": null}, "station_after": {"result": "Wrote C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\harlequin\\harlequin-result-Web.avif", "error": null, "one_file": "offered"}, "files": {"harlequin-result-Web.avif": {"bytes": 6415452, "brands": ["avif", "mif1", "miaf", "tmap"]}}, "close": "shutdown exit 0; process 36840 gone"}
+{"step": 2, "error": null, "station_before": {"ticked": [{"id": "00000000000000000000000000000001", "name": "Web", "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"}], "one_file": "hidden", "error": null}, "station_after": {"result": "Wrote C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\scarab\\scarab-result-Web.avif. The Web preset asks for both in one file, which is switched off in this build; its HDR file was written", "error": null, "one_file": "hidden"}, "files": {"scarab-result-Web.avif": {"bytes": 2572689, "brands": ["mif1", "miaf"]}}, "close": "shutdown exit 0; process 100264 gone"}
+{"step": 3, "error": null, "station_before": {"ticked": [{"id": "00000000000000000000000000000001", "name": "Web", "summary": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"}], "one_file": "offered", "error": null}, "station_after": null, "files": {}, "close": "shutdown exit 0; process 100512 gone"}
+{"step": 4, "error": null, "station_before": {"ticked": [{"id": "00000000000000000000000000000001", "name": "Web", "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"}], "one_file": "hidden", "error": null}, "station_after": null, "files": {}, "close": "shutdown exit 0; process 58148 gone"}
+PASS  step 1: the choice offered and the Web preset shown as one file
+PASS  step 1: one file written, with the tmap brand
+PASS  step 1: the branch rewrote the presets' marks file: the stale id dropped, Web kept
+PASS  step 1: the branch wrote the presets file (a folder remembered), without a gain_map field
+PASS  step 1: the catalog records the export without a gain_map field, its marks file names it
+PASS  step 2: candidate 16 opens with no error, the photograph ready, the choice hidden
+PASS  step 2: candidate 16 shows the Web preset as HDR
+PASS  step 2: candidate 16 wrote an HDR file (no tmap brand), and said why
+PASS  step 2: candidate 16 saved the presets (a second folder) and kept every preset as it was
+PASS  step 2: candidate 16 saved the catalog with both exports, the first unchanged
+PASS  step 2: both marks files untouched by candidate 16
+PASS  step 3: the branch shows the choice again, the Web preset as one file
+PASS  step 3: the harlequin's history whole (one export); opening changed only the selected stack; presets and both marks files untouched
+PASS  step 3: the catalog's marks file still names the one-file export
+PASS  step 4: switch off: the choice hidden, Web shown as HDR, no error, nothing written
+PASS  step 4: switch off shows what candidate 16 showed for the same preset
+ALL PASS: True
+exit 0
+== shots
+c16-marked: exe 86dd48a3310f6624 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+off-marked: exe 2008eed0fe57ae61 STREHL_GAIN_MAP=off screenshot exit 0; marks files unchanged True
+on-marked: exe 2008eed0fe57ae61 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+on-plain: exe 2008eed0fe57ae61 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+c16-plain: exe 86dd48a3310f6624 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+c16-marked vs off-marked, whole window: 0 pixels differ; bounding box None
+c16-marked vs off-marked, inspector: 0 pixels differ; bounding box None
+c16-plain vs off-marked, whole window: 0 pixels differ; bounding box None
+c16-plain vs off-marked, inspector: 0 pixels differ; bounding box None
+c16-plain vs on-plain, whole window: 2575 pixels differ; bounding box (1465, 659, 1641, 682)
+c16-plain vs on-plain, inspector: 2575 pixels differ; bounding box (1465, 659, 1641, 682)
+on-plain vs on-marked, whole window: 28733 pixels differ; bounding box (501, 55, 1662, 967)
+on-plain vs on-marked, inspector: 28472 pixels differ; bounding box (1348, 224, 1662, 967)
+c16-marked vs c16-plain, whole window: 0 pixels differ; bounding box None
+c16-marked vs c16-plain, inspector: 0 pixels differ; bounding box None
+
+exit 0
+ALLDONE

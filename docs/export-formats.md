@@ -60,13 +60,20 @@ bytes are the same either way, and the file is 8 bytes smaller. `STREHL_AVIF_EXI
 writes the old layout (VERIFIED by an independent review;
 [record](../experiments/frontier-impl-2026-12-10/avif-exif.md)).
 
-Behind `STREHL_GAIN_MAP=on`, off by default, an AVIF preset can be marked **Both in one
-file**: an SDR picture equal to the SDR export, with an ISO 21496-1 gain map that an HDR
-viewer applies to show the HDR rendition. It is not offered yet: its deepest shadows are
-worse than the HDR export's, and it waits on a look at a real HDR screen. One such file takes
-1.6 to 1.8 times as long as an SDR export (MEASURED, not reviewed;
-[record](../experiments/frontier-impl-2026-12-10/d6-gainmap.md),
-[timings](../experiments/frontier-impl-2026-12-10/d6-gainmap-timing.md)).
+An HDR AVIF preset can be marked **Both in one file** in the Export station's Range row: an
+SDR picture equal to the SDR export, with an ISO 21496-1 gain map that an HDR viewer applies
+to show the HDR rendition. One such file takes 1.6 to 1.8 times as long as one SDR export
+(MEASURED). It takes 12 to 25 % less time than the SDR and HDR exports written one after the
+other (DERIVED from separate runs). At full size it peaks 1.53 to 1.99 GB higher in memory
+than either plain export (MEASURED). It is 1.2 to 1.7 times the size of the HDR file. Its
+deepest shadows (under 1 nit) decode coarser than the HDR export's (MEASURED with libavif,
+not on a screen) ([record](../experiments/frontier-impl-2026-12-10/d6-gainmap.md),
+[timings](../experiments/frontier-impl-2026-12-10/d6-gainmap-timing.md)). The owner looked
+once at the check page and said it looked good; a second look on a real HDR screen is owed.
+The choice is on by default since 2026-12-16; a preset that does not choose it writes the
+same file as before. `STREHL_GAIN_MAP=off` restores the build before: the choice is not shown, a marked
+preset writes its HDR file and says so, and the marks are kept for a build that offers it
+([record](../experiments/frontier-impl-2026-12-10/gain-map-on.md)).
 
 Exports publish a complete, synced file under a new name. They never overwrite
 an existing destination, including one created by another process during

@@ -1,0 +1,17 @@
+{"arm": "A", "photo": "harlequin", "export_ticked_exit": 0, "station_after": {"result": "Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\harlequin", "error": null, "one_file": "hidden"}, "close": "shutdown exit 0; process 72620 gone"}
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\integration\experiments\frontier-impl-2026-12-10\integration\c17\gm\ident.py", line 120, in <module>
+    main()
+  File "C:\strehl-scratch\impl\wt\integration\experiments\frontier-impl-2026-12-10\integration\c17\gm\ident.py", line 91, in main
+    reports[key] = one(arm, exe, gain_map, photo, marked)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\integration\experiments\frontier-impl-2026-12-10\integration\c17\gm\ident.py", line 45, in one
+    code, station = d.export_ticked()
+                    ^^^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\integration\experiments\frontier-impl-2026-12-10\integration\c17\gm\lane.py", line 168, in export_ticked
+    station = self.snapshot()["export_capabilities"]["station"]
+              ^^^^^^^^^^^^^^^
+  File "C:\strehl-scratch\impl\wt\integration\experiments\frontier-impl-2026-12-10\integration\c17\gm\lane.py", line 157, in snapshot
+    raise RuntimeError(f"snapshot exit {code}: {err[-300:]}")
+RuntimeError: snapshot exit 1: 
+ident exit 1

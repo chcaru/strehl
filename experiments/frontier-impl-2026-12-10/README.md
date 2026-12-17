@@ -7,10 +7,38 @@ steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side item
 then a review with the owner. Section 12 of the plan records what the owner granted. The work went on
 from 2026-12-11 to 2026-12-15 with the owner's word on each install and default (below).
 
+## State on the evening of 2026-12-16 (candidate 16 installed; candidate 17 built)
+
+Read this first; the sections below stand as their days' records. Sources: [integration.md](integration.md),
+"Candidate 17"; [rig-night7.md](rig-night7.md), "Candidate 16 installed".
+
+- **Installed: candidate 16 on the PC and the Pi** since 05:10 to 05:12 on 2026-12-16 (`rig-night7.md`):
+  desktop and receiver `desktop-273690463d57a228`, host `ed5946aafd4a`. The session hold is in it.
+- **Built, not installed: candidate 17** (PC only; no Pi payload; the build id is in `integration.md`). It
+  adds three things to candidate 16:
+  - **A clean close gives holds back**, on by default (`STREHL_HOLD_CLOSE=off` for the close before).
+    Closing Strehl by its window, or `shutdown`, while a hold is kept or standing now gives the hold back
+    first and then tells the host, so the next stack starts with no lost-desktop alert and no mark. The
+    window waits for it (at most the hold's time limit plus 10 s; close again to close at once). With the
+    host out of reach, the close waits up to 3 s for a fresh reading. Reviewed in two passes.
+  - **The measured step offered in Capture**, off by default: a last row in the Depth step, "Offer the
+    measured step after a calibration", kept in `capture-step-offer.json`. With it on, a calibration that
+    measured the width may offer a coarser step; Use sets it as if typed, Keep mine leaves the plan. Nothing
+    is applied by itself. Reviewed in three rounds.
+  - **"Both in one file" on by default** in the Export station's Range row (`STREHL_GAIN_MAP`, `off` for
+    the build before), with its cost stated at the choice. The owner said yes on 2026-12-16 (22:20) after
+    looking at the check page, so its commit, 202c5c944, stays in. A preset that does not choose it writes
+    the same file as candidate 16 (MEASURED on 16 file pairs). The record keeps the revert steps as the way
+    back only.
+- **Stays off:** `plan.step` (C2's planner setting the step by itself), and everything else listed off in
+  the sections below.
+- The checks, the package's hashes, the install and roll-back steps and what is not proven are in
+  `integration.md`, "Candidate 17".
+
 ## State of the machine and the rig on the evening of 2026-12-15 (candidate 15 installed)
 
-Read this first. Sources: [integration.md](integration.md), "Candidate 15"; [rig-day7.md](rig-day7.md);
-[relief.md](relief.md) and [reviews/relief.md](reviews/relief.md);
+(2026-12-16: the section above comes first.) Sources: [integration.md](integration.md), "Candidate 15";
+[rig-day7.md](rig-day7.md); [relief.md](relief.md) and [reviews/relief.md](reviews/relief.md);
 [d6-gainmap-timing.md](d6-gainmap-timing.md). The morning's sections follow and stand as that morning's
 record. What each built item is, and where the product's own documents describe it, is in
 [documentation-audit.md](documentation-audit.md).

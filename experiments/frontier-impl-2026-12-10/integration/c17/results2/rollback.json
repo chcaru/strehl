@@ -1,0 +1,66 @@
+{
+ "install_c17": {
+  "Strehl.exe": "a94879163404c3c9",
+  "strehl-cli.exe": "80cdec7490dcde60"
+ },
+ "c17_step_offer_on": 0,
+ "c17_export": "Wrote C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\harlequin\\harlequin-result-Web.avif",
+ "c17_station": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit",
+ "c17_close": "shutdown exit 0; process 71448 gone",
+ "after_c17": {
+  "catalog.json": "6b4e6bebd8747f2c44b521db2372e9a7575bfbdbe7453f9fd5b9d0e5fd7b9821",
+  "catalog.gain-map.json": "cfd634a50a9ad687a7d5a9f64d507f5c3f114c26fb98b041a5fc0d24e56afde8",
+  "export-presets.json": "f7383fb431de8141691bc5fdf6bcfc76c1ab391485893fed1c3b730eb4d9302b",
+  "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+  "capture.json": "4da1dd56a8bbb84fb0d125046436768ee6d7b49cc70c2fa2a73ef8459a79c8b1",
+  "capture-step-offer.json": "db49d8243e1706e86f3e4b7ac96d7efd966ea17325cfa4fcd09f9b3b506ed80a"
+ },
+ "install_c16": {
+  "Strehl.exe": "86dd48a3310f6624",
+  "strehl-cli.exe": "1c7888632a2decda"
+ },
+ "c16": {
+  "error": null,
+  "photo_ready": true,
+  "one_file": "hidden",
+  "web": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit",
+  "history": 1,
+  "capture_settings": null,
+  "step_offer_key": false,
+  "version": "0.1.0-alpha.6"
+ },
+ "c16_close": "shutdown exit 0; process 94124 gone",
+ "after_c16": {
+  "catalog.json": "6b4e6bebd8747f2c44b521db2372e9a7575bfbdbe7453f9fd5b9d0e5fd7b9821",
+  "catalog.gain-map.json": "cfd634a50a9ad687a7d5a9f64d507f5c3f114c26fb98b041a5fc0d24e56afde8",
+  "export-presets.json": "f7383fb431de8141691bc5fdf6bcfc76c1ab391485893fed1c3b730eb4d9302b",
+  "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+  "capture.json": "4da1dd56a8bbb84fb0d125046436768ee6d7b49cc70c2fa2a73ef8459a79c8b1",
+  "capture-step-offer.json": "db49d8243e1706e86f3e4b7ac96d7efd966ea17325cfa4fcd09f9b3b506ed80a"
+ },
+ "catalog_changed": false,
+ "reinstall_c17": {
+  "Strehl.exe": "a94879163404c3c9",
+  "strehl-cli.exe": "80cdec7490dcde60"
+ },
+ "c17_again": {
+  "error": null,
+  "step_offer": {
+   "offer": null,
+   "on": true,
+   "why": null
+  },
+  "web": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+ },
+ "c17_again_close": "shutdown exit 0; process 92280 gone",
+ "checks": [
+  "PASS  candidate 17 wrote the option on",
+  "PASS  candidate 17 recorded a one-file export",
+  "PASS  the rolled-back folder holds candidate 16's programs",
+  "PASS  candidate 16 starts from the rolled-back folder and opens the photograph with no error",
+  "PASS  candidate 16 shows Web as HDR, the choice hidden, the one-file export in the history",
+  "PASS  candidate 16 left the presets, both marks files, the Capture settings and the option's file byte for byte (changed: [])",
+  "PASS  the catalog still records the export",
+  "PASS  candidate 17 again: the option on, Web as one file, no error"
+ ]
+}

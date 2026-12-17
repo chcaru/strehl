@@ -1,0 +1,9 @@
+164d24ee4b2a0bd9923ce5ae2da701282a57c878
+   Compiling strehl-capture v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\integration\crates\strehl-capture)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.54s
+build exit 0
+6b6cffff155089b6786657c372a682afebed1575956811ff666715398682a2ac *strehl-capture-headless.exe
+7219b8f6dda93de38c0523f605ad2e31a2a27f42db6c2f15cb5964d0675cc301 *strehl-capture-receiver.exe
+5740d922e26a1ac80631148b421076a50ee0cd74fb05f975885937e25e3ad182 *examples/hold-desktop-agent.exe
+ef8be619e1b1c9ec9db43abd5516018485cbd5c357947ce4d85b6a5ff71fd8d3 *examples/hold-fixture.exe
+copied

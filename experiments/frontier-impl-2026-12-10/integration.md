@@ -2470,3 +2470,416 @@ scripts' logs and small reports, the suite logs (`c16\checks\`), the pictures (`
 build folders (`c16\target-ui`, the worktree's `target`, including `wsl-cross`), the host programs (`bins15`,
 `bins16`), the `wt-c15` and `wt-pre` worktrees, every scenario and smoothness scratch folder, a `git archive`
 of main, and the WSL copy.
+
+## Candidate 17 (2026-12-16, evening): the measured step offered, one file on (not installed)
+
+(Second pass, the same evening: on the root's word `impl/hold-close` joined, and the package was rebuilt as
+`desktop-fc8611a18cf28ab6`. Checks A to E below are the first pass, on `desktop-c23b062ec84cecd3`; the
+section "Second pass" repeats what the new package needed. G and the install steps are the second pass's.
+The owner said yes to the one-file switch-on at 22:20, after looking at the check page.)
+
+Candidate 17 is candidate 16 (installed on the PC and the Pi at 05:10 on 2026-12-16, `rig-night7.md`) and on
+main, plus three lanes. **The measured step offered in Capture**, off by default (`impl/step-offer`, three review
+rounds). **"Both in one file" on by default** in the Export station (`impl/gain-map-on`; not reviewed
+independently; check D below is that review). **Desktop only: no Pi payload.** Nothing was installed. Every
+desktop ran headless through `scripts/strehl-control.py` with scratch Capture settings (a dead-end controller,
+127.0.0.1:9), catalog, presets and `LOCALAPPDATA`; no host, receiver, camera, thermostat or owner's file was
+reached. The owner's presets file and two of the owner's runs (harlequin, scarab) were read once and copied to
+scratch. Scripts are under [integration/c17/](integration/c17/), results in `results/`, pictures in
+`pictures/`; scratch in `C:\strehl-scratch\impl\integration\c17\`.
+
+**Merges** on main 86e2194aa (`impl/integration` fast-forwarded from ec7055d69, candidate 16's record), each
+`--no-ff` after a dry run (`git merge-tree --write-tree --name-only`, exit 0, no conflict listed):
+
+| Commit | Branch at | What |
+| --- | --- | --- |
+| edeadd6d2 | `impl/step-offer` 3258e92a7 | the offer, its tests, record and scripts |
+| cb1846a70 | `impl/review-step-offer` f55ac2874 | the review's record, scripts and round 3 tests |
+| 4a18c9c56 | `impl/gain-map-on` 3bc0cf371 | 202c5c944 the switch-on alone; 329237be0 and dfc80195b the cost words at the choice; 0715c343f and 3bc0cf371 the record |
+
+**No conflict, so nothing was resolved by hand.** The review branch had merged the lane's head itself
+(769c754a9), so git kept the lane's code and the lane's copies of the reviewer's round 1 and 2 tests. The
+review's own copy of the round 2 tests (4f5174ae0, 268 lines) gave way to the lane's (266 lines), as on the
+review branch. New from the review branch: its records and the round 3 tests on 3258e92a7
+(`capture-step-offer-review3-tests.rs` and its five-line `mod` hook in `capture-workspace.rs`), which the lane
+never had. They run in the suite below.
+
+**202c5c944 is its own commit but not the last code commit:** 329237be0 and dfc80195b follow it on the lane's
+branch, and only `commit -F` and `merge --no-ff` were allowed here, so it could not be moved. **A revert of it
+alone applies cleanly** (VERIFIED: `git merge-tree --write-tree --merge-base=202c5c944 HEAD 202c5c944^`, exit
+0; the result differs from the head in exactly 202c5c944's 10 files, `--stat` equal to `git diff 202c5c944
+202c5c944^`).
+
+### A. The diff and the engine (VERIFIED, MEASURED)
+
+`git diff --stat ec7055d69 4a18c9c56 -- crates Cargo.lock Cargo.toml scripts tools third-party`: 27 files.
+`strehl-ui` 22 (the offer and its tests; the switch's words and one test), `strehl-edit` 2 (main's new example
+`step-pair-develop.rs`; the switch's default in `finish-switches.rs`), `strehl-cli` 1 (`develop_cmd.rs`: the
+refusal's words), `scripts/check-defaults.py`, `scripts/strehl-control.py`. **Nothing under
+`crates/strehl-capture`** (`git diff --stat ec7055d69 HEAD -- crates/strehl-capture`: empty), nor
+`strehl-core`, `strehl-raw`, `strehl-gpu`, `Cargo.lock`, `Cargo.toml`, `tools/` or `third-party/`. The
+`strehl-edit` and `strehl-cli` changes reach exports only, never a render.
+
+**The witness master** (`render-gear17.py`, a copy of c16's with a 33 GB start rule, the owner away and a
+watchdog of its own at 10 GB): the packaged `strehl-cli.exe` (`desktop-c23b062ec84cecd3`), the product stack
+`stack-1796903300319-8919`, GPU fold, default settings, a fresh private cache, the GPU lock,
+`STREHL_DECODE_THREADS=4 STREHL_READ_AHEAD_MB=1024 STREHL_PYRAMID_WORKERS=2`. 34.1 GB available at the start,
+`idle_s=32,413 wow=0`. Exit 0, 53.1 s, least available 20.2 GB, the capture's listing unchanged: **master
+`dbbd6f276db58b78aba96fac9b71fd86086e8837677df3a23ca37862e0023d60`, candidate 16's byte for byte.**
+
+### B. Suites (MEASURED at 4a18c9c56)
+
+`checks17.sh`: one target folder (`c17\target`, shared with the package), `CARGO_BUILD_JOBS=8` (owner away),
+`CARGO_INCREMENTAL=0`, every `STREHL_*` unset, never `-q`, each exit code written before any filter;
+"Compiling" of `strehl-edit`, `strehl-capture`, `strehl-ui` and `strehl-cli` in the build logs, "Checking" in
+clippy.
+
+| Suite | Exit | Result | Against candidate 16 |
+| --- | --- | --- | --- |
+| `strehl-ui` (GPU lock) | 0 | **1937** passed, 62 ignored | +34 passed, +1 ignored: the offer's tests and the reviewer's (one kept `#[ignore]`: main's own hole, "found, not fixed") |
+| `strehl-edit` | 0 | **255** passed, 4 ignored | the same |
+| `strehl-cli` `--lib --bins --tests` (GPU lock) | 101 | lib **670** passed, **13** failed, 31 ignored; test targets 7 passed | **the same 13 names** as candidate 16's list, no other |
+| `strehl-cli` `--no-run` (all targets) | 101 | the example `native-cfa-develop` (`missing field body`) | the same |
+| host (`strehl-capture`), source unchanged | 101, then 0 | first run 295 passed, 2 failed (`hold::tests::the_desktop_releases_a_hold_its_host_no_longer_asks_for`; `worker::program_tests::a_lower_bound_age_is_not_held`, "elapsed < 1500 ms"), beside this agent's desktop exports and another lane's tests (`cpu_load` 42 to 62 %). Each alone: pass. The whole suite again, quiet (`cpu_load=2`): **297** passed, exit 0 | candidate 16's 297 |
+| clippy `-D warnings` | edit 0, ui 0, cli 101 | cli: the same 32 findings as candidate 16's list (paths and line numbers aside) | the same |
+| fmt `--check` | edit 0, ui 0, cli 1 | cli: the same 9 files | the same |
+
+Two load-sensitive host tests join the open list's names; the host's code is not in this diff.
+
+**`scripts/check-defaults.py`** (MEASURED): **exit 1, 14 undeclared**, as candidate 16; the same partition
+line. The diff adds no `STREHL_*` read. The one change in its output is `STREHL_GAIN_MAP`'s declared default
+("on (since lane gain-map-on ...)"). The offer adds a settings file, `capture-step-offer.json`, not a switch.
+
+### C. The measured step on the packaged desktop (MEASURED; VERIFIED by test where said)
+
+- **Off against candidate 16** (the lane's `step-offer/shots.py`, `--base` candidate 16's `Strehl.exe`, a
+  scratch copy, `86dd48a3...`; `--lane` the package; fixtures `plan`, `plan+calibrated`, `plan+readout`; no
+  option file). **The rule:** outside the inspector body every pixel is equal; inside it, candidate 17's rows
+  are candidate 16's moved down by the option's row, with a channel difference of at most 3 of 255 (text drawn
+  at another sub-pixel phase); the scroll bar's thumb is shorter; nothing else. At **1680, 1440 and 1060 wide,
+  1800 high** (`results/so-shots-off-1800.log`): 9 of 9 equal outside the body box; inside, moved down **35
+  rows**, at most 2 or 3 of 255, in 8 of 9. The ninth (`plan+readout`, 1060) also differs in "Ends about 20:01"
+  against "20:02": the two pictures were taken a minute apart (seen in the crop). At the window heights the
+  lane used (1050, 940, 900; `results/so-shots-1050.log`): 8 of 9 differ only in the scroll bar's 20 to 65
+  pixels; in `plan` at 1680x1050 the option's row is on screen and the window's foot cuts the moved rows, and
+  "Ends about" again shows the minute
+  ([picture](integration/c17/pictures/off-plan-1680x1050-c16-left-c17-right.png)).
+- **On** (option file `{"offer": true}`; fixtures `plan+step-offer`, `-used`, `-marked`; 1680, 1440 and 1060
+  wide, 1700 high; `so-crops.py`): all nine render, exit 0. Each 1680 crop (the rightmost 350 columns, as the
+  lane cropped) against the lane's after-review picture of the same state: **every row above 1083 is equal**;
+  the 3,139 to 3,224 differing pixels lie in rows 1083 to 1589, the fixture's clock times ("Calibrated 17:00"
+  against "19:40", the test shot's time, "Ends about") and the scroll bar. The offered block reads, at 1060
+  wide, "MEASURED STEP · OFFERED / Step 12 still covers the measured depth: 65 planes instead of 96, Start 47
+  and End 53 units further out so the subject's ends are seen in focus, about 2 minutes less. It is coarser
+  than the steps that keep all the detail (up to 9 here) and can cost a little fine detail, most in the
+  brightest areas. / Use step 12 · KEEP MINE": the record's words, wrapped inside the column, nothing clipped
+  ([offered 1680](integration/c17/pictures/c17-plan-step-offer-1680x1700-inspector.png),
+  [in use](integration/c17/pictures/c17-plan-step-offer-used-1680x1700-inspector.png),
+  [hand marks](integration/c17/pictures/c17-plan-step-offer-marked-1680x1700-inspector.png),
+  [offered 1060](integration/c17/pictures/c17-plan-step-offer-1060x1700-inspector.png)).
+- **Use, then Accept all** (VERIFIED by test on the candidate's source, `results/ui-use-accept.log`): 7 passed,
+  1 ignored (main's hole): `accept_all_takes_the_calibrations_values_and_the_line_is_offered_again`, the
+  review's `r1_`, `r6_`, `r7_`, `ending_a_use_leaves_an_exposure_hold_the_owner_set_before_it`,
+  `use_is_held_through_a_later_calibration_groups_included`, and
+  `the_measured_step_is_offered_used_and_kept_through_the_interface`.
+- **The plan after Use against the same values typed** (VERIFIED by test, in process): the review's
+  `review_probe` (`results/ui-review-probe.log`) drives the camera host's own session code (the simulator) once
+  with Use and once with the plan intents a hand edit sends: both leave the host's plan
+  `{"approach":128,"capture_timeout_s":120,"end":37817,"settle_ms":500,"start":37053,"step":12}`,
+  `plans_equal=true`. Use holds the bounds (as "Mark start here" does); the hand path's `UseSubjectBounds`
+  does not. **Not shown on the packaged desktop against a host process:** a fixture sends nothing to a host,
+  and the demo host's camera writes no RAWs, so no calibration can finish and no offer can be reached there
+  (`backend.rs`, `Demo::capture`: `"files": []`). UNVERIFIED in that form.
+
+### D. The gain map: the independent check of `impl/gain-map-on`
+
+**The read, line by line** (202c5c944, 329237be0, dfc80195b):
+- **The code is right.** `switch!(gain_map_offered, GAIN_MAP, "on", true)`: unset, empty or `on` is on; `off`
+  is off; any other value is reported once and read as on (`read()`, unchanged). The desktop (`offered()`), the
+  agent export (`with_gain_map`) and the command line (`develop_cmd.rs`) all read that one function; their
+  refusals now name `STREHL_GAIN_MAP=off`. The test override is thread-local, and the one test that sets it off
+  now clears it after its last assertion. The cost line is a constant shown only under the chosen choice; no
+  widget or layout change. I found no fault in the code.
+- **Words, small:** `docs/export-formats.md` says "at full size it needs about 1.5 to 1.8 GB more memory". The
+  timing's table gives 1.53 to 1.99 GB more private bytes against either plain file (the moth: 6.53 against
+  4.62 GB is 1.91); the sentence comes from the timing record's own plain reading. It also calls "12 to 25 %
+  less" MEASURED where the timing record calls it DERIVED (separate runs).
+- **The lane's record, small:** "the station's time estimate counts a one-file export as an SDR plus an HDR
+  export. That is 12 to 25 % above the measured time". With the one file at 0.75 to 0.88 of the pair, the
+  estimate is 14 to 33 % above it. Record only; no code.
+- **For the root:** 202c5c944 removes from `docs/export-formats.md` the sentence that the choice "waits on a
+  look at a real HDR screen". The lane records the owner's look ("it looked good", a recheck promised). The
+  switch-on stands or falls on the owner's yes, which this candidate does not have.
+
+**The identity, rerun on the packages** (`gm/ident.py`, the lane's script with paths changed;
+`results/gm-ident.txt`, MEASURED): the owner's presets copied (Web, HDR, Print and an sRGB twin of Web,
+ticked), the station's batch. **B (candidate 17, unset) against A (candidate 16)** on the harlequin and the
+scarab, **D (candidate 17, `STREHL_GAIN_MAP=off`, Web marked) against C (candidate 16, marked)** and D against A:
+16 pairs, the same names and sizes (harlequin HDR 40,123,378, Print 361,310,458, Web SDR 4,533,595, Web
+4,095,305; scarab 30,411,297, 361,310,458, 2,550,523, 2,572,689 bytes, as the lane's), **equal byte for byte
+apart from the date of writing**: 2 to 4 bytes in each AVIF, 6 to 12 in each TIFF, all inside the date
+strings. The ticked summaries and result lines are equal; `one_file` hidden in candidate 16, offered in B; no
+marks file made, no `gain_map` in catalog or presets, the run copies unchanged. **The comparison catches one
+byte** (`gm/control.py` on a Web AVIF and a Print TIFF of B): one byte flipped outside the dates fails; one date
+digit changed passes; the file against itself passes (CONTROL PASS, both).
+- A first attempt lost arm B: one helper `snapshot` returned exit 1 with nothing on stderr after the batch had
+  written all four files, under the suites' load; the desktop then shut down by the script's `finally`. No
+  crash was logged (Windows Application log). `lane.py`'s `snapshot` now tries three times and prints the
+  helper's reply; the rerun needed no retry. Cause UNVERIFIED (`results/gm-ident-first-attempt.log`).
+
+**The command line** (`gm/cli.py`, `results/gm-cli.txt`, MEASURED): HDR AVIF, SDR AVIF and TIFF of the
+harlequin from candidate 16's and 17's `strehl-cli.exe`: identical SHA-256 (`b0c73861...`, `860a8aad...`,
+`4e786803...`, the lane's). `--gain-map`: candidate 16 exits 1 ("behind STREHL_GAIN_MAP=on"); candidate 17
+unset exits 0 with a `tmap` file; **candidate 17 with `STREHL_GAIN_MAP=off` exits 1** ("--gain-map is switched
+off here (STREHL_GAIN_MAP=off; lane d6-gainmap)"), no file.
+
+**The choice and its cost words** (`gm/shots.py`, `results/gm-shots.txt`): candidate 16, marked or not, and
+candidate 17 with `off`, marked: **0 pixels differ** in the whole window. Candidate 17 unset against candidate
+16: 2,575 pixels, all in the Range row (the third choice). Marked: the Range row reads "HDR · SDR · Both in one
+file", and under it "One AVIF: SDR screens show the SDR picture, HDR screens the HDR one. Takes about 1.6 to
+1.8 times as long to write as one SDR file, less than writing the SDR and HDR files separately. Up to 1.7 times
+the size of the HDR file." ([crop](integration/c17/pictures/station-on-marked-x1340-y560-s340x400.png)).
+
+**One "Both in one file" export at the Web size** (from E's step 1, 6,415,452 bytes; `gm/decode17.py`,
+`results/gm-decode.txt`): brands `avif mif1 miaf tmap`. **As SDR:** libavif 1.4.0 (in imagecodecs) decodes
+its primary image to arrays equal to the plain SDR Web export of the same photograph and preset (B's "Web SDR"),
+1697 x 2546 (MEASURED). The lane d6-gainmap's own parser lists the `tmap` item, the `altr` group [2, 1] and an
+alternate headroom of 0.13 (the harlequin's, as d6 recorded). **As HDR: not shown.** It needs libavif's
+`avifgainmaputil tonemap`, as d6 used. The tool (libavif 1.4.2 `windows-artifacts.zip`, SHA-256 `cb2d9fea...`,
+d6's) was fetched into scratch, but running it was refused to this agent by the permission system; it was not
+worked round, and the download was deleted. The HDR side rests on d6's record (MEASURED there on the same
+writer) and is UNVERIFIED here.
+
+### E. Rule 56 round trips and the roll-back (MEASURED)
+
+- **`capture-step-offer.json`** (the lane's `step-offer/roundtrip.py`, `--lane` the package, `--installed`
+  candidate 16's copy; `results/e-roundtrip-rollback.log`): candidate 17 turned the option on (`{"offer":
+  true}`), a later field was added by hand; **candidate 16 started on that folder**, read its own planner file
+  as before (`stillness_probe` true), had no `step_offer` key, no notice, and **left both files byte for
+  byte**; candidate 17 read the option back on and, turning it off, kept the later field (`{"offer": false,
+  "later": {"kept": 1}}`). Passed.
+- **A preset that chose "Both in one file"** (the lane's `rt.py`; `results/gm-rt.json`): candidate 17 wrote a
+  one-file Web export (6,415,452 bytes, `tmap`) and both marks files; candidate 16 opened with no error, showed
+  Web as "AVIF · Rec.2020 PQ" and the choice hidden, wrote an HDR file with its note, saved presets and catalog
+  and left both marks files byte for byte; candidate 17 then showed the choice and the one-file history again;
+  with `off` it showed what candidate 16 showed and wrote nothing. **16 of 16 checks pass.**
+- **Roll-back** (`gm/rollback17.py`; `results/rollback.json`): candidate 17's package copied into a scratch
+  install folder; it turned the option on, exported Web as one file, and shut down. **Candidate 16's package
+  copied over that folder** (its programs `86dd48a3...` and `1c788863...` read back): it **started**, opened the
+  photograph with no error, showed Web as HDR with the choice hidden and the one-file export in its history,
+  and left the presets, both marks files, the Capture settings and the option's file byte for byte (the
+  catalog too). Candidate 17 copied back read the option on and Web as one file. 8 of 8 checks pass.
+
+### Second pass: `impl/hold-close` joins (the root's word, 21:36)
+
+**Merges** on 953a2edec, each `--no-ff` after `git merge-tree` (exit 0, no conflict): **de7a335d9**
+`impl/hold-close` cb0c81652 (code 04b2c714d, 2fd6b0141, 736f00f26; records e58a1e8d9, cb0c81652), and
+**174d9054a** `impl/review-hold-close` 861d6bc43 (records only; nothing under `crates` or `scripts`). Then
+164d24ee4 (this agent: words, the switch's declaration, the gain-map doc slips; below). The diff adds
+`hold-desktop.rs` and `hold-session-tests.rs` in `strehl-capture`, and six `strehl-ui` files.
+
+**The Pi (VERIFIED).** `hold-desktop.rs` is `pub mod desktop` of `hold.rs` with no `cfg`, so it is compiled
+into the library the host links. Its `Agent` has no non-test caller in `strehl-capture` (ARGUED by reading, as
+the lane said). The deploy's cross-build of the merged head (`cross17.sh`, WSL Debian, `--locked
+--no-default-features --release --target aarch64-unknown-linux-gnu`, "Compiling strehl-capture", exit 0;
+`results2/cross17.log`) gives `strehl-capture-headless` **`ed5946aafd4a43d46503a909f1b7a3a86a500ce016f779f86445caac726cf58f`**
+and `strehl-sony-ptp` `fa00af42953c...4501`: **the installed candidate 16 Pi payload byte for byte. No Pi
+payload.**
+
+**Saved state (VERIFIED from the diff):** the close adds no file, field or serialised type; it reads one
+switch, `STREHL_HOLD_CLOSE` (only `off`, trimmed, any case, turns it off). Rule 56 is not engaged by it.
+`scripts/check-defaults.py` listed it undeclared (15); it is now declared (164d24ee4), so **exit 1, 14
+undeclared**, as candidate 16.
+
+**Suites on 164d24ee4** (MEASURED; `checks17.sh` with the host's two feature sets added; `CARGO_BUILD_JOBS` 4
+while the owner was at the PC, 8 once away; `results2/checks-progress.log`). The first independent full run
+of hold-close's code (the review ran its own tests only):
+
+| Suite | Exit | Result |
+| --- | --- | --- |
+| host, default features | 0 | **309** passed (297 + 12 new) |
+| host, `--no-default-features` | 0 | **309** passed |
+| `strehl-ui` | 0 | **1945** passed, 62 ignored (1937 + 8 new) |
+| `strehl-edit` | 0 | **255** passed, 4 ignored |
+| `strehl-cli` `--lib --bins --tests` | 101 | lib 670 passed, the same 13 failures by name; 7 test-target tests pass |
+| clippy `-D warnings` | edit, ui, capture (both) 0; cli 101 | cli: the same 32 findings |
+| fmt | edit, ui, capture 0; cli 1 | cli: the same 9 files |
+
+No timed test failed this time.
+
+**The package** was replaced (the first, `desktop-c23b062ec84cecd3`, looked at and deleted; nothing ran from
+it): G below.
+
+**The close on the packaged `Strehl.exe`** (MEASURED; `results2/hc.log`). The lane's `hold-close/e2e-close.py`
+and the review's `attacks.py`, with `--exe` the package and `--bin` debug host programs of 164d24ee4
+(`bins17.sh`: the demo host, receiver, hold fixture and desktop agent). Each run had a scratch port, Capture
+settings, catalog, `LOCALAPPDATA` and a fixture state file for the hold (never an appliance). Messages went only
+to the test desktop's own windows, found by process id and image path:
+- `e2e-close.py`: **5 of 5 pass, exit 0.** Window close: gone 684 ms after it, released 65 ms after it, the
+  host's row `released` `by_hand` from the first read, log "Heating: given back; the host has it", the next
+  stack unmarked, held afresh and kept (settle 90.08 s). `shutdown`: 806 ms, 317 ms, the same. Release fails:
+  `held`, then `unknown` from 12.9 s, the alert, the next stack marked `over_unsettled`. Killed: released by
+  the helper after 2,010 ms, `unknown`, marked. `STREHL_HOLD_CLOSE=off`: released by the helper after 2,025
+  ms, `unknown` from 13.2 s, the alert, marked `over_unsettled`, released at `capture_end`.
+- **The off value is candidate 16's close:** the same window scenario on candidate 16's `Strehl.exe` (a scratch
+  copy) fails the script's clean-close check, as on main, with the same outcome as `off`: released by the
+  helper after 1,994 ms, `unknown` from 13.0 s, the alert, the next stack marked `over_unsettled`, released at
+  `capture_end`, settle 90.10 s.
+- `attacks.py`: **11 of 11 pass, exit 0** (the lane's copy holds eleven: the review's nine and two added). A
+  session end 0.5 s into the close's release: the query held 2,563 ms, the release done 82 ms inside the
+  block. A sleep: held 1,513 ms. A session end first, then the close: one release, done 94 ms before the end
+  returned. Closed twice: gone 170 ms after the second. Minimised: gone 719 ms, `by_hand`. Host down: gone
+  5,389 ms after (Unconfirmed; the 3 s wait for a fresh read). Release now, then close: waited, `by_hand`.
+  300 ms before the kept end and 400 ms after it, and the sweep: `between_stacks`, one release, next stack
+  kept. During a capture: left as before (`desktop_lost` mark, the helper's release).
+- No journal carried the fixture's token or arguments (`journal_leaks` empty).
+
+**C, D and E again on the new package** (MEASURED; `results2/cde.log`):
+- C, off at 1680, 1440 and 1060 wide by 1800: **9 of 9** equal outside the inspector body; inside, moved down
+  35 rows, at most 3 of 255. On states: all nine render; at 1680 every row above 1083 equals the lane's
+  pictures (the rest is the fixtures' clock times and the scroll bar).
+- D, reduced: arms A and B on the harlequin (Web, HDR, Print, Web SDR): **4 pairs** equal apart from the date
+  (`results2/gm-ident-small.txt`); the control catches one byte; the command line as in the first pass
+  (identical HDR, SDR, TIFF; `off` refuses `--gain-map`).
+- E: the option file's round trip with candidate 16 passed; the preset round trip 16 of 16; the roll-back 8
+  of 8.
+
+**A on the new package: DERIVED.** No engine file changed in the second pass; `strehl-cli.exe`'s bytes differ
+from the first package's because the build id is built in. The witness was not rendered again.
+
+**Words** (164d24ee4): `crates/strehl-ui/README.md` describes the close (on by default, `off` for before, what
+a close now does, the 3 s wait with the host out of reach). Its Holds paragraph no longer says a closed desktop
+puts the appliance back "on its way out": before this change the watchdog helper did that after the process
+had gone (`hold-close.md`, section 1). The README's state section and the proposal's C8 row carry the close.
+The gain-map slips found in D are fixed in `docs/export-formats.md`: 1.53 to 1.99 GB, "12 to 25 % less"
+DERIVED, the shadows measured with libavif and not on a screen, and the owner's one look at the check page with
+a second look on a real HDR screen owed. In `gain-map-on.md` the station's estimate now reads 14 to 33 % long.
+After the owner's yes (22:20), the README and the proposal's D6 row say so.
+
+### F. Smoothness (rule 51, desktop; MEASURED on the second package)
+
+`smooth17.py` (c16's `smooth16.py` with the arms moved on: B candidate 16's `Strehl.exe`, a scratch copy,
+`86dd48a3...`; N the package, `a9487916...`), through `scripts/check-smoothness.py run`, offscreen, 1680x1050,
+the built-in scrub, zoom and pan, the GPU lock per run. Cells: **capture** (`--capture-fixture flight`) and
+**develop** (`--route develop` on a scratch copy of the owner's harlequin run; the catalog a scratch copy).
+Order per cell B B N N B N, then N B B N; seven compared pairs (two A/A). The idle probe read before and
+after every run; a run with the owner back after it was discarded and the cell stopped (`smooth17-wait.sh`
+waits for `idle_s` 300 or more and `wow=0`, one cell at a time). Logs in `results2/smooth/`.
+
+- **Attempts 1 and 2 were discarded** (22:52 and 23:28): the owner came back during the sixth and the tenth
+  capture run (`idle_s=0` after it). Their timings are not used.
+- **Attempts 3 (capture, 23:44 to 23:46) and 4 (develop, 23:46 to 23:49):** every run had `idle_s` 349 to 616
+  before and after, `wow=0`, `cpu_load` 0 to 10 %; nothing else of this agent ran. Capture: **7 of 7 pairs
+  pass**. Develop: 5 of 7; **two B against N pairs fail**, each on one sample of one N run: scrub latency p99
+  48.29 ms against 17.56 (limit 20.31) in run 06, and zoom frame time p99 3.94 ms against 2.27 (limit 3.50) in
+  run 09. B's own runs reach a zoom frame time p99 of 4.41 ms.
+- **Attempts 5 (develop, 23:49 to 23:52) and 6 (capture, 23:52 to 23:55)**, the same conditions (`idle_s` 679
+  to 956, `wow=0`, `cpu_load` 0 to 16 %): **14 of 14 pairs pass**, both cells.
+
+Medians of five runs per arm, p95 / p99 in ms (attempts 5 and 6; `table-attempts-5-6.txt`; attempts 3 and 4
+in `table-attempts-3-4.txt`):
+
+| Cell, phase, metric | B (candidate 16) | N (candidate 17) |
+| --- | --- | --- |
+| capture, scrub, frame time | 2.97 / 3.84 | 2.90 / 3.68 |
+| capture, scrub, latency | 18.75 / 19.19 | 18.55 / 19.37 |
+| capture, zoom, frame time | 1.86 / 2.34 | 1.59 / 2.36 |
+| capture, pan, interval | 17.46 / 18.22 | 17.47 / 17.99 |
+| develop, scrub, frame time | 1.23 / 1.71 | 1.43 / 1.71 |
+| develop, scrub, latency | 17.20 / 17.78 | 17.20 / 17.76 |
+| develop, zoom, frame time | 1.74 / 2.32 | 1.53 / 2.39 |
+| develop, zoom, latency | 15.45 / 16.43 | 15.49 / 16.32 |
+| develop, pan, frame time | 1.35 / 1.83 | 1.35 / 1.73 |
+
+**No regression shown** (ARGUED): the repeat passes every pair; the first develop failures were single
+samples in single runs, of a size B shows too; and the change adds no per-frame work (the option row and the
+offer's block are built from state the plan view already has; the close does nothing until a close). In
+attempts 3 and 4 one median sat just outside B's range: capture scrub interval p95, N 18.16 against B 17.82
+to 17.97; in attempts 5 and 6 it is 17.93 against 17.73 to 18.06. **Peak memory** (one extra run per arm and
+cell, not timed): capture B 878.7 MB working set / 1,283.2 MB private, N 875.1 / 1,291.4; develop B 1,806.4 /
+2,393.5, N 1,806.9 / 2,387.0 (attempts 5 and 6; attempts 3 and 4 alike).
+
+The gain map's export cost is not re-timed: `d6-gainmap-timing.md` (36 runs, 1.57 to 1.81 times one SDR
+export; 6.27 to 6.53 GB peak private at full size).
+
+### G. The package (MEASURED)
+
+`C:\strehl-scratch\impl\integration\c17\package\`, from `scripts/package-desktop.ps1` at **164d24ee4**
+(`integration/c17/package.ps1`: `--release --locked` inside, the same features and layout as candidate 16;
+exit 0, release build 7 min 57 s, `CARGO_BUILD_JOBS=4`). The source snapshot equals 164d24ee4's `crates`
+(`git diff --no-index`, exit 0). Receipt `desktop-package.json` (`results2/desktop-package.json`): **9 files,
+0 mismatches** of size and SHA-256.
+- Build **`desktop-fc8611a18cf28ab6`**. `Strehl.exe --engine-worker --version` and `strehl-cli.exe --version`
+  each give `strehl 0.1.0-alpha.6 (desktop-fc8611a18cf28ab6)`, exit 0.
+- `Strehl.exe` `a94879163404c3c908051eeede183f767d4f6de5626acf580c892cea678acb00` (68,119,552 bytes).
+- `strehl-cli.exe` `80cdec7490dcde606a85577436623c20b2f412e7ca208475306627cb9b5450f1` (34,438,656 bytes).
+- `strehl-source.zip` `1db70d1e...`; README, REBUILD, notices and licences equal to candidate 16's.
+- `strehl-raw-archive.exe`: unchanged (`strehl-raw-codec` is not in the diff). **No Pi payload** (the
+  cross-build above).
+
+**What changes at install:** `Strehl.exe` (desktop, receiver, helper) and `strehl-cli.exe` in
+`%LOCALAPPDATA%\Programs\Strehl`. For the owner: a new last row in Capture's Depth step, "Offer the measured
+step after a calibration", off; in Export an AVIF preset's Range row gains "Both in one file" with its cost
+line; and closing Strehl in a hold's kept time gives the hold back through the host, so the next stack starts
+with no lost-desktop alert or mark. An export that does not choose the new range writes the same file.
+
+### Install (for the rig agent, on the owner's word)
+
+PC only. The Pi is not touched.
+1. Nothing in progress: `idle.ps1`, the receiver idle, no desktop window open (never close the owner's).
+   **No hold on, kept or standing:** a kept Heating hold stays on for up to 15 minutes after a stack; press
+   Release now on the kept row and read it released (and the thermostat back at 21 C) before the receiver
+   restart.
+   The desktop closing at install time is the installed candidate 16, so the new close does not apply to
+   that close: a kept hold closed then is still given back by candidate 16's helper, with the host's row
+   `unknown` and the alert. Releasing first avoids that.
+2. Check the package against its receipt (9 files, 0 mismatches; `Strehl.exe` `a9487916...`).
+3. Back up: `robocopy "%LOCALAPPDATA%\Programs\Strehl" "%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c17"
+   /E` (it holds candidate 16, `desktop-273690463d57a228`, `Strehl.exe` `86dd48a3...`).
+4. Hash the owner's files (the 21 entries of the candidate 15 and 16 installs); list
+   `%LOCALAPPDATA%\Strehl\holds\`: expected empty.
+5. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Stop receiver.ps1"`.
+6. `robocopy C:\strehl-scratch\impl\integration\c17\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`.
+   The firewall rule, the shortcuts and the start script stay as they are.
+7. Check the installed files against the receipt; `strehl-cli --version` gives `desktop-fc8611a18cf28ab6`.
+8. `pwsh -NoProfile -File "%LOCALAPPDATA%\StrehlCaptureReceiver\Start receiver automatically.ps1"`; port 8789
+   answers `/api/status`.
+9. Hash the owner's files again: equal.
+
+**Roll-back to candidate 16:** first no hold on (as step 1). The Stop script; `robocopy
+"%LOCALAPPDATA%\Programs\Strehl-backup-<yyyymmdd>-pre-c17" "%LOCALAPPDATA%\Programs\Strehl" /E`; the Start
+script. Candidate 16 reads what candidate 17 wrote (E above): the option's file is ignored and kept; a preset
+marked "Both in one file" writes its HDR file and says so; the marks are kept for a build that offers it.
+
+**The way back from the one-file switch-on** (the owner said yes at 22:20, so this is not needed now): on
+`impl/integration`, `git revert 202c5c944` with a message file. Since 164d24ee4 the revert stops on one
+conflict, `docs/export-formats.md` (the paragraph this agent corrected); every code file reverts cleanly
+(dry run: `git merge-tree --write-tree --merge-base=202c5c944 HEAD 202c5c944^`, exit 1, that one file
+listed). Resolve it by keeping the corrected figures and saying the choice is behind `STREHL_GAIN_MAP=on`,
+off by default; then rebuild the package into a new folder (`c17b`), and rerun what reads the desktop or
+command line: B (`strehl-ui`, `strehl-edit`, `strehl-cli` suites, clippy and fmt, `check-defaults.py`), C's
+off screenshots, D's identity and command line (the choice hidden, `--gain-map` refused unset), E, F, and G's
+receipt. The README state and the proposal's D6 row then need "on by default" turned to "off".
+
+### Not proven
+
+- F: smoothness with a hold kept, or with the measured step's block on screen (the cells have neither).
+- The close on a real window by the owner's hand, a real sleep or shut-down, and on the rig: the scenarios
+  sent messages to test windows only. The rig session planned for 02:30 uses this package as its test
+  desktop.
+- The witness on the second package (DERIVED, above).
+- The gain-map file's HDR side on the candidate's own export (the tool refused, above); d6's record stands.
+- Use on the packaged desktop against a host process (C, above); in process only.
+- The first identity attempt's lost snapshot: cause not found.
+- Nothing ran on the rig; the first real offer is the owner's first calibration with the option on.
+- `docs/native-capture.md`'s numbered steps do not mention the new option (`crates/strehl-ui/README.md` does).
+
+**Processes:** every desktop, host, fixture and helper this agent started was shut down by its script and
+seen gone by pid; none was left (checked by image path under the scratch folder). The owner's receiver (pid
+32716) and the owner's own windows were not touched.
+
+**Scratch kept** (about 136 MB): `C:\strehl-scratch\impl\integration\c17\package\` (the payload), the suite
+logs (`c17\checks\`, `c17\checks2\`), the message files and the small logs. Deleted, each looked at first: the
+one target folder (`c17\target`, 17 GB, with the WSL cross-build), the first package, the run copies and
+exports, the screenshot folders, the scenario folders, the host programs (`bins17`), candidate 16's scratch
+copies, the smoothness folders and the libavif download.

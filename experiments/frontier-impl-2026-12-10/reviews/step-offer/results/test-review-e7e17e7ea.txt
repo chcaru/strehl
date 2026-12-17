@@ -1,0 +1,30 @@
+test capture_workspace::step_offer::tests::a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one ... ok
+test capture_workspace::step_offer::tests::a_missing_file_is_off_and_unknown_fields_survive_a_save ... ok
+test capture_workspace::step_offer::tests::groups_are_spaced_no_wider_in_focus_and_a_finer_step_keeps_them ... ok
+test capture_workspace::step_offer::tests::in_use_kept_and_moved_by_the_aperture ... ok
+test capture_workspace::step_offer::tests::the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost ... ok
+test capture_workspace::step_offer::tests::the_review_card_says_when_the_measured_step_is_in_use ... ok
+test capture_workspace::step_offer::tests::without_marks_the_line_names_start_and_end ... ok
+  left: (Number(37087), Number(37783), Number(12))
+ right: (Number(37053), Number(37817), Number(12))
+test capture_workspace::step_offer_review_tests::d1_a_later_calibration_keeps_the_ends_use_set ... FAILED
+assertion `left != right` failed: said in use with groups every 2 planes at step 12: View { state: InUse, line: "Step 12 from the measured depth.", use_label: "Step 12", keep: "Keep mine", step: 12, bounds: (37053, 37817), ends: (37053, 37817), planes: 65, planes_now: 65 }
+  left: InUse
+ right: InUse
+test capture_workspace::step_offer_review_tests::d2_after_a_later_calibration_the_groups_are_not_said_in_use ... FAILED
+assertion `left != right` failed: in use without Use: {"bounds":[37053,37817],"ends":[37053,37817],"keep":"Keep mine","line":"Step 12 from the measured depth.","planes":65,"planes_now":65,"state":"in_use","step":12,"use":"Step 12"}
+  left: String("in_use")
+ right: "in_use"
+test capture_workspace::step_offer_review_tests::d3_in_use_only_after_use ... FAILED
+a block for no change: {"bounds":[37087,37783],"ends":[37087,37783],"keep":"Keep mine","line":"Step 6 from the measured depth.","planes":117,"planes_now":117,"state":"in_use","step":6,"use":"Step 6"}
+test capture_workspace::step_offer_review_tests::d4_a_measured_step_equal_to_the_calibrations_offers_nothing ... FAILED
+offered from a stale calibration: Some(View { state: Suggested, line: "Step 12 still covers the measured depth: 65 planes instead of 117, Start and End 68 units further out so the subject's ends are seen in focus, about 5 minutes less. It is coarser than the plan's step and can cost a little fine detail in the brightest areas.", use_label: "Use step 12", keep: "Keep mine", step: 12, bounds: (37053, 37817), ends: (37053, 37817), planes: 65, planes_now: 117 })
+test capture_workspace::step_offer_review_tests::d5_no_offer_from_a_stale_calibration ... FAILED
+test capture_workspace::step_offer_review_tests::review_probe ... PROBE off off-file: error=None line=null queued_len=12 file_unchanged=true
+test capture_workspace::step_offer_review_tests::review_probe_held_marks ... PROBE held-marks host=(37087,37783) step=6 tools={"offer":null,"on":true,"why":"Step 6 kept: step 12 needs Start at 37053 or lower and End at 37817 or higher"} line=null
+test capture_workspace::step_offer_tests::in_use_the_values_are_the_offers_and_the_table_shows_the_step ... ok
+test capture_workspace::step_offer_tests::off_digest ... OFF-DIGEST none {"applied":"Some(([\"f/5.6\", \"Start and End\", \"Step 6\"], []))","files":[],"held":"Held { bounds: false, step: false, exposure: false, aperture: false }","host_plan":{"end":37783,"start":37087,"step":6},"plan_settings":{"plan":{"exposure":"as-today","step":"as-today","stillness_probe":false}},"queued":"[SetStep(6)]","readout":[["In focus","37,112 – 37,758","survey, 24 frames"],["Plan","set f/5.6, Start and End and Step 6","from this calibration"],["Proof","clean: its shots within 0.31 px (limit 0.51); 20.8 s a plane","one plane at the busiest position, as the plan stands"],["Outline","29 % of the frame","from the survey"],["Sharp depth","45 units","35 to 59 across the subject · 25 RAWs 9 apart"],["Stillness","blur 0.12 px rms: 0.992 / 0.981 of B1 / B2 kept (+-0.009 / 0.025); shots drift 0.16 px","RAWs, 3.2 s against 0.4 s, 32 tiles"],["Body","full scale at 1.6 s; median 0.8 %","13 positions, light on 4 min"],["Highlights","up to 5.6 stops over the body's top","13 positions, short frames"]],"rows":[["In focus","37,112 – 37,758","survey, 24 frames"],["Plan","set f/5.6, Start and End and Step 6","from this ca
+test capture_workspace::step_offer_tests::off_nothing_is_offered_and_no_file_is_written ... ok
+test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
+test capture_workspace::step_offer_tests::on_without_a_usable_width_nothing_is_offered ... ok
+test result: FAILED. 14 passed; 5 failed; 0 ignored; 0 measured; 1965 filtered out; finished in 18.27s

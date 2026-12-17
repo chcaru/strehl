@@ -95,6 +95,14 @@ pub(crate) enum AdaptiveDevelopIntent {
     Highlights,
 }
 
+/// Lane step-offer: the answer to the measured step's line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum StepOfferAnswer {
+    Use,
+    Keep,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
 pub(crate) enum AgentCommand {
@@ -193,6 +201,17 @@ pub(crate) enum AgentCommand {
     /// Lane ctl, C1: the exposure rule's "By capture time" (the rule's
     /// exposure and highlight groups, as its button applies them).
     UseExposureRule {},
+    /// Lane step-offer: the Depth step's "Offer the measured step after a
+    /// calibration" (off by default; `capture-step-offer.json`).
+    SetStepOffer {
+        enabled: bool,
+    },
+    /// Lane step-offer: the measured step's line, `use` ("Use step N": its
+    /// Start, End, step and groups' spacing, the step then held) or `keep`
+    /// ("Keep mine"). Refused where no line is offered.
+    StepOffer {
+        answer: StepOfferAnswer,
+    },
     /// Lane ctl, C5: the rig settings' lamp rows; absent fields stay.
     SetLampSetting {
         #[serde(default)]
@@ -353,7 +372,7 @@ pub(crate) enum AgentCommand {
         #[serde(default)]
         speed: Option<u8>,
         /// One AVIF for SDR and HDR screens (lane d6-gainmap): HDR AVIF only,
-        /// and refused unless the desktop runs with `STREHL_GAIN_MAP=on`.
+        /// and refused when the desktop runs with `STREHL_GAIN_MAP=off`.
         #[serde(default)]
         gain_map: Option<bool>,
     },
@@ -912,7 +931,8 @@ pub(crate) fn resolve_export_settings(
 }
 
 /// The one-file choice of an agent export: refused unless the desktop offers
-/// it (`STREHL_GAIN_MAP=on`), and only for an HDR AVIF.
+/// it (on by default; `STREHL_GAIN_MAP=off` withdraws it), and only for an
+/// HDR AVIF.
 pub(crate) fn with_gain_map(
     mut settings: strehl_edit::ExportSettings,
     gain_map: Option<bool>,
@@ -920,7 +940,7 @@ pub(crate) fn with_gain_map(
     if gain_map == Some(true) {
         ensure(
             crate::gain_map_marks::offered(),
-            "One file for SDR and HDR is behind STREHL_GAIN_MAP=on",
+            "One file for SDR and HDR is switched off in this desktop (STREHL_GAIN_MAP=off)",
         )?;
         settings.gain_map = true;
         settings.validate().map_err(|e| e.to_string())?;

@@ -620,6 +620,24 @@ impl CaptureWorkspace {
         if open == "all" {
             fixture::add_crowd(&mut snapshot, which != Fixture::Plan);
         }
+        // Lane step-offer, `plan+step-offer-used`: the plan as Use leaves it
+        // (step 12, Start and End where the measured step needs them).
+        if which == Fixture::Plan && open == "step-offer-used" {
+            let mut state = snapshot.state.clone();
+            state["plan"]["step"] = serde_json::json!(12);
+            state["plan"]["start"] = serde_json::json!(37_053);
+            state["plan"]["end"] = serde_json::json!(37_817);
+            snapshot.set_state(state);
+        }
+        // `plan+step-offer-marked`: Start and End marked by hand (held),
+        // wider than the measured step needs: the offer is the step only.
+        if which == Fixture::Plan && open == "step-offer-marked" {
+            let mut state = snapshot.state.clone();
+            state["plan"]["start"] = serde_json::json!(37_000);
+            state["plan"]["end"] = serde_json::json!(37_900);
+            snapshot.set_state(state);
+            self.held.bounds = true;
+        }
         let open = match open {
             "holds" | "holds-c8b" | "holds-c8b-form" | "holds-c8b-form-ask"
                 if which == Fixture::Plan =>
@@ -701,7 +719,15 @@ impl CaptureWorkspace {
         // `plan+readout`: calibrated, the readout's rows open under the card.
         let lens = open.strip_prefix("lens-");
         if which == Fixture::Plan
-            && (matches!(open, "calibrated" | "calibrating" | "readout") || lens.is_some())
+            && (matches!(
+                open,
+                "calibrated"
+                    | "calibrating"
+                    | "readout"
+                    | "step-offer"
+                    | "step-offer-used"
+                    | "step-offer-marked"
+            ) || lens.is_some())
         {
             self.station.plan.calibration_details = open == "readout";
             let done = open != "calibrating";
@@ -730,9 +756,27 @@ impl CaptureWorkspace {
                 v["levels"] = serde_json::json!([512.0, 15360.0]);
                 v["body"]["g"]["p25"] = serde_json::json!(0.004);
             }
+            // Lane step-offer (`plan+step-offer`): a survey whose finest
+            // detail's width the planner can use (23.1 units); with the
+            // option on, the measured step's line.
+            if open.starts_with("step-offer")
+                && let Some(v) = self.pass.facts.survey.as_mut()
+            {
+                v["step"]["coherent"] = fixture::measured_width();
+            }
             if done {
                 let snapshot = self.station_snapshot();
                 self.refresh_exposure_rule(&snapshot);
+                self.refresh_step_offer(&snapshot);
+                // `plan+step-offer-used`: the plan as Use leaves it, after
+                // the owner's Use (held as Use holds it).
+                if open == "step-offer-used"
+                    && let Some(offer) = self.step_offer.as_mut()
+                {
+                    offer.answer = Some(super::step_offer::Answer::Used);
+                    self.held.step = true;
+                    self.held.bounds = true;
+                }
             }
             if let Some(survey) = self.pass.facts.survey.clone() {
                 self.calibration =
@@ -1244,6 +1288,8 @@ impl CaptureWorkspace {
             "lamp": {"running": lamp.running, "line": lamp.line, "history": lamp.history,
                 "measure_again": lamp.again},
             "holds": super::holds::public(&s, &local),
+            // Lane step-offer: the measured step's line (null when none).
+            "step_offer": pass.step_offer.view,
         })
     }
 
@@ -1269,7 +1315,7 @@ impl CaptureWorkspace {
         }
     }
 
-    fn calibration_result(&self) -> serde_json::Value {
+    pub(super) fn calibration_result(&self) -> serde_json::Value {
         match &self.calibration {
             Calibration::Done(v) | Calibration::Restoring { result: v, .. } => v.clone(),
             Calibration::Failed(e) => serde_json::json!({"error":e}),
@@ -1866,6 +1912,7 @@ impl CaptureWorkspace {
             PlanIntent::SetSubject(_) | PlanIntent::SetStackName(_) => {}
             PlanIntent::NewCapture => {
                 self.held = Default::default();
+                self.step_offer_restore = None;
                 self.drop_survey_run();
                 self.new_capture(false)
             }
@@ -2124,6 +2171,24 @@ impl CaptureWorkspace {
                 for field in super::plan::differing(s, self.draft.step, &result, values) {
                     self.apply_plan(s, PlanIntent::TakeCalibrated(field));
                 }
+                // Review round 2, R1: Accept all ends a Use in force, and
+                // puts back what Use set that the calibration's values do not
+                // name: the groups' spacing, and the exposure hold Use took
+                // (not one the owner set by hand before it).
+                if let Some(r) = self.step_offer_restore.take() {
+                    if r.took_exposure {
+                        self.held.exposure = false;
+                    }
+                    self.fill_queue
+                        .push_back(PlanIntent::SetHighlightEvery(r.every));
+                }
+                if let Some(offer) = self
+                    .step_offer
+                    .as_mut()
+                    .filter(|o| o.answer == Some(super::step_offer::Answer::Used))
+                {
+                    offer.answer = None;
+                }
             }
             PlanIntent::SearchFurther(at) => {
                 let result = self.calibrate_pass_at(Some(at));
@@ -2201,6 +2266,73 @@ impl CaptureWorkspace {
             }
             PlanIntent::SetGuideFrames(on) => self.guide_frames_on = on,
             PlanIntent::SetBodyFirst(on) => self.body_first_on = on,
+            PlanIntent::SetStepOffer(on) => {
+                self.step_offer_setting.offer = on;
+                let path = super::step_offer::Setting::path(&self.path);
+                let result = self.step_offer_setting.save(&path);
+                self.record(result);
+                // A finished calibration whose survey measured the width
+                // offers it now; one measured without the option has none.
+                if on
+                    && matches!(self.pass.stage, super::measure::Stage::Done)
+                    && self
+                        .step_offer
+                        .as_ref()
+                        .is_none_or(|o| o.pass != self.pass.finished)
+                {
+                    self.refresh_step_offer(s);
+                }
+            }
+            PlanIntent::UseStepOffer => {
+                let units = self.calibration_focus_offset(s);
+                if let Some(offer) = self.step_offer.as_mut()
+                    && let Some(change) = super::step_offer::change(offer, s, units)
+                {
+                    offer.answer = Some(super::step_offer::Answer::Used);
+                    // Use is the owner setting these values by hand (root's
+                    // ruling after the review): each value it sends is held
+                    // as a hand edit holds it (rule 2), so a later
+                    // calibration does not move it (D1, D2).
+                    self.held.step = true;
+                    if change.bounds.is_some() {
+                        self.held.bounds = true;
+                        self.marked_at = Some(std::time::SystemTime::now());
+                    }
+                    if change.every.is_some() {
+                        // What ending this Use puts back (review round 2):
+                        // the spacing before it, and the hold if Use took it.
+                        if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight) {
+                            self.step_offer_restore = Some(super::step_offer::Restore {
+                                every: h.every,
+                                took_exposure: !self.held.exposure,
+                            });
+                        }
+                        self.held.exposure = true;
+                    }
+                    self.fill_queue.extend(super::step_offer::intents(&change));
+                }
+            }
+            PlanIntent::KeepStepOffer => {
+                if let Some(offer) = self.step_offer.as_mut() {
+                    offer.answer = Some(super::step_offer::Answer::Kept);
+                }
+            }
+            PlanIntent::SetHighlightEvery(every) => {
+                if let Some(h) = s.host.plan.as_ref().and_then(|p| p.highlight)
+                    && h.every != every
+                {
+                    let highlight = strehl_capture::model::Highlight {
+                        every: every.max(1),
+                        ..h
+                    };
+                    self.command(
+                        s,
+                        Command::Highlight {
+                            highlight: Some(highlight),
+                        },
+                    );
+                }
+            }
             PlanIntent::SetCameraWarmUp(rule) => {
                 if s.host.capabilities.camera_warm_up {
                     self.command(s, Command::CameraWarmUp { rule })

@@ -15,10 +15,13 @@
 //! - [`LANCZOS_CLAMP`] `on`: the Lanczos 3 export resize is held inside the
 //!   range of the samples under its main lobe ([`crate::resample`]).
 //!
-//! - [`GAIN_MAP`] `on`: offer the gain-map AVIF export (lane d6-gainmap):
-//!   the command line's `develop --gain-map` is refused without it, and the
-//!   desktop shows no gain-map choice without it. The engine writes a gain
-//!   map only when `ExportSettings::gain_map` asks; off is today's exports.
+//! - [`GAIN_MAP`] `on`: offer the gain-map AVIF export (lane d6-gainmap; on
+//!   by default since lane gain-map-on, 2026-12-16): the desktop's "Both in
+//!   one file" choice and the command line's `develop --gain-map`. `off`
+//!   restores the build before: the command line refuses `--gain-map`, the
+//!   desktop shows no gain-map choice and writes no marks file. The engine
+//!   writes a gain map only when `ExportSettings::gain_map` asks, so every
+//!   export that does not choose it is the same file either way.
 //! - [`AVIF_EXIF`] `one-extent` (lane avif-exif, 2026-12-14; on by default,
 //!   a fault repair): the plain AVIF export stores its Exif item in one
 //!   piece (the 4-byte offset to the TIFF header, then the block), which
@@ -70,5 +73,5 @@ switch!(ground_region_robust, GROUND_REGION, "robust", true);
 switch!(dither_on, DITHER, "tpdf", false);
 switch!(hdr_gamut_blend, HDR_GAMUT, "blend", true);
 switch!(lanczos_clamp, LANCZOS_CLAMP, "on", true);
-switch!(gain_map_offered, GAIN_MAP, "on", false);
+switch!(gain_map_offered, GAIN_MAP, "on", true);
 switch!(avif_exif_one_extent, AVIF_EXIF, "one-extent", true);
