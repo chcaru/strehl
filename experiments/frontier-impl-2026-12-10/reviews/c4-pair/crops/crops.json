@@ -1,0 +1,108 @@
+{
+ "rule": "(written before any strip was made or viewed). Tiles: the lane's detail and glint tiles. Per tile,\ngn = g / L (rv.py's level-normalised gain) for f/7.1 over f/8 through G3, and the null's gn (G3 over G1 through G2).\nOnly tiles whose null gn B2 lies in 0.95 to 1.05.\n- `low`: among detail tiles in the top quarter of G1's normalised B2 power (P_B2 / level^2), the tile whose f/7.1 gn\n  B2 is nearest that group's 10th percentile (a place where f/7.1 reads low, but not an outlier);\n- `typical`: the same group, nearest the median;\n- `glint`: the glint tile with the lowest f/7.1 gn B2.\nEach strip: 256 px native from each linear master (rigG1, rigG2, rigG3), centred on the tile, G2 and G3 placed on\nG1 by the lane's field (whole pixels). Display: one transform for all three panels, gain k = 0.85 / (99.5th\npercentile of G1's crop luminance), sRGB curve, 8 bits; then the same with each panel's gain divided by its\nmeasured level ratio L against G1 (median over detail tiles, rv.py: G2 0.9516, G3 0.9983), which is what the\nproduct's own display placement does. 3x aids: the central 96 px by pixel repetition. Origins in crops.json.",
+ "size": 256,
+ "places": [
+  {
+   "place": "low",
+   "tile": [
+    7152,
+    3984
+   ],
+   "gn_B2": 0.9070621537649797,
+   "null_gn_B2": 0.991685126123356,
+   "gain": 1.6430711622138074,
+   "origins_xy": {
+    "rigG1": [
+     7056,
+     3888
+    ],
+    "rigG2": [
+     7053,
+     3887
+    ],
+    "rigG3": [
+     7054,
+     3886
+    ]
+   },
+   "files": {
+    "one": [
+     "low-one-x7056-y3888-256px.png",
+     "low-one-zoom3x-x7136-y3968-96px.png"
+    ],
+    "level": [
+     "low-level-x7056-y3888-256px.png",
+     "low-level-zoom3x-x7136-y3968-96px.png"
+    ]
+   }
+  },
+  {
+   "place": "typical",
+   "tile": [
+    1520,
+    4048
+   ],
+   "gn_B2": 0.9620664331784852,
+   "null_gn_B2": 1.0191409205387207,
+   "gain": 2.945204306209572,
+   "origins_xy": {
+    "rigG1": [
+     1424,
+     3952
+    ],
+    "rigG2": [
+     1422,
+     3951
+    ],
+    "rigG3": [
+     1418,
+     3949
+    ]
+   },
+   "files": {
+    "one": [
+     "typical-one-x1424-y3952-256px.png",
+     "typical-one-zoom3x-x1504-y4032-96px.png"
+    ],
+    "level": [
+     "typical-level-x1424-y3952-256px.png",
+     "typical-level-zoom3x-x1504-y4032-96px.png"
+    ]
+   }
+  },
+  {
+   "place": "glint",
+   "tile": [
+    1808,
+    2288
+   ],
+   "gn_B2": 0.7585627256227666,
+   "null_gn_B2": 0.9526297483541728,
+   "gain": 0.9262080486501312,
+   "origins_xy": {
+    "rigG1": [
+     1712,
+     2192
+    ],
+    "rigG2": [
+     1710,
+     2191
+    ],
+    "rigG3": [
+     1706,
+     2188
+    ]
+   },
+   "files": {
+    "one": [
+     "glint-one-x1712-y2192-256px.png",
+     "glint-one-zoom3x-x1792-y2272-96px.png"
+    ],
+    "level": [
+     "glint-level-x1712-y2192-256px.png",
+     "glint-level-zoom3x-x1792-y2272-96px.png"
+    ]
+   }
+  }
+ ]
+}

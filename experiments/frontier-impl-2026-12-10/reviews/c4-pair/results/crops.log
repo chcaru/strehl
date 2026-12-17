@@ -1,0 +1,3 @@
+low tile x 7152 y 3984 gn 0.907 null 0.992 {'one': ['low-one-x7056-y3888-256px.png', 'low-one-zoom3x-x7136-y3968-96px.png'], 'level': ['low-level-x7056-y3888-256px.png', 'low-level-zoom3x-x7136-y3968-96px.png']}
+typical tile x 1520 y 4048 gn 0.962 null 1.019 {'one': ['typical-one-x1424-y3952-256px.png', 'typical-one-zoom3x-x1504-y4032-96px.png'], 'level': ['typical-level-x1424-y3952-256px.png', 'typical-level-zoom3x-x1504-y4032-96px.png']}
+glint tile x 1808 y 2288 gn 0.759 null 0.953 {'one': ['glint-one-x1712-y2192-256px.png', 'glint-one-zoom3x-x1792-y2272-96px.png'], 'level': ['glint-level-x1712-y2192-256px.png', 'glint-level-zoom3x-x1792-y2272-96px.png']}

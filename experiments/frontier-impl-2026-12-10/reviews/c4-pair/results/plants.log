@@ -1,0 +1,35 @@
+  rigG1 on rigG3: affine rms 1.021, field scatter 0.178, refine rms 0.163
+  level0.953 on rigG3: affine rms 1.021, field scatter 0.178, refine rms 0.163
+  blur0.3 on rigG3: affine rms 1.025, field scatter 0.179, refine rms 0.163
+  shift0.3 on rigG3: affine rms 0.975, field scatter 0.178, refine rms 0.162
+  warp4-0.3 on rigG3: affine rms 1.021, field scatter 0.219, refine rms 0.209
+  warp8-0.3 on rigG3: affine rms 1.019, field scatter 0.222, refine rms 0.235
+  warp32-0.3 on rigG3: affine rms 1.032, field scatter 0.264, refine rms 0.236
+  warp8-0.15 on rigG3: affine rms 1.030, field scatter 0.188, refine rms 0.184
+  scale1.0005 on rigG3: affine rms 1.023, field scatter 0.179, refine rms 0.165
+  rigG1 on rigG2: affine rms 0.946, field scatter 0.129, refine rms 0.123
+  level0.953 on rigG2: affine rms 0.946, field scatter 0.129, refine rms 0.123
+  blur0.3 on rigG2: affine rms 0.955, field scatter 0.129, refine rms 0.125
+  shift0.3 on rigG2: affine rms 0.887, field scatter 0.128, refine rms 0.124
+  warp4-0.3 on rigG2: affine rms 0.967, field scatter 0.169, refine rms 0.191
+  warp8-0.3 on rigG2: affine rms 0.914, field scatter 0.193, refine rms 0.222
+  warp32-0.3 on rigG2: affine rms 0.975, field scatter 0.230, refine rms 0.229
+  warp8-0.15 on rigG2: affine rms 0.934, field scatter 0.146, refine rms 0.156
+  scale1.0005 on rigG2: affine rms 0.972, field scatter 0.130, refine rms 0.128
+level0.953   via rigG3: L 0.9530 g B2 0.9530 B3 0.9530 | gn B2 1.0000 B3 1.0000 | A B2 1.0000 B3 1.0000 | K B2 1.0000 B3 1.0000
+blur0.3      via rigG3: L 1.0000 g B2 0.9318 B3 0.8184 | gn B2 0.9317 B3 0.8184 | A B2 0.9317 B3 0.8183 | K B2 0.9478 B3 0.8323
+shift0.3     via rigG3: L 0.9999 g B2 0.9963 B3 0.9632 | gn B2 0.9967 B3 0.9639 | A B2 0.9966 B3 0.9633 | K B2 0.9965 B3 0.9635
+warp4-0.3    via rigG3: L 0.9995 g B2 0.9725 B3 0.9111 | gn B2 0.9732 B3 0.9123 | A B2 0.9988 B3 0.9785 | K B2 0.9983 B3 0.9780
+warp8-0.3    via rigG3: L 0.9999 g B2 0.9814 B3 0.9328 | gn B2 0.9813 B3 0.9329 | A B2 0.9976 B3 0.9750 | K B2 0.9979 B3 0.9752
+warp32-0.3   via rigG3: L 1.0000 g B2 0.9951 B3 0.9688 | gn B2 0.9956 B3 0.9685 | A B2 0.9981 B3 0.9769 | K B2 0.9981 B3 0.9764
+warp8-0.15   via rigG3: L 0.9999 g B2 0.9952 B3 0.9818 | gn B2 0.9950 B3 0.9816 | A B2 0.9990 B3 0.9910 | K B2 0.9993 B3 0.9914
+scale1.0005  via rigG3: L 1.0002 g B2 0.9966 B3 0.9547 | gn B2 0.9963 B3 0.9555 | A B2 0.9964 B3 0.9572 | K B2 0.9968 B3 0.9578
+level0.953   via rigG2: L 0.9530 g B2 0.9530 B3 0.9530 | gn B2 1.0000 B3 1.0000 | A B2 1.0000 B3 1.0000 | K B2 1.0000 B3 1.0000
+blur0.3      via rigG2: L 1.0000 g B2 0.9316 B3 0.8181 | gn B2 0.9316 B3 0.8181 | A B2 0.9317 B3 0.8182 | K B2 0.9478 B3 0.8324
+shift0.3     via rigG2: L 0.9996 g B2 0.9965 B3 0.9611 | gn B2 0.9968 B3 0.9619 | A B2 0.9965 B3 0.9634 | K B2 0.9965 B3 0.9634
+warp4-0.3    via rigG2: L 0.9998 g B2 0.9730 B3 0.9120 | gn B2 0.9738 B3 0.9124 | A B2 0.9985 B3 0.9780 | K B2 0.9985 B3 0.9786
+warp8-0.3    via rigG2: L 1.0000 g B2 0.9814 B3 0.9342 | gn B2 0.9812 B3 0.9335 | A B2 0.9976 B3 0.9752 | K B2 0.9976 B3 0.9757
+warp32-0.3   via rigG2: L 0.9998 g B2 0.9952 B3 0.9688 | gn B2 0.9959 B3 0.9695 | A B2 0.9983 B3 0.9761 | K B2 0.9980 B3 0.9765
+warp8-0.15   via rigG2: L 1.0000 g B2 0.9952 B3 0.9815 | gn B2 0.9951 B3 0.9812 | A B2 0.9991 B3 0.9915 | K B2 0.9991 B3 0.9915
+scale1.0005  via rigG2: L 0.9994 g B2 0.9967 B3 0.9535 | gn B2 0.9975 B3 0.9550 | A B2 0.9976 B3 0.9586 | K B2 0.9969 B3 0.9584
+rigG1 through this review's pair vs the lane's, max relative C difference {'B1': 0.0, 'B2': 0.0, 'B3': 0.0}

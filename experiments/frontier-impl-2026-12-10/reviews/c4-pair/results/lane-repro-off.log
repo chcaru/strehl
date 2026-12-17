@@ -1,0 +1,20 @@
+== off: A G1-off, B G2-off, C G3-off
+f/7.1 over f/8 (B:A|C)             detail B2 0.937 [0.933,0.941] B3 0.956 p10 0.839 | glint B2 0.912 [0.883,0.950] B3 0.941 p10 0.802 | bright B2 0.931 [0.924,0.938] B3 0.953 p10 0.779
+null (C:A|B)                       detail B2 0.997 [0.994,1.001] B3 0.971 p10 0.906 | glint B2 1.014 [0.984,1.040] B3 0.965 p10 0.917 | bright B2 0.999 [0.994,1.005] B3 0.987 p10 0.896
+f/7.1 over repeat (B:C|A)          detail B2 0.941 [0.937,0.944] B3 0.978 p10 0.868 | glint B2 0.924 [0.902,0.944] B3 0.963 p10 0.801 | bright B2 0.935 [0.928,0.943] B3 0.965 p10 0.808
+noise G1-off         flat_dim B3 1.000 B4 1.000 | flat_mid B3 1.000 B4 1.000 | flat_bright B3 1.000 B4 1.000 | ground B3 1.000 B4 1.000   (over G1-off)
+noise G2-off         flat_dim B3 0.907 B4 0.970 | flat_mid B3 0.761 B4 0.798 | flat_bright B3 0.822 B4 0.816 | ground B3 0.978 B4 0.949   (over G1-off)
+noise G3-off         flat_dim B3 1.199 B4 1.144 | flat_mid B3 1.143 B4 1.096 | flat_bright B3 1.113 B4 1.060 | ground B3 2.662 B4 1.837   (over G1-off)
+Q f/7.1 over f/8 (B:A|C)           detail B2 1.089 [1.065,1.103] B3 1.066 (N 0.796/0.841) | bright B2 1.124 [1.096,1.153] B3 1.105 (N 0.764/0.810)
+Q null (C:A|B)                     detail B2 0.870 [0.860,0.879] B3 0.825 (N 1.131/1.127) | bright B2 0.903 [0.890,0.913] B3 0.883 (N 1.099/1.099)
+Q f/7.1 over repeat (B:C|A)        detail B2 1.252 [1.240,1.260] B3 1.275 (N 0.704/0.746) | bright B2 1.257 [1.237,1.271] B3 1.265 (N 0.695/0.737)
+SNR detail   B2 S/P G1-off 0.998 G2-off 0.928 G3-off 0.945 | B3 S/P G1-off 0.923 G2-off 0.860 G3-off 0.893
+SNR glint    B2 S/P G1-off 1.017 G2-off 0.966 G3-off 0.970 | B3 S/P G1-off 0.976 G2-off 0.917 G3-off 0.893
+SNR dim      B2 S/P G1-off 1.002 G2-off 0.956 G3-off 0.931 | B3 S/P G1-off 0.948 G2-off 0.890 G3-off 0.863
+SNR middle   B2 S/P G1-off 0.985 G2-off 0.947 G3-off 0.942 | B3 S/P G1-off 0.903 G2-off 0.843 G3-off 0.840
+SNR bright   B2 S/P G1-off 1.000 G2-off 0.922 G3-off 0.947 | B3 S/P G1-off 0.925 G2-off 0.860 G3-off 0.902
+planes 7-12 f/7.1 over f/8 B2 0.925 B3 0.922 | null (C:A|B) B2 0.988 B3 0.960 | f/7.1 over rep B2 0.938 B3 0.962
+planes 13-18 f/7.1 over f/8 B2 0.924 B3 0.937 | null (C:A|B) B2 0.988 B3 0.958 | f/7.1 over rep B2 0.934 B3 0.955
+planes 19-25 f/7.1 over f/8 B2 0.951 B3 0.979 | null (C:A|B) B2 1.006 B3 0.982 | f/7.1 over rep B2 0.946 B3 0.994
+phase f/7.1 over f/8 (B:A|C)       q0.00 n 419 B2 0.937 B3 0.955 p10 0.834 | q0.12 n 446 B2 0.940 B3 0.958 p10 0.839 | q0.25 n 430 B2 0.937 B3 0.958 p10 0.832 | q0.38 n 464 B2 0.935 B3 0.955 p10 0.847
+phase null (C:A|B)                 q0.00 n 440 B2 1.000 B3 0.970 p10 0.895 | q0.12 n 438 B2 0.994 B3 0.966 p10 0.901 | q0.25 n 397 B2 0.995 B3 0.966 p10 0.918 | q0.38 n 485 B2 0.999 B3 0.978 p10 0.909
