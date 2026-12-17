@@ -1,0 +1,8 @@
+M1 a lens end is treated as open | compiled | exit 101 | failed: past_the_lens_end_is_cut_there_and_said
+M2 the latest sweep read alone (no union) | compiled | exit 101 | failed: on_the_close_up_finds_both_ends, past_the_lens_end_is_cut_there_and_said
+M3 no window may be added | compiled | exit 101 | failed: on_the_close_up_finds_both_ends
+M4 any off-end accepted as found | compiled | exit 101 | failed: on_the_close_up_finds_both_ends, a_subject_deeper_than_the_windows_allowed_still_fails
+M5 highlight groups' RAWs not counted | compiled | exit 101 | failed: the_expected_size_counts_every_raw_by_its_kind
+M6 every RAW at the run's mean (no kinds) | compiled | exit 101 | failed: the_expected_size_counts_every_raw_by_its_kind
+M7 sizes extrapolated past the darkest | compiled | exit 101 | failed: stored_sizes_by_stops_interpolate_and_hold_at_the_ends, the_expected_size_counts_every_raw_by_its_kind
+M8 receipts paired without the size check | compiled | exit 101 | failed: sizes_by_shutter_pair_receipts_with_the_journal

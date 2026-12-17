@@ -426,6 +426,116 @@ pub(crate) fn expected_per_raw(s: &Snapshot) -> Option<u64> {
     Some(past.expected(compress, format).0)
 }
 
+/// Lane closeup-cal: the RAWs a stack of `planes` planes takes, as the host
+/// counts them (`capacity::plan_frames` and the program's sentinel groups):
+/// the base groups' RAWs, and each highlight rung's shutter and RAWs.
+pub(crate) fn stack_raws(s: &Snapshot, planes: usize) -> (usize, Vec<(u64, usize)>) {
+    let shots = s.host.shots() as usize;
+    let sentinels = s
+        .host
+        .program
+        .as_ref()
+        .and_then(|p| p.sentinel_groups)
+        .unwrap_or(0) as usize;
+    let rungs = s
+        .host
+        .plan
+        .as_ref()
+        .and_then(|p| p.highlight)
+        .map(|h| {
+            let taking = highlight_planes(planes, &h);
+            h.shutters()
+                .map(|t| (t, taking * usize::from(h.shots)))
+                .collect()
+        })
+        .unwrap_or_default();
+    ((planes + sentinels) * shots, rungs)
+}
+
+/// Lane closeup-cal: every RAW of [`stack_raws`].
+pub(crate) fn stack_raw_count(s: &Snapshot, planes: usize) -> usize {
+    let (base, rungs) = stack_raws(s, planes);
+    base + rungs.iter().map(|r| r.1).sum::<usize>()
+}
+
+/// Lane closeup-cal: a past run's mean stored bytes per RAW `below` stops
+/// under its longest shutter, linear in stops between the shutters it took
+/// and held at the first and last beyond them (never extrapolated: a RAW
+/// darker than any measured is counted at the darkest measured, which only
+/// over-counts, as stored size falls with exposure). `None` without sizes.
+pub(crate) fn stored_at_stops(
+    by: &[crate::capture_client::ShutterStored],
+    below: f64,
+) -> Option<f64> {
+    use strehl_capture::timing::shutter_seconds;
+    let longest = by
+        .iter()
+        .filter_map(|x| shutter_seconds(x.shutter))
+        .fold(None, |m: Option<f64>, t| Some(m.map_or(t, |m| m.max(t))))?;
+    let mut points: Vec<(f64, f64)> = by
+        .iter()
+        .filter_map(|x| {
+            Some((
+                (longest / shutter_seconds(x.shutter)?).log2(),
+                x.stored as f64,
+            ))
+        })
+        .collect();
+    points.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let (first, last) = (*points.first()?, *points.last()?);
+    if below <= first.0 {
+        return Some(first.1);
+    }
+    if below >= last.0 {
+        return Some(last.1);
+    }
+    points.windows(2).find_map(|w| {
+        let ((d0, v0), (d1, v1)) = (w[0], w[1]);
+        (below >= d0 && below <= d1).then(|| {
+            if d1 > d0 {
+                v0 + (v1 - v0) * (below - d0) / (d1 - d0)
+            } else {
+                v0
+            }
+        })
+    })
+}
+
+/// Lane closeup-cal (`STREHL_PLAN_BYTES`): the expected bytes on disk of a
+/// stack of `planes` planes with the base groups at `base` (a shutter
+/// code): every RAW of [`stack_raws`], each at what the newest run of this
+/// camera stored at the same exposure below its own base
+/// ([`stored_at_stops`]: a RAW's stored size falls with its exposure; on
+/// night 9's tile 38.0 MB at the 2.5 s base, 26.4 MB at 1/8 s, 21.9 MB at
+/// 1/80 s), scaled as [`expected_per_raw`] scales the run's mean. Without
+/// that run's sizes by shutter, or for RAWs stored uncompressed, every RAW
+/// at [`expected_per_raw`]. No margin: the host's admission ("needs up
+/// to") keeps the worst case.
+pub(crate) fn expected_stack_bytes(s: &Snapshot, planes: usize, base: Option<u64>) -> Option<u64> {
+    use strehl_capture::timing::shutter_seconds;
+    let model = s.host.camera_model.as_deref()?;
+    let past = s.stored.iter().find(|p| p.model == model)?;
+    let per_raw = expected_per_raw(s)?;
+    let compress = s.receiver["compress_raw"].as_bool().unwrap_or(true);
+    let (base_raws, rungs) = stack_raws(s, planes);
+    let all = base_raws + rungs.iter().map(|r| r.1).sum::<usize>();
+    let base_s = base.and_then(shutter_seconds);
+    let by = past.by_shutter.as_deref().unwrap_or(&[]);
+    let by_kind = compress && past.encoding.starts_with("strehl-archive") && !by.is_empty();
+    let (true, Some(base_s)) = (by_kind, base_s) else {
+        return Some(per_raw * all as u64);
+    };
+    let scale = per_raw as f64 / past.stored.max(1) as f64;
+    let at = |below: f64| stored_at_stops(by, below).map_or(per_raw as f64, |b| b * scale);
+    let mut total = at(0.0) * base_raws as f64;
+    for (code, n) in rungs {
+        let size =
+            shutter_seconds(code).map_or(per_raw as f64, |t| at((base_s / t).log2().max(0.0)));
+        total += size * n as f64;
+    }
+    Some(total.round() as u64)
+}
+
 /// The worst case a stack of `raws` must find free to start.
 pub(crate) fn worst_bytes(s: &Snapshot, raws: usize) -> Option<u64> {
     strehl_capture::capacity::required(
@@ -480,14 +590,22 @@ pub(crate) fn step_row(
     let shots = s.host.shots() as usize;
     let planes = plane_count(start, end, candidate);
     let overlap = width.map(|w| w / f64::from(candidate.max(1)));
+    // Lane closeup-cal: every RAW, each by its kind (off: the base groups'
+    // RAWs at the newest run's mean).
+    let bytes = if crate::capture_client::plan_bytes_on() {
+        let base = s.host.exposure.as_ref().and_then(|e| e.shutter);
+        expected_stack_bytes(s, planes, base).or_else(|| worst_bytes(s, stack_raw_count(s, planes)))
+    } else {
+        expected_per_raw(s)
+            .map(|b| b * (planes * shots) as u64)
+            .or_else(|| worst_bytes(s, planes * shots))
+    };
     StepRow {
         step: candidate,
         overlap,
         planes,
         seconds: stack_seconds(s, planes, settle_ms),
-        bytes: expected_per_raw(s)
-            .map(|b| b * (planes * shots) as u64)
-            .or_else(|| worst_bytes(s, planes * shots)),
+        bytes,
         current: candidate == step,
         risk: overlap.is_some_and(|o| o < DETAIL_LIMIT),
         detail: overlap.map(guide::detail_kept),
@@ -698,10 +816,14 @@ pub(crate) fn strip_summary(s: &Snapshot, rows: &[StepRow]) -> String {
     let Some(row) = rows.iter().find(|r| r.current) else {
         return String::new();
     };
-    let mut parts = vec![
-        format!("{} planes", row.planes),
-        format!("{} RAWs", row.planes * s.host.shots() as usize),
-    ];
+    // Lane closeup-cal: the highlight groups' RAWs counted too (off: the
+    // base groups' only).
+    let raws = if crate::capture_client::plan_bytes_on() {
+        stack_raw_count(s, row.planes)
+    } else {
+        row.planes * s.host.shots() as usize
+    };
+    let mut parts = vec![format!("{} planes", row.planes), format!("{raws} RAWs")];
     if let Some(sec) = row.seconds {
         parts.push(format!("{:.0} min", (sec / 60.0).round()));
     }
@@ -1266,10 +1388,16 @@ pub(crate) fn review_card(inputs: &PlanInputs<'_>) -> Option<ReviewCard> {
     {
         parts.push(style::minutes(seconds));
     }
-    if let Some(bytes) = expected_per_raw(s)
-        .map(|b| b * raws as u64)
-        .or_else(|| worst_bytes(s, raws))
-    {
+    // Lane closeup-cal: every RAW by its kind (off: the base groups' RAWs).
+    let bytes = if crate::capture_client::plan_bytes_on() {
+        expected_stack_bytes(s, planes, shutter)
+            .or_else(|| worst_bytes(s, stack_raw_count(s, planes)))
+    } else {
+        expected_per_raw(s)
+            .map(|b| b * raws as u64)
+            .or_else(|| worst_bytes(s, raws))
+    };
+    if let Some(bytes) = bytes {
         parts.push(style::gigabytes(bytes));
     }
     let mut plan = parts.join(", ");
@@ -2131,6 +2259,44 @@ pub(crate) fn marks_fit_at(calibration: &Value, s: &Snapshot, step: u16) -> bool
         && plane_count(mlo, mhi, step) <= plane_count(lo, hi, step) + 1
 }
 
+/// Lane closeup-cal (`STREHL_SWEEP_EXTEND`): the survey still in focus at
+/// the lens's end of travel on every side it reaches. The lens cannot focus
+/// past that end, so "Search further" cannot help: the stack ends there and
+/// the line says the subject is cut off; Use sets the marks to the lens's
+/// end on that side. `None` when a side it reaches is not the lens's end
+/// (the subject may go on: the line before).
+pub(crate) fn lens_end_line(r: &InFocus, s: &Snapshot, range: &str) -> Option<guide::Line> {
+    let t = &s.host.lens_travel;
+    let low = r
+        .reaches_first
+        .then_some(t.near.filter(|n| r.first <= f64::from(*n)));
+    let high = r
+        .reaches_last
+        .then_some(t.far.filter(|f| r.last >= f64::from(*f)));
+    // Every side it reaches must be a lens end.
+    if low.is_some_and(|v| v.is_none()) || high.is_some_and(|v| v.is_none()) {
+        return None;
+    }
+    let (low, high) = (low.flatten(), high.flatten());
+    let lo = low.or(r.start)?;
+    let hi = high.or(r.end)?;
+    let ends: Vec<String> = [low, high]
+        .into_iter()
+        .flatten()
+        .map(style::focus_units)
+        .collect();
+    let (start, end) = s.host.plan_bounds();
+    let same = s.host.bounds_set() && start.min(end) == lo && start.max(end) == hi;
+    Some(guide::Line {
+        text: format!(
+            "{range}. Still in focus at the lens's end of travel, {}: the lens cannot focus past it, so the stack ends there and the subject is cut off.",
+            ends.join(" and ")
+        ),
+        tone: Tone::Warn,
+        action: (!same).then_some(("Use", PlanIntent::UseSubjectBounds(lo, hi))),
+    })
+}
+
 /// The Depth step's line from the calibration (spec 6.4): whether the marks
 /// fit the in-focus range, what they spend outside it, or that the subject
 /// goes on past the survey.
@@ -2142,6 +2308,12 @@ fn in_focus_line(inputs: &PlanInputs<'_>) -> Option<guide::Line> {
         style::focus_units(r.first.round() as u16),
         style::focus_units(r.last.round() as u16)
     );
+    if (r.reaches_first || r.reaches_last)
+        && super::sweep::extend_on()
+        && let Some(line) = lens_end_line(&r, s, &range)
+    {
+        return Some(line);
+    }
     if r.reaches_first || r.reaches_last {
         let at = if r.reaches_last { r.last } else { r.first };
         let which = if r.reaches_last { "last" } else { "first" };

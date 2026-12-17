@@ -158,6 +158,7 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
         },
         proofs_wanted: usize::from(surveyed),
         survey_run: None,
+        lens_cut: (None, None),
         // C3's probe, as `strehl stillness probe` writes it.
         stillness: surveyed.then(|| {
             json!({"kind":"stillness-probe","measured_unix_ms":1_796_906_514_061u64,
@@ -465,6 +466,7 @@ fn snapshot_from(fixture: Fixture, mut state: Value) -> Snapshot {
             original: 125_600_000,
             stored: 65_000_000,
             encoding: "strehl-archive-v2".into(),
+            by_shutter: None,
         }],
         peaking: Some((7, Arc::new(Peaking::analyze(&image)))),
         levels: Some((7, Arc::new(PreviewLevels::analyze(&image)))),

@@ -1818,6 +1818,8 @@ impl CaptureWorkspace {
             },
             searched: search,
             here,
+            // Lane closeup-cal: read once, so a pass keeps one behaviour.
+            extend: sweep::extend_on(),
             started: Some(now),
             exposure_before: s
                 .host
@@ -2033,7 +2035,16 @@ impl CaptureWorkspace {
                             at
                         })
                     });
-                    match sweep::peaks(&sweep.frames, w0, offset) {
+                    // Lane closeup-cal: with the window grown, every sweep of
+                    // this place is read together (off: this sweep alone, and
+                    // nothing kept).
+                    let frames: std::borrow::Cow<[sweep::FrameTiles]> = if self.pass.extend {
+                        std::borrow::Cow::Owned(sweep::union(&self.pass.swept, &sweep.frames))
+                    } else {
+                        std::borrow::Cow::Borrowed(&sweep.frames)
+                    };
+                    let since = self.pass.swept_since.unwrap_or(sweep.started);
+                    match sweep::peaks(&frames, w0, offset) {
                         _ if redirect.is_some() => P::Sweep {
                             sweep: Box::new(sweep::Sweep::new(
                                 sweep::window(redirect.unwrap_or_default(), reach),
@@ -2064,6 +2075,36 @@ impl CaptureWorkspace {
                                 style::focus_units(a as u16),
                                 style::focus_units(b as u16)
                             ))
+                        }
+                        // Lane closeup-cal: the window grows where the
+                        // subject runs off an end, and stops at the lens's.
+                        Some(p) if self.pass.extend => {
+                            self.pass.facts.sweep_seconds =
+                                Some(now.duration_since(since).as_secs_f64());
+                            self.pass.facts.sweep_positions = frames.len();
+                            self.pass.facts.busiest = p.busiest.map(|v| v.round() as u16);
+                            self.pass.facts.preview_size = sweep.size;
+                            let ends = (s.host.lens_travel.near, s.host.lens_travel.far);
+                            let next = sweep::next_extending(&p, ends, reach, self.pass.extended);
+                            self.pass.facts.peaks = Some(p);
+                            self.pass.facts.revision += 1;
+                            match next {
+                                sweep::Next::Extend(positions) => {
+                                    self.pass.extended += 1;
+                                    self.pass.swept_since = Some(since);
+                                    self.pass.swept = frames.into_owned();
+                                    P::Sweep {
+                                        sweep: Box::new(sweep::Sweep::new(positions, now)),
+                                        moved: true,
+                                    }
+                                }
+                                sweep::Next::Failed(why) => P::Failed(why),
+                                sweep::Next::Found { cut } => {
+                                    self.pass.facts.lens_cut = cut;
+                                    self.pass.swept.clear();
+                                    P::Light { sent: false }
+                                }
+                            }
                         }
                         Some(p) => {
                             let off = p.off_end();
@@ -3518,6 +3559,13 @@ impl CaptureWorkspace {
         let Some((lo, hi)) = self.pass.facts.peaks.as_ref().and_then(|p| p.range) else {
             return measure::Stage::Failed("The sweep found no range".into());
         };
+        // Lane closeup-cal: a side the lens cannot focus past is surveyed to
+        // the lens's end, so the in-focus range and the marks reach it.
+        let (cut_low, cut_high) = self.pass.facts.lens_cut;
+        let (lo, hi) = (
+            cut_low.map_or(lo, |n| lo.min(f64::from(n))),
+            cut_high.map_or(hi, |f| hi.max(f64::from(f))),
+        );
         let w0 = self.pass.w0;
         // C1 second rework, point 1, behind the rule's switch: the survey's
         // shutters planned to fit its limit (off: the grid as before).

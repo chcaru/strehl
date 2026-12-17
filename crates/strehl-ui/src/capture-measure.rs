@@ -383,6 +383,10 @@ pub(crate) struct Facts {
     /// C1, behind `plan.exposure`: the exposure rule's choice, or why there
     /// is none (absent with the switch off).
     pub exposure_rule: Option<Result<super::exposure_rule::Choice, String>>,
+    /// Lane closeup-cal (`STREHL_SWEEP_EXTEND`): the lens's travel ends
+    /// (low, high) the sweep found the subject still in focus at: the lens
+    /// cannot focus past them, so the range and the survey stop there.
+    pub lens_cut: (Option<u16>, Option<u16>),
 }
 
 /// When a stillness probe's RAWs were taken (Unix ms): its
@@ -1368,6 +1372,15 @@ pub(crate) struct Pass {
     /// Where the pass looked instead of its seed, and why: the readout's
     /// value and source.
     pub looked: Option<(String, String)>,
+    /// Lane closeup-cal: the sweep grows its window where the subject runs
+    /// off an end ([`sweep::EXTEND_ENV`], read when the pass starts; false
+    /// is the behaviour before: the window moved once).
+    pub extend: bool,
+    /// The frames of the earlier sweeps in this place, the windows added,
+    /// and when the place's first sweep began (`extend` only).
+    pub swept: Vec<sweep::FrameTiles>,
+    pub extended: usize,
+    pub swept_since: Option<Instant>,
 }
 
 impl Default for Pass {
@@ -1391,6 +1404,10 @@ impl Default for Pass {
             here: None,
             searched: false,
             looked: None,
+            extend: false,
+            swept: Vec::new(),
+            extended: 0,
+            swept_since: None,
         }
     }
 }
@@ -1503,6 +1520,17 @@ impl Pass {
 
     /// For snapshots (`capture.tools.calibration.pass`).
     pub fn public(&self) -> Value {
+        let mut v = self.public_before();
+        // Lane closeup-cal: only when the sweep met a lens end (a snapshot
+        // without one reads as before).
+        let (low, high) = self.facts.lens_cut;
+        if low.is_some() || high.is_some() {
+            v["lens_cut"] = json!({"low": low, "high": high});
+        }
+        v
+    }
+
+    fn public_before(&self) -> Value {
         let p = self.facts.peaks.as_ref();
         json!({
             "stage": self.stage_name(),
@@ -1575,16 +1603,32 @@ impl Pass {
                     "{} \u{2013} {}{}",
                     units(a),
                     units(b),
-                    if reaches { ", and past an end" } else { "" }
+                    match (reaches, self.facts.lens_cut) {
+                        (false, _) => "",
+                        // Lane closeup-cal: the end is the lens's.
+                        (true, (Some(_), _) | (_, Some(_))) => {
+                            ", cut off at the lens's end of travel"
+                        }
+                        (true, _) => ", and past an end",
+                    }
                 ),
                 format!("survey, {n} frames"),
             ]);
         } else if let Some(p) = &self.facts.peaks
             && let Some((a, b)) = p.range
         {
+            // Lane closeup-cal: a side the lens cannot focus past is named.
+            let (a, b, cut) = match self.facts.lens_cut {
+                (None, None) => (a, b, String::new()),
+                (low, high) => (
+                    low.map_or(a, f64::from),
+                    high.map_or(b, f64::from),
+                    ", cut off at the lens's end of travel".to_string(),
+                ),
+            };
             rows.push([
                 "In focus".into(),
-                format!("{} \u{2013} {}", units(a), units(b)),
+                format!("{} \u{2013} {}{cut}", units(a), units(b)),
                 format!(
                     "live sweep, {} positions in {:.0} s",
                     self.facts.sweep_positions,

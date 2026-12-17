@@ -2643,5 +2643,9 @@ mod aperture_pass_tests;
 mod own_run_callers_tests;
 
 #[cfg(test)]
+#[path = "capture-closeup-pass-tests.rs"]
+mod closeup_pass_tests;
+
+#[cfg(test)]
 #[path = "capture-retake-station-tests.rs"]
 mod retake_station_tests;

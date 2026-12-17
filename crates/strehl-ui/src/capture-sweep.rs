@@ -221,6 +221,154 @@ impl Peaks {
             None
         }
     }
+    /// Lane closeup-cal: whether the subject runs off the window's low end
+    /// and its high end, each judged alone by [`Self::off_end`]'s share
+    /// (which names only one of them).
+    pub fn off_ends(&self) -> (bool, bool) {
+        let share = |n: usize| n as f64 / self.prominent.max(1) as f64;
+        (
+            share(self.at_first) >= OFF_END_SHARE,
+            share(self.at_last) >= OFF_END_SHARE,
+        )
+    }
+}
+
+/// Lane closeup-cal (`STREHL_SWEEP_EXTEND`, on unless `off`): a pass whose
+/// sweep runs off an end grows the window there instead of moving it once.
+/// `off` gives the behaviour before (the window moved half its width once,
+/// then "still in focus at the sweep's end").
+pub(crate) const EXTEND_ENV: &str = "STREHL_SWEEP_EXTEND";
+
+/// [`EXTEND_ENV`]'s value: off only for `off` (trimmed, any case).
+pub(crate) fn extend_off(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
+
+/// Whether a pass started now extends its sweep ([`EXTEND_ENV`]).
+pub(crate) fn extend_on() -> bool {
+    !extend_off(std::env::var(EXTEND_ENV).ok().as_deref())
+}
+
+/// Lane closeup-cal: windows a pass may add beside its first sweep while
+/// the subject runs off an end that is not the lens's (three: four windows,
+/// 24,000 units, about four times the deepest subject recorded at 1x).
+pub(crate) const MAX_EXTENSIONS: usize = 3;
+
+/// Lane closeup-cal: the window beside the swept one, `lo` to `hi`, on the
+/// side `dir` (-1 below `lo`, +1 above `hi`): [`POSITIONS`]` - 1` positions
+/// on [`window`]'s spacing (`2 * HALF_WINDOW / (POSITIONS - 1)`), the first
+/// next to the swept end, none past `reach`, and the reach's end itself
+/// last where the spacing would step over it. In increasing focus, as every
+/// sweep moves. Empty when the swept window already reaches that end.
+pub(crate) fn extension(lo: u16, hi: u16, dir: i8, reach: (u16, u16)) -> Vec<u16> {
+    let (near, far) = (i64::from(reach.0), i64::from(reach.1.max(reach.0)));
+    let span = 2 * i64::from(HALF_WINDOW);
+    let n = POSITIONS as i64 - 1;
+    let mut v: Vec<i64> = Vec::new();
+    if dir > 0 {
+        let hi = i64::from(hi);
+        for i in 1..=n {
+            let p = hi + span * i / n;
+            if p >= far {
+                if hi < far {
+                    v.push(far);
+                }
+                break;
+            }
+            v.push(p);
+        }
+    } else {
+        let lo = i64::from(lo);
+        for i in 1..=n {
+            let p = lo - span * i / n;
+            if p <= near {
+                if lo > near {
+                    v.push(near);
+                }
+                break;
+            }
+            v.push(p);
+        }
+        v.reverse();
+    }
+    let mut v: Vec<u16> = v.into_iter().map(|p| p.clamp(0, 65535) as u16).collect();
+    v.dedup();
+    v
+}
+
+/// Lane closeup-cal: the frames of the sweeps of one place, read together:
+/// `earlier` and `latest`, one frame a position (the latest one where a
+/// position was swept twice).
+pub(crate) fn union(earlier: &[FrameTiles], latest: &[FrameTiles]) -> Vec<FrameTiles> {
+    let mut by: std::collections::BTreeMap<i64, FrameTiles> = Default::default();
+    for f in earlier.iter().chain(latest) {
+        by.insert(f.position.round() as i64, f.clone());
+    }
+    by.into_values().collect()
+}
+
+/// Lane closeup-cal: what follows a sweep read with the sweeps before it in
+/// the same place.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) enum Next {
+    /// The range is found: inside the swept window, or cut off by the lens
+    /// at its travel's ends named here (low, high).
+    Found {
+        cut: (Option<u16>, Option<u16>),
+    },
+    /// Sweep these positions beside the window, then read every frame.
+    Extend(Vec<u16>),
+    Failed(String),
+}
+
+/// Lane closeup-cal: [`Peaks`] of the swept window (all its sweeps) against
+/// the lens's travel. A side the subject runs off is cut by the lens when
+/// the window reaches the end the host found there (`ends`, the
+/// `lens_travel` near and far; `None` where none is known): the lens cannot
+/// focus past it, so nothing is moved and the range stops there. Another
+/// side is swept further, the side [`Peaks::off_end`] names first, while
+/// fewer than [`MAX_EXTENSIONS`] windows were added (`extended`) and the
+/// lens's reach leaves room; then the pass fails as before.
+pub(crate) fn next_extending(
+    p: &Peaks,
+    ends: (Option<u16>, Option<u16>),
+    reach: (u16, u16),
+    extended: usize,
+) -> Next {
+    let (a, b) = p.window;
+    let (low, high) = p.off_ends();
+    let low_cut = ends.0.filter(|n| low && a <= f64::from(*n));
+    let high_cut = ends.1.filter(|f| high && b >= f64::from(*f));
+    let open_low = low && low_cut.is_none();
+    let open_high = high && high_cut.is_none();
+    if !open_low && !open_high {
+        return Next::Found {
+            cut: (low_cut, high_cut),
+        };
+    }
+    let dir: i8 = if open_high && (!open_low || p.at_last >= p.at_first) {
+        1
+    } else {
+        -1
+    };
+    let (lo, hi) = (
+        a.round().clamp(0.0, 65535.0) as u16,
+        b.round().clamp(0.0, 65535.0) as u16,
+    );
+    let more = if extended < MAX_EXTENSIONS {
+        extension(lo, hi, dir, reach)
+    } else {
+        Vec::new()
+    };
+    if more.is_empty() {
+        Next::Failed(format!(
+            "The subject is still in focus at the sweep's {} end, {}: move the lens past it and calibrate again",
+            if dir > 0 { "far" } else { "near" },
+            super::style::focus_units(if dir > 0 { hi } else { lo })
+        ))
+    } else {
+        Next::Extend(more)
+    }
 }
 
 /// Quantile with linear interpolation (numpy's default).

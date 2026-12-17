@@ -217,6 +217,99 @@ pub(crate) struct StoredRaws {
     pub stored: u64,
     /// The receipts' storage encoding (one per run).
     pub encoding: String,
+    /// Lane closeup-cal (`STREHL_PLAN_BYTES`): mean bytes stored per RAW at
+    /// each shutter the run took, from its journal, once it is finished
+    /// (`None`: not read, as with the switch off; empty: the journal and the
+    /// receipts do not pair one to one). Not in snapshots.
+    #[serde(skip)]
+    pub by_shutter: Option<Vec<ShutterStored>>,
+}
+
+/// Lane closeup-cal: a run's RAWs at one shutter (its ShutterSpeed code),
+/// how many, and their mean bytes on disk.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ShutterStored {
+    pub shutter: u64,
+    pub raws: usize,
+    pub stored: u64,
+}
+
+/// Lane closeup-cal: `STREHL_PLAN_BYTES`, on unless `off`. On, the plan's
+/// expected size counts every RAW the plan takes (its highlight groups
+/// too), each at what the newest run stored at the same exposure below its
+/// base. `off` gives the estimate before (the run's mean over the base
+/// groups' RAWs only).
+pub(crate) const PLAN_BYTES_ENV: &str = "STREHL_PLAN_BYTES";
+
+/// [`PLAN_BYTES_ENV`]'s value: off only for `off` (trimmed, any case).
+pub(crate) fn plan_bytes_off(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
+
+/// Whether the plan's expected size is reckoned by kind ([`PLAN_BYTES_ENV`]).
+pub(crate) fn plan_bytes_on() -> bool {
+    !plan_bytes_off(std::env::var(PLAN_BYTES_ENV).ok().as_deref())
+}
+
+/// Lane closeup-cal: the shutter of each RAW a run's journal says it took,
+/// in the order the host took them (`capture_buffered`'s files, group by
+/// group), with each file's original bytes.
+fn journal_raws(text: &[u8]) -> Vec<(u64, u64)> {
+    let mut out = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(e) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        if e["event"] != "capture_buffered" {
+            continue;
+        }
+        let d = &e["data"];
+        let Some(shutter) = d["exposure"]["shutter"].as_u64() else {
+            continue;
+        };
+        for f in d["response"]["camera_reply"]["files"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            if let Some(bytes) = f["bytes"].as_u64() {
+                out.push((shutter, bytes));
+            }
+        }
+    }
+    out
+}
+
+/// Lane closeup-cal: mean stored bytes by shutter, pairing the receipts
+/// (`(logical name, original bytes, stored bytes)`, in frame order) with
+/// the journal's RAWs in order. Empty unless they pair one to one with the
+/// same original byte counts.
+pub(crate) fn stored_by_shutter(
+    receipts: &[(String, u64, u64)],
+    journal: &[(u64, u64)],
+) -> Vec<ShutterStored> {
+    if receipts.is_empty()
+        || receipts.len() != journal.len()
+        || receipts
+            .iter()
+            .zip(journal)
+            .any(|(r, (_, bytes))| r.1 != *bytes)
+    {
+        return Vec::new();
+    }
+    let mut by: BTreeMap<u64, (usize, u64)> = BTreeMap::new();
+    for (r, (shutter, _)) in receipts.iter().zip(journal) {
+        let e = by.entry(*shutter).or_default();
+        e.0 += 1;
+        e.1 += r.2;
+    }
+    by.into_iter()
+        .map(|(shutter, (raws, sum))| ShutterStored {
+            shutter,
+            raws,
+            stored: sum / raws as u64,
+        })
+        .collect()
 }
 
 /// Format 2's size against format 1's on plain-CFA RAWs. MEASURED on the
@@ -287,7 +380,41 @@ pub(crate) fn stored_raws(folder: &Path) -> Option<StoredRaws> {
         original: original / raws,
         stored: stored / raws,
         encoding,
+        by_shutter: None,
     })
+}
+
+/// Lane closeup-cal: a finished run's mean stored bytes by shutter
+/// ([`stored_by_shutter`] over its receipts and journal). Empty for a run
+/// still being written (no `result.json`) or one that does not pair.
+pub(crate) fn shutter_sizes(folder: &Path) -> Vec<ShutterStored> {
+    if !folder.join("result.json").is_file() {
+        return Vec::new();
+    }
+    let (Ok(text), Ok(journal)) = (
+        read_file(&folder.join("transfer-receipts.jsonl"), 64 * 1024 * 1024),
+        read_file(&folder.join("events.jsonl"), 64 * 1024 * 1024),
+    ) else {
+        return Vec::new();
+    };
+    let mut each: Vec<(String, u64, u64)> = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(r) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        let Some(name) = r["logical_name"].as_str().filter(|n| n.ends_with(".ARW")) else {
+            continue;
+        };
+        if r["ok"] != true {
+            continue;
+        }
+        if let (Some(b), Some(s)) = (r["bytes"].as_u64(), r["storage_bytes"].as_u64()) {
+            each.push((name.to_owned(), b, s));
+        }
+    }
+    // Frame names number the RAWs in the order they were taken.
+    each.sort_by(|a, b| a.0.cmp(&b.0));
+    stored_by_shutter(&each, &journal_raws(&journal))
 }
 
 /// Run folders' [`StoredRaws`] by the receipts' modification time, so an
@@ -318,6 +445,21 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
             && !found.iter().any(|f| f.model == s.model)
         {
             found.push(s);
+        }
+    }
+    // Lane closeup-cal: the newest run of each camera, once finished, read
+    // by shutter once (kept in the cache with its receipts' time; a run
+    // still being written is read again when it finishes).
+    if plan_bytes_on() {
+        for s in &mut found {
+            if s.by_shutter.is_some() || !s.folder.join("result.json").is_file() {
+                continue;
+            }
+            let sizes = shutter_sizes(&s.folder);
+            s.by_shutter = Some(sizes.clone());
+            if let Some((_, Some(c))) = cache.get_mut(&s.folder) {
+                c.by_shutter = Some(sizes);
+            }
         }
     }
     Ok(found)

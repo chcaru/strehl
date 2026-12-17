@@ -1,0 +1,10 @@
+== TILE.log
+"summary": "120 planes ? 480 RAWs ? 37 min ? 38.6 GB",
+"summary": "120 planes ? 480 RAWs ? 37 min ? 14.9 GB",
+"Stack needs up to 44.22 GB including headroom; only 29.71 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or sho"
+== ARM.log
+"summary": "41 planes ? 41 RAWs ? 11 min ? 3.3 GB",
+"summary": "41 planes ? 41 RAWs ? 11 min ? 1.5 GB",
+== H3.log
+"summary": "8 planes ? 32 RAWs ? 2 min ? 2.6 GB",
+"summary": "8 planes ? 32 RAWs ? 2 min ? 0.9 GB",
