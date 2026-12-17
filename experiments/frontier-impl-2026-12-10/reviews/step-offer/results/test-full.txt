@@ -1,0 +1,69 @@
+     Running unittests src\main.rs (C:\strehl-scratch\impl\review-step-offer\target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+running 1981 tests
+test activity_tray::tests::offscreen_tray_pictures ... ignored, needs a GPU; writes PNGs into STREHL_P5_SHOTS
+test app::activities::tests::benchmark_activities_frame_and_tray_pointer_sweep ... ignored, explicit release benchmark of the activities frame and the open tray
+test app::activities::tests::demo_check_the_queued_start ... ignored, reads the demonstration library in SPOT_TOOL_DEMO_DIR
+test app::activities::tests::demo_write_a_library_with_a_queued_start ... ignored, writes a demonstration library to SPOT_TOOL_DEMO_DIR
+test app::station_capture::tests::capture_flight_feed_sweeps ... ignored, benchmark: prints ms per frame
+test app::station_capture::tests::capture_plane_view_frames ... ignored, benchmark: needs a GPU
+test app::station_capture::tests::capture_station_pointer_sweeps ... ignored, benchmark: prints ms per frame
+test app::station_develop::tests::benchmark_develop_and_export_pointer_sweeps ... ignored, release benchmark: cargo test --release -p strehl-ui -- --ignored benchmark_develop_and_export --nocapture
+test app::station_develop::tests::benchmark_develop_latency_on_a_real_master ... ignored, release benchmark: STREHL_UI_BENCH_RUN=<copied run> cargo test --release -p strehl-ui -- --ignored benchmark_develop_latency --nocapture
+test app::station_library::tests::benchmark_library_pointer_sweep ... ignored, explicit CPU paint+tessellation benchmark of the Library station
+test app::station_library::tests::offscreen_library_rig_and_subject_pictures ... ignored, needs a GPU; writes PNGs into STREHL_P4_SHOTS
+test app::station_stack::tests::benchmark_stack_station_pointer_sweeps ... ignored, explicit Stack station CPU paint+tessellation benchmark; not GPU FPS
+test app::studio_shell::tests::benchmark_shell_chrome_with_a_large_catalog ... ignored, explicit CPU paint+tessellation benchmark of the Studio 2 chrome
+test capture_aids::live_tests::preview_analysis_cost ... ignored, benchmark: prints ms per preview
+test capture_checks::tests::the_checkers_end_timed ... ignored, a timing on a real capture, run by the lane's timing script
+test capture_client::tests::a_rig_capture_stopped_by_hand_is_offered ... ignored, needs a rig capture (STREHL_RIG_STOPPED)
+test capture_client::tests::real_runs_are_listed ... ignored, reads real capture folders named by STREHL_CAPTURE_RUNS
+test capture_workspace::auto_subject::tests::auto_on_the_rigs_sweep ... ignored, needs the rig's frames (STREHL_RIG_SWEEP)
+test capture_workspace::flight::retake_tests::risk_spans_cost ... ignored, benchmark: prints ms per evaluation
+test capture_workspace::live::tests::benchmark_depth_lens_frame_time ... ignored, benchmark
+test capture_workspace::planes::tests::large_buffers_stall_small_allocations ... ignored, experiment: prints latencies
+test capture_workspace::planes::tests::plane_build_cost ... ignored, needs a capture folder
+test capture_workspace::proof_picture::tests::a_real_raw_develops_for_the_canvas ... ignored, needs a RAW: STREHL_PROOF_RAW and STREHL_PROOF_PNG
+test capture_workspace::rail::tests::rail_zoom_cost ... ignored, benchmark: prints ms per frame
+test capture_workspace::station::tests::the_station_proof_follows_a_real_run ... ignored, needs a scratch copy of a real capture
+test capture_workspace::step_offer_review_tests::d1_a_later_calibration_keeps_the_ends_use_set ... ignored, review step-offer D1: fails at f3208cddf
+test capture_workspace::step_offer_review_tests::d2_after_a_later_calibration_the_groups_are_not_said_in_use ... ignored, review step-offer D2: fails at f3208cddf
+test capture_workspace::step_offer_review_tests::d3_in_use_only_after_use ... ignored, review step-offer D3: fails at f3208cddf
+test capture_workspace::step_offer_review_tests::d4_a_measured_step_equal_to_the_calibrations_offers_nothing ... ignored, review step-offer D4: fails at f3208cddf
+test capture_workspace::step_offer_review_tests::d5_no_offer_from_a_stale_calibration ... ignored, review step-offer D5: fails at f3208cddf
+test capture_workspace::stillness::tests::stillness_on_the_rigs_frames ... ignored, needs the rig's frames (STREHL_RIG_STILL)
+test capture_workspace::subject::tests::benchmark_destination_with_two_thousand_subjects ... ignored, explicit timing of the subject check
+test capture_workspace::sweep::tests::the_recorded_dragonfly_sweep_finds_its_range ... ignored, needs the owner's sweep frames
+test development_job::tests::baseline_alternating_job_benchmark ... ignored, manual alternating-order commissioning benchmark
+test draft_preview::tests::proof_follows_a_real_run ... ignored, needs a scratch copy of a real capture
+test draft_preview::tests::proof_update_cost ... ignored, benchmark: prints the proof's update times
+test edit_workspace::magic::tests::magic_real_photo_receipt ... ignored, Manual real-photo receipt; requires copied review TIFF under outputs
+test hdr_display::independent_review::independent_crop_peak_alpha_and_sdr_encodings ... ignored, independent real-GPU review; run explicitly on a desktop
+test hdr_display::platform::tests::display_capability_replies_are_stable_while_nothing_changes ... ignored, queries the attached displays: run explicitly
+test hdr_display::tests::actual_poll_discards_stale_monitor_reply_before_publishing_display_state ... ignored, real GPU: run explicitly with normal desktop permissions
+test hdr_display::tests::benchmark_float_tile_frames ... ignored, real GPU: run explicitly with normal desktop permissions
+test hdr_display::tests::magnified_native_texels_stay_square_and_bilinear_remains_the_default ... ignored, real GPU: run explicitly with normal desktop permissions
+test hdr_display::tests::native_float_pixels_ui_white_and_sdr_negative_control ... ignored, real GPU: run explicitly with normal desktop permissions
+test hdr_display::tests::registered_sdr_images_preserve_color_crop_alpha_and_deferred_lifetime ... ignored, real GPU: run explicitly with normal desktop permissions
+test jobs::tests::desktop_render_of_a_real_capture ... ignored, renders a real capture; needs STREHL_UI_E2E_STACK, _ENGINE and _OUT
+test jobs::tests::engine_fixture ... ignored, invoked only as a separately owned child by lifecycle tests
+test library_delete::tests::recycling_a_scratch_folder_moves_it_to_the_recycle_bin ... ignored, moves a scratch folder to the Recycle Bin; run by hand
+test library_station::tests::benchmark_grid_scroll_with_pictures ... ignored, explicit CPU paint+tessellation benchmark of the grid scrolling with pictures
+test library_station::tests::benchmark_list_rows_with_signatures ... ignored, explicit CPU paint+tessellation benchmark of the list rows
+test library_station::tests::offscreen_list_rows_with_signatures ... ignored, needs a GPU; writes a PNG into STREHL_P4_SHOTS
+test photo_viewport::bench::make_synthetic_four_shot_render ... ignored, writes a 1.6 GB scratch master: run explicitly with STREHL_UI_BENCH_SYNTH_FROM/TO
+test photo_viewport::bench::zoom_benchmark_on_a_real_master ... ignored, real master and GPU: run explicitly with STREHL_UI_BENCH_RUN
+test photo_viewport::hdr_tests::hdr_tiles_show_native_pixels_and_survive_display_changes ... ignored, real GPU: run explicitly with normal desktop permissions
+test preview::explorer::tests::measure_explorer_cold_and_warm_navigation_derivatives ... ignored, read-only local photograph timing; set STREHL_EXPLORER_BENCH to a TIFF
+test process_output_space::tests::retained_writer_receipt_matches_its_decoded_tiff ... ignored, requires STREHL_UI_GEOMETRY_LOG and STREHL_UI_GEOMETRY_TIFF
+test process_result::v25_tests::benchmark_retained_overlay_against_individual_sample_shapes ... ignored, explicit CPU draw-preparation comparison; excludes GPU presentation
+test process_theater::v26_perf_tests::benchmark_finished_workspace_pointer_sweeps ... ignored, explicit full-workspace CPU paint+tessellation benchmark; not GPU FPS
+test process_theater::v26_perf_tests::benchmark_long_stack_pointer_sweeps ... ignored, explicit long-stack CPU paint+tessellation benchmark; not GPU FPS
+test run_record::tests::the_four_shot_row_of_a_render_log ... ignored, reads a render log named by P4C_LOG
+test source_browser::tests::v26_tests::benchmark::benchmark_real_stack_scrub_publication ... ignored, actual RAW whole-stack scrub publication at8ms input cadence
+test source_preview::tests::benchmark_real_filmstrip_parallel ... ignored, explicit read-only benchmark on a named 12-RAW sample
+test source_preview::v25_tests::benchmark_real_source_tiers ... ignored, explicit read-only source-preview release benchmark
+test source_preview::v25_tests::image_tests::export_real_source_preview_pairs ... ignored, explicit whole-preview before/after visual export on an owned twelve-RAW sample
+test stack_parts_perf_tests::benchmark_stack_parts_pointer_sweeps ... ignored, explicit Stack parts CPU paint+tessellation benchmark; not GPU FPS
+test workspace_history::removal::tests::owner_catalog_copy_delete_plans_are_cheap ... ignored, reads a copy of the owner's catalog named by STREHL_P4_CATALOG
+test workspace_history::subject_tests::owner_catalog_copy_migrates_without_loss ... ignored, reads a copy of a private catalog named by STREHL_P4_CATALOG
+test result: ok. 1915 passed; 0 failed; 66 ignored; 0 measured; 0 filtered out; finished in 11.95s
