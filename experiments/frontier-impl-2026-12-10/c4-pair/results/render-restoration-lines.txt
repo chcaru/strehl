@@ -1,0 +1,63 @@
+== G1w16-def
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.646 cycles/px (fitted 0.760, cube-root -, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 0.75/0.68/0.67; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.71 (0.72) 
+                  G: cutoff 0.724 cycles/px (fitted 0.624, cube-root -, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 0.78/0.77/0.77; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.70 (0.72) 
+                  B: cutoff 0.833 cycles/px (fitted 0.700, cube-root -, fit rms 0.0016); blend transfer at 0.2/0.3/0.4 0.77/0.74/0.74; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.68 (0.72) 
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, desig
+                  cutoffs R/G/B 0.646/0.724/0.833: one aperture fitted to all three reference channels (relative residual 0.0014; diffraction ratios from nominal wavelengths 600/535/465 nm); not store
+== G1w16-msw
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.646 cycles/px (fitted 0.760, cube-root -, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 0.75/0.68/0.67; system -> restored (target) MTF at 0.2/0.3/0.4 0.43->0.71 (0.72) 
+                  G: cutoff 0.724 cycles/px (fitted 0.624, cube-root -, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 0.78/0.77/0.77; system -> restored (target) MTF at 0.2/0.3/0.4 0.48->0.70 (0.72) 
+                  B: cutoff 0.833 cycles/px (fitted 0.700, cube-root -, fit rms 0.0016); blend transfer at 0.2/0.3/0.4 0.77/0.74/0.74; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.68 (0.72) 
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, desig
+                  cutoffs R/G/B 0.646/0.724/0.833: one aperture fitted to all three reference channels (relative residual 0.0014; diffraction ratios from nominal wavelengths 600/535/465 nm); not store
+== G1-rep
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.621 cycles/px (fitted 0.628, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.88/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.49->0.71 (0.72) 
+                  G: cutoff 0.696 cycles/px (fitted 0.644, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.71 (0.72) 
+                  B: cutoff 0.801 cycles/px (fitted 0.852, cube-root -, fit rms 0.0016); blend transfer at 0.2/0.3/0.4 0.90/0.90/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.58->0.71 (0.72) 
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.64 px chosen of 0.70-0.35 in 0.01 px steps, desig
+                  cutoffs R/G/B 0.621/0.696/0.801: one aperture fitted to all three reference channels (relative residual 0.0005; diffraction ratios from nominal wavelengths 600/535/465 nm); stored fo
+== G2-fitG1
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.621 cycles/px (fitted 0.676, cube-root -, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.93/0.93/0.93; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.71 (0.72) 
+                  G: cutoff 0.696 cycles/px (fitted 0.704, cube-root -, fit rms 0.0009); blend transfer at 0.2/0.3/0.4 0.92/0.92/0.92; system -> restored (target) MTF at 0.2/0.3/0.4 0.55->0.71 (0.72) 
+                  B: cutoff 0.801 cycles/px (fitted 0.900, cube-root -, fit rms 0.0017); blend transfer at 0.2/0.3/0.4 0.94/0.94/0.94; system -> restored (target) MTF at 0.2/0.3/0.4 0.60->0.71 (0.72) 
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+                  cutoffs R/G/B 0.621/0.696/0.801: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.768); highlight guard covers 1.56% of the frame (aroun
+== G3-fitG1
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.64 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.621 cycles/px (fitted 0.708, cube-root -, fit rms 0.0008); blend transfer at 0.2/0.3/0.4 0.90/0.89/0.82; system -> restored (target) MTF at 0.2/0.3/0.4 0.50->0.71 (0.72) 
+                  G: cutoff 0.696 cycles/px (fitted 0.668, cube-root -, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 0.90/0.90/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.54->0.71 (0.72) 
+                  B: cutoff 0.801 cycles/px (fitted 0.896, cube-root -, fit rms 0.0015); blend transfer at 0.2/0.3/0.4 0.88/0.88/0.88; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.71 (0.72) 
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+                  cutoffs R/G/B 0.621/0.696/0.801: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.756); highlight guard covers 1.78% of the frame (aroun
+== G1-fitG2
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.58 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.685 cycles/px (fitted 0.628, cube-root -, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 0.88/0.85/0.85; system -> restored (target) MTF at 0.2/0.3/0.4 0.52->0.76 (0.77) 
+                  G: cutoff 0.768 cycles/px (fitted 0.644, cube-root -, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.76 (0.77) 
+                  B: cutoff 0.884 cycles/px (fitted 0.852, cube-root -, fit rms 0.0016); blend transfer at 0.2/0.3/0.4 0.90/0.90/0.90; system -> restored (target) MTF at 0.2/0.3/0.4 0.60->0.75 (0.77) 
+detail          : target GIVEN by STREHL_OPTICAL_RESTORE_SIGMA; the Detail budget (STREHL_DETAIL) is not consulted
+                  cutoffs R/G/B 0.685/0.768/0.884: GIVEN by STREHL_OPTICAL_RESTORE_CUTOFF, not measured on this stack (its own joint fit: green 0.696); highlight guard covers 1.80% of the frame (aroun
+== G1k2
+build           : strehl 0.1.0-alpha.6 (desktop-273690463d57a228)
+optical restore : ON by default for pixel-shift stacks with colour carry (to be confirmed on a second subject; STREHL_OPTICAL_RESTORE=off disables it)
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.65 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+                  R: cutoff 0.578 cycles/px (fitted 0.576, cube-root 0.542, fit rms 0.0004); blend transfer at 0.2/0.3/0.4 0.88/0.87/0.87; system -> restored (target) MTF at 0.2/0.3/0.4 0.47->0.68 (0.
+                  G: cutoff 0.648 cycles/px (fitted 0.644, cube-root -, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 0.89/0.89/0.89; system -> restored (target) MTF at 0.2/0.3/0.4 0.51->0.69 (0.72) 
+                  B: cutoff 0.746 cycles/px (fitted 0.864, cube-root -, fit rms 0.0012); blend transfer at 0.2/0.3/0.4 0.91/0.91/0.91; system -> restored (target) MTF at 0.2/0.3/0.4 0.56->0.69 (0.72) 
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.65 px chosen of 0.70-0.35 in 0.01 px steps, desig
+                  cutoffs R/G/B 0.578/0.648/0.746: one aperture fitted to all three reference channels (relative residual 0.0003; diffraction ratios from nominal wavelengths 600/535/465 nm); stored fo

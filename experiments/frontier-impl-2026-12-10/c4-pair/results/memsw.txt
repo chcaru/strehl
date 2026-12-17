@@ -1,0 +1,3 @@
+IDENTICAL
+default  dd376dff6934a077b4c53fc7a0756820dd293c9df0ab3e90ccb7cf8af1cbfe95 | start-available-gb 33.3 lowest-available-gb 13.5 peak-private-gb 34.0
+switches dd376dff6934a077b4c53fc7a0756820dd293c9df0ab3e90ccb7cf8af1cbfe95 | start-available-gb 34.1 lowest-available-gb 21.0 peak-private-gb 28.6

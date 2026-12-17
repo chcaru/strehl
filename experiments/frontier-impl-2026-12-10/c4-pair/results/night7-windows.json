@@ -1,0 +1,28 @@
+[
+ {
+  "window": "n7-texture",
+  "origin": [
+   7952,
+   3408
+  ],
+  "corr_at_same_origin": 0.8719221729429794,
+  "best_corr": 0.9858048812709543,
+  "best_offset_dy_dx": [
+   4,
+   -2
+  ]
+ },
+ {
+  "window": "n7-glint",
+  "origin": [
+   6288,
+   2192
+  ],
+  "corr_at_same_origin": 0.7088462997142502,
+  "best_corr": 0.9073587634524485,
+  "best_offset_dy_dx": [
+   4,
+   0
+  ]
+ }
+]

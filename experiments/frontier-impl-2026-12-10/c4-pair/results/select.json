@@ -1,0 +1,31 @@
+{
+ "ref": "rigG1",
+ "band": [
+  24223,
+  24367
+ ],
+ "counts": {
+  "detail": 1767,
+  "glint": 97,
+  "dim": 588,
+  "middle": 590,
+  "bright": 589,
+  "flat_dim": 1247,
+  "flat_mid": 1247,
+  "flat_bright": 1247,
+  "ground": 5368
+ },
+ "glint_threshold": 10.279264450073242,
+ "tercile_mx": [
+  0.9437327980995178,
+  1.2194747527440395
+ ],
+ "flat_lv_terciles": [
+  0.15574282407760623,
+  0.2971185843149821
+ ],
+ "top_level": 0.6012835007905942,
+ "positions": 56842,
+ "inband": 2538,
+ "flat_focus_measured": 0
+}

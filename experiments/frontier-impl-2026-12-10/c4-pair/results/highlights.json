@@ -1,0 +1,53 @@
+[
+ {
+  "tag": "rigG1",
+  "over_white_in_band": 0.0031150262615601125,
+  "cores_in_band": 126,
+  "core_samples": 676,
+  "core_RG": -0.1273876130580902,
+  "core_BG": 0.48851126432418823,
+  "max_green": 38.75596618652344,
+  "export_any_channel_clipped_visible": 0.00031628761493452214,
+  "export_all_channels_clipped_visible": 0.0,
+  "export_any_clipped_in_band": 0.0008721131131885806,
+  "export_clipped_mean_rgb": [
+   0.2108,
+   0.8967,
+   0.8536
+  ]
+ },
+ {
+  "tag": "rigG2",
+  "over_white_in_band": 0.0024859739394853236,
+  "cores_in_band": 111,
+  "core_samples": 616,
+  "core_RG": -0.13768629729747772,
+  "core_BG": 0.4483596086502075,
+  "max_green": 40.287986755371094,
+  "export_any_channel_clipped_visible": 0.0002438005015324603,
+  "export_all_channels_clipped_visible": 0.0,
+  "export_any_clipped_in_band": 0.0007170097004423,
+  "export_clipped_mean_rgb": [
+   0.1925,
+   0.8898,
+   0.8396
+  ]
+ },
+ {
+  "tag": "rigG3",
+  "over_white_in_band": 0.0031154189284278246,
+  "cores_in_band": 125,
+  "core_samples": 693,
+  "core_RG": -0.13531813025474548,
+  "core_BG": 0.4763256907463074,
+  "max_green": 38.512142181396484,
+  "export_any_channel_clipped_visible": 0.00032385196085260516,
+  "export_all_channels_clipped_visible": 0.0,
+  "export_any_clipped_in_band": 0.0009235524728588661,
+  "export_clipped_mean_rgb": [
+   0.2016,
+   0.8899,
+   0.8555
+  ]
+ }
+]

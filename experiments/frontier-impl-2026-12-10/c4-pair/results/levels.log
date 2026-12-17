@@ -1,0 +1,78 @@
+(1, 'base') 1134 G1 1.0000 G2 0.9925 G3 0.9240
+(1, 'highlight') 438 G1 1.0000 G2 0.9699 G3 0.9519
+(1, 'reactive') 75 G1 1.0000 G2 0.9650 G3 0.9557
+(2, 'base') 1122 G1 1.0000 G2 0.9782 G3 0.9749
+(3, 'base') 1117 G1 1.0000 G2 0.9531 G3 0.9650
+(3, 'highlight') 437 G1 1.0000 G2 0.9596 G3 1.0022
+(3, 'reactive') 76 G1 1.0000 G2 0.9349 G3 0.9489
+(4, 'base') 1109 G1 1.0000 G2 0.9555 G3 0.9572
+(5, 'base') 1095 G1 1.0000 G2 0.9408 G3 1.0048
+(5, 'highlight') 448 G1 1.0000 G2 0.9276 G3 1.0227
+(5, 'reactive') 80 G1 1.0000 G2 0.9404 G3 1.0062
+(6, 'base') 1084 G1 1.0000 G2 0.9480 G3 1.0083
+(7, 'base') 1080 G1 1.0000 G2 0.9551 G3 0.9855
+(7, 'highlight') 465 G1 1.0000 G2 0.9426 G3 0.9827
+(7, 'reactive') 79 G1 1.0000 G2 0.9602 G3 1.0055
+(8, 'base') 1077 G1 1.0000 G2 0.9649 G3 0.9895
+(9, 'base') 1064 G1 1.0000 G2 0.9747 G3 1.0136
+(9, 'highlight') 453 G1 1.0000 G2 0.9399 G3 1.0084
+(9, 'reactive') 87 G1 1.0000 G2 0.9213 G3 0.9954
+(10, 'base') 1060 G1 1.0000 G2 0.9483 G3 1.0018
+(11, 'base') 1057 G1 1.0000 G2 0.9253 G3 0.9659
+(11, 'highlight') 464 G1 1.0000 G2 0.9168 G3 0.9673
+(11, 'reactive') 81 G1 1.0000 G2 0.9419 G3 0.9916
+(12, 'base') 1056 G1 1.0000 G2 0.9531 G3 0.9955
+(13, 'base') 1057 G1 1.0000 G2 0.9492 G3 0.9841
+(13, 'highlight') 457 G1 1.0000 G2 0.9497 G3 0.9819
+(13, 'reactive') 78 G1 1.0000 G2 0.9694 G3 0.9974
+(14, 'base') 1052 G1 1.0000 G2 0.9609 G3 0.9964
+(15, 'base') 1045 G1 1.0000 G2 0.9597 G3 1.0096
+(15, 'highlight') 444 G1 1.0000 G2 0.9562 G3 1.0028
+(15, 'reactive') 78 G1 1.0000 G2 0.9423 G3 1.0046
+(16, 'base') 1043 G1 1.0000 G2 0.9503 G3 1.0263
+(17, 'base') 1031 G1 1.0000 G2 0.9232 G3 1.0040
+(17, 'highlight') 470 G1 1.0000 G2 0.9135 G3 0.9559
+(17, 'reactive') 80 G1 1.0000 G2 0.9368 G3 1.0074
+(18, 'base') 1025 G1 1.0000 G2 0.9540 G3 1.0180
+(19, 'base') 1015 G1 1.0000 G2 0.9367 G3 1.0025
+(19, 'highlight') 445 G1 1.0000 G2 0.9587 G3 1.0197
+(19, 'reactive') 79 G1 1.0000 G2 0.9675 G3 1.0203
+(20, 'base') 1009 G1 1.0000 G2 0.9652 G3 1.0241
+(21, 'base') 1002 G1 1.0000 G2 0.9895 G3 1.0324
+(21, 'highlight') 406 G1 1.0000 G2 1.0002 G3 1.0563
+(21, 'reactive') 76 G1 1.0000 G2 0.9727 G3 1.0181
+(22, 'base') 994 G1 1.0000 G2 0.9831 G3 1.0321
+(23, 'base') 991 G1 1.0000 G2 0.9836 G3 1.0295
+(23, 'highlight') 388 G1 1.0000 G2 1.0182 G3 1.0880
+(23, 'reactive') 73 G1 1.0000 G2 0.9681 G3 1.0400
+(24, 'base') 985 G1 1.0000 G2 0.9451 G3 1.0225
+(25, 'base') 983 G1 1.0000 G2 0.9372 G3 1.0158
+(25, 'highlight') 436 G1 1.0000 G2 0.9521 G3 0.9956
+(25, 'reactive') 75 G1 1.0000 G2 0.9535 G3 0.9766
+(26, 'base') 975 G1 1.0000 G2 0.9514 G3 0.9939
+(27, 'base') 982 G1 1.0000 G2 0.9622 G3 0.9883
+(27, 'highlight') 424 G1 1.0000 G2 0.9582 G3 1.0188
+(27, 'reactive') 72 G1 1.0000 G2 0.9548 G3 0.9959
+(28, 'base') 972 G1 1.0000 G2 0.9313 G3 0.9918
+(29, 'base') 975 G1 1.0000 G2 0.9443 G3 1.0192
+(29, 'highlight') 421 G1 1.0000 G2 0.9436 G3 1.0193
+(29, 'reactive') 71 G1 1.0000 G2 0.9393 G3 1.0283
+(30, 'base') 977 G1 1.0000 G2 0.9456 G3 1.0186
+(31, 'base') 978 G1 1.0000 G2 0.9241 G3 0.9994
+(31, 'highlight') 417 G1 1.0000 G2 0.9591 G3 0.9889
+(31, 'reactive') 68 G1 1.0000 G2 0.9791 G3 0.9976
+base      G2/G1 over 31 planes: median 0.9531 mean 0.9544 min 0.9232 max 0.9925
+base      G3/G1 over 31 planes: median 1.0025 mean 0.9998 min 0.9240 max 1.0324
+base      G1 level within run: rms 3.39 % of its median, range 0.9446..1.0601
+base      G2 level within run: rms 4.03 % of its median, range 0.9272..1.0948
+base      G3 level within run: rms 3.00 % of its median, range 0.9402..1.0516
+highlight G2/G1 over 16 planes: median 0.9542 mean 0.9541 min 0.9135 max 1.0182
+highlight G3/G1 over 16 planes: median 1.0025 mean 1.0039 min 0.9519 max 1.0880
+highlight G1 level within run: rms 1.21 % of its median, range 0.9771..1.0168
+highlight G2 level within run: rms 1.80 % of its median, range 0.9760..1.0429
+highlight G3 level within run: rms 2.48 % of its median, range 0.9484..1.0541
+reactive  G2/G1 over 16 planes: median 0.9541 mean 0.9529 min 0.9213 max 0.9791
+reactive  G3/G1 over 16 planes: median 1.0011 mean 0.9993 min 0.9489 max 1.0400
+reactive  G1 level within run: rms 0.83 % of its median, range 0.9906..1.0160
+reactive  G2 level within run: rms 1.33 % of its median, range 0.9797..1.0213
+reactive  G3 level within run: rms 2.36 % of its median, range 0.9418..1.0284
