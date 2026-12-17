@@ -4983,6 +4983,11 @@ mod step_offer_review_tests;
 #[path = "capture-step-offer-review2-tests.rs"]
 mod step_offer_review2_tests;
 
+// Review of lane step-offer, round 3: the reviewer's tests.
+#[cfg(test)]
+#[path = "capture-step-offer-review3-tests.rs"]
+mod step_offer_review3_tests;
+
 #[cfg(test)]
 mod tests {
     #[test]
