@@ -228,3 +228,136 @@ eight journals read once on the client thread).
 
 **Not checked:** the rig; timings; the measured-step offer and the review card with a lens end in the real desktop
 (argued from code); clippy and fmt (no product code changed here); the lane's mutation check.
+
+## Third pass (round 3, acd54dfe8, 2026-12-17)
+
+The lane's round 3 (`git diff 9fd9f93df acd54dfe8`, its record section 11) after rig day 10. Merged into this branch
+(ac0acdde5). Product changes are in `capture-client.rs` (size samples, a registry reader thread) and
+`capture-plan.rs` (`sample_at_stops`, `host_bound`, `expected_stack_bytes`; no worst-case fallback with the switch
+on). Built in scratch (4 jobs, "Compiling strehl-ui" seen); candidate 18 (9fd9f93df) built in its own worktree and
+target for the thread comparison. No request to the rig, its host or the owner's receiver; the owner's registry and
+`D:\StrehlCaptures` were read as files, metadata only. Files: [third-pass/](closeup-cal-review/third-pass/).
+
+**Verdict: fit to integrate, with the size figure read as an estimate good to about -45 % to +75 %.** The new rule
+is clearly better than main's on the owner's real registry (half the median error, no bias, 7 of 12 within 10 %
+against none), but its tails are as wide as main's, and it reads high on a single-exposure sample and low when the
+plan's base stores more than the sample's. Nothing found here sends a request the host refuses.
+
+### A. Both rules on real registries (my code: [backtest.py](closeup-cal-review/third-pass/backtest.py))
+
+Each finished `plan` stack, planned as shot (its own RAW count at each shutter), priced from the runs that existed
+before it: off = main's `expected_per_raw` x base RAWs from the newest run of any kind; on = round 3's newest size
+sample at the same ISO, by stops below its base, x 1.05 past its darkest. No host clamp (the bound of the time is not
+recorded). MEASURED, [backtest.json](closeup-cal-review/third-pass/backtest.json):
+
+| Registry | Rule | Targets priced | Median ratio | Median error | Within 10 % | Within 25 % | Range |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| owner (registry + `D:\StrehlCaptures`, 155 runs, ISO 100 stacks) | off (main) | 13 of 13 | 0.74 | 26 % | 0 | 6 | -71 % to -12 % |
+| | on (round 3) | 12 of 13 | 1.04 | 10 % | 7 | 10 | -43 % to +73 % |
+| mixed (`registry8`, 8 runs, ISO 100 / 800 / 3200) | off | 4 of 5 | 0.83 | 59 % | 0 | 1 | -64 % to +28 % |
+| | on | 2 of 5 | 1.70 / 0.84 | | 0 | 1 | -16 % to +70 % |
+
+- Main reads low because it counts only the base groups' RAWs; that alone is the 0.74. The new rule's centre is right.
+- Its tails come from the base: base frames stored 28.9 to 61.7 MB a RAW across the owner's ISO 100 stacks, so the
+  newest stack's base can be half or twice the next one's. Its worst (+73 %) priced a 952-RAW stack from a 76-RAW
+  stack at 57 MB a RAW.
+- Main's real source was often a run that no longer exists (1,494 registry entries, 155 folders left; surveys and
+  test shots deleted), so main here is priced from surviving runs only, which flatters it.
+- The rig's day 10 plans (lane's figures, not mine): on reads 131.8 GB against about 92 to 100 (+32 % to +43 %) and
+  2.8 GB against 1.94 / 1.99 (+41 % to +44 %).
+
+### B. The unseen-exposure rule
+
+| Case | Way it reads | Fact |
+| --- | --- | --- |
+| (i) plan base longer (or brighter) than the sample's | **low**; the 1.05 never applies to the base | the rule is relative: the plan's base is priced at the sample's base whatever its shutter. Failing input from the owner's registry: `stack-1796590004308` (base 0.5 s, 58.6 MB a RAW) priced from `stack-1796555766941` (base 0.4 s, 28.9 MB): 21.8 GB against 38.5 GB stored, **-43 %** (MEASURED). |
+| (ii) rung shorter than anything stored | high | held at the darkest stored x 1.05; darker RAWs store smaller (tile: 38.0 / 26.4 / 21.9 MB). |
+| (iii) single-exposure sample, ladder plan | high | every rung at the base x 1.05. Night 9's tile priced from a 36-RAW single-exposure stack (51.6 MB a RAW): 50.8 GB against 29.8, **+70 %** (MEASURED, mixed registry). |
+
+### C. Eligibility (`size_sample`, my synthetic run folders, [third-pass-tests.rs](closeup-cal-review/third-pass/third-pass-tests.rs))
+
+Refused (VERIFIED): proof plane and test shot (`test`), survey, aperture arm (`positions`), a run in flight (no
+`result.json`), two ISOs, 7 RAWs, receipts that do not pair, an older host's manifest without `capture_kind`.
+Another ISO and another camera are kept as samples and filtered where the price is made (by ISO and model; the
+model by reading). **Slips through: a plan stack stopped early with `result.json` and 8 or more RAWs** (accepted
+with 8). Its sizes are real; but a stack stopped after two plane groups is a single-exposure sample, so the next
+ladder plan reads high as in B(iii). A stack with retakes pairs and is kept; its sizes are real. Note.
+
+### D. The clamp and the blank
+
+- Host bound absent (`storage_frame_bytes` none: an older host, or no plan marked): no clamp. Present: the figure is
+  `min(expected, bound)` with no word; my test shows expected 2.64 GB shown as exactly the bound, 2.01 GB (VERIFIED).
+  The bound counts the first group at the camera's limit and 512 MiB headroom, so it bites only on short plans or a
+  sample far above the host's history. Note: when it bites the strip shows the host's bound as "expected".
+- Receiver down: `expected_stack_bytes` is `None`, so the DISK column, the strip and the review card show no
+  figure; the footer still shows the host's own "needs up to" (the admission, as intended). No desktop worst case
+  remains with the switch on (`step_row` and `review_card` have no fallback; VERIFIED by reading; the lane's
+  receiver-down desktop run shows "351 planes · 2812 RAWs · 251 min" with no GB). The preflight blocker's own worst
+  case for a host that reports no requirement is unchanged and is admission, not the estimate.
+
+### E. The reader thread
+
+- Start and stop: one `capture-stored` thread a connection; it holds only a weak handle to the snapshot and ends on
+  its next cycle after the snapshot is dropped (up to 5 s plus one read). It takes no hold lock; a window close and
+  the hold-close release do not wait for it, and process exit ends it (ARGUED from code). Staleness: a stack that
+  finishes is read on the next 5 s cycle. A registry that changes or fails to read keeps the last good lists.
+- Rule 51 in miniature, MEASURED (indicative; debug builds; host load idle, cpu 2 to 10 %), a slow registry of 32
+  finished stacks with 40 MB journals ([slowreg.py](closeup-cal-review/third-pass/slowreg.py),
+  [gaps.py](closeup-cal-review/third-pass/gaps.py)), the stand-in host logging every state read for 75 s:
+
+| Build | Longest gap between state reads | Next longest |
+| --- | --- | --- |
+| candidate 18 (9fd9f93df), on, twice | **2.29 s and 2.24 s**, at the first registry read | 0.30 s |
+| round 3, on | 0.42 s | 0.31 s |
+| round 3, off (main's reading) | 0.35 s | 0.30 s |
+
+- So the first cut stalls the client thread, which feeds the hold agent, for seconds on a big registry; round 3 does
+  not. But candidate 18 read at most 8 journals (each capped at 64 MiB), so the stall is bounded at a few seconds,
+  not the 41 s the host waited. I did not run the real headless host with a hold, and could not make the first cut
+  lose a hold request. Rig day 10's (2) stays UNVERIFIED; this read is an unlikely cause (ARGUED).
+
+### F. The hold account
+
+- Desktop: `start_pass` calls `stand_for_calibration` before the first sweep, every pass (VERIFIED, code).
+- Host: a desktop hold waits `timeout_s x 2 + 15` s for the desktop's answer (`hold.rs` `desktop_wait`); 41 s fits a
+  heating hold with `timeout_s` 13 (DERIVED; the default 20 gives 55 s). The owner's `holds.json` was not read.
+- Day 10's log (`d3log-1203-1206.txt`) starts at 12:03:02 mid-sweep with no hold row until 12:03:30, when the row
+  appears as "failed: the desktop did not answer in time": a request made at the pass's start, 12:02:49, fits
+  exactly. The next pass (moves from 12:04:12) logs the hold program's `hold` at 12:04:18, during its sweep, well
+  before its test pair (light warm at 12:05:25). **The lane's account fits; "took the stand at the test stage" does
+  not.** The 12:02:49 start itself is outside the log I have (DERIVED from the lane's record).
+
+### G. The words (cal-A5)
+
+- VERIFIED from `cal-A5.json`: the survey's first frame (56,169) holds 15 subject tiles in focus and the last
+  (62,109) holds 5; `tiles_needed` is 4, so both ends "reach". The survey ran every 45 units (the seeded sharp
+  depth) while it measured a width of 126: its margins are 3 x 45 below the sweep's 56,304 and 2 x 45 above its
+  62,005, exactly the grid. The lane's reading holds.
+- How far the subject goes past Start and End (DERIVED from that survey's per-tile focus map only, 3,813 tiles):
+  - **Below Start 56,169:** 7 tiles peak at the first frame itself (their focus is at 56,169 or lower), and the
+    density falls 20, 9, 6 tiles per 45 units toward it. The sparse detail goes on about 45 to 90 units past
+    Start: **0.4 to 0.7 sharp depths** of 126.
+  - **Above End 62,109:** 1 tile peaks at the last frame and none lies in 62,065 to 62,109; dense detail ends near
+    62,065. **End is already about 45 units (0.35 sharp depth) past the subject**; at most a stray tile goes on.
+
+### H. Off is main
+
+My request traces on acd54dfe8, switches off, against main's from the first pass: identical in all four cases; on
+identical to off for the ordinary subject seeded and searched. The strip with both switches off reads "120 planes ·
+480 RAWs · 37 min · 14.9 GB", word for word main's; `step_row`, `strip_summary` and `review_card` keep main's code
+off (VERIFIED, diff). Full strehl-ui: 1,966 passed, 0 failed, 63 ignored, exit 0 (the lane's 1,964 and my 2), on and
+with both switches off.
+
+### Findings of the third pass
+
+1. Note, should be said in the docs: the estimate's real spread on the owner's registry is -43 % to +73 % (median
+   10 %); it follows the newest stack's base size, which varies twofold between subjects.
+2. Note: an unseen brighter base reads low (B(i), -43 % measured); the margin covers rungs only.
+3. Note: a plan stack stopped early with `result.json` becomes the sample (C).
+4. Note: the clamp replaces the expected figure by the host's bound without a word (D).
+5. Note: candidate 18's registry read stalled the client thread 2.3 s on a big registry; round 3 removes it. Not the
+   41 s of day 10.
+
+Not checked: the rig; the real headless host with a hold; release-build timings; the measured-step offer and the
+review card with the new figure in the real desktop beyond the strip; the lane's mutation check; clippy and fmt (no
+product code changed here).
