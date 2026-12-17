@@ -1,0 +1,9 @@
+{"build": "c16", "case": "a", "exit": 0, "text": "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":2}}", "process_ended": true}
+{"build": "c16", "case": "change", "exit": 0, "revision_before": 1, "revision_after": 3, "text": "{\"data\":{\"result\":{\"id\":1},\"revision\":3}}"}
+{"build": "c16", "case": "b", "exit": 1, "text": "{\"data\":{},\"error\":\"Workspace changed; read a fresh snapshot and reconsider the command\"}", "process_alive_after": true}
+{"build": "c16", "case": "c", "exit": 0, "text": "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":4}}", "process_ended": true}
+{"build": "c17", "case": "a", "exit": 0, "text": "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":2}}", "process_ended": true}
+{"build": "c17", "case": "change", "exit": 0, "revision_before": 1, "revision_after": 3, "text": "{\"data\":{\"result\":{\"id\":1},\"revision\":3}}"}
+{"build": "c17", "case": "b", "exit": 1, "text": "{\"data\":{},\"error\":\"Workspace changed; read a fresh snapshot and reconsider the command\"}", "process_alive_after": true}
+{"build": "c17", "case": "c", "exit": 0, "text": "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":4}}", "process_ended": true}
+exit 0

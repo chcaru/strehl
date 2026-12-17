@@ -2861,9 +2861,70 @@ command line: B (`strehl-ui`, `strehl-edit`, `strehl-cli` suites, clippy and fmt
 off screenshots, D's identity and command line (the choice hidden, `--gain-map` refused unset), E, F, and G's
 receipt. The README state and the proposal's D6 row then need "on by default" turned to "off".
 
+### Installed (2026-12-17, 06:23, PC only)
+
+The owner's word, through the root: "yep" (about 02:15 on 2026-12-17) to "install candidate 17 on the PC once
+tonight's clean-close check passes". The root reported that check passed on the real thermostat in rig night 9.
+The Pi stays on candidate 16's payload, which this candidate's cross-build equals byte for byte. Times are from
+`idle.ps1`.
+
+**Pre-check: the control helper's `shutdown`** (MEASURED, `shutdown-precheck.py`,
+`results2/shutdown-precheck.log`). The rig lane twice saw a first `shutdown` on the candidate 17 test desktop
+return exit 1, and a later one accepted. Both packages, each launched headless by `scripts/strehl-control.py
+launch --capture` with scratch Capture settings (a dead-end controller), catalog and `LOCALAPPDATA`, no host:
+
+| Case | Candidate 16 | Candidate 17 |
+| --- | --- | --- |
+| a: plain `shutdown`, idle desktop | exit 0, `shutdown_accepted`, process ended | the same |
+| b: `call` shutdown at the revision read before a `create_project` (revision 1, then 3) | exit 1, "Workspace changed; read a fresh snapshot and reconsider the command", process alive | the same |
+| c: then the helper's own `shutdown` (a fresh snapshot) | exit 0, `shutdown_accepted`, process ended | the same |
+
+The refusal is the control interface's revision rule (VERIFIED by reading): the desktop checks every request
+with `AgentRequest::check_revision` (`app-agent.rs`, line 158) before it runs it, and the message is
+`agent-interface.rs`, line 1096; the helper's `shutdown` reads one snapshot and then sends its revision
+(`scripts/strehl-control.py`, lines 565 to 572). The close code is not on that path: it changed only the
+headless loop's exit, after `shutdown_accepted` is sent (`app-headless.rs`: `app.headless_shutdown &&
+!app.hold_close_pending()`). The revision also moves when the desktop sees its workspace change by itself (a
+host state after a command, a stack's end), so a `shutdown` sent one second after such a change can meet a
+stale snapshot on either build (ARGUED). **Pass.** The pre-check's scratch is deleted.
+
+**Guards (VERIFIED, 06:20 to 06:23):** `idle_s=15,530 wow=0`. The only Strehl process was the receiver (pid
+32716, `--capture-receiver`, no window); no desktop was open. The host, read once with a GET of `/api/state`
+(`host-holds.py`; no command sent): phase disconnected, holds active `[]`, alerts `[]`.
+`%LOCALAPPDATA%\Strehl\holds\` empty. Both packages matched their receipts before and after (9 files, 0
+mismatches each).
+
+**The install (VERIFIED):**
+1. The owner's files hashed (`owner-files.py`: the 19 settings and state files of the candidate 15 and 16
+   installs, `receiver.json`, a digest of the `D:\StrehlCaptures` listing, 17,470 files, and the holds folder).
+2. **Backup** `%LOCALAPPDATA%\Programs\Strehl-backup-20261217-pre-c17` (robocopy exit 1, files copied): 10
+   files, 110,925,448 bytes, equal by hash to the installed folder; its `Strehl.exe` is candidate 16's
+   `86dd48a3...`. Every earlier backup is kept (sixteen, 20261209 to 20261216).
+3. **Receiver stopped 06:23:14** by `Stop receiver.ps1` (exit 0; pid 32716 gone, port 8789 free).
+4. `robocopy C:\strehl-scratch\impl\integration\c17\package "%LOCALAPPDATA%\Programs\Strehl" /E /XD source`
+   (exit 1, 06:23:19). **Installed: 9 of 9 receipt files match**; `desktop-package.json` equal to the
+   package's; `Strehl.exe` `a94879163404c3c9...acb00`, `strehl-cli.exe` `80cdec7490dcde60...50f1`;
+   `strehl-cli --version` gives `strehl 0.1.0-alpha.6 (desktop-fc8611a18cf28ab6)`, exit 0.
+5. **Receiver started 06:23:27** by `Start receiver automatically.ps1` (exit 0): pid 89180, the installed
+   `Strehl.exe --capture-receiver --config ...receiver.json`, listening on 0.0.0.0:8789; `/api/status` with its
+   own key (not printed): HTTP 200, `ok: true`. Its logs are empty (no hold record to sweep). **Down about
+   13 s.**
+6. **After:** the owner's files, the listing digest and the holds folder: all 22 lines equal. The shortcuts
+   (`Strehl Capture.lnk`, `Strehl RAW Receiver.lnk`: targets, arguments and file hashes) and the firewall rule
+   ("Strehl RAW receiver (installed desktop) - home LAN only", inbound allow, the installed `Strehl.exe`):
+   equal. The host read again: no hold active, no alert.
+
+The installed desktop was not opened, and no instance read the owner's settings. Nothing was rendered or
+timed.
+
+**Roll-back to candidate 16:** first no hold on (Release now, read it released). `Stop receiver.ps1`; `robocopy
+"%LOCALAPPDATA%\Programs\Strehl-backup-20261217-pre-c17" "%LOCALAPPDATA%\Programs\Strehl" /E`; `Start receiver
+automatically.ps1`. Candidate 16 reads what candidate 17 writes (E above). The Pi needs nothing.
+
 ### Not proven
 
 - F: smoothness with a hold kept, or with the measured step's block on screen (the cells have neither).
+- The installed desktop opened by the owner: not done here.
 - The close on a real window by the owner's hand, a real sleep or shut-down, and on the rig: the scenarios
   sent messages to test windows only. The rig session planned for 02:30 uses this package as its test
   desktop.
