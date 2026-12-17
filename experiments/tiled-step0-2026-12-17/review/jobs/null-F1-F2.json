@@ -1,0 +1,26 @@
+{
+ "close": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/F1-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/F1-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/F2-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/F2-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/rig-night7/render/out/F2/master.tiff",
+  "depth": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.json"
+ },
+ "m0": 1.0,
+ "tile": 181,
+ "thresholds": [
+  10.0
+ ],
+ "corrections": [
+  "none",
+  "model",
+  "free"
+ ]
+}

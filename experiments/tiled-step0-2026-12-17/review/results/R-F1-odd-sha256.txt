@@ -1,0 +1,4 @@
+7e5636f3654c057b9d78fc8db59e005ef582d642682e1d8937b66fb5b25cc5f1
+exit 0
+input-unchanged True
+start-available-gb 33.8 lowest-available-gb 27.8 peak-private-gb 21.3 wall-s 22

@@ -1,0 +1,75 @@
+{
+ "seed": 20261217,
+ "rule": "Places: SEED = 20261217, fixed before any crop was made or looked at. numpy default_rng(SEED).permutation over the\nlane's 46 matched tile centres (both depth maps in focus inside their bands over half the cells, no clipped channel,\nnot dark: the lane's rule, results/detail-main.json `pair_list`); the first three that lie 800 px or more from every\nplace already taken. Each crop is the 384 px window centred on the tile centre.",
+ "places": [
+  {
+   "cy": 2048,
+   "cx": 4864,
+   "origin_close": [
+    4672,
+    1856
+   ],
+   "size": 384,
+   "lin_gain_1x": 0.4584653675556183,
+   "files": {
+    "lin": "review-blind-lin-x4672-y1856-384px.png",
+    "photo": "review-blind-photo-x4672-y1856-384px.png"
+   }
+  },
+  {
+   "cy": 5632,
+   "cx": 6912,
+   "origin_close": [
+    6720,
+    5440
+   ],
+   "size": 384,
+   "lin_gain_1x": 0.537632167339325,
+   "files": {
+    "lin": "review-blind-lin-x6720-y5440-384px.png",
+    "photo": "review-blind-photo-x6720-y5440-384px.png"
+   }
+  },
+  {
+   "cy": 5888,
+   "cx": 5888,
+   "origin_close": [
+    5696,
+    5696
+   ],
+   "size": 384,
+   "lin_gain_1x": 0.747305154800415,
+   "files": {
+    "lin": "review-blind-lin-x5696-y5696-384px.png",
+    "photo": "review-blind-photo-x5696-y5696-384px.png"
+   }
+  }
+ ],
+ "sizes": {
+  "centre": [
+   2112,
+   3392
+  ],
+  "rows": [
+   {
+    "scale_of_1x": 0.268,
+    "label": "Web 2546 px",
+    "close_px": 4083,
+    "onex_px": 1433
+   },
+   {
+    "scale_of_1x": 0.5,
+    "label": "1x at 50 %",
+    "close_px": 2188,
+    "onex_px": 768
+   },
+   {
+    "scale_of_1x": 1.0,
+    "label": "1x at 100 %",
+    "close_px": 1094,
+    "onex_px": 384
+   }
+  ],
+  "file": "review-sizes-x2112-y3392.png"
+ }
+}

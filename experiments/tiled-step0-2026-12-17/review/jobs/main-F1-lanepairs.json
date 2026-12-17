@@ -1,0 +1,36 @@
+{
+ "close": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/T-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/T-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/step0-analysis/render/T-full/master.tiff",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/F1-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/F1-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json"
+ },
+ "m0": 2.83,
+ "pairs_from": "C:/strehl-scratch/impl/wt/review-step0/experiments/tiled-step0-2026-12-17/results/detail-main.json",
+ "thresholds": [
+  3.0,
+  10.0,
+  30.0
+ ],
+ "per_pair": "model",
+ "M_close_to_wide": [
+  [
+   0.34580363661749514,
+   -0.059863871988454775,
+   5928.926142030895
+  ],
+  [
+   0.059863871988454775,
+   0.34580363661749514,
+   979.9420522968522
+  ]
+ ]
+}
