@@ -1,0 +1,220 @@
+{
+ "core_sample": {
+  "error": null,
+  "reading": false,
+  "sample": null
+ },
+ "exposure_rule": null,
+ "gives_up_seconds": null,
+ "light_on_seconds": 599.551245,
+ "pass": {
+  "aperture": {
+   "before": 800,
+   "check": null,
+   "left": null,
+   "note": null
+  },
+  "busiest": 56590,
+  "error": "The subject is still in focus at the sweep's far end, 60,487: move the lens past it and calibrate again",
+  "f_number": null,
+  "light_on_seconds": null,
+  "looked": null,
+  "offset_measured": null,
+  "searched": false,
+  "seconds": 322.1892443,
+  "seeded": {
+   "offset": null,
+   "sharp_depth": 45.0
+  },
+  "shutters": null,
+  "stage": "failed",
+  "stopped_in": "unknown",
+  "survey_depth": null,
+  "sweep": {
+   "busiest": 56590.20195781708,
+   "kept_by_position": [
+    [
+     54487.0,
+     0.0
+    ],
+    [
+     54674.5,
+     0.0
+    ],
+    [
+     54862.0,
+     0.0
+    ],
+    [
+     55049.5,
+     0.0
+    ],
+    [
+     55237.0,
+     0.0
+    ],
+    [
+     55424.5,
+     0.0
+    ],
+    [
+     55612.0,
+     0.0
+    ],
+    [
+     55799.5,
+     2.0
+    ],
+    [
+     55987.0,
+     0.0
+    ],
+    [
+     56174.5,
+     0.0
+    ],
+    [
+     56362.0,
+     7.0
+    ],
+    [
+     56549.5,
+     18.0
+    ],
+    [
+     56737.0,
+     7.0
+    ],
+    [
+     56924.5,
+     10.0
+    ],
+    [
+     57112.0,
+     1.0
+    ],
+    [
+     57299.5,
+     0.0
+    ],
+    [
+     57487.0,
+     4.0
+    ],
+    [
+     57674.5,
+     3.0
+    ],
+    [
+     57862.0,
+     8.0
+    ],
+    [
+     58049.5,
+     11.0
+    ],
+    [
+     58237.0,
+     9.0
+    ],
+    [
+     58424.5,
+     3.0
+    ],
+    [
+     58612.0,
+     2.0
+    ],
+    [
+     58799.5,
+     5.0
+    ],
+    [
+     58987.0,
+     5.0
+    ],
+    [
+     59174.5,
+     7.0
+    ],
+    [
+     59362.0,
+     5.0
+    ],
+    [
+     59549.5,
+     9.0
+    ],
+    [
+     59737.0,
+     12.0
+    ],
+    [
+     59924.5,
+     7.0
+    ],
+    [
+     60112.0,
+     8.0
+    ],
+    [
+     60299.5,
+     0.0
+    ],
+    [
+     60487.0,
+     0.0
+    ]
+   ],
+   "kept_tiles": 143,
+   "offset": 22.5,
+   "positions": 33,
+   "range": [
+    56297.70195781708,
+    60157.19755859725
+   ],
+   "seconds": 39.648595,
+   "window": [
+    54487.0,
+    60487.0
+   ]
+  },
+  "test_top": null
+ },
+ "plan_settings": {
+  "plan": {
+   "exposure": "as-today",
+   "step": "as-today",
+   "stillness_probe": false
+  }
+ },
+ "proof": {
+  "error": null,
+  "line": null,
+  "results": [],
+  "running": false
+ },
+ "result": {
+  "oversampling": 0.53125,
+  "planes": 25,
+  "spacing": 32.0,
+  "span_widths": 6.346803843835898,
+  "suggested_step": 17,
+  "summary": "Detail stays sharp over about 121 focus units; this run's step of 32 suits it (suggested 17).",
+  "tiles": 14652,
+  "tiles_measured": 598,
+  "width": 121.00578793622117,
+  "width_low": false,
+  "width_p10": 103.05334257274808,
+  "width_p90": 154.3963787773464
+ },
+ "stage": "done",
+ "stillness": {
+  "error": null,
+  "probe": null,
+  "row": null,
+  "running": false,
+  "wanted": false
+ },
+ "survey_kept": false
+}

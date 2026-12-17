@@ -1,0 +1,12 @@
+04:09:25 c7-0.1 done D:\StrehlCaptures\stack-1797509336572-91147 29 s D: free 54.9 GB
+04:09:26 moved D:\StrehlCaptures\stack-1797509336572-91147 -> C:\strehl-scratch\impl\rig\caps\night9\stack-1797509336572-91147
+{"tag": "c7-0.1", "wall_s": 29.9}
+04:09:59 c7-0.4 done D:\StrehlCaptures\stack-1797509366304-91147 33 s D: free 54.8 GB
+04:09:59 moved D:\StrehlCaptures\stack-1797509366304-91147 -> C:\strehl-scratch\impl\rig\caps\night9\stack-1797509366304-91147
+{"tag": "c7-0.4", "wall_s": 33.5}
+04:10:47 c7-1 done D:\StrehlCaptures\stack-1797509400001-91147 48 s D: free 54.7 GB
+04:10:47 moved D:\StrehlCaptures\stack-1797509400001-91147 -> C:\strehl-scratch\impl\rig\caps\night9\stack-1797509400001-91147
+{"tag": "c7-1", "wall_s": 48.3}
+{"tag": "c7-0.1", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509336572-91147", "shutter_s": 0.1, "groups": 6, "period_median_s": 4.26, "capture_median_s": 4.143, "overhead_per_group_s": 3.86, "ready_first_median_s": 1.405, "ready_gap_median_s": 0.706, "ready_gap_minus_shutter_s": 0.606}
+{"tag": "c7-0.4", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509366304-91147", "shutter_s": 0.4, "groups": 6, "period_median_s": 4.779, "capture_median_s": 4.661, "overhead_per_group_s": 3.179, "ready_first_median_s": 1.695, "ready_gap_median_s": 0.896, "ready_gap_minus_shutter_s": 0.496}
+{"tag": "c7-1", "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509400001-91147", "shutter_s": 1.0, "groups": 6, "period_median_s": 7.128, "capture_median_s": 7.013, "overhead_per_group_s": 3.128, "ready_first_median_s": 2.358, "ready_gap_median_s": 1.496, "ready_gap_minus_shutter_s": 0.496}

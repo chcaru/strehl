@@ -99,8 +99,8 @@ def plan(arm):
     if (ex.get('iso'), ex.get('shutter')) != (a['iso'], a['shutter']):
         dcmd({'op': 'exposure', 'iso': a['iso'], 'shutter': a['shutter']},
              lambda q: (q.get('exposure') or {}).get('shutter') == a['shutter'] and (q.get('exposure') or {}).get('iso') == a['iso'])
-    if rigx.state().get('shots_per_plane') != 4:
-        rigx.set_shots(4)
+    if rigx.state().get('shots_per_plane') != a.get('shots', 4):   # night 9: the single-shot arm
+        rigx.set_shots(a.get('shots', 4))
     s = rigx.state()
     if (s['plan']['start'], s['plan']['end'], s.get('start_set'), s.get('end_set')) != (a['start'], a['end'], True, True):
         for t, st in ((a['start'], True), (a['end'], False)):

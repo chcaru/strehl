@@ -1,0 +1,152 @@
+[
+ {
+  "tag": "c7-0.1",
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509336572-91147",
+  "shutter_s": 0.1,
+  "groups": 6,
+  "period_median_s": 4.26,
+  "capture_median_s": 4.143,
+  "overhead_per_group_s": 3.86,
+  "ready_first_median_s": 1.405,
+  "ready_gap_median_s": 0.706,
+  "ready_gap_minus_shutter_s": 0.606,
+  "ready": [
+   [
+    1.385,
+    2.157,
+    2.863,
+    3.509
+   ],
+   [
+    1.416,
+    2.153,
+    2.847,
+    3.553
+   ],
+   [
+    1.411,
+    2.134,
+    2.859,
+    3.566
+   ],
+   [
+    1.371,
+    2.158,
+    2.889,
+    3.587
+   ],
+   [
+    1.408,
+    2.179,
+    2.873,
+    3.534
+   ],
+   [
+    1.401,
+    2.183,
+    2.879,
+    3.542
+   ]
+  ]
+ },
+ {
+  "tag": "c7-0.4",
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509366304-91147",
+  "shutter_s": 0.4,
+  "groups": 6,
+  "period_median_s": 4.779,
+  "capture_median_s": 4.661,
+  "overhead_per_group_s": 3.179,
+  "ready_first_median_s": 1.695,
+  "ready_gap_median_s": 0.896,
+  "ready_gap_minus_shutter_s": 0.496,
+  "ready": [
+   [
+    1.698,
+    2.748,
+    3.57,
+    4.438
+   ],
+   [
+    1.719,
+    2.795,
+    3.645,
+    4.533
+   ],
+   [
+    1.68,
+    2.828,
+    3.615,
+    4.485
+   ],
+   [
+    1.691,
+    2.695,
+    3.572,
+    4.484
+   ],
+   [
+    1.714,
+    2.728,
+    3.574,
+    4.477
+   ],
+   [
+    1.686,
+    2.724,
+    3.607,
+    4.519
+   ]
+  ]
+ },
+ {
+  "tag": "c7-1",
+  "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night9\\stack-1797509400001-91147",
+  "shutter_s": 1.0,
+  "groups": 6,
+  "period_median_s": 7.128,
+  "capture_median_s": 7.013,
+  "overhead_per_group_s": 3.128,
+  "ready_first_median_s": 2.358,
+  "ready_gap_median_s": 1.496,
+  "ready_gap_minus_shutter_s": 0.496,
+  "ready": [
+   [
+    2.389,
+    3.808,
+    5.315,
+    6.822
+   ],
+   [
+    2.359,
+    3.759,
+    5.245,
+    6.784
+   ],
+   [
+    2.357,
+    3.769,
+    5.312,
+    6.823
+   ],
+   [
+    2.354,
+    3.812,
+    5.289,
+    6.829
+   ],
+   [
+    2.402,
+    3.831,
+    5.319,
+    6.823
+   ],
+   [
+    2.349,
+    3.787,
+    5.316,
+    6.851
+   ]
+  ]
+ }
+]
