@@ -3171,13 +3171,57 @@ read 12 % to 71 % low. The four notes left open:
 **The hold request lost at a seam between sweep windows on rig day 10** (12:03:30, "the desktop did not answer in
 time", no stop sent): **cause UNVERIFIED**. The reviewer measured the first cut's client-thread stall on a slow
 registry at about 2.3 s, against 0.42 s for this cut: real, and fixed by reading the registry on its own thread,
-but too short to explain 41 s. The rig's block C result is to be added when the root has it.
+but too short to explain 41 s.
+
+**The rig's block C** (as the root reported it; the rig lane's record holds the detail): six fresh-desktop passes
+(the first cut, candidate 17 and the second cut; the pass started about 1 s and 61 s after the launch) all got
+their hold row within 7.3 to 7.7 s, with no alert. The loss of 12:03 did not reproduce, and its cause stays
+UNVERIFIED. On the real rig the second cut read, plan strip / DISK / "needs up to": the close-up plan 124.8 /
+124.8 / 124.8 GB (the clamp, silent), the owner's plan 60.7 / 60.7 / 61.4 GB, a short plan 2.8 / 2.8 / 3.8 GB,
+the same after a restart. The first cut on the same close-up plan: 235.6 / 472.5 / 147.77 GB. One first-cut pass
+started 0.9 s after the launch failed with "The lens did not reach its position" at +40 s (no focus move reached
+the host). One second-cut sweep found its low end at 55,477 where five others found 56,241 to 56,412.
 
 **Docs** (this agent's words): `docs/native-capture.md`'s paragraph on the expected size states the reviewed error,
 the three ways the figure misses, and that the figure is never above "needs up to" and is cut to it silently.
 `docs/desktop-control.md` gives no error figures and is unchanged.
 
+### Part 2: rule 51 smoothness and memory, candidate 17 (B) against the second cut (N) (MEASURED)
+
+Run on the root's word after the rig was restored (14:40), under a `quiet.flag` the root set for this run alone
+(14:42); `withlock18.sh` takes the GPU lock without waiting for that flag. `smooth18.py` with the second cut's
+package2 and `registry8` with its runs' true times. Every run used scratch settings, registry, catalog and
+`LOCALAPPDATA`, and the stand-in host only (`fakehost18.py`; the start cell the lane's `fakehost.py`, which logs
+state reads). The idle probe before and after every run read `idle_s` 15,981 to 17,328, `wow=0`, `cpu_load` 0 to
+7 % (14:43 to 15:06); no run was discarded. Results: `results/part2/`.
+
+| Cell | B, candidate 17 | N, the second cut | Verdict |
+| --- | --- | --- | --- |
+| **Ladder**: the Depth step, two-rung ladder, eight stored stacks, 20 s of redraws (1,229 frames each run), median of five; ms p50 / p95 / p99 | update 0.415 / 0.844 / 1.521; frame cost 0.916 / 1.953 / 2.531; interval 16.654 / 17.083 / 17.305 | update 0.454 / 0.938 / 1.596; cost 0.900 / 1.893 / 2.595; interval 16.655 / 17.068 / 17.356 | the update is 0.04 to 0.1 ms longer (the pricing of every row); frame cost and interval unchanged; interval p99 under 17.4 ms in every run |
+| Ladder, peak memory (one run) | 258.5 MB working set, 673.8 MB private | 259.1, 685.4 | +11.6 MB private |
+| **Sweep**: headless desktop, the stand-in's wide subject, order B N N B | 33 positions, one window moved, failed "still in focus at the sweep's far end, 62,000"; CPU 0.64 and 0.80 s (19.4 and 24.2 ms a position); 68 focus requests | 121 positions, three windows added (53,000 to 59,000, then to 63,487, 47,000, 41,000); CPU 1.25 and 1.28 s (10.3 and 10.6 ms a position); 125 focus requests; one run ended "no busiest position", one went on to the light stage | the work grows with the positions, not faster; no stall |
+| Sweep, the seam watch | no `hold_*` request, no alert, no error; the only notice "Request accepted" | the same, in every window | nothing at any seam (the stand-in defines no hold: it shows none appears, not that a lost one would be caught) |
+| **Start** (the second cut, switches on against off, three each): launch to the first DISK figure | off: 0.88 to 0.96 s (17.7 GB, the old rule) | on: 0.87 to 0.95 s (35.6 GB) | equal |
+| Start: longest gap between the client thread's state reads, first 30 s | off: 0.229 to 0.246 s (139 to 140 reads) | on: 0.227 to 0.238 s (139 to 140 reads) | equal: the registry read does not hold up the host's polling |
+| Start, peak memory of the headless desktop | off: 54.0 to 55.2 MB private | on: 71.8 to 81.7 MB private | +17 to +27 MB (the eight stacks' records, read and kept) |
+| **Capture** (flight fixture), seven pairs, run 1 / run 2 | | | run 1: one B-N pair fails (scrub frame time p99 3.24 to 5.06, one run) and one A/A pair fails; run 2: all five B-N pairs pass, one A/A fails |
+| **Develop** (the harlequin), run 1 / run 2 | | | run 1: one B-N pair fails (zoom frame time p99 1.77 to 4.87, one run); run 2: all five B-N pairs pass, one A/A fails (B's own 1.97 to 4.63) |
+| Capture and develop, peak memory | capture 875.6 / 1,292.8 and 878.5 / 1,279.9 MB; develop 1,798.9 / 2,394.9 and 1,806.3 / 2,370.6 MB | capture 874.8 / 1,290.8 and 875.6 / 1,291.8; develop 1,800.9 / 2,411.7 and 1,806.6 / 2,389.4 | within a run's spread (develop private +17 to +19 MB, inside B's own spread of 24 MB) |
+
+Medians of capture and develop are in `results/part2/run1-table-capture-develop.txt` and `run2-...`; in run 1 the
+second cut's develop scrub latency p99 median was 19.91 ms against 17.67 (one run of 21.39 ms), in run 2 18.03
+against 17.41 with every pair passing.
+
+**Verdict against rule 51: no regression shown** (ARGUED from the figures). Every pair that failed once passed on
+the repeat, and the same gate fails candidate 17 against itself in both runs. The second cut's own costs are small
+and proportional: the Depth step's update about 0.04 ms longer a frame, a headless desktop about 20 MB larger with
+eight stacks' records held, the sweep's CPU in step with its positions, the start and the host polling unchanged.
+
+**Not measured:** paint during a live sweep (only a headless desktop can run a pass; an offscreen screenshot
+cannot be driven); the review card; the native window (offscreen only); timings on the real registry (the rig's
+registry holds more and larger journals than `registry8`).
+
 ### Not checked
 
-Part 2 (rule 51), waiting for the root's word after the rig restore. The rig with this cut. The review card with a
-registry. The other suites on this cut (only `strehl-ui` was run; no other crate changed).
+The rig with this cut beyond block C (the root's). The review card with a registry. The other suites on this cut
+(only `strehl-ui` was run; no other crate changed).

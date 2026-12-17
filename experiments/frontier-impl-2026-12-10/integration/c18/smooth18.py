@@ -43,14 +43,19 @@ REPO = r'C:\strehl-scratch\impl\wt\integration'
 X = os.path.join(REPO, 'experiments', 'frontier-impl-2026-12-10')
 HARNESS = os.path.join(REPO, 'scripts', 'check-smoothness.py')
 CTL = os.path.join(REPO, 'scripts', 'strehl-control.py')
-WITHLOCK = os.path.join(X, 'integration', 'c15', 'withlock.sh')
+# Part 2 ran under a quiet.flag the root set for it (14:42, 2026-12-17): withlock18.sh takes the GPU lock without
+# waiting for that flag, and quiet_now() reads the flag as this run's own when its text names part 2.
+WITHLOCK = os.path.join(X, 'integration', 'c18', 'withlock18.sh')
 FAKEHOST = os.path.join(X, 'integration', 'c18', 'fakehost18.py')
+# The lane's stand-in after rig day 10 (round 3): logs every state read, for the start cell's gaps.
+LANE_FAKEHOST = os.path.join(X, 'closeup-cal-review', 'fakehost.py')
+REGISTRY8 = r'C:\strehl-scratch\impl\integration\c18\registry8\receiver.runs.json'
 RIG = os.path.join(X, 'rig-night')
 BASH = r'C:\Program Files\Git\bin\bash.exe'
 IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'
 QUIET = r'C:\strehl-scratch\impl\locks\quiet.flag'
 EXE = {'B': r'C:\strehl-scratch\impl\integration\c17\package\Strehl.exe',
-       'N': r'C:\strehl-scratch\impl\integration\c18\package\Strehl.exe'}
+       'N': r'C:\strehl-scratch\impl\integration\c18\package2\Strehl.exe'}  # the second cut
 RUN = r'C:\Users\chris\Pictures\Strehl\strehl-1795373067952-16708-0'
 STACKS = [r'C:\strehl-scratch\impl\rig\caps\night9\stack-1797507535283-91147',
           r'C:\strehl-scratch\impl\rig\caps\night9\stack-1797504313105-91147',
@@ -79,7 +84,12 @@ def idle():
 def quiet_now():
     """(reason or None): may a run start or count now?"""
     if os.path.exists(QUIET):
-        return 'quiet.flag'
+        try:
+            mine = 'candidate 18 part 2' in open(QUIET, encoding='utf-8', errors='replace').read()
+        except OSError:
+            mine = False
+        if not mine:
+            return 'quiet.flag (not this run\'s)'
     if '0220' <= time.strftime('%H%M') < '0600':
         return 'the rig session window (02:20 to 06:00)'
     line, ok = idle()
@@ -120,22 +130,17 @@ def free_port():
     return p
 
 
-def standin(base, scenario, registry):
-    """Scratch settings, receiver config and registry under base, and the stand-in host started."""
+def standin(base, scenario, registry, host_script=None):
+    """Scratch settings, receiver config and registry under base, and the stand-in host started. With registry,
+    the receiver's registry names the eight runs of registry8 (built by registry8.py with the runs' true file and
+    folder times, so the desktop orders them as the real registry would; read only)."""
     if os.path.exists(base):
         shutil.rmtree(base)
     for sub in ('settings', 'local', 'receiver', 'runs', 'desk', 'out'):
         os.makedirs(os.path.join(base, sub))
     hport, rport = free_port(), free_port()
     hkey, rkey = secrets.token_hex(24), secrets.token_hex(24)
-    reg = {}
-    if registry:
-        for src in STACKS:
-            run = os.path.join(base, 'runs', os.path.basename(src))
-            os.makedirs(run)
-            for f in RECORDS:
-                shutil.copyfile(os.path.join(src, f), os.path.join(run, f))
-            reg[os.path.basename(src)] = {"folder": run, "compress_raw": True}
+    reg = json.load(open(REGISTRY8, encoding='utf-8')) if registry else {}
     receiver = os.path.join(base, 'receiver', 'receiver.json')
     with open(receiver, 'w') as f:
         json.dump({"bind": f"127.0.0.1:{rport}", "lan": "10.0.0.0/24", "key": rkey,
@@ -146,7 +151,7 @@ def standin(base, scenario, registry):
     with open(settings, 'w') as f:
         json.dump({"controller": f"http://127.0.0.1:{hport}", "pairing_key": hkey, "lan": "10.0.0.0/24",
                    "receiver_config": receiver}, f)
-    host = subprocess.Popen([sys.executable, '-I', FAKEHOST, scenario, str(hport), hkey, str(rport), rkey,
+    host = subprocess.Popen([sys.executable, '-I', host_script or FAKEHOST, scenario, str(hport), hkey, str(rport), rkey,
                              os.path.join(base, 'host-requests.jsonl')], stdout=subprocess.PIPE, text=True,
                             stdin=subprocess.DEVNULL)
     assert host.stdout.readline().startswith('ready')
@@ -310,6 +315,64 @@ def run_sweep(arm, d, log):
     return 0, res
 
 
+START_ORDER = ['on', 'off', 'off', 'on', 'on', 'off']
+
+
+def run_start(variant, d, log):
+    """The second cut's own start: a headless test desktop launched on the stand-in host (the lane's fakehost.py,
+    `strip`: the night 9 tile's plan, its state reads logged) with registry8 registered; the time from the launch
+    to the first expected size (`GB`) in the plan strip, read through `plan-view` every 0.25 s; and the longest gaps
+    between the desktop's state reads of the host over the first 30 s. `variant` on or off (both switches)."""
+    host, settings = standin(d, 'strip', registry=True, host_script=LANE_FAKEHOST)
+    env = env_for(d, switches_off=(variant == 'off'), for_launcher=True)
+    session = os.path.join(d, 'desk', 'start.json')
+    ctl = [sys.executable, '-I', CTL, '--exe', EXE['N'], '--session-file', session, '--timeout', '120']
+    res = {'variant': variant}
+    pid = None
+    try:
+        t0 = time.time()
+        r = subprocess.run([sys.executable, os.path.join(RIG, 'launch.py'), 'start', '--scratch-local',
+                            os.path.join(d, 'local'), '--exe', EXE['N']], capture_output=True, text=True, env=env)
+        m = re.search(r'"pid":(\d+)', r.stdout)
+        pid = int(m.group(1)) if m else None
+        res['launch_s'] = round(time.time() - t0, 2)
+        if r.returncode != 0 or pid is None:
+            raise RuntimeError(f'launch refused or failed (exit {r.returncode}): {(r.stdout + r.stderr)[-300:]}')
+        first, strip = None, None
+        while time.time() - t0 < 60:
+            p = subprocess.run(ctl + ['plan-view'], capture_output=True, text=True, env=env)
+            text = p.stdout
+            mm = re.search(r'(\d+ planes [^"]{0,40}?\d+(?:\.\d+)? GB)', text)
+            if mm:
+                first, strip = round(time.time() - t0, 2), mm.group(1)
+                break
+            time.sleep(0.25)
+        res.update(first_figure_s=first, strip=strip)
+        while time.time() - t0 < 32:
+            time.sleep(0.5)
+    finally:
+        if pid is not None:
+            subprocess.run(ctl + ['shutdown'], capture_output=True, text=True, env=env)
+            try:
+                psutil.Process(pid).wait(timeout=60)
+            except psutil.TimeoutExpired:
+                psutil.Process(pid).kill()
+            except psutil.NoSuchProcess:
+                pass
+        host.kill()
+        host.wait()
+    reads = [json.loads(x)['t'] for x in open(os.path.join(d, 'host-requests.jsonl'), encoding='utf-8')
+             if '"state"' in x]
+    reads = [t for t in reads if reads and t - reads[0] <= 30]
+    gaps = sorted((round(b - a, 3) for a, b in zip(reads, reads[1:])), reverse=True)
+    res.update(state_reads_30s=len(reads), longest_gaps_s=gaps[:3])
+    with open(os.path.join(d, 'summary.json'), 'w') as f:
+        json.dump(res, f, indent=1)
+    with open(log, 'w') as f:
+        f.write(json.dumps(res) + '\n')
+    return 0, res
+
+
 def run_harness(cell, arm, d, catalog, log):
     args = ['--run', RUN, '--catalog', catalog, '--route', 'develop'] if cell == 'develop' else \
         ['--capture-fixture', 'flight']
@@ -327,7 +390,7 @@ def main():
     shutil.copyfile(os.path.join(os.environ['LOCALAPPDATA'], 'Strehl', 'projects.json'), catalog)
     summary = {}
     for cell in cells:
-        order = SWEEP_ORDER if cell == 'sweep' else ORDER
+        order = {'sweep': SWEEP_ORDER, 'start': START_ORDER}.get(cell, ORDER)
         done, results = [], {}
         for n, arm in enumerate(order):
             why = quiet_now()
@@ -339,9 +402,14 @@ def main():
             log = os.path.join(out, f'{cell}-run-{n:02d}-{arm}.log')
             if cell == 'ladder':
                 rc, res = run_ladder(arm, d, log)
-            elif cell == 'sweep':
-                os.makedirs(d, exist_ok=True)
-                rc, res = run_sweep(arm, d, log)
+            elif cell in ('sweep', 'start'):
+                # Rule 53: the test desktop's peak memory over the run.
+                peak = Peak(EXE['N'] if cell == 'start' else EXE[arm])
+                try:
+                    rc, res = run_sweep(arm, d, log) if cell == 'sweep' else run_start(arm, d, log)
+                except Exception as e:  # noqa: BLE001
+                    rc, res = 1, {'error': repr(e)[:400]}
+                res['memory'] = peak.result()
             else:
                 rc, res = run_harness(cell, arm, d, catalog, log)
             why = quiet_now()

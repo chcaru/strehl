@@ -1,0 +1,638 @@
+{
+ "ladder": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {},
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 258.5,
+    "peak_private_mb": 673.8
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 259.1,
+    "peak_private_mb": 685.4
+   }
+  },
+  "results": {
+   "0": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.42,
+     "p95": 0.828,
+     "p99": 1.491
+    },
+    "cost": {
+     "p50": 0.995,
+     "p95": 2.409,
+     "p99": 3.246
+    },
+    "interval": {
+     "p50": 16.654,
+     "p95": 17.083,
+     "p99": 17.311
+    }
+   },
+   "1": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.418,
+     "p95": 0.844,
+     "p99": 1.43
+    },
+    "cost": {
+     "p50": 0.916,
+     "p95": 1.953,
+     "p99": 2.455
+    },
+    "interval": {
+     "p50": 16.657,
+     "p95": 17.084,
+     "p99": 17.311
+    }
+   },
+   "2": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.462,
+     "p95": 0.938,
+     "p99": 1.438
+    },
+    "cost": {
+     "p50": 1.018,
+     "p95": 2.29,
+     "p99": 2.892
+    },
+    "interval": {
+     "p50": 16.655,
+     "p95": 17.084,
+     "p99": 17.278
+    }
+   },
+   "3": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.463,
+     "p95": 0.932,
+     "p99": 1.515
+    },
+    "cost": {
+     "p50": 0.967,
+     "p95": 1.893,
+     "p99": 2.793
+    },
+    "interval": {
+     "p50": 16.658,
+     "p95": 17.068,
+     "p99": 17.38
+    }
+   },
+   "4": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.412,
+     "p95": 0.953,
+     "p99": 1.521
+    },
+    "cost": {
+     "p50": 0.875,
+     "p95": 1.941,
+     "p99": 2.531
+    },
+    "interval": {
+     "p50": 16.652,
+     "p95": 17.087,
+     "p99": 17.26
+    }
+   },
+   "5": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.45,
+     "p95": 0.906,
+     "p99": 1.725
+    },
+    "cost": {
+     "p50": 0.896,
+     "p95": 1.901,
+     "p99": 2.595
+    },
+    "interval": {
+     "p50": 16.65,
+     "p95": 17.072,
+     "p99": 17.374
+    }
+   },
+   "6": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.452,
+     "p95": 1.168,
+     "p99": 1.699
+    },
+    "cost": {
+     "p50": 0.883,
+     "p95": 1.852,
+     "p99": 2.486
+    },
+    "interval": {
+     "p50": 16.654,
+     "p95": 17.058,
+     "p99": 17.221
+    }
+   },
+   "7": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.415,
+     "p95": 0.881,
+     "p99": 1.564
+    },
+    "cost": {
+     "p50": 0.947,
+     "p95": 2.415,
+     "p99": 2.972
+    },
+    "interval": {
+     "p50": 16.647,
+     "p95": 17.069,
+     "p99": 17.293
+    }
+   },
+   "8": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.41,
+     "p95": 0.828,
+     "p99": 1.578
+    },
+    "cost": {
+     "p50": 0.834,
+     "p95": 1.76,
+     "p99": 2.414
+    },
+    "interval": {
+     "p50": 16.654,
+     "p95": 17.07,
+     "p99": 17.305
+    }
+   },
+   "9": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.454,
+     "p95": 0.979,
+     "p99": 1.596
+    },
+    "cost": {
+     "p50": 0.9,
+     "p95": 1.774,
+     "p99": 2.332
+    },
+    "interval": {
+     "p50": 16.658,
+     "p95": 17.063,
+     "p99": 17.356
+    }
+   }
+  }
+ },
+ "sweep": {
+  "runs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "complete": true,
+  "compares": {},
+  "memory": {},
+  "results": {
+   "0": {
+    "arm": "B",
+    "launch": "\",\"pid\":75420,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\p2\\\\sweep\\\\00-B\\\\desk\\\\sweep.json\",\"session\":\"\\\\\\\\?\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\00-B\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\00-B\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 33,
+    "windows": [
+     56000.0,
+     62000.0
+    ],
+    "sweep_seconds": 8.957069,
+    "cpu_s": 0.641,
+    "wall_s": 18.15,
+    "lens_cut": null,
+    "error": "The subject is still in focus at the sweep's far end, 62,000: move the lens past it and calibrate again",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[56000.0, 62000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 19.41,
+    "host_requests_by_op": {
+     "focus": 68
+    },
+    "memory": {
+     "pids": 53,
+     "peak_wset_mb": 27.9,
+     "peak_private_mb": 55.6
+    }
+   },
+   "1": {
+    "arm": "N",
+    "launch": "\",\"pid\":111232,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\p2\\\\sweep\\\\01-N\\\\desk\\\\sweep.json\",\"session\":\"\\\\\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\01-N\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\01-N\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 33.5972483,
+    "cpu_s": 1.25,
+    "wall_s": 33.55,
+    "lens_cut": null,
+    "error": "The sweep found no busiest position",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 10.33,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 92,
+     "peak_wset_mb": 29.2,
+     "peak_private_mb": 57.2
+    }
+   },
+   "2": {
+    "arm": "N",
+    "launch": "\",\"pid\":104712,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\p2\\\\sweep\\\\02-N\\\\desk\\\\sweep.json\",\"session\":\"\\\\\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\02-N\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\02-N\\local\\strehl\\warpmaps \n",
+    "stage_after": "light",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 33.0903394,
+    "cpu_s": 1.281,
+    "wall_s": 32.89,
+    "lens_cut": null,
+    "error": null,
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 10.59,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 90,
+     "peak_wset_mb": 28.5,
+     "peak_private_mb": 56.2
+    }
+   },
+   "3": {
+    "arm": "B",
+    "launch": "\",\"pid\":60048,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\p2\\\\sweep\\\\03-B\\\\desk\\\\sweep.json\",\"session\":\"\\\\\\\\?\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\03-B\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\p2\\sweep\\03-B\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 33,
+    "windows": [
+     56000.0,
+     62000.0
+    ],
+    "sweep_seconds": 9.0829912,
+    "cpu_s": 0.797,
+    "wall_s": 18.03,
+    "lens_cut": null,
+    "error": "The subject is still in focus at the sweep's far end, 62,000: move the lens past it and calibrate again",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[56000.0, 62000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 24.15,
+    "host_requests_by_op": {
+     "focus": 68
+    },
+    "memory": {
+     "pids": 52,
+     "peak_wset_mb": 28.2,
+     "peak_private_mb": 56.5
+    }
+   }
+  }
+ },
+ "start": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "complete": true,
+  "compares": {},
+  "memory": {},
+  "results": {
+   "0": {
+    "variant": "on",
+    "launch_s": 0.27,
+    "first_figure_s": 0.9,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.235,
+     0.231,
+     0.227
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 37.5,
+     "peak_private_mb": 76.4
+    }
+   },
+   "1": {
+    "variant": "off",
+    "launch_s": 0.32,
+    "first_figure_s": 0.96,
+    "strip": "120 planes \\u00b7 480 RAWs \\u00b7 37 min \\u00b7 17.7 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.246,
+     0.238,
+     0.229
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 29.7,
+     "peak_private_mb": 54.0
+    }
+   },
+   "2": {
+    "variant": "off",
+    "launch_s": 0.27,
+    "first_figure_s": 0.88,
+    "strip": "120 planes \\u00b7 480 RAWs \\u00b7 37 min \\u00b7 17.7 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.238,
+     0.238,
+     0.237
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 31.0,
+     "peak_private_mb": 55.2
+    }
+   },
+   "3": {
+    "variant": "on",
+    "launch_s": 0.27,
+    "first_figure_s": 0.87,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.238,
+     0.238,
+     0.233
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 33.6,
+     "peak_private_mb": 71.8
+    }
+   },
+   "4": {
+    "variant": "on",
+    "launch_s": 0.29,
+    "first_figure_s": 0.95,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 140,
+    "longest_gaps_s": [
+     0.237,
+     0.23,
+     0.229
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 41.2,
+     "peak_private_mb": 81.7
+    }
+   },
+   "5": {
+    "variant": "off",
+    "launch_s": 0.27,
+    "first_figure_s": 0.92,
+    "strip": "120 planes \\u00b7 480 RAWs \\u00b7 37 min \\u00b7 17.7 GB",
+    "state_reads_30s": 140,
+    "longest_gaps_s": [
+     0.236,
+     0.226,
+     0.226
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 29.2,
+     "peak_private_mb": 54.1
+    }
+   }
+  }
+ },
+ "capture": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-capture-00-B-01-B.txt": 0,
+   "cmp-capture-00-B-02-N.txt": 1,
+   "cmp-capture-01-B-03-N.txt": 0,
+   "cmp-capture-04-B-05-N.txt": 0,
+   "cmp-capture-07-B-06-N.txt": 0,
+   "cmp-capture-07-B-08-B.txt": 1,
+   "cmp-capture-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 875.6,
+    "peak_private_mb": 1292.8
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 874.8,
+    "peak_private_mb": 1290.8
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ },
+ "develop": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-develop-00-B-01-B.txt": 0,
+   "cmp-develop-00-B-02-N.txt": 0,
+   "cmp-develop-01-B-03-N.txt": 0,
+   "cmp-develop-04-B-05-N.txt": 1,
+   "cmp-develop-07-B-06-N.txt": 0,
+   "cmp-develop-07-B-08-B.txt": 0,
+   "cmp-develop-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1798.9,
+    "peak_private_mb": 2394.9
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1800.9,
+    "peak_private_mb": 2411.7
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ }
+}
