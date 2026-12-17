@@ -1,0 +1,37 @@
+{
+ "name": "tile-vs-1x",
+ "size": 384,
+ "places": {
+  "detail-both": 2,
+  "detail-ref": 2,
+  "glint": 1
+ },
+ "ref": {
+  "master": "C:/strehl-scratch/impl/step0-analysis/render/T-full/master.tiff",
+  "photo": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.tiff",
+  "label": "close-up 2.83x f/8, native",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.json"
+ },
+ "others": [
+  {
+   "master": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+   "photo": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.tiff",
+   "label": "1x f/8 (F1), enlarged 2.85x Lanczos",
+   "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+   "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json",
+   "M_ref_to_this": [
+    [
+     0.34580363661749514,
+     -0.059863871988454775,
+     5928.926142030895
+    ],
+    [
+     0.059863871988454775,
+     0.34580363661749514,
+     979.9420522968522
+    ]
+   ]
+  }
+ ]
+}

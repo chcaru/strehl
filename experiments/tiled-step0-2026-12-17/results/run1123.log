@@ -1,0 +1,60 @@
+06:20:24 X-odd copy starts, C: free 142.2 GB
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\arm.py", line 104, in <module>
+    main(*sys.argv[1:])
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\arm.py", line 82, in main
+    assert len(steps) == 1, (steps, base_targets)
+           ^^^^^^^^^^^^^^^
+AssertionError: ({26, -52, -20, -26}, [62800, 62774, 62748, 62722, 62696, 62670, 62644, 62618, 62592, 62566, 62592, 62540, 62514, 62488, 62462, 62436, 62410, 62384, 62358, 62332, 62306, 62280, 62306, 62254, 62228, 62202, 62176, 62150, 62124, 62098, 62072, 62046, 62020, 61994, 61968, 61942, 61916, 61890, 61916, 61890, 61864, 61890, 61838, 61812, 61786, 61760, 61734, 61708, 61682, 61656, 61630, 61604, 61630, 61604, 61578, 61552, 61526, 61500, 61474, 61448, 61422, 61396, 61370, 61344, 61318, 61292, 61318, 61266, 61240, 61214, 61188, 61162, 61136, 61110, 61084, 61058, 61032, 61006, 60980, 60954, 60928, 60902, 60876, 60850, 60830])
+copy X-odd failed
+At C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\run-1123.ps1:29 char:32
++     if ($LASTEXITCODE -ne 0) { throw "copy $name failed" }
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (copy X-odd failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : copy X-odd failed
+ 
+06:21:00 X-odd copy starts, C: free 139.5 GB
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\arm.py", line 106, in <module>
+    main(*sys.argv[1:])
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\arm.py", line 84, in main
+    assert len(steps) == 1, (steps, base_targets)
+           ^^^^^^^^^^^^^^^
+AssertionError: ({-20, -26}, [62800, 62774, 62748, 62722, 62696, 62670, 62644, 62618, 62592, 62566, 62540, 62514, 62488, 62462, 62436, 62410, 62384, 62358, 62332, 62306, 62280, 62254, 62228, 62202, 62176, 62150, 62124, 62098, 62072, 62046, 62020, 61994, 61968, 61942, 61916, 61890, 61864, 61838, 61812, 61786, 61760, 61734, 61708, 61682, 61656, 61630, 61604, 61578, 61552, 61526, 61500, 61474, 61448, 61422, 61396, 61370, 61344, 61318, 61292, 61266, 61240, 61214, 61188, 61162, 61136, 61110, 61084, 61058, 61032, 61006, 60980, 60954, 60928, 60902, 60876, 60850, 60830])
+copy X-odd failed
+At C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\run-1123.ps1:29 char:32
++     if ($LASTEXITCODE -ne 0) { throw "copy $name failed" }
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (copy X-odd failed:String) [], RuntimeException
+    + FullyQualifiedErrorId : copy X-odd failed
+ 
+06:21:28 X-odd copy starts, C: free 137.5 GB
+{"capture": "D:\\StrehlCaptures\\stack-1795476520452-8651", "first": 1, "last": 1000000000, "keep": 2, "groups": "keep", "mode": "copy", "planes": 77, "first_focus": 62800, "last_focus": 60830, "step": -26, "raws": 388, "rung_planes": [], "source_planes": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135, 137, 139, 141, 143, 145, 147, 149, 151, 153]}
+06:21:37 X-odd copied, C: free 121.6 GB
+X-odd exit 0 master 3d3634782a41ac5cea53dfa9c87964d951a7fa63bc2ff5deba46f46a95b08dc6 input-unchanged True start-available-gb 34.6 lowest-available-gb 25.0 peak-private-gb 21.7 wall-s 42
+06:22:24 X-odd exit 0
+X-odd-r exit 0 master 0c9f146891b9b9828eb7a4d55c621bbde575a0d30190085c4e919d14c6d08472 input-unchanged True start-available-gb 33.7 lowest-available-gb 25.0 peak-private-gb 24.0 wall-s 46
+06:23:13 X-odd-r exit 0
+06:23:13 X-odd copy deleted, C: free 134 GB
+06:23:13 X-even copy starts, C: free 134 GB
+{"capture": "D:\\StrehlCaptures\\stack-1795476520452-8651", "first": 2, "last": 1000000000, "keep": 2, "groups": "keep", "mode": "copy", "planes": 76, "first_focus": 62787, "last_focus": 60837, "step": -26, "raws": 372, "rung_planes": [], "source_planes": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152]}
+06:23:25 X-even copied, C: free 118.7 GB
+X-even exit 0 master c7cb0ec4619cc455829bc2581d51d20f57465a6674cc09fcbd26b7dddafe1fc8 input-unchanged True start-available-gb 34.4 lowest-available-gb 25.9 peak-private-gb 21.2 wall-s 40
+06:24:08 X-even exit 0
+06:24:08 X-even copy deleted, C: free 132 GB
+06:24:08 Y-odd copy starts, C: free 132 GB
+{"capture": "D:\\StrehlCaptures\\stack-1795460665629-8651", "first": 1, "last": 1000000000, "keep": 2, "groups": "keep", "mode": "copy", "planes": 100, "first_focus": 24482, "last_focus": 25866, "step": 14, "raws": 412, "rung_planes": [], "source_planes": [1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97, 99, 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 123, 125, 127, 129, 131, 133, 135, 137, 139, 141, 143, 145, 147, 149, 151, 153, 155, 157, 159
+06:24:27 Y-odd copied, C: free 117.8 GB
+Y-odd REFUSED available 32.1 GB under 33 (412 RAWs)
+06:24:30 Y-odd exit 4
+Y-odd exit 0 master 6c08db354d788e6b69b34d912b78a197ec4e848297d0ff1936dd9b08357a5952 input-unchanged True start-available-gb 33.8 lowest-available-gb 22.2 peak-private-gb 22.1 wall-s 48
+06:29:21 Y-odd exit 0
+Y-odd-r exit 0 master bb878f27c984567dee4090f97b75e318a63ff69608a2f3d76987c9a536025f86 input-unchanged True start-available-gb 33.7 lowest-available-gb 23.9 peak-private-gb 23.6 wall-s 52
+06:30:16 Y-odd-r exit 0
+06:30:17 Y-odd copy deleted, C: free 124.9 GB
+06:30:17 Y-even copy starts, C: free 124.9 GB
+{"capture": "D:\\StrehlCaptures\\stack-1795460665629-8651", "first": 2, "last": 1000000000, "keep": 2, "groups": "keep", "mode": "copy", "planes": 99, "first_focus": 24489, "last_focus": 25861, "step": 14, "raws": 408, "rung_planes": [], "source_planes": [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114, 116, 118, 120, 122, 124, 126, 128, 130, 132, 134, 136, 138, 140, 142, 144, 146, 148, 150, 152, 154, 156, 158, 16
+06:30:28 Y-even copied, C: free 121.1 GB
+Y-even exit 0 master f4768031c964a5cfad9d6afe0d3bca1e966167a20e7e12af76cdaacd3536cc05 input-unchanged True start-available-gb 34.6 lowest-available-gb 24.7 peak-private-gb 21.6 wall-s 48
+06:31:19 Y-even exit 0
+06:31:19 Y-even copy deleted, C: free 132.9 GB

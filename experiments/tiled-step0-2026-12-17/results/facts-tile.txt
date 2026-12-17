@@ -1,0 +1,15 @@
+folder stack-1797504313105-91147 kind plan shots 4
+planes 120, focus 58197 to 60220, step 17
+02:45:13 subject_left_out {"reason": "the subject outline was drawn at focus 22642, 35555 units outside this run's planes (58197 to 60220; at most 2000): it belongs to another framing", "reference_focus": 22642}
+02:45:13 camera_power {"known": true, "on_for_s": 1024}
+02:45:13 program {"planes": 120, "sentinels": [], "warm_up": {"law": {"amplitude_px": 10.4, "clock": "power_on", "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly", "tau_min": 6.7}, "max_rate_px_min": 0.2, "max_wait_min": 20.0, "minutes": 15.0, "mode": "rate"}}
+02:45:13 camera_warm_up {"end": {"age_s": 1025.120481242, "known": true, "offered_wait_s": 0.0, "rate_px_min": 0.1211952171465525, "source": "plug", "wait_requested": false, "wait_s": 0.0}, "lead_s": 0.0, "outcome": "warm", "rule": {"law": {"amplitude_px": 10.4, "clock": "power_on", "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly", "tau_min": 6.7}, "max_rate_px_min": 0.2, "max_wait_min": 20.0, "minutes": 15.0, "mode": "rate"}, "start": {"age_s": 1025.120479872, "known": true, "offered_wait_s": 0.0, "rate_px_min": 0.12119521755958104, "source": "plug", "wait_requested": false, "wait_s": 0.0}, "target": "drift under 0.2 px/min", "waited_s": 1.2944e-05}
+02:45:20 hold_applied {"held_at_unix_ms": 1797504313268, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command"}
+03:00:20 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797505220197}
+03:35:46 hold_kept {"ended": null, "held_at_unix_ms": 1797504313268, "kept": true, "kept_until_unix_ms": 1797508246770, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797505220197}
+03:35:46 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797504313268, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797505220197}]}
+03:35:46 finished {"completed": 120, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+groups by tier and shutter code: {('base', 1638410): 120, ('highlight', 65544): 60, ('highlight', 65616): 60}
+RAWs 960, 29.83 GB on disk (decimal)
+first capture intent 03:00:23, last group buffered 03:35:44: 35.3 min, 17.7 s a plane
+journal from 02:45:13 to 03:35:46

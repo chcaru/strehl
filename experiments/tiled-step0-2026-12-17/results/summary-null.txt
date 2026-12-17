@@ -1,0 +1,35 @@
+## null: night 7 F1 against F2 (both f/8, 1x, the same settings), half-stacks, restoration off, 181 px tiles as the main reading's 1x side
+registration: m 0.9999 (fit s.e. 0.0000; SIFT alone 0.9999, 7619 inliers), rotation 0.005 deg, 214 of 234 patches, residual rms 0.26 px p90 0.41 px
+tile pairs: 723 (close 181 px, wide 181 px); rejected {'edge': 163, 'depth_close': 5930, 'depth_wide': 228, 'clipped': 4, 'dark': 99, 'clipped_channel': 29}
+flat_close defocused: 80 tiles, S/N above 0.3 of its Nyquist median 0.450 max 3.980
+flat_close ground: 60 tiles, S/N above 0.3 of its Nyquist median 0.021 max 0.111
+flat_wide defocused: 80 tiles, S/N above 0.3 of its Nyquist median 0.526 max 3.539
+flat_wide ground: 60 tiles, S/N above 0.3 of its Nyquist median 0.025 max 0.113
+| Reading | f10 close-up (cycles/close px) | f10 wide | ratio [5 %, 95 %] | expected |
+| --- | --- | --- | --- | --- |
+| none | 0.4315 (crossed) [0.4278, 0.4339] | 0.4526 (crossed) | 0.953 [0.946, 0.961] |  |
+| none (no shift correction) | 0.2328 (crossed) [0.2291, 0.2409] | 0.3916 (crossed) | 0.594 [0.583, 0.616] |  |
+halves shift (corrected): close median 0.416 px p90 0.554; wide median 0.209 px
+S/N power at fixed subject frequency (unplanted):
+| cycles/close px | cycles/wide px |  close-up | wide |
+| --- | --- | --- | --- |
+| 0.0063 | 0.006 | 24739.5 | 74505.2 |
+| 0.0312 | 0.031 | 15477.8 | 32710.6 |
+| 0.0563 | 0.056 | 10097.3 | 17282.1 |
+| 0.0813 | 0.081 | 6665.9 | 9882.0 |
+| 0.1063 | 0.106 | 3848.1 | 5357.3 |
+| 0.1313 | 0.131 | 2239.5 | 3033.3 |
+| 0.1562 | 0.156 | 1387.2 | 1742.2 |
+| 0.1813 | 0.181 | 827.1 | 1049.8 |
+| 0.2063 | 0.206 | 547.0 | 703.1 |
+| 0.2313 | 0.231 | 333.1 | 448.4 |
+| 0.2562 | 0.256 | 217.2 | 303.8 |
+| 0.2812 | 0.281 | 145.2 | 196.9 |
+| 0.3063 | 0.306 | 97.3 | 128.5 |
+| 0.3313 | 0.331 | 60.4 | 83.4 |
+| 0.3563 | 0.356 | 39.9 | 55.3 |
+| 0.3812 | 0.381 | 26.2 | 36.0 |
+| 0.4062 | 0.406 | 16.2 | 23.7 |
+| 0.4313 | 0.431 | 10.1 | 14.9 |
+| 0.4563 | 0.456 | 5.7 | 9.3 |
+| 0.4813 | 0.481 | 3.2 | 5.5 |

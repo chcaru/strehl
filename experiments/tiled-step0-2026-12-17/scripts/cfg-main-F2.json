@@ -1,0 +1,26 @@
+{
+  "label": "second reference: the night 9 tile against night 7 F2 (f/8, 1x), half-stacks, restoration off; with an added-noise plant",
+  "close": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/T-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/T-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/T-full/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.json"
+  },
+  "wide": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/F2-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/F2-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/rig-night7/render/out/F2/master.tiff",
+    "depth": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.json"
+  },
+  "m0": 2.83,
+  "tile": 512,
+  "stride": 256,
+  "boot": 400,
+  "plants": [
+    "none",
+    "lanczos"
+  ],
+  "clip_channels": true
+}

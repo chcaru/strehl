@@ -1,0 +1,20 @@
+night 9 tile (f/8, 2.83x) against night 7 F1 (f/8, 1x), half-stacks, restoration off: close (6336, 9504), wide (6336, 9504)
+register: SIFT 18854/20000 keypoints, 384 ratio matches, 205 RANSAC inliers; scale 0.35091 (m 2.8497), rotation 9.738 deg
+register: 9 patch correspondences
+register: refined on 9 of 9 patches; m 2.8494 +- 0.0015 (1 s.e. from the fit), rotation 9.821 deg; residual rms 3.04 px, p90 4.54 px (wide px)
+depth maps: close C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif, wide C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif
+tiles: 46 pairs kept (close 512 px, wide 180 px); rejected {'edge': 0, 'depth_close': 477, 'depth_wide': 277, 'clipped': 9, 'dark': 4, 'clipped_channel': 15}
+flat control close defocused: 24 tiles; S/N above 0.3 of Nyquist: median 0.011, max 0.079
+flat control close ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.011, max 0.038
+flat control wide defocused: 80 tiles; S/N above 0.3 of Nyquist: median 0.495, max 2.813
+flat control wide ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.022, max 0.091
+none                               f10 close 0.3079 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 2.104 [1.967, 2.206]; halves shift close 0.941 px (p90 1.642), wide 0.454 px
+none (no shift correction)         f10 close 0.1024 (crossed) wide 0.0731 (crossed) cycles/close px; ratio 1.401 [1.103, 2.081]; halves shift close 0.000 px (p90 0.000), wide 0.000 px
+lanczos                            f10 close 0.1809 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 1.236 [1.189, 1.294]; halves shift close 0.924 px (p90 1.644), wide 0.454 px
+blur-signal:0.8                    f10 close 0.2238 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 1.530 [1.444, 1.592]; halves shift close 1.056 px (p90 1.790), wide 0.454 px
+blur-signal:1.6                    f10 close 0.1326 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 0.907 [0.897, 0.980]; halves shift close 1.369 px (p90 2.185), wide 0.454 px
+post-blur:1.0                      f10 close 0.3084 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 2.107 [1.968, 2.207]; halves shift close 0.939 px (p90 1.641), wide 0.454 px
+sharpen:1.0                        f10 close 0.3080 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 2.105 [1.968, 2.206]; halves shift close 0.944 px (p90 1.644), wide 0.454 px
+level:0.5                          f10 close 0.3079 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 2.104 [1.967, 2.206]; halves shift close 0.941 px (p90 1.642), wide 0.454 px
+noise:0.01                         f10 close 0.2322 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 1.587 [1.319, 1.755]; halves shift close 0.942 px (p90 1.640), wide 0.454 px
+noise:0.02                         f10 close 0.1841 (crossed) wide 0.1463 (crossed) cycles/close px; ratio 1.258 [1.093, 1.485]; halves shift close 0.942 px (p90 1.638), wide 0.454 px

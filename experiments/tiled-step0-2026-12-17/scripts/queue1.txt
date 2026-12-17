@@ -1,0 +1,17 @@
+# Lane step0-analysis, queue 1: the night 9 tile, the night 7 references, the single-shot arm and its band.
+# Finished renders: the product's defaults, the private cache seeded with the owner's restoration store as the rig
+# lane backed it up on night 9 (read only). Half-stacks: base groups only, restoration off.
+T-full C:\strehl-scratch\impl\rig\caps\night9\stack-1797504313105-91147 STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json
+T-odd C:\strehl-scratch\impl\step0-analysis\arms\T-odd STREHL_OPTICAL_RESTORE=off
+T-even C:\strehl-scratch\impl\step0-analysis\arms\T-even STREHL_OPTICAL_RESTORE=off
+F1-full C:\strehl-scratch\impl\rig-night7\arms\F1 STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json
+F1-odd C:\strehl-scratch\impl\step0-analysis\arms\F1-odd STREHL_OPTICAL_RESTORE=off
+F1-even C:\strehl-scratch\impl\step0-analysis\arms\F1-even STREHL_OPTICAL_RESTORE=off
+F2-odd C:\strehl-scratch\impl\step0-analysis\arms\F2-odd STREHL_OPTICAL_RESTORE=off
+F2-even C:\strehl-scratch\impl\step0-analysis\arms\F2-even STREHL_OPTICAL_RESTORE=off
+W-base C:\strehl-scratch\impl\step0-analysis\arms\W-base STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json
+W-odd C:\strehl-scratch\impl\step0-analysis\arms\W-odd STREHL_OPTICAL_RESTORE=off
+W-even C:\strehl-scratch\impl\step0-analysis\arms\W-even STREHL_OPTICAL_RESTORE=off
+S-base C:\strehl-scratch\impl\step0-analysis\arms\S-base STORE_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-cutoffs.json CHOICES_IN=C:\strehl-scratch\impl\step0-analysis\store-seed\optical-restore-choices.json
+S-odd C:\strehl-scratch\impl\step0-analysis\arms\S-odd STREHL_OPTICAL_RESTORE=off
+S-even C:\strehl-scratch\impl\step0-analysis\arms\S-even STREHL_OPTICAL_RESTORE=off

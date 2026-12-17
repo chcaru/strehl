@@ -1,0 +1,12 @@
+null: night 7 F1 against F2 (both f/8, 1x, the same settings), half-stacks, restoration off, 181 px tiles as the main reading's 1x side: close (6336, 9504), wide (6336, 9504)
+register: SIFT 10828/10117 keypoints, 7656 ratio matches, 7619 RANSAC inliers; scale 1.00008 (m 0.9999), rotation 0.005 deg
+register: 234 patch correspondences
+register: refined on 214 of 234 patches; m 0.9999 +- 0.0000 (1 s.e. from the fit), rotation 0.005 deg; residual rms 0.26 px, p90 0.41 px (wide px)
+depth maps: close C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif, wide C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.tif
+tiles: 723 pairs kept (close 181 px, wide 181 px); rejected {'edge': 163, 'depth_close': 5930, 'depth_wide': 228, 'clipped': 4, 'dark': 99, 'clipped_channel': 29}
+flat control close defocused: 80 tiles; S/N above 0.3 of Nyquist: median 0.450, max 3.980
+flat control close ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.021, max 0.111
+flat control wide defocused: 80 tiles; S/N above 0.3 of Nyquist: median 0.526, max 3.539
+flat control wide ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.025, max 0.113
+none                               f10 close 0.4315 (crossed) wide 0.4526 (crossed) cycles/close px; ratio 0.953 [0.946, 0.961]; halves shift close 0.416 px (p90 0.554), wide 0.209 px
+none (no shift correction)         f10 close 0.2328 (crossed) wide 0.3916 (crossed) cycles/close px; ratio 0.594 [0.583, 0.616]; halves shift close 0.000 px (p90 0.000), wide 0.000 px

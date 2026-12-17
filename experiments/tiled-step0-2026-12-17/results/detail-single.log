@@ -1,0 +1,11 @@
+four-shot band (tile planes 72 to 112) against the single-shot arm (the same 41 positions, equal light), half-stacks, base groups only, restoration off: close (6336, 9504), wide (6336, 9504)
+register: SIFT 10703/10559 keypoints, 7883 ratio matches, 7847 RANSAC inliers; scale 0.99993 (m 1.0001), rotation -0.005 deg
+register: 221 patch correspondences
+register: refined on 215 of 221 patches; m 1.0001 +- 0.0000 (1 s.e. from the fit), rotation -0.010 deg; residual rms 0.90 px, p90 1.46 px (wide px)
+depth maps: close C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.tif, wide None
+tiles: 14 pairs kept (close 512 px, wide 512 px); rejected {'edge': 25, 'depth_close': 766, 'depth_wide': 0, 'clipped': 11, 'dark': 0, 'clipped_channel': 12}
+flat control close defocused: 77 tiles; S/N above 0.3 of Nyquist: median 0.018, max 0.088
+flat control close ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.017, max 0.068
+flat control wide ground   : 60 tiles; S/N above 0.3 of Nyquist: median 0.019, max 0.037
+none                               f10 close 0.3006 (crossed) wide 0.2050 (crossed) cycles/close px; ratio 1.467 [1.331, 1.586]; halves shift close 0.804 px (p90 0.992), wide 0.404 px
+none (no shift correction)         f10 close 0.1241 (crossed) wide 0.1634 (crossed) cycles/close px; ratio 0.760 [0.623, 0.964]; halves shift close 0.000 px (p90 0.000), wide 0.000 px

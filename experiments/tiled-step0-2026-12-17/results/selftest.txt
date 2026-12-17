@@ -1,0 +1,13 @@
+1. planted shift of b relative to a (content moved by) (0.37, -0.21); found (tb -> ta) (-0.367, 0.204)
+   S/N at 0.4 cycles/px: corrected 1.86, uncorrected 0.87
+2. base f10 0.0921 (crossed)
+   level:0.5        f10 0.0921 (crossed), ratio to base 1.000
+   post-blur:1.0    f10 0.0922 (crossed), ratio to base 1.001
+   sharpen:1.0      f10 0.0919 (crossed), ratio to base 0.998
+   blur-signal:1.0  f10 0.0833 (crossed), ratio to base 0.904; predicted from the base curve x the Gaussian squared: 0.0836
+   noise:0.05       f10 0.0444 (crossed), ratio to base 0.482
+register: SIFT 4891/6914 keypoints, 1465 ratio matches, 1307 RANSAC inliers; scale 0.35714 (m 2.8000), rotation 0.499 deg
+register: 204 patch correspondences
+register: refined on 204 of 204 patches; m 2.8000 +- 0.0000 (1 s.e. from the fit), rotation 0.499 deg; residual rms 0.02 px, p90 0.02 px (wide px)
+3. true close->wide [[0.3571, -0.0031, 54.4067], [0.0031, 0.3571, 436.5628]]
+   fitted            [[0.3571, -0.0031, 54.5321], [0.0031, 0.3571, 436.7212]]

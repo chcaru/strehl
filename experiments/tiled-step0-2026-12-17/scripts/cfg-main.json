@@ -1,0 +1,33 @@
+{
+  "label": "night 9 tile (f/8, 2.83x) against night 7 F1 (f/8, 1x), half-stacks, restoration off",
+  "close": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/T-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/T-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/T-full/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.json"
+  },
+  "wide": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/F1-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/F1-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json"
+  },
+  "m0": 2.83,
+  "tile": 512,
+  "stride": 256,
+  "boot": 400,
+  "plants": [
+    "none",
+    "lanczos",
+    "blur-signal:0.8",
+    "blur-signal:1.6",
+    "post-blur:1.0",
+    "sharpen:1.0",
+    "level:0.5",
+    "noise:0.01",
+    "noise:0.02"
+  ],
+  "clip_channels": true
+}

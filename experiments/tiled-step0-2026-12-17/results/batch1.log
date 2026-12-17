@@ -1,0 +1,120 @@
+04:07:21 quiet.flag present; waiting 3 min
+04:10:21 quiet.flag present; waiting 3 min
+04:13:21 quiet.flag present; waiting 3 min
+04:16:21 quiet.flag present; waiting 3 min
+04:19:21 quiet.flag present; waiting 3 min
+04:22:21 quiet.flag present; waiting 3 min
+04:25:21 quiet.flag present; waiting 3 min
+04:28:21 quiet.flag present; waiting 3 min
+04:31:21 quiet.flag present; waiting 3 min
+04:34:21 quiet.flag present; waiting 3 min
+04:37:21 quiet.flag present; waiting 3 min
+04:40:21 quiet.flag present; waiting 3 min
+04:43:21 quiet.flag present; waiting 3 min
+04:46:21 quiet.flag present; waiting 3 min
+04:49:21 quiet.flag present; waiting 3 min
+04:52:21 quiet.flag present; waiting 3 min
+04:55:21 quiet.flag present; waiting 3 min
+04:58:21 quiet.flag present; waiting 3 min
+05:01:21 quiet.flag present; waiting 3 min
+05:04:21 quiet.flag present; waiting 3 min
+05:07:21 quiet.flag present; waiting 3 min
+05:10:21 quiet.flag present; waiting 3 min
+05:13:21 quiet.flag present; waiting 3 min
+05:16:21 quiet.flag present; waiting 3 min
+05:19:21 quiet.flag present; waiting 3 min
+05:22:21 quiet.flag present; waiting 3 min
+05:25:21 quiet.flag present; waiting 3 min
+05:28:21 quiet.flag present; waiting 3 min
+05:31:21 quiet.flag present; waiting 3 min
+05:34:21 quiet.flag present; waiting 3 min
+05:37:21 quiet.flag present; waiting 3 min
+05:40:21 quiet.flag present; waiting 3 min
+05:43:21 quiet.flag present; waiting 3 min
+05:46:21 quiet.flag present; waiting 3 min
+05:49:21 quiet.flag present; waiting 3 min
+05:52:21 quiet.flag present; waiting 3 min
+05:55:21 quiet.flag present; waiting 3 min
+05:58:21 quiet.flag present; waiting 3 min
+06:01:21 quiet.flag present; waiting 3 min
+06:04:21 quiet.flag present; waiting 3 min
+06:07:21 quiet.flag present; waiting 3 min
+06:10:21 quiet.flag present; waiting 3 min
+06:13:21 quiet.flag present; waiting 3 min
+06:16:21 quiet.flag present; waiting 3 min
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\render.py", line 95, in <module>
+    shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\rig-night9\\backup-owner\\optical-cutoffs.json'
+06:19:22 T-full exit 1
+T-odd exit 0 master 67bd6ebd339e0c67c0ecd912d75bf8fceb196685373b49542d595bd14753502e input-unchanged True start-available-gb 34.3 lowest-available-gb 25.6 peak-private-gb 21.7 wall-s 32
+06:19:57 T-odd exit 0
+T-even exit 0 master 06de32008a03f6ee97673f47232f17abee5694e0583bdf4209434a3189594299 input-unchanged True start-available-gb 33.5 lowest-available-gb 24.2 peak-private-gb 21.6 wall-s 36
+06:20:37 T-even exit 0
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\render.py", line 95, in <module>
+    shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\rig-night9\\backup-owner\\optical-cutoffs.json'
+06:20:38 F1-full exit 1
+F1-odd exit 0 master 7e5636f3654c057b9d78fc8db59e005ef582d642682e1d8937b66fb5b25cc5f1 input-unchanged True start-available-gb 33.6 lowest-available-gb 26.6 peak-private-gb 21.2 wall-s 24
+06:21:05 F1-odd exit 0
+F1-even REFUSED available 32.0 GB under 33 (120 RAWs)
+06:21:09 F1-even exit 4
+F1-even REFUSED available 31.5 GB under 33 (120 RAWs)
+06:24:11 F1-even exit 4
+F1-even exit 0 master 27f0b19fcdcd06d3db4d6fd879e1c468537f79ad185d2cef5aec20a3c897c9dc input-unchanged True start-available-gb 34.7 lowest-available-gb 28.4 peak-private-gb 21.1 wall-s 24
+06:27:39 F1-even exit 0
+F2-odd exit 0 master 47dfb32318baede18799416da94089f35753e4551866bc664091867786b919f3 input-unchanged True start-available-gb 33.8 lowest-available-gb 28.1 peak-private-gb 20.8 wall-s 22
+06:28:04 F2-odd exit 0
+F2-even exit 0 master 074db785294e9f88ddf03512b9cb3273459725453cabaffa8eaf6a93642290cc input-unchanged True start-available-gb 33.6 lowest-available-gb 27.6 peak-private-gb 21.3 wall-s 22
+06:28:29 F2-even exit 0
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\render.py", line 95, in <module>
+    shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\rig-night9\\backup-owner\\optical-cutoffs.json'
+06:28:30 W-base exit 1
+W-odd exit 0 master 8c03cc521c4e55d740e1b3a0934def5cc8c06e02938d6dc7d7c6f362359e89a8 input-unchanged True start-available-gb 33.5 lowest-available-gb 26.7 peak-private-gb 21.7 wall-s 18
+06:31:52 W-odd exit 0
+W-even REFUSED available 32.9 GB under 33 (80 RAWs)
+06:31:54 W-even exit 4
+W-even exit 0 master 133a9c6822c7831d726d835a366254d075077621d1f7d88016d00bcbb1790db4 input-unchanged True start-available-gb 34.9 lowest-available-gb 29.0 peak-private-gb 21.2 wall-s 18
+06:35:16 W-even exit 0
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\step0-analysis\experiments\tiled-step0-2026-12-17\scripts\render.py", line 95, in <module>
+    shutil.copyfile(store_in, cache / 'optical-cutoffs.json')
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\shutil.py", line 260, in copyfile
+    with open(src, 'rb') as fsrc:
+         ^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'C:\\strehl-scratch\\impl\\rig-night9\\backup-owner\\optical-cutoffs.json'
+06:35:17 S-base exit 1
+S-odd exit 0 master f488bbe9ac883248d236a3c9785d2a8249cdef012a87e900247487940edc47b5 input-unchanged True start-available-gb 34.2 lowest-available-gb 28.1 peak-private-gb 10.3 wall-s 8
+06:35:28 S-odd exit 0
+S-even exit 0 master 5a971aa2d94754bc7c2bcd393a1be2dff7a51eb27765874cbb9d028144c0d699 input-unchanged True start-available-gb 33.7 lowest-available-gb 27.8 peak-private-gb 10.0 wall-s 8
+06:35:39 S-even exit 0
+T-full exit 0 master 4ed79fb033c949eb73864fbea67f467c67dc6f3456b38a524e16d11cc78e3643 input-unchanged True start-available-gb 33.6 lowest-available-gb 20.9 peak-private-gb 31.9 wall-s 76
+06:37:02 T-full exit 0
+06:37:02 T-odd already done
+06:37:02 T-even already done
+F1-full exit 0 master 24537c2ec41d11663edab3728d7a36c0bbf32dc90376676e0881b44f107c3979 input-unchanged True start-available-gb 34.0 lowest-available-gb 20.6 peak-private-gb 31.0 wall-s 54
+06:38:00 F1-full exit 0
+06:38:00 F1-odd already done
+06:38:00 F1-even already done
+06:38:00 F2-odd already done
+06:38:00 F2-even already done
+W-base exit 0 master c42b62b37dd1e37a2e5945904284647babbad1123915e368a85e225d15f804e9 input-unchanged True start-available-gb 34.1 lowest-available-gb 24.6 peak-private-gb 24.9 wall-s 32
+06:38:35 W-base exit 0
+06:38:35 W-odd already done
+06:38:35 W-even already done
+S-base exit 0 master 79cb0704eb3ae9c21011c35cb2bdb197bdcf828e0c454f21991f018af1cb6f4c input-unchanged True start-available-gb 34.0 lowest-available-gb 26.2 peak-private-gb 11.3 wall-s 12
+06:38:50 S-base exit 0
+06:38:50 S-odd already done
+06:38:50 S-even already done
