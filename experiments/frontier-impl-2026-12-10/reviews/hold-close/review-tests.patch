@@ -1,0 +1,80 @@
+diff --git a/crates/strehl-capture/src/hold-session-tests.rs b/crates/strehl-capture/src/hold-session-tests.rs
+index 70254acfe..0295f856c 100644
+--- a/crates/strehl-capture/src/hold-session-tests.rs
++++ b/crates/strehl-capture/src/hold-session-tests.rs
+@@ -1290,3 +1290,75 @@ fn a_close_with_nothing_held_waits_for_nothing() {
+     assert_eq!(wait, Duration::ZERO);
+     assert_eq!(one.agent.close_state(), CloseState::Confirmed);
+ }
++
++// ----- review of lane hold-close (reviews/hold-close.md) -----
++
++/// Review of hold-close, H1: a session end that comes while a close's own
++/// release runs (the owner closes Strehl, then shuts the PC down) is held until
++/// that release is done, as session-hold round 3 made it for a release the
++/// host asked for. Fails on e58a1e8d9: `leave` counts only releases not yet
++/// marked as a notice's, and the close marks its own.
++#[test]
++fn review_a_session_end_during_a_close_waits_for_its_release() {
++    use super::desktop::PowerNotice;
++    let (_rig, _holds, one, dir) = kept_desktop_seen(10);
++    std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
++    let (names, _) = one.agent.begin_close();
++    assert_eq!(names, vec!["Fan".to_owned()]);
++    wait_for("the release started", || {
++        std::fs::read_to_string(dir.join("fan.log"))
++            .unwrap_or_default()
++            .contains("release started")
++    });
++    thread::sleep(Duration::from_millis(500));
++    let q = one.agent.notice(PowerNotice::QueryEndSession);
++    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
++    assert!(
++        e.done && q.waited + e.waited >= Duration::from_millis(1500),
++        "held until the close's release was done: {q:?} {e:?}"
++    );
++    assert_eq!(fan(&dir), "running");
++}
++
++/// Review of hold-close, H1: a sleep that comes while a close's own release
++/// runs waits its moment for it, as for any release under way.
++#[test]
++fn review_a_sleep_during_a_close_waits_its_moment() {
++    use super::desktop::PowerNotice;
++    let (_rig, _holds, one, dir) = kept_desktop_seen(10);
++    std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
++    let _ = one.agent.begin_close();
++    wait_for("the release started", || {
++        std::fs::read_to_string(dir.join("fan.log"))
++            .unwrap_or_default()
++            .contains("release started")
++    });
++    thread::sleep(Duration::from_millis(500));
++    let out = one.agent.notice(PowerNotice::Suspend);
++    assert!(
++        out.waited >= Duration::from_millis(1200),
++        "a sleep waits its moment for it: {out:?}"
++    );
++    one.agent.notice(PowerNotice::Resume);
++    wait_for("given back", || fan(&dir) == "running");
++}
++
++/// Review of hold-close, H1 (the other order): a close that comes between
++/// `WM_QUERYENDSESSION` and `WM_ENDSESSION` does not cut the session end's
++/// wait for the release the notice began. Fails on e58a1e8d9: the close
++/// replaces the notice with its own, whose limit counts nothing.
++#[test]
++fn review_a_close_during_a_session_end_keeps_its_wait() {
++    use super::desktop::PowerNotice;
++    let (_rig, _holds, one, dir) = kept_desktop_seen(20);
++    std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
++    let q = one.agent.notice(PowerNotice::QueryEndSession);
++    assert!(!q.done, "{q:?}");
++    let _ = one.agent.begin_close();
++    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
++    assert!(
++        e.done && e.waited >= Duration::from_secs(1),
++        "the end holds for the rest: {q:?} {e:?}"
++    );
++    assert_eq!(fan(&dir), "running");
++}

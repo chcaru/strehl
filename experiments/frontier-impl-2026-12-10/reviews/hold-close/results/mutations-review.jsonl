@@ -1,0 +1,5 @@
+{"mutation": "confirmed while the host still asks this desktop for the release", "exit": 0, "compiled": true, "caught": false, "survived": true}
+{"mutation": "a row ended by a watchdog counts as the host having it", "exit": 0, "compiled": true, "caught": false, "survived": true}
+{"mutation": "a host that refused or could not be told counts as confirmed", "exit": 0, "compiled": true, "caught": false, "survived": true}
+{"mutation": "the close also waits for nothing under way (its wait is only its own holds)", "exit": 0, "compiled": true, "caught": false, "survived": true}
+exit 0
