@@ -31,7 +31,8 @@ import desk
 import nl
 from nl import rigx
 
-LAUNCH = [sys.executable, 'launch.py', 'S', '--scratch-local', 'C:/strehl-scratch/impl/rig-day8/local']
+LAUNCH = [sys.executable, 'launch.py', 'S', '--scratch-local', os.environ.get('DESK_LOCAL', 'C:/strehl-scratch/impl/rig-night9/local'),
+          '--exe', os.environ.get('DESK_EXE', '')]   # night 9
 
 
 def out(**kw):
