@@ -265,6 +265,8 @@ pub struct StrehlApp {
     headless: bool,
     metadata_requested: bool,
     headless_shutdown: bool,
+    /// Lane hold-close: a close giving back this desktop's holds first.
+    hold_close: Option<editing::HoldClose>,
     agent_session_out: Option<PathBuf>,
     /// The Studio 2 frame: route, notices, palette, preferences.
     shell: studio_shell::Shell,
@@ -451,6 +453,7 @@ impl StrehlApp {
             headless: launch.headless,
             metadata_requested: launch.metadata,
             headless_shutdown: false,
+            hold_close: None,
             agent_session_out: launch.agent_session_out,
             shell,
             activity_hub,
