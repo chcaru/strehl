@@ -234,16 +234,115 @@ and `base\` b8947b03..., copied to scratch).
 - **Finer measured step: no block; same step, ends only: a block without the cost** (lane tests, re-run:
   pass). I could not break either.
 
+## Round 2: the lane's fixes at 601fd798d
+
+The root ruled that Use is the owner setting values by hand and nothing more. The lane's fixes are one
+commit, 601fd798d, on e7e17e7ea plus my tests (cherry-picked as 9f55e5031). I merged 601fd798d into
+this branch (7e2845b1f), added round-2 tests in
+`crates/strehl-ui/src/capture-step-offer-review2-tests.rs` (4f5174ae0) and ran everything against the
+lane's head. Binaries for pixels: the lane's `strehl-ui.exe` 8f537fe0... (601fd798d) and `base\`
+b8947b03... (main), copied to scratch.
+
+**Verdict: fit after two named changes (R1, R3), both small.** D1 to D9 are closed. Off is still
+identical.
+
+### D1 to D9
+
+`cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step --include-ignored`: my
+five D tests now pass un-ignored, beside the lane's new ones
+([results/round2-tests-601fd798d.txt](step-offer/results/round2-tests-601fd798d.txt)). VERIFIED. The
+lane changed one thing in my tests, and only mechanically: D2's `Offer` gains `today` and `every: None`,
+and `view` gains `edge`. D2 still checks what it was written for, because with `every: None` the
+spacing comes from `today`.
+
+| Defect | Round 2 | How shown |
+| --- | --- | --- |
+| D1 ends moved back | closed | `d1_...` passes; Use sets `held.bounds` when it moves them |
+| D2 groups lost | closed for a later calibration; see R1 for Accept all | `d2_...`; the lane's end-to-end test passes |
+| D3 in use without Use | closed | `d3_...`: no block when nothing would change unasked |
+| D4 the calibration's own step in use | closed | `d4_...` |
+| D5 stale | closed | `d5_...`; one `pass_stale` for the card and the block |
+| D6 card untrue | closed | [r2-in-use-1060](step-offer/shots/r2-in-use-1060-inspector.png): the card lists "the plan holds 12, the calibration gives 6" and both ranges, with Accept all |
+| D7 total for each end | closed | "Start 34 and End 34 units further out"; one end alone is named alone (R2 below) |
+| D8 wording | closed | "MEASURED STEP · OFFERED"; "a little fine detail, most in the brightest areas" |
+| D9 hand marks | closed | `review_probe_held_marks` now offers step 12 with each end's move |
+
+### New behaviour, attacked
+
+- **R1 (defect). Accept all after Use leaves the groups and the exposure hold.** Input: the lane's
+  `pass_with` (groups every 2, same base shutter), then Use (step 12, groups every 1, `held.exposure`
+  set), then Accept all. The step and the ends go back to 6 and 37,087 to 37,783, and the block reads
+  "offered". The groups stay every plane at step 6, though, and `held.exposure` stays true. A later
+  calibration therefore keeps the whole exposure. The cause is in `plan::differing`, which compares only
+  the shutter and the ISO, not the groups' spacing. So "exposure" is not among the fields Accept all
+  takes, and the card never names the groups at all. VERIFIED
+  (`r1_accept_all_after_use_leaves_nothing_half_held`, fails). Smallest change: count a different groups'
+  spacing (or a held exposure the calibration would change) as an "exposure" difference in
+  `differing`, so the card names it and Accept all takes it.
+- **(a) The exposure hold.** It matches the ruling, because a hand-set group already holds the exposure.
+  But it is wider than the spacing: it keeps the shutter, the ISO, the ladder, Body first and C1's rule
+  from every later calibration. The block never says so before Use (R5 probe: the line names "highlight
+  groups on every plane", but not "exposure" or "shutter"). After a later calibration with another base
+  shutter, the card does list "exposure" as differing (`differs = [bounds, step, exposure]`, host
+  shutter kept). So the owner is told, but only afterwards, on the card. A narrower hold would need a
+  new held field, or a fill that re-spaces groups against a held step; neither exists. ARGUED.
+  Suggested words, at the owner's choice: "highlight groups on every plane (the exposure is then kept
+  as yours)".
+- **(b) Hand marks** (R2 probe, VERIFIED, nothing narrowed, orientation kept). Marks 37,000 / 37,783
+  (wider at Start, narrower at End): "End 34 units further out", and Use gives 37,000 / 37,817.
+  Reversed marks 37,783 / 37,087: "Start 34 and End 34"; Use keeps Start as the higher mark (37,817 /
+  37,053). Reversed with only the lower one too narrow, 37,900 / 37,087: "End 34" (End is the lower
+  mark here), and Use gives 37,900 / 37,053. Equal marks 37,400 / 37,400: the planner falls back to the
+  calibration's step, so nothing is offered and there is no block.
+- **R3 (defect, minor). A clamped end is still said to put the subject's ends in focus.** Input: lens
+  near end 37,070, with the planner needing Start at 37,053. `change` clamps correctly (Start 37,070).
+  The line still reads "Start 17 and End 34 units further out so the subject's ends are seen in focus",
+  which the clamp has just made untrue on that side. VERIFIED
+  (`r3_a_clamped_end_is_not_said_to_see_the_subject_in_focus`, fails). Smallest change: when a clamp
+  stops an end short of `ends`, name it ("Start 17 units out, to the lens's near end") and drop the
+  in-focus clause, or offer nothing.
+- **(c) Accept all** is covered by R1. The lane's own Accept-all test checks only the step and the
+  ends, not the groups or the held flags.
+- **(d) Keep mine, then the option off and on** (R4, VERIFIED, passes): no line. `tools` keeps
+  `answer: kept`. The next calibration offers again.
+- **(e) Off-identity.** Pixels (MEASURED,
+  [results/off-pixels-601fd798d.jsonl](step-offer/results/off-pixels-601fd798d.jsonl), lane `shots.py`):
+  fixtures `plan`, `plan+calibrated` and `plan+readout` at 1680, 1440 and 1060 by 1800 are identical
+  outside the inspector body. Inside it, the lane's rows are main's moved down 35 rows, with at most 3
+  of 255 in any channel.
+  By reading (ARGUED): `pass_stale` is the old expression moved into a method; the step guide's "steps up
+  to N" formats the same number; the card's heading is main's again.
+  The new `off_the_survey_is_asked_what_main_asks` is a real guard of `measures_width()` (my mutation B
+  fails it), but not of the call site. With the call site forced to `true`
+  (`tools::measure_args(survey, &run, true)`), all off tests pass, exit 0
+  ([results/round2-mutation-b2.txt](step-offer/results/round2-mutation-b2.txt)). VERIFIED. That is a gap,
+  not a defect: the call site reads `self.measures_width()` today.
+- **Rule 56**: `Setting`, its loader and its file are unchanged, so the round trip was not rerun.
+  `tools.step_offer.offer` gains `today` and `every`, an additive change.
+- **Whole crate** on the merged head: `cargo test --locked -p strehl-ui` exit 0, 1931 passed, 63 ignored
+  (my R1 and R3 among them). Clippy `-D warnings` and fmt `--check` exit 0, with "Compiling strehl-ui"
+  ([results/round2-suite.txt](step-offer/results/round2-suite.txt)).
+- **A slip of mine, recorded.** One test command ran from the main checkout's directory after I had
+  deleted my environment script. Cargo created `target\` there and stopped at the first native build
+  (NASM not on PATH). The folder was created at 16:46:45, about 20 seconds before I found it, so it was
+  mine. I deleted it with one `Remove-Item -LiteralPath`. The main checkout's `git status` was
+  unchanged (`?? day.log` only). The environment script now checks that it is in the worktree. My
+  merge commit (7e2845b1f) was made without `-- <paths>`, because git refuses a partial commit during a
+  merge. Only the merge resolution was staged.
+
 ## Not checked
 
-- End to end with highlight groups in the simulator (D2's join is ARGUED).
+- End to end with highlight groups in the simulator (D2's join is ARGUED; the lane's round-2 test now
+  does it end to end and passes).
 - Ends past the lens's travel: `step_plan::ends` clamps only to 0..65535; near an end the mark times out
   ("The bound was not reached; it was not marked") and the step is still sent. Shared with C2, ARGUED.
+  (Round 2: the offer now clamps to the host's `lens_travel`; see R3 for its words.)
 - The native window, smoothness and any rig run (owed by the lane's own record).
 
 ## Files
 
-- `crates/strehl-ui/src/capture-step-offer-review-tests.rs`, its `mod` line in `capture-workspace.rs`.
+- `crates/strehl-ui/src/capture-step-offer-review-tests.rs` and (round 2)
+  `capture-step-offer-review2-tests.rs`, their `mod` lines in `capture-workspace.rs`.
 - [step-offer/roundtrip-review.py](step-offer/roundtrip-review.py), [step-offer/shots-review.py](step-offer/shots-review.py),
   [step-offer/mutate.py](step-offer/mutate.py), [step-offer/results/](step-offer/results/),
   [step-offer/shots/](step-offer/shots/).
