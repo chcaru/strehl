@@ -1,0 +1,269 @@
+{
+ "G1": {
+  "start": 24175,
+  "end": 24415,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 3276810,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65576,
+   "shots": 4,
+   "shutter": 327690
+  }
+ },
+ "G2": {
+  "start": 24175,
+  "end": 24415,
+  "step": 8,
+  "iso": 100,
+  "f": 710,
+  "shutter": 2621450,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65586,
+   "shots": 4,
+   "shutter": 262154
+  }
+ },
+ "G3": {
+  "start": 24175,
+  "end": 24415,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 3276810,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65576,
+   "shots": 4,
+   "shutter": 327690
+  }
+ },
+ "S17": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S16e": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S16s": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S12": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S13a": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S14": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S10": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S4": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S11": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S13b": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S11b": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ },
+ "S11c": {
+  "start": 24215,
+  "end": 24287,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": false
+ }
+}

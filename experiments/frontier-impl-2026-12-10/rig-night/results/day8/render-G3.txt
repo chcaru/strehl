@@ -1,0 +1,8 @@
+== G3
+highlights      : 5 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.952-10.154; 2915814 sites replaced or blended (446330 with a pinned sample in their footprint, 0 of th
+optical restore : ON (default for pixel-shift stacks) -- target Gaussian sigma 0.60 px, Wiener against the measured noise, never below the system's response, gain cap 8, square-root domain
+32 in-focus tiles of 256 px (45 planned; 0 missing a reference frame, 13 near clipping): halves' signal and noise, reference = the two frames at each tile's focus
+detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.60 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x1.64
+cutoffs R/G/B 0.674/0.756/0.870: one aperture fitted to all three reference channels (relative residual 0.0007; diffraction ratios from nominal wavelengths 600/535/465 nm); stored for stacks that cannot measure it (cache); screened: 12.0 effective tiles, red 1.06 x green, green signal past the cutoff -; highlight guard covers 1.78% of the frame (around the 0.0416% of sites with a merged sample at or above 0.95 of the raw pin, 15871 DN over black); 2.1 s
+highlights      : 31 planes fused (1 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 0 the base exposure alone; ratio 9.625-10.378; 19036957 sites replaced or blended (2902221 with a pinned sample in their footprint, 0 of
+exit 0

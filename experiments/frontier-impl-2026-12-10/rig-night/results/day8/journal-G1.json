@@ -1,0 +1,1282 @@
+[
+ {
+  "t": 1.0,
+  "local": "13:36:11",
+  "event": "created",
+  "data": {}
+ },
+ {
+  "t": 1.12,
+  "local": "13:36:11",
+  "event": "error_correction",
+  "data": {
+   "enabled": true,
+   "max_retakes": 2
+  }
+ },
+ {
+  "t": 1.12,
+  "local": "13:36:11",
+  "event": "camera_power",
+  "data": {
+   "known": true,
+   "on_for_s": 931
+  }
+ },
+ {
+  "t": 1.13,
+  "local": "13:36:11",
+  "event": "program",
+  "data": {
+   "planes": 31,
+   "sentinels": [],
+   "warm_up": {
+    "law": {
+     "amplitude_px": 10.4,
+     "clock": "power_on",
+     "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+     "tau_min": 6.7
+    },
+    "max_rate_px_min": 0.2,
+    "max_wait_min": 20.0,
+    "minutes": 15.0,
+    "mode": "rate"
+   }
+  }
+ },
+ {
+  "t": 1.13,
+  "local": "13:36:11",
+  "event": "camera_warm_up",
+  "data": {
+   "end": {
+    "age_s": 932.070013417,
+    "known": true,
+    "offered_wait_s": 0.0,
+    "rate_px_min": 0.15276051532868906,
+    "source": "plug",
+    "wait_requested": false,
+    "wait_s": 0.0
+   },
+   "lead_s": 0.0,
+   "outcome": "warm",
+   "rule": {
+    "law": {
+     "amplitude_px": 10.4,
+     "clock": "power_on",
+     "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly",
+     "tau_min": 6.7
+    },
+    "max_rate_px_min": 0.2,
+    "max_wait_min": 20.0,
+    "minutes": 15.0,
+    "mode": "rate"
+   },
+   "start": {
+    "age_s": 932.070011472,
+    "known": true,
+    "offered_wait_s": 0.0,
+    "rate_px_min": 0.15276051606779154,
+    "source": "plug",
+    "wait_requested": false,
+    "wait_s": 0.0
+   },
+   "target": "drift under 0.2 px/min",
+   "waited_s": 1.3962e-05
+  }
+ },
+ {
+  "t": 8.66,
+  "local": "13:36:19",
+  "event": "hold_applied",
+  "data": {
+   "held_at_unix_ms": 1797456971867,
+   "name": "Heating",
+   "on": "desktop",
+   "on_fail": "stop",
+   "outcome": "held",
+   "route": "command"
+  }
+ },
+ {
+  "t": 908.69,
+  "local": "13:51:19",
+  "event": "holds_settled",
+  "data": {
+   "holds": [
+    "Heating"
+   ],
+   "settled_at_unix_ms": 1797457879306
+  }
+ },
+ {
+  "t": 908.7,
+  "local": "13:51:19",
+  "event": "approach_intent",
+  "data": {
+   "target": 24047
+  }
+ },
+ {
+  "t": 910.15,
+  "local": "13:51:20",
+  "event": "approach_complete",
+  "data": {
+   "before": 24415,
+   "completion": "focus-result-event-and-readback",
+   "focus_result_event": 1,
+   "ok": true,
+   "pixel_shift_shots": 4,
+   "readback": 24047,
+   "requested": 24047,
+   "seconds": 1.444912321,
+   "settle_from": "focus-result-event",
+   "settle_ms": 500
+  }
+ },
+ {
+  "t": 910.16,
+  "local": "13:51:20",
+  "event": "focus_intent",
+  "data": {
+   "ordinal": 0,
+   "target": 24175
+  }
+ },
+ {
+  "t": 912.42,
+  "local": "13:51:23",
+  "event": "focus_complete",
+  "data": {
+   "ordinal": 0,
+   "response": {
+    "before": 24047,
+    "completion": "focus-result-event-and-readback",
+    "focus_result_event": 1,
+    "ok": true,
+    "pixel_shift_shots": 4,
+    "readback": 24175,
+    "requested": 24175,
+    "seconds": 2.255305699,
+    "settle_from": "focus-result-event",
+    "settle_ms": 2000
+   }
+  }
+ },
+ {
+  "t": 912.45,
+  "local": "13:51:23",
+  "event": "capture_intent",
+  "data": "{\"camera_status\": {\"capture_destination\": \"host-pc\", \"model\": \"ILCE-7CR\", \"ok\": true, \"pixel_shift_options\": [1, 4, 16], \"pixel_shift_shots\": 4, \"properties\": {\"BodyFirmware\": {\"allowed\": [], \"value\": \"2.01\", \"writable\": false}, \"DriveMode\": {\"allowed\": [1, 229380, 229379, 229381], \"value\": 1, \"writable\": true}, \"ExposureProgramMode\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FNumber\": {\"allowed\": [560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500, 2900, 3200, 3600, 4000, 4500], \"value\": 800, \"writable\": true}, \"FileType\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FocusMode\": {\"allowed\": [2, 32774, 1], \"value\": 1, \"writable\": true}, \"FocusPositionCurrentValue\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": false}, \"FocusPositionSetting\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": true}, \"Focus_Magnifier_Setting\": {\"allowed\": [4294967295, 47244640255, 206158430207, 403726925823], \"value\": 20971760, \"writable\": true}, \"IsoSensitivity\": {\"allowed\": [16777215, 268435506, 268435520, 268435536, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 268475456, 268486656, 268499456, 268515456, 268537856], \"value\": 100, \"writable\": true}, \"LensName\": {\"allowed\": [], \"value\": \"FE 100mm F2.8 Macro GM OSS + 2X Teleconverter\", \"writable\": false}, \"LiveViewStatus\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"PixelShiftInterval\""
+ },
+ {
+  "t": 935.81,
+  "local": "13:51:46",
+  "event": "capture_buffered",
+  "data": {
+   "ordinal": 0,
+   "lamp": {
+    "on_for_s": 1858.620690155,
+    "reading_age_s": 3.077365228,
+    "voltage": 117.7,
+    "watts": 178.1
+   }
+  }
+ },
+ {
+  "t": 935.87,
+  "local": "13:51:46",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 936.09,
+  "local": "13:51:46",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 936.11,
+  "local": "13:51:46",
+  "event": "capture_intent",
+  "data": "{\"camera_status\": {\"capture_destination\": \"host-pc\", \"model\": \"ILCE-7CR\", \"ok\": true, \"pixel_shift_options\": [1, 4, 16], \"pixel_shift_shots\": 4, \"properties\": {\"BodyFirmware\": {\"allowed\": [], \"value\": \"2.01\", \"writable\": false}, \"DriveMode\": {\"allowed\": [1, 229380, 229379, 229381], \"value\": 1, \"writable\": true}, \"ExposureProgramMode\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FNumber\": {\"allowed\": [560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500, 2900, 3200, 3600, 4000, 4500], \"value\": 800, \"writable\": true}, \"FileType\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FocusMode\": {\"allowed\": [2, 32774, 1], \"value\": 1, \"writable\": true}, \"FocusPositionCurrentValue\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": false}, \"FocusPositionSetting\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": true}, \"Focus_Magnifier_Setting\": {\"allowed\": [4294967295, 47244640255, 206158430207, 403726925823], \"value\": 20971760, \"writable\": true}, \"IsoSensitivity\": {\"allowed\": [16777215, 268435506, 268435520, 268435536, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 268475456, 268486656, 268499456, 268515456, 268537856], \"value\": 100, \"writable\": true}, \"LensName\": {\"allowed\": [], \"value\": \"FE 100mm F2.8 Macro GM OSS + 2X Teleconverter\", \"writable\": false}, \"LiveViewStatus\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"PixelShiftInterval\""
+ },
+ {
+  "t": 941.29,
+  "local": "13:51:51",
+  "event": "capture_buffered",
+  "data": {
+   "ordinal": 0,
+   "lamp": {
+    "on_for_s": 1864.103604523,
+    "reading_age_s": 0.239800308,
+    "voltage": 117.7,
+    "watts": 178.2
+   }
+  }
+ },
+ {
+  "t": 941.36,
+  "local": "13:51:51",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 941.68,
+  "local": "13:51:52",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 941.7,
+  "local": "13:51:52",
+  "event": "capture_intent",
+  "data": "{\"camera_status\": {\"capture_destination\": \"host-pc\", \"model\": \"ILCE-7CR\", \"ok\": true, \"pixel_shift_options\": [1, 4, 16], \"pixel_shift_shots\": 4, \"properties\": {\"BodyFirmware\": {\"allowed\": [], \"value\": \"2.01\", \"writable\": false}, \"DriveMode\": {\"allowed\": [1, 229380, 229379, 229381], \"value\": 1, \"writable\": true}, \"ExposureProgramMode\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FNumber\": {\"allowed\": [560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500, 2900, 3200, 3600, 4000, 4500], \"value\": 800, \"writable\": true}, \"FileType\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FocusMode\": {\"allowed\": [2, 32774, 1], \"value\": 1, \"writable\": true}, \"FocusPositionCurrentValue\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": false}, \"FocusPositionSetting\": {\"allowed\": [0, 65535, 1], \"value\": 24175, \"writable\": true}, \"Focus_Magnifier_Setting\": {\"allowed\": [4294967295, 47244640255, 206158430207, 403726925823], \"value\": 20971760, \"writable\": true}, \"IsoSensitivity\": {\"allowed\": [16777215, 268435506, 268435520, 268435536, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 268475456, 268486656, 268499456, 268515456, 268537856], \"value\": 100, \"writable\": true}, \"LensName\": {\"allowed\": [], \"value\": \"FE 100mm F2.8 Macro GM OSS + 2X Teleconverter\", \"writable\": false}, \"LiveViewStatus\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"PixelShiftInterval\""
+ },
+ {
+  "t": 945.44,
+  "local": "13:51:56",
+  "event": "capture_buffered",
+  "data": {
+   "ordinal": 0,
+   "lamp": {
+    "on_for_s": 1868.25840685,
+    "reading_age_s": 0.224601378,
+    "voltage": 117.6,
+    "watts": 177.9
+   }
+  }
+ },
+ {
+  "t": 945.48,
+  "local": "13:51:56",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 945.66,
+  "local": "13:51:56",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 945.71,
+  "local": "13:51:56",
+  "event": "focus_intent",
+  "data": {
+   "ordinal": 1,
+   "target": 24183
+  }
+ },
+ {
+  "t": 945.74,
+  "local": "13:51:56",
+  "event": "focus_complete",
+  "data": {
+   "ordinal": 1,
+   "response": {
+    "before": 24183,
+    "completion": "moved-during-previous-group",
+    "focus_result_event": 1,
+    "ok": true,
+    "pixel_shift_shots": 4,
+    "readback": 24183,
+    "requested": 24183,
+    "seconds": 0.024741938,
+    "settle_from": "focus-result-event",
+    "settle_ms": 500,
+    "settled_before_ms": 500
+   }
+  }
+ },
+ {
+  "t": 945.76,
+  "local": "13:51:56",
+  "event": "capture_intent",
+  "data": "{\"camera_status\": {\"capture_destination\": \"host-pc\", \"model\": \"ILCE-7CR\", \"ok\": true, \"pixel_shift_options\": [1, 4, 16], \"pixel_shift_shots\": 4, \"properties\": {\"BodyFirmware\": {\"allowed\": [], \"value\": \"2.01\", \"writable\": false}, \"DriveMode\": {\"allowed\": [1, 229380, 229379, 229381], \"value\": 1, \"writable\": true}, \"ExposureProgramMode\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FNumber\": {\"allowed\": [560, 630, 710, 800, 900, 1000, 1100, 1300, 1400, 1600, 1800, 2000, 2200, 2500, 2900, 3200, 3600, 4000, 4500], \"value\": 800, \"writable\": true}, \"FileType\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"FocusMode\": {\"allowed\": [2, 32774, 1], \"value\": 1, \"writable\": true}, \"FocusPositionCurrentValue\": {\"allowed\": [0, 65535, 1], \"value\": 24183, \"writable\": false}, \"FocusPositionSetting\": {\"allowed\": [0, 65535, 1], \"value\": 24183, \"writable\": true}, \"Focus_Magnifier_Setting\": {\"allowed\": [4294967295, 47244640255, 206158430207, 403726925823], \"value\": 20971760, \"writable\": true}, \"IsoSensitivity\": {\"allowed\": [16777215, 268435506, 268435520, 268435536, 100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400, 8000, 10000, 12800, 16000, 20000, 25600, 32000, 268475456, 268486656, 268499456, 268515456, 268537856], \"value\": 100, \"writable\": true}, \"LensName\": {\"allowed\": [], \"value\": \"FE 100mm F2.8 Macro GM OSS + 2X Teleconverter\", \"writable\": false}, \"LiveViewStatus\": {\"allowed\": [], \"value\": 1, \"writable\": false}, \"PixelShiftInterval\""
+ },
+ {
+  "t": 968.93,
+  "local": "13:52:19",
+  "event": "capture_buffered",
+  "data": {
+   "ordinal": 1,
+   "lamp": {
+    "on_for_s": 1891.741346552,
+    "reading_age_s": 2.969011788,
+    "voltage": 117.9,
+    "watts": 179.3
+   }
+  }
+ },
+ {
+  "t": 992.47,
+  "local": "13:52:43",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 992.71,
+  "local": "13:52:43",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 998.0,
+  "local": "13:52:48",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 998.31,
+  "local": "13:52:48",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1001.99,
+  "local": "13:52:52",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1002.32,
+  "local": "13:52:52",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 2,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1049.05,
+  "local": "13:53:39",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1049.36,
+  "local": "13:53:39",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1054.67,
+  "local": "13:53:45",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1054.95,
+  "local": "13:53:45",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1058.7,
+  "local": "13:53:49",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1058.98,
+  "local": "13:53:49",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 4,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1105.82,
+  "local": "13:54:36",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1106.02,
+  "local": "13:54:36",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1111.33,
+  "local": "13:54:41",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1111.62,
+  "local": "13:54:42",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1115.38,
+  "local": "13:54:45",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1115.64,
+  "local": "13:54:46",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 6,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1162.49,
+  "local": "13:55:33",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1162.69,
+  "local": "13:55:33",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1168.01,
+  "local": "13:55:38",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1168.26,
+  "local": "13:55:38",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1172.01,
+  "local": "13:55:42",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1172.3,
+  "local": "13:55:42",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 8,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1219.05,
+  "local": "13:56:29",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1219.33,
+  "local": "13:56:29",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1224.68,
+  "local": "13:56:35",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1224.91,
+  "local": "13:56:35",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1228.73,
+  "local": "13:56:39",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1228.95,
+  "local": "13:56:39",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 10,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1275.73,
+  "local": "13:57:26",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1276.0,
+  "local": "13:57:26",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1281.34,
+  "local": "13:57:31",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1281.57,
+  "local": "13:57:32",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1285.37,
+  "local": "13:57:35",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1285.59,
+  "local": "13:57:36",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 12,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1332.37,
+  "local": "13:58:22",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1332.68,
+  "local": "13:58:23",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1338.06,
+  "local": "13:58:28",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1338.22,
+  "local": "13:58:28",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1341.93,
+  "local": "13:58:32",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1342.26,
+  "local": "13:58:32",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 14,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1389.06,
+  "local": "13:59:19",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1389.36,
+  "local": "13:59:19",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1394.66,
+  "local": "13:59:25",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1394.92,
+  "local": "13:59:25",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1398.71,
+  "local": "13:59:29",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1398.89,
+  "local": "13:59:29",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 16,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1445.68,
+  "local": "14:00:16",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1445.95,
+  "local": "14:00:16",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1451.26,
+  "local": "14:00:21",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1451.57,
+  "local": "14:00:22",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1455.38,
+  "local": "14:00:25",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1455.55,
+  "local": "14:00:26",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 18,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1502.28,
+  "local": "14:01:12",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1502.62,
+  "local": "14:01:13",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1507.98,
+  "local": "14:01:18",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1508.2,
+  "local": "14:01:18",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1512.01,
+  "local": "14:01:22",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1512.24,
+  "local": "14:01:22",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 20,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1559.12,
+  "local": "14:02:09",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1559.43,
+  "local": "14:02:10",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1564.78,
+  "local": "14:02:15",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1565.1,
+  "local": "14:02:15",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1568.82,
+  "local": "14:02:19",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1569.1,
+  "local": "14:02:19",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 22,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1615.92,
+  "local": "14:03:06",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1616.15,
+  "local": "14:03:06",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1621.45,
+  "local": "14:03:12",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1621.72,
+  "local": "14:03:12",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1625.58,
+  "local": "14:03:16",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1625.96,
+  "local": "14:03:16",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 24,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1672.75,
+  "local": "14:04:03",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1673.02,
+  "local": "14:04:03",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1678.32,
+  "local": "14:04:08",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1678.6,
+  "local": "14:04:09",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1682.36,
+  "local": "14:04:12",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1682.6,
+  "local": "14:04:13",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 26,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1729.34,
+  "local": "14:04:59",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1729.64,
+  "local": "14:05:00",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1734.93,
+  "local": "14:05:05",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1735.25,
+  "local": "14:05:05",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1739.11,
+  "local": "14:05:09",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1739.48,
+  "local": "14:05:10",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 28,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1786.29,
+  "local": "14:05:56",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1786.45,
+  "local": "14:05:57",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 327690
+  }
+ },
+ {
+  "t": 1791.8,
+  "local": "14:06:02",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1792.13,
+  "local": "14:06:02",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 65576
+  }
+ },
+ {
+  "t": 1795.98,
+  "local": "14:06:06",
+  "event": "exposure_intent",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1796.26,
+  "local": "14:06:06",
+  "event": "exposure_complete",
+  "data": {
+   "iso": 100,
+   "ordinal": 30,
+   "shutter": 3276810
+  }
+ },
+ {
+  "t": 1797.22,
+  "local": "14:06:07",
+  "event": "hold_kept",
+  "data": {
+   "ended": null,
+   "held_at_unix_ms": 1797456971867,
+   "kept": true,
+   "kept_until_unix_ms": 1797459667836,
+   "name": "Heating",
+   "outcome": "held",
+   "released_at_unix_ms": null,
+   "route": "command",
+   "settled_at_unix_ms": 1797457879306
+  }
+ },
+ {
+  "t": 1797.24,
+  "local": "14:06:07",
+  "event": "holds",
+  "data": {
+   "held": true,
+   "holds": [
+    {
+     "ended": null,
+     "held_at_unix_ms": 1797456971867,
+     "kept": true,
+     "name": "Heating",
+     "outcome": "held",
+     "released_at_unix_ms": null,
+     "route": "command",
+     "settled_at_unix_ms": 1797457879306
+    }
+   ]
+  }
+ },
+ {
+  "t": 1797.25,
+  "local": "14:06:07",
+  "event": "finished",
+  "data": {
+   "completed": 31,
+   "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements",
+   "outcome": "complete"
+  }
+ }
+]
