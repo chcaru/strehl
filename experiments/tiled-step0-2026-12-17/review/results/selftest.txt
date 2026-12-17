@@ -1,0 +1,6 @@
+shift test: b = a moved by (0.37, -0.21); measure_shift returns [-0.37  0.21] (must be the negative)
+shift test: b = a moved by (-0.9, 0.55); measure_shift returns [ 0.9  -0.55] (must be the negative)
+known limit: f10 measured 0.2341, from the clean texture and the planted noise 0.2342
+flat noise, free shift applied: S/N above 0.05 cycles/px: median -0.0015, max 0.0116
+misregistered 0.9 px: f10 registered 0.2341, none 0.1071, free 0.2341, exact correction 0.2341
+scale: the same picture at 1/2.85 and enlarged back: f10 enlarged 0.0911, small 0.0909, ratio 1.001 (truth 1 or a little under)

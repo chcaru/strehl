@@ -1,0 +1,22 @@
+{
+ "close": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/W-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/W-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/step0-analysis/render/W-base/master.tiff",
+  "depth": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.tif",
+  "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/W-base/result.depth.json"
+ },
+ "wide": {
+  "a": "C:/strehl-scratch/impl/step0-analysis/render/S-odd/master.tiff",
+  "b": "C:/strehl-scratch/impl/step0-analysis/render/S-even/master.tiff",
+  "full": "C:/strehl-scratch/impl/step0-analysis/render/S-base/master.tiff"
+ },
+ "m0": 1.0,
+ "thresholds": [
+  10.0
+ ],
+ "corrections": [
+  "model",
+  "free"
+ ]
+}

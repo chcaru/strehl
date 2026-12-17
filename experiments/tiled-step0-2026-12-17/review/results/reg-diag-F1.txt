@@ -1,0 +1,17 @@
+own global: {"m": 2.9098026752382924, "m_se": 0.0012870276234681725, "rotation_deg": 10.812409725332003, "matches": 1126, "inliers": 372, "residual_rms_wide_px": 3.2388561590617453}
+lane global: m 2.8494 rotation 9.821 deg
+common matches (SIFT + AKAZE, inlier to either model within 12 wide px): 906
+  own model on them: median 7.72 px, rms of those under 12 px 5.96 px, share under 3 px 0.26
+  lane model on them: median 5.89 px, rms of those under 12 px 6.24 px, share under 3 px 0.21
+per region (close-up thirds; x across, y down): matches, m, rotation, rms
+  region (0, 0):   76 matches (74 kept), m 2.8666, rotation 10.06 deg, rms 2.89 px
+  region (1, 0):  109 matches (93 kept), m 2.8971, rotation 10.27 deg, rms 1.20 px
+  region (2, 0): 0 matches, too few
+  region (0, 1):   83 matches (83 kept), m 2.8481, rotation 10.32 deg, rms 5.03 px
+  region (1, 1): 3 matches, too few
+  region (2, 1): 0 matches, too few
+  region (0, 2): 0 matches, too few
+  region (1, 2):  467 matches (461 kept), m 2.8793, rotation 10.08 deg, rms 5.25 px
+  region (2, 2):  168 matches (164 kept), m 2.8664, rotation 10.09 deg, rms 3.92 px
+the lane's pairs span close x 1024..6912, y 1280..5888
+matches within 700 px of a pair: 749 (747 kept): m 2.8560, rotation 9.97 deg, rms 7.22 px

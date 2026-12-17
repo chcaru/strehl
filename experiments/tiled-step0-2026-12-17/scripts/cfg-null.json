@@ -1,0 +1,25 @@
+{
+  "label": "null: night 7 F1 against F2 (both f/8, 1x, the same settings), half-stacks, restoration off, 181 px tiles as the main reading's 1x side",
+  "close": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/F1-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/F1-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json"
+  },
+  "wide": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/F2-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/F2-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/rig-night7/render/out/F2/master.tiff",
+    "depth": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/rig-night7/render/out/F2/result.depth.json"
+  },
+  "m0": 1.0,
+  "tile": 181,
+  "stride": 90,
+  "boot": 400,
+  "plants": [
+    "none"
+  ],
+  "clip_channels": true
+}

@@ -1,0 +1,568 @@
+{"unix_ms": 1797502086459, "local": "02:08:06", "note": "day2 read", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502114789, "local": "02:08:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502144772, "local": "02:09:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502174798, "local": "02:09:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502204782, "local": "02:10:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502234765, "local": "02:10:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502264765, "local": "02:11:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502294770, "local": "02:11:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502324754, "local": "02:12:04", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502354780, "local": "02:12:34", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502384794, "local": "02:13:04", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502414804, "local": "02:13:34", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502444787, "local": "02:14:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502474833, "local": "02:14:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502504789, "local": "02:15:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502534771, "local": "02:15:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502564793, "local": "02:16:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502594817, "local": "02:16:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502624994, "local": "02:17:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502654821, "local": "02:17:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502684847, "local": "02:18:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502715017, "local": "02:18:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502744836, "local": "02:19:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502775075, "local": "02:19:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502804864, "local": "02:20:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502834856, "local": "02:20:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502864871, "local": "02:21:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502894899, "local": "02:21:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502924871, "local": "02:22:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502955023, "local": "02:22:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797502984864, "local": "02:23:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503014931, "local": "02:23:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503044933, "local": "02:24:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503074927, "local": "02:24:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503104905, "local": "02:25:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503134888, "local": "02:25:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503164882, "local": "02:26:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503194930, "local": "02:26:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503224960, "local": "02:27:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503255136, "local": "02:27:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503284940, "local": "02:28:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503314932, "local": "02:28:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503320841, "local": "02:28:40", "note": "calib start", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503344942, "local": "02:29:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503374940, "local": "02:29:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503404916, "local": "02:30:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503434944, "local": "02:30:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503464958, "local": "02:31:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503494946, "local": "02:31:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503524961, "local": "02:32:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503554968, "local": "02:32:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503585003, "local": "02:33:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503614966, "local": "02:33:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797503644962, "local": "02:34:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797503674982, "local": "02:34:34", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797503704993, "local": "02:35:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797503735002, "local": "02:35:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797503765181, "local": "02:36:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503795002, "local": "02:36:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503824957, "local": "02:37:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503855054, "local": "02:37:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503885134, "local": "02:38:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503915015, "local": "02:38:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503941612, "local": "02:39:01", "note": "pre tile", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503944992, "local": "02:39:04", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797503957843, "local": "02:39:17", "note": "after calib stand release", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797503975034, "local": "02:39:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504005030, "local": "02:40:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504035225, "local": "02:40:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504065110, "local": "02:41:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504095057, "local": "02:41:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504125258, "local": "02:42:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504155106, "local": "02:42:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504185070, "local": "02:43:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504215085, "local": "02:43:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504245254, "local": "02:44:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504275266, "local": "02:44:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504305090, "local": "02:45:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504310188, "local": "02:45:10", "note": "tile pre-start", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504312046, "local": "02:45:12", "note": "before TILE", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797504335284, "local": "02:45:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504365300, "local": "02:46:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504395088, "local": "02:46:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504425122, "local": "02:47:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504455319, "local": "02:47:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504485086, "local": "02:48:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504515103, "local": "02:48:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504545307, "local": "02:49:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504575322, "local": "02:49:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504605114, "local": "02:50:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504635198, "local": "02:50:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504665309, "local": "02:51:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504695160, "local": "02:51:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504725337, "local": "02:52:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504755165, "local": "02:52:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504785159, "local": "02:53:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504815153, "local": "02:53:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504845194, "local": "02:54:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504875191, "local": "02:54:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504905349, "local": "02:55:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504935358, "local": "02:55:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797504965167, "local": "02:56:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797504995355, "local": "02:56:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505025345, "local": "02:57:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505055189, "local": "02:57:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505085205, "local": "02:58:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505115181, "local": "02:58:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505145427, "local": "02:59:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505175180, "local": "02:59:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505205245, "local": "03:00:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505235385, "local": "03:00:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505265497, "local": "03:01:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505295427, "local": "03:01:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505325264, "local": "03:02:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505355443, "local": "03:02:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505385496, "local": "03:03:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505415271, "local": "03:03:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505445264, "local": "03:04:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505475234, "local": "03:04:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797505505248, "local": "03:05:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797505535285, "local": "03:05:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797505565255, "local": "03:06:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505595287, "local": "03:06:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505625432, "local": "03:07:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505655299, "local": "03:07:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505685419, "local": "03:08:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505715255, "local": "03:08:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505745528, "local": "03:09:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505775308, "local": "03:09:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505805298, "local": "03:10:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505835297, "local": "03:10:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505865312, "local": "03:11:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797505895456, "local": "03:11:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505925502, "local": "03:12:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505955492, "local": "03:12:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797505985421, "local": "03:13:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506015346, "local": "03:13:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506045369, "local": "03:14:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506075332, "local": "03:14:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506105438, "local": "03:15:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506135333, "local": "03:15:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506165387, "local": "03:16:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506195603, "local": "03:16:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506225346, "local": "03:17:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506255394, "local": "03:17:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506285376, "local": "03:18:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506315564, "local": "03:18:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506345417, "local": "03:19:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506375622, "local": "03:19:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506405532, "local": "03:20:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506435572, "local": "03:20:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506465420, "local": "03:21:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506495646, "local": "03:21:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506525414, "local": "03:22:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797506555406, "local": "03:22:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506585500, "local": "03:23:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506615417, "local": "03:23:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506645461, "local": "03:24:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506675450, "local": "03:24:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506705459, "local": "03:25:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506735481, "local": "03:25:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506765475, "local": "03:26:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506795676, "local": "03:26:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506825478, "local": "03:27:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506855454, "local": "03:27:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506885507, "local": "03:28:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506915515, "local": "03:28:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506945501, "local": "03:29:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797506975704, "local": "03:29:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507005686, "local": "03:30:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507035491, "local": "03:30:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507065532, "local": "03:31:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507095744, "local": "03:31:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507125528, "local": "03:32:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507155814, "local": "03:32:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507185569, "local": "03:33:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507215754, "local": "03:33:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507245622, "local": "03:34:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507275618, "local": "03:34:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507305582, "local": "03:35:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507335556, "local": "03:35:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507349272, "local": "03:35:49", "note": "after TILE", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507367336, "local": "03:36:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507395730, "local": "03:36:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507425775, "local": "03:37:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507455559, "local": "03:37:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507485774, "local": "03:38:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507515778, "local": "03:38:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507534143, "local": "03:38:54", "note": "before ARM", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507545656, "local": "03:39:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507575585, "local": "03:39:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507605576, "local": "03:40:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507635786, "local": "03:40:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507665626, "local": "03:41:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797507695586, "local": "03:41:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507725596, "local": "03:42:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507755832, "local": "03:42:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507785618, "local": "03:43:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507815610, "local": "03:43:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507845664, "local": "03:44:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507875603, "local": "03:44:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507905619, "local": "03:45:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507935600, "local": "03:45:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507965650, "local": "03:46:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797507995806, "local": "03:46:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508025825, "local": "03:47:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508055664, "local": "03:47:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508085853, "local": "03:48:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508115641, "local": "03:48:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508136703, "local": "03:48:56", "note": "after ARM", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508145640, "local": "03:49:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508150878, "local": "03:49:10", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508157310, "local": "03:49:17", "note": "d9close now", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508175703, "local": "03:49:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508180161, "local": "03:49:40", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508191533, "local": "03:49:51", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508202895, "local": "03:50:02", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508205647, "local": "03:50:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508214263, "local": "03:50:14", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508225617, "local": "03:50:25", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797508235662, "local": "03:50:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508236984, "local": "03:50:36", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508265840, "local": "03:51:05", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508295686, "local": "03:51:35", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508300168, "local": "03:51:40", "note": "before H3", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508312166, "local": "03:51:52", "note": "before H3", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797508325756, "local": "03:52:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797508356200, "local": "03:52:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508385757, "local": "03:53:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508415747, "local": "03:53:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508445722, "local": "03:54:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508475714, "local": "03:54:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508505694, "local": "03:55:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508535778, "local": "03:55:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508565774, "local": "03:56:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508595757, "local": "03:56:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508625735, "local": "03:57:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508655727, "local": "03:57:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508685754, "local": "03:58:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508715751, "local": "03:58:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508745815, "local": "03:59:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508775800, "local": "03:59:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508805785, "local": "04:00:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508835815, "local": "04:00:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508865822, "local": "04:01:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797508895843, "local": "04:01:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508925843, "local": "04:02:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508955867, "local": "04:02:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797508985809, "local": "04:03:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509015863, "local": "04:03:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509045805, "local": "04:04:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509076048, "local": "04:04:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509106154, "local": "04:05:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509135866, "local": "04:05:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509165824, "local": "04:06:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509195880, "local": "04:06:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509225845, "local": "04:07:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509256079, "local": "04:07:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509285883, "local": "04:08:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509316015, "local": "04:08:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509322831, "local": "04:08:42", "note": "after H3", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509346105, "local": "04:09:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509375881, "local": "04:09:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797509405877, "local": "04:10:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509435898, "local": "04:10:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509465897, "local": "04:11:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509495866, "local": "04:11:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509525907, "local": "04:12:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509555871, "local": "04:12:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509585876, "local": "04:13:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509615888, "local": "04:13:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509645871, "local": "04:14:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509675907, "local": "04:14:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509705875, "local": "04:15:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509735918, "local": "04:15:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509765897, "local": "04:16:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509795941, "local": "04:16:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509825959, "local": "04:17:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509855949, "local": "04:17:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509885975, "local": "04:18:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509915964, "local": "04:18:35", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509945987, "local": "04:19:05", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797509976008, "local": "04:19:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510006179, "local": "04:20:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510036166, "local": "04:20:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510066022, "local": "04:21:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510096063, "local": "04:21:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510126067, "local": "04:22:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510156020, "local": "04:22:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510186239, "local": "04:23:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510216288, "local": "04:23:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510221200, "local": "04:23:41", "note": "d9close after-kept", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510227991, "local": "04:23:47", "note": "d9close after-kept", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797510246027, "local": "04:24:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797510250305, "local": "04:24:10", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797510261871, "local": "04:24:21", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797510273475, "local": "04:24:33", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510276034, "local": "04:24:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510285207, "local": "04:24:45", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510296761, "local": "04:24:56", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510306198, "local": "04:25:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510308480, "local": "04:25:08", "note": "d9close after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510336041, "local": "04:25:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510346779, "local": "04:25:46", "note": "before H4", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510351120, "local": "04:25:51", "note": "before S10a", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797510366027, "local": "04:26:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510396030, "local": "04:26:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510426213, "local": "04:27:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510456261, "local": "04:27:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510486101, "local": "04:28:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510516200, "local": "04:28:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510546070, "local": "04:29:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510576092, "local": "04:29:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510606274, "local": "04:30:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510636076, "local": "04:30:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510666060, "local": "04:31:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510696082, "local": "04:31:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510726095, "local": "04:32:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510756159, "local": "04:32:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510786074, "local": "04:33:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510816089, "local": "04:33:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797510846301, "local": "04:34:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510876094, "local": "04:34:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510906102, "local": "04:35:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510936111, "local": "04:35:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510966154, "local": "04:36:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797510996204, "local": "04:36:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511026181, "local": "04:37:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511056194, "local": "04:37:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511086156, "local": "04:38:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511116131, "local": "04:38:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511146305, "local": "04:39:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511176200, "local": "04:39:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511206230, "local": "04:40:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511236333, "local": "04:40:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511266153, "local": "04:41:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511296171, "local": "04:41:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511326191, "local": "04:42:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511356249, "local": "04:42:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511362045, "local": "04:42:42", "note": "after S10a", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511386206, "local": "04:43:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511416188, "local": "04:43:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511446382, "local": "04:44:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511476257, "local": "04:44:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511506208, "local": "04:45:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511536225, "local": "04:45:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511566259, "local": "04:46:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511596225, "local": "04:46:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511626209, "local": "04:47:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511656236, "local": "04:47:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511686237, "local": "04:48:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511716297, "local": "04:48:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511746217, "local": "04:49:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511776318, "local": "04:49:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511806247, "local": "04:50:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511836243, "local": "04:50:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511866233, "local": "04:51:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797511896289, "local": "04:51:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511926267, "local": "04:52:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511956277, "local": "04:52:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797511986322, "local": "04:53:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512016297, "local": "04:53:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512046329, "local": "04:54:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512076288, "local": "04:54:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512106312, "local": "04:55:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512136334, "local": "04:55:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512166386, "local": "04:56:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512196326, "local": "04:56:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512220262, "local": "04:57:00", "note": "before S10b", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512226352, "local": "04:57:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512256325, "local": "04:57:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512286344, "local": "04:58:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512316289, "local": "04:58:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512325867, "local": "04:58:45", "note": "after S10b", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512327826, "local": "04:58:47", "note": "after 14", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512332356, "local": "04:58:52", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512344113, "local": "04:59:04", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512346339, "local": "04:59:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512355684, "local": "04:59:15", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512367233, "local": "04:59:27", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512376481, "local": "04:59:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512378795, "local": "04:59:38", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512390346, "local": "04:59:50", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512401898, "local": "05:00:01", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512406290, "local": "05:00:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512413652, "local": "05:00:13", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512425412, "local": "05:00:25", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512437311, "local": "05:00:37", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512437532, "local": "05:00:37", "note": "after 14", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512451927, "local": "05:00:51", "note": "before H5-13b", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512459296, "local": "05:00:59", "note": "before H4", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797512467265, "local": "05:01:07", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512496388, "local": "05:01:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512526377, "local": "05:02:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512556427, "local": "05:02:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512586404, "local": "05:03:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512616400, "local": "05:03:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512646388, "local": "05:04:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512676478, "local": "05:04:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512706397, "local": "05:05:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512736410, "local": "05:05:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512766599, "local": "05:06:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512796384, "local": "05:06:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512826425, "local": "05:07:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512856429, "local": "05:07:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512886427, "local": "05:08:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512916434, "local": "05:08:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797512946418, "local": "05:09:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797512976451, "local": "05:09:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513006452, "local": "05:10:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513036447, "local": "05:10:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513066499, "local": "05:11:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513096472, "local": "05:11:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513126455, "local": "05:12:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513156649, "local": "05:12:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513186437, "local": "05:13:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513216667, "local": "05:13:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513246484, "local": "05:14:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513276663, "local": "05:14:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513306683, "local": "05:15:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513336675, "local": "05:15:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513366716, "local": "05:16:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513396528, "local": "05:16:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+{"unix_ms": 1797513426701, "local": "05:17:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513456564, "local": "05:17:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513470093, "local": "05:17:50", "note": "after H4", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797513482558, "local": "05:18:02", "note": "d9restart", "exit": 0, "state": 0, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797513485118, "local": "05:18:05", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797513486533, "local": "05:18:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797513496651, "local": "05:18:16", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513508052, "local": "05:18:28", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513516536, "local": "05:18:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513519385, "local": "05:18:39", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513530912, "local": "05:18:50", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513542260, "local": "05:19:02", "note": "d9restart after", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513546604, "local": "05:19:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513576562, "local": "05:19:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513606724, "local": "05:20:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513636594, "local": "05:20:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513666549, "local": "05:21:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513696556, "local": "05:21:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513726543, "local": "05:22:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513756590, "local": "05:22:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513786593, "local": "05:23:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513790391, "local": "05:23:10", "note": "before H5", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513800434, "local": "05:23:20", "note": "before H5", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513816621, "local": "05:23:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513846622, "local": "05:24:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513876632, "local": "05:24:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513906612, "local": "05:25:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+{"unix_ms": 1797513936629, "local": "05:25:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513966605, "local": "05:26:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797513996803, "local": "05:26:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514026673, "local": "05:27:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514056635, "local": "05:27:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514086637, "local": "05:28:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514116818, "local": "05:28:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514146808, "local": "05:29:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514176672, "local": "05:29:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514206658, "local": "05:30:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514236656, "local": "05:30:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514266697, "local": "05:31:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514296677, "local": "05:31:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514326696, "local": "05:32:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514356692, "local": "05:32:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514386690, "local": "05:33:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514416674, "local": "05:33:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514446875, "local": "05:34:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514476731, "local": "05:34:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514506769, "local": "05:35:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514536707, "local": "05:35:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514566728, "local": "05:36:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797514596793, "local": "05:36:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514626725, "local": "05:37:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514656738, "local": "05:37:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514686762, "local": "05:38:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514716743, "local": "05:38:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514746750, "local": "05:39:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797514776732, "local": "05:39:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797514806745, "local": "05:40:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797514836788, "local": "05:40:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797514866810, "local": "05:41:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514896961, "local": "05:41:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514926974, "local": "05:42:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514956973, "local": "05:42:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797514986777, "local": "05:43:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515016842, "local": "05:43:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515046786, "local": "05:44:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515076806, "local": "05:44:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515106802, "local": "05:45:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515136806, "local": "05:45:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515166814, "local": "05:46:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515196817, "local": "05:46:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515226823, "local": "05:47:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515257013, "local": "05:47:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515287044, "local": "05:48:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515316836, "local": "05:48:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797515346872, "local": "05:49:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797515377047, "local": "05:49:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797515406846, "local": "05:50:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21.5}
+{"unix_ms": 1797515436867, "local": "05:50:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515466874, "local": "05:51:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515497064, "local": "05:51:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515526867, "local": "05:52:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515556940, "local": "05:52:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515586873, "local": "05:53:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515594067, "local": "05:53:14", "note": "after H5", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515602792, "local": "05:53:22", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515609206, "local": "05:53:29", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515615618, "local": "05:53:35", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515616876, "local": "05:53:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515622039, "local": "05:53:42", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515628446, "local": "05:53:48", "note": "d9close now", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515632828, "local": "05:53:52", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515644187, "local": "05:54:04", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515647049, "local": "05:54:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 21}
+{"unix_ms": 1797515655549, "local": "05:54:15", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515666958, "local": "05:54:26", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515676928, "local": "05:54:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515678309, "local": "05:54:38", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515689672, "local": "05:54:49", "note": "d9close after", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515706862, "local": "05:55:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515712410, "local": "05:55:12", "note": "h5 off close", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797515736928, "local": "05:55:36", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797515763266, "local": "05:56:03", "note": "before H6", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797515766981, "local": "05:56:06", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797515767980, "local": "05:56:07", "note": "before H6", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797515796950, "local": "05:56:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515826928, "local": "05:57:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515856948, "local": "05:57:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515886919, "local": "05:58:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515916964, "local": "05:58:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515946988, "local": "05:59:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797515977125, "local": "05:59:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516007009, "local": "06:00:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516036980, "local": "06:00:36", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516066973, "local": "06:01:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516097136, "local": "06:01:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516126979, "local": "06:02:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516157146, "local": "06:02:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516186990, "local": "06:03:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516217004, "local": "06:03:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516246996, "local": "06:04:06", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516277002, "local": "06:04:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516307032, "local": "06:05:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516337009, "local": "06:05:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516367004, "local": "06:06:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516397044, "local": "06:06:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516427073, "local": "06:07:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516457051, "local": "06:07:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516487034, "local": "06:08:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516517013, "local": "06:08:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516547037, "local": "06:09:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516577276, "local": "06:09:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516607234, "local": "06:10:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516637114, "local": "06:10:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516667307, "local": "06:11:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516697153, "local": "06:11:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516727108, "local": "06:12:07", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516757310, "local": "06:12:37", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20.5}
+{"unix_ms": 1797516778310, "local": "06:12:58", "note": "after H6", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797516787331, "local": "06:13:07", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20.5}
+{"unix_ms": 1797516817312, "local": "06:13:37", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797516847079, "local": "06:14:07", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797516877080, "local": "06:14:37", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797516907168, "local": "06:15:07", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797516917586, "local": "06:15:17", "note": "d8end final", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}
+{"unix_ms": 1797516938153, "local": "06:15:38", "note": "day2 read", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 21}

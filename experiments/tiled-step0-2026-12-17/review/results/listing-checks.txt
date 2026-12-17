@@ -1,0 +1,5 @@
+stack-1797504313105-91147: 964 files (960 .straw, journal 960, missing 0, extra 0), other files ['events.jsonl', 'manifest.json', 'result.json', 'transfer-receipts.jsonl'], latest write 2026-12-17 03:35:46, written after 03:50 on 12-17: 0
+stack-1797507535283-91147: 87 files (83 .straw, journal 83, missing 0, extra 0), other files ['events.jsonl', 'manifest.json', 'result.json', 'transfer-receipts.jsonl'], latest write 2026-12-17 03:48:53, written after 03:50 on 12-17: 0
+stack-1797418181422-52011: 372 files (368 .straw, journal 368, missing 0, extra 0), other files ['events.jsonl', 'manifest.json', 'result.json', 'transfer-receipts.jsonl'], latest write 2026-12-16 03:16:22, written after 03:50 on 12-17: 0
+stack-1797422515933-52011: 372 files (368 .straw, journal 368, missing 0, extra 0), other files ['events.jsonl', 'manifest.json', 'result.json', 'transfer-receipts.jsonl'], latest write 2026-12-16 04:28:38, written after 03:50 on 12-17: 0
+owner cache C:\Users\chris\AppData\Local\strehl: 1 files written after 03:50 on 2026-12-17; by top folder {'hold-programs': 1}

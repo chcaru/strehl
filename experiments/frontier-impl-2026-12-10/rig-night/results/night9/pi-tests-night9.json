@@ -1,0 +1,72 @@
+{
+ "folder": "/home/strehl/lane-linux-1797502123",
+ "test_binary": "strehl_capture-df01e70b51f6f1cb",
+ "sha256": {
+  "hold-fixture": "c09a6f47fc2edac94c67e84ed8221b153c4ea64efce9a53fa9f0404e8304d023",
+  "strehl_capture-df01e70b51f6f1cb": "3900b36d6b35572ab98b9c808dcb25b6dffe60ae2a8dffb610a8bb4a273a6a0e"
+ },
+ "before": {
+  "show": "MainPID=91147\nNRestarts=0\nExecMainStartTimestamp=Wed 2026-12-16 13:10:18 GMT\nActiveState=active",
+  "state": {
+   "phase": "disconnected",
+   "busy": false,
+   "connected": false,
+   "failure": null,
+   "pending_frames": 0,
+   "schedule_stage": "complete"
+  },
+  "free_gb": 117.62,
+  "listing": {
+   "count": 53228,
+   "sha256": "8db38222bb7b793beccf721276a76b1f37e38abf58909cb6f70e4ea2347e73e7"
+  }
+ },
+ "runs": {
+  "parallel": {
+   "exit": 0,
+   "seconds": 247.6,
+   "summary": [
+    "running 297 tests",
+    "test result: ok. 297 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 247.61s"
+   ],
+   "failures": ""
+  },
+  "serial": {
+   "exit": "timeout",
+   "seconds": 900.0,
+   "summary": [
+    "running 297 tests"
+   ],
+   "failures": ""
+  }
+ },
+ "after": {
+  "leftover_processes": [],
+  "gone": true,
+  "show": "MainPID=91147\nNRestarts=0\nExecMainStartTimestamp=Wed 2026-12-16 13:10:18 GMT\nActiveState=active",
+  "state": {
+   "phase": "disconnected",
+   "busy": false,
+   "connected": false,
+   "failure": null,
+   "pending_frames": 0,
+   "schedule_stage": "complete"
+  },
+  "listing": {
+   "count": 53228,
+   "sha256": "71f6a48bb499bd224480271a687c37dcc5c09a55e9f56e8e699ed7606f65568a"
+  }
+ },
+ "listing_same": false,
+ "listing_diff": {
+  "removed": [
+   "/var/lib/strehl-capture/holds\t4096\t1797502104145939979",
+   "/var/lib/strehl-capture/holds/watchdog.heartbeat\t46\t1797502104145939979"
+  ],
+  "added": [
+   "/var/lib/strehl-capture/holds\t4096\t1797503259146937003",
+   "/var/lib/strehl-capture/holds/watchdog.heartbeat\t46\t1797503259146937003"
+  ]
+ },
+ "host_same": true
+}

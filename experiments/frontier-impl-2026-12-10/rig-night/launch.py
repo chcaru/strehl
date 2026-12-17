@@ -1,6 +1,9 @@
 """Lane rig-night4 (made safe after night 7): launch a headless test desktop on scratch everything.
 
-    python launch.py NAME --scratch-local DIR [--source CAPTURE]   (CAPTURE: one of ours, read only, imported)
+    python launch.py NAME --scratch-local DIR --exe EXE [--source CAPTURE]   (CAPTURE: one of ours, read only, imported)
+
+Night 9: EXE (required) is the test desktop's Strehl.exe, a scratch copy of a package; the installed one and any
+path outside C:\\strehl-scratch are refused (scratchguard.check_exe).
 
 - Capture settings: <scratch>/settings/capture.json (with the copies of holds.json and the lens memory beside it).
 - Library: <scratch>/desk/projects-NAME.json. Results: <scratch>/out. Session file <scratch>/desk/NAME.json.
@@ -14,6 +17,7 @@ inside the owner's areas (scratchguard.py): night 7's test desktop, launched wit
 cache and store.
 """
 import os
+import pathlib
 import subprocess
 import sys
 
@@ -37,18 +41,19 @@ try:
     G.check('scratch desk folder', desk)
     G.check('scratch output folder', out)
     local, cache = G.scratch_local(local)
+    # Night 9: the desktop binary is a scratch copy of a candidate's package, never the installed one.
+    exe = G.check_exe(args[args.index('--exe') + 1] if '--exe' in args and args.index('--exe') + 1 < len(args) else None)
     source = None
     if '--source' in args:   # read only: a capture of ours to import (never the owner's)
         source = G.check('source capture (read only)', args[args.index('--source') + 1])
 except G.Refused as e:
     print(e, flush=True)
     sys.exit(2)
-exe = G.REAL_LOCAL / 'Programs' / 'Strehl' / 'Strehl.exe'
 session = desk / (name + '.json')
 session.unlink(missing_ok=True)
 env = dict(os.environ)
 env['LOCALAPPDATA'] = str(local)   # the owner's hold programs find their files from their own path, not from this
-r = subprocess.run([sys.executable, 'C:/strehl-scratch/impl/wt/rig-day2/scripts/strehl-control.py', '--exe', str(exe),
+r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parents[3] / 'scripts' / 'strehl-control.py'), '--exe', str(exe),
                     '--session-file', str(session), 'launch', '--capture', '--capture-settings', str(settings),
                     '--output-dir', str(out), '--catalog', str(desk / ('projects-%s.json' % name))]
                    + (['--source', str(source)] if source else []),

@@ -1,0 +1,9 @@
+registration: {"m": 1.000063393119514, "m_se": 3.888495968086259e-06, "rotation_deg": -0.006182064052431618, "matches": 8380, "inliers": 7937, "residual_rms_wide_px": 0.8706403406825954}; m used 1.0001
+plant: none
+pairs kept 27 (close 512 px, wide 512 px); rejected {'edge': 23, 'depth_close': 745, 'clipped': 10}
+halves model close: {"tiles": 85, "kept": 75, "scale_ppm": 316.1118557582555, "rotation_urad": -3.4478967573769217, "residual_rms_px": 0.04790764569759813, "shift_median_px": 0.7200694410957876}
+halves model wide: {"tiles": 624, "kept": 528, "scale_ppm": -46.976584742561386, "rotation_urad": 67.71857203765843, "residual_rms_px": 0.512720880506755, "shift_median_px": 0.5527655493021426}
+model/mean/T10         f close 0.3076 (crossed) f wide 0.1731 (crossed) ratio 1.777 [1.670, 1.894]; shift median close 0.74, wide 0.30 px
+model/median/T10       f close 0.3138 (crossed) f wide 0.1706 (crossed) ratio 1.839 [1.683, 1.975]; shift median close 0.74, wide 0.30 px
+free/mean/T10          f close 0.3079 (crossed) f wide 0.2164 (crossed) ratio 1.423 [1.367, 1.474]; shift median close 0.75, wide 0.40 px
+free/median/T10        f close 0.3151 (crossed) f wide 0.2221 (crossed) ratio 1.419 [1.338, 1.526]; shift median close 0.75, wide 0.40 px

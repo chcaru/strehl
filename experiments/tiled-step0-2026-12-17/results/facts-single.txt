@@ -1,0 +1,14 @@
+folder stack-1797507535283-91147 kind plan shots 1
+planes 41, focus 59404 to 60084, step 17
+03:38:55 camera_power {"known": true, "on_for_s": 4247}
+03:38:55 program {"planes": 41, "sentinels": [], "warm_up": {"law": {"amplitude_px": 10.4, "clock": "power_on", "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly", "tau_min": 6.7}, "max_rate_px_min": 0.2, "max_wait_min": 20.0, "minutes": 15.0, "mode": "rate"}}
+03:38:55 camera_warm_up {"end": {"age_s": 4247.282558938, "known": true, "offered_wait_s": 0.0, "rate_px_min": 4.003801340149702e-05, "source": "plug", "wait_requested": false, "wait_s": 0.0}, "lead_s": 0.0, "outcome": "warm", "rule": {"law": {"amplitude_px": 10.4, "clock": "power_on", "source": "rig 2026-12-07: walk 10.4 exp(-t / 6.7 min) px capturing, 8.2 px / 2.2 min only on; butterfly", "tau_min": 6.7}, "max_rate_px_min": 0.2, "max_wait_min": 20.0, "minutes": 15.0, "mode": "rate"}, "start": {"age_s": 4247.282557475, "known": true, "offered_wait_s": 0.0, "rate_px_min": 4.003801354720745e-05, "source": "plug", "wait_requested": false, "wait_s": 0.0}, "target": "drift under 0.2 px/min", "waited_s": 1.2981e-05}
+03:38:57 hold_applied {"adopted": true, "held_at_unix_ms": 1797504313268, "kept_from_stack": true, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command", "settle_left_s": 0}
+03:38:57 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797507537988}
+03:48:53 hold_kept {"ended": null, "held_at_unix_ms": 1797504313268, "kept": true, "kept_until_unix_ms": 1797509033774, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797507537988}
+03:48:53 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797504313268, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797507537988}]}
+03:48:53 finished {"completed": 41, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+groups by tier and shutter code: {('base', 6553610): 41, ('highlight', 327690): 21, ('highlight', 65556): 21}
+RAWs 83, 3.07 GB on disk (decimal)
+first capture intent 03:39:01, last group buffered 03:48:52: 9.8 min, 14.4 s a plane
+journal from 03:38:55 to 03:48:53

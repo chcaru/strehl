@@ -1,0 +1,13 @@
+picture 9504 x 6336, binned 1188 x 792 (bin 8)
+ground median luminance 0.000241, p99.9 of all bins 0.7420
+  subject share at threshold 0.0040: 28.9 % of the frame
+  subject share at threshold 0.0080: 26.5 % of the frame
+  subject share at threshold 0.0160: 23.7 % of the frame
+subject share after speck removal: 26.3 % (2026-11-23 mask: 35.6 %)
+bounding box 9024 x 6032 px = 33.9 x 22.7 mm at m = 1.0
+
+magnification x2.83 of the picture's: tile 12.6 x 8.4 mm, 1.33 um per px on the subject
+  overlap 20 %: grid 4 x 4 = 16, touching the subject 14; mosaic 32,314 x 21,542 px (696 MP)
+  overlap 25 %: grid 4 x 4 = 16, touching the subject 14; mosaic 30,888 x 20,592 px (636 MP)
+  overlap 30 %: grid 4 x 4 = 16, touching the subject 14; mosaic 29,462 x 19,642 px (579 MP)
+  overlap 40 %: grid 4 x 4 = 16, touching the subject 16; mosaic 26,611 x 17,741 px (472 MP)

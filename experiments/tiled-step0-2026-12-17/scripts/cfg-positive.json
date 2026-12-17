@@ -1,0 +1,26 @@
+{
+  "label": "positive control: 2026-11-23 close tile (f/5.6) against the life-size stack (f/5.6), half-stacks, restoration off",
+  "close": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/X-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/X-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/X-odd-r/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/X-odd-r/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/X-odd-r/result.depth.json"
+  },
+  "wide": {
+    "a": "C:/strehl-scratch/impl/step0-analysis/render/Y-odd/master.tiff",
+    "b": "C:/strehl-scratch/impl/step0-analysis/render/Y-even/master.tiff",
+    "register_with": "C:/strehl-scratch/impl/step0-analysis/render/Y-odd-r/master.tiff",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/Y-odd-r/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/Y-odd-r/result.depth.json"
+  },
+  "m0": 2.83,
+  "tile": 512,
+  "stride": 256,
+  "boot": 400,
+  "plants": [
+    "none",
+    "lanczos"
+  ],
+  "clip_channels": true
+}

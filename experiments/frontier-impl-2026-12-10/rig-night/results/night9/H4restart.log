@@ -1,0 +1,21 @@
+{"step": "before", "kept": [{"name": "Heating", "state": "held", "standing": true, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797512460542, "until_unix_ms": 1797517860542, "kept_until_unix_ms": 1797514367071, "settle_until_unix_ms": 1797513360542}], "phase": "complete", "busy": false, "words": {"standing": ["Heating held for the next stack until 05:32 (15 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"], "held": ["Heating held for the next stack until 05:32 (15 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"], "alerts": [], "notices": [], "desktop_error": null, "error": null}, "at": "05:17:58.570"}
+{"step": "restart-sent", "exit": 0, "systemctl": "0", "took_s": 0.6, "at": "05:17:59.170"}
+{"step": "host-answers", "s_after": 1.11, "phase": "disconnected", "at": "05:17:59.683"}
+{"step": "row", "s_after": 1.11, "rows": [], "alerts": ["Heating: this host restarted while a desktop held it, so its state is unknown. That desktop is asked"], "at": "05:17:59.683"}
+05:18:02 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+{"step": "heat21", "s_after": 3.99, "thermostat": [1, 21, 0, 20.5], "at": "05:18:02.558"}
+{"step": "desktop-words", "words": {"standing": [], "held": [], "alerts": [{"message": "Heating: this host restarted while a desktop held it, so its state is unknown. That desktop is asked to report it put Heating back; check it by hand, or dismiss this.", "name": "Heating"}], "notices": [], "desktop_error": null, "error": null}, "at": "05:18:02.803"}
+05:18:05 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20.5], "rows": [], "alerts": ["Heating: this host restarted while a desktop held it, so its state is unknown. That desktop is asked"], "connected": false, "phase": "disconnected", "at": "05:18:05.118"}
+05:18:16 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [], "alerts": [], "connected": false, "phase": "disconnected", "at": "05:18:16.651"}
+05:18:28 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [], "alerts": [], "connected": false, "phase": "disconnected", "at": "05:18:28.052"}
+05:18:39 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [], "alerts": [], "connected": false, "phase": "disconnected", "at": "05:18:39.386"}
+05:18:50 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [], "alerts": [], "connected": false, "phase": "disconnected", "at": "05:18:50.928"}
+05:19:02 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [], "alerts": [], "connected": false, "phase": "disconnected", "at": "05:19:02.268"}
+{"step": "desktop-words-end", "words": {"standing": [], "held": [], "alerts": [], "notices": [], "desktop_error": null, "error": null}, "at": "05:19:12.469"}
+{"step": "summary", "first_heat21_read": "05:18:02", "host_back_s": 1.11, "at": "05:19:12.469"}

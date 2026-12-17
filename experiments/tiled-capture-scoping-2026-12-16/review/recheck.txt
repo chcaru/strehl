@@ -1,0 +1,56 @@
+1. Detail limit (cycles/px), cascade to 0.1, and the gain in cycles/mm on the subject
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.382, lens 1.0: 0.300 c/px -> gain 1.80
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.382, lens 0.93: 0.296 c/px -> gain 1.78
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.382, lens 0.83: 0.290 c/px -> gain 1.74
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.39, lens 1.0: 0.306 c/px -> gain 1.84
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.39, lens 0.93: 0.302 c/px -> gain 1.81
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.39, lens 0.83: 0.295 c/px -> gain 1.77
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.4, lens 1.0: 0.313 c/px -> gain 1.88
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.4, lens 0.93: 0.309 c/px -> gain 1.86
+   1x fc 0.632: 0.471 c/px | 2.83x fc 0.4, lens 0.83: 0.302 c/px -> gain 1.81
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.382, lens 1.0: 0.300 c/px -> gain 1.97
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.382, lens 0.93: 0.296 c/px -> gain 1.94
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.382, lens 0.83: 0.290 c/px -> gain 1.90
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.39, lens 1.0: 0.306 c/px -> gain 2.00
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.39, lens 0.93: 0.302 c/px -> gain 1.98
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.39, lens 0.83: 0.295 c/px -> gain 1.93
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.4, lens 1.0: 0.313 c/px -> gain 2.05
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.4, lens 0.93: 0.309 c/px -> gain 2.03
+   1x fc 0.57: 0.432 c/px | 2.83x fc 0.4, lens 0.83: 0.302 c/px -> gain 1.98
+   the lane's rule (first of 0.8 fc and 0.5): 1.73
+
+2. Micrometres of subject depth per focus unit at closest focus (DERIVED)
+   N_eff/N 2.2: NA 0.1136, 0.88 um per unit; f/8 DOF lambda/NA^2 83 um
+   N_eff/N 2.3: NA 0.1087, 0.96 um per unit; f/8 DOF lambda/NA^2 90 um
+   the 2026-11-23 close tile, 62800 to 60830 = 1970 units: about 1.9 to 2.1 mm of depth
+
+3. Move and settle per plane from G1: 1.27 s. Night 7's P (41 planes, both highlight groups every plane): model 32.7 s a plane, measured 33.8 s
+
+4. Planes that fit in one hold's 75 minutes of capture
+   owner 1 s x2.74 -> 2.5 s: 17.7 s a plane -> 253 planes a hold; tiles of 151 / 301 / 501 planes take 45 / 89 / 148 min
+   calibration 5 s x2.74 -> 13 s: 62.2 s a plane -> 72 planes a hold; tiles of 151 / 301 / 501 planes take 157 / 312 / 519 min
+
+5. Planes per tile at 2.83x with the tool's ends instead of the owner's old marks
+   base 171: [151, 301, 502]; middle tile 89 min at 2.5 s, picture 20.8 h, 1.08 TB
+   base 126: [111, 222, 370]; middle tile 66 min at 2.5 s, picture 15.3 h, 0.80 TB
+   base 121: [107, 213, 355]; middle tile 63 min at 2.5 s, picture 14.7 h, 0.77 TB
+
+6. Step 0 and pilot rig time (minutes)
+   step 0, 151 planes at 2.5 s: warm-up 13 + settle 15 + calibration 7 + stack 45 = 80 min (1.3 h); holds needed 1
+   step 0, 151 planes at the calibration's 13 s: stack 157 min (2.6 h), holds needed 3
+   step 0, 301 planes at 2.5 s: warm-up 13 + settle 15 + calibration 7 + stack 89 = 124 min (2.1 h); holds needed 2
+   step 0, 301 planes at the calibration's 13 s: stack 312 min (5.2 h), holds needed 5
+   pilot, tiles of 151 planes: 3 x (45 + 34) + 35 = 271 min (4.5 h); disk 132 GB
+   pilot, tiles of 301 planes: 3 x (89 + 34) + 35 = 404 min (6.7 h); disk 247 GB
+
+7. Single shot, 2.83x: at the same shutter (quarter of the light) 7.1 s a plane; at four times the shutter (equal light) 14.8 s, against four-shot 17.7 s
+
+8. Weevil grid 4 x 4 at 25 %: travel 28.4 x 18.9 mm (the document's 18.3 x 12.2 subtracts a tile from 30.9 x 20.6, which are the mosaic's kilopixels, not millimetres: 41.0 x 27.3 mm)
+
+9. Share of the glint shift that carrying the lights removes: (1/L) / (1/D + 1/L)
+   D 120 mm, lamp 100 mm: 0.55
+   D 120 mm, lamp 150 mm: 0.44
+   D 120 mm, lamp 250 mm: 0.32
+   D 260 mm, lamp 100 mm: 0.72
+   D 260 mm, lamp 150 mm: 0.63
+   D 260 mm, lamp 250 mm: 0.51

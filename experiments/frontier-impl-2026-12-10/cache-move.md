@@ -72,4 +72,82 @@ All times are local on 2026-12-16.
 ## To undo
 
 Move each file under `C:\strehl-scratch\impl\rig\owner-cache-moved\nights-3-5\warpmaps\` back to the same
-relative path under `C:\Users\chris\AppData\Local\strehl\warpmaps\`, with the desktop closed.
+relative path under `C:\Users\chris\AppData\Local\strehl\warpmaps\`, with the desktop closed. This also
+undoes the second move below.
+
+## Second move: the 107 infocus survey files (2026-12-16, 22:26)
+
+The first move left 107 `.survey` files under `warpmaps\infocus\` that carry the test stacks' identities.
+At 22:20 on 12-16 the owner said yes to moving them too. That answer covers `.survey` files under
+`warpmaps\infocus` whose stack id is one of the six test stacks of rig nights 3 and 5 named above, and
+nothing else.
+
+### Result of the second move
+
+- **Moved 107 of 107** (100 677 584 bytes) to
+  `C:\strehl-scratch\impl\rig\owner-cache-moved\nights-3-5\warpmaps\infocus\`, keeping their relative paths.
+  Left: none of the selected files.
+- By folder: `stack-1797078314399-12054-7fb7b86f474c4c09` 32, `stack-1797078967033-12054-efa4fe18f0840291`
+  33, `stack-1797079348439-12054-900518b1043ae8c6` 33 (night 3), `stack-1797248726810-52011-8457e0a1533f6196`
+  9 (night 5). The other two test stacks have no `infocus` folder. Written times run from 2026-12-12
+  04:27:43 to 2026-12-14 04:01:48, all inside the two nights.
+- The count and the id list were the same as at 13:18. The selection script required exactly 107 files,
+  each named `<64 hex>-<16 hex>.survey`, and no other file anywhere in `infocus` with one of the six ids.
+- The six other `infocus` folders (stacks 1796994066012, 1796995132082, 1797061834694, 1797104111017,
+  1797105125169 and 1797164253225; 70 files) were not touched.
+- **VERIFIED:** before 892 files (192 996 005 bytes), after 785 files (92 318 421 bytes). After equals before
+  minus exactly the 107. All 785 others are unchanged in size, modified time to the nanosecond and SHA-256.
+  At the destination all 107 have the before-listing's size and SHA-256 and kept their modified times.
+- The before listing is byte-equal to the first move's after listing (`cmp` exit 0): nothing in the folder
+  changed between 13:18 and 22:25.
+- The four stack folders under `infocus` are now empty and remain in place; nothing was deleted.
+
+### The check fails when it should
+
+Two failing inputs, made after the move and run through the same `compare.py`:
+
+1. One moved file (`...7fb7b86f474c4c09\04e22945...-0921d953b50bc84b.survey`) was copied to scratch, byte
+   470 456 of the copy was flipped, the copy was hashed and its row put into a copy of the destination
+   listing. `compare.py` printed "FAIL: moved file differs", "dest_hash_and_size_equal=106/107", "FAIL (1)",
+   exit 1. The changed copy was then removed.
+2. One other file's hash was changed by one character in a copy of the after listing. `compare.py` printed
+   "FAIL: changed warpmaps\100MSDCF-...warpmap.txt", "others_unchanged=784/785", "FAIL (1)", exit 1.
+
+### Checks before the second move
+
+The owner was using the PC. The only Strehl process from `%LOCALAPPDATA%\Programs\Strehl` was the receiver
+(PID 32716, `--capture-receiver`, no main window). Another lane's test desktop and headless host from
+`C:\strehl-scratch\impl\integration\c17\` were running; they were not touched. The move script ran only
+after a check, in the same call, that no non-receiver process from the owner's install was running.
+
+### Listings of the second move
+
+| Listing | Files | SHA-256 of the listing |
+| --- | --- | --- |
+| [cache-move/before2.tsv](cache-move/before2.tsv) | 892 | `a38940407c50e402ae04a6fdc99873509fa8f89acdd94e9099904ed2efa4afd2` |
+| [cache-move/after2.tsv](cache-move/after2.tsv) | 785 | `837d0f35770c123beccccaf0d5bbdb9dc86a0f43fc4e88374a77295033301c95` |
+
+Kept in scratch only, in `C:\strehl-scratch\impl\cache-move\r2\`, with their SHA-256:
+
+- `moved2.tsv`, the destination listing: `f6d9277c771a03ee562ef8a5dab1711a59e5490716ad6831c439256bb911e7a6`.
+- `match2.tsv`, the 107 selected rows: `abd1bb2b5e70f020122d72ce972167f70e7e4fb2b574368fe8469f0d23b9232e`.
+- `move2.ps1`: `193733aeea2b440dda1da75be96f09e67557c00c028f4d0091e216fec6105f48`.
+- `move2.log`: `d78f63704125ac4eda930196045e095d039595d685808fd31659f9fbeb6c8e1f`.
+- The scripts `check2.py` and `control2.py`, and the two failing inputs `moved2-bad.tsv` and
+  `after2-bad.tsv`. `listing.py` and `compare.py` are the first move's, unchanged.
+
+### Commands of the second move, with exit codes
+
+1. `Get-CimInstance Win32_Process`, `Get-Process`: the owner's receiver only, from the owner's install.
+2. `python -I listing.py <owner warpmaps> <owner strehl> before2.tsv`: files 892, hash errors 0, exit 0
+   (22:25). `cmp before2.tsv after.tsv`: exit 0.
+3. `python -I check2.py before2.tsv ...`: "selected=107 bytes=100677584 left_with_id=0", exit 0; wrote
+   `match2.tsv` and `move2.ps1` (one `Move-Item -LiteralPath` per file).
+4. Owner-desktop check, then `pwsh -NoProfile -ExecutionPolicy Bypass -File move2.ps1`: "total moved 107",
+   exit 0 (22:26).
+5. `python -I listing.py ... after2.tsv`: files 785, exit 0. `python -I listing.py` on the destination's
+   `infocus` to `moved2.tsv`: files 107, exit 0.
+6. `python -I compare.py before2.tsv after2.tsv moved2.tsv match2v.tsv`: "before=892 after=785 moved=107
+   others_unchanged=785/785 dest=107 dest_hash_and_size_equal=107/107 dest_mtime_equal=107/107
+   moved_bytes=100677584", "PASS", exit 0. (`match2v.tsv` is `match2.tsv` with a `MOVE` column added.)
+7. The two failing inputs above: exit 1 each.

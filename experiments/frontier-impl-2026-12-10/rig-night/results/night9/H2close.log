@@ -1,0 +1,24 @@
+{"step": "before", "mode": "now", "kept": [{"name": "Heating", "state": "held", "standing": true, "taken_by_start": null, "ended": null, "held_at_unix_ms": 1797504313268, "until_unix_ms": 1797509713268, "kept_until_unix_ms": 1797509033774, "settle_until_unix_ms": 1797505213268}], "pid": 101856, "image_ok": true, "alerts": [], "at": "03:49:08.473"}
+{"step": "close-sent", "at_s_after_kept_until": -885.301, "at": "03:49:08.473"}
+{"step": "row", "s_after": 0.0, "rows": [["held", null]], "alerts": [], "at": "03:49:08.475"}
+03:49:10 thermostat read exit 0 {'equipment_state': 0, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 15, 'display_unit': 1}
+{"step": "thermostat", "s_after": 2.41, "mode": 1, "target_c": 15, "state": 0, "indoor_c": 20, "at": "03:49:10.878"}
+{"step": "row", "s_after": 5.95, "rows": [["releasing", null]], "alerts": [], "at": "03:49:14.425"}
+{"step": "row", "s_after": 6.46, "rows": [["released", "by_hand"]], "alerts": [], "at": "03:49:14.937"}
+{"step": "process-gone", "s_after": 7.47, "at": "03:49:15.946"}
+03:49:17 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "thermostat", "s_after": 8.84, "mode": 1, "target_c": 21, "state": 1, "indoor_c": 20, "at": "03:49:17.310"}
+{"step": "close-returned", "rc": 0, "held_s": 0.37, "at": "03:49:38.615"}
+03:49:40 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:49:40.161"}
+03:49:51 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:49:51.542"}
+03:50:02 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:50:02.902"}
+03:50:14 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:50:14.265"}
+03:50:25 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 20], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:50:25.617"}
+03:50:36 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "thermostat": [1, 21, 1, 21], "rows": [["released", "by_hand"]], "alerts": [], "at": "03:50:37.001"}
+{"step": "summary", "first_heat21_read": "03:49:17", "process_gone_s": 7.47, "at": "03:50:47.002"}

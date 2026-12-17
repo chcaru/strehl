@@ -1,0 +1,141 @@
+{
+ "config": {
+  "name": "tile-vs-1x",
+  "size": 384,
+  "places": {
+   "detail-both": 2,
+   "detail-ref": 2,
+   "glint": 1
+  },
+  "ref": {
+   "master": "C:/strehl-scratch/impl/step0-analysis/render/T-full/master.tiff",
+   "photo": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.tiff",
+   "label": "close-up 2.83x f/8, native",
+   "depth": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.tif",
+   "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/T-full/result.depth.json"
+  },
+  "others": [
+   {
+    "master": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/master.tiff",
+    "photo": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.tiff",
+    "label": "1x f/8 (F1), enlarged 2.85x Lanczos",
+    "depth": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.tif",
+    "depth_json": "C:/strehl-scratch/impl/step0-analysis/render/F1-full/result.depth.json",
+    "M_ref_to_this": [
+     [
+      0.34580363661749514,
+      -0.059863871988454775,
+      5928.926142030895
+     ],
+     [
+      0.059863871988454775,
+      0.34580363661749514,
+      979.9420522968522
+     ]
+    ]
+   }
+  ]
+ },
+ "places": [
+  {
+   "kind": "detail-both",
+   "cy": 3392,
+   "cx": 2112,
+   "power": 1758.7389654959452,
+   "all_in_focus": true,
+   "origin_ref": [
+    1920,
+    3200
+   ],
+   "size": 384,
+   "level_gains": [
+    0.23774318397045135
+   ],
+   "white_luma": 0.473710298538208,
+   "files": {
+    "lin": "tile-vs-1x-detail-both-lin-x1920-y3200-384px.png",
+    "photo": "tile-vs-1x-detail-both-photo-x1920-y3200-384px.png"
+   }
+  },
+  {
+   "kind": "detail-both",
+   "cy": 1600,
+   "cx": 5120,
+   "power": 1257.9773507692728,
+   "all_in_focus": true,
+   "origin_ref": [
+    4928,
+    1408
+   ],
+   "size": 384,
+   "level_gains": [
+    0.39042162895202637
+   ],
+   "white_luma": 0.7000216245651245,
+   "files": {
+    "lin": "tile-vs-1x-detail-both-lin-x4928-y1408-384px.png",
+    "photo": "tile-vs-1x-detail-both-photo-x4928-y1408-384px.png"
+   }
+  },
+  {
+   "kind": "detail-ref",
+   "cy": 4928,
+   "cx": 3712,
+   "power": 1170.8216807139659,
+   "all_in_focus": false,
+   "origin_ref": [
+    3520,
+    4736
+   ],
+   "size": 384,
+   "level_gains": [
+    0.26470518112182617
+   ],
+   "white_luma": 0.7213892936706543,
+   "files": {
+    "lin": "tile-vs-1x-detail-ref-lin-x3520-y4736-384px.png",
+    "photo": "tile-vs-1x-detail-ref-photo-x3520-y4736-384px.png"
+   }
+  },
+  {
+   "kind": "detail-ref",
+   "cy": 1856,
+   "cx": 2816,
+   "power": 816.2843072644063,
+   "all_in_focus": false,
+   "origin_ref": [
+    2624,
+    1664
+   ],
+   "size": 384,
+   "level_gains": [
+    0.3862420320510864
+   ],
+   "white_luma": 0.575411319732666,
+   "files": {
+    "lin": "tile-vs-1x-detail-ref-lin-x2624-y1664-384px.png",
+    "photo": "tile-vs-1x-detail-ref-photo-x2624-y1664-384px.png"
+   }
+  },
+  {
+   "kind": "glint",
+   "cy": 1739,
+   "cx": 5267,
+   "power": null,
+   "all_in_focus": null,
+   "origin_ref": [
+    5075,
+    1547
+   ],
+   "size": 384,
+   "level_gains": [
+    0.3953187167644501
+   ],
+   "white_luma": 0.6204226613044739,
+   "files": {
+    "lin": "tile-vs-1x-glint-lin-x5075-y1547-384px.png",
+    "photo": "tile-vs-1x-glint-photo-x5075-y1547-384px.png"
+   }
+  }
+ ]
+}
