@@ -1,0 +1,566 @@
+{
+ "G1": [
+  {
+   "plane": 1,
+   "watts": 178.1,
+   "on_for_s": 1858.620690155,
+   "voltage": 117.7
+  },
+  {
+   "plane": 2,
+   "watts": 179.3,
+   "on_for_s": 1891.741346552,
+   "voltage": 117.9
+  },
+  {
+   "plane": 3,
+   "watts": 178.8,
+   "on_for_s": 1915.197872609,
+   "voltage": 117.9
+  },
+  {
+   "plane": 4,
+   "watts": 178.5,
+   "on_for_s": 1948.398275914,
+   "voltage": 118.0
+  },
+  {
+   "plane": 5,
+   "watts": 178.1,
+   "on_for_s": 1971.791720862,
+   "voltage": 118.0
+  },
+  {
+   "plane": 6,
+   "watts": 178.7,
+   "on_for_s": 2005.076078726,
+   "voltage": 117.9
+  },
+  {
+   "plane": 7,
+   "watts": 180.1,
+   "on_for_s": 2028.540413836,
+   "voltage": 117.8
+  },
+  {
+   "plane": 8,
+   "watts": 179.7,
+   "on_for_s": 2061.782342064,
+   "voltage": 117.6
+  },
+  {
+   "plane": 9,
+   "watts": 179.2,
+   "on_for_s": 2085.211847089,
+   "voltage": 117.6
+  },
+  {
+   "plane": 10,
+   "watts": 179.7,
+   "on_for_s": 2118.387753775,
+   "voltage": 117.5
+  },
+  {
+   "plane": 11,
+   "watts": 179.9,
+   "on_for_s": 2141.771820121,
+   "voltage": 117.4
+  },
+  {
+   "plane": 12,
+   "watts": 179.6,
+   "on_for_s": 2175.046394719,
+   "voltage": 117.4
+  },
+  {
+   "plane": 13,
+   "watts": 179.3,
+   "on_for_s": 2198.47929719,
+   "voltage": 117.6
+  },
+  {
+   "plane": 14,
+   "watts": 179.0,
+   "on_for_s": 2231.682794125,
+   "voltage": 117.7
+  },
+  {
+   "plane": 15,
+   "watts": 178.3,
+   "on_for_s": 2255.109514475,
+   "voltage": 117.6
+  },
+  {
+   "plane": 16,
+   "watts": 179.0,
+   "on_for_s": 2288.372281635,
+   "voltage": 117.7
+  },
+  {
+   "plane": 17,
+   "watts": 179.0,
+   "on_for_s": 2311.796727525,
+   "voltage": 117.7
+  },
+  {
+   "plane": 18,
+   "watts": 178.5,
+   "on_for_s": 2345.004499492,
+   "voltage": 117.3
+  },
+  {
+   "plane": 19,
+   "watts": 178.1,
+   "on_for_s": 2368.413784643,
+   "voltage": 117.5
+  },
+  {
+   "plane": 20,
+   "watts": 176.9,
+   "on_for_s": 2401.638119561,
+   "voltage": 117.4
+  },
+  {
+   "plane": 21,
+   "watts": 177.6,
+   "on_for_s": 2425.027475374,
+   "voltage": 117.5
+  },
+  {
+   "plane": 22,
+   "watts": 177.6,
+   "on_for_s": 2458.353255465,
+   "voltage": 117.4
+  },
+  {
+   "plane": 23,
+   "watts": 178.0,
+   "on_for_s": 2481.849867627,
+   "voltage": 117.3
+  },
+  {
+   "plane": 24,
+   "watts": 178.6,
+   "on_for_s": 2515.231888458,
+   "voltage": 117.7
+  },
+  {
+   "plane": 25,
+   "watts": 178.6,
+   "on_for_s": 2538.658172361,
+   "voltage": 117.7
+  },
+  {
+   "plane": 26,
+   "watts": 178.7,
+   "on_for_s": 2572.090714641,
+   "voltage": 117.7
+  },
+  {
+   "plane": 27,
+   "watts": 178.0,
+   "on_for_s": 2595.477431451,
+   "voltage": 117.5
+  },
+  {
+   "plane": 28,
+   "watts": 177.4,
+   "on_for_s": 2628.671694076,
+   "voltage": 117.5
+  },
+  {
+   "plane": 29,
+   "watts": 178.0,
+   "on_for_s": 2652.080847941,
+   "voltage": 117.6
+  },
+  {
+   "plane": 30,
+   "watts": 176.2,
+   "on_for_s": 2685.564021423,
+   "voltage": 117.5
+  },
+  {
+   "plane": 31,
+   "watts": 179.1,
+   "on_for_s": 2709.03255261,
+   "voltage": 117.5
+  }
+ ],
+ "G2": [
+  {
+   "plane": 1,
+   "watts": 177.7,
+   "on_for_s": 35.202289801,
+   "voltage": 117.7
+  },
+  {
+   "plane": 2,
+   "watts": 176.3,
+   "on_for_s": 63.82727568,
+   "voltage": 117.7
+  },
+  {
+   "plane": 3,
+   "watts": 177.2,
+   "on_for_s": 83.118270381,
+   "voltage": 117.7
+  },
+  {
+   "plane": 4,
+   "watts": 176.6,
+   "on_for_s": 111.925411815,
+   "voltage": 117.6
+  },
+  {
+   "plane": 5,
+   "watts": 176.8,
+   "on_for_s": 131.194226399,
+   "voltage": 117.4
+  },
+  {
+   "plane": 6,
+   "watts": 177.4,
+   "on_for_s": 159.967837326,
+   "voltage": 117.6
+  },
+  {
+   "plane": 7,
+   "watts": 178.0,
+   "on_for_s": 179.228283253,
+   "voltage": 117.6
+  },
+  {
+   "plane": 8,
+   "watts": 178.5,
+   "on_for_s": 208.059244546,
+   "voltage": 117.6
+  },
+  {
+   "plane": 9,
+   "watts": 177.8,
+   "on_for_s": 227.353110431,
+   "voltage": 117.6
+  },
+  {
+   "plane": 10,
+   "watts": 177.2,
+   "on_for_s": 256.117530301,
+   "voltage": 117.6
+  },
+  {
+   "plane": 11,
+   "watts": 177.3,
+   "on_for_s": 275.442076475,
+   "voltage": 117.6
+  },
+  {
+   "plane": 12,
+   "watts": 177.9,
+   "on_for_s": 304.156077969,
+   "voltage": 117.8
+  },
+  {
+   "plane": 13,
+   "watts": 177.9,
+   "on_for_s": 323.453688169,
+   "voltage": 117.7
+  },
+  {
+   "plane": 14,
+   "watts": 177.1,
+   "on_for_s": 352.25325257,
+   "voltage": 117.5
+  },
+  {
+   "plane": 15,
+   "watts": 177.5,
+   "on_for_s": 371.58164777,
+   "voltage": 117.5
+  },
+  {
+   "plane": 16,
+   "watts": 177.2,
+   "on_for_s": 400.314202216,
+   "voltage": 117.9
+  },
+  {
+   "plane": 17,
+   "watts": 177.3,
+   "on_for_s": 419.614661363,
+   "voltage": 117.7
+  },
+  {
+   "plane": 18,
+   "watts": 177.1,
+   "on_for_s": 448.462383695,
+   "voltage": 117.9
+  },
+  {
+   "plane": 19,
+   "watts": 177.0,
+   "on_for_s": 467.884493926,
+   "voltage": 117.8
+  },
+  {
+   "plane": 20,
+   "watts": 177.3,
+   "on_for_s": 496.488452721,
+   "voltage": 117.6
+  },
+  {
+   "plane": 21,
+   "watts": 177.6,
+   "on_for_s": 515.832647479,
+   "voltage": 117.8
+  },
+  {
+   "plane": 22,
+   "watts": 177.7,
+   "on_for_s": 544.552635059,
+   "voltage": 117.7
+  },
+  {
+   "plane": 23,
+   "watts": 177.4,
+   "on_for_s": 563.85207732,
+   "voltage": 117.7
+  },
+  {
+   "plane": 24,
+   "watts": 177.4,
+   "on_for_s": 592.573811942,
+   "voltage": 117.6
+  },
+  {
+   "plane": 25,
+   "watts": 177.1,
+   "on_for_s": 611.877924986,
+   "voltage": 117.8
+  },
+  {
+   "plane": 26,
+   "watts": 177.5,
+   "on_for_s": 640.627552035,
+   "voltage": 117.9
+  },
+  {
+   "plane": 27,
+   "watts": 176.9,
+   "on_for_s": 660.000872148,
+   "voltage": 117.5
+  },
+  {
+   "plane": 28,
+   "watts": 176.8,
+   "on_for_s": 688.692658076,
+   "voltage": 117.8
+  },
+  {
+   "plane": 29,
+   "watts": 176.7,
+   "on_for_s": 708.022661311,
+   "voltage": 118.0
+  },
+  {
+   "plane": 30,
+   "watts": 176.4,
+   "on_for_s": 736.796685196,
+   "voltage": 117.9
+  },
+  {
+   "plane": 31,
+   "watts": 177.0,
+   "on_for_s": 756.137452447,
+   "voltage": 118.0
+  }
+ ],
+ "G3": [
+  {
+   "plane": 1,
+   "watts": 176.8,
+   "on_for_s": 945.229267017,
+   "voltage": 117.7
+  },
+  {
+   "plane": 2,
+   "watts": 178.7,
+   "on_for_s": 978.598734488,
+   "voltage": 117.7
+  },
+  {
+   "plane": 3,
+   "watts": 179.0,
+   "on_for_s": 1002.059873949,
+   "voltage": 117.7
+  },
+  {
+   "plane": 4,
+   "watts": 178.8,
+   "on_for_s": 1035.245304847,
+   "voltage": 117.7
+  },
+  {
+   "plane": 5,
+   "watts": 179.6,
+   "on_for_s": 1058.698739336,
+   "voltage": 117.3
+  },
+  {
+   "plane": 6,
+   "watts": 178.0,
+   "on_for_s": 1091.868816754,
+   "voltage": 117.4
+  },
+  {
+   "plane": 7,
+   "watts": 178.4,
+   "on_for_s": 1115.344363183,
+   "voltage": 117.2
+  },
+  {
+   "plane": 8,
+   "watts": 179.5,
+   "on_for_s": 1148.563596356,
+   "voltage": 117.7
+  },
+  {
+   "plane": 9,
+   "watts": 178.4,
+   "on_for_s": 1171.974962679,
+   "voltage": 117.4
+  },
+  {
+   "plane": 10,
+   "watts": 178.3,
+   "on_for_s": 1205.24081896,
+   "voltage": 117.5
+  },
+  {
+   "plane": 11,
+   "watts": 178.0,
+   "on_for_s": 1228.727909228,
+   "voltage": 117.2
+  },
+  {
+   "plane": 12,
+   "watts": 177.1,
+   "on_for_s": 1261.891449211,
+   "voltage": 117.0
+  },
+  {
+   "plane": 13,
+   "watts": 177.9,
+   "on_for_s": 1285.336283468,
+   "voltage": 117.0
+  },
+  {
+   "plane": 14,
+   "watts": 178.7,
+   "on_for_s": 1318.594932503,
+   "voltage": 117.1
+  },
+  {
+   "plane": 15,
+   "watts": 178.8,
+   "on_for_s": 1341.98432778,
+   "voltage": 116.9
+  },
+  {
+   "plane": 16,
+   "watts": 179.1,
+   "on_for_s": 1375.155120918,
+   "voltage": 116.9
+  },
+  {
+   "plane": 17,
+   "watts": 178.9,
+   "on_for_s": 1398.614973038,
+   "voltage": 116.9
+  },
+  {
+   "plane": 18,
+   "watts": 178.3,
+   "on_for_s": 1431.89528856,
+   "voltage": 116.9
+  },
+  {
+   "plane": 19,
+   "watts": 178.6,
+   "on_for_s": 1455.343127734,
+   "voltage": 117.0
+  },
+  {
+   "plane": 20,
+   "watts": 178.2,
+   "on_for_s": 1488.581616346,
+   "voltage": 116.8
+  },
+  {
+   "plane": 21,
+   "watts": 178.1,
+   "on_for_s": 1512.021767192,
+   "voltage": 116.7
+  },
+  {
+   "plane": 22,
+   "watts": 178.2,
+   "on_for_s": 1545.213155131,
+   "voltage": 116.5
+  },
+  {
+   "plane": 23,
+   "watts": 177.7,
+   "on_for_s": 1568.627985051,
+   "voltage": 116.8
+  },
+  {
+   "plane": 24,
+   "watts": 178.3,
+   "on_for_s": 1601.843433722,
+   "voltage": 116.6
+  },
+  {
+   "plane": 25,
+   "watts": 177.6,
+   "on_for_s": 1625.29867993,
+   "voltage": 116.7
+  },
+  {
+   "plane": 26,
+   "watts": 177.8,
+   "on_for_s": 1658.762318445,
+   "voltage": 116.6
+  },
+  {
+   "plane": 27,
+   "watts": 177.9,
+   "on_for_s": 1682.218701266,
+   "voltage": 117.1
+  },
+  {
+   "plane": 28,
+   "watts": 178.3,
+   "on_for_s": 1715.545491725,
+   "voltage": 117.0
+  },
+  {
+   "plane": 29,
+   "watts": 178.2,
+   "on_for_s": 1738.99077629,
+   "voltage": 117.1
+  },
+  {
+   "plane": 30,
+   "watts": 178.1,
+   "on_for_s": 1772.277842264,
+   "voltage": 117.3
+  },
+  {
+   "plane": 31,
+   "watts": 177.1,
+   "on_for_s": 1795.690286412,
+   "voltage": 117.3
+  }
+ ]
+}

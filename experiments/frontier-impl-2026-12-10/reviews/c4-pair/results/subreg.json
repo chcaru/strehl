@@ -1,0 +1,67 @@
+{
+ "rigG2 on rigG1": {
+  "n": 1749,
+  "quad_rms_about_tile": 0.10695026508229726,
+  "tile_mean_rms": 0.08661844470838241
+ },
+ "rigG3 on rigG1": {
+  "n": 1751,
+  "quad_rms_about_tile": 0.12935038105092628,
+  "tile_mean_rms": 0.10606881603303984
+ },
+ "rigG2 on rigG3": {
+  "n": 1699,
+  "quad_rms_about_tile": 0.1486839552510487,
+  "tile_mean_rms": 0.11340896951754836
+ },
+ "rigG1 on rigG2": {
+  "n": 1747,
+  "quad_rms_about_tile": 0.10646872213661066,
+  "tile_mean_rms": 0.08884728444501491
+ },
+ "rigG1 on rigG3": {
+  "n": 1752,
+  "quad_rms_about_tile": 0.13219207018302587,
+  "tile_mean_rms": 0.10507637552496157
+ },
+ "rigG3 on rigG2": {
+  "n": 1701,
+  "quad_rms_about_tile": 0.14989242445458426,
+  "tile_mean_rms": 0.11249707514408232
+ },
+ "G2-off on G1-off": {
+  "n": 1754,
+  "quad_rms_about_tile": 0.106450299746433,
+  "tile_mean_rms": 0.08832007318571188
+ },
+ "G3-off on G1-off": {
+  "n": 1755,
+  "quad_rms_about_tile": 0.1286932973953761,
+  "tile_mean_rms": 0.10625737918094191
+ },
+ "G2-off on G3-off": {
+  "n": 1708,
+  "quad_rms_about_tile": 0.14926802172008155,
+  "tile_mean_rms": 0.11221099696471822
+ },
+ "plant rigG1 on rigG3": {
+  "n": 1752,
+  "quad_rms_about_tile": 0.13219207018302587,
+  "tile_mean_rms": 0.10507637552496157
+ },
+ "plant shift0.3 on rigG3": {
+  "n": 1746,
+  "quad_rms_about_tile": 0.13047538529667285,
+  "tile_mean_rms": 0.10476009428619805
+ },
+ "plant warp8-0.3 on rigG3": {
+  "n": 1739,
+  "quad_rms_about_tile": 0.20698249417449238,
+  "tile_mean_rms": 0.14391011087131284
+ },
+ "plant warp32-0.3 on rigG3": {
+  "n": 1743,
+  "quad_rms_about_tile": 0.16273633965937087,
+  "tile_mean_rms": 0.12324134847942467
+ }
+}

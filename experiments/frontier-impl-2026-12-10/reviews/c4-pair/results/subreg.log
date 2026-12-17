@@ -1,0 +1,13 @@
+rigG2      on rigG1    quadrant rms about tile 0.1070 px (per component), tile mean 0.0866, n 1749
+rigG3      on rigG1    quadrant rms about tile 0.1294 px (per component), tile mean 0.1061, n 1751
+rigG2      on rigG3    quadrant rms about tile 0.1487 px (per component), tile mean 0.1134, n 1699
+rigG1      on rigG2    quadrant rms about tile 0.1065 px (per component), tile mean 0.0888, n 1747
+rigG1      on rigG3    quadrant rms about tile 0.1322 px (per component), tile mean 0.1051, n 1752
+rigG3      on rigG2    quadrant rms about tile 0.1499 px (per component), tile mean 0.1125, n 1701
+G2-off     on G1-off   quadrant rms about tile 0.1065 px (per component), tile mean 0.0883, n 1754
+G3-off     on G1-off   quadrant rms about tile 0.1287 px (per component), tile mean 0.1063, n 1755
+G2-off     on G3-off   quadrant rms about tile 0.1493 px (per component), tile mean 0.1122, n 1708
+plant rigG1      on rigG3 quadrant rms about tile 0.1322 px, tile mean 0.1051
+plant shift0.3   on rigG3 quadrant rms about tile 0.1305 px, tile mean 0.1048
+plant warp8-0.3  on rigG3 quadrant rms about tile 0.2070 px, tile mean 0.1439
+plant warp32-0.3 on rigG3 quadrant rms about tile 0.1627 px, tile mean 0.1232
