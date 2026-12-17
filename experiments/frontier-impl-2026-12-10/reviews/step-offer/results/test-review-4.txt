@@ -1,0 +1,32 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+     Running unittests src\main.rs (C:\strehl-scratch\impl\review-step-offer\target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+running 7 tests
+thread 'capture_workspace::step_offer_review_tests::d1_a_later_calibration_keeps_the_ends_use_set' (83524) panicked at crates\strehl-ui\src\capture-step-offer-review-tests.rs:88:5:
+assertion `left == right` failed: the later calibration moved Use's ends; line {"bounds":[37053,37817],"ends":[37053,37817],"keep":"Keep mine","line":"Step 12 from the measured depth: 65 planes instead of 59, Start and End 68 units further out so the subject's ends are seen in focus, about 1 minute more.","planes":65,"planes_now":59,"state":"suggested","step":12,"use":"Use step 12"}
+  left: (Number(37087), Number(37783), Number(12))
+ right: (Number(37053), Number(37817), Number(12))
+test capture_workspace::step_offer_review_tests::d1_a_later_calibration_keeps_the_ends_use_set ... FAILED
+thread 'capture_workspace::step_offer_review_tests::d2_after_a_later_calibration_the_groups_are_not_said_in_use' (98440) panicked at crates\strehl-ui\src\capture-step-offer-review-tests.rs:148:5:
+assertion `left != right` failed: said in use with groups every 2 planes at step 12: View { state: InUse, line: "Step 12 from the measured depth.", use_label: "Step 12", keep: "Keep mine", step: 12, bounds: (37053, 37817), ends: (37053, 37817), planes: 65, planes_now: 65 }
+  left: InUse
+ right: InUse
+test capture_workspace::step_offer_review_tests::d2_after_a_later_calibration_the_groups_are_not_said_in_use ... FAILED
+thread 'capture_workspace::step_offer_review_tests::d3_in_use_only_after_use' (87620) panicked at crates\strehl-ui\src\capture-step-offer-review-tests.rs:194:5:
+assertion `left != right` failed: in use without Use: {"bounds":[37053,37817],"ends":[37053,37817],"keep":"Keep mine","line":"Step 12 from the measured depth.","planes":65,"planes_now":65,"state":"in_use","step":12,"use":"Step 12"}
+  left: String("in_use")
+ right: "in_use"
+test capture_workspace::step_offer_review_tests::d3_in_use_only_after_use ... FAILED
+thread 'capture_workspace::step_offer_review_tests::d4_a_measured_step_equal_to_the_calibrations_offers_nothing' (93736) panicked at crates\strehl-ui\src\capture-step-offer-review-tests.rs:224:5:
+a block for no change: {"bounds":[37087,37783],"ends":[37087,37783],"keep":"Keep mine","line":"Step 6 from the measured depth.","planes":117,"planes_now":117,"state":"in_use","step":6,"use":"Step 6"}
+test capture_workspace::step_offer_review_tests::d4_a_measured_step_equal_to_the_calibrations_offers_nothing ... FAILED
+thread 'capture_workspace::step_offer_review_tests::d5_no_offer_from_a_stale_calibration' (96780) panicked at crates\strehl-ui\src\capture-step-offer-review-tests.rs:244:5:
+offered from a stale calibration: Some(View { state: Suggested, line: "Step 12 from the measured depth, instead of 6: 65 planes instead of 117, Start and End 68 units further out so the subject's ends are seen in focus, about 5 minutes less. A coarser step saves planes and can cost a little fine detail in the brightest areas.", use_label: "Use step 12", keep: "Keep mine", step: 12, bounds: (37053, 37817), ends: (37053, 37817), planes: 65, planes_now: 117 })
+test capture_workspace::step_offer_review_tests::d5_no_offer_from_a_stale_calibration ... FAILED
+test capture_workspace::step_offer_review_tests::review_probe ... PROBE off off-file: error=None line=null queued_len=12 file_unchanged=true
+PROBE off damaged: error=None line=null queued_len=12 file_unchanged=true
+PROBE off wrong-type: error=None line=null queued_len=12 file_unchanged=true
+PROBE use plan={"approach":128,"capture_timeout_s":120,"end":37817,"settle_ms":500,"start":37053,"step":12} held=Held { bounds: false, step: true, exposure: false, aperture: false } sent=["Focus"]
+PROBE hand plan={"approach":128,"capture_timeout_s":120,"end":37817,"settle_ms":500,"start":37053,"step":12} held=Held { bounds: false, step: true, exposure: false, aperture: false } sent=["Settings", "Focus"]
+PROBE plans_equal=true
+test capture_workspace::step_offer_review_tests::review_probe_held_marks ... PROBE held-marks host=(37087,37783) step=6 tools={"offer":null,"on":true,"why":"Step 6 kept: step 12 needs Start at 37053 or lower and End at 37817 or higher"} line=null
+test result: FAILED. 2 passed; 5 failed; 0 ignored; 0 measured; 1974 filtered out; finished in 14.31s

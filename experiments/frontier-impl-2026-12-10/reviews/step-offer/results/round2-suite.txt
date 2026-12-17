@@ -1,0 +1,4 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+test result: ok. 1931 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 11.60s
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+test exit 0; clippy exit 0; cargo fmt -p strehl-ui -- --check exit 0

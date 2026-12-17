@@ -1,0 +1,7 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+test capture_workspace::step_offer_tests::off_the_survey_is_asked_what_main_asks ... ok
+test capture_checks::tests::with_the_switch_off_nothing_is_read_written_or_passed_on ... ok
+test capture_workspace::step_offer_tests::off_nothing_is_offered_and_no_file_is_written ... ok
+test capture_workspace::step_offer_tests::off_digest ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 1990 filtered out; finished in 1.01s
+mutation B2: capture-workspace.rs call site tools::measure_args(survey, &run, true) instead of self.measures_width(); exit 0

@@ -1,0 +1,18 @@
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 02s
+test app::activities::tests::a_finished_render_leaves_a_history_note_with_its_next_step ... ok
+test app::station_capture::tests::a_finished_capture_lands_in_its_subject ... ok
+test app::workspace_review_tests::replay_keeps_the_event_loop_awake_after_source_work_has_finished ... ok
+test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
+test edit_workspace::regions::tests::whole_photograph_scope_keeps_regions_and_cancels_unfinished_drawing ... ok
+test jobs::tests::requested_evidence_must_validate_before_a_finished_photograph_is_published ... ok
+test pipeline::history_tests::merge_history_is_sparse_durable_and_keeps_skips_distinct_from_finished_work ... ok
+test pipeline::diagnostics::tests::coarse_preview_accepts_its_bounded_full_payload_without_claiming_finished_reconstruction ... ok
+test process_journey::tests::accepted_and_processed_are_separate_and_finished_fold_is_not_saved ... ok
+test process_network::tests::real_edges_are_additive_in_capture_space_and_survive_finished_photo ... ok
+test process_theater::result_tests::real_pinch_and_slow_grab_move_the_finished_image_with_all_maps_in_one_snapshot ... ok
+test process_theater::tests::finished_photo_zoom_keeps_the_point_under_the_cursor ... ok
+test process_theater::v26_perf_tests::benchmark_finished_workspace_pointer_sweeps ... ignored, explicit full-workspace CPU paint+tessellation benchmark; not GPU FPS
+test result: ok. 1918 passed; 0 failed; 66 ignored; 0 measured; 0 filtered out; finished in 10.89s
+    Checking strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 27.42s

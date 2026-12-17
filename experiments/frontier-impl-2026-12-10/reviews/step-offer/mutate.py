@@ -39,6 +39,8 @@ def main():
         full = os.path.join(root, path)
         with open(full, encoding='utf-8', newline='') as f:
             text = f.read()
+        if '\r\n' in text:
+            old, new = old.replace('\n', '\r\n'), new.replace('\n', '\r\n')
         n = text.count(old)
         if n != 1:
             raise SystemExit(f'{path}: found {n} times')
