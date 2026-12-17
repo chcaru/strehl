@@ -267,9 +267,16 @@ the close keeps its own hold until the process has gone, as before. With the hos
 out of reach, a close waits up to 3 s for a fresh reading of it first.
 
 **Disk space** (Capture screen): below the plan, the expected size of the stack
-on disk, measured from the newest capture made with the same camera model and
-adjusted to how the receiver stores RAWs now (uncompressed RAWs in archive
-format 2 are 4 % smaller than in format 1), beside the worst case the disk must
+on disk. It counts every RAW the plan takes, highlight groups included (the
+strip's RAW count says so too), each priced from one run: the newest finished
+capture stack of the same camera model at the plan's ISO (never a test shot, proof
+plane, survey or aperture arm), by its exposure below that stack's base, since darker
+RAWs store smaller; an exposure that stack never stored counts at its darkest stored
+one plus 5 %. With no such stack no expected size is shown, and it never exceeds the
+host's own "needs up to". It is adjusted to how the receiver stores RAWs now (uncompressed RAWs
+in archive format 2 are 4 % smaller than in format 1). `STREHL_PLAN_BYTES=off`
+gives the earlier figure, the base groups' RAWs at the newest capture's mean. It
+stands beside the worst case the disk must
 have free before the stack can start (every RAW at the camera's largest size,
 uncompressed). Only the worst case decides whether the stack may start.
 

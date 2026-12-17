@@ -1,0 +1,102 @@
+{
+ "develop": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-develop-00-B-01-B.txt": 1,
+   "cmp-develop-00-B-02-N.txt": 0,
+   "cmp-develop-01-B-03-N.txt": 0,
+   "cmp-develop-04-B-05-N.txt": 0,
+   "cmp-develop-07-B-06-N.txt": 0,
+   "cmp-develop-07-B-08-B.txt": 0,
+   "cmp-develop-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1806.3,
+    "peak_private_mb": 2370.6
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 1806.6,
+    "peak_private_mb": 2389.4
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ },
+ "capture": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "complete": true,
+  "compares": {
+   "cmp-capture-00-B-01-B.txt": 0,
+   "cmp-capture-00-B-02-N.txt": 0,
+   "cmp-capture-01-B-03-N.txt": 0,
+   "cmp-capture-04-B-05-N.txt": 0,
+   "cmp-capture-07-B-06-N.txt": 0,
+   "cmp-capture-07-B-08-B.txt": 1,
+   "cmp-capture-08-B-09-N.txt": 0
+  },
+  "memory": {
+   "B": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 878.5,
+    "peak_private_mb": 1279.9
+   },
+   "N": {
+    "exit": 0,
+    "pids": 1,
+    "peak_wset_mb": 875.6,
+    "peak_private_mb": 1291.8
+   }
+  },
+  "results": {
+   "0": null,
+   "1": null,
+   "2": null,
+   "3": null,
+   "4": null,
+   "5": null,
+   "6": null,
+   "7": null,
+   "8": null,
+   "9": null
+  }
+ }
+}

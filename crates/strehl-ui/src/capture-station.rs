@@ -2159,6 +2159,8 @@ impl CaptureWorkspace {
                         }
                         other => other,
                     });
+                    // Lane closeup-cal (review F3): marks the host accepts.
+                    let intents = self.fence_bounds(s, intents.collect());
                     self.held = held;
                     self.fill_queue.extend(intents);
                 }
@@ -2641,6 +2643,14 @@ mod aperture_pass_tests;
 #[cfg(test)]
 #[path = "capture-own-run-callers-tests.rs"]
 mod own_run_callers_tests;
+
+#[cfg(test)]
+#[path = "capture-closeup-pass-tests.rs"]
+mod closeup_pass_tests;
+
+#[cfg(test)]
+#[path = "capture-closeup-review-tests.rs"]
+mod closeup_review_tests;
 
 #[cfg(test)]
 #[path = "capture-retake-station-tests.rs"]

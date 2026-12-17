@@ -1,0 +1,35 @@
+{
+ "name": "c18on",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "launch": "ed\",\"pid\":89352,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-closeup-cal\\\\desk\\\\c18on\\\\desk\\\\c18on.json\",\"session\":\"\\\\\\\\?\\\\\nlaunch c18on exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\c18on\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\c18on\\local\\strehl\\warpmaps",
+ "strip": "120 planes \u00b7 960 RAWs \u00b7 37 min \u00b7 36.5 GB",
+ "state_reads": 271,
+ "first_read_after_launch_s": 0.8,
+ "longest_gaps_s": [
+  [
+   2.286,
+   0.0
+  ],
+  [
+   0.3,
+   7.3
+  ],
+  [
+   0.296,
+   12.3
+  ],
+  [
+   0.295,
+   48.4
+  ],
+  [
+   0.291,
+   52.6
+  ],
+  [
+   0.291,
+   45.9
+  ]
+ ]
+}

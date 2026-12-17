@@ -143,6 +143,19 @@ measured, a correct range alone would have saved a fifth to a third of the captu
 - **Running off an end** (3 % or more of the tiles with a peak have it at the window's
   first or last position): the window is moved half its width that way and swept once
   more. If that also runs off: the step says so and stops before any RAW is taken.
+  *Amended 2026-12-17 (lane closeup-cal, `STREHL_SWEEP_EXTEND`, on by default; `off` is
+  the rule above):* rig night 9's close-up spanned more than half a window, so the
+  moved window ran off the other end. Instead a window of 32 positions on the same
+  spacing is swept beside the one that ran off, every sweep of the place is read
+  together, and this repeats at most three times; after that the step says the
+  subject is deeper than the pass can follow and to mark the ends by hand. A side
+  whose window already stands at an end of the lens's travel is not swept further. That
+  end is named only when the kept range itself reaches within two sweep spacings of
+  it: as the lens's end when a sweep of this pass asked past it and the lens stood
+  there, else as the end the host has recorded (which may be a stall short of the
+  real end, so the step keeps the advice to move the lens past it and calibrate
+  again). A named end is surveyed to and offered as the plan's limit, the starting
+  mark held the approach inside it so the host's travel check accepts it.
 - The sweep always arrives at its first position from below (the capture's approach
   direction).
 

@@ -1,0 +1,86 @@
+== D ident small (c17 vs c18)
+{"arm": "A", "photo": "harlequin", "export_ticked_exit": 0, "station_after": {"result": "Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c18\\gm\\runs\\harlequin", "error": null, "one_file": "offered"}, "close": "shutdown exit 0; process 98492 gone"}
+{"arm": "B", "photo": "harlequin", "export_ticked_exit": 0, "station_after": {"result": "Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c18\\gm\\runs\\harlequin", "error": null, "one_file": "offered"}, "close": "shutdown exit 0; process 88644 gone"}
+A-harlequin vs B-harlequin: files ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif'] / ['harlequin-result-HDR.avif', 'harlequin-result-Print.tiff', 'harlequin-result-Web SDR.avif', 'harlequin-result-Web.avif']; names equal True
+  harlequin-result-HDR.avif: 40123378 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Print.tiff: 361310458 bytes; same but the date: True (12 bytes differ, 0 outside 3 date strings)
+  harlequin-result-Web SDR.avif: 4533595 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  harlequin-result-Web.avif: 4095305 bytes; same but the date: True (4 bytes differ, 0 outside 1 date strings)
+  verdict True
+A-harlequin vs B-harlequin: ticked summaries equal True; result line equal True; one_file offered / offered
+A-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c18\\gm\\runs\\harlequin'
+B-harlequin: marks files changed []; catalog names gain_map False; presets name gain_map False; exports recorded 4; run copy unchanged True; result 'Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c18\\gm\\runs\\harlequin'
+ALL PASS: True
+
+exit 0
+== hold close smoke (window)
+{"scenario": "window", "how": "window", "fail_release": false, "env": null, "stack1": {"phase": "complete", "kept": true, "fixture": "held"}, "posted": true, "exited": true, "exit_ms": 737, "exit_code": 0, "rows": [{"ms": 29, "state": "released", "ended": "by_hand", "alerts": 0}], "fixture": "released", "released_after_close_ms": 70, "desktop_log": ["hold close: Heating: given back; the host has it"], "alerts_after_close": [], "next": {"phase": "complete", "words_before": {"alerts": [], "asks": [], "can_define": true, "can_stand": true, "caps": [], "desktop_error": null, "entries": [{"defined": "file", "enabled": true, "name": "Heating", "route": "command", "words": "command on this desktop \u00b7 settle 90 s \u00b7 at most 90 min \u00b7 if it fails: do not start"}], "error": null, "held": ["Heating released"], "measure_refused": "Calibrate first: the probe is taken at the busiest position", "notices": [], "reminders": [], "standing": [], "test": null}, "alerts_before": [], "alerts_during": [], "words_during": {"alerts": [], "asks": [], "can_define": true, "can_stand": true, "caps": [], "desktop_error": null, "entries": [{"defined": "file", "enabled": true, "name": "Heating", "route": "command", "words": "command on this desktop \u00b7 settle 90 s \u00b7 at most 90 min \u00b7 if it fails: do not start"}], "error": null, "held": ["Heating held until 11:45"], "measure_refused": "Wait until the camera host is idle between captures", "notices": [], "reminders": [], "standing": [], "test": null}, "adopted": null, "marks": [], "kept": true, "released": [], "settle_ms": 90095, "alerts_after": []}, "journal_leaks": [], "passed": true}
+exit 0
+== E rollback to c17
+{
+ "install_c17": {
+  "Strehl.exe": "5ede2d7035bb4467",
+  "strehl-cli.exe": "15d306f4d1200c3b"
+ },
+ "c17_step_offer_on": 0,
+ "c17_export": "Wrote C:\\strehl-scratch\\impl\\integration\\c18\\gm\\runs\\harlequin\\harlequin-result-Web.avif",
+ "c17_station": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit",
+ "c17_close": "shutdown exit 0; process 67108 gone",
+ "after_c17": {
+  "catalog.json": "ae045dc894271b3d294f6b6ef9afc1a1ab59c0d1e8dd70ae0546d552adc06d76",
+  "catalog.gain-map.json": "b980e0923cfb8df75772e214c945412b7081c57a9ca0d7ea607636598b38fdd0",
+  "export-presets.json": "3b02b631df777a25afdc4becf5ec2269e824ab7c687ff4b9b570c7ae9cbbcca9",
+  "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+  "capture.json": "625d23b641bb5b60db088ef1241d491d4ae4fa9ff9bc9b60ce139e7e4d43187d",
+  "capture-step-offer.json": "db49d8243e1706e86f3e4b7ac96d7efd966ea17325cfa4fcd09f9b3b506ed80a"
+ },
+ "install_c16": {
+  "Strehl.exe": "a94879163404c3c9",
+  "strehl-cli.exe": "80cdec7490dcde60"
+ },
+ "c16": {
+  "error": null,
+  "photo_ready": true,
+  "one_file": "offered",
+  "web": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit",
+  "history": 1,
+  "capture_settings": null,
+  "step_offer_key": true,
+  "version": "0.1.0-alpha.6"
+ },
+ "c16_close": "shutdown exit 0; process 108228 gone",
+ "after_c16": {
+  "catalog.json": "ae045dc894271b3d294f6b6ef9afc1a1ab59c0d1e8dd70ae0546d552adc06d76",
+  "catalog.gain-map.json": "b980e0923cfb8df75772e214c945412b7081c57a9ca0d7ea607636598b38fdd0",
+  "export-presets.json": "3b02b631df777a25afdc4becf5ec2269e824ab7c687ff4b9b570c7ae9cbbcca9",
+  "export-presets.gain-map.json": "1cc4345a2b21de947895065557b78a9e95e8aaeefcb9c1a5396352c9bccc83e8",
+  "capture.json": "625d23b641bb5b60db088ef1241d491d4ae4fa9ff9bc9b60ce139e7e4d43187d",
+  "capture-step-offer.json": "db49d8243e1706e86f3e4b7ac96d7efd966ea17325cfa4fcd09f9b3b506ed80a"
+ },
+ "catalog_changed": false,
+ "reinstall_c17": {
+  "Strehl.exe": "5ede2d7035bb4467",
+  "strehl-cli.exe": "15d306f4d1200c3b"
+ },
+ "c17_again": {
+  "error": null,
+  "step_offer": {
+   "offer": null,
+   "on": true,
+   "why": null
+  },
+  "web": "AVIF \u00b7 HDR + SDR \u00b7 2546 px long edge \u00b7 10-bit"
+ },
+ "c17_again_close": "shutdown exit 0; process 88432 gone"
+}
+PASS  candidate 17 wrote the option on
+PASS  candidate 17 recorded a one-file export
+PASS  the rolled-back folder holds candidate 16's programs
+PASS  candidate 16 starts from the rolled-back folder and opens the photograph with no error
+PASS  the base build shows Web as one file, the choice offered, the one-file export in the history
+PASS  candidate 16 left the presets, both marks files, the Capture settings and the option's file byte for byte (changed: [])
+PASS  the catalog still records the export
+PASS  candidate 17 again: the option on, Web as one file, no error
+ALL PASS: True
+exit 0
+ALLDONE

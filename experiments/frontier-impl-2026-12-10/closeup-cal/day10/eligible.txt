@@ -1,0 +1,44 @@
+stack-1796854665711-8919 raws 192 paired True isos [800] {'800/1048586': 99.2, '800/262154': 86.5, '800/65576': 55.3}
+stack-1796817766087-6379 raws 192 paired True isos [3200] {'3200/262154': 102.3, '3200/65696': 64.5, '3200/65546': 91.1}
+stack-1796815577662-6379 raws 252 paired True isos [100] {'100/327690': 61.3, '100/65736': 22.6, '100/65556': 34.3}
+stack-1796648455445-2293 raws 796 paired True isos [100] {'100/655370': 61.7, '100/65636': 27.9, '100/65546': 42.0}
+stack-1796590004308-2293 raws 828 paired True isos [100] {'100/327690': 58.6, '100/65736': 27.1, '100/65556': 40.0}
+stack-1796555766941-2293 raws 1084 paired True isos [100] {'100/262154': 28.9, '100/65661': 22.1, '100/65551': 24.8}
+stack-1796516720085-650 raws 812 paired True isos [100] {'100/262154': 28.9, '100/65551': 24.8}
+stack-1796268703331-23913 raws 1124 paired True isos [100] {'100/1638410': 35.6, '100/65566': 22.5}
+stack-1795947971615-23060 raws 1296 paired True isos [100] {'100/1638410': 42.3, '100/65596': 22.2}
+stack-1795860804269-14989 raws 1548 paired True isos [100] {'100/655370': 36.4, '100/65596': 22.2}
+stack-1795713444768-14989 raws 952 paired True isos [100] {'100/851978': 38.2, '100/65576': 22.6}
+stack-1795649995211-14989 raws 76 paired True isos [100] {'100/1310730': 57.0, '100/393226': 55.7}
+stack-1795640925619-14989 raws 52 paired True isos [100] {'100/851978': 54.7, '100/262154': 52.7}
+stack-1795638138175-14989 raws 108 paired True isos [100] {'100/851978': 55.3, '100/262154': 53.8}
+stack-1795583186775-12502 raws 60 paired True isos [100] {'100/327690': 43.9, '100/65566': 28.8}
+stack-1795478933629-8651 raws 380 paired True isos [None] {'None/None': 48.5}
+stack-1795476520452-8651 raws 760 paired True isos [None] {'None/None': 39.2}
+stack-1795460665629-8651 raws 820 paired True isos [None] {'None/None': 31.7}
+stack-1795433406862-8651 raws 748 paired True isos [None] {'None/None': 41.1}
+stack-1795371396674-6430 raws 828 paired True isos [None] {'None/None': 44.5}
+stack-1795300522964-6430 raws 1040 paired True isos [None] {'None/None': 31.3}
+stack-1795114440478-21246 raws 28 paired True isos [None] {'None/None': 52.6}
+stack-1795082306428-20449 raws 24 paired True isos [None] {'None/None': 53.5}
+stack-1795069686364-20317 raws 8 paired True isos [None] {'None/None': 54.1}
+stack-1794786793543-11226 raws 784 paired True isos [None] {'None/None': 65.3}
+stack-1794785495615-11226 raws 196 paired True isos [None] {'None/None': 65.3}
+stack-1794689780304-11226 raws 428 paired True isos [None] {'None/None': 60.3}
+stack-1794689213508-11226 raws 107 paired True isos [None] {'None/None': 60.2}
+stack-1794647092116-11226 raws 16 paired True isos [None] {'None/None': 22.3}
+stack-1794647005639-11226 raws 16 paired True isos [None] {'None/None': 22.4}
+stack-1794646957742-11226 raws 16 paired True isos [None] {'None/None': 22.2}
+stack-1794646897331-11226 raws 16 paired True isos [None] {'None/None': 58.5}
+stack-1794646838907-11226 raws 16 paired True isos [None] {'None/None': 49.7}
+stack-1794646781346-11226 raws 16 paired True isos [None] {'None/None': 41.5}
+stack-1794646725108-11226 raws 16 paired True isos [None] {'None/None': 33.2}
+stack-1794646669791-11226 raws 16 paired True isos [None] {'None/None': 30.3}
+stack-1794646615055-11226 raws 16 paired True isos [None] {'None/None': 27.7}
+stack-1794646559590-11226 raws 16 paired True isos [None] {'None/None': 25.7}
+stack-1794646504038-11226 raws 16 paired True isos [None] {'None/None': 31.4}
+stack-1794646445728-11226 raws 16 paired True isos [None] {'None/None': 28.8}
+stack-1794646390130-11226 raws 16 paired True isos [None] {'None/None': 26.4}
+stack-1794646334587-11226 raws 16 paired True isos [None] {'None/None': 24.8}
+stack-1794646279022-11226 raws 16 paired True isos [None] {'None/None': 23.4}
+stack-1794646224061-11226 raws 16 paired True isos [None] {'None/None': 22.1}

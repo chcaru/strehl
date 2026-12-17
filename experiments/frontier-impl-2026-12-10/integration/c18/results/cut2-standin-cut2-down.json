@@ -1,0 +1,202 @@
+{
+ "name": "cut2-down",
+ "scenario": "strip",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":46856,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\si\\\\cut2-down\\\\desk\\\\cut2-down.json\",\"session\nlaunch cut2-down exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut2-down\\local cache C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut2-down\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "size_samples",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": "Server refused request (HTTP 503 Service Unavailable)"
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": null,
+     "disk_refused": null,
+     "ends": "14:53",
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "receiver",
+       "chip": "Receiver",
+       "fix": "start_receiver",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Bounds",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "start_receiver",
+       "label": "Receiver",
+       "mark": "warn",
+       "sentence": "Start the receiver on this PC"
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "120 planes \u00b7 960 RAWs \u00b7 37 min"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut2-down\\runs\\stack-1797504313105-91147",
+   "model": "ILCE-7CR",
+   "original": 124642824,
+   "raw_format": "sony-uncompressed",
+   "raws": 960,
+   "stored": 31068664
+  }
+ ],
+ "size_samples": [
+  {
+   "by_shutter": [
+    {
+     "raws": 240,
+     "shutter": 65544,
+     "stored": 26371967
+    },
+    {
+     "raws": 240,
+     "shutter": 65616,
+     "stored": 21933475
+    },
+    {
+     "raws": 480,
+     "shutter": 1638410,
+     "stored": 37984608
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\integration\\c18\\cut2\\si\\cut2-down\\runs\\stack-1797504313105-91147",
+   "iso": 100,
+   "model": "ILCE-7CR",
+   "raws": 960,
+   "stored": 31068664
+  }
+ ],
+ "host_figures": {
+  "storage_frame_bytes": null,
+  "storage_required_bytes": null,
+  "planned": 120
+ },
+ "screenshot": [
+  0,
+  "{\"data\":{\"png\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\cut2-down.png\",\"log_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c18\\\\cut2\\\\cut2-down.png.log\",\"pid\":110796,\"exit_code\":0,\"state\":\"screenshot_saved\",\"size\":[1600,1000],\"byte_length\":1693984}}"
+ ],
+ "host_requests": [],
+ "state_reads": {
+  "count": 313,
+  "first": 1797545750.666,
+  "longest_gaps_s": [
+   [
+    0.952,
+    71.7
+   ],
+   [
+    0.351,
+    16.8
+   ],
+   [
+    0.329,
+    9.3
+   ],
+   [
+    0.327,
+    29.9
+   ],
+   [
+    0.309,
+    36.6
+   ]
+  ]
+ }
+}

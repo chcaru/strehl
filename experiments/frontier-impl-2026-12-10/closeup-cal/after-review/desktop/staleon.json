@@ -1,0 +1,627 @@
+{
+ "name": "staleon",
+ "scenario": "stale",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":102572,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\closeup-cal\\\\desk\\\\staleon\\\\desk\\\\staleon.json\",\"session\":\"\\\\\\\\?\\\\C:\nlaunch staleon exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\closeup-cal\\desk\\staleon\\local cache C:\\strehl-scratch\\impl\\closeup-cal\\desk\\staleon\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": null
+ },
+ "calibrate_call": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "stages": [
+  "sweep",
+  "sweep",
+  "sweep",
+  "test"
+ ],
+ "pass": {
+  "aperture": {
+   "before": null,
+   "check": null,
+   "left": null,
+   "note": "the camera's; no preferred aperture for this lens, none compared"
+  },
+  "busiest": 56266,
+  "error": null,
+  "f_number": null,
+  "lens_cut": {
+   "high": {
+    "at": 60000,
+    "met": false
+   },
+   "low": null
+  },
+  "light_on_seconds": null,
+  "looked": null,
+  "offset_measured": null,
+  "searched": false,
+  "seconds": 12.8143552,
+  "seeded": {
+   "offset": null,
+   "sharp_depth": 45.0
+  },
+  "shutters": null,
+  "stage": "test",
+  "stopped_in": null,
+  "survey_depth": null,
+  "sweep": {
+   "busiest": 56265.6365487619,
+   "kept_by_position": [
+    [
+     54000.0,
+     0.0
+    ],
+    [
+     54187.5,
+     0.0
+    ],
+    [
+     54375.0,
+     0.0
+    ],
+    [
+     54562.5,
+     0.0
+    ],
+    [
+     54750.0,
+     0.0
+    ],
+    [
+     54937.5,
+     0.0
+    ],
+    [
+     55125.0,
+     0.0
+    ],
+    [
+     55312.5,
+     0.0
+    ],
+    [
+     55500.0,
+     0.0
+    ],
+    [
+     55687.5,
+     0.0
+    ],
+    [
+     55875.0,
+     0.0
+    ],
+    [
+     56062.5,
+     0.0
+    ],
+    [
+     56250.0,
+     22.0
+    ],
+    [
+     56437.5,
+     0.0
+    ],
+    [
+     56625.0,
+     22.0
+    ],
+    [
+     56812.5,
+     0.0
+    ],
+    [
+     57000.0,
+     11.0
+    ],
+    [
+     57187.5,
+     11.0
+    ],
+    [
+     57375.0,
+     0.0
+    ],
+    [
+     57562.5,
+     22.0
+    ],
+    [
+     57750.0,
+     0.0
+    ],
+    [
+     57937.5,
+     22.0
+    ],
+    [
+     58125.0,
+     0.0
+    ],
+    [
+     58312.5,
+     11.0
+    ],
+    [
+     58500.0,
+     11.0
+    ],
+    [
+     58687.5,
+     0.0
+    ],
+    [
+     58875.0,
+     22.0
+    ],
+    [
+     59062.5,
+     0.0
+    ],
+    [
+     59250.0,
+     22.0
+    ],
+    [
+     59437.5,
+     0.0
+    ],
+    [
+     59625.0,
+     11.0
+    ],
+    [
+     59812.5,
+     11.0
+    ],
+    [
+     60000.0,
+     0.0
+    ]
+   ],
+   "kept_tiles": 198,
+   "offset": 22.5,
+   "positions": 33,
+   "range": [
+    56243.1365487619,
+    59746.22175240364
+   ],
+   "seconds": 10.2146396,
+   "window": [
+    54000.0,
+    60000.0
+   ]
+  },
+  "test_top": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 2,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "Test pair at the busiest position: two single RAWs",
+     "probe_line": null,
+     "proof": null,
+     "readout": [
+      [
+       "In focus",
+       "56,243 \u2013 60,000, to the lens's recorded end of travel",
+       "live sweep, 33 positions in 10 s"
+      ]
+     ],
+     "stage": "test",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free",
+     "disk_refused": null,
+     "ends": null,
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "start_mark",
+       "chip": "Start mark",
+       "fix": "mark_start",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "check": "end_mark",
+       "chip": "End mark",
+       "fix": "mark_end",
+       "sentence": "Mark the end of the focus range"
+      },
+      {
+       "check": "calibration",
+       "chip": "Calibrating",
+       "fix": "stop_waiting",
+       "sentence": "A calibration is using the camera"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": "stop_waiting",
+       "label": "Rig",
+       "mark": "warn",
+       "sentence": "A calibration is using the camera"
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "mark_start",
+       "label": "Bounds",
+       "mark": "warn",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": ""
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [],
+ "host_requests": [
+  {
+   "t": 1797526544.818,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 53872
+   }
+  },
+  {
+   "t": 1797526544.879,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54000
+   }
+  },
+  {
+   "t": 1797526545.217,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54187
+   }
+  },
+  {
+   "t": 1797526545.493,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54375
+   }
+  },
+  {
+   "t": 1797526545.831,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54562
+   }
+  },
+  {
+   "t": 1797526546.109,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54750
+   }
+  },
+  {
+   "t": 1797526546.447,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54937
+   }
+  },
+  {
+   "t": 1797526546.725,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55125
+   }
+  },
+  {
+   "t": 1797526547.063,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55312
+   }
+  },
+  {
+   "t": 1797526547.341,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55500
+   }
+  },
+  {
+   "t": 1797526547.618,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55687
+   }
+  },
+  {
+   "t": 1797526547.955,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55875
+   }
+  },
+  {
+   "t": 1797526548.233,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56062
+   }
+  },
+  {
+   "t": 1797526548.571,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56250
+   }
+  },
+  {
+   "t": 1797526548.848,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56437
+   }
+  },
+  {
+   "t": 1797526549.123,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56625
+   }
+  },
+  {
+   "t": 1797526549.462,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56812
+   }
+  },
+  {
+   "t": 1797526549.737,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57000
+   }
+  },
+  {
+   "t": 1797526550.074,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57187
+   }
+  },
+  {
+   "t": 1797526550.351,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57375
+   }
+  },
+  {
+   "t": 1797526550.688,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57562
+   }
+  },
+  {
+   "t": 1797526550.963,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57750
+   }
+  },
+  {
+   "t": 1797526551.241,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57937
+   }
+  },
+  {
+   "t": 1797526551.578,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58125
+   }
+  },
+  {
+   "t": 1797526551.857,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58312
+   }
+  },
+  {
+   "t": 1797526552.195,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58500
+   }
+  },
+  {
+   "t": 1797526552.472,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58687
+   }
+  },
+  {
+   "t": 1797526552.749,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58875
+   }
+  },
+  {
+   "t": 1797526553.089,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59062
+   }
+  },
+  {
+   "t": 1797526553.366,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59250
+   }
+  },
+  {
+   "t": 1797526553.703,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59437
+   }
+  },
+  {
+   "t": 1797526553.983,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59625
+   }
+  },
+  {
+   "t": 1797526554.322,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59812
+   }
+  },
+  {
+   "t": 1797526554.601,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 60000
+   }
+  },
+  {
+   "t": 1797526555.034,
+   "op": "pixel_shift",
+   "command": {
+    "op": "pixel_shift",
+    "shots": 1
+   }
+  }
+ ]
+}

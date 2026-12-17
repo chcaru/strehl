@@ -1,0 +1,175 @@
+{
+ "name": "c18-accept-on",
+ "scenario": "accept",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":13724,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\closeup-cal\\\\desk\\\\c18-accept-on\\\\desk\\\\c18-accept-on.json\",\"session\"\nlaunch c18-accept-on exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\closeup-cal\\desk\\c18-accept-on\\local cache C:\\strehl-scratch\\impl\\closeup-cal\\desk\\c18-accept-on\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": "Server refused request (HTTP 503 Service Unavailable)",
+  "receiver_error": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free \u00b7 needs up to 147.8 GB \u00b7 does not fit",
+     "disk_refused": "Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack",
+     "ends": "17:01",
+     "remedies": [
+      "Compact older stacks",
+      "choose another disk"
+     ]
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "capacity",
+       "chip": "Disk",
+       "fix": "connection_settings",
+       "sentence": "Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Bounds",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "connection_settings",
+       "label": "Disk",
+       "mark": "warn",
+       "sentence": "Stack needs up to 147.77 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "351 planes \u00b7 2812 RAWs \u00b7 251 min \u00b7 235.6 GB"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ],
+ "size_samples": null,
+ "host_figures": {
+  "storage_frame_bytes": 52127669,
+  "storage_required_bytes": 147766741336,
+  "planned": 351
+ },
+ "host_requests": [],
+ "state_reads": {
+  "count": 88,
+  "first": 1797540632.996,
+  "longest_gaps_s": [
+   [
+    1.081,
+    0.0
+   ],
+   [
+    0.459,
+    16.2
+   ],
+   [
+    0.397,
+    11.0
+   ],
+   [
+    0.394,
+    21.6
+   ],
+   [
+    0.332,
+    5.9
+   ]
+  ]
+ }
+}

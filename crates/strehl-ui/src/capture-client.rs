@@ -217,6 +217,108 @@ pub(crate) struct StoredRaws {
     pub stored: u64,
     /// The receipts' storage encoding (one per run).
     pub encoding: String,
+    /// Lane closeup-cal (`STREHL_PLAN_BYTES`): mean bytes stored per RAW at
+    /// each shutter the run took, from its journal, once it is finished
+    /// (`None`: not read, as with the switch off; empty: not a size sample,
+    /// see [`size_sample`]). Not in snapshots.
+    #[serde(skip)]
+    pub by_shutter: Option<Vec<ShutterStored>>,
+    /// Lane closeup-cal (after rig day 10): the ISO every RAW of a size
+    /// sample was taken at. Not in snapshots.
+    #[serde(skip)]
+    pub iso: Option<u64>,
+}
+
+/// Lane closeup-cal (after rig day 10): a size sample has at least this many
+/// RAWs (two four-shot groups).
+pub(crate) const SAMPLE_MIN_RAWS: usize = 8;
+
+/// Lane closeup-cal: a run's RAWs at one shutter (its ShutterSpeed code),
+/// how many, and their mean bytes on disk.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ShutterStored {
+    pub shutter: u64,
+    pub raws: usize,
+    pub stored: u64,
+}
+
+/// Lane closeup-cal: `STREHL_PLAN_BYTES`, on unless `off`. On, the plan's
+/// expected size counts every RAW the plan takes (its highlight groups
+/// too), each at what the newest run stored at the same exposure below its
+/// base. `off` gives the estimate before (the run's mean over the base
+/// groups' RAWs only).
+pub(crate) const PLAN_BYTES_ENV: &str = "STREHL_PLAN_BYTES";
+
+/// [`PLAN_BYTES_ENV`]'s value: off only for `off` (trimmed, any case).
+pub(crate) fn plan_bytes_off(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
+
+/// Whether the plan's expected size is reckoned by kind ([`PLAN_BYTES_ENV`]).
+pub(crate) fn plan_bytes_on() -> bool {
+    !plan_bytes_off(std::env::var(PLAN_BYTES_ENV).ok().as_deref())
+}
+
+/// Lane closeup-cal: the ISO and shutter of each RAW a run's journal says
+/// it took, in the order the host took them (`capture_buffered`'s files,
+/// group by group), with each file's original bytes.
+fn journal_raws(text: &[u8]) -> Vec<(Option<u64>, u64, u64)> {
+    let mut out = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(e) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        if e["event"] != "capture_buffered" {
+            continue;
+        }
+        let d = &e["data"];
+        let Some(shutter) = d["exposure"]["shutter"].as_u64() else {
+            continue;
+        };
+        let iso = d["exposure"]["iso"].as_u64();
+        for f in d["response"]["camera_reply"]["files"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            if let Some(bytes) = f["bytes"].as_u64() {
+                out.push((iso, shutter, bytes));
+            }
+        }
+    }
+    out
+}
+
+/// Lane closeup-cal: mean stored bytes by shutter, pairing the receipts
+/// (`(logical name, original bytes, stored bytes)`, in frame order) with
+/// the journal's RAWs in order. Empty unless they pair one to one with the
+/// same original byte counts.
+pub(crate) fn stored_by_shutter(
+    receipts: &[(String, u64, u64)],
+    journal: &[(u64, u64)],
+) -> Vec<ShutterStored> {
+    if receipts.is_empty()
+        || receipts.len() != journal.len()
+        || receipts
+            .iter()
+            .zip(journal)
+            .any(|(r, (_, bytes))| r.1 != *bytes)
+    {
+        return Vec::new();
+    }
+    let mut by: BTreeMap<u64, (usize, u64)> = BTreeMap::new();
+    for (r, (shutter, _)) in receipts.iter().zip(journal) {
+        let e = by.entry(*shutter).or_default();
+        e.0 += 1;
+        e.1 += r.2;
+    }
+    by.into_iter()
+        .map(|(shutter, (raws, sum))| ShutterStored {
+            shutter,
+            raws,
+            stored: sum / raws as u64,
+        })
+        .collect()
 }
 
 /// Format 2's size against format 1's on plain-CFA RAWs. MEASURED on the
@@ -287,7 +389,85 @@ pub(crate) fn stored_raws(folder: &Path) -> Option<StoredRaws> {
         original: original / raws,
         stored: stored / raws,
         encoding,
+        by_shutter: None,
+        iso: None,
     })
+}
+
+/// Lane closeup-cal (after rig day 10): whether a run is a size sample, and
+/// if it is, the ISO its RAWs were taken at and its mean stored bytes per RAW
+/// at each shutter ([`stored_by_shutter`] over its receipts and journal). A
+/// sample is a finished capture stack: `result.json` written, the manifest's
+/// `capture_kind` `plan` (never a test shot, a proof plane, a survey, an
+/// aperture arm (`positions`) or a run of a host too old to say), at least
+/// [`SAMPLE_MIN_RAWS`] RAWs, every RAW at one ISO, and receipts that pair with
+/// the journal one to one. `None` otherwise.
+pub(crate) fn size_sample(folder: &Path) -> Option<(u64, Vec<ShutterStored>)> {
+    if !folder.join("result.json").is_file() {
+        return None;
+    }
+    let manifest: Value =
+        serde_json::from_slice(&read_file(&folder.join("manifest.json"), 4 * 1024 * 1024).ok()?)
+            .ok()?;
+    if manifest["capture_kind"] != "plan" {
+        return None;
+    }
+    let text = read_file(&folder.join("transfer-receipts.jsonl"), 64 * 1024 * 1024).ok()?;
+    let journal = journal_raws(&read_file(&folder.join("events.jsonl"), 64 * 1024 * 1024).ok()?);
+    let mut each: Vec<(String, u64, u64)> = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(r) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        let Some(name) = r["logical_name"].as_str().filter(|n| n.ends_with(".ARW")) else {
+            continue;
+        };
+        if r["ok"] != true {
+            continue;
+        }
+        if let (Some(b), Some(s)) = (r["bytes"].as_u64(), r["storage_bytes"].as_u64()) {
+            each.push((name.to_owned(), b, s));
+        }
+    }
+    if each.len() < SAMPLE_MIN_RAWS {
+        return None;
+    }
+    let iso = journal.first()?.0?;
+    if journal.iter().any(|j| j.0 != Some(iso)) {
+        return None;
+    }
+    // Frame names number the RAWs in the order they were taken.
+    each.sort_by(|a, b| a.0.cmp(&b.0));
+    let pairs: Vec<(u64, u64)> = journal.iter().map(|j| (j.1, j.2)).collect();
+    let sizes = stored_by_shutter(&each, &pairs);
+    (!sizes.is_empty()).then_some((iso, sizes))
+}
+
+/// Lane closeup-cal (after rig day 10, question 1): reads the receiver's
+/// registry every 5 s on a thread of its own ([`stored_by_model`] with the
+/// size samples) and puts the newest run of each camera and the samples into
+/// the snapshot; a read that fails keeps the last good lists. Ends with the
+/// connection (the snapshot is gone).
+fn start_stored_reader(output: std::sync::Weak<Mutex<Snapshot>>, path: Arc<Mutex<PathBuf>>) {
+    let _ = std::thread::Builder::new()
+        .name("capture-stored".into())
+        .spawn(move || {
+            let mut cache = StoredCache::new();
+            loop {
+                let p = path.lock().unwrap().clone();
+                let read = stored_by_model(&p, &mut cache, true);
+                let Some(out) = output.upgrade() else {
+                    return;
+                };
+                if let Ok((stored, samples)) = read {
+                    let mut s = out.lock().unwrap();
+                    s.stored = stored;
+                    s.samples = samples;
+                }
+                drop(out);
+                std::thread::sleep(Duration::from_secs(5));
+            }
+        });
 }
 
 /// Run folders' [`StoredRaws`] by the receipts' modification time, so an
@@ -295,21 +475,30 @@ pub(crate) fn stored_raws(folder: &Path) -> Option<StoredRaws> {
 pub(crate) type StoredCache =
     BTreeMap<PathBuf, (Option<std::time::SystemTime>, Option<StoredRaws>)>;
 
-/// The newest [`StoredRaws`] of each camera model among the registered runs.
-fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<StoredRaws>> {
+/// The newest [`StoredRaws`] of each camera model among the registered runs,
+/// and (`samples`, lane closeup-cal) the newest size sample of each camera
+/// model and ISO ([`size_sample`]), each run read once and kept in `cache`
+/// with its receipts' time. With `samples` false nothing more than main's
+/// reading is done and the second list is empty.
+fn stored_by_model(
+    config_path: &Path,
+    cache: &mut StoredCache,
+    samples: bool,
+) -> Result<(Vec<StoredRaws>, Vec<StoredRaws>)> {
     let mut found: Vec<StoredRaws> = Vec::new();
+    let mut sampled: Vec<StoredRaws> = Vec::new();
     let runs = registered_runs(config_path)?;
     cache.retain(|folder, _| runs.contains(folder));
-    for folder in runs {
+    for folder in &runs {
         let changed = folder
             .join("transfer-receipts.jsonl")
             .metadata()
             .and_then(|m| m.modified())
             .ok();
-        let entry = match cache.get(&folder) {
+        let entry = match cache.get(folder) {
             Some((when, s)) if *when == changed => s.clone(),
             _ => {
-                let s = stored_raws(&folder);
+                let s = stored_raws(folder);
                 cache.insert(folder.clone(), (changed, s.clone()));
                 s
             }
@@ -319,14 +508,35 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
         {
             found.push(s);
         }
+        if !samples {
+            continue;
+        }
+        // A run still being written is read again once it has finished.
+        if let Some((_, Some(c))) = cache.get_mut(folder) {
+            if c.by_shutter.is_none() && folder.join("result.json").is_file() {
+                let read = size_sample(folder);
+                c.iso = read.as_ref().map(|r| r.0);
+                c.by_shutter = Some(read.map(|r| r.1).unwrap_or_default());
+            }
+            if c.by_shutter.as_ref().is_some_and(|v| !v.is_empty())
+                && !sampled.iter().any(|x| x.model == c.model && x.iso == c.iso)
+            {
+                sampled.push(c.clone());
+            }
+        }
     }
-    Ok(found)
+    Ok((found, sampled))
 }
 
 #[derive(Clone, Default)]
 pub(crate) struct Snapshot {
     pub in_progress: Option<InProgress>,
     pub stored: Vec<StoredRaws>,
+    /// Lane closeup-cal (after rig day 10, `STREHL_PLAN_BYTES`): the newest
+    /// size sample of each camera model and ISO ([`size_sample`]), the only
+    /// runs the plan's expected size is priced from. Empty with the switch
+    /// off.
+    pub samples: Vec<StoredRaws>,
     /// The host's state as sent: passed through to the agent snapshot.
     pub state: Value,
     /// [`Self::state`], typed (see `capture-host.rs`). Set together with it
@@ -387,6 +597,25 @@ impl Snapshot {
                 .is_some_and(|t| t.elapsed() < Duration::from_secs(5))
     }
     pub fn public(&self) -> Value {
+        let mut v = self.public_before();
+        // Lane closeup-cal: the runs the expected size is priced from, only
+        // when there are any (with the switch off, the snapshot as before).
+        if !self.samples.is_empty() {
+            v["size_samples"] = Value::Array(
+                self.samples
+                    .iter()
+                    .map(|x| {
+                        json!({"folder":x.folder,"model":x.model,"iso":x.iso,"raws":x.raws,
+                            "stored":x.stored,"by_shutter":x.by_shutter.as_ref().map(|b| b.iter()
+                                .map(|s| json!({"shutter":s.shutter,"raws":s.raws,"stored":s.stored}))
+                                .collect::<Vec<_>>())})
+                    })
+                    .collect(),
+            );
+        }
+        v
+    }
+    fn public_before(&self) -> Value {
         json!({"online":self.fresh(),"state":self.state,"pending":self.pending,
             "connection_error":self.connection_error,"command_error":self.command_error,"notice":self.notice,
             "receiver":self.receiver,"receiver_error":self.receiver_error,"completed":self.completed,
@@ -854,6 +1083,15 @@ fn run(
     // Lane hold-close: a close gives back through it.
     let _ = agent.set(holds.clone());
     let mut holds_due = Instant::now();
+    // Lane closeup-cal (after rig day 10, question 1): with the size samples
+    // on, the registry is read on a thread of its own, never on this one,
+    // which polls the host and so feeds the holds agent its requests. Off,
+    // it is read here as before.
+    let sizes_on = plan_bytes_on();
+    let receiver_path = Arc::new(Mutex::new(config.receiver_config.clone()));
+    if sizes_on {
+        start_stored_reader(Arc::downgrade(output), receiver_path.clone());
+    }
     loop {
         let pace = Cadence::from_code(cadence.load(Ordering::Relaxed));
         match requests.recv_timeout(pace.interval()) {
@@ -887,6 +1125,7 @@ fn run(
                             next.normalize()?;
                             save_json(&path, &next)?;
                             config = next;
+                            *receiver_path.lock().unwrap() = config.receiver_config.clone();
                             configured = true;
                             last_preview = None;
                             let mut s = output.lock().unwrap();
@@ -1054,12 +1293,17 @@ fn run(
             let tests = output.lock().unwrap().test_runs.clone();
             let (completed, stopped) =
                 finished_captures(&config.receiver_config, &tests).unwrap_or_default();
-            let stored =
-                stored_by_model(&config.receiver_config, &mut stored_cache).unwrap_or_default();
+            let stored = (!sizes_on).then(|| {
+                stored_by_model(&config.receiver_config, &mut stored_cache, false)
+                    .map(|r| r.0)
+                    .unwrap_or_default()
+            });
             let mut s = output.lock().unwrap();
             s.completed = completed;
             s.stopped = stopped;
-            s.stored = stored;
+            if let Some(stored) = stored {
+                s.stored = stored;
+            }
             drop(s);
             history_due = Instant::now() + Duration::from_secs(5);
         }
@@ -1788,7 +2032,7 @@ mod tests {
         )
         .unwrap();
         let mut cache = StoredCache::new();
-        let found = stored_by_model(&config, &mut cache).unwrap();
+        let found = stored_by_model(&config, &mut cache, false).unwrap().0;
         assert_eq!(found.len(), 2);
         assert_eq!(found[0].folder, new_r);
         assert_eq!(
@@ -1803,8 +2047,9 @@ mod tests {
         assert_eq!(cache.len(), 5);
         // The cache answers for unchanged runs; a changed run is read again.
         let ii_stored = |cache: &mut StoredCache| {
-            stored_by_model(&config, cache)
+            stored_by_model(&config, cache, false)
                 .unwrap()
+                .0
                 .into_iter()
                 .find(|s| s.model == "ILCE-7CM2")
                 .unwrap()

@@ -536,6 +536,39 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane hold-close (reviewed, impl/review-hold-close 861d6bc43), candidate 17: on by default as a bug fix.",
     ),
+    "STREHL_SWEEP_EXTEND": Declared(
+        kind="control",
+        default="on (the calibration's sweep grows its window where the subject runs off an end and stops at the lens's end; `off` is the window moved once as before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-sweep.rs extend_off()/extend_on(): only `off` (trimmed, any case) turns it off. "
+            "Read once when a pass starts (capture-workspace.rs start_pass -> Pass.extend). On, poll_pass reads "
+            "every sweep of one place together (sweep::union) and next_extending() adds a window beside it, at "
+            "most MAX_EXTENSIONS = 3, on the side the subject runs off unless that side is the lens's known end "
+            "(lens_travel), which is named (Facts.lens_cut, snapshot `lens_cut`), surveyed to and offered as the "
+            "limit (plan.rs lens_end_line). Off, the code path before is unchanged. Desktop only; no saved state."
+        ),
+        note="Lane closeup-cal (2026-12-17): on by default as a bug fix (rig night 9's close-up calibration).",
+    ),
+    "STREHL_PLAN_BYTES": Declared(
+        kind="control",
+        default="on (the plan's expected size counts every RAW, highlight groups too, each at what the newest size sample of the camera at the plan's ISO stored for its exposure; `off` is the base groups' RAWs at the run's mean as before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-client.rs plan_bytes_off()/plan_bytes_on(): only `off` turns it off. On, a thread "
+            "of its own (start_stored_reader) reads the registry every 5 s; size_sample() takes a finished capture "
+            "stack (manifest capture_kind `plan`, result.json, at least SAMPLE_MIN_RAWS = 8 RAWs at one ISO) and "
+            "pairs its receipts with its journal (stored_by_shutter); Snapshot.samples / `size_samples`. "
+            "capture-plan.rs expected_stack_bytes() prices stack_raws() from the sample at the plan's ISO by "
+            "sample_at_stops() (an unstored exposure x UNSTORED_MARGIN 1.05), held under host_bound(); no sample, "
+            "no figure. Used by step_row (the step table and the strip's summary) and the review card. Off, those "
+            "read as before, on the client thread, and no journal is read. The host's admission (`needs up to`) is "
+            "unchanged. Desktop only; no saved state."
+        ),
+        note="Lane closeup-cal (2026-12-17): on by default as a bug fix (night 9's estimate 38.6 GB against 29.8 stored); round 3 after rig day 10 (an ISO 800 stack priced ISO 100 plans; the worst case stood in).",
+    ),
     "STREHL_CAPTURE_CHECKS": Declared(
         kind="control",
         default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",

@@ -243,8 +243,17 @@ correction is the controller's `error_correction` state, set between stacks
 with `capture_command` `{"op":"error_correction","enabled":true}`. `note` says what became of the last
 finished capture. `capture.stored_raws` lists, per camera model, the newest
 registered run with RAW receipts and its mean original and stored bytes per RAW
-and storage encoding: the basis of the expected stack size beside the worst
-case. The receiver status carries `archive_format` (2, or 1 when the receiver
+and storage encoding. The expected stack size beside the worst case counts every
+RAW the plan takes, its highlight groups' too, each at what one run stored at the
+same exposure below its base: the newest size sample of that camera at the plan's
+ISO, listed as `capture.size_samples` (a finished capture stack, `capture_kind`
+`plan`, at least eight RAWs at one ISO, its receipts paired with its journal; read
+once on a thread of its own, never the one that polls the host). An exposure the
+sample never stored counts at its darkest stored one plus 5 %. With no sample there
+is no expected size (never the camera's worst case), and it never exceeds the host's
+`storage_required_bytes` for the same RAWs.
+`STREHL_PLAN_BYTES=off` gives the size before: the base groups' RAWs at the
+newest run's mean. The receiver status carries `archive_format` (2, or 1 when the receiver
 writes format 1). `scripts/replay-capture.py` re-creates a recorded run file by file
 at its recorded pace and can register it with a scratch receiver configuration.
 Use it to exercise this without a camera.
@@ -264,8 +273,13 @@ workspace does not stop the Pi or the background receiver.
 [the capture calibration spec](proposals/2026-11-capture-calibration-spec.md)
 (camera connected and idle, a host with `exposure_tiers`; no marks needed): a live
 sweep of 33 lens positions over 6,000 units around the lens (or the marks' middle
-until the lens has moved since it connected), read from the preview after each move;
-a wait until the light has been on 150 s; a test pair at the sweep's busiest position
+until the lens has moved since it connected), read from the preview after each move.
+Where the subject runs off an end of the window, another window of 32 positions is
+swept beside it and every sweep is read together, at most three more; at an end of
+the lens's travel nothing is added, and that end is named only when the kept range
+comes within 375 units of it, two sweep spacings of 187.5 (`STREHL_SWEEP_EXTEND=off`:
+the window moved half its width once,
+as before). Then a wait until the light has been on 150 s; a test pair at the sweep's busiest position
 (the camera's shutter, at most 1.3 s, and five stops under) read by `strehl survey`,
 whose body top sets the survey's long shutter; and the survey around the sweep's
 range, read by `strehl survey`. Unless the aperture was set by hand since New capture,
@@ -280,7 +294,13 @@ moves the lens and takes RAWs; the survey's are deleted once read. `stop_calibra
 stops it (or a `calibrate_step`) at once; what was measured stays.
 `capture.tools.calibration.pass` reports its `stage` (`aperture`, `sweep`, `light`,
 `test`, `survey`, `compare`, `return`, `done`, `failed`), `error`, `stopped_in`, the
-sweep's `range`, `busiest` and kept tiles, the test pair's `test_top`, the survey's
+sweep's `range`, `busiest` and kept tiles (`kept_by_position`: 33 bins over one window,
+bins of one sweep spacing over a grown one), and, only when the kept range reached an
+end of the lens's travel, `lens_cut` (`low` and `high`, each `null` or `at` and `met`:
+`met` when a sweep of this pass asked past that end and the lens stood there, else
+the end the host has recorded, which may fall short of the lens's real end; the
+survey then runs to it and the plan's Depth line offers it as the limit, the
+starting mark held the approach inside it), the test pair's `test_top`, the survey's
 `shutters` and `survey_depth`, its `f_number` and `aperture` (`before`, `left`,
 `note` saying why none was compared, and the engine's `check`); `light_on_seconds` beside it is
 how long this desktop has seen the light on. `prove` with `count` (1 to 10) takes that

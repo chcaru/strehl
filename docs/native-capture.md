@@ -160,11 +160,30 @@ if that happens. Already captured RAM files are preserved by the existing recove
 path. Receiver folder changes do not redirect an active stack.
 
 Beside that worst case, the desktop shows the size the stack is expected to take
-on disk: the mean stored size per RAW of the newest registered capture made with
-the connected camera model, as the receiver stores RAWs now. A format-1 capture
-of uncompressed RAWs counts 4 % less once the receiver writes format 2 (the
-measured difference). With no earlier capture from that camera only the worst
-case is shown.
+on disk. It counts every RAW the plan takes, the highlight groups' as well as the
+base groups', and prices each by its exposure: a RAW's stored size falls as its
+exposure falls (on rig night 9's tile, 38.0 MB at the 2.5 s base, 26.4 MB at
+1/8 s, 21.9 MB at 1/80 s). Every RAW is priced from one run: the newest finished
+capture stack of the connected camera model at the plan's ISO (its receipts
+paired with its journal; never a test shot, proof plane, survey or aperture arm),
+as stops below that stack's base; an exposure it never stored is counted at its
+darkest stored one plus 5 %, so the figure then reads high rather than low. A
+format-1 capture of uncompressed RAWs counts 4 % less once the receiver writes
+format 2 (the measured difference). With no such stack no expected size is shown,
+only the worst case. The expected size is never shown above the host's "needs up
+to" figure: where it would be higher, it is cut to that figure, and nothing says
+so. "Needs up to" is what decides whether a stack fits; the expected size does not.
+Stored size depends on the subject as much as on the exposure. Each of the owner's
+13 finished ISO 100 stacks was priced from the stack before it (a backtest,
+2026-12-17, reviewed): the median was 1.04 times what the stack stored, 10 of the
+12 with a figure came within 25 %, the range was -43 % to +73 %, and one stack got
+no figure. The earlier rule read 12 % to 71 % low on the same stacks. The figure
+misses in three ways. A plan whose base exposure is brighter or longer than the
+sample's reads low: the 5 % margin covers only exposures the sample never stored,
+not the base. A sample taken at one exposure prices a plan with a ladder high. A
+plan stack that was stopped early but still wrote `result.json` can become the
+sample. `STREHL_PLAN_BYTES=off` gives the earlier figure (the base groups' RAWs at
+the newest capture's mean).
 
 An older receiver already running at upgrade can be used while its default folder
 still matches the registered stack. Changing it mid-stack requires restarting the

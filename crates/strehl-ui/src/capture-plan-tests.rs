@@ -17,6 +17,25 @@ fn snapshot(state: Value) -> Snapshot {
             original: 125_600_000,
             stored: 65_000_000,
             encoding: "strehl-archive-v2".into(),
+            by_shutter: None,
+            iso: None,
+        }],
+        // Lane closeup-cal (after rig day 10): the same run as the size
+        // sample at ISO 100, its RAWs all at the plan's 1/8 s.
+        samples: vec![StoredRaws {
+            folder: "stack".into(),
+            model: "ILCE-7CR".into(),
+            raw_format: "sony-uncompressed".into(),
+            raws: 784,
+            original: 125_600_000,
+            stored: 65_000_000,
+            encoding: "strehl-archive-v2".into(),
+            by_shutter: Some(vec![crate::capture_client::ShutterStored {
+                shutter: 65544,
+                raws: 784,
+                stored: 65_000_000,
+            }]),
+            iso: Some(100),
         }],
         ..Default::default()
     };
@@ -125,11 +144,17 @@ fn the_step_table_reads_the_host_rules() {
     let mut unmarked = ready();
     unmarked["end_set"] = json!(false);
     assert!(step_rows(&snapshot(unmarked), 7, 500, &calibrated()).is_empty());
-    // Without an earlier capture the worst case stands in.
+    // Without an earlier capture the worst case stands in (lane closeup-cal,
+    // `STREHL_PLAN_BYTES` on: no expected figure at all, never the worst case).
     let mut fresh = snapshot(ready());
     fresh.stored.clear();
+    fresh.samples.clear();
     let rows = step_rows(&fresh, 7, 500, &calibrated());
-    assert_eq!(rows[1].bytes, worst_bytes(&fresh, 384));
+    if crate::capture_client::plan_bytes_on() {
+        assert_eq!(rows[1].bytes, None);
+    } else {
+        assert_eq!(rows[1].bytes, worst_bytes(&fresh, 384));
+    }
 }
 
 /// U11: a finished calibration's card says the plan in one line and names
