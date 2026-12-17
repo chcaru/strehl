@@ -746,9 +746,9 @@ ticked presets; a queued reply is not completion.
 Read `export_capabilities.station` in snapshots: `ticked` (each preset's id,
 name and summary), `running`, `result` (the line the station shows when the
 batch ends) and `error`. `one_file` is `hidden`, `offered` or `unreadable`: the
-"Both in one file" choice behind `STREHL_GAIN_MAP` (lane d6-gainmap). A preset
-marked for one file while the switch is unset writes its HDR file, and
-`result` says so.
+"Both in one file" choice (lane d6-gainmap; on by default since 2026-12-16,
+hidden with `STREHL_GAIN_MAP=off`). A preset marked for one file while the
+switch is off writes its HDR file, and `result` says so.
 
 ## Export an independent-view bundle
 

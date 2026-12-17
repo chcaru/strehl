@@ -1,0 +1,4 @@
+one byte flipped outside the dates: same but the date False (want False); 1 bytes differ, 1 outside 1 date strings
+one date digit changed: same but the date True (want True); 1 bytes differ, 0 outside 1 date strings
+the file itself: same but the date True (want True); identical
+CONTROL PASS: True

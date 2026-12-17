@@ -1,0 +1,8 @@
+c16-marked: exe 86dd48a3310f6624 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+off-marked: exe 7781b52822a4dea0 STREHL_GAIN_MAP=off screenshot exit 0; marks files unchanged True
+on-marked: exe 7781b52822a4dea0 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+on-plain: exe 7781b52822a4dea0 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+c16-plain: exe 86dd48a3310f6624 STREHL_GAIN_MAP=None screenshot exit 0; marks files unchanged True
+c16-marked vs off-marked: 23483 pixels differ; bounding box (1086, 143, 1245, 463)
+c16-plain vs off-marked: 2609 pixels differ; bounding box (1118, 0, 1539, 42)
+c16-plain vs on-plain: 26058 pixels differ; bounding box (1086, 143, 1641, 682)
