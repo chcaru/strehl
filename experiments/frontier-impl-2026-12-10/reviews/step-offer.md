@@ -330,6 +330,64 @@ spacing comes from `today`.
   merge commit (7e2845b1f) was made without `-- <paths>`, because git refuses a partial commit during a
   merge. Only the merge resolution was staged.
 
+## Round 3: the lane's fixes at 3258e92a7
+
+The lane's head 3258e92a7 is one commit on 601fd798d plus my round-2 tests (cherry-picked as 31e693aa8;
+the lane only removed the two `ignore` attributes). I merged it here (769c754a9), added two R1 attacks in
+`capture-step-offer-review3-tests.rs` (88722e0ef) and ran everything on that head. Binaries for pixels:
+the lane's `strehl-ui.exe` 661094d5... (3258e92a7) and `base\` b8947b03... (main), copied to scratch.
+
+**Verdict: fit to integrate.** R1, R3 and (a) are closed; (e) is partly closed (a gap in the tests, not
+a defect). Off is still identical.
+
+| Item | Round 3 | How shown |
+| --- | --- | --- |
+| R1 Accept all half-held | closed | `r1_...` passes: step 6, 37,087 to 37,783, groups every 2, nothing held |
+| R3 clamped end said in focus | closed | `r3_...` passes: "Start 17 of the 34 units further out it needs, as the lens's travel ends there, End 34 units further out", with no in-focus clause |
+| (a) hold not told | closed | R5 probe: the line before Use says "highlight groups on every plane; the exposure is then kept as yours" |
+| (e) call site | partly | below |
+
+VERIFIED: `cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step
+--include-ignored` passes every test except one. That one is the lane's ignored test for main's own
+hole ("found, not fixed"): a hand-set groups' spacing is never named by Accept all, and that test
+fails, as it should.
+
+**R1 attacked again** (VERIFIED, my round-3 tests):
+- **Hold set by hand before Use** (`r6_...`, passes): the owner sets the exposure from the picker, and
+  `held.exposure` is true. Use spaces the groups every plane. Accept all puts them back to every 2 and
+  keeps the owner's hold. `Restore.took_exposure` is false here, as intended.
+- **Use, then a hand edit of the spacing, then Accept all** (`r7_...`). I first wrote this expecting the
+  hand edit (every 3) to survive. It does not: Accept all sets every 2 and releases the hold. I judge
+  this consistent, not a defect. Before Accept all, the card names the difference (`step_offer_shown`
+  gives `spacing = (3, 2)`: "Highlight groups: every 3 planes" against "every 2 planes"). Accept all
+  then takes what the card names and releases that field's hold, as `TakeCalibrated` does for the
+  others. The test now pins this behaviour.
+  It differs from main only because main never names a hand-set spacing at all (the lane's "found, not
+  fixed"). Without a Use first, the same hand edit is left alone by Accept all.
+- **Two Uses in a row**, where the second changes the spacing again: ARGUED only. `Restore` would be
+  overwritten with the first Use's spacing and `took_exposure = false`, so Accept all would restore the
+  first Use's spacing and keep the hold. This is reachable only if the first Use left groups sparser
+  than every plane, and the fill's advice uses every 2 (Body first aside), so I could not build it in
+  the simulator. Low weight.
+
+**(e) The survey's call site, forced again** (VERIFIED, one build per mutation, sources restored):
+- M1, `calibration_args` passing `true` instead of `self.measures_width()`: fails
+  `off_the_survey_is_asked_what_main_asks`. The function the call site uses is guarded.
+- M2, the call site rewritten as `tools::measure_args(survey, &run, true)`, bypassing
+  `calibration_args`: all off tests pass, exit 0, although it also drops the lamp's rung arguments.
+- So the guard holds for the function, not for a rewrite of the call site. That is acceptable: the call
+  site is now one line naming `calibration_args`.
+
+**Off once more** (MEASURED,
+[results/off-pixels-3258e92a7.jsonl](step-offer/results/off-pixels-3258e92a7.jsonl), lane `shots.py`):
+fixtures `plan`, `plan+calibrated` and `plan+readout` at 1680, 1440 and 1060 by 1800 are identical
+outside the inspector body. Inside it, the lane's rows are main's moved down 35 rows, with at most 3 of
+255 in any channel. By reading (ARGUED): with the option off, `step_offer_restore` is never set
+(only Use sets it), `Shown.spacing` is filtered on `on`, and `TakeAllCalibrated`'s additions are
+no-ops. `plan::differing` is untouched.
+
+**Whole crate** on the merged head: [results/round3-suite.txt](step-offer/results/round3-suite.txt).
+
 ## Not checked
 
 - End to end with highlight groups in the simulator (D2's join is ARGUED; the lane's round-2 test now

@@ -1,0 +1,12 @@
+cargo test --locked -p strehl-ui: exit 0; cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings: exit 0; cargo fmt -p strehl-ui -- --check: exit 0
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+test result: ok. 1937 passed; 0 failed; 62 ignored; 0 measured; 0 filtered out; finished in 10.92s
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\review-step-offer\crates\strehl-ui)
+Mutations against off_the_survey_is_asked_what_main_asks / off_nothing_is_offered_and_no_file_is_written:
+mut-M2.log: test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1996 filtered out; finished in 0.49s
+mut-M1.log: test capture_workspace::step_offer_tests::off_the_survey_is_asked_what_main_asks ... FAILED
+mut-M1.log: assertion `left == right` failed: []
+mut-M1.log: test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 1996 filtered out; finished in 0.49s
+mut-M1.log: error: test failed, to rerun pass `-p strehl-ui --bin strehl-ui`
+test result: FAILED. 32 passed; 2 failed; 0 ignored; 0 measured; 1965 filtered out; finished in 34.18s
+The last line is the --include-ignored run before r7 was rewritten: its two failures were r7 as first written (hand edit replaced: every 2, hold released) and the lane's ignored found_not_fixed test (main's hole). r6 passed there (every=2, held exposure true). After the rewrite the whole crate passes (above).
