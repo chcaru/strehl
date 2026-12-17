@@ -4,6 +4,7 @@
 //! usage:
 //!   step-pair-develop fit <recipe.json> <master.tiff> <recipe-out.json>
 //!   step-pair-develop export <recipe.json> <out dir> <tag> <master.tiff> [baseline json]
+//!   step-pair-develop baseline <master.tiff>          (added by lane c4-pair)
 //!
 //! `fit`: the look's portable parts kept (global controls, the backdrop key,
 //! the spatial look's parameters), its heals and scale bar dropped (they
@@ -24,6 +25,15 @@ use strehl_edit::*;
 fn main() -> Result<()> {
     let args: Vec<PathBuf> = std::env::args_os().skip(1).map(PathBuf::from).collect();
     let mode = args.first().context("mode")?.to_string_lossy().to_string();
+    // Lane c4-pair (2026-12-16): `baseline <master.tiff>` prints the master's
+    // own display placement as the JSON that `export` takes as its sixth
+    // argument, so one arm's placement can be given to every arm.
+    if mode == "baseline" {
+        let master = args.get(1).context("master")?;
+        let image = load_tiff(master)?;
+        println!("{}", serde_json::to_string(&image.baseline)?);
+        return Ok(());
+    }
     let recipe: DevelopmentRecipe =
         serde_json::from_slice(&std::fs::read(args.get(1).context("recipe")?)?)?;
     match mode.as_str() {

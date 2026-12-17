@@ -1,0 +1,50 @@
+== rig-usm: A rigG1, B rigG2, C rigG3
+f/7.1 over f/8 (B:A|C)             detail B2 0.913 [0.909,0.917] B3 0.952 p10 0.813 | glint B2 0.913 [0.889,0.939] B3 0.914 p10 0.817 | bright B2 0.910 [0.904,0.919] B3 0.949 p10 0.754
+null (C:A|B)                       detail B2 1.000 [0.996,1.003] B3 0.989 p10 0.903 | glint B2 1.013 [1.001,1.033] B3 0.989 p10 0.916 | bright B2 1.002 [0.997,1.008] B3 0.998 p10 0.891
+f/7.1 over repeat (B:C|A)          detail B2 0.916 [0.911,0.919] B3 0.960 p10 0.839 | glint B2 0.922 [0.891,0.943] B3 0.973 p10 0.799 | bright B2 0.914 [0.905,0.921] B3 0.956 p10 0.778
+plant rigG2-usm over A (Y2:A|C)    detail B2 0.964 [0.960,0.968] B3 1.009 p10 0.859 | glint B2 0.963 [0.939,0.990] B3 0.970 p10 0.863 | bright B2 0.960 [0.955,0.971] B3 1.006 p10 0.796
+plant rigG2-usm over A (Y2:A|B)    detail B2 0.993 [0.988,0.998] B3 1.117 p10 0.940 | glint B2 1.010 [0.994,1.035] B3 1.134 p10 0.905 | bright B2 1.014 [1.008,1.022] B3 1.186 p10 0.931
+noise rigG1          flat_dim B3 1.000 B4 1.000 | flat_mid B3 1.000 B4 1.000 | flat_bright B3 1.000 B4 1.000 | ground B3 1.000 B4 1.000   (over rigG1)
+noise rigG2          flat_dim B3 0.906 B4 0.967 | flat_mid B3 0.738 B4 0.778 | flat_bright B3 0.756 B4 0.788 | ground B3 0.976 B4 0.948   (over rigG1)
+noise rigG3          flat_dim B3 1.277 B4 1.193 | flat_mid B3 1.167 B4 1.136 | flat_bright B3 1.132 B4 1.098 | ground B3 2.779 B4 1.885   (over rigG1)
+noise rigG2-usm      flat_dim B3 1.012 B4 1.053 | flat_mid B3 0.818 B4 0.877 | flat_bright B3 0.853 B4 0.893 | ground B3 1.041 B4 1.023   (over rigG1)
+Q f/7.1 over f/8 (B:A|C)           detail B2 1.094 [1.070,1.112] B3 1.088 (N 0.752/0.812) | bright B2 1.147 [1.120,1.172] B3 1.139 (N 0.714/0.777)
+Q null (C:A|B)                     detail B2 0.855 [0.847,0.862] B3 0.834 (N 1.158/1.158) | bright B2 0.884 [0.870,0.895] B3 0.875 (N 1.129/1.137)
+Q f/7.1 over repeat (B:C|A)        detail B2 1.279 [1.261,1.293] B3 1.298 (N 0.649/0.701) | bright B2 1.310 [1.287,1.327] B3 1.327 (N 0.632/0.683)
+Q plant rigG2-usm over A (Y2:A|C)  detail B2 1.095 [1.069,1.115] B3 1.094 (N 0.836/0.908) | bright B2 1.150 [1.125,1.174] B3 1.146 (N 0.793/0.869)
+Q plant rigG2-usm over A (Y2:A|B)  detail B2 1.173 [1.157,1.197] B3 1.350 (N 0.836/0.908) | bright B2 1.296 [1.275,1.308] B3 1.610 (N 0.793/0.869)
+SNR detail   B2 S/P rigG1 0.986 rigG2 0.931 rigG3 0.947 | B3 S/P rigG1 0.897 rigG2 0.855 rigG3 0.884
+SNR glint    B2 S/P rigG1 1.015 rigG2 0.957 rigG3 0.959 | B3 S/P rigG1 0.953 rigG2 0.884 rigG3 0.889
+SNR dim      B2 S/P rigG1 1.002 rigG2 0.954 rigG3 0.933 | B3 S/P rigG1 0.952 rigG2 0.888 rigG3 0.869
+SNR middle   B2 S/P rigG1 0.989 rigG2 0.942 rigG3 0.943 | B3 S/P rigG1 0.917 rigG2 0.837 rigG3 0.855
+SNR bright   B2 S/P rigG1 0.984 rigG2 0.927 rigG3 0.950 | B3 S/P rigG1 0.891 rigG2 0.855 rigG3 0.889
+planes 7-12 f/7.1 over f/8 B2 0.902 B3 0.921 | null (C:A|B) B2 0.990 B3 0.983 | f/7.1 over rep B2 0.914 B3 0.945
+planes 13-18 f/7.1 over f/8 B2 0.902 B3 0.926 | null (C:A|B) B2 0.989 B3 0.971 | f/7.1 over rep B2 0.907 B3 0.935
+planes 19-25 f/7.1 over f/8 B2 0.927 B3 0.972 | null (C:A|B) B2 1.010 B3 1.001 | f/7.1 over rep B2 0.920 B3 0.977
+phase f/7.1 over f/8 (B:A|C)       q0.00 n 419 B2 0.913 B3 0.948 p10 0.815 | q0.12 n 446 B2 0.915 B3 0.955 p10 0.813 | q0.25 n 430 B2 0.914 B3 0.951 p10 0.808 | q0.38 n 464 B2 0.911 B3 0.951 p10 0.827
+phase null (C:A|B)                 q0.00 n 440 B2 1.003 B3 0.991 p10 0.904 | q0.12 n 438 B2 0.996 B3 0.981 p10 0.901 | q0.25 n 397 B2 0.996 B3 0.985 p10 0.905 | q0.38 n 485 B2 1.002 B3 1.000 p10 0.907
+== rig-fitG2: A rigG1, B rigG2, C rigG3
+f/7.1 over f/8 (B:A|C)             detail B2 0.913 [0.909,0.917] B3 0.952 p10 0.813 | glint B2 0.913 [0.889,0.939] B3 0.914 p10 0.817 | bright B2 0.910 [0.904,0.919] B3 0.949 p10 0.754
+null (C:A|B)                       detail B2 1.000 [0.996,1.003] B3 0.989 p10 0.903 | glint B2 1.013 [1.001,1.033] B3 0.989 p10 0.916 | bright B2 1.002 [0.997,1.008] B3 0.998 p10 0.891
+f/7.1 over repeat (B:C|A)          detail B2 0.916 [0.911,0.919] B3 0.960 p10 0.839 | glint B2 0.922 [0.891,0.943] B3 0.973 p10 0.799 | bright B2 0.914 [0.905,0.921] B3 0.956 p10 0.778
+plant G1-fitG2 over A (Y2:A|C)     detail B2 1.006 [1.006,1.006] B3 1.039 p10 1.002 | glint B2 1.000 [1.000,1.002] B3 1.002 p10 0.998 | bright B2 1.006 [1.005,1.006] B3 1.037 p10 1.000
+plant G1-fitG2 over A (Y2:A|B)     detail B2 1.006 [1.006,1.006] B3 1.039 p10 1.002 | glint B2 1.000 [1.000,1.001] B3 1.002 p10 0.998 | bright B2 1.006 [1.005,1.006] B3 1.038 p10 1.000
+noise rigG1          flat_dim B3 1.000 B4 1.000 | flat_mid B3 1.000 B4 1.000 | flat_bright B3 1.000 B4 1.000 | ground B3 1.000 B4 1.000   (over rigG1)
+noise rigG2          flat_dim B3 0.906 B4 0.967 | flat_mid B3 0.738 B4 0.778 | flat_bright B3 0.756 B4 0.788 | ground B3 0.976 B4 0.948   (over rigG1)
+noise rigG3          flat_dim B3 1.277 B4 1.193 | flat_mid B3 1.167 B4 1.136 | flat_bright B3 1.132 B4 1.098 | ground B3 2.779 B4 1.885   (over rigG1)
+noise G1-fitG2       flat_dim B3 1.034 B4 1.021 | flat_mid B3 0.977 B4 1.020 | flat_bright B3 1.017 B4 1.029 | ground B3 1.006 B4 0.999   (over rigG1)
+Q f/7.1 over f/8 (B:A|C)           detail B2 1.094 [1.070,1.112] B3 1.088 (N 0.752/0.812) | bright B2 1.147 [1.120,1.172] B3 1.139 (N 0.714/0.777)
+Q null (C:A|B)                     detail B2 0.855 [0.847,0.862] B3 0.834 (N 1.158/1.158) | bright B2 0.884 [0.870,0.895] B3 0.875 (N 1.129/1.137)
+Q f/7.1 over repeat (B:C|A)        detail B2 1.279 [1.261,1.293] B3 1.298 (N 0.649/0.701) | bright B2 1.310 [1.287,1.327] B3 1.327 (N 0.632/0.683)
+Q plant G1-fitG2 over A (Y2:A|C)   detail B2 1.035 [1.032,1.037] B3 1.080 (N 0.977/0.998) | bright B2 1.042 [1.040,1.044] B3 1.080 (N 0.969/0.994)
+Q plant G1-fitG2 over A (Y2:A|B)   detail B2 1.035 [1.033,1.037] B3 1.080 (N 0.977/0.998) | bright B2 1.042 [1.040,1.044] B3 1.080 (N 0.969/0.994)
+SNR detail   B2 S/P rigG1 0.986 rigG2 0.931 rigG3 0.947 | B3 S/P rigG1 0.897 rigG2 0.855 rigG3 0.884
+SNR glint    B2 S/P rigG1 1.015 rigG2 0.957 rigG3 0.959 | B3 S/P rigG1 0.953 rigG2 0.884 rigG3 0.889
+SNR dim      B2 S/P rigG1 1.002 rigG2 0.954 rigG3 0.933 | B3 S/P rigG1 0.952 rigG2 0.888 rigG3 0.869
+SNR middle   B2 S/P rigG1 0.989 rigG2 0.942 rigG3 0.943 | B3 S/P rigG1 0.917 rigG2 0.837 rigG3 0.855
+SNR bright   B2 S/P rigG1 0.984 rigG2 0.927 rigG3 0.950 | B3 S/P rigG1 0.891 rigG2 0.855 rigG3 0.889
+planes 7-12 f/7.1 over f/8 B2 0.902 B3 0.921 | null (C:A|B) B2 0.990 B3 0.983 | f/7.1 over rep B2 0.914 B3 0.945
+planes 13-18 f/7.1 over f/8 B2 0.902 B3 0.926 | null (C:A|B) B2 0.989 B3 0.971 | f/7.1 over rep B2 0.907 B3 0.935
+planes 19-25 f/7.1 over f/8 B2 0.927 B3 0.972 | null (C:A|B) B2 1.010 B3 1.001 | f/7.1 over rep B2 0.920 B3 0.977
+phase f/7.1 over f/8 (B:A|C)       q0.00 n 419 B2 0.913 B3 0.948 p10 0.815 | q0.12 n 446 B2 0.915 B3 0.955 p10 0.813 | q0.25 n 430 B2 0.914 B3 0.951 p10 0.808 | q0.38 n 464 B2 0.911 B3 0.951 p10 0.827
+phase null (C:A|B)                 q0.00 n 440 B2 1.003 B3 0.991 p10 0.904 | q0.12 n 438 B2 0.996 B3 0.981 p10 0.901 | q0.25 n 397 B2 0.996 B3 0.985 p10 0.905 | q0.38 n 485 B2 1.002 B3 1.000 p10 0.907

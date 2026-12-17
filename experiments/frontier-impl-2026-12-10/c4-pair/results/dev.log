@@ -1,0 +1,15 @@
+{"black":0.000042623353,"white":1.0695423,"contrast":0.55,"exposure_gain":1.0,"shoulder":0.8}  exit 0
+fitted on C:\strehl-scratch\impl\c4-pair\render\rigG1\master.tiff (9504 x 6336): 1 spatial treatment(s), backdrop Some(Backdrop { threshold: 0.0015878617, softness: 1.0, key: Dark, enabled: true, pedestal: 0.0 })  exit 0
+rigG1: baseline Some(DisplayBaseline { black: 4.2623353e-5, white: 1.0695423, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }) replaced by DisplayBaseline { black: 4.2623353e-5, white: 1.0695423, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }
+rigG1 full: 9504 x 6336, 361309908 bytes, sharpened false
+rigG1 web: 2546 x 1697, 25926608 bytes, sharpened true  exit 0
+rigG2: baseline Some(DisplayBaseline { black: 3.3955046e-5, white: 1.0229023, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }) replaced by DisplayBaseline { black: 4.2623353e-5, white: 1.0695423, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }
+rigG2 full: 9504 x 6336, 361309908 bytes, sharpened false
+rigG2 web: 2546 x 1697, 25926608 bytes, sharpened true  exit 0
+rigG3: baseline Some(DisplayBaseline { black: -1.7209115e-5, white: 1.071432, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }) replaced by DisplayBaseline { black: 4.2623353e-5, white: 1.0695423, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) }
+rigG3 full: 9504 x 6336, 361309908 bytes, sharpened false
+rigG3 web: 2546 x 1697, 25926608 bytes, sharpened true  exit 0
+rigG2-own full: 9504 x 6336, 361309908 bytes, sharpened false
+rigG2-own web: 2546 x 1697, 25926608 bytes, sharpened true  exit 0
+rigG3-own full: 9504 x 6336, 361309908 bytes, sharpened false
+rigG3-own web: 2546 x 1697, 25926608 bytes, sharpened true  exit 0

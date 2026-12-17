@@ -1,0 +1,72 @@
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3-off G1-off G2-off
+G1-off vs probe G3-off: affine rms 1.067 (333/341), field shift rms 0.376 scatter 0.180, refine rms 0.164 p90 0.266
+G2-off vs probe G3-off: affine rms 1.147 (272/273), field shift rms 0.289 scatter 0.230, refine rms 0.173 p90 0.293
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2-off G1-off G3-off
+G1-off vs probe G2-off: affine rms 0.967 (276/286), field shift rms 0.236 scatter 0.132, refine rms 0.127 p90 0.203
+G3-off vs probe G2-off: affine rms 1.147 (272/273), field shift rms 0.289 scatter 0.230, refine rms 0.172 p90 0.290
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G1-off G2-off G3-off
+G2-off vs probe G1-off: affine rms 0.967 (276/286), field shift rms 0.235 scatter 0.132, refine rms 0.127 p90 0.204
+G3-off vs probe G1-off: affine rms 1.067 (333/341), field shift rms 0.377 scatter 0.180, refine rms 0.164 p90 0.273
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3-fitG1 rigG1 G2-fitG1
+rigG1 vs probe G3-fitG1: affine rms 1.021 (334/344), field shift rms 0.354 scatter 0.178, refine rms 0.163 p90 0.264
+G2-fitG1 vs probe G3-fitG1: affine rms 1.156 (271/271), field shift rms 0.285 scatter 0.231, refine rms 0.175 p90 0.297
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2-fitG1 rigG1 G3-fitG1
+rigG1 vs probe G2-fitG1: affine rms 0.959 (272/280), field shift rms 0.226 scatter 0.129, refine rms 0.124 p90 0.201
+G3-fitG1 vs probe G2-fitG1: affine rms 1.156 (271/271), field shift rms 0.285 scatter 0.231, refine rms 0.174 p90 0.295
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG1 G2-fitG1 G3-fitG1
+G2-fitG1 vs probe rigG1: affine rms 0.959 (272/280), field shift rms 0.225 scatter 0.128, refine rms 0.126 p90 0.203
+G3-fitG1 vs probe rigG1: affine rms 1.021 (334/344), field shift rms 0.355 scatter 0.178, refine rms 0.162 p90 0.269
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG3 G1-fitG2
+G1-fitG2 vs probe rigG3: affine rms 1.023 (334/344), field shift rms 0.355 scatter 0.178, refine rms 0.163 p90 0.265
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG2 G1-fitG2
+G1-fitG2 vs probe rigG2: affine rms 0.973 (275/282), field shift rms 0.225 scatter 0.129, refine rms 0.124 p90 0.200
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG3 G1k2
+G1k2 vs probe rigG3: affine rms 1.079 (323/329), field shift rms 0.364 scatter 0.203, refine rms 0.174 p90 0.289
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG2 G1k2
+G1k2 vs probe rigG2: affine rms 0.805 (257/273), field shift rms 0.188 scatter 0.105, refine rms 0.120 p90 0.189
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3base-off G1k2base-off
+G1k2base-off vs probe G3base-off: affine rms 1.130 (325/327), field shift rms 0.391 scatter 0.197, refine rms 0.163 p90 0.270
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2base-off G1k2base-off
+G1k2base-off vs probe G2base-off: affine rms 0.789 (252/269), field shift rms 0.187 scatter 0.091, refine rms 0.102 p90 0.154
++ for p in 10 16 22
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3p10 G1p10 G2p10
+G1p10 vs probe G3p10: affine rms 1.492 (342/342), field shift rms 0.601 scatter 0.099, refine rms 0.131 p90 0.212
+G2p10 vs probe G3p10: affine rms 1.217 (309/314), field shift rms 0.390 scatter 0.147, refine rms 0.179 p90 0.297
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2p10 G1p10 G3p10
+G1p10 vs probe G2p10: affine rms 1.438 (286/288), field shift rms 0.431 scatter 0.174, refine rms 0.180 p90 0.309
+G3p10 vs probe G2p10: affine rms 1.217 (309/314), field shift rms 0.390 scatter 0.147, refine rms 0.178 p90 0.298
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G1p10 G2p10 G3p10
+G2p10 vs probe G1p10: affine rms 1.438 (286/288), field shift rms 0.431 scatter 0.174, refine rms 0.181 p90 0.308
+G3p10 vs probe G1p10: affine rms 1.492 (342/342), field shift rms 0.602 scatter 0.099, refine rms 0.132 p90 0.215
++ for p in 10 16 22
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3p16 G1p16 G2p16
+G1p16 vs probe G3p16: affine rms 1.138 (326/339), field shift rms 0.405 scatter 0.072, refine rms 0.086 p90 0.132
+G2p16 vs probe G3p16: affine rms 1.164 (323/327), field shift rms 0.363 scatter 0.108, refine rms 0.121 p90 0.192
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2p16 G1p16 G3p16
+G1p16 vs probe G2p16: affine rms 1.334 (301/304), field shift rms 0.372 scatter 0.106, refine rms 0.112 p90 0.177
+G3p16 vs probe G2p16: affine rms 1.164 (323/327), field shift rms 0.363 scatter 0.108, refine rms 0.121 p90 0.193
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G1p16 G2p16 G3p16
+G2p16 vs probe G1p16: affine rms 1.334 (301/304), field shift rms 0.372 scatter 0.106, refine rms 0.112 p90 0.184
+G3p16 vs probe G1p16: affine rms 1.138 (326/339), field shift rms 0.405 scatter 0.071, refine rms 0.087 p90 0.133
++ for p in 10 16 22
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G3p22 G1p22 G2p22
+G1p22 vs probe G3p22: affine rms 1.049 (327/345), field shift rms 0.348 scatter 0.070, refine rms 0.119 p90 0.200
+G2p22 vs probe G3p22: affine rms 1.018 (320/324), field shift rms 0.288 scatter 0.123, refine rms 0.148 p90 0.258
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G2p22 G1p22 G3p22
+G1p22 vs probe G2p22: affine rms 1.302 (307/308), field shift rms 0.357 scatter 0.110, refine rms 0.129 p90 0.227
+G3p22 vs probe G2p22: affine rms 1.018 (320/324), field shift rms 0.289 scatter 0.123, refine rms 0.151 p90 0.263
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair G1p22 G2p22 G3p22
+G2p22 vs probe G1p22: affine rms 1.302 (307/308), field shift rms 0.357 scatter 0.109, refine rms 0.128 p90 0.229
+G3p22 vs probe G1p22: affine rms 1.049 (327/345), field shift rms 0.348 scatter 0.070, refine rms 0.117 p90 0.196
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py plants rigG1
+{'noise_sd': 0.000879639613256408}
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG3 rigG1-blur0.2 rigG1-blur0.3 rigG1-noise
+rigG1-blur0.2 vs probe rigG3: affine rms 1.023 (334/344), field shift rms 0.355 scatter 0.178, refine rms 0.163 p90 0.264
+rigG1-blur0.3 vs probe rigG3: affine rms 1.025 (334/344), field shift rms 0.356 scatter 0.179, refine rms 0.163 p90 0.264
+rigG1-noise vs probe rigG3: affine rms 0.867 (309/314), field shift rms 0.318 scatter 0.177, refine rms 0.163 p90 0.264
++ python -I /c/strehl-scratch/impl/wt/c4-pair/experiments/frontier-impl-2026-12-10/c4-pair/scripts/c4an.py pair rigG2 rigG1-blur0.2 rigG1-blur0.3 rigG1-noise
+rigG1-blur0.2 vs probe rigG2: affine rms 0.956 (272/281), field shift rms 0.225 scatter 0.129, refine rms 0.124 p90 0.201
+rigG1-blur0.3 vs probe rigG2: affine rms 0.955 (272/281), field shift rms 0.225 scatter 0.129, refine rms 0.125 p90 0.201
+rigG1-noise vs probe rigG2: affine rms 0.764 (237/249), field shift rms 0.179 scatter 0.127, refine rms 0.124 p90 0.201
++ echo ALL-PAIRS-DONE
+ALL-PAIRS-DONE

@@ -1,0 +1,17 @@
+# Lane c4-pair, render queue 1 (batch.py). ST = the rig lane's seed store (a copy of the owner's, as found on day 8).
+# 1. the memory-switch test (128 RAWs, product settings)
+G1w16-def C:/strehl-scratch/impl/c4-pair/arms/G1w16 STORE_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-cutoffs.json CHOICES_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-restore-choices.json
+G1w16-msw C:/strehl-scratch/impl/c4-pair/arms/G1w16 STORE_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-cutoffs.json CHOICES_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-restore-choices.json MEMSW=1
+# 2. base exposure only, whole band, restoration off (124 RAWs): the optics and the fold alone
+G1base-off C:/strehl-scratch/impl/c4-pair/arms/G1base STREHL_OPTICAL_RESTORE=off @MEMSW
+G2base-off C:/strehl-scratch/impl/c4-pair/arms/G2base STREHL_OPTICAL_RESTORE=off @MEMSW
+G3base-off C:/strehl-scratch/impl/c4-pair/arms/G3base STREHL_OPTICAL_RESTORE=off @MEMSW
+# 3. the product render of G1 again with this lane's script (reproduction of the rig lane's master c0b7d317...)
+G1-rep C:/strehl-scratch/impl/rig/caps/day8/stack-1797456971587-91147 STORE_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-cutoffs.json CHOICES_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-restore-choices.json @MEMSW
+# 4. whole captures, restoration off
+G1-off C:/strehl-scratch/impl/rig/caps/day8/stack-1797456971587-91147 STREHL_OPTICAL_RESTORE=off @MEMSW
+G2-off C:/strehl-scratch/impl/rig/caps/day8/stack-1797458847623-91147 STREHL_OPTICAL_RESTORE=off @MEMSW
+G3-off C:/strehl-scratch/impl/rig/caps/day8/stack-1797460384426-91147 STREHL_OPTICAL_RESTORE=off @MEMSW
+# 5. whole captures, G1's cutoffs and target given (not restoration-equal: blend transfer and Wiener noise per capture)
+G2-fitG1 C:/strehl-scratch/impl/rig/caps/day8/stack-1797458847623-91147 STREHL_OPTICAL_RESTORE_CUTOFF=0.621,0.696,0.801 STREHL_OPTICAL_RESTORE_SIGMA=0.64 STORE_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-cutoffs.json CHOICES_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-restore-choices.json @MEMSW
+G3-fitG1 C:/strehl-scratch/impl/rig/caps/day8/stack-1797460384426-91147 STREHL_OPTICAL_RESTORE_CUTOFF=0.621,0.696,0.801 STREHL_OPTICAL_RESTORE_SIGMA=0.64 STORE_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-cutoffs.json CHOICES_IN=C:/strehl-scratch/impl/rig-day8/render/store/optical-restore-choices.json @MEMSW

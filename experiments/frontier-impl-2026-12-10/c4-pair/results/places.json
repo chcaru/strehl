@@ -1,0 +1,42 @@
+[
+ {
+  "place": "texture",
+  "y": 4112,
+  "x": 6352,
+  "rule": "detail tile with the highest B2 power over floor (G1)"
+ },
+ {
+  "place": "glint",
+  "y": 2320,
+  "x": 6544,
+  "rule": "glint tile with the brightest green sample (G1)"
+ },
+ {
+  "place": "worst",
+  "y": 3536,
+  "x": 7824,
+  "g_B2": 0.3989291787147522,
+  "null_B2": 0.9459502696990967,
+  "rule": "detail tile with the lowest g_B2(rigG2:rigG1|rigG3), null in 0.9..1.1"
+ },
+ {
+  "place": "best",
+  "y": 3344,
+  "x": 1936,
+  "g_B2": 1.4970065355300903,
+  "null_B2": 0.9906865358352661,
+  "rule": "detail tile with the highest g_B2(rigG2:rigG1|rigG3), null in 0.9..1.1"
+ },
+ {
+  "place": "n7-texture",
+  "y": 3600,
+  "x": 8144,
+  "rule": "night 7's fixed window (step-pair crops)"
+ },
+ {
+  "place": "n7-glint",
+  "y": 2384,
+  "x": 6480,
+  "rule": "night 7's fixed window (step-pair crops)"
+ }
+]
