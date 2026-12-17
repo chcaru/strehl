@@ -1290,3 +1290,303 @@ fn a_close_with_nothing_held_waits_for_nothing() {
     assert_eq!(wait, Duration::ZERO);
     assert_eq!(one.agent.close_state(), CloseState::Confirmed);
 }
+
+// ----- review of lane hold-close (reviews/hold-close.md) -----
+
+/// Review of hold-close, H1: a session end that comes while a close's own
+/// release runs (the owner closes Strehl, then shuts the PC down) is held until
+/// that release is done, as session-hold round 3 made it for a release the
+/// host asked for. Fails on e58a1e8d9: `leave` counts only releases not yet
+/// marked as a notice's, and the close marks its own.
+#[test]
+fn review_a_session_end_during_a_close_waits_for_its_release() {
+    use super::desktop::PowerNotice;
+    let (_rig, _holds, one, dir) = kept_desktop_seen(10);
+    std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
+    let (names, _) = one.agent.begin_close();
+    assert_eq!(names, vec!["Fan".to_owned()]);
+    wait_for("the release started", || {
+        std::fs::read_to_string(dir.join("fan.log"))
+            .unwrap_or_default()
+            .contains("release started")
+    });
+    thread::sleep(Duration::from_millis(500));
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(
+        e.done && q.waited + e.waited >= Duration::from_millis(1500),
+        "held until the close's release was done: {q:?} {e:?}"
+    );
+    assert_eq!(fan(&dir), "running");
+}
+
+/// Review of hold-close, H1: a sleep that comes while a close's own release
+/// runs waits its moment for it, as for any release under way.
+#[test]
+fn review_a_sleep_during_a_close_waits_its_moment() {
+    use super::desktop::PowerNotice;
+    let (_rig, _holds, one, dir) = kept_desktop_seen(10);
+    std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
+    let _ = one.agent.begin_close();
+    wait_for("the release started", || {
+        std::fs::read_to_string(dir.join("fan.log"))
+            .unwrap_or_default()
+            .contains("release started")
+    });
+    thread::sleep(Duration::from_millis(500));
+    let out = one.agent.notice(PowerNotice::Suspend);
+    assert!(
+        out.waited >= Duration::from_millis(1200),
+        "a sleep waits its moment for it: {out:?}"
+    );
+    one.agent.notice(PowerNotice::Resume);
+    wait_for("given back", || fan(&dir) == "running");
+}
+
+/// Review of hold-close, H1 (the other order): a close that comes between
+/// `WM_QUERYENDSESSION` and `WM_ENDSESSION` does not cut the session end's
+/// wait for the release the notice began. Fails on e58a1e8d9: the close
+/// replaces the notice with its own, whose limit counts nothing.
+#[test]
+fn review_a_close_during_a_session_end_keeps_its_wait() {
+    use super::desktop::PowerNotice;
+    let (_rig, _holds, one, dir) = kept_desktop_seen(20);
+    std::fs::write(dir.join("fan.slow-release"), "6").unwrap();
+    let q = one.agent.notice(PowerNotice::QueryEndSession);
+    assert!(!q.done, "{q:?}");
+    let _ = one.agent.begin_close();
+    let e = one.agent.notice(PowerNotice::EndSession { ending: true });
+    assert!(
+        e.done && e.waited >= Duration::from_secs(1),
+        "the end holds for the rest: {q:?} {e:?}"
+    );
+    assert_eq!(fan(&dir), "running");
+}
+
+/// Review of hold-close: what the close reads in the host's state. Released
+/// only when every row of this desktop reads released (not by a watchdog)
+/// and nothing is asked of it; standing only a held standing row of this
+/// desktop; releasing a releasing row of this desktop or a release asked of
+/// it. Other desktops' rows count for none of them.
+#[test]
+fn a_close_reads_the_hosts_rows_of_this_desktop_only() {
+    use super::desktop::host_reads_for_test as reads;
+    let state = |active: Value, requests: Value| json!({"holds":{"active":active,"desktop_requests":requests}});
+    let row = |desktop: &str, st: &str, ended: Value, standing: bool| json!({"name":"Fan","desktop":desktop,"state":st,"ended":ended,"standing":standing});
+    let none = json!([]);
+    // (released, standing, releasing)
+    assert_eq!(
+        reads(&state(none.clone(), none.clone()), "me", "Fan"),
+        (true, false, false)
+    );
+    let s = state(
+        json!([row("me", "released", json!("by_hand"), true)]),
+        none.clone(),
+    );
+    assert_eq!(reads(&s, "me", "Fan"), (true, false, false));
+    let s = state(
+        json!([row("me", "released", json!("watchdog"), true)]),
+        none.clone(),
+    );
+    assert_eq!(
+        reads(&s, "me", "Fan"),
+        (false, false, false),
+        "a watchdog's"
+    );
+    let asked = json!([{"name":"Fan","desktop":"me","action":"release","id":1}]);
+    let s = state(
+        json!([row("me", "released", json!("by_hand"), true)]),
+        asked.clone(),
+    );
+    assert_eq!(reads(&s, "me", "Fan"), (false, false, true), "still asked");
+    let s = state(json!([row("me", "held", Value::Null, true)]), none.clone());
+    assert_eq!(reads(&s, "me", "Fan"), (false, true, false));
+    let s = state(json!([row("me", "held", Value::Null, false)]), none.clone());
+    assert_eq!(reads(&s, "me", "Fan"), (false, false, false), "a capture's");
+    let s = state(
+        json!([row("me", "releasing", Value::Null, true)]),
+        none.clone(),
+    );
+    assert_eq!(reads(&s, "me", "Fan"), (false, false, true));
+    let s = state(
+        json!([row("me", "unknown", Value::Null, true)]),
+        none.clone(),
+    );
+    assert_eq!(reads(&s, "me", "Fan"), (false, false, false));
+    let s = state(json!([row("other", "releasing", Value::Null, true)]), none);
+    assert_eq!(
+        reads(&s, "me", "Fan"),
+        (true, false, false),
+        "another desktop's"
+    );
+}
+
+/// Starts the host's own release of the kept `Fan` (its kept time ended) on
+/// a thread of its own, and waits until its row reads releasing.
+fn host_releases_kept(holds: &Arc<Holds>) -> thread::JoinHandle<()> {
+    let h = holds.clone();
+    let t = thread::spawn(move || h.release_kept_due(Instant::now() + Duration::from_secs(3600)));
+    wait_for("the host releasing", || {
+        row(holds, "Fan").is_some_and(|r| r["state"] == "releasing")
+    });
+    t
+}
+
+/// Review of hold-close, H2: the kept time ends just before the close and
+/// this desktop has not read it yet (its last reading shows the hold
+/// standing). The close gives the hold back; "Release now" is refused (the
+/// host is releasing it already); a state read after that shows the host
+/// releasing, so the close waits until its request is answered, in order:
+/// the row reads released, `between_stacks`. Fails on 2fd6b0141 (the close
+/// ended Unconfirmed at the refusal, and the request was never answered).
+#[test]
+fn a_close_as_the_kept_time_ends_waits_for_the_hosts_own_release() {
+    use super::desktop::CloseState;
+    use std::sync::atomic::Ordering;
+    let (_rig, holds, one, dir) = kept_desktop_seen(10);
+    one.paused.store(true, Ordering::Relaxed);
+    let release = host_releases_kept(&holds);
+    let (names, wait) = one.agent.begin_close();
+    assert_eq!(names, vec!["Fan".to_owned()]);
+    wait_for("given back", || fan(&dir) == "running");
+    // Its give-back done here (the record gone; then it is told).
+    wait_for("given back here", || {
+        one.agent.status()["released_here"]
+            .as_array()
+            .is_some_and(|r| r.iter().any(|x| x["name"] == "Fan"))
+    });
+    // Told now, against the reading from before the host's release: refused.
+    // With no reading since, it waits (a moment) for one.
+    let until = Instant::now() + Duration::from_millis(500);
+    while Instant::now() < until {
+        assert_eq!(one.agent.close_state(), CloseState::Waiting);
+        thread::sleep(Duration::from_millis(20));
+    }
+    // The desktop's next reading (by hand, so its timing is the test's): the
+    // host releasing it, its request in it. The desktop answers it from its
+    // give-back; while that reading is the last, the close still waits.
+    let read = || json!({"capabilities":{"holds":true},"holds":holds.public()});
+    let reading = read();
+    assert_eq!(reading["holds"]["active"][0]["state"], "releasing");
+    one.agent.observe(&reading, "", "");
+    wait_for("answered", || {
+        row(&holds, "Fan").is_some_and(|r| r["state"] == "released")
+    });
+    assert_eq!(one.agent.close_state(), CloseState::Waiting);
+    // The reading after it: released.
+    one.agent.observe(&read(), "", "");
+    let end = Instant::now() + wait;
+    let outcome = loop {
+        let s = one.agent.close_state();
+        if s != CloseState::Waiting || Instant::now() >= end {
+            break s;
+        }
+        thread::sleep(Duration::from_millis(20));
+    };
+    assert_eq!(outcome, CloseState::Confirmed);
+    one.paused.store(false, Ordering::Relaxed);
+    release.join().unwrap();
+    let r = row(&holds, "Fan").unwrap();
+    assert_eq!(
+        (r["state"].clone(), r["ended"].clone()),
+        (json!("released"), json!("between_stacks")),
+        "{r}"
+    );
+    assert!(holds.inner.lock().unwrap().alerts.is_empty());
+    let log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    assert_eq!(log.matches("release arg").count(), 1, "{log}");
+}
+
+/// Review of hold-close, H2: this desktop's last reading shows the host
+/// releasing the hold (its request not there yet). The close gives it back,
+/// does not tell the host, and waits until the host's request is answered.
+/// Fails on 2fd6b0141 (nothing standing: the close waited for nothing).
+#[test]
+fn a_close_gives_back_a_hold_the_host_is_releasing_and_waits_for_its_answer() {
+    use super::desktop::CloseState;
+    use std::sync::atomic::Ordering;
+    let (_rig, holds, one, dir) = kept_desktop_seen(10);
+    one.paused.store(true, Ordering::Relaxed);
+    let release = host_releases_kept(&holds);
+    // The reading a desktop gets between the row turning releasing and the
+    // host's request: no request in it.
+    let mut public = holds.public();
+    public["desktop_requests"] = json!([]);
+    one.agent.observe(
+        &json!({"capabilities":{"holds":true},"holds":public}),
+        "",
+        "",
+    );
+    thread::sleep(Duration::from_millis(600));
+    let (names, wait) = one.agent.begin_close();
+    assert_eq!(names, vec!["Fan".to_owned()]);
+    assert!(wait > Duration::ZERO);
+    one.paused.store(false, Ordering::Relaxed);
+    let end = Instant::now() + wait;
+    let outcome = loop {
+        let s = one.agent.close_state();
+        if s == CloseState::Confirmed {
+            let r = row(&holds, "Fan").unwrap();
+            assert_eq!(r["state"], "released", "confirmed early: {r}");
+        }
+        if s != CloseState::Waiting || Instant::now() >= end {
+            break s;
+        }
+        thread::sleep(Duration::from_millis(20));
+    };
+    assert_eq!(outcome, CloseState::Confirmed);
+    release.join().unwrap();
+    let r = row(&holds, "Fan").unwrap();
+    assert_eq!(
+        (r["state"].clone(), r["ended"].clone()),
+        (json!("released"), json!("between_stacks")),
+        "{r}"
+    );
+    assert_eq!(fan(&dir), "running");
+    let log = std::fs::read_to_string(dir.join("fan.log")).unwrap();
+    assert_eq!(log.matches("release arg").count(), 1, "{log}");
+}
+
+/// Review of hold-close: "Release now" refused and no state read after it
+/// (the host's state cannot be read): never confirmed; the close goes on as
+/// before, Unconfirmed, within a few seconds.
+#[test]
+fn a_close_whose_host_refused_and_is_not_read_again_is_not_confirmed() {
+    use super::desktop::CloseState;
+    use std::sync::atomic::Ordering;
+    let (_rig, holds, one, dir) = kept_desktop_seen(10);
+    one.paused.store(true, Ordering::Relaxed);
+    let release = host_releases_kept(&holds);
+    let (_, wait) = one.agent.begin_close();
+    let t = Instant::now();
+    assert_eq!(close_outcome(&one, wait), CloseState::Unconfirmed);
+    assert!(t.elapsed() < Duration::from_secs(6), "{:?}", t.elapsed());
+    assert_eq!(fan(&dir), "running", "given back here all the same");
+    one.paused.store(false, Ordering::Relaxed);
+    release.join().unwrap();
+}
+
+/// Review of hold-close: a close during a release the host asked for
+/// ("Release now", 3 s) waits for it (it is not of its own, but the process
+/// must not end under it) and is confirmed only when it is done.
+#[test]
+fn a_close_during_a_release_the_host_asked_for_waits_for_it() {
+    use super::desktop::CloseState;
+    let (_rig, holds, one, dir) = kept_desktop_seen(10);
+    std::fs::write(dir.join("fan.slow-release"), "3").unwrap();
+    holds.release_now("Fan").unwrap();
+    wait_for("the release started", || {
+        std::fs::read_to_string(dir.join("fan.log"))
+            .unwrap_or_default()
+            .contains("release started")
+    });
+    let (names, wait) = one.agent.begin_close();
+    assert!(names.is_empty(), "{names:?}");
+    assert!(wait >= Duration::from_secs(10), "{wait:?}");
+    assert_eq!(one.agent.close_state(), CloseState::Waiting);
+    assert_eq!(close_outcome(&one, wait), CloseState::Confirmed);
+    assert_eq!(fan(&dir), "running");
+    wait_for("the host's row", || {
+        row(&holds, "Fan").is_some_and(|r| r["state"] == "released")
+    });
+}

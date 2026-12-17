@@ -260,6 +260,8 @@ struct Shared {
     notice: Mutex<Option<Notice>>,
     /// The host's state as last read, to tell it at a notice.
     seen: Mutex<Option<Observed>>,
+    /// Lane hold-close (review H2): when `seen` was last read fresh.
+    seen_at: Mutex<Option<Instant>>,
     /// The host could not be told at a notice: no call to it until then, so
     /// it takes this desktop as lost and marks a capture from its last
     /// contact, as for a PC that slept.
@@ -328,6 +330,7 @@ impl Agent {
             left: Condvar::new(),
             notice: Mutex::new(None),
             seen: Mutex::new(None),
+            seen_at: Mutex::new(None),
             quiet_until: Mutex::new(None),
             closing: Mutex::new(None),
         });
@@ -370,8 +373,22 @@ impl Agent {
     /// ends and its watchdog helper releases what it held.
     pub fn begin_close(&self) -> (Vec<String>, Duration) {
         let (limit, names) = leave(&self.shared, CLOSING, true);
+        // Told only of those it shows standing (review H2: one it is
+        // releasing itself is answered when it asks).
+        let tell = {
+            let seen = self.shared.seen.lock().unwrap();
+            names
+                .iter()
+                .filter(|n| {
+                    seen.as_ref()
+                        .is_some_and(|s| host_shows_standing(&s.state, &self.shared.id, n))
+                })
+                .cloned()
+                .collect()
+        };
         *self.shared.closing.lock().unwrap() = Some(Closing {
             names: names.clone(),
+            tell,
             told: Told::Not,
         });
         // A release already under way (one the host asked for) is waited
@@ -385,10 +402,11 @@ impl Agent {
     }
     /// Lane hold-close: whether the holds [`Agent::begin_close`] gave back
     /// are given back here and the host has been seen to have that. The
-    /// first call after they are all given back tells the host (an HTTP
-    /// call, at most a few seconds). Never [`CloseState::Confirmed`] on
-    /// hope: a release that failed, or a host that could not be told, is
-    /// [`CloseState::Unconfirmed`] at once.
+    /// first call after they are all given back tells the host, on a thread
+    /// of its own. Never [`CloseState::Confirmed`] on hope: a release that
+    /// failed is [`CloseState::Unconfirmed`] at once; a host that could not
+    /// be told is, unless its next state read shows it releasing them itself
+    /// (it then asks, and is answered in order).
     pub fn close_state(&self) -> CloseState {
         close_state(&self.shared)
     }
@@ -502,6 +520,7 @@ fn run(shared: Arc<Shared>, rx: mpsc::Receiver<Observed>) {
             if let Some(seen) = &latest {
                 note_wanted(&shared, &seen.state);
                 *shared.seen.lock().unwrap() = Some(seen.clone());
+                *shared.seen_at.lock().unwrap() = Some(Instant::now());
             }
         }
         if woke.is_some_and(|t| t.elapsed() >= shared.config.lost_after) {
@@ -822,10 +841,18 @@ fn leave(shared: &Arc<Shared>, why: &'static str, close: bool) -> (Duration, Vec
         seen.as_ref()
             .is_some_and(|s| host_shows_standing(&s.state, &shared.id, name))
     };
+    // Review of hold-close, H2: one the host is releasing itself (the end of
+    // the kept time, Release now, a cap) whose request this desktop has not
+    // picked up yet is given back too; the host is not told of it, and the
+    // close waits until its own request is answered, in order.
+    let releasing = |name: &str| {
+        seen.as_ref()
+            .is_some_and(|s| host_shows_releasing(&s.state, &shared.id, name))
+    };
     let names: Vec<(String, Duration)> = {
         let mut held = shared.held.lock().unwrap();
         held.iter_mut()
-            .filter(|(n, h)| !h.elsewhere && (!close || standing(n)))
+            .filter(|(n, h)| !h.elsewhere && (!close || standing(n) || releasing(n)))
             .map(|(n, h)| {
                 h.leave = true;
                 h.retry_at = None;
@@ -838,11 +865,14 @@ fn leave(shared: &Arc<Shared>, why: &'static str, close: bool) -> (Duration, Vec
     // notice's too, so a session end is held for it and a sleep waits for it
     // (MEASURED: a session end 0.5 s into a 3 s release returned at once, and
     // a real one would have ended the desktop with its release).
+    // Review of hold-close, H1: every release under way, also one an earlier
+    // notice or a close began (already marked), counts in this one's time
+    // limit (MEASURED: a session end during a close's own release was held
+    // 0 ms). Marking one already marked changes nothing.
     let under_way: Vec<String> = {
         let mut leaving = shared.leaving.lock().unwrap();
         leaving
             .iter_mut()
-            .filter(|(_, notice)| !**notice)
             .map(|(name, notice)| {
                 *notice = true;
                 name.clone()
@@ -957,10 +987,36 @@ fn host_shows_standing(state: &Value, id: &str, name: &str) -> bool {
                 && a["standing"] == true
         })
 }
+/// Review of hold-close, H2: whether the host's `state` shows itself
+/// releasing `name` of this desktop (`id`): its row `releasing`, or a
+/// release asked of this desktop.
+fn host_shows_releasing(state: &Value, id: &str, name: &str) -> bool {
+    let holds = &state["holds"];
+    holds["active"].as_array().into_iter().flatten().any(|a| {
+        a["name"] == name && a["desktop"].as_str() == Some(id) && a["state"] == "releasing"
+    }) || holds["desktop_requests"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|r| r["name"] == name && r["action"] == "release" && r["desktop"].as_str() == Some(id))
+}
+/// [`host_has_released`], [`host_shows_standing`] and
+/// [`host_shows_releasing`], for the host's tests.
+#[cfg(test)]
+pub(crate) fn host_reads_for_test(state: &Value, id: &str, name: &str) -> (bool, bool, bool) {
+    (
+        host_has_released(state, id, name),
+        host_shows_standing(state, id, name),
+        host_shows_releasing(state, id, name),
+    )
+}
 /// Lane hold-close: what a close gave back, and whether the host was told.
 #[derive(Clone, Debug)]
 struct Closing {
     names: Vec<String>,
+    /// Those the host is told of ("Release now"): the ones it showed
+    /// standing. One it was releasing itself is not told (review H2).
+    tell: Vec<String>,
     /// Whether the host was told; it is told once every hold is given back.
     told: Told,
 }
@@ -968,11 +1024,14 @@ struct Closing {
 enum Told {
     Not,
     Telling,
-    /// It took "Release now" for each.
+    /// It took "Release now" for each (or none was to be told).
     Yes,
-    /// It could not be told (or refused).
-    Failed,
+    /// It could not be told, or refused, then.
+    Failed(Instant),
 }
+/// How long after a refused or failed telling a fresh state read is waited
+/// for (the desktop reads the host at least once a second).
+const TOLD_FAILED_READ: Duration = Duration::from_secs(3);
 fn close_state(shared: &Arc<Shared>) -> CloseState {
     let Some(closing) = shared.closing.lock().unwrap().clone() else {
         return CloseState::Waiting;
@@ -1005,12 +1064,20 @@ fn close_state(shared: &Arc<Shared>) -> CloseState {
         return CloseState::Confirmed;
     }
     match closing.told {
+        Told::Not if closing.tell.is_empty() => {
+            // Only ones the host is releasing itself: it asks, and is
+            // answered in order.
+            if let Some(c) = shared.closing.lock().unwrap().as_mut() {
+                c.told = Told::Yes;
+            }
+            CloseState::Waiting
+        }
         Told::Not => {
             if let Some(c) = shared.closing.lock().unwrap().as_mut() {
                 c.told = Told::Telling;
             }
             // On a thread of its own: the caller may be the window's.
-            let (s, names) = (shared.clone(), closing.names);
+            let (s, names) = (shared.clone(), closing.tell);
             let tell = move || {
                 let ok = seen.as_ref().is_some_and(|seen| {
                     names.iter().all(|name| {
@@ -1018,7 +1085,11 @@ fn close_state(shared: &Arc<Shared>) -> CloseState {
                     })
                 });
                 if let Some(c) = s.closing.lock().unwrap().as_mut() {
-                    c.told = if ok { Told::Yes } else { Told::Failed };
+                    c.told = if ok {
+                        Told::Yes
+                    } else {
+                        Told::Failed(Instant::now())
+                    };
                 }
             };
             if let Err(e) = thread::Builder::new()
@@ -1027,14 +1098,40 @@ fn close_state(shared: &Arc<Shared>) -> CloseState {
             {
                 *shared.error.lock().unwrap() = Some(format!("{e}"));
                 if let Some(c) = shared.closing.lock().unwrap().as_mut() {
-                    c.told = Told::Failed;
+                    c.told = Told::Failed(Instant::now());
                 }
             }
             CloseState::Waiting
         }
         Told::Telling | Told::Yes => CloseState::Waiting,
-        // The host could not be told: it takes this desktop as lost.
-        Told::Failed => CloseState::Unconfirmed,
+        Told::Failed(at) => {
+            // Review H2: refused, perhaps because the host had begun its own
+            // release (the kept time ended) after this desktop's last read.
+            // A state read after the refusal decides: the host releasing
+            // them itself is waited for (it asks, and is answered in order);
+            // otherwise, or with no read in time, the host could not be told
+            // and takes this desktop as lost, as before this lane.
+            let fresh = shared.seen_at.lock().unwrap().is_some_and(|t| t > at);
+            if fresh {
+                // Read after `seen_at`: at least as new (it is set first).
+                let seen = shared.seen.lock().unwrap().clone();
+                let releasing = seen.as_ref().is_some_and(|s| {
+                    closing
+                        .names
+                        .iter()
+                        .any(|n| host_shows_releasing(&s.state, &shared.id, n))
+                });
+                if releasing {
+                    CloseState::Waiting
+                } else {
+                    CloseState::Unconfirmed
+                }
+            } else if at.elapsed() < TOLD_FAILED_READ {
+                CloseState::Waiting
+            } else {
+                CloseState::Unconfirmed
+            }
+        }
     }
 }
 

@@ -514,15 +514,21 @@ pub(crate) struct Connection {
 }
 type HoldAgent = strehl_capture::hold::desktop::Agent;
 pub(crate) use strehl_capture::hold::desktop::CloseState as HoldCloseState;
+/// Lane hold-close: `STREHL_HOLD_CLOSE`'s value turns the close's give-back
+/// off only when it is `off` (any case).
+pub(crate) fn hold_close_off(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
 impl Connection {
-    /// Lane hold-close: this desktop is closing. Gives back every hold this
-    /// desktop has applied, the host told first; the names and how long to
+    /// Lane hold-close: this desktop is closing. Gives back the holds this
+    /// desktop has applied that the host shows standing or is releasing, the
+    /// host told after each succeeded (see the agent); the names and how long to
     /// wait at most for [`Connection::close_holds_state`]. `None`: nothing
     /// to wait for (no agent, or nothing held and nothing being released).
     /// `STREHL_HOLD_CLOSE=off`: a close as before this lane (the process ends
     /// and its watchdog helper releases; the host takes the desktop as lost).
     pub fn begin_close_holds(&self) -> Option<(Vec<String>, Duration)> {
-        if std::env::var("STREHL_HOLD_CLOSE").is_ok_and(|v| v.eq_ignore_ascii_case("off")) {
+        if hold_close_off(std::env::var("STREHL_HOLD_CLOSE").ok().as_deref()) {
             return None;
         }
         let (names, wait) = self.holds.get()?.begin_close();

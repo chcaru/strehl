@@ -10,6 +10,10 @@ mod tests;
 #[path = "edit-control-layout-tests.rs"]
 mod control_layout_tests;
 
+#[cfg(test)]
+#[path = "app-hold-close-tests.rs"]
+mod hold_close_tests;
+
 #[path = "edit-controls.rs"]
 pub(super) mod controls;
 
@@ -260,55 +264,86 @@ pub(super) struct HoldClose {
     until: Instant,
     done: bool,
 }
+impl HoldClose {
+    /// From what the agent's `begin_close` gave back (`None`: nothing to wait
+    /// for), at `now`.
+    pub(super) fn begin(started: Option<(Vec<String>, Duration)>, now: Instant) -> Self {
+        match started {
+            Some((names, wait)) => Self {
+                names,
+                until: now + wait,
+                done: false,
+            },
+            None => Self {
+                names: Vec::new(),
+                until: now,
+                done: true,
+            },
+        }
+    }
+    /// One look at the agent's `state` at `now`: whether the close must still
+    /// wait; when it stops, the log line (names only).
+    pub(super) fn step(
+        &mut self,
+        state: crate::capture_client::HoldCloseState,
+        now: Instant,
+    ) -> (bool, Option<String>) {
+        use crate::capture_client::HoldCloseState as S;
+        if self.done {
+            return (false, None);
+        }
+        if state == S::Waiting && now < self.until {
+            return (true, None);
+        }
+        self.done = true;
+        let what = if self.names.is_empty() {
+            "a release under way".to_owned()
+        } else {
+            self.names.join(", ")
+        };
+        let how = match state {
+            S::Confirmed => "given back; the host has it",
+            S::Unconfirmed => "not confirmed (a release failed or the host was not told)",
+            S::Waiting => "not confirmed in time",
+        };
+        (false, Some(format!("hold close: {what}: {how}")))
+    }
+    /// The owner closed again: close now, as before (the watchdog helper
+    /// releases what is still held). The log line, if it was still waiting.
+    pub(super) fn closed_again(&mut self) -> Option<String> {
+        (!std::mem::replace(&mut self.done, true))
+            .then(|| "hold close: closed again before it was confirmed".to_owned())
+    }
+    pub(super) fn waiting(&self) -> bool {
+        !self.done
+    }
+}
 
 impl StrehlApp {
-    /// Lane hold-close: at the first call of a close, gives back every hold
-    /// this desktop has applied (the host told first, as at a session end);
-    /// then whether the close must still wait. It stops waiting once the
-    /// host's state shows them released by this desktop, at once when a
-    /// release failed or the host could not be told (the close then goes on
-    /// as before: the watchdog helper and the host's "unknown"), or at its
-    /// time limit.
+    /// Lane hold-close: at the first call of a close, gives back the holds
+    /// this desktop has applied that the host shows standing or is releasing
+    /// (the host told after each succeeded); then whether the close must still
+    /// wait. It stops waiting once the host's state shows them released by
+    /// this desktop, at once when a release failed or the host could not be
+    /// told (the close then goes on as before: the watchdog helper and the
+    /// host's "unknown"), or at its time limit.
     pub(super) fn hold_close_pending(&mut self) -> bool {
-        let close = self
-            .hold_close
-            .get_or_insert_with(|| match self.capture.begin_close_holds() {
-                Some((names, wait)) => HoldClose {
-                    names,
-                    until: Instant::now() + wait,
-                    done: false,
-                },
-                None => HoldClose {
-                    names: Vec::new(),
-                    until: Instant::now(),
-                    done: true,
-                },
-            });
+        let close = self.hold_close.get_or_insert_with(|| {
+            HoldClose::begin(self.capture.begin_close_holds(), Instant::now())
+        });
         if close.done {
             return false;
         }
-        let state = self.capture.close_holds_state();
-        use crate::capture_client::HoldCloseState as S;
-        if state == S::Waiting && Instant::now() < close.until {
-            return true;
+        let (waiting, line) = close.step(self.capture.close_holds_state(), Instant::now());
+        if let Some(line) = line {
+            eprintln!("{line}");
         }
-        close.done = true;
-        // Names only, for the log.
-        eprintln!(
-            "hold close: {}: {}",
-            close.names.join(", "),
-            match state {
-                S::Confirmed => "given back; the host has it",
-                S::Unconfirmed => "not confirmed (a release failed or the host was not told)",
-                S::Waiting => "not confirmed in time",
-            }
-        );
-        false
+        waiting
     }
 
     pub(super) fn handle_close(&mut self, ctx: &egui::Context) {
         let requested = ctx.input(|input| input.viewport().close_requested());
-        let holds_waiting = self.hold_close.as_ref().is_some_and(|c| !c.done);
+        let holds_waiting = self.hold_close.as_ref().is_some_and(HoldClose::waiting);
         if !requested
             && !self.close_after_export
             && !self.close_after_presets
@@ -322,10 +357,9 @@ impl StrehlApp {
             if requested {
                 // Closed again: close now, as before (the watchdog helper
                 // releases what is still held).
-                if let Some(c) = self.hold_close.as_mut() {
-                    c.done = true;
+                if let Some(line) = self.hold_close.as_mut().and_then(HoldClose::closed_again) {
+                    eprintln!("{line}");
                 }
-                eprintln!("hold close: closed again before it was confirmed");
             } else {
                 if self.hold_close_pending() {
                     ctx.request_repaint_after(Duration::from_millis(100));
