@@ -169,8 +169,22 @@ read every 0.5 s for 30 s, the process's exit, the thermostat every 5 s); logs `
 | **8: the host's test binary on the Pi** | **pass in part** | Part 0: parallel 297 passed, 0 failed; serial not finished within the runner's 900 s. |
 
 **One more fact about the test desktop's `shutdown`:** twice tonight (05:53:21 and 06:13:09) the first `shutdown`
-returned exit 1 and the desktop ran on; a second, a few seconds later, was accepted. Each desktop had been running
-17 to 30 minutes. Not looked into; the close tests above count from the accepted one.
+returned exit 1 and the desktop ran on; a second was accepted 1 min 42 s later (05:55:03) and about 2 min 10 s later
+(06:15:2x). The close tests above count from the accepted one.
+- The first was H5's close (c17 with `STREHL_HOLD_CLOSE=off`): H5's kept hold standing (kept to 06:08:09), no capture
+  or settle running; the stack had ended at 05:53:09 and its run was moved off D: (`adopt`) just before the call. The
+  second was the restore's close (c17, no variable): no hold (H6's released at 06:12:56), alerts []; the restore's
+  plan, focus, mark and exposure commands had run up to 06:13:08, one second before it.
+- **The helper's text was not kept**: `d9close.py` and `d8end.py` stored only its exit code. The desktop's own log
+  (`desk\S.json.log`, no clock times) has no line about either call. Day 8's four closes by `shutdown` (candidate
+  16) each returned exit 0 at the first call (`results/day8/S17.log`, `S16e2.log`, `S12.log` and `d8end`'s line);
+  tonight's H2 and H3 closes too.
+- **ARGUED, not shown:** the control helper's own refusal of a request bound to a workspace revision that changed
+  between its snapshot and the call ("one fresh snapshot, one revision-bound request, never retried",
+  `docs/desktop-control.md`); day 8 saw that refusal word for word on a capture command right after a stack ended
+  ("Workspace changed; read a fresh snapshot and reconsider the command", day 8 at 14:06, noted in
+  `rig-night/d8arm.py`, `dcmd`). The first refusal came with the close fix switched off, so the new close code was
+  not in its path.
 
 **Heating off tonight** (the hold program's `hold` to its `release`, MEASURED from `d3log.txt`): the calibration's
 stand 10.5 min (02:28:38 to 02:39:10); the long hold 64 min (02:45:13 to 03:49:12); H3 32 min; step 10 and 14 33 min;
