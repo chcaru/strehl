@@ -4951,6 +4951,11 @@ pub(crate) mod control_harness;
 #[path = "capture-step-offer-tests.rs"]
 pub(crate) mod step_offer_tests;
 
+// Review of lane step-offer: the reviewer's tests.
+#[cfg(test)]
+#[path = "capture-step-offer-review-tests.rs"]
+mod step_offer_review_tests;
+
 #[cfg(test)]
 mod tests {
     #[test]
