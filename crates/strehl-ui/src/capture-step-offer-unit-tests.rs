@@ -61,38 +61,70 @@ fn host(start: u16, end: u16, step: u16, every: u16) -> Snapshot {
     s
 }
 
+/// An offer from a calibration at step 8 that planned no groups (the
+/// host's groups are spaced from step 8).
 fn offer(step: u16, lo: u16, hi: u16) -> Offer {
     Offer {
         step,
         bounds: (lo, hi),
+        today: 8,
+        every: None,
         pass: None,
         answer: None,
     }
 }
 
+fn used(o: &Offer) -> Offer {
+    Offer {
+        answer: Some(Answer::Used),
+        ..o.clone()
+    }
+}
+
 #[test]
-fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
+fn the_line_says_the_step_the_planes_each_end_the_groups_and_the_cost() {
     let s = host(24_083, 24_443, 8, 2);
     let o = offer(12, 24_053, 24_473);
-    let v = view(&o, &s, 0.0).unwrap();
-    assert_eq!(v.state, State::Suggested);
+    // The table's rule keeps all the detail up to step 9 here.
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert_eq!(v.state, State::Offered);
     assert_eq!(
         (v.use_label.as_str(), v.keep.as_str()),
         ("Use step 12", "Keep mine")
     );
     assert_eq!((v.planes, v.planes_now), (36, 46));
+    // Review D7: each end by its own move (30 and 30), not the total (60).
     assert!(
         v.line.starts_with(
-            "Step 12 from the measured depth, instead of 8: 36 planes instead of 46, Start and End \
-             60 units further out so the subject's ends are seen in focus, highlight groups on \
+            "Step 12 still covers the measured depth: 36 planes instead of 46, Start 30 and End \
+             30 units further out so the subject's ends are seen in focus, highlight groups on \
              every plane, about "
         ),
         "{}",
         v.line
     );
+    // Review D8: the loss is not confined to bright areas.
     assert!(
         v.line.ends_with(
-            " A coarser step saves planes and can cost a little fine detail in the brightest areas."
+            ". It is coarser than the steps that keep all the detail (up to 9 here) and can cost \
+             a little fine detail, most in the brightest areas."
+        ),
+        "{}",
+        v.line
+    );
+    // The cost is said only past the table's rule; without a sharp depth,
+    // against the plan's step.
+    let v = view(&o, &s, 0.0, Some(12)).unwrap();
+    assert!(
+        !v.line.contains("coarser") && !v.line.contains("cost"),
+        "{}",
+        v.line
+    );
+    let v = view(&o, &s, 0.0, None).unwrap();
+    assert!(
+        v.line.ends_with(
+            ". It is coarser than the plan's step and can cost a little fine detail, most in the \
+             brightest areas."
         ),
         "{}",
         v.line
@@ -111,50 +143,155 @@ fn the_line_says_the_step_the_planes_the_ends_the_groups_and_the_cost() {
             PlanIntent::SetHighlightEvery(1),
         ]
     );
-    // Marks already wider than the planner needs stay where they are.
+    // Unequal moves are said as they are; Start may be the higher mark.
+    let s = host(24_100, 24_443, 8, 0);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains("Start 47 and End 30 units further out"),
+        "{}",
+        v.line
+    );
+    let s = host(24_443, 24_100, 8, 0);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains("Start 30 and End 47 units further out"),
+        "{}",
+        v.line
+    );
+    let s = host(24_053, 24_443, 8, 0);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains(", End 30 units further out so"),
+        "{}",
+        v.line
+    );
+    // Marks already wider than the planner needs stay where they are, and
+    // the line says so.
     let s = host(24_000, 24_500, 8, 0);
     let c = change(&o, &s, 0.0).unwrap();
     assert_eq!(c.bounds, None);
     assert_eq!(intents(&c), vec![PlanIntent::SetStep(12)]);
-    // A finer measured step than the owner's says what it costs instead.
-    let s = host(24_053, 24_473, 20, 0);
-    let v = view(&o, &s, 0.0).unwrap();
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
     assert!(
-        v.line.starts_with(
-            "Step 12 from the measured depth, instead of 20: 36 planes instead of 22, about "
-        ) && v.line.ends_with(
-            " more. A finer step takes more planes and keeps more of the finest detail."
-        ),
+        v.line.contains("Start and End stay where they are"),
         "{}",
         v.line
     );
 }
 
+/// The measured step not coarser than the plan's: finer, no line at all;
+/// the same step, a line only when its ends must move, with no cost.
 #[test]
-fn in_use_kept_and_moved_by_the_aperture() {
-    // The plan is the offer: said as in use, no buttons' words change it.
+fn a_measured_step_not_coarser_than_the_plans_is_not_offered_as_one() {
+    let o = offer(12, 24_053, 24_473);
+    for step in [13, 16, 20] {
+        let s = host(24_083, 24_443, step, 2);
+        assert_eq!(view(&o, &s, 0.0, Some(9)), None, "plan step {step}");
+    }
+    let s = host(24_083, 24_443, 12, 0);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert_eq!(v.state, State::Offered);
+    assert!(
+        v.line.starts_with(
+            "Step 12 still covers the measured depth: 36 planes instead of 31, Start 30 and End \
+             30 units further out so the subject's ends are seen in focus, "
+        ),
+        "{}",
+        v.line
+    );
+    assert!(
+        !v.line.contains("coarser") && !v.line.contains("cost"),
+        "{}",
+        v.line
+    );
+    assert_eq!(
+        intents(&change(&o, &s, 0.0).unwrap()),
+        vec![
+            PlanIntent::UseSubjectBounds(24_053, 24_473),
+            PlanIntent::SetStep(12)
+        ]
+    );
+}
+
+/// Review D3, D4: "in use" only after Use, while the plan is the offer; a
+/// plan equal to the offer by hand (or the calibration's own step measured
+/// again) has no line. Kept: none. Used, then changed by hand: offered.
+#[test]
+fn in_use_only_after_use_kept_and_moved_by_the_aperture() {
     let s = host(24_053, 24_473, 12, 1);
     let o = offer(12, 24_053, 24_473);
-    let v = view(&o, &s, 0.0).unwrap();
+    assert_eq!(view(&o, &s, 0.0, Some(9)), None, "equal by hand: no line");
+    let v = view(&used(&o), &s, 0.0, Some(9)).unwrap();
     assert_eq!(v.state, State::InUse);
     assert_eq!(v.line, "Step 12 from the measured depth.");
-    // Kept: no line until the next calibration.
     let kept = Offer {
         answer: Some(Answer::Kept),
         ..o.clone()
     };
-    assert_eq!(view(&kept, &s, 0.0), None);
-    // Used, then the owner changed the step by hand: offered again.
-    let used = Offer {
-        answer: Some(Answer::Used),
-        ..o.clone()
-    };
+    assert_eq!(view(&kept, &s, 0.0, Some(9)), None);
     let s = host(24_053, 24_473, 9, 1);
-    assert_eq!(view(&used, &s, 0.0).unwrap().state, State::Suggested);
+    assert_eq!(
+        view(&used(&o), &s, 0.0, Some(9)).unwrap().state,
+        State::Offered
+    );
     // Measured at another aperture: the ends move with the focus offset.
     let s = host(24_083, 24_443, 8, 0);
     let c = change(&o, &s, 15.0).unwrap();
     assert_eq!(c.bounds, Some((24_068, 24_488)));
+}
+
+/// Review D2: the groups are spaced from the calibration's step, not the
+/// host's: after Use at step 12, groups put back every 2 planes are offered
+/// again (every plane), not said in use; groups already as dense stay.
+#[test]
+fn the_groups_are_spaced_from_the_calibrations_step() {
+    let o = Offer {
+        every: Some(1),
+        ..offer(12, 24_053, 24_473)
+    };
+    let s = host(24_053, 24_473, 12, 2);
+    let v = view(&used(&o), &s, 0.0, Some(9)).unwrap();
+    assert_eq!(v.state, State::Offered);
+    assert!(
+        v.line.contains("highlight groups on every plane"),
+        "{}",
+        v.line
+    );
+    assert_eq!(
+        intents(&change(&o, &s, 0.0).unwrap()),
+        vec![PlanIntent::SetStep(12), PlanIntent::SetHighlightEvery(1)]
+    );
+    let s = host(24_053, 24_473, 12, 1);
+    assert_eq!(
+        view(&used(&o), &s, 0.0, Some(9)).unwrap().state,
+        State::InUse
+    );
+}
+
+/// A moved end never passes the lens's travel ends (the host's
+/// `lens_travel`).
+#[test]
+fn a_moved_end_stays_inside_the_lens_travel() {
+    let o = offer(12, 24_053, 24_473);
+    let mut s = host(24_083, 24_443, 8, 0);
+    let mut state = s.state.clone();
+    state["lens_travel"] = json!({"near": 24_070, "far": 24_460, "lens": "a lens"});
+    s.set_state(state);
+    let c = change(&o, &s, 0.0).unwrap();
+    assert_eq!(c.bounds, Some((24_070, 24_460)));
+    assert_eq!(c.ends, (24_070, 24_460));
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains("Start 13 and End 17 units further out"),
+        "{}",
+        v.line
+    );
+    // Marks already past the travel's ends are never moved in.
+    let mut s = host(24_000, 24_500, 8, 0);
+    let mut state = s.state.clone();
+    state["lens_travel"] = json!({"near": 24_070, "far": 24_460, "lens": "a lens"});
+    s.set_state(state);
+    assert_eq!(change(&o, &s, 0.0).unwrap().bounds, None);
 }
 
 #[test]
@@ -164,6 +301,6 @@ fn without_marks_the_line_names_start_and_end() {
     state["start_set"] = json!(false);
     state["end_set"] = json!(false);
     s.set_state(state);
-    let v = view(&offer(12, 24_053, 24_473), &s, 0.0).unwrap();
+    let v = view(&offer(12, 24_053, 24_473), &s, 0.0, Some(9)).unwrap();
     assert!(v.line.contains("Start 24,053 and End 24,473"), "{}", v.line);
 }

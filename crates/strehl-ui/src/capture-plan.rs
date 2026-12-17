@@ -457,7 +457,7 @@ pub(crate) fn step_rows(
     // The coarsest step that keeps the detail, which the line under the
     // table names ("Steps up to 9 keep the detail"): it must be a row.
     if let Some(w) = width {
-        steps.push((w / guide::KNEE).floor().clamp(1.0, 65535.0) as u16);
+        steps.push(guide::detail_edge(w));
     }
     steps.push(step.max(1));
     steps.sort_unstable();
@@ -3363,7 +3363,7 @@ fn step_offer_row(
         if in_use {
             "Measured step · in use"
         } else {
-            "Measured step · suggested"
+            "Measured step · offered"
         },
         palette,
     );

@@ -97,6 +97,42 @@ fn listing(root: &Path) -> Vec<String> {
     names
 }
 
+/// The review's gap (its mutation B): the survey's command line, the one
+/// engine-facing change. Off (no file, or `{"offer": false}`), the survey is
+/// asked exactly what main asks (`--coherent-width` only with C2's switch).
+#[test]
+fn off_the_survey_is_asked_what_main_asks() {
+    let run = Path::new(r"C:\scratch\run");
+    for (files, wants) in [
+        (vec![], false),
+        (
+            vec![("capture-step-offer.json", r#"{"offer":false}"#)],
+            false,
+        ),
+        (vec![("capture-step-offer.json", r#"{"offer":true}"#)], true),
+        (
+            vec![("capture-plan.json", r#"{"plan":{"step":"coherent-width"}}"#)],
+            true,
+        ),
+    ] {
+        let dir = tempfile::tempdir().unwrap();
+        for (name, text) in &files {
+            std::fs::write(dir.path().join(name), text).unwrap();
+        }
+        let ws = CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+        assert_eq!(ws.measures_width(), wants, "{files:?}");
+        let args = tools::measure_args(true, run, ws.measures_width());
+        assert_eq!(
+            args.iter().any(|a| a == "--coherent-width"),
+            wants,
+            "{files:?}"
+        );
+        if !wants {
+            assert_eq!(args, tools::measure_args(true, run, false));
+        }
+    }
+}
+
 /// Off (no file): the pass fills what it filled before, nothing is offered
 /// and no file of the option is written. Passes before and after the lane.
 #[test]
@@ -148,24 +184,29 @@ fn on_a_finished_calibration_offers_the_measured_step_and_applies_nothing() {
     let plan = filled(&session, root.path(), &mut ws, &inbox);
     let today = measure::step_for(45.0);
     assert_eq!(plan["step"], today, "nothing applied unasked");
+    // The calibration's sharp depth as the pass reports it to the step
+    // table (45 units): the table's rule keeps all the detail up to step 9.
+    ws.calibration = tools::Calibration::Done(json!({"width":45.0,"suggested_step":6}));
+    let edge = guide::detail_edge(45.0);
     let snap = ws.snapshot();
     let offer = &snap["plan_view"]["step_offer"];
     let line = offer["line"].as_str().unwrap_or_default();
     let planes_now = (37_783 - 37_087_usize).div_ceil(usize::from(today)) + 1;
     assert!(
         line.starts_with(&format!(
-            "Step 12 from the measured depth, instead of {today}: 65 planes instead of {planes_now}, \
-             Start and End 68 units further out so the subject's ends are seen in focus, about "
+            "Step 12 still covers the measured depth: 65 planes instead of {planes_now}, \
+             Start 34 and End 34 units further out so the subject's ends are seen in focus, about "
         )),
         "{snap}"
     );
     assert!(
-        line.ends_with(
-            "A coarser step saves planes and can cost a little fine detail in the brightest areas."
-        ),
+        line.ends_with(&format!(
+            ". It is coarser than the steps that keep all the detail (up to {edge} here) and can \
+             cost a little fine detail, most in the brightest areas."
+        )),
         "{line}"
     );
-    assert_eq!(offer["state"], "suggested", "{offer}");
+    assert_eq!(offer["state"], "offered", "{offer}");
     assert_eq!(offer["use"], "Use step 12", "{offer}");
     assert_eq!(offer["keep"], "Keep mine", "{offer}");
     assert_eq!(snap["tools"]["step_offer"]["offer"]["step"], 12, "{snap}");
@@ -202,6 +243,238 @@ fn on_without_a_usable_width_nothing_is_offered() {
             .unwrap_or_default();
         assert!(said.contains(why), "{snap}");
     }
+}
+
+/// After the review (root's ruling 3, ruling 2 reversed): in use, the review
+/// card stays true to the calibration (its step and ends, not the offer's),
+/// and the step table shows the step in use as its current row, amber by its
+/// own rule.
+#[test]
+fn in_use_the_card_stays_true_and_the_table_shows_the_step() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("capture-step-offer.json"),
+        r#"{"offer":true}"#,
+    )
+    .unwrap();
+    let mut ws = CaptureWorkspace::new(Some(dir.path().join("capture.json")));
+    ws.load_fixture("plan+step-offer-used").unwrap();
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, Instant::now());
+    let shown = v.step_offer.view.clone().unwrap();
+    assert_eq!(shown.state, step_offer::State::InUse);
+    assert_eq!(shown.line, "Step 12 from the measured depth.");
+    assert_eq!(v.values.step, Some(measure::step_for(45.0)));
+    let calibration = ws.calibration_result();
+    assert!(
+        plan::differing(&s, 12, &calibration, v.values).contains(&"step"),
+        "the card says the plan holds 12 and the calibration gives its own"
+    );
+    let rows = plan::step_rows(&s, 12, 500, &calibration);
+    let row = rows.iter().find(|r| r.current).unwrap();
+    assert_eq!((row.step, row.risk), (12, true), "{rows:?}");
+    // Off: the same plan, no line.
+    let mut off = CaptureWorkspace::new(Some(dir.path().join("off").join("capture.json")));
+    off.load_fixture("plan+step-offer-used").unwrap();
+    let s = off.snapshot_typed();
+    let v = off.pass_view(&s, Instant::now());
+    assert_eq!(v.step_offer, step_offer::Shown::default());
+}
+
+/// As [`ended_pass`] with the weevil's width, the survey's exposure advice
+/// (a 0.6 s base with groups at 1/5 s every 2 planes: shutters the simulator
+/// offers) and, with `marks`, Start and End marked by hand before the
+/// calibration (held, as "Mark start here" holds them).
+fn pass_with(root: &Path, marks: Option<(u16, u16)>) -> (Session, CaptureWorkspace, TestInbox) {
+    let session = sim::simulator(root, None);
+    sim::ready(&session);
+    if let Some((a, b)) = marks {
+        for (id, c) in [
+            (
+                "step-offer-hand-f1",
+                strehl_capture::session::Command::Focus { target: a },
+            ),
+            (
+                "step-offer-hand-m1",
+                strehl_capture::session::Command::Mark { start: true },
+            ),
+            (
+                "step-offer-hand-f2",
+                strehl_capture::session::Command::Focus { target: b },
+            ),
+            (
+                "step-offer-hand-m2",
+                strehl_capture::session::Command::Mark { start: false },
+            ),
+        ] {
+            sim::dispatch(&session, id, c).unwrap();
+            sim::until(&session, |s| s["busy"] == false);
+        }
+    }
+    let desk = root.join("desktop");
+    std::fs::create_dir_all(&desk).unwrap();
+    std::fs::write(desk.join("capture-step-offer.json"), r#"{"offer":true}"#).unwrap();
+    let mut ws = CaptureWorkspace::new(Some(desk.join("capture.json")));
+    let inbox = sim::attach(&mut ws, &session);
+    ws.held.bounds = marks.is_some();
+    let target = session.state()["position"].as_u64().unwrap() as u16;
+    let mut facts = fixture::pass_facts(true);
+    let survey = facts.survey.as_mut().unwrap();
+    survey["step"]["coherent"] = weevil_coherent();
+    survey["advice"] = json!({"suggested":"highlight_pass",
+        "highlight_pass":{"base_code":393_226u64,"short_code":65_541u64}});
+    ws.pass = measure::Pass {
+        stage: measure::Stage::Return {
+            target,
+            exposure_sent: true,
+            moved: None,
+        },
+        facts,
+        started: Some(Instant::now()),
+        ..Default::default()
+    };
+    sim::pump(&session, root, &mut ws, &inbox, &mut Vec::new());
+    assert_eq!(ws.pass.stage_name(), "done", "the pass ended");
+    settle(&session, root, &mut ws, &inbox);
+    (session, ws, inbox)
+}
+
+/// Pumps until nothing waits to be sent, the camera is idle and the desktop
+/// sees the host as it is.
+fn settle(session: &Session, root: &Path, ws: &mut CaptureWorkspace, inbox: &TestInbox) {
+    sim::pump_until(session, root, ws, inbox, &mut Vec::new(), |ws, st| {
+        ws.fill_queue.is_empty()
+            && ws.station.mark_at.is_none()
+            && ws.station.mark_queue.is_empty()
+            && ws.pending_highlight.is_none()
+            && st["busy"] == false
+    });
+    sim::pump_until(session, root, ws, inbox, &mut Vec::new(), |ws, _| {
+        let s = ws.snapshot_typed();
+        s.fresh() && s.host.editable && !s.pending
+    });
+}
+
+/// A later calibration of the same subject ends, and its fill is sent.
+fn recalibrate(session: &Session, root: &Path, ws: &mut CaptureWorkspace, inbox: &TestInbox) {
+    ws.pass.stage = measure::Stage::Return {
+        target: session.state()["position"].as_u64().unwrap() as u16,
+        exposure_sent: true,
+        moved: None,
+    };
+    ws.pass.finished = None;
+    sim::pump(session, root, ws, inbox, &mut Vec::new());
+    settle(session, root, ws, inbox);
+}
+
+/// The host's plan: Start, End, step and the groups' spacing.
+fn host_plan(session: &Session) -> (Value, Value, Value, Value) {
+    let p = session.state()["plan"].clone();
+    (
+        p["start"].clone(),
+        p["end"].clone(),
+        p["step"].clone(),
+        p["highlight"]["every"].clone(),
+    )
+}
+
+/// Review D1, D2 end to end against the host's simulator: Use sends the
+/// ends, the step and the groups' spacing, each listed in the line and held
+/// as a hand edit holds it; a later calibration sends none of them back.
+#[test]
+fn use_is_held_through_a_later_calibration_groups_included() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), None);
+    let today = json!(measure::step_for(45.0));
+    assert_eq!(
+        host_plan(&session),
+        (json!(37_087), json!(37_783), today.clone(), json!(2)),
+        "the calibration's own fill, groups every 2 planes"
+    );
+    let line = ws.snapshot()["plan_view"]["step_offer"].clone();
+    assert_eq!(line["state"], "offered", "{line}");
+    let words = line["line"].as_str().unwrap();
+    assert!(
+        words.contains("Start 34 and End 34 units further out")
+            && words.contains("highlight groups on every plane"),
+        "{words}"
+    );
+    ws.answer_step_offer(true).unwrap();
+    settle(&session, root.path(), &mut ws, &inbox);
+    let used = (json!(37_053), json!(37_817), json!(12), json!(1));
+    assert_eq!(host_plan(&session), used, "after Use");
+    assert!(
+        ws.held.step && ws.held.bounds && ws.held.exposure,
+        "{:?}",
+        ws.held
+    );
+    assert_eq!(ws.snapshot()["plan_view"]["step_offer"]["state"], "in_use");
+    recalibrate(&session, root.path(), &mut ws, &inbox);
+    assert_eq!(host_plan(&session), used, "after a later calibration");
+    let (_, kept) = ws.pass.applied.clone().unwrap();
+    for k in ["Start and End", "Step", "the exposure"] {
+        assert!(kept.iter().any(|w| w == k), "{k}: {kept:?}");
+    }
+    // The later calibration's offer is not answered: the plan already is
+    // it, so no block (never "in use" unasked).
+    assert!(ws.snapshot()["plan_view"]["step_offer"].is_null());
+}
+
+/// After the review (ruling D6): Accept all does what it says, it takes the
+/// calibration's values; that ends the Use, and the line is offered again.
+#[test]
+fn accept_all_takes_the_calibrations_values_and_the_line_is_offered_again() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), None);
+    ws.answer_step_offer(true).unwrap();
+    settle(&session, root.path(), &mut ws, &inbox);
+    let s = ws.snapshot_typed();
+    let v = ws.pass_view(&s, Instant::now());
+    let fields = plan::differing(&s, 12, &ws.calibration_result(), v.values);
+    assert!(fields.contains(&"step"), "{fields:?}");
+    ws.apply_plan(&s, plan::PlanIntent::TakeAllCalibrated);
+    settle(&session, root.path(), &mut ws, &inbox);
+    let p = host_plan(&session);
+    assert_eq!(p.2, json!(measure::step_for(45.0)), "{p:?}");
+    assert_eq!((p.0, p.1), (json!(37_087), json!(37_783)));
+    assert_eq!(ws.snapshot()["plan_view"]["step_offer"]["state"], "offered");
+}
+
+/// Review D9: with marks set by hand the offer still comes. Marks narrower
+/// than the ends it needs: it says how far each moves out and Use moves and
+/// holds them; marks already wider: the step only, and the marks stay.
+#[test]
+fn with_marks_set_by_hand_the_offer_moves_them_out_or_keeps_them() {
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), Some((37_087, 37_783)));
+    let words = ws.snapshot()["plan_view"]["step_offer"]["line"].clone();
+    assert!(
+        words
+            .as_str()
+            .is_some_and(|w| w.contains("Start 34 and End 34 units further out")),
+        "{words} {}",
+        ws.snapshot()["tools"]["step_offer"]
+    );
+    ws.answer_step_offer(true).unwrap();
+    settle(&session, root.path(), &mut ws, &inbox);
+    let p = host_plan(&session);
+    assert_eq!((p.0, p.1, p.2), (json!(37_053), json!(37_817), json!(12)));
+    assert!(ws.held.bounds);
+
+    let root = tempfile::tempdir().unwrap();
+    let (session, mut ws, inbox) = pass_with(root.path(), Some((37_000, 37_900)));
+    let words = ws.snapshot()["plan_view"]["step_offer"]["line"].clone();
+    assert!(
+        words
+            .as_str()
+            .is_some_and(|w| w.contains("Start and End stay where they are")),
+        "{words} {}",
+        ws.snapshot()["tools"]["step_offer"]
+    );
+    ws.answer_step_offer(true).unwrap();
+    settle(&session, root.path(), &mut ws, &inbox);
+    let p = host_plan(&session);
+    assert_eq!((p.0, p.1, p.2), (json!(37_000), json!(37_900), json!(12)));
 }
 
 /// What main and this lane must agree on with the option off, printed for

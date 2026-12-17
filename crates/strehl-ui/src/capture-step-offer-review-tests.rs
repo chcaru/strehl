@@ -1,6 +1,7 @@
-//! Review of lane step-offer (reviewer's tests, not product code). The tests
-//! marked `ignore` assert what the brief asks for and fail at f3208cddf: run
-//! them with `--ignored` to see each defect. `review_probe` prints what the
+//! Review of lane step-offer (reviewer's tests, not product code). The D1 to
+//! D5 tests assert what the brief asks for and failed at f3208cddf (they
+//! were `ignore`d there); taken into the lane's branch after the review and
+//! run with the rest. `review_probe` prints what the
 //! review record quotes (`--nocapture`).
 use super::control_harness as sim;
 use super::step_offer_tests as offer;
@@ -77,7 +78,6 @@ fn use_then_recalibrate(root: &Path) -> (Value, Value, Value) {
 /// (narrower) bounds while the step stays 12: Use did not hold the ends it
 /// moved, as marking them by hand would (`MarkStart` sets `held.bounds`).
 #[test]
-#[ignore = "review step-offer D1: fails at f3208cddf"]
 fn d1_a_later_calibration_keeps_the_ends_use_set() {
     let root = tempfile::tempdir().unwrap();
     let (after_use, after_later, line) = use_then_recalibrate(root.path());
@@ -123,7 +123,6 @@ fn host(start: u16, end: u16, step: u16, every: u16) -> Snapshot {
 /// (12), not the calibration's, and says "in use": groups 24 units apart in
 /// focus, the spacing the planner's rule exists to prevent, with no word.
 #[test]
-#[ignore = "review step-offer D2: fails at f3208cddf"]
 fn d2_after_a_later_calibration_the_groups_are_not_said_in_use() {
     let mut survey = fixture::pass_facts(true).survey.unwrap();
     survey["advice"] = json!({"suggested":"highlight_pass",
@@ -145,10 +144,14 @@ fn d2_after_a_later_calibration_the_groups_are_not_said_in_use() {
     let o = step_offer::Offer {
         step: 12,
         bounds: (37_053, 37_817),
+        // Taken in by the lane after the review: the offer now carries the
+        // calibration's step and groups' spacing (none planned here).
+        today: measure::step_for(45.0),
+        every: None,
         pass: None,
         answer: Some(step_offer::Answer::Used),
     };
-    let v = step_offer::view(&o, &s, 0.0).unwrap();
+    let v = step_offer::view(&o, &s, 0.0, Some(9)).unwrap();
     assert_ne!(
         v.state,
         step_offer::State::InUse,
@@ -161,7 +164,6 @@ fn d2_after_a_later_calibration_the_groups_are_not_said_in_use() {
 /// types them), and the column's markers (the review card, Accept all)
 /// become the offer's.
 #[test]
-#[ignore = "review step-offer D3: fails at f3208cddf"]
 fn d3_in_use_only_after_use() {
     let root = tempfile::tempdir().unwrap();
     let (session, mut ws, inbox) =
@@ -220,7 +222,6 @@ fn d3_in_use_only_after_use() {
 /// D4: a measured step equal to the calibration's own is "offered" as a
 /// block that reads in use straight after the calibration, unasked.
 #[test]
-#[ignore = "review step-offer D4: fails at f3208cddf"]
 fn d4_a_measured_step_equal_to_the_calibrations_offers_nothing() {
     let today = measure::step_for(45.0);
     let w = (f64::from(today) + 0.5) / 0.6;
@@ -245,7 +246,6 @@ fn d4_a_measured_step_equal_to_the_calibrations_offers_nothing() {
 /// D5: the calibration is stale (the outline changed after the survey); the
 /// review card says "calibrate again", the block still offers Use.
 #[test]
-#[ignore = "review step-offer D5: fails at f3208cddf"]
 fn d5_no_offer_from_a_stale_calibration() {
     let root = tempfile::tempdir().unwrap();
     let (session, mut ws, inbox) =

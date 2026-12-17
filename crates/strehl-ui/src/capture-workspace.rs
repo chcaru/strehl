@@ -793,48 +793,11 @@ impl CaptureWorkspace {
             if self.plan_settings.by_capture_time() {
                 v.exposure_rule = self.pass.facts.exposure_rule.clone();
             }
-            let outline = format!(
-                "{:?}",
-                s.host
-                    .plan
-                    .as_ref()
-                    .and_then(|p| p.subject.as_ref())
-                    .map(|x| &x.rings)
-            );
-            let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
-            v.stale = match &self.pass.outline_key {
-                Some(k) if *k != outline => Some("The outline changed after the survey".into()),
-                _ => aperture::stale(
-                    self.pass.facts.f_number,
-                    f_now,
-                    self.calibration_focus_offset(s),
-                )
-                .or_else(|| {
-                    self.pass
-                        .facts
-                        .light_on_seconds
-                        .filter(|s| *s < measure::LIGHT_SETTLED.as_secs_f64())
-                        .map(|_| "Measured while the light was settling".into())
-                }),
-            };
+            v.stale = self.pass_stale(s);
         }
-        // Lane step-offer: the option and the measured step's line. In use,
-        // the column's markers are the offer's step and ends, so the review
-        // card and Accept all agree with it (off: nothing changes).
+        // Lane step-offer: the option and the measured step's line (the
+        // column's values stay the calibration's: Use is a hand edit).
         v.step_offer = self.step_offer_shown(s);
-        if let Some(o) = v
-            .step_offer
-            .view
-            .as_ref()
-            .filter(|o| o.state == step_offer::State::InUse)
-        {
-            if v.values.step.is_some() {
-                v.values.step = Some(o.step);
-            }
-            if v.values.bounds.is_some() {
-                v.values.bounds = Some(o.bounds);
-            }
-        }
         v.resumable = matches!(self.pass.stage, measure::Stage::Failed(_))
             && self.pass.facts.busiest.is_some()
             && self.pass.stopped_in.is_some_and(|st| st != "sweep");
@@ -887,6 +850,36 @@ impl CaptureWorkspace {
         })
     }
 
+    /// Why the finished pass's facts no longer hold (spec 5.5), if they do
+    /// not: the outline changed, the aperture moved without a known offset,
+    /// or the light was settling. `None` without a survey.
+    pub(crate) fn pass_stale(&self, s: &Snapshot) -> Option<String> {
+        self.pass.facts.survey.as_ref()?;
+        let outline = format!(
+            "{:?}",
+            s.host
+                .plan
+                .as_ref()
+                .and_then(|p| p.subject.as_ref())
+                .map(|x| &x.rings)
+        );
+        let f_now = s.host.exposure.as_ref().and_then(|e| e.f_number);
+        match &self.pass.outline_key {
+            Some(k) if *k != outline => Some("The outline changed after the survey".into()),
+            _ => aperture::stale(
+                self.pass.facts.f_number,
+                f_now,
+                self.calibration_focus_offset(s),
+            )
+            .or_else(|| {
+                self.pass
+                    .facts
+                    .light_on_seconds
+                    .filter(|s| *s < measure::LIGHT_SETTLED.as_secs_f64())
+                    .map(|_| "Measured while the light was settling".into())
+            }),
+        }
+    }
     /// The survey measures the coherent width: C2's switch, or the step
     /// offer's option (lane step-offer).
     pub(crate) fn measures_width(&self) -> bool {
@@ -914,19 +907,18 @@ impl CaptureWorkspace {
             self.pass.facts.exposure_rule.as_ref(),
             Some(step_plan_pace(s)),
         ) {
-            Ok((step, bounds)) => {
+            Ok(offer) => {
                 self.step_offer = Some(step_offer::Offer {
-                    step,
-                    bounds,
                     pass: self.pass.finished,
-                    answer: None,
+                    ..offer
                 })
             }
             Err(why) => self.step_offer_why = Some(why),
         }
     }
     /// Lane step-offer: the option, and the line once the finished pass's
-    /// own values are on the host (none while they are being sent).
+    /// own values are on the host (none while they are being sent, and none
+    /// from a stale calibration: review D5).
     pub(crate) fn step_offer_shown(&self, s: &Snapshot) -> step_offer::Shown {
         let on = self.step_offer_setting.offer;
         let settled = matches!(self.pass.stage, measure::Stage::Done)
@@ -937,8 +929,15 @@ impl CaptureWorkspace {
             .step_offer
             .as_ref()
             .filter(|_| on && settled && !self.plan_settings.coherent_step())
+            .filter(|_| self.pass_stale(s).is_none())
             .filter(|o| o.pass == self.pass.finished)
-            .and_then(|o| step_offer::view(o, s, self.calibration_focus_offset(s)));
+            .and_then(|o| {
+                // The table's own rule ("Steps up to N keep the detail").
+                let edge = self.calibration_result()["width"]
+                    .as_f64()
+                    .map(guide::detail_edge);
+                step_offer::view(o, s, self.calibration_focus_offset(s), edge)
+            });
         step_offer::Shown { on, view }
     }
 
