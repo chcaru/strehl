@@ -1,0 +1,13 @@
+{"step": "before", "position": 62000, "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797546574450, "until_unix_ms": 1797551974450, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797547474450}], "alerts": [], "at": "14:31:01.035"}
+{"step": "launched", "exit": 0, "took_s": 0.28, "tail": "mpl\\rig-day10\\local cache C:\\strehl-scratch\\impl\\rig-day10\\local\\strehl\\warpmaps", "at": "14:31:01.311"}
+{"step": "connected", "s_after_launch": 0.48, "at": "14:31:01.520"}
+{"step": "calibrate-sent", "s_after_launch": 61.0, "s_after_connected": 60.51, "at": "14:32:02.034"}
+{"step": "row", "s_after_start": 0.0, "rows": [], "failure": [], "held_at": [], "alerts": [], "at": "14:32:02.038"}
+{"step": "stage", "stage": "sweep", "s_after_start": 0.18, "at": "14:32:02.211"}
+{"step": "row", "s_after_start": 7.33, "rows": [["held", null]], "failure": [null], "held_at": ["14:32:01"], "alerts": [], "at": "14:32:09.364"}
+{"step": "stage", "stage": "test", "s_after_start": 53.77, "at": "14:32:55.802"}
+{"step": "stopped", "at_stage": "test", "exit": 0, "at": "14:32:56.167"}
+{"step": "pass", "stage": "failed", "error": "Calibration stopped", "window": [55059.0, 63487.0], "range": [55477.409168973114, 62017.337355723976], "positions": 46, "first_row_s": 7.33, "at": "14:32:59.360"}
+{"step": "release-standing", "exit": 0, "at": "14:32:59.731"}
+14:33:09 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 20.5, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797546721875, "until_unix_ms": 1797552121875, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797547621875}], "alerts": [], "thermostat": [1, 21, 1, 20.5], "at": "14:33:09.076"}

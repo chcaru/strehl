@@ -1,0 +1,17 @@
+ok
+exit 0 {"data":{"result":{"saved":true,"state":"shutdown_accepted","warning":null},"revision":23}} 
+disconnected after 14.1
+lens 62000
+{"step": "before", "position": 62000, "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797544874634, "until_unix_ms": 1797550274634, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797545774634}], "alerts": [], "at": "14:20:12.805"}
+{"step": "launched", "exit": 0, "took_s": 0.29, "tail": "mpl\\rig-day10\\local cache C:\\strehl-scratch\\impl\\rig-day10\\local\\strehl\\warpmaps", "at": "14:20:13.095"}
+{"step": "connected", "s_after_launch": 0.5, "at": "14:20:13.307"}
+{"step": "calibrate-sent", "s_after_launch": 0.88, "s_after_connected": 0.38, "at": "14:20:13.686"}
+{"step": "row", "s_after_start": 0.0, "rows": [], "failure": [], "held_at": [], "alerts": [], "at": "14:20:13.690"}
+{"step": "stage", "stage": "sweep", "s_after_start": 0.19, "at": "14:20:13.877"}
+{"step": "row", "s_after_start": 7.32, "rows": [["held", null]], "failure": [null], "held_at": ["14:20:13"], "alerts": [], "at": "14:20:21.004"}
+{"step": "stage", "stage": "failed", "s_after_start": 40.14, "at": "14:20:53.824"}
+{"step": "pass", "stage": "failed", "error": "The lens did not reach its position", "window": null, "range": null, "positions": null, "first_row_s": 7.32, "at": "14:20:57.009"}
+{"step": "release-standing", "exit": 0, "at": "14:20:57.382"}
+{"step": "after", "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797546013612, "until_unix_ms": 1797551413612, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797546913612}], "alerts": [], "thermostat": [1, 21, 1, 20.5], "at": "14:21:06.798"}
+
+[exited with code 0]

@@ -1,0 +1,12 @@
+{"step": "before", "position": 62000, "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797546296489, "until_unix_ms": 1797551696489, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797547196489}], "alerts": [], "at": "14:26:43.623"}
+{"step": "launched", "exit": 0, "took_s": 0.31, "tail": "mpl\\rig-day10\\local cache C:\\strehl-scratch\\impl\\rig-day10\\local\\strehl\\warpmaps", "at": "14:26:43.930"}
+{"step": "connected", "s_after_launch": 0.52, "at": "14:26:44.144"}
+{"step": "calibrate-sent", "s_after_launch": 60.97, "s_after_connected": 60.45, "at": "14:27:44.591"}
+{"step": "row", "s_after_start": 0.01, "rows": [], "failure": [], "held_at": [], "alerts": [], "at": "14:27:44.603"}
+{"step": "stage", "stage": "sweep", "s_after_start": 0.2, "at": "14:27:44.786"}
+{"step": "row", "s_after_start": 7.69, "rows": [["held", null]], "failure": [null], "held_at": ["14:27:44"], "alerts": [], "at": "14:27:52.280"}
+{"step": "stage", "stage": "failed", "s_after_start": 76.15, "at": "14:29:00.738"}
+{"step": "pass", "stage": "failed", "error": "The subject is still in focus at the sweep's near end, 57,487: move the lens past it and calibrate again", "window": [57487.0, 63487.0], "range": [57886.62781684907, 62048.814744006566], "positions": 33, "first_row_s": 7.69, "at": "14:29:03.928"}
+{"step": "release-standing", "exit": 0, "at": "14:29:04.317"}
+14:29:13 thermostat read exit 0 {'equipment_state': 1, 'selected_mode': 1, 'indoor_c': 21, 'target_c': 21, 'display_unit': 1}
+{"step": "after", "rows": [{"name": "Heating", "state": "released", "standing": true, "taken_by_start": null, "ended": "by_hand", "held_at_unix_ms": 1797546464451, "until_unix_ms": 1797551864451, "kept_until_unix_ms": null, "settle_until_unix_ms": 1797547364451}], "alerts": [], "thermostat": [1, 21, 1, 21], "at": "14:29:13.675"}

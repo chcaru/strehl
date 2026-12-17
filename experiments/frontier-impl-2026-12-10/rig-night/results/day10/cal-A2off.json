@@ -1,0 +1,354 @@
+{
+ "tools.calibration": {
+  "core_sample": {
+   "error": null,
+   "reading": false,
+   "sample": null
+  },
+  "exposure_rule": null,
+  "gives_up_seconds": null,
+  "light_on_seconds": 94.3050507,
+  "pass": {
+   "aperture": {
+    "before": 800,
+    "check": null,
+    "left": null,
+    "note": null
+   },
+   "busiest": 56473,
+   "error": "The subject is still in focus at the sweep's far end, 60,487: move the lens past it and calibrate again",
+   "f_number": null,
+   "light_on_seconds": null,
+   "looked": null,
+   "offset_measured": null,
+   "searched": false,
+   "seconds": 77.2051432,
+   "seeded": {
+    "offset": null,
+    "sharp_depth": 45.0
+   },
+   "shutters": null,
+   "stage": "failed",
+   "stopped_in": "unknown",
+   "survey_depth": null,
+   "sweep": {
+    "busiest": 56473.28658043421,
+    "kept_by_position": [
+     [
+      54487.0,
+      0.0
+     ],
+     [
+      54674.5,
+      0.0
+     ],
+     [
+      54862.0,
+      0.0
+     ],
+     [
+      55049.5,
+      2.0
+     ],
+     [
+      55237.0,
+      0.0
+     ],
+     [
+      55424.5,
+      0.0
+     ],
+     [
+      55612.0,
+      0.0
+     ],
+     [
+      55799.5,
+      0.0
+     ],
+     [
+      55987.0,
+      0.0
+     ],
+     [
+      56174.5,
+      1.0
+     ],
+     [
+      56362.0,
+      6.0
+     ],
+     [
+      56549.5,
+      18.0
+     ],
+     [
+      56737.0,
+      4.0
+     ],
+     [
+      56924.5,
+      9.0
+     ],
+     [
+      57112.0,
+      2.0
+     ],
+     [
+      57299.5,
+      0.0
+     ],
+     [
+      57487.0,
+      5.0
+     ],
+     [
+      57674.5,
+      3.0
+     ],
+     [
+      57862.0,
+      8.0
+     ],
+     [
+      58049.5,
+      11.0
+     ],
+     [
+      58237.0,
+      6.0
+     ],
+     [
+      58424.5,
+      5.0
+     ],
+     [
+      58612.0,
+      3.0
+     ],
+     [
+      58799.5,
+      7.0
+     ],
+     [
+      58987.0,
+      3.0
+     ],
+     [
+      59174.5,
+      6.0
+     ],
+     [
+      59362.0,
+      2.0
+     ],
+     [
+      59549.5,
+      10.0
+     ],
+     [
+      59737.0,
+      10.0
+     ],
+     [
+      59924.5,
+      7.0
+     ],
+     [
+      60112.0,
+      6.0
+     ],
+     [
+      60299.5,
+      1.0
+     ],
+     [
+      60487.0,
+      0.0
+     ]
+    ],
+    "kept_tiles": 135,
+    "offset": 22.5,
+    "positions": 33,
+    "range": [
+     56360.78658043421,
+     60156.541106088
+    ],
+    "seconds": 38.1599572,
+    "window": [
+     54487.0,
+     60487.0
+    ]
+   },
+   "test_top": null
+  },
+  "plan_settings": {
+   "plan": {
+    "exposure": "as-today",
+    "step": "as-today",
+    "stillness_probe": false
+   }
+  },
+  "proof": {
+   "error": null,
+   "line": null,
+   "results": [],
+   "running": false
+  },
+  "result": null,
+  "stage": "idle",
+  "stillness": {
+   "error": null,
+   "probe": null,
+   "row": null,
+   "running": false,
+   "wanted": false
+  },
+  "survey_kept": false
+ },
+ "plan_view": {
+  "calibration": {
+   "calibration_cost": null,
+   "doing": "The subject is still in focus at the sweep's far end, 60,487: move the lens past it and calibrate again",
+   "probe_line": null,
+   "proof": null,
+   "readout": [
+    [
+     "In focus",
+     "56,361 \u2013 60,157",
+     "live sweep, 33 positions in 38 s"
+    ]
+   ],
+   "stage": "failed",
+   "stale": null
+  },
+  "footer": {
+   "disk": "60 GB free",
+   "disk_refused": null,
+   "ends": null,
+   "remedies": null
+  },
+  "holds": {
+   "alerts": [],
+   "asks": [],
+   "can_define": true,
+   "can_stand": true,
+   "caps": [],
+   "desktop_error": null,
+   "entries": [
+    {
+     "defined": "file",
+     "enabled": true,
+     "name": "Heating",
+     "route": "command",
+     "words": "command on this desktop \u00b7 settle 900 s \u00b7 at most 90 min \u00b7 if it fails: do not start"
+    }
+   ],
+   "error": null,
+   "held": [],
+   "measure_refused": null,
+   "notices": [],
+   "reminders": [],
+   "standing": [],
+   "test": null
+  },
+  "lamp": {
+   "history": "Lamp on for 1 min",
+   "line": null,
+   "measure_again": false,
+   "running": false
+  },
+  "preflight": {
+   "blockers": [
+    {
+     "check": "start_mark",
+     "chip": "Start mark",
+     "fix": "mark_start",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "check": "end_mark",
+     "chip": "End mark",
+     "fix": "mark_end",
+     "sentence": "Mark the end of the focus range"
+    },
+    {
+     "check": "subject",
+     "chip": "Subject",
+     "fix": "name_subject",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "chips": [
+    {
+     "fix": null,
+     "label": "Rig",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Light warm",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Camera warming",
+     "mark": "warn",
+     "sentence": "Camera on 1 min: predicted drift 1.20 px/min; a stack waits about 13 min more before its first plane"
+    },
+    {
+     "fix": null,
+     "label": "Exposure",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "mark_start",
+     "label": "Bounds",
+     "mark": "warn",
+     "sentence": "Mark the start of the focus range"
+    },
+    {
+     "fix": null,
+     "label": "Step",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Disk",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": null,
+     "label": "Receiver",
+     "mark": "ok",
+     "sentence": null
+    },
+    {
+     "fix": "name_subject",
+     "label": "Subject",
+     "mark": "warn",
+     "sentence": "Name the new subject this stack starts, or choose an existing one"
+    }
+   ],
+   "ready": false,
+   "summary": ""
+  },
+  "step_offer": null
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "\\\\?\\D:\\StrehlCaptures\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ]
+}
