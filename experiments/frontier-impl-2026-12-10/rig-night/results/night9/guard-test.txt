@@ -1,0 +1,10 @@
+2026-12-16 22:31, before the night (no rig). launch.py G --scratch-local <scratch> [--exe EXE], a scratch
+settings file, nothing started:
+- no --exe:                       REFUSED: no --exe given: a test desktop runs from a scratch copy of a package   exit 2
+- --exe the installed Strehl.exe: REFUSED: the desktop binary C:\Users\<user>\AppData\Local\Programs\Strehl\Strehl.exe is not under C:\strehl-scratch   exit 2
+- --exe C:\Windows\notepad.exe:   REFUSED: the desktop binary C:\Windows\notepad.exe is not under C:\strehl-scratch   exit 2
+- positive control: scratchguard.check_exe(C:\strehl-scratch\impl\rig-night9\guardtest\bin\Strehl.exe) returned the path.
+Pi test build (step 8): main 24bbccdf8 tree in the rig-night9 worktree, WSL, CARGO_BUILD_JOBS=4, --locked,
+"Compiling strehl-capture" seen, exit 0 for the test binary and the hold-fixture example; target in WSL /tmp,
+deleted after the copy. SHA-256: strehl_capture-df01e70b51f6f1cb 3900b36d6b35572ab98b9c808dcb25b6dffe60ae2a8dffb610a8bb4a273a6a0e,
+hold-fixture c09a6f47fc2edac94c67e84ed8221b153c4ea64efce9a53fa9f0404e8304d023. Kept in C:\strehl-scratch\impl\rig-night9\pibins\.

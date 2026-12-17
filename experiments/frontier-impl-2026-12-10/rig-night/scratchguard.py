@@ -90,3 +90,15 @@ def scratch_local(local):
         if src.is_file() and not dst.exists():
             dst.write_bytes(src.read_bytes())
     return local, cache
+
+
+def check_exe(path):
+    """Night 9: a test desktop's binary: an existing `Strehl.exe` under C:\\strehl-scratch, outside the owner's areas
+    and outside the installed folder (`%LOCALAPPDATA%\\Programs\\Strehl`). Refused when missing."""
+    if path is None or str(path).strip() == '':
+        raise Refused('REFUSED: no --exe given: a test desktop runs from a scratch copy of a package')
+    p = check('desktop binary', path, kind='file')
+    installed = REAL_LOCAL / 'Programs' / 'Strehl'
+    if _inside(p, installed) or p.name.lower() != 'strehl.exe':
+        raise Refused('REFUSED: the desktop binary %s is the installed one or not Strehl.exe' % p)
+    return p

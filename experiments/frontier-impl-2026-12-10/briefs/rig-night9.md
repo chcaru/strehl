@@ -15,6 +15,32 @@ Procedure: [rig-handover.md](../rig-handover.md) section 2 (the safety order, bi
 This is a run sheet. Times assume the go at 02:35; every later time moves with it. Nothing touches the rig, the
 host's settings or the thermostat before the go.
 
+## The root's rulings (22:30 and 22:35 on 12-16), which override the sections below
+
+1. The order and times stand. **Step 7 is not run**: it needs a whole 90-minute hold and does not fit beside the
+   rest; the record says so.
+2. **Block 3 (C7) is planned**; the root confirms it at the go. Block 4 stays on paper (no word from the owner, and
+   no disk freed tonight).
+3. **Step 8: yes.** Built from this worktree (main 24bbccdf8, the installed host's code; c17 changes no host code),
+   in WSL, 4 jobs, `--locked`, target in WSL's `/tmp` and deleted after the copy. Done at 22:31 (exit 0;
+   `results/night9/guard-test.txt` has the hashes). On the Pi it runs from a scratch folder and is removed after;
+   `holds.json` byte-equal after it.
+4. **C7 (b) is dropped.** Every RAW the host takes, survey runs included, goes to the owner's receiver and
+   `D:\StrehlCaptures`, and a frame of a changed RAW type may not go there. The camera's RAW type is not changed
+   tonight. What (b) would need: a way to keep lab frames away from the owner's receiver.
+5. **C7 (c)** is not run; the hand-over share read from the journals is labelled as what it is.
+6. **Heating:** the house must not fall below 19 C indoor. The thermostat's indoor reading is read and recorded at
+   each hold's start and end. Under 19.5 C: no new hold; the furnace runs on its own call until it reads 20 C or
+   more. If that costs time, cut H5 first, then H4. Never cut H6 or the restore.
+7. **A failing c17 hold step:** one c16 repeat, in place of H5.
+8. **Script changes:** done and shown. `launch.py` needs `--exe` (scratchguard `check_exe`: under
+   `C:\strehl-scratch`, not the installed folder); refused, exit 2, with no `--exe`, with the installed
+   `Strehl.exe` and with `C:\Windows\notepad.exe`; a scratch path passes (`results/night9/guard-test.txt`).
+   `desk.py`, `d8notice.py` and `d8acc.py` take the binary from `DESK_EXE`.
+9. Unchanged: the dead-man before the first plug, able to cut the camera's plug; the camera never left on; restored
+   and read back by 05:45; the owner's plan, files, receiver and window as on day 8; only my own processes stopped;
+   no sleep, lock, log-off or shut-down.
+
 ## 0. What day 8 taught, and how tonight guards against it
 
 | Day 8 | Tonight |

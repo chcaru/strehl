@@ -22,7 +22,7 @@ import time
 import desk
 import nl
 
-EXE = os.path.normcase(r'C:\Users\chris\AppData\Local\Programs\Strehl\Strehl.exe')
+EXE = os.path.normcase(os.path.abspath(os.environ.get('DESK_EXE') or 'DESK_EXE-not-set'))   # night 9: the scratch copy
 RECEIVER_PID = 32716
 
 user32 = ctypes.WinDLL('user32', use_last_error=True)
