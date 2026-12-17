@@ -301,3 +301,46 @@ Every process this review started was a child of its scripts and was stopped by 
 scratch folder in its path or command line (`Get-CimInstance Win32_Process`). The build's `target`
 folder (7.2 GB) is deleted. Kept: `bins-head\` (157 MB, the frozen head binaries), `logs\` (every
 suite, lint, mutation and scenario log quoted here) and the scenario folders, all small.
+
+## Second pass: the lane's answer at 736f00f26 (record cb0c81652)
+
+One bounded pass by diff (`git diff 2fd6b0141 736f00f26 -- crates`) and runs. **Verdict: fit to
+integrate at 736f00f26.**
+
+- **H1, fixed as meant (VERIFIED by reading, MEASURED).** `leave` no longer filters on `!notice`: every
+  release under way counts in a notice's limit, the close's own included. The three review tests pass:
+  `cargo test --locked -p strehl-capture -- hold::tests::session` at 736f00f26, **37 passed**, exit 0,
+  "Compiling strehl-capture". On the real desktop (the lane's binaries `branch-736f00f26`, `attacks.py
+  --only close_then_session_end close_then_sleep close_at_kept_end close_at_kept_end_late`, exit 0): a
+  session end 0.5 s into the close's 3 s release was held **2,579 ms** (the release done 96 ms before
+  the block ended; 0 ms at e58a1e8d9); a sleep was held **1,513 ms** (its most; 0 ms before).
+- **H2, as the lane says (VERIFIED by reading).** At a close a hold the host shows `releasing` (or asks
+  of this desktop) is given back and not told; `Told::Failed` now waits up to 3 s for a state read after
+  the refusal and keeps waiting only if that read shows the host releasing them itself. `Confirmed`
+  still comes only from `host_has_released` (rows of this desktop released, not by a watchdog, nothing
+  asked), so it cannot report released falsely. A host that never leaves `releasing`: `Waiting` until
+  the unchanged limit (`timeout_s` plus 10 s), then "not confirmed in time" and the close goes on; the
+  second close is unchanged. A refusal then a read showing released: `Confirmed` (checked before the
+  told state). A row released another way (`watchdog`) or not releasing: `Unconfirmed`. MEASURED at
+  process level: the close 300 ms before the kept time's end is now Confirmed (row `between_stacks`,
+  next stack complete, unmarked, kept); 400 ms after it passed too, but in this one try the desktop had
+  already taken the host's request ("a release under way"), so the new path rests on the lane's unit
+  tests (`a_close_gives_back_a_hold_the_host_is_releasing_and_waits_for_its_answer`,
+  `a_close_as_the_kept_time_ends_waits_for_the_hosts_own_release`), not on my run.
+- **Outside the close path (VERIFIED by reading).** The notice path changes only by the H1 line. The
+  `releasing` take applies only when `close` is set; it also covers a capture's own hold the host is
+  already releasing (a cap, Release now), which the close now waits for instead of leaving to the
+  helper: the host had asked for that release, so this is the safe side. Kept time and host code: not
+  touched. Off: `hold_close_off` now trims and ignores case; `off` still returns `None` before the
+  agent, so a close with it equals main's.
+- **My four surviving mutations are now caught** (`mutations-review.py --filter hold::tests::session`,
+  each "Compiling strehl-capture", exit 101, file restored, `git status` clean): `!asked` dropped and
+  the watchdog end ignored, by `a_close_reads_the_hosts_rows_of_this_desktop_only`; a refused tell
+  counted `Confirmed`, by `a_close_whose_host_refused_and_is_not_read_again_is_not_confirmed` and
+  `a_close_as_the_kept_time_ends_waits_for_the_hosts_own_release`; a zero wait with only a release
+  under way, by `a_close_during_a_release_the_host_asked_for_waits_for_it`. Desktop side:
+  `cargo test --locked -p strehl-ui -- hold_close`, **8 passed**, exit 0. The lane's other eleven
+  mutations were not rerun.
+- **Not checked this pass:** the full suites, clippy and fmt at 736f00f26; the new `releasing` path at
+  process level with the request not yet taken; the rig. Results: `hold-close/results/attacks-736.jsonl`
+  and `mutations-736.jsonl`. The target folder is deleted again.

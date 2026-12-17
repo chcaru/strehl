@@ -1,0 +1,5 @@
+{"mutation": "confirmed while the host still asks this desktop for the release", "exit": 101, "compiled": true, "caught": true, "survived": false, "failed": ["hold::tests::session::a_close_reads_the_hosts_rows_of_this_desktop_only"]}
+{"mutation": "a row ended by a watchdog counts as the host having it", "exit": 101, "compiled": true, "caught": true, "survived": false, "failed": ["hold::tests::session::a_close_reads_the_hosts_rows_of_this_desktop_only"]}
+{"mutation": "a host that refused or could not be told counts as confirmed", "exit": 101, "compiled": true, "caught": true, "survived": false, "failed": ["hold::tests::session::a_close_whose_host_refused_and_is_not_read_again_is_not_confirmed", "hold::tests::session::a_close_as_the_kept_time_ends_waits_for_the_hosts_own_release"]}
+{"mutation": "the close also waits for nothing under way (its wait is only its own holds)", "exit": 101, "compiled": true, "caught": true, "survived": false, "failed": ["hold::tests::session::a_close_during_a_release_the_host_asked_for_waits_for_it"]}
+exit 0
