@@ -3061,10 +3061,35 @@ where the tile itself stored 29.8 GB, so a mixed registry shows a wrong figure. 
 offscreen screenshot recording every redraw for 20 s, including the first read of the stored runs; update time,
 frame cost and interval, p50/p95/p99), and a **sweep** cell (the headless desktop's CPU per sweep position
 against a stand-in subject that grows the sweep by three windows; a headless desktop draws nothing, so this is
-the pass's work, not paint). The ladder cell's dry run worked (1,229 frames in 20 s). The sweep cell's did not
-start its pass (no focus request reached the stand-in) and must be fixed before part 2. Expected length: about
+the pass's work, not paint). The ladder cell's dry run worked (1,229 frames in 20 s). Expected length: about
 45 minutes of quiet PC (capture and develop about 3 minutes each, ladder about 10, sweep about 15, plus memory
 runs).
+
+**The sweep cell, fixed after part 1** (dry runs only; no timing figure kept):
+- The first dry run started no pass: `rig-night/launch.py` refused (exit 2) because the cell gave it the scratch
+  `LOCALAPPDATA`, and its guard refuses a scratch folder that overlaps the `LOCALAPPDATA` it is given. The cell
+  now passes the caller's own (the launcher sets the scratch one itself, as `drive.py` does), stops at once when
+  the launcher refuses, and always ends its own test desktop and stand-in.
+- The stand-in's first `wide` subject (ten bands 2,450 apart) left gaps at the window's ends: 33 positions, no
+  growth. It is now one depth per live tile, 41,000 + 110 x tile. Dry runs on the first cut: candidate 18 grew
+  the sweep by three windows (53,000 to 59,000, then to 63,487, 47,000 and 41,000; 121 positions) and ended
+  "The sweep found no busiest position" (the stand-in's subject is uniform; the sweep's work is what the cell
+  measures); candidate 17 moved its window once (33 positions) and failed "still in focus at the sweep's far end,
+  62,000". 125 and 68 focus requests reached the stand-in; nothing else.
+- **For the second cut's record (rig day 10, 12:03:30):** a hold request was lost at a seam between sweep windows
+  on the first cut ("the desktop did not answer in time", no stop sent); the lane is reproducing it. The sweep
+  cell now records every request the stand-in host received, by operation, and every alert, notice and error
+  the desktop showed during the pass, with the window it was in. In the dry runs: no `hold_*` request, no alert,
+  no error; the only notice was "Request accepted". The stand-in defines no hold, so it cannot raise a hold
+  request at a seam: the cell shows that none appears, not that a lost one would be caught.
+
+**The eight-stack registry, kept** for the second cut's reviewer: `C:\strehl-scratch\impl\integration\c18\
+registry8\` (`registry8.py`): `runs\<stack>\` holds copies of each stack's `manifest.json`,
+`transfer-receipts.jsonl`, `events.jsonl` and `result.json` (no RAW), and `receiver.runs.json` names each copy
+with `compress_raw` true. The eight, read only: night 9's two (`stack-1797507535283-91147`,
+`stack-1797504313105-91147`), night 5's two (`stack-1797248726810-52011`, `stack-1797244174154-52011`), two of
+2026-12-10 in `C:\strehl-scratch\impl\rig\caps` (`stack-1796951453426-8919`, `stack-1796951208187-8919`), and two
+of 2026-12-09 in `D:\StrehlCaptures` (`stack-1796854665711-8919`, `stack-1796817766087-6379`).
 
 ### Not checked
 
