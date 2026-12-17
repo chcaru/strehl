@@ -19,8 +19,15 @@ CUT_283 = 0.382           # closest focus, optics lane (frontier capture.md, C4 
 # Tile counts touching the weevil at 25 % overlap (subject-extent.txt, this folder)
 TILES = {1.0: 1, 1.7: 4, 2.0: 9, 2.83: 14}
 MOSAIC_MP = {1.0: 60, 1.7: 184, 2.0: 376, 2.83: 636}
-# Whole weevil at 1x: the owner's marks 23850..25206 at step 8 (rig-night7.md, Part 0)
-PLANES_1X = math.ceil((25206 - 23850) / 8) + 1
+# Whole weevil at 1x. Revised after the review (E12): the tool's own ends, which the owner prefers
+# ("i'd rather have the tool find the subject's ends", night 7): Start 24018, End 25021, step 8
+# (rig-day8.md, Part 1) = 126 planes; night 7's 24053..25011 gives 121. The first version used the
+# owner's older marks 23850..25206 (171 planes), which scale everything below by 1.36.
+PLANES_1X = 126
+PLANES_1X_OWNER_MARKS = math.ceil((25206 - 23850) / 8) + 1
+# One hold gives about 75 minutes of capture: the 90-minute cap counts from hold-on and includes the
+# 15-minute settle (review E2; session-hold.md; rig-day8.md, G1 held 13:36, cap 15:06).
+HOLD_CAPTURE_MIN = 75
 # Share of the whole depth one tile spans: ARGUED range; the close tile of the pronotum
 # (153 planes at step 13, results-close-tile.md) sits near the low end.
 TILE_DEPTH_SHARE = (0.3, 0.6, 1.0)
@@ -90,7 +97,8 @@ def plane_seconds(t, th, tr):
 def main():
     print(f"working f-number: 1x {N_1X:.1f}, 2.83x {N_283:.1f}; pupil ratio p from each "
           f"{P_FROM_1X:.2f} / {P_FROM_283:.2f}, used {P_RATIO:.2f}")
-    print(f"G1 seconds per plane (MEASURED) {G1_S_PER_PLANE:.2f}; planes of the whole weevil at 1x {PLANES_1X}")
+    print(f"G1 seconds per plane (MEASURED) {G1_S_PER_PLANE:.2f}; planes of the whole weevil at 1x {PLANES_1X} "
+          f"(tool's ends; the owner's older marks give {PLANES_1X_OWNER_MARKS})")
     print(f"disk per plane as captured {GB_PER_GROUP * GROUPS_PER_PLANE:.3f} GB; compacted x{COMPACT:.3f}\n")
     base_detail = detail_limit_cyc_per_mm(1.0)[0]
     for m in (1.0, 1.7, 2.0, 2.83):
@@ -111,7 +119,8 @@ def main():
                 pic_h = tile_min * TILES[m] / 60
                 gb = planes * GB_PER_GROUP * GROUPS_PER_PLANE * TILES[m]
                 render_min = planes * RENDER_S_PER_PLANE * TILES[m] / 60
-                row.append(f"share {share}: {planes} planes/tile, {tile_min:.0f} min/tile, "
+                holds = math.ceil(tile_min / HOLD_CAPTURE_MIN)
+                row.append(f"share {share}: {planes} planes/tile, {tile_min:.0f} min/tile ({holds} hold(s)), "
                            f"{pic_h:.1f} h/picture, {gb:.0f} GB captured ({gb * COMPACT:.0f} compacted), "
                            f"render {render_min:.0f} min")
             print(f"   {name}: shutters {ts:.3g} / {ths:.3g} / {trs:.3g} s, {sp:.1f} s per plane")
@@ -126,8 +135,16 @@ def main():
                 (4 * 5.0 + GROUP_OVERHEAD_S) + 0.5 * ((4 * 0.5 + GROUP_OVERHEAD_S) + (4 / 40 + GROUP_OVERHEAD_S))))
             gb1 = 8.11 / 252 * 2
             planes = math.ceil(PLANES_1X * planes_factor * 0.6)
-            print(f"   single shot, owner style: {sp1:.1f} s per plane; share 0.6: {planes} planes/tile, "
+            print(f"   single shot at the same shutters (a quarter of the light, twice the noise): "
+                  f"{sp1:.1f} s per plane; share 0.6: {planes} planes/tile, "
                   f"{planes * sp1 / 60:.0f} min/tile, {planes * sp1 / 60 * TILES[m] / 60:.1f} h/picture, "
+                  f"{planes * gb1 * TILES[m]:.0f} GB captured")
+            # Equal light (review E11): four times each shutter, to the nearest the camera offers.
+            t4, th4, tr4 = (nearest_shutter(4 * x) for x in (t, th, tr))
+            sp4 = (t4 + one) + 0.5 * ((th4 + one) + (tr4 + one)) + (G1_S_PER_PLANE - (
+                (4 * 5.0 + GROUP_OVERHEAD_S) + 0.5 * ((4 * 0.5 + GROUP_OVERHEAD_S) + (4 / 40 + GROUP_OVERHEAD_S))))
+            print(f"   single shot at equal light (shutters {t4:.3g} / {th4:.3g} / {tr4:.3g} s): {sp4:.1f} s per plane; "
+                  f"share 0.6: {planes * sp4 / 60:.0f} min/tile, {planes * sp4 / 60 * TILES[m] / 60:.1f} h/picture, "
                   f"{planes * gb1 * TILES[m]:.0f} GB captured")
 
 
