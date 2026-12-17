@@ -682,7 +682,7 @@ fn the_measured_step_is_offered_used_and_kept_through_the_interface() {
         call(app, json!({"operation":"snapshot"})).unwrap()["capture"]["plan_view"]["step_offer"]
             .clone()
     };
-    assert_eq!(line(&mut app)["state"], "suggested");
+    assert_eq!(line(&mut app)["state"], "offered");
     // The button waits for the camera, as in the station.
     sim::pump_until(
         &session,

@@ -629,6 +629,15 @@ impl CaptureWorkspace {
             state["plan"]["end"] = serde_json::json!(37_817);
             snapshot.set_state(state);
         }
+        // `plan+step-offer-marked`: Start and End marked by hand (held),
+        // wider than the measured step needs: the offer is the step only.
+        if which == Fixture::Plan && open == "step-offer-marked" {
+            let mut state = snapshot.state.clone();
+            state["plan"]["start"] = serde_json::json!(37_000);
+            state["plan"]["end"] = serde_json::json!(37_900);
+            snapshot.set_state(state);
+            self.held.bounds = true;
+        }
         let open = match open {
             "holds" | "holds-c8b" | "holds-c8b-form" | "holds-c8b-form-ask"
                 if which == Fixture::Plan =>
@@ -712,7 +721,12 @@ impl CaptureWorkspace {
         if which == Fixture::Plan
             && (matches!(
                 open,
-                "calibrated" | "calibrating" | "readout" | "step-offer" | "step-offer-used"
+                "calibrated"
+                    | "calibrating"
+                    | "readout"
+                    | "step-offer"
+                    | "step-offer-used"
+                    | "step-offer-marked"
             ) || lens.is_some())
         {
             self.station.plan.calibration_details = open == "readout";
@@ -754,6 +768,15 @@ impl CaptureWorkspace {
                 let snapshot = self.station_snapshot();
                 self.refresh_exposure_rule(&snapshot);
                 self.refresh_step_offer(&snapshot);
+                // `plan+step-offer-used`: the plan as Use leaves it, after
+                // the owner's Use (held as Use holds it).
+                if open == "step-offer-used"
+                    && let Some(offer) = self.step_offer.as_mut()
+                {
+                    offer.answer = Some(super::step_offer::Answer::Used);
+                    self.held.step = true;
+                    self.held.bounds = true;
+                }
             }
             if let Some(survey) = self.pass.facts.survey.clone() {
                 self.calibration =
@@ -2247,9 +2270,18 @@ impl CaptureWorkspace {
                     && let Some(change) = super::step_offer::change(offer, s, units)
                 {
                     offer.answer = Some(super::step_offer::Answer::Used);
-                    // The owner's choice (rule 2): a later calibration does
-                    // not replace it, and offers again.
+                    // Use is the owner setting these values by hand (root's
+                    // ruling after the review): each value it sends is held
+                    // as a hand edit holds it (rule 2), so a later
+                    // calibration does not move it (D1, D2).
                     self.held.step = true;
+                    if change.bounds.is_some() {
+                        self.held.bounds = true;
+                        self.marked_at = Some(std::time::SystemTime::now());
+                    }
+                    if change.every.is_some() {
+                        self.held.exposure = true;
+                    }
                     self.fill_queue.extend(super::step_offer::intents(&change));
                 }
             }

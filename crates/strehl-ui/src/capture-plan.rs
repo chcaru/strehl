@@ -1151,10 +1151,6 @@ pub(crate) struct ReviewCard {
     pub plan: String,
     pub highlight: Option<String>,
     pub differs: Vec<Differs>,
-    /// Lane step-offer: the measured step is in use, so the calibration's
-    /// step and ends are the offer's (Accept all cannot undo a Use); the
-    /// card's heading says so.
-    pub measured_in_use: bool,
 }
 
 /// A value the plan holds against the calibration's.
@@ -1280,23 +1276,7 @@ pub(crate) fn review_card(inputs: &PlanInputs<'_>) -> Option<ReviewCard> {
         plan,
         highlight,
         differs,
-        measured_in_use: p
-            .step_offer
-            .view
-            .as_ref()
-            .is_some_and(|v| v.state == super::step_offer::State::InUse),
     })
-}
-
-/// The review card's heading; with the measured step in use (lane
-/// step-offer) it says so, as the card's values are then the offer's.
-pub(crate) fn review_heading(card: &ReviewCard) -> &'static str {
-    match (card.differs.is_empty(), card.measured_in_use) {
-        (true, false) => "The plan is the calibration's",
-        (true, true) => "The plan is the calibration's, with the measured step in use",
-        (false, false) => "The calibration gives",
-        (false, true) => "The calibration gives, with the measured step in use",
-    }
 }
 
 /// The fields (`"bounds"`, `"step"`, `"exposure"`) where the plan differs
@@ -1360,7 +1340,15 @@ fn review(
         );
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 3.0;
-            style::caps(ui, review_heading(card), palette);
+            style::caps(
+                ui,
+                if accepted {
+                    "The plan is the calibration's"
+                } else {
+                    "The calibration gives"
+                },
+                palette,
+            );
             let mut job = style::job(&guide::unbreak(&card.plan), 12.5, palette.ink, 0.0);
             job.wrap.max_width = ui.available_width();
             ui.label(job);
@@ -3375,7 +3363,7 @@ fn step_offer_row(
         if in_use {
             "Measured step · in use"
         } else {
-            "Measured step · suggested"
+            "Measured step · offered"
         },
         palette,
     );

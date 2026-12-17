@@ -89,7 +89,7 @@ impl CaptureWorkspace {
         let offered = self
             .step_offer_shown(&s)
             .view
-            .is_some_and(|v| v.state == super::step_offer::State::Suggested);
+            .is_some_and(|v| v.state == super::step_offer::State::Offered);
         anyhow::ensure!(offered, "No measured step is offered now");
         if use_it {
             anyhow::ensure!(

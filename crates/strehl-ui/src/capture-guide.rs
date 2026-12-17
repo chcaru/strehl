@@ -1251,8 +1251,8 @@ fn step_tab(
         ui,
         &match width {
             Some(w) => format!(
-                "Calibrated: detail stays sharp over about {w:.0} units, so steps up to {:.0} keep it{}.",
-                (w / KNEE).floor().max(1.0),
+                "Calibrated: detail stays sharp over about {w:.0} units, so steps up to {} keep it{}.",
+                detail_edge(w),
                 suggested.map(|s| format!("; the calibration suggests {s}")).unwrap_or_default()
             ),
             None => "Not calibrated: the table cannot say what a step keeps on this subject. Calibrate step (25 single RAWs, about a minute) first.".into(),
