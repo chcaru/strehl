@@ -98,7 +98,7 @@ fn the_line_says_the_step_the_planes_each_end_the_groups_and_the_cost() {
         v.line.starts_with(
             "Step 12 still covers the measured depth: 36 planes instead of 46, Start 30 and End \
              30 units further out so the subject's ends are seen in focus, highlight groups on \
-             every plane, about "
+             every plane; the exposure is then kept as yours, about "
         ),
         "{}",
         v.line
@@ -280,9 +280,42 @@ fn a_moved_end_stays_inside_the_lens_travel() {
     let c = change(&o, &s, 0.0).unwrap();
     assert_eq!(c.bounds, Some((24_070, 24_460)));
     assert_eq!(c.ends, (24_070, 24_460));
+    // Review round 2, R3: each end the travel stops short says so, and the
+    // line does not say the subject's ends are seen in focus.
     let v = view(&o, &s, 0.0, Some(9)).unwrap();
     assert!(
-        v.line.contains("Start 13 and End 17 units further out"),
+        v.line.contains(
+            "Start 13 of the 30 units further out it needs, as the lens's travel ends there, \
+             End 17 of the 30 units further out it needs, as the lens's travel ends there"
+        ) && !v.line.contains("seen in focus"),
+        "{}",
+        v.line
+    );
+    // One end short, the other in full: neither is said to be in focus.
+    let mut s = host(24_083, 24_443, 8, 0);
+    let mut state = s.state.clone();
+    state["lens_travel"] = json!({"near": 24_070, "far": 30_000, "lens": "a lens"});
+    s.set_state(state);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains(
+            "Start 13 of the 30 units further out it needs, as the lens's travel ends there, \
+             End 30 units further out,"
+        ) && !v.line.contains("seen in focus"),
+        "{}",
+        v.line
+    );
+    // A mark already at the travel's end.
+    let mut s = host(24_070, 24_443, 8, 0);
+    let mut state = s.state.clone();
+    state["lens_travel"] = json!({"near": 24_070, "far": 30_000, "lens": "a lens"});
+    s.set_state(state);
+    let v = view(&o, &s, 0.0, Some(9)).unwrap();
+    assert!(
+        v.line.contains(
+            "Start cannot move the 17 units out it needs, as the lens's travel ends there, \
+             End 30 units further out,"
+        ),
         "{}",
         v.line
     );

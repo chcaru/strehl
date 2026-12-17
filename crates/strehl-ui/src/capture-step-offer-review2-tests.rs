@@ -80,7 +80,6 @@ fn plan_of(session: &Session) -> Value {
 /// (c) Accept all after Use: every value Use set and held goes back to the
 /// calibration's (step, ends, groups every 2) and nothing stays held.
 #[test]
-#[ignore = "review step-offer round 2, R1: fails at 601fd798d"]
 fn r1_accept_all_after_use_leaves_nothing_half_held() {
     let root = tempfile::tempdir().unwrap();
     let (session, mut ws, inbox) = pass_with(root.path(), None);
@@ -174,7 +173,6 @@ fn host_with_travel(start: u16, end: u16, near: u16, far: u16) -> Snapshot {
 /// seen in focus when the clamp stops Start short of where the planner
 /// needs it.
 #[test]
-#[ignore = "review step-offer round 2, R3: fails at 601fd798d"]
 fn r3_a_clamped_end_is_not_said_to_see_the_subject_in_focus() {
     let s = host_with_travel(37_087, 37_783, 37_070, 60_000);
     assert_eq!(s.host.lens_travel.range(), (37_070, 60_000), "precondition");

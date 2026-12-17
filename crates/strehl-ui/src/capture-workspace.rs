@@ -278,6 +278,8 @@ pub(crate) struct CaptureWorkspace {
     pub(crate) step_offer_setting: step_offer::Setting,
     pub(crate) step_offer: Option<step_offer::Offer>,
     pub(crate) step_offer_why: Option<String>,
+    /// What ending the Use in force puts back (review round 2, R1).
+    pub(crate) step_offer_restore: Option<step_offer::Restore>,
     pub(crate) still_probe: measure::StillProbe,
     /// C8 step 6, lane c8b: "Measure this hold", while open.
     pub(crate) hold_measure: Option<hold_measure::HoldMeasure>,
@@ -371,6 +373,7 @@ impl CaptureWorkspace {
             step_offer_setting,
             step_offer: None,
             step_offer_why: None,
+            step_offer_restore: None,
             still_probe: measure::StillProbe::Idle,
             hold_measure: None,
             still_probe_powers: None,
@@ -880,6 +883,21 @@ impl CaptureWorkspace {
             }),
         }
     }
+    /// The engine's arguments for a calibration's frames: `strehl survey`
+    /// (with the width when [`Self::measures_width`], and C5's rung rule when
+    /// the owner set it) or `strehl focus-step`.
+    pub(crate) fn calibration_args(
+        &self,
+        survey: bool,
+        run: &std::path::Path,
+    ) -> Vec<std::ffi::OsString> {
+        let mut args = tools::measure_args(survey, run, self.measures_width());
+        // Frontier C5: the rung rule, when the owner set it.
+        if survey {
+            args.extend(self.lamp.setting.survey_args());
+        }
+        args
+    }
     /// The survey measures the coherent width: C2's switch, or the step
     /// offer's option (lane step-offer).
     pub(crate) fn measures_width(&self) -> bool {
@@ -938,7 +956,16 @@ impl CaptureWorkspace {
                     .map(guide::detail_edge);
                 step_offer::view(o, s, self.calibration_focus_offset(s), edge)
             });
-        step_offer::Shown { on, view }
+        // A Use's groups' spacing, while it stands and is held (the card
+        // names it; Accept all puts it back). Never with the option off.
+        let spacing = self
+            .step_offer_restore
+            .filter(|_| on && self.held.exposure)
+            .and_then(|r| {
+                let every = s.host.plan.as_ref()?.highlight?.every;
+                (every != r.every).then_some((every, r.every))
+            });
+        step_offer::Shown { on, view, spacing }
     }
 
     pub(crate) fn body_first_fill(&self, s: &Snapshot) -> Option<measure::BodyFirstFill> {
@@ -1400,11 +1427,7 @@ impl CaptureWorkspace {
                             // C2: the coherent width only behind its switch
                             // or the step offer's option (off: the survey
                             // does the work it did before).
-                            let mut args = tools::measure_args(survey, &run, self.measures_width());
-                            // Frontier C5: the rung rule, when the owner set it.
-                            if survey {
-                                args.extend(self.lamp.setting.survey_args());
-                            }
+                            let args = self.calibration_args(survey, &run);
                             match tools::EngineJob::start(engine, args) {
                                 Ok(job) => C::Measuring {
                                     restore_four,

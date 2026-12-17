@@ -22,8 +22,9 @@ review"). Desktop only: no camera host, phone page or engine change, so no Pi pa
   > [Use step 12]  KEEP MINE
 
   The line lists everything Use would set: the planes, each mark's own move (or "Start and End stay where
-  they are"), "highlight groups on every plane" (or every N) when their spacing changes, and the minutes
-  by the host's timing, groups counted. The "up to N" is the table's own rule, `guide::detail_edge`
+  they are"; a mark the lens's travel stops short says how far of what it needs, and then no end is said
+  to be seen in focus), "highlight groups on every plane; the exposure is then kept as yours" (or every
+  N) when their spacing changes, and the minutes by the host's timing, groups counted. The "up to N" is the table's own rule, `guide::detail_edge`
   (sharp depth / 5), one function behind the table's amber rows, the line under the table, the step guide
   panel and the offer; the cost sentence is printed only when the offered step is above N, exactly when
   the table marks its row amber. Without a sharp depth: "It is coarser than the plan's step and can cost
@@ -40,8 +41,9 @@ review"). Desktop only: no camera host, phone page or engine change, so no Pi pa
   amber by its rule; the Depth line reads "... · the marks fit it, with room past each end for step 12.";
   the review card stays true ("Range: the plan holds 37,053 – 37,817, the calibration gives 37,087 –
   37,783 / Step: the plan holds 12, the calibration gives 6", fixture `plan+step-offer-used`). Accept all
-  does what it says: it takes the calibration's values, which ends the Use, and the block is offered
-  again. "In use" only after Use while the plan still is the offer; a plan equal to the offer by hand
+  does what it says: it takes the calibration's values, which ends the Use, puts back the groups'
+  spacing Use set (the card names it while it stands) and the exposure hold Use took, and the block is
+  offered again. "In use" only after Use while the plan still is the offer; a plan equal to the offer by hand
   shows no block.
 - **Marks set by hand** are offered too, never narrowed: marks already wider than the ends the step needs,
   the step only, "Start and End stay where they are" (fixture `plan+step-offer-marked`); narrower, each
@@ -106,8 +108,8 @@ each run showed `Compiling strehl-ui`. Host: the rig session ran beside it (shor
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Lane's tests | `cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step` | exit 0, 25 passed (with the reviewer's) |
-| Whole crate | `cargo test --locked -p strehl-ui` | exit 0, 1928 passed, 61 ignored |
+| Lane's tests | `cargo test --locked -p strehl-ui --bin strehl-ui -- step_offer measured_step review_card` | exit 0, 33 passed, 1 ignored (with the reviewer's) |
+| Whole crate | `cargo test --locked -p strehl-ui` | exit 0, 1935 passed, 62 ignored |
 | Clippy | `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | exit 0 |
 | Format | `cargo fmt -p strehl-ui -- --check` | exit 0 |
 | Same tests on main | main's `crates/strehl-ui/src` plus the test module only | exit 101: 2 passed, 2 failed |
@@ -254,6 +256,31 @@ argument (`Some(9)`, as the reviewer ran it on e7e17e7ea). No reviewer assertion
 - **Where I would add a word**: none of the rulings is disputed. One consequence to know: Use now holds the
   exposure when it changes the groups' spacing, so a later calibration also keeps the shutter, as a
   hand-set group already does; the card shows any shutter it would have given.
+
+### Round 2 of the review (on 601fd798d)
+
+Review "Round 2" in [reviews/step-offer.md](reviews/step-offer.md) (record 11731a4a5; its tests 4f5174ae0,
+cherry-picked here, both now un-ignored and passing). Verdict there: fit after R1 and R3. Closed in one
+commit:
+
+| Item | Closed by | Tests |
+| --- | --- | --- |
+| R1 Accept all after Use left the groups every plane and the exposure held | Use records what ending it must put back (`Restore`: the spacing before Use, and whether Use took the exposure hold); Accept all, after the calibration's values, puts the spacing back, releases the hold only if Use took it, and ends the Use (the block is offered again); while the Use's spacing stands the review card names it ("Highlight groups: the plan holds every plane, the calibration gives every 2 planes") | review `r1_accept_all_after_use_leaves_nothing_half_held`; `accept_all_takes_the_calibrations_values_and_the_line_is_offered_again` (spacing 2, nothing held); `ending_a_use_leaves_an_exposure_hold_the_owner_set_before_it`; `the_review_card_names_a_uses_groups_spacing_while_it_stands` |
+| R3 a clamped end still said to see the subject in focus | each end the lens's travel stops short says how far of what it needs ("Start 13 of the 30 units further out it needs, as the lens's travel ends there"; "Start cannot move the 17 units out it needs, ..."), and no end is then said to be seen in focus; still offered | review `r3_a_clamped_end_is_not_said_to_see_the_subject_in_focus`; `a_moved_end_stays_inside_the_lens_travel` (both short, one short, a mark at the end) |
+| (a) the hold said before Use | "highlight groups on every plane; the exposure is then kept as yours" | `the_line_says_the_step_the_planes_each_end_the_groups_and_the_cost` |
+| (e) the call site forced to `true` passed every off test | the survey's arguments are built by one method, `calibration_args`, which the call site uses; the off test checks its output (no `--coherent-width`, main's arguments) with no file, `{"offer": false}`, the option on and C2 on | `off_the_survey_is_asked_what_main_asks` |
+
+- **Off stays main's** (R1's constraint): `plan::differing` is not changed; the card's spacing line comes
+  only from the block's own state (`Shown.spacing`, `None` with the option off or no Use in force). The
+  off digest is byte-identical to main's and the off screenshots compare as before (below).
+- **Found, not fixed** (main has the same hole for a spacing set by hand): with groups set every plane by
+  hand (`SetHighlight(Some((1, 1/5 s)))`, the exposure held as the station holds it) and the
+  calibration's own shutter, the card reads "The plan is the calibration's" (`differing` compares the
+  shutter and ISO only) and Accept all leaves the groups every plane and the exposure held. Failing input:
+  `found_not_fixed_accept_all_ignores_a_hand_set_groups_spacing` (kept `#[ignore]`), run with `--ignored`:
+  exit 101 ([results/found-not-fixed.txt](step-offer/results/found-not-fixed.txt)), "Accept all left the groups, left: 1, right: 2". VERIFIED. Fixing it changes the card with
+  the option off, so it is the root's to schedule.
+- **Checks** are in the evidence table above and the hand-back.
 
 ## Binaries for the review
 

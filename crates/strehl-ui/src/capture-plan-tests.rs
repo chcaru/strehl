@@ -213,6 +213,49 @@ fn the_review_card_names_what_the_plan_holds_against_the_calibration() {
     assert_eq!(review_card(&i).unwrap().differs[0].held, "not marked");
 }
 
+/// Lane step-offer, review round 2 (R1): while a Use's groups' spacing
+/// stands, the card names it (and so offers Accept all); without one (the
+/// option off) the card is as before.
+#[test]
+fn the_review_card_names_a_uses_groups_spacing_while_it_stands() {
+    let mut taken = ready();
+    taken["plan"]["start"] = json!(56_791);
+    taken["plan"]["end"] = json!(59_903);
+    taken["exposure"]["shutter"] = json!(65546);
+    taken["plan"]["highlight"] =
+        json!({"shutter":65546,"every":1,"first_plane":1,"last_plane":223,"shots":4});
+    let s = snapshot(taken);
+    let blockers = [];
+    let mut i = inputs(&s, &blockers);
+    i.step = 14;
+    i.pass.stage = "done";
+    i.pass.values = super::super::measure::Calibrated {
+        bounds: Some((56_791, 59_903)),
+        step: Some(14),
+        shutter: Some(65546),
+        iso: None,
+    };
+    assert!(review_card(&i).unwrap().differs.is_empty());
+    i.pass.step_offer.spacing = Some((1, 2));
+    let card = review_card(&i).unwrap();
+    let d = &card.differs[..];
+    assert_eq!(d.len(), 1, "{d:?}");
+    assert_eq!(
+        (
+            d[0].field,
+            d[0].what,
+            d[0].held.as_str(),
+            d[0].calibrated.as_str()
+        ),
+        (
+            "spacing",
+            "Highlight groups",
+            "every plane",
+            "every 2 planes"
+        )
+    );
+}
+
 /// U11: marks that already hold the in-focus range are not a difference,
 /// and the card's plan keeps them (Accept all would not move them).
 #[test]
