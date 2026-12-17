@@ -36,9 +36,10 @@ stage and its batch 2 plates.
 
 **Without the stage, one thing is cheap and clear: step 0.** One f/8 stack of part of the weevil at the
 lens's closest focus, with no move, shows in your own crops whether the expected 1.7 to 1.9 times finer
-detail is there (DERIVED; the one measurement, at f/5.6, read about twice). It needs about 1.1 to 1.7 hours
-of rig, 30 to 60 GB of disk (D: must be cleared first: it had 56 GB free), and the shutter set by hand near
-2.5 s rather than the calibration's choice, which would be about 13 s at that magnification.
+detail is there (DERIVED; the one measurement, at f/5.6, read about twice). With the single-shot arm that
+decision Oneshot recommends it needs about 2 to 3 hours of rig (1.1 to 1.7 hours without it), 36 to 71 GB
+of disk (D: must be cleared first: it had 56 GB free), about 15 minutes of your time, and the shutter set
+by hand near 2.5 s rather than the calibration's choice, which would be about 13 s at that magnification.
 
 **If step 0 convinces, a three-tile join moved by hand can follow.** It is an attended late evening of
 about 5 to 6.5 hours, with about an hour of your hands-on time in five touches of the rig, and up to about
@@ -47,7 +48,8 @@ much the glints change. It is an experiment, and its result can be a 2 to 4 tile
 today's whole-animal picture. It is not a way to make whole pictures.
 
 **A whole weevil at closest focus stays last, with or without the stage.** It is 14 to 16 tiles, about 8
-to 26 hours of capture and 0.4 to 1.3 TB as captured per picture (DERIVED, section 2.3). A motorised stage
+to 29 hours of capture alone, which is about 10 to 39 hours of rig with the holds' settles, and 0.4 to 1.5
+TB as captured per picture (DERIVED, section 2.3 and the review). A motorised stage
 removes the hand moves; it does not remove the hours, the disk, or the heating holds (one hold gives
 about 75 minutes of capture). Whole-animal tiling waits for the stage **and** for answers on light,
 storage and capture time.
@@ -148,7 +150,7 @@ and two groups a plane on average.
 | 1x (today) | 1 | 1 | 126 | 0.4 h | 32 GB |
 | 1.7x | 4 to 6 | about 1.4 times | 144 (72 to 239) | 2.2 h (1.1 to 3.7) | 0.15 TB (0.07 to 0.25) |
 | 2x | 8 to 9 | about 1.5 times | 172 (86 to 287) | 6 h (3 to 10) | 0.4 TB (0.2 to 0.67) |
-| 2.83x (closest) | 14 to 16 | 1.7 to 1.9 times | 222 (111 to 369) | 15 h (8 to 26) | 0.8 TB (0.4 to 1.3) |
+| 2.83x (closest) | 14 to 16 | 1.7 to 1.9 times | 222 (111 to 369) | 15 h (8 to 29), capture only; about 10 to 39 h of rig with the holds | 0.8 TB (0.4 to 1.5) |
 | 2.83x, one shot, same shutter (a quarter of the light, twice the noise) | 14 | not measured | 222 | 6 h | 0.2 TB |
 | 2.83x, one shot, equal light (four times the shutter) | 14 | not measured | 222 | 13 h | 0.2 TB |
 
@@ -380,11 +382,12 @@ product's dust tool exists for the result.
 - **Disk first.** Captures land on D:, which had 56 GB free (MEASURED, rig-day8.md, part 0). Free D: or
   point the receiver at a drive with room before step 0.
 - **Owner.** About 15 minutes to restage.
-- **Rig.** Warm-up 13 minutes, hold settle 15, calibration about 7, the stack 33 to 66 minutes (111 to 222
-  planes, one hold): **1.1 to 1.7 hours** (DERIVED; 1.3 to 2.1 hours with the owner's older marks, the
-  review's figure). The single-shot arm adds about 0.5 to 1.2 hours and may need a second hold.
-- **Disk.** 29 to 57 GB as captured, plus 7 to 14 GB for the single-shot arm (DERIVED; 40 to 77 GB on the
-  older marks).
+- **Rig.** About **2 to 3 hours with the single-shot arm** that decision D5 recommends (DERIVED). Without
+  it: warm-up 13 minutes, hold settle 15, calibration about 7, the stack 33 to 66 minutes (111 to 222
+  planes, one hold): 1.1 to 1.7 hours (1.3 to 2.1 hours with the owner's older marks, the review's
+  figure). The single-shot arm adds about 0.5 to 1.2 hours and may need a second hold.
+- **Disk.** **36 to 71 GB** with the single-shot arm: 29 to 57 GB for the four-shot tile plus 7 to 14 GB
+  for the arm (DERIVED; 40 to 77 GB for the tile alone on the older marks).
 - **Risk.** Render memory with about 1,800 frames (2.3, "Render").
 - **Analysis (agent, half a day).** The C1 method of 2026-11-23 at f/8: half-stack signal over noise power
   by cycles per scale spacing, against a 1x f/8 stack of the same region (night 7's P or rig day 8's G1 if
@@ -394,9 +397,11 @@ product's dust tool exists for the result.
   four-shot tile.
 - **Pass line (declared before).** At a signal over noise power of 10, the tile reaches at least **1.4
   times** the cycles per scale spacing of the 1x stack (prediction 1.7 to 1.9; f/5.6 read 1.96), **and** the
-  owner sees the difference in the native crops. Below 1.4 it fails; there is no grey zone. **Failing input
-  that must trip it:** the f/8 tile itself reduced 2.83 times and enlarged again with Lanczos must read
-  about 1.0 and fail. Rule 57 is met by exactly this picture: a finished tile at the owner's settings
+  owner sees the difference in the native crops. Below 1.4 it fails; there is no grey zone. **Positive
+  control, first:** the same analysis must reproduce the f/5.6 reading of 1.96 on the 2026-11-23 close tile
+  and whole-weevil stack before the f/8 tile is read. **Failing input that must trip it:** each half-stack
+  of the f/8 tile, separately, reduced 2.83 times and enlarged again with Lanczos must read about 1.0 and
+  fail. Rule 57 is met by exactly this picture: a finished tile at the owner's settings
   against today's finished picture, at native scale and at the export sizes.
 
 ### 4.2 Step 1: the pilot (only if step 0 passes)
@@ -556,7 +561,7 @@ Papers and vendor documentation; read for method only, no source code was opened
 
 | Stage | What it proves | Owner | Rig | Agent | Needs the stage |
 | --- | --- | --- | --- | --- | --- |
-| 0. One f/8 tile, no move, plus a single-shot arm | The gain at native scale (rule 57); planes, time, disk and render memory of a real tile; whether one shot is enough | 15 min | 1.1 to 1.7 h, 29 to 57 GB; the single-shot arm 0.5 to 1.2 h more | half a day | no |
+| 0. One f/8 tile, no move, plus a single-shot arm | The gain at native scale (rule 57); planes, time, disk and render memory of a real tile; whether one shot is enough | 15 min | about 2 to 3 h and 36 to 71 GB with the single-shot arm (1.1 to 1.7 h and 29 to 57 GB without it) | half a day | no |
 | 1. By-hand pilot, only if step 0 passes | Parallax size (step target) and the depth-aware fit; hand repeatability; glints under fixed lights; tone; seams; a joined inset | about 1 h over 5 to 6.5 h | 4.9 to 6.5 h, 100 to 190 GB | 2 to 3 days, then an independent review | no |
 | 2. By-hand insets in the product | A guided "move by" step in the desktop (generic, no driver needed), a tile queue, the join behind a default-off switch | per inset: a few moves | 1.1 to 7.3 h an inset | 1 to 3 weeks (ARGUED) | no |
 | 3. Stage-driven tiling | Pi stage driver, a tile plan from an overview, per-tile range search, compacting during capture, whole-animal mosaics | assembly of stage 2 | acceptance nights | 2 to 4 weeks (ARGUED) | yes, plus answers on light and storage |
@@ -572,7 +577,8 @@ Each stage stops if its own gate fails; nothing later is started on an argued ga
 - **D3. "Insets?"** Aim first for 2 to 4 tile insets of chosen regions, not whole-animal mosaics.
   Recommended: **yes**.
 - **D4. "Holes?"** When the batch 2 plates are redrawn (after the KR20s arrive, as the owner's README
-  already says), add mounting holes for light arms on the specimen plate. Recommended: **yes**. The first
+  already says), add mounting holes for light arms on the specimen plate. Recommended: **yes** (ARGUED:
+  cheap, and it keeps the option; carrying the lights removes only part of the glint shift). The first
   version asked to hold the plates until the pilot; the review showed the pilot cannot answer the light
   question, so that recommendation is withdrawn.
 - **D5. "Oneshot?"** Add a single-shot arm at equal light to step 0. Recommended: **yes**.
