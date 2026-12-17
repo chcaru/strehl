@@ -1,0 +1,9 @@
+libavif libavif 1.4.0
+gain-map file primary: (1697, 2546, 3) uint16 | plain SDR export: (1697, 2546, 3) uint16
+primary equals the plain SDR export: True
+brands: ['avif', 'mif1', 'miaf', 'tmap']
+boxdump exit 0 ; lines naming tmap: 3
+   ftyp major avif minor 0 compatible ['avif', 'mif1', 'miaf', 'tmap']
+       infe v2 flags 0 id 2 type tmap name 'GMap'
+       altr group 5 entities [2, 1]
+   tmap payload: {'version': 0, 'minimum_version': 0, 'writer_version': 0, 'is_multichannel': 1, 'use_base_colour_space': 0, 'base_headroom': 0.0, 'alternate_headroom': 0.12955880165100098, 'channels': [

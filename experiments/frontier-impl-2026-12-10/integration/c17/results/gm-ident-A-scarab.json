@@ -1,0 +1,87 @@
+{
+ "arm": "A",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c17\\c16copy\\Strehl.exe",
+ "exe_sha256": "86dd48a3310f6624f5f30cea71b3c60056cfdb55633e20d9f88197b863729a06",
+ "STREHL_GAIN_MAP": null,
+ "photo": "scarab",
+ "marks_written_here": null,
+ "state_before": {
+  "catalog.json": "51d88d292dd463f5b091c79a846710386afea90a5d8d7c7f18c7c334cccfd2ea",
+  "catalog.gain-map.json": null,
+  "export-presets.json": "95ea151b9dc7205d6d3f4e258d1525144f9944f052198e01a10b25ee10a06c25",
+  "export-presets.gain-map.json": null
+ },
+ "station_before": {
+  "ticked": [
+   {
+    "id": "00000000000000000000000000000001",
+    "name": "Web",
+    "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 2546 px long edge \u00b7 10-bit"
+   },
+   {
+    "id": "00000000000000000000000000000002",
+    "name": "HDR",
+    "summary": "AVIF \u00b7 Rec.2020 PQ \u00b7 full size \u00b7 10-bit"
+   },
+   {
+    "id": "00000000000000000000000000000003",
+    "name": "Print",
+    "summary": "TIFF 16-bit \u00b7 Display P3 \u00b7 full size"
+   },
+   {
+    "id": "000000000000000000000000000005d5",
+    "name": "Web SDR",
+    "summary": "AVIF \u00b7 sRGB \u00b7 2546 px long edge \u00b7 10-bit"
+   }
+  ],
+  "one_file": "hidden",
+  "result": null,
+  "error": null
+ },
+ "export_ticked_exit": 0,
+ "station_after": {
+  "result": "Wrote 4 files to C:\\strehl-scratch\\impl\\integration\\c17\\gm\\runs\\scarab",
+  "error": null,
+  "one_file": "hidden"
+ },
+ "photo_history": {
+  "error": null,
+  "exports": 4
+ },
+ "close": "shutdown exit 0; process 96700 gone",
+ "files": {
+  "scarab-result-HDR.avif": {
+   "bytes": 30411297,
+   "sha256": "2843e5bc643c30fca70facc61e6f51b7c808a6858127507ec5e4070aff0f4ce3"
+  },
+  "scarab-result-Print.tiff": {
+   "bytes": 361310458,
+   "sha256": "0c92cdfc16df18f4470b1d65616bcf80a10777b601e4c0ac65d30b2f0d7e8479"
+  },
+  "scarab-result-Web SDR.avif": {
+   "bytes": 2550523,
+   "sha256": "859d39d71010035d12556d42af8260d12492c2d6e716d8712211ac68e1ddb12a"
+  },
+  "scarab-result-Web.avif": {
+   "bytes": 2572689,
+   "sha256": "80b81a8f0a257ff23048f10f7dc4a9f8919ea56f5646a1751dde3e8afbceb599"
+  }
+ },
+ "state_after": {
+  "catalog.json": "123cada3553270408bbe9e107c8c6952ca0fb5ed4373682a6d51275158bd909f",
+  "catalog.gain-map.json": null,
+  "export-presets.json": "7164a537732767ae60a05701b5a9711c0d9733e25f46e236bedaeec69864b649",
+  "export-presets.gain-map.json": null
+ },
+ "run_unchanged": {
+  "master.tiff": true,
+  "result.tiff": true,
+  "result.strehl-edits.json": true,
+  "render.log": true,
+  "evidence.strehl": true,
+  "live.strehl": true
+ },
+ "catalog_names_gain_map": false,
+ "presets_name_gain_map": false,
+ "exports_recorded": 4
+}

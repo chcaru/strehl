@@ -1,0 +1,9 @@
+c16 C:\strehl-scratch\impl\integration\c17\c16copy\strehl-cli.exe 1c7888632a2decdab01167a4a396fb3a267dff21a5954bb673496b6da7faf94f
+branch C:\strehl-scratch\impl\integration\c17\package\strehl-cli.exe 9388baeca7ae871043e18907b47f65a49dfc8495c3678f3a65ae9384c749d3f1
+hdr.avif: c16 exit 0 b0c7386163b810bb2bf2815096ef193c82a0a10d775b3ca93153ea847ac9d18f | branch exit 0 b0c7386163b810bb2bf2815096ef193c82a0a10d775b3ca93153ea847ac9d18f | identical True
+sdr.avif: c16 exit 0 860a8aad1ee7124c6773fcc76f6457f8cb6aac109bcbe74bf4c1e9b3df3fedcf | branch exit 0 860a8aad1ee7124c6773fcc76f6457f8cb6aac109bcbe74bf4c1e9b3df3fedcf | identical True
+out.tiff: c16 exit 0 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba | branch exit 0 4e786803091017aa35ed61fe1693288b9aa73f8436a38e6af6375453766b40ba | identical True
+--gain-map, c16 unset: exit 1 (want 1); file False; tmap brand False; 'Error: --gain-map is behind STREHL_GAIN_MAP=on (lane d6-gainmap)'; PASS
+--gain-map, branch unset: exit 0 (want 0); file True; tmap brand True; ''; PASS
+--gain-map, branch off: exit 1 (want 1); file False; tmap brand False; 'Error: --gain-map is switched off here (STREHL_GAIN_MAP=off; lane d6-gainmap)'; PASS
+ALL PASS: True

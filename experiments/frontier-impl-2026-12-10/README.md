@@ -7,10 +7,32 @@ steps 0 to 2 of the plan's section 7 (the three bug fixes, the capture-side item
 then a review with the owner. Section 12 of the plan records what the owner granted. The work went on
 from 2026-12-11 to 2026-12-15 with the owner's word on each install and default (below).
 
+## State on the evening of 2026-12-16 (candidate 16 installed; candidate 17 built)
+
+Read this first; the sections below stand as their days' records. Sources: [integration.md](integration.md),
+"Candidate 17"; [rig-night7.md](rig-night7.md), "Candidate 16 installed".
+
+- **Installed: candidate 16 on the PC and the Pi** since 05:10 to 05:12 on 2026-12-16 (`rig-night7.md`):
+  desktop and receiver `desktop-273690463d57a228`, host `ed5946aafd4a`. The session hold is in it.
+- **Built, not installed: candidate 17** (`desktop-c23b062ec84cecd3`, PC only; no Pi payload). It adds two
+  things to candidate 16:
+  - **The measured step offered in Capture**, off by default: a last row in the Depth step, "Offer the
+    measured step after a calibration", kept in `capture-step-offer.json`. With it on, a calibration that
+    measured the width may offer a coarser step; Use sets it as if typed, Keep mine leaves the plan. Nothing
+    is applied by itself. Reviewed in three rounds.
+  - **"Both in one file" on by default** in the Export station's Range row (`STREHL_GAIN_MAP`, `off` for
+    the build before), with its cost stated at the choice. Its own commit, 202c5c944, waits on the owner's
+    yes; on a no it is reverted and the package rebuilt. A preset that does not choose it writes the same
+    file as candidate 16 (MEASURED on 16 file pairs).
+- **Stays off:** `plan.step` (C2's planner setting the step by itself), and everything else listed off in
+  the sections below.
+- The checks, the package's hashes, the install and roll-back steps and what is not proven are in
+  `integration.md`, "Candidate 17".
+
 ## State of the machine and the rig on the evening of 2026-12-15 (candidate 15 installed)
 
-Read this first. Sources: [integration.md](integration.md), "Candidate 15"; [rig-day7.md](rig-day7.md);
-[relief.md](relief.md) and [reviews/relief.md](reviews/relief.md);
+(2026-12-16: the section above comes first.) Sources: [integration.md](integration.md), "Candidate 15";
+[rig-day7.md](rig-day7.md); [relief.md](relief.md) and [reviews/relief.md](reviews/relief.md);
 [d6-gainmap-timing.md](d6-gainmap-timing.md). The morning's sections follow and stand as that morning's
 record. What each built item is, and where the product's own documents describe it, is in
 [documentation-audit.md](documentation-audit.md).

@@ -1,0 +1,16 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.45s
+     Running unittests src\main.rs (C:\strehl-scratch\impl\integration\c17\target\debug\deps\strehl_ui-734c6e87a6fc23a9.exe)
+
+running 2 tests
+PROBE off off-file: error=None line=null queued_len=12 file_unchanged=true
+PROBE off damaged: error=None line=null queued_len=12 file_unchanged=true
+PROBE off wrong-type: error=None line=null queued_len=12 file_unchanged=true
+PROBE held-marks host=(37087,37783) step=6 tools={"offer":{"answer":null,"bounds":[37053,37817],"every":null,"step":12,"today":6},"on":true,"why":null} line={"bounds":[37053,37817],"ends":[37053,37817],"keep":"Keep mine","line":"Step 12 still covers the measured depth: 65 planes instead of 117, Start 34 and End 34 units further out so the subject's ends are seen in focus, about 5 minutes less. It is coarser than the plan's step and can cost a little fine detail, most in the brightest areas.","planes":65,"planes_now":117,"state":"offered","step":12,"use":"Use step 12"}
+test capture_workspace::step_offer_review_tests::review_probe_held_marks ... ok
+PROBE use plan={"approach":128,"capture_timeout_s":120,"end":37817,"settle_ms":500,"start":37053,"step":12} held=Held { bounds: true, step: true, exposure: false, aperture: false } sent=["Focus"]
+PROBE hand plan={"approach":128,"capture_timeout_s":120,"end":37817,"settle_ms":500,"start":37053,"step":12} held=Held { bounds: false, step: true, exposure: false, aperture: false } sent=["Settings", "Focus"]
+PROBE plans_equal=true
+test capture_workspace::step_offer_review_tests::review_probe ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1997 filtered out; finished in 7.66s
+
