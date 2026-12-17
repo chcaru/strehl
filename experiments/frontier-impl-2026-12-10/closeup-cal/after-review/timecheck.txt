@@ -1,0 +1,4 @@
+stack-1797504313105-91147 960 960 saved-buffered min -8164 max 1876 ms
+  groups 240 first gaps [4475, 4112, 13406, 13380, 4351]
+stack-1797418181422-52011 368 368 saved-buffered min -15547 max 1334 ms
+  groups 92 first gaps [5370, 23544, 23259, 5492, 23517]

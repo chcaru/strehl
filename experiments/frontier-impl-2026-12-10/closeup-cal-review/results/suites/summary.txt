@@ -1,0 +1,21 @@
+alone-branch-off-t1-1 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.08s | EXIT=0 START=08:23:03 END=08:23:05 CPU_LOAD_AT_END=4 | failed: 
+alone-branch-off-t1-2 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.08s | EXIT=0 START=08:23:06 END=08:23:08 CPU_LOAD_AT_END=10 | failed: 
+alone-branch-off-t1-3 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.08s | EXIT=0 START=08:23:09 END=08:23:11 CPU_LOAD_AT_END=1 | failed: 
+alone-branch-off-t2-1 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.01s | EXIT=0 START=08:23:05 END=08:23:06 CPU_LOAD_AT_END=6 | failed: 
+alone-branch-off-t2-2 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.01s | EXIT=0 START=08:23:08 END=08:23:09 CPU_LOAD_AT_END=4 | failed: 
+alone-branch-off-t2-3 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2024 filtered out; finished in 0.01s | EXIT=0 START=08:23:11 END=08:23:12 CPU_LOAD_AT_END=19 | failed: 
+alone-main-t1-1 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.08s | EXIT=0 START=08:25:14 END=08:25:16 CPU_LOAD_AT_END=1 | failed: 
+alone-main-t1-2 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.08s | EXIT=0 START=08:25:17 END=08:25:19 CPU_LOAD_AT_END=9 | failed: 
+alone-main-t1-3 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.08s | EXIT=0 START=08:25:20 END=08:25:22 CPU_LOAD_AT_END=1 | failed: 
+alone-main-t2-1 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.01s | EXIT=0 START=08:25:16 END=08:25:17 CPU_LOAD_AT_END=4 | failed: 
+alone-main-t2-2 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.01s | EXIT=0 START=08:25:19 END=08:25:20 CPU_LOAD_AT_END=3 | failed: 
+alone-main-t2-3 | compiled strehl-ui: False | test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2007 filtered out; finished in 0.01s | EXIT=0 START=08:25:22 END=08:25:23 CPU_LOAD_AT_END=2 | failed: 
+branch-off-1 | compiled strehl-ui: False | test result: ok. 1962 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 18.10s | EXIT=0 START=08:22:05 END=08:22:24 CPU_LOAD_AT_END=13 | failed: 
+branch-off-2 | compiled strehl-ui: False | test result: ok. 1962 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 18.08s | EXIT=0 START=08:22:24 END=08:22:44 CPU_LOAD_AT_END=5 | failed: 
+branch-on-1 | compiled strehl-ui: False | test result: ok. 1962 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 18.25s | EXIT=0 START=08:21:45 END=08:22:05 CPU_LOAD_AT_END=22 | failed: 
+branch-on-2 | compiled strehl-ui: False | test result: ok. 1962 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 18.20s | EXIT=0 START=08:22:44 END=08:23:03 CPU_LOAD_AT_END=1 | failed: 
+build-bin | compiled strehl-ui: True |  | EXIT=0 | failed: 
+lane-tests-branch | compiled strehl-ui: False | test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 2013 filtered out; finished in 7.87s | EXIT=0 START=08:21:36 END=08:21:45 CPU_LOAD_AT_END=13 | failed: 
+main-1 | compiled strehl-ui: True | test result: FAILED. 1945 passed; 1 failed; 62 ignored; 0 measured; 0 filtered out; finished in 14.12s | EXIT=101 START=08:23:12 END=08:24:59 CPU_LOAD_AT_END=3 | failed: photo_viewport::tests::a_pan_shows_prefetched_tiles_at_once_and_develops_only_new_ones
+main-2 | compiled strehl-ui: False | test result: ok. 1946 passed; 0 failed; 62 ignored; 0 measured; 0 filtered out; finished in 14.18s | EXIT=0 START=08:24:59 END=08:25:14 CPU_LOAD_AT_END=6 | failed: 
+review-branch | compiled strehl-ui: True | test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2019 filtered out; finished in 7.96s | EXIT=0 START=08:20:44 END=08:21:36 CPU_LOAD_AT_END=4 | failed: 

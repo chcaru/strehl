@@ -1,0 +1,881 @@
+{
+ "name": "staleoff",
+ "scenario": "stale",
+ "switch": "off",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":81100,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-closeup-cal\\\\desk\\\\staleoff\\\\desk\\\\staleoff.json\",\"session\":\"\\\nlaunch staleoff exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\staleoff\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\desk\\staleoff\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": null
+ },
+ "calibrate_call": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "stages": [
+  "sweep",
+  "sweep",
+  "sweep",
+  "sweep",
+  "sweep",
+  "sweep",
+  "failed"
+ ],
+ "pass": {
+  "aperture": {
+   "before": null,
+   "check": null,
+   "left": null,
+   "note": "the camera's; no preferred aperture for this lens, none compared"
+  },
+  "busiest": 56266,
+  "error": "The subject is still in focus at the sweep's far end, 60,000: move the lens past it and calibrate again",
+  "f_number": null,
+  "light_on_seconds": null,
+  "looked": null,
+  "offset_measured": null,
+  "searched": false,
+  "seconds": 22.3916115,
+  "seeded": {
+   "offset": null,
+   "sharp_depth": 45.0
+  },
+  "shutters": null,
+  "stage": "failed",
+  "stopped_in": "unknown",
+  "survey_depth": null,
+  "sweep": {
+   "busiest": 56265.6365487619,
+   "kept_by_position": [
+    [
+     54000.0,
+     0.0
+    ],
+    [
+     54187.5,
+     0.0
+    ],
+    [
+     54375.0,
+     0.0
+    ],
+    [
+     54562.5,
+     0.0
+    ],
+    [
+     54750.0,
+     0.0
+    ],
+    [
+     54937.5,
+     0.0
+    ],
+    [
+     55125.0,
+     0.0
+    ],
+    [
+     55312.5,
+     0.0
+    ],
+    [
+     55500.0,
+     0.0
+    ],
+    [
+     55687.5,
+     0.0
+    ],
+    [
+     55875.0,
+     0.0
+    ],
+    [
+     56062.5,
+     0.0
+    ],
+    [
+     56250.0,
+     22.0
+    ],
+    [
+     56437.5,
+     0.0
+    ],
+    [
+     56625.0,
+     22.0
+    ],
+    [
+     56812.5,
+     0.0
+    ],
+    [
+     57000.0,
+     11.0
+    ],
+    [
+     57187.5,
+     11.0
+    ],
+    [
+     57375.0,
+     0.0
+    ],
+    [
+     57562.5,
+     22.0
+    ],
+    [
+     57750.0,
+     0.0
+    ],
+    [
+     57937.5,
+     22.0
+    ],
+    [
+     58125.0,
+     0.0
+    ],
+    [
+     58312.5,
+     11.0
+    ],
+    [
+     58500.0,
+     11.0
+    ],
+    [
+     58687.5,
+     0.0
+    ],
+    [
+     58875.0,
+     22.0
+    ],
+    [
+     59062.5,
+     0.0
+    ],
+    [
+     59250.0,
+     22.0
+    ],
+    [
+     59437.5,
+     0.0
+    ],
+    [
+     59625.0,
+     11.0
+    ],
+    [
+     59812.5,
+     11.0
+    ],
+    [
+     60000.0,
+     0.0
+    ]
+   ],
+   "kept_tiles": 198,
+   "offset": 22.5,
+   "positions": 33,
+   "range": [
+    56243.1365487619,
+    59746.22175240364
+   ],
+   "seconds": 10.3907805,
+   "window": [
+    54000.0,
+    60000.0
+   ]
+  },
+  "test_top": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 2,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "The subject is still in focus at the sweep's far end, 60,000: move the lens past it and calibrate again",
+     "probe_line": null,
+     "proof": null,
+     "readout": [
+      [
+       "In focus",
+       "56,243 \u2013 59,746",
+       "live sweep, 33 positions in 10 s"
+      ]
+     ],
+     "stage": "failed",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free",
+     "disk_refused": null,
+     "ends": null,
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "start_mark",
+       "chip": "Start mark",
+       "fix": "mark_start",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "check": "end_mark",
+       "chip": "End mark",
+       "fix": "mark_end",
+       "sentence": "Mark the end of the focus range"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "mark_start",
+       "label": "Bounds",
+       "mark": "warn",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": ""
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [],
+ "host_requests": [
+  {
+   "t": 1797528297.23,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 53872
+   }
+  },
+  {
+   "t": 1797528297.292,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54000
+   }
+  },
+  {
+   "t": 1797528297.63,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54187
+   }
+  },
+  {
+   "t": 1797528297.907,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54375
+   }
+  },
+  {
+   "t": 1797528298.245,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54562
+   }
+  },
+  {
+   "t": 1797528298.521,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54750
+   }
+  },
+  {
+   "t": 1797528298.871,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54937
+   }
+  },
+  {
+   "t": 1797528299.165,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55125
+   }
+  },
+  {
+   "t": 1797528299.505,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55312
+   }
+  },
+  {
+   "t": 1797528299.786,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55500
+   }
+  },
+  {
+   "t": 1797528300.124,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55687
+   }
+  },
+  {
+   "t": 1797528300.401,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55875
+   }
+  },
+  {
+   "t": 1797528300.741,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56062
+   }
+  },
+  {
+   "t": 1797528301.017,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56250
+   }
+  },
+  {
+   "t": 1797528301.354,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56437
+   }
+  },
+  {
+   "t": 1797528301.631,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56625
+   }
+  },
+  {
+   "t": 1797528301.909,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56812
+   }
+  },
+  {
+   "t": 1797528302.247,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57000
+   }
+  },
+  {
+   "t": 1797528302.555,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57187
+   }
+  },
+  {
+   "t": 1797528302.891,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57375
+   }
+  },
+  {
+   "t": 1797528303.264,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57562
+   }
+  },
+  {
+   "t": 1797528303.632,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57750
+   }
+  },
+  {
+   "t": 1797528303.908,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57937
+   }
+  },
+  {
+   "t": 1797528304.246,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58125
+   }
+  },
+  {
+   "t": 1797528304.522,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58312
+   }
+  },
+  {
+   "t": 1797528304.891,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58500
+   }
+  },
+  {
+   "t": 1797528305.23,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58687
+   }
+  },
+  {
+   "t": 1797528305.507,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58875
+   }
+  },
+  {
+   "t": 1797528305.814,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59062
+   }
+  },
+  {
+   "t": 1797528306.152,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59250
+   }
+  },
+  {
+   "t": 1797528306.49,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59437
+   }
+  },
+  {
+   "t": 1797528306.766,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59625
+   }
+  },
+  {
+   "t": 1797528307.104,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59812
+   }
+  },
+  {
+   "t": 1797528307.383,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 60000
+   }
+  },
+  {
+   "t": 1797528307.815,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 53872
+   }
+  },
+  {
+   "t": 1797528307.877,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54000
+   }
+  },
+  {
+   "t": 1797528308.154,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54187
+   }
+  },
+  {
+   "t": 1797528308.492,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54375
+   }
+  },
+  {
+   "t": 1797528308.77,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54562
+   }
+  },
+  {
+   "t": 1797528309.112,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54750
+   }
+  },
+  {
+   "t": 1797528309.417,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 54937
+   }
+  },
+  {
+   "t": 1797528309.756,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55125
+   }
+  },
+  {
+   "t": 1797528310.036,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55312
+   }
+  },
+  {
+   "t": 1797528310.375,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55500
+   }
+  },
+  {
+   "t": 1797528310.651,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55687
+   }
+  },
+  {
+   "t": 1797528310.989,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 55875
+   }
+  },
+  {
+   "t": 1797528311.276,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56062
+   }
+  },
+  {
+   "t": 1797528311.615,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56250
+   }
+  },
+  {
+   "t": 1797528311.893,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56437
+   }
+  },
+  {
+   "t": 1797528312.263,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56625
+   }
+  },
+  {
+   "t": 1797528312.601,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 56812
+   }
+  },
+  {
+   "t": 1797528312.878,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57000
+   }
+  },
+  {
+   "t": 1797528313.154,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57187
+   }
+  },
+  {
+   "t": 1797528313.494,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57375
+   }
+  },
+  {
+   "t": 1797528313.772,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57562
+   }
+  },
+  {
+   "t": 1797528314.109,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57750
+   }
+  },
+  {
+   "t": 1797528314.386,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 57937
+   }
+  },
+  {
+   "t": 1797528314.725,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58125
+   }
+  },
+  {
+   "t": 1797528315.003,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58312
+   }
+  },
+  {
+   "t": 1797528315.279,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58500
+   }
+  },
+  {
+   "t": 1797528315.616,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58687
+   }
+  },
+  {
+   "t": 1797528315.894,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 58875
+   }
+  },
+  {
+   "t": 1797528316.232,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59062
+   }
+  },
+  {
+   "t": 1797528316.509,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59250
+   }
+  },
+  {
+   "t": 1797528316.848,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59437
+   }
+  },
+  {
+   "t": 1797528317.127,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59625
+   }
+  },
+  {
+   "t": 1797528317.403,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 59812
+   }
+  },
+  {
+   "t": 1797528317.772,
+   "op": "focus",
+   "command": {
+    "op": "focus",
+    "target": 60000
+   }
+  }
+ ]
+}

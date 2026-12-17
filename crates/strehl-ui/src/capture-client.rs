@@ -217,6 +217,109 @@ pub(crate) struct StoredRaws {
     pub stored: u64,
     /// The receipts' storage encoding (one per run).
     pub encoding: String,
+    /// Lane closeup-cal (`STREHL_PLAN_BYTES`): mean bytes stored per RAW at
+    /// each shutter the run took, from its journal, once it is finished
+    /// (`None`: not read, as with the switch off; empty: the journal and the
+    /// receipts do not pair one to one). Not in snapshots.
+    #[serde(skip)]
+    pub by_shutter: Option<Vec<ShutterStored>>,
+    /// Lane closeup-cal (review N2): earlier finished stacks of this camera
+    /// with sizes by shutter, newest first (at most [`SIZE_RUNS`] in all
+    /// with this one), so each exposure a plan needs is priced from the
+    /// newest stack that stored it. Not in snapshots.
+    #[serde(skip)]
+    pub earlier: Vec<StoredRaws>,
+}
+
+/// Lane closeup-cal: finished stacks a camera's sizes by shutter are read
+/// from, newest first.
+pub(crate) const SIZE_RUNS: usize = 8;
+
+/// Lane closeup-cal: a run's RAWs at one shutter (its ShutterSpeed code),
+/// how many, and their mean bytes on disk.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct ShutterStored {
+    pub shutter: u64,
+    pub raws: usize,
+    pub stored: u64,
+}
+
+/// Lane closeup-cal: `STREHL_PLAN_BYTES`, on unless `off`. On, the plan's
+/// expected size counts every RAW the plan takes (its highlight groups
+/// too), each at what the newest run stored at the same exposure below its
+/// base. `off` gives the estimate before (the run's mean over the base
+/// groups' RAWs only).
+pub(crate) const PLAN_BYTES_ENV: &str = "STREHL_PLAN_BYTES";
+
+/// [`PLAN_BYTES_ENV`]'s value: off only for `off` (trimmed, any case).
+pub(crate) fn plan_bytes_off(value: Option<&str>) -> bool {
+    value.is_some_and(|v| v.trim().eq_ignore_ascii_case("off"))
+}
+
+/// Whether the plan's expected size is reckoned by kind ([`PLAN_BYTES_ENV`]).
+pub(crate) fn plan_bytes_on() -> bool {
+    !plan_bytes_off(std::env::var(PLAN_BYTES_ENV).ok().as_deref())
+}
+
+/// Lane closeup-cal: the shutter of each RAW a run's journal says it took,
+/// in the order the host took them (`capture_buffered`'s files, group by
+/// group), with each file's original bytes.
+fn journal_raws(text: &[u8]) -> Vec<(u64, u64)> {
+    let mut out = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(e) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        if e["event"] != "capture_buffered" {
+            continue;
+        }
+        let d = &e["data"];
+        let Some(shutter) = d["exposure"]["shutter"].as_u64() else {
+            continue;
+        };
+        for f in d["response"]["camera_reply"]["files"]
+            .as_array()
+            .into_iter()
+            .flatten()
+        {
+            if let Some(bytes) = f["bytes"].as_u64() {
+                out.push((shutter, bytes));
+            }
+        }
+    }
+    out
+}
+
+/// Lane closeup-cal: mean stored bytes by shutter, pairing the receipts
+/// (`(logical name, original bytes, stored bytes)`, in frame order) with
+/// the journal's RAWs in order. Empty unless they pair one to one with the
+/// same original byte counts.
+pub(crate) fn stored_by_shutter(
+    receipts: &[(String, u64, u64)],
+    journal: &[(u64, u64)],
+) -> Vec<ShutterStored> {
+    if receipts.is_empty()
+        || receipts.len() != journal.len()
+        || receipts
+            .iter()
+            .zip(journal)
+            .any(|(r, (_, bytes))| r.1 != *bytes)
+    {
+        return Vec::new();
+    }
+    let mut by: BTreeMap<u64, (usize, u64)> = BTreeMap::new();
+    for (r, (shutter, _)) in receipts.iter().zip(journal) {
+        let e = by.entry(*shutter).or_default();
+        e.0 += 1;
+        e.1 += r.2;
+    }
+    by.into_iter()
+        .map(|(shutter, (raws, sum))| ShutterStored {
+            shutter,
+            raws,
+            stored: sum / raws as u64,
+        })
+        .collect()
 }
 
 /// Format 2's size against format 1's on plain-CFA RAWs. MEASURED on the
@@ -287,7 +390,51 @@ pub(crate) fn stored_raws(folder: &Path) -> Option<StoredRaws> {
         original: original / raws,
         stored: stored / raws,
         encoding,
+        by_shutter: None,
+        earlier: Vec::new(),
     })
+}
+
+/// Lane closeup-cal: a finished run's mean stored bytes by shutter
+/// ([`stored_by_shutter`] over its receipts and journal). Empty for a run
+/// still being written (no `result.json`), a test shot or a survey (its
+/// manifest's `capture_kind`: not a stack's exposures, review N2), or one
+/// that does not pair.
+pub(crate) fn shutter_sizes(folder: &Path) -> Vec<ShutterStored> {
+    if !folder.join("result.json").is_file() {
+        return Vec::new();
+    }
+    let not_a_stack = read_file(&folder.join("manifest.json"), 4 * 1024 * 1024)
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .is_none_or(|m| not_a_stack_kind(&m));
+    if not_a_stack {
+        return Vec::new();
+    }
+    let (Ok(text), Ok(journal)) = (
+        read_file(&folder.join("transfer-receipts.jsonl"), 64 * 1024 * 1024),
+        read_file(&folder.join("events.jsonl"), 64 * 1024 * 1024),
+    ) else {
+        return Vec::new();
+    };
+    let mut each: Vec<(String, u64, u64)> = Vec::new();
+    for line in text.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+        let Ok(r) = serde_json::from_slice::<Value>(line) else {
+            continue;
+        };
+        let Some(name) = r["logical_name"].as_str().filter(|n| n.ends_with(".ARW")) else {
+            continue;
+        };
+        if r["ok"] != true {
+            continue;
+        }
+        if let (Some(b), Some(s)) = (r["bytes"].as_u64(), r["storage_bytes"].as_u64()) {
+            each.push((name.to_owned(), b, s));
+        }
+    }
+    // Frame names number the RAWs in the order they were taken.
+    each.sort_by(|a, b| a.0.cmp(&b.0));
+    stored_by_shutter(&each, &journal_raws(&journal))
 }
 
 /// Run folders' [`StoredRaws`] by the receipts' modification time, so an
@@ -300,16 +447,16 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
     let mut found: Vec<StoredRaws> = Vec::new();
     let runs = registered_runs(config_path)?;
     cache.retain(|folder, _| runs.contains(folder));
-    for folder in runs {
+    for folder in &runs {
         let changed = folder
             .join("transfer-receipts.jsonl")
             .metadata()
             .and_then(|m| m.modified())
             .ok();
-        let entry = match cache.get(&folder) {
+        let entry = match cache.get(folder) {
             Some((when, s)) if *when == changed => s.clone(),
             _ => {
-                let s = stored_raws(&folder);
+                let s = stored_raws(folder);
                 cache.insert(folder.clone(), (changed, s.clone()));
                 s
             }
@@ -318,6 +465,39 @@ fn stored_by_model(config_path: &Path, cache: &mut StoredCache) -> Result<Vec<St
             && !found.iter().any(|f| f.model == s.model)
         {
             found.push(s);
+        }
+    }
+    // Lane closeup-cal: each camera's newest finished stacks read by shutter
+    // once (kept in the cache with their receipts' time; a run still being
+    // written is read again when it finishes), at most SIZE_RUNS a camera
+    // with sizes, newest first (review N2).
+    if plan_bytes_on() {
+        let mut history: BTreeMap<String, Vec<StoredRaws>> = BTreeMap::new();
+        for folder in &runs {
+            let Some((_, Some(c))) = cache.get_mut(folder) else {
+                continue;
+            };
+            let kept = history.entry(c.model.clone()).or_default();
+            if kept.len() >= SIZE_RUNS {
+                continue;
+            }
+            if c.by_shutter.is_none() && folder.join("result.json").is_file() {
+                c.by_shutter = Some(shutter_sizes(folder));
+            }
+            if c.by_shutter.as_ref().is_some_and(|v| !v.is_empty()) {
+                kept.push(c.clone());
+            }
+        }
+        for s in &mut found {
+            if let Some((_, Some(c))) = cache.get(&s.folder) {
+                s.by_shutter = c.by_shutter.clone();
+            }
+            s.earlier = history
+                .remove(&s.model)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|r| r.folder != s.folder)
+                .collect();
         }
     }
     Ok(found)
