@@ -1,0 +1,252 @@
+{
+ "name": "new-idle-on-gaps",
+ "scenario": "idle",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":102084,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\closeup-cal\\\\desk\\\\new-idle-on-gaps\\\\desk\\\\new-idle-on-gaps.json\",\"s\nlaunch new-idle-on-gaps exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\closeup-cal\\desk\\new-idle-on-gaps\\local cache C:\\strehl-scratch\\impl\\closeup-cal\\desk\\new-idle-on-gaps\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "size_samples",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": null,
+  "receiver_error": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free",
+     "disk_refused": null,
+     "ends": null,
+     "remedies": null
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "start_mark",
+       "chip": "Start mark",
+       "fix": "mark_start",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "check": "end_mark",
+       "chip": "End mark",
+       "fix": "mark_end",
+       "sentence": "Mark the end of the focus range"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "mark_start",
+       "label": "Bounds",
+       "mark": "warn",
+       "sentence": "Mark the start of the focus range"
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Disk",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": ""
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "model": "ILCE-7CR",
+   "original": 134422165,
+   "raw_format": "sony-uncompressed",
+   "raws": 192,
+   "stored": 80314705
+  }
+ ],
+ "size_samples": [
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65576,
+     "stored": 55259186
+    },
+    {
+     "raws": 64,
+     "shutter": 262154,
+     "stored": 86487597
+    },
+    {
+     "raws": 64,
+     "shutter": 1048586,
+     "stored": 99197333
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796854665711-8919",
+   "iso": 800,
+   "model": "ILCE-7CR",
+   "raws": 192,
+   "stored": 80314705
+  },
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65546,
+     "stored": 91084297
+    },
+    {
+     "raws": 64,
+     "shutter": 65696,
+     "stored": 64528216
+    },
+    {
+     "raws": 64,
+     "shutter": 262154,
+     "stored": 102265214
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796817766087-6379",
+   "iso": 3200,
+   "model": "ILCE-7CR",
+   "raws": 192,
+   "stored": 85959242
+  },
+  {
+   "by_shutter": [
+    {
+     "raws": 64,
+     "shutter": 65556,
+     "stored": 34267018
+    },
+    {
+     "raws": 64,
+     "shutter": 65736,
+     "stored": 22639077
+    },
+    {
+     "raws": 124,
+     "shutter": 327690,
+     "stored": 61347666
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\closeup-cal\\reg\\real\\runs\\stack-1796815577662-6379",
+   "iso": 100,
+   "model": "ILCE-7CR",
+   "raws": 252,
+   "stored": 44639288
+  }
+ ],
+ "host_figures": {
+  "storage_frame_bytes": null,
+  "storage_required_bytes": null,
+  "planned": 0
+ },
+ "host_requests": [],
+ "state_reads": {
+  "count": 172,
+  "first": 1797541044.207,
+  "longest_gaps_s": [
+   [
+    0.416,
+    10.5
+   ],
+   [
+    0.412,
+    31.9
+   ],
+   [
+    0.411,
+    21.2
+   ],
+   [
+    0.408,
+    0.0
+   ],
+   [
+    0.398,
+    37.3
+   ]
+  ]
+ }
+}

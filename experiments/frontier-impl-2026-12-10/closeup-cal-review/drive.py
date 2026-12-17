@@ -53,6 +53,12 @@ if scenario == 'strip':
     for f in ('manifest.json', 'transfer-receipts.jsonl', 'events.jsonl', 'result.json'):
         shutil.copyfile(TILE_RUN / f, run / f)
     registry[TILE_RUN.name] = {"folder": str(run), "compress_raw": True}
+# Lane closeup-cal (after rig day 10): a registry of scratch copies of run records (metadata only), given by
+# the driver, in place of the one above.
+if os.environ.get('DRIVE_REGISTRY'):
+    registry = json.load(open(os.environ['DRIVE_REGISTRY'], encoding='utf-8'))
+    for v in registry.values():
+        G.check('scratch run copy', v['folder'] if isinstance(v, dict) else v)
 receiver_json = base / 'receiver' / 'receiver.json'
 receiver_json.write_text(json.dumps({"bind": f"127.0.0.1:{rport}", "lan": "10.0.0.0/24", "key": rkey,
                                      "folder": str(base / 'runs'), "compress_raw": True}))
@@ -109,7 +115,9 @@ try:
     res['connected'] = (c.get('state') or {}).get('connected')
     res['capture_keys'] = sorted(c.keys())
     res['capture_status'] = {k: c.get(k) for k in c if 'error' in k or k in ('online', 'configured', 'phase')}
-    if scenario != 'strip':
+    # Lane closeup-cal: a marked plan's figures after the stored runs are read (DRIVE_WAIT seconds).
+    time.sleep(float(os.environ.get('DRIVE_WAIT') or 0))
+    if scenario not in ('strip', 'accept', 'owner', 'blockb', 'idle'):
         rev = (j.get('data') or {}).get('revision')
         rc, r = ctl(['call', '--request', '-'], json.dumps({"expected_revision": rev,
                                                             "command": {"operation": "calibrate"}}))
@@ -127,7 +135,11 @@ try:
         res['pass'] = p
     rc, pv = ctl(['plan-view'])
     res['plan_view'] = pv
+    j, c = snap()
     res['stored_raws'] = c.get('stored_raws')
+    res['size_samples'] = c.get('size_samples')
+    res['host_figures'] = {k: (c.get('state') or {}).get(k) for k in
+                           ('storage_frame_bytes', 'storage_required_bytes', 'planned')}
     ctl(['shutdown'])
     if png:
         G.check('screenshot folder', pathlib.Path(png).parent)
@@ -144,6 +156,12 @@ finally:
     host.wait()
 res['host_requests'] = [json.loads(x) for x in open(base / 'host-requests.jsonl', encoding='utf-8')] \
     if (base / 'host-requests.jsonl').exists() else []
+# Lane closeup-cal (question 1): the gaps between the desktop's state reads (its client thread's service).
+reads = [x['t'] for x in res['host_requests'] if x.get('op') == 'state']
+gaps = sorted(((b - a, a) for a, b in zip(reads, reads[1:])), reverse=True)[:5]
+res['state_reads'] = {"count": len(reads), "first": reads[0] if reads else None,
+                      "longest_gaps_s": [(round(g, 3), round(t - reads[0], 1)) for g, t in gaps]}
+res['host_requests'] = [x for x in res['host_requests'] if x.get('op') != 'state']
 pathlib.Path(outp).write_text(json.dumps(res, indent=1) + '\n', encoding='utf-8', newline='\n')
 print(json.dumps({k: v for k, v in res.items() if k not in ('host_requests', 'plan_view', 'pass')})[:1500])
 print('focus requests', sum(1 for x in res['host_requests'] if x.get('op') == 'focus'),
