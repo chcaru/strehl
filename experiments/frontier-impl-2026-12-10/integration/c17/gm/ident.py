@@ -83,7 +83,9 @@ def compare(a, b, label):
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     reports = {}
-    for arm, exe, gain_map, photo, marked in ARMS:
+    # Candidate 17, second pass: `--small` runs the two harlequin arms A and B only (four export pairs).
+    arms = [x for x in ARMS if x[3] == "harlequin" and x[0] in "AB"] if "--small" in sys.argv else ARMS
+    for arm, exe, gain_map, photo, marked in arms:
         key = f"{arm}-{photo}"
         if "--compare-only" in sys.argv:  # the exports already made; compare again (after the date mask widened)
             reports[key] = json.loads((WORK / key / "report.json").read_text(encoding="utf-8"))
@@ -92,10 +94,14 @@ def main():
     lines, ok_all = [], True
     for a, b in (("A-harlequin", "B-harlequin"), ("A-scarab", "B-scarab"), ("C-harlequin", "D-harlequin"),
                  ("A-harlequin", "D-harlequin")):
+        if a not in reports or b not in reports:
+            continue
         ok, rows = compare(a, b, f"{a} vs {b}")
         ok_all &= ok
         lines += rows + [f"  verdict {ok}"]
     for a, b in (("A-harlequin", "B-harlequin"), ("A-scarab", "B-scarab"), ("C-harlequin", "D-harlequin")):
+        if a not in reports or b not in reports:
+            continue
         ra, rb = reports[a], reports[b]
         same_ticked = ra["station_before"]["ticked"] == rb["station_before"]["ticked"]
         same_result = ra["station_after"]["result"] == rb["station_after"]["result"]

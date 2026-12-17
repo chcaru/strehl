@@ -26,9 +26,10 @@ Read this first; the sections below stand as their days' records. Sources: [inte
     measured the width may offer a coarser step; Use sets it as if typed, Keep mine leaves the plan. Nothing
     is applied by itself. Reviewed in three rounds.
   - **"Both in one file" on by default** in the Export station's Range row (`STREHL_GAIN_MAP`, `off` for
-    the build before), with its cost stated at the choice. Its own commit, 202c5c944, waits on the owner's
-    yes; on a no it is reverted and the package rebuilt. A preset that does not choose it writes the same
-    file as candidate 16 (MEASURED on 16 file pairs).
+    the build before), with its cost stated at the choice. The owner said yes on 2026-12-16 (22:20) after
+    looking at the check page, so its commit, 202c5c944, stays in. A preset that does not choose it writes
+    the same file as candidate 16 (MEASURED on 16 file pairs). The record keeps the revert steps as the way
+    back only.
 - **Stays off:** `plan.step` (C2's planner setting the step by itself), and everything else listed off in
   the sections below.
 - The checks, the package's hashes, the install and roll-back steps and what is not proven are in

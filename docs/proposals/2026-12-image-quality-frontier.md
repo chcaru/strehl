@@ -1547,7 +1547,7 @@ default; "off" means built behind a switch that is off by default. Records are i
 | D5 reduced exports in linear light | stopped: no gain at the owner's export size (row 37) | `STREHL_RESIZE_ORDER=linear-first` (off, on its branch) | `finish-export.md` |
 | D3 hue held through the finish | not built: the owner keeps today's hue (row 62) | | `screen-rest.md` |
 | D4 Relief | built, an option in Develop, off by default, per photograph; in candidate 15, installed (row 62) | none: `<name>.strehl-relief.json` absent or 0 | `relief.md` |
-| D6 one file for SDR and HDR | built, off: an SDR base with a gain map, and a desktop choice "Both in one file"; the owner's look and a rule 51 timing owed (row 50; the timing measured, row 63). Candidate 17 (not installed) switches the choice on by default in its own commit 202c5c944, waiting on the owner's yes; a preset that does not choose it writes the same file | `STREHL_GAIN_MAP` (`off`; off by default before candidate 17) | `d6-gainmap.md` |
+| D6 one file for SDR and HDR | built, off: an SDR base with a gain map, and a desktop choice "Both in one file"; the owner's look and a rule 51 timing owed (row 50; the timing measured, row 63). Candidate 17 (not installed) switches the choice on by default in its own commit 202c5c944; the owner said yes on 2026-12-16 after looking at the check page; a preset that does not choose it writes the same file | `STREHL_GAIN_MAP` (`off`; off by default before candidate 17) | `d6-gainmap.md` |
 | D7 to D9 | not started | | |
 
 Built outside the items, from the rig's findings: the host cuts the camera's power when it dies
