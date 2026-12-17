@@ -1134,3 +1134,116 @@ fn a_notice_waits_for_a_release_already_under_way() {
         assert_eq!(log.matches("release arg").count(), 1, "run once: {log}");
     }
 }
+
+// ----- lane hold-close: a clean close of the desktop in a kept time -----
+
+/// How the give-back at a close came out, waited for at most `limit`.
+fn close_outcome(one: &FedAgent, limit: Duration) -> super::desktop::CloseState {
+    use super::desktop::CloseState;
+    let end = Instant::now() + limit;
+    loop {
+        let s = one.agent.close_state();
+        if s != CloseState::Waiting || Instant::now() >= end {
+            return s;
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+}
+
+/// Lane hold-close (rig day 8, step 12): the desktop closed in a kept time
+/// gives its hold back through the host, as at a session end. The host's row
+/// reads released (by hand), no alert stands and nothing is left unsettled,
+/// so the next stack is neither marked nor denied its keep; only then does
+/// the close say the host has it. Nothing is held again while it closes.
+#[test]
+fn a_close_gives_back_a_kept_desktop_hold_and_the_host_has_it() {
+    use super::desktop::{CLOSE_CONFIRM_WAIT, CloseState};
+    let (_rig, holds, one, dir) = kept_desktop(10);
+    assert_eq!(fan(&dir), "held", "kept");
+    assert_eq!(row(&holds, "Fan").unwrap()["state"], "held");
+    let (names, wait) = one.agent.begin_close();
+    assert_eq!(names, vec!["Fan".to_owned()]);
+    assert_eq!(wait, Duration::from_secs(10) + CLOSE_CONFIRM_WAIT);
+    // Not confirmed before the host's row reads released.
+    let early = one.agent.close_state();
+    let r = row(&holds, "Fan").unwrap();
+    assert!(
+        early != CloseState::Confirmed || r["state"] == "released",
+        "{early:?} {r}"
+    );
+    assert_eq!(close_outcome(&one, wait), CloseState::Confirmed);
+    assert_eq!(fan(&dir), "running", "given back");
+    let r = row(&holds, "Fan").unwrap();
+    assert_eq!(r["state"], "released", "{r}");
+    assert_eq!(r["ended"], "by_hand", "{r}");
+    {
+        let inner = holds.inner.lock().unwrap();
+        assert!(inner.alerts.is_empty(), "no alert");
+        assert!(inner.unsettled.is_empty(), "nothing unsettled");
+    }
+    let status = one.agent.status();
+    assert!(status["held"].as_array().unwrap().is_empty(), "{status}");
+    // No record left for the watchdog helper.
+    let left = std::fs::read_dir(dir.join("holds"))
+        .map(|d| {
+            d.filter_map(|e| e.ok())
+                .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+                .count()
+        })
+        .unwrap_or(0);
+    assert_eq!(left, 0, "no record left");
+    // Nothing is held while it closes.
+    let (outcome, detail) = one.agent.handle("Fan", "hold", 90);
+    assert_eq!(outcome, "refused", "{detail:?}");
+    assert!(
+        detail.as_deref().unwrap().contains("Strehl is closing"),
+        "{detail:?}"
+    );
+    assert_eq!(fan(&dir), "running");
+}
+
+/// Lane hold-close: a release that fails at the close is never reported
+/// released. The close is unconfirmed at once (it goes on as before: the
+/// record stays for the watchdog helper), the host's row does not read
+/// released and the appliance is still held.
+#[test]
+fn a_close_whose_release_fails_is_not_confirmed() {
+    use super::desktop::CloseState;
+    let (_rig, holds, one, dir) = kept_desktop(10);
+    std::fs::write(dir.join("fan.fail-release"), "always").unwrap();
+    let (names, wait) = one.agent.begin_close();
+    assert_eq!(names, vec!["Fan".to_owned()]);
+    assert_eq!(close_outcome(&one, wait), CloseState::Unconfirmed);
+    assert_eq!(fan(&dir), "held");
+    // The host asked again for it; that fails too. Its row is never released.
+    let end = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < end {
+        let r = row(&holds, "Fan").unwrap();
+        assert_ne!(r["state"], "released", "{r}");
+        thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(one.agent.close_state(), CloseState::Unconfirmed);
+    let left = std::fs::read_dir(dir.join("holds"))
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.path().extension().is_some_and(|x| x == "json"))
+        .count();
+    assert!(left >= 1, "its record stays for the watchdog helper");
+}
+
+/// Lane hold-close: with nothing held, a close waits for nothing.
+#[test]
+fn a_close_with_nothing_held_waits_for_nothing() {
+    use super::desktop::CloseState;
+    let rig = rig_with(|_| {
+        vec![json!({"name":"Fan","route":"command","on":"desktop","on_fail":"stop","settle_s":30})]
+    });
+    let holds = Arc::new(Holds::open_for_test(rig.config()));
+    let dir = rig.dir.path().join("one");
+    let one = FedAgent::start(&holds, &dir, Some(0.0), 10);
+    wait_for("desktop one", || holds.desktop_connected("Fan"));
+    let (names, wait) = one.agent.begin_close();
+    assert!(names.is_empty());
+    assert_eq!(wait, Duration::ZERO);
+    assert_eq!(one.agent.close_state(), CloseState::Confirmed);
+}

@@ -204,6 +204,25 @@ pub const QUERY_END_WAIT: Duration = Duration::from_secs(4);
 const NOTICE_STALE: Duration = Duration::from_secs(120);
 const SLEEP: &str = "this PC is going to sleep";
 const SESSION_END: &str = "this PC's session is ending";
+/// Lane hold-close: the desktop is closing (its window, or a headless
+/// shutdown).
+const CLOSING: &str = "Strehl is closing";
+
+/// Lane hold-close: how the give-back at a close stands
+/// ([`Agent::begin_close`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CloseState {
+    /// Still being given back, or the host has not yet been seen to have it.
+    Waiting,
+    /// Given back here, and the host's state read after it shows none of
+    /// them held, being released or unknown for this desktop: the host has
+    /// this desktop's answer. A close after this leaves no lost hold.
+    Confirmed,
+    /// A release failed, or the host could not be told: the close goes on
+    /// as before (the record stays for the watchdog helper, and the host
+    /// takes this desktop as lost).
+    Unconfirmed,
+}
 #[derive(Clone, Copy, Debug)]
 struct Notice {
     at: Instant,
@@ -245,6 +264,8 @@ struct Shared {
     /// it takes this desktop as lost and marks a capture from its last
     /// contact, as for a PC that slept.
     quiet_until: Mutex<Option<Instant>>,
+    /// Lane hold-close: the holds a close gives back ([`Agent::begin_close`]).
+    closing: Mutex<Option<Vec<String>>>,
 }
 /// The desktop side of the holds.
 pub struct Agent {
@@ -308,6 +329,7 @@ impl Agent {
             notice: Mutex::new(None),
             seen: Mutex::new(None),
             quiet_until: Mutex::new(None),
+            closing: Mutex::new(None),
         });
         let (tx, rx) = mpsc::channel::<Observed>();
         let s = shared.clone();
@@ -334,6 +356,34 @@ impl Agent {
     /// agent's hidden window calls this; a test may too.
     pub fn notice(&self, n: PowerNotice) -> NoticeOutcome {
         on_notice(&self.shared, n)
+    }
+    /// Lane hold-close: this desktop is closing (its window, or a headless
+    /// shutdown). Every hold it has applied is given back now, the host told
+    /// first, as at a session end, so the host's row reads released rather
+    /// than lost once the process has gone. Nothing is held after this. The
+    /// names given back, and how long to wait for them at most (their own
+    /// time limits, and a margin for the host to ask and be answered); then
+    /// [`Agent::close_state`] says whether the host has it. Without this
+    /// call a close is as before: the process ends and its watchdog helper
+    /// releases what it held.
+    pub fn begin_close(&self) -> (Vec<String>, Duration) {
+        let (limit, names) = leave(&self.shared, CLOSING);
+        *self.shared.closing.lock().unwrap() = Some(names.clone());
+        // A release already under way (one the host asked for) is waited
+        // for too; with nothing held and nothing under way, nothing is.
+        let wait = if limit.is_zero() {
+            Duration::ZERO
+        } else {
+            limit + CLOSE_CONFIRM_WAIT
+        };
+        (names, wait)
+    }
+    /// Lane hold-close: whether the holds [`Agent::begin_close`] gave back
+    /// are given back here and the host has been seen to have that. Never
+    /// [`CloseState::Confirmed`] on hope: a release that failed, or a host
+    /// that could not be told, is [`CloseState::Unconfirmed`] at once.
+    pub fn close_state(&self) -> CloseState {
+        close_state(&self.shared)
     }
     /// The host's state after a poll.
     pub fn observe(&self, state: &Value, controller: &str, key: &str) {
@@ -703,11 +753,11 @@ fn on_notice(shared: &Arc<Shared>, n: PowerNotice) -> NoticeOutcome {
     let held = shared.held.lock().unwrap().len();
     let done = match n {
         PowerNotice::Suspend => {
-            let limit = leave(shared, SLEEP);
+            let (limit, _) = leave(shared, SLEEP);
             wait_left(shared, t + SLEEP_WAIT.min(limit))
         }
         PowerNotice::QueryEndSession => {
-            let limit = leave(shared, SESSION_END);
+            let (limit, _) = leave(shared, SESSION_END);
             wait_left(shared, t + QUERY_END_WAIT.min(limit))
         }
         PowerNotice::EndSession { ending: true } => {
@@ -752,8 +802,8 @@ fn on_notice(shared: &Arc<Shared>, n: PowerNotice) -> NoticeOutcome {
 /// Starts giving back every hold this desktop holds (one under another
 /// desktop's hold waits for that one, as ever: they come off in the reverse
 /// order they went on), each on a thread of its own, and tells the host.
-/// Returns the longest time limit among them.
-fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
+/// Returns the longest time limit among them, and the names it gives back.
+fn leave(shared: &Arc<Shared>, why: &'static str) -> (Duration, Vec<String>) {
     let names: Vec<(String, Duration)> = {
         let mut held = shared.held.lock().unwrap();
         held.iter_mut()
@@ -805,8 +855,9 @@ fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
         limit,
     });
     if names.is_empty() {
-        return limit;
+        return (limit, Vec::new());
     }
+    let given: Vec<String> = names.iter().map(|(n, _)| n.clone()).collect();
     // The host first: a capture in flight is marked from here, as "Release
     // now" marks it, and its row reads released (not lost). If it cannot be
     // told, this desktop stays silent until the host takes it as lost and
@@ -847,8 +898,72 @@ fn leave(shared: &Arc<Shared>, why: &'static str) -> Duration {
             give_back_taken(shared, &name, why);
         }
     }
-    limit
+    (limit, given)
 }
+/// Lane hold-close: after a close's holds are given back here, how long the
+/// host has at most to ask for each and read this desktop's answer (it asks
+/// on its next state read; this desktop reads it at least once a second).
+pub const CLOSE_CONFIRM_WAIT: Duration = Duration::from_secs(10);
+
+/// Whether the host's `state` shows `name` released by this desktop (`id`):
+/// every row of it for this desktop reads released (not by a watchdog, which
+/// the host cannot place), and nothing is being asked of it. No row at all:
+/// the host holds nothing of it for this desktop.
+fn host_has_released(state: &Value, id: &str, name: &str) -> bool {
+    let holds = &state["holds"];
+    let rows_released = holds["active"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|a| a["name"] == name && a["desktop"].as_str() == Some(id))
+        .all(|a| a["state"] == "released" && a["ended"] != "watchdog");
+    let asked = holds["desktop_requests"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .any(|r| r["name"] == name && r["desktop"].as_str().is_none_or(|d| d == id));
+    rows_released && !asked
+}
+fn close_state(shared: &Shared) -> CloseState {
+    let Some(names) = shared.closing.lock().unwrap().clone() else {
+        return CloseState::Waiting;
+    };
+    // Given back here first: nothing under way, nothing left with a failure.
+    {
+        let leaving = shared.leaving.lock().unwrap();
+        if leaving.values().any(|notice| *notice) {
+            return CloseState::Waiting;
+        }
+        let held = shared.held.lock().unwrap();
+        if names.iter().any(|n| held.contains_key(n)) || held.values().any(|h| h.leave) {
+            return CloseState::Unconfirmed;
+        }
+    }
+    if names.is_empty() {
+        return CloseState::Confirmed;
+    }
+    // The host could not be told: it takes this desktop as lost.
+    if shared
+        .quiet_until
+        .lock()
+        .unwrap()
+        .is_some_and(|t| Instant::now() < t)
+    {
+        return CloseState::Unconfirmed;
+    }
+    let seen = shared.seen.lock().unwrap();
+    match seen.as_ref() {
+        Some(seen)
+            if names
+                .iter()
+                .all(|n| host_has_released(&seen.state, &shared.id, n)) =>
+        {
+            CloseState::Confirmed
+        }
+        _ => CloseState::Waiting,
+    }
+}
+
 /// Gives `name` back now unless that is under way already.
 fn give_back_now(shared: &Shared, name: &str, why: &'static str) {
     {
@@ -990,10 +1105,15 @@ fn handle(
             // Session-hold round 2: nothing is held while this PC is going
             // to sleep or ending its session, nor over one being given back.
             if let Some(n) = notice_active(shared) {
+                let again = if n.why == CLOSING {
+                    "press Start again once Strehl is open on this PC"
+                } else {
+                    "press Start again when this PC is back"
+                };
                 return (
                     "refused".to_owned(),
                     Some(format!(
-                        "{name} is not held now: {}; press Start again when this PC is back (it then settles in full)",
+                        "{name} is not held now: {}; {again} (it then settles in full)",
                         n.why
                     )),
                 );

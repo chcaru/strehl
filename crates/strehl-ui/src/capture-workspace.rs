@@ -3728,6 +3728,17 @@ impl CaptureWorkspace {
             "refused":self.follow_refused.as_ref().map(|(run, e)| json!({"run":run,"error":e})),
             "note":self.follow_note})
     }
+    /// Lane hold-close: see [`Connection::begin_close_holds`].
+    pub fn begin_close_holds(&self) -> Option<(Vec<String>, Duration)> {
+        self.connection.as_ref()?.begin_close_holds()
+    }
+    /// Lane hold-close: see [`Connection::close_holds_state`].
+    pub fn close_holds_state(&self) -> crate::capture_client::HoldCloseState {
+        self.connection.as_ref().map_or(
+            crate::capture_client::HoldCloseState::Confirmed,
+            Connection::close_holds_state,
+        )
+    }
     pub fn activate(&mut self, ctx: &egui::Context) {
         if self.connection.is_none() {
             match Connection::start(self.config.clone(), self.path.clone(), ctx.clone()) {

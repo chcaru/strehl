@@ -251,15 +251,89 @@ pub(super) struct RegionalInspector {
     value: Option<(serde_json::Value, serde_json::Value)>,
 }
 
+/// Lane hold-close: a close that gives this desktop's holds back first and
+/// waits, at most `until`, for the host to have it (the rig: a clean close in
+/// a hold's kept time left the host's row unknown, an alert standing and the
+/// next stack marked).
+pub(super) struct HoldClose {
+    names: Vec<String>,
+    until: Instant,
+    done: bool,
+}
+
 impl StrehlApp {
+    /// Lane hold-close: at the first call of a close, gives back every hold
+    /// this desktop has applied (the host told first, as at a session end);
+    /// then whether the close must still wait. It stops waiting once the
+    /// host's state shows them released by this desktop, at once when a
+    /// release failed or the host could not be told (the close then goes on
+    /// as before: the watchdog helper and the host's "unknown"), or at its
+    /// time limit.
+    pub(super) fn hold_close_pending(&mut self) -> bool {
+        let close = self
+            .hold_close
+            .get_or_insert_with(|| match self.capture.begin_close_holds() {
+                Some((names, wait)) => HoldClose {
+                    names,
+                    until: Instant::now() + wait,
+                    done: false,
+                },
+                None => HoldClose {
+                    names: Vec::new(),
+                    until: Instant::now(),
+                    done: true,
+                },
+            });
+        if close.done {
+            return false;
+        }
+        let state = self.capture.close_holds_state();
+        use crate::capture_client::HoldCloseState as S;
+        if state == S::Waiting && Instant::now() < close.until {
+            return true;
+        }
+        close.done = true;
+        // Names only, for the log.
+        eprintln!(
+            "hold close: {}: {}",
+            close.names.join(", "),
+            match state {
+                S::Confirmed => "given back; the host has it",
+                S::Unconfirmed => "not confirmed (a release failed or the host was not told)",
+                S::Waiting => "not confirmed in time",
+            }
+        );
+        false
+    }
+
     pub(super) fn handle_close(&mut self, ctx: &egui::Context) {
         let requested = ctx.input(|input| input.viewport().close_requested());
+        let holds_waiting = self.hold_close.as_ref().is_some_and(|c| !c.done);
         if !requested
             && !self.close_after_export
             && !self.close_after_presets
             && !self.close_after_photo_history
+            && !holds_waiting
         {
             return;
+        }
+        // Lane hold-close: the holds are being given back before the close.
+        if holds_waiting {
+            if requested {
+                // Closed again: close now, as before (the watchdog helper
+                // releases what is still held).
+                if let Some(c) = self.hold_close.as_mut() {
+                    c.done = true;
+                }
+                eprintln!("hold close: closed again before it was confirmed");
+            } else {
+                if self.hold_close_pending() {
+                    ctx.request_repaint_after(Duration::from_millis(100));
+                } else {
+                    ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                }
+                return;
+            }
         }
         if self.editor.exporting.is_some() {
             self.close_after_export = true;
@@ -317,6 +391,20 @@ impl StrehlApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             self.editor.error = Some(format!("Edits could not be saved: {error:#}"));
             self.sidebar = Some(workspace::Sidebar::Edit);
+        } else if self.hold_close_pending() {
+            // Lane hold-close: last, once nothing else holds the close up.
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            let names = self
+                .hold_close
+                .as_ref()
+                .map(|c| c.names.join(", "))
+                .unwrap_or_default();
+            self.status = if names.is_empty() {
+                "Finishing a hold's release before closing; close again to close now".into()
+            } else {
+                format!("Giving back {names} before closing; close again to close now")
+            };
+            ctx.request_repaint_after(Duration::from_millis(100));
         } else if waited || waited_for_presets || waited_for_history {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         }

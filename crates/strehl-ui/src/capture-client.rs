@@ -11,7 +11,7 @@ use std::{
     net::IpAddr,
     path::{Path, PathBuf},
     sync::{
-        Arc, Mutex,
+        Arc, Mutex, OnceLock,
         atomic::{AtomicU8, Ordering},
         mpsc,
     },
@@ -508,8 +508,32 @@ pub(crate) struct Connection {
     cadence: Arc<AtomicU8>,
     /// A fixture's state stays fresh: it has no client thread.
     fixture: bool,
+    /// Lane hold-close: the desktop's holds agent, once the client thread
+    /// has started it, so a close can give its holds back.
+    holds: Arc<OnceLock<Arc<HoldAgent>>>,
 }
+type HoldAgent = strehl_capture::hold::desktop::Agent;
+pub(crate) use strehl_capture::hold::desktop::CloseState as HoldCloseState;
 impl Connection {
+    /// Lane hold-close: this desktop is closing. Gives back every hold this
+    /// desktop has applied, the host told first; the names and how long to
+    /// wait at most for [`Connection::close_holds_state`]. `None`: nothing
+    /// to wait for (no agent, or nothing held and nothing being released).
+    /// `STREHL_HOLD_CLOSE=off`: a close as before this lane (the process ends
+    /// and its watchdog helper releases; the host takes the desktop as lost).
+    pub fn begin_close_holds(&self) -> Option<(Vec<String>, Duration)> {
+        if std::env::var("STREHL_HOLD_CLOSE").is_ok_and(|v| v.eq_ignore_ascii_case("off")) {
+            return None;
+        }
+        let (names, wait) = self.holds.get()?.begin_close();
+        (!wait.is_zero()).then_some((names, wait))
+    }
+    /// Lane hold-close: see [`strehl_capture::hold::desktop::Agent::close_state`].
+    pub fn close_holds_state(&self) -> HoldCloseState {
+        self.holds
+            .get()
+            .map_or(HoldCloseState::Confirmed, |a| a.close_state())
+    }
     /// A fixture's connection: it sends nothing, and nothing drives the
     /// camera from it.
     pub fn is_fixture(&self) -> bool {
@@ -522,10 +546,20 @@ impl Connection {
         // Live until told otherwise: the cadence today's screen always had.
         let cadence = Arc::new(AtomicU8::new(Cadence::Live.code()));
         let thread_cadence = cadence.clone();
+        let holds = Arc::new(OnceLock::new());
+        let thread_holds = holds.clone();
         std::thread::Builder::new()
             .name("strehl-capture-client".into())
             .spawn(move || {
-                if let Err(error) = run(config, path, &output, receiver, &thread_cadence, &ctx) {
+                if let Err(error) = run(
+                    config,
+                    path,
+                    &output,
+                    receiver,
+                    &thread_cadence,
+                    &ctx,
+                    &thread_holds,
+                ) {
                     output.lock().unwrap().connection_error = Some(format!("{error:#}"));
                     ctx.request_repaint();
                 }
@@ -535,6 +569,7 @@ impl Connection {
             sender,
             cadence,
             fixture: false,
+            holds,
         })
     }
     pub fn cadence(&self) -> Cadence {
@@ -635,6 +670,7 @@ impl Connection {
             sender,
             cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
             fixture: true,
+            holds: Arc::new(OnceLock::new()),
         }
     }
 }
@@ -651,6 +687,7 @@ impl Connection {
                 sender,
                 cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
                 fixture: false,
+                holds: Arc::new(OnceLock::new()),
             },
             TestInbox(receiver),
         )
@@ -793,6 +830,7 @@ fn run(
     requests: mpsc::Receiver<Work>,
     cadence: &AtomicU8,
     ctx: &egui::Context,
+    agent: &OnceLock<Arc<HoldAgent>>,
 ) -> Result<()> {
     let client = client()?;
     let mut configured = config.normalize().is_ok();
@@ -803,10 +841,12 @@ fn run(
     let mut last_preview = None;
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.
-    let holds = strehl_capture::hold::desktop::Agent::start(
+    let holds = Arc::new(HoldAgent::start(
         holds_agent_config(&path),
         strehl_capture::hold::desktop::http_poster(),
-    );
+    ));
+    // Lane hold-close: a close gives back through it.
+    let _ = agent.set(holds.clone());
     let mut holds_due = Instant::now();
     loop {
         let pace = Cadence::from_code(cadence.load(Ordering::Relaxed));
