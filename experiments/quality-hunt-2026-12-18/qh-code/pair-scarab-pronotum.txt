@@ -1,0 +1,17 @@
+crop (3800, 900) 1500 px; mirror of the product on the raw arm against the default arm: median relative difference 6.43e-08, share under 1e-3 0.9754
+bright side of a strong edge (3x3 min < 0.35 x): 22717 px
+   default  - carry raw: mean OKLab x100 dL -0.105 da +0.916 db -1.147 (se 0.004 0.013 0.013); chroma ratio 0.750; camera R/B < -0.01: 0.0007
+   guided   - carry raw: mean OKLab x100 dL -0.016 da +0.189 db -0.212 (se 0.002 0.005 0.005); chroma ratio 0.941; camera R/B < -0.01: 0.0000
+   ratio    - carry raw: mean OKLab x100 dL -0.038 da +0.801 db -0.838 (se 0.004 0.009 0.009); chroma ratio 0.802; camera R/B < -0.01: 0.0000
+dark side of a strong edge (3x3 max > 3 x): 19465 px
+   default  - carry raw: mean OKLab x100 dL +0.319 da -1.353 db +1.844 (se 0.006 0.013 0.015); chroma ratio 1.478; camera R/B < -0.01: 0.0055
+   guided   - carry raw: mean OKLab x100 dL +0.069 da -0.136 db +0.287 (se 0.003 0.005 0.006); chroma ratio 0.973; camera R/B < -0.01: 0.0000
+   ratio    - carry raw: mean OKLab x100 dL +0.114 da -0.456 db +0.693 (se 0.004 0.009 0.009); chroma ratio 1.014; camera R/B < -0.01: 0.0000
+control: flat (7x7 max / min < 1.3): 7370 px
+   default  - carry raw: mean OKLab x100 dL +0.000 da -0.008 db +0.009 (se 0.001 0.005 0.004); chroma ratio 1.001; camera R/B < -0.01: 0.0000
+   guided   - carry raw: mean OKLab x100 dL +0.000 da -0.010 db +0.010 (se 0.001 0.004 0.004); chroma ratio 1.001; camera R/B < -0.01: 0.0000
+   ratio    - carry raw: mean OKLab x100 dL -0.001 da -0.007 db +0.004 (se 0.001 0.004 0.003); chroma ratio 1.000; camera R/B < -0.01: 0.0000
+   flat colour noise, carry raw: a 0.418  b 0.344
+   flat colour noise, default  : a 0.120  b 0.118
+   flat colour noise, guided   : a 0.118  b 0.111
+   flat colour noise, ratio    : a 0.145  b 0.123
