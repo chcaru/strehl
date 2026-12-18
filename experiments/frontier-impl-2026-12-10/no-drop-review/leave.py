@@ -237,6 +237,44 @@ try:
             time.sleep(0.2)
         r['moves_after_resume'] = moves
         r['a_log'] = a.log()[-14:]
+    if scenario == 'stoprel':
+        # Third look, item 1: the host suspended, a pass started (its stand in flight, its first move waiting),
+        # the owner's Release standing asked for through the control interface, the pass stopped, the host
+        # resumed: the release must reach the host, the move must not.
+        pos0 = h.state()['position']
+        hs = h.state()
+        rel = {'id': 'review-rel-%d' % int(time.time() * 1000), 'camera_revision': hs['camera_revision'],
+               'plan_revision': hs['plan_revision'], 'sequence_id': hs['sequence_id'],
+               'command': {'op': 'hold_release_standing'}}
+        suspend(h.proc.pid, True)
+        r['calibrate'] = a.calibrate()
+        time.sleep(1)
+        code, snap = a.ctl('snapshot')
+        rev = (snap.get('data') or {}).get('revision') if isinstance(snap, dict) else None
+        r['release'] = a.ctl('call', '--request', '-', stdin=json.dumps(
+            {'expected_revision': rev, 'command': {'operation': 'capture_command', 'request': rel}}))
+        time.sleep(1)
+        code, snap = a.ctl('snapshot')
+        rev = (snap.get('data') or {}).get('revision') if isinstance(snap, dict) else None
+        r['stop'] = a.ctl('call', '--request', '-', stdin=json.dumps({'expected_revision': rev,
+                                                                    'command': {'operation': 'stop_calibration'}}))
+        time.sleep(1)
+        suspend(h.proc.pid, False)
+        t0 = time.time()
+        moves, rows = [], []
+        while time.time() - t0 < 15:
+            s = h.state()
+            p = s['position']
+            if p != pos0 and (not moves or moves[-1][1] != p):
+                moves.append((round(time.time() - t0, 2), p))
+            row = next((x for x in (s['holds'].get('active') or []) if x.get('name') == 'Heating'), None) or {}
+            cur = (row.get('state'), row.get('ended'), e2e.read(st))
+            if not rows or rows[-1][1:] != cur:
+                rows.append((round(time.time() - t0, 2),) + cur)
+            time.sleep(0.2)
+        r['moves_after_resume'] = moves
+        r['rows_after_resume'] = rows
+        r['a_log'] = a.log()[-16:]
     if scenario == 'twodesk':
         b = Desk('b')
         desks.append(b)
