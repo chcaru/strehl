@@ -4,7 +4,7 @@
 head 1e5b510ba). Reviewer's branch `impl/qh-review-code`, worktree `C:\strehl-scratch\impl\wt\qh-review-code`,
 scratch `C:\strehl-scratch\impl\qh-review-code\`. Nothing in product code changed: the reviewer's harness is
 `crates/strehl-edit/src/qh-review-code-tests.rs`, `#[cfg(test)]` and `#[ignore]`. Evidence in
-[qh-code/](qh-code/). Times are those of the night of 2026-12-18, 03:20 to about 05:00.
+[qh-code/](qh-code/). Times are those of the night of 2026-12-18, 03:20 to 04:20.
 
 ## How this review differs from the lane's measurements
 
@@ -43,7 +43,7 @@ owner published, and the published files carry today's sharpening (VERIFIED,
 | --- | --- | --- | --- | --- |
 | qh-code-01 | Web export gets 0.73-0.75 of the SDR sharpening; new coding switch | 0.81 (moth) and 0.79 (scarab) of the SDR rms effect; the delivered files carry it; the fix needs no code: threshold 0.009-0.010 in the preset matches SDR, the lane's prototype overshoots beside bright scales | LOWERED (real; the prototype is the wrong fix) | high on the mechanism, medium on the look |
 | qh-code-05 | HDR over-saturates colour outside sRGB; p95 dE 3.95 / 17.7 | p95 dE 4.86 (moth) / 15.7 (scarab) against SDR Rec.2020; odd extension 2.81 / 3.38; the change it makes is p50 0.6-1.1, p95 2.4-4.3 (under one to two JNDs; 15 in one sparse rim window), largest on silhouette rims | CONFIRMED (size), visibility UNVERIFIED | medium |
-| qh-code-02 | 1 px chroma smoothing biases colour at sharp edges; guided filter fixes it | reading and the lane's control hold; guided keeps 2-4 x the product's colour noise in small glint cores (synthetic); fixed range is a private noise model; second subject not run (no GPU turn) | CONFIRMED (bias), LOWERED (fix) | high on the bias, low on the fix |
+| qh-code-02 | 1 px chroma smoothing biases colour at sharp edges; guided filter fixes it (scarab: bright x0.67-0.80, dark x1.29-1.48) | moth render pair tonight: dark side lent x1.31-1.59 (about two JNDs), bright x0.82-0.91; guided x0.94-1.00; but guided keeps 1.4-2.1 x the default's colour noise on bright edges and in hair; ground stays black; real glint cores unaffected | CONFIRMED (bias, larger on the moth), LOWERED (fix is a trade) | high on the bias, medium on the fix |
 | qh-code-03 | zoomed-out view shows more light and 6x the sparkle of the Web file | SDR view: +3.9 % light, 4.7 x the pixels over 0.8, of which 2.8 x order and 1.7 x the box filter; against the HDR Web file +2.1 %, 1.5 x over white (1.29 x order); scarab nil | CONFIRMED (mechanism), LOWERED (size) | medium |
 | qh-code-04 | ladder rungs resampled twice | reading and DERIVED transfer reproduced; the cores sit above the export's peak, only a 2-photosite ring is in range; a matched simulation at the p95 fraction, developed with the owner's recipe, shows nothing at native scale even at 4x | LOWERED to "real, not visible" | high |
 
@@ -246,9 +246,10 @@ bright-pixel figure is part filter, not all order.
 
 ## qh-code-02: the colour-difference smoothing moves colour at sharp edges
 
-**Verdict: CONFIRMED as a mechanism, LOWERED as an opportunity; second subject NOT CHECKED.** The bias is
-real and the lane measured it with a sound control. The guided prototype carries two costs the lane did
-not test, and its gain is about one JND on a 1-2 px rim at native scale only.
+**Verdict: CONFIRMED, and larger on the second subject; the guided fix LOWERED to a trade.** The bias is
+real, about two OKLab JNDs on the dark side of the moth's scale edges, and seen at native scale. The
+guided prototype removes it but leaves 1.4 to 2.1 times the default's colour noise on bright edges and
+in hair: a trade the owner should see, not a clean gain.
 
 - Reading: VERIFIED. `smooth_chroma` replaces red and blue by green plus a 1 px Gaussian of their
   difference from green (`colour-carry.rs:98-109`), once per render on the CPU at the write, after the
@@ -273,35 +274,69 @@ not test, and its gain is about one JND on a 1-2 px rim at native scale only.
   and accepted the edge cost. Its fixed range (0.25 in ln G) is a private noise assumption: in deep shadow
   the weights follow noise. AGENTS asks for one injected noise model; a version for the product should take
   its range from the model (the variance of ln G is sigma^2 / G^2), not a constant.
-- Risk the lane did not test, MEASURED on a synthetic (`glint_noise.py`, the lane's own functions; white
-  Gaussian glints of core sigma 0.6 / 1.0 / 2.0 px at 20 x the body's green on a green body, shot noise
-  with the body's green at S/N 60): colour-difference noise inside the cores, relative to the core's green,
-  raw 0.0078 / 0.0075 / 0.0076, product 0.0018 / 0.0020 / 0.0021, guided **0.0065 / 0.0050 / 0.0036**; the
-  body 0.0051 in both ([glint-noise.txt](qh-code/glint-noise.txt)). The guided filter leaves small glint
-  cores nearly as colour-noisy as raw (it averages only among the few equally bright pixels), which is the
-  open item "coloured glint specks" (DI A19, 4S item 10) moving the wrong way. In absolute terms it is under
-  1 % of a core far above white, so likely invisible; it needs checking on real glints.
-- Cost: DERIVED, not timed. A 7 x 7 cross-bilateral with one exponential per tap on 60 MP and two planes
-  is about 3e9 exponentials against the separable Gaussian's 1.7e9 multiply-adds: on the order of one
-  second on the CPU at the write, plus the glint layer's copy. Rule 51 applies (the write is on the
-  render's critical path): measure both folds on a typical and a glint-heavy stack before shipping.
-- Second subject: not run. The moth pair (default against `STREHL_CARRY_RGB=raw`, the reference build, the
-  desktop's environment, `scripts/render.py`) waited in the GPU queue from 03:21 behind two older tickets
-  of another lane and never got the lock in this review's time; the rule is not to pass an older ticket.
-  The lane's own census of the moth's library master (negative camera channels, which only the smoothing
-  can write, in 0.38 % of pixels within 2 px of the brightest features) shows the bias exists there; how
-  the guided filter does on the moth's hair, scales and glints is open.
-- Ground: not measured on a render. By construction the guided weights on the ground follow noise (ln G of
-  near-zero green), so the ground's colour noise would be smoothed less than today; the baseline's black
-  placement and the ground key act after, so whether any of it survives to the picture is the check owed.
-- Corrected gain: the lane's numbers stand for the scarab (bright side keeps 0.91-0.97 of the raw arm's
-  chroma against 0.67-0.80; flat noise unchanged), about one OKLab JND on a 1-2 px rim, native scale only,
-  invisible at the Web size.
-- Fix: as the lane proposes, default off (`STREHL_CHROMA_FILTER=guided`), with two changes before it could
-  be offered: the range from the injected noise model, and a glint test on real cores. Then the moth pair,
-  the ground and rule 51 timings.
-- Confidence: high that the bias exists (lane's render pair with its mirror control, three crops); low
-  that the guided filter is a net gain until the glint and ground checks are run.
+- Second subject, MEASURED: the sunset moth rendered twice tonight with the reference build in the
+  desktop's environment (`scripts/render.py`, GPU fold, fresh cache each, capture
+  `D:\StrehlCaptures\stack-1796648455445-2293`): default 97.2 s, `STREHL_CARRY_RGB=raw` 99.4 s, both exit 0,
+  peak working set 17.1 / 17.4 GB, lowest available 17.4 / 16.2 GB ([render-runs.txt](qh-code/render-runs.txt)).
+  The lane's mirror run on the raw arm equals the default arm (median relative difference 1e-7 to 7e-5;
+  69-98 % of samples within 1e-3, the rest the glint layer's). Five native 400 px windows, the reviewer's
+  own classes on the raw arm's green ([chroma-moth.txt](qh-code/chroma-moth.txt)); signed mean OKLab x100
+  against the raw arm and the chroma ratio:
+
+  | window (origin) | class | default | guided |
+  | --- | --- | --- | --- |
+  | orange scales, black spot (2000, 1700) | bright side, 2301 px | dL -0.87 da -0.28 db -1.20, x0.89 | +0.14 +0.26 +0.03, x1.00 |
+  | | dark side, 1604 px | +3.18 +1.84 +3.31, x1.31 | +0.03 -0.12 +0.21, x0.99 |
+  | green scales, vein (4950, 2250) | bright side, 3478 px | -0.00 +1.42 -1.37, x0.82 | -0.02 -0.01 -0.07, x0.99 |
+  | | dark side, 4267 px | +0.42 -3.26 +3.38, x1.57 | +0.09 -0.07 +0.28, x0.99 |
+  | abdomen hair (4550, 4550) | dark side, 4004 px | -0.19 -2.36 +1.45, x1.56 | +0.04 -0.06 +0.14, x0.94 |
+  | glint field (6140, 1856) | dark side, 6669 px | +0.73 -3.69 +3.89, x1.59 | +0.07 -0.03 +0.21, x1.00 |
+  | edge to the ground (4800, 5900) | bright side, 3980 px | -0.02 +0.04 -0.08, x0.84 | +0.01 +0.03 +0.02, x0.96 |
+
+  Standard errors 0.01-0.14. Dark-side pixels with camera R or B under -0.01: default 4.2 / 4.3 / 0.2 /
+  10.4 % in the first four windows, guided 0. The dark-side shift on the moth (up to 3.7 / 3.9 in a and b)
+  is about twice the scarab's.
+- The cost, MEASURED on the same windows: colour noise (OKLab a / b minus its 5 x 5 mean, x100) on the
+  bright side of edges, default 1.98 / 1.63, 1.99 / 2.06, 0.94 / 0.94, 0.44 / 0.47 against guided 2.79 /
+  2.32, 2.45 / 2.70, 1.56 / 1.53, 0.91 / 0.90; raw 3.33 / 2.58, 2.79 / 3.08, 1.89 / 1.89, 1.16 / 1.10. On
+  the bright side of an edge the guided filter averages only with like neighbours, so it keeps half to
+  three quarters of raw's colour noise. The lane's flat control (open flat areas) is equal in both arms
+  (0.09 / 0.20 at 23 px; the moth has few flat pixels); the cost sits where the gain is, at edges.
+- Glints, MEASURED: on real glint cores the default's colour noise already equals raw's (8.44 / 5.61
+  against 8.20 / 5.43; 5.19 / 5.85 against 5.10 / 5.69): the glint layer, not the smoothing, decides the
+  cores. Guided is lower there (6.50 / 4.26, 4.38 / 4.88) and in the 2 px ring. The synthetic risk below did
+  not show on real glints.
+- Ground, MEASURED (window (4800, 5900), 35 445 ground pixels under 2 x the baseline black): mean channels
+  equal in the three arms to 1e-5; share with a channel over black + 1/1000 of white raw 0.079 %, default
+  0.020 %, guided 0.039 %. The ground stays black.
+- Seen with my own eyes, native scale, 300 px, one transform (linear / display white, clipped,
+  sRGB-coded), raw | default | guided: in the glint field (6190, 1906) the default puts green into the dark
+  gaps between scales and evens the scale centres' colour, while raw and guided keep the gaps dark and the
+  centres' yellow; visible tripled, and slightly at 1:1 without boost
+  ([pair](qh-code/c2/moth-x6190-y1906-s300-raw-default-guided.png),
+  [tripled](qh-code/c2/moth-x6190-y1906-s300-raw-default-guided-sat3.png)). In the hair (4600, 4600) the
+  guided arm is visibly more speckled inside the scales, and no new fringe appears on the hairs
+  ([tripled](qh-code/c2/moth-x4600-y4600-s300-raw-default-guided-sat3.png)).
+- Synthetic check, MEASURED (`glint_noise.py`, the lane's own functions; white Gaussian glints of core
+  sigma 0.6 / 1.0 / 2.0 px at 20 x the body's green, shot noise with the body's green at S/N 60):
+  colour-difference noise in the cores relative to their green, raw 0.0078 / 0.0075 / 0.0076, product
+  0.0018 / 0.0020 / 0.0021, guided 0.0065 / 0.0050 / 0.0036 ([glint-noise.txt](qh-code/glint-noise.txt)).
+  On real glints the glint layer makes this moot (above).
+- Cost in time: DERIVED, not timed. A 7 x 7 cross-bilateral with one exponential per tap on 60 MP and two
+  planes is about 3e9 exponentials against the separable Gaussian's 1.7e9 multiply-adds: on the order of
+  one second on the CPU at the write, plus the glint layer's copy. Rule 51 applies (the write is on the
+  render's critical path): measure on a typical and a glint-heavy stack before shipping.
+- Corrected gain: on the moth's dark sides the lent colour falls from x1.31-1.59 to x0.94-1.00 and the bright
+  sides keep x0.96-1.00 against x0.82-0.91, about two JNDs along every sharp scale edge at native scale,
+  invisible at the Web size; paid for with 1.4-2.1 x the default's colour noise on the bright side of
+  those edges.
+- Fix: as the lane proposes, default off (`STREHL_CHROMA_FILTER=guided`, `smooth` byte-identical), with the
+  range taken from the injected noise model rather than the constant 0.25 (that is what lets it average
+  noise at a bright edge without crossing it), then a pair for the owner and rule 51 timings. A
+  narrower alternative to test: guided weights only where the neighbour is much darker (the dark side's
+  borrowing is the larger error), which keeps today's smoothing elsewhere.
+- Confidence: high that the bias exists and is larger on the moth (two subjects, mirror control, seen);
+  medium that a noise-model range makes the guided filter a net gain.
 
 ## Negatives: what the reviewer tried to break
 
@@ -328,6 +363,8 @@ not test, and its gain is about one JND on a 1-2 px rim at native scale only.
 - MEASURED: the owner's existing preset threshold reaches the SDR-equivalent HDR sharpening (0.009);
   qh-code-01 needs no code.
 - MEASURED: qh-code-03's bright-pixel ratio is a third filter (box against Mitchell), two thirds order.
+- MEASURED: qh-code-02's guided prototype keeps 1.4-2.1 x the default's colour noise on the bright side of
+  edges and in hair (moth), a cost the lane's flat control could not see.
 - MEASURED: qh-code-05's largest changes are on silhouette rims, where qh-code-02 writes negative camera
   channels: the two defects compound at the edges of the subject in HDR exports.
 - MEASURED: the HDR view's texture is the developed box mean too (`display-region.rs:231`), so an HDR
@@ -336,8 +373,7 @@ not test, and its gain is about one JND on a 1-2 px rim at native scale only.
 
 ## Not checked
 
-- qh-code-02 on a second subject, on real glints and on the ground: the moth render pair never got the
-  GPU lock (see the entry).
+- qh-code-02's guided filter with a range from the noise model (not built); its time on the device or CPU.
 - The lane's synthetic failing inputs as such (the whole-picture runs replace them); the lane's
   `colour-carry.rs` test was read, not run.
 - Viewing on an HDR or wide-gamut display (qh-code-05's visibility; qh-code-01's pair as the owner will
@@ -362,9 +398,12 @@ gutter, both made by the product's own code.
 
 ## Kept on disk and how to rerun
 
-- Scratch `C:\strehl-scratch\impl\qh-review-code\`: scripts and text outputs only, under 1 MB; the cargo
-  target, the full-size and Web-size render buffers, the ladder TIFFs and AVIFs and the crops were deleted
-  once their numbers and PNGs were recorded here.
+- Scratch `C:\strehl-scratch\impl\qh-review-code\`: scripts, logs and text outputs only (about 200 KB).
+  Deleted once their numbers and PNGs were recorded here: the cargo target, the full-size and Web-size
+  buffers, the ladder TIFFs and AVIFs, the crops, the scratch copies of the owner's presets, and the moth
+  render pair (both masters, photographs and caches, 1.9 GB). To rebuild the pair:
+  `python -I render.py moth-default D:/StrehlCaptures/stack-1796648455445-2293` and the same with
+  `moth-carryraw ... STREHL_CARRY_RGB=raw`.
 - Harness: `crates/strehl-edit/src/qh-review-code-tests.rs` (tests `qhr_web_renditions`,
   `qhr_hdr_negative_channels`, `qhr_view_against_export`, `qhr_full_renditions`; inputs `QHR_MASTER`,
   `QHR_RECIPE`, `QHR_OUT`, optional `QHR_WINDOW`, `QHR_STRIDE`, `QHR_LONG_EDGE`, `QHR_THRESHOLD`). Scripts in
