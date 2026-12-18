@@ -280,10 +280,15 @@ mark or any other control request made while the last one is still on its way
 waits and is sent after it, in order, instead of being dropped. Stop, Pause and
 Release now go ahead of what waits and are offered all the time. A request that
 waited is still refused if another controller (the phone page, say) changed the
-plan meanwhile. What a calibration left waiting is not sent once it ends or is
-stopped. One change in behaviour: a calibration whose hold request the camera
-host refuses now stops when that hold says "if it fails: do not start", as a
-stack would; with "shoot and mark" it goes on and says so. Each request and hold
+plan meanwhile. When a calibration ends or is stopped, a Stop, Pause or hold
+release still waiting is always sent; anything else still waiting is not, and the
+workspace's line says "Not sent, as the calibration ended: ...". One change in
+behaviour: a calibration whose hold request the camera host refuses now stops
+when that hold says "if it fails: do not start", as a stack would; with "shoot
+and mark" it goes on and says so. The stopped calibration's words say what to do:
+put the hold right, or tick "If it fails, shoot and mark the stack" in its
+settings (for a hold from a settings file, change it there), then calibrate
+again. Each request and hold
 answer is logged in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned
 over to `capture-requests.1.log` at 1 MB (about 2 MB at most). With the switch off
 there is no such file.

@@ -49,10 +49,13 @@ request at a time and refuses the next until the last is answered, as before). A
 jog, mark or other control request made while the last one is still on its way
 waits and is sent after it, in order. A request that waited is still refused if
 another controller changed the plan meanwhile. Stop, Pause and Release now go
-ahead of what waits and stay offered. What a calibration left waiting is not sent
-once it ends or is stopped. A calibration whose hold request the camera host
-refuses now stops when that hold says "if it fails: do not start", as a stack
-would; before, it went on unheld. The desktop logs each request and hold answer
+ahead of what waits and stay offered. When a calibration ends or is stopped, a
+Stop, Pause or hold release still waiting is always sent; anything else still
+waiting is not, and the workspace's line says "Not sent, as the calibration
+ended: ...". A calibration whose hold request the camera host refuses now stops
+when that hold says "if it fails: do not start", as a stack would; before, it went
+on unheld. Its words end with what to do: put the hold right, or let it shoot and
+mark, then calibrate again. The desktop logs each request and hold answer
 in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned over to
 `capture-requests.1.log` at 1 MB (about 2 MB at most); with the switch off there
 is no such file.

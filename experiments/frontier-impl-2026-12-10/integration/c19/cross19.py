@@ -22,6 +22,11 @@ CELL:
   the host's wait 41 s); a first desktop takes a 3-plane stack (its hold kept); its words are read; a 1,500-plane
   plan is marked and read again; it is shut down cleanly; a second desktop is launched at once and calibrates as
   soon as it can: when the host's row reads held, the desktop the host asked, and the second desktop's cap line.
+- `d` (step 2), a release still waiting when a calibration pass ends: a host hold (settle 5 s, cap 5 minutes); the
+  desktop calibrates at once; once the pass holds the hold standing, the proxy holds lens moves back (C19_DELAY,
+  1.5 s); with a move in flight, Release standing and a Mark start through the desktop (both wait), then
+  `stop_calibration`. The release must reach the host and the row read released; the mark must not be sent.
+C19_RECEIVER=run runs a scratch receiver (step 2; see below).
 The last argument `off` sets STREHL_CAP_WORDS, STREHL_REQUEST_QUEUE and STREHL_HOLD_LEAVING off for the desktops.
 """
 import http.server
@@ -127,14 +132,25 @@ if cell == 'c':
                      max_minutes=1)
 else:
     host_hold = e2e.fixture_entry(bins, 'Heating', st)
-    host_hold.update(settle_s=45 if cell == 'a' else 0, max_minutes=1, on_fail='continue')
+    host_hold.update(settle_s={'a': 45, 'd': 5}.get(cell, 0), max_minutes=5 if cell == 'd' else 1,
+                     on_fail='continue')
 h = e2e.Host(bins, str(base / 'host'), [host_hold], 'helper')
 h.start()
 proxy = Proxy(h.url())
+# C19_RECEIVER: `refuse` (the default; a receiver configured on a port nothing listens on) or `run` (step 2: a
+# scratch receiver of this run's own, the test build's `--capture-receiver` with this run's scratch LOCALAPPDATA and
+# library folder, stopped at the end, as the owner's PC always has one). Cell b always uses `refuse`: it names the
+# host's own run folder in the registry file, which a running receiver would rewrite.
+receiver_mode = 'refuse' if cell == 'b' else os.environ.get('C19_RECEIVER', 'refuse')
+receiver_proc = None
 receiver = base / 'reg' / 'receiver.json'
-receiver.write_text(json.dumps({"bind": f"127.0.0.1:{e2e.free_port()}", "lan": "10.0.0.0/24", "key": "x" * 32,
+receiver.write_text(json.dumps({"bind": f"127.0.0.1:{e2e.free_port()}", "lan": "10.0.0.0/24",
+                                "key": "x" * (64 if receiver_mode == 'run' else 32),
                                 "folder": str(base / 'reg' / 'runs'), "compress_raw": True}))
-(base / 'reg' / 'receiver.runs.json').write_text('{}')
+if receiver_mode == 'run':
+    (base / 'reg' / 'runs').mkdir()
+else:
+    (base / 'reg' / 'receiver.runs.json').write_text('{}')
 with open(base / 'settings' / 'capture.json', 'w') as f:
     json.dump({'controller': proxy.url(), 'pairing_key': h.key, 'lan': '10.0.0.0/24',
                'receiver_config': str(receiver)}, f)
@@ -142,6 +158,14 @@ env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_'
 env['STREHL_RIG_SCR'] = str(base)
 if switch == 'off':
     env.update(STREHL_CAP_WORDS='off', STREHL_REQUEST_QUEUE='off', STREHL_HOLD_LEAVING='off')
+if receiver_mode == 'run':
+    renv = dict(env)
+    renv['LOCALAPPDATA'] = str(G.check('receiver LOCALAPPDATA', base / 'local'))
+    G.check('receiver folder', base / 'reg')
+    receiver_proc = subprocess.Popen([exe, '--capture-receiver', '--config', str(receiver), '--capture-settings',
+                                      str(base / 'settings' / 'capture.json')], env=renv,
+                                     stdout=open(base / 'reg' / 'receiver.log', 'ab'), stderr=subprocess.STDOUT,
+                                     stdin=subprocess.DEVNULL)
 
 
 def ctl_for(name):
@@ -185,7 +209,8 @@ def look(ctl):
     c = capture(ctl)
     p = ((c.get('tools') or {}).get('calibration') or {}).get('pass') or {}
     return dict(stage=p.get('stage'), error=p.get('error'), command_error=c.get('command_error'),
-                queued=c.get('queued_requests'), pending=c.get('pending'))
+                queued=c.get('queued_requests'), pending=c.get('pending'), notice=c.get('notice'),
+                tool_error=((c.get('tools') or {}).get('calibration') or {}).get('error'))
 
 
 def launch(name):
@@ -378,6 +403,56 @@ try:
         r['seen'], r['moves'] = watch(ctl, 60, t0, held_then)
         r['held_after_calibrate_s'] = round(held['at'] - t0, 2) if 'at' in held else None
         r['fixture_log'] = e2e.read(st + '.log').splitlines()[-6:]
+    elif cell == 'd':
+        # Step 2 (no-drop's second review, finding A): a release pressed during a calibration pass and still
+        # waiting when the pass ends goes out, and the hold is released; a mark waiting with it is not sent.
+        names.append('d')
+        ctl = ctl_for('d')
+        r['launch'], r['launch_s'] = launch('d')
+        t0 = time.time()
+        r['calibrate'] = calibrate_at_once(ctl, t0)
+        end = time.time() + 40
+        while time.time() < end and not (row().get('state') == 'held' and row().get('standing')):
+            time.sleep(0.25)
+        r['row_standing'] = row()
+        r['standing_after_s'] = round(time.time() - t0, 2)
+        r['words_standing'] = words(ctl)
+        delay = float(os.environ.get('C19_DELAY') or 1.5)
+        proxy.delay = delay
+        td = time.time()
+        end = time.time() + 20
+        while time.time() < end and not any(p[2] == 'focus' and p[0] >= td for p in proxy.posts):
+            time.sleep(0.02)
+        tf = next((p[0] for p in proxy.posts if p[2] == 'focus' and p[0] >= td), None)
+        r['move_in_flight_at_s'] = round(tf - t0, 2) if tf else None
+        time.sleep(0.1)
+        r['release'] = call(ctl, {'operation': 'capture_hold', 'button': {'action': 'release_standing'}})
+        hs = h.state()
+        req = {'id': 'c19-mark-%d' % int(time.time() * 1e6), 'camera_revision': hs['camera_revision'],
+               'plan_revision': hs['plan_revision'], 'sequence_id': hs['sequence_id'],
+               'command': {'op': 'mark', 'start': True}}
+        r['mark'] = call(ctl, {'operation': 'capture_command', 'request': req})
+        r['waiting_before_stop'] = look(ctl)
+        ts = time.time()
+        r['stop_calibration'] = call(ctl, {'operation': 'stop_calibration'})
+        r['release'] = [r['release'][0], str(r['release'][1])[-200:]]
+        r['mark'] = [r['mark'][0], str(r['mark'][1])[-200:]]
+        r['stop_calibration'] = [r['stop_calibration'][0], str(r['stop_calibration'][1])[-200:]]
+        released = None
+        end = time.time() + 20
+        while time.time() < end:
+            if row().get('state') == 'released':
+                released = round(time.time() - ts, 2)
+                break
+            time.sleep(0.1)
+        r['released_after_stop_s'] = released
+        time.sleep(2)
+        proxy.delay = 0
+        r['row_after'] = row()
+        r['after_stop'] = look(ctl)
+        r['words_after'] = words(ctl)
+        r['posts_after_delay'] = [p for p in proxy.posts if p[0] >= td]
+        r['fixture_log'] = e2e.read(st + '.log').splitlines()[-6:]
 except Exception as e:  # noqa: BLE001
     import traceback
     r['error'] = traceback.format_exc()[-1500:]
@@ -399,6 +474,10 @@ finally:
     for p in e2e.helper_parents(str(base / 'settings' / 'holds')):
         subprocess.run(['taskkill', '/PID', str(p['pid']), '/F'], capture_output=True)
     h.kill()
+    if receiver_proc is not None:
+        receiver_proc.kill()
+        receiver_proc.wait()
+r['receiver'] = receiver_mode
 for n in names:
     log = base / 'desk' / (n + '.json.log')
     r['log_' + n] = [x for x in (log.read_text(errors='replace').splitlines() if log.exists() else [])
@@ -409,4 +488,4 @@ with open(outp, 'w', encoding='utf-8', newline='\n') as f:
     f.write(json.dumps(r, indent=1) + '\n')
 print(json.dumps({k: r.get(k) for k in ('cell', 'switch', 'launch_s', 'calibrate', 'moves', 'capped_after_s',
                                          'left_capturing_after_stop_s', 'phase_after_stop', 'held_after_calibrate_s',
-                                         'reopened_after_close_s', 'request_logs')}))
+                                         'reopened_after_close_s', 'released_after_stop_s', 'request_logs', 'error')}))
