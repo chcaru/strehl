@@ -200,3 +200,72 @@ through the launcher. Close times are indicative (debug lane against release can
 Not checked: the rig; frame times and smoothness (the integration lane's part); a real capture with requests
 waiting when Stop is pressed (unit test only); the Pi's installed host for finding C; release builds of the lane;
 the lane's mutation check; the capture fixtures with both switches off (traces only).
+
+## Third look (lane head 945f2580b, 2026-12-17, 20:36 to 21:05)
+
+The fix for the second pass's finding A, the new words, the corrected record (sections 2, 9, 10, 11), and the trial
+merge's hand-resolved hunk. Worktree fast-forwarded to 945f2580b. Built in scratch (debug, 4 jobs; no quiet flag
+seen); the trial merge read with git only (`impl/integration` 8c2a06f30, merge 96f3ad656); `wt\integration` not
+touched. Files: [stoprel runs](no-drop-review/runs3/), [registry_stat.py](no-drop-review/registry_stat.py).
+
+**Verdict: fit to integrate.** Finding A is fixed and shown on the real headless desktop. What remains are notes;
+one of them (T1) is a wrong pointer in the new words for the owner's own heating hold.
+
+| # | Severity | Finding | Failing input or fact | Where |
+| --- | --- | --- | --- | --- |
+| T1 | should fix (words) | For a hold whose program the **desktop** runs but whose definition is in the camera host's file (the owner's Heating: `on: desktop`, `on_fail` in the host's `holds.json` on the Pi, its programs in the PC's `holds.json`), the next step reads "let it shoot and mark in the settings file on the machine that runs it". The machine that runs it is the PC; the setting is in the host's file. The owner would open the wrong file. Say "in the camera host's holds file" (or name the key, `on_fail`). | reading: `stand_next_step` tests only `defined == "ui"`; for `defined == "file"` the text names "the machine that runs it" | `capture-pass-requests.rs:66` |
+| T2 | note | The control interface's `capture_command` returns "applied" when the request is put in line; if it is ordinary and still waiting when a calibration ends, it is then not sent (the line and the log say so, the caller does not). On main the same call was refused synchronously. A driver (the rig's) must read the log or the state, not the call's answer. | the lane's own table, section 11; code | `capture-client.rs` `send_in_order` |
+| T3 | note | "Not sent, as the calibration ended: hold_dismiss {...}" shows the command's raw words. Dismiss dropped is harmless (the alert stays, Dismiss again), but the words are a log's, not the owner's. | the lane's table and test | `capture-pass-requests.rs` `pass_ended` |
+| T4 | note | Of the two guards for A, only the second (`drop_owner` skips Stop, Pause and releases) is under test (`a_pass_end_never_takes_out_a_release_or_a_stop` builds owned release items directly); the first (`send_in_order` leaves them without the pass's number) can be removed without a test failing. Not a weakness of behaviour (either keeps the release), only of the test net: a test that a release made during a pass carries no owner would pin it. | reading | `capture-client.rs` `send_in_order`; `capture-outbox-tests.rs` |
+
+### The items
+
+1. **A fixed.** MEASURED on the real headless demo host with the hold fixture, lane build, 2 of 2: host suspended,
+   `calibrate` (stand in flight, first move queued), the owner's `hold_release_standing` through the control
+   interface (queued ahead of the move), `stop_calibration`, host resumed. Log: "not sent focus {target:57499}: the
+   calibration ended", then "accepted hold_release_standing"; **no move reached the host** in 15 s. By code, Stop
+   (`Kind::Stop`), Pause, Release standing, Release now, Release lost and Retry (`Kind::First`) are never tagged and
+   never dropped; Dismiss and every other owner control (`Kind::Ordinary`) are dropped at a pass's end and named on
+   the workspace's line. Nothing that shoots or moves goes out after a Stop: the pass's moves, light and exposure
+   are ordinary and owned (VERIFIED, code and the two runs). Both guards: T4.
+2. **The words** (`capture-pass-requests.rs`), as shown:
+   - hold request refused, a hold says "if it fails: do not start", made on this desktop: "{names}: the hold
+     request was not taken: {host's reason}. The calibration stopped, as a stack would not start (if it fails: do
+     not start). Put the hold right, or tick “If it fails, shoot and mark the stack” in its settings, then calibrate
+     again". The quoted label is the hold editor's own checkbox (`capture-holds.rs:801`): true.
+   - the same, the hold from a settings file: "... Put the hold right, or let it shoot and mark in the settings file
+     on the machine that runs it, then calibrate again": T1.
+   - the request could not be made: "{names}: the hold request could not be made: {why}. The calibration did not
+     start. Calibrate again once the camera host answers": true for the queue full or the connection closed.
+   - every hold "shoot and mark": "... The calibration goes on unheld (if it fails: shoot and mark)": true.
+   No em dash in any (the lane's test checks it).
+3. **The proof plane.** Withdrawn in the audit row (section 2) and section 10 with this review's measurement. The
+   queued put-back is main's `Exposure` command, sent later instead of refused: it carries its own revisions, so a
+   change of exposure made since by another controller makes the host refuse it as main's would; an exposure change
+   the owner makes after it is queued behind it and wins; a capture started meanwhile refuses it (ordinary commands
+   need the host idle). It can do nothing main's could not. ARGUED from code.
+4. **The wait between queued requests.** VERIFIED from `run()` on main (fc01d44fc) and the lane: after every
+   request main clears `pending`, sets `receiver_due` to now, then polls the state, fetches the preview if new, runs
+   the receiver round and the history round, and only then reads its channel again; the lane takes the next waiting
+   request at the same point. So a queued request waits one loop round, which main's next request waited too:
+   **nothing is added by the lane**. With the receiver running, the round's own cost is its status call (loopback)
+   plus the registry's stat pass; on the owner's registry (1,497 entries, 4,491 stats) that pass took 22 to 29 ms
+   (MEASURED with Python's `os.stat`, read only; indicative of the Rust call). On the owner's PC the round also holds
+   the state poll and the preview fetch from the Pi over the network, also as on main. So: no added wait; the wait
+   that exists is main's and is tens of milliseconds plus the Pi's round trip.
+5. **The merge** (read only). The hand-resolved hunk puts no-drop's `outbox` after cap-words' `cap_marks` in
+   `struct Snapshot`: independent fields, order immaterial. In the merged `run()`: the request is taken (`got`),
+   posted, its answer recorded (`described`, `caused`, the log line) and `receiver_due` set; then the state poll,
+   the preview, the receiver round with cap-words' journal read before the status call, the history round; then the
+   next request. The order is right (VERIFIED). Cap-words' read runs only while the host shows a hold ended by its
+   cap and not every mark is found; it reads only a journal's new bytes, up to 64 MiB each, from at most seven runs
+   (the one being written, three completed, three stopped). A case beyond 68 ms can be built: the first round after
+   a cap with seven large journals on a cold disk reads up to 448 MB once, which takes seconds on a spinning disk
+   and delays a waiting request (and the state poll) by as much, once (DERIVED). With journals of the owner's size
+   (1.7 MB for night 9's 960-RAW tile) it is about 12 MB, tens of milliseconds. ARGUED; not run.
+6. **Checks** (MEASURED, each "Compiling strehl-ui" seen): `cargo test --locked -p strehl-ui` 1,996 passed, 0
+   failed, 63 ignored, exit 0; the same with both switches `off` 1,996 passed, exit 0; clippy `--all-targets -D
+   warnings` exit 0; fmt exit 0.
+
+Not checked: the rig; smoothness and frame times; a real capture with a Stop waiting; the merged suites (the
+integration lane runs them); the cap-words read timed on a cold disk.

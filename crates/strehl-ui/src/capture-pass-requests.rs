@@ -49,21 +49,36 @@ pub(crate) fn owner(ws: &CaptureWorkspace) -> Option<u64> {
         .then_some(ws.pass_requests.epoch)
 }
 
-/// Second review, note D: what the owner can do when a hold that says "if
-/// it fails: do not start" kept the calibration from going on. A hold made
-/// on this desktop has the setting on its row ("If it fails, shoot and mark
-/// the stack"); one from a settings file is changed in that file.
+/// Second review, note D; third look, T1: what the owner can do when a hold
+/// that says "if it fails: do not start" kept the calibration from going
+/// on. Wherever a hold's programs run, its `on_fail` lives on the camera
+/// host: a hold made on this desktop (`defined` "ui") has it on its row
+/// ("If it fails, shoot and mark the stack"); any other is in the holds
+/// file on the camera host (`defined` "file"; the desktop's own holds file
+/// carries only programs, never `on_fail`), named as the file names it.
 pub(crate) fn stand_next_step(view: Option<&holds::View>) -> String {
-    let made_here = view.is_some_and(|v| {
-        v.entries
-            .iter()
-            .filter(|e| e.enabled && e.on_fail != "continue")
-            .all(|e| e.defined == "ui")
-    });
-    if made_here {
-        "Put the hold right, or tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings, then calibrate again".into()
-    } else {
-        "Put the hold right, or let it shoot and mark in the settings file on the machine that runs it, then calibrate again".into()
+    let stopping: Vec<&holds::Entry> = view
+        .map(|v| {
+            v.entries
+                .iter()
+                .filter(|e| e.enabled && e.on_fail != "continue")
+                .collect()
+        })
+        .unwrap_or_default();
+    let here = stopping.iter().any(|e| e.defined == "ui");
+    let file = stopping.iter().any(|e| e.defined != "ui") || stopping.is_empty();
+    let now = stopping
+        .iter()
+        .find(|e| e.defined != "ui")
+        .map_or("stop", |e| e.on_fail.as_str());
+    let tick = "tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings";
+    let set = format!("set on_fail to continue (now {now}, in the holds file on the camera host)");
+    match (here, file) {
+        (true, false) => format!("Put the hold right, or {tick}, then calibrate again"),
+        (false, _) => format!("Put the hold right, or {set}, then calibrate again"),
+        (true, true) => format!(
+            "Put the hold right, or for a hold made here {tick}, and for any other {set}, then calibrate again"
+        ),
     }
 }
 

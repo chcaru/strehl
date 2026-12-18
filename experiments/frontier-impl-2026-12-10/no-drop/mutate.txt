@@ -25,3 +25,4 @@ M24 F4 the log file is never turned over | compiled | exit 101 | caught: the_log
 M25 A a pass's end takes out a release waiting | compiled | exit 101 | caught: a_pass_end_never_takes_out_a_release_or_a_stop
 M26 A an owner's request taken out is not said on the workspace's line | compiled | exit 101 | caught: a_release_waiting_when_the_calibration_stops_is_sent
 M27 D the refused stand's words do not say what to do | compiled | exit 101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason
+M28 T4 a release made during a pass carries its number | compiled | exit 101 | caught: a_release_made_during_a_pass_carries_no_pass_number
