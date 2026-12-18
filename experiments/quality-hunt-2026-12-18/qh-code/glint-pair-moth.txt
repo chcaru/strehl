@@ -1,0 +1,8 @@
+samples that differ: 0 of 60217344 (0.000 %)
+median visible luminance 0.1078; glint threshold 3.450
+glints over the threshold, at least 16 px apart: 5848
+glints changed by the prototype: 0 of 5848
+all glints (5848): peak ratio proto/today median 1.000 (p10 1.000, p90 1.000); area over half peak median 9 -> 9 px; share of light within 1 px of the peak median 0.245 -> 0.245
+crop origin (6563, 3118) 200 px: glint peak 67.25 -> 67.25, core share 0.294 -> 0.294, display white 11.51
+crop origin (6393, 2794) 200 px: glint peak 64.45 -> 64.45, core share 0.370 -> 0.370, display white 23.98
+crop origin (6048, 3137) 200 px: glint peak 58.84 -> 58.84, core share 0.189 -> 0.189, display white 22.12

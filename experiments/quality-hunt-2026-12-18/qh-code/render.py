@@ -21,7 +21,7 @@ import time
 
 import psutil
 
-CLI = 'C:/strehl-scratch/impl/integration/c19/package/strehl-cli.exe'
+CLI = os.environ.get('QH_CLI', 'C:/strehl-scratch/impl/integration/c19/package/strehl-cli.exe')
 LOCKS = pathlib.Path('C:/strehl-scratch/impl/locks')
 LOCK = LOCKS / 'gpu.lock'
 QUEUE = LOCKS / 'queue'

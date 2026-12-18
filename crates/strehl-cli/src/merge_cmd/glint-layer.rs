@@ -134,6 +134,20 @@ const CELL: usize = 8;
 /// The raw energies' scale before the power (`energy` weight; a power of
 /// two, exact).
 pub(super) const SCALE: f32 = 1.0 / 1024.0;
+/// Quality hunt 2026-12-18 (lane qh-code, prototype, default off):
+/// `STREHL_GLINT_LAYER_SCALE_LOG2=-24` takes the energies' scale down to
+/// 2^-24 so that `(z)^POWER` stays under [`W_MAX`] on fused glints, which
+/// reach 1e6 DN; unset (or -10) is [`SCALE`], today's bytes.
+pub(super) fn scale() -> f32 {
+    static S: std::sync::OnceLock<f32> = std::sync::OnceLock::new();
+    *S.get_or_init(|| match std::env::var("STREHL_GLINT_LAYER_SCALE_LOG2") {
+        Ok(v) => match v.trim().parse::<i32>() {
+            Ok(e) if (-40..=0).contains(&e) => 2f32.powi(e),
+            _ => panic!("STREHL_GLINT_LAYER_SCALE_LOG2={v:?} is not an integer in -40..=0"),
+        },
+        Err(_) => SCALE,
+    })
+}
 /// The largest weight (keeps the totals finite at any power).
 pub(super) const W_MAX: f32 = 1.0e30;
 pub(super) const POWER: u32 = 4;
@@ -569,8 +583,8 @@ pub(super) fn cell_weights(
             let z = match (mode, vc) {
                 (WEIGHT_SNR, Some(_)) if v > 0.0 => (f64::from(s) / f64::from(v)) as f32,
                 (WEIGHT_SNR, _) => 0.0,
-                (WEIGHT_EXCESS, Some(_)) => (s - kv * v).max(0.0) * SCALE,
-                _ => s * SCALE,
+                (WEIGHT_EXCESS, Some(_)) => (s - kv * v).max(0.0) * scale(),
+                _ => s * scale(),
             };
             let mut w = z;
             for _ in 1..power {
@@ -1625,6 +1639,44 @@ pub(super) fn blend(rgb: &mut [f32], mw: usize, l: &mut Layered) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Quality hunt 2026-12-18, lane qh-code, second pass: the layer's frame
+    /// weight `min((excess x SCALE)^4, W_MAX)` saturates for bright glints, so
+    /// the sharpest frame stops outweighing defocused ones. One glint seen by
+    /// 21 frames, band-0 cell energy `0.05 A^2 / (1 + (k/2)^2)^3` at defocus k
+    /// (k = 0 in focus), noise variance 400 DN^2 a cell. The weights' effective
+    /// number of frames, and the in-focus frame's share, should not depend on
+    /// the glint's amplitude A (a power law is scale-free); with the cap they
+    /// do once A passes about 1e5 DN (fused glints reach 1e6). Fails today.
+    #[test]
+    #[ignore = "qh-code: a failing input, run by hand"]
+    fn qh_code_glint_weights_do_not_saturate_on_bright_glints() {
+        let kv = 1.25f32;
+        let mut first: Option<f32> = None;
+        let mut worst = 0f32;
+        eprintln!("amplitude A (DN) | n_eff of the weights | in-focus share | frames at W_MAX");
+        for a in [1.0e3f32, 1.0e4, 3.0e4, 1.0e5, 3.0e5, 1.0e6, 1.5e6] {
+            let mut ws = Vec::new();
+            for k in -10i32..=10 {
+                let f = 1.0 / (1.0 + (k as f32 / 2.0).powi(2)).powi(3);
+                let e = vec![0.05 * a * a * f; 9];
+                let v = vec![400.0f32; 9];
+                ws.push(cell_weights(&e, Some(&v), 3, 3, POWER, WEIGHT_EXCESS, kv)[4]);
+            }
+            let sum: f64 = ws.iter().map(|w| f64::from(*w)).sum();
+            let sq: f64 = ws.iter().map(|w| f64::from(*w) * f64::from(*w)).sum();
+            let n_eff = (sum * sum / sq) as f32;
+            let share = (f64::from(ws[10]) / sum) as f32;
+            let capped = ws.iter().filter(|w| **w >= W_MAX).count();
+            eprintln!("{a:16.0} | {n_eff:20.3} | {share:14.3} | {capped}");
+            let base = *first.get_or_insert(n_eff);
+            worst = worst.max((n_eff / base).ln().abs());
+        }
+        assert!(
+            worst < 0.01,
+            "the weights' effective frame count moves with the glint's brightness (ln ratio {worst:.3})"
+        );
+    }
 
     /// The finished layer is one static: the tests that set it take turns.
     static READY_TESTS: Mutex<()> = Mutex::new(());

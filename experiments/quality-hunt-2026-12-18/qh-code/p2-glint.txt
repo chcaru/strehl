@@ -1,0 +1,11 @@
+amplitude A (DN) | n_eff of the weights | in-focus share | frames at W_MAX
+            1000 |                1.272 |          0.883 | 0
+           10000 |                1.283 |          0.879 | 0
+           30000 |                1.283 |          0.879 | 0
+          100000 |                1.283 |          0.879 | 0
+          300000 |                1.693 |          0.748 | 1
+         1000000 |                5.107 |          0.198 | 5
+         1500000 |                6.854 |          0.157 | 5
+thread 'merge_cmd::glint_layer::tests::qh_code_glint_weights_do_not_saturate_on_bright_glints' (82136) panicked at crates\strehl-cli\src\merge_cmd\glint-layer.rs:1675:9:
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 715 filtered out; finished in 0.00s
+exit 101

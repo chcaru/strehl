@@ -1,0 +1,17 @@
+running 1 test
+master C:/Users/chris/Pictures/Strehl/strehl-1796501579584-8236-0/master.tiff: 9504x6336; ground key pedestal 0.000454, threshold 0.000478, softness 1.00, share 0.477
+open ground: 43377232 px; enclosed non-subject pockets left out: 400752 px
+control, subject pixels within 3 px of the ground (1503408): unkeyed 6.9237, today 6.9237, prototype 2 6.8751 nits
+region (0, 0) 9504x6336; ground pixels by distance from the outline, mean developed light (nits):
+distance px | pixels | master unkeyed | keyed today | of which the pedestal | prototype 1 (pedestal removed) | prototype 2 (no disc, pedestal removed)
+    1-3     | 620032 |         0.1593 |      0.1591 |                0.0389 |                         0.1156 | 0.1152
+    3-6     | 550601 |         0.1161 |      0.1154 |                0.0386 |                         0.0735 | 0.0697
+    6-10    | 545114 |         0.0893 |      0.0873 |                0.0376 |                         0.0461 | 0.0340
+   10-16    | 592005 |         0.0675 |      0.0452 |                0.0217 |                         0.0211 | 0.0120
+   16-24    | 644487 |         0.0529 |      0.0081 |                0.0034 |                         0.0044 | 0.0025
+   24-32    | 608215 |         0.0472 |      0.0013 |                0.0005 |                         0.0007 | 0.0003
+   32-48    | 1212994 |         0.0444 |      0.0002 |                0.0001 |                         0.0001 | 0.0000
+   48-96    | 3868254 |         0.0424 |      0.0000 |                0.0000 |                         0.0000 | 0.0000
+test qh_code_tests::qh_code_ground_key_collar ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 3.77s
+exit 0

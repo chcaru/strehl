@@ -1,7 +1,9 @@
 # Quality hunt 2026-12-18, lane qh-code: static analysis of every stage that touches a pixel
 
-**Status:** reported. Author-run; no independent review. Nothing in product code changed: the tests
-are `#[cfg(test)]` and `#[ignore]` on the lane's branch.
+**Status:** reported. First pass (entries 01-05) under independent review; second pass added
+below (section 1.6, entries 06-07, the second-pass negatives, the ideas settled). Author-run.
+Nothing in product code changed by default: the tests are `#[cfg(test)]` and `#[ignore]` on the
+lane's branch, and the one prototype switch (`STREHL_GLINT_LAYER_SCALE_LOG2`) is off unless set.
 
 Branch `impl/qh-code` (from main a9f1e46c7). Worktree `C:\strehl-scratch\impl\wt\qh-code`.
 Scratch `C:\strehl-scratch\impl\qh-code\`. Evidence in [qh-code/](qh-code/). Paths below are under
@@ -146,6 +148,60 @@ end-to-end byte comparisons recorded in ARCHITECTURE.md section 9. Noted, not a 
 3. HDR view: `developed_sample` to `Rgba32Float`; the shader scales by the largest channel to
    `min(recipe peak, display peak)` (`hdr-display.wgsl:60-66`): not the export's `hdr_gamut` and PQ.
 
+### 1.6 Second pass: the stages traced since (paths under `crates/`)
+
+**Optical restoration at the write** (`strehl-cli/src/merge_cmd/optical-restore.rs`, CLI; core
+`strehl-core/src/optical-restore.rs`, core):
+1. Tiles planned during the fold (CLI `plan_tiles` 1357-1452): 128 plane px, border tiles skipped, half
+   their depth cells confident, at most 200; refused when any sample passes 0.80 of `white - black`
+   (`CLIP_FRACTION`, with fused ceilings under `STREHL_RESTORE_CLIP=step`). Odd and even frames fold
+   into two half-stacks.
+2. At the write (`restore`, CLI 2306-3185): per tile and channel the halves' cross-spectrum (signal)
+   and auto minus cross (noise), and the two reference frames' (core `pair_terms` 230-259, Hann window,
+   256^2 FFT, 72 radial bins).
+3. Cutoffs: one joint fit of green's diffraction cutoff with red and blue tied by nominal wavelength,
+   `fc_c = fc_g x 0.535 / lambda_c` (core 427, 437-481; every branch through `from_green`, CLI
+   3240-3242): blue is assumed 1.15x sharper than green, red 0.89x. Stored fits, given cutoffs
+   (`STREHL_OPTICAL_RESTORE_CUTOFF=r,g,b`) or green's own fit when the joint fit fails.
+4. Per channel: blend transfer `M` from its own halves against its own references (core 566-597),
+   signal model, noise = half a half's; target sigma chosen on **green only** by the noise budget
+   (core 878-900; SAFE 1.7x noise power in 0.30-0.50 cycles/px) and shared.
+5. Filter `G = max(T S/(S+N), H)/H`, capped at 8, tapered to zero at `fc` (core 752-776); a windowed
+   kernel of radius 4-32 (core 937-1025).
+6. Applied per channel in the square-root domain, `sqrt(max(v,0) + 25 DN)`, mirror borders (core
+   1083-1093), on the device when the GPU fold is on (`strehl-gpu/src/convolve.rs`, bit-identical);
+   glints carried (`split_glints`, the excess over 4x the local body level added back unfiltered);
+   a per-sample noise gate `k = clamp(1 - lambda E_n/E_d)` from the injected model (CLI 395-527);
+   output `(y.max(0) + s)^2 - off`. No clamp to a local range: ringing is controlled only by the
+   Gaussian target, the taper and the window.
+
+**Glint layer** (`strehl-cli/src/merge_cmd/glint-layer.rs`, GL): every folded frame's level-0 planes
+after highlight fusion, weighted per 8 px cell by `min((max(s - kv v, 0) x 2^-10)^4, 1e30)` from the
+depth tap's band-0 energies (GL 544-582, device `gl_cells` `fold.wgsl:1811`), bilinear between cells,
+`num/den` in f32; a core mask where the layer or the election reaches 4-8x the local body level and the
+election 2-4x, light conservation (refused at 2-2.5x the election's light within 6 px), dilated and
+blurred; at the write the layer's rows are split (peaks over 4x body), restored like the picture,
+chroma-smoothed, and blended `p += m (t - p)` with the excess added back (merge_cmd.rs 14028-14116).
+
+**Highlight fusion and the ladder** (`strehl-cli/src/highlight-fusion.rs`, HF): the hand-over ramp on
+the brightest raw code in a window grown by 2 photosites, smoothstep from 0.75 to 0.90 of
+`16383 - black` (HF 195-196, 1847-1851), `x (1-w) + k v w` (HF 3988); variance
+`(1-w)^2 m(s) + w^2 k^2 m(s/k)` per green with `k` the longest rung's ratio (HF 2647-2660; a shorter
+rung's shot noise under-counted by the rung ratio, said at HF 3752-3755); a pinned base without a
+companion keeps its plateau (HF 2946-2954, 4000-4004).
+
+**Ground key** (`strehl-edit/src/neighbourhood.rs`, `ground-key.rs`, `recipe-finishing.rs`; the engine's
+`tone-ground.rs` at quad scale): pedestal = the ground region's median (robust pockets of 32 px blocks);
+key light = `max(luma - pedestal, 0)`, Gaussian sigma 3/9504 of the long edge, then its maximum over a
+disc of radius 8/9504 (neighbourhood.rs 394-536); threshold = the 99.9th percentile of the key on blocks
+whose eight neighbours are ground, times 2^1; membership smoothstep over `softness` stops; output
+`v (1 - m)` on the sample including the pedestal (546-563).
+
+**Archives** (`strehl-raw-codec`): formats 1 and 2 lossless (reversible CFA predictor, Zstd; format 2
+adds per-chunk CRC and the original's SHA-256, checked on store and restore); format 3, "calibrated",
+quantises each raw value to odd-width bins with `w^2 - 1 <= (k sigma(mid))^2` from the profile's G1
+model and drops the embedded JPEG (`calibrated.rs:107-130`), written only by `strehl compact --apply`.
+
 ## 2. Entries, ranked by cost to the picture
 
 Ranked by cost to the picture the owner exports (the Web and HDR presets, four-shot captures):
@@ -157,6 +213,19 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
 | 3 | qh-code-02 | engine | 1 px colour-difference smoothing moves colour across sharp shading edges (about one JND, 1-2 px); a guided version removes 4-10x of it at equal noise | VERIFIED, MEASURED (render pair) | high (exists), low (visible) |
 | 4 | qh-code-03 | desktop | zoomed-out view develops a mean, the export reduces what it developed: the view shows more sparkle than the Web file holds | VERIFIED, MEASURED | medium |
 | 5 | qh-code-04 | engine | ladder rung samples resampled twice | VERIFIED, DERIVED | high (happens), low (visible) |
+
+Second pass (2026-12-18, later in the night): entries 06 and 07 are added below the first pass's five.
+Ranked across both passes:
+
+| rank | entry | where | what | label | confidence |
+| --- | --- | --- | --- | --- | --- |
+| 1 | qh-code-01 | export | HDR sharpening cored in PQ units (first pass) | VERIFIED, MEASURED | high |
+| 2 | qh-code-06 | develop | the ground key keeps a grey collar 10-20 px wide (0.1-0.4 nits) around every outline on the black ground; softness cannot move it | VERIFIED, MEASURED | high (mechanism), medium (fix's look) |
+| 3 | qh-code-05 | develop | HDR display curve and negative channels (first pass) | VERIFIED, MEASURED | medium |
+| 4 | qh-code-02 | engine | colour-difference smoothing at shading edges (first pass) | VERIFIED, MEASURED | high (exists), low (visible) |
+| 5 | qh-code-03 | desktop | zoomed-out view against the export (first pass) | VERIFIED, MEASURED | medium |
+| 6 | qh-code-07 | export | a straightened crop resamples a second time with Catmull-Rom: 0.69-0.90 of the power at 0.35-0.45 cycles/px | VERIFIED, MEASURED | high (when used), low (use unknown) |
+| 7 | qh-code-04 | engine | ladder rungs resampled twice (first pass) | VERIFIED, DERIVED | high (happens), low (visible) |
 
 ### qh-code-01: the HDR export's sharpening is cored in PQ units, so the Web export is sharpened less
 
@@ -459,6 +528,128 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
   in SDR. A pair of HDR renders of a ladder stack at native scale (`composed` against `stored`) would
   settle it.
 
+### qh-code-06: the ground key keeps a grey collar the width of its protecting disc
+
+- Where: develop (the ground key, `BackdropKey::Ground`, the desktop's default key on a dark ground),
+  and the engine's photograph (`tone-ground.rs`, the same construction at quad scale).
+- What is lost today: around every outline on the black ground there is a band about 10-20 px wide
+  (at 9504 px) that keeps the ground's own level and the subject's glow, then a fast fade to pure
+  black: a grey collar that hugs the silhouette. On the dragonfly it reads 0.36 nits at 3-6 px, 0.27 at
+  6-10 px and 0.11 at 10-16 px, against 0 a little further out. Widening the key's softness cannot
+  move it.
+- Evidence:
+  - VERIFIED to the line. The key's light is the healed luminance over the pedestal, blurred (sigma
+    3/9504 of the long edge), then its maximum over a disc of radius 8/9504 of the long edge
+    (`neighbourhood.rs:394-451`, supports `:19-24`, `:58-68`): a fixed dilation of the subject's light by
+    up to 17 px. Membership `m` (`recipe-finishing.rs:324-347`) is 0 wherever that light is above
+    `T * 2^softness`, and the output is `v * (1 - m)` on the sample **including the pedestal**
+    (`neighbourhood.rs:546-563`). So every ground pixel within the disc's reach of the subject keeps its
+    whole value, the pedestal included, whatever the softness (softness only spreads `m` between T and
+    T x 2^s, and the dilated light there is many stops over both). The threshold itself is read only on
+    blocks whose eight neighbours are ground (`ground-key.rs:372-427`), 32 px or more from the subject.
+  - MEASURED, `qh_code_ground_key_collar` (`crates/strehl-edit/src/qh-code-tests.rs`; `cargo test
+    --locked -p strehl-edit --release --lib qh_code_ground_key_collar -- --ignored --nocapture`, with
+    `QH_FULL_MASTER` and `QH_REGION`): the whole master loaded (the key's supports scale with the long
+    edge), the key measured as the desktop measures it (`measure_ground_key`), a region developed with
+    it, default recipe; developed light in nits (203 = white) of open-ground pixels (not enclosed by the
+    subject) by distance from the outline (pixels over 4 T above the pedestal):
+
+    | master, region | distance px | unkeyed | today | of it the pedestal | proto 1 | proto 2 |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | dragonfly `strehl-1795715293316-42828-0`, (1000, 2000) 2000 px | 3-6 | 0.368 | 0.365 | 0.139 | 0.211 | 0.165 |
+    | | 6-10 | 0.274 | 0.266 | 0.135 | 0.117 | 0.021 |
+    | | 10-16 | 0.226 | 0.114 | 0.065 | 0.043 | 0.007 |
+    | | 16-24 | 0.198 | 0.013 | 0.004 | 0.008 | 0.003 |
+    | | 48-96 | 0.158 | 0.000 | 0.000 | 0.000 | 0.000 |
+    | library `strehl-1796501579584-8236-0`, whole frame | 3-6 | 0.116 | 0.115 | 0.039 | 0.074 | 0.070 |
+    | | 6-10 | 0.089 | 0.087 | 0.038 | 0.046 | 0.034 |
+    | | 10-16 | 0.068 | 0.045 | 0.022 | 0.021 | 0.012 |
+    | green scarab `strehl-1796517716087-30520-0`, (1900, 2900) 1500 px | 6-10 | 0.029 | 0.026 | 0.010 | 0.014 | 0.011 |
+    | | 10-16 | 0.015 | 0.008 | 0.004 | 0.004 | 0.002 |
+
+    Proto 1: the same key, the pedestal subtracted from the sample before `(1 - m)`. Proto 2: the
+    membership from each pixel's own blurred light (no disc maximum), applied to the sample less the
+    pedestal. Control, what each takes from the subject's own edge (subject pixels within 3 px of
+    ground): dragonfly 1.964 unkeyed, 1.964 today, 1.808 proto 2 nits (-8 %, the pedestal); library
+    6.924 / 6.924 / 6.875 (-0.7 %); scarab 0.400 / 0.400 / 0.383. Outputs
+    [p2-collar-dragonfly.txt](qh-code/p2-collar-dragonfly.txt),
+    [p2-collar-lib8236.txt](qh-code/p2-collar-lib8236.txt),
+    [p2-collar-scarab.txt](qh-code/p2-collar-scarab.txt). Crops, 400 x 400 at master origin (2450, 2750),
+    developed light / 2 nits, clipped, gamma 1/2.2 (a lifted view, the same for all three; the collar is
+    near black on a normal display and visible in a dark room and on an HDR display):
+    [unkeyed](qh-code/dragonfly-x2450-y2750-s400-collar-unkeyed.png),
+    [today](qh-code/dragonfly-x2450-y2750-s400-collar-today.png),
+    [proto 2](qh-code/dragonfly-x2450-y2750-s400-collar-proto2.png).
+- Cause: VERIFIED to the line and by the prototypes: about a third of the collar is the ground's own
+  level (the pedestal, kept because the key multiplies the sample, not the sample over the pedestal),
+  two thirds the subject's glow inside the disc's reach (kept because the disc protects it whatever its
+  level). Part of the pedestal itself is the per-frame zero clamp (section 4, A20).
+- Proposed fix: two changes, each behind its own switch.
+  1. Key the light over the ground: `o = (v - pedestal) * (1 - m) + ...` with the pedestal removed as a
+     neutral offset everywhere the key acts (`GROUND_KEY_PEDESTAL=subtract`, default `keep`). On the
+     subject it is a black-point shift of the ground's level (0.14 nits on the dragonfly).
+  2. Let the disc protect only the subject's outline: membership from the pixel's own blurred light
+     where the disc's light exceeds it by more than the softness, i.e. `m = max(m(disc), m(own) * g)`
+     with `g` easing in a few pixels past the outline (`GROUND_KEY_DISC=outline`, default `full`).
+     Proto 2 is the extreme form (no disc at all). The engine's `tone-ground.rs` has the same
+     construction and takes the same switches.
+- Expected gain: the collar at 6-16 px falls 3-10x (dragonfly 0.27 -> 0.02 and 0.11 -> 0.007 nits with
+  both); the far ground stays exactly black (unchanged).
+- Cost and risks: none in time. The disc exists to keep faint subject edges (hairs, a translucent wing
+  edge) from being keyed out: proto 2 takes 8 % of the dragonfly's edge light, mostly the pedestal; the
+  outline form keeps the disc's protection on the subject's own pixels. Enclosed ground seen through a
+  wing (membrane cells) is subject light at the ground's level: neither prototype is evaluated there
+  (left out of the table), and the known proposal "key off on clear wing membranes" applies.
+- Control: the far ground (48-96 px), 0.000 in every arm; the subject's edge light (above); a crop
+  inside the wing first chosen by the window search showed proto 2 darkening the membrane, which is why
+  enclosed pockets are excluded and why the outline form is proposed rather than proto 2.
+- Known ground: the ground key (FX1, FR spec finish.md D1/D2), "ground key only where connected to
+  measured ground" (proposed, 0-13 % of keyed pixels unconnected), "key off on clear wing membranes"
+  (proposed). The collar's mechanism (the disc keeps the pedestal and the glow, softness cannot reach
+  it) is new; the other lane's observation (0.1-0.4 nits at 3-32 px) is reproduced.
+- Confidence: high on the mechanism and the numbers; medium on the fix's look (an owner's pair on the
+  dragonfly and the moth at native scale, HDR, would settle the outline form's width).
+
+### qh-code-07: a straightened crop resamples the picture a second time with Catmull-Rom
+
+- Where: export (any export with a crop turned by a non-zero angle).
+- What is lost today: a straightened crop loses fine detail that a straight crop keeps: on the scarab
+  0.87 / 0.69 / 0.56 of the luminance power at 0.25-0.35 / 0.35-0.45 / 0.45-0.5 cycles/px, on the
+  moth 0.93 / 0.90 / 0.84.
+- Evidence:
+  - VERIFIED to the line: `Geometry::Turned` samples the scene-linear master with `catmull_rom`
+    (`export-pipeline.rs:104-129`, `resample.rs`) at every output pixel: a second interpolation after the
+    engine's placement pull, which is not composed with it.
+  - MEASURED, `qh_code_dump_full_size_renditions` (`qh-code-tests.rs`) then `ideas.py` part 4: the
+    central 80 % of each 1492 px crop exported straight and turned by 0.5 degree, sRGB SDR, default
+    recipe; radial power spectrum of the luminance (Hann window), turned over straight by band:
+
+    | crop | 0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 | 0.45-0.50 cycles/px |
+    | --- | --- | --- | --- | --- | --- |
+    | green scarab (4320, 2560) | 1.010 | 0.981 | 0.869 | 0.686 | 0.563 |
+    | sunset moth (2400, 1000) | 1.007 | 0.989 | 0.933 | 0.902 | 0.842 |
+
+    Outputs [ideas-scarab.txt](qh-code/ideas-scarab.txt), [ideas-moth.txt](qh-code/ideas-moth.txt).
+  - DERIVED: Catmull-Rom's power transfer averaged over sub-pixel offsets in both axes is 0.898 /
+    0.635 / 0.346 at 0.2 / 0.3 / 0.4 cycles/px; Lanczos 3's 1.051 / 0.956 / 0.503.
+- Cause: VERIFIED to the line; the measured loss is milder than the derived average because real
+  content's power within each band sits at its low end.
+- Proposed fix: sample the turned crop with the clamped Lanczos 3 the resize already has
+  (`resample.rs`, `STREHL_LANCZOS_CLAMP`), switch `STREHL_TURN_RESAMPLER=lanczos3`, default
+  `catmull-rom` (today's bytes); or, better, hand the angle to the engine so that the rotation is
+  composed into the placement pull and there is one resample (a re-render).
+- Expected gain: at 0.3 cycles/px about 0.96 against 0.64 of the power (DERIVED); not measured on a
+  real export.
+- Cost and risks: Lanczos 3 rings a little more beside glints (the clamp exists for that); negligible
+  time.
+- Control: the straight crop of the same window is the reference; the 0.05-0.15 band reads 1.007-1.010
+  (no loss where none is expected).
+- Known ground: the export's resize filters (FX1) and the engine's "one resampling pass" rule
+  (ARCHITECTURE 7); the straightened crop's second pass is not recorded. New.
+- Confidence: high that it loses detail when used; low on its cost to the owner: no straightened crop
+  was found in the library's edit files (`result.strehl-edits.json`, 19 photographs). Ask whether the
+  owner straightens.
+
 ## 3. Negatives: looked at and found clean
 
 - **Pyramid phase and borders** (`pyramid.rs:288-519`). REDUCE samples at `2x` with the 5-tap kernel,
@@ -499,6 +690,116 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
   is not pinned by its own device test (`assemble`, `mhc`, `gather`, `extract`, `variance`, fusion)
   rests on the end-to-end byte comparisons in ARCHITECTURE.md 9. No defect found; a coverage gap noted.
 
+### Second-pass negatives
+
+- **The site lift's prediction (item 3).** Forward Haar over each colour's four site planes
+  (`pyramid.rs:949-956`), prediction from the 3-tap gradient of the merged `LL` (`:996-1014`,
+  `lh -= gx/4`, `hl -= gy/4`, `hh -= gxy/64`), inverse from the merged `LL` (`:1079-1098`), the hull
+  clamp after the inverse per site plane (`:4932-4955`); all twelve lifted planes folded under the one
+  green-luma weight map. Exact for a bilinear field (test T3) and pinned against the two-pass form
+  (`pyramid-site-lift-tests.rs:124`). Its known failure, the glint's foot mispredicted (+28.7 % against
+  +7.4 % on glint A), and the faint grid at extreme gain are recorded in its spec (section 8) and were
+  accepted. Nothing new found; no failing input beyond the spec's.
+- **Relief (item 4).** A local Laplacian on log2 of the hue-preserving norm (`relief.rs:790-834`), off by
+  default (`recipe.relief` 0; the owner's presets do not set it). Its view and export agree within one
+  code by test (`relief-tests.rs:388-463`); the downsampled overview builds its own field with fewer
+  levels (a view-only difference, like qh-code-03). Not used by the owner; not pursued.
+- **The engine's photograph and the stored photograph (item 5).** `result.tiff` is RGB16 with a
+  horizontal predictor and Deflate (`image_out.rs:751-816`, lossless, pinned by
+  `the_compressed_photograph_is_the_same_pixels_and_tags`); its codes are `(x*65535 + 0.5)` with no
+  dither (16 bit: no banding at any level a display shows). The master stays RGB32Float uncompressed
+  (`strehl-edit/src/image.rs:666-696`); no path replaces it with a narrower one; the desktop develops and
+  exports from the master and falls back to the photograph only when the master is missing
+  (`strehl-ui/src/edit-workspace.rs:487-493`), in which case HDR export is refused. A reload loses
+  nothing.
+- **The gain map's mathematics (item 6).** `g = log2((h/203 + k)/(s + k))`, k = 1/64 stored as the
+  rational 262144/2^24 and the map computed from the rounded value; per-channel min/max placing 0 stops on
+  an integer code; gamma 1; 10-bit codes; ISO 21496-1 offsets equal to k and the alternate headroom from
+  the content's maximum (`avif-gainmap.rs:137-299`). The forward formula matches the standard's decode;
+  `the_map_gives_back_the_hdr_rendition` holds it to half a code. The map is computed against the
+  unquantised SDR base, so the base's own coding error reaches the HDR reconstruction; recorded
+  (`:28-29`; known ground "gain map closed loop", proposed). Nothing new.
+- **JPEG (item 6).** `image` 0.25.10's `JpegEncoder` at the export's quality (`export.rs:652-655`);
+  VERIFIED on a written file (`strehl-cli develop` of the scarab crop to JPEG at quality 90, SOF0 parsed):
+  baseline, 8 bit, every component sampled 1 x 1, i.e. 4:4:4, no chroma subsampling. The 16 -> 8 step
+  rounds (`dither.rs:66-71`; TPDF only with `STREHL_DITHER=tpdf`, refused on evidence earlier). Clean.
+- **The lossless archive (item 8).** Five frames of the scarab capture restored from their `.straw`
+  archives into scratch: each restored ARW's SHA-256 equals the hash the receiver recorded at capture
+  time in the capture's `events.jsonl` (an independent record), and `strehl-raw-archive verify` on the
+  whole capture (812 archives) reports every original byte verified
+  ([verify-scarab.txt](qh-code/verify-scarab.txt)).
+  VERIFIED exact.
+- **The calibrated compact format "half a step of the noise" (item 8).** Its bins rebuilt from the code
+  (`calibrated.rs:107-130`, k = 1, the profile's G1 model: 0.404 DN/e, read 1.334 DN): exact (width 1)
+  up to 15 DN over black, width 3 to about 60 DN; the largest error is 0.32 sd at 20 DN, 0.24 at 40,
+  0.31 at 100, 0.39 at 400, 0.46 at 2000. On real frames' black ground (`raw_dark.py`, three frames of
+  the scarab capture, 11.2 M ground photosites a colour) the temporal noise is 1.28 / 1.35 / 1.46 DN
+  (blue / red / green), the model with the ground's own light (about 1 DN, so +0.4 DN^2 of shot noise)
+  1.47: the model does not overstate the shadows' noise, and the claim holds there; under 15 DN it is
+  exact. Not measured: the 520 filled blue rows (variance 0.59 of the model, `profile` data), where the
+  largest error would reach about 0.46 / 0.77 = 0.60 of their own noise near the top (ARGUED).
+  [raw-dark-scarab.txt](qh-code/raw-dark-scarab.txt).
+- **The white level (item 2).** The engine normalises by `white - black` (15360 - 512) and every
+  highlight-fusion and ladder test is against the container (16383): the hand-over ramp runs 0.75-0.90
+  of `16383 - black` (`highlight-fusion.rs:195-196`, `:1847-1851`), so on a fused stack (every owner
+  capture with highlight groups) raw values between 15360 and 16383 are already replaced by the
+  companion's and never reach the picture. What does rely on 15360: the picture's scale (a pin lands at
+  1.069, a pure scale), the chroma roll-off's end `top = (white - black)/(16383 - black) = 0.9355` of the
+  ceiling (`color.rs:291-306`; on a fused stack that is 0.9355 of the fused ceiling, the shortest
+  rung's pin), the restoration's near-clip tile test at 0.80 of `white - black`
+  (`optical-restore.rs:172`), the pixel-shift register's clip fraction (`pixel-shift-windows.rs:328`)
+  and the noise model's range. If the sensor is linear to 16383, the cost is that the last 6.5 % under
+  the ceiling is fully neutralised instead of none of it, and on an unfused stack a little more of the
+  near-clipped highlights is treated as clipped: DERIVED small, and nil for fused pixels below the
+  fused ceiling. Raising `white` to 16383 would move the picture's scale and every tile test; not
+  proposed without a rig measurement of linearity per channel.
+- **A20, the per-frame zero clamp (first pass idea).** On the real black ground (`raw_dark.py`) the
+  ground's signed level is +0.8 to +1.2 DN over black at the base exposure (lamp spill), so the clamp
+  adds only 0.15-0.20 DN (0.09-0.14 sd), and 0.30-0.34 DN on a shorter frame whose ground sits at
+  +0.3 DN. Against the scarab's key pedestal (about 1 DN in green) that is up to a fifth of it, and the key
+  removes it from the far ground; it survives only inside the collar (qh-code-06, proto 1 removes it).
+  Dropped as its own entry.
+- **The restoration's blue cutoff (item 1).** Every branch ties red and blue to green's cutoff by
+  nominal wavelength (`optical-restore.rs:3240-3242`, core 427): blue is assumed 1.15x sharper than
+  green, where the known measurement (4S item 9, S1 Q38: blue 0.78-0.87 of green's contrast against the
+  model's 1.04-1.20) says it is not. MEASURED, render pair on the green scarab (reference build c19, the
+  desktop's environment, `qh-code/render.py`; cutoffs given as `0.685,0.768,0.884`, today's rule,
+  against `0.685,0.768,0.768`, blue at green's; 72.1 s and 74.1 s, peak working set 13.3 and 13.9 GB):
+  the second arm's design gives blue more gain (system MTF assumed 0.64 against 0.68 at 0.2 cycles/px,
+  the same target), yet in the finished master blue's band power moves by +0.6 / +0.5 / -0.4 / -0.8 %
+  at 0.05-0.15 / 0.15-0.25 / 0.25-0.35 / 0.35-0.45 cycles/px (elytra crop (4320, 2560) 1492 px; the
+  pronotum crop (3800, 900) 1500 px within 0.2-0.9 %), green within 0.4 %, flat blue noise 1.002x
+  (`cutoff.py`, [cutoff-scarab.txt](qh-code/cutoff-scarab.txt)). The reason is downstream: the 1 px
+  colour-difference smoothing rebuilds blue as green plus its blurred difference, so above about
+  0.15 cycles/px blue's detail is green's whatever blue's own filter did. So the model's blue error
+  costs nothing measurable in today's default; it would matter under `STREHL_CHROMA_FILTER=measured` or
+  `STREHL_CARRY_RGB=raw`, which keep blue's own detail, and the measured per-channel transfer (item 9)
+  should be built with those, not before. Other parts of the stage, traced (section 1.6): the noise
+  gate is per sample from the injected model; there is no clamp to a local range, ringing is held only
+  by the Gaussian target, the taper and the kernel window; glints are carried (the recorded cost, 13.5 %
+  of the samples 3-8 px outside glints darkened by half, is in the code's own comment,
+  `optical-restore.rs:365-379`); the convolution on the device is bit-identical to the CPU's.
+- **The glint layer's weight cap (item 2).** The weight `min((max(s - kv v, 0) x 2^-10)^4, 1e30)`
+  (`glint-layer.rs:136-139`, `:544-582`; device `fold.wgsl:1811-1840`) does saturate on a synthetic
+  glint once its band-0 cell energy passes about 3e10 DN^2: failing input
+  `qh_code_glint_weights_do_not_saturate_on_bright_glints` (strehl-cli, ignored): the in-focus frame's
+  share falls from 0.88 to 0.16 between 1e5 and 1.5e6 DN, and passes at every amplitude with the scale
+  2^-24 (default-off prototype switch `STREHL_GLINT_LAYER_SCALE_LOG2` on the branch;
+  [p2-glint.txt](qh-code/p2-glint.txt), [p2-glint-proto.txt](qh-code/p2-glint-proto.txt)). But on a real
+  ladder stack it does not happen: render pair of the sunset moth
+  (`D:\StrehlCaptures\stack-1796648455445-2293`, 99 planes, two-rung ladder, fused ceiling 102x;
+  branch build c08fb3400, the desktop's environment, 105.1 s and 104.4 s, peak working set 16.4 and
+  16.8 GB) with the switch unset and at -24: the two masters are identical in every sample (0 of 60.2 M
+  differ; 5 848 glints over 32x the median visible light, peaks and widths unchanged;
+  [glint-pair-moth.txt](qh-code/glint-pair-moth.txt)). The reason, VERIFIED: the energies the layer
+  reads are the depth tap's, and by default (`STREHL_DEPTH_PASS` unset, windows-first) the tap measures
+  member 1's green luma before highlight fusion (`merge_cmd.rs:8199-8202`; the log's "depth map:
+  measured from member 1 of every group"), which cannot exceed the container. Under
+  `STREHL_DEPTH_PASS=fused` the tap reads the fused luma and the cap would bind; the prototype scale is
+  the fix if that pass is ever made the default. Not tested: what the layer does inside a glint whose
+  member-1 core is a pinned plateau (no fine-band energy inside it, so its weight comes from its rim);
+  the agent trace argues a darker interior, unshown.
+
 ## 4. Ideas not tested, with the test that would settle each
 
 - **A20, the per-frame zero clamp after black** (known ground, S2 A20, never tested). Every plane is
@@ -528,6 +829,36 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
   The owner's presets sharpen only HDR exports. Test: an SDR Web export of a glint field, the share of
   sharpened pixels with a channel at 1.0 and their hue change in OKLab.
 
+### Second pass: the ideas above, settled
+
+- **SDR sharpening near white: dropped, measured small.** `qh_code_sdr_sharpening_near_white`
+  (`qh-code-tests.rs`): the Web preset's sharpening on an SDR export pushes 0.73 % (moth) and 0.13 %
+  (scarab) of visible pixels over 1 in some channel; the encoder's per-channel clamp then turns their
+  hue by OKLab dH x100 median 0.45 / 0.14, p95 1.73 / 1.14, max 3.2 / 2.7 (about one just-noticeable
+  difference at the p95). The owner's presets sharpen only HDR exports, where the grey blend
+  (`hdr_gamut`) follows instead of a clamp.
+  [p2-sharpwhite-moth-x2400-y1000-s1492.txt](qh-code/p2-sharpwhite-moth-x2400-y1000-s1492.txt),
+  [p2-sharpwhite-scarab-x4320-y2560-s1492.txt](qh-code/p2-sharpwhite-scarab-x4320-y2560-s1492.txt).
+- **10-bit PQ without dither: dropped, measured nil on these subjects.** `ideas.py` part 1 on the
+  full-size HDR renditions of both crops: no visible pixel is both on a gradient under 1/8 code per
+  pixel and quieter than 0.3 code (0.00 % of visible pixels; the SDR 8-bit export, 0.00 % too). These
+  stacks are in focus and textured over the whole subject; a subject with large smooth defocused areas
+  would need the test again (the same script).
+- **YCbCr against identity coding in AVIF: dropped, measured under one JND.** `ideas.py` part 2: the
+  product's BT.2020 YCbCr rounding at 10 bit gives dE ITP median 0.54 / 0.50, p99 0.98 / 0.87, max
+  1.51 / 1.31 against the unrounded HDR light (moth / scarab); identity (GBR) rounding 0.34 / 0.32,
+  0.78 / 0.66, 0.94 / 0.90. The difference, about 0.2 dE ITP, is under a just-noticeable difference and
+  would cost file size (identity codes compress worse). Rav1e's own coding at quantizer 1 is not
+  included.
+- **The HDR view against the HDR export: dropped for these pictures, kept as a note.** The view scales a
+  pixel by `min(1, peak / max channel)` where the export blends toward grey at the recipe's peak; they
+  differ only where a channel exceeds the peak: 0.000 % (moth crop) and 0.048 % (scarab crop) of pixels
+  at the 1000-nit peak (`ideas.py` part 3). Glints only.
+- **The second resample of a straightened crop: confirmed,** entry qh-code-07.
+- **A20, the per-frame zero clamp after black: measured, dropped as its own entry:** 0.15-0.20 DN on the
+  real ground at the base exposure; it survives only inside the ground key's collar (section 3,
+  second-pass negatives, and qh-code-06).
+
 ## 5. Not reached
 
 - The glint layer's own arithmetic (`merge_cmd/glint-layer.rs`: weights, ring, light conservation,
@@ -542,6 +873,20 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
   `image` crate (not verified in this tree).
 - `strehl-capture` (the host's exposure, the archive codecs `strehl-raw-codec`), the session paths, the
   estimator backend, axial colour and depth-guided fusion (off by default).
+
+### After the second pass
+- The glint layer inside a glint whose member-1 core is pinned (its weight from the rim only; argued
+  darker interior, unshown), and its NaN propagation at gather edges (a test asserts it).
+- The restoration's ringing at sharp silhouettes measured against restoration off (the stage has no
+  local clamp; the known cost beside glints is in its comment), and its tile plan and stored-fit logic.
+- The ladder's under-counted rung shot noise (said in the code, FX2 review) as a picture cost.
+- The engine's own tone placement (`tone-subject.rs`) and its black point against the ground key's
+  pedestal; regions and spatial treatments; the learned development.
+- The calibrated format on the filled blue rows (argued 0.60 of their noise at the top) and on real
+  frames end to end (`strehl compact --apply` on a scratch copy of a finished capture: not run, it
+  needs a copy of a whole capture).
+- `strehl-capture`'s own exposure and timing, the sessions, the estimator backend, axial colour and
+  depth-guided fusion (off by default).
 
 ## 6. Kept on disk and how to rerun
 
@@ -558,3 +903,16 @@ Ranked by cost to the picture the owner exports (the Web and HDR presets, four-s
   (NASM on `PATH` or in `NASM`; the lean environment of the brief).
 - Scripts in [qh-code/](qh-code/): `chroma.py` (synthetic, soft, pair), `chroma_master.py`, `ladder.py`,
   `sharpen_crops.py`, `render.py`.
+
+### Second pass: kept and rerun
+
+- Renders of the second pass (scarab cutoff pair with c19; moth glint pair with the branch build
+  c08fb3400, which adds only the default-off switch `STREHL_GLINT_LAYER_SCALE_LOG2`), the restored RAWs,
+  the master crops, the dumps and the branch build were deleted once their numbers were recorded.
+  Scratch keeps logs and drafts only.
+- New scripts in [qh-code/](qh-code/): `crop.py`, `ideas.py`, `cutoff.py`, `glint_pair.py`,
+  `raw_dark.py`; `render.py` now takes `QH_CLI` for the build and the coordinator's floors (27 GB to
+  start, stop under 5 GB or when the owner is back).
+- New tests (ignored): in `qh-code-tests.rs` `qh_code_dump_full_size_renditions`,
+  `qh_code_sdr_sharpening_near_white`, `qh_code_ground_key_collar` (`QH_FULL_MASTER`, `QH_REGION`,
+  optional `QH_OUT`); in `glint-layer.rs` `qh_code_glint_weights_do_not_saturate_on_bright_glints`.

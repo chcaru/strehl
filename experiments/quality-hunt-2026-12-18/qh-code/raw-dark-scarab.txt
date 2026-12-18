@@ -1,0 +1,28 @@
+3 frames, (6376, 9564), black 512.0, white 16383.0
+ground: 73.2 % of the active area
+2. temporal read noise on the ground, sd((a-b)/sqrt 2), DN; the profile: 1.334
+   R: 1.345 (11155456 photosites)
+   G: 1.459 (11155456 photosites)
+   B: 1.280 (11155456 photosites)
+   G2: 1.463 (11155456 photosites)
+3. the zero clamp on the ground, DN: signed mean, clamped mean, bias (clamped - signed), bias / sd
+   frame 0 R: +0.793 +0.990 bias +0.197 (0.14 sd)
+   frame 0 G: +1.164 +1.331 bias +0.167 (0.10 sd)
+   frame 0 B: +0.843 +1.007 bias +0.164 (0.12 sd)
+   frame 0 G2: +1.248 +1.399 bias +0.150 (0.09 sd)
+   frame 1 R: +0.292 +0.631 bias +0.340 (0.25 sd)
+   frame 1 G: +0.392 +0.705 bias +0.313 (0.23 sd)
+   frame 1 B: +0.311 +0.614 bias +0.303 (0.24 sd)
+   frame 1 G2: +0.399 +0.708 bias +0.309 (0.22 sd)
+   frame 2 R: +0.569 +0.828 bias +0.259 (0.18 sd)
+   frame 2 G: +1.083 +1.247 bias +0.164 (0.11 sd)
+   frame 2 B: +0.605 +0.828 bias +0.222 (0.17 sd)
+   frame 2 G2: +1.109 +1.270 bias +0.160 (0.10 sd)
+4. calibrated bins (k=1): exact (width 1) up to raw 527 (15 DN over black); width 3 from there, 79 at the top
+       0 DN over black: bin width 1, largest error 0.0 DN = 0.00 model sd, 0.00 measured sd (read 1.386 measured)
+      10 DN over black: bin width 1, largest error 0.0 DN = 0.00 model sd, 0.00 measured sd (read 1.386 measured)
+      20 DN over black: bin width 3, largest error 1.0 DN = 0.32 model sd, 0.32 measured sd (read 1.386 measured)
+      40 DN over black: bin width 3, largest error 1.0 DN = 0.24 model sd, 0.24 measured sd (read 1.386 measured)
+     100 DN over black: bin width 5, largest error 2.0 DN = 0.31 model sd, 0.31 measured sd (read 1.386 measured)
+     400 DN over black: bin width 11, largest error 5.0 DN = 0.39 model sd, 0.39 measured sd (read 1.386 measured)
+    2000 DN over black: bin width 27, largest error 13.0 DN = 0.46 model sd, 0.46 measured sd (read 1.386 measured)
