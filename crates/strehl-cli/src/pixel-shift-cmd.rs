@@ -2302,8 +2302,45 @@ fn local_reason(local: f64) -> String {
     )
 }
 
+/// The largest change of light between a group's members that the gain
+/// term ([`GROUP_CHECK_GAIN_ENV`]) lets the gate accept: each member's gain
+/// against member 1 within `1 / GAIN_BOUND ..= GAIN_BOUND` (0.833 to 1.2).
+/// Reviewer qf-review-gate (quality fixes 2026-12-18): the assembly divides
+/// each member by its one measured gain, which removes a change of light
+/// exactly (MEASURED, a planted 0.8 to 1.1 leaves the weave of a clean
+/// group) but not its colour (night 11's lamp dips turn red up and blue
+/// down by about a tenth of the dip) nor its clipped photosites (a member
+/// at gain `g` leaves `1/g` at every clipped site of its parity: about 3 %
+/// at 0.9, 6 % at 0.8). The real dips measured reach 12 % (night 11's set
+/// C) and flicker at short exposures 11 % (set F, 1/250 s); beyond this
+/// bound nothing has been checked in a picture, and a change that large is
+/// a fault of the light (a misfire, a failing lamp), refused under its own
+/// reason so that a retake follows. Off (the default) never reads it.
+pub const GAIN_BOUND: f64 = 1.2;
+
+/// The member gain farthest from 1 (in ratio, either way) when it lies
+/// outside [`GAIN_BOUND`]; `None` within it.
+fn light_change(c: &GroupCheck) -> Option<f64> {
+    let worst = c.gains[1..]
+        .iter()
+        .copied()
+        .max_by(|a, b| a.ln().abs().total_cmp(&b.ln().abs()))?;
+    (!(worst.ln().abs() <= GAIN_BOUND.ln())).then_some(worst)
+}
+
 /// [`judge`]'s reason, and whether a retake could help ([`retake_helps`]).
 pub(crate) fn demotion(m: &GroupMeasurement, residual: ResidualMode) -> Option<(String, bool)> {
+    demotion_in(m, residual, group_check_gain())
+}
+
+/// [`demotion`] with the gain term on or off whatever the switch: with it
+/// on, a group whose light changed beyond [`GAIN_BOUND`] is refused for
+/// that.
+fn demotion_in(
+    m: &GroupMeasurement,
+    residual: ResidualMode,
+    gain_term: bool,
+) -> Option<(String, bool)> {
     let c = &m.check;
     // No tile with enough structure to judge reads NaN, and there is
     // nothing there to disagree: the whole-group gate still judges.
@@ -2364,6 +2401,14 @@ pub(crate) fn demotion(m: &GroupMeasurement, residual: ResidualMode) -> Option<(
         Some((
             "offsets unmeasurable (too little scene structure)".into(),
             false,
+        ))
+    } else if let Some(g) = light_change(c).filter(|_| gain_term) {
+        Some((
+            format!(
+                "members differ in light: a member's exposure reads {g:.3} of member 1's (limit {:.3} to {GAIN_BOUND:.3}): the light changed between exposures",
+                1.0 / GAIN_BOUND
+            ),
+            true,
         ))
     } else if !(max_residual < PAIR_SHIFT_TOLERANCE_PX) {
         // MEASURED (2026-11-20, a pencil and a printed part on the studio
@@ -4838,6 +4883,53 @@ pub(crate) mod tests {
         shaken.check.residual[b] = shaken.check.residual[a];
         assert!(judge(&shaken, r).unwrap().contains("misregistered"));
         assert!(retake_helps(&shaken, r));
+    }
+
+    /// Reviewer qf-review-gate: with the gain term, a member whose light
+    /// changed by more than [`GAIN_BOUND`] (either way) is refused for that,
+    /// worth a retake; within it, and always without the gain term, the
+    /// verdict is the gate's as before.
+    #[test]
+    fn a_change_of_light_beyond_the_bound_is_refused_with_the_gain_term_only() {
+        let frames = synthetic_group([(0, 0), (1, 0), (1, 1), (0, 1)], [1.0, 1.004, 0.997, 1.0]);
+        let good = measure_impl_with(
+            [&frames[0], &frames[1], &frames[2], &frames[3]],
+            &synthetic_noise(),
+            false,
+            true,
+        )
+        .0;
+        let r = ResidualMode::Compensate;
+        assert_eq!(demotion_in(&good, r, true), None);
+        for (g, refused) in [
+            (0.88, false),
+            (0.84, false),
+            (1.19, false),
+            (0.83, true),
+            (0.5, true),
+            (1.21, true),
+            (0.0, true),
+        ] {
+            let mut m = good.clone();
+            m.check.gains[2] = g;
+            assert_eq!(demotion_in(&m, r, false), None, "off, gain {g}");
+            let d = demotion_in(&m, r, true);
+            assert_eq!(d.is_some(), refused, "on, gain {g}: {d:?}");
+            if let Some((reason, retake)) = d {
+                assert!(reason.contains("the light changed"), "{reason}");
+                assert!(retake, "a retake helps a change of light");
+            }
+        }
+        // A plane with too little structure keeps that reason.
+        let mut flat = good.clone();
+        flat.check.gains[1] = 0.5;
+        flat.check.precision[2] = 0.3;
+        assert!(
+            demotion_in(&flat, r, true)
+                .unwrap()
+                .0
+                .contains("too little scene structure")
+        );
     }
 
     /// A group of a continuous scene: a smooth background and, inside a
