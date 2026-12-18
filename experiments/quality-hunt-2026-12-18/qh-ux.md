@@ -46,6 +46,18 @@ on the desktop and the phone page. Research only: nothing was changed in product
 
 ### qh-ux-01: the fresh stack's verdict never reaches the owner while the specimen is on the stage
 
+**Corrected after review (pass 2).** The review (`reviews/qh-ux.md` on `impl/qh-review-ux`)
+lowered this entry to a gain of low to medium. The checks are shown, one click away: the Stack
+station opens on its Checks tab with a badge, and Export prints the tally with "Show the checks"
+before any file leaves (both seen again in pass 2, section 9). What is true is narrower: nothing
+pushes a Look while the specimen is on the stage, and the two pushed signals (the green Stack mark,
+"Stacked X" opening Develop) read "fine". `Need::Checking` belongs to an unused enum and is not
+evidence. The 6 of 8 count was of old builds; replayed under c19 the owner's newest render has 0
+Looks. The corrected fix is the review's: on completion a Warning
+notice naming the Look rows that opens the Stack station, the Stack mark Look, and the finished
+capture's highlight line widened to the tally. No retake action, no delay of the power-down. Pass 2
+adds a related defect: the Library's "To check" counts only failed renders (qh-ux-11).
+
 - Where: desktop
 - What is lost today: a render that skipped or borrowed its restoration, left highlight groups unused,
   refused frames, or moved while shooting reads exactly like a clean one at the moment the specimen
@@ -103,6 +115,15 @@ on the desktop and the phone page. Research only: nothing was changed in product
   A c19 render of a short four-shot stack, replayed, would show the notice path in one test.
 
 ### qh-ux-02: nothing tells the owner the subject runs past the first or last plane
+
+**Corrected after review (pass 2).** Lowered to low gain. The five flagged runs are close-up tests,
+not the owner's pictures; no ordinary owner stack in the corpus is cut. The end ratio below had a false
+alarm on a dense last layer and missed sparse tails; the review's measure (share of subject tiles
+sharpest at the end plane, from the render's depth map, flag at 0.5 %) caught 32 of 36 real losses with
+no false alarm on 53 cuts. The pass-1 fix below is replaced by the review's: feed the in-focus line's
+Warn to the Bounds chip before the shot, and mark "Range covers the subject" from the depth map after
+the render. Pass 2 found why that row is unreliable today (qh-ux-08). The scarab named below is the
+butterfly in the owner's catalog.
 
 - Where: desktop (in flight and the stack report)
 - What is lost today: a part of the subject beyond an end plane is never in focus; it renders at the
@@ -167,6 +188,12 @@ on the desktop and the phone page. Research only: nothing was changed in product
 
 ### qh-ux-03: pre-flight checks readiness, not quality; the calibration's warnings stop short of it
 
+**Corrected after review (pass 2).** Lowered: step 7 against the calibration's 6 costs no detail by
+the tool's own width / 5 rule, so the headline example is a plan difference, not a loss. The one
+quality-bearing part is the in-focus line's Warn (the marks leave part of the subject out), which should
+feed the Bounds chip as a non-blocking Look. The review card's amber step line should follow the
+width / 5 rule. Do not light a chip for differences the tool calls harmless.
+
 - Where: desktop (Capture)
 - What is lost today: a plan whose step is coarser than the measured sharp width allows, an exposure
   far under the survey's, or marks that leave part of the measured range out still shows every chip
@@ -230,6 +257,14 @@ on the desktop and the phone page. Research only: nothing was changed in product
 
 ### qh-ux-05: a wide-gamut monitor, and nothing in the desktop knows it
 
+**Settled further by the review (pass 2).** One active display (a QD-OLED panel, 3440 x 1440, 96 dpi);
+advanced colour supported but not active, HDR off, automatic colour management off, SDR, 8 bits; the
+display's profile describes the native wide gamut. The desktop presents FP16 scRGB without a colour
+space call and reads no profile, so today its view and every colour-managed application disagree; the
+size if the panel runs native is about CIEDE2000 6 to 7 on saturated greens. The first fix is the
+owner's switch (automatic colour management, which the desktop's FP16 output then follows with no
+code). The desktop line is designed in pass 2 (qh-ux-14).
+
 - Where: desktop (display)
 - What is lost today: if the panel shows the desktop's sRGB values on its native primaries, every
   colour judgement in Develop (the green scarab, iridescence, the gamut knee's effect) is made on
@@ -256,6 +291,9 @@ on the desktop and the phone page. Research only: nothing was changed in product
 - Confidence: low to medium: the gamut is measured, the live mode is not.
 
 ### qh-ux-06: Develop's clip view and histogram are coarse and display-referred; the ground floods them
+
+**Shown on real pictures in pass 2:** qh-ux-09 measures it on three c19 renders and replaces this
+entry's ARGUED with MEASURED and DERIVED numbers.
 
 - Where: desktop (Develop)
 - What is lost today: crushed shadows on the subject and clipped glints cannot be told apart from the
@@ -365,3 +403,322 @@ No default above is contradicted by a record; error correction is the one with n
 - `qh-ux/ends.py` (depth-map end reading), `qh-ux/manifests.py` (plans and exposures from manifests),
   `qh-ux/shots.py` (an offscreen fixture screenshot, all scratch), `qh-ux/crop.py`, `qh-ux/render.py`
   (the render waiter, never started its render).
+- Pass 2: `qh-ux/p2-*.png` (crops of c19 offscreen screenshots of the scratch library and one
+  fixture, origins in the entries), `p2-clip-histogram.jsonl`, `p2-develop-100-vs-tiff.txt`,
+  `p2-ggs-checks-headless.tsv`, `p2-depthmap-ends.tsv`, `p2-member-gains.tsv`, and the scripts
+  `lib.py` (the scratch library), `shots2.py`, `head.py`, `clip.py`, `pix.py`.
+
+## 9. Pass 2: the views on real pictures, and the guidance side of tonight's findings
+
+### 9.1 What was run, and on what
+
+- Pictures: qh-atlas's c19 renders at the desktop's defaults, copied (photograph, master, log, evidence,
+  depth map, group record) into a scratch library: `ggs` (green-gold scarab,
+  `stack-1796516720085-650`, 135 planes), `gs` (green scarab, 182), `dfly` (dragonfly, 151),
+  `bfly7-decode8` (butterfly, 99) and `n11-decode8` (tonight's close-up, 64). The catalog lists the five
+  runs only; the desktop's own migration made the subjects. Run records take their source lists from
+  the scratch copy of the owner's `projects.json`; the copied presets are the owner's
+  `develop-presets.json` and `export-presets.json` with export destinations and names emptied. The
+  "Source bracket differs from this saved run" banner in the screenshots comes from this hand-made
+  catalog, not from the product.
+- Instances, all from the c19 package, scratch `LOCALAPPDATA`, every `STREHL_*` stripped, a
+  `--capture-settings` file written by the lane (dead local port, dummy key): 15 offscreen screenshot
+  launches (`shots2.py`; four refused the lane's first hand-made catalogs) and 3 headless sessions
+  (`head.py`). Two were shut down through the helper; the first had loaded an unreadable hand-made
+  catalog and refused shutdown, so it was stopped by its own process id (77968) and seen gone. No
+  instance reached a host, a receiver or the owner's files; nothing was exported.
+- Read only: the owner's render logs for the build line of each exported picture (one line each).
+- Not run: the GPU lock was taken for each screenshot only; no render.
+
+### 9.2 Views walked on real pictures
+
+| View | What it really shows (measured or seen) | Silent or misleading |
+| --- | --- | --- |
+| Library | cards with "1 check needs a look" on four of five subjects | "Needs you · To check 0"; those cards' next step reads "develop next" (qh-ux-11) |
+| Stack, Checks | the default tab; "1 of 6 checks needs a look" | "Range covers the subject" depends on the rail having been painted (qh-ux-08); "Light steady" is fixed text (qh-ux-12) |
+| Develop, fit | 1600 px overview, then tiles; histogram caption "SHADOWS 76 % BELOW 1 %" on the green-gold scarab | the caption and the blue mark describe the keyed ground (qh-ux-09) |
+| Develop, 100 % | the engine's own pixels: a 160 px patch of the screenshot against `result.tiff` reduced to 8 bits, correlation 1.0000, 96.3 % of values equal, 99.9 % within one code, largest difference 5 (`p2-develop-100-vs-tiff.txt`) | nothing: a negative |
+| Export, owner's Web preset | header "2546 x 1697 · Rec.2020 PQ"; "Actual pixels" shows the 9504 px development | the file's pixels are never shown for an HDR preset, and nothing says so (qh-ux-10) |
+| Capture, calibrating | "Survey: 62 single RAWs, then read on this PC" | no count, no time left, a fixed deadline behind it (qh-ux-18) |
+
+### qh-ux-08: "Range covers the subject" is computed from whatever the rail last painted
+
+- Where: desktop (Stack Checks, agent interface)
+- What is lost today: the one row about the subject's ends says nothing reliable. Headless (the agent
+  interface the documents call "the machine-readable account") it always reads "No recorded detail to
+  place", and "Empty planes at the ends" then reads "No run of near-empty planes at either end" for the
+  same empty reason. Painted, on subjects whose depth maps show no cell sharpest at an end, it reads
+  "Detail begins at plane 1 and ends at 135".
+- Evidence:
+  - VERIFIED (code). The live row reads `stack_station.rail` (`app-station-stack.rs:1341-1347`,
+    `run-record.rs:398-433`). That rail is filled only inside `stack_rail`, the painted rail
+    (`app-station-stack.rs:433`), at the lens's current detail size (`station.lens.level()`), and the
+    inspector is laid out before the central panel in each frame, so the Checks read the previous
+    frame's rail. The Library's stored record builds its own rail first (`depth-signature.rs:121-135`)
+    and is not affected.
+  - MEASURED (c19, run `ggs`). Headless after `select_run`: "No recorded detail to place"
+    (`p2-ggs-checks-headless.tsv`). Offscreen-painted Stack station, same run: "Detail begins at plane 1
+    and ends at 135"; close-up `n11`: "Detail begins at plane 1 and ends at 64"
+    (`p2-n11-checks-light-range.png`, origin 1335,1010, 345 x 150).
+  - MEASURED (`ends.py` on the five renders' depth maps, `p2-depthmap-ends.tsv`): no measured cell is
+    sharpest at the first or last plane on any of them except one cell of the close-up's 63,062; the
+    sharpest plane spans 2.3 to 125.4 of 0 to 134 on `ggs`. So the painted row's "plane 1 to 135" is the
+    unvalidated 3 % kept-share threshold (`depth-rail.rs:42-46`) reading the ends' low kept shares, not
+    the subject.
+- Cause: VERIFIED for the headless value (the rail is never painted); the reviewer's painted "No
+  recorded detail" is the frame-order case, ARGUED.
+- Proposed fix: compute the row once per render from the depth map the render already writes
+  (`result.depth.tif`, the review's measure: share of subject cells sharpest at an end plane, flag over
+  0.5 %), in the record the Library builds, and stop reading the painted rail for any check. "Empty
+  planes at the ends" moves to the same source or is dropped. No setting.
+- Expected gain: an honest ends row on every surface; the review's measure caught 32 of 36 simulated
+  cuts with no false alarm in 53.
+- Cost and risks: one 594 x 396 float read per render, off the paint path.
+- Control: headless and painted must agree on `ggs`; a depth map with cells planted at plane 0 must
+  flag. Not run.
+- Known ground: the review's "what the lane missed" 2 (observed, cause unverified). New: the cause.
+- Confidence: high.
+
+### qh-ux-09: the clip marks and the histogram, measured on three pictures over a keyed ground
+
+- Where: desktop (Develop)
+- What is lost today: the owner cannot see clipped colour on the subject, and the histogram describes
+  the ground.
+- Evidence (`clip.py`, `p2-clip-histogram.jsonl`; `result.tiff` of each c19 render, which equals the
+  Develop view at the default recipe to within one code, measured above; subject = 32 px blocks under
+  90 % pure black):
+  - MEASURED. The subject covers 26 % (`ggs`), 32 % (`gs`) and 89 % (butterfly) of the frame; the
+    ground is 99.8 to 99.96 % pure black, so the blue "pure black" mark covers the whole ground. The
+    histogram caption on `ggs` reads "SHADOWS 76 % BELOW 1 %" in the app
+    (`p2-develop-histogram-ground.png`,
+    origin 1340,120, 320 x 75; the script gives 75.65 %); on the subject alone it is 7.3 %.
+  - MEASURED. Pixels with a channel at 254 or more (the white mark's rule) at native scale: 137,091 on
+    `ggs`, 222,518 on `gs`, 434,027 on the butterfly. The highlights caption needs 0.1 % of luma at
+    white and reads none of it (0.06 %, 0, 0): the caption never mentions them.
+  - DERIVED (the 1024 px mask emulated as a linear box mean of 10 x 10 pixels, then the same rule; the
+    desktop develops a box mean of the master, which is close but not identical): the mask keeps 659,
+    38 and 26 marked cells, about 65,900, 3,800 and 2,600 pixels' worth: 48 %, 1.7 % and 0.6 % of the
+    native count.
+- Cause: VERIFIED (code, `edit-workspace.rs:874-881, 1294-1327`; `develop-station.rs:347-390`).
+- Proposed fix: the review's (leave keyed ground out of the blue mark and the caption; take the mask from
+  the view's own tiles so it is exact at the zoom shown), plus: the caption counts the subject only
+  ("subject: 7 % below 1 %, 0.2 % of samples at a channel's limit") and the white rule stays per
+  channel, as the mark's. Keep both on a task, off the paint path (rule 51).
+- Expected gain: saturated greens and glints that the SDR file clips become visible before export; on
+  the butterfly 434,027 pixels, of which the mark shows 0.6 % today.
+- Known ground: S1 U32, S2 X33, qh-ux-06 (now shown).
+- Confidence: high on the measured shares; medium on the mask figure (emulated).
+
+### qh-ux-10: the Export view cannot proof the owner's Web file
+
+- Where: desktop (Export)
+- What is lost today: the owner's Web preset is an HDR AVIF at 2546 px with Screen sharpening (the
+  owner's `export-presets.json`). Its preview is the full development: "Actual pixels" shows the
+  9504 px master's pixels, 3.7 times the file's, unsharpened, under the header "2546 x 1697". What the
+  site receives is never seen.
+- Evidence: VERIFIED (code). `unsupported` returns "HDR exports show the development" for any HDR
+  preset (`photo-export.rs:268-273`); the strip says "view shows this file's pixels" only for SDR
+  resizing presets (`export-station.rs:1299-1316`), and nothing is shown in the HDR case. VERIFIED
+  (offscreen, `ggs`, preset Web, `--photo-scale 1`): "Actual pixels" lit, the inset at 8.2x, the
+  view at one master pixel per screen pixel (`p2-export-web-actual-pixels.png`, origin 0,44,
+  1330 x 40; `p2-export-web-actual-inset.png`, origin 1110,760, 150 x 110; the preset row
+  `p2-export-web-preset.png`, origin 1340,195, 320 x 60).
+- Cause: VERIFIED. The preview pipeline was built for SDR presets.
+- Proposed fix: preview an HDR preset through the export's own pipeline up to its resized, sharpened
+  linear buffer (the stages before PQ coding), shown through the view's ordinary presenter; label it
+  "file's pixels, shown in SDR" (and in HDR when the display is). Until then, one line under the
+  header: "HDR preset: the view shows the photograph, not this file (2546 px, sharpened)".
+- Expected gain: the owner can judge the delivered size and its sharpening; with qh-ux-16 this is where
+  a weaker HDR sharpening would have been seen.
+- Cost and risks: the SDR preview of a Web-size preset took about 0.3 s on the weevil
+  (`photo-export.rs:24`); same order here, on the existing worker.
+- Control: with the line, an HDR preset at Actual pixels must show 2546 px across, not 9504.
+- Known ground: the display guide documents "HDR presets show the development"; not logged as a loss.
+- Confidence: high.
+
+### qh-ux-11: the Library's "To check" never counts a render whose checks need a look
+
+- Where: desktop (Library)
+- What is lost today: four of five subjects carry "1 check needs a look" on their cards, the side list
+  reads "To check 0", and each card's next step reads "develop next". The Library routes a picture with
+  a Look straight to Develop.
+- Evidence: VERIFIED (offscreen, `p2-library-tocheck-0.png`, origin 0,55, 820 x 290) and code: a
+  stack's step is `NeedsLook` only when its newest render's status is not Saved
+  (`catalog-subjects.rs:1039-1046`); the card's looks come from another source
+  (`library-station.rs:1512, 2109-2121`).
+- Proposed fix: a stack whose newest saved render has Look rows counts under "To check" and its next
+  step reads "check, then develop". No setting.
+- Confidence: high on the defect; gain low (the card shows the looks).
+
+### qh-ux-12: light steadiness is measured for every group and reported nowhere
+
+- Where: desktop (in flight, Stack Checks); capture
+- What is lost today: a lamp that flickers or sags during a capture (tonight's close-up; two of the
+  owner's stacks per another lane) changes a group's shots by several per cent; the gate compensates the
+  gains, so the planes pass and nothing is said while the specimen can be shot again.
+- Evidence:
+  - MEASURED (`p2-member-gains.tsv`, the render's `result.four-shot-groups.json`, member gains against
+    member 1): close-up `n11`: 11 of 64 groups over 2 %, largest 10.1 % (plane 26), plane 23 at +9.2 %,
+    plane 32 at -7.9 %; the owner's four subjects: 0 to 1 group over 2 % (largest 2.4 %). The same
+    render refused plane 7's highlight ratio (+0.34 EV against a 0.25 EV bound;
+    `p2-n11-checks-highlight-restore.png`, origin 1335,470, 345 x 190), consistent with light that moved.
+  - VERIFIED (code and screenshot): the "Light steady" row is the fixed text "Not measured (four-shot
+    gains only)" (`run-record.rs:439-443`), beside a group record that holds those gains.
+- Proposed design (no new setting):
+  - Stack report: fill "Light steady" from the group record: "Steady: members within 0.7 % (95th
+    percentile)" or, marked Look past a validated threshold, "Light moved: 11 of 64 groups had a shot
+    2 % or more off, worst 10 % at plane 26". Planes-to-plane drift needs member 1's level on a fixed
+    region, which the checker decodes anyway; it joins the row when measured.
+  - In flight: the plane list's row gains "light -8 %" in the existing fact slot when a group's member
+    gain passes the threshold, and the Checks panel's head gains one "Light" line beside Transfer and
+    Checks. A run of such planes offers "Check lamp" (the calibration's lamp check, which exists and is
+    off by default) rather than a retake: a retake under the same lamp repeats the fault.
+  - Calibration: when the stack's own gains say the light moved, the next pass runs its lamp check
+    whatever the option says, and says why.
+- Cost: none new at capture (gains are measured); a small table read per render.
+- Control: the four owner renders must read Steady; `n11` must read Look.
+- Known ground: frontier C5 (lamp check, built, off in calibration); README "Light steady" row.
+- Confidence: high that the data exists and is not shown; the threshold needs the owner's stacks.
+
+### qh-ux-13: stale pictures: what a render or an export predates, and how the tool knows
+
+- Where: desktop (Library, Export)
+- What is lost today: all of the owner's exports (32 in the catalog copy, 2026-10-22 to 2026-12-07) come
+  from renders of 13 different builds, the newest `desktop-6daa4aee588b7990`; fixes installed since
+  (per tonight's reviewed findings, the black pits and the zipper among them) are in none of them, and
+  nothing says so.
+- Evidence: MEASURED (the catalog copy's `photo_exports` joined to `photo_versions` and each source
+  render's `build :` line, one line read per log). VERIFIED: every desktop render log names its build
+  on line 10 ("build : strehl 0.1.0-alpha.6 (desktop-...)"), and each engine stage names the switch it
+  ran under ("STREHL_SITE_LIFT", "STREHL_GROUND_REGION", ...); below their headers, the c19 render of
+  the green-gold scarab names five engine switches that the 2026-12-07 butterfly render never names
+  (`STREHL_RESTORE_NOISE_GATE`, `STREHL_PIXEL_SHIFT_OFFSETS`, `STREHL_REFERENCE_PREDICT`,
+  `STREHL_HIGHLIGHT_PLAN_JOURNAL`, `STREHL_CA_PREVIEW_MEASURE`; the lane's trace switch left out).
+- How the tool knows (design): the build carries a small table, generated from the defaults registry
+  (`scripts/check-defaults.py`) and the milestone ledger: for each picture-changing default, its switch,
+  the date it became default, a predicate on what a render records (four-shot, ground keyed,
+  restoration ran, highlight groups present) and one plain line ("pits on the ground stay black").
+  A render predates a fix when its log's date is earlier and the predicate holds; an export inherits
+  its render's list. No guessing from names alone: a switch absent from a log can mean "did not act".
+- What it looks like, in the instrument style:
+  - Library card: in the existing state line, a ruled tag "OLDER ENGINE · 3 FIXES" in ink, not a
+    colour fill; the subject page lists them under the render with "Render again".
+  - Export: one line above the presets, as the checks line is: "Render 1 is from 2026-12-07; since
+    then: pits stay black, no zipper on four-shot greens, ... Render again (about 2 min)". The export
+    history table marks rows whose render is older than the newest render of that stack, or than a fix
+    that applies, with a hollow mark and "older render".
+- Cost: one table lookup per render record, computed with the record the Library already builds.
+- Risk: a long list on every old picture teaches the owner to ignore it; only fixes that change pixels
+  and apply to that picture are listed, newest first, at most three named.
+- Confidence: high that the data needed exists; the design is untested.
+
+### qh-ux-14: one line that says the view is not colour managed
+
+- Where: desktop (status bar, Develop, Preferences)
+- The fact: today the status bar says "SDR display" (`studio-shell-bars.rs:1264-1269`;
+  `p2-status-sdr-display.png`, origin 1320,1028, 360 x 22) on a panel wider than Display P3 with
+  Windows colour management off (qh-ux-05, settled by the review).
+- What the desktop can read, in the poll it already runs every 750 ms off the paint thread
+  (`hdr-display.rs:251-306`): `IDXGIOutput6::GetDesc1` is already called (`hdr-display-windows.rs:64`)
+  and carries the output's red, green and blue primaries; `DisplayConfigGetDeviceInfo` with the
+  advanced colour info gives the active colour mode (SDR, wide colour, HDR) and whether automatic colour
+  management is on.
+- The line: the status fact becomes "SDR display · not colour managed" with the warn mark when the
+  primaries enclose more than sRGB by a margin (the green primary outside sRGB's triangle is enough) and
+  the mode is plain SDR; hover: "Colours here are shown on the panel's own primaries and look stronger
+  than in your files. Turn on Automatically manage colour for apps in Windows display settings, turn on
+  HDR, or set the monitor to its sRGB mode." The same words once in Develop's Display row. With
+  management or HDR on, the fact reads "colour managed" and the mark goes. No setting.
+- Cost: one more system call in the existing worker per poll; nothing on the paint path.
+- Confidence: high on what can be read (the review read the same structures); the line is a design.
+
+### qh-ux-15: an "export size" zoom stop in Develop
+
+- Where: desktop (Develop)
+- The problem (another lane's reviewed finding): below 100 % Develop develops a box mean of the linear
+  master, while an export develops at full size and then resizes; the two differ wherever the tone
+  curve bends. Changing the view's order would cost every redraw.
+- Design: Develop's view gets three stops in a ruled segmented control beside After, Before and Split:
+  "Fit · 2546 · 100 %". The middle stop is the long edge of the first ticked preset that resizes, named
+  by it on hover ("Web · 2546 px: the file's own pixels"). At that stop the view shows that preset's
+  pixels at one file pixel per screen pixel, made by the Export station's existing preview
+  (`export-preview.rs`), with qh-ux-10's HDR path. Fit and 100 % keep today's fast paths. With no
+  resizing preset ticked, the stop is absent. Keyboard: the existing zoom keys step through the three.
+- Cost: one export preview per recipe rest (about 0.3 s measured on the weevil for the Web size), on
+  the existing worker; dragging a slider shows the overview as today and the stop refreshes on rest.
+- Confidence: medium; the design reuses a measured pipeline; its smoothness must be timed (rule 51).
+
+### qh-ux-16: HDR sharpening strength: convert, do not show two numbers
+
+- The finding (another lane, reviewed): the same Screen preset sharpens an HDR file less than an SDR one
+  because the threshold is applied to PQ-coded luminance (`sharpen.rs:1-9, 134`); the reviewed remedy is
+  a threshold of 0.009 for HDR presets.
+- DERIVED here (slopes of the PQ and sRGB codings with SDR white at 203 cd/m2): the threshold equivalent
+  to 0.016 in sRGB coding is 0.0148 at 2 cd/m2, 0.0100 at 10, 0.0069 at 37, 0.0049 at 102 and 0.0038 at
+  203. A single HDR constant matches one level only; 0.009 matches about 12 cd/m2, and is still about
+  twice the equivalent on the body's mid-tones and lights.
+- Design: the preset keeps one number, in the unit the owner tuned (sRGB coding); the HDR path converts
+  it per pixel by the slope ratio at that pixel's level (a 1-D table, one multiply). The preset row says
+  "same strength on SDR and HDR files". Showing an "effective strength" would ask the owner to do the
+  conversion the engine can do exactly. No new setting.
+- Control: the export pipeline's flat-region control (rule 9) must stay quiet on HDR at the converted
+  threshold; an SDR and an HDR export of one crop must show the same cored edge share.
+- Confidence: medium (the slopes are exact; the visual equivalence is untested).
+
+### qh-ux-17: gamut: what Develop and Export should say
+
+- The facts: the knee brought 19.4 % of the butterfly's samples into sRGB (13.2 % on the green-gold
+  scarab, 13.0 % on the close-up, seen in the Checks); the HDR rendition keeps more of that colour than
+  the SDR one (another lane); the view is sRGB and, on this PC, unmanaged.
+- Design:
+  - Develop: the Clipping control gains a second mark, "Gamut": samples the knee moved by more than a
+    visible amount, ruled in a fine hatch (no fill), drawn from the knee's own per-pixel distance on the
+    same task as the clip mask. The Display row's fact reads "13 % of samples compressed into sRGB here".
+  - Export: each preset row gains its colour fact in the existing summary line: "sRGB: 13 % compressed
+    into sRGB" or "Rec.2020: keeps them; this display cannot show them". The "Colour outside sRGB" check
+    stays a fact.
+  - Nothing is offered that the display cannot show; with qh-ux-14's line the owner knows why.
+- Cost: one more comparison in the clip task.
+- Confidence: medium (design on measured facts).
+
+### qh-ux-18: a long survey outlives the calibration's fixed wait
+
+- Where: desktop (Capture, calibration)
+- The finding (rig lane, reviewed): at the close-up the pass failed with "The survey did not finish in
+  time"; the host's survey was 300 frames and 13.6 minutes.
+- Evidence: VERIFIED (code). The capture deadline is `SURVEY_TIMEOUT` (360 s, sized in its comment for
+  "25 single RAWs") plus the light's warm-up, doubled for a two-shutter survey
+  (`capture-tools.rs:391-395`, `capture-workspace.rs:1055-1059, 1409-1415`): about 12 minutes whatever
+  the survey's size. The running pass shows "Survey: 62 single RAWs, then read on this PC" with no
+  count or time left (fixture `plan+calibrating`, `p2-calibrating-survey-line.png`, origin 0,120 of the
+  card crop, 345 x 80).
+- Design: the wait follows the host, not a clock. The pass gives up only when no frame has arrived for
+  the larger of 60 s and five median frame intervals, or when the host reports a failure. The line
+  reads "Survey: 142 of 300 RAWs · about 7 min left · read on this PC as they arrive", the time from the
+  frames so far. Before the pass starts, a survey priced over 5 minutes says so beside Calibrate ("a
+  deep subject at this magnification: about 14 min"). No setting.
+- Confidence: high on the cause (fixed deadline against a variable survey); the design is untested.
+
+### 9.3 Also found
+
+- The green-gold scarab's c19 render restores from a stored cutoff of another subject at another focus
+  (the harlequin, focus 16120 against this stack's 23023), because its own fits sat at the fit's 0.900
+  limit in all three colours (`render.log` lines 6004-6008); the row says "could not measure its own"
+  but not why, and a fit from another magnification may not hold (`p2-ggs-restoration-stored.png`,
+  origin 1340,445, 340 x 90). For qh-compute; guidance: the row should say "own fits reached the limit".
+- The close-up's restoration is marked Fine on 9 of 75 tiles measured (66 near clipping): a fit from
+  nine tiles is shown as a clean pass.
+
+### 9.4 Negatives of pass 2
+
+- Develop at 100 % is the engine's photograph: MEASURED above, on a real master.
+- The Export station names the Looks before export ("Render 1 ...: 1 of 6 checks needs a look (optical
+  restoration)", seen on `ggs`).
+- The Stack station opens on Checks with the verdict numeral.
+
+### 9.5 Not reached in pass 2
+
+- The owner's own develop recipes (`Giga`, `GlitterWeevil`) were copied but not applied: the agent's
+  `set_develop` needs a whole recipe, and building one from a preset was not done; every view above is
+  at the default recipe, which the owner's exports do not use.
+- A live render (the notice path), the phone page in a browser, smoothness timings.

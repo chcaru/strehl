@@ -1,0 +1,6 @@
+run	planes	measured_cells	near_first	near_last	share_first	share_last	strong_share_first	strong_share_last	focus_min	focus_max
+bfly7-decode8	99	213698	0	0	0.0000	0.0000	0.0000	0.0000	2.65	95.19
+dfly	151	151858	0	0	0.0000	0.0000	0.0000	0.0000	6.81	135.97
+ggs	135	178422	0	0	0.0000	0.0000	0.0000	0.0000	2.33	125.40
+gs	182	167636	0	0	0.0000	0.0000	0.0000	0.0000	2.71	178.44
+n11-decode8	64	63062	1	0	0.0000	0.0000	0.0000	0.0000	0.90	61.04

@@ -1,0 +1,6 @@
+run	groups	median_max_member_gain_dev	p95	max	groups_over_2pct
+bfly7-decode8	99	0.0019	0.0059	0.0079	0
+dfly	151	0.0023	0.0075	0.0118	0
+ggs	135	0.0033	0.0072	0.0186	0
+gs	182	0.0024	0.0069	0.0236	1
+n11-decode8	64	0.0096	0.0623	0.1005	11
