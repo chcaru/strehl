@@ -517,6 +517,15 @@ fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
         every_long_instead(&plan, &read_span(Some(123.5), false, Some(6.0))),
         None
     );
+    // Check of the follow-up: the threshold is six, not five (a cluster of
+    // 5 to 6 of its widths reads 4 to 7 % low on night 11's survey).
+    for span in [5.0, 5.5, 5.99] {
+        assert_eq!(
+            every_long_instead(&plan, &read_span(Some(120.0), false, Some(span))),
+            Some("every long position (the dense cluster spans under six sharp depths)"),
+            "{span}"
+        );
+    }
     assert_eq!(
         every_long_instead(&plan, &read(None, false)),
         Some("every long position (the dense cluster gave no width)")

@@ -244,7 +244,9 @@ pub(crate) struct CaptureWorkspace {
     /// up on before the host named its run. It is watched until the Stop's
     /// wait runs out; once the host names it, its Stop is asked for as
     /// [`Self::stop_sequence`] asks (the guessed number can be another run's).
-    stop_unnamed: Option<(own_run::OwnRun, Instant)>,
+    /// Lane qf-survey, check of the follow-up: the third value asks for its
+    /// RAWs to be deleted once named and finished (the owner's Stop).
+    stop_unnamed: Option<(own_run::OwnRun, Instant, bool)>,
     /// Lane qf-survey: the pass's survey while the host takes it (its line
     /// and its stall timer).
     survey_watch: Option<tools::SurveyWatch>,
@@ -1104,12 +1106,17 @@ impl CaptureWorkspace {
         // Review of lane qf-survey (decision 4): a survey given up on before
         // the host named its run, watched until the Stop's wait runs out; once
         // named, its Stop is asked for below.
-        if let Some((mut run, until)) = self.stop_unnamed.take() {
+        if let Some((mut run, until, discard)) = self.stop_unnamed.take() {
             let lost = matches!(run.observe(&s), own_run::Sight::Lost(_));
             match run.named() {
-                Some(q) => self.stop_sequence = Some((q, until, run.asked.clone())),
+                Some(q) => {
+                    self.stop_sequence = Some((q, until, run.asked.clone()));
+                    if discard {
+                        self.discard_sequence = Some((q, run.asked.clone()));
+                    }
+                }
                 None if !lost && Instant::now() <= until => {
-                    self.stop_unnamed = Some((run, until));
+                    self.stop_unnamed = Some((run, until, discard));
                 }
                 None => {}
             }
@@ -1715,14 +1722,17 @@ impl CaptureWorkspace {
             // (H18: once the host reports it capturing, for a minute), so
             // the camera does not go on taking RAWs nobody reads. Its RAWs
             // are kept unread, as before.
-            if let Some(q) = sequence {
-                self.stop_sequence = Some((q, now + STOP_SEQUENCE_WAIT, asked));
-            }
             // Review (decision 4): not yet named by a host that names its
-            // runs: the number above is a guess, and the host may start the
-            // survey later. Watched for its name within the same wait.
-            if run.by_request() && run.named().is_none() {
-                self.stop_unnamed = Some((run, now + STOP_SEQUENCE_WAIT));
+            // runs: the host may start the survey later; it is watched for
+            // its name within the same wait. Check of the follow-up: its
+            // guessed number is not used then (another run can take that
+            // number: a later calibration's run with the same positions
+            // would be judged this one's and stopped). An older host is
+            // stopped by the guess, as before.
+            if s.host.capabilities.run_request && run.by_request() && run.named().is_none() {
+                self.stop_unnamed = Some((run, now + STOP_SEQUENCE_WAIT, false));
+            } else if let Some(q) = sequence {
+                self.stop_sequence = Some((q, now + STOP_SEQUENCE_WAIT, asked));
             }
         }
     }
@@ -1889,6 +1899,10 @@ impl CaptureWorkspace {
     /// finish on the host and is not followed. A pass stops too: what it
     /// measured stays.
     pub fn stop_calibration(&mut self) {
+        let names = self
+            .connection
+            .as_ref()
+            .is_some_and(|c| c.snapshot().host.capabilities.run_request);
         if let Some(run) = self.calibration.survey_run()
             && let Some(sequence) = run.sequence()
         {
@@ -1896,10 +1910,20 @@ impl CaptureWorkspace {
             self.unfollowed_sequence = Some(sequence);
             self.unfollowed_asked = Some(asked.clone());
             self.unfollowed_run = None;
-            // The host stops the survey after the group it is taking; its
-            // RAWs are deleted then.
-            self.discard_sequence = Some((sequence, asked.clone()));
-            self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT, asked));
+            // Check of lane qf-survey's follow-up: a survey a host that names
+            // its runs has not named yet has only a guessed number, which
+            // another run can take (the owner's next calibration's run with
+            // the same positions would then be stopped and its RAWs
+            // deleted). It is watched for its name instead, then stopped and
+            // its RAWs deleted as below.
+            if names && run.by_request() && run.named().is_none() {
+                self.stop_unnamed = Some((run.clone(), Instant::now() + STOP_SEQUENCE_WAIT, true));
+            } else {
+                // The host stops the survey after the group it is taking; its
+                // RAWs are deleted then.
+                self.discard_sequence = Some((sequence, asked.clone()));
+                self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT, asked));
+            }
         }
         self.calibration.stop("Calibration stopped");
         // Stopped while comparing apertures: the camera back at the one the

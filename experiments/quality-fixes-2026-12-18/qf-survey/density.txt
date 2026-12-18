@@ -1,0 +1,123 @@
+# close-up: width 126, subject 6,000, grid over 8,000  (reading against the true width, %)
+  gauss    every long 45 apart (the reference 125.8 at night 11)   +3.8 %
+  gauss    grid at W / 2 (2 a width)                               +7.1 %
+  gauss    grid at W (1 a width)                                   +18.2 %
+  gauss    cluster before: 25 x W/5 (4.8 widths)                   +1.0 %
+  gauss    cluster known: 41 x W/4 (10 widths)                     +1.8 %
+  gauss    the same emulated at 45 (the review)                    +3.9 %
+  gauss    cluster seeded: 55 x W/4.5 (12 widths)                  +1.3 %
+  gauss    cluster known, memory 2 x truth: 41 x W/2               +7.3 %
+  gauss    cluster known, memory 0.7 x truth: 41 x 0.7W/4          +0.5 %
+  gauss    fall-back: the grid at W and that cluster (41 x W/4)    +11.9 %
+  lorentz2 every long 45 apart (the reference 125.8 at night 11)   +6.0 %
+  lorentz2 grid at W / 2 (2 a width)                               +11.3 %
+  lorentz2 grid at W (1 a width)                                   +30.2 %
+  lorentz2 cluster before: 25 x W/5 (4.8 widths)                   +1.2 %
+  lorentz2 cluster known: 41 x W/4 (10 widths)                     +3.0 %
+  lorentz2 the same emulated at 45 (the review)                    +6.1 %
+  lorentz2 cluster seeded: 55 x W/4.5 (12 widths)                  +2.2 %
+  lorentz2 cluster known, memory 2 x truth: 41 x W/2               +10.9 %
+  lorentz2 cluster known, memory 0.7 x truth: 41 x 0.7W/4          +1.2 %
+  lorentz2 fall-back: the grid at W and that cluster (41 x W/4)    +22.2 %
+  tail0.1  every long 45 apart (the reference 125.8 at night 11)   +4.7 %
+  tail0.1  grid at W / 2 (2 a width)                               +8.8 %
+  tail0.1  grid at W (1 a width)                                   +25.7 %
+  tail0.1  cluster before: 25 x W/5 (4.8 widths)                   -2.3 %
+  tail0.1  cluster known: 41 x W/4 (10 widths)                     +0.7 %
+  tail0.1  the same emulated at 45 (the review)                    +3.1 %
+  tail0.1  cluster seeded: 55 x W/4.5 (12 widths)                  +0.4 %
+  tail0.1  cluster known, memory 2 x truth: 41 x W/2               +8.5 %
+  tail0.1  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -1.9 %
+  tail0.1  fall-back: the grid at W and that cluster (41 x W/4)    +18.8 %
+  tail0.2  every long 45 apart (the reference 125.8 at night 11)   +5.8 %
+  tail0.2  grid at W / 2 (2 a width)                               +11.0 %
+  tail0.2  grid at W (1 a width)                                   +33.8 %
+  tail0.2  cluster before: 25 x W/5 (4.8 widths)                   -5.3 %
+  tail0.2  cluster known: 41 x W/4 (10 widths)                     +0.0 %
+  tail0.2  the same emulated at 45 (the review)                    +2.8 %
+  tail0.2  cluster seeded: 55 x W/4.5 (12 widths)                  -0.1 %
+  tail0.2  cluster known, memory 2 x truth: 41 x W/2               +10.4 %
+  tail0.2  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -3.6 %
+  tail0.2  fall-back: the grid at W and that cluster (41 x W/4)    +26.8 %
+# 1x: width 45, subject 1,350, grid over 1,600  (reading against the true width, %)
+  gauss    every long 45 apart (the reference 125.8 at night 11)   +18.5 %
+  gauss    grid at W / 2 (2 a width)                               +7.2 %
+  gauss    grid at W (1 a width)                                   +17.4 %
+  gauss    cluster before: 25 x W/5 (4.8 widths)                   +0.9 %
+  gauss    cluster known: 41 x W/4 (10 widths)                     +1.8 %
+  gauss    the same emulated at 45 (the review)                    +17.2 %
+  gauss    cluster seeded: 55 x W/4.5 (12 widths)                  +1.2 %
+  gauss    cluster known, memory 2 x truth: 41 x W/2               +7.1 %
+  gauss    cluster known, memory 0.7 x truth: 41 x 0.7W/4          +0.6 %
+  gauss    fall-back: the grid at W and that cluster (41 x W/4)    +8.9 %
+  lorentz2 every long 45 apart (the reference 125.8 at night 11)   +29.1 %
+  lorentz2 grid at W / 2 (2 a width)                               +11.1 %
+  lorentz2 grid at W (1 a width)                                   +29.7 %
+  lorentz2 cluster before: 25 x W/5 (4.8 widths)                   +1.0 %
+  lorentz2 cluster known: 41 x W/4 (10 widths)                     +2.9 %
+  lorentz2 the same emulated at 45 (the review)                    +28.4 %
+  lorentz2 cluster seeded: 55 x W/4.5 (12 widths)                  +2.2 %
+  lorentz2 cluster known, memory 2 x truth: 41 x W/2               +11.0 %
+  lorentz2 cluster known, memory 0.7 x truth: 41 x 0.7W/4          +1.0 %
+  lorentz2 fall-back: the grid at W and that cluster (41 x W/4)    +18.8 %
+  tail0.1  every long 45 apart (the reference 125.8 at night 11)   +25.3 %
+  tail0.1  grid at W / 2 (2 a width)                               +8.8 %
+  tail0.1  grid at W (1 a width)                                   +25.7 %
+  tail0.1  cluster before: 25 x W/5 (4.8 widths)                   -2.5 %
+  tail0.1  cluster known: 41 x W/4 (10 widths)                     +0.9 %
+  tail0.1  the same emulated at 45 (the review)                    +22.2 %
+  tail0.1  cluster seeded: 55 x W/4.5 (12 widths)                  +0.5 %
+  tail0.1  cluster known, memory 2 x truth: 41 x W/2               +8.5 %
+  tail0.1  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -1.9 %
+  tail0.1  fall-back: the grid at W and that cluster (41 x W/4)    +15.4 %
+  tail0.2  every long 45 apart (the reference 125.8 at night 11)   +33.7 %
+  tail0.2  grid at W / 2 (2 a width)                               +10.9 %
+  tail0.2  grid at W (1 a width)                                   +33.8 %
+  tail0.2  cluster before: 25 x W/5 (4.8 widths)                   -5.5 %
+  tail0.2  cluster known: 41 x W/4 (10 widths)                     -0.1 %
+  tail0.2  the same emulated at 45 (the review)                    +27.6 %
+  tail0.2  cluster seeded: 55 x W/4.5 (12 widths)                  -0.1 %
+  tail0.2  cluster known, memory 2 x truth: 41 x W/2               +10.3 %
+  tail0.2  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -3.6 %
+  tail0.2  fall-back: the grid at W and that cluster (41 x W/4)    +22.5 %
+# 1x: width 58, subject 1,350, grid over 1,600  (reading against the true width, %)
+  gauss    every long 45 apart (the reference 125.8 at night 11)   +10.7 %
+  gauss    grid at W / 2 (2 a width)                               +7.3 %
+  gauss    grid at W (1 a width)                                   +17.8 %
+  gauss    cluster before: 25 x W/5 (4.8 widths)                   +0.9 %
+  gauss    cluster known: 41 x W/4 (10 widths)                     +1.7 %
+  gauss    the same emulated at 45 (the review)                    +11.0 %
+  gauss    cluster seeded: 55 x W/4.5 (12 widths)                  +1.3 %
+  gauss    cluster known, memory 2 x truth: 41 x W/2               +7.1 %
+  gauss    cluster known, memory 0.7 x truth: 41 x 0.7W/4          +0.6 %
+  gauss    fall-back: the grid at W and that cluster (41 x W/4)    +7.2 %
+  lorentz2 every long 45 apart (the reference 125.8 at night 11)   +20.1 %
+  lorentz2 grid at W / 2 (2 a width)                               +11.2 %
+  lorentz2 grid at W (1 a width)                                   +30.0 %
+  lorentz2 cluster before: 25 x W/5 (4.8 widths)                   +1.2 %
+  lorentz2 cluster known: 41 x W/4 (10 widths)                     +3.0 %
+  lorentz2 the same emulated at 45 (the review)                    +17.7 %
+  lorentz2 cluster seeded: 55 x W/4.5 (12 widths)                  +2.2 %
+  lorentz2 cluster known, memory 2 x truth: 41 x W/2               +11.1 %
+  lorentz2 cluster known, memory 0.7 x truth: 41 x 0.7W/4          +1.1 %
+  lorentz2 fall-back: the grid at W and that cluster (41 x W/4)    +16.7 %
+  tail0.1  every long 45 apart (the reference 125.8 at night 11)   +15.5 %
+  tail0.1  grid at W / 2 (2 a width)                               +8.9 %
+  tail0.1  grid at W (1 a width)                                   +25.0 %
+  tail0.1  cluster before: 25 x W/5 (4.8 widths)                   -2.4 %
+  tail0.1  cluster known: 41 x W/4 (10 widths)                     +0.8 %
+  tail0.1  the same emulated at 45 (the review)                    +11.3 %
+  tail0.1  cluster seeded: 55 x W/4.5 (12 widths)                  +0.5 %
+  tail0.1  cluster known, memory 2 x truth: 41 x W/2               +8.7 %
+  tail0.1  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -1.6 %
+  tail0.1  fall-back: the grid at W and that cluster (41 x W/4)    +13.4 %
+  tail0.2  every long 45 apart (the reference 125.8 at night 11)   +18.9 %
+  tail0.2  grid at W / 2 (2 a width)                               +10.6 %
+  tail0.2  grid at W (1 a width)                                   +33.3 %
+  tail0.2  cluster before: 25 x W/5 (4.8 widths)                   -5.5 %
+  tail0.2  cluster known: 41 x W/4 (10 widths)                     +0.0 %
+  tail0.2  the same emulated at 45 (the review)                    +12.8 %
+  tail0.2  cluster seeded: 55 x W/4.5 (12 widths)                  -0.0 %
+  tail0.2  cluster known, memory 2 x truth: 41 x W/2               +10.2 %
+  tail0.2  cluster known, memory 0.7 x truth: 41 x 0.7W/4          -3.6 %
+  tail0.2  fall-back: the grid at W and that cluster (41 x W/4)    +19.8 %

@@ -61,6 +61,11 @@ registry.write_text('{}')
 settings = base / 'settings' / 'capture.json'
 settings.write_text(json.dumps({"controller": f"http://127.0.0.1:{hport}", "pairing_key": hkey,
                                 "lan": "10.0.0.0/24", "receiver_config": str(receiver_json)}))
+if os.environ.get('QF_REMEMBER'):
+    # A remembered sharp depth in the lens memory's bin of the stand-in plan's middle (59,139: bin 60,000).
+    (base / 'settings' / 'capture-lens-memory.json').write_text(json.dumps(
+        {"entries": [{"bin": 60000, "width": float(os.environ['QF_REMEMBER']), "offset": None,
+                      "unix": 1797590000}]}))
 env = {k: v for k, v in os.environ.items() if not k.upper().startswith('STREHL_')}
 env['LOCALAPPDATA'] = str(inside(base / 'local'))
 session = base / 'desk' / (name + '.json')

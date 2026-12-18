@@ -873,6 +873,130 @@ fn a_survey_named_after_its_give_up_is_still_stopped() {
     assert!(ws.stop_unnamed.is_none());
 }
 
+/// Check of the follow-up: the owner's Stop (and a give-up) before a host
+/// that names its runs has named the survey. The guessed number (the host's
+/// at the send, plus one) is taken here by another survey with the same
+/// manifest kind and positions, as the owner's next calibration's run can
+/// be: before this check the Stop went to that run and its RAWs were marked
+/// for deletion. Now nothing goes to it; the survey is stopped once the host
+/// names it, and only its own RAWs are marked.
+#[test]
+fn a_stop_before_the_survey_is_named_waits_for_its_name() {
+    for owner in [true, false] {
+        let dir = tempfile::tempdir().unwrap();
+        let (mut ws, inbox, run) = surveying(dir.path());
+        let mut before = capturing(0);
+        before["sequence_id"] = json!(2);
+        before["capabilities"]["run_request"] = json!(true);
+        let sent = OwnRun::sent(
+            &snapshot(before, true),
+            own_run::Asked::new(own_run::SURVEY, None, Some(1)),
+            "survey-req".into(),
+            Instant::now(),
+        );
+        if let Calibration::Capturing { run, deadline, .. } = &mut ws.calibration {
+            *run = sent;
+            if !owner {
+                *deadline = Instant::now() - std::time::Duration::from_secs(1);
+            }
+        }
+        // Another run took sequence 3 (the guess) and is capturing; the
+        // survey's request is listed, not started.
+        let mut other = capturing(4);
+        other["sequence_id"] = json!(3);
+        other["capabilities"]["run_request"] = json!(true);
+        other["capture_requests"] = json!([{"id": "other-req", "sequence_id": 3},
+            {"id": "survey-req", "sequence_id": null}]);
+        let other_state = with_folder(snapshot(other, true), &run);
+        let c = ws.connection.as_ref().unwrap();
+        c.replace(other_state.clone());
+        if owner {
+            ws.stop_calibration();
+        }
+        ws.poll_tools();
+        ws.poll_tools();
+        let mut sent = Vec::new();
+        while let Some(r) = inbox.command() {
+            sent.push(format!("{:?}", r.command));
+        }
+        assert!(
+            !sent.iter().any(|c| c.starts_with("Stop")),
+            "owner {owner}: the Stop went to another run: {sent:?}"
+        );
+        assert_eq!(
+            ws.discard_sequence.as_ref().map(|d| d.0),
+            None,
+            "owner {owner}"
+        );
+        assert!(ws.stop_unnamed.is_some(), "owner {owner}");
+        // The host names the survey as sequence 5 and takes it.
+        let mut started = capturing(1);
+        started["sequence_id"] = json!(5);
+        started["capabilities"]["run_request"] = json!(true);
+        started["capture_requests"] = json!([{"id": "other-req", "sequence_id": 3},
+            {"id": "survey-req", "sequence_id": 5,
+             "run": run.file_name().unwrap().to_str().unwrap()}]);
+        ws.connection
+            .as_ref()
+            .unwrap()
+            .replace(with_folder(snapshot(started, true), &run));
+        ws.poll_tools();
+        while let Some(r) = inbox.command() {
+            sent.push(format!("{:?}", r.command));
+        }
+        assert!(
+            sent.iter().any(|c| c.starts_with("Stop")),
+            "owner {owner}: {sent:?}"
+        );
+        assert_eq!(
+            ws.discard_sequence.as_ref().map(|d| d.0),
+            owner.then_some(5),
+            "owner {owner}"
+        );
+    }
+}
+
+/// Check of the follow-up: the watch of a survey the host has not named is
+/// bounded by the Stop's wait. A host that never names it: the watch ends
+/// once the wait is over, and nothing is sent.
+#[test]
+fn the_watch_of_an_unnamed_survey_ends_with_its_wait() {
+    let dir = tempfile::tempdir().unwrap();
+    let (mut ws, inbox, _run) = surveying(dir.path());
+    let mut waiting = capturing(0);
+    waiting["sequence_id"] = json!(2);
+    waiting["phase"] = json!("ready");
+    waiting["busy"] = json!(false);
+    waiting["capabilities"]["run_request"] = json!(true);
+    waiting["capture_requests"] = json!([{"id": "survey-req", "sequence_id": null}]);
+    let s = snapshot(waiting, true);
+    let run = OwnRun::sent(
+        &s,
+        own_run::Asked::new(own_run::SURVEY, None, Some(1)),
+        "survey-req".into(),
+        Instant::now(),
+    );
+    ws.connection.as_ref().unwrap().replace(s);
+    ws.stop_unnamed = Some((
+        run.clone(),
+        Instant::now() + std::time::Duration::from_secs(60),
+        true,
+    ));
+    ws.poll_tools();
+    assert!(ws.stop_unnamed.is_some(), "dropped inside its wait");
+    ws.stop_unnamed = Some((
+        run,
+        Instant::now() - std::time::Duration::from_secs(1),
+        true,
+    ));
+    ws.poll_tools();
+    assert!(ws.stop_unnamed.is_none(), "watched past its wait");
+    assert!(ws.stop_sequence.is_none() && ws.discard_sequence.is_none());
+    while let Some(r) = inbox.command() {
+        assert!(!format!("{:?}", r.command).starts_with("Stop"));
+    }
+}
+
 /// A live view simulated from a run's long RAWs (the grounding's
 /// `sim-live.py`, ported): each RAW's 2 x 2 quads averaged, reduced to the
 /// camera's 1024 x 680 preview by box means, toned as a preview (0.4 of the

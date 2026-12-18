@@ -213,30 +213,48 @@ receiver or host.
   lints, 13 lib tests needing private files or variables); `cargo fmt -p strehl-cli -- --check` reports nine
   untouched files. The lane's own files are clean (section 6).
 
-## 8. The rig pass (the root's; not run)
+## 8. The rig pass: the final run sheet (the root's; not run)
 
-PC payload only: a candidate desktop with this branch; the Pi as installed. The weevil at the close-up as night
-11 (lens at 62,000), light warm, f/8, four-shot. About 30 minutes with one stand.
+Updated after the review, its follow-up and this lane's check of it (section 10). PC payload only: a candidate
+desktop built from `impl/qf-survey` at the check's head; the Pi as installed (no host change). The weevil at the
+close-up as night 11 (lens at 62,000), f/8, four-shot; the lamp warm. About 35 minutes with one stand. Only the
+root drives the rig.
 
-1. **The first pass at the close-up (seed from the sweep).** On the test desktop's scratch lens memory, no width
-   in the 60,000 bin (move a scratch copy's entry aside, never the owner's file). `calibrate`. Read from the
-   snapshot when the stage turns `survey`: `pass.sweep_curve_width.width` (the live point: the simulation says
-   882; 700 to 1,100 expected), `pass.survey_plan` (`source` "sweep", `w0` within 84 to 189, `raws` about 150 to
-   170, `seconds`, `deadline_s`), and plan-view `calibration.doing` ("Survey: k of N RAWs, about M min left").
-   **Pass line:** the survey's journal ends `finished` "complete" before `deadline_s`; "Calibrated"; Sharp depth
-   110 to 145 units with its source "dense cluster: N positions spaced ~17 units" (the cluster was read, not
-   every long position); In focus within two widths of day 10's 56,169 to 62,109.
-2. **From the survey's journal** (`events.jsonl` of the survey run): RAWs (`capture_buffered` count) against
-   `raws`; first-to-last frame seconds against `seconds` (the host timing's error; +8 to 9 % so far); the
-   `focus_intent` targets (grid spacing about w0, cluster about w0 / 7.5); no `stop`.
-3. **Second pass (lens memory).** `calibrate` again. **Pass line:** `survey_plan.source` "lens memory", `raws`
-   about 129, the width read from the cluster at about 25 units.
-4. **Optional, the stall on the rig:** not needed; covered on scratch. If run: Stop by hand is the owner's path.
-5. **Restore** as the round's run sheet: plan, exposure and lens as found; the test desktop closed; holds released
-   and read back; the camera's plug cut.
+**At every end of every step** (finished, failed, a give-up, a Stop, a desktop crash or close): check the host is
+idle (no survey left capturing: `capture.state.phase` not `capturing`; Stop it by hand if it is), then switch the
+lamp off and cut the camera's plug. A calibration leaves both on with no time limit (review section 5); nothing
+in this fix switches them.
 
-Report the live sweep curve width: it replaces the simulated point in `SWEEP_FLOOR`/`SWEEP_SCALE` if it differs
-by more than the band.
+1. **Set-up.** Record the lens position, plan, exposure and `lens_travel`. On the test desktop's own scratch lens
+   memory (a copy, never the owner's file), no entry in the 60,000 bin.
+2. **First pass (seeded from the sweep).** `calibrate` from 62,000. When the stage turns `survey`, read from the
+   snapshot: `pass.sweep_curve_width.width` (the live point the seed rests on; simulated 882), `pass.survey_plan`
+   (`source` "sweep", `w0`, `cluster` 55 at `w0 / 4.5`, `raws`, `seconds`, `deadline_s`), and plan-view
+   `calibration.doing` ("Survey: k of N RAWs, about M min left").
+   - Expected: curve 700 to 1,100; `w0` 84 to 189; RAWs 130 to 175 (159 at a seed of 126 on night 11's range); the survey's journal
+     ends `finished` "complete" before `deadline_s`; "Calibrated"; Sharp depth **114 to 128** with the source
+     "dense cluster: ... positions spaced ~28 units" and no `step.fallback`; step 16 to 18; In focus within two
+     widths of day 10's 56,169 to 62,109.
+   - Refutes the fix: no finish before `deadline_s`; a `stop` in the journal; a `fallback` in the step; a width
+     under 110 or over 135; `source` "default" (the sweep gave no width at the close-up).
+   - **Keep the survey's folder** (`pass` keeps it until Start, New capture or the next calibration: copy it to
+     scratch read-only before step 3). It is the only real banded cluster to replay offline against every long
+     position.
+3. **From the first survey's journal** (`events.jsonl`): the RAW count against `raws`; first-to-last frame
+   seconds against `seconds` (the host's timing read 8 to 9 % under the rig so far); the `focus_intent` targets
+   (grid about `w0` apart, cluster about `w0 / 4.5`).
+4. **Second pass (lens memory).** `calibrate` again. Expected: `survey_plan.source` "lens memory", `w0` the
+   first reading, cluster 41 at `w / 4`, RAWs 115 to 160 (120 at 126 on day 10's range, 145 on night 11's), Sharp depth **114 to
+   128** from "dense cluster" at about 30 units, no `fallback`, within 4 % of the first pass. Refutes it: a
+   `fallback`, a width outside 110 to 135, or more than 6 % between the passes.
+5. **Read once in any routine calibration at the owner's ordinary magnification**: the sweep curve width (the
+   seed's first point is the 570 threshold itself).
+6. **Restore**: plan, exposure and lens as found; the test desktop closed; holds released and read back; lamp
+   off; camera plug cut; the kept survey folder moved to scratch, out of `D:`.
+
+Why the expected widths are 114 to 128 and not the review's 118 to 132 (section 10, point 1): every long
+position 45 apart reads about 4 to 6 % over the true width on curves like night 11's, so the true close-up width
+is about 119 to 121, and a cluster sampled four or more a width over ten widths reads within about 2 % of it.
 
 ## 9. What a reviewer should attack
 
@@ -256,3 +274,114 @@ by more than the band.
   "failed"; the calibration's restore still runs. Check "Run the rest" after such a failure.
 - The price line: it reads the lens memory every 5 s and fits a plan; a plan's range of 0 to 65,535 would plan a
   large grid every 5 s (the fit caps it, but the work is not timed here).
+
+## 10. Check of the follow-up (`b1b1512d8`, the review's `a9e49349f` and follow-up)
+
+Roles swapped: this lane checked the reviewer's delta. Brought up with `git merge --ff-only impl/qf-review-survey`
+(exit 0); the check's changes are on top.
+
+### Verdicts
+
+1. **The geometry's simulation: the port is faithful; the reference and the emulation are not neutral (lowered).**
+   - The port (`reviews/qf-survey/replay_step.py`) matches `step_from`, `half_width` and the constants
+     (`PEAK_OVER_FLOOR` 6, `MIN_TILES` 30, `survey-cmd.rs` 119-120) line for line (VERIFIED by reading; the
+     reviewer reproduced the engine's 88.567 and 125.785).
+   - The emulation reads each planned cluster on night 11's long frames, 45 apart outside the 9-unit core: the
+     "41 x w/4" at 31.5 was read as 32 frames at 45 (its own `sim-geometry2.txt`). It measures the span effect,
+     not the density of the plan.
+   - The reference is not neutral. Synthetic curves of known width, read by the same port (`qf-survey/density.py`,
+     `density.txt`; a Gaussian core with a broad defocus pedestal of 0.1, which reproduces both night-11
+     relations: the old cluster 6.7 % and the emulated 41 x w/4 1.5 % under every long position, against
+     6.6 % and 1.8 % on the RAWs): every long position 45 apart reads **+4.7 %** over the true width (+3.8 to
+     +7.8 % over four shapes); the old 25 x w/5 reads -2.3 %; the planned 41 x w/4 **+0.7 %** (emulated at 45:
+     +3.1 %); the seeded 55 x w0/4.5 +0.4 %. DERIVED: the close-up's true width is about 120, and the new
+     clusters will read about 120 to 121 on the rig, not the review's 123.5. The decision's target ("within 5 %
+     of every long position's 125.8") is met, but by the clusters reading the truth while the reference reads
+     high: steps come out about 4 % finer than the every-long readings the owner's recent plans used (17 either
+     way at the close-up; 120 / 7 = 17.1).
+   - Placement: the chosen 41 x w/4 was read on RAWs at one centre (60,990); 37 x w/4 at three (-2.5 to +1.3 %).
+     The synthetic readings move the subject at random over 40 placements; the spread is inside the numbers above
+     (ARGUED; the dump is gone, not re-made).
+   - The owner's ordinary magnification (width 45 to 58, range 1,350): the clusters fit (450 to 696 units). The
+     synthetic readings in widths are the same as at the close-up (+0.7 to +0.9 % for 41 x w/4). Every long
+     position there is about one frame a width and reads **+15 to +34 %**: a fall-back at 1x is coarse. It is
+     reached only when the cluster spans under six of its widths (a remembered width under about 0.6 of the
+     truth). ARGUED; no 1x RAWs exist.
+   - Tuned to one survey: yes. Every constant (41, w/4, 55, w0/4.5, six widths) comes from night 11's subject;
+     the rig pass is on the same subject, so it does not test another. The mechanism (the floor percentile over
+     the window, sampling at the peak) is in units of the width (ARGUED general).
+2. **The plans: confirmed, the flagged case is near-unreachable and self-correcting.** Every case in
+   `plans-old-new.txt` fits 648 s (largest 608 s, day 10 at 45) and its deadline (1.5 x + 60 s + warm-up). The grid
+   is thinned only for the close-up with no width and no seed (67.5 units, under the width: the depth census is
+   not starved). That case needs no lens-memory entry and no sweep seed: `curve_width` gave 218 to 249 tiles on the
+   close-up (the simulation and the stand-in), against the 8 it needs, so it takes a sweep that reads almost
+   nothing. The next pass corrects it: it remembers 138.8, plans 41 x 34.7 (1.15 of the truth) and reads within
+   about 1 % (DERIVED from the model). Its step 19 against 17 is width / 6.3, inside the edge (width / 3.6).
+3. **`step.fallback`: confirmed additive.** `StepJson` derives `Serialize` only; nothing in the workspace
+   deserialises it into a type (`grep StepJson` outside `survey-cmd.rs`: none); the desktop reads `step.width`,
+   `suggested_step` and `coherent` from a `Value`, and the field is skipped when absent, so a survey with no
+   fall-back writes the JSON of before. No per-photograph state holds it (rule 56 not engaged). Nothing renamed.
+4. **The stop-once-named watch: bounded and safe, but its guessed Stop was still sent; the owner's Stop had the
+   defect (fixed here).**
+   - Bounded: dropped when `Lost`, or after the Stop's 60 s wait (now tested); it cannot stop another run once
+     named (the number is the host's, the guard as before). Camera at each end: as before (on; nothing switches
+     power).
+   - Defect: `OwnRun::by_request()` is true for every run the desktop sends (the request id is never empty), and
+     the give-up still set the guessed `stop_sequence` beside the watch. So did the owner's Stop
+     (`stop_calibration`), with `discard_sequence` too. **What went wrong for the owner:** a Stop (or a give-up)
+     after the survey's request was sent and before the host started it left a guessed number (the host's, plus
+     one). If the request then failed and the owner's next run took that number within a minute with the same
+     manifest kind and positions (a calibration's test pair `[at, at]` or survey from the same sweep), that run
+     was stopped and its RAWs deleted once finished. Stacks are never touched (`judge`: kind `plan` is not ours;
+     `remove` refuses a stack). Reproduced: `a_stop_before_the_survey_is_named_waits_for_its_name` fails on the
+     follow-up's code, "owner true: the Stop went to another run" (exit 101).
+   - Fix (small, certain): with a host that names its runs (`capabilities.run_request`) and the survey not yet
+     named, the owner's Stop and the give-up use the watch only, never the guess; once named, the Stop goes to the
+     named number and, for the owner's Stop, its RAWs are deleted (`stop_unnamed` carries that). An older host
+     keeps the guess, as before. Not fixed: one `stop_sequence` slot, so two give-ups within a minute keep only
+     the later Stop.
+5. **The owner's lines with the new counts (scratch instance, the lane's stand-in): confirmed.** Price, nothing
+   remembered: "up to 238 single RAWs, about 10 min (...)"; 126 remembered: "about 123 single RAWs, about 5 min
+   (sharp depth 126 units, remembered here)" (crop `qf-survey/check-price126-1256-260-344x180.png`). A seeded pass:
+   `survey_plan` 110 RAWs, cluster 55 x 33.1, deadline 498 s, "Survey: 0 of 110 RAWs, about 5 min left" to "40
+   of 110", stalled: "The survey: no new RAW for 60 s (40 of 110 taken). The camera host is asked to stop it; its
+   RAWs are not read", host ops `stop` then `pixel_shift`. A remembered 126: 94 RAWs, cluster 41 x 31.5, deadline
+   426 s, the same ends (`qf-survey/check-ui-runs.txt`).
+6. **Its tests: two breaks of my own, both survived; tests added, both caught now.** X1 the unnamed watch never
+   ends (its wait ignored): `survey_fit_tests` 15 passed, exit 0. X2 the fall-back threshold at five widths: 
+   `survey_cmd` 25 passed, exit 0. Added `the_watch_of_an_unnamed_survey_ends_with_its_wait` and spans 5.0, 5.5,
+   5.99 in `every_long_position_replaces_a_cluster_that_reads_low_or_nothing`; rerun: both fail, exit 101, files
+   written back byte for byte (`qf-survey/mutate-check.txt` before, `mutate-check-after.txt` after).
+
+### What this check changed
+
+- `capture-workspace.rs`: `stop_unnamed` carries a delete flag; the give-up and `stop_calibration` use the watch,
+  not the guessed number, for an unnamed survey on a host that names its runs.
+- `capture-survey-fit-tests.rs`: `a_stop_before_the_survey_is_named_waits_for_its_name` (the owner's Stop and the
+  give-up), `the_watch_of_an_unnamed_survey_ends_with_its_wait`. `survey-cmd-tests.rs`: the 5 to 6 width cases.
+- `qf-survey/qfdrive.py`: `QF_REMEMBER` (a remembered width in the scratch lens memory). `density.py`,
+  `mutate_check.py` and their outputs. Section 8 rewritten.
+
+### Commands and exit codes
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `git merge --ff-only impl/qf-review-survey` | 0 | to `b1b1512d8` |
+| `python -I density.py density.txt gauss,lorentz2,tail0.1,tail0.2` | 0 | point 1 |
+| `cargo test --locked -p strehl-ui -- survey_fit_tests::a_stop_before` on the follow-up's `capture-workspace.rs` (copied in, then restored: SHA-256 `76151648...` before and after) | 101 | "owner true: the Stop went to another run" (the command sent: Stop) |
+| `python -I mutate_check.py` before the new tests | 0 | X1, X2 survived (exit 0 each) |
+| the same after | 0 | X1, X2 each fail one test (exit 101) |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean; `rustfmt --edition 2024 --check survey-cmd-tests.rs` 0 |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` | 0 | 25 passed |
+| `cargo test --locked -p strehl-ui` | 101, then 0 | first: `frame_trace::...writes_once` (wall-clock, under load; the review saw it); alone exit 0; full rerun 2035 passed, 65 ignored |
+| `cargo build --locked -p strehl-ui` | 0 | scratch desktop SHA-256 `c6c84aa0...96f3f5` |
+| `python -I qfdrive.py ... chkprice price`, `QF_REMEMBER=126 ... chkprice126 price`, `FAKE_STALL_AT=40 ... chkseed pass`, `QF_REMEMBER=126 ... chkmem pass` | 0 each | point 5 |
+
+### For the architect
+
+- Ready for the rig pass with section 8 as written. The rig reads the live curve, the clusters' readings on a
+  real banded cluster and the passes' agreement.
+- The target: the clusters read the true width, about 4 % under the every-long readings of recent surveys (point
+  1). Accept, or not.
+- The camera and lamp stay on after any calibration with nobody there: still the owner's call.
