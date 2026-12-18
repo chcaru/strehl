@@ -951,7 +951,7 @@ proposed.**
 
   | pair | wall s (scale / crop) | peak working set GB | output | restoration target |
   | --- | --- | --- | --- | --- |
-  | green scarab `D:\StrehlCaptures\stack-1796516720085-650` | 83.8 / 74.0 | (13-14) | 9504 x 6336 / 9412 x 6276 | 0.55 / 0.53 px |
+  | green scarab `D:\StrehlCaptures\stack-1796516720085-650` | 83.8 / 74.0 | 14.1 / 13.4 | 9504 x 6336 / 9412 x 6276 | 0.55 / 0.53 px |
   | close-up `night11\product\stack-1797591159745-115392` | 71.5 / 64.2 | 15.9 / 16.2 | 9504 x 6336 / 9380 x 6252 | 0.70 / 0.70 px |
 
   `cover.py` (luminance radial power spectra, Hann window, compared in scene units: the crop arm's
