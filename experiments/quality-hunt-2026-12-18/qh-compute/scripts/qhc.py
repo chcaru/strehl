@@ -89,9 +89,10 @@ def phase_corr(a, b, up=20):
     w = hann2(a.shape[0])
     fa = np.fft.fft2((a - a.mean()) * w)
     fb = np.fft.fft2((b - b.mean()) * w)
-    r = fa * np.conj(fb)
-    r /= np.abs(r) + 1e-12
+    r0 = fa * np.conj(fb)
+    r = r0 / (np.abs(r0) + 1e-12)
     c = np.real(np.fft.ifft2(r))
+    r = r0  # refine on the plain cross-power: phase-only weights give noise-only frequencies a full vote
     iy, ix = np.unravel_index(np.argmax(c), c.shape)
     h, wd = c.shape
     dy0 = iy if iy <= h // 2 else iy - h

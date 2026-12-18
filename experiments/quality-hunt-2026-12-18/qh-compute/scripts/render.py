@@ -135,17 +135,27 @@ start_avail = 0.0
 t0 = time.time()
 try:
     waited = 0
-    while not held:
-        try:
-            if free_gb() < MIN_FREE or QUIET.exists():
-                raise FileExistsError  # wait for memory (and no quiet flag) before taking the lock
-            LOCK.mkdir()
-            held = True
-        except FileExistsError:
-            if waited > 150 * 60:
-                refuse('gpu.lock held or memory under %.0f GB for 150 min' % MIN_FREE)
-            time.sleep(30)
-            waited += 30
+    QUEUE = LOCKS / 'queue'
+    ticket = QUEUE / ('%s-qh-compute.txt' % time.strftime('%Y%m%d%H%M%S'))
+    ticket.write_text('qh-compute %s\n' % tag)
+    try:
+        while not held:
+            os.utime(ticket)
+            now = time.time()
+            older = [t for t in QUEUE.glob('*.txt') if t != ticket and now - t.stat().st_mtime < 1200
+                     and t.name < ticket.name]
+            try:
+                if older or free_gb() < MIN_FREE or QUIET.exists():
+                    raise FileExistsError  # wait: an older ticket, memory, or the quiet flag
+                LOCK.mkdir()
+                held = True
+            except FileExistsError:
+                if waited > 240 * 60:
+                    refuse('gpu.lock, an older ticket or memory under %.0f GB for 240 min' % MIN_FREE)
+                time.sleep(15)
+                waited += 15
+    finally:
+        ticket.unlink(missing_ok=True)
     (LOCK / 'owner.txt').write_text('qh-compute %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
     if QUIET.exists():
         refuse('quiet.flag exists (after the lock)')

@@ -1,0 +1,14 @@
+671:noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+820:noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+2675:                  R: cutoff 0.410 cycles/px (fitted 0.416, cube-root 0.411, fit rms 0.0005); blend transfer at 0.2/0.3/0.4 1.15/1.15/1.15; system -> restored (target) MTF at 0.2/0.3/0.4 0.44->0.65 (0.68) 0.16->0.37 (0.42) 0.00->0.00 (0.21); kernel radius 31 delivers 1.001 of the designed gain in 0.25-0.40 cycles/px (worst 0.019 of the peak gain there, 0.019 anywhere)
+2676:                  G: cutoff 0.460 cycles/px (fitted 0.440, cube-root 0.433, fit rms 0.0010); blend transfer at 0.2/0.3/0.4 1.06/1.06/1.06; system -> restored (target) MTF at 0.2/0.3/0.4 0.46->0.68 (0.68) 0.21->0.41 (0.42) 0.04->0.18 (0.21); kernel radius 27 delivers 1.009 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.039 anywhere)
+2677:                  B: cutoff 0.529 cycles/px (fitted 0.552, cube-root 0.620, fit rms 0.0011); blend transfer at 0.2/0.3/0.4 1.07/1.07/1.07; system -> restored (target) MTF at 0.2/0.3/0.4 0.53->0.66 (0.68) 0.29->0.40 (0.42) 0.11->0.17 (0.21); kernel radius 14 delivers 1.012 of the designed gain in 0.25-0.40 cycles/px (worst 0.018 of the peak gain there, 0.122 anywhere)
+2678:detail          : SAFE (budget: restored noise power in 0.30-0.50 cycles/px at most 1.70 x the unrestored, green, on the half-stacks' noise): target 0.70 px chosen of 0.70-0.35 in 0.01 px steps, designed rise x5.27 -- even the widest target exceeds the budget, so it is used
+2679:noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 1 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+2680:                  R: mean weight 0.035; under 0.1 on 95.0 %, over 0.9 on 1.1 % of the samples
+2681:                  G: mean weight 0.052; under 0.1 on 93.9 %, over 0.9 on 4.0 % of the samples
+2682:                  B: mean weight 0.044; under 0.1 on 94.5 %, over 0.9 on 2.6 % of the samples
+2683:                  R: noise power in 0.30-0.50 cycles/px x3.55 designed, x3.54 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.30/x1.74/x2.76/x0.03
+2684:                  G: noise power in 0.30-0.50 cycles/px x5.27 designed, x5.34 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.32/x1.62/x2.36/x3.72
+2685:                  B: noise power in 0.30-0.50 cycles/px x1.69 designed, x1.72 delivered; signal amplitude at 0.1-0.2/0.2-0.3/0.3-0.4/0.4-0.5 cycles/px x1.20/x1.31/x1.43/x1.41
+2690:tone            : black 0.00010, white 0.39387 (linear), contrast 0.55
