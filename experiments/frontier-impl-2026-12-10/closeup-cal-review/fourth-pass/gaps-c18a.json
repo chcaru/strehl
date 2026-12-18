@@ -1,0 +1,35 @@
+{
+ "name": "gaps-c18a",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "launch": "388,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\review-closeup-cal\\\\runs\\\\gaps-c18a\\\\desk\\\\gaps-c18a.json\",\"session\":\nlaunch gaps-c18a exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\gaps-c18a\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\gaps-c18a\\local\\strehl\\warpmaps",
+ "strip": "120 planes \u00b7 960 RAWs \u00b7 37 min \u00b7 36.5 GB",
+ "state_reads": 272,
+ "first_read_after_launch_s": 0.4,
+ "longest_gaps_s": [
+  [
+   1.554,
+   0.0
+  ],
+  [
+   0.239,
+   45.5
+  ],
+  [
+   0.238,
+   42.0
+  ],
+  [
+   0.236,
+   10.9
+  ],
+  [
+   0.231,
+   45.7
+  ],
+  [
+   0.231,
+   23.1
+  ]
+ ]
+}

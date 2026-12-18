@@ -1,0 +1,173 @@
+{
+ "B1": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "B2": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "B3": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "B4": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "B6": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "B5": {
+  "start": 58000,
+  "end": 59173,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ },
+ "P1": {
+  "start": 56169,
+  "end": 62109,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 5242890,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65544,
+   "shots": 4,
+   "shutter": 851978
+  },
+  "manage": false
+ },
+ "P2": {
+  "start": 23850,
+  "end": 25206,
+  "step": 8,
+  "iso": 100,
+  "f": 800,
+  "shutter": 655370,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65736,
+   "shots": 4,
+   "shutter": 65556
+  },
+  "manage": true
+ },
+ "P3": {
+  "start": 58000,
+  "end": 58119,
+  "step": 17,
+  "iso": 100,
+  "f": 800,
+  "shutter": 1638410,
+  "shots": 4,
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "react": true,
+   "shorter": 65616,
+   "shots": 4,
+   "shutter": 65544
+  },
+  "manage": false
+ }
+}

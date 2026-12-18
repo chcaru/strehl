@@ -1,0 +1,183 @@
+{
+ "name": "m-c17-6-2",
+ "exe": "C:\\strehl-scratch\\impl\\review-closeup-cal\\pkg-c17\\Strehl.exe",
+ "offset": "6",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "host_load_before": "idle_s=19,522 wow=0 cpu_load=2 time=15:42",
+ "launch": "son\",\"session\":\nlaunch m-c17-6-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\m-c17-6-2\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\m-c17-6-2\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.52,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 6.38,
+ "rows": [
+  {
+   "s": 0.03,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.5,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 1.02,
+ "moves": 34,
+ "stages": [
+  [
+   0.03,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.39,
+   "sweep",
+   null,
+   null,
+   57627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.78,
+   "sweep",
+   null,
+   null,
+   58002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.18,
+   "sweep",
+   null,
+   null,
+   58377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.49,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   16.86,
+   "sweep",
+   null,
+   null,
+   59314,
+   "moving",
+   "Moving to 59502\u2026"
+  ],
+  [
+   20.2,
+   "sweep",
+   null,
+   null,
+   59689,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   23.59,
+   "sweep",
+   null,
+   null,
+   60252,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   26.95,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   30.26,
+   "sweep",
+   null,
+   null,
+   61002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   33.64,
+   "sweep",
+   null,
+   null,
+   61377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   37.03,
+   "sweep",
+   null,
+   null,
+   61752,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   40.38,
+   "sweep",
+   null,
+   null,
+   62314,
+   "moving",
+   "Moving to 62502\u2026"
+  ],
+  [
+   43.77,
+   "sweep",
+   null,
+   null,
+   62689,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   47.11,
+   "sweep",
+   null,
+   null,
+   63252,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797550975577 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 34
+ }
+}

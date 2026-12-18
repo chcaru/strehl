@@ -1,0 +1,11 @@
+{"step": "watch-start", "d_free_gb": 59.6, "indoor": [21, "12:25:09", 0, 21], "at": "12:25:27"}
+{"step": "indoor", "indoor": [21, "12:25:09", 0, 21], "d_free_gb": 59.6, "at": "12:25:27"}
+{"step": "indoor", "indoor": [20.5, "12:40:09", 0, 15], "d_free_gb": 59.6, "at": "12:40:28"}
+{"step": "indoor", "indoor": [20.5, "12:55:09", 0, 15], "d_free_gb": 59.6, "at": "12:55:28"}
+{"step": "indoor", "indoor": [20.5, "13:10:09", 0, 15], "d_free_gb": 59.6, "at": "13:10:28"}
+{"step": "indoor", "indoor": [20, "13:25:09", 0, 15], "d_free_gb": 59.6, "at": "13:25:28"}
+{"step": "indoor", "indoor": [20, "13:40:10", 0, 15], "d_free_gb": 59.2, "at": "13:40:29"}
+{"step": "indoor", "indoor": [20, "13:55:26", 0, 15], "d_free_gb": 46.6, "at": "13:55:29"}
+{"step": "indoor", "indoor": [20, "14:10:10", 0, 15], "d_free_gb": 59.6, "at": "14:10:30"}
+{"step": "indoor", "indoor": [20, "14:25:10", 0, 15], "d_free_gb": 59.6, "at": "14:25:30"}
+{"step": "watch-end", "at": "14:38:00"}
