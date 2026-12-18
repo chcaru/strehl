@@ -361,3 +361,106 @@ with both switches off.
 Not checked: the rig; the real headless host with a hold; release-build timings; the measured-step offer and the
 review card with the new figure in the real desktop beyond the strip; the lane's mutation check; clippy and fmt (no
 product code changed here).
+
+## Fourth pass: rig day 10's lost requests, on scratch (2026-12-17, 15:08 to 16:15)
+
+The question: were day 10's lost requests (A2 no hold row, A3a hold failed after 41 s, C1a no focus move and
+"The lens did not reach its position" at +40 s), all on candidate 18's first cut within about 10 s of a test
+desktop's start, caused by the first cut reading the stored-runs registry on the capture client thread?
+
+**Set-up.** The real `strehl-capture-headless --demo` (built here, scratch port), one desktop hold, Heating, run by
+the test desktop through the hold fixture (a state file; no thermostat, no pairing file), the host's wait set as the
+rig's (`timeout_s` 13, 41 s). The three packages, copied to scratch and checked by SHA-256 before use: first cut
+5ede2d70...0b27d9, second cut 876946e8...74c9bc, candidate 17 a9487916...8acb00 (all equal to the given hashes).
+Each test desktop started only through `rig-night/launch.py` (scratch settings with `holds.json` beside them,
+library, LOCALAPPDATA). The registry: 32 finished `plan` runs with 62 MB journals that never pair, so the first cut
+reads all 32 journals, its caps ([slowreg.py](closeup-cal-review/third-pass/slowreg.py) `nopair`), 2.0 GB. Driver:
+[hold-drive.py](closeup-cal-review/fourth-pass/hold-drive.py); results in
+[fourth-pass/](closeup-cal-review/fourth-pass/). Host idle (cpu 0 to 10 %), owner away. Timings indicative.
+
+**Result: the lost focus move is reproduced on all three builds; a refused pass with no hold row on the first cut only; the 41 s hold failure on none.**
+
+| Pass started (after launch) | First cut | Second cut | Candidate 17 |
+| --- | --- | --- | --- |
+| at once (+0.9 to 1.1 s), 2 runs each | 2 of 2 lost the first move, failed at +40 s | 2 of 2 | 2 of 2 |
+| +3 s, 2 runs each | moved at +1.0 s, 0 lost | 0 lost | 0 lost |
+| +6 s, 2 runs each | 0 lost | 0 lost | 0 lost |
+| +10 s, 2 runs each | 2 of 2 lost | 2 of 2 | 2 of 2 |
+| hold request, all 24 runs | held, 0 lost | held, 0 lost | held, 0 lost |
+
+Controls (same set-up): candidate 17 and the first cut with an EMPTY registry lose the move at +10 s too (2 of 2) and
+not at +3 s or +6 s (0 of 2), so the +10 s loss is not the registry; without any hold (no `HoldStand`), candidate 17
+moved at +1.3 s. The first cut's start-up read stalled the client thread 1.55 s at its caps (32 runs, 62 MB
+journals; candidate 17 0.24 s), MEASURED with the stand-in host's state-read gaps.
+
+**Where the first cut does differ: a lens move just before the pass** (as A2 and A3a had one). The move is sent
+through the desktop at +2.9 s, then `calibrate` at +3.4 s (and at +6.4 s):
+
+| Lens move, then the pass | First cut | Second cut | Candidate 17 |
+| --- | --- | --- | --- |
+| pass at +3.4 s | **4 of 4: `calibrate` refused "The camera is not ready"; no pass, no hold row** | 0 of 3 | 0 of 4 |
+| pass at +6.4 s | 1 of 1: the pass ran, held, lost its first move, failed at +40 s | | 0 of 1 |
+
+The move itself always reached the host. While the first cut's client thread is busy, that move stays `pending`,
+and `start_pass` refuses to start while anything is pending (`!s.pending` in its "camera is not ready" check); a
+later pass starts but its first move meets the same refusal. So a request made during the read is not lost
+itself: it holds the client's single request slot, and the requests that follow it are refused. That is what turns
+the first cut's start-up read into lost passes, and it fits A2 (no hold row at all) if its `calibrate` was refused
+the same way. Why the first cut's client thread was still busy 3 to 6 s after launch here, when its read measured
+1.55 s against the stand-in host, is not settled (DERIVED from the refusals only).
+
+**Why the move is lost and not late** (VERIFIED from code, all three builds):
+1. `Connection::send` (`capture-client.rs`) refuses any request while the previous one is pending: "Wait for the
+   previous control request". `pending` is cleared only when the capture client thread has posted that request.
+2. A pass sends `HoldStand` at its start (`stand_for_calibration` in `start_pass`). The host answers it at once and
+   applies the stand on its own thread (`hold.rs` `stand`), so the request is pending only until the client thread
+   has posted it.
+3. When the camera is already at the lens's preferred aperture (or has none, as here), the pass goes straight to
+   the sweep. The sweep's first move is `Step::Move` -> `command(Focus)`. A refused request is only written to the
+   workspace's error field; the sweep has already set its phase to "approach sent" and never sends it again.
+4. `waiting_move` then waits for a lens that never moves, and fails at 40 s: "The lens did not reach its position".
+   That is C1a to the second (hold on at +6 s, no move, failed at +40 s).
+5. The aperture step, when it runs, waits for `idle` before sending, so it is not lost the same way; that is why most
+   rig passes (and the +3 s and +6 s runs here) moved.
+
+So any work that keeps the client thread from posting the stand before the next frame loses the sweep's first move:
+a request made then is dropped, not delayed. Here it was the client thread's own start-up and its 5 s history cycle
+(the pass at +10 s met it on every build; see the controls). On the rig, the first cut's start-up registry read was
+one more such delay, which fits the three losses all falling within about 10 s of the first cut's start; but the
+second cut and candidate 17 lose the move just the same when the timing meets it.
+
+**The lost hold (A2, A3a): not reproduced; cause UNVERIFIED.** In all 24 runs the stand was held within 0.7 to 2.3 s,
+on every build, early or late, with the slow registry. The first cut's registry read stalled the client thread
+1.55 s at its caps (32 runs, 62 MB journals; MEASURED with the stand-in host, release package); candidate 17 0.24 s.
+That is far from the host's 41 s wait, and the host applies a stand on its own thread. A2's "no hold row at all"
+would follow if `HoldStand` itself were refused by `send` because another request was still pending (the rig had
+moved the lens through the desktop just before): with a move just before the pass the first cut refused `calibrate` 4 times of 4 ("The camera is not ready"), which leaves no hold row, see above. A3a's 41 s needs the desktop's hold agent not to
+answer for 41 s, which nothing here produced.
+
+**Suggested fix (for the lane; not written here):** the sweep (and the search) should resend a move that `send`
+refused, or wait for `!pending` before its first move as the aperture step waits for `idle`.
+
+### Block B of rig day 10, re-measured from the kept stacks (read only)
+
+[day10_blockb.py](closeup-cal-review/fourth-pass/day10_blockb.py) over the six stacks in
+`C:\strehl-scratch\impl\rig\caps\day10\` (records only: manifest, journal, receipts) and the rig lane's
+`thermostat.jsonl` and `d3log.txt` on main. MEASURED:
+
+1. **Holds.** First hold-on 12:25:42.6 (the journal's `held_at`; the hold program confirmed at 12:25:48). Cap release:
+   the program's `release` at 13:55:52, the host's `released_at` 13:55:56.1, `ended` "cap"; the row read "releasing"
+   at 13:55:51 and "released" at 13:55:57. The thermostat log reads target 15 at 13:55:47 and Heat 21 (target 21,
+   state on) at 13:55:55, 12.4 s after 13:55:42.6. **Confirmed.**
+2. **The stack in flight** (`stack-1797543597643`, 70 planes): `hold_marked` {from_plane 54, reason "cap"} at
+   13:55:58; `finished` complete, 70 of 70 (70 `focus_complete`, 560 RAWs paired). A reader sees, in order: the kept
+   hold adopted (settle_left 0), the mark from plane 54, then at the end `hold_released` ended "cap" with its
+   released time 13:55:56 and `holds` held false. **Confirmed.**
+3. **The next Start** (`stack-1797544874471`): a new `held_at` (14:01:14.6), not adopted, `holds_settled` 907.8 s after
+   it (900 s settle and the start). **Confirmed.**
+4. **Sizes.** 2.5 s: 36.8 MB on the first stack (36.5 to 37.7), 37.9 to 38.0 MB on the other five; 1/8 s 26.0 to
+   26.6 MB; 1/80 s 21.8 to 22.1 MB. Totals 1.942, 1.992, 1.992, 1.994, 17.445, 1.994 GB. **Confirmed**, with the first
+   stack's base at 36.8 MB, just under the stated 37 to 38.
+
+**May day 10's stacks be deleted?** For everything this review checked, yes: only their small records were used
+(manifest, journal, receipts, result), and every block B claim is re-measured. Keep those records (a few MB) if the
+size samples are to be re-measured later; nothing here needs the RAWs. Whether a picture lane still wants them is
+not known to me.

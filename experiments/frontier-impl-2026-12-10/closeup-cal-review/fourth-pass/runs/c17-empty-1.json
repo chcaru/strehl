@@ -1,0 +1,160 @@
+{
+ "name": "c17-empty-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-closeup-cal\\pkg-c17\\Strehl.exe",
+ "offset": "early",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\emptyreg",
+ "host_load_before": "idle_s=17,997 wow=0 cpu_load=0 time=15:17",
+ "launch": "n\",\"sessi\nlaunch c17-empty-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\c17-empty-1\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\c17-empty-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.52,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 0.97,
+ "rows": [
+  {
+   "s": 0.02,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.75,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 1.02,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.02,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.41,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   6.84,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   10.27,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   13.66,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   17.06,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   20.4,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   23.79,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   27.08,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   30.45,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   33.82,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   37.13,
+   "sweep",
+   null,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   40.58,
+   "failed",
+   "The lens did not reach its position",
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   43.94,
+   "failed",
+   "The lens did not reach its position",
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   47.28,
+   "failed",
+   "The lens did not reach its position",
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "fixture_log": [
+  "1797549446087 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": "The lens did not reach its position",
+  "moves": 0
+ }
+}

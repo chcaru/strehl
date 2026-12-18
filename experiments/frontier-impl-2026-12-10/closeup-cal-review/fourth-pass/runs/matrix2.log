@@ -1,0 +1,8 @@
+﻿{"name": "x-c17-emptyreg-3", "offset": "3", "published_s": 0.27, "calibrate_at_s": 3.37, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": null, "moves": 34}, "first_move_s": 1.27}
+{"name": "x-c17-emptyreg-10", "offset": "10", "published_s": 0.28, "calibrate_at_s": 10.36, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": "The lens did not reach its position", "moves": 0}, "first_move_s": null}
+{"name": "x-c18a-emptyreg-10", "offset": "10", "published_s": 0.27, "calibrate_at_s": 10.4, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": "The lens did not reach its position", "moves": 0}, "first_move_s": null}
+{"name": "x-c17-emptyreg-6", "offset": "6", "published_s": 0.27, "calibrate_at_s": 6.37, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": null, "moves": 34}, "first_move_s": 1.28}
+{"name": "x-c18a-slowreg-3-move", "offset": "3", "published_s": 0.27, "calibrate_at_s": 3.36, "verdict": {"held": false, "failed": [], "no_row": true, "pass_error": null, "moves": 0}, "first_move_s": null}
+{"name": "x-c17-slowreg-3-move", "offset": "3", "published_s": 0.28, "calibrate_at_s": 3.39, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": null, "moves": 34}, "first_move_s": 0.99}
+{"name": "x-c18a-slowreg-6-move", "offset": "6", "published_s": 0.27, "calibrate_at_s": 6.36, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": "The lens did not reach its position", "moves": 0}, "first_move_s": null}
+{"name": "x-c17-slowreg-6-move", "offset": "6", "published_s": 0.27, "calibrate_at_s": 6.43, "verdict": {"held": true, "failed": [], "no_row": false, "pass_error": null, "moves": 34}, "first_move_s": 1.24}

@@ -1,0 +1,174 @@
+{
+ "name": "y-c18a-3-move-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-closeup-cal\\pkg-c18a\\Strehl.exe",
+ "offset": "3+move",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "host_load_before": "idle_s=20,298 wow=0 cpu_load=1 time=15:55",
+ "launch": "unch y-c18a-3-move-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\y-c18a-3-move-1\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\y-c18a-3-move-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.53,
+ "move": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "calibrate": [
+  1,
+  1,
+  "{'data': {}, 'error': 'The camera is not ready'}"
+ ],
+ "calibrate_at_s": 3.42,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  }
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "idle",
+   null,
+   null,
+   60627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   3.32,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.68,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.01,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.47,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   16.88,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   20.25,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   23.58,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   26.97,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   30.3,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   33.63,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   36.91,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   40.29,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   43.71,
+   "idle",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [],
+ "verdict": {
+  "held": false,
+  "failed": [],
+  "no_row": true,
+  "pass_error": null,
+  "moves": 0
+ }
+}
