@@ -445,11 +445,23 @@ fn a_stalled_survey_ends_and_is_stopped_on_the_host() {
     };
     println!("QF_STALL {why}");
     assert!(
-        why.starts_with("The survey stopped: no new RAW for 61 s (10 of 129 taken). The camera host is asked to stop it"),
+        why.starts_with(
+            "The survey: no new RAW for 61 s (10 of 129 taken). The camera host is asked to stop it"
+        ),
         "{why}"
     );
     assert_eq!(ws.stop_sequence.as_ref().map(|s| s.0), Some(3));
     assert_eq!(ws.unfollowed_sequence, Some(3));
+    // The pass ends with the same words, where it stood.
+    assert_eq!(
+        (ws.pass.stage_name(), ws.pass.stopped_in),
+        ("failed", Some("survey"))
+    );
+    assert!(
+        ws.pass
+            .doing(Instant::now(), None)
+            .starts_with("The survey: no new RAW for 61 s")
+    );
     // The next state: the Stop goes to the host.
     ws.connection
         .as_ref()
@@ -490,12 +502,18 @@ fn a_host_that_stops_answering_ends_the_survey() {
     };
     println!("QF_SILENT {why}");
     assert!(
-        why.starts_with(
-            "The camera host stopped answering during the survey (10 of 129 RAWs taken"
-        ),
+        why.starts_with("The survey: the camera host stopped answering (10 of 129 RAWs taken"),
         "{why}"
     );
     assert_eq!(ws.stop_sequence.as_ref().map(|s| s.0), Some(3));
+    // The pass ends at once, though it reads nothing from a stale state
+    // (on scratch its line stayed on the last count before this).
+    assert_eq!(ws.pass.stage_name(), "failed");
+    assert!(
+        ws.pass
+            .doing(Instant::now(), None)
+            .starts_with("The survey: the camera host stopped answering")
+    );
     // Nothing can be sent to a host that does not answer.
     assert!(inbox.command().is_none());
 }
@@ -526,7 +544,7 @@ fn progress_holds_the_stall_and_the_deadline_is_the_plans() {
     };
     println!("QF_DEADLINE {why}");
     assert!(
-        why.starts_with("The survey did not finish in time: 12 of 129 RAWs taken in about 9 min, against about 5 min planned"),
+        why.starts_with("The survey: not finished in time: 12 of 129 RAWs taken in about 9 min, against about 5 min planned"),
         "{why}"
     );
 }

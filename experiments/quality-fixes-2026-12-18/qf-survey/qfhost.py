@@ -73,7 +73,7 @@ def tick():
     """Advances a running survey: one RAW every RAW_S seconds, held at STALL_AT."""
     if S['phase'] != 'capturing' or S['started'] is None:
         return
-    n = min(int((time.time() - S['started']) / RAW_S), S['total'])
+    n = min(max(int((time.time() - S['started']) / RAW_S), 0), S['total'])
     if STALL_AT:
         n = min(n, STALL_AT)
     if n != S['completed']:
@@ -215,6 +215,10 @@ class H(BaseHTTPRequestHandler):
             log(op='state', phase=st['phase'], completed=st['completed'], total=st['total'])
             return self.send(200, st)
         if self.path == '/api/preview':
+            # No live view for the first 8 s, so an offscreen screenshot (ready once a preview is drawn) waits
+            # until the desktop has polled the host (as the closeup-cal review's stand-in).
+            if time.time() - S['t0'] < 8:
+                return self.send(503, {"error": "live view starting"})
             return self.send(200, jpeg(), 'image/jpeg')
         return self.send(404, {"error": "not simulated"})
 

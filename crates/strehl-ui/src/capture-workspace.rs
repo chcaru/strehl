@@ -1708,7 +1708,10 @@ impl CaptureWorkspace {
     /// depth at its middle and the test pair's shutters. None while a pass
     /// runs or without a range.
     fn refresh_survey_price(&mut self, s: &Snapshot, now: Instant) {
+        // Only from a fresh state of a connected host (a first state read
+        // before the host answered priced nothing for five seconds).
         if self.pass.running()
+            || !(s.fresh() && s.host.connected)
             || self
                 .survey_price_at
                 .is_some_and(|t| now.duration_since(t) < SURVEY_PRICE_EVERY)
@@ -1780,7 +1783,7 @@ impl CaptureWorkspace {
         let why = stalled.or_else(|| {
             (now >= deadline).then(|| {
                 format!(
-                    "The survey did not finish in time: {done} of {total} RAWs taken in {}, against {} planned",
+                    "not finished in time: {done} of {total} RAWs taken in {}, against {} planned",
                     measure::about(deadline_s),
                     measure::about(seconds.unwrap_or(deadline_s))
                 )
@@ -1788,13 +1791,23 @@ impl CaptureWorkspace {
         });
         if let Some(why) = why {
             self.survey_watch = None;
-            self.calibration = C::Failed(if s.fresh() {
-                format!("{why}. The camera host is asked to stop it; its RAWs are not read")
+            let words = if s.fresh() {
+                format!(
+                    "The survey: {why}. The camera host is asked to stop it; its RAWs are not read"
+                )
             } else {
                 format!(
-                    "{why}. It is asked to stop the survey if it answers within a minute; its RAWs are not read"
+                    "The survey: {why}. The camera host is asked to stop it if it answers within a minute; its RAWs are not read"
                 )
-            });
+            };
+            // The pass ends here too: it reads nothing while the host's
+            // state is stale, so a host that stopped answering would leave
+            // its line on the last count (found on scratch, the stand-in
+            // silent). Four-shot is still set again by the calibration's
+            // restore once the host answers.
+            self.pass.stop(&words);
+            self.pass_ended();
+            self.calibration = C::Failed(words);
         }
     }
     /// Starts a step calibration: single RAWs across the middle of the marked

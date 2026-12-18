@@ -125,7 +125,7 @@ try:
         log = []
         end = time.time() + 60 * float(os.environ.get('QF_MINUTES') or 8)
         while time.time() < end:
-            time.sleep(3)
+            time.sleep(float(os.environ.get("QF_POLL_S") or 3))
             rc, j = ctl(['snapshot'])
             c = cap(j)
             cal = (c.get('tools') or {}).get('calibration') or {}
@@ -138,7 +138,13 @@ try:
                         "doing": calw.get('doing'), "tool_stage": cal.get('stage'),
                         "gives_up_seconds": cal.get('gives_up_seconds'),
                         "survey_plan": p.get('survey_plan'), "survey_progress": p.get('survey_progress'),
-                        "sweep_curve_width": p.get('sweep_curve_width'), "seeded": p.get('seeded')})
+                        "sweep_curve_width": p.get('sweep_curve_width'), "seeded": p.get('seeded'),
+                        "host": {k: (c.get('state') or {}).get(k) for k in ('connected', 'busy', 'phase',
+                                                                           'completed', 'sequence_id')},
+                        "online": c.get('online'), "host_error": c.get('host_error'),
+                        "raw_state": c.get('state') if not (c.get('state') or {}).get('connected') else None,
+                        "capture_keys": None if (c.get('state') or {}).get('connected') else
+                        {k: v for k, v in c.items() if k != 'state' and not isinstance(v, (list, dict))}})
             if p.get('stage') in ('failed', 'done'):
                 break
         res['log'] = log

@@ -1,0 +1,258 @@
+# Lane qf-survey: the close-up calibration survey finishes (Q7)
+
+Status: built and checked on scratch; the rig pass is the root's (section 8). Branch `impl/qf-survey`, base main
+`f145d884d`. A fault fix: on by default, no setting. Not a picture defect, so no owner crop pair (rule 57 does
+not apply: nothing in a finished picture changes).
+
+**The Pi host's payload does not change.** The diff touches `crates/strehl-ui`, `crates/strehl-cli` (the engine,
+which the desktop runs as itself) and two documents; `crates/strehl-capture` is untouched (`git diff --stat
+f145d884d -- crates/strehl-capture` is empty).
+
+## 1. What was wrong, checked in the code
+
+The log's reading (Q7; `reviews/qh-capture.md` 08; `reviews/qh-ux.md` qh-ux-18) holds, with one correction and
+two additions.
+
+- VERIFIED: the grid is `survey_grid` at `w0`, the lens memory's width in the seed's 2,000-unit bin, else
+  `DEFAULT_DEPTH` 45. Replayed position for position: night 11's sweep facts (range from 54,082, busiest 60,990,
+  read back from the survey's own manifest and journal by `qf-survey/grid_facts.py`) give the night's exact 300
+  positions at 45, 208 long and 92 short (control 1). By the host's own timing those take 746 s (the night
+  measured 814 s first to last).
+- VERIFIED: the capture's deadline was 360 s plus the light's warm-up, plus another 360 s for a two-shutter
+  survey: 720 s whatever the survey held. `plan_survey` ran only with the exposure rule on and fitted 360 s.
+- VERIFIED, the reader: `dense_run` (`survey-cmd.rs`) took the closest two long-only positions for the cluster's
+  gap. Grid positions fall inside the cluster 4 and 5 units from cluster positions (night 11: 60,922, 61,012 and
+  61,102 among 60,882 to 61,098 at 9; day 10 the same), so every 9-unit gap broke the run and no cluster was
+  found.
+- Correction to fix (a): making the cluster count is not enough and alone would make the close-up worse. A
+  cluster planned at 45 spans 216 units, under two of the close-up's 126-unit widths, and reads the width low.
+  Day 10's 126 came from every long position, 45 apart, precisely because its cluster was missed. So the reader
+  now falls back to every long position when the cluster spans under four of the widths it reads, and the
+  planner seeds the cluster near the real width (b). MEASURED on night 11's survey RAWs (section 5, control 2c).
+- Addition 1, the camera: a survey the desktop gave up on was never stopped on the host. Night 11: the desktop
+  failed at 02:49:11; the host went on to 02:50:49 and all 300 RAWs.
+- Addition 2, found on scratch: the pass reads nothing while the host's state is stale, so a give-up with the
+  host not answering left the pass's line on its last count. Fixed (the pass ends with the give-up's words).
+
+## 2. What was built
+
+(a) The cluster counts (`crates/strehl-cli/src/survey-cmd.rs`).
+- `dense_run`: a run found at the closest gap is used exactly as before. When that run has fewer than five
+  shots (no cluster, before), each larger gap `g` is tried; the first whose longest run (gaps at most `2 g`) has
+  five or more shots at a median gap of at most `1.5 g` is the cluster, grid positions inside it included.
+- `run`: when the cluster's reading says `width_low`, the width is read again from every long position, source
+  "every long position (the dense cluster spans under four sharp depths)".
+
+(b) The seed for an unknown magnification (`capture-sweep.rs`, `capture-measure.rs`, `capture-workspace.rs`).
+- `sweep::curve_width`: the median half-height width of the kept tiles' sweep curves, smoothed as `peaks`
+  smooths them, from at least 8 tiles; kept as `Facts::sweep_curve` when the sweep ends.
+- `measure::sweep_seed`: `W0 = sqrt(W^2 - 508.6^2) / 5.719`, through two points (section 4); used only above 45
+  (else the default stands as before), at most 400.
+- `measure::survey_seed`: the lens memory's width with the spec's cluster (25 at `0.2 W0`); else the sweep's seed
+  with `Cluster::banded(W0, 1.5)`: spaced `0.2 W0 / 1.5` (five RAWs a width at `W0 / 1.5`, four down to
+  `W0 / 1.875`), spanning 4.8 widths of `1.5 W0` (55 frames at 126); else 45 with the spec's cluster.
+  `Pass::w0_remembered` says which; `Pass::survey_w0` is the width planned for, and the aperture comparison's arms
+  and window follow it.
+
+(c) Fitted to the real limit whatever the exposure switch (`measure::fit_survey`). `SURVEY_LIMIT_S` 720, filled
+at most 90 % by the host's timing. With the rule on the long shutter is held shorter first, as before (now
+against 720 s, not 360 s). Then, while it still does not fit, the grid is spaced 1.25, 1.5, 2, 2.5, 3, 4 or 6
+times `W0`, the cluster kept, and `left_out` says so. `survey_grid` and `plan_survey` keep their output (they are
+the `_with` versions at the spec's cluster, now test-only).
+
+(d) Deadline, stall timer, words.
+- The pass's survey is given `SurveyPlanned::deadline_s` at its Start: the host's time x 1.5, plus 60 s
+  (`SURVEY_TAIL_S`, the last RAW's transfer and the run's close) and the light's warm-up. Every other run (test
+  pair, aperture arms, `calibrate_step`) keeps the limit of before.
+- `tools::SurveyWatch` (driven by `watch_survey`): gives up when no new RAW has been taken and the lens has not
+  moved for the larger of 60 s and five of its median intervals. A host that says what it does before its first
+  exposure (`starting`) holds it off; a stale state never counts as progress.
+- At a give-up (stall or deadline) the calibration fails, the pass ends with the same words, and the host is
+  asked to stop the survey (the owner's Stop path, H18). Words: "The survey: no new RAW for 61 s (10 of 129
+  taken). The camera host is asked to stop it; its RAWs are not read"; "The survey: the camera host stopped
+  answering (10 of 129 RAWs taken, nothing heard for 61 s). The camera host is asked to stop it if it answers
+  within a minute; ..."; "The survey: not finished in time: 12 of 129 RAWs taken in about 9 min, against about 5
+  min planned. ...".
+- The running line: "Survey: 142 of 300 RAWs, about 7 min left" (before the first RAW "Survey: N single RAWs,
+  about M min, then read on this PC"; at the end "Survey: N RAWs taken, read on this PC").
+- The price beside Calibrate (`measure::survey_price`, worked out every 5 s from a fresh state while no pass
+  runs): "Survey at the plan's range: about 129 single RAWs, about 5 min (sharp depth 126 units, remembered
+  here)." or "up to N single RAWs, ... (no sharp depth remembered here: the sweep may set a wider one, and fewer
+  RAWs)."
+
+New fields, all additive: snapshot `capture.tools.calibration.pass.sweep_curve_width` (`width`, `tiles`),
+`.survey_plan` (`w0`, `source`, `spacing`, `cluster.count`, `cluster.spacing`, `raws`, `seconds`, `deadline_s`),
+`.survey_progress` (`done`, `total`, `left_s`), each only once known; `capture.plan_view.calibration.survey_price`.
+New fixture `--capture-fixture plan+calibrating-progress`. Documents: `docs/desktop-control.md`; the calibration
+spec 4.2 (an amendment under the rule).
+
+## 3. The camera is never left on
+
+Today, at base `f145d884d` (line numbers there):
+- The survey is sent with `keep_power_on: true` (`capture-workspace.rs` 1389-1399); on the host that keeps managed
+  power from switching the camera or light off after it (`strehl-capture/src/worker.rs` 1772-1775), because the
+  pass goes on to more camera work.
+- At the deadline, `Calibration::expire` (`capture-tools.rs` 484-504) calls `stop` (442-448): `Capturing`
+  becomes `Failed` and nothing is sent to the host; the survey is only marked not followed
+  (`capture-workspace.rs` 1651-1664). The restore (1618-1639) then sets four-shot once the host is idle.
+- No desktop path switches the camera's power after a calibration, failed or finished: the camera stays on as
+  after any calibration in an attended session. The power cuts are the host's: `camera_safe` (`worker.rs`
+  1184-1240, called at 1958 and 2006) cuts a camera that stops answering, with managed power; `shut_down_camera`
+  (225-269); `clean_stop` (302-329); the watchdog after a host's death; the owner's "Shut down camera".
+
+This lane keeps every one of those unchanged and adds:
+- A survey given up on (deadline or stall) is stopped on the host as the owner's Stop stops it (`stop_sequence`,
+  for a minute, only the run judged the one asked for): the camera stops taking RAWs within a group instead of
+  running the survey to its end. VERIFIED in the real desktop on scratch: Stop sent 60 s after the stand-in froze
+  (section 5, control 3).
+- The wait is bounded. The deadline is the plan's time x 1.5 + 60 s + warm-up, the plan fitted to 648 s: at most
+  1,032 s plus warm-up while the plan fits (DERIVED; before 720 s plus warm-up). Within it, the stall timer ends
+  any wait in which no RAW arrives and the lens does not move for 60 s (or five intervals). Nothing is bounded
+  only by frames times a gap. The camera's power when the host does not answer stays the host's `camera_safe`
+  and watchdog, as before.
+- Not done (a question for the architect): cutting the camera's plug from the desktop after a failed
+  calibration. It would change what the owner meets after a failure (a camera to switch on again before the
+  next try) and it cannot reach a host that does not answer.
+
+## 4. The seed's two points
+
+The preview's curve widths scale with the RAW sharp depth, but not in proportion (a constant from the preview's
+own resolution and smoothing). Two points, `W^2 = 508.6^2 + (5.719 w)^2`:
+
+| Input | Spacing | Curve width | Tiles | Sharp depth | Label |
+| --- | --- | --- | --- | --- | --- |
+| The dragonfly, the rig's real wide sweep (grounding R2.4) | 190 | 570 | | 45 | MEASURED (earlier) |
+| The dragonfly, the rig's real dense sweep (R2.4) | 20 | 400 | | 45 | MEASURED (earlier) |
+| The dragonfly stack reduced to a live view | 20 | 431 | 324 | 45 | MEASURED here: the simulation against the real 400, +8 % |
+| Night 11's survey RAWs reduced to a live view | 187.5 | 882 | 249 | 126 (day 10's survey; 121 to 133) | MEASURED here (simulated) |
+| The same | 45 | 798 | 276 | 126 | MEASURED here (simulated) |
+
+The simulation (`the_sweep_curve_width_simulated_from_raws`, ignored by default; a port of the grounding's
+`sim-live.py` read by the sweep's own `frame_tiles`, `peaks` and `curve_width`): each RAW's quads averaged,
+box-reduced to the camera's 1024 x 680 preview, toned as a preview. If it reads the close-up 8 % wide as it read
+the dragonfly, the real close-up sweep gives about 817 and the seed 112 (DERIVED), inside the cluster's band.
+The close-up's real sweep curve width is UNVERIFIED until the rig pass (section 8 reads it).
+
+## 5. Controls
+
+| # | Control | Result | Evidence |
+| --- | --- | --- | --- |
+| 1 | Failing input: night 11's sweep through today's grid at 45 gives the night's 300 frames | pass | `night11_grid_at_the_default_width_is_the_nights_300` (first run 09:42, before any planner change, exit 0; and after) |
+| 2a | The same sweep at 126 (lens memory): about 129 frames, the cluster found, inside its deadline | pass | `night11_at_its_width_fits_and_its_cluster_counts`: 129 RAWs (94 long, 35 short), 327 s by the host's timing, deadline 551 s; at the night's own 2.96 s a frame 382 s, inside; dense set 25 to 29 shots at a median 25 units |
+| 2b | Unknown magnification, seeded from the sweep (882): w0 126, cluster 55 x 16.8 | pass | `the_sweep_seeds_an_unknown_magnification`, `start_survey_seeds_fits_and_reports`: 159 RAWs, 413 s, deadline 679 s; the reader finds the cluster |
+| 2c | The fixed reader on night 11's real survey RAWs | pass | `strehl survey` (this build) on the read-only survey: cluster found (28 shots), spans too short, width read from every long position: **125.8 units** (p10 103.6, p90 165.2), step 17, in focus 56,152 to 62,137 (day 10: 126, step 17-18). Exit 0, 692 s in a debug build |
+| 2d | Before or better: day 10's sweep at 45 plans its 225 frames position for position; at 126, 104; an ordinary 1x plan (23,850 to 25,206) at 45 and at a remembered 48, either switch, plans exactly as before | pass | `ordinary_and_day10_plans_are_as_before` (day 10: 562 s by the host's timing, 610.5 s measured) |
+| 2e | No width and no seed: the night's 300 are fitted (switch off: grid at 56 units, 245 RAWs, 611 s; on: long frames held to 0.4 s) and said | pass | `a_survey_that_cannot_fit_is_fitted_and_says_so` |
+| 3a | A host that answers but takes no more RAWs: plain words, Stop sent, four-shot restore follows | pass | unit `a_stalled_survey_ends_and_is_stopped_on_the_host`; real desktop on scratch (`qfdrive.py ... stall pass`, FAKE_STALL_AT=30): line ran "Survey: 0 of 110 RAWs, about 5 min left" to "30 of 110 ... about 80 s left", then the pass failed with "The survey: no new RAW for 60 s (30 of 110 taken). The camera host is asked to stop it; its RAWs are not read"; the stand-in's log: `stop` at 131.4 s, then `pixel_shift` (four-shot again). `qf-survey/ui-runs.txt` |
+| 3b | A host that stops answering | pass (after a fix) | unit `a_host_that_stops_answering_ends_the_survey`; real desktop (FAKE_SILENT_AT=20): first run, the calibration gave up and went to restoring four-shot but the pass's line stayed on "Survey: 20 of 110 RAWs, about 89 s left" for four minutes (stale state). Fixed; re-run on the final build: at 113 s "The survey: the camera host stopped answering (20 of 110 RAWs taken, nothing heard for 60 s). The camera host is asked to stop it if it answers within a minute; its RAWs are not read", the calibration restoring four-shot (waits for the host, its own 405 s limit) |
+| 3c | Progress holds the timer off; the deadline is the plan's | pass | `progress_holds_the_stall_and_the_deadline_is_the_plans`, `the_surveys_deadline_follows_its_plan` (540 s for 320 s; other runs 720 s) |
+| 4a | The price line in the real UI against the stand-in | pass | `qfdrive.py ... price price`: plan-view `survey_price` "Survey at the plan's range: up to 228 single RAWs, about 9 min (no sharp depth remembered here: ...)"; screenshot `qf-survey/price-line-full-1600x1100.png`, crop `price-line-1256-260-344x180.png` |
+| 4b | The progress line in the real UI | pass | words from the running instance against the stand-in (3a above, plan-view `calibration.doing`); screenshot from the fixture `plan+calibrating-progress` (an offscreen screenshot is a fresh process and cannot hold a running pass): `progress-line-fixture-full-1600x1100.png`, crop `progress-line-fixture-1256-250-344x190.png`, "Survey: 24 of 62 RAWs, about 2 min left" |
+| 5 | Tests, clippy, fmt | see section 6 | |
+
+Mutations (`qf-survey/mutate.py`, summary `qf-survey/mutate.txt`): eight wrong fixes, each applied alone, each
+compiled and failed its test, each file written back byte for byte: M1 the reader's closest gap only; M2 the
+fixed 720 s deadline; M3 a stall timer that never runs out; M4 no Stop on the host; M5 fitting only with the
+rule on; M6 the sweep's width unused; M7 no band on a sweep seed; M8 the pass not ended at the give-up. (The
+script's first tally read the mixed-encoding logs wrongly; the outcomes are from the logs; its first run's M1
+did not compile through the crate's broken example and is replaced by the second run.)
+
+## 6. Commands and exit codes
+
+Environment for every cargo run (`C:\strehl-scratch\impl\qf-survey\test.ps1`): `CARGO_BUILD_JOBS=4`,
+`CARGO_INCREMENTAL=0`, line-table debug info, NASM on PATH, `--locked`, never `-q`, the exit code taken before any
+filter. Each run showed "Compiling" or "Checking" for the crate. Final round (`suite4.ps1`, 10:33 to 10:44, head
+`7305276eb` plus the uncommitted give-up words and pass end, committed after):
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `cargo clippy --locked -p strehl-ui --all-targets --no-deps -- -D warnings` | 0 | clean |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `cargo test --locked -p strehl-ui` | 0 | 2030 passed, 0 failed, 65 ignored |
+| `cargo test --locked -p strehl-ui -- survey_fit_tests --nocapture` | 0 | 11 passed, 1 ignored (the RAW simulation) |
+| `cargo test --locked -p strehl-cli --lib -- survey_cmd` | 0 | 23 passed |
+| `cargo build --locked -p strehl-ui` | 0 | the scratch desktop (`bin\ui\Strehl.exe`, SHA-256 `7b1ba042...e3fa`) |
+| `cargo test --locked -p strehl-cli --lib --bins --tests` (10:04) | 101 | 671 passed, 14 failed: 13 in `merge_cmd` needing private files or variables (`STREHL_M194G_BRIDGE_PRIVATE_OUTPUT`, `STREHL_DEFECT=off`, missing files), untouched; 1 mine, a wrong expectation in `a_clean_cluster_is_found_as_before` (grid pairs inside the cluster are pairs), fixed and passing since |
+| `cargo test --locked -p strehl-cli` (10:00) | 101 | does not compile: example `native-cfa-develop` (`experiments/raw-quality-2026-10-27/...`, missing field `body` in `image_out::Tone`), not touched here |
+| `cargo clippy --locked -p strehl-cli --all-targets --no-deps -- -D warnings` | 101 | 8 errors in the lib, in `image_out.rs`, `merge_cmd.rs`, `focus-step-cmd.rs`; none in `survey-cmd.rs` (0 lines name it) |
+| `cargo fmt -p strehl-cli` (applied, 10:03) | 0 | reformatted nine untouched files, which were restored with `git checkout --` (the base is not fmt-clean for this crate); `survey-cmd.rs` and its tests are in rustfmt's form |
+| `strehl survey <night 11 A5 survey> --json <scratch> --decodes 4` (this build, debug) | 0 | section 5, 2c |
+| `the_sweep_curve_width_simulated_from_raws` with `QF_RAW_RUN` night 11 (187.5; 45) and the dragonfly stack on D: (20), read only | 0 | section 4 |
+| `python -I qfdrive.py ... price price`, `... stall2b pass`, `... silent2 pass`, `... fixture fixture` | 0 | section 5; `qf-survey/ui-runs.txt` |
+| `python -I mutate.py` | 0 | section 5 |
+
+The scratch desktops ran from `C:\strehl-scratch\impl\qf-survey\bin\ui\Strehl.exe` (this branch's debug
+build) through `qfdrive.py`: Capture settings, receiver config and registry written by the script, a scratch
+`LOCALAPPDATA`, library and output, no `STREHL_*` inherited, every path checked under
+`C:\strehl-scratch\impl\qf-survey`; the host was `qfhost.py` on 127.0.0.1 (no camera, plugs or holds; it copies
+two of night 11's RAWs, read only, for the test pair). Never the installed Strehl, the owner's window, settings,
+receiver or host.
+
+## 7. Risks and what is not done
+
+- The seed's second point is a simulation, not the rig's live view; the band (1.5 either way) is ARGUED from two
+  points. A sweep far off makes a coarse grid (seed too high) or a long survey (too low); the reader's fallback
+  and the lens memory (the width is remembered after the first pass) limit the cost. The rig pass reads it.
+- The reader's fallback decodes every long frame when the cluster is short (as the no-cluster path did before):
+  night 11's took 692 s in a debug build. The product's release read is faster; `MEASURE_TIMEOUT` is 300 s. Not
+  timed here (no timings in this lane). It happens only when a survey was planned far from the real width.
+- The deadline can now be longer than before (at most about 1,032 s plus warm-up against 720 s), and shorter for
+  small surveys (an ordinary 60-frame survey gets about 1.5 x 150 + 60 s). The host's timing read 8 to 9 % under
+  the rig on day 10 and night 11; slower links or a slow receiver would show as a deadline failure with its
+  count.
+- The stall timer reads `completed` and the lens position: a host that took a RAW but reports it late shows as a
+  quiet minute. At 1.3 s frames 60 s is about 20 frames' time.
+- With the exposure rule on, `fit_survey` fits against 720 s where `plan_survey` fitted 360 s: longer shutters can
+  stand (less left out). Behind its switch, off by default.
+- The aperture comparison's window (`cluster_window` at `survey_w0`) spans 4.8 w0, inside a banded cluster's 7.2:
+  it reads the middle of the cluster. Not exercised on RAWs.
+- Not done: the readout does not flag a width read from fewer than four RAWs a width (the band is designed to
+  keep four; a flag would change what the owner sees: a question).
+- Pre-existing, not this lane's: `cargo test -p strehl-cli` and its clippy fail on main code outside
+  `survey-cmd.rs` (an example `native-cfa-develop` that does not compile, `image_out.rs` and `merge_cmd.rs`
+  lints, 13 lib tests needing private files or variables); `cargo fmt -p strehl-cli -- --check` reports nine
+  untouched files. The lane's own files are clean (section 6).
+
+## 8. The rig pass (the root's; not run)
+
+PC payload only: a candidate desktop with this branch; the Pi as installed. The weevil at the close-up as night
+11 (lens at 62,000), light warm, f/8, four-shot. About 30 minutes with one stand.
+
+1. **The first pass at the close-up (seed from the sweep).** On the test desktop's scratch lens memory, no width
+   in the 60,000 bin (move a scratch copy's entry aside, never the owner's file). `calibrate`. Read from the
+   snapshot when the stage turns `survey`: `pass.sweep_curve_width.width` (the live point: the simulation says
+   882; 700 to 1,100 expected), `pass.survey_plan` (`source` "sweep", `w0` within 84 to 189, `raws` about 150 to
+   170, `seconds`, `deadline_s`), and plan-view `calibration.doing` ("Survey: k of N RAWs, about M min left").
+   **Pass line:** the survey's journal ends `finished` "complete" before `deadline_s`; "Calibrated"; Sharp depth
+   110 to 145 units with its source "dense cluster: N positions spaced ~17 units" (the cluster was read, not
+   every long position); In focus within two widths of day 10's 56,169 to 62,109.
+2. **From the survey's journal** (`events.jsonl` of the survey run): RAWs (`capture_buffered` count) against
+   `raws`; first-to-last frame seconds against `seconds` (the host timing's error; +8 to 9 % so far); the
+   `focus_intent` targets (grid spacing about w0, cluster about w0 / 7.5); no `stop`.
+3. **Second pass (lens memory).** `calibrate` again. **Pass line:** `survey_plan.source` "lens memory", `raws`
+   about 129, the width read from the cluster at about 25 units.
+4. **Optional, the stall on the rig:** not needed; covered on scratch. If run: Stop by hand is the owner's path.
+5. **Restore** as the round's run sheet: plan, exposure and lens as found; the test desktop closed; holds released
+   and read back; the camera's plug cut.
+
+Report the live sweep curve width: it replaces the simulated point in `SWEEP_FLOOR`/`SWEEP_SCALE` if it differs
+by more than the band.
+
+## 9. What a reviewer should attack
+
+- The seed (section 4): two points, one simulated. Is the simulation's preview (quad mean, box reduction, tone)
+  close enough to the camera's live view at the close-up? Check `curve_width` against the half-height measure
+  the review prefers; a sweep that extends (65 positions) or is cut at a lens end.
+- `dense_run`'s second pass: construct a survey where a larger gap passes the median test but is not the cluster
+  (grid long-only positions closer than twice a gap that exists elsewhere), and an old survey that read a
+  cluster before and now reads another. The control test keeps the first-gap run whenever it has five shots.
+- The reader's fallback on `width_low`: a subject with genuinely wide tiles beside narrow ones; does falling back
+  to every long position change a survey that was right before?
+- The deadline's model: 1.5 x host timing + 60 s against a slow Wi-Fi receiver or a long first approach; the
+  60 s floor of the stall timer against a long shutter (8 s frames give five intervals of about 50 s).
+- The Stop at a give-up: only the run judged the one asked for, only for a minute; is there a case where the
+  host has moved on to another run of the owner's at that sequence?
+- The pass ending at the give-up (new): it no longer waits for four-shot to be set again before it reads
+  "failed"; the calibration's restore still runs. Check "Run the rest" after such a failure.
+- The price line: it reads the lens memory every 5 s and fits a plan; a plan's range of 0 to 65,535 would plan a
+  large grid every 5 s (the fit caps it, but the work is not timed here).

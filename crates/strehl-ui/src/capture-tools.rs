@@ -594,12 +594,12 @@ impl SurveyWatch {
         }
         Some(if s.fresh() {
             format!(
-                "The survey stopped: no new RAW for {quiet:.0} s ({} of {} taken)",
+                "no new RAW for {quiet:.0} s ({} of {} taken)",
                 self.done, self.total
             )
         } else {
             format!(
-                "The camera host stopped answering during the survey ({} of {} RAWs taken, nothing heard for {quiet:.0} s)",
+                "the camera host stopped answering ({} of {} RAWs taken, nothing heard for {quiet:.0} s)",
                 self.done, self.total
             )
         })
