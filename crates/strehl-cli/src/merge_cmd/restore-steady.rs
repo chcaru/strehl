@@ -236,8 +236,9 @@ impl Report {
     /// field changes):
     ///
     /// * `steady=on`;
-    /// * `cutoff_from=fitted|stored-band|none`, and with `fitted`
-    ///   `fit=joint|green`;
+    /// * `cutoff_from=fitted|stored-band|none`, and with this stack's joint
+    ///   fit `fit=joint` (green's own fit is the event's own `fit=green`,
+    ///   so each line carries one `fit=` token);
     /// * `own=R:G:B`, each channel's own fit and its own test, as
     ///   `0.428:ok` or `0.764:no-zero` (`ceiling`, `signal-past`), joined by
     ///   commas;
@@ -249,7 +250,9 @@ impl Report {
     pub(super) fn tokens(&self) -> String {
         let from = match self.used {
             Used::Joint => "cutoff_from=fitted fit=joint",
-            Used::Green => "cutoff_from=fitted fit=green",
+            // The event already carries `fit=green` (`Used::of_event` reads
+            // it there): one `fit=` token per line (review qf-cutoff).
+            Used::Green => "cutoff_from=fitted",
             Used::Stored => "cutoff_from=stored-band",
             Used::None => "cutoff_from=none",
             Used::Given => "cutoff_from=given",
@@ -400,9 +403,29 @@ mod tests {
         };
         assert_eq!(
             r.tokens(),
-            "steady=on cutoff_from=fitted fit=green own=0.400:ok,0.428:ok,0.764:no-zero \
+            "steady=on cutoff_from=fitted own=0.400:ok,0.428:ok,0.764:no-zero \
              screen=fail:effective-tiles n_eff=2.5 rise=4.15 budget=1.70 rise_within=no"
         );
+        // Review qf-cutoff: the restored event (green's branch writes
+        // `fit=green`) with the added tokens holds one `fit=` token.
+        let event = format!(
+            "state=measured cutoff=0.428 fit=green tiles=9 planned=75 hot=66 glints=carried {}",
+            r.tokens()
+        );
+        assert_eq!(Used::of_event(&event), Used::Green);
+        assert_eq!(
+            event
+                .split_whitespace()
+                .filter(|t| t.starts_with("fit="))
+                .count(),
+            1,
+            "{event}"
+        );
+        let joint = Report {
+            used: Used::Joint,
+            ..r.clone()
+        };
+        assert!(joint.tokens().contains(" fit=joint "), "{}", joint.tokens());
         let line = r.line();
         assert!(line.contains("green's own fit 0.428"), "{line}");
         assert!(line.contains("B 0.764 (cube-root -) fails"), "{line}");
