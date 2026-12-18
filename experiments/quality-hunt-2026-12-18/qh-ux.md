@@ -499,6 +499,13 @@ No default above is contradicted by a record; error correction is the one with n
     desktop develops a box mean of the master, which is close but not identical): the mask keeps 659,
     38 and 26 marked cells, about 65,900, 3,800 and 2,600 pixels' worth: 48 %, 1.7 % and 0.6 % of the
     native count.
+  - MEASURED at the owner's adjustments (the desktop's own sRGB TIFF export, headless, of `ggs` at the
+    default recipe and again after `set_adjustments` with the owner's "GlitterWeevil" preset values:
+    contrast 20, highlights 30, vibrance 50, saturation 10; its adaptive look was not applied;
+    `p2-clip-owner-adjustments.jsonl`). The default export's counts equal `result.tiff`'s exactly
+    (137,091). With the owner's values: 178,102 subject pixels at a channel's limit (+30 %), the
+    subject's share below 1 % from 7.4 % to 8.2 %, the caption still "shadows 76 %", and the emulated
+    mask at 748 cells (about 42 % of the native count).
 - Cause: VERIFIED (code, `edit-workspace.rs:874-881, 1294-1327`; `develop-station.rs:347-390`).
 - Proposed fix: the review's (leave keyed ground out of the blue mark and the caption; take the mask from
   the view's own tiles so it is exact at the zoom shown), plus: the caption counts the subject only
@@ -718,7 +725,8 @@ No default above is contradicted by a record; error correction is the one with n
 
 ### 9.5 Not reached in pass 2
 
-- The owner's own develop recipes (`Giga`, `GlitterWeevil`) were copied but not applied: the agent's
-  `set_develop` needs a whole recipe, and building one from a preset was not done; every view above is
-  at the default recipe, which the owner's exports do not use.
+- The owner's develop looks were applied only in part: the "GlitterWeevil" preset's adjustments were
+  set headless for one measurement (qh-ux-09); its adaptive look, and the "Giga" preset, were not
+  (the interface's adaptive operation measures a look rather than taking stored parameters). The
+  screenshots are at the default recipe.
 - A live render (the notice path), the phone page in a browser, smoothness timings.

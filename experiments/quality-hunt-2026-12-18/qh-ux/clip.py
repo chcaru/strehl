@@ -17,7 +17,7 @@ import numpy as np
 import tifffile
 
 d = pathlib.Path(sys.argv[1])
-img = tifffile.imread(str(d / 'result.tiff'))
+img = tifffile.imread(sys.argv[2] if len(sys.argv) > 2 else str(d / 'result.tiff'))
 img = img[..., :3]
 v8 = ((img.astype(np.int64) + 128) // 257).astype(np.int16) if img.dtype == np.uint16 else img.astype(np.int16)
 H, W = v8.shape[:2]
