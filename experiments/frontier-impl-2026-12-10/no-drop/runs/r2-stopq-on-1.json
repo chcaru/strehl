@@ -1,0 +1,173 @@
+{
+ "name": "r2-stopq-on-1",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop2\\fix3\\Strehl.exe",
+ "scenario": "stopq",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop2\\reg\\empty",
+ "host_load_before": "idle_s=29,569 wow=0 cpu_load=0 time=18:30",
+ "launch": "-on-1.json\",\"session\":\"\nlaunch r2-stopq-on-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-stopq-on-1\\local cache C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-stopq-on-1\\local\\strehl\\warpmaps",
+ "published_s": 0.28,
+ "desktop_called_s": 0.51,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "fired": {
+  "stop_calibration": [
+   0,
+   "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+  ]
+ },
+ "asked_at_s": 1.34,
+ "rows": [
+  {
+   "s": 0.02,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.59,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.02,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.02,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   3.48,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   6.84,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   10.2,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   13.54,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   16.94,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   20.34,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   23.72,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   27.06,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   30.44,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   33.77,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   37.1,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   40.41,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   43.8,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ]
+ ],
+ "fixture_log": [
+  "1797561017015 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 0.59,
+  "failed": [],
+  "no_row": false,
+  "pass_error": "Calibration stopped",
+  "command_error": null,
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": [
+  "18:30:15.798 capture request this desktop runs its holds as desktop 1192cbd2",
+  "18:30:16.151 capture request sent hold_stand {\"names\":[]} (0e85ca2e)",
+  "18:30:16.182 capture request queued focus {\"target\":57499} (a217da40) behind 1 waiting and one sent",
+  "18:30:16.609 capture request not sent focus {\"target\":57499}: the calibration ended",
+  "18:30:16.821 capture request accepted hold_stand {\"names\":[]} (0e85ca2e)",
+  "18:30:16.822 capture request hold request 1 from the host: hold Heating (to desktop 1192cbd2)",
+  "18:30:17.099 capture request hold answer posted: hold_result {\"desktop\":\"1192cbd2c0ba8dff3b66f261ceb63698ecf1c9c302df44e4\",\"outcome\":\"held\",\"request\":1}",
+  "18:31:02.539 capture request hold request 2 from the host: release Heating (to desktop 1192cbd2)",
+  "18:31:02.540 capture request hold answer posted: hold_result {\"desktop\":\"1192cbd2c0ba8dff3b66f261ceb63698ecf1c9c302df44e4\",\"outcome\":\"released\",\"request\":2}",
+  "18:31:02.749 capture request leaving: desktop 1192cbd2 lists no holds now"
+ ]
+}

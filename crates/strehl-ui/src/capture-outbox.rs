@@ -128,6 +128,15 @@ pub(crate) struct Outbox<W> {
     waiting: VecDeque<Waiting<W>>,
     /// The client thread has taken a request and has not had its answer.
     pub sending: bool,
+    /// Review finding 1: the revisions (camera, plan) the request being sent
+    /// was made at (for one sent with new revisions, those it was made at
+    /// before), and, once this desktop's own request was answered with the
+    /// host's state, the revisions it was made at and those it caused. Only
+    /// a request made at the first may go with the second, and only while
+    /// the host's state still shows them: a change made by anyone else lets
+    /// the host refuse it, as on main.
+    pub in_flight_made: Option<(u64, u64)>,
+    pub own: Option<((u64, u64), (u64, u64))>,
     /// Each answered request's id and its error (`None`: accepted).
     outcomes: VecDeque<(String, Option<String>)>,
     /// Hold requests of the host already written to the log.
@@ -139,6 +148,8 @@ impl<W> Default for Outbox<W> {
         Self {
             waiting: VecDeque::new(),
             sending: false,
+            in_flight_made: None,
+            own: None,
             outcomes: VecDeque::new(),
             seen_hold_requests: VecDeque::new(),
         }
@@ -303,11 +314,122 @@ impl<W> Outbox<W> {
     }
 }
 
-/// One line in the desktop's log (its standard error, which the control
-/// helper keeps beside the session file), with the local clock time.
+/// One line in the desktop's log, with the local clock time: on its standard
+/// error (which the control helper keeps beside the session file) and in
+/// its own file, [`log_path`] (review finding 4: a desktop started from its
+/// shortcut has no standard error). Written by a thread of its own; a line
+/// that cannot wait (more than [`LOG_QUEUE`] behind) is counted and said
+/// with the next one.
 pub(crate) fn log(line: &str) {
-    let clock = chrono::Local::now().format("%H:%M:%S%.3f");
-    eprintln!("{clock} capture request {line}");
+    let now = chrono::Local::now();
+    eprintln!("{} capture request {line}", now.format("%H:%M:%S%.3f"));
+    if let Some(tx) = log_sender() {
+        let mut text = format!("{} {line}", now.format("%Y-%m-%d %H:%M:%S%.3f"));
+        let missed = LOG_MISSED.swap(0, std::sync::atomic::Ordering::Relaxed);
+        if missed > 0 {
+            text = format!(
+                "({missed} lines before this one were not written: the log was busy)\n{text}"
+            );
+        }
+        if tx.try_send(LogMsg::Line(text)).is_err() {
+            LOG_MISSED.fetch_add(1 + missed, std::sync::atomic::Ordering::Relaxed);
+        }
+    }
+}
+
+/// The request log's file: `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`
+/// (the desktop's own folder; a test desktop started with a scratch
+/// LOCALAPPDATA writes into that). Past [`LOG_MAX`] bytes it becomes
+/// `capture-requests.1.log` (the one before is replaced) and a new file
+/// starts, so at most twice that is kept.
+pub(crate) fn log_path() -> std::path::PathBuf {
+    super::local_data()
+        .join("Strehl")
+        .join("logs")
+        .join("capture-requests.log")
+}
+/// The request log's size before it is turned over.
+pub(crate) const LOG_MAX: u64 = 1024 * 1024;
+/// Lines waiting for the log's thread at most.
+pub(crate) const LOG_QUEUE: usize = 4096;
+static LOG_MISSED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+static LOG_FILE: std::sync::OnceLock<Option<std::sync::mpsc::SyncSender<LogMsg>>> =
+    std::sync::OnceLock::new();
+enum LogMsg {
+    Line(String),
+    Flush(std::sync::mpsc::SyncSender<()>),
+}
+
+/// The log thread, started with the first line (never in unit tests, which
+/// must not write into this machine's LOCALAPPDATA).
+fn log_sender() -> Option<&'static std::sync::mpsc::SyncSender<LogMsg>> {
+    if cfg!(test) {
+        return None;
+    }
+    LOG_FILE
+        .get_or_init(|| {
+            let (tx, rx) = std::sync::mpsc::sync_channel(LOG_QUEUE);
+            let path = log_path();
+            std::thread::Builder::new()
+                .name("capture-request-log".into())
+                .spawn(move || write_log(&rx, &path, LOG_MAX))
+                .ok()?;
+            Some(tx)
+        })
+        .as_ref()
+}
+
+/// The log thread: appends what comes, flushes when nothing more waits,
+/// turns the file over past `max` bytes.
+fn write_log(rx: &std::sync::mpsc::Receiver<LogMsg>, path: &std::path::Path, max: u64) {
+    use std::io::Write;
+    let open = || -> Option<std::io::BufWriter<std::fs::File>> {
+        std::fs::create_dir_all(path.parent()?).ok()?;
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(path)
+            .ok()
+            .map(std::io::BufWriter::new)
+    };
+    let mut file = open();
+    while let Ok(first) = rx.recv() {
+        let mut acks = Vec::new();
+        for msg in std::iter::once(first).chain(std::iter::from_fn(|| rx.try_recv().ok())) {
+            match msg {
+                LogMsg::Line(text) => {
+                    if let Some(f) = file.as_mut() {
+                        let _ = writeln!(f, "{text}");
+                    }
+                }
+                LogMsg::Flush(ack) => acks.push(ack),
+            }
+        }
+        if let Some(f) = file.as_mut() {
+            let _ = f.flush();
+        }
+        for ack in acks {
+            let _ = ack.try_send(());
+        }
+        if std::fs::metadata(path).is_ok_and(|m| m.len() > max) {
+            drop(file.take());
+            let _ = std::fs::rename(path, path.with_file_name("capture-requests.1.log"));
+            file = open();
+        } else if file.is_none() {
+            file = open();
+        }
+    }
+}
+
+/// Waits at most `wait` for the log's lines so far to reach its file (the
+/// desktop's close). Nothing when no line was ever logged.
+pub(crate) fn flush_log(wait: Duration) {
+    if let Some(tx) = LOG_FILE.get().and_then(Option::as_ref) {
+        let (ack, done) = std::sync::mpsc::sync_channel(1);
+        if tx.try_send(LogMsg::Flush(ack)).is_ok() {
+            let _ = done.recv_timeout(wait);
+        }
+    }
 }
 
 /// A short form of a request id for the log.

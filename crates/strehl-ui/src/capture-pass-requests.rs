@@ -37,6 +37,14 @@ pub(crate) struct PassRequests {
     pub last: Option<(String, String)>,
 }
 
+/// The number a request made now carries (review finding 5): the pass's,
+/// while a calibration pass or its tools run, so a Stop or the pass's end
+/// takes it out of the line; `None` otherwise, or with the switch off.
+pub(crate) fn owner(ws: &CaptureWorkspace) -> Option<u64> {
+    (outbox::on() && (ws.pass.running() || ws.calibration.running()))
+        .then_some(ws.pass_requests.epoch)
+}
+
 /// The enabled holds a stand would apply, and whether any of them says
 /// "if it fails: do not start" (the same test as `stand_for_calibration`'s
 /// and the host's at a stack's start).
@@ -61,10 +69,17 @@ impl CaptureWorkspace {
             epoch: self.pass_requests.epoch + 1,
             ..Default::default()
         };
+        // Review finding 4: the rule's "no stand" leaves a line too.
         let Some(view) = holds::View::read(s) else {
+            outbox::log("pass started, no stand asked: the camera host has no holds");
             return Ok(());
         };
-        if !(view.can_stand && view.entries.iter().any(|e| e.enabled)) {
+        if !view.can_stand {
+            outbox::log("pass started, no stand asked: the camera host cannot keep holds standing");
+            return Ok(());
+        }
+        if !view.entries.iter().any(|e| e.enabled) {
+            outbox::log("pass started, no stand asked: no hold is enabled");
             return Ok(());
         }
         let (names, _) = stand_holds(&view);

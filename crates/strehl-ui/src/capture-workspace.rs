@@ -1089,7 +1089,8 @@ impl CaptureWorkspace {
                 || (s.fresh()
                     && s.host.sequence_id == Some(seq)
                     && s.host.phase.capturing()
-                    && !s.pending
+                    // Lane no-drop: a Stop goes ahead of requests waiting.
+                    && s.takes_first()
                     // Lane g1: never another run that took the number.
                     && s.in_progress.as_ref().is_some_and(|r| {
                         asked.judge(&r.folder) == own_run::Judgement::Mine
@@ -4027,10 +4028,19 @@ impl CaptureWorkspace {
         Ok(id)
     }
     pub fn submit(&mut self, request: CommandRequest) -> anyhow::Result<()> {
-        self.connection
+        let owner = pass_requests::owner(self);
+        let connection = self
+            .connection
             .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
-            .command(request)
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?;
+        // Lane no-drop (review finding 5): while a calibration runs, every
+        // request it (or anything else) makes carries the pass's number, so
+        // what still waits when it is stopped or ends is not sent after it.
+        // Off, or no calibration running: as before.
+        match owner {
+            Some(owner) => connection.command_owned(request, owner),
+            None => connection.command(request),
+        }
     }
     pub fn import_completed(&mut self, index: usize) -> anyhow::Result<()> {
         let c = self

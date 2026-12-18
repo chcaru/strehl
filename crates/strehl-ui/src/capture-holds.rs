@@ -1108,6 +1108,8 @@ pub(crate) fn refusal(
     }
     let answering = s.fresh() && !s.pending;
     let between = answering && !s.host.phase.active();
+    // Lane no-drop (review finding 2): releases go ahead of requests waiting.
+    let first = s.takes_first();
     match intent {
         HoldIntent::UseSettle(..) => None,
         HoldIntent::ReleaseStanding
@@ -1115,7 +1117,7 @@ pub(crate) fn refusal(
         | HoldIntent::Retry(_)
         | HoldIntent::Dismiss(_)
         | HoldIntent::ReleaseLost(_) => {
-            (!answering).then(|| "Wait until the camera host answers".to_owned())
+            (!first).then(|| "Wait until the camera host answers".to_owned())
         }
         _ => (!between).then(|| "Wait until the camera host is idle between captures".to_owned()),
     }

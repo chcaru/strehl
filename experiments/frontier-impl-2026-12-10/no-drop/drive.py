@@ -164,6 +164,26 @@ try:
         time.sleep(2)
         r['start'] = call({'operation': 'start_capture', 'guide_frames': False, 'subject': 'no-drop test'})
         r['move'] = move(h.state(), -30)
+    elif scenario == 'stopq':
+        # A request waiting, then Stop: `calibrate` (its hold request goes, its first move waits behind it), and
+        # `stop_calibration` at once. The waiting move must not reach the host after the Stop.
+        code, out = call({'operation': 'calibrate'})
+        stop = call({'operation': 'stop_calibration'})
+        r['calibrate'] = [code, 1, str(out)[-120:]]
+        r['fired'] = {'stop_calibration': [stop[0], str(stop[1])[-120:]]}
+    elif scenario == 'plan2':
+        # Another controller's change while a request waits: `calibrate` (its hold request goes first), a Mark
+        # start through the desktop at once (made at the host's revisions of then, it waits behind the hold
+        # request), and this driver, as another controller, changes the plan straight on the host.
+        code, out = call({'operation': 'calibrate'})
+        hs = h.state()
+        req = {'id': 'drive-mark-%d' % int(time.time() * 1e6), 'camera_revision': hs['camera_revision'],
+               'plan_revision': hs['plan_revision'], 'sequence_id': hs['sequence_id'],
+               'command': {'op': 'mark', 'start': True}}
+        mark = call({'operation': 'capture_command', 'request': req})
+        h.command({'op': 'settings', 'step': 9, 'settle_ms': 500, 'approach': 128, 'capture_timeout_s': 120})
+        r['calibrate'] = [code, 1, str(out)[-120:]]
+        r['fired'] = {'mark': [mark[0], str(mark[1])[-120:]], 'made_at_plan_revision': hs['plan_revision']}
     elif scenario in ('early', 'handover', 'killed'):
         tries = 0
         while True:

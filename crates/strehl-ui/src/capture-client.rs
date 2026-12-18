@@ -628,6 +628,12 @@ impl Snapshot {
         }
         v
     }
+    /// Lane no-drop (review finding 2): a Stop, a Pause or a release can be
+    /// asked for now. With the request queue they go ahead of whatever waits,
+    /// so only a fresh state is needed; off, as before, nothing pending.
+    pub fn takes_first(&self) -> bool {
+        self.fresh() && (outbox::on() || !self.pending)
+    }
     /// Lane no-drop: the answer to request `id` (see [`outbox::Outbox::outcome`]).
     pub fn outcome(&self, id: &str) -> Option<Option<&str>> {
         self.outbox.outcome(id)
@@ -913,6 +919,9 @@ impl Connection {
         // A test's connection has no client thread: the first request goes
         // to its inbox as the client thread would take it.
         if self.detached && !behind {
+            if let Work::Command(r) = &work {
+                s.outbox.in_flight_made = Some((r.camera_revision, r.plan_revision));
+            }
             self.sender
                 .try_send(work)
                 .context("Capture connection is unavailable")?;
@@ -1041,8 +1050,11 @@ fn describe(work: &Work) -> (Option<String>, String, outbox::Kind) {
 
 /// Lane no-drop: the client thread's next request from the line, if one
 /// waits; what waited too long is answered as not sent. A request made
-/// behind another goes with the revisions of the state as it is now (the
-/// answer to the one before it has just updated them).
+/// behind another goes with new revisions only when the change since it was
+/// made is this desktop's own (review finding 1): it was made at the
+/// revisions this desktop's last answered request was made at, and the
+/// host's state still shows those that request caused. Any other change, by
+/// another controller, leaves it its own, and the host refuses it as on main.
 fn take_waiting(output: &Mutex<Snapshot>) -> Option<Work> {
     let mut s = output.lock().unwrap();
     let (next, late) = s.outbox.next(Instant::now());
@@ -1059,14 +1071,16 @@ fn take_waiting(output: &Mutex<Snapshot>) -> Option<Work> {
     s.outbox.sending = true;
     s.pending = true;
     let mut work = w.work;
-    if w.behind
-        && let Work::Command(r) = &mut work
-    {
-        if let Some(c) = s.host.camera_revision {
-            r.camera_revision = c;
-        }
-        if let Some(p) = s.host.plan_revision {
-            r.plan_revision = p;
+    s.outbox.in_flight_made = None;
+    if let Work::Command(r) = &mut work {
+        let made = (r.camera_revision, r.plan_revision);
+        let now = s.host.camera_revision.zip(s.host.plan_revision);
+        match s.outbox.own {
+            Some((base, caused)) if w.behind && made == base && now == Some(caused) => {
+                (r.camera_revision, r.plan_revision) = caused;
+                s.outbox.in_flight_made = Some(base);
+            }
+            _ => s.outbox.in_flight_made = Some(made),
         }
     }
     Some(work)
@@ -1141,6 +1155,15 @@ impl Connection {
     /// answer) the next one goes to the inbox, as the client thread would
     /// take it.
     pub fn replace(&self, snapshot: Snapshot) {
+        self.replace_as(snapshot, false);
+    }
+    /// Lane no-drop: [`Self::replace`] with the new state as the host's reply
+    /// to the request in flight (its revisions caused by this desktop), not a
+    /// poll that may show another controller's change.
+    pub fn answered(&self, snapshot: Snapshot) {
+        self.replace_as(snapshot, true);
+    }
+    fn replace_as(&self, snapshot: Snapshot, reply: bool) {
         let mut s = self.shared.lock().unwrap();
         if !outbox::on() {
             *s = snapshot;
@@ -1148,6 +1171,15 @@ impl Connection {
         }
         let mut line = std::mem::take(&mut s.outbox);
         *s = snapshot;
+        line.own = match (reply, line.in_flight_made) {
+            (true, Some(made)) => s
+                .host
+                .camera_revision
+                .zip(s.host.plan_revision)
+                .map(|now| (made, now)),
+            _ => None,
+        };
+        line.in_flight_made = None;
         line.sending = s.pending;
         s.outbox = line;
         if !s.pending {
@@ -1347,6 +1379,9 @@ fn run(
             Ok(Work::Cadence) => {}
             Ok(work) => {
                 let described = queue_on.then(|| describe(&work));
+                // Lane no-drop: the revisions the host's reply to this
+                // desktop's own request showed (review finding 1).
+                let mut caused: Option<(u64, u64)> = None;
                 let result = (|| -> Result<&str> {
                     match work {
                         Work::Command(request) => {
@@ -1366,6 +1401,7 @@ fn run(
                                 s.observed = Some(Instant::now());
                                 s.online = true;
                                 s.connection_error = None;
+                                caused = s.host.camera_revision.zip(s.host.plan_revision);
                             }
                             Ok("Request accepted")
                         }
@@ -1434,6 +1470,13 @@ fn run(
                         None => outbox::log(&format!("accepted {words}{tag}")),
                         Some(e) => outbox::log(&format!("refused {words}{tag}: {e}")),
                     }
+                    // What this desktop's own accepted request changed, for
+                    // those made at the same revisions behind it.
+                    s.outbox.own = match (error.is_none(), s.outbox.in_flight_made, caused) {
+                        (true, Some(made), Some(now)) => Some((made, now)),
+                        _ => None,
+                    };
+                    s.outbox.in_flight_made = None;
                     s.outbox.answer(id.as_deref(), error);
                     s.outbox.sending = false;
                     s.pending = !s.outbox.is_empty();

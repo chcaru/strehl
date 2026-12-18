@@ -253,12 +253,14 @@ fn a_request_made_behind_another_goes_with_the_revisions_of_its_time() {
         return;
     }
     let _ = commands(&inbox);
-    // The answer to the hold request moved the host to revision 5.
+    // The host's reply to the hold request: revision 5, plan revision 6,
+    // caused by this desktop's own request (review finding 1: only such a
+    // change is taken; another controller's is not, see below).
     let mut next = ready("stop");
     next["camera_revision"] = json!(5);
     next["plan_revision"] = json!(6);
     next["sequence_id"] = json!(2);
-    host(&ws, next);
+    connection(&ws).answered(snapshot(next));
     let sent = inbox.command().expect("the move");
     assert_eq!(sent.id, id, "the same request");
     assert_eq!(
@@ -266,4 +268,115 @@ fn a_request_made_behind_another_goes_with_the_revisions_of_its_time() {
         (5, 6, 2),
         "the revisions now, the sequence it was made for"
     );
+}
+
+/// Review finding 1 (the reviewer's input, `no-drop-review/review-tests.rs`):
+/// a request made at plan revision 3 waits behind another; the host answers
+/// that one and another controller then moves the plan to 7. The waiting
+/// request must go with its own revisions, so the host refuses it as on
+/// main ("State changed on another controller").
+#[test]
+fn a_waiting_request_does_not_take_another_controllers_plan_change() {
+    let mut state = ready("stop");
+    let (_dir, ws, inbox) = workspace(state.clone());
+    let c = connection(&ws);
+    let s = c.snapshot();
+    c.command(s.request(Command::Mark { start: true }).unwrap())
+        .unwrap();
+    let second = s.request(Command::Mark { start: false }).unwrap();
+    if c.command(second).is_err() {
+        assert!(!outbox::on(), "refused only with the switch off");
+        return;
+    }
+    let _ = commands(&inbox);
+    // Answered by a poll, not by our own request's reply: plan revision 7.
+    state["plan_revision"] = json!(7);
+    host(&ws, state);
+    let sent = inbox.command().expect("the second request went");
+    assert_eq!(
+        (sent.camera_revision, sent.plan_revision),
+        (4, 3),
+        "its own revisions: the host refuses it"
+    );
+}
+
+/// Review finding 2: a release of a hold is offered while requests wait.
+#[test]
+fn a_release_is_offered_while_requests_wait() {
+    let mut state = ready("stop");
+    state["holds"]["active"] = json!([{"name":"Heating","route":"command","state":"held",
+        "standing":true}]);
+    let mut s = snapshot(state);
+    s.pending = true;
+    let view = holds::View::read(&s).unwrap();
+    let refused = holds::refusal(
+        &s,
+        &view,
+        &holds::Local::default(),
+        &holds::HoldIntent::ReleaseStanding,
+    );
+    if outbox::on() {
+        assert_eq!(refused, None);
+    } else {
+        assert_eq!(
+            refused.as_deref(),
+            Some("Wait until the camera host answers")
+        );
+    }
+}
+
+/// Review finding 5: a request a calibration's tools make (here the step
+/// calibration's switch to single shots) while the pass runs, still waiting
+/// when the calibration is stopped, is not sent after the Stop.
+#[test]
+fn a_tool_request_waiting_when_the_calibration_stops_is_not_sent() {
+    let (_dir, mut ws, inbox) = workspace(ready("stop"));
+    sweeping(&mut ws);
+    let _ = commands(&inbox);
+    let s = connection(&ws).snapshot();
+    ws.command(&s, Command::PixelShift { shots: 1 });
+    ws.stop_calibration();
+    host(&ws, ready("stop"));
+    ws.poll_tools();
+    host(&ws, ready("stop"));
+    assert!(
+        !commands(&inbox)
+            .iter()
+            .any(|c| matches!(c, Command::PixelShift { .. })),
+        "no tool request after the Stop"
+    );
+}
+
+/// Review finding 3: the proof plane's base shutter put back while another
+/// request is pending (main: refused, the camera kept the highlight
+/// shutter, which the next stack takes as its base) goes after it.
+#[test]
+fn a_shutter_put_back_while_a_request_waits_is_sent() {
+    let (_dir, mut ws, inbox) = workspace(ready("stop"));
+    let c = connection(&ws);
+    let s = c.snapshot();
+    c.command(s.request(Command::Mark { start: true }).unwrap())
+        .unwrap();
+    let _ = commands(&inbox);
+    ws.command(
+        &s,
+        Command::Exposure {
+            iso: 100,
+            shutter: 65544,
+        },
+    );
+    host(&ws, ready("stop"));
+    let sent = commands(&inbox);
+    if outbox::on() {
+        assert!(matches!(
+            sent.as_slice(),
+            [Command::Exposure { shutter: 65544, .. }]
+        ));
+    } else {
+        assert!(sent.is_empty(), "main: refused, never sent");
+        assert_eq!(
+            ws.error.as_deref(),
+            Some("Wait for the previous control request")
+        );
+    }
 }

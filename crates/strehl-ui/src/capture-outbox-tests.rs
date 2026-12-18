@@ -228,3 +228,85 @@ fn a_command_in_words() {
         Kind::Ordinary
     );
 }
+
+/// Review finding 4: the log's own file, turned over past its size, flushed
+/// on request; written by its own thread (here a test path, never this
+/// machine's LOCALAPPDATA).
+#[test]
+fn the_log_file_keeps_the_last_lines_and_turns_over() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("logs").join("capture-requests.log");
+    let (tx, rx) = std::sync::mpsc::sync_channel(LOG_QUEUE);
+    let writer = {
+        let path = path.clone();
+        std::thread::spawn(move || write_log(&rx, &path, 200))
+    };
+    for i in 0..20 {
+        tx.send(LogMsg::Line(format!("line {i:02} of the request log")))
+            .unwrap();
+    }
+    let (ack, done) = std::sync::mpsc::sync_channel(1);
+    tx.send(LogMsg::Flush(ack)).unwrap();
+    done.recv_timeout(Duration::from_secs(5)).expect("flushed");
+    tx.send(LogMsg::Line("the last line".into())).unwrap();
+    drop(tx);
+    writer.join().unwrap();
+    let now = std::fs::read_to_string(&path).unwrap();
+    let before = std::fs::read_to_string(path.with_file_name("capture-requests.1.log")).unwrap();
+    assert!(now.ends_with("the last line\n"), "{now:?}");
+    assert!(before.contains("line 19 of the request log"), "{before:?}");
+    assert!(!before.contains("the last line"));
+    assert!(std::fs::metadata(&path).unwrap().len() <= 200 + 40);
+}
+
+/// Review finding 1: a request made at the revisions this desktop's last
+/// request was made at goes with the revisions that request caused only
+/// while the host's state still shows them; a change seen since (another
+/// controller's) leaves it its own.
+#[test]
+fn a_waiting_request_takes_only_this_desktops_own_change() {
+    use super::super::{Snapshot, Work, take_waiting};
+    use std::sync::Mutex;
+    let request = |camera, plan| strehl_capture::session::CommandRequest {
+        id: "req-0123456789".into(),
+        camera_revision: camera,
+        plan_revision: plan,
+        sequence_id: 2,
+        command: Command::Mark { start: false },
+    };
+    let state = |camera: u64, plan: u64| {
+        let mut s = Snapshot::default();
+        s.set_state(
+            serde_json::json!({"camera_revision":camera,"plan_revision":plan,"sequence_id":2,
+            "phase":"ready","connected":true,"busy":false,"editable":true}),
+        );
+        s
+    };
+    let wait = |s: &mut Snapshot| {
+        s.outbox
+            .push(Waiting {
+                work: Work::Command(request(4, 3)),
+                kind: Kind::Ordinary,
+                key: "mark".into(),
+                id: Some("req-0123456789".into()),
+                owner: None,
+                since: Instant::now(),
+                words: "mark".into(),
+                behind: true,
+            })
+            .unwrap();
+        s.outbox.own = Some(((4, 3), (5, 6)));
+    };
+    let sent = |s: Snapshot| match take_waiting(&Mutex::new(s)) {
+        Some(Work::Command(r)) => (r.camera_revision, r.plan_revision),
+        _ => panic!("nothing taken"),
+    };
+    // The host still shows what this desktop's request caused: taken.
+    let mut s = state(5, 6);
+    wait(&mut s);
+    assert_eq!(sent(s), (5, 6));
+    // A poll since shows plan revision 7: its own, for the host to refuse.
+    let mut s = state(5, 7);
+    wait(&mut s);
+    assert_eq!(sent(s), (4, 3));
+}

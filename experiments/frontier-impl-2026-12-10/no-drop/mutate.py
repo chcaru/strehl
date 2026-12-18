@@ -29,9 +29,9 @@ MUTATIONS = [
     ("N4 drop_owner takes every request, not only the pass's", 'capture-outbox.rs',
      "            if w.owner == Some(owner) {",
      "            if true {"),
-    ("N1 a request made behind another keeps its stale revisions", 'capture-client.rs',
-     "    if w.behind\n",
-     "    if false && w.behind\n"),
+    ("N1/F1 a change seen since this desktop's reply is taken as its own", 'capture-client.rs',
+     "if w.behind && made == base && now == Some(caused) =>",
+     "if w.behind && made == base =>"),
     ("N1 a request that waited too long is still sent", 'capture-outbox.rs',
      "            if now.duration_since(w.since) > MAX_AGE {",
      "            if false {"),
@@ -77,8 +77,22 @@ MUTATIONS = [
     ("a cancelled close never lists its holds again", 'capture-hold-link.rs',
      "            && left.take().is_some()\n            && self.log",
      "            && left.is_some()\n            && self.log"),
+    # Review round: findings 1, 2, 4 and 5.
+    ("F1 a poll's change is taken as this desktop's own (another controller's plan change overwritten)",
+     'capture-client.rs',
+     "        line.own = match (reply, line.in_flight_made) {\n            (true, Some(made)) => s",
+     "        line.own = match (reply, line.in_flight_made) {\n            (_, Some(made)) => s"),
+    ("F2 Stop, Pause and releases greyed while requests wait", 'capture-client.rs',
+     "        self.fresh() && (outbox::on() || !self.pending)",
+     "        self.fresh() && !self.pending"),
+    ("F5 a calibration's tool requests are not the pass's", 'capture-pass-requests.rs',
+     "    (outbox::on() && (ws.pass.running() || ws.calibration.running()))",
+     "    (outbox::on() && false)"),
+    ("F4 the log file is never turned over", 'capture-outbox.rs',
+     "        if std::fs::metadata(path).is_ok_and(|m| m.len() > max) {",
+     "        if false {"),
 ]
-FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests hold_link::tests hold_close'
+FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests hold_link::tests hold_close flight::tests::stop_and_pause'
 results = []
 for i, (name, file, old, new) in enumerate(MUTATIONS, 1):
     if ONLY is not None and i not in ONLY:

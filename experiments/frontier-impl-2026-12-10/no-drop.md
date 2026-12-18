@@ -6,6 +6,10 @@ Ledger row `frontier-impl-no-drop-2026-12-17`. Brief: the root's message of 2026
 only. No request to the real host, the receiver or the rig; the real `strehl-capture-headless --demo` only as a scratch
 process; the hold fixture only. Every check here is author-run; an independent review follows.
 
+Three commits: the queue (sections 1 to 8), the leaving heartbeat (section 9), the review's fixes (section 10). Where
+section 10 changes what an earlier section says (the revisions a waiting request goes with; Stop and releases
+while requests wait; the log's file), section 10 wins.
+
 ## 1. What was built
 
 | File | What |
@@ -60,6 +64,7 @@ What happens on main when a request is refused because one is pending (VERIFIED 
 | Step calibration's single-RAW switch (`start_calibration`) | picture | no | dropped: error line, then the switch's time limit |
 | Test shot, proof picture, proof plane, guide frames, lamp check, stillness probe | picture | yes | reported: refused with words, or retried (proof plane, 10 times) |
 | Stillness check's magnifier put back | picture | no | dropped: error line only |
+| Proof plane's base shutter put back after its highlight group (`Q::Highlight`; missed here, found by the review) | picture | no | **dropped**: error line only; the camera keeps the highlight shutter, which the next stack takes as its base (section 10) |
 | Outline (`pending_subject`), highlight plan (`pending_highlight`) | picture | yes | error line (a same-frame race only) |
 | Start (`start_capture`, preflight) | both | preflight blocks while pending ("A focus move is pending or in flight") | reported |
 | Stop, Pause, Resume (flight buttons) | both | buttons off while pending | reported |
@@ -329,3 +334,105 @@ The first commit's queue is on in all fixed runs, so their first move was not lo
 | `cargo test --locked -p strehl-capture -- hold` (the hold-close and hold tests, unchanged code) | 0 | 142 passed |
 | `python scripts/check-defaults.py` | 1 | 14 undeclared (main's), 365 found (this lane's two switches declared) |
 | mutation check ([no-drop/mutate.py](no-drop/mutate.py)), 20 wrong fixes | | 20 caught. One of the six new ones first proposed (the leaving heartbeat set without the lock) was equivalent, not caught, and was replaced by "a heartbeat does not hold the order while it is posted", caught. |
+
+## 10. After the review (third commit)
+
+The review ([no-drop-review.md](no-drop-review.md), 5dcdb8721, merged into this branch first) found the fix sound
+(its own cells: 100 of 100 passes moved and held; off and main lost 18 of 18) and listed findings 1 to 6. The root
+asked for fixes 1, 2, 4 and 5, an answer to 3, and kept the hold rule. **Behaviour change, stated plainly: a
+calibration pass whose hold request the host refuses no longer goes on unheld when that hold says "if it fails: do
+not start"** (main went on); one whose holds all say "shoot and mark" goes on and says so. It is in
+`docs/desktop-control.md` too.
+
+**Failing inputs first** (MEASURED, on the merged head before any fix, switch on; each passed with the switch off):
+
+| Test | Finding | Before the fix |
+| --- | --- | --- |
+| `a_waiting_request_does_not_take_another_controllers_plan_change` (the reviewer's input: Mark start sent at plan revision 3, Mark end waiting, another controller moves the plan to 7) | 1 | FAILED: the waiting request went with plan revision 7 |
+| `stop_and_pause_work_while_a_request_waits` (flight view, a request pending, "Stop…", "Pause" and "Stop now" clicked) | 2 | FAILED: no intent, the buttons greyed |
+| `a_release_is_offered_while_requests_wait` (hold rows and the control interface's `capture_hold`) | 2 | FAILED: "Wait until the camera host answers" |
+| `a_tool_request_waiting_when_the_calibration_stops_is_not_sent` (the step calibration's switch waiting, the calibration stopped) | 5 | FAILED: sent after the Stop |
+| `a_shutter_put_back_while_a_request_waits_is_sent` | 3 | passed: the queue already covers it (off: refused, as main) |
+
+**1. Revisions.** A request that waited goes with its own revisions, so the host refuses it with main's words ("State
+changed on another controller; review the current values and try again") if anyone else changed the state. It takes
+new revisions only for a change this desktop's own request caused: the client thread keeps the revisions the
+request it sent was made at and those the host's reply to it showed (`Outbox::own`); a request made at the first
+goes with the second, and only while the host's state still shows them. A request a desktop made and sent with new
+revisions passes its original ones on, so a chain made from one state (the hold request, then the first move) still
+goes. Limit (ARGUED): another controller's change that lands between this desktop's request being sent and the
+host's reply to it is in that reply and is taken as this desktop's; the window is one round trip.
+
+**2. Stop, Pause and releases at all times.** `Snapshot::takes_first()`: fresh, and with the queue on nothing else
+(off: nothing pending, as before). Every control gated on `pending`, and what was decided (VERIFIED by reading each):
+
+| Control (file) | Gated on `pending` | Now |
+| --- | --- | --- |
+| Flight view: "Stop…", "Stop now", "Pause" (`capture-flight.rs`) | yes | `takes_first`: offered while requests wait |
+| Flight view: "Resume", "Start now" (skip the warm-up) | yes | unchanged (ordinary requests; they wait for idle) |
+| Space key: Pause or Resume (`capture-flight.rs`) | no | unchanged (Pause goes first in the line) |
+| Hold rows: Release now, Retry, Release lost, Dismiss, Release standing, and the control interface's `capture_hold` for them (`capture-holds.rs` `refusal`) | yes | `takes_first` |
+| Hold rows: enable, order, test, define, remove, ticks (`refusal`, `between`) | yes | unchanged: between captures, idle |
+| "Measure this hold" (`measure_refusal`) and its steps (`poll_hold_measure`) | yes | unchanged (applies holds; waits for idle) |
+| Release standing on leaving Capture (`poll_hold_measure`) | yes | unchanged: waits one round, then goes (a release, ahead of others) |
+| Stop of a survey the desktop stopped following (`stop_sequence`) | yes | `takes_first` |
+| Stop of a cancelled stillness probe's run (`poll_probe_cancelled`) | no | unchanged |
+| Start (preflight blocker "A focus move is pending or in flight"), test shot, proof picture, proof plane, guide frames, lamp check, stillness probe, calibrate | yes | unchanged: they start only when idle |
+| Plan column and rig settings edits, marks, jog keys, the rail's focus, live view (ROI, outline, magnifier), Connect, Disconnect, Recover, connection, receiver, storage and hand-off buttons, the measured step's Use | yes | unchanged: ordinary requests, offered when idle |
+| Rig status menu (camera and light power, `rig-status.rs` `idle`) | yes | unchanged (no Stop or release there) |
+| Control interface `capture_command` (any command, Stop included), `stop_calibration` | no | unchanged: never gated; Stop and releases go first |
+| The phone page | no | it is the camera host's own page; it does not use this desktop's `pending` |
+
+**3. The proof plane's shutter** (the review's finding 3, VERIFIED from code): the host takes a stack's base
+shutter from the camera as it stands at the run's start (`worker.rs` `highlight_group`: `back =
+property(ctx.initial, "ShutterSpeed")`), and Start sets no exposure (`session.rs` `Command::Start`). So on main a
+refused put-back leaves the camera at the highlight group's shutter and **the next stack is shot at it** unless the
+owner sets the exposure again; the plan column shows the camera's shutter, so it is visible, not announced. DERIVED.
+With the queue it waits and goes (test above; off: refused, as main). Added to the audit table (section 2).
+
+**4. The log's own file.** Each line goes to standard error as before and to
+`%LOCALAPPDATA%\Strehl\logs\capture-requests.log` (date and time to the millisecond), written by a thread of its
+own (`capture-request-log`) through a channel of 4,096 lines that never blocks the sender: a line that cannot wait
+is counted and said with the next one. The file is flushed when nothing more waits, turned over to
+`capture-requests.1.log` past 1 MB (at most about 2 MB kept), and flushed at the desktop's exit (`on_exit`, and the
+headless shutdown; at most 0.5 s). It is started by the first line, so with the switch off there is no file; unit
+tests never start it. A test desktop with a scratch LOCALAPPDATA writes into that (the guarded launcher's cells did:
+`<run>\local\Strehl\logs\capture-requests.log`). A pass that asks for no stand says why: "pass started, no stand
+asked: the camera host has no holds", "...: the camera host cannot keep holds standing" or "...: no hold is enabled".
+
+**5. A calibration's tools.** While a calibration pass or its tools run, every request the workspace makes
+(`submit`, and so `command`) carries the pass's number, so a Stop or the pass's end takes what still waits out of the
+line (logged "not sent ...: the calibration ended"). Off, or no calibration running: as before. The hold request at
+a pass's start is made before the pass runs and is not taken out (as main: a stand asked for is applied).
+
+**Cells again** (the fixed build `Strehl.exe` AAE09A25...C609, the real headless demo host, scratch; MEASURED,
+[no-drop/summary.txt](no-drop/summary.txt), runs `r2-*`; both switches on unless said):
+
+| Cell | Runs | Result |
+| --- | --- | --- |
+| `early` (calibrate at once) | 10 | first move lost 0; held 10 |
+| `10` (calibrate at +10 s) | 10 | lost 0; held 10 |
+| `start` (a request pending as a capture's Start asks for its hold) | 10 | held 10 (within 1.1 s) |
+| `handover` (close, reopen, calibrate within 3 s) | 10 | held 10: the request went to the new desktop |
+| `stopq`, the Stop cell: `calibrate`, then `stop_calibration` at once, the first move waiting behind the hold request | 5 | in all 5 the move was queued and then "not sent ...: the calibration ended"; the lens never moved |
+| the same, `STREHL_REQUEST_QUEUE=off` | 2 | the move refused by the desktop as on main; the lens never moved |
+| `plan2`, the two-controller cell: `calibrate`, a Mark start through the desktop made at plan revision 2 (waiting behind the hold request and the first move), and this driver changing the plan straight on the host | 5 | in 3 the Mark went after the pass's move and the host refused it, "State changed on another controller"; in 2 the change landed before the pass's own move, which the host refused (the pass ended at once with those words), and the waiting Mark was not sent ("the calibration ended"). In none did a waiting request go out with the other controller's revisions. |
+| the same, switch off | 2 | the Mark refused by the desktop, "Wait for the previous control request" (main); the first move lost (main) |
+
+The request log's file was written in every fixed run (`<run>\local\Strehl\logs\capture-requests.log`, a few KB
+each). In the Stop cell the Stop is a calibration's; the capture's Stop button with requests waiting is the unit
+test above (the control interface makes one request at a time, so it cannot make requests wait during a capture).
+
+**Checks of this round** (MEASURED; strehl-ui, `CARGO_BUILD_JOBS=4`, target in scratch; each build line seen):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| clippy `-D warnings`, default and `--features multi-stack` | 0, 0 | clean |
+| `cargo test --locked -p strehl-ui`, both switches on | 0 | 1993 passed, 63 ignored |
+| the same, `STREHL_REQUEST_QUEUE=off STREHL_HOLD_LEAVING=off` | 0 | 1993 passed |
+| the same, `STREHL_REQUEST_QUEUE=off` alone | 0 | 1992 passed (before the last unit test was added) |
+| the same, `--features multi-stack` | 0 | 1999 passed |
+| `closeup_review_tests` with `REVIEW_OUT`, on and both off | 0, 0 | 6 passed each; every trace equals main's line for line (ordinary seed 34, search 88, one move 68, past end 68, the grown-sweep traces, both sides), on and off |
+| `python scripts/check-defaults.py` | 1 | 14 undeclared (main's), 365 found |
+| mutation check, 24 wrong fixes | | 24 caught ([no-drop/mutate.txt](no-drop/mutate.txt)); the first commit's "stale revisions" mutation no longer applied to the new rule and was replaced by "a change seen since this desktop's reply is taken as its own", caught by a new direct test of the rule |

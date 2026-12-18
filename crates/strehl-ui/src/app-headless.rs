@@ -187,6 +187,8 @@ pub(crate) fn run_headless(launch: LaunchOptions) -> Result<()> {
         // seen to have it, before the process ends (as a window close).
         // Lane no-drop: then the leaving heartbeat (at most `LEAVE_WAIT`).
         if app.headless_shutdown && !app.hold_close_pending() && !app.leave_pending(true) {
+            // And the request log's last lines reach its file.
+            crate::capture_client::outbox::flush_log(Duration::from_millis(500));
             app.close_agent_session();
             return Ok(());
         }

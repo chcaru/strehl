@@ -1149,3 +1149,27 @@ fn the_captured_panel_says_whether_the_highlight_groups_were_used() {
         "{text}"
     );
 }
+
+/// Lane no-drop, review finding 2: with the request queue, `pending` stays
+/// true while requests wait; Stop and Pause must still work then (the queue
+/// puts them ahead of what waits). Off: as main, greyed while pending.
+#[test]
+fn stop_and_pause_work_while_a_request_waits() {
+    let ctx = egui::Context::default();
+    let mut s = snapshot(capturing());
+    s.pending = true;
+    let p = journal();
+    let mut input = inputs(&s, Some(&p));
+    let on = crate::capture_client::outbox::on();
+    let stop = click(&ctx, &input, "Stop…");
+    let pause = click(&ctx, &input, "Pause");
+    input.confirm_stop = true;
+    let now = click(&ctx, &input, "Stop now");
+    if on {
+        assert_eq!(stop, [FlightIntent::AskStop]);
+        assert_eq!(pause, [FlightIntent::Pause]);
+        assert_eq!(now, [FlightIntent::Stop]);
+    } else {
+        assert!(stop.is_empty() && pause.is_empty() && now.is_empty());
+    }
+}
