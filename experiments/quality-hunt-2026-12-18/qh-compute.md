@@ -9,7 +9,7 @@ reviewed.
 
 | Id | What | Gain | Label | Confidence |
 | --- | --- | --- | --- | --- |
-| [02](#qh-compute-02-the-restorations-square-root-domain-brightens-textured-areas-greener-on-the-scarab) | The restoration's square-root domain raises the level of textured areas (green +2 to +3 %, up to +5.7 %); a level-keeping correction costs no detail | colour and level as recorded; half a code on average, up to 3 to 4 codes, at native and Web size | MEASURED (two stacks), cause DERIVED and emulated for green | medium |
+| [02](#qh-compute-02-the-restorations-square-root-domain-brightens-textured-areas-greener-on-the-scarab) | The restoration's square-root domain raises the level of textured areas (green +2 to +3 %, up to +5.7 %); a level-keeping correction costs no detail | colour and level as recorded; half a code on average, up to 3 to 4 codes, at native and Web size | MEASURED (two stacks; the cause in green by emulation and an engine dose and response) | medium-high |
 | [01](#qh-compute-01-the-master-keeps-noise-where-the-lens-passes-nothing-cleaning-it-is-safe-and-invisible) | The master keeps noise past the lens's cutoff (today's restoration doubles it on texture); removing it is safe | invisible; HDR export 1.7 % smaller | MEASURED | high (safe), low (worth a switch) |
 | [03](#qh-compute-03-a-per-window-per-frequency-restoration-takes-a-third-off-the-fine-noise-of-texture-unseen) | A per-window, per-frequency restoration inside the gate | -32 to -41 % fine-band noise power on texture at equal signal; invisible | MEASURED (half-stack truth, plant, placebo) | high on the numbers, low on worth |
 
@@ -54,6 +54,7 @@ restoration (02), and confirmation that the noise the restoration leaves in the 
 | half-odd, half-even | odd and even planes, base groups only (`qh-compute/scripts/arm.py`, hard links into the scratch copy), `STREHL_OPTICAL_RESTORE=off` | `1a3794b3...`, `de015745...` | 33.9 / 26.3, 22.7, 24 s; 34.0 / 26.8, 21.8, 22 s |
 | cu-def | night 11 close-up, defaults, dump | `9c4616c7...` | 33.1 / 18.5, 33.3, 58 s |
 | cu-off | night 11 close-up, `STREHL_OPTICAL_RESTORE=off` | `166694a9...` | 33.6 / 21.2, 29.8, 48 s |
+| prod-sigma100 | `STREHL_OPTICAL_RESTORE_SIGMA=1.0` (entry 02's dose and response) | `01a02da3...` | 33.1 / 20.8, 30.7, 54 s |
 
 - Second stack: the rig lane's close-up of tonight, `C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392`
   (weevil at 2.85x, 64 planes 60 000 to 61 071 step 17, f/8, ISO 100, 8 s with 1.3 s and 1/8 s groups, 512
@@ -164,6 +165,12 @@ restoration (02), and confirmation that the noise the restoration leaves in the 
     1.000 (correlation -0.14 and 0.04). Red and blue do not follow the emulation on the scarab (it predicts
     +5 % and +3 %, the engine gives -0.4 % and 0.0 %) and only partly on the weevil (+11 % predicted, +2.1 %
     given): something else acts on them (the colour carry rebuilds them from green, or the gate), NOT SHOWN.
+  - Dose and response in the engine (MEASURED, render prod-sigma100, `STREHL_OPTICAL_RESTORE_SIGMA=1.0`, a
+    softer target: green's delivered lift 1.08 / 1.03 / 1.03 by band on the rich tiles instead of 1.25 / 1.52
+    / 2.20; `qh-compute/results/level-bias-sigma100.json`, the same 87 tiles): green's level rises 1.0040
+    (engine) where the square-root emulation of that render's own response predicts 1.0042 (tile-by-tile
+    correlation 0.971); at the default dose 1.0221 against 1.0225. The engine's shift follows the predicted
+    one at two doses five times apart, so the cause is shown in the engine, not only in the emulation.
   - The prototype (same script): `out' = out - B(out - L)`, `L` the unrestored master under the same delivered
     response applied linearly with the engine's glint split emulated (the layer capped at 4 x the local body
     filtered, the excess added back), `B` a 4 px Gaussian taken over samples away from glints only
@@ -201,15 +208,17 @@ restoration (02), and confirmation that the noise the restoration leaves in the 
   the emulated linear reference differs from the engine's square-root carry; the first prototype painted blue
   and purple blobs there, which the exclusion removed; an engine version must keep the exclusion. Rule 51
   timings owed.
-- Control: the linear placebo (no shift) and the emulation's tile-by-tile agreement (0.958 and 0.880) were run
-  on two stacks; the correction's detail cost was measured (none). Falsified by: an engine arm with the square
-  root replaced by a linear filter (same kernel) still shifting green's level.
+- Control: the linear placebo (no shift), the emulation's tile-by-tile agreement (0.958 and 0.880 on two
+  stacks) and the engine's dose and response (0.40 % at the soft target, 2.21 % at the default, each within
+  0.02 points of the prediction) were run; the correction's detail cost was measured (none). Falsified by: an
+  engine arm with the square root replaced by a linear filter (same kernel) still shifting green's level.
 - Known ground: none found. The square-root domain appears in fixes-2026-12-09 (the gate's variance in it),
   the specular plan (GR1, the glint split in it) and the frontier restoration item (a white-noise test of the
   leak in it); none reads the level, and qh-ground has no row for it.
-- Confidence: medium. MEASURED on two stacks of two subjects at two magnifications with its cause shown for
-  green; red and blue's behaviour unexplained; the on-screen size is small. Raised by an engine arm with a
-  linear-domain filter, and by the owner's look at the crops.
+- Confidence: medium-high for the defect and its cause in green (two stacks, two subjects, two magnifications,
+  a dose and response in the engine); red and blue's behaviour unexplained; the on-screen size is small, so
+  whether to change it is the owner's call on the crops. Raised further by an engine arm with a linear-domain
+  filter.
 
 ### qh-compute-03: a per-window, per-frequency restoration takes a third off the fine noise of texture, unseen
 
@@ -440,7 +449,11 @@ restoration (02), and confirmation that the noise the restoration leaves in the 
 
 ## Kept on disk, and the commits
 
-- Kept in `C:\strehl-scratch\impl\qh-compute\`: see the hand-back (renders are deleted once their numbers are
-  in this file and its results).
+- Kept in `C:\strehl-scratch\impl\qh-compute\` (2.8 GB), for a review of entries 01 and 02: the linear masters,
+  logs and restoration dumps of prod-def, prod-off, cu-def and cu-off (`render\<tag>\master.tiff`, `log.txt`;
+  `render\prod-def-dump.json`, `render\cu-def-dump.json`) and the driver logs. Deleted after their numbers were
+  recorded: the half-stack, gate and sigma renders, every `result.tiff`, the arms (hard links only), the
+  stopband, local and level-corrected master copies and the developed TIFF and AVIF files; each is rebuilt by
+  the commands above (render hashes in `qh-compute/results/renders.txt`). The capture copies were read only.
 - Evidence in git: `qh-compute/scripts/` (every script named above), `qh-compute/results/` (tables and JSON),
   `qh-compute/crops/` (PNG, 384 px, origin and size in each name).

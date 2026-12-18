@@ -163,8 +163,25 @@ try:
     if idle < 300 or wow:
         refuse('owner at the PC after the lock (idle_s %d, wow %d)' % (idle, wow))
     start_avail = free_gb()
-    if start_avail < MIN_FREE:
-        refuse('available %.1f GB under %.0f (%d RAWs)' % (start_avail, MIN_FREE, raws))
+    tries = 0
+    while start_avail < MIN_FREE:
+        # memory dipped between the check and the lock: give the lock back and wait, up to 60 minutes
+        if held:  # only ever release a lock this process took
+            (LOCK / 'owner.txt').unlink(missing_ok=True)
+            LOCK.rmdir()
+            held = False
+        tries += 1
+        if tries > 240:
+            refuse('available %.1f GB under %.0f (%d RAWs) after the lock, 60 min' % (start_avail, MIN_FREE, raws))
+        time.sleep(15)
+        if free_gb() >= MIN_FREE and not QUIET.exists():
+            try:
+                LOCK.mkdir()
+                held = True
+                (LOCK / 'owner.txt').write_text('qh-compute %s %s\n' % (tag, time.strftime('%Y-%m-%d %H:%M:%S')))
+                start_avail = free_gb()
+            except FileExistsError:
+                pass
     t0 = time.time()
     with open(out / 'log.txt', 'w', encoding='utf-8', errors='replace') as log:
         log.write('capture: %s env: %s store_in: %s choices_in: %s exe: %s start: %s available_gb: %.1f idle_s: %d '
