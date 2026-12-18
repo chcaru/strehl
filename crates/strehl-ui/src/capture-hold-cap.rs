@@ -199,7 +199,9 @@ fn longer(limit: Limit, max_minutes: u64) -> String {
             format!("raise its \"At most, min\" (now {max_minutes}) in the rig settings")
         }
         Limit::File => {
-            format!("raise max_minutes (now {max_minutes}) in its holds file on the camera host")
+            format!(
+                "raise this hold's limit (max_minutes, now {max_minutes}, in the holds file on the camera host)"
+            )
         }
     }
 }
