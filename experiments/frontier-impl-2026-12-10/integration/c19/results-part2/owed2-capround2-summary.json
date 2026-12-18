@@ -1,0 +1,61 @@
+{
+ "cell": "capround2",
+ "order": [
+  "on"
+ ],
+ "runs": {
+  "00-on": {
+   "arm": "on",
+   "launch_s": 0.86,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.243,
+   "before_p95_s": 0.266,
+   "before_longest_s": 0.276,
+   "after_median_s": 0.242,
+   "after_longest_s": 0.268,
+   "reads_before": 122,
+   "reads_after": 41,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 647342
+   },
+   "held_words": [
+    "Heating released by its 1-minute cap at 23:11: planes from 272 on were shot after the release"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 67.9,
+    "peak_private_mb": 97.7
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 67.9,
+    "peak_private_mb": 97.7
+   },
+   "host_load": {
+    "before": "idle_s=1,664 wow=0 cpu_load=5 time=23:10",
+    "after": "idle_s=1,741 wow=0 cpu_load=2 time=23:11"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=1,661 wow=0 cpu_load=1 time=23:10",
+  "after": "idle_s=1,744 wow=0 cpu_load=5 time=23:11",
+  "owner_back": false
+ }
+}

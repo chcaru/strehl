@@ -1,0 +1,41 @@
+== sweep complete=True stopped=None probe={"before": "idle_s=981 wow=0 cpu_load=2 time=22:58", "after": "idle_s=1,351 wow=0 cpu_load=2 time=23:04", "owner_back": false}
+  cpu_ms_per_position: on 10.980 (9.940..12.010, n=3)  off 10.460 (10.200..11.750, n=3)  B 10.070 (9.940..11.110, n=3)
+  cpu_ms_per_request: on 10.620 (9.620..11.620, n=3)  off 10.130 (9.870..11.380, n=3)  B 9.750 (9.620..10.750, n=3)
+  cpu_s: on 1.328 (1.203..1.453, n=3)  off 1.266 (1.234..1.422, n=3)  B 1.219 (1.203..1.344, n=3)
+  positions: on 121.000 (121.000..121.000, n=3)  off 121.000 (121.000..121.000, n=3)  B 121.000 (121.000..121.000, n=3)
+  requests_sent: on 125.000 (125.000..125.000, n=3)  off 125.000 (125.000..125.000, n=3)  B 125.000 (125.000..125.000, n=3)
+  wall_s: on 32.990 (32.570..33.380, n=3)  off 32.730 (32.600..32.960, n=3)  B 33.160 (33.040..33.560, n=3)
+  sweep_seconds: on 33.127 (32.538..33.285, n=3)  off 32.717 (32.566..32.791, n=3)  B 33.141 (33.115..33.711, n=3)
+  memory.peak_wset_mb: on 28.900 (28.800..29.300, n=3)  off 28.500 (26.800..28.500, n=3)  B 28.300 (27.800..28.600, n=3)
+  memory.peak_private_mb: on 61.400 (60.900..61.600, n=3)  off 56.400 (56.300..56.900, n=3)  B 57.100 (56.100..57.300, n=3)
+  00-on: load idle_s=983 wow=0 cpu_load=1 time=22:58 -> idle_s=1,020 wow=0 cpu_load=0 time=22:59 error The sweep found no busiest position
+  01-off: load idle_s=1,024 wow=0 cpu_load=1 time=22:59 -> idle_s=1,061 wow=0 cpu_load=2 time=23:00 error The sweep found no busiest position
+  02-B: load idle_s=1,065 wow=0 cpu_load=3 time=23:00 -> idle_s=1,102 wow=0 cpu_load=1 time=23:00 error The sweep found no busiest position
+  03-B: load idle_s=1,106 wow=0 cpu_load=3 time=23:00 -> idle_s=1,144 wow=0 cpu_load=2 time=23:01 error The sweep found no busiest position
+  04-off: load idle_s=1,148 wow=0 cpu_load=4 time=23:01 -> idle_s=1,184 wow=0 cpu_load=1 time=23:02 error The sweep found no busiest position
+  05-on: load idle_s=1,188 wow=0 cpu_load=2 time=23:02 -> idle_s=1,226 wow=0 cpu_load=4 time=23:02 error The sweep found no busiest position
+  06-on: load idle_s=1,230 wow=0 cpu_load=2 time=23:02 -> idle_s=1,266 wow=0 cpu_load=3 time=23:03 error The sweep found no busiest position
+  07-off: load idle_s=1,270 wow=0 cpu_load=0 time=23:03 -> idle_s=1,307 wow=0 cpu_load=2 time=23:04 error The sweep found no busiest position
+  08-B: load idle_s=1,311 wow=0 cpu_load=2 time=23:04 -> idle_s=1,348 wow=0 cpu_load=1 time=23:04 error The sweep found no busiest position
+== ladder complete=True stopped=None probe={"before": "idle_s=1,352 wow=0 cpu_load=0 time=23:04", "after": "idle_s=1,600 wow=0 cpu_load=3 time=23:09", "owner_back": false}
+  summary.update.p50: on 0.429 (0.426..0.432, n=3)  off 0.432 (0.418..0.433, n=3)  B 0.424 (0.424..0.425, n=3)
+  summary.update.p95: on 0.848 (0.846..0.879, n=3)  off 0.953 (0.852..0.957, n=3)  B 0.872 (0.867..1.038, n=3)
+  summary.update.p99: on 1.469 (1.467..1.600, n=3)  off 1.560 (1.495..1.610, n=3)  B 1.531 (1.466..1.585, n=3)
+  summary.cost.p50: on 0.901 (0.888..0.937, n=3)  off 0.871 (0.851..0.953, n=3)  B 0.951 (0.868..0.956, n=3)
+  summary.cost.p95: on 1.868 (1.736..2.111, n=3)  off 1.709 (1.649..2.218, n=3)  B 2.286 (1.781..2.345, n=3)
+  summary.cost.p99: on 2.452 (2.416..2.518, n=3)  off 2.465 (2.395..2.602, n=3)  B 2.668 (2.526..2.670, n=3)
+  summary.interval.p50: on 16.652 (16.650..16.655, n=3)  off 16.651 (16.650..16.655, n=3)  B 16.655 (16.651..16.659, n=3)
+  summary.interval.p95: on 17.067 (17.045..17.085, n=3)  off 17.054 (17.043..17.086, n=3)  B 17.057 (17.019..17.074, n=3)
+  summary.interval.p99: on 17.295 (17.246..17.322, n=3)  off 17.289 (17.273..17.327, n=3)  B 17.264 (17.197..17.394, n=3)
+  summary.frames: on 1229.000 (1229.000..1229.000, n=3)  off 1229.000 (1229.000..1229.000, n=3)  B 1229.000 (1229.000..1229.000, n=3)
+  memory.peak_wset_mb: on 257.900 (257.600..257.900, n=3)  off 258.700 (257.800..259.200, n=3)  B 259.500 (258.600..261.900, n=3)
+  memory.peak_private_mb: on 685.700 (685.700..688.700, n=3)  off 685.500 (684.800..685.500, n=3)  B 684.400 (683.300..686.100, n=3)
+  00-on: load idle_s=1,355 wow=0 cpu_load=1 time=23:04 -> idle_s=1,378 wow=0 cpu_load=0 time=23:05
+  01-off: load idle_s=1,382 wow=0 cpu_load=0 time=23:05 -> idle_s=1,406 wow=0 cpu_load=5 time=23:05
+  02-B: load idle_s=1,410 wow=0 cpu_load=1 time=23:05 -> idle_s=1,433 wow=0 cpu_load=0 time=23:06
+  03-B: load idle_s=1,437 wow=0 cpu_load=1 time=23:06 -> idle_s=1,461 wow=0 cpu_load=0 time=23:06
+  04-off: load idle_s=1,465 wow=0 cpu_load=1 time=23:06 -> idle_s=1,488 wow=0 cpu_load=2 time=23:07
+  05-on: load idle_s=1,492 wow=0 cpu_load=1 time=23:07 -> idle_s=1,516 wow=0 cpu_load=2 time=23:07
+  06-on: load idle_s=1,520 wow=0 cpu_load=2 time=23:07 -> idle_s=1,543 wow=0 cpu_load=6 time=23:08
+  07-off: load idle_s=1,547 wow=0 cpu_load=1 time=23:08 -> idle_s=1,570 wow=0 cpu_load=1 time=23:08
+  08-B: load idle_s=1,574 wow=0 cpu_load=1 time=23:08 -> idle_s=1,598 wow=0 cpu_load=3 time=23:09

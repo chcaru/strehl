@@ -3525,10 +3525,10 @@ memory is peak working set / peak private in MB (MEASURED).
 | develop, frame time p95 scrub / zoom / pan (run 2) | 1.61 / 1.84 / 1.56 | 1.43 / 1.63 / 1.57 | equal or lower |
 | develop, memory, run 1 / run 2 | 1,804.2 / 2,391.0; 1,804.9 / 2,363.5 | 1,800.1 / 2,421.7; 1,805.5 / 2,391.8 | working set equal; private +31 and +28 MB, about B's own spread between the two runs (27.5 MB); one memory run per arm per session |
 | **Ladder** (Depth step, registry8), update p50 / p95 / p99 | 0.485 / 1.119 / 1.672 | 0.483 / 1.240 / 1.706 | p95 +0.12, ranges overlap (B 1.10..1.23, N 1.10..1.30) |
-| ladder, frame cost p50 / p95 / p99 | 1.002 / 2.049 (1.95..2.17) / 2.866 | 1.021 / 2.476 (1.89..2.62) / 3.052 | p95 median +0.43, N's range spans B's; see below |
+| ladder, frame cost p50 / p95 / p99 | 1.002 / 2.049 (1.95..2.17) / 2.866 | 1.021 / 2.476 (1.89..2.62) / 3.052 | p95 median +0.43, N's range spans B's; did not repeat in the owed runs |
 | ladder, interval p50 / p95 / p99 | 16.652 / 17.081 / 17.356 | 16.650 / 17.088 / 17.401 | equal; p99 under 17.5 in every run |
 | ladder, memory | 256.7 / 685.3 | 264.6 / 697.4 | +12 MB private |
-| **Sweep** (headless, stand-in wide subject), CPU per position, s per sweep | 11.4 ms (11.23..11.62); 32.9 s | 13.6 ms (13.30..13.95); 33.1 s | **+2.2 ms a position (+19 %)**, n = 2 each; the same 121 positions and 125 moves; wall time equal |
+| **Sweep** (headless, stand-in wide subject), CPU per position, s per sweep | 11.4 ms (11.23..11.62); 32.9 s | 13.6 ms (13.30..13.95); 33.1 s | +2.2 ms a position (+19 %), n = 2 each; **did not repeat in the owed runs (n = 3, inside the noise)**; the same 121 positions and 125 moves; wall time equal |
 | sweep, memory | 28.4 / 57.0 | 28.2 / 61.0 | +4 MB private |
 | **Start**, N with the three switches on and off: launch to the first DISK figure; state reads in 30 s | off 0.89 s (0.89..0.95); 139 | on 0.90 s (0.88..0.94); 139 to 140 | equal |
 | start, memory | off 33.5 / 72.0 | on 33.5 / 71.8 | equal |
@@ -3552,33 +3552,89 @@ memory is peak working set / peak private in MB (MEASURED).
 - In the desktop itself the jog controls are greyed while a request waits (no-drop §10's table), so only a driver
   can make such a burst. Nothing in the traces shows the owner's own controls producing it. Not checked on the rig.
 
-**Verdict against rule 51** (ARGUED from the figures above):
+**Verdict against rule 51** (ARGUED from the figures above and the owed runs below):
 - **No regression shown in what already ships.**
   - Capture: all seven pairs pass.
   - Develop: the repeat passes every B-N pair, and B fails its own A/A pair.
-  - The ladder's frame interval, and the start, are unchanged.
-  - Memory is within a few MB, except develop's peak private: +28 and +31 MB in single runs, about B's own
-    spread between sessions. That is not shown to be noise or real; a third memory run per arm would settle it.
-- **Switched off costs nothing:** the start cell is equal with the switches off and on.
+  - The ladder (frame cost and interval) and the start are unchanged; the owed runs confirm the ladder.
+- **One open item: develop's peak private memory is higher on candidate 19, with the switches on or off.**
+  - N exceeds B by +28, +31 and +49 MB in three sessions; peak working set is equal (1,800 to 1,808 MB).
+  - N with all three switches off (2,412.6 MB) equals N on (2,416.3 MB), so it does not come from the switched
+    code.
+  - B's three runs range 2,363.5 to 2,391.0 MB; N's four range 2,391.8 to 2,421.7. The ranges touch but do not
+    overlap.
+  - Not found. It needs one look before landing if private commit counts against rule 51.
+- **Switched off costs nothing:** the start cell is equal off and on; sweep and ladder with N off equal B.
 - **Switched on:**
-  - The sweep's CPU rises by 2.2 ms a position (+19 %), proportional to the requests (each is queued, sent and
-    logged); the sweep's wall time is unchanged.
-  - The ladder's frame-cost p95 median is 0.43 ms higher, inside N's own range but with B's range below it, while
-    the interval does not move.
-  - Neither was split into on against off because the follow-up was owed (below). The figures stand as measured,
-    not attributed.
-- The queue's own work: Stop is faster with requests waiting (1.33 against 1.99 s). A calibration at launch is
+  - The sweep's CPU per position is inside the noise (the part 2 run's +19 % with n = 2 did not repeat).
+  - `STREHL_REQUEST_QUEUE` adds a fixed 4.5 MB of private memory (below).
+  - The ladder is unchanged.
+- **The queue's own work:** Stop is faster with requests waiting (1.33 against 1.99 s). A calibration at launch is
   equal. The log is 4.5 KB for a burst.
+
+### Part 2, the owed runs (2026-12-17, 22:58 to 23:19, under the root's second quiet.flag)
+
+`extra19.py`, arms B (candidate 18), on (candidate 19), off (all three switches off), and one switch off at a time.
+- Raw outputs: `C:\strehl-scratch\impl\integration\c19\owed1\` (sweep, ladder) and `owed2\` (develop memory,
+  capround2, the sweep split by switch). Logs `owed1.log` and `owed2.log`; tables in `results-part2/owed-*.txt`.
+- Every cell is complete. The idle probes before and after each cell read idle_s 981 to 2,239 with wow 0, and host
+  load was 0 to 6 % around every run.
+
+Figures are medians, with the range in brackets and n = 3 per arm unless marked (MEASURED).
+
+| Item | B | N on | N off | One switch off (q-off / cw-off / hl-off) |
+| --- | --- | --- | --- | --- |
+| **1. Sweep** CPU per position, ms | 10.07 (9.94..11.11) | 10.98 (9.94..12.01); split run 11.49 (10.85..12.27) | 10.46 (10.20..11.75) | 11.11 (9.68..12.14) / 10.98 (10.33..12.40) / 10.46 (10.20..12.78) |
+| sweep CPU per request sent (125), ms | 9.75 | 10.62; 11.13 | 10.13 | 10.75 / 10.62 / 10.13 |
+| sweep wall, s | 33.16 | 32.99; 33.35 | 32.73 | 33.08 / 33.11 / 32.80 |
+| sweep peak working set / private, MB | 28.3 / 57.1 | 28.9 / 61.4; 28.6 / 60.8 | 28.5 / 56.4 | q-off 27.9 / **56.3**; cw-off 29.2 / 60.9; hl-off 29.2 / 60.6 |
+| **2. Ladder** frame cost p50 / p95 / p99, ms | 0.951 / 2.286 (1.78..2.35) / 2.668 | 0.901 / 1.868 (1.74..2.11) / 2.452 | 0.871 / 1.709 (1.65..2.22) / 2.465 | not run (no difference to split) |
+| ladder update p50 / p95 / p99 | 0.424 / 0.872 / 1.531 | 0.429 / 0.848 / 1.469 | 0.432 / 0.953 / 1.560 | |
+| ladder interval p50 / p95 / p99 | 16.655 / 17.057 / 17.264 | 16.652 / 17.067 / 17.295 | 16.651 / 17.054 / 17.289 | |
+| ladder memory | 259.5 / 684.4 | 257.9 / 685.7 | 258.7 / 685.5 | |
+| **3. Develop memory** (one run per arm) | 1,807.7 / 2,367.7 | 1,801.1 / 2,416.3 | 1,800.6 / 2,412.6 | |
+| **4. capround2**, sixth run (N): longest read gap before / after the cap | | 0.276 / 0.268 s; words "planes from 272 on ..."; 67.9 / 97.7 MB | | |
+
+What the owed runs show:
+- **1. The sweep's CPU.**
+  - The part 2 run's +2.2 ms a position (n = 2) did not repeat. With n = 3 per arm, interleaved, all six arms'
+    ranges overlap (about 9.7 to 12.8 ms a position), so no switch's share can be resolved. It is inside the noise.
+  - Per request sent: about 10 ms of desktop CPU on every arm, B included. The wall time is equal.
+  - The one resolvable difference is memory. **`STREHL_REQUEST_QUEUE` adds about 4.5 MB of peak private memory**:
+    q-off 56.3 MB, the same as all-off 56.4 and B 57.1, while every arm with the queue on reads 60.6 to 61.4. The
+    working set is unchanged.
+  - It is the same size over a 125-request sweep and over the 20-request jog burst (62.4 off against 64.8 on), so
+    it is a fixed cost of the queue being on, not per request. Which part (the log thread, the outbox, the hold
+    link) is not separated: no switch turns the log off with the queue on. That share cannot be split without new
+    code.
+- **2. The ladder's frame cost.**
+  - The part 2 run's +0.43 ms p95 did not repeat: N on 1.87, N off 1.71, B 2.29, all overlapping. The interval
+    and memory are equal.
+  - What runs per frame in the plan view (VERIFIED from code):
+    - `View::plan_cap_words` (`capture-holds.rs` line 430) is called on every redraw of the hold rows (line 1630)
+      and in the control snapshot (line 1233). It runs only when the host defines holds; with none, `View::read`
+      gives no view.
+    - With holds, it reads `STREHL_CAP_WORDS` from the environment, builds `stack_times`: a `Vec` of one `f64` per
+      plane (`capture-hold-cap.rs` lines 107 to 151). It then walks it once per enabled hold (`cap_fall`) and
+      formats one line per hold whose cap falls inside the plan.
+    - That work is proportional to the plan's planes times its enabled holds: about 1,500 additions and one
+      allocation for a 1,500-plane plan. It is recomputed every frame, not cached.
+  - The ladder cell's stand-in defines no hold, so it does not run there. No cell timed a plan view with holds
+    and a long plan; at that size it is ARGUED to be microseconds. Nothing in it is unbounded or independent of
+    the work, so nothing needs fixing before shipping; caching it per snapshot would remove it.
+- **3. Develop memory.** See the verdict: not from the switches. The source is not found.
+- **4. capround2.** Now complete (6 of 6: B 3, N 3). The first round after the cap read the owner-sized journals
+  (12.3 MB in all) with no longer state-read gap than before it (N 0.268 s after against 0.276 s before). N's
+  peak private memory is 91 to 98 MB against B's 80 to 82, while it holds the read marks and fingerprints.
 
 ### Incomplete and owed (rules 54 and 55)
 
-- **capround2:** 5 of 6 runs (B 3, N 2). The sixth (N) was discarded when the owner came back at 22:07.
-- **Follow-ups not started**, from `extra19.py` (`part2d\`, each summary "run 0 not started: not quiet"):
-  - The sweep with N's switches on against off (to attribute the +2.2 ms a position).
-  - The ladder with N's switches on against off (to attribute the frame-cost p95).
-  - These were added after the main cells; the main cells are complete.
-- A third develop memory run per arm.
-- None of these was rerun; the run stopped at the owner's return as the root asked.
+- Part 2's cells are complete: the nine main cells, `capround2` (6 of 6 after the owed run), and the owed
+  attribution runs.
+- Still open, as findings rather than runs owed:
+  - The source of develop's higher peak private memory (+28 to +49 MB, also with the switches off).
+  - A frame-time cell with holds defined and a long plan (the plan view's per-frame cap estimate).
+  - The log thread's share of the queue's fixed 4.5 MB (needs code to separate).
 
 ### Not measured in part 2
 

@@ -1,0 +1,55 @@
+{
+ "cell": "devmem",
+ "order": [
+  "B",
+  "on",
+  "off"
+ ],
+ "runs": {
+  "00-B": {
+   "exit": 0,
+   "arm": "B",
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 1807.7,
+    "peak_private_mb": 2367.7
+   },
+   "host_load": {
+    "before": "idle_s=1,611 wow=0 cpu_load=0 time=23:09",
+    "after": "idle_s=1,623 wow=0 cpu_load=6 time=23:09"
+   }
+  },
+  "01-on": {
+   "exit": 0,
+   "arm": "on",
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 1801.1,
+    "peak_private_mb": 2416.3
+   },
+   "host_load": {
+    "before": "idle_s=1,627 wow=0 cpu_load=1 time=23:09",
+    "after": "idle_s=1,640 wow=0 cpu_load=4 time=23:09"
+   }
+  },
+  "02-off": {
+   "exit": 0,
+   "arm": "off",
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 1800.6,
+    "peak_private_mb": 2412.6
+   },
+   "host_load": {
+    "before": "idle_s=1,644 wow=0 cpu_load=3 time=23:09",
+    "after": "idle_s=1,657 wow=0 cpu_load=5 time=23:10"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=1,608 wow=0 cpu_load=1 time=23:09",
+  "after": "idle_s=1,660 wow=0 cpu_load=3 time=23:10",
+  "owner_back": false
+ }
+}
