@@ -1,0 +1,132 @@
+{
+ "name": "kept-lane-off",
+ "scenario": "kept",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.0,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  2.4,
+  false
+ ],
+ "a_log": [
+  "19:36:59.588 capture request this desktop runs its holds as desktop 70cecae8",
+  "19:37:00.935 capture request hold request 1 from the host: hold Heating (to desktop 70cecae8)",
+  "19:37:01.377 capture request hold answer posted: hold_result {\"desktop\":\"70cecae8a46f5b7dd595558053e1758700a6221a29a457dc\",\"outcome\":\"held\",\"request\":1}",
+  "19:37:22.598 capture request hold request 2 from the host: alive Heating (to desktop 70cecae8)",
+  "19:37:22.600 capture request hold answer posted: hold_result {\"desktop\":\"70cecae8a46f5b7dd595558053e1758700a6221a29a457dc\",\"detail\":\"check\",\"outcome\":\"held\",\"request\":2}",
+  "19:37:24.372 capture request hold request 3 from the host: release Heating (to desktop 70cecae8)",
+  "19:37:24.375 capture request hold answer posted: hold_result {\"desktop\":\"70cecae8a46f5b7dd595558053e1758700a6221a29a457dc\",\"outcome\":\"released\",\"request\":3}",
+  "hold close: Heating: given back; the host has it"
+ ],
+ "after_close": [
+  {
+   "s": 0.0,
+   "state": "released",
+   "failure": null,
+   "ended": "by_hand",
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [],
+ "b_connected": true,
+ "next_stack": [
+  {
+   "s": 0.01,
+   "state": "released",
+   "failure": null,
+   "ended": "by_hand",
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 0.21,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "722519bc"
+   ],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.44,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "722519bc"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.64,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.45,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "722519bc"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.68,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  }
+ ],
+ "next_hold_applied": [
+  {
+   "held_at_unix_ms": 1797565069283,
+   "name": "Heating",
+   "on": "desktop",
+   "on_fail": "stop",
+   "outcome": "held",
+   "route": "command"
+  }
+ ],
+ "next_marks": [],
+ "alerts_at_next": []
+}

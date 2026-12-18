@@ -128,3 +128,75 @@ desktop does not keep these lines.
 
 Not checked: the rig; release builds; UI frame times; jog bursts in the desktop; the lane's mutation check; clippy
 and fmt (no product code changed here); multi-stack features.
+
+## Second pass (lane head d5138c1c6, 2026-12-17, 19:20 to 20:00)
+
+The lane answered the first pass (d5138c1c6, its record sections 9 and 10) and added the leaving message
+(7d1237b5f, `STREHL_HOLD_LEAVING`). This worktree was brought to its head (`git merge --ff-only impl/no-drop`). Built
+here (debug, scratch target, 4 jobs): the lane's desktop, `strehl-capture-headless` and `hold-fixture`. Main's
+behaviour is candidate 18's package (`impl\integration\c18\package2\Strehl.exe`, SHA-256 876946e8...74c9bc, checked
+before use; a release build, so its close times are not comparable to the debug lane's). Drivers:
+[leave.py](no-drop-review/leave.py), [cell.py](no-drop-review/cell.py) (`two`, `leaveoff`),
+[trace.py](no-drop-review/trace.py), [proof_shutter.py](no-drop-review/proof_shutter.py),
+[review-tests-2.rs](no-drop-review/review-tests-2.rs) (included in `capture-client.rs` for the run only); records in
+[runs2/](no-drop-review/runs2/). No rig, no real host, no receiver, no installed Strehl; host idle (idle_s over
+32,000).
+
+**Verdict: fit to integrate after one fix (finding A).** The queue, the revisions rule, Stop at all times, the log
+file and the leaving message do what the lane says in every case I ran. Finding A can drop an owner's release; B is
+a narrow race on the host's side; C corrects this review's own first-pass finding 3, which the lane took over.
+
+| # | Severity | Finding | Failing input | Where |
+| --- | --- | --- | --- | --- |
+| A | should fix | While a calibration pass or its tools run, `submit` tags **every** request with the pass's number (`pass_requests::owner`), not only the pass's own, and `drop_owner` drops every waiting request with that number, of any kind. A release the owner presses during a pass (Release now, Release standing, Retry, Release lost), waiting behind the request in flight when the pass ends or is stopped, is therefore not sent ("not sent: the calibration ended"): the hold stays held. Nothing that shoots or moves is affected. | reading (VERIFIED): `capture-pass-requests.rs:43` `owner`, `capture-workspace.rs:4031` `submit`, `capture-outbox.rs:247` `drop_owner`. Fix: tag only `Kind::Ordinary`, or never drop `First`/`Stop`. | as named |
+| B | note (host) | The revisions rule can still be fooled, but only through the host: `remote.rs` `command_route` runs `dispatch(request)` and then reads `state()` separately, so another controller's change can land between them and appear in this desktop's reply as if this desktop had caused it. A request queued behind then goes out stamped past that change and the host accepts it. | my unit test `review2_reply_already_past_another_change`: A made at plan 3, its reply shows plan 5 (another controller's change folded in), C made at 3 goes out at **5** (VERIFIED). The two orders asked for hold: A then B seen on a poll, C goes at 3; B first, A refused, C goes at 3 (VERIFIED). Window: microseconds between the host's dispatch and its state read. Fix belongs in `strehl-capture` (the reply's state read under the dispatch). | `strehl-capture/src/remote.rs` `command_route`; `capture-client.rs:1058` `take_waiting` |
+| C | correction | **The proof plane claim is wrong, mine included.** After a test run with its own shutter (the proof plane's highlight run is `capture_positions` kind `test` with `shutters: [highlight]`), the host itself sets the camera back to the shutter it found (`worker.rs` `capture_program`: "Every run leaves the camera at the shutter it found"). So a refused put-back by the desktop changes nothing; the next Start takes the base shutter. The desktop's put-back and its comment ("The camera keeps the highlight group's shutter") are redundant on this host. | MEASURED on the demo host built here: base 1/5 s (65541), a one-position test run at 0.6 s (393226): the journal shows `exposure_intent` 393226 then 65541, and the state reads 65541 after ([proof.json](no-drop-review/runs2/proof.json)). Not measured on the Pi's installed host or candidate 18's host build. The owner need not be told the installed build shoots stacks at the highlight shutter. | `capture-workspace.rs:2889`; `strehl-capture/src/worker.rs` `capture_program` |
+| D | note | The refused-stand words say why but not what to do: "Heating: the hold request was not taken: {host's reason}. The calibration stopped, as a stack would not start (if it fails: do not start)", and "...: the hold request could not be made: {why}; the calibration did not start". Some host reasons carry advice ("try again when that is done"); "The holds settings cannot be read" does not. A last clause naming the way out (retry the hold in Holds, or set it to shoot and mark) would close it. | reading | `capture-pass-requests.rs:94`, `:159` |
+| E | note | After a Stop of the calibration, its stand already in flight still applies: the hold is held with the pass stopped (as on main: the stand is the host's from then on). | [stopq runs](no-drop-review/runs2/): stand accepted at +3.5 s after the Stop, Heating held | host's stand |
+
+### Against what the lane said
+
+| Item | Result | Label |
+| --- | --- | --- |
+| 1 Revisions | holds for both orders; fooled only by the host's non-atomic reply (B) | VERIFIED (unit tests) |
+| 2 Stop, Pause, releases while requests wait | `takes_first()` is used only by Stop now, Stop..., Pause, the five hold-row releases (Release standing, Release now, Retry, Dismiss, Release lost) and the desktop's own Stop of its run (`capture-workspace.rs:1093`); Resume and everything that shoots or moves still need nothing pending. Retry re-applies a hold (an appliance, not the camera). Not run in a real capture: only the lane's unit test stands for Stop during a capture with requests waiting. | VERIFIED (code); real desktop not shown |
+| 3 Proof plane shutter | the claim is false on this host (C) | MEASURED |
+| 4 Log file | own thread, `sync_channel(4096)` with `try_send` (a full line is counted, never waits); a folder that cannot be written drops lines and retries the open each batch; turned over past 1 MiB to `capture-requests.1.log` (replaced), so about 2 MiB at most; flushed at a headless close and in the window's `on_exit` (`app.rs:3211`, 0.5 s at most); no file off (every caller of `log` runs only with the queue on). Lines: commands in at most 120 characters; the desktop's hold definitions are only by-hand or outlet holds (`ui_hold`), so no program and no key can appear; the connection is "configure the connection". The owner's `%LOCALAPPDATA%\Strehl\logs` **does not exist** (checked 19:22: no file written there by any lane or review run). | VERIFIED (code, folder) |
+| 5 Nothing waiting goes out after a Stop or the pass's end | host suspended, pass started (stand in flight, first move queued), `stop_calibration`, host resumed: "not sent focus {target:57499}: the calibration ended", **no move reached the host** in 12 s, 2 of 2 | MEASURED |
+| 6 Leaving message | below | MEASURED |
+| 7 Off = main | both switches off against candidate 18, night 9's input on the stand-in host: 68 commands, one SHA-256 for all four runs, the same as the first pass's main and lane traces | MEASURED |
+| 8 Suites and checks | `cargo test -p strehl-ui`: 1,993 passed, 0 failed, 63 ignored, exit 0, on and with both switches off; clippy `--all-targets -D warnings` exit 0; fmt exit 0; `check-defaults.py` exit 1 with 14 undeclared as on main, 365 found, both new switches declared | MEASURED |
+| 9 The words | they say why (the host's reason); what to do is left to that reason (D) | VERIFIED (code) |
+| 10 Merge with cap-words | `git merge-tree --write-tree --name-only`: main + `impl/no-drop` clean; main + `impl/cap-words` (1412ead6e) clean; the two together: **one conflict, `crates/strehl-ui/src/capture-client.rs`** (content); `capture-holds.rs` and `scripts/check-defaults.py` auto-merge. Nothing resolved; `wt\integration` not touched. | VERIFIED |
+
+### The leaving message (item 6)
+
+All on the real headless demo host, one desktop Heating hold through the fixture, host wait 41 s, desktops only
+through the launcher. Close times are indicative (debug lane against release candidate 18).
+
+| Case | Lane, on | Lane, `STREHL_HOLD_LEAVING=off` | Candidate 18 |
+| --- | --- | --- | --- |
+| close, reopen, calibrate 3 s later (3 runs each) | **held 3 of 3** | "the desktop did not answer in time" 3 of 3 | the same 3 of 3 |
+| (a) kept hold, clean close, reopen, next Start | close 2.22 s; no alert; next stack takes a fresh hold, no marks | 2.40 s; the same | 0.95 s; the same |
+| (b) give-back refused at close | lost-desktop alert at +18.3 s | +18.4 s | +18.7 s |
+| (c) A and B open, A closes, B calibrates 3 s later | host asks B, **held** | host asks A (closed): failed after 41 s | the same failure |
+| (d) A closes during a capture with its hold | row unknown at +14.6 s, capture runs on, no alert in 60 s | +11.5 s, the same | +12.2 s, the same |
+| close with the host unreachable (suspended) | **11.69 s** ("leaving heartbeat not confirmed in time") | 8.82 s | 8.79 s |
+
+- The leaving step adds about 2.9 s to a close with the host unreachable, within its 3 s; nothing measurable when
+  the host answers. A second close skips it (`closed_again` sets `left`; code).
+- Kept holds: on every build the clean close gives the hold back and the next Start holds again with no alert, so
+  "adopted" does not happen on candidate 18 either; the leaving message changes nothing there.
+- The host (read): `desktop_seen` replaces a desktop's names and its last call time; `desktop_for` takes, among
+  desktops that called within `desktop_fresh` (15 s) and list the hold, the one first seen; `desktop_fresh` reads
+  only the last call time, so a desktop that has left (names empty) is still "fresh" for releases addressed to it
+  (`to: Some(d)`), which is right for a release of a hold it held. The leaving heartbeat refreshes the last call
+  time once more; nothing else reads the names.
+- (e) Session end, read only: log-off, shut-down and sleep are handled by the holds agent's notice window
+  (`hold-notice.rs`: `WM_QUERYENDSESSION`, `WM_ENDSESSION`, `PBT_APMSUSPEND`), which gives holds back; the leaving
+  post is started only from the window's close and the headless shutdown (`leave_pending`), so it does not run at a
+  session end and cannot delay it. After a restart the host's 15 s have long passed. ARGUED from code, not run.
+
+Not checked: the rig; frame times and smoothness (the integration lane's part); a real capture with requests
+waiting when Stop is pressed (unit test only); the Pi's installed host for finding C; release builds of the lane;
+the lane's mutation check; the capture fixtures with both switches off (traces only).

@@ -1,0 +1,141 @@
+{
+ "name": "unreach-c18-on",
+ "scenario": "unreach",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-c18\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.0,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  8.79,
+  false
+ ],
+ "a_log": [
+  "hold close: Heating: not confirmed (a release failed or the host was not told)"
+ ],
+ "after_close": [
+  {
+   "s": 0.0,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 5.23,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 10.22,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [
+  "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+ ],
+ "b_connected": true,
+ "next_stack": [
+  {
+   "s": 0.0,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 0.22,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "e6ab36b2"
+   ],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.66,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.44,
+   "state": "releasing",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "e6ab36b2"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.84,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "next_hold_applied": [
+  {
+   "held_at_unix_ms": 1797566117152,
+   "name": "Heating",
+   "on": "desktop",
+   "on_fail": "stop",
+   "outcome": "held",
+   "route": "command"
+  }
+ ],
+ "next_marks": [
+  {
+   "from_plane": 1,
+   "name": "Heating",
+   "reason": "over_unsettled"
+  }
+ ],
+ "alerts_at_next": []
+}

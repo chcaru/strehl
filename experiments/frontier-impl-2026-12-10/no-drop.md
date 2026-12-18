@@ -64,7 +64,7 @@ What happens on main when a request is refused because one is pending (VERIFIED 
 | Step calibration's single-RAW switch (`start_calibration`) | picture | no | dropped: error line, then the switch's time limit |
 | Test shot, proof picture, proof plane, guide frames, lamp check, stillness probe | picture | yes | reported: refused with words, or retried (proof plane, 10 times) |
 | Stillness check's magnifier put back | picture | no | dropped: error line only |
-| Proof plane's base shutter put back after its highlight group (`Q::Highlight`; missed here, found by the review) | picture | no | **dropped**: error line only; the camera keeps the highlight shutter, which the next stack takes as its base (section 10) |
+| Proof plane's base shutter put back after its highlight group (`Q::Highlight`; missed here, raised by the review's first pass) | picture | no | dropped: error line only. **Claim withdrawn** (section 11): it was said that the camera then keeps the highlight shutter and the next stack takes it as its base. Wrong: the highlight run is a `test` run with its own shutter, and the host puts the camera back to the shutter it found (`capture_program`); measured on the demo host by the review's second pass. A refused put-back changes nothing. |
 | Outline (`pending_subject`), highlight plan (`pending_highlight`) | picture | yes | error line (a same-frame race only) |
 | Start (`start_capture`, preflight) | both | preflight blocks while pending ("A focus move is pending or in flight") | reported |
 | Stop, Pause, Resume (flight buttons) | both | buttons off while pending | reported |
@@ -310,6 +310,10 @@ off (declared in `scripts/check-defaults.py`). With both this lane's switches of
   desktop, or better, move a desktop request unanswered for a few seconds to another fresh desktop that runs the
   hold. That covers what the desktop cannot: a desktop killed, crashed, asleep or switched off sends no leaving
   heartbeat, and the host still waits 41 s on it.
+- **Second host item for the same payload** (the second review's note B): `remote.rs` `command_route` runs the
+  dispatch and then reads the state separately, so another controller's change can land between them and appear in
+  this desktop's reply as if this desktop had caused it; a request waiting behind then goes with revisions past that
+  change. The window is microseconds; the fix is to read the reply's state under the dispatch, in `strehl-capture`.
 
 **L4, failing input first, then the fix** (the `handover` cell: a first desktop connects and is shut down through
 the control helper, the next launches and calibrates 2.7 s after the close; `killed`: the first is killed by its pid
@@ -383,12 +387,21 @@ host's reply to it is in that reply and is taken as this desktop's; the window i
 | Control interface `capture_command` (any command, Stop included), `stop_calibration` | no | unchanged: never gated; Stop and releases go first |
 | The phone page | no | it is the camera host's own page; it does not use this desktop's `pending` |
 
-**3. The proof plane's shutter** (the review's finding 3, VERIFIED from code): the host takes a stack's base
-shutter from the camera as it stands at the run's start (`worker.rs` `highlight_group`: `back =
-property(ctx.initial, "ShutterSpeed")`), and Start sets no exposure (`session.rs` `Command::Start`). So on main a
-refused put-back leaves the camera at the highlight group's shutter and **the next stack is shot at it** unless the
-owner sets the exposure again; the plan column shows the camera's shutter, so it is visible, not announced. DERIVED.
-With the queue it waits and goes (test above; off: refused, as main). Added to the audit table (section 2).
+**3. The proof plane's shutter. Withdrawn** (the second review's note C; the mistake began in the review's first
+pass and was taken over here). What this item said: the host takes a stack's base shutter from the camera at the
+run's start, so on main a refused put-back would leave the camera at the highlight group's shutter and the next stack
+would be shot at it. That reasoning read the stack's code path (`highlight_group`), not the proof plane's. The proof
+plane's highlight run is a `capture_positions` run of kind `test` with its own shutters, and the host's
+`capture_program` puts the camera back to the shutter it found ("Every run leaves the camera at the shutter it
+found"). MEASURED by the review on the demo host: base 1/5 s (65541), a test run at 0.6 s (393226); the journal shows
+0.6 s, then back to 1/5 s, and the state reads 1/5 s after it
+([no-drop-review/runs2/proof.json](no-drop-review/runs2/proof.json)).
+So on main a refused put-back changes nothing, and no stack is shot at the highlight shutter. Not measured on the
+Pi's installed host. The desktop's put-back is redundant on this host. The code is kept: with the queue the
+put-back is the same `Exposure` command main sends when nothing is pending, sent later in order; it cannot overwrite
+a later change of this desktop's (that is queued behind it) or another controller's (the host refuses it on its
+revisions). ARGUED from code. The test `a_shutter_put_back_while_a_request_waits_is_sent` stays as a test of the
+queue only.
 
 **4. The log's own file.** Each line goes to standard error as before and to
 `%LOCALAPPDATA%\Strehl\logs\capture-requests.log` (date and time to the millisecond), written by a thread of its
@@ -436,3 +449,107 @@ test above (the control interface makes one request at a time, so it cannot make
 | `closeup_review_tests` with `REVIEW_OUT`, on and both off | 0, 0 | 6 passed each; every trace equals main's line for line (ordinary seed 34, search 88, one move 68, past end 68, the grown-sweep traces, both sides), on and off |
 | `python scripts/check-defaults.py` | 1 | 14 undeclared (main's), 365 found |
 | mutation check, 24 wrong fixes | | 24 caught ([no-drop/mutate.txt](no-drop/mutate.txt)); the first commit's "stale revisions" mutation no longer applied to the new rule and was replaced by "a change seen since this desktop's reply is taken as its own", caught by a new direct test of the rule |
+
+## 11. After the second review (fourth commit)
+
+The second pass ([no-drop-review.md](no-drop-review.md), "Second pass", eee375b44, merged first) found the lane fit
+after one fix (finding A), with notes B to E. B is on the Pi payload list (section 9, under L6). E (a stand in flight
+when a pass is stopped still applies, as on main) is unchanged.
+
+**A. A release is never the pass's.** While a calibration runs, `submit` gives every request the pass's number, and
+the pass's end took out every waiting request with that number. A release the owner pressed during a pass and still
+waiting then was not sent, and the hold stayed held. Now a request of the kinds `takes_first` offers at all times
+(Stop, Pause, Release standing, Release now, Release lost, Retry) never carries a pass's number
+(`send_in_order`), and `drop_owner` never takes one out: it goes. Anything else of the owner's (or of the
+calibration's tools) taken out at a pass's end is said on the workspace's line: "Not sent, as the calibration
+ended: <the requests>", as well as in the log. The pass's own moves and switches are not listed there (its own end
+already says why).
+
+Failing input first (MEASURED): `a_release_waiting_when_the_calibration_stops_is_sent`, with the two guards taken
+out (`no-drop3/failfirst.py`, scratch, deleted after), FAILED: the line read "Not sent, as the calibration ended:
+hold_release_standing; mark {"start":true}", the release dropped. With the fix: passed; the release went, the mark
+did not.
+
+Every request the owner can still make by hand while a pass runs, and what happens to it at the pass's end or Stop
+if it is still waiting then (VERIFIED from code; "waiting" means behind a request in flight):
+
+| Control live during a pass | Offered while requests wait? | If still waiting at the pass's end or Stop |
+| --- | --- | --- |
+| Hold rows: Release now, Release standing, Retry, Release lost (and the control interface's `capture_hold` for them) | yes | **sent** (never the pass's) |
+| Hold rows: Dismiss | yes | not sent; said on the workspace's line |
+| Hold rows: enable, order, test, define, remove, ticks | no (idle between captures) | they go at once; if one waits after all: not sent, said on the line |
+| Plan column and rig settings edits (step, settle, approach, timeout, retakes, warm-up, power plan, sentinels, exposure, aperture, highlight groups) | no | the same |
+| Marks, Go to marks, jog keys, the rail's focus and drags | no | the same; nothing that moves goes out after the Stop |
+| Live view: ROI, outline, magnifier | no | the same |
+| Connect, Disconnect, Recover; the rig menu's camera and light power | no | the same |
+| Connection, receiver, storage and hand-off | no | not camera commands: never a pass's, they go |
+| Control interface `capture_command` | not gated | Stop, Pause, releases: sent. Anything else: not sent, said on the line and in the log; the call itself had already returned "applied" |
+| Stop of the calibration (`stop_calibration`, the column's Stop) | not gated | it is the end itself |
+| Flight Stop…, Stop now, Pause, Resume | only during a capture | no capture runs during a pass |
+| Start, test shot, proof picture, lamp check, stillness probe, calibrate | refused: "A calibration is running" | none made |
+
+So nothing that shoots or moves goes out after a Stop or a pass's end, no release is held back, and what of the
+owner's is not sent is said where the owner sees it.
+
+**B. The words when the host refuses the pass's stand** and a hold says "do not start" (the second review's note D).
+The line now ends with what to do, naming the setting as the hold's settings name it:
+- a hold made on this desktop: "Heating: the hold request was not taken: <the host's reason>. The calibration
+  stopped, as a stack would not start (if it fails: do not start). Put the hold right, or tick "If it fails, shoot
+  and mark the stack" in its settings, then calibrate again"
+- a hold from a settings file (as the owner's Heating is): "... Put the hold right, or let it shoot and mark in the
+  settings file on the machine that runs it, then calibrate again"
+- a hold request that could not be made: "<holds>: the hold request could not be made: <why>. The calibration did
+  not start. Calibrate again once the camera host answers"
+
+Tested: `a_refused_hold_request_says_what_to_do` (both forms, no em dash) and the existing refusal test now checks
+the ending. The rig settings page shows a file's hold with "if it fails: do not start" on its row and says it is
+changed in its settings file, never on the desktop; a hold made here has the option "If it fails, shoot and mark the
+stack". No setting was added.
+
+**C. The proof plane** (the second review's note C): section 10's item 3 and the audit row are withdrawn in place,
+with the review's measurement. The code is kept as it was (see there).
+
+**D. The wait after an answer** (the integration lane's observation, cause to find). A request that waits is taken by
+the client thread at the top of its loop, after the round it was doing when the answer came: the host's state, the
+live preview, and (after every request, and every 2 s) the receiver's status (`run`, `receiver_due`). That round asks
+the receiver at `127.0.0.1:<port>` with the client's 1 s connect time limit. Measured from the desktop's own log
+lines (time from the answer of the request before to the waiting request's own answer;
+[no-drop/gaps.py](no-drop/gaps.py),
+[no-drop/gaps.txt](no-drop/gaps.txt); fixed build, real demo host, scratch; MEASURED):
+
+| Receiver | Runs | Requests that waited | Wait |
+| --- | --- | --- | --- |
+| a scratch receiver running and answering (`DRIVE_RECEIVER=run`) | 6 | **none**: the hold request answered in 1 ms, the pass's first move sent 29 ms after it, the next frame | none |
+| its port refusing connections (the cells' set-up so far) | 6 here, 15 earlier | 9 here, 28 earlier | **median 1.017 s** (1.011 to 1.151), and 1.019 s earlier (1.007 to 1.031) |
+| no receiver configured | 6 | none (as with a running one) | none |
+
+So the second is the receiver round's connect time limit when nothing listens on the receiver's port (on Windows a
+connection to a closed local port is not refused at once; the client gives up after 1 s). It is work in progress,
+not a tick or a sleep, and only when the receiver cannot be reached. `run()` is not restructured. Main does the same
+in that state (VERIFIED from code): after every request it sets the receiver round due at once and runs it before it
+reads its channel again, so a request made after the answer sits in the channel through the same 1 s; and a request
+made while the first was pending was refused outright on main. On the owner's PC the receiver is always running, so
+no request waits there (the first row). cap-words' journal read in the same round (68 ms the first time, 4 ms after,
+by its measurement) would add to it once; not measured here.
+
+**Checks of this round** (MEASURED; strehl-ui, `CARGO_BUILD_JOBS=4`, target in scratch; each build line seen):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| clippy `-D warnings`, default and `--features multi-stack` | 0, 0 | clean |
+| `cargo test --locked -p strehl-ui`, both switches on | 0 | 1996 passed, 63 ignored |
+| the same, `STREHL_REQUEST_QUEUE=off STREHL_HOLD_LEAVING=off` | 0 | 1996 passed |
+| the same, `--features multi-stack` | 0 | 2002 passed |
+| `closeup_review_tests` with `REVIEW_OUT`, both off | 0 | every trace equals main's line for line (34, 88, 68, 68 requests; the grown-sweep traces; both sides) |
+| `python scripts/check-defaults.py` | 1 | 14 undeclared (main's), 365 found |
+| mutation check for this round: M4, M5 (followed to the changed code), M25 to M27 (new) | | 5 of 5 caught |
+| `calibrate` at once, fixed build (`Strehl.exe` from this head) | | 3 of 3 held, first move at 1.76 to 1.82 s, 28 or 29 moves |
+| the Stop cell (`stopq`) | | 3 of 3: the waiting move "not sent ...: the calibration ended", the lens never moved |
+
+One mutation that the review's fix allows is masked by design: taking out the filter in `send_in_order` alone is
+not caught, because `drop_owner` also keeps every Stop, Pause and release (and the reverse); each guard alone keeps
+the release, and both are kept.
+
+Not checked: the rig; the capture's Stop button in the real desktop with requests waiting (a unit test only); a host
+that refuses a stand; cap-words' journal read in the receiver round; frame times.

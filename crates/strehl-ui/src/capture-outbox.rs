@@ -243,12 +243,14 @@ impl<W> Outbox<W> {
         }
         (None, late)
     }
-    /// Takes out every request `owner` made (its pass ended): never sent.
+    /// Takes out every request `owner` made (its pass ended): never sent. A
+    /// Stop, a Pause or a release is never taken out, whoever made it
+    /// (second review, finding A): it goes.
     pub fn drop_owner(&mut self, owner: u64, why: &str) -> Vec<NotSent> {
         let mut dropped = Vec::new();
         let mut kept = VecDeque::new();
         for w in self.waiting.drain(..) {
-            if w.owner == Some(owner) {
+            if w.owner == Some(owner) && w.kind == Kind::Ordinary {
                 dropped.push(NotSent {
                     id: w.id,
                     words: w.words,

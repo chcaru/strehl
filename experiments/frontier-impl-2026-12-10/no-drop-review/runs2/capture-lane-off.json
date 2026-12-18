@@ -1,0 +1,66 @@
+{
+ "name": "capture-lane-off",
+ "scenario": "capture",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.02,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "capturing"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  0.49,
+  false
+ ],
+ "a_log": [
+  "19:48:31.501 capture request this desktop runs its holds as desktop c261f253",
+  "19:48:32.849 capture request hold request 1 from the host: hold Heating (to desktop c261f253)",
+  "19:48:33.284 capture request hold answer posted: hold_result {\"desktop\":\"c261f253f28d51e76f2b0ffe5bb6a84517544eaef737aadf\",\"outcome\":\"held\",\"request\":1}"
+ ],
+ "after_close": [
+  {
+   "s": 0.0,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 2.64,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 11.45,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "capturing"
+  }
+ ],
+ "alerts_after_close": []
+}

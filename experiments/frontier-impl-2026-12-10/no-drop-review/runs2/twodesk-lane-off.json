@@ -1,0 +1,358 @@
+{
+ "name": "twodesk-lane-off",
+ "scenario": "twodesk",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "close": [
+  0,
+  0.5,
+  false
+ ],
+ "a_log": [
+  "19:45:04.767 capture request this desktop runs its holds as desktop 5659e492"
+ ],
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "after": [
+  {
+   "s": 0.0,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 3.81,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 4.03,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 6.36,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 6.57,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 7.88,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 8.1,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 16.75,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 16.98,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 24.18,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 24.41,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 31.52,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 31.74,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 34.32,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 34.52,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 35.84,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 36.05,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 37.35,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 37.56,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 38.82,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 39.03,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 40.12,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 40.34,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [
+    "5659e492"
+   ],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 40.99,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 45.98,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 46.2,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  },
+  {
+   "s": 47.47,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "moving"
+  },
+  {
+   "s": 47.69,
+   "state": "unknown",
+   "failure": "the desktop did not answer in time",
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "",
+   "phase": "ready"
+  }
+ ],
+ "b_log": [
+  "19:45:05.274 capture request this desktop runs its holds as desktop 519310b2",
+  "19:45:13.178 capture request hold request 1 from the host: hold Heating (to desktop 5659e492)"
+ ]
+}

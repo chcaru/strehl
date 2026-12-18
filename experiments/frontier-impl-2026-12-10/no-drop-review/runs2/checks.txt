@@ -1,0 +1,43 @@
+suite-on: Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 16s
+suite-on: test app::activities::tests::a_finished_render_leaves_a_history_note_with_its_next_step ... ok
+suite-on: test app::station_capture::tests::a_finished_capture_lands_in_its_subject ... ok
+suite-on: test app::workspace_review_tests::replay_keeps_the_event_loop_awake_after_source_work_has_finished ... ok
+suite-on: test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
+suite-on: test edit_workspace::regions::tests::whole_photograph_scope_keeps_regions_and_cancels_unfinished_drawing ... ok
+suite-on: test jobs::tests::requested_evidence_must_validate_before_a_finished_photograph_is_published ... ok
+suite-on: test pipeline::history_tests::merge_history_is_sparse_durable_and_keeps_skips_distinct_from_finished_work ... ok
+suite-on: test pipeline::diagnostics::tests::coarse_preview_accepts_its_bounded_full_payload_without_claiming_finished_reconstruction ... ok
+suite-on: test process_journey::tests::accepted_and_processed_are_separate_and_finished_fold_is_not_saved ... ok
+suite-on: test process_network::tests::real_edges_are_additive_in_capture_space_and_survive_finished_photo ... ok
+suite-on: test process_theater::result_tests::real_pinch_and_slow_grab_move_the_finished_image_with_all_maps_in_one_snapshot ... ok
+suite-on: test process_theater::tests::finished_photo_zoom_keeps_the_point_under_the_cursor ... ok
+suite-on: test process_theater::v26_perf_tests::benchmark_finished_workspace_pointer_sweeps ... ignored, explicit full-workspace CPU paint+tessellation benchmark; not GPU FPS
+suite-on: test result: ok. 1993 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 34.33s
+suite-on: EXIT=0
+suite-off: cargo.exe :     Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s
+suite-off: + CategoryInfo          : NotSpecified: (    Finished `t...get(s) in 0.40s:String) [], RemoteException
+suite-off: test app::activities::tests::a_finished_render_leaves_a_history_note_with_its_next_step ... ok
+suite-off: test app::station_capture::tests::a_finished_capture_lands_in_its_subject ... ok
+suite-off: test app::workspace_review_tests::replay_keeps_the_event_loop_awake_after_source_work_has_finished ... ok
+suite-off: test capture_workspace::step_offer_tests::on_a_finished_calibration_offers_the_measured_step_and_applies_nothing ... ok
+suite-off: test edit_workspace::regions::tests::whole_photograph_scope_keeps_regions_and_cancels_unfinished_drawing ... ok
+suite-off: test jobs::tests::requested_evidence_must_validate_before_a_finished_photograph_is_published ... ok
+suite-off: test pipeline::diagnostics::tests::coarse_preview_accepts_its_bounded_full_payload_without_claiming_finished_reconstruction ... ok
+suite-off: test pipeline::history_tests::merge_history_is_sparse_durable_and_keeps_skips_distinct_from_finished_work ... ok
+suite-off: test process_journey::tests::accepted_and_processed_are_separate_and_finished_fold_is_not_saved ... ok
+suite-off: test process_network::tests::real_edges_are_additive_in_capture_space_and_survive_finished_photo ... ok
+suite-off: test process_theater::result_tests::real_pinch_and_slow_grab_move_the_finished_image_with_all_maps_in_one_snapshot ... ok
+suite-off: test process_theater::tests::finished_photo_zoom_keeps_the_point_under_the_cursor ... ok
+suite-off: test process_theater::v26_perf_tests::benchmark_finished_workspace_pointer_sweeps ... ignored, explicit full-workspace CPU paint+tessellation benchmark; not GPU FPS
+suite-off: test result: ok. 1993 passed; 0 failed; 63 ignored; 0 measured; 0 filtered out; finished in 23.95s
+suite-off: EXIT=0
+clippy: Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 37s
+clippy: EXIT=0
+fmt: EXIT=0
+check-defaults: DARK, and on the DEFAULT backend -- run_pyramid calls it, so this is not an absent stage that needs building. It is a finished stage nobody switched on. That is the exact shape of the three defects in this file's header, one of which produced the gallery the owner called unusable. Its own doc comment says the flag 'is meant to be temporary -- it exists to carry a measured trade curve to whoever sets the default', and nobody has set the default. THE MOTIVATING NUMBER IN THIS NOTE HAS SINCE BEEN RETRACTED, and the retraction is recorded here rather than deleted, because a gate that quietly changes the reason it is closed is a gate nobody can audit. This row used to say 'an independent head-to-head found strehl 17-27% behind two external stackers at 3-5 px features, which is the band restoration targets'. V-HEADTOHEAD2 s0 retracts that twice over: once on instrument grounds, and again on VARIABLE grounds -- a tone curve fitted to strehl's own pixels from 4x4 BLOCK AVERAGES ALONE, carrying no information above 0.125 cyc/px and therefore none about resolution at all, reproduces Zerene's 0.25-0.30 cyc/px band power to 0.02% (0.037147 vs 0.037138), accounting for 100.0% of the apparent gap there, 89.1% at 0.20-0.25 and 212% at 0.30-0.40; a bare gamma of 1.25 moves the same statistic +8.5%. The comparators were fed Lightroom TIFFs at Contrast2012=+100. The honest current statement is 'undecidable on this corpus, in either direction' -- explicitly NOT 'behind'. So restoration has lost its motivating deficit. It has also lost confidence in its TARGET: V-LINEAR measured that a tile in focus carries the same 0.20-0.48 cyc/px power as the same tile 20 frames OUT of focus (1.015, 1.043, 1.004, 1.138 across four frame pairs), so on this corpus that band may hold no focus-dependent scene signal for a restoration to restore. What survives unchanged is the second condition: the stage has been measured INERT at the calibrated sigma^2 it is given -- gain caps of 1.4, 1.7 and 2.5 produce BYTE-IDENTICAL output, so the cap is never the limiter -- and flipping it on today may change nothing. Do not flip it to clear this check. Measure it, then set it.
+check-defaults: STREHL_PLAN_BYTES            default=on (the plan's expected size counts every RAW, highlight groups too, each at what the newest size sample of the camera at the plan's ISO stored for its exposure; `off` is the base groups' RAWs at the run's mean as before) strehl-ui capture-client.rs plan_bytes_off()/plan_bytes_on(): only `off` turns it off. On, a thread of its own (start_stored_reader) reads the registry every 5 s; size_sample() takes a finished capture stack (manifest capture_kind `plan`, result.json, at least SAMPLE_MIN_RAWS = 8 RAWs at one ISO) and pairs its receipts with its journal (stored_by_shutter); Snapshot.samples / `size_samples`. capture-plan.rs expected_stack_bytes() prices stack_raws() from the sample at the plan's ISO by sample_at_stops() (an unstored exposure x UNSTORED_MARGIN 1.05), held under host_bound(); no sample, no figure. Used by step_row (the step table and the strip's summary) and the review card. Off, those read as before, on the client thread, and no journal is read. The host's admission (`needs up to`) is unchanged. Desktop only; no saved state.
+check-defaults: STREHL_FINISH_CHECK          merge_cmd.rs finish_check(): `1` also reads every total of a device-finished pass back, finishes on the CPU and fails unless each half-stack's planes, the stack's planes and the ensemble report are bit-identical. Unset, empty, `0` or `off` -> no check; anything else is an error since 2026-11-28 (finish_check_from, survey T4).
+check-defaults: --- UNDECLARED (nobody has thought about these) ---
+check-defaults: undeclared (FAIL)           14
+check-defaults: switches found in crates/  365
+check-defaults: EXIT=1

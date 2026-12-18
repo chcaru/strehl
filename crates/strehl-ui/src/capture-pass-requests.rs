@@ -35,6 +35,10 @@ pub(crate) struct PassRequests {
     /// The pass's last move or switch, and its words, until its answer is
     /// read.
     pub last: Option<(String, String)>,
+    /// Second review, finding A: the ids of the pass's own requests, so what
+    /// else is taken out of the line at its end (the owner's, its tools') is
+    /// said on the workspace's line.
+    pub sent: Vec<String>,
 }
 
 /// The number a request made now carries (review finding 5): the pass's,
@@ -43,6 +47,24 @@ pub(crate) struct PassRequests {
 pub(crate) fn owner(ws: &CaptureWorkspace) -> Option<u64> {
     (outbox::on() && (ws.pass.running() || ws.calibration.running()))
         .then_some(ws.pass_requests.epoch)
+}
+
+/// Second review, note D: what the owner can do when a hold that says "if
+/// it fails: do not start" kept the calibration from going on. A hold made
+/// on this desktop has the setting on its row ("If it fails, shoot and mark
+/// the stack"); one from a settings file is changed in that file.
+pub(crate) fn stand_next_step(view: Option<&holds::View>) -> String {
+    let made_here = view.is_some_and(|v| {
+        v.entries
+            .iter()
+            .filter(|e| e.enabled && e.on_fail != "continue")
+            .all(|e| e.defined == "ui")
+    });
+    if made_here {
+        "Put the hold right, or tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings, then calibrate again".into()
+    } else {
+        "Put the hold right, or let it shoot and mark in the settings file on the machine that runs it, then calibrate again".into()
+    }
 }
 
 /// The enabled holds a stand would apply, and whether any of them says
@@ -91,7 +113,7 @@ impl CaptureWorkspace {
             })
             .map_err(|e| {
                 anyhow::anyhow!(
-                    "{}: the hold request could not be made: {e:#}; the calibration did not start",
+                    "{}: the hold request could not be made: {e:#}. The calibration did not start. Calibrate again once the camera host answers",
                     names.join(", ")
                 )
             })?;
@@ -120,6 +142,7 @@ impl CaptureWorkspace {
         match result {
             // The error line is left as it is: a hold request's words stay.
             Ok(id) => {
+                self.pass_requests.sent.push(id.clone());
                 self.pass_requests.last = Some((id, words));
                 Ok(())
             }
@@ -142,9 +165,8 @@ impl CaptureWorkspace {
         {
             self.pass_requests.stand = None;
             if let Some(why) = answer {
-                let (names, stop) = holds::View::read(s)
-                    .map(|v| stand_holds(&v))
-                    .unwrap_or_default();
+                let view = holds::View::read(s);
+                let (names, stop) = view.as_ref().map(stand_holds).unwrap_or_default();
                 let line = format!(
                     "{}: the hold request was not taken: {why}",
                     if names.is_empty() {
@@ -156,7 +178,8 @@ impl CaptureWorkspace {
                 outbox::log(&line);
                 if stop {
                     return Some(format!(
-                        "{line}. The calibration stopped, as a stack would not start (if it fails: do not start)"
+                        "{line}. The calibration stopped, as a stack would not start (if it fails: do not start). {}",
+                        stand_next_step(view.as_ref())
                     ));
                 }
                 self.error = Some(format!(
@@ -181,8 +204,23 @@ impl CaptureWorkspace {
             return;
         }
         self.pass_requests.last = None;
-        if let Some(c) = &self.connection {
-            c.drop_owned(self.pass_requests.epoch, "the calibration ended");
+        let Some(c) = &self.connection else {
+            return;
+        };
+        // Second review, finding A: what was not the pass's own (the owner's,
+        // the calibration's tools') is said where the owner sees it.
+        let own = std::mem::take(&mut self.pass_requests.sent);
+        let others: Vec<String> = c
+            .drop_owned(self.pass_requests.epoch, "the calibration ended")
+            .into_iter()
+            .filter(|d| d.id.as_ref().is_none_or(|id| !own.contains(id)))
+            .map(|d| d.words)
+            .collect();
+        if !others.is_empty() {
+            self.error = Some(format!(
+                "Not sent, as the calibration ended: {}",
+                others.join("; ")
+            ));
         }
     }
 
