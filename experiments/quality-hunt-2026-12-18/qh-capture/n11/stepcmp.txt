@@ -1,0 +1,19 @@
+full C:/strehl-scratch/impl/qh-capture/r/n11-full/master.tiff; tiles 888, subject 551, detailed 165, ground 178
+control: full against itself: local shifts median (+0.00, -0.00) px, spread (p10-p90) dy -0.00..+0.00, dx -0.00..+0.00; tiles 805
+  band 0 (sigma 0.5/1.0): kept detailed median 1.000 (p10 1.000), subject 1.000, ground 1.000; power ratio detailed 1.000, ground 1.000
+  band 1 (sigma 1.0/2.0): kept detailed median 1.000 (p10 1.000), subject 1.000, ground 1.000; power ratio detailed 1.000, ground 1.000
+  band 2 (sigma 2.0/4.0): kept detailed median 1.000 (p10 1.000), subject 1.000, ground 1.000; power ratio detailed 1.000, ground 1.000
+control: full blurred 0.7 px: local shifts median (+0.00, -0.00) px, spread (p10-p90) dy -0.00..+0.00, dx -0.00..+0.00; tiles 805
+  band 0 (sigma 0.5/1.0): kept detailed median 0.732 (p10 0.693), subject 0.446, ground 0.414; power ratio detailed 0.566, ground 0.220
+  band 1 (sigma 1.0/2.0): kept detailed median 0.877 (p10 0.863), subject 0.873, ground 0.745; power ratio detailed 0.778, ground 0.572
+  band 2 (sigma 2.0/4.0): kept detailed median 0.957 (p10 0.950), subject 0.976, ground 0.917; power ratio detailed 0.917, ground 0.845
+step34: local shifts median (+0.02, +0.04) px, spread (p10-p90) dy -6.02..+4.88, dx -7.07..+6.92; tiles 784
+  band 0 (sigma 0.5/1.0): kept detailed median 0.908 (p10 0.691), subject 0.339, ground 0.055; power ratio detailed 1.008, ground 0.857
+  band 1 (sigma 1.0/2.0): kept detailed median 0.972 (p10 0.874), subject 0.721, ground 0.095; power ratio detailed 1.006, ground 0.828
+  band 2 (sigma 2.0/4.0): kept detailed median 0.990 (p10 0.938), subject 0.908, ground 0.184; power ratio detailed 1.000, ground 0.857
+  fine band, five detailed tiles that lost most (y, x, kept): [(5376, 1792, 0.44446458013402923), (5376, 5376, 0.5643729124429552), (2048, 1536, 0.5716510420243679), (4864, 1024, 0.5752533295231218), (5120, 1792, 0.6076863857566722)]
+step51: local shifts median (+0.28, +0.17) px, spread (p10-p90) dy -6.01..+4.75, dx -5.95..+7.70; tiles 768
+  band 0 (sigma 0.5/1.0): kept detailed median 0.870 (p10 0.641), subject 0.338, ground 0.052; power ratio detailed 1.086, ground 0.963
+  band 1 (sigma 1.0/2.0): kept detailed median 0.946 (p10 0.798), subject 0.694, ground 0.098; power ratio detailed 1.010, ground 0.896
+  band 2 (sigma 2.0/4.0): kept detailed median 0.979 (p10 0.884), subject 0.895, ground 0.174; power ratio detailed 0.993, ground 0.910
+  fine band, five detailed tiles that lost most (y, x, kept): [(5888, 2560, 0.36514072394496144), (5376, 5376, 0.5256101147968042), (5120, 4352, 0.5266014292188883), (5376, 2560, 0.5496949587249642), (5120, 2048, 0.5522425522415129)]

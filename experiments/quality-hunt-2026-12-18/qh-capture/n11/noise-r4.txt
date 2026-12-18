@@ -1,0 +1,5 @@
+tiles chosen on stack-1797598138023-115392/frame-000001.ARW.straw: 96 of 14751 (subject 8360, ground p5 9.7 DN)
+A 8 s ISO 100: frames 16; tile level median 188.4 DN = 471 e-; noise median 22.5 e-; SNR median 21.01 (p10 13.09); measured / model variance median 1.046
+B 2 s ISO 400: frames 16; tile level median 194.4 DN = 121 e-; noise median 11.3 e-; SNR median 10.78 (p10 6.84); measured / model variance median 1.020
+C 2 s ISO 100: frames 16; tile level median 45.3 DN = 113 e-; noise median 10.6 e-; SNR median 10.73 (p10 6.51); measured / model variance median 0.908
+SNR ratio A / B 1.95, A / C 1.96, B / C 1.005 (photon model: 2.00, 2.0x, about 1.01)

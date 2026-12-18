@@ -5,9 +5,10 @@ installed, the rig not touched. Scripts and small tables under [qh-capture/](qh-
 MEASURED, VERIFIED, DERIVED, ARGUED, UNVERIFIED. MAKER marks a figure published by a manufacturer; 3RD a
 third party's measurement; FORUM a user's claim (web research, 2026-12-18; sources in section 9).
 
-Status at hand-back: first cut, written before tonight's captures (rig night 11) exist. Every place that
-waits on them says so. The rig requests are in `C:\strehl-scratch\impl\qh\rig-requests.md`, section "From
-lane qh-capture".
+Status: first cut written at 01:30 to 01:53 before rig night 11; **second pass from 05:15 with night 11
+measured** (section 10). First-cut entries are corrected in place where tonight changed them, each with a
+"Second pass" line; the summary table below is the second pass's. The rig requests are in
+`C:\strehl-scratch\impl\qh\rig-requests.md`, section "From lane qh-capture".
 
 ## 1. Summary
 
@@ -16,18 +17,26 @@ dimmer per photosite, so the planner's full exposure is 8 s, and the full-depth 
 planes and 251 minutes. The heating hold ends after 90 minutes, so about two thirds of such a stack is
 shot with the furnace free to run. At life size a running furnace costs a tenth of the mid band; the sway
 the house drives is 2.8 times larger in pixels at the close-up, so there it may cost far more (DERIVED;
-tonight's request R5 measures it). The lane's findings, ranked:
+tonight's request R5 measures it). **Second pass:** R5 measured 0.85 of the mid band kept at 2.83x, so the
+hold is worth about 15 % there; the larger finding is that a whole close-up (350 planes, 245 minutes) does
+not fit one night at all, that the lamp moved by up to 12 to 17 % inside groups for a whole hold, and that
+the close-up calibration's survey is three times denser than its own rule. The findings, ranked after the
+second pass:
 
 | Id | Finding | Gain | Label | Confidence |
 | --- | --- | --- | --- | --- |
-| [01](#qh-capture-01-the-close-up-outlasts-the-heating-hold-shoot-it-in-held-chunks) | The close-up outlasts the hold by 2.5 times; shoot it in held chunks | up to 1.7x mid-band SNR power on 64-70 % of planes; costs +105 min | MEASURED plan, DERIVED gain | medium |
-| [02](#qh-capture-02-at-the-close-up-a-higher-iso-or-a-shorter-shutter-buys-only-time) | A higher ISO or shorter shutter at the close-up buys only time; light lost costs more than the furnace | keeps 1.0 against 0.20-0.24 SNR power; detail end 22-36 % higher in frequency than at a quarter of the light | DERIVED on MEASURED inputs | medium-high |
-| [03](#qh-capture-03-more-light-at-the-source-an-led-fibre-source-on-the-same-guides) | More light at the source: an LED fibre source on the same guides | +0.9 stop green, +1.4 blue; close-up 266 -> about 174 min; ripple and wander gone | MAKER + MEASURED + DERIVED | medium |
-| [04](#qh-capture-04-the-first-plane-after-the-approach-may-need-a-longer-wait) | The first plane after the approach may need a longer wait | one plane a stack (2-4 % of its first member) | MEASURED once | low |
-| [05](#qh-capture-05-short-rungs-under-the-lamps-ripple-the-rule-cannot-reach-below-1120-s) | Short rungs under the lamp's ripple: the rung rule cannot reach below 1/120 s | 0.8-1.7 % row bands removed from reactive rungs | DERIVED on MEASURED ripple | medium (defect), low (visible) |
+| [06](#qh-capture-06-a-whole-close-up-does-not-fit-one-night-plan-it-to-fit) | A whole close-up does not fit one night (350 planes, 245 min, 4 holds); plan it to fit: light and the step first | the whole subject in focus instead of 18 % of its depth | MEASURED times, DERIVED levers, MEASURED renders for the step | high (arithmetic) |
+| [07](#qh-capture-07-the-lamp-was-unsteady-for-a-whole-hold-after-a-re-light-and-its-light-follows-its-own-power) | The lamp was unsteady for a whole hold after a re-light; its light follows its own power, not the mains | members within 2 % instead of up to 12-17 %; about 1 % colour between members removed | MEASURED | high (light moved), low (picture cost) |
+| [08](#qh-capture-08-the-calibrations-survey-at-the-close-up-is-planned-at-a-45-unit-width-and-runs-out-of-time) | The close-up survey is planned at the 45-unit default width: 300 frames, 817 s, failed | 129 frames, about 320 s, a pass that finishes | MEASURED + VERIFIED | high |
+| [09](#qh-capture-09-the-reactive-highlight-rung-depends-on-the-pcs-check-and-takes-one-step-only) | The reactive highlight rung waits on the PC (never fired in the owner's stacks) and takes one step | speculars up to 4 stops past the shortest rung held in every colour | MEASURED + VERIFIED | high (dependence), medium (rule) |
+| [02](#qh-capture-02-at-the-close-up-a-higher-iso-or-a-shorter-shutter-buys-only-time) | A higher ISO or shorter shutter at the close-up buys only time | 8 s keeps SNR 21.0 at the darkest body tones against 10.8 (2 s ISO 400) and 10.7 (2 s ISO 100) | MEASURED (E-R4) | high (noise), medium (visible) |
+| [01](#qh-capture-01-the-close-up-outlasts-the-heating-hold-shoot-it-in-held-chunks) | Shoot a close-up in held chunks | x1.18 B2 signal power on the planes shot unheld (furnace keeps 0.85 at 2.83x) | MEASURED (R5) | medium |
+| [03](#qh-capture-03-more-light-at-the-source-an-led-fibre-source-on-the-same-guides) | An LED fibre source on the same guides | 1.83x light (time, not visible grain); ripple and wander gone; colour: 2 % luminance noise only | MAKER + MEASURED + DERIVED | medium |
+| [05](#qh-capture-05-short-rungs-under-the-lamps-ripple-the-rule-cannot-reach-below-1120-s) | Short rungs under the lamp's ripple: only 1/8 s and longer are flat | 0.6-3.3 % row bands avoided on rungs under 1/8 s | MEASURED (F, qh-raw) | medium (defect), low (visible) |
+| [04](#qh-capture-04-the-first-plane-after-the-approach-may-need-a-longer-wait) | WITHDRAWN: no ring-down after an approach or a move at 2.83x | none | MEASURED | (negative 11) |
 
-Counts: 5 entries, 10 negatives (section 6), 9 ideas not tested (section 8), 5 proposed sessions
-(section 7).
+Counts after the second pass: 8 entries (04 withdrawn), 13 negatives (section 6), 9 ideas not tested
+(section 8, two of them answered), 5 proposed sessions (section 7; order in 10.8).
 
 ## 2. The light budget
 
@@ -205,6 +214,11 @@ and specular = parallel - cross).
 - Known ground: frontier C8 (holds, the cap), the kept hold, the cap's wording rows (ML
   `frontier-impl-cap-words-2026-12-17`); "split the stack" exists only as words. Chunking is new.
 - Confidence: medium. The plan arithmetic is measured; the size of the gain rests on R5.
+- **Second pass (R5 measured, section 10.5):** the furnace keeps **0.85 +- 0.06 of B2** at 2.83x (8 s,
+  six groups, against the nearest held groups; groups land within 0.15 photosite of the held ones). So
+  the gain on planes shot unheld is about **x1.18**, not up to x2.3; the scaled prediction is refuted.
+  The entry stands as the means of spreading a close-up across holds (entry 06), where depth coverage is
+  the larger reason.
 
 ### qh-capture-02: At the close-up, a higher ISO or a shorter shutter buys only time
 - Where: capture (planner advice; desktop Exposure step)
@@ -224,13 +238,14 @@ and specular = parallel - cross).
 - Proposed fix: no new switch. The planner's existing rule (frontier C1 as built: base ISO, never less
   light than today without a measured reason) stays; at the close-up the Exposure step shows the light a
   chosen ISO gives up ("ISO 800 at 1.6 s: 1/8 of the light; fine detail ends about a quarter lower") and
-  offers held chunks (entry 01) when the reason is the hold. Files: `crates/strehl-ui/src/capture-measure.rs`.
+  offers held chunks (entry 01) when the reason is the hold. Files:
+  `crates/strehl-ui/src/capture-measure.rs`.
 - Expected gain: for stacks the owner would otherwise shorten: 4 to 8 times the light; detail end +22 to
   +36 % in frequency against a quarter of the light, +38 to +86 % against an eighth (DERIVED; the flat
   spectrum is the upper figure; restoration and aberrations not modelled).
 - Cost and risks: a longer stack. The risk is motion inside long frames at 2.83x, measured large before
-  the hold existed (2026-11-23: 1 s kept 0.65 to 0.82 of fine signal against 1/4 s). R4 tonight re-measures
-  it under the hold.
+  the hold existed (2026-11-23: 1 s kept 0.65 to 0.82 of fine signal against 1/4 s). R4 tonight
+  re-measures it under the hold.
 - Control: R4 tonight (section 3, "Its check"). The noise ratio between 2 s and 8 s must read about 4; if
   the 8 s arm loses more than 4 % of mid band to motion, the rule needs a stillness cap at 2.83x (C1 step
   5 has the mechanism).
@@ -239,6 +254,14 @@ and specular = parallel - cross).
   user shortens.
 - Confidence: medium-high for the noise side (measured inputs, standard model); medium for the net,
   until R4.
+- **Second pass (R4 measured, section 10.1):** on the 96 smooth tiles of the subject's darkest quarter,
+  **SNR 21.0 at 8 s ISO 100, 10.8 at 2 s ISO 400, 10.7 at 2 s ISO 100** (ratio 1.95; ISO 400 over ISO 100
+  1.005; measured over model variance 1.05 / 1.02 / 0.91; `noise_r4.py`, 16 frames an arm). Minutes saved by
+  2 s: 24 s a plane on the base group, about 150 minutes on a whole close-up (245 -> about 95). The noise
+  half is now MEASURED (confidence high); whether half the SNR shows in the close-up's picture is not shown
+  (no rendered 2 s slab; a reviewer found the 8 s slab not noise-limited, so 2 s may pass, and only a pair
+  can say). The proposed rule changes: base ISO stays (the high-gain ISO buys nothing); a shorter shutter
+  is a lever for depth (entry 06) to be priced by a rendered pair, not a free gain.
 
 ### qh-capture-03: More light at the source: an LED fibre source on the same guides
 - Where: rig (hardware), with nothing in the software beyond the lamp's colour in a profile
@@ -269,6 +292,10 @@ and specular = parallel - cross).
   source is the real cure"); C8 (flash). New: the measured per-colour budget, the same-guide LED that
   keeps the look, the blue deficit from the WB tables, and the hold-time consequence.
 - Confidence: medium. The rates and colour are measured; the gain rests on maker figures.
+- **Second pass (section 10.6 and entry 07):** qh-raw's negative and this entry measure different things:
+  the colour alone changes developed luminance noise by 2 % (qh-raw); the +0.87 stop is quantity. The
+  entry's case is now quantity (a whole close-up 245 -> about 155 minutes) and steadiness (tonight's lamp
+  moved up to 12 to 17 % inside a group and carried 0.6 to 3.3 % ripple bands under 1/8 s), not blue.
 
 ### qh-capture-04: The first plane after the approach may need a longer wait
 - Where: host
@@ -289,6 +316,11 @@ and specular = parallel - cross).
 - Known ground: night 5 and 7 records; the 2026-11-20 settle test that set 2000 ms; DI List 3 (settle
   between planes, no effect).
 - Confidence: low.
+- **Second pass: WITHDRAWN.** No ring-down at 2.83x tonight: 17 survey runs of `E`, each starting with
+  the approach and the 2000 ms settle, read member 1 over members 2 to 4 at 0.999 in the first group and
+  0.993 in the second (paired +0.009 +- 0.005); `C2`'s groups after a +17 move and back 1.005 against
+  0.993 unmoved (`sharp.py`; negative 11). Night 5's soft start is not reproduced with today's 2000 ms
+  settle.
 
 ### qh-capture-05: Short rungs under the lamp's ripple: the rule cannot reach below 1/120 s
 - Where: capture (planner), rig (source)
@@ -314,6 +346,13 @@ and specular = parallel - cross).
 - Known ground: frontier C5 (rule built, off; the 50 Hz correction). New: the owner's actual rung and the
   rule's one-way reach.
 - Confidence: medium that the bands exist; low that they are visible.
+- **Second pass (`F`, measured by qh-raw, `banding2-night11-F.tsv`):** row-band line 1/8 s 0.023 % (null
+  0.019), 1/25 s 0.27 %, 1/30 s 0.32 %, 1/50 s 0.66 %, 1/60 s 0.35 %, 1/100 s 0.83 %, **1/125 s 0.63 % (null
+  0.32)**, 1/250 s 3.3 % (null 0.6). The first cut's fix (move 1/200 s to 1/125 s, about 0.1 to 0.2 %) is
+  wrong on tonight's lamp: 1/125 s is banded. Only 1/8 s and longer are flat. The close-up's own ladder (1.3
+  s, reactive 1/8 s) is flat; the owner's life-size reactive 1/200 s sits between 0.63 and 3.3 %. Corrected
+  fix: keep reactive rungs at 1/8 s or longer where the census allows; under that, record the band size,
+  and treat a DC source (entry 03) as the cure. Entry 09's second rung inherits this.
 
 ## 6. Negatives (looked at and found clean)
 
@@ -351,6 +390,12 @@ and specular = parallel - cross).
 10. **Lucky selection among repeated frames, at life size.** Held, a 1 to 4 s exposure keeps 0.98 to 0.99
     of the mid band against a short one (C1 table), so choosing the best of several frames can gain at
     most 1 to 2 % there (DERIVED). At 2.83x it waits on the repeat set (idea 1).
+11. **No ring-down after an approach or a move at 2.83x** (second pass; entry 04 withdrawn; `sharp.py`).
+12. **No spatial filter on long exposures up to 8 s** (qh-raw on tonight's darks: hot sites grow with time,
+    photon noise white at every time; the 8 s readout's extra dark variance is 1.5 % of the variance at 100
+    DN). Idea 2 answered.
+13. **Placement at one plane over an hour:** held groups wander under 0.3 photosite in an hour at 2.83x and a
+    running furnace moves them 0.15 (`shifts.py`); nothing a capture must correct.
 
 ## 7. Proposed sessions that need the owner's hands
 
@@ -409,20 +454,23 @@ Each is short and needs nothing bought. Times include setting up; captures at th
 9. **An objective at the close-up** (NA 0.14 at 2.8x: 1.5x the cutoff, 2.3x the light per photosite,
    DERIVED). Needs a rail; parked with tiling.
 
-## 9. What waits on tonight, what was not looked at, what is kept
+## 9. What waited on tonight, what was not looked at, what is kept
 
-**Waits on rig night 11** (`C:\strehl-scratch\impl\rig\caps\night11\`, empty at 01:50): R2 (the Start's
-ring-down, entry 04), R3 (darks from 1 s to 8 s, idea 2), R4 (the interleaved ISO set, section 3's check
-and entry 02), R5 (the furnace at 2.83x, entry 01), the flicker groups (entry 05), and the repeat set
-(idea 1). R1 was withdrawn (known ground).
+**Waited on rig night 11, answered in section 10:** R2 (no ring-down; entry 04 withdrawn), R3 (no spatial
+filter; idea 2 answered, by qh-raw), R4 (MEASURED; entry 02), R5 (MEASURED; entry 01), the flicker groups
+(entry 05 corrected), the repeat set (idea 1: not measurable tonight, the lamp's wander dominates). R1 was
+withdrawn (known ground).
 
 **Not looked at:** the lamp's heat on the specimen; the camera's thermal drift beyond the records; the
 host's retake policy; sixteen-shot capture (the engine has no assembly); the light's angle and diffusion
 (survey 1 R10).
 
-**Kept on disk:** `C:\strehl-scratch\impl\qh-capture\` (1.7 MB: quick-look PNGs and message files). The
-restored RAWs (about 2.4 GB) were deleted at hand-back; the scripts restore them again from the library.
-Nothing was written to `D:\StrehlCaptures`; the census restored each RAW to a scratch folder and deleted it.
+**Kept on disk** (second pass): `C:\strehl-scratch\impl\qh-capture\r\` (the three renders of night 11's product
+stack: masters and results, about 2.7 GB, for the review's re-run; delete after it), `...\arms\` (the
+every-2nd and every-3rd plane folders: hard links into night 11's product folder, no extra space; delete with
+the renders), `...\n11\` (powers, pixel-shift reports, level tables: under 100 MB). Restored RAWs were
+deleted after each read. Nothing was written to `D:\StrehlCaptures` or to `caps\night11`. The scratch copy
+of the lens memory taken in the first pass was deleted in the second.
 
 **Sources (web, 2026-12-18).** Schott KL 1500 LCD datasheet (galvoptics.co.uk) and manual
 (manualzilla.com/doc/6139578); KL 2500 LED sheets (media.schott.com; medicaltools.se kl2500led); KL 1600
@@ -431,3 +479,345 @@ Sony help guide ILCE-7CR (helpguide.sony.net/ilc/2370: pixel shift, shutter type
 Sony support article 00229990 (14-bit limits); Kasson, a7R IV silent shutter speed and full well
 (blog.kasson.com); PetaPixel 2019-09-16 (a7R IV star eater); DPReview forum thread 4738227 (A7R V);
 Ma et al. 2007, EGSR (vgl.ict.usc.edu).
+
+## 10. Second pass: rig night 11 measured (2026-12-18, from 05:15)
+
+Night 11's sets (`C:\strehl-scratch\impl\rig\caps\night11\`, read-only; the rig lane's record
+`experiments/quality-hunt-2026-12-18/rig-night11.md` on `impl/rig-night11`). Tools: the reference build's
+`strehl-cli.exe` (candidate 19, `C:\strehl-scratch\impl\integration\c19\package\`) for `stillness powers`,
+`stillness compare` and `pixel-shift`; this lane's Python on RAWs restored one at a time by
+`strehl-raw-archive.exe restore` into scratch and deleted after. Tables under
+[qh-capture/n11/](qh-capture/n11/). Lane qh-raw measured `C`, `D`, `E` and `F` at the sensor level
+(`impl/qh-raw`, `qh-raw.md` and `qh-raw/`); its numbers are cited, not repeated.
+
+### 10.1 What tonight measured against what the first cut modelled
+
+| First-cut claim | Tonight | Label | Where |
+| --- | --- | --- | --- |
+| 02: at 2 s the body's darkest tones keep half the SNR of 8 s; ISO 400 adds under 2 % | **SNR 21.0 at 8 s ISO 100, 10.8 at 2 s ISO 400, 10.7 at 2 s ISO 100** on the 96 smooth tiles of the subject's darkest quarter (471, 121, 113 e- a frame); ratio 1.95 and 1.96 (model 2.00); ISO 400 over ISO 100 at 2 s **1.005**; measured over model variance 1.05, 1.02, 0.91 | MEASURED | `noise_r4.py`, [n11/noise-r4.txt](qh-capture/n11/noise-r4.txt); `E-R4`, 16 frames an arm |
+| 01: the furnace at 2.83x may cost far more than at life size (scaled to 0.43 of B2) | **B2 kept 0.85 +- 0.06** (B1 0.93 +- 0.06) against the held 8 s groups nearest in time; 0.75 +- 0.08 against the earlier held set, which itself drifted (placebo below). Placement: **groups land within 0.15 photosite** of the held groups (y +0.10 to +0.15); drift inside a group 0.51 photosite (largest member, median) against 0.43 and 0.31 held | MEASURED | `stillness compare`, [n11/compare-summary.txt](qh-capture/n11/compare-summary.txt); `shifts.py`, [n11/shifts.tsv](qh-capture/n11/shifts.tsv); `members.py`, [n11/members.tsv](qh-capture/n11/members.tsv) |
+| The scaled prediction | **refuted**: 0.85, not 0.43. The loss at 2.83x is about 1.5 to 2 times life size's (0.90 to 0.935 there), not the 4 to 9 times a rigid translation scaled by magnification gives | MEASURED against DERIVED | as above |
+| 04: a ring-down after the approach | **not seen**: 17 survey runs of `E` (each begins with the approach and the 2000 ms first-plane settle) read member 1 over members 2 to 4 at 0.999 in their first group and 0.993 in their second (paired difference +0.009 +- 0.005); the 1 s run of `C` 0.997 to 1.006 in every group; `C2` (a move of +17 and back before each group) 1.005 against 0.993 for unmoved groups | MEASURED | `sharp.py`, [n11/sharp-E.tsv](qh-capture/n11/sharp-E.tsv), [n11/sharp.tsv](qh-capture/n11/sharp.tsv) |
+| 05: the owner's 1/200 s rung keeps 0.52 of the ripple; 1/125 s would keep 0.066 | qh-raw's row-band line on `F` (amplitude over a flat 1/8 s reference): **1/8 s 0.023 % (null 0.019), 1/125 s 0.63 % (null 0.32), 1/100 s 0.83 %, 1/250 s 3.3 % (null 0.6)**; 1/200 s was not shot. 1/125 s is not flat on tonight's lamp | MEASURED (qh-raw) | `qh-raw/banding2-night11-F.tsv` |
+| R3 (idea 2): a spatial filter on long frames | **none up to 8 s** (hot sites grow with time; photon noise white at every time); the 8 s readout carries 46 % more dark variance (1.90 against 1.30 DN^2), 1.5 % of the variance at 100 DN | MEASURED (qh-raw) | `qh-raw.md`, tonight's darks |
+| Idea 1: lucky selection at 2.83x | **not measurable tonight**: per-group detail in the held repeat set varies 5 % rms, but it follows the lamp (correlation 0.76 with the group's member level spread), not the stand | MEASURED | `powers` of `C` |
+| The policy model's photon rates | the darkest smooth body tiles collect 471 e- in 8 s (59 e-/s) and the green p25 of the survey 347 e-/s: the same order as the model's | MEASURED | as above |
+
+Controls. `stillness compare` placebo: the held 8 s set split in halves reads 0.98 +- 0.01 (a 2 % drift
+inside the held hour, so every held-against-released reading carries about 2 % of drift; the 0.85 above is
+against the held groups nearest in time). The group placement's control: the reference frame against itself
+reads 0.000. The noise estimator's control: measured over model variance near 1 in every arm (texture
+leaking into G1 - G2 would push every arm over 1 alike). The ring-down statistic's control: unmoved later
+groups spread 0.92 to 1.04.
+
+### 10.2 Where a close-up plane's time goes, and a whole close-up in one night
+
+From the product stack's journal (`timeline.py`, [n11/product-groups.tsv](qh-capture/n11/product-groups.tsv);
+MEASURED): 64 planes, 128 groups, **41.9 s a plane**.
+
+| Part | Seconds a plane | Share |
+| --- | --- | --- |
+| Base exposure, 4 x 8 s | 32.0 | 76 % |
+| The base group's camera time and transfer beyond the exposure (0.51 s between shots, about 1.6 s to the first RAW) | 3.1 | 7 % |
+| Highlight groups: 1.3 s group 8.16 s and reactive 1/8 s group 4.29 s, on every second plane (the reactive group fired on 32 of 32 ladder planes) | 6.2 | 15 % |
+| Focus moves (the lens leaves during the last transfer: 0.02 s median), journal, checks | 0.6 | 1 % |
+
+A whole close-up: the subject is in focus from about 56,200 to 62,100 (day 10's pass; tonight's sweeps
+55,593 to 62,090), **350 to 380 planes at step 17, 245 to 265 minutes at 41.9 s**, plus the 15-minute settle.
+A hold shoots at most 75 minutes (its 90-minute cap less the settle), so a whole close-up needs 4 holds:
+about 360 minutes of heating off, where the rig lane's night allows 170 (tonight 128.7 went on two holds and
+a 2-minute stand). **At today's settings a whole close-up does not fit one night, held or not.**
+
+The honest levers, each with tonight's numbers:
+
+| Lever | Seconds a plane | Planes | Minutes (shooting) | Holds | Picture cost | Label |
+| --- | --- | --- | --- | --- | --- | --- |
+| Today: 8 s, step 17, rungs every 2nd plane | 41.9 | 350 | 245 | 4 | none | MEASURED |
+| 2 s at ISO 400 (or ISO 100; same) | about 16 (11.1 base; rungs at a quarter of today's, 1/3 s and 1/32 s, 4.4 and 4.6 s, every 2nd plane; 0.6) | 350 | about 95 | 2 | **SNR halved** at every tone (MEASURED 1.95x); detail end 18 to 27 % lower in frequency (DERIVED); visibility in the picture not shown | MEASURED / DERIVED |
+| Twice the light (a second source into the same diffuser, or guides at 0.7 of their distance) at 4 s | about 25 | 350 | about 146 | 2 | none if the look holds (S1) | DERIVED |
+| KL 2500 LED (1.83x) at 4.4 s | about 27 | 350 | about 155 | 3 | none; colour (entry 03) | DERIVED |
+| Step 34 (every second plane) at 8 s | 41.9 + the rung on every kept plane | 175 | about 140 | 2 | fine band 0.91 of the step-17 render on its detailed tiles (p10 0.69), mid 0.97, coarse 0.99; fine-band power 1.01 (not blurrier); MEASURED (renders, `stepcmp.py`); native crops show no plain loss | MEASURED |
+| Step 51 (every third plane) at 8 s | about 41.9 | 117 | about 82 | 2 (1 at 75 min with fewer rungs) | fine band 0.87 (p10 0.64), mid 0.95, coarse 0.98; fine-band power 1.09 (a little noisier); native crops show no plain loss | MEASURED |
+| Rungs on every 4th plane instead of every 2nd | 38.8 | 350 | 226 | 4 | glints between rung planes borrow a farther rung (not measured) | DERIVED |
+| Twice the light and step 34 | about 30 (rungs on every kept plane), or 25 (rungs on every second kept plane) | 175 | about 88, or 73 | 2, or **1** | as the two rows | DERIVED |
+
+So one held night for a whole close-up needs two of the levers together; light is the only one that costs
+nothing in the picture, and the step is the only one that costs nothing to buy. The rows marked DERIVED use
+the cadence `4 T + 3.1 s` (MEASURED from 0.4 to 8 s) and tonight's rung timings.
+
+**The held-chunk scheme's seams** (entry 01). Night 11 has no stack that crosses a hold. What a seam could
+carry: (1) placement: tonight's groups at one plane wandered 0.3 photosite over the hour and the furnace
+phase moved them 0.15 (MEASURED), well inside what the pairwise alignment solves; (2) the lamp: hold 2 began
+after a re-light and its light differed by +20 % at the same plane (1,416 DN in the product stack at 60,680,
+1,698 DN in `C` an hour later; MEASURED), so a chunk boundary with a re-light is a level step the fold must
+not see (P1, per-plane level, is stopped); (3) focus: the held set's detail drifted 2 % in an hour at one
+lens position (placebo above). The test that would show a seam: one 64-plane slab shot as two chunks (planes
+1 to 32 in one hold, release, 20 minutes of heat, a fresh hold with its settle, planes 33 to 64), against the
+same slab shot in one hold the same night, lamp never switched; render both; compare the planes' placements
+across 32/33 (`STREHL_PLACEMENT_CHECK`), the per-plane level step there against neighbouring steps, and native
+crops across the depth of planes 30 to 35. Cost: about 2 x 45 minutes of capture and one extra settle.
+
+### 10.3 Corrections to the first-cut entries (made in place above, summarised here)
+
+- **01** stands, with a smaller gain: the furnace keeps 0.85 of B2 at 2.83x (not 0.43), so held chunks
+  buy about x1.18 of B2 signal power on the planes shot unheld today. Depth coverage (entry 06), not the
+  hold's sharpness, is the first-order reason to structure a close-up across holds.
+- **02** is MEASURED now for the noise half (E-R4); the net (is half the SNR visible) still has no
+  rendered pair.
+- **03** is reconciled with qh-raw (section 10.6) and gains a stronger reason, the lamp's own
+  unsteadiness (entry 07).
+- **04** is withdrawn: no ring-down after an approach or a move at 2.83x tonight. Moved to the negatives.
+- **05** is corrected by tonight's `F`: 1/125 s is not flat on this lamp (0.63 %); the only flat short
+  rung is 1/8 s.
+
+### 10.4 New entries
+
+### qh-capture-06: A whole close-up does not fit one night; plan it to fit
+- Where: capture (planner, host), rig (light)
+- What is lost today: most of the close-up subject lies outside what one night can shoot. Tonight's
+  64-plane slab (1,071 focus units of about 5,900) covers 18 % of the weevil's depth; a reviewer found
+  the slab clean at native scale and noise not its limit, so depth, not sharpness or noise, is what the
+  close-up picture lacks.
+- Evidence: MEASURED: 41.9 s a plane and its breakdown (section 10.2, `timeline.py`); the in-focus range
+  (day 10's pass, tonight's sweeps); the hold's 90-minute cap and 15-minute settle (rig-day10.md,
+  rig-night11.md); 128.7 minutes of heating off on night 11 against the lane's 170. DERIVED: the levers
+  table (cadence `4 T + 3.1 s` and tonight's rung times). MEASURED, the step lever: night 11's product
+  stack rendered as shot and as every second and every third plane (`subset.py`, `render.py`, candidate
+  19 at the desktop's settings; masters `9c4616c7...` (equal to qh-atlas's render of the same capture),
+  `996d5894...`, `4b4fd22e...`); `stepcmp.py`, [n11/stepcmp.txt](qh-capture/n11/stepcmp.txt): on the 165
+  detailed tiles the arms keep 0.91 (step 34) and 0.87 (step 51) of the step-17 render's finest band
+  (sigma 0.5/1 px), 0.97 and 0.95 of the next, 0.99 and 0.98 of the coarse, with the finest band's power
+  at 1.01 and 1.09 of the step-17 render's; the control blur of 0.7 px reads 0.73 and power 0.57 (a real
+  blur lowers both). Native crops, 384 px, of the four places that differ most:
+  [owner-pairs/](qh-capture/owner-pairs/captions.txt).
+- Cause: 8 s at f/8 and 2.83x (the lamp's light) and a step of 17 (0.14 of the measured sharp depth of
+  121 to 126 units) multiply to 245 minutes; the hold cap and the house's heat budget divide the night.
+- Proposed fix: (a) the planner states coverage against the night: "350 planes, 4 h 5 min, needs 4 holds;
+  tonight's heating budget covers 2", and offers the levers that keep the picture, in order: more light
+  (S1, then a source), the step from the measured sharp depth (step 34 is about a quarter of the
+  close-up's 121 to 126 units instead of a seventh; tonight it kept 0.91 of the finest band and all its
+  power), offered once the owner has looked at the pairs, rungs every 4th plane where the census allows;
+  (b) entry 01's held chunks to spread a stack over holds within one night's budget, or over two nights
+  with the lens and stage untouched (the second night resumes at the next plane; the same seam test
+  applies). Files: `crates/strehl-ui/src/capture-plan*.rs` (the plan view),
+  `crates/strehl-capture/src/hold.rs`, `worker.rs`.
+- Expected gain: the whole subject in focus instead of a fifth of it, at the close-up; with twice the
+  light and step 34, one held night (about 73 to 88 minutes of shooting).
+- Cost and risks: a coarser step loses fine detail between planes (tonight 9 % of the finest band at step
+  34 and 13 % at step 51 differ from the step-17 render, with no loss of fine-band power; the metric
+  reads a different but equally sharp plane's detail as loss, so these are upper bounds on what is lost);
+  more light needs the owner's hands or money; chunks carry seams (section 10.2).
+- Control: the subset renders (every 2nd and 3rd plane of the same capture) against the full slab, same
+  build and settings; a flat ground region as the null for the detail metric.
+- Known ground: C2 (the step from the through-focus width), the step pair of night 7 (step 12 against 8
+  at life size: 1.2 to 2.0 % of the mid band), tiled capture (parked). New: the close-up's own budget,
+  and that depth, not noise, limits the close-up picture.
+- Confidence: high for the arithmetic (MEASURED times); medium for the step lever.
+
+### qh-capture-07: The lamp was unsteady for a whole hold after a re-light, and its light follows its own power
+- Where: rig (lamp), capture (host's in-flight check), calibration (lamp check off by default)
+- What is lost today: within a four-shot group the members received light up to 12 % apart (17 % in
+  `E-R4`); brighter is bluer (R/G -0.09, B/G +0.11 per unit of level, MEASURED), so a group's members
+  carry a colour difference of about 1 % per 10 % of level that a scalar member gain does not remove. In
+  the product stack 13 of 64 base groups have members over 2 % apart (the reviewer's 11), in five
+  episodes; in hold 2 (after the darks re-lit the lamp) the median group spread was 2 to 5 % for the
+  whole hour.
+- Evidence: MEASURED, `levels.py` (each RAW's whole-area mean per colour, which a sensor shift does not
+  change) on every RAW of `product`, `C`, `C2`, `E-R4`, `G`;
+  [n11/levels-C8.tsv](qh-capture/n11/levels-C8.tsv),
+  [n11/levels-product.tsv](qh-capture/n11/levels-product.tsv), `alllamp.py`, `prodlamp.py`:
+
+  | Set (hold) | Lamp plug | Groups | Member spread, median | Max | Over 2 % |
+  | --- | --- | --- | --- | --- | --- |
+  | product (1) | 172.4 to 181.6 W | 64 base | 0.96 % | 9.6 % | 13 |
+  | C 8 s (2) | 196.3 to 200.0 W | 16 | 3.74 % | 12.8 % | 11 |
+  | C 1 s (2) | 195.6 to 198.2 W | 8 | 0.92 % | 3.2 % | 2 |
+  | C2 (2) | 199.1 to 200.9 W | 6 | 2.14 % | 9.5 % | 3 |
+  | E-R4 (2) | 190.3 to 201.4 W | 12 | 4.72 % | 17.6 % | 10 |
+  | G, furnace (none) | 192.9 to 199.1 W | 6 | 5.07 % | 11.2 % | 5 |
+
+  In the product stack the spread grows with the shot's place in the group (members 2, 3, 4 against member 1:
+  0.85, 1.85, 2.35 % rms), as a level that wanders through a 35-second group would; its episodes sit where the
+  plug's power stepped from 181 to 173 W (03:08 to 03:14). In `C` the group's mean level follows the plug's
+  power (correlation 0.92, slope 4.4 in logs) and not the mains (voltage 117.4 to 119.1 V, correlation 0.10).
+  At the same plane (60,680) the light was 1,416 DN at 172 W in hold 1 and 1,698 DN at 198 W in hold 2 (+20 %
+  for +15 % of power). qh-raw read the same set independently: 3.18 % rms frame to frame, range -12 to +3 %.
+- Cause: shown as far as this: the lamp's light changes with the lamp's own power draw, which the mains
+  do not explain; the unsteady hold began 25 minutes after the lamp was cut and re-lit for the darks and
+  stayed unsteady for the hour. The frontier saw the same twice (1.7 % after a re-light; a 1.5-hour
+  episode with no re-light). That the KL 1500's regulation or an ageing lamp is the source is ARGUED (the
+  maker's lamp life is about 50 hours at step 6, 150 at step 5; the owner's step is not recorded).
+- Proposed fix, in order of cost:
+  1. Never cut the lamp inside a session that will shoot again (darks by a lens cap or with managed power
+     only switching the lamp's output, not its plug). Tonight's re-light preceded the unsteady hour.
+  2. Turn on the calibration's lamp check (frontier C5 step 1, built, off): 20 frames before a stack, "not
+     steady" over 0.5 % rms. Tonight's hold 2 would read about 3 % and be flagged.
+  3. In flight, the PC's follow check already fits each group's member gains (the `pixel-shift` report's
+     `gains`); flag a group whose members differ by more than 2 % and retake it once when they differ by more
+     than 5 % (tonight: 5 of 64 product groups, 3 minutes under the hold). The camera shoots electronically:
+     a retake costs time, not shutter wear.
+  4. Log the plug's power at its polling rate with each exposure's start and end (today one reading a group,
+     up to 4 s old), so a group's light can be judged without decoding.
+  5. A regulated (DC) LED source (entry 03).
+- Expected gain: groups' members within 2 % instead of up to 12 to 17 %; colour difference between
+  members under 0.2 % instead of about 1 %. Whether the present spread shows in a picture is not shown
+  (the fold divides scalar member gains out: `merge_cmd.rs`, `inv: m.gains`, VERIFIED by reading, not
+  traced); what remains after that is the colour shift and the gate's decisions. One consequence does
+  reach the picture: in the render of the product stack (`r/n11-full/log.txt`, MEASURED) the highlight
+  fusion refused the exposure ratio of planes 7 and 8 ("measured ratio 7.801 against a start of 6.154 ...
+  +0.342 EV, beyond the 0.25 EV bound") and left them "on the base exposure alone ... a pin on those
+  planes is not neutralised and may render coloured". The cause is one frame: member 1 of the 1.3 s rung
+  at 60,102 read 226.6 DN against 276 to 278 for members 2 to 4 (-18 %), while the base groups either
+  side read steady (`levels.py`). Member 1 against the rest is not low on average after a shutter change
+  (median 1.000, 0.999 and 0.998 for the 8 s, 1.3 s and 1/8 s groups), so it is the lamp, not the camera.
+- Cost and risks: 20 frames (about 40 s at 0.4 s) before a stack; retakes under the hold; a retake rule
+  that fires on most groups in an hour like hold 2 (then the check before the stack is the remedy).
+- Control: the whole-area mean is shift-invariant (members shifted by a photosite read the same mean on a
+  steady lamp: the 1 s set in the same hold reads 0.92 % median); the colour slope is measured on the
+  same frames; the plug correlation is against a placebo of mains voltage (0.10).
+- Known ground: frontier C5 (lamp steadiness, built off), qh-raw-01 (planes up to 7 % dark in owner
+  stacks, P1 stopped). New: the light follows the lamp's power, not the mains; the unsteady hour after a
+  re-light; the in-flight gain check and retake rule.
+- Confidence: high that the light moved (two independent readings, qh-raw and this lane); medium for the
+  cause; low for the picture cost (not rendered).
+
+### qh-capture-08: The calibration's survey at the close-up is planned at a 45-unit width and runs out of time
+- Where: desktop (calibration)
+- What is lost today: the first calibration at a new magnification can fail ("The survey did not finish
+  in time"), as tonight's did at 893 s, so no Accept is possible and the plan falls back to an older one.
+- Evidence: MEASURED from the failed survey's journal (`timeline.py`,
+  [n11/survey-groups.tsv](qh-capture/n11/survey-groups.tsv)): 300 single RAWs at 208 positions, 177 of
+  them 45 units apart, a cluster of 25 at 9 units, 208 frames at 1.3 s (2.80 s each from intent to
+  buffered) and 92 at 1/25 s (1.55 s each); **817 s** from the first to the last frame. VERIFIED by
+  reading: the grid's spacing is `w0`, the lens memory's width at the position or, with none,
+  `DEFAULT_DEPTH` = 45 units (`capture-workspace.rs`, `LensMemory::seed`; `capture-measure.rs`); the grid
+  runs from the range's start less 3 `w0` to its end plus 2 `w0`, a long frame at every position and a
+  short one at every second, plus the cluster (`survey_grid`); `plan_survey` fits only the shutter to the
+  limit and only behind the exposure rule's switch (`plan.exposure`, off by default), so as shipped the
+  frame count is never fitted. The close-up's sharp width is 121 to 126 units (day 10, night 9), so the
+  grid is 2.8 times denser than its own rule asks. Day 10's survey (158 longs over a range 2,000 units
+  shorter) took 225 frames and passed; tonight's sweep found detail down to about 54,100, which added the
+  75 frames.
+- Cause: shown: the close-up position has no lens-memory entry (the lens memory read at 01:40 held widths
+  for positions 20,000 to 32,000 only; the rig lane's test desktops run on scratch copies of it), so the
+  survey uses 45 units.
+- Proposed fix: (a) take `w0` from the sweep where the lens memory has nothing: the sweep's own tiles
+  show how many 187.5-unit sweep positions a detail stays sharp over, a bound good to a factor of two,
+  and the survey's cluster then measures the width properly; or scale the default with the lens
+  position's magnification. (b) Fit the frame count, not only the shutter, to the limit whatever the
+  exposure rule's switch (thin the long frames to every `w0` of the nearest known width; keep the
+  cluster). (c) Write the width learnt by a pass into the lens memory even when a later stage fails.
+- Expected gain: at `w0` = 126 the same grid is about 69 long, 35 short and 25 cluster frames, **129
+  frames, about 320 s**, inside the 360-second limit with the shutters as they are (DERIVED). The
+  calibration finishes at the close-up on the first try, in a third of the time.
+- Cost and risks: a wrong bound from the sweep under-samples the survey's depth census; the cluster still
+  measures the width, so the step is unaffected.
+- Control: replay the night 11 sweep's facts through `survey_grid` with `w0` = 45 (must give 300 frames)
+  and 126 (about 129), a unit test; then one close-up pass on the rig.
+- Known ground: the review's finding (the desktop's fixed 360 s, doubled for two shutters; `plan_survey`
+  fits only the shutter); spec 4.2 of the calibration spec. New: the 45-unit default as the reason the
+  frame count tripled, and the smallest survey that still does the spec's job.
+- Confidence: high (journal and code agree).
+
+### qh-capture-09: The reactive highlight rung depends on the PC's check and takes one step only
+- Where: host (capture), PC (follow check)
+- What is lost today: a specular brighter than the shortest rung is clipped in one colour first and
+  renders as a violet patch inside a white highlight (the atlas review's entry 06 on the green-gold
+  scarab of 2026-12-05).
+- Evidence: MEASURED from the journals: the 12-05 capture (`stack-1796516720085-650`) planned one rung,
+  1/15 s every 2nd plane, and no reactive rung (its plan has no `react` or `shorter`); the specular there
+  is 2 to 4 times that render's ceiling (the review), 1 to 2 stops beyond the rung. The owner's later
+  ladder capture (`-1796555766941-2293`) had a fixed second rung at 1/125 s on every ladder plane, and
+  shows the true green-white highlight. Since then the reactive rung exists; in the owner's library it
+  has never fired: of the four stacks planned with `react`, three logged "error correction went off: the
+  PC is not checking" and took no reactive group, and the butterfly logged no reaction at all. On night
+  11, with the PC checking, it fired on 32 of 32 ladder planes. VERIFIED by reading `worker.rs`
+  (`due_reactions`, `react_shutter`, `REACT_MIN_SITES` = 64) and `highlight-fusion.rs` (`pinned_sites`: a
+  2 x 2 quad of member 1 counts when any of its colours is at or over 0.9 of the container's pin, inside
+  the subject): the count is already per colour (any colour), the trigger is 64 quads a plane, the answer
+  comes from the PC, and the reaction is one group about two stops shorter, once a plane.
+- Cause: so today's logic would protect a capture like 12-05's only while the PC checks; it would not
+  protect a specular more than two stops past the reactive rung, nor one smaller than 64 quads on its
+  plane (the 12-05 patch was 142 photosites, about 35 quads, though other glints on the plane add to the
+  count).
+- Proposed fix: (a) count pinned quads on the host from member 1 of the shortest group (a scan of one RAW
+  already in the Pi's memory), so the reaction never waits on the PC; (b) after a reactive group, count
+  it again and take one more group two stops shorter while 16 or more quads stay pinned, up to the
+  camera's shortest shutter or two extra rungs; (c) keep the colour rule (any colour at the pin), which
+  is right.
+- Expected gain: speculars up to 4 stops past the shortest planned rung held unclipped in every colour,
+  with or without the PC. Cost in frames: one or two 4-RAW groups on the planes where a glint still clips
+  (tonight the first reactive rung cost 137 s of 2,683, 5 %; a second fires only where the first still
+  pins).
+- Cost and risks: Pi CPU for one scan a ladder plane; more RAWs on glint-rich planes. Short rungs sit on
+  the lamp's ripple (entry 05): a second rung at 1/32 s or shorter carries 0.3 to 3 % row bands.
+- Control: replay the night 11 product stack's reactive groups through the counter (they must read under
+  16 where the fusion left no pinned site); a planted clipped specular in a test frame must fire the
+  second rung.
+- Known ground: survey N16 (the reactive rung), SH X5 (the pinned cue), the atlas review's entry 06. New:
+  the dependence on the PC and the evidence that it never fired in the owner's own stacks; the iterated
+  rung.
+- Confidence: high for the dependence (journals and code); medium for the iterated rule (not run).
+
+### 10.5 The furnace at 2.83x: the measured worth of the hold
+
+`G-R5-furnace` (6 groups at 60,680, 8 s, the furnace running at every read) against the held 8 s groups:
+
+- Fine detail: B2 kept **0.85 +- 0.06** against `E-R4`'s held 8 s groups (the nearest in time, 04:49 to
+  04:56), B1 0.93 +- 0.06; 0.75 +- 0.08 against `C` (04:14 to 04:23), which the held placebo shows had
+  itself drifted by 2 to 5 % in the hour. MEASURED, `stillness compare`.
+- Placement: each group's first shot lands within 0.25 photosite of the held groups' (y moved +0.10 to
+  +0.15 photosite when the furnace ran); inside a group the largest member's drift is 0.51 photosite
+  (median) against 0.43 (`C`) and 0.31 (`E-R4`'s 8 s groups). MEASURED.
+- So the hold is worth about 15 % of mid-band signal power at 2.83x on this stand (7 to 10 % at life
+  size). It is not worth shortening the exposure for (entry 02), and it is worth keeping a close-up
+  inside holds (entry 01). The scaled prediction of the first cut (0.43) is refuted.
+
+### 10.6 Entry 03 against qh-raw's negative: what each measured
+
+- qh-raw measured **developed luminance noise at equal green level**: through the camera's colour matrix,
+  a daylight-balanced source changes luminance noise by -2 % and moves chroma noise from blue to red
+  (blue -23 %, red +21 %). That is the source's **colour** alone, with the exposure re-set to the same
+  green.
+- This lane's first cut stated **raw electrons a second per colour** for a brighter source: +0.87 stop
+  overall from the maker's lumens, of which +0.54 stop in blue and -0.47 in red comes from the colour.
+  The colour part is qh-raw's -2 % in luminance noise; the rest is quantity of light.
+- What a new source would and would not do for the owner's pictures:
+  - Luminance noise: from the colour, 2 % (qh-raw); from 1.83 times the light at equal time, 1.83 times the
+    photons, about 26 % lower noise in amplitude (DERIVED). The close-up's slab is not noise-limited (the
+    reviewer), so this buys time, not visible grain.
+  - Exposure time: at equal light per depth, 8 s -> 4.4 s; a whole close-up 245 -> about 155 minutes of
+    shooting (section 10.2).
+  - Colour noise in blue: -23 % (qh-raw), red +21 %.
+  - Steadiness: the lamp's 120 Hz ripple (0.6 to 3.3 % row bands on rungs under 1/8 s, MEASURED) and its
+    level wander (entry 07) gone, if the maker's "ripple free DC" holds (MAKER claim, not measured here).
+  - Heat at the subject: not measured; a fibre source already keeps the lamp's heat away; the LED unit draws
+    less (the KL 1600 LED under 40 W against the KL 1500's 170 to 200 W at the plug), and LEDs emit almost no
+    infrared, so less heat reaches the subject (ARGUED).
+- So entry 03's reason is now chiefly quantity and steadiness, not colour; its "+1.4 stop in blue" stands
+  as a raw figure but does not translate into luminance noise.
+
+### 10.7 Optics and the ground at the close-up
+
+- **The aperture compare at the close-up** ran once, on day 10 (rig-day10.md A5): "f/8: finest detail
+  x1.23 over f/5.6; f/11 not judged (1 tiles)". It would choose f/8 again; f/11 was never judged at the
+  close-up (one tile). Tonight's pass failed before its compare (entry 08). With the measured green
+  cutoff 0.452 cycles/px at f/8 and detail ending at 0.7 of it, f/11 would move the cutoff to about 0.33
+  cycles/px, near where f/8's detail ends now (DERIVED), so f/11 is unlikely to win; one judged compare
+  would settle it.
+- **The ground at the close-up** (product frame 317, plane 60,663, 8 s; `glare.py`,
+  [n11/glare-product-317.txt](qh-capture/n11/glare-product-317.txt)): far from the subject the ground
+  reads 7.4 to 12 DN (3 to 4 e-/s; 0.55 to 0.7 % of the subject's median), against the dark set's 0.25 to
+  0.48 DN at 8 s: the ground is lit, at 20 to 40 times the dark level, a smaller share of the subject
+  than at life size (0.8 to 1.3 %). Near the subject the rise is the subject's own defocused light (the
+  antenna and legs lie out of focus over it). Glare is still not separable without session S3.
+
+### 10.8 Sessions needing the owner, in order (changed by tonight)
+
+1. **S1, the light as it stands** (now first): read the lamp's step and aperture, measure the guides, and
+   try 0.7 of their distance. Tonight shows the lamp both dim (entry 06's first lever) and unsteady (entry
+   07); its step decides whether the lamp is near the end of its life.
+2. **S3, stray light**: unchanged.
+3. **S2, the sheen pair**: unchanged.
+4. **S4, a colour target**: unchanged; now also the control for a source change (entry 03).
+5. **S5, a second light direction**: unchanged.

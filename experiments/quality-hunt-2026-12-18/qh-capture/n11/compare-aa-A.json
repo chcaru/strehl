@@ -1,0 +1,40 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        null,
+        null
+      ],
+      "first_unsettled": false,
+      "groups_used": [
+        2,
+        2
+      ],
+      "kept": [
+        1.0043617388857162,
+        0.9896674256838731
+      ],
+      "loss": 0.010332574316126886,
+      "pairs": 0,
+      "reasons": [
+        "no two blocks of one kind to state an error: measure longer"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 8.0,
+      "smallest": null,
+      "tiles": 28,
+      "two_sigma": null,
+      "unsettled": 0,
+      "unsettled_at_least_s": null,
+      "verdict": "inconclusive"
+    }
+  ],
+  "lines": [
+    "Inconclusive at 8 s: no two blocks of one kind to state an error: measure longer"
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "inconclusive"
+}

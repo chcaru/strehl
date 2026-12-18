@@ -1,0 +1,41 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.0043148642349394185,
+        0.006460242838818056
+      ],
+      "first_unsettled": false,
+      "groups_used": [
+        4,
+        6
+      ],
+      "kept": [
+        1.0351294907036306,
+        1.0254185069463921
+      ],
+      "loss": -0.02541850694639214,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 8.0,
+      "smallest": 0.03833899262402825,
+      "tiles": 27,
+      "two_sigma": 0.012920485677636113,
+      "unsettled": 0,
+      "unsettled_at_least_s": null,
+      "verdict": "worse"
+    }
+  ],
+  "lines": [
+    "The stand was less still with the hold applied: at 8 s, 1.03 +- 0.01 of the held detail kept with it released. That can also mean it was still settling from before the hold, when a released phase came first: measure again with a longer settle.",
+    "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart."
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "worse"
+}
