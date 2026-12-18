@@ -102,6 +102,10 @@ The consolidated log will be `docs/proposals/2026-12-quality-hunt-log.md`.
     `projects.json` from `%LOCALAPPDATA%\strehl` into scratch and read the copies). Never start a
     desktop, host or receiver that reads the owner's settings: every instance uses scratch
     `--capture-settings`, library, cache, state and `LOCALAPPDATA`. Never print the pairing file or a key.
+    Only those three files may be opened. `capture.json`, `holds.json`, everything under
+    `hold-programs`, and the receiver's folder `%LOCALAPPDATA%\StrehlCaptureReceiver` hold keys or
+    credentials: do not open, copy, print or hash their contents (a lane printed `capture.json` into its
+    own tool output on the first night; do not repeat it). Use names, sizes and times only.
   - Never open GPL, LGPL or AGPL sources (the list is in `AGENTS.md`). Papers and permissively licensed
     code are fine. Web requests carry no detail of the owner or the project.
   - Renders: set `STREHL_DECODE_THREADS=4`, `STREHL_READ_AHEAD_MB=1024`, `STREHL_PYRAMID_WORKERS=2`. GPU
