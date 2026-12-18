@@ -478,3 +478,318 @@ fn qh_code_hdr_curve_treats_a_negative_channel_like_a_positive_one() {
         pct(&mut d_change, 0.95)
     );
 }
+
+// ---------------------------------------------------------------------------
+// Second pass (the first pass's untested ideas).
+// ---------------------------------------------------------------------------
+
+/// Writes the full-size renditions of a crop (no resize, no sharpening;
+/// SDR sRGB base coded values and HDR Rec.2020 nits) to `QH_OUT`, for the
+/// Python settlements of the PQ dither, the AVIF matrix and the HDR view
+/// (`experiments/quality-hunt-2026-12-18/qh-code/ideas.py`). Also the same
+/// with a straightened crop of `QH_ANGLE` degrees (0.5 if unset) over the
+/// central 80 %, and an unturned crop of the same window.
+#[test]
+#[ignore = "qh-code: reads a crop of a master, run by hand"]
+fn qh_code_dump_full_size_renditions() {
+    let (Ok(path), Ok(dir)) = (std::env::var("QH_MASTER_CROP"), std::env::var("QH_OUT")) else {
+        eprintln!("QH_MASTER_CROP or QH_OUT not set; skipped");
+        return;
+    };
+    let image = load_tiff(std::path::Path::new(&path)).expect("crop");
+    let settings = ExportSettings {
+        format: ExportFormat::Avif,
+        color_space: OutputColorSpace::Rec2020,
+        hdr: true,
+        ..Default::default()
+    };
+    let put = |name: &str, size: [u32; 2], v: &[f32]| {
+        let bytes: Vec<u8> = v.iter().flat_map(|x| x.to_le_bytes()).collect();
+        std::fs::write(format!("{dir}/{name}-{}x{}.f32", size[0], size[1]), bytes).expect("write");
+    };
+    let recipe = DevelopmentRecipe::default();
+    let (size, sdr, hdr) =
+        crate::export::gain_map_renditions(&image, &recipe, &settings).expect("full");
+    put("full-sdr", size, &sdr);
+    put("full-hdr", size, &hdr);
+    let angle: f32 = std::env::var("QH_ANGLE")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0.5);
+    for (name, a) in [("crop-straight", 0.0f32), ("crop-turned", angle)] {
+        let mut r = recipe.clone();
+        r.crop = Some(crate::Crop {
+            min: [0.1, 0.1],
+            max: [0.9, 0.9],
+            angle_deg: a,
+        });
+        let (size, sdr, _) =
+            crate::export::gain_map_renditions(&image, &r, &settings).expect("crop");
+        put(name, size, &sdr);
+    }
+    eprintln!("written to {dir}");
+}
+
+/// Idea 6 of the first pass: SDR output sharpening near white. The gain is one
+/// per pixel (hue-preserving) but can take a channel over 1, which the encoder
+/// then clamps channel by channel. On a crop, at the Web preset's size and
+/// sharpening, in sRGB SDR: the share of visible pixels the sharpening pushes
+/// over 1 in some channel (none before), and the hue change the clamp makes
+/// there (OKLab, x100), against the unclamped sharpened colour.
+#[test]
+#[ignore = "qh-code: reads a crop of a master, run by hand"]
+fn qh_code_sdr_sharpening_near_white() {
+    let Ok(path) = std::env::var("QH_MASTER_CROP") else {
+        eprintln!("QH_MASTER_CROP not set; skipped");
+        return;
+    };
+    let image = load_tiff(std::path::Path::new(&path)).expect("crop");
+    let recipe = DevelopmentRecipe::default();
+    let prepared = recipe.prepare();
+    let long = image.width.max(image.height);
+    let edge = ((f64::from(long) * 2546.0 / 9504.0).round() as u32).max(16);
+    let resize = Resize {
+        long_edge: edge,
+        filter: ResizeFilter::Mitchell,
+    };
+    let layout = crate::export_pipeline::Layout::new(&image, None, Some(&resize)).expect("layout");
+    let knee = crate::GamutKnee::for_picture(&image, OutputColorSpace::Srgb);
+    let domain = crate::export_pipeline::Domain::Sdr(OutputColorSpace::Srgb, knee);
+    let cancel = AtomicBool::new(false);
+    let mut buffer = crate::export_pipeline::develop_buffer(
+        &image, &prepared, domain, &layout, None, &cancel,
+    )
+    .expect("develop");
+    // As run_stages: to linear, resize, then sharpen in linear light.
+    let lin: Vec<f32> = buffer.pixels.iter().map(|v| crate::color::decode_srgb(*v)).collect();
+    let plain = crate::resample::resize_rgb(&lin, buffer.size, layout.output, ResizeFilter::Mitchell, &cancel)
+        .expect("resize");
+    buffer.pixels.clear();
+    let mut sharp = plain.clone();
+    let [w, h] = layout.output;
+    run(&mut sharp, w as usize, h as usize, Coding::Srgb, OutputColorSpace::Srgb);
+    let (mut vis, mut over, mut over_plain) = (0usize, 0usize, 0usize);
+    let mut d_hue = Vec::new();
+    for i in 0..(w * h) as usize {
+        let p = [plain[3 * i], plain[3 * i + 1], plain[3 * i + 2]];
+        let s = [sharp[3 * i], sharp[3 * i + 1], sharp[3 * i + 2]];
+        if OutputColorSpace::Srgb.luminance(p) <= 1.0 / 256.0 {
+            continue;
+        }
+        vis += 1;
+        let was = p.iter().any(|v| *v > 1.0);
+        over_plain += usize::from(was);
+        if !was && s.iter().any(|v| *v > 1.0) {
+            over += 1;
+            let clamped = s.map(|v| v.clamp(0.0, 1.0));
+            let (a, b) = (oklab(s), oklab(clamped));
+            let h0 = a[2].atan2(a[1]);
+            let h1 = b[2].atan2(b[1]);
+            let c = (a[1].hypot(a[2]) + b[1].hypot(b[2])) * 0.5;
+            // Hue difference as a distance (OKLab dH x100).
+            d_hue.push(100.0 * 2.0 * c * ((h1 - h0) * 0.5).sin().abs());
+        }
+    }
+    d_hue.sort_by(f32::total_cmp);
+    let pct = |p: f64| d_hue.get(((d_hue.len().max(1) - 1) as f64 * p) as usize).copied().unwrap_or(f32::NAN);
+    eprintln!("crop {path}: {w}x{h} SDR Web size, {vis} visible pixels");
+    eprintln!(
+        "over 1 before sharpening: {over_plain}; pushed over 1 by the sharpening: {over} ({:.3} %)",
+        100.0 * over as f64 / vis.max(1) as f64
+    );
+    eprintln!("hue change by the per-channel clamp there, OKLab dH x100: median {:.2}, p95 {:.2}, max {:.2}",
+        pct(0.5), pct(0.95), pct(1.0));
+}
+
+/// Two-pass 3-4 chamfer distance (in pixels, /3) to the nearest `true`.
+fn chamfer(mask: &[bool], w: usize, h: usize) -> Vec<f32> {
+    let big = u32::MAX / 4;
+    let mut d: Vec<u32> = mask.iter().map(|&m| if m { 0 } else { big }).collect();
+    for y in 0..h {
+        for x in 0..w {
+            let i = y * w + x;
+            let mut v = d[i];
+            if x > 0 { v = v.min(d[i - 1] + 3); }
+            if y > 0 {
+                v = v.min(d[i - w] + 3);
+                if x > 0 { v = v.min(d[i - w - 1] + 4); }
+                if x + 1 < w { v = v.min(d[i - w + 1] + 4); }
+            }
+            d[i] = v;
+        }
+    }
+    for y in (0..h).rev() {
+        for x in (0..w).rev() {
+            let i = y * w + x;
+            let mut v = d[i];
+            if x + 1 < w { v = v.min(d[i + 1] + 3); }
+            if y + 1 < h {
+                v = v.min(d[i + w] + 3);
+                if x + 1 < w { v = v.min(d[i + w + 1] + 4); }
+                if x > 0 { v = v.min(d[i + w - 1] + 4); }
+            }
+            d[i] = v;
+        }
+    }
+    d.into_iter().map(|v| v as f32 / 3.0).collect()
+}
+
+/// Second pass, item 4: the ground key's collar. On a whole master (the key's
+/// supports scale with the long edge, so a crop would shrink them), measure
+/// the ground key as the desktop does, develop a region with it, and read the
+/// developed light (nits at 203 for white) of ground pixels by distance from
+/// the subject's outline (pixels whose own light over the pedestal exceeds
+/// 4 x the key's threshold). Today against the prototype that subtracts the
+/// pedestal from every sample before the key's `(1 - m)` (so the protected
+/// band keeps only its light over the ground, not the ground's own level).
+/// `QH_FULL_MASTER` (read only) and `QH_REGION` = `x,y,w,h`.
+#[test]
+#[ignore = "qh-code: reads a whole master, run by hand"]
+fn qh_code_ground_key_collar() {
+    let (Ok(path), Ok(region)) = (std::env::var("QH_FULL_MASTER"), std::env::var("QH_REGION")) else {
+        eprintln!("QH_FULL_MASTER or QH_REGION not set; skipped");
+        return;
+    };
+    let r: Vec<u32> = region.split(',').map(|v| v.trim().parse().expect("x,y,w,h")).collect();
+    let (x0, y0, rw, rh) = (r[0], r[1], r[2] as usize, r[3] as usize);
+    let image = load_tiff(std::path::Path::new(&path)).expect("master");
+    let key = crate::measure_ground_key(&image).expect("a ground key");
+    let b = key.backdrop;
+    eprintln!(
+        "master {path}: {}x{}; ground key pedestal {:.6}, threshold {:.6}, softness {:.2}, share {:.3}",
+        image.width, image.height, b.pedestal, b.threshold, b.softness, key.background_share
+    );
+    let mut recipe = DevelopmentRecipe::default();
+    recipe.backdrop = Some(b);
+    let stage = crate::Neighbourhood::new(&image, &recipe);
+    let keyed = stage.region([x0, y0, x0 + rw as u32, y0 + rh as u32]);
+    let plain_recipe = DevelopmentRecipe::default();
+    let prepared = plain_recipe.prepare();
+    let nits = |v: [f32; 3], x: usize, y: usize| {
+        let uv = [
+            ((x0 as usize + x) as f32 + 0.5) / image.width as f32,
+            ((y0 as usize + y) as f32 + 0.5) / image.height as f32,
+        ];
+        203.0 * OutputColorSpace::Srgb.luminance(image.developed_sample(v, uv, &prepared))
+    };
+    let n = rw * rh;
+    let src = |x: usize, y: usize| {
+        let i = ((y0 as usize + y) * image.width as usize + x0 as usize + x) * 3;
+        [image.pixels[i], image.pixels[i + 1], image.pixels[i + 2]]
+    };
+    let subject: Vec<bool> = (0..n)
+        .map(|i| crate::recipe::luma(src(i % rw, i / rw)) - b.pedestal > 4.0 * b.threshold)
+        .collect();
+    let dist = chamfer(&subject, rw, rh);
+    // Open ground: non-subject pixels joined (4-connected, through
+    // non-subject pixels) to ground at least 96 px from any subject pixel.
+    // Enclosed pockets (wing membrane seen between veins) are not ground.
+    let mut open = vec![false; n];
+    let mut stack: Vec<usize> = (0..n).filter(|&i| !subject[i] && dist[i] >= 96.0).collect();
+    for &i in &stack {
+        open[i] = true;
+    }
+    while let Some(i) = stack.pop() {
+        let (x, y) = (i % rw, i / rw);
+        let mut visit = |j: usize| {
+            if !subject[j] && !open[j] {
+                open[j] = true;
+                stack.push(j);
+            }
+        };
+        if x > 0 { visit(i - 1); }
+        if x + 1 < rw { visit(i + 1); }
+        if y > 0 { visit(i - rw); }
+        if y + 1 < rh { visit(i + rw); }
+    }
+    eprintln!(
+        "open ground: {} px; enclosed non-subject pockets left out: {} px",
+        open.iter().filter(|&&o| o).count(),
+        (0..n).filter(|&i| !subject[i] && !open[i]).count()
+    );
+    // Prototype 2: the membership from each pixel's own blurred light over the
+    // pedestal (the key without its disc maximum), applied to v less the
+    // pedestal.
+    let kernel = crate::neighbourhood::GroundKernel::new(image.width.max(image.height));
+    let own = stage.ground_blurred([i64::from(x0), i64::from(y0)], [rw, rh], b.pedestal, &kernel);
+    let proto2 = |i: usize, v: [f32; 3]| {
+        let m = b.membership(own[i]);
+        [0, 1, 2].map(|c| (v[c] - b.pedestal) * (1.0 - m))
+    };
+    // Control: what each arm takes from the subject's own edge (subject pixels
+    // within 3 px of ground), mean developed light.
+    let ground: Vec<bool> = subject.iter().map(|s| !s).collect();
+    let to_ground = chamfer(&ground, rw, rh);
+    let (mut ce, mut c_raw, mut c_key, mut c_p2) = (0usize, 0f64, 0f64, 0f64);
+    for y in 0..rh {
+        for x in 0..rw {
+            let i = y * rw + x;
+            if !subject[i] || to_ground[i] > 3.0 {
+                continue;
+            }
+            let v = src(x, y);
+            let k = [keyed[3 * i], keyed[3 * i + 1], keyed[3 * i + 2]];
+            ce += 1;
+            c_raw += f64::from(nits(v, x, y));
+            c_key += f64::from(nits(k, x, y));
+            c_p2 += f64::from(nits(proto2(i, v), x, y));
+        }
+    }
+    eprintln!(
+        "control, subject pixels within 3 px of the ground ({ce}): unkeyed {:.4}, today {:.4}, prototype 2 {:.4} nits",
+        c_raw / ce.max(1) as f64,
+        c_key / ce.max(1) as f64,
+        c_p2 / ce.max(1) as f64
+    );
+    if let Ok(dir) = std::env::var("QH_OUT") {
+        // Developed light (nits) of the region: unkeyed, today, prototype 2.
+        let mut maps = [vec![0f32; n], vec![0f32; n], vec![0f32; n]];
+        for y in 0..rh {
+            for x in 0..rw {
+                let i = y * rw + x;
+                let v = src(x, y);
+                let k = [keyed[3 * i], keyed[3 * i + 1], keyed[3 * i + 2]];
+                maps[0][i] = nits(v, x, y);
+                maps[1][i] = nits(k, x, y);
+                maps[2][i] = nits(proto2(i, v), x, y);
+            }
+        }
+        for (name, m) in ["unkeyed", "today", "proto2"].iter().zip(&maps) {
+            let bytes: Vec<u8> = m.iter().flat_map(|x| x.to_le_bytes()).collect();
+            std::fs::write(format!("{dir}/collar-{name}-{rw}x{rh}.f32"), bytes).expect("write");
+        }
+    }
+    let bins = [(1.0f32, 3.0f32), (3.0, 6.0), (6.0, 10.0), (10.0, 16.0), (16.0, 24.0), (24.0, 32.0), (32.0, 48.0), (48.0, 96.0)];
+    eprintln!("region ({x0}, {y0}) {rw}x{rh}; ground pixels by distance from the outline, mean developed light (nits):");
+    eprintln!("distance px | pixels | master unkeyed | keyed today | of which the pedestal | prototype 1 (pedestal removed) | prototype 2 (no disc, pedestal removed)");
+    for (lo, hi) in bins {
+        let (mut cnt, mut s_raw, mut s_key, mut s_ped, mut s_pro, mut s_p2) =
+            (0usize, 0f64, 0f64, 0f64, 0f64, 0f64);
+        for y in 0..rh {
+            for x in 0..rw {
+                let i = y * rw + x;
+                if subject[i] || !open[i] || dist[i] < lo || dist[i] >= hi {
+                    continue;
+                }
+                let v = src(x, y);
+                let k = [keyed[3 * i], keyed[3 * i + 1], keyed[3 * i + 2]];
+                // The keyed sample is v * (1 - m) (or v): recover (1 - m).
+                let lv = crate::recipe::luma(v);
+                let keep = if lv.abs() > 1e-12 { (crate::recipe::luma(k) / lv).clamp(0.0, 1.0) } else { 0.0 };
+                let ped = [b.pedestal; 3].map(|p| p * keep);
+                let pro = [0, 1, 2].map(|c| (v[c] - b.pedestal) * keep);
+                cnt += 1;
+                s_raw += f64::from(nits(v, x, y));
+                s_key += f64::from(nits(k, x, y));
+                s_ped += f64::from(nits(ped, x, y));
+                s_pro += f64::from(nits(pro, x, y));
+                s_p2 += f64::from(nits(proto2(i, v), x, y));
+            }
+        }
+        let m = |s: f64| s / cnt.max(1) as f64;
+        eprintln!(
+            "{lo:5.0}-{hi:<5.0} | {cnt:6} | {:14.4} | {:11.4} | {:21.4} | {:30.4} | {:.4}",
+            m(s_raw), m(s_key), m(s_ped), m(s_pro), m(s_p2)
+        );
+    }
+}
