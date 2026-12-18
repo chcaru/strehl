@@ -1,0 +1,29 @@
+scripts/pits.py (the review's own counter: every pixel of the one-pixel ring over 0.25 of reference white, core
+under 0.002; 1-400 px). Controls:
+control: planted 9 px pit inside a glint and a dark line open to the ground -> (1, 9, 9) (expect 1 pit, 9 px)
+fooling input: the same plus a real 4 px dark pore -> (2, 13, 9) (counted: the blind spot)
+(A first version of the control was wrong: its "open" line ended inside the glint and was counted; fixed.)
+
+butterfly-result-HDR-2.avif (published 12-07)  pits 79  pixels 230   largest 16
+green-scarab-result-HDR-2.avif (published 12-05) pits 934 pixels 1122 largest 12
+bfly (fresh export, lane's dev/bfly-c19-hdr.avif)  pits 0 pixels 0
+gs (fresh export, lane's dev/gs-c19-hdr.avif)      pits 0 pixels 0
+
+scripts/patchvals.py at the lane's largest magenta patch, (4849,4809), 49 x 49 box, linear masters:
+ggs (12-05 capture, fresh render): max 9.297; neutral plateau px 836 (value 6.725); bright non-plateau px 913;
+  magenta px 196; magenta px median R 3.821 G 2.840 B 5.090; green p10/p50/p90 1.862 2.840 4.186 (spread, not
+  capped at one value)
+  row y=4809: x 4847 R 3.363 G 2.004 B 4.649 | x 4851 R 4.191 G 2.676 B 5.606 | x 4857..4865 6.725 all three
+ggs-ladder (owner's ladder capture, fresh render): max 39.822; neutral plateau px 0; magenta px 20 (median
+  R 0.925 G 0.967 B 2.127)
+  row y=4809: x 4847 R 1.467 G 2.222 B 2.577 | x 4851 R 8.582 G 15.491 B 13.254 | x 4857 R 19.660 G 28.755
+  B 21.364
+Reading: at x 4851 the ladder capture holds green above red and blue (the highlight is green-white and about
+2.3 to 4 times the 12-05 render's ceiling); the 12-05 render holds green below both there. The hue is already
+wrong in the linear master, before the develop's tone curve and gamut handling.
+
+scripts/ground-exports.py, the four 256 px corners of published HDR files (Rec.2020 PQ, mean nits, share zero):
+harlequin-beetle-result-HDR.avif   0.017 / 0.022 / 0.016 / 0.016 nits, 0.00 zero
+green-gold-scarab-result-HDR.avif  0.007 / 0.008 / 0.007 / 0.007 nits, 0.01 zero
+green-scarab-result-HDR-2.avif     0.000 nits, 1.00 zero in all four (keyed: the control)
+projects.json copy: 32 photo_exports with a date; newest 1796662388 (2026-12-07, about 08:53)

@@ -1,0 +1,19 @@
+Review render for qh-atlas-08 (the read-ahead stall): night11 product stack-1797591159745-115392, candidate 19,
+the lane's lean settings (decode 3, read-ahead 512 MB, workers 1, fold trace) and --refine-ca=off (no lateral-colour
+preview pass, so no preview hand-off reader thread). Script: scripts/render-rv.py. Lines kept from its log:
+
+capture: C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392
+exe: C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe
+args: stack C:/strehl-scratch/impl/rig/caps/night11/product/stack-1797591159745-115392 --merge pyramid --srgb --out C:\strehl-scratch\impl\qh-review-atlas\r\n11-ra512-caoff\result.tiff --linear-master C:\strehl-scratch\impl\qh-review-atlas\r\n11-ra512-caoff\master.tiff --refine-ca=off
+env: STREHL_ALIGN_TILES=infocus STREHL_CACHE_DIR=C:\strehl-scratch\impl\qh-review-atlas\r\n11-ra512-caoff\cache STREHL_DECODE_THREADS=3 STREHL_DEPTH_MAP=on STREHL_FOLD_TRACE=1 STREHL_GPU_FOLD=auto STREHL_GROUND_REGION=robust STREHL_HIGHLIGHT_REPORT=C:\strehl-scratch\impl\qh-review-atlas\r\n11-ra512-caoff\highlight-report.jsonl STREHL_HIGHLIGHT_SHIFT=fallback STREHL_PIXEL_SHIFT=remosaic STREHL_PIXEL_SHIFT_ASSEMBLY=refused STREHL_PYRAMID_WORKERS=1 STREHL_READ_AHEAD_MB=512 STREHL_RESTORE_GLINTS=carry STREHL_TEMPORAL_ENERGY=off STREHL_TIFF_COMPRESS=deflate STREHL_TONE_GROUND=key STREHL_UI_PROGRESS=1
+start: 2026-12-18 04:40:54 avail_gb 32.9 idle: idle_s=11,648 wow=0 cpu_load=36 time=04:40
+build           : strehl 0.1.0-alpha.6 (desktop-ba170de2daa14c26)
+decode ahead    : 3 decoder threads (frame preparation is on the GPU, so the CPU decodes)
+fold trace      : 42.92 s of fold (STREHL_FOLD_TRACE)
+file reads      : 23 from the file cache, 167 from the drive unbuffered, 0 buffered; 8.8 GB, 2.2 reader-seconds (STREHL_READ_MODE)
+folded          : 64 / 64 frames in 45.9 s (0.72 s per frame, 1 execution threads)
+total           : 70.9 s
+four-shot groups: 64 groups: 52 assembled from four shots (52 with residuals compensated to first order), 12 rebuilt from measured positions (11 from 4 shots, 1 from 2 shots), 0 folded as one shot; refused: 11 offsets do not cover the four CFA parities, 1 offsets unmeasurable; 63 of 64 the witness could not place placed from their own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows); members' residuals 0.216 / 0.231 photosite rms down / across over 63 groups
+highlights      : 62 planes fused (0 of them a demoted base group's member 1, 0 with a demoted highlight group's member 1), 2 the base exposure alone; ratio 5.610-6.743; 33423254 sites replaced or blended (9149615 with a pinned sample in their footprint, 0 of those not fully replaced; 0 near the companion's own pin); hand-over median 0.9992 (planes 0.9983-1.0003; gated by 1 +- 0.03 on 31, only reported on 31: 0 with fewer than 400 sites, 31 borrowed with a measured ratio); 15.7 s summed over the frames (prepared on the decoder threads at once: not wall time); 2 with a refused highlight group rebuilt from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY); exposure ladder on 62 planes (62 whole, up to 2 rungs; rung ratios 9.542-12.051; base to the shortest rung 58.794-77.888); 4 shifts that failed the structure test used by their standard error, 9 fused at zero shift (STREHL_HIGHLIGHT_SHIFT=fallback); highlight plan journal: 6 measurements read, 128 kept
+exit 0 wall_s 73.7 peak_private_gb 28.11 min_avail_gb 15.2 
+master.tiff SHA-256 bb5feea9f5780d31dce1e4b7c60f9915cf31e46ec6e68f687407703852af6215 (not comparable with the lane's 9c4616c75715: lateral-colour refinement off)
