@@ -1,0 +1,12 @@
+moth: 2376x1584
+  SDR: mean display luminance view 0.0519 export 0.0500 (x1.039); over 0.8: view 0.622 % export 0.132 %
+       rms difference 6.13 8-bit codes
+  HDR: mean luminance (x white) view 0.0577 export 0.0565 (x1.020)
+       over 0.8 x white: view 1.287 %  export 0.914 %
+       over 1.0 x white: view 0.820 %  export 0.542 %
+       over 2.0 x white: view 0.068 %  export 0.032 %
+       over 4.0 x white: view 0.001 %  export 0.001 %
+       p99 luminance: view 0.916  export 0.767
+       p99.9 luminance: view 1.845  export 1.609
+       p99.99 luminance: view 2.698  export 2.409
+  HDR below 0.6 of white: median ln(view / export) -0.0190, rms 0.2176

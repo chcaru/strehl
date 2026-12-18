@@ -1,0 +1,13 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.14s
+running 1 test
+test qh_review_code_tests::qhr_hdr_negative_channels ... master C:/Users/chris/Pictures/Strehl/strehl-1796517716087-30520-0/master.tiff 9504x6336, baseline Some(DisplayBaseline { black: -7.4393975e-5, white: 0.43773368, contrast: 0.55, exposure_gain: 1.0, shoulder: Some(0.8) })
+reimplementation mismatches against developed_sample: 0
+sampled every 3rd pixel: 3709664 visible under 0.6 of white, 246172 with a negative sRGB channel (6.64 %)
+variant | negative px: chroma / sdr2020 p5 p50 p95 | dE x100 vs sdr2020 p50 p95 | control dE p50 p95
+today    | 0.914 1.102 2.582 | 0.98 15.68 | 0.39 1.17
+odd      | 0.895 1.028 1.352 | 0.55 3.38 | 0.39 1.17
+in2020   | 1.000 1.067 1.936 | 0.55 9.72 | 0.00 0.02
+sdr2020  | 1.000 1.000 1.000 | 0.00 0.00 | 0.00 0.00
+sdr709   | 0.796 0.872 0.931 | 1.22 3.04 | 0.43 1.39
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 149 filtered out; finished in 12.68s

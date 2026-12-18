@@ -58,6 +58,10 @@ mod d1_census_tests;
 #[path = "qh-code-tests.rs"]
 mod qh_code_tests;
 
+#[cfg(test)]
+#[path = "qh-review-code-tests.rs"]
+mod qh_review_code_tests;
+
 pub(crate) use recipe::bounded as recipe_bounded;
 
 pub use adaptive::{
