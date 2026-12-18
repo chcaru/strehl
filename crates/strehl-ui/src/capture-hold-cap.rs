@@ -246,8 +246,12 @@ pub(crate) fn before_start_words(
         (_, Remedy::ReleaseNow) => format!(
             "{head}; release it now and Start holds it afresh after its settle, or split the stack"
         ),
+        // Second look, S1: a held hold keeps the cap it went on with; a
+        // longer limit helps only once it is released and held afresh (a
+        // fresh hold takes the limit as set when it goes on, so for one the
+        // longer limit alone is enough).
         (CapHold::Standing { .. }, Remedy::Longer(limit, now)) => format!(
-            "{head}, and held afresh it would reach its limit too; split the stack, or {}",
+            "{head}, and held afresh it would reach its limit too; split the stack, or {}, then release it now so Start holds it afresh",
             longer(limit, now)
         ),
         (CapHold::Fresh { .. }, Remedy::Longer(limit, now)) => {
@@ -339,8 +343,8 @@ pub(crate) fn plan_cap_lines(view: &View, s: &Snapshot, now_ms: u64) -> Vec<Stri
 }
 
 /// The words for a hold its cap released: "Heating released by its
-/// 90-minute cap at 13:55: planes from 54 on were shot with the heating
-/// free", the plane when the run's journal has marked it. The minutes are
+/// 90-minute cap at 13:55: planes from 54 on were shot without Heating
+/// held", the plane when the run's journal has marked it. The minutes are
 /// the hold's own (from its hold-on to its cap), else `max_minutes`.
 pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Option<u64>) -> String {
     let max = a
@@ -359,10 +363,9 @@ pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Opti
     // Said as what happened (planes from there were taken and marked, none
     // lost): the review's own words.
     if let Some(p) = from_plane {
-        line += &format!(
-            ": planes from {p} on were shot with the {} free",
-            a.name.to_lowercase()
-        );
+        // Second look, S2: the name as the owner wrote it, as every other
+        // hold line gives it ("Heating held until 13:55", "Heating released").
+        line += &format!(": planes from {p} on were shot without {} held", a.name);
     }
     line
 }

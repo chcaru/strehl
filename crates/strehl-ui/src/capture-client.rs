@@ -640,14 +640,31 @@ pub(crate) fn cap_marks_complete(s: &Snapshot) -> bool {
                 .any(|m| m.name == *name && m.unix_ms.abs_diff(*cap) <= 5 * 60_000)
         })
 }
+/// What [`read_cap_marks`] keeps of a journal: the offset read to, the marks
+/// found, and the bytes it read at its start and just before the offset.
+pub(crate) type CapMarkCache = HashMap<PathBuf, (u64, Vec<CapMark>, Vec<u8>)>;
+/// Second look, S3: up to [`FINGERPRINT`] bytes at a journal's start and as
+/// many just before `offset`: a journal replaced by other content differs in
+/// them; one replaced by a longer copy of itself (the receiver's) does not.
+const FINGERPRINT: u64 = 256;
+fn journal_fingerprint(file: &mut std::fs::File, offset: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    let n = offset.min(FINGERPRINT);
+    let mut out = vec![0; 2 * n as usize];
+    let (head, tail) = out.split_at_mut(n as usize);
+    file.seek(SeekFrom::Start(0))?;
+    file.read_exact(head)?;
+    file.seek(SeekFrom::Start(offset - n))?;
+    file.read_exact(tail)?;
+    Ok(out)
+}
 /// The cap marks of `folders`' journals. Each journal is read from where
 /// the last read ended, whole lines only (review R4: a journal only grows,
-/// and a `hold_marked` line is never rewritten); one that shrank is read
-/// again from its start. `cache`: each folder's offset and marks.
-pub(crate) fn read_cap_marks(
-    folders: Vec<PathBuf>,
-    cache: &mut HashMap<PathBuf, (u64, Vec<CapMark>)>,
-) -> Vec<CapMark> {
+/// and a `hold_marked` line is never rewritten). One that shrank, or whose
+/// bytes at its start or just before the offset changed (second look, S3:
+/// replaced by other content), is read again from its start. `cache`: each
+/// folder's offset, marks and those bytes.
+pub(crate) fn read_cap_marks(folders: Vec<PathBuf>, cache: &mut CapMarkCache) -> Vec<CapMark> {
     use std::io::{Read as _, Seek as _, SeekFrom};
     const MAX_READ: u64 = 64 * 1024 * 1024;
     if folders.is_empty() {
@@ -657,18 +674,31 @@ pub(crate) fn read_cap_marks(
     let mut marks = Vec::new();
     for folder in folders {
         let journal = folder.join("events.jsonl");
-        let Ok(len) = std::fs::metadata(&journal).map(|m| m.len()) else {
+        let Ok(mut file) = std::fs::File::open(&journal) else {
             continue;
         };
-        let entry = cache.entry(folder).or_insert((0, Vec::new()));
+        let Ok(len) = file.metadata().map(|m| m.len()) else {
+            continue;
+        };
+        let entry = cache.entry(folder).or_insert((0, Vec::new(), Vec::new()));
         if len < entry.0 {
-            *entry = (0, Vec::new());
+            *entry = (0, Vec::new(), Vec::new());
+        } else if entry.0 > 0 {
+            match journal_fingerprint(&mut file, entry.0) {
+                Ok(now) if now != entry.2 => *entry = (0, Vec::new(), Vec::new()),
+                Ok(_) => {}
+                // Not readable now: tried again next time, nothing re-read.
+                Err(_) => {
+                    marks.extend(entry.1.iter().cloned());
+                    continue;
+                }
+            }
         }
         if len > entry.0 {
             let mut bytes = Vec::new();
-            let read = std::fs::File::open(&journal).and_then(|mut f| {
-                f.seek(SeekFrom::Start(entry.0))?;
-                f.take((len - entry.0).min(MAX_READ))
+            let read = file.seek(SeekFrom::Start(entry.0)).and_then(|_| {
+                (&mut file)
+                    .take((len - entry.0).min(MAX_READ))
                     .read_to_end(&mut bytes)
             });
             if read.is_ok()
@@ -676,6 +706,7 @@ pub(crate) fn read_cap_marks(
             {
                 entry.1.extend(cap_marks_of(&bytes[..=end]));
                 entry.0 += end as u64 + 1;
+                entry.2 = journal_fingerprint(&mut file, entry.0).unwrap_or_default();
             }
         }
         marks.extend(entry.1.iter().cloned());
@@ -1181,7 +1212,7 @@ fn run(
     let mut history_due = Instant::now();
     let mut stored_cache = StoredCache::new();
     let mut kind_cache = KindCache::new();
-    let mut cap_cache: HashMap<PathBuf, (u64, Vec<CapMark>)> = HashMap::new();
+    let mut cap_cache = CapMarkCache::new();
     let mut last_preview = None;
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.

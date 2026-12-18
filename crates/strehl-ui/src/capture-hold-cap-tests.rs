@@ -213,7 +213,7 @@ fn at_the_cap_the_words_say_why_and_from_which_plane() {
     assert_eq!(
         line,
         format!(
-            "Heating released by its 90-minute cap at {at}: planes from 54 on were shot with the heating free"
+            "Heating released by its 90-minute cap at {at}: planes from 54 on were shot without Heating held"
         )
     );
     // No mark (yet, or a cap between stacks): the cap and its time only.
@@ -287,7 +287,7 @@ fn the_runs_journal_gives_day_10s_mark_from_plane_54() {
     assert_eq!(
         capped_line(a, None, cap_plane(&s, a)),
         format!(
-            "Heating released by its 90-minute cap at {}: planes from 54 on were shot with the heating free",
+            "Heating released by its 90-minute cap at {}: planes from 54 on were shot without Heating held",
             super::super::clock_at(1_797_544_542_628)
         )
     );
@@ -452,7 +452,7 @@ fn a_kept_hold_capped_afresh_too_is_offered_only_what_helps() {
     let line = &plan_cap_lines(&view, &s, now)[0];
     assert!(
         line.ends_with(
-            "; split the stack, or raise its \"At most, min\" (now 100) in the rig settings"
+            "; split the stack, or raise its \"At most, min\" (now 100) in the rig settings, then release it now so Start holds it afresh"
         ),
         "{line}"
     );
@@ -538,4 +538,186 @@ fn the_journal_is_read_by_its_new_whole_lines_and_no_more_once_marked() {
         !crate::capture_client::cap_marks_complete(&s),
         "no capped row"
     );
+}
+
+// ----- review of lane cap-words, second look (cap-words-review.md) -----
+
+fn review_b5_planes(planes: u64, kept: bool) -> Snapshot {
+    let mut s = if kept {
+        b5(false)
+    } else {
+        let mut f = fixture::snapshot(Fixture::Plan);
+        fixture::add_cap_fresh(&mut f);
+        f
+    };
+    let mut state = s.state.clone();
+    state["plan"]["end"] = serde_json::json!(58000 + (planes - 1) * 17);
+    state["planned"] = serde_json::json!(planes);
+    s.set_state(state);
+    s
+}
+fn review_lines(s: &Snapshot) -> Vec<String> {
+    let view = View::read(s).unwrap();
+    plan_cap_lines(&view, s, super::super::now_unix_ms())
+}
+
+/// Second look, R1, the reviewer's own inputs either side of the line: B5's
+/// kept hold (74 of 90 minutes held) with 200 planes, which a fresh hold
+/// (900 s settle, 90 minutes) lasts, and 260, which it does not.
+#[test]
+fn review2_release_now_only_when_a_fresh_hold_lasts_the_plan() {
+    let lines = review_lines(&review_b5_planes(200, true));
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(
+        lines[0].contains("release it now and Start holds it afresh"),
+        "{}",
+        lines[0]
+    );
+    assert!(
+        review_lines(&review_b5_planes(200, false)).is_empty(),
+        "a fresh hold lasts 200"
+    );
+    let lines = review_lines(&review_b5_planes(260, true));
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    // Second look, S1 (the lane): the release now comes only after a longer
+    // limit, never as the remedy alone.
+    assert!(
+        !lines[0].contains("release it now and Start holds it afresh after its settle"),
+        "{}",
+        lines[0]
+    );
+    assert!(
+        lines[0].ends_with(", then release it now so Start holds it afresh"),
+        "{}",
+        lines[0]
+    );
+    assert!(lines[0].contains("split the stack"), "{}", lines[0]);
+    assert_eq!(
+        review_lines(&review_b5_planes(260, false)).len(),
+        1,
+        "a fresh hold is capped at 260"
+    );
+}
+
+/// Second look, R2: a hold made in the desktop names its form's field; a file
+/// hold names its file. Neither names the other's place.
+#[test]
+fn review2_the_remedy_names_where_the_limit_is_set() {
+    let file = review_lines(&review_b5_planes(300, false));
+    assert_eq!(file.len(), 1, "{file:?}");
+    assert!(
+        file[0].contains("max_minutes") && file[0].contains("holds file"),
+        "{}",
+        file[0]
+    );
+    assert!(!file[0].contains("At most"), "{}", file[0]);
+    let mut s = review_b5_planes(300, false);
+    let mut state = s.state.clone();
+    state["holds"]["entries"][0]["defined"] = serde_json::json!("ui");
+    s.set_state(state);
+    let ui = review_lines(&s);
+    assert_eq!(ui.len(), 1, "{ui:?}");
+    assert!(ui[0].contains("At most, min"), "{}", ui[0]);
+    assert!(!ui[0].contains("holds file"), "{}", ui[0]);
+    println!("review2 file: {}\nreview2 ui: {}", file[0], ui[0]);
+}
+
+/// Second look, R3: a kept hold's time is exact, its plane estimated; a fresh
+/// hold's both estimated.
+#[test]
+fn review2_about_goes_on_what_is_estimated() {
+    let kept = review_lines(&review_b5_planes(70, true));
+    assert_eq!(kept.len(), 1, "{kept:?}");
+    assert!(
+        kept[0].contains(", about plane ") && !kept[0].contains("at about"),
+        "{}",
+        kept[0]
+    );
+    let fresh = review_lines(&review_b5_planes(300, false));
+    assert!(
+        fresh[0].contains("at about") && fresh[0].contains(", about plane "),
+        "{}",
+        fresh[0]
+    );
+}
+
+fn review_mark(plane: u64) -> String {
+    format!(
+        "{{\"event\":\"hold_marked\",\"sequence\":9,\"unix_ms\":1797543600000,\"data\":{{\"name\":\"Heating\",\"from_plane\":{plane},\"reason\":\"cap\"}}}}\n"
+    )
+}
+fn review_filler(n: usize) -> String {
+    (0..n)
+        .map(|i| format!("{{\"event\":\"plane\",\"sequence\":{i},\"unix_ms\":0,\"data\":{{\"plane\":{i}}}}}\n"))
+        .collect()
+}
+fn review_planes_of(marks: &[crate::capture_client::CapMark]) -> Vec<u64> {
+    marks.iter().map(|m| m.from_plane).collect()
+}
+
+/// Second look, R4: the offset reader under a journal that grows by a half
+/// line, shrinks, is replaced by a longer copy of itself, and is replaced by
+/// different content.
+#[test]
+fn review2_the_offset_reader_survives_partial_lines_truncation_and_replacement() {
+    use crate::capture_client::read_cap_marks;
+    let dir = tempfile::tempdir().unwrap();
+    let run = dir.path().join("run");
+    std::fs::create_dir_all(&run).unwrap();
+    let j = run.join("events.jsonl");
+    let folders = vec![run.clone()];
+    let mut cache = std::collections::HashMap::new();
+    // A half line: the mark's first part only.
+    let full = review_filler(50) + &review_mark(54);
+    let cut = full.len() - 40;
+    std::fs::write(&j, &full[..cut]).unwrap();
+    assert!(
+        read_cap_marks(folders.clone(), &mut cache).is_empty(),
+        "half a line"
+    );
+    std::fs::write(&j, &full).unwrap();
+    assert_eq!(
+        review_planes_of(&read_cap_marks(folders.clone(), &mut cache)),
+        vec![54]
+    );
+    // Read again unchanged: once, not twice.
+    assert_eq!(
+        review_planes_of(&read_cap_marks(folders.clone(), &mut cache)),
+        vec![54]
+    );
+    // Replaced by a longer copy of itself (the receiver replaces the journal
+    // with the controller's copy): still once.
+    let longer = full.clone() + &review_filler(20);
+    std::fs::write(&j, &longer).unwrap();
+    assert_eq!(
+        review_planes_of(&read_cap_marks(folders.clone(), &mut cache)),
+        vec![54]
+    );
+    // Shrunk (a new, shorter journal): read again from its start.
+    let short = review_filler(3) + &review_mark(7);
+    std::fs::write(&j, &short).unwrap();
+    assert_eq!(
+        review_planes_of(&read_cap_marks(folders.clone(), &mut cache)),
+        vec![7]
+    );
+    // Replaced by different content at least as long as what was read: the
+    // reader cannot tell (no shrink); report what it gives.
+    let other = review_filler(60) + &review_mark(61);
+    std::fs::write(&j, &other).unwrap();
+    let got = review_planes_of(&read_cap_marks(folders.clone(), &mut cache));
+    println!("review2 replaced by other content: {got:?}");
+    assert_eq!(got, vec![61], "replaced by other content");
+}
+
+/// Second look, R7: the words at the cap for a hold that is not the heating.
+#[test]
+fn review2_the_words_at_the_cap_for_other_names() {
+    let mut s = fixture::snapshot(Fixture::Flight);
+    fixture::add_capped(&mut s);
+    let view = View::read(&s).unwrap();
+    let mut a = view.active[0].clone();
+    for name in ["Fan", "HVAC"] {
+        a.name = name.to_owned();
+        println!("review2 at the cap: {}", capped_line(&a, None, Some(54)));
+    }
 }
