@@ -2,7 +2,7 @@
 `c19\\package`). Not run until the root says go; then it runs under the root's quiet.flag.
 
   python -I smooth19.py <out> --flag-is-mine [cell ...]
-      cells: capture develop ladder sweep start jog stopq calstart logthread  (default: all, in that order)
+      cells: capture develop ladder sweep start jog stopq calstart logthread capround  (default: all, in order)
 
 `--flag-is-mine`: the root has set quiet.flag for this run and said go; the flag is then not a reason to stop. Without
 it, a quiet.flag stops every cell before its first run. Every run still needs idle_s >= 300 and wow 0 before and after
@@ -32,6 +32,11 @@ since candidate 16), a logging proxy between the desktop and the host, a scratch
   B N N B B N.
 - logthread: N only, the jog cell's burst with `STREHL_REQUEST_QUEUE` on and off (off: no log file), order on off
   off on on off: CPU, gaps, wall time, the log's size, peak memory.
+- capround: the first receiver round after a hold's cap (cap-words' journal read; the third look's note): see
+  run_capround. Order B N N B B N.
+Drivers here never take a call's answer as the outcome: a request is judged by what the host received (the proxy)
+and by the host's state; with the queue on, `capture_command` answers "applied" for a request that may later not
+be sent (the third look's T2).
 """
 import importlib.util
 import http.server
@@ -175,7 +180,8 @@ class Proxy:
 class Demo:
     """A demo host, a proxy, a scratch receiver and a headless test desktop, all under `base`."""
 
-    def __init__(self, base, exe, hold=None, switches_off=False, queue_off=False):
+    def __init__(self, base, exe, hold=None, switches_off=False, queue_off=False, registry=None):
+        # registry: a dict for receiver.runs.json; then no receiver runs (its port refuses connections), as cell b.
         if os.path.exists(base):
             shutil.rmtree(base)
         for sub in ('settings', 'local', 'reg', 'desk'):
@@ -198,9 +204,12 @@ class Demo:
         self.env = env_for(base, switches_off=switches_off, for_launcher=True)
         if queue_off:
             self.env['STREHL_REQUEST_QUEUE'] = 'off'
+        if registry is not None:
+            with open(os.path.join(base, 'reg', 'receiver.runs.json'), 'w') as f:
+                json.dump(registry, f)
         renv = dict(self.env)
         renv['LOCALAPPDATA'] = str(G.check('receiver LOCALAPPDATA', os.path.join(base, 'local')))
-        self.receiver_proc = subprocess.Popen([exe, '--capture-receiver', '--config', receiver, '--capture-settings',
+        self.receiver_proc = None if registry is not None else subprocess.Popen([exe, '--capture-receiver', '--config', receiver, '--capture-settings',
                                                self.settings], env=renv, stdin=subprocess.DEVNULL,
                                               stdout=open(os.path.join(base, 'reg', 'receiver.log'), 'ab'),
                                               stderr=subprocess.STDOUT)
@@ -409,6 +418,67 @@ def run_calstart(arm, d):
     return res
 
 
+REGISTRY8 = r'C:\strehl-scratch\impl\integration\c18\registry8\receiver.runs.json'
+
+
+def run_capround(arm, d):
+    """The first receiver round after a cap (the third look's note): a 1,500-plane capture with Heating capped at
+    1 minute, the receiver registry naming the host's live run and registry8's eight finished stacks (journals of
+    the owner's stacks, up to 1.7 MB; read only). On N the round after the cap reads the new bytes of the live run's
+    and the newest finished runs' journals. Per run: the client thread's state-read gaps over the 30 s before the
+    cap (median, longest) and over the 10 s after it (longest): the first round's extra time shows there. No
+    receiver runs (the registry is this file), so every round also waits the 1 s connect limit, on both arms."""
+    os.makedirs(d + '-fx', exist_ok=True)
+    hold = e2e.fixture_entry(BINS, 'Heating', os.path.join(d + '-fx', 'fixture'))
+    hold.update(settle_s=0, max_minutes=1, on_fail='continue')
+    reg = json.load(open(REGISTRY8, encoding='utf-8'))
+    dm = Demo(d, EXE[arm], hold=hold, registry=reg)
+    res = {'arm': arm}
+    try:
+        dm.h.command({'op': 'connect'})
+        dm.h.until('ready', lambda s: s['phase'] == 'ready' and not s['busy'] and s['connected'], 60)
+        dm.mark(1500)
+        res['launch_s'] = dm.launch()
+        time.sleep(2)
+        before = dm.h.state()['sequence_id']
+        res['start'] = dm.call({'operation': 'start_capture', 'guide_frames': False, 'subject': 'part 2'})[0]
+        dm.h.until('running', lambda s: s['sequence_id'] > before, 60)
+        run = None
+        end = time.time() + 30
+        while run is None and time.time() < end:
+            rs = [dp for dp, _, fs in os.walk(os.path.join(d, 'host', 'journals')) if 'events.jsonl' in fs]
+            run = sorted(rs)[-1] if rs else None
+            time.sleep(0.2)
+        reg['live'] = {'folder': run, 'compress_raw': True}
+        with open(os.path.join(d, 'reg', 'receiver.runs.json'), 'w') as f:
+            json.dump(reg, f)
+        capped = None
+        end = time.time() + 120
+        while time.time() < end:
+            s = dm.h.state()
+            row = next((x for x in (s.get('holds') or {}).get('active') or [] if x.get('name') == 'Heating'), {})
+            if capped is None and row.get('ended') == 'cap':
+                capped = time.time()
+            if capped and time.time() - capped > 10:
+                break
+            time.sleep(0.2)
+        res['capped'] = capped is not None
+        if capped:
+            with dm.proxy.lock:
+                t = list(dm.proxy.reads)
+            pre = sorted(b - a for a, b in zip(t, t[1:]) if capped - 30 <= a and b <= capped)
+            post = [b - a for a, b in zip(t, t[1:]) if capped <= b <= capped + 10]
+            res.update(before_median_s=round(pre[len(pre) // 2], 3) if pre else None,
+                       before_longest_s=round(max(pre), 3) if pre else None,
+                       after_longest_s=round(max(post), 3) if post else None,
+                       journal_bytes={k: os.path.getsize(os.path.join(v['folder'], 'events.jsonl'))
+                                      for k, v in reg.items()
+                                      if v.get('folder') and os.path.exists(os.path.join(v['folder'], 'events.jsonl'))})
+    finally:
+        dm.close()
+    return res
+
+
 def write(path, obj):
     with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(obj, f, indent=1)
@@ -417,6 +487,8 @@ def write(path, obj):
 
 def run_new_cell(cell, out):
     order = LOG_ORDER if cell == 'logthread' else ORDER6
+    if os.environ.get('C19_DRY'):
+        order = order[:2]  # a dry run of the scripts: two runs a cell, no figure kept
     summary = {'cell': cell, 'order': order, 'runs': {}, 'complete': False}
     os.makedirs(os.path.join(out, cell), exist_ok=True)
     for n, arm in enumerate(order):
@@ -436,6 +508,8 @@ def run_new_cell(cell, out):
                 res = run_jog('N', d, queue_off=(arm == 'off'))
             elif cell == 'stopq':
                 res = run_stopq(arm, d)
+            elif cell == 'capround':
+                res = run_capround(arm, d)
             else:
                 res = run_calstart(arm, d)
         except Exception as e:  # noqa: BLE001
@@ -472,7 +546,8 @@ def main():
         if not os.path.exists(exe):
             print('missing build:', exe)
             return 2
-    cells = args or ['capture', 'develop', 'ladder', 'sweep', 'start', 'jog', 'stopq', 'calstart', 'logthread']
+    cells = args or ['capture', 'develop', 'ladder', 'sweep', 'start', 'jog', 'stopq', 'calstart', 'logthread',
+                     'capround']
     os.makedirs(out, exist_ok=True)
     print('start', time.strftime('%Y-%m-%d %H:%M:%S'), s18.idle()[0], 'cells', cells, flush=True)
     old = [c for c in cells if c in ('capture', 'develop', 'ladder', 'sweep', 'start')]

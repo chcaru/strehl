@@ -54,8 +54,11 @@ Stop, Pause or hold release still waiting is always sent; anything else still
 waiting is not, and the workspace's line says "Not sent, as the calibration
 ended: ...". A calibration whose hold request the camera host refuses now stops
 when that hold says "if it fails: do not start", as a stack would; before, it went
-on unheld. Its words end with what to do: put the hold right, or let it shoot and
-mark, then calibrate again. The desktop logs each request and hold answer
+on unheld. Its words end with what to do: "Put the hold right, or set on_fail to
+continue (now stop, in the holds file on the camera host), then calibrate again"
+for a hold from the camera host's holds file, or "Put the hold right, or tick “If
+it fails, shoot and mark the stack” in its settings, then calibrate again" for a
+hold made on a desktop (both, for one of each). The desktop logs each request and hold answer
 in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned over to
 `capture-requests.1.log` at 1 MB (about 2 MB at most); with the switch off there
 is no such file.

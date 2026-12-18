@@ -274,7 +274,10 @@ another controller's change is still refused ("State changed on another
 controller"). When a calibration pass ends or is stopped, Stop, Pause and the
 hold releases (Release now, Release standing, Release lost, Retry) still waiting
 are always sent. Anything else still waiting then is not sent, and the
-workspace's line says so ("Not sent, as the calibration ended: ..."). The desktop keeps a line for each request (sent, queued,
+workspace's line says so ("Not sent, as the calibration ended: ..."). So with the
+queue on, `capture_command` can answer "applied" for a request that is later not
+sent; main refused such a request at once. A driver must judge a request by the
+camera host's state or the log below, never by the call's answer. The desktop keeps a line for each request (sent, queued,
 accepted, refused or not sent), each hold request the host makes of it and each
 hold answer it posts, in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`
 (turned over to `capture-requests.1.log` past 1 MB, so at most about 2 MB is
@@ -283,10 +286,12 @@ switch `off` there is no such file), and on its standard error, which a
 headless launch keeps beside the session file. **A calibration pass whose hold
 request the host refuses no longer goes on unheld when that hold says "if it
 fails: do not start"** (main went on); one whose holds all say "shoot and mark"
-goes on and says so. The stopped pass's words end with what to do: put the hold
-right, or let it shoot and mark (the tick "If it fails, shoot and mark the
-stack" for a hold made on the desktop; its settings file for one defined there),
-then calibrate again. With `STREHL_REQUEST_QUEUE=off` the pass goes on as before.
+goes on and says so. The stopped pass's words end with what to do. For a hold
+from the camera host's holds file (such as Heating): "Put the hold right, or set
+on_fail to continue (now stop, in the holds file on the camera host), then
+calibrate again". For a hold made on a desktop: "Put the hold right, or tick “If
+it fails, shoot and mark the stack” in its settings, then calibrate again". With
+one of each, both are given. With `STREHL_REQUEST_QUEUE=off` the pass goes on as before.
 With `STREHL_HOLD_LEAVING` on (the default; `off` is the close as before), a
 clean close ends with one hold heartbeat that lists no holds, so the host sends
 the next hold request to the desktop opened after it. A desktop that is killed,

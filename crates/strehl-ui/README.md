@@ -285,10 +285,12 @@ release still waiting is always sent; anything else still waiting is not, and th
 workspace's line says "Not sent, as the calibration ended: ...". One change in
 behaviour: a calibration whose hold request the camera host refuses now stops
 when that hold says "if it fails: do not start", as a stack would; with "shoot
-and mark" it goes on and says so. The stopped calibration's words say what to do:
-put the hold right, or tick "If it fails, shoot and mark the stack" in its
-settings (for a hold from a settings file, change it there), then calibrate
-again. Each request and hold
+and mark" it goes on and says so. The stopped calibration's words say what to
+do. For a hold from the camera host's holds file (such as Heating): "Put the hold
+right, or set on_fail to continue (now stop, in the holds file on the camera
+host), then calibrate again". For a hold made on a desktop: "Put the hold right,
+or tick “If it fails, shoot and mark the stack” in its settings, then calibrate
+again". With one of each, both are given. Each request and hold
 answer is logged in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned
 over to `capture-requests.1.log` at 1 MB (about 2 MB at most). With the switch off
 there is no such file.
