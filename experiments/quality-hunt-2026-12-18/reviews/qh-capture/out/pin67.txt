@@ -1,0 +1,23 @@
+cells: refused-plane 2437, fused-plane neighbours 11636, of 235224
+refused 6-7: pixels 623872; max channel percentiles 50/99/99.9/99.99/max 0.1281 1.222 4.126 13.77 39.67
+fused 2-5, 8-11: pixels 2978816; max channel percentiles 50/99/99.9/99.99/max 0.1734 1.196 3.625 10.4 24.43
+refused class, the 2000 brightest pixels: min 2.224, median 3.275, max 39.67
+refused class histogram of the top 1 %: 1.22:4181 2.18:981 3.14:448 4.11:209 5.07:116 6.03:86 6.99:49 7.95:27 8.91:25 9.87:24 10.8:14 11.8:8 12.8:7 13.7:10 14.7:9 15.6:7 16.6:6 17.6:6 18.5:4 19.5:2 20.4:5 21.4:2 22.4:3 23.3:0 24.3:1 25.3:1 26.2:2 27.2:1 28.1:1 29.1:0 30.1:0 31:0 32:0 32.9:0 33.9:0 34.9:1 35.8:0 36.8:1 37.7:1 38.7:1
+share over 6.883: refused 363.9 ppm, fused 276.3 ppm
+share over 12.39: refused 117.0 ppm, fused 55.4 ppm
+share over 15.14: refused 81.7 ppm, fused 25.8 ppm
+share over 27.53: refused 8.0 ppm, fused 0.0 ppm
+share over 137.7: refused 0.0 ppm, fused 0.0 ppm
+refused cells with most pixels over 0.9 x cap (cell y, x -> pixel origin y, x; count; plane):
+  260,133 -> 4160,2128; 26; 6.94
+  259,132 -> 4144,2112; 17; 5.77
+  255,120 -> 4080,1920; 14; 5.81
+  254,120 -> 4064,1920; 12; 6.39
+  259,133 -> 4144,2128; 2; 5.63
+  304,234 -> 4864,3744; 2; 6.44
+  0,31 -> 0,496; 0; 21.74
+  395,570 -> 6320,9120; 0; 21.74
+  0,15 -> 0,240; 0; 21.74
+  0,16 -> 0,256; 0; 21.74
+  395,585 -> 6320,9360; 0; 21.74
+  0,0 -> 0,0; 0; 21.74
