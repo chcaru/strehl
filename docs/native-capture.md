@@ -44,6 +44,35 @@ exposure requires explicit acknowledgement before recovery. Mutations are never
 automatically replayed after a lost reply. Another controller changing the focus
 plan can reject an outdated request; inspect the refreshed state before retrying.
 
+**Requests wait in line** (`STREHL_REQUEST_QUEUE`, on by default; `off` sends one
+request at a time and refuses the next until the last is answered, as before). A
+jog, mark or other control request made while the last one is still on its way
+waits and is sent after it, in order. A request that waited is still refused if
+another controller changed the plan meanwhile. Stop, Pause and Release now go
+ahead of what waits and stay offered. When a calibration ends or is stopped, a
+Stop, Pause or hold release still waiting is always sent; anything else still
+waiting is not, and the workspace's line says "Not sent, as the calibration
+ended: ...". A calibration whose hold request the camera host refuses now stops
+when that hold says "if it fails: do not start", as a stack would; before, it went
+on unheld. Its words end with what to do: "Put the hold right, or set on_fail to
+continue (now stop, in the holds file on the camera host), then calibrate again"
+for a hold from the camera host's holds file, or "Put the hold right, or tick “If
+it fails, shoot and mark the stack” in its settings, then calibrate again" for a
+hold made on a desktop (both, for one of each). The desktop logs each request and hold answer
+in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned over to
+`capture-requests.1.log` at 1 MB (about 2 MB at most); with the switch off there
+is no such file.
+
+**Holds and closing** (both on by default). With `STREHL_CAP_WORDS` (`off` shows
+the host's own line), a plan that runs past a hold's cap says when and at about
+which plane, and at the cap the hold's line reads, for example, "Heating released
+by its 90-minute cap at 13:55: planes from 54 on were shot after the release".
+With `STREHL_HOLD_LEAVING` (`off` for the close before), a clean close tells the
+camera host that this desktop runs no holds now, so a desktop opened again within
+15 s gets the next hold request. A desktop that is killed, crashes or loses power
+cannot say so: a hold asked for within 15 s of its last call can still go to it
+and fail after about 41 s. That needs a later change to the camera host. See `crates/strehl-ui/README.md`.
+
 **Phone control · QR code** opens a pairing QR for the same LAN controller.
 Scan it with the phone camera. It includes the private pairing key; keep it out
 of shared screenshots. Android Chrome may require **Nearby devices** permission.

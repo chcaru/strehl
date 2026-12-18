@@ -1,0 +1,12 @@
+== cell c run 1 retry (Thu, Dec 17, 2026  8:03:19 PM)
+{"cell": "c", "switch": "on", "launch_s": 0.99, "calibrate": [0, 1, 0.37, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 7, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": 2.19, "reopened_after_close_s": 1.32, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 2799}}
+exit 0
+== cell c run 2 retry (Thu, Dec 17, 2026  8:04:20 PM)
+{"cell": "c", "switch": "on", "launch_s": 1.03, "calibrate": [0, 1, 0.43, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 7, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": 2.33, "reopened_after_close_s": 1.37, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 2891}}
+exit 0
+== cell b run 1 retry (Thu, Dec 17, 2026  8:05:21 PM)
+{"cell": "b", "switch": "on", "launch_s": 0.99, "calibrate": null, "moves": null, "capped_after_s": 62.2, "left_capturing_after_stop_s": 1.87, "phase_after_stop": "stopped", "held_after_calibrate_s": null, "reopened_after_close_s": null, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 606}}
+exit 0
+== cell b run 2 retry (Thu, Dec 17, 2026  8:06:40 PM)
+{"cell": "b", "switch": "on", "launch_s": 1.01, "calibrate": null, "moves": null, "capped_after_s": 61.6, "left_capturing_after_stop_s": 1.9, "phase_after_stop": "stopped", "held_after_calibrate_s": null, "reopened_after_close_s": null, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 606}}
+exit 0

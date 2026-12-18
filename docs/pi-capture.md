@@ -281,6 +281,12 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   Capture page lists it with Dismiss. The host marks the stack when
   that desktop has not called for 15 s. With two desktops whose files define
   the same hold, the one connected longest runs it; the other does nothing.
+  A desktop that closes cleanly tells the host that it runs no holds now, so
+  a desktop opened after it gets the next hold request (`STREHL_HOLD_LEAVING`
+  on the desktop, on by default; `off` for the close before). A desktop that is
+  killed, crashes or loses power cannot. Within 15 s of its last call the host
+  may still send it a hold request, and that hold fails when the request times
+  out. A later change to the camera host is needed for that case.
 - **A standing hold counts as on only on fresh evidence** (since 2026-12-12).
   Before a calibration's stand or a stack's Start skips or takes over a standing
   hold that a desktop runs, that desktop must answer within 3 s that it is
@@ -345,6 +351,10 @@ what a hold runs. No file means no holds, and then nothing is shown or run.
   full settle. The cap still counts from the first hold-on: the plan says
   when a stack would run past it ("it has been held 38 of its 90 minutes"),
   and Release now (on the desktop and the phone page) gives it back at once.
+  The desktop's line also says at about which plane, and at the cap the hold's
+  line names the first plane shot after the release ("planes from 54 on were
+  shot after the release"); `STREHL_CAP_WORDS=off` on the desktop shows the
+  host's own line instead. The phone page's words are unchanged.
   The host's clock owns the time: closing the desktop or leaving the Capture
   station does not release a kept host hold, and a kept desktop hold is put
   back by its desktop as any desktop hold is when the desktop closes, dies or

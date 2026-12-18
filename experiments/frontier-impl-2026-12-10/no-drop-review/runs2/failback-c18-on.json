@@ -1,0 +1,66 @@
+{
+ "name": "failback-c18-on",
+ "scenario": "failback",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-c18\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.01,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  0.45,
+  false
+ ],
+ "a_log": [
+  "hold close: Heating: not confirmed (a release failed or the host was not told)"
+ ],
+ "after_close": [
+  {
+   "s": 0.02,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  },
+  {
+   "s": 13.52,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  },
+  {
+   "s": 18.67,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [
+  "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+ ]
+}

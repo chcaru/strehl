@@ -1,0 +1,36 @@
+== capture (median over each arm's runs of each percentile, range in brackets; ms)
+  compares: None memory: null complete: None
+  probe: null
+== develop (median over each arm's runs of each percentile, range in brackets; ms)
+  scrub  frame_time  p50_ms: B 0.736 (0.669..0.745, n=5)  N 0.670 (0.630..0.722, n=5)
+  scrub  frame_time  p95_ms: B 1.613 (1.455..1.663, n=5)  N 1.428 (1.227..1.880, n=5)
+  scrub  frame_time  p99_ms: B 2.123 (1.879..2.259, n=5)  N 2.002 (1.893..2.274, n=5)
+  scrub  interval    p50_ms: B 16.652 (16.632..16.656, n=5)  N 16.648 (16.638..16.662, n=5)
+  scrub  interval    p95_ms: B 17.592 (17.320..17.880, n=5)  N 17.575 (17.342..17.874, n=5)
+  scrub  interval    p99_ms: B 18.162 (17.789..18.534, n=5)  N 18.325 (18.240..19.518, n=5)
+  scrub  latency     p50_ms: B 13.287 (12.979..13.409, n=5)  N 13.566 (13.040..13.670, n=5)
+  scrub  latency     p95_ms: B 17.346 (17.084..17.442, n=5)  N 17.227 (16.931..17.638, n=5)
+  scrub  latency     p99_ms: B 18.600 (17.551..21.266, n=5)  N 18.040 (17.095..18.490, n=5)
+  zoom   frame_time  p50_ms: B 0.833 (0.805..0.884, n=5)  N 0.806 (0.741..0.865, n=5)
+  zoom   frame_time  p95_ms: B 1.842 (1.610..1.952, n=5)  N 1.632 (1.593..1.987, n=5)
+  zoom   frame_time  p99_ms: B 2.253 (1.912..4.184, n=5)  N 2.513 (2.313..2.639, n=5)
+  zoom   latency     p50_ms: B 8.836 (8.570..9.358, n=5)  N 8.519 (7.704..10.003, n=5)
+  zoom   latency     p95_ms: B 15.452 (15.232..16.160, n=5)  N 15.508 (14.770..15.915, n=5)
+  zoom   latency     p99_ms: B 16.240 (15.531..19.352, n=5)  N 16.752 (15.072..17.432, n=5)
+  pan    frame_time  p50_ms: B 0.702 (0.629..0.753, n=5)  N 0.671 (0.643..0.796, n=5)
+  pan    frame_time  p95_ms: B 1.564 (1.489..1.725, n=5)  N 1.565 (1.308..2.003, n=5)
+  pan    frame_time  p99_ms: B 2.334 (1.993..2.514, n=5)  N 1.975 (1.950..2.986, n=5)
+  pan    interval    p50_ms: B 16.646 (16.632..16.663, n=5)  N 16.637 (16.618..16.654, n=5)
+  pan    interval    p95_ms: B 17.682 (17.278..17.704, n=5)  N 17.683 (17.219..17.856, n=5)
+  pan    interval    p99_ms: B 18.035 (17.789..18.305, n=5)  N 18.168 (17.938..19.275, n=5)
+  pan    latency     p50_ms: B 13.693 (13.498..14.027, n=5)  N 13.542 (13.046..13.641, n=5)
+  pan    latency     p95_ms: B 17.204 (16.966..17.348, n=5)  N 17.229 (16.995..17.488, n=5)
+  pan    latency     p99_ms: B 17.521 (17.229..18.489, n=5)  N 17.930 (17.401..18.380, n=5)
+  compares: {'cmp-develop-00-B-01-B.txt': 0, 'cmp-develop-00-B-02-N.txt': 0, 'cmp-develop-01-B-03-N.txt': 0, 'cmp-develop-04-B-05-N.txt': 0, 'cmp-develop-07-B-06-N.txt': 0, 'cmp-develop-07-B-08-B.txt': 1, 'cmp-develop-08-B-09-N.txt': 0} memory: {"B": {"exit": 0, "pids": 1, "peak_wset_mb": 1804.9, "peak_private_mb": 2363.5}, "N": {"exit": 0, "pids": 1, "peak_wset_mb": 1805.5, "peak_private_mb": 2391.8}} complete: True
+  probe: {"before": "idle_s=41,905 wow=0 cpu_load=2 time=21:55", "after": "idle_s=42,099 wow=0 cpu_load=3 time=21:59", "owner_back": false}
+== ladder complete=None probe=null
+  memory: null
+== sweep complete=None probe=null
+  memory: null
+== start complete=None probe=null
+  memory: null

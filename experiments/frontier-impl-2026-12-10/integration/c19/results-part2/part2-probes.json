@@ -1,0 +1,47 @@
+{
+ "capture": {
+  "before": "idle_s=40,127 wow=0 cpu_load=1 time=21:26",
+  "after": "idle_s=40,282 wow=0 cpu_load=1 time=21:28",
+  "owner_back": false
+ },
+ "develop": {
+  "before": "idle_s=40,283 wow=0 cpu_load=4 time=21:28",
+  "after": "idle_s=40,477 wow=0 cpu_load=2 time=21:32",
+  "owner_back": false
+ },
+ "ladder": {
+  "before": "idle_s=40,479 wow=0 cpu_load=0 time=21:32",
+  "after": "idle_s=40,801 wow=0 cpu_load=4 time=21:37",
+  "owner_back": false
+ },
+ "sweep": {
+  "before": "idle_s=40,802 wow=0 cpu_load=1 time=21:37",
+  "after": "idle_s=40,968 wow=0 cpu_load=2 time=21:40",
+  "owner_back": false
+ },
+ "start": {
+  "before": "idle_s=40,969 wow=0 cpu_load=2 time=21:40",
+  "after": "idle_s=41,201 wow=0 cpu_load=4 time=21:44",
+  "owner_back": false
+ },
+ "jog": {
+  "before": "idle_s=41,202 wow=0 cpu_load=0 time=21:44",
+  "after": "idle_s=41,372 wow=0 cpu_load=2 time=21:46",
+  "owner_back": false
+ },
+ "stopq": {
+  "before": "idle_s=41,373 wow=0 cpu_load=1 time=21:46",
+  "after": "idle_s=41,485 wow=0 cpu_load=3 time=21:48",
+  "owner_back": false
+ },
+ "calstart": {
+  "before": "idle_s=41,486 wow=0 cpu_load=2 time=21:48",
+  "after": "idle_s=41,717 wow=0 cpu_load=0 time=21:52",
+  "owner_back": false
+ },
+ "logthread": {
+  "before": "idle_s=41,718 wow=0 cpu_load=2 time=21:52",
+  "after": "idle_s=41,888 wow=0 cpu_load=1 time=21:55",
+  "owner_back": false
+ }
+}

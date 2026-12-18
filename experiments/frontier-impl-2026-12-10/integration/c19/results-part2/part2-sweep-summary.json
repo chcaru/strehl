@@ -1,0 +1,220 @@
+{
+ "sweep": {
+  "runs": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "complete": true,
+  "compares": {},
+  "memory": {},
+  "results": {
+   "0": {
+    "arm": "B",
+    "launch": "\":88600,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\00-B\\\\desk\\\\sweep.json\",\"session\":\"\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\00-B\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\00-B\\local\\strehl\\warpmaps \n",
+    "stage_after": "light",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 32.694074,
+    "cpu_s": 1.406,
+    "wall_s": 32.43,
+    "lens_cut": null,
+    "error": null,
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 11.62,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 88,
+     "peak_wset_mb": 28.0,
+     "peak_private_mb": 57.4
+    }
+   },
+   "1": {
+    "arm": "N",
+    "launch": "\":108052,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\01-N\\\\desk\\\\sweep.json\",\"session\":\"\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\01-N\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\01-N\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 33.0931543,
+    "cpu_s": 1.688,
+    "wall_s": 33.16,
+    "lens_cut": null,
+    "error": "The sweep found no busiest position",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 13.95,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 90,
+     "peak_wset_mb": 28.6,
+     "peak_private_mb": 61.0
+    }
+   },
+   "2": {
+    "arm": "N",
+    "launch": "\":85792,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\02-N\\\\desk\\\\sweep.json\",\"session\":\"\\\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\02-N\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\02-N\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 33.1746718,
+    "cpu_s": 1.609,
+    "wall_s": 33.07,
+    "lens_cut": null,
+    "error": "The sweep found no busiest position",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 13.3,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 90,
+     "peak_wset_mb": 27.8,
+     "peak_private_mb": 60.9
+    }
+   },
+   "3": {
+    "arm": "B",
+    "launch": "\":106376,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\part2\\\\sweep\\\\03-B\\\\desk\\\\sweep.json\",\"session\":\"\\\nlaunch sweep exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\03-B\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\part2\\sweep\\03-B\\local\\strehl\\warpmaps \n",
+    "stage_after": "failed",
+    "positions": 121,
+    "windows": [
+     41000.0,
+     63487.0
+    ],
+    "sweep_seconds": 33.1107516,
+    "cpu_s": 1.359,
+    "wall_s": 33.12,
+    "lens_cut": null,
+    "error": "The sweep found no busiest position",
+    "seen_during_pass": {
+     "alerts": [],
+     "notices": [
+      [
+       "[41000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[47000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 59000.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "[53000.0, 63487.0]",
+       "\"Request accepted\""
+      ],
+      [
+       "null",
+       "\"Request accepted\""
+      ]
+     ],
+     "errors": []
+    },
+    "cpu_ms_per_position": 11.23,
+    "host_requests_by_op": {
+     "focus": 125
+    },
+    "memory": {
+     "pids": 90,
+     "peak_wset_mb": 28.8,
+     "peak_private_mb": 56.5
+    }
+   }
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=40,802 wow=0 cpu_load=1 time=21:37",
+  "after": "idle_s=40,968 wow=0 cpu_load=2 time=21:40",
+  "owner_back": false
+ }
+}

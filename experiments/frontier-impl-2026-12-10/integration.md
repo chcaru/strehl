@@ -3225,3 +3225,504 @@ registry holds more and larger journals than `registry8`).
 
 The rig with this cut beyond block C (the root's). The review card with a registry. The other suites on this cut
 (only `strehl-ui` was run; no other crate changed).
+
+## Candidate 19 (2026-12-17, evening): lanes cap-words and no-drop, step 1 (trial merge, no package)
+
+Ledger row `frontier-impl-candidate-19-2026-12-17` (main fc01d44fc). PC only. Installed on the PC: candidate 17.
+Candidate 18 (`c18\package2`, `desktop-4cb376ae6fe46497`) is the comparison build. No-drop's second review was
+running during this step, so the no-drop merge is a trial. Scratch: `C:\strehl-scratch\impl\integration\c19\`.
+Scripts and results: [integration/c19/](integration/c19/).
+
+**Merges on `impl/integration`** (from a70961461, plain `git merge --no-ff -F`):
+- **41ad655b5**: main fc01d44fc (records and the ledger; no crate, script or lock file changed).
+- **5faba6617**: `impl/cap-words` 1412ead6e. Clean. That head already contains `impl/review-cap-words` 50c232a58
+  (merged in 11b69cffe), so that branch added nothing more (`git merge-base --is-ancestor`, exit 0).
+- **96f3ad656**: `impl/no-drop` d5138c1c6, which contains `impl/review-no-drop` 5dcdb8721. One conflict.
+
+**No Pi payload** (VERIFIED): `git diff --name-only a70961461 HEAD -- crates/strehl-capture crates/strehl-raw-codec
+Cargo.lock Cargo.toml` is empty. Since candidate 18, 22 files changed under `crates/`, all in `strehl-ui`, plus
+`scripts/check-defaults.py`.
+
+### Hunks resolved by hand (for the reader)
+
+One hunk, in `crates/strehl-ui/src/capture-client.rs`, at the end of `pub(crate) struct Snapshot` (merged file
+lines 580 to 588). Both lanes appended a field as the struct's last line:
+- cap-words: `pub cap_marks: Vec<CapMark>,` with its doc comment, then the closing brace and its new items after
+  the struct (`CapMark`, `cap_marks_of`, `cap_mark_folders`, `cap_marks_complete`, `CapMarkCache`, `FINGERPRINT`,
+  `journal_fingerprint`, `read_cap_marks`).
+- no-drop: `pub(crate) outbox: outbox::Outbox<Work>,` with its doc comment.
+- Kept: both fields, cap-words' first and then no-drop's, inside the struct, then cap-words' items unchanged after
+  it. Git had put no-drop's field after cap-words' last function (`read_cap_marks`, before its closing brace);
+  it was moved into the struct. No line of either lane was changed. `git show 96f3ad656 --cc` shows exactly this.
+
+### Clean textual merges where both lanes changed the same item
+
+- `capture-client.rs`, `fn run(` (the client thread). cap-words: `let mut cap_cache = CapMarkCache::new();`
+  (merged line 1476) and the cap-mark read in the receiver round (1729 to 1739), after `in_progress` is set and
+  before the receiver's `/api/status`. no-drop: the `link_out` argument, the poster and hold link set-up, the
+  request loop's `got` (takes a waiting request first, 1508 to 1515), `described`, `caused` and the answer's log
+  line. The two parts do not touch: the receiver round runs after each request or wake, as before. One
+  interaction, ARGUED: a waiting request is sent after the round in progress, so a cap-mark read adds to its wait
+  (cap-words measured 68 ms for a first read of three journals of 5.4 MB, 4 ms for a re-read).
+- `capture-client.rs`, `struct Snapshot` (the hunk above).
+- `scripts/check-defaults.py`, `REGISTRY`: each lane added its entries at their alphabetical places.
+- `capture-holds.rs`: both lanes changed the file, never the same function (cap-words: `View`, `clock_at`,
+  `public`, `plan_rows`, `flight_rows`; no-drop: the release gate in `refusal`).
+
+### Checks (MEASURED; `checks19.sh`, one target folder, 8 jobs, owner away; head 96f3ad656)
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| `cargo test --locked -p strehl-ui` (the three switches on, the default) | 0 | **2015 passed**, 64 ignored ("Compiling strehl-ui" seen) |
+| the same, `STREHL_CAP_WORDS=off STREHL_REQUEST_QUEUE=off STREHL_HOLD_LEAVING=off` | 0 | **2015 passed**, 64 ignored |
+| the same, `--features multi-stack` | 0 | **2021 passed**, 64 ignored |
+| clippy `--all-targets --no-deps -D warnings`, default and `--features multi-stack` | 0, 0 | clean |
+| `cargo fmt -p strehl-ui -- --check` | 0 | clean |
+| `python scripts/check-defaults.py` | 1 | **14 undeclared**, as on main; 366 found; the three new switches declared, default on |
+
+The counts (DERIVED from the diffs against a70961461): candidate 18 had 1964 passed and 63 ignored. cap-words
+adds 23 tests, one of them ignored (`review_time_read_cap_marks`, needs `REVIEW_JOURNALS`): +22 run, so 1986 as
+the lane reported. no-drop adds 29: 1993 as the lane reported. Together 1964 + 22 + 29 = 2015, and 64 ignored. The
+multi-stack run adds the same 6 as no-drop's (1999 - 1993). No test was removed. strehl-edit, strehl-cli,
+strehl-capture and the host suites were not run: no file outside `strehl-ui` changed.
+
+### Off = candidate 18 (MEASURED, a test build: `c19\build\Strehl.exe`, `--release --locked`, SHA-256 `fa1ad4a7...`)
+
+- **Fixtures** (`c18/shots18.py`, candidate 18's `package2` against this build with the three switches `off`):
+  `plan`, `plan+calibrated`, `plan+readout` at 1680, 1440 and 1060 by 1800, and the three step-offer states at
+  1680 by 1700: **12 of 12 identical, every pixel**.
+- **The calibration's request trace** (`c19/drive19.py`, a copy of `closeup-cal-review/drive.py` with a `c19off`
+  switch; the stand-in host, night 9's input): `package2` twice, this build off twice, this build on once. Each
+  sent 68 requests (67 focus moves and one `pixel_shift`); **all five traces are equal line for line**, and each
+  ended "In focus 56,240 - 60,633, live sweep, 65 positions in 18 s", as candidate 18's record. The stand-in
+  defines no hold, so the queue's hold request is not in this trace.
+
+### Cross cells (MEASURED; `cross19.py`; real `strehl-capture-headless --demo` built here, scratch port; test
+desktops through `rig-night/launch.py` with scratch settings, registry and LOCALAPPDATA; Heating is the hold
+fixture; the desktop reaches the host through a logging proxy; host load 0 to 10 %, owner away)
+
+| Cell | Runs | Result |
+| --- | --- | --- |
+| **(a)** cap words while requests wait: a host hold kept after a stack (cap 1 minute), a 1,500-plane plan, a desktop launched and `calibrate` at once (0.4 s) | 2 on, 1 off | On: the pass's hold request went first and the first move waited behind it (`queued_requests` listed it); 35 and 33 moves, none lost. The cap line was shown while the move waited: "Heating will be released at 19:48, about plane 7 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh". The row stayed held until its cap; then "Heating released by its 1-minute cap at 19:48" (no plane: between stacks) and the line for a fresh hold. Off: the host's line ("will be released after plane 6 of 1500 ..."), "Heating released" at the cap, 0 moves, "The lens did not reach its position": main's lost move. |
+| **(b)** at the cap during a capture, queue on: 1,500 planes, Heating capped at 1 minute; at the cap two lens moves through the desktop, the proxy holding each 1.5 s (3 s in the first two runs), then Stop | 4 | Row `ended: cap` at 61.6 to 62.2 s. The hold line read "Heating released by its 1-minute cap at 20:06" and, 1.4 s later, "... : planes from 267 on were shot after the release"; the plane equals the journal's `hold_marked` (273, 273, 267, 275). With a move in flight and one waiting, Stop was queued ahead: the log reads "not sent focus ...: Stop was asked for first", the waiting move never reached the host (the proxy saw one move, then the stop), and the host left `capturing` 1.9 s after the Stop call (3.4 s when the move was held 3 s). The move in flight was refused by the host with main's words ("State changed on another controller"), or, held 3 s, timed out on the client's 3 s limit ("No acknowledgement; request was not retried"). |
+| **(c)** clean close with a kept hold, reopen, calibrate: a desktop hold kept after a 3-plane stack (settle 30 s, cap 1 minute) | 2 on, 1 off | On: the close gave the hold back ("Heating: given back; the host has it"), then "leaving: desktop ... lists no holds now"; the second desktop opened 1.3 s after the close and calibrated; the host sent its hold request to the new desktop and the row read held **2.2 and 2.3 s** after `calibrate`: no 41 s wait; 7 moves in the watched 10 s. Its cap line was the fresh hold's, then the kept hold's once held ("... about plane 17 of 1500 ..."). Off: the request went to the closed desktop, no move, "The lens did not reach its position", and the row `unknown` "its desktop was lost" at 43 s: main's failure. |
+
+"Stop still offered" (the flight view's buttons with requests waiting) cannot be seen on a headless desktop; it is
+no-drop's unit test `stop_and_pause_work_while_a_request_waits`, which passes in all three suites above.
+
+Notes for the reader, none from the merge:
+- "held 0 of its 1 minute" (cells a and c): the minutes held are whole minutes, so a 1-minute test cap reads 0.
+  Cap-words' rounding; with real caps (90 minutes) it reads as the lane's table.
+- During a capture the plan view's cap line still shows the line for the next Start ("Heating will be released at
+  about 20:07, about plane 34 of 1500 ..."), also after the release. The same code as the lane; the plan's
+  estimate (plane 34) is far from the demo host's pace (267 to 275) because the demo host shoots much faster than
+  its plan says.
+- The waiting move in cell (b) left about 1 s after the answer before it. Lane no-drop measured why (no-drop.md
+  §11 D, under review): the receiver round's 1 s connect limit when the receiver's port refuses connections, as
+  on main (the third look VERIFIED main does the same); 29 ms with a receiver running. See step 2 below.
+- The calibration pass in the demo host ends "The test pair: The survey's folder was not reported" (no receiver).
+
+### Rule 56 and the owner's files (VERIFIED)
+
+Nothing new is saved per photograph (no saved type, field or sidecar in either diff). The one new file is
+no-drop's log. In the scratch LOCALAPPDATA of every run with the queue on: `Strehl\logs\capture-requests.log`
+(0.7 to 9 KB); with the three switches off (two cells, two trace runs) and on candidate 18: no `logs` folder. Every
+desktop here had a scratch LOCALAPPDATA. The owner's `%LOCALAPPDATA%\Strehl\logs` did not exist before or after
+(checked at 19:42 and after the last run); nothing was deleted.
+
+### Documents
+
+- `docs/desktop-control.md`: the queue paragraph now says the log is at most about 2 MB and absent with the switch
+  off, that the calibration change goes with `STREHL_REQUEST_QUEUE` (off: as before), `STREHL_HOLD_LEAVING`'s
+  off value, and that a killed, crashed, sleeping or unpowered desktop sends no leaving heartbeat, so a hold
+  request within 15 s of its last call can still go to it and fail (41 s on rig day 10) until a later host change.
+  A new paragraph after `capture.plan_view`'s list gives `STREHL_CAP_WORDS`, its off value and the cap's words.
+- `crates/strehl-ui/README.md`: three paragraphs after the hold close: closing and opening again quickly (the
+  leaving message and its limit), requests waiting in line (with the calibration change and the log file), and a
+  hold's time limit (the words).
+- `docs/native-capture.md`: two paragraphs after "Connect and capture": the queue (switch, behaviour, the
+  calibration change, the log and its limit) and holds and closing (cap words, the leaving message and its limit).
+- `docs/pi-capture.md`: the desktop hold paragraph says the leaving message and its limit; the kept hold paragraph
+  says the desktop's cap words and that the phone page's words are unchanged.
+
+### Part 2 (rule 51), planned and not run
+
+Only on the root's word, with the quiet flag, the owner away or asleep. B = candidate 18 (`c18\package2`), N =
+candidate 19's package. Order B B N N B N, then N B B N where the cell has pairs, as candidate 18.
+- **Candidate 18's cells, unchanged:** capture (flight fixture) and develop (the harlequin) through
+  `scripts/check-smoothness.py`; the ladder cell (Depth step, `c18\registry8`, 20 s of redraws); the sweep cell
+  (headless desktop CPU per position, stand-in `wide` subject); the start cell (launch to the first DISK figure,
+  the client thread's state-read gaps, peak memory). Peak memory per arm (rule 53).
+- **Queue cells (new):**
+  - *A burst of jog keys:* a traced offscreen desktop (`screenshot --input-script --frame-trace`) connected to the
+    demo host, twenty jog presses at 50 ms. Frame cost and interval p50/p95/p99, and from the host's proxy log
+    how many moves were sent and in what order (B refuses the ones made while one is pending).
+  - *Stop while requests wait:* cell (b)'s set-up without the cap, five runs each: Stop call to the host leaving
+    `capturing`, with the proxy holding moves 1.5 s.
+  - *A calibration pass started at launch:* cell (a)'s start: `calibrate` to the first move and to the pass's
+    end of sweep, and the desktop's CPU during the sweep.
+  - *The log thread on and off:* N with `STREHL_REQUEST_QUEUE` on and off in the capture and jog cells: frame
+    times and the desktop's CPU; the log's size after each run.
+- Kept for it: `c18\package2`, `c18\registry8`, `c17`. Deleted in this step: `c18\package` (the withdrawn first
+  cut, `desktop-c8e5e28925ffaa62`, 134 MB).
+
+### Not checked
+
+The package (step 2). The smoothness timings. The native window (headless and offscreen only). The flight view's
+Stop with requests waiting on a live desktop (unit test only). The phone page. The rig. No-drop's second review
+was still running: its fixes, if any, are not in this head.
+
+### Step 2 (2026-12-17, 20:30 to 21:40): no-drop's last two commits, the package, part 2 made ready
+
+**Merges** (plain `git merge --no-ff -F`):
+- **7f53eb8c8**: `impl/no-drop` 945f2580b. It merges `impl/review-no-drop` eee375b44 (the second review's pass) and
+  then adds the fix: a release is never dropped at a pass's end. Clean.
+- **4b4f5c9cb**: `impl/no-drop` a3feea6c3. It merges `impl/review-no-drop` 7aef74085 (the third look) and then adds
+  the words that end a refused hold request, plus one test. Clean.
+- **No hand-resolved hunk** in either merge: `git show --cc` shows no hunk. The fix's changes to
+  `capture-client.rs` are in `impl Connection` (`send_in_order`, `drop_owned`), which cap-words does not touch.
+  The third look read the step 1 hunk and the order in the merged `run()` as right (VERIFIED by the reviewer).
+- Since d5138c1c6 the code changed in `capture-client.rs`, `capture-outbox.rs`, `capture-pass-requests.rs` and
+  their tests. No Pi payload: `git diff a70961461 HEAD -- crates/strehl-capture crates/strehl-raw-codec Cargo.lock
+  Cargo.toml` is empty.
+
+**Checks on the final head 4b4f5c9cb** (MEASURED, `checks19.sh`, 8 jobs, owner away):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| strehl-ui, switches on | 0 | **2019 passed**, 64 ignored |
+| the same, all three `off` | 0 | **2019 passed**, 64 ignored |
+| the same, `--features multi-stack` | 0 | **2025 passed**, 64 ignored |
+| clippy (default and multi-stack), fmt | 0, 0, 0 | clean |
+| `check-defaults.py` | 1 | 14 undeclared, as on main; 366 found |
+
+Step 1's 2015, plus the fix's 3 new tests (2018 at 945f2580b, measured), plus a3feea6c3's 1. Since candidate 18:
++56 `#[test]`, one of them ignored (DERIVED from the diffs).
+
+**Pages.**
+- They now say that when a calibration ends or is stopped, a Stop, Pause or hold release still waiting is always
+  sent. Anything else still waiting is not, and the workspace's line says so.
+- They quote the final words that end a calibration stopped by a refused hold request: "Put the hold right, or set
+  on_fail to continue (now stop, in the holds file on the camera host), then calibrate again" for a hold from the
+  holds file, and the tick "If it fails, shoot and mark the stack" for a hold made on a desktop.
+- `desktop-control.md` says that with the queue on, `capture_command` can answer "applied" for a request that is
+  later not sent (the third look's T2). A driver must read the state or the log. This record's drivers judge by
+  the proxy and the host's state.
+- No page repeated the withdrawn proof-plane claim. "the settings file on the machine that runs it" appears nowhere.
+
+**The wait between queued requests** (replaces step 1's UNVERIFIED line).
+- Lane no-drop measured the wait (no-drop.md §11 D, under review): about 1.02 s, and only when the receiver's port
+  refuses connections (the receiver round's 1 s connect limit, as on main); 29 ms with a receiver running; none
+  with no receiver configured.
+- The third look confirmed that main does the same rounds after each request (VERIFIED from `run()`).
+- Step 2's own cells: with a scratch receiver running, cell (a)'s first move went 15 ms after the hold request's
+  answer (log lines 20:54:23.138 to 23.153).
+- Open note from the third look (DERIVED, not timed): the first receiver round after a cap may read the new bytes
+  of up to 7 journals, each capped at 64 MiB. That is tens of ms at the owner's sizes, and possibly seconds on a
+  cold spinning disk with very large journals. Part 2's `capround` cell times that round on registry8's journals
+  (up to 1.7 MB; the largest journal in `D:\StrehlCaptures` is 2.6 MB).
+  - In the dry run the round after the cap was not longer than the rounds before it: 1.26 to 1.28 s against
+    1.26 to 1.28 s on both builds. Those rounds include the 1 s connect limit, because no receiver runs in that
+    cell (its registry is a fixed file). A few tens of ms would not show there.
+
+**Cells on the package's code** (MEASURED; `live19b.sh`; scratch receiver running, `C19_RECEIVER=run`):
+
+| Cell | Result |
+| --- | --- |
+| (a) cap words while requests wait | Pass. The hold request went first, the first move was queued behind it and then sent; 14 moves (36 on the dry run: the demo sweep varies). While the move waited the cap line read "Heating will be released at 21:16, about plane 7 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; ..."; at the cap "Heating released by its 1-minute cap at 21:16". |
+| (c) clean close with a kept hold, reopen, calibrate | Pass. The close gave the hold back, then "leaving: desktop ... lists no holds now"; the second desktop opened 1.27 s after the close; the host sent hold request 4 to it, and the row read held 2.21 s after `calibrate` (2.27 s on the dry run). No 41 s wait. |
+| **(d)** a release pressed during a pass and still waiting when the pass ends | **Pass, 2 of 2 on the package and 2 of 2 on the dry run.** With a lens move in flight (held 1.5 s by the proxy), Release standing and a Mark start both waited (`queued_requests` listed them); then `stop_calibration`. The release reached the host (the proxy saw the move, then `hold_release_standing`) and the row read released, `by_hand`, 0.61 to 0.82 s after the stop. The mark was not sent ("not sent mark ...: the calibration ended") and never reached the host. |
+| (a) and (c) with the three switches off | As main: the host's own cap line ("will be released after plane 6 of 1500 ...") and "Heating released" at the cap; no log file; in (c) the hold request went to the closed desktop and the row read `unknown`, `desktop_lost`. |
+
+- In (d) the workspace's line ("Not sent, as the calibration ended: ...") was not read: it is not in the snapshot.
+  The log line "not sent mark ...: the calibration ended" was read. The line itself is the lane's unit test.
+- With a receiver running, the off runs no longer lose the first move as step 1's did: main's lost move needs a
+  request made while one is pending, and that needs the 1 s round.
+- The demo subject's sweep takes different paths run to run (sweep, then test; or sweep, then search), so move
+  counts differ between runs.
+
+**Off = candidate 18** (MEASURED on the package):
+- Fixtures: **12 of 12 identical**, every pixel (as on the dry run).
+- Request traces (night 9, the stand-in): package2, the package off twice and on once: **all equal line for line**, 68 requests each, "In focus 56,240 - 60,633, 65 positions".
+- Strip with night 9's tile: the same words on all four ("120 planes · 960 RAWs · 37 min · 29.8 GB") and the same DISK figures (56 and 81.10 GB rows).
+- a3feea6c3 changes only the words of a refused hold request (the stand-in defines no hold) and a test accessor,
+  so those results cover it. They were rerun on the final package anyway.
+
+### The package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c19\package\`, from `package19.ps1` at 4773eec8e (the final head's code
+  plus the pages), `--release --locked`, exit 0.
+- Build **`desktop-ba170de2daa14c26`**.
+  - `Strehl.exe` `795f8f95bcfbf4173b4b3539c5784f2968c534d2ac9423b4b51a21587d8699f8`.
+  - `strehl-cli.exe` `461a76b2f3021772ba3d63d3218c3c4f30d8589ec7f595b5e94375af9d3996cc`.
+- Receipt: 9 files, 0 mismatches. `strehl-cli --version` prints the build. The source snapshot equals the head's
+  `crates` (`git diff --no-index`, exit 0). PC only, not installed.
+- A dry run of the packaging script at 3774f0866 (no-drop 945f2580b) gave `desktop-517e73aca486e2d5`. It was used
+  for the step 2 cells above, is kept as `c19\package-prev`, and is not the package that counts.
+
+### Part 2, ready (not run)
+
+- One command, under the root's quiet.flag and go: `bash
+  experiments/frontier-impl-2026-12-10/integration/c19/run-part2.sh`. It refuses to start without the flag.
+- `smooth19.py` runs candidate 18's cells (capture, develop, ladder, sweep, start) through `c18/smooth18.py`, with
+  candidate 19's builds, flag and switches. It then runs the new cells:
+  - `jog`: twenty lens moves as keys, with moves held 1 s.
+  - `stopq`: Stop while requests wait.
+  - `calstart`: a calibration at launch.
+  - `logthread`: the queue on and off.
+  - `capround`: the first round after a cap.
+- Every cell has a scratch receiver, except `capround`, which needs a fixed registry. Each cell writes its own
+  `summary.json`, with `complete` false if it stops early, the stop's reason, and the desktop's own peak memory
+  with every run.
+- Expected length: about 90 minutes of quiet PC. Candidate 18's cells took about 45, `start` about 5; each new cell
+  is six runs of 1 to 2 minutes.
+- Dry run (`C19_DRY=1`, two runs a cell, the dry-run package as N, nothing kept as a figure): every new cell ran
+  and wrote its summary.
+- **One observation from the dry run, for the root and the lane** (MEASURED, one run each, moves held 1 s by the
+  proxy):
+  - In a burst of jog moves made at the desktop's own revisions, N sent all 20 to the host, which accepted 3. It
+    refused the rest with "State changed on another controller" because the lens's own move changes the host's
+    revisions before the waiting move goes.
+  - B refused 10 of 20 at the desktop ("Wait for the previous control request"); the host accepted 4 of the 10 it
+    sent.
+  - Nothing is lost silently on either build. But with the queue the owner's burst ends on words that name
+    another controller when there is none.
+  - Not checked against the real camera host's answer time.
+
+### Not checked (step 2)
+
+The smoothness timings. The native window. The flight view's Stop with requests waiting on a live desktop, and
+the workspace line in (d), as unit tests only. A host that refuses a stand. The phone page. The rig. Whether the
+jog observation above occurs on the rig.
+
+### Part 2 (rule 51), 2026-12-17, 21:26 to 22:07, under the root's quiet.flag
+
+B = candidate 18's second cut (`c18\package2`, `desktop-4cb376ae6fe46497`). N = candidate 19
+(`c19\package`, `desktop-ba170de2daa14c26`).
+
+- Scripts: `smooth19.py` (with `c18/smooth18.py` for candidate 18's cells), `extra19.py` and `table19.py`.
+- Raw outputs are kept in `C:\strehl-scratch\impl\integration\c19\part2\` (all cells), `part2b\` (develop
+  repeated), `part2c\` (`capround2`) and `part2d\` (owed). Logs are `part2*.log`; tables are in
+  [integration/c19/results-part2/](integration/c19/results-part2/).
+- Host load: every run's idle line, with cpu, is in the logs. It was 0 to 10 % before and after each run. The idle
+  probe before and after each cell is in its `summary.json`.
+- Orders: B B N N B N N B B N for the harness and ladder cells (seven compared pairs); B N N B for sweep; B N N B B N
+  for the new cells.
+- **The owner came to the PC at about 22:07** (idle_s 14). `capround2` lost its sixth run, and the follow-up cells
+  did not start (see "Incomplete").
+
+Figures are the median over each arm's runs, with the range in brackets. Times are in ms unless marked s, and
+memory is peak working set / peak private in MB (MEASURED).
+
+| Cell | B | N | Reading |
+| --- | --- | --- | --- |
+| **Capture** (flight fixture), frame time p50 / p95 / p99, scrub | 1.45 / 3.06 (3.02..3.11) / 3.61 (3.22..4.04) | 1.33 / 3.08 (2.96..3.11) / 3.95 (3.09..4.21) | all 7 pairs pass; ranges overlap |
+| capture, interval p50 / p95 / p99, scrub | 16.68 / 17.93 / 18.72 (18.62..19.04) | 16.69 / 18.02 / 18.63 (18.34..19.17) | equal |
+| capture, zoom frame time p99; pan frame time p99 | 2.54 (1.93..2.83); 2.56 (2.18..3.34) | 2.94 (2.76..3.43); 2.63 (2.40..3.85) | zoom p99 +0.4 ms, ranges overlap, the pairs' gate passes |
+| capture, memory | 874.7 / 1,279.5 | 878.6 / 1,280.2 | equal |
+| **Develop** (harlequin), run 1 | scrub latency p99 17.46 (17.38..18.17) | 20.18 (17.63..20.34) | 2 of 5 pairs fail (scrub latency p99 20.34 against 17.38; zoom frame time p99 5.37 in one run) |
+| develop, run 2 (repeat) | scrub latency p99 18.60 (17.55..21.27) | 18.04 (17.10..18.49) | **all 5 B-N pairs pass**; one A/A pair fails (B's own 21.27); run 1's excess was not repeated |
+| develop, frame time p95 scrub / zoom / pan (run 2) | 1.61 / 1.84 / 1.56 | 1.43 / 1.63 / 1.57 | equal or lower |
+| develop, memory, run 1 / run 2 | 1,804.2 / 2,391.0; 1,804.9 / 2,363.5 | 1,800.1 / 2,421.7; 1,805.5 / 2,391.8 | working set equal; private +31 and +28 MB, about B's own spread between the two runs (27.5 MB); one memory run per arm per session |
+| **Ladder** (Depth step, registry8), update p50 / p95 / p99 | 0.485 / 1.119 / 1.672 | 0.483 / 1.240 / 1.706 | p95 +0.12, ranges overlap (B 1.10..1.23, N 1.10..1.30) |
+| ladder, frame cost p50 / p95 / p99 | 1.002 / 2.049 (1.95..2.17) / 2.866 | 1.021 / 2.476 (1.89..2.62) / 3.052 | p95 median +0.43, N's range spans B's; did not repeat in the owed runs |
+| ladder, interval p50 / p95 / p99 | 16.652 / 17.081 / 17.356 | 16.650 / 17.088 / 17.401 | equal; p99 under 17.5 in every run |
+| ladder, memory | 256.7 / 685.3 | 264.6 / 697.4 | +12 MB private |
+| **Sweep** (headless, stand-in wide subject), CPU per position, s per sweep | 11.4 ms (11.23..11.62); 32.9 s | 13.6 ms (13.30..13.95); 33.1 s | +2.2 ms a position (+19 %), n = 2 each; **did not repeat in the owed runs (n = 3, inside the noise)**; the same 121 positions and 125 moves; wall time equal |
+| sweep, memory | 28.4 / 57.0 | 28.2 / 61.0 | +4 MB private |
+| **Start**, N with the three switches on and off: launch to the first DISK figure; state reads in 30 s | off 0.89 s (0.89..0.95); 139 | on 0.90 s (0.88..0.94); 139 to 140 | equal |
+| start, memory | off 33.5 / 72.0 | on 33.5 / 71.8 | equal |
+| **Calibration at launch** (calstart): hold held; first move; moves in 30 s | 0.62 s (0.54..0.64); 0.53 s; 35 | 0.54 s (0.50..0.56); 0.54 s (0.50..0.78); 35 | equal |
+| calstart, desktop CPU over 30 s; memory | 1.06 s; 51.5 / 65.8 | 0.98 s (0.91..1.34); 54.3 / 66.4 | equal |
+| **Stop while requests wait** (stopq): Stop to the host leaving capturing; presses | 1.99 s (1.87..2.04); 3 (B refuses while one is pending) | 1.33 s (1.24..1.38); 1 | N faster; the move in flight reaches the host on both, nothing after it |
+| stopq, memory | 46.3 / 59.4 | 47.4 / 63.8 | +4 MB private |
+| **Jog burst** (20 moves sent as keys, each held 1 s by the proxy, scratch receiver): moves that reached the host; accepted | 10; 4 (in all three runs) | 20; 3 (in all three runs) | see below |
+| jog, desktop CPU; wall; memory | 0.25 s; 12.1 s; 46.5 / 65.2 | 0.48 s; 21.7 s; 49.2 / 65.7 | CPU follows the requests sent (twice as many) |
+| **Log thread**, N, queue on against off (the jog burst): CPU; peak private; log file | off 0.17 s (0.13..0.34); 62.4; none | on 0.48 s (0.44..0.53); 64.8; 4.5 KB | on sends 20, off 10 |
+| **capround2** (scratch receiver running; the owner's six largest journals, 12.3 MB with the live run): longest state-read gap in the 30 s before the cap, and in the 10 s after it | 0.260 s; 0.270 s (n = 3) | 0.278 s; 0.255 s (n = 2, **incomplete**) | no gap after the cap longer than before, on either; N's words named the plane ("planes from 273 on ..."), so its read ran |
+| capround2, memory | 58.2 / 81.7 | 64.0 / 91.0 (84.0..97.9) | +9 MB private |
+
+**The jog burst** (the root asked for counts and words):
+- B sent 10 moves; the other 10 were refused at the desktop with "Wait for the previous control request". The
+  host accepted 4 of the 10 and refused 6 with "State changed on another controller".
+- N sent all 20; the host accepted 3 and refused 17 with the same words. The lens's own move changes the host's
+  revisions before the next waiting move goes.
+- So in this driver's burst slightly fewer moves reached the lens on N (3 against 4, the same in all six runs).
+  Nothing was lost silently on either build.
+- In the desktop itself the jog controls are greyed while a request waits (no-drop §10's table), so only a driver
+  can make such a burst. Nothing in the traces shows the owner's own controls producing it. Not checked on the rig.
+
+**Verdict against rule 51** (ARGUED from the figures above and the owed runs below):
+- **No regression shown in what already ships.**
+  - Capture: all seven pairs pass.
+  - Develop: the repeat passes every B-N pair, and B fails its own A/A pair.
+  - The ladder (frame cost and interval) and the start are unchanged; the owed runs confirm the ladder.
+- **Develop's peak private memory, found noise in the last cells (below):** at first it read higher on candidate 19,
+  with the switches on or off.
+  - N exceeds B by +28, +31 and +49 MB in three sessions; peak working set is equal (1,800 to 1,808 MB).
+  - N with all three switches off (2,412.6 MB) equals N on (2,416.3 MB), so it does not come from the switched
+    code.
+  - B's three runs range 2,363.5 to 2,391.0 MB; N's four range 2,391.8 to 2,421.7. The ranges touch but do not
+    overlap.
+  - Resolved in "Part 2, the last two cells": with n = 9 per arm the ranges overlap; the difference is the height
+    of a one-second loading spike, and the steady state is equal.
+- **Switched off costs nothing:** the start cell is equal off and on; sweep and ladder with N off equal B.
+- **Switched on:**
+  - The sweep's CPU per position is inside the noise (the part 2 run's +19 % with n = 2 did not repeat).
+  - `STREHL_REQUEST_QUEUE` adds a fixed 4.5 MB of private memory (below).
+  - The ladder is unchanged.
+- **The queue's own work:** Stop is faster with requests waiting (1.33 against 1.99 s). A calibration at launch is
+  equal. The log is 4.5 KB for a burst.
+
+### Part 2, the owed runs (2026-12-17, 22:58 to 23:19, under the root's second quiet.flag)
+
+`extra19.py`, arms B (candidate 18), on (candidate 19), off (all three switches off), and one switch off at a time.
+- Raw outputs: `C:\strehl-scratch\impl\integration\c19\owed1\` (sweep, ladder) and `owed2\` (develop memory,
+  capround2, the sweep split by switch). Logs `owed1.log` and `owed2.log`; tables in `results-part2/owed-*.txt`.
+- Every cell is complete. The idle probes before and after each cell read idle_s 981 to 2,239 with wow 0, and host
+  load was 0 to 6 % around every run.
+
+Figures are medians, with the range in brackets and n = 3 per arm unless marked (MEASURED).
+
+| Item | B | N on | N off | One switch off (q-off / cw-off / hl-off) |
+| --- | --- | --- | --- | --- |
+| **1. Sweep** CPU per position, ms | 10.07 (9.94..11.11) | 10.98 (9.94..12.01); split run 11.49 (10.85..12.27) | 10.46 (10.20..11.75) | 11.11 (9.68..12.14) / 10.98 (10.33..12.40) / 10.46 (10.20..12.78) |
+| sweep CPU per request sent (125), ms | 9.75 | 10.62; 11.13 | 10.13 | 10.75 / 10.62 / 10.13 |
+| sweep wall, s | 33.16 | 32.99; 33.35 | 32.73 | 33.08 / 33.11 / 32.80 |
+| sweep peak working set / private, MB | 28.3 / 57.1 | 28.9 / 61.4; 28.6 / 60.8 | 28.5 / 56.4 | q-off 27.9 / **56.3**; cw-off 29.2 / 60.9; hl-off 29.2 / 60.6 |
+| **2. Ladder** frame cost p50 / p95 / p99, ms | 0.951 / 2.286 (1.78..2.35) / 2.668 | 0.901 / 1.868 (1.74..2.11) / 2.452 | 0.871 / 1.709 (1.65..2.22) / 2.465 | not run (no difference to split) |
+| ladder update p50 / p95 / p99 | 0.424 / 0.872 / 1.531 | 0.429 / 0.848 / 1.469 | 0.432 / 0.953 / 1.560 | |
+| ladder interval p50 / p95 / p99 | 16.655 / 17.057 / 17.264 | 16.652 / 17.067 / 17.295 | 16.651 / 17.054 / 17.289 | |
+| ladder memory | 259.5 / 684.4 | 257.9 / 685.7 | 258.7 / 685.5 | |
+| **3. Develop memory** (one run per arm) | 1,807.7 / 2,367.7 | 1,801.1 / 2,416.3 | 1,800.6 / 2,412.6 | |
+| **4. capround2**, sixth run (N): longest read gap before / after the cap | | 0.276 / 0.268 s; words "planes from 272 on ..."; 67.9 / 97.7 MB | | |
+
+What the owed runs show:
+- **1. The sweep's CPU.**
+  - The part 2 run's +2.2 ms a position (n = 2) did not repeat. With n = 3 per arm, interleaved, all six arms'
+    ranges overlap (about 9.7 to 12.8 ms a position), so no switch's share can be resolved. It is inside the noise.
+  - Per request sent: about 10 ms of desktop CPU on every arm, B included. The wall time is equal.
+  - The one resolvable difference is memory. **`STREHL_REQUEST_QUEUE` adds about 4.5 MB of peak private memory**:
+    q-off 56.3 MB, the same as all-off 56.4 and B 57.1, while every arm with the queue on reads 60.6 to 61.4. The
+    working set is unchanged.
+  - It is the same size over a 125-request sweep and over the 20-request jog burst (62.4 off against 64.8 on), so
+    it is a fixed cost of the queue being on, not per request. Which part (the log thread, the outbox, the hold
+    link) is not separated: no switch turns the log off with the queue on. That share cannot be split without new
+    code.
+- **2. The ladder's frame cost.**
+  - The part 2 run's +0.43 ms p95 did not repeat: N on 1.87, N off 1.71, B 2.29, all overlapping. The interval
+    and memory are equal.
+  - What runs per frame in the plan view (VERIFIED from code):
+    - `View::plan_cap_words` (`capture-holds.rs` line 430) is called on every redraw of the hold rows (line 1630)
+      and in the control snapshot (line 1233). It runs only when the host defines holds; with none, `View::read`
+      gives no view.
+    - With holds, it reads `STREHL_CAP_WORDS` from the environment, builds `stack_times`: a `Vec` of one `f64` per
+      plane (`capture-hold-cap.rs` lines 107 to 151). It then walks it once per enabled hold (`cap_fall`) and
+      formats one line per hold whose cap falls inside the plan.
+    - That work is proportional to the plan's planes times its enabled holds: about 1,500 additions and one
+      allocation for a 1,500-plane plan. It is recomputed every frame, not cached.
+  - The ladder cell's stand-in defines no hold, so it does not run there. No cell timed a plan view with holds
+    and a long plan; at that size it is ARGUED to be microseconds. Nothing in it is unbounded or independent of
+    the work, so nothing needs fixing before shipping; caching it per snapshot would remove it.
+- **3. Develop memory.** See the verdict: not from the switches. The source is not found.
+- **4. capround2.** Now complete (6 of 6: B 3, N 3). The first round after the cap read the owner-sized journals
+  (12.3 MB in all) with no longer state-read gap than before it (N 0.268 s after against 0.276 s before). N's
+  peak private memory is 91 to 98 MB against B's 80 to 82, while it holds the read marks and fingerprints.
+
+### Incomplete and owed (rules 54 and 55)
+
+- Part 2's cells are complete: the nine main cells, `capround2` (6 of 6 after the owed run), and the owed
+  attribution runs.
+- Still open: the log thread's share of the queue's fixed 4.5 MB (needs code to separate). The develop memory
+  question and the plan view with a hold defined are answered in "Part 2, the last two cells".
+
+### Part 2, the last two cells (2026-12-17, 23:23 to 23:46, under the root's quiet.flag)
+
+**1. The plan view with a hold defined** (`holdview19.py`; MEASURED).
+- Setup:
+  - Host: the real `strehl-capture-headless --demo` with one host hold, Heating (the hold fixture; settle 900 s).
+  - Plan: 350 or 1,500 planes, with a highlight ladder (4 RAWs every second plane at 1/5 s and a shorter rung at
+    1/10 s; the demo camera lists three shutters).
+  - Cap: "in" is max_minutes 16, so the cap falls inside the plan and a line is formatted. A headless desktop
+    read it first, for example "Heating will be released at about 23:54, about plane 9 of 1500: its 16 minutes
+    count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit ...".
+    "Out" is max_minutes 1440: no line.
+- Renders: per case, nine traced offscreen renders of Capture at 1680 by 1050, 20 s of redraws, 1,229 frames
+  each.
+- Arms, interleaved on, cw-off, B, B, cw-off, on, on, cw-off, B:
+  - on: candidate 19.
+  - cw-off: candidate 19 with `STREHL_CAP_WORDS=off`.
+  - B: candidate 18.
+- The hold rows sit below the visible part of the plan column, but the column is one `ScrollArea::show`, which
+  lays out its whole content every frame. So `plan_rows` and `View::plan_cap_words` (`capture-holds.rs` lines 1530
+  and 1630) ran on every one of these frames (VERIFIED from code).
+- Each case's idle probe read idle_s 2,827 to 3,867 with wow 0; host load was 0 to 4 %.
+- `plan_cap_words` was not timed on its own: no trace point reaches it without new code in the crate, and a bench
+  in the test tree would need a rebuild of the crate.
+
+Medians, range in brackets, n = 3 per arm (ms; memory MB):
+
+| Case | Arm | Update p50 / p95 / p99 | Frame cost p50 / p95 / p99 | Interval p99 | Peak WS / private |
+| --- | --- | --- | --- | --- | --- |
+| 350, cap in | on | 0.480 (0.468..0.480) / 1.273 / 1.677 | 0.907 / 2.012 (1.94..2.02) / 3.004 | 17.41 | 260.3 / 654.5 |
+| | cw-off | 0.483 (0.482..0.485) / 1.288 / 1.653 | 0.918 / 2.048 (2.00..2.06) / 2.819 | 17.30 | 255.8 / 650.5 |
+| | B | 0.477 (0.472..0.482) / 1.285 / 1.637 | 0.899 / 1.979 (1.96..2.01) / 2.866 | 17.41 | 255.1 / 648.9 |
+| 350, cap out | on | 0.482 (0.471..0.488) / 1.274 / 1.572 | 0.909 / 2.023 / 3.010 | 17.31 | 256.9 / 651.4 |
+| | cw-off | 0.475 (0.474..0.475) / 1.308 / 1.649 | 0.897 / 2.025 / 2.750 | 17.33 | 264.6 / 657.2 |
+| | B | 0.460 (0.456..0.485) / 1.226 / 1.632 | 0.891 / 1.981 / 3.122 | 17.36 | 258.2 / 654.2 |
+| 1,500, cap in | on | 0.522 (0.514..0.524) / 1.350 / 1.713 | 0.949 / 2.043 / 2.906 | 17.37 | 257.6 / 649.9 |
+| | cw-off | 0.513 (0.510..0.519) / 1.312 / 1.623 | 0.959 / 2.057 / 3.264 | 17.26 | 264.2 / 656.3 |
+| | B | 0.505 (0.497..0.506) / 1.332 / 1.603 | 0.931 / 2.052 / 3.138 | 17.45 | 256.6 / 650.5 |
+| 1,500, cap out | on | 0.511 (0.507..0.523) / 1.312 / 1.683 | 0.932 / 2.022 / 2.708 | 17.32 | 263.9 / 655.4 |
+| | cw-off | 0.505 (0.504..0.516) / 1.342 / 1.611 | 0.933 / 2.049 / 2.795 | 17.39 | 260.4 / 655.0 |
+| | B | 0.505 (0.494..0.517) / 1.334 / 1.684 | 0.938 / 2.084 / 2.941 | 17.29 | 263.6 / 651.5 |
+
+**Verdict: on against `STREHL_CAP_WORDS=off` is inside the noise at both sizes, cap in or out.**
+- The ranges of every percentile overlap between on and cw-off. The interval p99 stays at 17.26 to 17.45 ms on
+  every arm, and memory is within ±8 MB with no order.
+- The largest difference is the 1,500-plane case with the cap in. Update p50 is 0.522 ms on against 0.513 cw-off
+  (ranges overlap) and 0.505 B (ranges do not). That puts an upper bound of about 10 to 17 µs a frame on the cap
+  line's estimate at 1,500 planes: about 0.1 % of a 16.7 ms frame. The p95 and p99 do not move with it.
+- Nothing to cache before landing on this evidence (ARGUED from the figures). Caching per snapshot remains a
+  cheap option if a larger plan or many holds ever show it.
+
+**2. Develop's peak private memory, noise or real** (`devmem19.py`; MEASURED).
+- Develop harness runs (the harlequin), interleaved B N B2 N B B2 N B N B2 B N B N B N N.
+- B2 is a second copy of `c18\package2` in scratch, as an A/A control (same SHA-256, `876946e8...`); it is
+  deleted afterwards.
+- Private bytes were sampled every 0.1 s through every run. The cell's idle probe read idle_s 2,469 to 2,756 with
+  wow 0; host load was 0 to 6 %.
+
+| Arm | Runs | Peak private, MB, each run | Median (range) | Peak working set median (range) |
+| --- | --- | --- | --- | --- |
+| B (candidate 18) | 6 here, 3 earlier | 2367.4, 2420.1, 2412.4, 2358.8, 2392.2, 2392.4; earlier 2391.0, 2363.5, 2367.7 | 2391.0 (2358.8..2420.1), n = 9 | 1802.2 (1798.2..1808.4) |
+| N off (candidate 19, three switches off) | 8 here, 1 earlier | 2408.7, 2399.4, 2399.3, 2417.2, 2421.5, 2423.7, 2416.5, 2392.0; earlier 2412.6 | 2412.6 (2392.0..2423.7), n = 9 | 1805.1 (1798.6..1819.3) |
+| B2 (A/A copy of B) | 3 | 2380.3, 2388.7, 2390.0 | 2388.7 (2380.3..2390.0) | 1761.6 (1743.4..1844.8) |
+
+**Verdict: noise in a load-time peak; the steady state is equal.**
+- The ranges overlap. B's 2,420.1 is above seven of N off's nine runs; N off's lowest, 2,392.0, is below four of
+  B's.
+- Do B and B2 differ by as much as B and N off? No: the A/A medians differ by 2 MB (B2's three runs fall inside
+  B's range), while B and N off differ by 22 MB. But B's own spread between runs is 61 MB.
+- Where they part: every run's peak is a transient about 0.9 to 1.0 s after the process starts (the run loading).
+  Medians at the 1 s sample: B 2,375, N off 2,390, B2 2,342 MB. After it, private bytes are the same on all three
+  arms: 1,416 MB at 3 to 5 s, 1,378 MB from 7 s.
+- So the difference is the height of a one-second loading spike sampled at its top, and it varies between runs of
+  the same build as much as between builds. Neither lane changed develop code, and the switched code is not
+  involved (off equals on).
+- Not counted as a regression (ARGUED).
+
+### Still not measured after part 2
+
+- `plan_cap_words` on its own (no timer without new crate code). The bound above comes from whole frames.
+- A plan with several holds. The owner's rig defines one hold.
+- Paint during a live burst.
+- The native window.
+- A cold disk for the cap read.
+- The log thread's share of the queue's 4.5 MB.
+- The rig.
+
+### Not measured in part 2
+
+Paint during a live burst (the input script has no keys; the jog cell is headless). The native window. A cold
+disk for the journal read (the copies were warm). The rig.

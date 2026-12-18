@@ -1,0 +1,338 @@
+{
+ "case": "p350-out",
+ "planes": 350,
+ "cap": "out",
+ "max_minutes": 1440,
+ "order": [
+  "on",
+  "cw-off",
+  "B",
+  "B",
+  "cw-off",
+  "on",
+  "on",
+  "cw-off",
+  "B"
+ ],
+ "runs": {
+  "00-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.488,
+     "p95": 1.274,
+     "p99": 1.568
+    },
+    "cost": {
+     "p50": 0.942,
+     "p95": 2.023,
+     "p99": 3.217
+    },
+    "interval": {
+     "p50": 16.655,
+     "p95": 17.06,
+     "p99": 17.279
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 257.0,
+    "peak_private_mb": 651.4
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,093 wow=0 cpu_load=0 time=23:33",
+    "after": "idle_s=3,117 wow=0 cpu_load=1 time=23:34"
+   }
+  },
+  "01-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.475,
+     "p95": 1.324,
+     "p99": 1.649
+    },
+    "cost": {
+     "p50": 0.897,
+     "p95": 2.025,
+     "p99": 2.745
+    },
+    "interval": {
+     "p50": 16.653,
+     "p95": 17.059,
+     "p99": 17.331
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 266.2,
+    "peak_private_mb": 657.2
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,121 wow=0 cpu_load=0 time=23:34",
+    "after": "idle_s=3,145 wow=0 cpu_load=4 time=23:34"
+   }
+  },
+  "02-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.456,
+     "p95": 1.226,
+     "p99": 1.632
+    },
+    "cost": {
+     "p50": 0.89,
+     "p95": 1.981,
+     "p99": 3.157
+    },
+    "interval": {
+     "p50": 16.653,
+     "p95": 17.071,
+     "p99": 17.358
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 263.5,
+    "peak_private_mb": 654.2
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,149 wow=0 cpu_load=2 time=23:34",
+    "after": "idle_s=3,173 wow=0 cpu_load=0 time=23:35"
+   }
+  },
+  "03-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.46,
+     "p95": 1.218,
+     "p99": 1.551
+    },
+    "cost": {
+     "p50": 0.891,
+     "p95": 1.866,
+     "p99": 2.847
+    },
+    "interval": {
+     "p50": 16.656,
+     "p95": 17.068,
+     "p99": 17.375
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 258.2,
+    "peak_private_mb": 655.1
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,177 wow=0 cpu_load=0 time=23:35",
+    "after": "idle_s=3,201 wow=0 cpu_load=1 time=23:35"
+   }
+  },
+  "04-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.475,
+     "p95": 1.308,
+     "p99": 1.682
+    },
+    "cost": {
+     "p50": 0.896,
+     "p95": 2.027,
+     "p99": 2.75
+    },
+    "interval": {
+     "p50": 16.659,
+     "p95": 17.07,
+     "p99": 17.331
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 263.4,
+    "peak_private_mb": 664.6
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,205 wow=0 cpu_load=5 time=23:35",
+    "after": "idle_s=3,230 wow=0 cpu_load=1 time=23:36"
+   }
+  },
+  "05-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.471,
+     "p95": 1.256,
+     "p99": 1.575
+    },
+    "cost": {
+     "p50": 0.89,
+     "p95": 1.964,
+     "p99": 2.541
+    },
+    "interval": {
+     "p50": 16.656,
+     "p95": 17.075,
+     "p99": 17.314
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 254.2,
+    "peak_private_mb": 647.6
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,234 wow=0 cpu_load=2 time=23:36",
+    "after": "idle_s=3,258 wow=0 cpu_load=0 time=23:36"
+   }
+  },
+  "06-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.482,
+     "p95": 1.34,
+     "p99": 1.572
+    },
+    "cost": {
+     "p50": 0.909,
+     "p95": 2.041,
+     "p99": 3.01
+    },
+    "interval": {
+     "p50": 16.654,
+     "p95": 17.056,
+     "p99": 17.407
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 256.9,
+    "peak_private_mb": 651.4
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,262 wow=0 cpu_load=2 time=23:36",
+    "after": "idle_s=3,286 wow=0 cpu_load=1 time=23:37"
+   }
+  },
+  "07-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.474,
+     "p95": 1.283,
+     "p99": 1.617
+    },
+    "cost": {
+     "p50": 0.91,
+     "p95": 1.989,
+     "p99": 2.908
+    },
+    "interval": {
+     "p50": 16.656,
+     "p95": 17.042,
+     "p99": 17.303
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 264.6,
+    "peak_private_mb": 655.4
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,290 wow=0 cpu_load=0 time=23:37",
+    "after": "idle_s=3,315 wow=0 cpu_load=3 time=23:37"
+   }
+  },
+  "08-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.485,
+     "p95": 1.354,
+     "p99": 1.679
+    },
+    "cost": {
+     "p50": 0.924,
+     "p95": 2.018,
+     "p99": 3.122
+    },
+    "interval": {
+     "p50": 16.657,
+     "p95": 17.054,
+     "p99": 17.314
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 256.8,
+    "peak_private_mb": 651.8
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,319 wow=0 cpu_load=6 time=23:37",
+    "after": "idle_s=3,343 wow=0 cpu_load=2 time=23:38"
+   }
+  }
+ },
+ "complete": true,
+ "host": {
+  "planned": 350,
+  "shutter": 65541,
+  "shutter_options": [
+   "1/10",
+   "1/5",
+   "6/10"
+  ],
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "shorter": 65546,
+   "shots": 4,
+   "shutter": 65541
+  }
+ },
+ "plan_view": {
+  "launch_exit": 0,
+  "words": {
+   "caps": [],
+   "entries": 1,
+   "strip": ""
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=3,087 wow=0 cpu_load=4 time=23:33",
+  "after": "idle_s=3,346 wow=0 cpu_load=2 time=23:38",
+  "owner_back": false
+ }
+}

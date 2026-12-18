@@ -1,0 +1,613 @@
+{
+ "cell": "a",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\build\\Strehl.exe",
+ "host_load_before": "idle_s=34,214 wow=0 cpu_load=1 time=19:47",
+ "row_after_stack": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797565720941
+ },
+ "row_before_launch": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797565720941
+ },
+ "launch": "desk\\\\a.json\",\"session\":\"\\\\\\\\?\\\\C:\\\\s\nlaunch a exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\cross\\a1\\a\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\cross\\a1\\a\\local\\strehl\\warpmaps",
+ "launch_s": 0.95,
+ "calibrate": [
+  0,
+  1,
+  0.39,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "seen": [
+  {
+   "s": 0.8,
+   "moves": 0,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 7 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held for the next stack until 19:48 (1 min left): a Start before then begins without its settle; after that it is released"
+    ],
+    "standing": [
+     "Heating held for the next stack until 19:48 (1 min left): a Start before then begins without its settle; after that it is released"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": [
+     "focus {\"target\":58250}"
+    ],
+    "pending": true
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 2.1,
+   "moves": 1,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 6 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 3.5,
+   "moves": 2,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 5 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 4.9,
+   "moves": 3,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 4 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 7.9,
+   "moves": 5,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 3 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 9.3,
+   "moves": 6,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 2 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 10.7,
+   "moves": 7,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, about plane 1 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 12.1,
+   "moves": 8,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, before the first of 1500 planes: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 13.5,
+   "moves": 9,
+   "row": {
+    "state": "releasing",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at 19:48, before the first of 1500 planes: it has been held 1 of its 1 minute, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host), then release it now so Start holds it afresh"
+    ],
+    "held": [
+     "Heating held until 19:48"
+    ],
+    "standing": [
+     "Heating held until 19:48 (0 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 14.9,
+   "moves": 9,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:49, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 24.8,
+   "moves": 16,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:49, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "moving",
+   "requests": []
+  },
+  {
+   "s": 26.2,
+   "moves": 17,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:49, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 33.3,
+   "moves": 22,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:50, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": true
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 34.7,
+   "moves": 23,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:50, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 51.6,
+   "moves": 34,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:50, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "test",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 53.1,
+   "moves": 35,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797565720941
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 19:50, about plane 8 of 1500: its 1 minute counts from when it goes on, its 45 s settle included; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 19:48"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The test pair: The survey's folder was not reported",
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "complete",
+   "requests": []
+  }
+ ],
+ "moves": 35,
+ "log_a": [
+  "19:48:28.370 capture request sent hold_stand {\"names\":[]} (1f76f9db)",
+  "19:48:28.401 capture request queued focus {\"target\":58250} (54342ece) behind 1 waiting and one sent",
+  "19:48:28.624 capture request accepted hold_stand {\"names\":[]} (1f76f9db)",
+  "19:48:29.658 capture request accepted focus {\"target\":58250} (54342ece)",
+  "19:48:30.722 capture request sent focus {\"target\":58378} (cb77dc64)",
+  "19:48:30.764 capture request accepted focus {\"target\":58378} (cb77dc64)",
+  "19:48:32.276 capture request sent focus {\"target\":58565} (511b5b22)",
+  "19:48:32.279 capture request accepted focus {\"target\":58565} (511b5b22)",
+  "19:48:33.740 capture request sent focus {\"target\":58753} (7ed18e70)",
+  "19:48:33.743 capture request accepted focus {\"target\":58753} (7ed18e70)",
+  "19:48:35.020 capture request sent focus {\"target\":58940} (325eb707)",
+  "19:48:35.023 capture request accepted focus {\"target\":58940} (325eb707)",
+  "19:48:36.302 capture request sent focus {\"target\":59128} (085bcd2e)",
+  "19:48:36.314 capture request accepted focus {\"target\":59128} (085bcd2e)",
+  "19:48:38.069 capture request sent focus {\"target\":59315} (a85d8c80)",
+  "19:48:38.072 capture request accepted focus {\"target\":59315} (a85d8c80)",
+  "19:48:39.561 capture request sent focus {\"target\":59503} (a7968b66)",
+  "19:48:39.587 capture request accepted focus {\"target\":59503} (a7968b66)",
+  "19:48:41.056 capture request sent focus {\"target\":59690} (24f97242)",
+  "19:48:41.058 capture request accepted focus {\"target\":59690} (24f97242)",
+  "19:48:42.765 capture request sent focus {\"target\":59878} (9b455077)",
+  "19:48:42.787 capture request accepted focus {\"target\":59878} (9b455077)",
+  "19:48:44.256 capture request sent focus {\"target\":60065} (49e4069c)",
+  "19:48:44.268 capture request accepted focus {\"target\":60065} (49e4069c)",
+  "19:48:45.566 capture request sent focus {\"target\":60253} (bf1e32b9)",
+  "19:48:45.568 capture request accepted focus {\"target\":60253} (bf1e32b9)",
+  "19:48:47.057 capture request sent focus {\"target\":60440} (3e962f31)",
+  "19:48:47.080 capture request accepted focus {\"target\":60440} (3e962f31)",
+  "19:48:48.550 capture request sent focus {\"target\":60628} (c07f013e)",
+  "19:48:48.569 capture request accepted focus {\"target\":60628} (c07f013e)",
+  "19:48:49.860 capture request sent focus {\"target\":60815} (09edbf82)",
+  "19:48:49.875 capture request accepted focus {\"target\":60815} (09edbf82)",
+  "19:48:51.168 capture request sent focus {\"target\":61003} (93d27c1c)",
+  "19:48:51.184 capture request accepted focus {\"target\":61003} (93d27c1c)",
+  "19:48:52.478 capture request sent focus {\"target\":61190} (6b5510cb)",
+  "19:48:52.480 capture request accepted focus {\"target\":61190} (6b5510cb)",
+  "19:48:54.002 capture request sent focus {\"target\":61378} (58c18019)",
+  "19:48:54.019 capture request accepted focus {\"target\":61378} (58c18019)",
+  "19:48:55.527 capture request sent focus {\"target\":61565} (193443b4)",
+  "19:48:55.543 capture request accepted focus {\"target\":61565} (193443b4)",
+  "19:48:56.808 capture request sent focus {\"target\":61753} (ace3ad27)",
+  "19:48:56.820 capture request accepted focus {\"target\":61753} (ace3ad27)",
+  "19:48:58.274 capture request sent focus {\"target\":61940} (1a62f178)",
+  "19:48:58.276 capture request accepted focus {\"target\":61940} (1a62f178)",
+  "19:48:59.798 capture request sent focus {\"target\":62128} (5bf3dcad)",
+  "19:48:59.801 capture request accepted focus {\"target\":62128} (5bf3dcad)",
+  "19:49:01.290 capture request sent focus {\"target\":62315} (e17ce106)",
+  "19:49:01.312 capture request accepted focus {\"target\":62315} (e17ce106)",
+  "19:49:02.814 capture request sent focus {\"target\":62503} (d29079d3)",
+  "19:49:02.826 capture request accepted focus {\"target\":62503} (d29079d3)",
+  "19:49:04.309 capture request sent focus {\"target\":62690} (03121f93)",
+  "19:49:04.311 capture request accepted focus {\"target\":62690} (03121f93)",
+  "19:49:05.593 capture request sent focus {\"target\":62878} (cdecfd18)",
+  "19:49:05.618 capture request accepted focus {\"target\":62878} (cdecfd18)",
+  "19:49:07.118 capture request sent focus {\"target\":63065} (28dd5212)",
+  "19:49:07.141 capture request accepted focus {\"target\":63065} (28dd5212)",
+  "19:49:08.641 capture request sent focus {\"target\":63253} (fd305519)",
+  "19:49:08.669 capture request accepted focus {\"target\":63253} (fd305519)",
+  "19:49:10.165 capture request sent focus {\"target\":63440} (71e98104)",
+  "19:49:10.186 capture request accepted focus {\"target\":63440} (71e98104)",
+  "19:49:11.445 capture request sent focus {\"target\":63628} (17230ec5)",
+  "19:49:11.449 capture request accepted focus {\"target\":63628} (17230ec5)",
+  "19:49:12.968 capture request sent focus {\"target\":63815} (9237d41f)",
+  "19:49:12.983 capture request accepted focus {\"target\":63815} (9237d41f)",
+  "19:49:14.490 capture request sent focus {\"target\":64003} (1197cbe0)",
+  "19:49:14.509 capture request accepted focus {\"target\":64003} (1197cbe0)",
+  "19:49:15.771 capture request sent focus {\"target\":64190} (d814a507)",
+  "19:49:15.795 capture request accepted focus {\"target\":64190} (d814a507)",
+  "19:49:17.539 capture request sent focus {\"target\":64378} (292fadb1)",
+  "19:49:17.564 capture request accepted focus {\"target\":64378} (292fadb1)",
+  "19:49:19.125 capture request sent capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[60673,60673],\"shutters\":[65541,65546]} (f5ed746f)",
+  "19:49:19.128 capture request accepted capture_positions {\"keep_power_on\":true,\"kind\":\"survey\",\"positions\":[60673,60673],\"shutters\":[65541,65546]} (f5ed746f)"
+ ],
+ "request_logs": {
+  "local\\strehl\\logs\\capture-requests.log": 4884
+ },
+ "local_files": [
+  "strehl\\logs\\capture-requests.log",
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

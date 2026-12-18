@@ -1,0 +1,124 @@
+{
+ "start": {
+  "runs": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "complete": true,
+  "compares": {},
+  "memory": {},
+  "results": {
+   "0": {
+    "variant": "on",
+    "launch_s": 0.33,
+    "first_figure_s": 0.94,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.24,
+     0.236,
+     0.231
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 33.4,
+     "peak_private_mb": 71.8
+    }
+   },
+   "1": {
+    "variant": "off",
+    "launch_s": 0.29,
+    "first_figure_s": 0.89,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.239,
+     0.237,
+     0.233
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 42.6,
+     "peak_private_mb": 81.6
+    }
+   },
+   "2": {
+    "variant": "off",
+    "launch_s": 0.27,
+    "first_figure_s": 0.95,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.239,
+     0.238,
+     0.233
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 33.5,
+     "peak_private_mb": 72.0
+    }
+   },
+   "3": {
+    "variant": "on",
+    "launch_s": 0.28,
+    "first_figure_s": 0.88,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 140,
+    "longest_gaps_s": [
+     0.243,
+     0.232,
+     0.23
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 36.4,
+     "peak_private_mb": 72.7
+    }
+   },
+   "4": {
+    "variant": "on",
+    "launch_s": 0.27,
+    "first_figure_s": 0.9,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.245,
+     0.244,
+     0.238
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 33.5,
+     "peak_private_mb": 71.8
+    }
+   },
+   "5": {
+    "variant": "off",
+    "launch_s": 0.27,
+    "first_figure_s": 0.89,
+    "strip": "120 planes \\u00b7 960 RAWs \\u00b7 37 min \\u00b7 35.6 GB",
+    "state_reads_30s": 139,
+    "longest_gaps_s": [
+     0.24,
+     0.238,
+     0.231
+    ],
+    "memory": {
+     "pids": 5,
+     "peak_wset_mb": 33.5,
+     "peak_private_mb": 71.9
+    }
+   }
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=40,969 wow=0 cpu_load=2 time=21:40",
+  "after": "idle_s=41,201 wow=0 cpu_load=4 time=21:44",
+  "owner_back": false
+ }
+}

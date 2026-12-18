@@ -1,0 +1,193 @@
+{
+ "cell": "calstart",
+ "order": [
+  "B",
+  "N",
+  "N",
+  "B",
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "launch_s": 0.85,
+   "calibrate": [
+    0,
+    1,
+    0.37
+   ],
+   "held_s": 0.54,
+   "first_move_s": 0.54,
+   "moves_30s": 35,
+   "cpu_s": 1.047,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 51.5,
+    "peak_private_mb": 65.8
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 52.4,
+    "peak_private_mb": 65.8
+   },
+   "host_load": {
+    "before": "idle_s=41,489 wow=0 cpu_load=2 time=21:48",
+    "after": "idle_s=41,523 wow=0 cpu_load=4 time=21:49"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "launch_s": 0.88,
+   "calibrate": [
+    0,
+    1,
+    0.35
+   ],
+   "held_s": 0.5,
+   "first_move_s": 0.5,
+   "moves_30s": 35,
+   "cpu_s": 1.344,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4852
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 52.9,
+    "peak_private_mb": 66.4
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 52.9,
+    "peak_private_mb": 66.4
+   },
+   "host_load": {
+    "before": "idle_s=41,527 wow=0 cpu_load=1 time=21:49",
+    "after": "idle_s=41,561 wow=0 cpu_load=4 time=21:50"
+   }
+  },
+  "02-N": {
+   "arm": "N",
+   "launch_s": 0.91,
+   "calibrate": [
+    0,
+    1,
+    0.39
+   ],
+   "held_s": 0.54,
+   "first_move_s": 0.54,
+   "moves_30s": 35,
+   "cpu_s": 0.906,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4852
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 54.9,
+    "peak_private_mb": 66.3
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 54.9,
+    "peak_private_mb": 66.3
+   },
+   "host_load": {
+    "before": "idle_s=41,565 wow=0 cpu_load=2 time=21:50",
+    "after": "idle_s=41,599 wow=0 cpu_load=2 time=21:50"
+   }
+  },
+  "03-B": {
+   "arm": "B",
+   "launch_s": 0.83,
+   "calibrate": [
+    0,
+    1,
+    0.38
+   ],
+   "held_s": 0.62,
+   "first_move_s": 0.5,
+   "moves_30s": 35,
+   "cpu_s": 1.062,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 51.8,
+    "peak_private_mb": 65.8
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 51.8,
+    "peak_private_mb": 65.8
+   },
+   "host_load": {
+    "before": "idle_s=41,603 wow=0 cpu_load=1 time=21:50",
+    "after": "idle_s=41,637 wow=0 cpu_load=0 time=21:51"
+   }
+  },
+  "04-B": {
+   "arm": "B",
+   "launch_s": 0.84,
+   "calibrate": [
+    0,
+    1,
+    0.37
+   ],
+   "held_s": 0.64,
+   "first_move_s": 0.53,
+   "moves_30s": 35,
+   "cpu_s": 1.062,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 45.5,
+    "peak_private_mb": 66.1
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 46.2,
+    "peak_private_mb": 66.1
+   },
+   "host_load": {
+    "before": "idle_s=41,641 wow=0 cpu_load=1 time=21:51",
+    "after": "idle_s=41,676 wow=0 cpu_load=3 time=21:52"
+   }
+  },
+  "05-N": {
+   "arm": "N",
+   "launch_s": 0.92,
+   "calibrate": [
+    0,
+    1,
+    0.42
+   ],
+   "held_s": 0.56,
+   "first_move_s": 0.78,
+   "moves_30s": 34,
+   "cpu_s": 0.984,
+   "pass_error": "The test pair: The survey's folder was not reported",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4852
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 54.3,
+    "peak_private_mb": 67.0
+   },
+   "memory": {
+    "pids": 11,
+    "peak_wset_mb": 54.3,
+    "peak_private_mb": 67.0
+   },
+   "host_load": {
+    "before": "idle_s=41,680 wow=0 cpu_load=2 time=21:52",
+    "after": "idle_s=41,714 wow=0 cpu_load=3 time=21:52"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=41,486 wow=0 cpu_load=2 time=21:48",
+  "after": "idle_s=41,717 wow=0 cpu_load=0 time=21:52",
+  "owner_back": false
+ }
+}

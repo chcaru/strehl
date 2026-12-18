@@ -1,0 +1,201 @@
+{
+ "name": "strip-c19-on-1",
+ "scenario": "strip",
+ "switch": "on",
+ "launch": "{\"data\":{\"state\":\"session_published\",\"pid\":103564,\"session_file\":\"C:\\\\strehl-scratch\\\\impl\\\\integration\\\\c19\\\\step2\\\\standin\\\\strip-c19-on-1\\\\desk\\\\strip-c19-on\nlaunch strip-c19-on-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\step2\\standin\\strip-c19-on-1\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\step2\\standin\\strip-c19-on-1\\local\\strehl\\warpmaps",
+ "connected": true,
+ "capture_keys": [
+  "command_error",
+  "completed",
+  "connection_error",
+  "follow",
+  "host_state_error",
+  "in_progress",
+  "notice",
+  "online",
+  "pending",
+  "plan_view",
+  "preview",
+  "preview_error",
+  "preview_levels",
+  "receiver",
+  "receiver_error",
+  "size_samples",
+  "state",
+  "stopped",
+  "stored_raws",
+  "tools"
+ ],
+ "capture_status": {
+  "command_error": null,
+  "connection_error": null,
+  "host_state_error": null,
+  "online": true,
+  "preview_error": "Server refused request (HTTP 503 Service Unavailable)",
+  "receiver_error": null
+ },
+ "plan_view": {
+  "data": {
+   "revision": 1,
+   "plan_view": {
+    "calibration": {
+     "calibration_cost": null,
+     "doing": "",
+     "probe_line": null,
+     "proof": null,
+     "readout": [],
+     "stage": "idle",
+     "stale": null
+    },
+    "footer": {
+     "disk": "56 GB free \u00b7 does not fit",
+     "disk_refused": "Stack needs up to 81.10 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack",
+     "ends": "21:39",
+     "remedies": [
+      "Compact older stacks",
+      "choose another disk"
+     ]
+    },
+    "holds": null,
+    "lamp": {
+     "history": null,
+     "line": null,
+     "measure_again": false,
+     "running": false
+    },
+    "preflight": {
+     "blockers": [
+      {
+       "check": "capacity",
+       "chip": "Disk",
+       "fix": "connection_settings",
+       "sentence": "Stack needs up to 81.10 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "check": "subject",
+       "chip": "Subject",
+       "fix": "name_subject",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "chips": [
+      {
+       "fix": null,
+       "label": "Rig",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Exposure",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Bounds",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": null,
+       "label": "Step",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "connection_settings",
+       "label": "Disk",
+       "mark": "warn",
+       "sentence": "Stack needs up to 81.10 GB including headroom; only 56.00 GB is free. Compact older stacks or choose another disk under Captures, storage and connection, or shorten the stack"
+      },
+      {
+       "fix": null,
+       "label": "Receiver",
+       "mark": "ok",
+       "sentence": null
+      },
+      {
+       "fix": "name_subject",
+       "label": "Subject",
+       "mark": "warn",
+       "sentence": "Name the new subject this stack starts, or choose an existing one"
+      }
+     ],
+     "ready": false,
+     "summary": "120 planes \u00b7 960 RAWs \u00b7 37 min \u00b7 29.8 GB"
+    },
+    "step_offer": null
+   }
+  }
+ },
+ "stored_raws": [
+  {
+   "encoding": "strehl-archive-v2",
+   "folder": "C:\\strehl-scratch\\impl\\integration\\c19\\step2\\standin\\strip-c19-on-1\\runs\\stack-1797504313105-91147",
+   "model": "ILCE-7CR",
+   "original": 124642824,
+   "raw_format": "sony-uncompressed",
+   "raws": 960,
+   "stored": 31068664
+  }
+ ],
+ "size_samples": [
+  {
+   "by_shutter": [
+    {
+     "raws": 240,
+     "shutter": 65544,
+     "stored": 26371967
+    },
+    {
+     "raws": 240,
+     "shutter": 65616,
+     "stored": 21933475
+    },
+    {
+     "raws": 480,
+     "shutter": 1638410,
+     "stored": 37984608
+    }
+   ],
+   "folder": "C:\\strehl-scratch\\impl\\integration\\c19\\step2\\standin\\strip-c19-on-1\\runs\\stack-1797504313105-91147",
+   "iso": 100,
+   "model": "ILCE-7CR",
+   "raws": 960,
+   "stored": 31068664
+  }
+ ],
+ "host_figures": {
+  "storage_frame_bytes": null,
+  "storage_required_bytes": null,
+  "planned": 120
+ },
+ "host_requests": [],
+ "state_reads": {
+  "count": 14,
+  "first": 1797570196.534,
+  "longest_gaps_s": [
+   [
+    0.218,
+    0.0
+   ],
+   [
+    0.211,
+    2.3
+   ],
+   [
+    0.21,
+    1.2
+   ],
+   [
+    0.207,
+    1.7
+   ],
+   [
+    0.207,
+    1.0
+   ]
+  ]
+ }
+}

@@ -1,0 +1,241 @@
+{
+ "cell": "jog",
+ "order": [
+  "B",
+  "N",
+  "N",
+  "B",
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "queue": "on",
+   "launch_s": 0.84,
+   "calls_ok": 10,
+   "host_moves": 10,
+   "host_moves_ok": 4,
+   "wall_s": 12.12,
+   "cpu_s": 0.266,
+   "state_reads": {
+    "reads": 14,
+    "longest_s": [
+     1.172,
+     1.155,
+     1.141
+    ]
+   },
+   "refused": [
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}"
+   ],
+   "command_error": null,
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 47.6,
+    "peak_private_mb": 66.1
+   },
+   "memory": {
+    "pids": 72,
+    "peak_wset_mb": 47.6,
+    "peak_private_mb": 66.1
+   },
+   "host_load": {
+    "before": "idle_s=41,205 wow=0 cpu_load=3 time=21:44",
+    "after": "idle_s=41,224 wow=0 cpu_load=1 time=21:44"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "queue": "on",
+   "launch_s": 0.89,
+   "calls_ok": 20,
+   "host_moves": 20,
+   "host_moves_ok": 3,
+   "wall_s": 21.96,
+   "cpu_s": 0.484,
+   "state_reads": {
+    "reads": 26,
+    "longest_s": [
+     1.219,
+     1.077,
+     1.073
+    ]
+   },
+   "refused": [],
+   "command_error": "State changed on another controller; review the current values and try again",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4517
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 52.1,
+    "peak_private_mb": 65.7
+   },
+   "memory": {
+    "pids": 106,
+    "peak_wset_mb": 52.1,
+    "peak_private_mb": 65.7
+   },
+   "host_load": {
+    "before": "idle_s=41,228 wow=0 cpu_load=2 time=21:44",
+    "after": "idle_s=41,257 wow=0 cpu_load=0 time=21:45"
+   }
+  },
+  "02-N": {
+   "arm": "N",
+   "queue": "on",
+   "launch_s": 0.86,
+   "calls_ok": 20,
+   "host_moves": 20,
+   "host_moves_ok": 3,
+   "wall_s": 21.67,
+   "cpu_s": 0.438,
+   "state_reads": {
+    "reads": 25,
+    "longest_s": [
+     1.125,
+     1.071,
+     1.071
+    ]
+   },
+   "refused": [],
+   "command_error": "State changed on another controller; review the current values and try again",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4517
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 49.2,
+    "peak_private_mb": 65.8
+   },
+   "memory": {
+    "pids": 104,
+    "peak_wset_mb": 49.2,
+    "peak_private_mb": 65.8
+   },
+   "host_load": {
+    "before": "idle_s=41,261 wow=0 cpu_load=2 time=21:45",
+    "after": "idle_s=41,290 wow=0 cpu_load=2 time=21:45"
+   }
+  },
+  "03-B": {
+   "arm": "B",
+   "queue": "on",
+   "launch_s": 0.85,
+   "calls_ok": 10,
+   "host_moves": 10,
+   "host_moves_ok": 4,
+   "wall_s": 12.11,
+   "cpu_s": 0.25,
+   "state_reads": {
+    "reads": 14,
+    "longest_s": [
+     1.16,
+     1.15,
+     1.122
+    ]
+   },
+   "refused": [
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}"
+   ],
+   "command_error": "State changed on another controller; review the current values and try again",
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 46.5,
+    "peak_private_mb": 65.2
+   },
+   "memory": {
+    "pids": 72,
+    "peak_wset_mb": 46.5,
+    "peak_private_mb": 65.2
+   },
+   "host_load": {
+    "before": "idle_s=41,294 wow=0 cpu_load=2 time=21:45",
+    "after": "idle_s=41,313 wow=0 cpu_load=1 time=21:45"
+   }
+  },
+  "04-B": {
+   "arm": "B",
+   "queue": "on",
+   "launch_s": 0.84,
+   "calls_ok": 10,
+   "host_moves": 10,
+   "host_moves_ok": 4,
+   "wall_s": 12.16,
+   "cpu_s": 0.25,
+   "state_reads": {
+    "reads": 13,
+    "longest_s": [
+     1.249,
+     1.235,
+     1.17
+    ]
+   },
+   "refused": [
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}"
+   ],
+   "command_error": null,
+   "request_logs": {},
+   "desktop_memory": {
+    "peak_wset_mb": 44.1,
+    "peak_private_mb": 61.7
+   },
+   "memory": {
+    "pids": 72,
+    "peak_wset_mb": 44.1,
+    "peak_private_mb": 61.7
+   },
+   "host_load": {
+    "before": "idle_s=41,317 wow=0 cpu_load=5 time=21:46",
+    "after": "idle_s=41,337 wow=0 cpu_load=4 time=21:46"
+   }
+  },
+  "05-N": {
+   "arm": "N",
+   "queue": "on",
+   "launch_s": 0.9,
+   "calls_ok": 20,
+   "host_moves": 20,
+   "host_moves_ok": 3,
+   "wall_s": 21.65,
+   "cpu_s": 0.484,
+   "state_reads": {
+    "reads": 26,
+    "longest_s": [
+     1.126,
+     1.083,
+     1.058
+    ]
+   },
+   "refused": [],
+   "command_error": "State changed on another controller; review the current values and try again",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 4517
+   },
+   "desktop_memory": {
+    "peak_wset_mb": 44.3,
+    "peak_private_mb": 65.1
+   },
+   "memory": {
+    "pids": 105,
+    "peak_wset_mb": 48.5,
+    "peak_private_mb": 65.1
+   },
+   "host_load": {
+    "before": "idle_s=41,341 wow=0 cpu_load=0 time=21:46",
+    "after": "idle_s=41,369 wow=0 cpu_load=3 time=21:46"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=41,202 wow=0 cpu_load=0 time=21:44",
+  "after": "idle_s=41,372 wow=0 cpu_load=2 time=21:46",
+  "owner_back": false
+ }
+}

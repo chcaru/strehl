@@ -1,0 +1,34 @@
+start 2026-12-17 21:55:48 idle_s=41,904 wow=0 cpu_load=8 time=21:55 cells ['capround2', 'develop']
+develop 0 B start idle_s=41,908 wow=0 cpu_load=4 time=21:55
+develop 0 B exit 0 after: idle_s=41,921 wow=0 cpu_load=3 time=21:56 
+develop 1 B start idle_s=41,924 wow=0 cpu_load=1 time=21:56
+develop 1 B exit 0 after: idle_s=41,938 wow=0 cpu_load=0 time=21:56 
+develop 2 N start idle_s=41,941 wow=0 cpu_load=2 time=21:56
+develop 2 N exit 0 after: idle_s=41,955 wow=0 cpu_load=7 time=21:56 
+develop 3 N start idle_s=41,958 wow=0 cpu_load=4 time=21:56
+develop 3 N exit 0 after: idle_s=41,972 wow=0 cpu_load=0 time=21:56 
+develop 4 B start idle_s=41,974 wow=0 cpu_load=1 time=21:57
+develop 4 B exit 0 after: idle_s=41,988 wow=0 cpu_load=1 time=21:57 
+develop 5 N start idle_s=41,991 wow=0 cpu_load=2 time=21:57
+develop 5 N exit 0 after: idle_s=42,005 wow=0 cpu_load=0 time=21:57 
+develop 6 N start idle_s=42,008 wow=0 cpu_load=2 time=21:57
+develop 6 N exit 0 after: idle_s=42,022 wow=0 cpu_load=0 time=21:57 
+develop 7 B start idle_s=42,024 wow=0 cpu_load=0 time=21:57
+develop 7 B exit 0 after: idle_s=42,038 wow=0 cpu_load=2 time=21:58 
+develop 8 B start idle_s=42,041 wow=0 cpu_load=2 time=21:58
+develop 8 B exit 0 after: idle_s=42,055 wow=0 cpu_load=5 time=21:58 
+develop 9 N start idle_s=42,058 wow=0 cpu_load=4 time=21:58
+develop 9 N exit 0 after: idle_s=42,072 wow=0 cpu_load=1 time=21:58 
+cmp-develop-00-B-01-B.txt exit 0
+cmp-develop-00-B-02-N.txt exit 0
+cmp-develop-01-B-03-N.txt exit 0
+cmp-develop-04-B-05-N.txt exit 0
+cmp-develop-07-B-06-N.txt exit 0
+cmp-develop-07-B-08-B.txt exit 1
+cmp-develop-08-B-09-N.txt exit 0
+develop memory B {"exit": 0, "pids": 1, "peak_wset_mb": 1804.9, "peak_private_mb": 2363.5}
+develop memory N {"exit": 0, "pids": 1, "peak_wset_mb": 1805.5, "peak_private_mb": 2391.8}
+DONE
+develop probe {"before": "idle_s=41,905 wow=0 cpu_load=2 time=21:55", "after": "idle_s=42,099 wow=0 cpu_load=3 time=21:59", "owner_back": false}
+REFUSED: the owner journal copies C:\strehl-scratch\impl\integration\c19\part2b\owner-journals is not an existing folder
+exit 1

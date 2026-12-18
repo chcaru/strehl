@@ -1,0 +1,18 @@
+{
+ "cell": "ladder",
+ "order": [
+  "on",
+  "off",
+  "off",
+  "on",
+  "on",
+  "off"
+ ],
+ "runs": {},
+ "complete": false,
+ "stopped": "run 0 not started: not quiet: idle_s=1 wow=0 cpu_load=3 time=22:07",
+ "idle_probe": {
+  "before": "idle_s=0 wow=0 cpu_load=1 time=22:07",
+  "after": "idle_s=2 wow=0 cpu_load=0 time=22:07"
+ }
+}

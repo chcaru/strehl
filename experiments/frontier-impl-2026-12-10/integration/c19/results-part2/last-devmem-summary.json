@@ -1,0 +1,200 @@
+{
+ "cell": "devmem",
+ "order": [
+  "B",
+  "N",
+  "B2",
+  "N",
+  "B",
+  "B2",
+  "N",
+  "B",
+  "N",
+  "B2",
+  "B",
+  "N",
+  "B",
+  "N",
+  "B",
+  "N",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1799.0,
+   "peak_private_mb": 2367.4,
+   "host_load": {
+    "before": "idle_s=2,472 wow=0 cpu_load=0 time=23:23",
+    "after": "idle_s=2,485 wow=0 cpu_load=3 time=23:23"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1819.3,
+   "peak_private_mb": 2408.7,
+   "host_load": {
+    "before": "idle_s=2,489 wow=0 cpu_load=3 time=23:23",
+    "after": "idle_s=2,501 wow=0 cpu_load=0 time=23:24"
+   }
+  },
+  "02-B2": {
+   "arm": "B2",
+   "exit": 0,
+   "peak_wset_mb": 1844.8,
+   "peak_private_mb": 2380.3,
+   "host_load": {
+    "before": "idle_s=2,505 wow=0 cpu_load=6 time=23:24",
+    "after": "idle_s=2,518 wow=0 cpu_load=3 time=23:24"
+   }
+  },
+  "03-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1798.6,
+   "peak_private_mb": 2399.4,
+   "host_load": {
+    "before": "idle_s=2,522 wow=0 cpu_load=3 time=23:24",
+    "after": "idle_s=2,535 wow=0 cpu_load=1 time=23:24"
+   }
+  },
+  "04-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1801.8,
+   "peak_private_mb": 2420.1,
+   "host_load": {
+    "before": "idle_s=2,539 wow=0 cpu_load=1 time=23:24",
+    "after": "idle_s=2,552 wow=0 cpu_load=0 time=23:24"
+   }
+  },
+  "05-B2": {
+   "arm": "B2",
+   "exit": 0,
+   "peak_wset_mb": 1761.6,
+   "peak_private_mb": 2388.7,
+   "host_load": {
+    "before": "idle_s=2,556 wow=0 cpu_load=3 time=23:25",
+    "after": "idle_s=2,569 wow=0 cpu_load=3 time=23:25"
+   }
+  },
+  "06-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1804.7,
+   "peak_private_mb": 2399.3,
+   "host_load": {
+    "before": "idle_s=2,573 wow=0 cpu_load=2 time=23:25",
+    "after": "idle_s=2,585 wow=0 cpu_load=1 time=23:25"
+   }
+  },
+  "07-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1802.7,
+   "peak_private_mb": 2412.4,
+   "host_load": {
+    "before": "idle_s=2,589 wow=0 cpu_load=2 time=23:25",
+    "after": "idle_s=2,602 wow=0 cpu_load=3 time=23:25"
+   }
+  },
+  "08-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1806.3,
+   "peak_private_mb": 2417.2,
+   "host_load": {
+    "before": "idle_s=2,606 wow=0 cpu_load=3 time=23:25",
+    "after": "idle_s=2,619 wow=0 cpu_load=0 time=23:26"
+   }
+  },
+  "09-B2": {
+   "arm": "B2",
+   "exit": 0,
+   "peak_wset_mb": 1743.4,
+   "peak_private_mb": 2390.0,
+   "host_load": {
+    "before": "idle_s=2,623 wow=0 cpu_load=3 time=23:26",
+    "after": "idle_s=2,636 wow=0 cpu_load=6 time=23:26"
+   }
+  },
+  "10-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1805.8,
+   "peak_private_mb": 2358.8,
+   "host_load": {
+    "before": "idle_s=2,640 wow=0 cpu_load=3 time=23:26",
+    "after": "idle_s=2,653 wow=0 cpu_load=2 time=23:26"
+   }
+  },
+  "11-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1806.4,
+   "peak_private_mb": 2421.5,
+   "host_load": {
+    "before": "idle_s=2,657 wow=0 cpu_load=6 time=23:26",
+    "after": "idle_s=2,669 wow=0 cpu_load=3 time=23:26"
+   }
+  },
+  "12-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1808.4,
+   "peak_private_mb": 2392.2,
+   "host_load": {
+    "before": "idle_s=2,673 wow=0 cpu_load=3 time=23:26",
+    "after": "idle_s=2,686 wow=0 cpu_load=0 time=23:27"
+   }
+  },
+  "13-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1802.5,
+   "peak_private_mb": 2423.7,
+   "host_load": {
+    "before": "idle_s=2,690 wow=0 cpu_load=2 time=23:27",
+    "after": "idle_s=2,703 wow=0 cpu_load=0 time=23:27"
+   }
+  },
+  "14-B": {
+   "arm": "B",
+   "exit": 0,
+   "peak_wset_mb": 1798.2,
+   "peak_private_mb": 2392.4,
+   "host_load": {
+    "before": "idle_s=2,707 wow=0 cpu_load=1 time=23:27",
+    "after": "idle_s=2,719 wow=0 cpu_load=1 time=23:27"
+   }
+  },
+  "15-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1801.9,
+   "peak_private_mb": 2416.5,
+   "host_load": {
+    "before": "idle_s=2,723 wow=0 cpu_load=4 time=23:27",
+    "after": "idle_s=2,736 wow=0 cpu_load=0 time=23:28"
+   }
+  },
+  "16-N": {
+   "arm": "N",
+   "exit": 0,
+   "peak_wset_mb": 1805.5,
+   "peak_private_mb": 2392.0,
+   "host_load": {
+    "before": "idle_s=2,740 wow=0 cpu_load=3 time=23:28",
+    "after": "idle_s=2,753 wow=0 cpu_load=3 time=23:28"
+   }
+  }
+ },
+ "complete": true,
+ "idle_probe": {
+  "before": "idle_s=2,469 wow=0 cpu_load=1 time=23:23",
+  "after": "idle_s=2,756 wow=0 cpu_load=3 time=23:28",
+  "owner_back": false
+ }
+}

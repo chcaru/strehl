@@ -1,0 +1,187 @@
+{
+ "name": "r2-plan2-on-1",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop2\\fix3\\Strehl.exe",
+ "scenario": "plan2",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop2\\reg\\empty",
+ "host_load_before": "idle_s=29,827 wow=0 cpu_load=76 time=18:34",
+ "launch": "on-1.json\",\"session\":\"\\\nlaunch r2-plan2-on-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-plan2-on-1\\local cache C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-plan2-on-1\\local\\strehl\\warpmaps",
+ "published_s": 0.59,
+ "desktop_called_s": 0.8,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "fired": {
+  "mark": [
+   0,
+   "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+  ],
+  "made_at_plan_revision": 2
+ },
+ "asked_at_s": 2.42,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>d3049199"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.96,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>d3049199"
+   ],
+   "fixture": "held"
+  },
+  {
+   "s": 1.21,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   3.48,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   6.95,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   10.44,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   13.87,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   17.22,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   20.68,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   24.01,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   27.34,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   30.71,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   34.1,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   37.43,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   40.81,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ],
+  [
+   44.12,
+   "failed",
+   "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+   "State changed on another controller; review the current values and try again",
+   60627
+  ]
+ ],
+ "fixture_log": [
+  "1797561277001 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 1.21,
+  "failed": [],
+  "no_row": false,
+  "pass_error": "The camera host did not take focus {\"target\":57499}: State changed on another controller; review the current values and try again",
+  "command_error": "State changed on another controller; review the current values and try again",
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": [
+  "18:34:34.573 capture request this desktop runs its holds as desktop d3049199",
+  "18:34:35.050 capture request sent hold_stand {\"names\":[]} (ae58e6a8)",
+  "18:34:35.093 capture request queued focus {\"target\":57499} (7ae6fe60) behind 1 waiting and one sent",
+  "18:34:35.593 capture request accepted hold_stand {\"names\":[]} (ae58e6a8)",
+  "18:34:36.064 capture request queued mark {\"start\":true} (drive-ma) behind 1 waiting and one sent",
+  "18:34:36.624 capture request refused focus {\"target\":57499} (7ae6fe60): State changed on another controller; review the current values and try again",
+  "18:34:36.625 capture request hold request 1 from the host: hold Heating (to desktop d3049199)",
+  "18:34:36.633 capture request not sent mark {\"start\":true}: the calibration ended",
+  "18:34:37.370 capture request hold answer posted: hold_result {\"desktop\":\"d30491996a5f436972c4cb46ec88c741fd537bdb48c226b3\",\"outcome\":\"held\",\"request\":1}",
+  "18:35:22.192 capture request hold request 2 from the host: release Heating (to desktop d3049199)",
+  "18:35:22.194 capture request hold answer posted: hold_result {\"desktop\":\"d30491996a5f436972c4cb46ec88c741fd537bdb48c226b3\",\"outcome\":\"released\",\"request\":2}",
+  "18:35:22.442 capture request leaving: desktop d3049199 lists no holds now"
+ ]
+}

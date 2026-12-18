@@ -1,0 +1,24 @@
+{
+ "base": 65541,
+ "other": 393226,
+ "options": [
+  393226,
+  65546,
+  65541
+ ],
+ "phase": "complete",
+ "message": "Complete \u00b7 1 planes / 1 RAWs on SD; metadata saved",
+ "shutter_after": 65541,
+ "exposure_intents": [
+  {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 393226
+  },
+  {
+   "iso": 100,
+   "ordinal": 0,
+   "shutter": 65541
+  }
+ ]
+}

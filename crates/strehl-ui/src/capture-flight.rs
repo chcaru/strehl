@@ -2420,6 +2420,9 @@ pub(crate) fn inspector(
     let s = inputs.s;
     let host = &s.host;
     let fresh = s.fresh() && !s.pending;
+    // Lane no-drop (review finding 2): Stop and Pause go ahead of requests
+    // waiting, so they are offered while any wait (off: as `fresh`).
+    let first = s.takes_first();
     ui.scope_builder(
         egui::UiBuilder::new()
             .max_rect(foot.shrink2(egui::vec2(16.0, 12.0)))
@@ -2506,7 +2509,7 @@ pub(crate) fn inspector(
                     "Stop now",
                     ButtonKind::Danger,
                     egui::vec2(w, 28.0),
-                    fresh && host.phase.active(),
+                    first && host.phase.active(),
                     palette,
                 )
                 .clicked()
@@ -2558,9 +2561,11 @@ pub(crate) fn inspector(
                 if paused { "Resume" } else { "Pause" },
                 ButtonKind::Plain,
                 egui::vec2(w, 28.0),
-                fresh
-                    && (paused
-                        || (host.phase == HostPhase::Capturing && host.pending_control != 1)),
+                (paused && fresh)
+                    || (!paused
+                        && first
+                        && host.phase == HostPhase::Capturing
+                        && host.pending_control != 1),
                 palette,
             )
             .clicked()
@@ -2576,7 +2581,7 @@ pub(crate) fn inspector(
                 "Stop…",
                 ButtonKind::Danger,
                 egui::vec2(56.0, 28.0),
-                fresh && host.phase.active() && host.pending_control != 2,
+                first && host.phase.active() && host.pending_control != 2,
                 palette,
             )
             .on_hover_text("Asks first, and keeps the planes already taken")

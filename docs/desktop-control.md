@@ -262,7 +262,43 @@ Use it to exercise this without a camera.
 `camera_revision`, `plan_revision`, `sequence_id`, and a `command` such as
 `{"op":"mark","start":true}`. The outer command still needs the application's
 `expected_revision`. Use the revisions from a fresh snapshot; never fill them
-in after the decision or automatically retry a mutation. `import_capture` with
+in after the decision or automatically retry a mutation.
+
+With `STREHL_REQUEST_QUEUE` on (the default; `off` is the client as before), a
+request made while another is pending is not refused: it waits, in order, and
+`capture.queued_requests` lists the waiting ones' words. Stop, Pause and the
+hold releases go ahead of the requests waiting (a Stop takes them with it) and
+are offered while any wait. A request that waited goes with its own revisions,
+unless the only change since was this desktop's own request before it, so
+another controller's change is still refused ("State changed on another
+controller"). When a calibration pass ends or is stopped, Stop, Pause and the
+hold releases (Release now, Release standing, Release lost, Retry) still waiting
+are always sent. Anything else still waiting then is not sent, and the
+workspace's line says so ("Not sent, as the calibration ended: ..."). So with the
+queue on, `capture_command` can answer "applied" for a request that is later not
+sent; main refused such a request at once. A driver must judge a request by the
+camera host's state or the log below, never by the call's answer. The desktop keeps a line for each request (sent, queued,
+accepted, refused or not sent), each hold request the host makes of it and each
+hold answer it posts, in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`
+(turned over to `capture-requests.1.log` past 1 MB, so at most about 2 MB is
+kept; a test desktop with a scratch LOCALAPPDATA writes into that; with the
+switch `off` there is no such file), and on its standard error, which a
+headless launch keeps beside the session file. **A calibration pass whose hold
+request the host refuses no longer goes on unheld when that hold says "if it
+fails: do not start"** (main went on); one whose holds all say "shoot and mark"
+goes on and says so. The stopped pass's words end with what to do. For a hold
+from the camera host's holds file (such as Heating): "Put the hold right, or set
+on_fail to continue (now stop, in the holds file on the camera host), then
+calibrate again". For a hold made on a desktop: "Put the hold right, or tick “If
+it fails, shoot and mark the stack” in its settings, then calibrate again". With
+one of each, both are given. With `STREHL_REQUEST_QUEUE=off` the pass goes on as before.
+With `STREHL_HOLD_LEAVING` on (the default; `off` is the close as before), a
+clean close ends with one hold heartbeat that lists no holds, so the host sends
+the next hold request to the desktop opened after it. A desktop that is killed,
+crashes, sleeps or loses power sends no such heartbeat. For up to 15 s after its
+last call the host can still send a hold request to it, and that hold fails
+when the request times out (41 s on rig day 10). That case needs a later change
+to the camera host. `import_capture` with
 an `index` from `capture.completed` rechecks and opens a completed receiver run.
 `start_capture_receiver` starts/attaches the background receiver;
 `set_capture_compression` changes its new-stack default via `compressed: true`
@@ -472,6 +508,17 @@ not fit and the `remedies` row then shown); `calibration` (`stage`, `doing`, the
 `desktop_error`, `can_define`, `can_stand`, `measure_refused`). The words are the
 station's, in English, and may change with the interface; key on the codes (`check`,
 `fix`, `mark`) where one exists.
+
+With `STREHL_CAP_WORDS` on (the default; `off` shows the host's own cap line and
+"Heating released", as before), `caps` holds the desktop's own line for each hold
+whose cap falls inside the plan. It is timed by the plan view's own estimate and
+says when and at about which plane, for example "Heating will be released at
+13:55, about plane 52 of 70: it has been held 74 of its 90 minutes; release it now
+and Start holds it afresh after its settle, or split the stack". A plan that ends
+inside the cap has no line. At the cap the hold's line in `held` reads "Heating
+released by its 90-minute cap at 13:55: planes from 54 on were shot after the
+release". The plane comes from the stack's journal on this PC; until that line
+has arrived the words end at the time.
 
 Helper commands of the same form: `hold ACTION --name NAME` (with `--enabled on|off`,
 `--ticked on|off`, `--settle-s N`, or for `define` `--hold FORM.json` and

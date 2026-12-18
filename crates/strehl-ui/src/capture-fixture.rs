@@ -411,6 +411,116 @@ pub(crate) fn add_holds_kept(s: &mut Snapshot) {
     s.set_state(state);
 }
 
+/// Lane cap-words: rig day 10's fifth stack (B5) as the plan view saw it
+/// before its Start (13:39:54): 70 planes from 58000 to 59173 at step 17,
+/// 2.5 s four-shot, a highlight ladder every second plane (1/8 s and 1/80
+/// s, four shots), managed power off; Heating (`on: desktop`, settle 900 s,
+/// cap 90 min) kept from the stack before, held since 74 min, its cap 948.6
+/// s ahead (13:55:42.6). `inside`: the same with the cap 40 min ahead (the
+/// plan ends inside it).
+pub(crate) fn add_cap_kept(s: &mut Snapshot, inside: bool) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let mut state = s.state.clone();
+    b5_plan(&mut state);
+    let cap_in: u64 = if inside { 40 * 60_000 } else { 948_600 };
+    let until = now + cap_in;
+    let held_at = until - 90 * 60_000;
+    state["capabilities"]["holds"] = json!(true);
+    state["capabilities"]["hold_stand"] = json!(true);
+    state["holds"] = json!({
+        "entries": [heating_entry()],
+        "settings_file": "/etc/strehl-capture/holds.json",
+        "active": [{"name":"Heating","route":"command","state":"held","test":false,
+            "standing":true,"outcome":"held","held_at_unix_ms": held_at,
+            "settle_until_unix_ms": held_at + 900_000, "until_unix_ms": until,
+            "kept_until_unix_ms": now + 299_000, "desktop": "fixture"}],
+        "alerts": [], "reminders": [], "confirmed": [],
+        // As the host said on day 10: the plan takes Heating with no settle
+        // left, and no cap line.
+        "plan": {"names":["Heating"],"settle_s":0,"caps":[],"ask":[],"desktop":["Heating"]},
+        "schedule_warnings": [],
+    });
+    s.holds_desktop = json!({"settings_file":"C:\\Users\\you\\AppData\\Local\\Strehl\\holds.json","names":["Heating"]});
+    s.set_state(state);
+}
+
+/// Lane cap-words: a fresh Heating hold (settle 900 s, cap 90 min) and a
+/// plan whose settle plus stack runs past its cap: B5's exposure over 300
+/// planes (about 87 min of planes after the 15 min settle).
+pub(crate) fn add_cap_fresh(s: &mut Snapshot) {
+    let mut state = s.state.clone();
+    b5_plan(&mut state);
+    state["plan"]["end"] = json!(58000 + 299 * 17);
+    state["planned"] = json!(300);
+    state["capabilities"]["holds"] = json!(true);
+    state["holds"] = json!({
+        "entries": [heating_entry()],
+        "settings_file": "/etc/strehl-capture/holds.json",
+        "active": [], "alerts": [], "reminders": [], "confirmed": [],
+        "plan": {"names":["Heating"],"settle_s":900,"caps":[],"ask":[],"desktop":["Heating"]},
+        "schedule_warnings": [],
+    });
+    s.holds_desktop = json!({"settings_file":"C:\\Users\\you\\AppData\\Local\\Strehl\\holds.json","names":["Heating"]});
+    s.set_state(state);
+}
+
+/// Lane cap-words (`flight+capped`): B5 at plane 56 of 70, its Heating
+/// released by its cap 30 s ago, the run's journal marking the stack from
+/// plane 54.
+pub(crate) fn add_capped(s: &mut Snapshot) {
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64;
+    let mut state = s.state.clone();
+    b5_plan(&mut state);
+    let until = now - 30_000;
+    state["completed"] = json!(55);
+    state["total"] = json!(70);
+    state["message"] = json!("Plane 56 of 70 · focus 58935");
+    state["capabilities"]["holds"] = json!(true);
+    state["holds"] = json!({
+        "entries": [heating_entry()],
+        "settings_file": "/etc/strehl-capture/holds.json",
+        "active": [{"name":"Heating","route":"command","state":"released","test":false,
+            "standing":false,"outcome":"held","ended":"cap","held_at_unix_ms": until - 90 * 60_000,
+            "until_unix_ms": until, "released_at_unix_ms": until + 10_300, "desktop": "fixture"}],
+        "alerts": [], "reminders": [], "confirmed": [],
+        "plan": {"names":["Heating"],"settle_s":0,"caps":[]},
+        "schedule_warnings": [],
+    });
+    s.holds_desktop = json!({"settings_file":"C:\\Users\\you\\AppData\\Local\\Strehl\\holds.json","names":["Heating"]});
+    s.cap_marks = vec![crate::capture_client::CapMark {
+        name: "Heating".into(),
+        from_plane: 54,
+        unix_ms: until + 15_400,
+    }];
+    s.set_state(state);
+}
+
+/// The owner's Heating hold as day 10 had it.
+fn heating_entry() -> Value {
+    json!({"name":"Heating","route":"command","on":"desktop","enabled":true,"settle_s":900,
+        "max_minutes":90,"on_fail":"stop","when":"always","has_check":true,"desktop_connected":true})
+}
+
+/// B5's plan and exposure (`rig-night/results/day10/B5.log`).
+fn b5_plan(state: &mut Value) {
+    state["plan"]["start"] = json!(58000);
+    state["plan"]["end"] = json!(59173);
+    state["plan"]["step"] = json!(17);
+    state["plan"]["settle_ms"] = json!(500);
+    state["plan"]["highlight"] = json!({"shutter":65544,"every":2,"first_plane":1,
+        "last_plane":4_294_967_295u64,"shots":4,"shorter":65616,"react":true});
+    state["planned"] = json!(70);
+    state["exposure"]["shutter"] = json!(1_638_410);
+    state["exposure"]["f_number"] = json!(800);
+    state["power"]["manage_stack"] = json!(false);
+}
+
 /// Every lane's additions to the Capture step at once, for layout checks
 /// (`plan+all`, `flight+all`): the holds above, the lamp on for 12 min by
 /// the host's count, and 20 GB free on the PC, less than the plan needs.

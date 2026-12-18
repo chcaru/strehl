@@ -1,0 +1,122 @@
+{
+ "name": "on-emptyreg-6-2",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "6",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\emptyreg",
+ "host_load_before": "idle_s=25,995 wow=0 cpu_load=4 time=17:30",
+ "launch": "n\",\"s\nlaunch on-emptyreg-6-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-6-2\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-6-2\\local\\strehl\\warpmaps",
+ "published_s": 0.35,
+ "desktop_called_s": 0.59,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 6.42,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.46,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 1.51,
+ "moves": 9,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.36,
+   "sweep",
+   null,
+   null,
+   57627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.74,
+   "sweep",
+   null,
+   null,
+   58002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.14,
+   "sweep",
+   null,
+   null,
+   58377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.5,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797557448863 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "17:30:42.639 capture request this desktop runs its holds as desktop 9c8dea2d",
+  "17:30:48.462 capture request sent hold_stand {\"names\":[]} (2f07c13b)",
+  "17:30:48.493 capture request queued focus {\"target\":57499} (22069f79) behind 1 waiting and one sent",
+  "17:30:48.617 capture request accepted hold_stand {\"names\":[]} (2f07c13b)",
+  "17:30:48.619 capture request hold request 1 from the host: hold Heating (to desktop 9c8dea2d)",
+  "17:30:48.964 capture request hold answer posted: hold_result {\"desktop\":\"9c8dea2d86d5b1cafe6f0660d7daa28a539b08e0a66bcb4b\",\"outcome\":\"held\",\"request\":1}",
+  "17:30:49.788 capture request accepted focus {\"target\":57499} (22069f79)",
+  "17:30:50.950 capture request sent focus {\"target\":57627} (0cbdb8e4)",
+  "17:30:51.079 capture request accepted focus {\"target\":57627} (0cbdb8e4)",
+  "17:30:52.220 capture request sent focus {\"target\":57814} (52312e78)",
+  "17:30:52.224 capture request accepted focus {\"target\":57814} (52312e78)",
+  "17:30:53.369 capture request sent focus {\"target\":58002} (d4cd1752)",
+  "17:30:53.371 capture request accepted focus {\"target\":58002} (d4cd1752)",
+  "17:30:54.734 capture request sent focus {\"target\":58189} (df2be338)",
+  "17:30:54.737 capture request accepted focus {\"target\":58189} (df2be338)",
+  "17:30:56.275 capture request sent focus {\"target\":58377} (5f03ea8d)",
+  "17:30:56.279 capture request accepted focus {\"target\":58377} (5f03ea8d)",
+  "17:30:57.876 capture request sent focus {\"target\":58564} (f625e4e9)",
+  "17:30:57.878 capture request accepted focus {\"target\":58564} (f625e4e9)",
+  "17:30:59.525 capture request sent focus {\"target\":58752} (af66a438)",
+  "17:30:59.528 capture request accepted focus {\"target\":58752} (af66a438)",
+  "17:31:01.149 capture request sent focus {\"target\":58939} (bad5946a)",
+  "17:31:01.151 capture request accepted focus {\"target\":58939} (bad5946a)",
+  "17:31:02.799 capture request sent focus {\"target\":59127} (7d5ffa54)",
+  "17:31:02.801 capture request accepted focus {\"target\":59127} (7d5ffa54)",
+  "17:31:04.410 capture request sent focus {\"target\":59314} (0e5b6454)",
+  "17:31:04.412 capture request accepted focus {\"target\":59314} (0e5b6454)",
+  "17:31:04.414 capture request hold request 2 from the host: release Heating (to desktop 9c8dea2d)",
+  "17:31:04.457 capture request hold answer posted: hold_result {\"desktop\":\"9c8dea2d86d5b1cafe6f0660d7daa28a539b08e0a66bcb4b\",\"outcome\":\"released\",\"request\":2}"
+ ]
+}

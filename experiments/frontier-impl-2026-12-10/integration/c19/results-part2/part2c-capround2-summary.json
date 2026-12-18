@@ -1,0 +1,256 @@
+{
+ "cell": "capround2",
+ "order": [
+  "B",
+  "N",
+  "N",
+  "B",
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "launch_s": 0.83,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.236,
+   "before_p95_s": 0.26,
+   "before_longest_s": 0.269,
+   "after_median_s": 0.223,
+   "after_longest_s": 0.261,
+   "reads_before": 127,
+   "reads_after": 44,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 653451
+   },
+   "held_words": [
+    "Heating released"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 56.3,
+    "peak_private_mb": 81.7
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 56.3,
+    "peak_private_mb": 81.7
+   },
+   "host_load": {
+    "before": "idle_s=42,134 wow=0 cpu_load=2 time=21:59",
+    "after": "idle_s=42,211 wow=0 cpu_load=2 time=22:00"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "launch_s": 1.02,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.235,
+   "before_p95_s": 0.252,
+   "before_longest_s": 0.285,
+   "after_median_s": 0.226,
+   "after_longest_s": 0.254,
+   "reads_before": 129,
+   "reads_after": 43,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 653452
+   },
+   "held_words": [
+    "Heating released by its 1-minute cap at 22:02: planes from 273 on were shot after the release"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 53.9,
+    "peak_private_mb": 84.0
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 53.9,
+    "peak_private_mb": 84.0
+   },
+   "host_load": {
+    "before": "idle_s=42,215 wow=0 cpu_load=2 time=22:01",
+    "after": "idle_s=42,293 wow=0 cpu_load=4 time=22:02"
+   }
+  },
+  "02-N": {
+   "arm": "N",
+   "launch_s": 0.84,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.229,
+   "before_p95_s": 0.256,
+   "before_longest_s": 0.272,
+   "after_median_s": 0.238,
+   "after_longest_s": 0.255,
+   "reads_before": 129,
+   "reads_after": 42,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 651916
+   },
+   "held_words": [
+    "Heating released by its 1-minute cap at 22:03: planes from 274 on were shot after the release"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 74.1,
+    "peak_private_mb": 97.9
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 74.1,
+    "peak_private_mb": 97.9
+   },
+   "host_load": {
+    "before": "idle_s=42,297 wow=0 cpu_load=1 time=22:02",
+    "after": "idle_s=42,374 wow=0 cpu_load=1 time=22:03"
+   }
+  },
+  "03-B": {
+   "arm": "B",
+   "launch_s": 0.94,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.233,
+   "before_p95_s": 0.25,
+   "before_longest_s": 0.258,
+   "after_median_s": 0.229,
+   "after_longest_s": 0.273,
+   "reads_before": 130,
+   "reads_after": 44,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 651414
+   },
+   "held_words": [
+    "Heating released"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 61.7,
+    "peak_private_mb": 82.4
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 61.7,
+    "peak_private_mb": 82.4
+   },
+   "host_load": {
+    "before": "idle_s=42,378 wow=0 cpu_load=3 time=22:03",
+    "after": "idle_s=42,456 wow=0 cpu_load=7 time=22:05"
+   }
+  },
+  "04-B": {
+   "arm": "B",
+   "launch_s": 0.85,
+   "start": 0,
+   "registry_keys_at_cap": [
+    "live",
+    "stack-1795300522964-6430",
+    "stack-1795713444768-14989",
+    "stack-1795860804269-14989",
+    "stack-1795947971615-23060",
+    "stack-1796268703331-23913",
+    "stack-1796555766941-2293"
+   ],
+   "capped": true,
+   "before_median_s": 0.233,
+   "before_p95_s": 0.253,
+   "before_longest_s": 0.26,
+   "after_median_s": 0.234,
+   "after_longest_s": 0.27,
+   "reads_before": 129,
+   "reads_after": 43,
+   "journal_bytes": {
+    "stack-1795860804269-14989": 2716388,
+    "stack-1795947971615-23060": 2313491,
+    "stack-1796268703331-23913": 2011797,
+    "stack-1796555766941-2293": 1864244,
+    "stack-1795713444768-14989": 1654867,
+    "stack-1795300522964-6430": 1714621,
+    "live": 649879
+   },
+   "held_words": [
+    "Heating released"
+   ],
+   "desktop_memory": {
+    "peak_wset_mb": 58.2,
+    "peak_private_mb": 80.1
+   },
+   "memory": {
+    "pids": 12,
+    "peak_wset_mb": 58.2,
+    "peak_private_mb": 80.1
+   },
+   "host_load": {
+    "before": "idle_s=42,460 wow=0 cpu_load=0 time=22:05",
+    "after": "idle_s=42,537 wow=0 cpu_load=2 time=22:06"
+   }
+  }
+ },
+ "complete": false,
+ "stopped": "run 5 discarded: not quiet: idle_s=14 wow=0 cpu_load=2 time=22:07",
+ "idle_probe": {
+  "before": "idle_s=42,131 wow=0 cpu_load=1 time=21:59",
+  "after": "idle_s=15 wow=0 cpu_load=0 time=22:07",
+  "owner_back": true
+ },
+ "incomplete": "the owner came to the PC during the cell: idle_s=15 wow=0 cpu_load=0 time=22:07"
+}

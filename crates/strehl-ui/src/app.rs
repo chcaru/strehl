@@ -3207,6 +3207,8 @@ impl eframe::App for StrehlApp {
         );
     }
     fn on_exit(&mut self) {
+        // Lane no-drop: the request log's last lines reach its file.
+        crate::capture_client::outbox::flush_log(Duration::from_millis(500));
         self.save_pending_draft();
         self.flush_preferences();
         if let Err(error) = self.editor.ensure_saved_on_close() {

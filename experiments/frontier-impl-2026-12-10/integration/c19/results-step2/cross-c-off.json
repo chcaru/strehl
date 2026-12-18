@@ -1,0 +1,445 @@
+{
+ "cell": "c",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\package\\Strehl.exe",
+ "host_load_before": "idle_s=38,507 wow=0 cpu_load=11 time=20:59",
+ "first_launch": "json\",\"sessio\nlaunch c-first exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\step2\\cross\\c-off\\c\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\step2\\cross\\c-off\\c\\local\\strehl\\warpmaps",
+ "first_launch_s": 0.98,
+ "first_start": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "first_after_start": {
+  "look": {
+   "stage": "idle",
+   "error": null,
+   "command_error": null,
+   "queued": null,
+   "pending": false,
+   "notice": "Request accepted",
+   "tool_error": null
+  },
+  "words": {
+   "caps": [],
+   "held": [],
+   "standing": [],
+   "alerts": []
+  },
+  "phase": "capturing",
+  "message": "Approaching the start from the capture direction\u2026"
+ },
+ "row_after_stack": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797570018122
+ },
+ "words_before_close": {
+  "caps": [
+   "Heating will be released after plane 12 of 1500: it has been held 0 of its 1 minute: release it now and Start holds it afresh after its settle, or split the stack"
+  ],
+  "held": [
+   "Heating held for the next stack until 21:00 (1 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
+  ],
+  "standing": [
+   "Heating held for the next stack until 21:00 (1 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
+  ],
+  "alerts": []
+ },
+ "row_before_close": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797570018122
+ },
+ "first_shutdown": 0,
+ "shutdown_s": 0.45,
+ "row_after_close": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797570018122
+ },
+ "launch": "on\",\"session\":\"\\\\\\\\\nlaunch c exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\step2\\cross\\c-off\\c\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\step2\\cross\\c-off\\c\\local\\strehl\\warpmaps",
+ "launch_s": 1.35,
+ "reopened_after_close_s": 1.8,
+ "calibrate": [
+  0,
+  1,
+  0.4,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "seen": [
+  {
+   "s": 0.9,
+   "moves": 0,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "moving",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 4.0,
+   "moves": 2,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 6.7,
+   "moves": 4,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "moving",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 8.2,
+   "moves": 5,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 11.0,
+   "moves": 7,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "moving",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 12.4,
+   "moves": 8,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 18.1,
+   "moves": 12,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "moving",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 19.5,
+   "moves": 13,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "test",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "capturing",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 21.0,
+   "moves": 14,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The test pair: The survey's folder was not reported",
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "complete",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "0bcf3e9e"
+    }
+   ]
+  },
+  {
+   "s": 42.5,
+   "moves": 14,
+   "row": {
+    "state": "unknown",
+    "ended": "desktop_lost",
+    "standing": true,
+    "failure": "the desktop did not answer in time",
+    "until_unix_ms": 1797570057261
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating: its desktop was lost, state unknown"
+    ],
+    "standing": [],
+    "alerts": [
+     {
+      "message": "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it.",
+      "name": "Heating"
+     }
+    ]
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The test pair: The survey's folder was not reported",
+    "command_error": null,
+    "queued": null,
+    "pending": false,
+    "notice": "Request accepted",
+    "tool_error": null
+   },
+   "phase": "complete",
+   "requests": []
+  }
+ ],
+ "moves": 14,
+ "held_after_calibrate_s": null,
+ "fixture_log": [
+  "1797569958401 hold was=running",
+  "1797569995608 release arg=[TOKEN-SECRET-456 was=running] env=[TOKEN-SECRET-456 was=running]"
+ ],
+ "receiver": "run",
+ "log_c-first": [
+  "hold close: Heating: given back; the host has it"
+ ],
+ "log_c": [],
+ "request_logs": {},
+ "local_files": [
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

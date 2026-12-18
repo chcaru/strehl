@@ -1,0 +1,10 @@
+B: n=6 private median 2392.3 (2358.8..2420.1); working set median 1802.2 (1798.2..1808.4)
+   private per run: 00-B 2367.4, 04-B 2420.1, 07-B 2412.4, 10-B 2358.8, 12-B 2392.2, 14-B 2392.4
+N: n=8 private median 2412.6 (2392.0..2423.7); working set median 1805.1 (1798.6..1819.3)
+   private per run: 01-N 2408.7, 03-N 2399.4, 06-N 2399.3, 08-N 2417.2, 11-N 2421.5, 13-N 2423.7, 15-N 2416.5, 16-N 2392.0
+B2: n=3 private median 2388.7 (2380.3..2390.0); working set median 1761.6 (1743.4..1844.8)
+   private per run: 02-B2 2380.3, 05-B2 2388.7, 09-B2 2390.0
+private MB at fixed seconds from the process start (median over each arm's runs):
+  B: t0.5s 1967  t1s 2375  t2s 1972  t3s 1416  t4s 1416  t5s 1416  t6s 1446  t7s 1378  t8s 1378  | peak at 0.9 s, run 9.3 s
+  N: t0.5s 1956  t1s 2390  t2s 1972  t3s 1416  t4s 1416  t5s 1416  t6s 1438  t7s 1378  t8s 1378  | peak at 1.0 s, run 9.4 s
+  B2: t0.5s 1957  t1s 2342  t2s 1939  t3s 1417  t4s 1417  t5s 1417  t6s 1453  t7s 1380  t8s 1380  | peak at 0.9 s, run 9.3 s

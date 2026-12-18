@@ -24,6 +24,10 @@ use super::style::{self, ButtonKind, CapturePalette};
 use crate::capture_client::Snapshot;
 use strehl_capture::hold::{OnFail, Plug, RouteKind, UiHold, When};
 
+/// Lane cap-words: a hold's cap in words, before Start and when it acts.
+#[path = "capture-hold-cap.rs"]
+pub(crate) mod cap;
+
 /// What the user asked of a hold.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum HoldIntent {
@@ -230,6 +234,9 @@ pub(crate) struct View {
     /// Lane session-hold: for each of `caps`, whether the hold is kept from
     /// the stack before (its cap counts from when it first went on).
     pub caps_kept: Vec<bool>,
+    /// Lane cap-words: the holds the host's plan takes (enabled, their
+    /// `when` met), in its order; empty from a host that does not say.
+    pub plan_names: Vec<String>,
     pub settle_s: u64,
     pub schedule_warnings: Vec<String>,
     pub test: Option<Value>,
@@ -372,6 +379,7 @@ impl View {
                 .filter(|c| c["message"].is_string())
                 .map(|c| c["kept"] == true)
                 .collect(),
+            plan_names: strings(&h["plan"]["names"]),
             settle_s: h["plan"]["settle_s"].as_u64().unwrap_or(0),
             schedule_warnings: strings(&h["schedule_warnings"]),
             test: h["test"].as_object().map(|_| h["test"].clone()),
@@ -415,6 +423,15 @@ impl View {
                 }
             })
             .collect()
+    }
+    /// Lane cap-words: the cap lines before Start as shown: this desktop's
+    /// own (when a hold reaches its cap before the plan's end, by the plan's
+    /// own time estimate), or the host's with `STREHL_CAP_WORDS=off`.
+    pub fn plan_cap_words(&self, s: &Snapshot) -> Vec<String> {
+        if !cap::cap_words_on() {
+            return self.cap_lines();
+        }
+        cap::plan_cap_lines(self, s, now_unix_ms())
     }
     /// A standing hold still settling, or holds still being applied: a
     /// probe now would not read the state the stack is shot in (step 8).
@@ -572,6 +589,23 @@ pub(crate) fn clock_at(unix_ms: u64) -> String {
         .single()
         .map(|t| t.format("%H:%M").to_string())
         .unwrap_or_default()
+}
+
+/// The clock now, in milliseconds since the epoch.
+fn now_unix_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis() as u64)
+}
+
+/// Lane cap-words: [`held_line`], with a hold its cap released said so,
+/// and from which plane the stack is shot after the release ("Heating released by
+/// its 90-minute cap at 13:55: planes from 54 on were shot after the release"). `STREHL_CAP_WORDS=off`: [`held_line`].
+pub(crate) fn held_words(s: &Snapshot, a: &Active) -> String {
+    if a.state == "released" && a.ended.as_deref() == Some("cap") && cap::cap_words_on() {
+        return cap::capped_line(a, None, cap::cap_plane(s, a));
+    }
+    held_line(a)
 }
 
 /// The words for a held hold while a capture runs: "Heating held until
@@ -1108,6 +1142,8 @@ pub(crate) fn refusal(
     }
     let answering = s.fresh() && !s.pending;
     let between = answering && !s.host.phase.active();
+    // Lane no-drop (review finding 2): releases go ahead of requests waiting.
+    let first = s.takes_first();
     match intent {
         HoldIntent::UseSettle(..) => None,
         HoldIntent::ReleaseStanding
@@ -1115,7 +1151,7 @@ pub(crate) fn refusal(
         | HoldIntent::Retry(_)
         | HoldIntent::Dismiss(_)
         | HoldIntent::ReleaseLost(_) => {
-            (!answering).then(|| "Wait until the camera host answers".to_owned())
+            (!first).then(|| "Wait until the camera host answers".to_owned())
         }
         _ => (!between).then(|| "Wait until the camera host is idle between captures".to_owned()),
     }
@@ -1194,8 +1230,8 @@ pub(crate) fn public(s: &Snapshot, local: &Local) -> Option<Value> {
         "entries": entries,
         "standing": view.standing().map(standing_line).collect::<Vec<_>>(),
         "asks": asks,
-        "caps": view.cap_lines(),
-        "held": view.active.iter().filter(|a| !a.test && a.route != "ask").map(held_line).collect::<Vec<_>>(),
+        "caps": view.plan_cap_words(s),
+        "held": view.active.iter().filter(|a| !a.test && a.route != "ask").map(|a| held_words(s, a)).collect::<Vec<_>>(),
         "alerts": view.alerts.iter().map(|(n, m)| serde_json::json!({"name": n, "message": m})).collect::<Vec<_>>(),
         "reminders": view.reminders.iter().map(|n| format!("{n}: you can put it back now")).collect::<Vec<_>>(),
         "test": view.test.as_ref().map(|t| { let (line, ok) = test_line(t); serde_json::json!({"line": line, "ok": ok}) }),
@@ -1591,7 +1627,7 @@ pub(crate) fn plan_rows(
         }
         wrapped(ui, &line, 12.0, palette.ink2);
     }
-    for cap in view.cap_lines() {
+    for cap in view.plan_cap_words(s) {
         wrapped(ui, &cap, 12.0, palette.warn);
     }
     for e in &applies {
@@ -1649,11 +1685,18 @@ pub(crate) fn flight_rows(
         .filter(|a| !a.test && a.route != "ask" && !view.lost(&a.name))
     {
         gap(ui);
+        // Lane cap-words: a hold its cap released says why, on lines of its
+        // own (it has no button).
+        let words = held_words(s, a);
+        if words != held_line(a) {
+            wrapped(ui, &words, 12.5, palette.ink);
+            continue;
+        }
         ui.horizontal(|ui| {
             ui.set_min_height(24.0);
             style::text(
                 ui,
-                &held_line(a),
+                &words,
                 12.5,
                 if a.state == "failing" { palette.warn } else { palette.ink },
             );

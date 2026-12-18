@@ -1,0 +1,68 @@
+{
+ "cell": "capround",
+ "order": [
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "launch_s": 0.87,
+   "start": 0,
+   "capped": true,
+   "before_median_s": 0.236,
+   "before_longest_s": 1.278,
+   "after_longest_s": 1.262,
+   "journal_bytes": {
+    "stack-1797507535283-91147": 400359,
+    "stack-1797504313105-91147": 1705279,
+    "stack-1797248726810-52011": 69508,
+    "stack-1797244174154-52011": 2118,
+    "stack-1796951453426-8919": 96369,
+    "stack-1796951208187-8919": 96324,
+    "stack-1796854665711-8919": 331724,
+    "stack-1796817766087-6379": 326461,
+    "live": 639596
+   },
+   "memory": {
+    "pids": 10,
+    "peak_wset_mb": 55.4,
+    "peak_private_mb": 90.6
+   },
+   "host_load": {
+    "before": "idle_s=39,062 wow=0 cpu_load=1 time=21:08",
+    "after": "idle_s=39,139 wow=0 cpu_load=4 time=21:09"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "launch_s": 0.85,
+   "start": 0,
+   "capped": true,
+   "before_median_s": 0.236,
+   "before_longest_s": 1.259,
+   "after_longest_s": 1.284,
+   "journal_bytes": {
+    "stack-1797507535283-91147": 400359,
+    "stack-1797504313105-91147": 1705279,
+    "stack-1797248726810-52011": 69508,
+    "stack-1797244174154-52011": 2118,
+    "stack-1796951453426-8919": 96369,
+    "stack-1796951208187-8919": 96324,
+    "stack-1796854665711-8919": 331724,
+    "stack-1796817766087-6379": 326461,
+    "live": 637561
+   },
+   "memory": {
+    "pids": 10,
+    "peak_wset_mb": 62.1,
+    "peak_private_mb": 91.5
+   },
+   "host_load": {
+    "before": "idle_s=39,143 wow=0 cpu_load=3 time=21:09",
+    "after": "idle_s=39,221 wow=0 cpu_load=4 time=21:11"
+   }
+  }
+ },
+ "complete": true
+}

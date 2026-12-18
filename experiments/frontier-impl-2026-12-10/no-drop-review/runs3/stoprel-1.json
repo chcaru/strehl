@@ -1,0 +1,58 @@
+{
+ "name": "stoprel-1",
+ "scenario": "stoprel",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "calibrate": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "release": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "stop": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 4
+   }
+  }
+ ],
+ "moves_after_resume": [],
+ "rows_after_resume": [
+  [
+   0.02,
+   null,
+   null,
+   ""
+  ]
+ ],
+ "a_log": [
+  "20:40:22.220 capture request this desktop runs its holds as desktop daa450fc",
+  "20:40:22.550 capture request sent hold_stand {\"names\":[]} (7282e7bf)",
+  "20:40:22.581 capture request queued focus {\"target\":57499} (9fbb5748) behind 1 waiting and one sent",
+  "20:40:23.960 capture request queued hold_release_standing (review-r) behind 1 waiting and one sent",
+  "20:40:25.362 capture request not sent focus {\"target\":57499}: the calibration ended",
+  "20:40:26.364 capture request refused hold_stand {\"names\":[]} (7282e7bf): No acknowledgement; request was not retried. Check camera status before trying again: error sending request for url (http://127.0.0.1:58489/api/command): operation timed out",
+  "20:40:27.488 capture request accepted hold_release_standing (review-r)"
+ ]
+}

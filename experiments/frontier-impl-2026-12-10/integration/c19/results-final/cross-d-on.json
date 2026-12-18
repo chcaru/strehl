@@ -1,0 +1,121 @@
+{
+ "cell": "d",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\package\\Strehl.exe",
+ "host_load_before": "idle_s=39,682 wow=0 cpu_load=1 time=21:18",
+ "launch": ".json\",\"session\":\"\\\\\\\nlaunch d exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\final\\cross\\d-on\\d\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\final\\cross\\d-on\\d\\local\\strehl\\warpmaps",
+ "launch_s": 0.95,
+ "calibrate": [
+  0,
+  1,
+  0.36,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "row_standing": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797571429511
+ },
+ "standing_after_s": 0.66,
+ "words_standing": {
+  "caps": [],
+  "held": [
+   "Heating held until 21:23"
+  ],
+  "standing": [
+   "Heating held until 21:23 (5 min left); the next capture keeps it, and leaving Capture releases it; settling for 5 s more"
+  ],
+  "alerts": []
+ },
+ "move_in_flight_at_s": 1.11,
+ "release": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+ ],
+ "mark": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 4}}"
+ ],
+ "waiting_before_stop": {
+  "stage": "sweep",
+  "error": null,
+  "command_error": null,
+  "queued": [
+   "hold_release_standing",
+   "mark {\"start\":true}"
+  ],
+  "pending": true,
+  "notice": null,
+  "tool_error": null
+ },
+ "stop_calibration": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 5}}"
+ ],
+ "released_after_stop_s": 0.61,
+ "row_after": {
+  "state": "released",
+  "ended": "by_hand",
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797571429511
+ },
+ "after_stop": {
+  "stage": "failed",
+  "error": "Calibration stopped",
+  "command_error": null,
+  "queued": null,
+  "pending": false,
+  "notice": "Request accepted",
+  "tool_error": null
+ },
+ "words_after": {
+  "caps": [],
+  "held": [
+   "Heating released"
+  ],
+  "standing": [],
+  "alerts": []
+ },
+ "posts_after_delay": [
+  [
+   1797571130.322,
+   "/api/command",
+   "focus"
+  ],
+  [
+   1797571131.884,
+   "/api/command",
+   "hold_release_standing"
+  ]
+ ],
+ "fixture_log": [
+  "1797571129578 hold was=running",
+  "1797571131969 release arg=[TOKEN-SECRET-456 was=running] env=[TOKEN-SECRET-456 was=running]"
+ ],
+ "receiver": "run",
+ "log_d": [
+  "21:18:49.498 capture request sent hold_stand {\"names\":[]} (28cbe27d)",
+  "21:18:49.512 capture request accepted hold_stand {\"names\":[]} (28cbe27d)",
+  "21:18:49.529 capture request sent focus {\"target\":57499} (08010817)",
+  "21:18:49.543 capture request accepted focus {\"target\":57499} (08010817)",
+  "21:18:49.804 capture request sent focus {\"target\":57627} (49ad6093)",
+  "21:18:49.826 capture request accepted focus {\"target\":57627} (49ad6093)",
+  "21:18:50.322 capture request sent focus {\"target\":57814} (e0425a3f)",
+  "21:18:50.720 capture request queued hold_release_standing (7afbb011) behind 0 waiting and one sent",
+  "21:18:51.177 capture request queued mark {\"start\":true} (c19-mark) behind 1 waiting and one sent",
+  "21:18:51.757 capture request not sent mark {\"start\":true}: the calibration ended",
+  "21:18:51.839 capture request accepted focus {\"target\":57814} (e0425a3f)",
+  "21:18:51.888 capture request accepted hold_release_standing (7afbb011)"
+ ],
+ "request_logs": {
+  "local\\strehl\\logs\\capture-requests.log": 850
+ },
+ "local_files": [
+  "strehl\\logs\\capture-requests.log",
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

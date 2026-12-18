@@ -1,0 +1,270 @@
+{
+ "cell": "b",
+ "switch": "on",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\build\\Strehl.exe",
+ "host_load_before": "idle_s=35,355 wow=0 cpu_load=3 time=20:06",
+ "launch": "esk\\\\b.json\",\"session\":\"\\\\\\\\?\\\\C:\\\\\nlaunch b exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\cross\\rb2\\b\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\cross\\rb2\\b\\local\\strehl\\warpmaps",
+ "launch_s": 1.01,
+ "words_before": {
+  "caps": [
+   "Heating will be released at about 20:07, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+  ],
+  "held": [],
+  "standing": [],
+  "alerts": []
+ },
+ "start": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "run": "C:\\strehl-scratch\\impl\\integration\\c19\\cross\\rb2\\b\\host\\journals\\stack-1797566805564-85212",
+ "seen": [
+  {
+   "s": 1.1,
+   "moves": 0,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": false,
+    "failure": null,
+    "until_unix_ms": 1797566865772
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 20:07, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "idle",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "capturing",
+   "requests": []
+  },
+  {
+   "s": 2.5,
+   "moves": 1,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": false,
+    "failure": null,
+    "until_unix_ms": 1797566865772
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 20:07, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating held until 20:07"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "idle",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "capturing",
+   "requests": []
+  },
+  {
+   "s": 15.3,
+   "moves": 10,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": false,
+    "failure": null,
+    "until_unix_ms": 1797566865772
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 20:08, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating held until 20:07"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "idle",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "capturing",
+   "requests": []
+  },
+  {
+   "s": 61.6,
+   "moves": 43,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": false,
+    "failure": null,
+    "until_unix_ms": 1797566865772
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 20:08, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 20:07"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "idle",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "capturing",
+   "requests": []
+  },
+  {
+   "s": 63.0,
+   "moves": 44,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": false,
+    "failure": null,
+    "until_unix_ms": 1797566865772
+   },
+   "words": {
+    "caps": [
+     "Heating will be released at about 20:08, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+    ],
+    "held": [
+     "Heating released by its 1-minute cap at 20:07: planes from 275 on were shot after the release"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "idle",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "capturing",
+   "requests": []
+  }
+ ],
+ "capped_after_s": 61.6,
+ "phase_before_stop": "capturing",
+ "moves_sent": [
+  [
+   0,
+   "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+  ],
+  [
+   0,
+   "{'data': {'result': {'state': 'applied'}, 'revision': 4}}"
+  ]
+ ],
+ "waiting_before_stop": {
+  "stage": "idle",
+  "error": null,
+  "command_error": null,
+  "queued": [
+   "focus {\"target\":60922}"
+  ],
+  "pending": true
+ },
+ "words_while_waiting": {
+  "caps": [
+   "Heating will be released at about 20:08, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+  ],
+  "held": [
+   "Heating released by its 1-minute cap at 20:07: planes from 275 on were shot after the release"
+  ],
+  "standing": [],
+  "alerts": []
+ },
+ "stop": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 5}}"
+ ],
+ "left_capturing_after_stop_s": 1.9,
+ "phase_after_stop": "stopped",
+ "after_stop": {
+  "stage": "idle",
+  "error": null,
+  "command_error": "State changed on another controller; review the current values and try again",
+  "queued": null,
+  "pending": false
+ },
+ "words_after_stop": {
+  "caps": [
+   "Heating will be released at about 20:08, about plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise this hold's limit (max_minutes, now 1, in the holds file on the camera host)"
+  ],
+  "held": [],
+  "standing": [],
+  "alerts": []
+ },
+ "posts_from_queue_test": [
+  [
+   1797566868.538,
+   "/api/command",
+   "focus"
+  ],
+  [
+   1797566871.055,
+   "/api/command",
+   "stop"
+  ]
+ ],
+ "journal_marks": [
+  {
+   "from_plane": 275,
+   "name": "Heating",
+   "reason": "cap"
+  }
+ ],
+ "log_b": [
+  "20:06:45.561 capture request sent start (0ad52c47)",
+  "20:06:45.564 capture request accepted start (0ad52c47)",
+  "20:07:48.538 capture request sent focus {\"target\":60915} (c19-move)",
+  "20:07:48.904 capture request queued focus {\"target\":60922} (c19-move) behind 0 waiting and one sent",
+  "20:07:49.637 capture request not sent focus {\"target\":60922}: Stop was asked for first",
+  "20:07:49.637 capture request queued stop (c19-stop) behind 1 waiting and one sent",
+  "20:07:50.040 capture request refused focus {\"target\":60915} (c19-move): State changed on another controller; review the current values and try again",
+  "20:07:51.081 capture request accepted stop (c19-stop)"
+ ],
+ "request_logs": {
+  "local\\strehl\\logs\\capture-requests.log": 606
+ },
+ "local_files": [
+  "strehl\\logs\\capture-requests.log",
+  "strehl\\warpmaps\\follow\\stack-1797566805564-85212-b506fa47dd1e394a.jsonl",
+  "strehl\\warpmaps\\follow\\stack-1797566805564-85212-b506fa47dd1e394a.lock",
+  "strehl\\warpmaps\\follow\\stack-1797566805564-85212-b506fa47dd1e394a.log",
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

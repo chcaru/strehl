@@ -1,0 +1,6 @@
+== cell a off (Thu, Dec 17, 2026  8:08:25 PM)
+{"cell": "a", "switch": "off", "launch_s": 1.05, "calibrate": [0, 1, 0.43, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 0, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": null, "request_logs": {}}
+exit 0
+== cell c off (Thu, Dec 17, 2026  8:10:32 PM)
+{"cell": "c", "switch": "off", "launch_s": 0.95, "calibrate": [0, 1, 0.39, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 0, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": 1.28, "request_logs": {}}
+exit 0
