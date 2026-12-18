@@ -1,0 +1,175 @@
+texture | move | x0.900 x0.950 x0.980 x1.000 x1.020 x1.050 x1.100
+38605-115392/frame-000005 | d 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | d 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | d 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | d 0.45  | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | d 0.5   | U/P    P/P    P/P    P/P    P/P    L/L    L/L   
+38605-115392/frame-000005 | d 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | d 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | d 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | d 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | d 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | d 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | still 0 | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+38605-115392/frame-000005 | x 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | x 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | x 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | x 0.45  | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | x 0.5   | U/P    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | x 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | y 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | y 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | y 0.45  | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | y 0.5   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+38605-115392/frame-000005 | y 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+38605-115392/frame-000005 | y 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | d 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | d 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | d 0.45  | U/P    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | d 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | still 0 | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | x 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | x 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | x 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | x 0.45  | U/P    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | x 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 0.2   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | y 0.3   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | y 0.4   | U/P    P/P    P/P    P/P    P/P    P/P    U/P   
+59745-115392/frame-000161 | y 0.45  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 1.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+59745-115392/frame-000161 | y 2     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.2   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | d 0.3   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | d 0.4   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.45  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | d 1.5   | M/M    M/M    M/M    M/M    M/M    M/M    M/M   
+8455445-2293/frame-000397 | d 2     | S/S    S/S    S/S    S/S    S/S    S/S    S/S   
+8455445-2293/frame-000397 | still 0 | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | x 0.2   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | x 0.3   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | x 0.4   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | x 0.45  | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | x 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | x 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | x 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | x 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | x 1     | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | x 1.5   | M/M    M/M    M/M    M/M    M/M    M/M    M/M   
+8455445-2293/frame-000397 | x 2     | M/S    M/S    M/S    S/S    S/M    S/M    M/M   
+8455445-2293/frame-000397 | y 0.2   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | y 0.3   | P/P    P/P    P/P    P/P    P/P    P/P    P/P   
+8455445-2293/frame-000397 | y 0.4   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 0.45  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 0.5   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 0.55  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 0.6   | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 0.75  | L/L    L/L    L/L    L/L    L/L    L/L    L/L   
+8455445-2293/frame-000397 | y 1     | L/L    L/L    L/L    L/L    L/L    L/L    M/L   
+8455445-2293/frame-000397 | y 1.5   | S/S    S/S    S/S    S/S    S/S    S/S    S/S   
+8455445-2293/frame-000397 | y 2     | S/S    S/S    S/S    S/S    S/S    S/S    S/S   
+
+cells where the arms differ:
+  38605-115392/frame-000005 d 0.2 x0.900: off U (local w 0.2063 win NaN) -> on P (local w 0.2063 win 0.2087)
+  38605-115392/frame-000005 d 0.2 x1.100: off U (local w 0.2409 win NaN) -> on P (local w 0.2409 win 0.2455)
+  38605-115392/frame-000005 d 0.3 x0.900: off U (local w 0.3041 win NaN) -> on P (local w 0.3041 win 0.3015)
+  38605-115392/frame-000005 d 0.3 x1.100: off U (local w 0.3232 win NaN) -> on P (local w 0.3232 win 0.3299)
+  38605-115392/frame-000005 d 0.4 x0.900: off U (local w 0.4049 win NaN) -> on P (local w 0.4049 win 0.4035)
+  38605-115392/frame-000005 d 0.4 x1.100: off U (local w 0.4173 win NaN) -> on P (local w 0.4173 win 0.4250)
+  38605-115392/frame-000005 d 0.45 x0.900: off U (local w 0.4513 win NaN) -> on P (local w 0.4513 win 0.4502)
+  38605-115392/frame-000005 d 0.45 x1.100: off U (local w 0.4643 win NaN) -> on P (local w 0.4643 win 0.4708)
+  38605-115392/frame-000005 d 0.5 x0.900: off U (local w 0.4940 win NaN) -> on P (local w 0.4940 win 0.4932)
+  38605-115392/frame-000005 x 0.2 x0.900: off U (local w 0.2117 win NaN) -> on P (local w 0.2117 win 0.2125)
+  38605-115392/frame-000005 x 0.2 x1.100: off U (local w 0.2410 win NaN) -> on P (local w 0.2410 win 0.2402)
+  38605-115392/frame-000005 x 0.3 x0.900: off U (local w 0.3028 win NaN) -> on P (local w 0.3028 win 0.3026)
+  38605-115392/frame-000005 x 0.3 x1.100: off U (local w 0.3298 win NaN) -> on P (local w 0.3298 win 0.3265)
+  38605-115392/frame-000005 x 0.4 x0.900: off U (local w 0.4061 win NaN) -> on P (local w 0.4061 win 0.4062)
+  38605-115392/frame-000005 x 0.4 x1.100: off U (local w 0.4200 win NaN) -> on P (local w 0.4200 win 0.4246)
+  38605-115392/frame-000005 x 0.45 x0.900: off U (local w 0.4566 win NaN) -> on P (local w 0.4566 win 0.4568)
+  38605-115392/frame-000005 x 0.45 x1.100: off U (local w 0.4688 win NaN) -> on P (local w 0.4688 win 0.4747)
+  38605-115392/frame-000005 x 0.5 x0.900: off U (local w 0.5079 win NaN) -> on P (local w 0.5079 win 0.5070)
+  38605-115392/frame-000005 y 0.2 x0.900: off U (local w 0.2045 win NaN) -> on P (local w 0.2045 win 0.2047)
+  38605-115392/frame-000005 y 0.2 x1.100: off U (local w 0.2331 win NaN) -> on P (local w 0.2331 win 0.2346)
+  38605-115392/frame-000005 y 0.3 x0.900: off U (local w 0.2882 win NaN) -> on P (local w 0.2882 win 0.2883)
+  38605-115392/frame-000005 y 0.3 x1.100: off U (local w 0.3124 win NaN) -> on P (local w 0.3124 win 0.3176)
+  38605-115392/frame-000005 y 0.4 x0.900: off U (local w 0.3786 win NaN) -> on P (local w 0.3786 win 0.3792)
+  38605-115392/frame-000005 y 0.4 x1.100: off U (local w 0.3995 win NaN) -> on P (local w 0.3995 win 0.4033)
+  38605-115392/frame-000005 y 0.45 x0.900: off U (local w 0.4266 win NaN) -> on P (local w 0.4266 win 0.4261)
+  38605-115392/frame-000005 y 0.45 x1.100: off U (local w 0.4445 win NaN) -> on P (local w 0.4445 win 0.4475)
+  38605-115392/frame-000005 y 0.5 x0.900: off U (local w 0.4712 win NaN) -> on P (local w 0.4712 win 0.4711)
+  38605-115392/frame-000005 y 0.5 x1.100: off U (local w 0.4837 win NaN) -> on P (local w 0.4837 win 0.4922)
+  59745-115392/frame-000161 d 0.2 x0.900: off U (local w 0.2328 win NaN) -> on P (local w 0.2328 win 0.2329)
+  59745-115392/frame-000161 d 0.2 x1.100: off U (local w 0.2666 win NaN) -> on P (local w 0.2666 win 0.2750)
+  59745-115392/frame-000161 d 0.3 x0.900: off U (local w 0.3441 win NaN) -> on P (local w 0.3441 win 0.3450)
+  59745-115392/frame-000161 d 0.3 x1.100: off U (local w 0.3681 win NaN) -> on P (local w 0.3681 win 0.3721)
+  59745-115392/frame-000161 d 0.4 x0.900: off U (local w 0.4544 win NaN) -> on P (local w 0.4544 win 0.4512)
+  59745-115392/frame-000161 d 0.4 x1.100: off U (local w 0.4674 win NaN) -> on P (local w 0.4674 win 0.4789)
+  59745-115392/frame-000161 d 0.45 x0.900: off U (local w 0.5099 win NaN) -> on P (local w 0.5099 win 0.5067)
+  59745-115392/frame-000161 still 0 x0.900: off U (local w 0.1778 win NaN) -> on P (local w 0.1778 win 0.1843)
+  59745-115392/frame-000161 still 0 x1.100: off U (local w 0.2025 win NaN) -> on P (local w 0.2025 win 0.2008)
+  59745-115392/frame-000161 x 0.2 x0.900: off U (local w 0.2237 win NaN) -> on P (local w 0.2237 win 0.2243)
+  59745-115392/frame-000161 x 0.2 x1.100: off U (local w 0.2563 win NaN) -> on P (local w 0.2563 win 0.2574)
+  59745-115392/frame-000161 x 0.3 x0.900: off U (local w 0.3367 win NaN) -> on P (local w 0.3367 win 0.3365)
+  59745-115392/frame-000161 x 0.3 x1.100: off U (local w 0.3520 win NaN) -> on P (local w 0.3520 win 0.3527)
+  59745-115392/frame-000161 x 0.4 x0.900: off U (local w 0.4518 win NaN) -> on P (local w 0.4518 win 0.4516)
+  59745-115392/frame-000161 x 0.4 x1.100: off U (local w 0.4598 win NaN) -> on P (local w 0.4598 win 0.4629)
+  59745-115392/frame-000161 x 0.45 x0.900: off U (local w 0.5086 win NaN) -> on P (local w 0.5086 win 0.5086)
+  59745-115392/frame-000161 y 0.2 x0.900: off U (local w 0.2396 win NaN) -> on P (local w 0.2396 win 0.2396)
+  59745-115392/frame-000161 y 0.2 x1.100: off U (local w 0.2671 win NaN) -> on P (local w 0.2671 win 0.2765)
+  59745-115392/frame-000161 y 0.3 x0.900: off U (local w 0.3580 win NaN) -> on P (local w 0.3580 win 0.3571)
+  59745-115392/frame-000161 y 0.3 x1.100: off U (local w 0.3742 win NaN) -> on P (local w 0.3742 win 0.3805)
+  59745-115392/frame-000161 y 0.4 x0.900: off U (local w 0.4680 win NaN) -> on P (local w 0.4680 win 0.4680)
+  59745-115392/frame-000161 y 0.4 x1.100: off U (local w 0.4861 win NaN) -> on P (local w 0.4861 win 0.4896)
+  8455445-2293/frame-000397 x 2 x0.900: off M (local w 2.0525 win NaN) -> on S (local w NaN win NaN)
+  8455445-2293/frame-000397 x 2 x0.950: off M (local w 2.0497 win NaN) -> on S (local w NaN win NaN)
+  8455445-2293/frame-000397 x 2 x0.980: off M (local w 2.0538 win NaN) -> on S (local w NaN win NaN)
+  8455445-2293/frame-000397 x 2 x1.020: off S (local w NaN win NaN) -> on M (local w 2.0588 win NaN)
+  8455445-2293/frame-000397 x 2 x1.050: off S (local w NaN win NaN) -> on M (local w 2.0646 win NaN)
+  8455445-2293/frame-000397 y 1 x1.100: off M (local w 1.2394 win NaN) -> on L (local w 1.2394 win NaN)
+  56 cells of 714
+
+off refuses and on passes at gain 1.000: []
+
+smallest moved patch refused, per texture, axis and gain (off / on):
+  38605-115392/frame-000005 x: x0.900 0.2/0.55; x0.950 0.5/0.5; x0.980 0.5/0.5; x1.000 0.5/0.5; x1.020 0.5/0.5; x1.050 0.5/0.5; x1.100 0.2/0.5
+  38605-115392/frame-000005 y: x0.900 0.2/0.55; x0.950 0.55/0.55; x0.980 0.55/0.55; x1.000 0.55/0.55; x1.020 0.55/0.55; x1.050 0.55/0.55; x1.100 0.2/0.55
+  38605-115392/frame-000005 d: x0.900 0.2/0.55; x0.950 0.55/0.55; x0.980 0.55/0.55; x1.000 0.55/0.55; x1.020 0.55/0.55; x1.050 0.5/0.5; x1.100 0.2/0.5
+  59745-115392/frame-000161 x: x0.900 0.2/0.5; x0.950 0.45/0.45; x0.980 0.45/0.45; x1.000 0.45/0.45; x1.020 0.45/0.45; x1.050 0.45/0.45; x1.100 0.2/0.45
+  59745-115392/frame-000161 y: x0.900 0.2/0.45; x0.950 0.45/0.45; x0.980 0.45/0.45; x1.000 0.45/0.45; x1.020 0.45/0.45; x1.050 0.45/0.45; x1.100 0.2/0.45
+  59745-115392/frame-000161 d: x0.900 0.2/0.5; x0.950 0.45/0.45; x0.980 0.45/0.45; x1.000 0.45/0.45; x1.020 0.45/0.45; x1.050 0.45/0.45; x1.100 0.2/0.45
+  8455445-2293/frame-000397 x: x0.900 0.5/0.5; x0.950 0.5/0.5; x0.980 0.5/0.5; x1.000 0.5/0.5; x1.020 0.5/0.5; x1.050 0.5/0.5; x1.100 0.5/0.5
+  8455445-2293/frame-000397 y: x0.900 0.4/0.4; x0.950 0.4/0.4; x0.980 0.4/0.4; x1.000 0.4/0.4; x1.020 0.4/0.4; x1.050 0.4/0.4; x1.100 0.4/0.4
+  8455445-2293/frame-000397 d: x0.900 0.4/0.4; x0.950 0.4/0.4; x0.980 0.4/0.4; x1.000 0.4/0.4; x1.020 0.4/0.4; x1.050 0.4/0.4; x1.100 0.4/0.4

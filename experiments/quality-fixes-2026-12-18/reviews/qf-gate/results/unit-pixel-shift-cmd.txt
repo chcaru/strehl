@@ -1,0 +1,43 @@
+
+running 38 tests
+test pixel_shift_cmd::tests::a_device_fault_measures_the_group_on_the_cpu ... ignored, needs a Vulkan GPU with f64; leaves the process's group checks on the CPU
+test pixel_shift_cmd::tests::a_four_shot_folder_without_assembly_is_said ... ok
+test pixel_shift_cmd::tests::a_change_of_light_beyond_the_bound_is_refused_with_the_gain_term_only ... ok
+test pixel_shift_cmd::tests::a_group_measures_the_same_bits_on_any_pool ... ok
+test pixel_shift_cmd::tests::a_plane_s_highlight_groups_make_a_ladder_longest_first ... ok
+test pixel_shift_cmd::tests::a_handle_opened_before_a_swap_hashes_the_file_it_opened ... ok
+test pixel_shift_cmd::tests::a_highlight_group_short_of_signal_is_not_demoted_on_its_witness ... ok
+test pixel_shift_cmd::tests::a_highlight_group_never_replaces_its_plane ... ok
+test pixel_shift_cmd::tests::a_retake_after_the_capture_is_the_group_the_stack_uses ... ok
+test pixel_shift_cmd::tests::a_retaken_plane_uses_its_last_complete_group ... ok
+test pixel_shift_cmd::tests::device_gain_term_measurement_bits_are_pinned ... ignored, needs a Vulkan GPU with f64
+test pixel_shift_cmd::tests::device_measurement_bits_are_pinned_to_the_check_version ... ignored, needs a Vulkan GPU with f64
+test pixel_shift_cmd::tests::a_windows_record_is_read_only_under_its_own_key_and_identity ... ok
+test pixel_shift_cmd::tests::each_pass_says_its_own_groups ... ok
+test pixel_shift_cmd::tests::gain_term_measurement_bits_are_pinned ... ok
+test pixel_shift_cmd::tests::fold_demoted_folds_the_kept_members_once ... ok
+test pixel_shift_cmd::tests::group_check_device_switch_refuses_a_typo ... ok
+test pixel_shift_cmd::tests::journal_fields_round_trip_exactly ... ok
+test pixel_shift_cmd::tests::journal_records_round_trip_exactly ... ok
+test pixel_shift_cmd::tests::measurement_bits_are_pinned_to_the_check_version ... ok
+test pixel_shift_cmd::tests::gain_term_measurements_are_journaled_apart ... ok
+test pixel_shift_cmd::tests::n11_assembles_the_kept_members_into_a_virtual_group ... ok
+test pixel_shift_cmd::tests::a_slip_the_assembly_rebuilds_needs_no_retake ... ok
+test pixel_shift_cmd::tests::n11_extra_groups_are_incomplete_and_other_sized_ones ... ok
+test pixel_shift_cmd::tests::n11_off_changes_nothing ... ok
+test pixel_shift_cmd::tests::a_whole_photosite_slip_fails_and_asks_for_a_retake ... ok
+test pixel_shift_cmd::tests::n11_refused_decodes_a_demoted_groups_members ... ok
+test pixel_shift_cmd::tests::planted_faults_on_real_groups ... ignored, needs capture folders; set STREHL_PLANECHECK_FIXTURES
+test pixel_shift_cmd::tests::qf_device_matches_cpu_on_captures ... ignored, lane qf-gate: needs real captures and a Vulkan GPU with f64
+test pixel_shift_cmd::tests::the_gain_term_switch_reads_on_and_off ... ok
+test pixel_shift_cmd::tests::only_exposure_faults_are_worth_a_retake ... ok
+test pixel_shift_cmd::tests::n11_measured_takes_passing_groups_and_refused_does_not ... ok
+test pixel_shift_cmd::tests::the_stillness_scatter_removes_the_actuators_offsets_and_reads_the_motion ... ok
+test pixel_shift_cmd::tests::the_gate_passes_a_dimmed_member_with_the_gain_term_only ... ok
+test pixel_shift_cmd::tests::with_the_switch_off_a_demoted_group_is_member_1_alone ... ok
+test pixel_shift_cmd::tests::with_the_switch_on_a_demoted_groups_members_are_decoded ... ok
+test pixel_shift_cmd::tests::motion_in_one_part_of_the_frame_fails_at_any_exposure ... ok
+test pixel_shift_cmd::tests::the_same_offset_gets_the_same_verdict_at_any_exposure ... ok
+
+test result: ok. 33 passed; 0 failed; 5 ignored; 0 measured; 687 filtered out; finished in 0.53s
+

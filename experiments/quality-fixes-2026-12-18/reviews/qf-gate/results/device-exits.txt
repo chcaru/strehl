@@ -1,0 +1,4 @@
+lock taken Fri, Dec 18, 2026 11:54:48 AM
+device-captures exit 0
+device-scaled exit 0
+released Fri, Dec 18, 2026 11:57:11 AM

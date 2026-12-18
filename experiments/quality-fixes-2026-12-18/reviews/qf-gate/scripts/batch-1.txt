@@ -1,0 +1,15 @@
+# Reviewer qf-review-gate renders. <tag> <exe> <capture> [KEY=VALUE ...]
+# Attack 3: clean groups 8 and 13 of set C alone, switch on (references for the weave in finished pictures).
+on-g8 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g8 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
+on-g13 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g13 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
+# Attack 6: off against the base (group 9 alone, base 25dc361b...), GPU and CPU fold, this reviewer's build.
+off-g9 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9
+off-g9-cpu C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9 STREHL_GPU_FOLD=off
+# Attack 5: one shared cache, in turn: on (writes 65540), the base, off, on again.
+j1-on-g9 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9 STREHL_GROUP_CHECK_GAIN=on CACHE=C:\strehl-scratch\impl\qf-review-gate\render\shared-cache
+j2-base-g9 C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9 CACHE=C:\strehl-scratch\impl\qf-review-gate\render\shared-cache
+j3-off-g9 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9 CACHE=C:\strehl-scratch\impl\qf-review-gate\render\shared-cache
+j4-on-g9 C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\qf-review-gate\arms\g9 STREHL_GROUP_CHECK_GAIN=on CACHE=C:\strehl-scratch\impl\qf-review-gate\render\shared-cache
+# Attack 6, last (memory): set C 8 s, 16 planes, CPU fold, the base then this build off.
+base-c8-cpu C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392 STREHL_GPU_FOLD=off
+off-c8-cpu C:\strehl-scratch\impl\qf-review-gate\bin\strehl-qr.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392 STREHL_GPU_FOLD=off

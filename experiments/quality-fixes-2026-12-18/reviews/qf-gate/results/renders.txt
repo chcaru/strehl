@@ -1,0 +1,24 @@
+2026-12-18 11:40:02 lock taken for 10 renders
+2026-12-18 11:40:03 on-g8 waiting: idle_s 7792 wow 0 available 30.9 GB
+2026-12-18 11:40:50 on-g8 exit 0 master 5f5488e4e081e7f1d6cdc6bb4d74520daa97375a548d6f64af18ffbc5caa90ea input-unchanged True lowest-available-gb 31.3
+2026-12-18 11:41:01 on-g13 exit 0 master e41009630ae186fc95196f210622b175507a1d4549e5dcc599aad94e84b417e6 input-unchanged True lowest-available-gb 29.5
+2026-12-18 11:41:12 off-g9 exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 29.6
+2026-12-18 11:41:13 off-g9-cpu waiting: idle_s 7863 wow 0 available 32.5 GB
+2026-12-18 11:43:39 off-g9-cpu exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 19.8
+2026-12-18 11:43:40 j1-on-g9 waiting: idle_s 8010 wow 0 available 31.1 GB
+2026-12-18 11:44:20 j1-on-g9 exit 0 master 111c768ac99748f2096c2eec6590f7507b912177a053bf3c0e6a18f66f302ba1 input-unchanged True lowest-available-gb 29.7
+2026-12-18 11:44:21 j2-base-g9 waiting: idle_s 8050 wow 0 available 32.7 GB
+2026-12-18 11:45:11 j2-base-g9 exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 26.6
+2026-12-18 11:45:13 j3-off-g9 waiting: idle_s 8102 wow 0 available 30.9 GB
+2026-12-18 11:46:55 j3-off-g9 exit 0 master 25dc361b6230b56b74016b68595638547352a8297421026d3ac9e9870c311f6f input-unchanged True lowest-available-gb 28.5
+2026-12-18 11:46:56 j4-on-g9 waiting: idle_s 8205 wow 0 available 31.5 GB
+2026-12-18 11:49:05 j4-on-g9 exit 0 master 111c768ac99748f2096c2eec6590f7507b912177a053bf3c0e6a18f66f302ba1 input-unchanged True lowest-available-gb 33.3
+2026-12-18 11:49:07 base-c8-cpu waiting: idle_s 8336 wow 0 available 32.6 GB
+2026-12-18 11:51:14 base-c8-cpu exit 1 master None input-unchanged True lowest-available-gb 9.5 STOPPED
+2026-12-18 11:51:14 batch ended after base-c8-cpu (owner back or a failure)
+2026-12-18 11:51:14 lock and ticket released
+2026-12-18 12:04:56 lock taken for 2 renders
+2026-12-18 12:05:08 off-cu206 exit 0 master 703f4053d11f541334ff27ebb8f9aaa02065a6a640d1ee7ce1fb019f91b3711a input-unchanged True lowest-available-gb 27.8
+2026-12-18 12:05:09 on-cu206 waiting: idle_s 9298 wow 0 available 32.6 GB
+2026-12-18 12:05:50 on-cu206 exit 0 master 0804179ba1317e23850b3a649894154a33fb35180ca3362b136792a88826e9c1 input-unchanged True lowest-available-gb 28.3
+2026-12-18 12:05:50 lock and ticket released

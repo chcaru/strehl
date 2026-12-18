@@ -1,0 +1,17 @@
+plane 72 group ptp-23515-115: offsets [(0, -1), (0, -2), (1, -2)] do not cover the four CFA parities: a shot slipped by a whole photosite -> offsets [(0, -1), (0, -1), (1, -2)] do not cover the four CFA parities: a shot slipped by a whole photosite | placed 101 -> 101 | gains [1.0, 0.9867, 1.1075, 1.0] | structure [0.995, 0.0, 0.957] -> [0.996, 0.0, 0.957] | local None -> None
+plane 206 group ptp-23515-316: offsets [(1, -1), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite -> offsets [(1, -1), (1, -1), (1, 0)] do not cover the four CFA parities: a shot slipped by a whole photosite | placed 011 -> 111 | gains [1.0, 1.0095, 1.0031, 1.0032] | structure [0.786, 0.989, 0.99] -> [0.864, 0.996, 0.996] | local None -> None
+plane 211 group ptp-23515-323: witness pairs misregistered by 0.218 photosite after residual compensation -> witness pairs misregistered by 0.210 photosite after residual compensation | placed 111 -> 111 | gains [1.0, 1.0038, 1.0013, 0.9997] | structure [0.973, 0.989, 0.993] -> [0.984, 0.99, 0.993] | local 0.9620750546455383 -> 0.9620750546455383
+groups 216; changed 3
+off {'pass': 109, 'do not cover': 71, 'disagree locally': 35, 'misregistered': 1}
+on  {'pass': 109, 'do not cover': 71, 'disagree locally': 35, 'misregistered': 1}
+passing (on) closest to the local limit: [(96, 0.4935), (183, 0.4946), (59, 0.5029), (141, 0.5058), (75, 0.5087)]
+local refusals (on) closest to the limit: [(178, 0.5103), (42, 0.513), (118, 0.5156), (130, 0.5161), (176, 0.5192)]
+groups with a gain 3 % or more off 1:
+  plane 16 group ptp-23515-31 gains [1.0, 0.9975, 0.9796, 0.9678] | off disagree locally | on disagree locally
+  plane 22 group ptp-23515-40 gains [1.0, 0.9926, 0.9616, 0.9609] | off disagree locally | on disagree locally
+  plane 36 group ptp-23515-61 gains [1.0, 1.032, 1.0, 0.9988] | off do not cover | on do not cover
+  plane 64 group ptp-23515-103 gains [1.0, 0.9413, 0.9521, 0.948] | off disagree locally | on disagree locally
+  plane 72 group ptp-23515-115 gains [1.0, 0.9867, 1.1075, 1.0] | off do not cover | on do not cover
+  plane 79 group ptp-23515-125 gains [1.0, 1.0, 0.9634, 0.9569] | off disagree locally | on disagree locally
+  plane 85 group ptp-23515-134 gains [1.0, 0.9761, 0.969, 0.9697] | off do not cover | on do not cover
+  plane 98 group ptp-23515-154 gains [1.0, 0.9613, 0.9548, 0.9538] | off pass | on pass

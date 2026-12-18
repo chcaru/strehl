@@ -1,0 +1,18 @@
+plane 6 group ptp-3009-12: offsets [(0, -2), (1, -2), (1, -1)] do not cover the four CFA parities -> pass | placed 000 -> windows | gains [1.0, 1.1095, 1.1329, 1.0992] | structure [0.0, 0.0, 0.0] -> [1.0, 1.0, 1.0] | local None -> 0.2574683427810669
+groups 135; changed 1
+off {'pass': 132, 'do not cover': 1, 'disagree locally': 2}
+on  {'pass': 133, 'disagree locally': 2}
+passing (on) closest to the local limit: [(93, 0.3003), (92, 0.3233), (10, 0.3455), (84, 0.355), (57, 0.3789)]
+local refusals (on) closest to the limit: [(58, 1.5587), (56, 1.817)]
+groups with a gain 3 % or more off 1:
+  plane 6 group ptp-3009-12 gains [1.0, 1.1095, 1.1329, 1.0992] | off do not cover | on pass
+  plane 18 group ptp-3009-36 gains [1.0, 0.9628, 0.951, 0.9524] | off pass | on pass
+  plane 21 group ptp-3009-41 gains [1.0, 1.0689, 1.0775, 1.1028] | off pass | on pass
+  plane 71 group ptp-3009-141 gains [1.0, 0.9939, 0.9999, 0.9485] | off pass | on pass
+  plane 94 group ptp-3009-188 gains [1.0, 0.9655, 1.0494, 1.0379] | off pass | on pass
+  plane 95 group ptp-3009-189 gains [1.0, 0.9991, 1.0605, 1.0494] | off pass | on pass
+  plane 104 group ptp-3009-208 gains [1.0, 1.0188, 1.0352, 1.0222] | off pass | on pass
+  plane 108 group ptp-3009-216 gains [1.0, 0.9024, 0.9991, 0.9972] | off pass | on pass
+  plane 112 group ptp-3009-224 gains [1.0, 1.0485, 1.037, 1.0401] | off pass | on pass
+  plane 117 group ptp-3009-233 gains [1.0, 1.0308, 1.0082, 1.011] | off pass | on pass
+  plane 121 group ptp-3009-241 gains [1.0, 1.057, 1.0775, 1.0786] | off pass | on pass
