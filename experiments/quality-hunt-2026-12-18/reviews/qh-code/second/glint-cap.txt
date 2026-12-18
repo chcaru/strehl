@@ -1,0 +1,5 @@
+strehl-1796662060204-26336-0: peak green 1.36e+06 DN; largest 3x3 cell-energy sum 2.46e+10 (0.761 of the cap), 10th 2.13e+10, 100th 9.89e+09; cells over the cap 0
+strehl-1796517716087-30520-0: peak green 1.15e+05 DN; largest 3x3 cell-energy sum 6.45e+08 (0.020 of the cap), 10th 5.71e+08, 100th 4.28e+08; cells over the cap 0
+strehl-1796501579584-8236-0: peak green 5.54e+05 DN; largest 3x3 cell-energy sum 3.87e+09 (0.119 of the cap), 10th 2.71e+09, 100th 1.87e+09; cells over the cap 0
+strehl-1796271674418-97020-0: peak green 5.14e+05 DN; largest 3x3 cell-energy sum 3.85e+09 (0.119 of the cap), 10th 2.77e+09, 100th 1.92e+09; cells over the cap 0
+strehl-1796591045375-41072-0: peak green 1.03e+06 DN; largest 3x3 cell-energy sum 9.18e+09 (0.283 of the cap), 10th 8.06e+09, 100th 3.75e+09; cells over the cap 0

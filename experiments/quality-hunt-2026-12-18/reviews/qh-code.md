@@ -413,3 +413,162 @@ gutter, both made by the product's own code.
 - No key-holding file was opened, copied, printed or hashed: under `%LOCALAPPDATA%\strehl` only
   `develop-presets.json`, `export-presets.json` and `projects.json` were copied to scratch, and only the
   export presets were read.
+
+## Second look (the lane's second pass, head 98591def6, merged at f113ac49f)
+
+Same method as above: the code reread, the owner's own recipes, the export's own `develop_value`, crops
+looked at. New harness tests `qhr_ground_collar` and `qhr_turned_crop` in
+`crates/strehl-edit/src/qh-review-code-tests.rs`; evidence under [qh-code/second/](qh-code/second/).
+
+| item | lane's claim | reviewer's numbers | verdict | confidence |
+| --- | --- | --- | --- | --- |
+| qh-code-06 | ground key keeps a 10-20 px grey collar (dragonfly 0.37 / 0.27 / 0.11 nits at 3-6 / 6-10 / 10-16 px); two prototypes cut it 3-10x for 8 % of the edge light | the owner uses this key on 1 of 19 photographs (8236-0; the dragonfly carries the older dark key, which has no disc); there, owner's recipe: 0.11 / 0.081 / 0.043 nits, a mean of 1.8 / 1.3 / 0.7 SDR codes; not visible at normal brightness, seen at +4 stops; the "8 %" is the pedestal taken off the subject (a black-point shift), not light lost by removing the disc; removing the disc alone takes the 6-16 px collar down about 40 % and leaves the subject's light whole | LOWERED (real, invisible at normal brightness; one picture) | high |
+| qh-code-07 | straightened crop resampled twice: 0.69 / 0.56 of the power at 0.35-0.45 / 0.45-0.5 cycles/px | reproduced at full size with the owner's recipe (0.705 / 0.585); at the Web size every band 0.99-1.02; no photograph in the library is straightened | CONFIRMED (mechanism), LOWERED (no cost on the owner's pictures or at the Web size) | high |
+| white level 15360 | not changed without a rig linearity measurement | qh-raw's measurement holds for red and green near the top, not for blue; moving `white` changes nothing on a fused stack, since the hand-over ramp completes at 14796 raw; on unfused stacks it would add 0.096 stop of coloured highlight above about 1.2 x display white; it breaks saved master-unit values | NOT WORTH IT | high |
+| negative: glint weight cap unreachable | the tap reads member 1 before fusion, so the cap never binds | the stated reason is wrong (the glint layer reads the fold's fused energies); the result holds on five real masters, with the moth at 0.76 of the cap | SURVIVES, reason corrected, thin margin | medium |
+| negative: blue cutoff costs nothing | blue's band power moves under 1 % | moth render pair tonight (blue at the rule against blue at green's): dE OKLab x100 between arms p99 0.23-0.63, no pixel over 2, blue-yellow shift at edges at most 0.18; blue's band power moves up to 8.6 % in two windows, not under 1 %, and still does not reach the picture | SURVIVES (a stronger test) | high |
+
+### qh-code-06: the ground key's collar
+
+- Reading: VERIFIED. The key's light is `max(luma - pedestal, 0)` blurred at sigma 3/9504 of the long edge,
+  then its maximum over a disc of radius 8/9504 (`neighbourhood.rs:394-451`); the membership is 0 above
+  `T x 2^softness` (`recipe-finishing.rs:324-347`); the output is `v (1 - m)` on the sample with its
+  pedestal (`neighbourhood.rs:546-563`). Control: today rebuilt from `ground_key` and `membership` equals
+  the neighbourhood stage in every sample (0 of 8.6 M differ).
+- Which pictures. The owner's 19 edit files: the ground key (`key: ground`) on one,
+  `strehl-1796501579584-8236-0` (a spined beetle; threshold 0.000488, pedestal 0.000479, softness 1); the
+  older dark key on three (the dragonfly `strehl-1795715293316-42828-0` among them: threshold 0.0079,
+  softness 4), which is a local mean with no disc (`neighbourhood.rs:165`, `:580-667`); no backdrop on the
+  other fifteen, the moth and the scarab included (their ground is the baseline's black). The lane measured
+  the dragonfly with a freshly measured ground key and the default recipe: a picture the owner did not
+  make.
+- MEASURED on 8236-0 with its own recipe and key, a 2400 x 3600 region of the legs at (500, 800), the
+  export's own development (`qhr_ground_collar`, [collar8236.txt](qh-code/second/collar8236.txt)). Open ground
+  by distance from the outline:
+
+  | distance px | HDR nits: today | pedestal off (p1) | p1 and no disc (p2) | no disc, pedestal kept (p2b) | SDR mean code, today | share of pixels with a code of 3 or more, today |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1-3 | 0.161 | 0.115 | 0.115 | 0.160 | 2.75 | 91 % |
+  | 3-6 | 0.111 | 0.066 | 0.064 | 0.098 | 1.84 | 64 % |
+  | 6-10 | 0.081 | 0.037 | 0.034 | 0.051 | 1.34 | 42 % |
+  | 10-16 | 0.043 | 0.019 | 0.017 | 0.025 | 0.70 | 23 % |
+  | 16-24 | 0.011 | 0.006 | 0.005 | 0.007 | 0.18 | 7 % |
+  | 32 and more | 0.000 | 0.000 | 0.000 | 0.000 | 0.00 | 0 % |
+
+  Unkeyed ground far from the subject: 0.03 nits. The 1-3 px band is mostly the subject's own optical
+  glow, which no arm removes.
+- Visible? Seen with my own eyes, 300 px native windows, one transform per row. At the export's own SDR
+  codes (unkeyed, today, p2 side by side) I cannot see a collar on any of three windows: its mean code is
+  1-3 of 255 beside a lit subject. Lifted 4 stops (x16 in display-linear light) it is plain: a grey band
+  along the spines and round grey discs around isolated specks, the disc's own shape
+  ([lifted](qh-code/second/lib8236-master-x1028-y3886-s300-sdr-lift4-today-p1-p2.png),
+  [3 x enlargement](qh-code/second/lib8236-x695-y2939-s120-zoom3-lift4-unkeyed-today-p2b-p2.png)). On an
+  HDR screen it is 0.04-0.16 nits against a true black: perhaps at the threshold of seeing in a dark room
+  on an OLED, beside a subject of 1 nit and more (UNVERIFIED; not viewed).
+- The "8 % of the edge light". On 8236-0 the subject's pixels within 3 px of ground keep 1.246 nits today,
+  1.197 with p1 or p2 (-3.9 %) and 1.246 with p2b. All of it is the pedestal subtracted from the subject;
+  removing the disc takes none. On thin structures (spines and setae 4 px wide or less, 81 334 px) p1 and
+  p2 leave the median pixel 0.83 of its light (the black-point shift again), p2b 1.000.
+- Hairs and tips. The disc exists, by the record, so that "a one-quad seta keeps its light"
+  (`experiments/specular-subject-impl-2026-12-04/README.md`, GT1). Removing it (p2b) takes 47 of the 81 334
+  thin pixels under half their light where today keeps them, in clusters of 2 to 4 px; in the 3 x
+  enlargement of the largest cluster I see no spine or tip lost. On these bright spines the fault the disc
+  guards against does not return. On faint translucent hair or a wing membrane it may (the lane saw proto
+  2 darken a membrane); none of the owner's ground-keyed pictures has one, so this is untested.
+- Corrected gain: on the one picture, about 40 % off the 6-16 px collar by removing the disc (p2b), with
+  no change to the subject; the pedestal subtraction (p1) takes more of the collar but darkens the
+  subject's dark parts by the ground's level, a tone change the owner should choose, not a fix. Neither is
+  visible at normal brightness.
+- Fix, if wanted: the disc limited to the outline as the lane proposes (`GROUND_KEY_DISC=outline`,
+  default `full`), and the pedestal taken off in proportion to the membership (ground only) rather than
+  everywhere (untested). Not urgent.
+- Owner-ready pair: `owner-pairs/qh-code-06-lib8236-x1028-y3886-s300-sdr-lift4-today-vs-nodisc.png`: the
+  beetle's leg spines, master origin (1028, 3886), 300 x 300, the export's SDR codes **lifted 4 stops**
+  (x16 in display-linear light, then sRGB-coded); today (left) against the key without its disc (right).
+  The same crop unlifted, `...-sdr-lift0-today-vs-nodisc.png`, shows no difference.
+
+### qh-code-07: the straightened crop's second resample
+
+- Reading: VERIFIED. `Geometry::Turned` samples the scene-linear master with `catmull_rom` at every
+  output pixel (`export-pipeline.rs:104-129`), before the resize; the engine's own pull is not composed
+  with it.
+- MEASURED, the scarab with the owner's recipe, the crop (0.1, 0.1)-(0.9, 0.9) straight against turned by
+  0.5 degree, through the Web preset's staged path without sharpening (`qhr_turned_crop`; turned over
+  straight luminance power by band of cycles per output pixel, Hann window, central 2048 / 1024 px;
+  [turned-scarab.txt](qh-code/second/turned-scarab.txt)):
+
+  | size | 0.02-0.05 | 0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 | 0.45-0.50 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | full, 7604 x 5068 | 1.006 | 1.015 | 0.986 | 0.879 | 0.705 | 0.585 |
+  | Web, 2546 x 1697 | 1.002 | 1.006 | 1.013 | 1.017 | 1.012 | 0.993 |
+
+  At the Web size (a reduction of 3.0 here, 3.7 uncropped) the output's Nyquist sits at 0.17 cycles per
+  source pixel, where Catmull-Rom passes about 0.99 of the power: the loss does not survive the resize.
+  Seen: at full size the turned crop's fine green grain is slightly softer side by side
+  ([pair](qh-code/second/scarab-full-x3652-y2384-s300-straight-vs-turned.png)).
+- No edit file in the library carries a crop, straight or turned (19 of 19 checked).
+- Verdict: the lane's numbers stand for a full-size export of a straightened crop; nothing for the Web file
+  or for anything the owner has made. A fix (Lanczos 3 for the turn) is cheap but has no customer yet.
+
+### The white level (15360)
+
+- What 15360 feeds (reread): the picture's scale (`(v - black) / (white - black)`), the chroma roll-off's
+  end `top = (white - black) / (16383 - black) = 0.9355` of the ceiling (`strehl-core/src/color.rs:291-306`,
+  set on purpose so the roll-off ends where the merge's hottest pixel sits; BUILD-HIGHLIGHT), the
+  restoration's tile test at 0.80 of `white - black` (`optical-restore.rs:172`), the pixel-shift windows'
+  clip fraction and the noise model's range. The highlight hand-over does **not** use it: the ramp runs 0.75
+  to 0.90 of `16383 - black` (`highlight-fusion.rs:195-196`, `:1847-1851`), so on a fused plane every base
+  sample over 0.90 x 15871 + 512 = 14796 raw is already the companion's, below 15360. The coordinator's
+  "0.09 stop higher before a rung takes over" therefore does not happen: the rung's take-over does not move.
+- qh-raw's linearity, checked: one run, one plane (`linearity-s2293-p1.txt`), member 1 of the base (1 s)
+  against its rungs (0.1 s, 0.01 s), 8 x 8 blocks binned by the base block's maximum. Near the top, red
+  reads 0.9957 (14848-15400 DN over black, 56 blocks) and 0.9990 (15400-15871, 50), green 0.9969-0.9980
+  (140 and 103 blocks), against 1.000 at mid-level: linear within 0.4 % to the container for red and green.
+  **Blue has no block above 8000 DN** in that run: unmeasured near the top. The eight runs support the bit
+  depth (every code used), not the linearity. The block maximum binning puts one sample of each block near
+  the top and the rest lower, so the top bins test fewer samples than their counts suggest.
+- What moving `white` to the measured clip would change in a finished picture:
+  - Fused stacks (7 of the library's 23 renders fuse highlight groups, 5 to 23 planes each, by their
+    render logs; the recent ones): the scale is absorbed by the baseline, which places white on the subject (no
+    visible change); the roll-off's end moves from 0.9355 to 1.0 of the **fused** ceiling (24 to 102 times
+    the base's clip), far above any export's peak (4.9 x reference white): invisible; more restoration tiles
+    pass the 0.80 test (12 697 against 11 878 DN), which can move the cutoff fit near highlights. Gain: none.
+  - Unfused stacks (the other 16 renders, older): base samples from 15360 to 16383 raw (0.096 stop) would keep
+    their colour instead of being rolled to neutral; on the moth's base frames 0.07 % of active samples sit
+    there. In those pictures that is highlight at about 1.2 x display white and above (ARGUED from the
+    placement), inside the SDR shoulder and about 240-250 nits in HDR. Gain: small, on old pictures, not shown.
+  - What could break: every saved value in master units changes by 6.9 % on a re-render (the ground key's
+    threshold and pedestal on 8236-0: 0.096 stop off), caches keyed on the binary rebuild (rule 52), the
+    restoration's tile choice and fit near highlights move, and blue's linearity at the top is unmeasured.
+- Verdict: not worth it. A clear no for the owner's current captures; revisit only for unfused stacks and
+  after blue's top is measured.
+
+### Two second-pass negatives tried
+
+- **The glint layer's weight cap "unreachable on real data".** The lane's render pair is valid (the switch
+  reaches the device: `merge_cmd.rs:11346-11350` passes `glint_layer::scale()` to `enable_glint`), and its
+  masters are identical. But its reason is wrong. The energies the glint layer reads are the fold's own:
+  `depth_guide::record(index, luma)` (`merge_cmd.rs:8202`) is active by default (`STREHL_DEPTH_PASS=fused` is
+  the default, `depth-guide.rs:1164-1185`), the luma is formed after the companion is blended in
+  (`merge_cmd.rs:9130-9135`), `finish_tap` keeps "the fold's own energies (kept for the glint layer)"
+  (`depth-guide.rs:1492`) and `frame_cells` reads them (`glint-layer.rs:705`). Member 1 plans the
+  restoration only. So the cap's headroom is set by real fused glints, and it is thin. MEASURED, the largest
+  3 x 3 sum of band-0 cell energies on five fused masters' green in raw DN (`glint_cap.py`; the restored
+  master is sharper than any frame, so this overstates; the cap is at 3.24e10 DN^2): moth 2.46e10 (**0.76
+  of the cap**), 41072-0 0.28, 8236-0 0.12, 97020-0 0.12, scarab 0.02 ([glint-cap.txt](qh-code/second/glint-cap.txt)).
+  The negative survives on the owner's pictures so far. A glint about 15 % brighter in amplitude than the
+  moth's brightest would bind it, and the lane's prototype scale (2^-24) is the cheap insurance.
+- **The restoration's blue cutoff "costs nothing in today's default".** The lane measured blue's band power,
+  which cannot see a low-frequency blue halo beside edges, the kind of error a mis-set blue filter makes and
+  the 1 px colour-difference smoothing keeps. Render pair tonight on the moth (it has cyan and blue scales;
+  reference build, the desktop's environment, `scripts/render.py`, cutoffs given in both arms:
+  `0.564,0.632,0.727`, today's rule, against `0.564,0.632,0.632`, blue at green's; 116.2 s and 109.0 s, exit
+  0, peak working set 16.3 / 17.0 GB, lowest available 13.3 / 12.3 GB; [cutoff-moth.txt](qh-code/second/cutoff-moth.txt)).
+  The moth's own per-channel fit puts blue at 0.728, so here the rule matches the data and the second arm
+  is the mis-set one. On four native 400 px windows (glint field, green scales, abdomen hair, orange scales):
+  dE OKLab x100 between the arms p50 0.03-0.08, p99 0.23-0.40 over visible pixels, 0.38-0.63 on the
+  bright and dark sides of strong edges, no pixel over 2; the mean OKLab b on edges moves by at most 0.18.
+  Blue's band power does move, up to 8.6 % at 0.15-0.25 cycles/px on the hair and orange windows (the
+  lane's "under 1 %" is the scarab's), but it does not reach a visible colour. Seen: the hair window side by
+  side, no difference to my eye ([pair](qh-code/second/moth-x4550-y4550-s400-cutoff-rule-vs-bluegreen.png)).
+  **Survives.**

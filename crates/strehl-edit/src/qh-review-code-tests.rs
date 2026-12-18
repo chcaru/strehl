@@ -396,6 +396,135 @@ fn qhr_full_renditions() {
     eprintln!("full renditions {size:?} written");
 }
 
+/// Second look, entry qh-code-06: the ground key's collar on a master with
+/// the owner's own recipe and its saved ground key (`QHR_RECIPE` must carry
+/// `backdrop.key = ground`). Over `QHR_REGION` (x,y,w,h) writes, per arm,
+/// the developed SDR sRGB codes and the HDR luminance in nits (Rec.2020,
+/// reference white from the recipe), both from the export's own
+/// `develop_value`, and the unkeyed linear luma. Arms: `unkeyed`; `today`
+/// (the neighbourhood stage); `p1` the pedestal subtracted before `(1 - m)`;
+/// `p2` the membership from the pixel's own blurred light (no disc), the
+/// pedestal subtracted; `p2b` the same membership on the sample with its
+/// pedestal (the disc's part alone).
+#[test]
+#[ignore = "qh-review-code: reads a master, run by hand"]
+fn qhr_ground_collar() {
+    let Some((image, recipe, out)) = inputs() else {
+        eprintln!("QHR_MASTER / QHR_OUT not set; skipped");
+        return;
+    };
+    let b = recipe.backdrop.expect("a recipe with a backdrop");
+    assert_eq!(b.key, crate::BackdropKey::Ground, "the ground key");
+    let r: Vec<u32> = std::env::var("QHR_REGION")
+        .expect("QHR_REGION")
+        .split(',')
+        .map(|v| v.trim().parse().expect("x,y,w,h"))
+        .collect();
+    let (x0, y0, rw, rh) = (r[0], r[1], r[2] as usize, r[3] as usize);
+    eprintln!(
+        "backdrop: pedestal {:.8} threshold {:.8} softness {}",
+        b.pedestal, b.threshold, b.softness
+    );
+    let stage = crate::Neighbourhood::new(&image, &recipe);
+    let keyed = stage.region([x0, y0, x0 + rw as u32, y0 + rh as u32]);
+    let kernel = crate::neighbourhood::GroundKernel::new(image.width.max(image.height));
+    let at = [i64::from(x0), i64::from(y0)];
+    let own = stage.ground_blurred(at, [rw, rh], b.pedestal, &kernel);
+    let disc = stage.ground_key(at, [rw, rh], b.pedestal, &kernel);
+    let prepared = recipe.prepare();
+    let k709 = crate::GamutKnee::for_picture(&image, OutputColorSpace::Srgb);
+    let sdr = crate::export_pipeline::Domain::Sdr(OutputColorSpace::Srgb, k709);
+    let hdr = crate::export_pipeline::Domain::Hdr(
+        OutputColorSpace::Rec2020,
+        recipe.hdr.reference_white_nits,
+    );
+    let n = rw * rh;
+    let names = ["unkeyed", "today", "p1", "p2", "p2b"];
+    let mut codes: Vec<Vec<f32>> = vec![Vec::with_capacity(3 * n); names.len()];
+    let mut nits: Vec<Vec<f32>> = vec![Vec::with_capacity(n); names.len()];
+    let mut luma = Vec::with_capacity(n);
+    let mut check = 0usize;
+    for y in 0..rh {
+        for x in 0..rw {
+            let i = y * rw + x;
+            let (sx, sy) = (x0 as usize + x, y0 as usize + y);
+            let (v, uv) = image.raw_uv(sy * image.width as usize + sx);
+            luma.push(crate::recipe::luma(v));
+            let k = [keyed[3 * i], keyed[3 * i + 1], keyed[3 * i + 2]];
+            let md = b.membership(disc[i]);
+            let mo = b.membership(own[i]);
+            // Control: today rebuilt from the disc key equals the stage.
+            let rebuilt = if md <= 0.0 {
+                v
+            } else {
+                v.map(|c| c * (1.0 - md))
+            };
+            if rebuilt != k {
+                check += 1;
+            }
+            let arms = [
+                v,
+                k,
+                v.map(|c| (c - b.pedestal) * (1.0 - md)),
+                v.map(|c| (c - b.pedestal) * (1.0 - mo)),
+                v.map(|c| c * (1.0 - mo)),
+            ];
+            for (a, s) in arms.iter().enumerate() {
+                let c = crate::export_pipeline::develop_value(&image, &prepared, sdr, *s, uv);
+                codes[a].extend_from_slice(&c);
+                let h = crate::export_pipeline::develop_value(&image, &prepared, hdr, *s, uv);
+                nits[a].push(OutputColorSpace::Rec2020.luminance(h));
+            }
+        }
+    }
+    eprintln!("control: today rebuilt from the disc key differs from the stage in {check} samples");
+    let size = [rw as u32, rh as u32];
+    for (a, name) in names.iter().enumerate() {
+        put(&out, &format!("collar-sdr-{name}"), size, &codes[a]);
+        let bytes: Vec<u8> = nits[a].iter().flat_map(|x| x.to_le_bytes()).collect();
+        std::fs::write(format!("{out}/collar-nits-{name}-{rw}x{rh}.f32"), bytes).expect("write");
+    }
+    let bytes: Vec<u8> = luma.iter().flat_map(|x| x.to_le_bytes()).collect();
+    std::fs::write(format!("{out}/collar-luma-{rw}x{rh}.f32"), bytes).expect("write");
+    eprintln!("region ({x0}, {y0}) {rw}x{rh} written");
+}
+
+/// Second look, entry qh-code-07: a straight and a turned crop of the same
+/// rectangle exported through the Web preset's staged path at the Web size
+/// (Mitchell to `QHR_LONG_EDGE`, default 2546; no sharpening), and at full
+/// size, SDR sRGB codes. `QHR_ANGLE` in degrees (default 0.5).
+#[test]
+#[ignore = "qh-review-code: reads a master, run by hand"]
+fn qhr_turned_crop() {
+    let Some((image, recipe, out)) = inputs() else {
+        eprintln!("QHR_MASTER / QHR_OUT not set; skipped");
+        return;
+    };
+    let angle: f32 = std::env::var("QHR_ANGLE").map_or(0.5, |v| v.parse().expect("angle"));
+    let long = std::env::var("QHR_LONG_EDGE").map_or(2546, |v| v.parse().expect("long edge"));
+    for (name, a) in [("straight", 0.0f32), ("turned", angle)] {
+        let mut r = recipe.clone();
+        r.crop = Some(crate::Crop {
+            min: [0.1, 0.1],
+            max: [0.9, 0.9],
+            angle_deg: a,
+        });
+        for (scale, resize) in [("web", Some(long)), ("full", None)] {
+            let settings = ExportSettings {
+                resize: resize.map(|l| Resize {
+                    long_edge: l,
+                    filter: ResizeFilter::Mitchell,
+                }),
+                ..web(None, long)
+            };
+            let (size, s, _) =
+                crate::export::gain_map_renditions(&image, &r, &settings).expect("crop");
+            put(&out, &format!("crop-{name}-{scale}"), size, &s);
+            eprintln!("{name} {scale}: {size:?}");
+        }
+    }
+}
+
 /// OKLab of linear sRGB (Ottosson), sign-preserving cube root.
 fn oklab(c: [f32; 3]) -> [f32; 3] {
     let [r, g, b] = c;
