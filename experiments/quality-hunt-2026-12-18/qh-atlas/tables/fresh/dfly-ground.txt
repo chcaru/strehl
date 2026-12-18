@@ -1,0 +1,2 @@
+dfly-c19-hdr.avif                             far-ground 0.47 of image; all-zero 0.9997; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+dfly-web.png                                  far-ground 0.40 of image; all-zero 1.0000; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0

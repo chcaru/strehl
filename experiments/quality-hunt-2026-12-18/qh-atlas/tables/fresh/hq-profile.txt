@@ -1,0 +1,2 @@
+hq-c19-hdr.avif whole                    1-2 px 0.628 nits nz 1.00 | 3-4 px 0.345 nits nz 1.00 | 5-8 px 0.251 nits nz 1.00 | 9-16 px 0.168 nits nz 1.00 | 17-32 px 0.087 nits nz 1.00 | 33-64 px 0.032 nits nz 1.00 | 65-128 px 0.024 nits nz 1.00
+hq-web.png whole                         1-2 px 0.477 nits nz 1.00 | 3-4 px 0.233 nits nz 1.00 | 5-8 px 0.146 nits nz 1.00 | 9-16 px 0.055 nits nz 1.00 | 17-32 px 0.025 nits nz 1.00 | 33-64 px 0.028 nits nz 1.00 | 65-128 px 0.034 nits nz 1.00

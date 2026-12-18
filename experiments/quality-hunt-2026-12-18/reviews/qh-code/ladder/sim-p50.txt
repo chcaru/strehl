@@ -1,0 +1,6 @@
+control f = 0: max |difference| 0.00e+00
+crop (6140, 1856) 384 px, fraction (0.084, 0.215): core sites 246, replaced sites 1540, touched 3691 (2.50 % of the crop)
+  touched under display white   :   1828 px, |relative change| median 0.0197 p95 0.1355 max 1.4822
+  touched white to the HDR peak :   1382 px, |relative change| median 0.0205 p95 0.0691 max 0.2078
+  touched over the HDR peak     :    481 px, |relative change| median 0.0219 p95 0.0591 max 0.0922
+written .

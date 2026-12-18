@@ -1,0 +1,2 @@
+left to right: reference, site today, linear + crf12
+origin (2560, 1500), size 200 px, zoom 2x by pixel repetition, transform view203

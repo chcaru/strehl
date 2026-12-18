@@ -1,0 +1,1 @@
+ws head: left to right site, lin-crf16-c8; origin (1285, 243) size 280 px in the 1728 px wide linear-light reduction; transform view203 (Rec.2020 nits to BT.709, 203 nits = white, clipped, sRGB, 8-bit), 1x, no resampling of the tile

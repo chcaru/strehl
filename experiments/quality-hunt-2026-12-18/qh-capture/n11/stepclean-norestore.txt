@@ -1,0 +1,17 @@
+cells 235224; subject 141450; detailed 24067; smooth 20517
+step34-even (even planes): whole-pixel shift against the full render (0, 0) px (0 expected: placement pinned)
+  band 0: kept on-plane 0.998 (power 1.003, n 5808), midway 0.999 (power 1.007, n 5943), all detailed 0.999 (power 1.005); midway minus on +0.001
+  band 1: kept on-plane 1.001 (power 1.004, n 5808), midway 1.002 (power 1.008, n 5943), all detailed 1.002 (power 1.006); midway minus on +0.002
+  band 2: kept on-plane 1.002 (power 1.005, n 5808), midway 1.003 (power 1.008, n 5943), all detailed 1.002 (power 1.006); midway minus on +0.001
+  smooth tones, finest band power over the full render's: 1.886
+step34-odd (odd planes): whole-pixel shift against the full render (0, 0) px (0 expected: placement pinned)
+  band 0: kept on-plane 0.986 (power 0.988, n 5943), midway 0.991 (power 0.996, n 5808), all detailed 0.987 (power 0.989); midway minus on +0.005
+  band 1: kept on-plane 0.991 (power 0.988, n 5943), midway 0.993 (power 0.993, n 5808), all detailed 0.991 (power 0.988); midway minus on +0.002
+  band 2: kept on-plane 0.994 (power 0.989, n 5943), midway 0.995 (power 0.992, n 5808), all detailed 0.994 (power 0.990); midway minus on +0.001
+  smooth tones, finest band power over the full render's: 1.884
+step34-even against step34-odd, band 0, detailed: correlation 0.985
+step34-even against step34-odd, band 0, smooth: correlation 0.033
+step34-even against step34-odd, band 1, detailed: correlation 0.994
+step34-even against step34-odd, band 1, smooth: correlation 0.337
+step34-even against step34-odd, band 2, detailed: correlation 0.998
+step34-even against step34-odd, band 2, smooth: correlation 0.879

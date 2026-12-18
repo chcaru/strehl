@@ -1,0 +1,212 @@
+{
+ "smooth-A": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -0.3,
+    0.2
+   ],
+   "sensor_aligned_0.25-0.40": 0.15,
+   "scene_aligned_0.25-0.40": 0.132,
+   "sensor_aligned_0.10-0.20": 0.269,
+   "scene_aligned_0.10-0.20": 0.266,
+   "level": 0.2833
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    -0.0,
+    0.4
+   ],
+   "sensor_aligned_0.25-0.40": 0.163,
+   "scene_aligned_0.25-0.40": 0.153,
+   "sensor_aligned_0.10-0.20": 0.249,
+   "scene_aligned_0.10-0.20": 0.261,
+   "level": 0.2877
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.4,
+    0.1
+   ],
+   "sensor_aligned_0.25-0.40": 0.076,
+   "scene_aligned_0.25-0.40": 0.074,
+   "sensor_aligned_0.10-0.20": 0.233,
+   "scene_aligned_0.10-0.20": 0.239,
+   "level": 0.2828
+  }
+ },
+ "smooth-B": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -0.0,
+    0.1
+   ],
+   "sensor_aligned_0.25-0.40": 0.215,
+   "scene_aligned_0.25-0.40": 0.207,
+   "sensor_aligned_0.10-0.20": 0.34,
+   "scene_aligned_0.10-0.20": 0.338,
+   "level": 0.3399
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    0.1,
+    0.3
+   ],
+   "sensor_aligned_0.25-0.40": 0.142,
+   "scene_aligned_0.25-0.40": 0.134,
+   "sensor_aligned_0.10-0.20": 0.329,
+   "scene_aligned_0.10-0.20": 0.333,
+   "level": 0.345
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.2,
+    0.1
+   ],
+   "sensor_aligned_0.25-0.40": 0.128,
+   "scene_aligned_0.25-0.40": 0.131,
+   "sensor_aligned_0.10-0.20": 0.233,
+   "scene_aligned_0.10-0.20": 0.238,
+   "level": 0.3389
+  }
+ },
+ "smooth-C": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -0.1,
+    -0.0
+   ],
+   "sensor_aligned_0.25-0.40": 0.248,
+   "scene_aligned_0.25-0.40": 0.245,
+   "sensor_aligned_0.10-0.20": 0.295,
+   "scene_aligned_0.10-0.20": 0.294,
+   "level": 0.3218
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    -0.0,
+    0.3
+   ],
+   "sensor_aligned_0.25-0.40": 0.167,
+   "scene_aligned_0.25-0.40": 0.158,
+   "sensor_aligned_0.10-0.20": 0.315,
+   "scene_aligned_0.10-0.20": 0.311,
+   "level": 0.3267
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.3,
+    0.2
+   ],
+   "sensor_aligned_0.25-0.40": 0.189,
+   "scene_aligned_0.25-0.40": 0.17,
+   "sensor_aligned_0.10-0.20": 0.267,
+   "scene_aligned_0.10-0.20": 0.26,
+   "level": 0.3209
+  }
+ },
+ "infocus-pronotum": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -1.0,
+    3.2
+   ],
+   "sensor_aligned_0.25-0.40": 0.115,
+   "scene_aligned_0.25-0.40": 0.844,
+   "sensor_aligned_0.10-0.20": -0.29,
+   "scene_aligned_0.10-0.20": 0.982,
+   "level": 0.1479
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    -0.6,
+    3.0
+   ],
+   "sensor_aligned_0.25-0.40": -0.04,
+   "scene_aligned_0.25-0.40": 0.946,
+   "sensor_aligned_0.10-0.20": -0.19,
+   "scene_aligned_0.10-0.20": 0.998,
+   "level": 0.1473
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.7,
+    1.0
+   ],
+   "sensor_aligned_0.25-0.40": -0.41,
+   "scene_aligned_0.25-0.40": 0.088,
+   "sensor_aligned_0.10-0.20": 0.213,
+   "scene_aligned_0.10-0.20": 0.742,
+   "level": 0.1458
+  }
+ },
+ "infocus-pronotum-2": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -1.0,
+    3.2
+   ],
+   "sensor_aligned_0.25-0.40": 0.0,
+   "scene_aligned_0.25-0.40": 0.838,
+   "sensor_aligned_0.10-0.20": -0.104,
+   "scene_aligned_0.10-0.20": 0.982,
+   "level": 0.1474
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    -0.6,
+    3.0
+   ],
+   "sensor_aligned_0.25-0.40": -0.07,
+   "scene_aligned_0.25-0.40": 0.897,
+   "sensor_aligned_0.10-0.20": -0.047,
+   "scene_aligned_0.10-0.20": 0.997,
+   "level": 0.1491
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.7,
+    1.0
+   ],
+   "sensor_aligned_0.25-0.40": -0.274,
+   "scene_aligned_0.25-0.40": 0.145,
+   "sensor_aligned_0.10-0.20": 0.324,
+   "scene_aligned_0.10-0.20": 0.752,
+   "level": 0.1466
+  }
+ },
+ "eye-region": {
+  "g1-g16": {
+   "scene_shift_yx": [
+    -1.0,
+    3.1
+   ],
+   "sensor_aligned_0.25-0.40": 0.107,
+   "scene_aligned_0.25-0.40": 0.794,
+   "sensor_aligned_0.10-0.20": 0.119,
+   "scene_aligned_0.10-0.20": 0.965,
+   "level": 0.0321
+  },
+  "g2-g15": {
+   "scene_shift_yx": [
+    -0.6,
+    1.0
+   ],
+   "sensor_aligned_0.25-0.40": 0.003,
+   "scene_aligned_0.25-0.40": -0.107,
+   "sensor_aligned_0.10-0.20": 0.242,
+   "scene_aligned_0.10-0.20": 0.583,
+   "level": 0.0326
+  },
+  "g3-g14": {
+   "scene_shift_yx": [
+    -0.6,
+    1.0
+   ],
+   "sensor_aligned_0.25-0.40": -0.033,
+   "scene_aligned_0.25-0.40": 0.378,
+   "sensor_aligned_0.10-0.20": 0.51,
+   "scene_aligned_0.10-0.20": 0.845,
+   "level": 0.0321
+  }
+ }
+}

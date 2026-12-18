@@ -1,0 +1,14 @@
+{'shutter': 0.01, 'frames': 16, 'R_mean': 0.201, 'G1_mean': 0.228, 'G2_mean': 0.25, 'B_mean': 0.228, 'G2_median': 0.25, 'row_off_rms': 0.043, 'col_off_rms': 0.019, 'hot>20': 0, 'hot>50': 0, 'hot>200': 0, 'temporal_sd_rms': 1.314, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0661}
+{'shutter': 1.0, 'frames': 16, 'R_mean': 0.305, 'G1_mean': 0.365, 'G2_mean': 0.368, 'B_mean': 0.319, 'G2_median': 0.312, 'row_off_rms': 0.04, 'col_off_rms': 0.02, 'hot>20': 7, 'hot>50': 0, 'hot>200': 0, 'temporal_sd_rms': 1.337, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0652}
+{'shutter': 2.5, 'frames': 8, 'R_mean': 0.378, 'G1_mean': 0.381, 'G2_mean': 0.389, 'B_mean': 0.391, 'G2_median': 0.375, 'row_off_rms': 0.058, 'col_off_rms': 0.021, 'hot>20': 24, 'hot>50': 5, 'hot>200': 0, 'temporal_sd_rms': 1.331, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0662}
+{'shutter': 4.0, 'frames': 8, 'R_mean': 0.348, 'G1_mean': 0.307, 'G2_mean': 0.33, 'B_mean': 0.353, 'G2_median': 0.375, 'row_off_rms': 0.058, 'col_off_rms': 0.021, 'hot>20': 41, 'hot>50': 14, 'hot>200': 1, 'temporal_sd_rms': 1.363, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0644}
+{'shutter': 5.0, 'frames': 8, 'R_mean': 0.374, 'G1_mean': 0.318, 'G2_mean': 0.319, 'B_mean': 0.359, 'G2_median': 0.25, 'row_off_rms': 0.058, 'col_off_rms': 0.021, 'hot>20': 33, 'hot>50': 14, 'hot>200': 0, 'temporal_sd_rms': 1.362, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0653}
+{'shutter': 8.0, 'frames': 16, 'R_mean': 0.357, 'G1_mean': 0.363, 'G2_mean': 0.379, 'B_mean': 0.364, 'G2_median': 0.312, 'row_off_rms': 0.046, 'col_off_rms': 0.023, 'hot>20': 42, 'hot>50': 22, 'hot>200': 1, 'temporal_sd_rms': 1.585, 'temporal_sd_bulk': 1.048, 'neighbour_corr': 0.0143}
+
+sites over 20 DN at 1 s: 7; their mean excess by exposure (DN):
+    0.01 s: mean     0.62  median     0.69  per second    68.75
+       1 s: mean    26.19  median    25.81  per second    25.81
+     2.5 s: mean    60.36  median    52.75  per second    21.10
+       4 s: mean    63.88  median    55.50  per second    13.88
+       5 s: mean    74.25  median    64.00  per second    12.80
+       8 s: mean   102.95  median    77.81  per second     9.73

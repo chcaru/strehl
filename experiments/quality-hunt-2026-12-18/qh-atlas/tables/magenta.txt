@@ -1,0 +1,6 @@
+control: bright 10000 magenta px 100 patches >= 9 px 1 (planted one 100 px patch)
+ggs master strehl-1796517716087-30520-0 level 1.0: bright px 81572 magenta px 1740 share 0.0213 patches >= 9 px 47 largest (142 px at 4849,4809) (114 px at 4907,4575) (52 px at 4873,4627)
+gs master strehl-1796501579584-8236-0: bright 79051 magenta 3056 share 0.0387 patches >= 9 px 5 (largest 13 px)
+gw master: bright 297, magenta 0
+bfly master: bright 659087 magenta 115704 share 0.1756 patches 3649 (the wing has real magenta and red scales: not a defect reading)
+hq master: bright 30, magenta 0

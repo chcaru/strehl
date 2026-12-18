@@ -1,0 +1,2 @@
+left to right: linear Mitchell reference, site HDR large today (185 kB), linear + crf12 cpu-used 4 (401 kB)
+origin (1596, 1223), size 200 px, zoom 2x by pixel repetition, transform view203

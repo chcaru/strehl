@@ -1,0 +1,2 @@
+scape crop (380, 700) 640 px, product views (blend of five kernels, 8-bit toned): slope +0.624 px a frame, blocks 116, corr 0.994
+pronotum crop (700, 1900) 640 px, product views (blend of five kernels, 8-bit toned): slope +0.640 px a frame, blocks 82, corr 0.999

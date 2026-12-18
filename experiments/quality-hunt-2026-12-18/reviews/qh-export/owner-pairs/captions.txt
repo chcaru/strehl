@@ -1,0 +1,22 @@
+Owner-ready pairs, reviewer of qh-export, 2026-12-18. Every tile is 300 x 300 px (one pair 250 px), cut
+1:1 from the size named, no resampling of the tile. "Today" is the file the site publishes now (rebuilt in scratch
+byte for byte: its sha256 prefix equals the one in the site's manifest).
+
+1. The HDR sizes (what an HDR screen loads), today against the proposed site step
+   (zscale to linear light, Lanczos, back to PQ; libaom crf 16, cpu-used 8). Shown through one fixed
+   SDR view: Rec.2020 nits to BT.709, 203 nits = white, clipped, sRGB, 8-bit.
+   - white-scarab-head-today.png / -proposed.png: white scarab, large HDR size, origin (2380, 450),
+     300 px. Today 364 KB for the whole file, proposed 990 KB.
+   - longhorn-antenna-today.png / -proposed.png: African longhorn, large HDR size, origin (1450, 20),
+     300 px. Today 392 KB, proposed 732 KB.
+   - white-scarab-head-medium-today.png / -proposed.png: white scarab, MEDIUM HDR size (1600 x 1067, what
+     an HDR phone's gallery tile loads), origin (1150, 180), 250 px. Today 128 KB, proposed 271 KB.
+
+2. The SDR sizes (what most screens load), today (the site's Hable tone map of the HDR file) against
+   the unmerged branch site/sdr-from-strehl-export (Strehl's own SDR export, resized in linear light),
+   exported by candidate 19 from the same edits. Shown as decoded 8-bit sRGB codes, no transform.
+   - white-scarab-elytra-today.png / -branch.png: white scarab, large SDR size, origin (1100, 900), 300 px.
+   - white-scarab-tarsus-today.png / -branch.png: origin (760, 1760), 300 px (leg against the ground).
+   - white-scarab-head-today.png / -branch.png: origin (2380, 450), 300 px.
+   Today's file is 3200 x 2134, the branch's 3200 x 2133 (the two steps round the height differently),
+   so the lower tiles are offset by up to half a pixel.

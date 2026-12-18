@@ -1,0 +1,10 @@
+depth map (396, 594) measured cells 63062
+boundary cells 22135; local step against the level difference: slope -0.104, corr -0.005
+placebo slope (own plane's level shuffled) -0.140 +- 0.258
+  plane 25: level -1.82 %, mean level difference to its neighbours +0.15 %, master step -6.59 % (n 371)
+  plane 26: level -6.92 %, mean level difference to its neighbours -7.82 %, master step -10.22 % (n 367)
+  plane 27: level +4.33 %, mean level difference to its neighbours +7.28 %, master step -7.57 % (n 369)
+  plane 31: level -4.98 %, mean level difference to its neighbours -6.46 %, master step -6.60 % (n 424)
+  plane 32: level +4.54 %, mean level difference to its neighbours +8.31 %, master step -10.38 % (n 392)
+  plane 33: level -4.04 %, mean level difference to its neighbours -4.77 %, master step -8.02 % (n 380)
+calm boundaries (|level difference| < 0.3 %): median step -7.01 %, spread (IQR) 38.46 %

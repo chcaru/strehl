@@ -1,0 +1,1 @@
+ws ground: left to right ref-l3, site, zlin-crf16; origin (300, 1350) size 300 px in the 3200 px site size; transform view12 (Rec.2020 nits to BT.709, 12 nits = white, clipped, sRGB, 8-bit), 1x, no resampling of the tile

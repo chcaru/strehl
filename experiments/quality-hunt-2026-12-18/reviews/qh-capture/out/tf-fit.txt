@@ -1,0 +1,8 @@
+mid band: tiles fitted 15 (failed the peak test 519); FWHM of power, lens units: median 163, p10 143, p90 217
+  step 34 (worst offset 17.0): worst-case kept median 0.970 (p10 0.962); average over offsets median 0.990
+  step 51 (worst offset 25.5): worst-case kept median 0.935 (p10 0.916); average over offsets median 0.978
+  step 17 is 0.10 of the median FWHM
+fine band: tiles fitted 14 (failed the peak test 553); FWHM of power, lens units: median 133, p10 119, p90 191
+  step 34 (worst offset 17.0): worst-case kept median 0.956 (p10 0.944); average over offsets median 0.985
+  step 51 (worst offset 25.5): worst-case kept median 0.904 (p10 0.879); average over offsets median 0.967
+  step 17 is 0.13 of the median FWHM

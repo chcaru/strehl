@@ -1,0 +1,2 @@
+dfly-c19-hdr.avif holes 0 pixels 0 largest []
+dfly-web.png holes 1 pixels 1 largest [(1, 1806, 710)]

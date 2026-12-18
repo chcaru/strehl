@@ -1,0 +1,41 @@
+{
+  "dir": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587555892-115392",
+  "source": "journal",
+  "shutter": 5242890,
+  "other_exposures": 0,
+  "frames": [
+    {
+      "name": "frame-000001.ARW",
+      "level": 0.33857338510313184,
+      "relative": 1.041519260006091
+    },
+    {
+      "name": "frame-000005.ARW",
+      "level": 0.24885265613841057,
+      "relative": 0.7655204031849049
+    },
+    {
+      "name": "frame-000009.ARW",
+      "level": 0.4797567292240501,
+      "relative": 1.4758273851093475
+    },
+    {
+      "name": "frame-000013.ARW",
+      "level": 0.31157951768841485,
+      "relative": 0.958480739993909
+    }
+  ],
+  "steadiness": {
+    "frames": 4,
+    "rms": 0.2599412870807771,
+    "min": 0.7655204031849049,
+    "max": 1.4758273851093475,
+    "largest_step": 0.7103069819244426,
+    "largest_step_at": 2,
+    "step_rms": 0.5310556981085904,
+    "trend": 0.13835742656636907,
+    "steady": false,
+    "threshold": 0.005
+  },
+  "summary": "The lamp is not steady: 25.99 % rms over 4 frames, over the 0.50 % limit (largest step 71.03 % into frame 3, trend +13.84 %)"
+}

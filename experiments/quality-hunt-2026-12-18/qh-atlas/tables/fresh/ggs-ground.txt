@@ -1,0 +1,2 @@
+ggs-c19-hdr.avif                              far-ground 0.71 of image; all-zero 0.0067; mean 0.0080 nits; p99 0.0206 nits; mean code R 20.5 G 16.2 B 30.9
+ggs-web.png                                   far-ground 0.62 of image; all-zero 0.0000; mean 0.0083 nits; p99 0.0190 nits; mean code R 21.6 G 17.2 B 32.1

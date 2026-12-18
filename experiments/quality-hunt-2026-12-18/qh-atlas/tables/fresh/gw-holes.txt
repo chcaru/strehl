@@ -1,0 +1,2 @@
+gw-c19-hdr.avif holes 0 pixels 0 largest []
+gw-web.png holes 0 pixels 0 largest []

@@ -1,0 +1,41 @@
+{
+  "arms": [
+    {
+      "alternated": false,
+      "err": [
+        0.05806140552122088,
+        0.06321896257847773
+      ],
+      "first_unsettled": false,
+      "groups_used": [
+        6,
+        4
+      ],
+      "kept": [
+        0.9293423277008495,
+        0.8527913870672783
+      ],
+      "loss": 0.1472086129327217,
+      "pairs": 2,
+      "reasons": [
+        "one phase of each kind: a slow drift between them is not in this error"
+      ],
+      "settled_after_s": null,
+      "settling": 0,
+      "shutter_s": 8.0,
+      "smallest": 0.0,
+      "tiles": 19,
+      "two_sigma": 0.12643792515695546,
+      "unsettled": 0,
+      "unsettled_at_least_s": null,
+      "verdict": "helps"
+    }
+  ],
+  "lines": [
+    "The hold helps: at 8 s, 0.85 +- 0.06 of the held detail kept with it released (a loss of 15 %).",
+    "Only one phase of each kind: a slow drift between them would read as the hold's doing. Alternate the phases (the measure does) to tell them apart."
+  ],
+  "settle_s": null,
+  "speed": null,
+  "verdict": "helps"
+}

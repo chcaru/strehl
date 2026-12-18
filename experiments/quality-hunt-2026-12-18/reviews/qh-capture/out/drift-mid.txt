@@ -1,0 +1,4 @@
+held 8 s groups 26 over 40.7 min; tiles clear in all and fitted 4 (of 49 fitted through focus); fitted s median 76 units
+tiles peaking below 60,680: 2, ln B2 slope median +0.418 % a minute; above: 2, -0.450 % a minute
+drift v = -0.1597 units a minute (bootstrap over tiles sd 0.0887, 95 % [-0.4071, +0.0607]); common term -0.063 % a minute
+placebo (x shuffled): sd 0.1031, |v| / sd 1.5

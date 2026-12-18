@@ -1,0 +1,28 @@
+Violet patch at master (4849, 4809): RAW values in a 128 x 128 window centred on (4873, 4833), member 1,
+planes 100 to 112 (the spot is sharpest at 104 to 108). Per colour lattice of 4096 sites.
+
+2026-12-05 stack-1796516720085-650
+tier       shutter   colour  pinned sites (min-max)  max raw (min-max)
+base            0.4  B         742 -   778        16383 - 16383
+base            0.4  G1       1565 -  1723        16383 - 16383
+base            0.4  G2       1545 -  1716        16383 - 16383
+base            0.4  R         985 -  1042        16383 - 16383
+highlight 0.0666667  B          11 -    29        16383 - 16383
+highlight 0.0666667  G1        400 -   430        16383 - 16383
+highlight 0.0666667  G2        402 -   418        16383 - 16383
+highlight 0.0666667  R          98 -   127        16383 - 16383
+
+2026-12-06 stack-1796555766941-2293
+tier       shutter   colour  pinned sites (min-max)  max raw (min-max)
+base            0.4  B         779 -   814        16383 - 16383
+base            0.4  G1       1479 -  1641        16383 - 16383
+base            0.4  G2       1483 -  1630        16383 - 16383
+base            0.4  R         996 -  1086        16383 - 16383
+highlight 0.0666667  B          12 -    39        16383 - 16383
+highlight 0.0666667  G1        447 -   481        16383 - 16383
+highlight 0.0666667  G2        439 -   467        16383 - 16383
+highlight 0.0666667  R         109 -   144        16383 - 16383
+highlight     0.008  B           0 -     0         3221 -  3725
+highlight     0.008  G1          0 -     0         9646 - 11483
+highlight     0.008  G2          0 -     0         8899 - 11267
+highlight     0.008  R           0 -     0         4344 -  5408

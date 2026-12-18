@@ -1,0 +1,68 @@
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.23s
+     Running unittests src\lib.rs (C:/strehl-scratch/impl/qh-code/target\release\deps\strehl_edit-08dc9b363fbd9282.exe)
+running 4 tests
+test qh_code_tests::qh_code_hdr_curve_treats_a_negative_channel_like_a_positive_one ... channel +0.001 -> +0.00047 (x0.471); channel -0.001 -> -0.00100 (x1.000)
+channel +0.005 -> +0.00258 (x0.516); channel -0.005 -> -0.00500 (x1.000)
+channel +0.020 -> +0.01040 (x0.520); channel -0.020 -> -0.02000 (x1.000)
+green [-0.02, 0.15, 0.03]: today [-0.02, 0.13502234, 0.016812442], odd extension [-0.010399228, 0.13502234, 0.016812442], dE(OKLab x100) 0.97
+crop C:/strehl-scratch/impl/qh-code/crops/scarab-x4320-y2560-s1492.tiff: 2055612 visible pixels under 0.6 of white, 15972 with a negative sRGB channel
+dE OKLab x100, median / p95:
+  control (no negative channel), HDR vs SDR Rec.2020: 0.14 / 0.69
+  negative channel, HDR today vs SDR Rec.2020:          1.10 / 17.70
+  negative channel, HDR odd extension vs SDR Rec.2020:  0.49 / 3.58
+  negative channel, HDR today vs odd extension:         0.67 / 8.79
+ok
+test qh_code_tests::qh_code_hdr_sharpening_matches_sdr_on_the_same_texture ... level  ln-amp  period | SDR gain | HDR gain (today) | HDR gain (prototype)
+ 0.02   0.03     4   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.03     8   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.06     4   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.06     8   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.12     4   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.12     8   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.25     4   |   1.0000 |           1.0000 |   1.0000
+ 0.02   0.25     8   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.03     4   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.03     8   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.06     4   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.06     8   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.12     4   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.12     8   |   1.0000 |           1.0000 |   1.0000
+ 0.05   0.25     4   |   1.0183 |           1.0000 |   1.0183
+ 0.05   0.25     8   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.03     4   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.03     8   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.06     4   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.06     8   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.12     4   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.12     8   |   1.0000 |           1.0000 |   1.0000
+ 0.18   0.25     4   |   1.1238 |           1.0000 |   1.1238
+ 0.18   0.25     8   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.03     4   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.03     8   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.06     4   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.06     8   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.12     4   |   1.0700 |           1.0000 |   1.0700
+ 0.50   0.12     8   |   1.0000 |           1.0000 |   1.0000
+ 0.50   0.25     4   |   1.1757 |           1.0000 |   1.1757
+ 0.50   0.25     8   |   1.0000 |           1.0000 |   1.0000
+thread 'qh_code_tests::qh_code_hdr_sharpening_matches_sdr_on_the_same_texture' (94172) panicked at crates\strehl-edit\src\qh-code-tests.rs:175:5:
+the HDR export's sharpening differs from the SDR export's on the same texture by up to 0.176 in log-amplitude gain
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test qh_code_tests::qh_code_preview_matches_the_export_at_the_same_size ... crop C:/strehl-scratch/impl/qh-code/crops/scarab-x4320-y2560-s1492.tiff: view stride 4 (373x373) against the export resized to it
+mean display luminance: view 0.1064, export 0.1060 (view / export 1.004)
+pixels over display 0.8: view 0.66 %, export 0.44 %
+rms difference: 3.93 8-bit codes
+ok
+test qh_code_tests::qh_code_web_preset_sharpening_on_a_master_crop ... crop C:/strehl-scratch/impl/qh-code/crops/scarab-x4320-y2560-s1492.tiff: 1492x1492 -> 400x400
+rendition            | pixels | moved > 0.5 % | rms d ln Y
+SDR (sRGB coding)    | 150197 |         31.5 % | 0.0753
+HDR today (PQ)       | 150151 |         15.7 % | 0.0550
+HDR prototype        | 150151 |         31.8 % | 0.0772
+ok
+failures:
+failures:
+    qh_code_tests::qh_code_hdr_sharpening_matches_sdr_on_the_same_texture
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 143 filtered out; finished in 0.52s
+error: test failed, to rerun pass `-p strehl-edit --lib`
+exit 101

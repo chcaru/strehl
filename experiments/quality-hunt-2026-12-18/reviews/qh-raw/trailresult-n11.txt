@@ -1,0 +1,4 @@
+  dark surroundings (local median under 20 codes; 975 trails): excess >= 4 codes 3.3 % (placebo 2.4 +- 0.4 %); count 32
+hot >= 20 DN (1800 sites): trails with an excess of >= 4 codes in the result 16.4 % (placebo 15.6 +- 0.2 %); their median local level 85.2 codes
+  dark surroundings (local median under 20 codes; 975 trails): excess >= 8 codes 2.4 % (placebo 2.0 +- 0.4 %); count 23
+hot >= 20 DN (1800 sites): trails with an excess of >= 8 codes in the result 14.0 % (placebo 13.5 +- 0.3 %); their median local level 81.9 codes

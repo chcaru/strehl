@@ -1,0 +1,46 @@
+{
+ "size": 224,
+ "lift": 4.0,
+ "panels": [
+  {
+   "label": "today",
+   "master": "C:\\strehl-scratch\\impl\\qh-compute\\render\\cu-def\\master.tiff",
+   "origin_xy": [
+    640,
+    4040
+   ]
+  },
+  {
+   "label": "unrestored",
+   "master": "C:\\strehl-scratch\\impl\\qh-compute\\render\\cu-off\\master.tiff",
+   "origin_xy": [
+    640,
+    4040
+   ]
+  },
+  {
+   "label": "plane 47",
+   "master": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\pp47-off\\master.tiff",
+   "origin_xy": [
+    666,
+    4031
+   ]
+  },
+  {
+   "label": "plane 30",
+   "master": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\pp30-off\\master.tiff",
+   "origin_xy": [
+    686,
+    4026
+   ]
+  },
+  {
+   "label": "plane 12",
+   "master": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\pp12-off\\master.tiff",
+   "origin_xy": [
+    710,
+    4022
+   ]
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "tile": 128,
+ "unclipped_tiles": 133,
+ "same member, g vs g+n/2": {
+  "n": 532,
+  "level_dn_p5_p95": [
+   246.1345977783203,
+   545.7007659912109
+  ],
+  "var_over_model_median_flat_tiles": 0.8958335974515299,
+  "var_over_model_median_detail_tiles": 1.3860405882646294,
+  "flat_fit_slope_dn_per_e": 0.42521192115913625,
+  "flat_fit_intercept_dn2": -21.661804091099274
+ },
+ "member 1 of g vs member 3 of g+n/2": {
+  "n": 532,
+  "level_dn_p5_p95": [
+   247.32146606445312,
+   547.6120391845703
+  ],
+  "var_over_model_median_flat_tiles": 0.9090003508696031,
+  "var_over_model_median_detail_tiles": 1.6051587951482902,
+  "flat_fit_slope_dn_per_e": 0.42891156700561817,
+  "flat_fit_intercept_dn2": -21.658967878111316
+ }
+}

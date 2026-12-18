@@ -1,0 +1,5 @@
+QueryDisplayConfig 0 paths 1
+display: Dell AW3423DW tech 10 refresh 174.963
+  info 1: supported 1 enabled 0 wideColorEnforced 0 forceDisabled 0 encoding 0 bits 8
+  info 2: advancedColorSupported 1 advancedColorActive 0 limitedByPolicy 0 hdrSupported 1 hdrUserEnabled 0 wideColorSupported 1 wideColorUserEnabled 0 encoding 0 bits 8 activeColorMode SDR
+  SDR white level 80.0 nits

@@ -1,0 +1,7 @@
+q09-plane-level-n11-4112-5216-400-T1.png
+  Rig night 11's close-up, fresh master (lane qh-atlas's render n11-decode8, read-only), origin (4112, 5216),
+  400 x 400 px, native scale. Transform T1 here: linear over the crop's 99.5th percentile, then gamma 1/2.2.
+  Left: the picture. Right: the same, with the depth map's cells (16 x 16 px) outlined where the sharpest plane
+  is 26 (red, its light 6.9 % under its neighbours), 27 (cyan, 4.3 % over), 31 (magenta, 5.0 % under) or 32
+  (yellow, 4.5 % over). Inputs differ by up to 11 % across the red/cyan and magenta/yellow boundaries; no seam
+  is visible at native scale. This is a look, not a pair: it shows that the plane-level error is not seen here.

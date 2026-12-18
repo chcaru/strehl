@@ -1,0 +1,11 @@
+shutter s	frames	band amplitude % (median over frames)	at cycles/height	null % (22-45 cycles)	at the 120 Hz line (9.9-10.5 cycles) %
+1/8	16	0.065	8.5	0.023	0.043
+1/25	16	0.276	10.3	0.049	0.273
+1/30	16	0.332	10.2	0.052	0.332
+1/50	16	0.622	10.2	0.077	0.622
+1/60	16	0.358	10.2	0.095	0.358
+1/100	16	0.768	10.2	0.140	0.768
+1/125	16	0.590	8.1	0.164	0.369
+1/250	16	3.094	10.2	0.313	3.094
+control: 0.5 % planted at 12.3 cycles on the 1/8 s frames reads 0.499 %
+note: amplitude is half peak to peak of the row profile averaged over 32-site blocks; a band of 12 cycles over 99 block rows is sampled at 8 block rows a period (block averaging keeps about 97 %).

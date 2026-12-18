@@ -1,0 +1,26 @@
+C:\strehl-scratch\impl\wt\qh-raw\experiments\quality-hunt-2026-12-18\qh-raw\noisemodel.py:86: RuntimeWarning: All-NaN slice encountered
+  print(f"  {cn:3s}      " + " ".join(f"{np.nanmedian(r[:, ci, j]):7.3f}" for j in range(len(edges) - 1)))
+
+ISO 100, 0.8 s, 3 pairs; median over pairs of (measured / model) by block level (DN):
+  level         5+     20+     50+    100+    200+    500+   1000+   2000+   4000+   8000+
+  R          0.888   0.876   0.912   0.943   0.965   0.972     nan     nan     nan     nan
+  R   plant  1.003   1.003   1.001   1.001   0.999   1.000     nan     nan     nan     nan
+  G1         0.883   0.874   0.921   0.954   0.976   0.987   0.995   0.998     nan     nan
+  G1  plant  1.003   0.996   0.996   1.000   0.999   1.001   0.999   1.002     nan     nan
+  G2         0.882   0.881   0.919   0.955   0.976   0.987   0.995   0.996     nan     nan
+  G2  plant  1.003   0.996   1.001   0.998   0.999   1.000   1.000   0.999     nan     nan
+  B          0.816   0.808   0.842   0.870   0.887     nan     nan     nan     nan     nan
+  B   plant  0.995   0.999   0.999   0.999   1.000     nan     nan     nan     nan     nan
+  blocks/bin (G1, first pair):     144     135     145     167     365     573    1817     127       0       0
+
+ISO 100, 3.2 s, 3 pairs; median over pairs of (measured / model) by block level (DN):
+  level         5+     20+     50+    100+    200+    500+   1000+   2000+   4000+   8000+
+  R          0.896   0.882   0.914   0.945   0.967   0.977   0.980   0.986     nan     nan
+  R   plant  1.002   0.999   1.001   0.999   1.000   0.998   0.999   1.000     nan     nan
+  G1         0.905   0.879   0.927   0.959   0.978   0.984   0.992   0.996   0.999   1.001
+  G1  plant  0.994   0.992   0.996   1.002   1.002   0.999   0.997   0.999   1.000   1.002
+  G2         0.912   0.889   0.923   0.958   0.975   0.982   0.994   0.995   0.998   1.003
+  G2  plant  0.999   1.001   1.001   0.996   0.999   0.999   1.002   0.999   1.001   1.003
+  B          0.834   0.811   0.846   0.877   0.893   0.901   0.909     nan     nan     nan
+  B   plant  0.998   1.000   0.998   1.000   1.001   0.999   0.999     nan     nan     nan
+  blocks/bin (G1, first pair):     149      95      79     106     195     190     293     572    1812     135

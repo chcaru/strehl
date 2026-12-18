@@ -1,0 +1,2853 @@
+{
+ "night": "2026-12-18",
+ "camera": "A7CR, FE 100mm F2.8 Macro GM OSS + 2X TC, f/8",
+ "subject": "weevil at the close-up (as on day 10)",
+ "sets": [
+  {
+   "block": "B",
+   "set": "product close-up stack",
+   "focus": "60000 to 61071, step 17, 64 planes",
+   "iso": 100,
+   "exposure": "8 s base; highlight groups every 2nd plane at 1.3 s with a reactive 1/8 s",
+   "shots": 4,
+   "groups": 128,
+   "frames": 512,
+   "lamp": "on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\product\\stack-1797591159745-115392",
+   "journal": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\product\\stack-1797591159745-115392\\events.jsonl",
+   "time": "02:52:38 to 03:37:30",
+   "hold_held": true,
+   "hold": "one hold: standing from 02:30:14 (A5), adopted at Start, heating off 02:30:20 to 03:38:29; first plane 22.5 min after the heating went off; no alert"
+  },
+  {
+   "block": "A",
+   "set": "A2 pass folder (stopped at its test stage)",
+   "focus": "swept",
+   "iso": 100,
+   "exposure": "mixed",
+   "shots": 1,
+   "groups": null,
+   "frames": 0,
+   "lamp": "on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\calibration\\A2-pass-stack-1797586921583-115392",
+   "journal": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\calibration\\A2-pass-stack-1797586921583-115392\\events.jsonl",
+   "time": "01:40 to 01:42",
+   "hold_held": true,
+   "hold": "calibration stand"
+  },
+  {
+   "block": "A",
+   "set": "A5 survey of the failed pass (single RAWs: 1.3 s and 1/25 s alternating, one 5 s)",
+   "focus": "swept",
+   "iso": 100,
+   "exposure": "mixed",
+   "shots": 1,
+   "groups": null,
+   "frames": 300,
+   "lamp": "on",
+   "folder": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\calibration\\A5-survey-stack-1797590217326-115392",
+   "journal": "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\calibration\\A5-survey-stack-1797590217326-115392\\events.jsonl",
+   "time": "02:36:57 to 02:50:49",
+   "hold_held": true,
+   "hold": "calibration stand"
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587073982-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587073982-115392\\events.jsonl"
+   ],
+   "time": "01:44:28 to 01:47:09",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587238568-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587238568-115392\\events.jsonl"
+   ],
+   "time": "01:47:13 to 01:48:02",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "0.01 s",
+   "shutter_code": 65636,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587294299-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587294299-115392\\events.jsonl"
+   ],
+   "time": "01:48:08 to 01:48:43",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587337233-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587337233-115392\\events.jsonl"
+   ],
+   "time": "01:48:51 to 01:49:38",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "4 s",
+   "shutter_code": 2621450,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587386918-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587386918-115392\\events.jsonl"
+   ],
+   "time": "01:49:41 to 01:50:40",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "NOT DARK: lit repeats (managed power lit the lamp); NOT DARK: managed power lit the lamp for each survey run (\"Studio light on, warming for 10 s\"; the lamp plug read on at 01:45:03) although the plug had been cut and read 0 W at 01:44:24. Lit repeats at 59523.",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "5 s",
+   "shutter_code": 3276810,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587448849-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early-LIT-not-dark\\stack-1797587448849-115392\\events.jsonl"
+   ],
+   "time": "01:50:43 to 01:51:50",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587555892-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587555892-115392\\events.jsonl"
+   ],
+   "time": "01:52:30 to 01:55:00",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587709986-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587709986-115392\\events.jsonl"
+   ],
+   "time": "01:55:04 to 01:55:42",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "0.01 s",
+   "shutter_code": 65636,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587751980-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587751980-115392\\events.jsonl"
+   ],
+   "time": "01:55:46 to 01:56:10",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587779396-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587779396-115392\\events.jsonl"
+   ],
+   "time": "01:56:13 to 01:56:49",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "4 s",
+   "shutter_code": 2621450,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587818636-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587818636-115392\\events.jsonl"
+   ],
+   "time": "01:56:53 to 01:57:40",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D-early",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 59523,
+   "iso": 100,
+   "iso_read_back": null,
+   "exposure": "5 s",
+   "shutter_code": 3276810,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587869801-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D-early\\stack-1797587869801-115392\\events.jsonl"
+   ],
+   "time": "01:57:44 to 01:58:40",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 8,
+   "frames": 32,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797593953729-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797593953729-115392\\events.jsonl"
+   ],
+   "time": "03:39:08 to 03:43:58",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594247842-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594247842-115392\\events.jsonl"
+   ],
+   "time": "03:44:02 to 03:45:04",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "1.3 s",
+   "shutter_code": 851978,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594313363-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594313363-115392\\events.jsonl"
+   ],
+   "time": "03:45:08 to 03:45:49",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.125 s",
+   "shutter_code": 65544,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594358787-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594358787-115392\\events.jsonl"
+   ],
+   "time": "03:45:53 to 03:46:19",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 320,
+   "iso_read_back": 320,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594388579-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594388579-115392\\events.jsonl"
+   ],
+   "time": "03:46:22 to 03:47:25",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594454489-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594454489-115392\\events.jsonl"
+   ],
+   "time": "03:47:29 to 03:48:06",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "D",
+   "set": "dark (lamp plug 0 W before and after); round 1 of 1",
+   "focus": 60544,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.01 s",
+   "shutter_code": 65636,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "off",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594495724-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\D\\stack-1797594495724-115392\\events.jsonl"
+   ],
+   "time": "03:48:10 to 03:48:34",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "C",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 16,
+   "frames": 64,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C\\stack-1797596038605-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C\\stack-1797596038605-115392\\events.jsonl"
+   ],
+   "time": "04:13:58 to 04:23:36",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "C",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 8,
+   "frames": 32,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C\\stack-1797596621248-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C\\stack-1797596621248-115392\\events.jsonl"
+   ],
+   "time": "04:23:41 to 04:24:52",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "C2",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 6,
+   "frames": 24,
+   "lamp": "on",
+   "move_away_units": 17,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596728526-115392",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596779884-115392",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596831223-115392",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596882586-115392",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596933851-115392",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596984987-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596728526-115392\\events.jsonl",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596779884-115392\\events.jsonl",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596831223-115392\\events.jsonl",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596882586-115392\\events.jsonl",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596933851-115392\\events.jsonl",
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\C2\\stack-1797596984987-115392\\events.jsonl"
+   ],
+   "time": "04:25:26 to 04:30:34",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597041919-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597041919-115392\\events.jsonl"
+   ],
+   "time": "04:30:41 to 04:31:22",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 320,
+   "iso_read_back": 320,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597086061-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597086061-115392\\events.jsonl"
+   ],
+   "time": "04:31:25 to 04:32:07",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597131153-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597131153-115392\\events.jsonl"
+   ],
+   "time": "04:32:10 to 04:32:48",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 800,
+   "iso_read_back": 800,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597172449-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597172449-115392\\events.jsonl"
+   ],
+   "time": "04:32:51 to 04:33:21",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597204921-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597204921-115392\\events.jsonl"
+   ],
+   "time": "04:33:24 to 04:33:50",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597233834-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597233834-115392\\events.jsonl"
+   ],
+   "time": "04:33:53 to 04:34:34",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 320,
+   "iso_read_back": 320,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597277798-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597277798-115392\\events.jsonl"
+   ],
+   "time": "04:34:37 to 04:35:22",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597326239-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597326239-115392\\events.jsonl"
+   ],
+   "time": "04:35:25 to 04:36:03",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 800,
+   "iso_read_back": 800,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597368760-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597368760-115392\\events.jsonl"
+   ],
+   "time": "04:36:08 to 04:36:38",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597403862-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597403862-115392\\events.jsonl"
+   ],
+   "time": "04:36:43 to 04:37:09",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597433659-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597433659-115392\\events.jsonl"
+   ],
+   "time": "04:37:13 to 04:37:54",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 320,
+   "iso_read_back": 320,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597478213-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597478213-115392\\events.jsonl"
+   ],
+   "time": "04:37:57 to 04:38:39",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597522959-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597522959-115392\\events.jsonl"
+   ],
+   "time": "04:38:42 to 04:39:20",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 800,
+   "iso_read_back": 800,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597563429-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597563429-115392\\events.jsonl"
+   ],
+   "time": "04:39:22 to 04:39:52",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597596083-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597596083-115392\\events.jsonl"
+   ],
+   "time": "04:39:55 to 04:40:21",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597624729-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597624729-115392\\events.jsonl"
+   ],
+   "time": "04:40:24 to 04:41:05",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 320,
+   "iso_read_back": 320,
+   "exposure": "2.5 s",
+   "shutter_code": 1638410,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597669428-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597669428-115392\\events.jsonl"
+   ],
+   "time": "04:41:09 to 04:41:50",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597714529-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597714529-115392\\events.jsonl"
+   ],
+   "time": "04:41:53 to 04:42:31",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 800,
+   "iso_read_back": 800,
+   "exposure": "1 s",
+   "shutter_code": 655370,
+   "shots": 4,
+   "groups": 2,
+   "frames": 8,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597757787-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597757787-115392\\events.jsonl"
+   ],
+   "time": "04:42:37 to 04:43:07",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597791705-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E\\stack-1797597791705-115392\\events.jsonl"
+   ],
+   "time": "04:43:11 to 04:43:37",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.125 s",
+   "shutter_code": 65544,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597825205-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597825205-115392\\events.jsonl"
+   ],
+   "time": "04:43:44 to 04:44:16",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.04 s",
+   "shutter_code": 65561,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597860427-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597860427-115392\\events.jsonl"
+   ],
+   "time": "04:44:19 to 04:44:51",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.0333333 s",
+   "shutter_code": 65566,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597895153-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597895153-115392\\events.jsonl"
+   ],
+   "time": "04:44:54 to 04:45:25",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.02 s",
+   "shutter_code": 65586,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597928963-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597928963-115392\\events.jsonl"
+   ],
+   "time": "04:45:28 to 04:45:58",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.0166667 s",
+   "shutter_code": 65596,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597961553-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597961553-115392\\events.jsonl"
+   ],
+   "time": "04:46:01 to 04:46:30",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.01 s",
+   "shutter_code": 65636,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597993778-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797597993778-115392\\events.jsonl"
+   ],
+   "time": "04:46:33 to 04:47:02",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.008 s",
+   "shutter_code": 65661,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797598027199-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797598027199-115392\\events.jsonl"
+   ],
+   "time": "04:47:06 to 04:47:35",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "F",
+   "set": "lit repeats at one plane; round 1 of 1",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "0.004 s",
+   "shutter_code": 65786,
+   "shots": 4,
+   "groups": 4,
+   "frames": 16,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797598058769-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\F\\stack-1797598058769-115392\\events.jsonl"
+   ],
+   "time": "04:47:38 to 04:48:07",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598138023-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598138023-115392\\events.jsonl"
+   ],
+   "time": "04:48:57 to 04:49:47",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598191793-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598191793-115392\\events.jsonl"
+   ],
+   "time": "04:49:51 to 04:50:17",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 1 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598221585-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598221585-115392\\events.jsonl"
+   ],
+   "time": "04:50:21 to 04:50:47",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598250688-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598250688-115392\\events.jsonl"
+   ],
+   "time": "04:50:50 to 04:51:40",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598304227-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598304227-115392\\events.jsonl"
+   ],
+   "time": "04:51:43 to 04:52:10",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 2 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598333474-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598333474-115392\\events.jsonl"
+   ],
+   "time": "04:52:13 to 04:52:39",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598362912-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598362912-115392\\events.jsonl"
+   ],
+   "time": "04:52:42 to 04:53:32",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598418202-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598418202-115392\\events.jsonl"
+   ],
+   "time": "04:53:37 to 04:54:04",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 3 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598447871-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598447871-115392\\events.jsonl"
+   ],
+   "time": "04:54:07 to 04:54:34",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598483732-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598483732-115392\\events.jsonl"
+   ],
+   "time": "04:54:43 to 04:55:33",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 400,
+   "iso_read_back": 400,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598539138-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598539138-115392\\events.jsonl"
+   ],
+   "time": "04:55:38 to 04:56:05",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "E-R4",
+   "set": "lit repeats at one plane; round 4 of 4",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "2 s",
+   "shutter_code": 1310730,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598568907-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\E-R4\\stack-1797598568907-115392\\events.jsonl"
+   ],
+   "time": "04:56:08 to 04:56:34",
+   "hold_held": true,
+   "hold": "second hold: standing from 03:58:43, heating off 03:58:48 to 04:57:10",
+   "thermostat_before": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_after": [
+    1,
+    15,
+    0,
+    20.5
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 1 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598659047-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598659047-115392\\events.jsonl"
+   ],
+   "time": "04:57:38 to 04:58:29",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 2 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598713886-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598713886-115392\\events.jsonl"
+   ],
+   "time": "04:58:33 to 04:59:23",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 3 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598769218-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598769218-115392\\events.jsonl"
+   ],
+   "time": "04:59:29 to 05:00:19",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 4 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598823234-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598823234-115392\\events.jsonl"
+   ],
+   "time": "05:00:23 to 05:01:13",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 5 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598876501-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598876501-115392\\events.jsonl"
+   ],
+   "time": "05:01:16 to 05:02:06",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  },
+  {
+   "block": "G-R5-furnace",
+   "set": "lit repeats at one plane; round 6 of 6",
+   "focus": 60680,
+   "iso": 100,
+   "iso_read_back": 100,
+   "exposure": "8 s",
+   "shutter_code": 5242890,
+   "shots": 4,
+   "groups": 1,
+   "frames": 4,
+   "lamp": "on",
+   "move_away_units": 0,
+   "folders": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598930355-115392"
+   ],
+   "journals": [
+    "C:\\strehl-scratch\\impl\\rig\\caps\\night11\\G-R5-furnace\\stack-1797598930355-115392\\events.jsonl"
+   ],
+   "time": "05:02:10 to 05:03:00",
+   "hold_held": false,
+   "hold": "none (heating on)",
+   "thermostat_before": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_after": [
+    1,
+    21,
+    1,
+    21
+   ],
+   "thermostat_fields": [
+    "mode",
+    "target_c",
+    "furnace_running",
+    "indoor_c"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+Owner pairs, review of lane qh-atlas, 2026-12-18. Each PNG is two native crops side by side (left | right),
+same origin, size and display transform, enlarged by whole pixels for viewing (zN). T1: PQ to nits / 203,
+Rec.2020 to Rec.709, identity to 0.8 then a soft knee, sRGB (the picture as an SDR screen shows its body). T3: T1
+two stops darker (highlights as an HDR screen shows them). "Restacked" = stacked from the RAWs on 2026-12-18 by
+candidate 19 at the desktop's settings and developed with the owner's own recipe at the HDR preset.
+
+r1-butterfly-published-vs-restacked-6219-1659-200-T1z2.png
+  Butterfly, a blue scale; origin (6219,1659), 200 px, T1. Left: the published HDR-2 (12-07), a black pit in the
+  scale. Right: restacked, no pit. (The lane's e1 pair, checked by eye and recounted with the review's counter.)
+r2-dragonfly-published-vs-restacked-5960-2640-96-T1z4.png
+  Dragonfly, the blue glow below the eye; origin (5960,2640), 96 px, T1. Left: the published HDR (11-26), a pixel
+  grid in the glow and a green smear. Right: restacked, the grid and the smear are gone.
+r6-ggs-fresh-vs-laddercapture-4800-4760-96-T3z4.png
+  Green-gold scarab, the white specular stripe; origin (4800,4760), 96 px, T3. Left: the 12-05 capture restacked
+  today, a pink-violet patch inside the white. Right: the owner's ladder capture of the same subject (one shorter
+  highlight rung), restacked with the same recipe: the large patch is gone; a faint lavender edge remains.

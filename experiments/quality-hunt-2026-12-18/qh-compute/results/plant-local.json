@@ -1,0 +1,650 @@
+{
+ "bright/identity": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7833427950001158,
+   "noise_power": 47.85526311784331,
+   "error_power_vs_target": 154761.3407555045
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6267758558378844,
+   "noise_power": 46.751089873145304,
+   "error_power_vs_target": 88030.9676435426
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.4064407615405864,
+   "noise_power": 46.9971440020322,
+   "error_power_vs_target": 16092.573915850831
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.6185060843354316,
+   "noise_power": 47.02576447502342,
+   "error_power_vs_target": 29.529987750271204
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 41.254809290804616,
+   "noise_power": 46.21242223416437,
+   "error_power_vs_target": 23.791572241429982
+  }
+ },
+ "bright/today": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.9999848206675559,
+   "noise_power": 82.35049599043035,
+   "error_power_vs_target": 39.256319321771834
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.00011259063946,
+   "noise_power": 144.8453381360481,
+   "error_power_vs_target": 73.66703098800664
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.9996037315084222,
+   "noise_power": 301.2581165882531,
+   "error_power_vs_target": 154.23503661885923
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.9993697239029314,
+   "noise_power": 63.925345829586924,
+   "error_power_vs_target": 31.91588551173324
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 41.50233785724216,
+   "noise_power": 46.785542082671846,
+   "error_power_vs_target": 24.086000369856954
+  }
+ },
+ "bright/today-gated": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.9948176454801485,
+   "noise_power": 81.40934348118535,
+   "error_power_vs_target": 139.33823081486196
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.990492862689412,
+   "noise_power": 141.46333160860178,
+   "error_power_vs_target": 136.4690559566422
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.9823627915261186,
+   "noise_power": 290.3275390233915,
+   "error_power_vs_target": 165.2098472428409
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.9903759659942252,
+   "noise_power": 63.31178072284415,
+   "error_power_vs_target": 31.792261417646397
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 41.77070678943192,
+   "noise_power": 46.764498144829936,
+   "error_power_vs_target": 24.08448782718102
+  }
+ },
+ "bright/today-gated+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.994817645468288,
+   "noise_power": 81.40934420018128,
+   "error_power_vs_target": 139.33823162376297
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.9904928628811605,
+   "noise_power": 141.46333110500873,
+   "error_power_vs_target": 136.4690517923278
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.9823627791609133,
+   "noise_power": 290.3273069423259,
+   "error_power_vs_target": 165.21024267754564
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.9844208810089378,
+   "noise_power": 29.50923133232944,
+   "error_power_vs_target": 14.45995299439374
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 1.314310704906115,
+   "noise_power": 0.26482214553006833,
+   "error_power_vs_target": 0.13292376158151148
+  }
+ },
+ "bright/stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7833427949916965,
+   "noise_power": 47.855263724626354,
+   "error_power_vs_target": 154761.34078390204
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6267758559741149,
+   "noise_power": 46.75108954833017,
+   "error_power_vs_target": 88030.96753550181
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.40644075096757387,
+   "noise_power": 46.99701697798621,
+   "error_power_vs_target": 16092.574628507393
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.6103130241066467,
+   "noise_power": 15.816606092769883,
+   "error_power_vs_target": 13.554864004290632
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 0.21531499630358264,
+   "error_power_vs_target": 0.10774508759052154
+  }
+ },
+ "bright/today+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.9999848206553835,
+   "noise_power": 82.35049670032811,
+   "error_power_vs_target": 39.25631980101873
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.000112590828792,
+   "noise_power": 144.8453376085873,
+   "error_power_vs_target": 73.66703076452478
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.9996037200134932,
+   "noise_power": 301.2578804424673,
+   "error_power_vs_target": 154.2353950138012
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.9940875205999486,
+   "noise_power": 30.030606950643932,
+   "error_power_vs_target": 14.583099871722208
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 0.2666059863532899,
+   "error_power_vs_target": 0.13280221912254012
+  }
+ },
+ "bright/local-lift": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0025894225474914,
+   "noise_power": 82.77951551073141,
+   "error_power_vs_target": 60.80731873653015
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.0027165019171056,
+   "noise_power": 146.03290242534288,
+   "error_power_vs_target": 80.37616945204701
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.9918099204012145,
+   "noise_power": 282.5395770363824,
+   "error_power_vs_target": 182.41563706722866
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 1.0363777976600417,
+   "noise_power": 38.77882908580963,
+   "error_power_vs_target": 22.06143123506026
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 41.359758049086366,
+   "noise_power": 2.251935017196323,
+   "error_power_vs_target": 1.8143736239791375
+  }
+ },
+ "bright/local-shrink": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0025623828949428,
+   "noise_power": 82.765646200102,
+   "error_power_vs_target": 60.37605685933579
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.0025967955382555,
+   "noise_power": 145.9546600069837,
+   "error_power_vs_target": 79.8111881418395
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.989607339093815,
+   "noise_power": 277.3674656298873,
+   "error_power_vs_target": 187.61768913347208
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.954354886038982,
+   "noise_power": 21.02993385705769,
+   "error_power_vs_target": 14.110839902138824
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 35.99373634599964,
+   "noise_power": 0.3707798966746166,
+   "error_power_vs_target": 0.706521758202612
+  }
+ },
+ "faint/identity": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7833731469685191,
+   "noise_power": 9.21859594354081,
+   "error_power_vs_target": 187.24045808767337
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6274230738113298,
+   "noise_power": 9.69683281997125,
+   "error_power_vs_target": 109.385036799259
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.40635869162124744,
+   "noise_power": 9.416832498765757,
+   "error_power_vs_target": 23.863805848642873
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 9.28533214530503,
+   "error_power_vs_target": 4.652818719600395
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 9.358155680597124,
+   "error_power_vs_target": 4.671327516984251
+  }
+ },
+ "faint/today": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0014391023925688,
+   "noise_power": 15.858336147584673,
+   "error_power_vs_target": 8.486228156763355
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.0010113201041508,
+   "noise_power": 29.952192430934993,
+   "error_power_vs_target": 14.964105498445072
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 1.0008280641316076,
+   "noise_power": 60.54372319128862,
+   "error_power_vs_target": 30.70278183656839
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.9732751688820304,
+   "noise_power": 12.481107347831617,
+   "error_power_vs_target": 6.269871970943024
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 9.47302718123328,
+   "error_power_vs_target": 4.729171104629417
+  }
+ },
+ "faint/today-gated": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7834920210574081,
+   "noise_power": 9.221207805620118,
+   "error_power_vs_target": 187.06774430099745
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6275128828494895,
+   "noise_power": 9.700769250265163,
+   "error_power_vs_target": 109.34502442153949
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.4064713766301422,
+   "noise_power": 9.418361419071852,
+   "error_power_vs_target": 23.86300750537621
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.029464169984847594,
+   "noise_power": 9.285223908077068,
+   "error_power_vs_target": 4.653210548201029
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 9.358299921359388,
+   "error_power_vs_target": 4.67137893479557
+  }
+ },
+ "faint/today-gated+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7834920210523798,
+   "noise_power": 9.22120791483021,
+   "error_power_vs_target": 187.06774390727833
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6275128819534677,
+   "noise_power": 9.700768961293397,
+   "error_power_vs_target": 109.34502649883714
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.40647138322640836,
+   "noise_power": 9.418328390985627,
+   "error_power_vs_target": 23.86298249321003
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.7693624561464594,
+   "noise_power": 2.9981429640560315,
+   "error_power_vs_target": 1.5372690219724867
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 22.997259671429315,
+   "noise_power": 0.042953863729193124,
+   "error_power_vs_target": 0.02178328616540968
+  }
+ },
+ "faint/stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.7833731469568587,
+   "noise_power": 9.218596049688756,
+   "error_power_vs_target": 187.24045771367412
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.6274230729393034,
+   "noise_power": 9.696832525171256,
+   "error_power_vs_target": 109.38503884033273
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.40635870242158834,
+   "noise_power": 9.416799285119547,
+   "error_power_vs_target": 23.863781245156687
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.7640280179038204,
+   "noise_power": 2.998273044051409,
+   "error_power_vs_target": 1.5368760416861127
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 23.019171529352473,
+   "noise_power": 0.04295759132881062,
+   "error_power_vs_target": 0.02178572588418147
+  }
+ },
+ "faint/today+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0014391023724336,
+   "noise_power": 15.858336259283806,
+   "error_power_vs_target": 8.486227830036507
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 1.001011319008941,
+   "noise_power": 29.95219169088786,
+   "error_power_vs_target": 14.964106631240169
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 1.0008281182973673,
+   "noise_power": 60.54365840898233,
+   "error_power_vs_target": 30.702746305455435
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 1.2419489970884139,
+   "noise_power": 5.659993139646697,
+   "error_power_vs_target": 2.887057745494944
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 24.624793169890324,
+   "noise_power": 0.05332798073744638,
+   "error_power_vs_target": 0.027014563660120432
+  }
+ },
+ "faint/local-lift": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0033035290567578,
+   "noise_power": 15.905800855286131,
+   "error_power_vs_target": 8.55194229953768
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.9946602247903822,
+   "noise_power": 28.745183695331225,
+   "error_power_vs_target": 14.518833473151481
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.8350858611964999,
+   "noise_power": 31.515938870292352,
+   "error_power_vs_target": 18.690392985806227
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 1.265580630404877,
+   "noise_power": 4.895778001795558,
+   "error_power_vs_target": 2.5283898208206574
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 104.16957992641046,
+   "noise_power": 0.40524509187792607,
+   "error_power_vs_target": 0.20890641956392902
+  }
+ },
+ "faint/local-shrink": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 1.0008636880269932,
+   "noise_power": 15.8086629300368,
+   "error_power_vs_target": 8.481594910647408
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 0.9833745845252567,
+   "noise_power": 27.326476304428233,
+   "error_power_vs_target": 14.294625995438142
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.7359822532964788,
+   "noise_power": 19.68240586273264,
+   "error_power_vs_target": 16.12829887044881
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 0.7041110842568741,
+   "noise_power": 0.1293212835769128,
+   "error_power_vs_target": 0.12469155785916308
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 40.14823319431163,
+   "noise_power": 0.004259669726456345,
+   "error_power_vs_target": 0.003063342191209452
+  }
+ },
+ "flat/identity": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.590959748003988,
+   "error_power_vs_target": 2.2526357398372685
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 8.029942428704103,
+   "noise_power": 4.805719829476644,
+   "error_power_vs_target": 2.438194206645512
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.97816049178593,
+   "error_power_vs_target": 2.429601799526921
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 52.92390495597007,
+   "noise_power": 4.692966229995888,
+   "error_power_vs_target": 2.432167693322042
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 1149.0455183595589,
+   "noise_power": 4.798617691053101,
+   "error_power_vs_target": 2.4670295746893673
+  }
+ },
+ "flat/today": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 7.930735170303553,
+   "error_power_vs_target": 3.892986304535982
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 20.084333110004206,
+   "noise_power": 14.745268418423066,
+   "error_power_vs_target": 7.587773779655331
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 31.894302731289667,
+   "error_power_vs_target": 15.64616750280839
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 59.15283049117076,
+   "noise_power": 6.365822284652329,
+   "error_power_vs_target": 3.290103615258437
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 1171.4805537689901,
+   "noise_power": 4.856169905116679,
+   "error_power_vs_target": 2.498475583817549
+  }
+ },
+ "flat/today-gated": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.590959748003988,
+   "error_power_vs_target": 2.2526357398372685
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 8.029942428704103,
+   "noise_power": 4.805719829476644,
+   "error_power_vs_target": 2.438194206645512
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.97816049178593,
+   "error_power_vs_target": 2.429601799526921
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 52.92390495597007,
+   "noise_power": 4.692966229995888,
+   "error_power_vs_target": 2.432167693322042
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 1149.0455183595589,
+   "noise_power": 4.798617691053101,
+   "error_power_vs_target": 2.4670295746893673
+  }
+ },
+ "flat/today-gated+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.590959910236993,
+   "error_power_vs_target": 2.252635730836242
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 8.029973597069068,
+   "noise_power": 4.8057189748621925,
+   "error_power_vs_target": 2.4381940419209975
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.978159918451166,
+   "error_power_vs_target": 2.42960860425352
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 25.90396293044677,
+   "noise_power": 1.5679263417420812,
+   "error_power_vs_target": 0.8044291545742729
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 161.44123940825966,
+   "noise_power": 0.021912945355127885,
+   "error_power_vs_target": 0.012293649378291655
+  }
+ },
+ "flat/stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.590959909305337,
+   "error_power_vs_target": 2.252635747214924
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 8.02997352756963,
+   "noise_power": 4.805718980935975,
+   "error_power_vs_target": 2.438194044974301
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 4.97815812581442,
+   "error_power_vs_target": 2.4296069890045353
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 25.907730506720867,
+   "noise_power": 1.5679471307219182,
+   "error_power_vs_target": 0.8044569167413886
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 161.04649129509792,
+   "noise_power": 0.021913192617018355,
+   "error_power_vs_target": 0.012287229092682797
+  }
+ },
+ "flat/today+stopband": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 7.930735412912764,
+   "error_power_vs_target": 3.8929862974428238
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 20.084354591595527,
+   "noise_power": 14.745266548979943,
+   "error_power_vs_target": 7.587773298076302
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 31.894296803099486,
+   "error_power_vs_target": 15.64616541753264
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 30.609228299462682,
+   "noise_power": 2.975391007633344,
+   "error_power_vs_target": 1.5164484107228404
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 176.69967238470542,
+   "noise_power": 0.02718024814472024,
+   "error_power_vs_target": 0.015191866252318739
+  }
+ },
+ "flat/local-lift": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 0.0,
+   "noise_power": 5.1768927572160806,
+   "error_power_vs_target": 2.5697118683741653
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 17.009620157172115,
+   "noise_power": 5.5232864858427195,
+   "error_power_vs_target": 2.9156080751488513
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 6.22958094532294,
+   "noise_power": 6.241339812092419,
+   "error_power_vs_target": 3.2305586066062544
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 50.52745551458689,
+   "noise_power": 2.466463303575842,
+   "error_power_vs_target": 1.3113492965567117
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 487.20042497426914,
+   "noise_power": 0.20540912981497514,
+   "error_power_vs_target": 0.11488027258124235
+  }
+ },
+ "flat/local-shrink": {
+  "0.06-0.15": {
+   "signal_amp_vs_target": 15.24539581410411,
+   "noise_power": 0.5143311831392244,
+   "error_power_vs_target": 0.27051139673942465
+  },
+  "0.15-0.30": {
+   "signal_amp_vs_target": 10.470458661179682,
+   "noise_power": 0.22699779629649677,
+   "error_power_vs_target": 0.17199360776700678
+  },
+  "0.30-0.40": {
+   "signal_amp_vs_target": 5.5122555307350245,
+   "noise_power": 0.3541957704519296,
+   "error_power_vs_target": 0.2671494540008094
+  },
+  "0.40-0.50": {
+   "signal_amp_vs_target": 21.442256824592228,
+   "noise_power": 0.05510234514028976,
+   "error_power_vs_target": 0.04166540558517575
+  },
+  "0.45-0.70": {
+   "signal_amp_vs_target": 127.78113725832372,
+   "noise_power": 0.0037618196621586144,
+   "error_power_vs_target": 0.0027182756335904622
+  }
+ }
+}

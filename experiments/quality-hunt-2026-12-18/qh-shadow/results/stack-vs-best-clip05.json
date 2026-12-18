@@ -1,0 +1,127 @@
+{
+ "tiles": 64,
+ "bands": [
+  "0.05-0.15",
+  "0.15-0.25",
+  "0.25-0.30",
+  "0.30-0.35",
+  "0.35-0.40",
+  "0.40-0.45"
+ ],
+ "reference_offset": [
+  -0.5,
+  0.0
+ ],
+ "control: pp41 through Catmull-Rom at phase 0.5": [
+  0.999,
+  0.969,
+  0.878,
+  0.783,
+  0.65,
+  0.491
+ ],
+ "cu-off (default settings, restoration off)": [
+  0.827,
+  0.767,
+  0.644,
+  0.559,
+  0.475,
+  0.437
+ ],
+ "cu-off (default settings, restoration off) | local refinement after the coarse field, px, median / p90": [
+  1.015,
+  13.736
+ ],
+ "fusion off, finished (cu-hf-def)": [
+  1.093,
+  1.337,
+  1.473,
+  1.68,
+  1.844,
+  2.058
+ ],
+ "fusion off, finished (cu-hf-def) | local refinement after the coarse field, px, median / p90": [
+  0.562,
+  1.414
+ ],
+ "fusion off, restoration off (cu-hf-off)": [
+  0.974,
+  0.971,
+  0.914,
+  0.922,
+  0.937,
+  0.979
+ ],
+ "fusion off, restoration off (cu-hf-off) | local refinement after the coarse field, px, median / p90": [
+  0.583,
+  1.365
+ ],
+ "he-off (even planes, step 34, not 60 680)": [
+  0.966,
+  0.942,
+  0.873,
+  0.883,
+  0.892,
+  0.936
+ ],
+ "he-off (even planes, step 34, not 60 680) | local refinement after the coarse field, px, median / p90": [
+  0.412,
+  1.826
+ ],
+ "ho-off (odd planes, step 34, holds 60 680)": [
+  0.938,
+  0.919,
+  0.847,
+  0.84,
+  0.795,
+  0.853
+ ],
+ "ho-off (odd planes, step 34, holds 60 680) | local refinement after the coarse field, px, median / p90": [
+  0.466,
+  2.719
+ ],
+ "pf-hm (stack, hard-max selection)": [
+  0.963,
+  0.968,
+  0.899,
+  0.906,
+  0.875,
+  0.943
+ ],
+ "pf-hm (stack, hard-max selection) | local refinement after the coarse field, px, median / p90": [
+  0.559,
+  1.857
+ ],
+ "pf-off (stack, step 17)": [
+  0.974,
+  0.971,
+  0.914,
+  0.922,
+  0.937,
+  0.979
+ ],
+ "pf-off (stack, step 17) | local refinement after the coarse field, px, median / p90": [
+  0.583,
+  1.365
+ ],
+ "pp41 (best single group)": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "today (cu-def, finished)": [
+  0.952,
+  1.12,
+  1.173,
+  1.28,
+  1.403,
+  1.519
+ ],
+ "today (cu-def, finished) | local refinement after the coarse field, px, median / p90": [
+  0.779,
+  15.764
+ ]
+}

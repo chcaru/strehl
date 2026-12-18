@@ -1,0 +1,10 @@
+plane px (half the master's linear resolution): bands (cycles per plane px) 0.03-0.08, 0.08-0.16, 0.16-0.3, 0.3-0.5
+   control, smooth out-of-range blur (301 windows): view / picture power, median 1.01, 6.99, 54.60, 88.20
+   in-focus subject (281 windows): view / picture power, median 1.05, 1.23, 1.75, 2.24; as amplitude (sqrt): 1.02, 1.11, 1.32, 1.50
+   control for the transfer: the picture against itself blurred by a Gaussian of sigma 1 px and shifted (2, 3) px: gain median 0.95, 0.79, 0.45, 0.09 against the true 0.94, 0.75, 0.35, 0.04
+   shift-compensated transfer of the views relative to the picture (the picture's detail the view carries): gain median 0.96, 0.91, 0.80, 0.36; coherence squared median 0.89, 0.69, 0.37, 0.07
+Web scale (2546 px across the master's 9504): bands (cycles per Web px) 0.03-0.08, 0.08-0.16, 0.16-0.3, 0.3-0.5
+   control, smooth out-of-range blur (47 windows): view / picture power, median 0.23, 2.23, 12.40, 35.53
+   in-focus subject (65 windows): view / picture power, median 1.09, 1.05, 1.27, 1.74; as amplitude (sqrt): 1.05, 1.02, 1.13, 1.32
+   control for the transfer: the picture against itself blurred by a Gaussian of sigma 1 px and shifted (2, 3) px: gain median 0.93, 0.79, 0.43, 0.09 against the true 0.94, 0.75, 0.35, 0.04
+   shift-compensated transfer of the views relative to the picture (the picture's detail the view carries): gain median 0.99, 0.93, 0.79, 0.58; coherence squared median 0.89, 0.81, 0.51, 0.21

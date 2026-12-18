@@ -1,0 +1,2 @@
+left to right: Strehl SDR rendition (the desktop picture), linear Mitchell to 3200, site main SDR large as published today
+origin (1300, 1000), size 380 px, zoom 1x by pixel repetition, transform view203

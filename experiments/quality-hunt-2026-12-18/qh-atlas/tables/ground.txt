@@ -1,0 +1,15 @@
+control keyed: (np.float64(0.8463), np.float64(1.0), np.float32(0.0), np.float32(0.0), array([0., 0., 0.]))
+control lifted top band to code 60: (np.float64(0.8463), np.float64(0.7045964787900272), np.float32(0.025595348), np.float32(0.08664539), array([17.72421127, 17.72421127, 17.72421127]))
+harlequin-beetle-result-HDR.avif              far-ground 0.43 of image; all-zero 0.0006; mean 0.0289 nits; p99 0.1024 nits; mean code R 28.2 G 35.6 B 49.7
+lycorma-delicatula-result-HDR.avif            far-ground 0.48 of image; all-zero 0.0006; mean 0.0547 nits; p99 0.0871 nits; mean code R 42.6 G 47.7 B 65.8
+green-gold-scarab-result-HDR.avif             far-ground 0.71 of image; all-zero 0.0501; mean 0.0088 nits; p99 0.0214 nits; mean code R 20.5 G 17.4 B 30.8
+green-scarab-result-HDR.avif                  far-ground 0.63 of image; all-zero 0.0033; mean 0.0610 nits; p99 0.1012 nits; mean code R 42.3 G 50.7 B 69.2
+green-scarab-result-HDR-2.avif                far-ground 0.64 of image; all-zero 0.9996; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+glitter-weevil-result-HDR (3).avif            far-ground 0.62 of image; all-zero 0.9999; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+dragonfly-result-HDR.avif                     far-ground 0.47 of image; all-zero 0.9997; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+butterfly-result-HDR-2.avif                   far-ground 0.09 of image; all-zero 0.0007; mean 0.0203 nits; p99 0.0366 nits; mean code R 27.1 G 31.5 B 32.0
+hq-ownmaster-c19-s6.avif                      far-ground 0.43 of image; all-zero 0.0000; mean 0.0289 nits; p99 0.1024 nits; mean code R 28.3 G 35.5 B 49.5
+ggs-ownmaster-c19-s6.avif                     far-ground 0.71 of image; all-zero 0.0076; mean 0.0088 nits; p99 0.0214 nits; mean code R 20.8 G 17.5 B 31.1
+gs-ownmaster-c19-s6.avif                      far-ground 0.64 of image; all-zero 0.9994; mean 0.0001 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+gw-ownmaster-c19-s6.avif                      far-ground 0.62 of image; all-zero 0.9999; mean 0.0000 nits; p99 0.0000 nits; mean code R 0.0 G 0.0 B 0.0
+bfly-ownmaster-c19-s6.avif                    far-ground 0.09 of image; all-zero 0.0000; mean 0.0203 nits; p99 0.0371 nits; mean code R 27.2 G 31.5 B 32.0

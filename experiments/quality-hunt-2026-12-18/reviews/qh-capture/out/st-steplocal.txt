@@ -1,0 +1,46 @@
+== step34 (every 2th plane, n11-every2b); detailed cells 10985, subject cells 36615
+  on an arm plane (offset < 0.25 plane), all: kept 0.913, power 1.002, cells 2741
+  on an arm plane (offset < 0.25 plane), flat (slope < 0.2 plane/cell): kept 0.959, power 1.052, cells 38
+  on an arm plane (offset < 0.25 plane), steep (slope > 0.5 plane/cell): kept 0.910, power 1.001, cells 2288
+  between (0.25-0.75), all: kept 0.937, power 1.005, cells 5490
+  between (0.25-0.75), flat (slope < 0.2 plane/cell): kept 0.952, power 1.078, cells 117
+  between (0.25-0.75), steep (slope > 0.5 plane/cell): kept 0.936, power 1.006, cells 4505
+  midway (offset > 0.75 plane, 13-17 units), all: kept 0.944, power 1.004, cells 2754
+  midway (offset > 0.75 plane, 13-17 units), flat (slope < 0.2 plane/cell): kept 0.930, power 0.998, cells 42
+  midway (offset > 0.75 plane, 13-17 units), steep (slope > 0.5 plane/cell): kept 0.945, power 1.006, cells 2304
+  on-plane minus midway, kept: -0.031, block bootstrap 95 % [-0.072, +0.003]
+  worst 64 px blocks (pixel origin y, x; kept; median plane offset; median slope; median plane):
+    6080,4736; 0.245; 0.61; 0.79; 11.3
+    2240,1536; 0.319; 0.59; 0.72; 19.2
+    1600,1536; 0.392; 0.45; 1.05; 5.8
+    2240,1664; 0.454; 0.41; 0.93; 13.7
+    2048,1600; 0.471; 0.46; 0.76; 22.3
+    1536,1664; 0.496; 0.41; 0.88; 5.2
+    4288,1216; 0.498; 0.33; 1.67; 35.2
+    4288,1152; 0.508; 0.54; 1.87; 34.4
+    4672,1984; 0.515; 0.47; 0.67; 52.4
+    1536,1728; 0.520; 0.48; 0.90; 5.5
+  local shifts: median (+0.02, +0.04) px, tiles 784
+== step51 (every 3th plane, n11-every3); detailed cells 10938, subject cells 36458
+  on an arm plane (offset < 0.3), all: kept 0.877, power 0.945, cells 2236
+  on an arm plane (offset < 0.3), flat (slope < 0.2 plane/cell): kept 0.960, power 1.067, cells 26
+  on an arm plane (offset < 0.3), steep (slope > 0.5 plane/cell): kept 0.874, power 0.936, cells 1811
+  0.3-0.9 plane, all: kept 0.876, power 0.930, cells 4357
+  0.3-0.9 plane, flat (slope < 0.2 plane/cell): kept 0.940, power 1.157, cells 103
+  0.3-0.9 plane, steep (slope > 0.5 plane/cell): kept 0.873, power 0.922, cells 3585
+  0.9-1.5 plane (15-25 units), all: kept 0.865, power 0.982, cells 4345
+  0.9-1.5 plane (15-25 units), flat (slope < 0.2 plane/cell): kept 0.934, power 1.217, cells 68
+  0.9-1.5 plane (15-25 units), steep (slope > 0.5 plane/cell): kept 0.862, power 0.976, cells 3666
+  on-plane minus midway, kept: +0.012, block bootstrap 95 % [-0.056, +0.082]
+  worst 64 px blocks (pixel origin y, x; kept; median plane offset; median slope; median plane):
+    4096,2112; 0.115; 0.77; 0.74; 4.2
+    4800,3648; 0.184; 0.64; 0.77; 4.1
+    4224,2560; 0.254; 0.88; 1.02; 6.3
+    4672,3392; 0.261; 0.66; 1.41; 7.6
+    1536,1920; 0.274; 0.72; 0.72; 4.2
+    4032,1664; 0.333; 0.95; 1.61; 6.6
+    1792,1984; 0.337; 0.65; 0.68; 3.7
+    1600,1920; 0.372; 0.72; 0.56; 6.7
+    1600,1984; 0.387; 0.49; 0.52; 5.8
+    1600,1536; 0.407; 0.90; 1.05; 5.8
+  local shifts: median (+0.28, +0.17) px, tiles 768

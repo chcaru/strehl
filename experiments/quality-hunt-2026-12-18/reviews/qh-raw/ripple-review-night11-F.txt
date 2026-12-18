@@ -1,0 +1,14 @@
+member 1: reference from 4 1/8 s frames
+member 2: reference from 4 1/8 s frames
+member 3: reference from 4 1/8 s frames
+member 4: reference from 4 1/8 s frames
+lit mask: 0.456 of the lattice; rows with 500 or more lit sites 0.876
+control: a 1/8 s frame against the others 0.086 % at 14.50 (null 0.034 %); planted 0.500 % at 12.1 reads 0.554 % at 12.00 (null 0.034 %)
+1/250 s: 16 frames; band median 3.075 % (p10 2.556, p90 3.757) at 11.75 cycles; null 0.591 %
+1/125 s: 16 frames; band median 1.129 % (p10 0.944, p90 1.541) at 10.00 cycles; null 0.334 %
+1/100 s: 16 frames; band median 1.120 % (p10 0.777, p90 1.404) at 11.31 cycles; null 0.226 %
+1/60 s: 16 frames; band median 0.580 % (p10 0.329, p90 0.780) at 10.75 cycles; null 0.158 %
+1/50 s: 16 frames; band median 0.711 % (p10 0.544, p90 0.879) at 12.06 cycles; null 0.136 %
+1/30 s: 16 frames; band median 0.373 % (p10 0.268, p90 0.417) at 12.00 cycles; null 0.079 %
+1/25 s: 16 frames; band median 0.308 % (p10 0.205, p90 0.370) at 12.00 cycles; null 0.073 %
+1/8 s: 16 frames; band median 0.044 % (p10 0.031, p90 0.065) at 10.50 cycles; null 0.022 %

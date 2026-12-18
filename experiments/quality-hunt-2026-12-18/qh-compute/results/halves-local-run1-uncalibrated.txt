@@ -1,0 +1,65 @@
+global offset even->odd 0 0 shapes (6336, 9504) (6336, 9504)
+ground 35 tiles
+smooth 36 tiles
+faint 40 tiles
+middle 19 tiles
+rich 38 tiles
+== ground 35
+  identity        0.06-0.15 S 0.808 N 0.647 | 0.15-0.30 S 0.664 N 0.423 | 0.30-fc S 0.371 N 0.141 | fc-0.50 S 0.467 N 0.205 | past fc S 0.621 N 0.387
+  today           0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.000 N 1.000 | past fc S 1.000 N 1.000
+  stopband        0.06-0.15 S 0.808 N 0.647 | 0.15-0.30 S 0.664 N 0.423 | 0.30-fc S 0.371 N 0.141 | fc-0.50 S 0.182 N 0.034 | past fc S 0.126 N 0.017
+  today+stopband  0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 0.999 N 0.999 | fc-0.50 S 0.492 N 0.265 | past fc S 0.341 N 0.128
+  local-lift      0.06-0.15 S 0.995 N 0.942 | 0.15-0.30 S 0.992 N 0.821 | 0.30-fc S 0.744 N 0.325 | fc-0.50 S 0.553 N 0.141 | past fc S 0.383 N 0.068
+  local-shrink    0.06-0.15 S 1.032 N 0.710 | 0.15-0.30 S 0.934 N 0.561 | 0.30-fc S 0.606 N 0.136 | fc-0.50 S 0.420 N 0.039 | past fc S 0.291 N 0.019
+== smooth 36
+  identity        0.06-0.15 S 0.826 N 0.646 | 0.15-0.30 S 0.675 N 0.413 | 0.30-fc S 0.422 N 0.139 | fc-0.50 S 0.409 N 0.203 | past fc S 0.714 N 0.319
+  today           0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.000 N 1.000 | past fc S 1.000 N 1.000
+  stopband        0.06-0.15 S 0.826 N 0.646 | 0.15-0.30 S 0.675 N 0.413 | 0.30-fc S 0.422 N 0.139 | fc-0.50 S 0.217 N 0.036 | past fc S 0.159 N 0.022
+  today+stopband  0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 0.999 N 0.999 | fc-0.50 S 0.833 N 0.280 | past fc S 0.611 N 0.174
+  local-lift      0.06-0.15 S 0.988 N 0.928 | 0.15-0.30 S 0.948 N 0.785 | 0.30-fc S 0.933 N 0.328 | fc-0.50 S 1.398 N 0.130 | past fc S 1.026 N 0.081
+  local-shrink    0.06-0.15 S 0.915 N 0.653 | 0.15-0.30 S 0.844 N 0.481 | 0.30-fc S 0.769 N 0.123 | fc-0.50 S 1.035 N 0.021 | past fc S 0.760 N 0.013
+== faint 40
+  identity        0.06-0.15 S 0.819 N 0.644 | 0.15-0.30 S 0.675 N 0.411 | 0.30-fc S 0.411 N 0.139 | fc-0.50 S 0.435 N 0.202 | past fc S 0.495 N 0.313
+  today           0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.000 N 1.000 | past fc S 1.000 N 1.000
+  stopband        0.06-0.15 S 0.819 N 0.644 | 0.15-0.30 S 0.675 N 0.411 | 0.30-fc S 0.411 N 0.139 | fc-0.50 S 0.225 N 0.036 | past fc S 0.205 N 0.023
+  today+stopband  0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 0.718 N 0.284 | past fc S 0.657 N 0.177
+  local-lift      0.06-0.15 S 0.990 N 0.970 | 0.15-0.30 S 0.951 N 0.841 | 0.30-fc S 0.774 N 0.364 | fc-0.50 S 0.745 N 0.139 | past fc S 0.681 N 0.087
+  local-shrink    0.06-0.15 S 0.936 N 0.826 | 0.15-0.30 S 0.860 N 0.613 | 0.30-fc S 0.607 N 0.157 | fc-0.50 S 0.515 N 0.025 | past fc S 0.471 N 0.016
+== middle 19
+  identity        0.06-0.15 S 0.837 N 0.677 | 0.15-0.30 S 0.685 N 0.431 | 0.30-fc S 0.410 N 0.141 | fc-0.50 S 0.196 N 0.206 | past fc S 0.000 N 0.331
+  today           0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.000 N 1.000 | past fc S 1.000 N 1.000
+  stopband        0.06-0.15 S 0.837 N 0.677 | 0.15-0.30 S 0.685 N 0.431 | 0.30-fc S 0.410 N 0.141 | fc-0.50 S 0.356 N 0.033 | past fc S 0.374 N 0.020
+  today+stopband  0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 0.999 | fc-0.50 S 1.027 N 0.257 | past fc S 1.080 N 0.156
+  local-lift      0.06-0.15 S 1.002 N 0.999 | 0.15-0.30 S 0.990 N 0.900 | 0.30-fc S 0.807 N 0.403 | fc-0.50 S 0.795 N 0.158 | past fc S 0.836 N 0.096
+  local-shrink    0.06-0.15 S 1.000 N 0.985 | 0.15-0.30 S 0.969 N 0.753 | 0.30-fc S 0.714 N 0.220 | fc-0.50 S 0.605 N 0.044 | past fc S 0.636 N 0.027
+== rich 38
+  identity        0.06-0.15 S 0.822 N 0.641 | 0.15-0.30 S 0.662 N 0.426 | 0.30-fc S 0.466 N 0.170 | fc-0.50 S 0.360 N 0.200 | past fc S 0.383 N 0.296
+  today           0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.000 N 1.000 | past fc S 1.000 N 1.000
+  stopband        0.06-0.15 S 0.822 N 0.641 | 0.15-0.30 S 0.662 N 0.426 | 0.30-fc S 0.466 N 0.170 | fc-0.50 S 0.320 N 0.038 | past fc S 0.309 N 0.025
+  today+stopband  0.06-0.15 S 1.000 N 1.000 | 0.15-0.30 S 1.000 N 1.000 | 0.30-fc S 1.000 N 1.000 | fc-0.50 S 1.004 N 0.296 | past fc S 0.969 N 0.193
+  local-lift      0.06-0.15 S 1.002 N 1.003 | 0.15-0.30 S 1.002 N 1.003 | 0.30-fc S 0.997 N 0.862 | fc-0.50 S 1.089 N 0.256 | past fc S 1.059 N 0.167
+  local-shrink    0.06-0.15 S 1.002 N 1.002 | 0.15-0.30 S 1.002 N 1.000 | 0.30-fc S 0.990 N 0.804 | fc-0.50 S 1.057 N 0.141 | past fc S 1.026 N 0.092
+meter: est/truth median 0.446 IQR [0.3957502000148962, 0.7162492285092874] log-corr 0.991 (n 168)
+placebo S/N by band (should be ~0): [{'0.06-0.15': -0.027162315854225065, '0.15-0.30': -0.07255280504691594, '0.30-fc': 0.036041884018900246, 'fc-0.50': -0.09772143849284866}, {'0.06-0.15': 0.0015495733546373972, '0.15-0.30': -0.05992464624595854, '0.30-fc': 0.03469976445956564, 'fc-0.50': 0.09116357079580799}, {'0.06-0.15': 0.03331541824233599, '0.15-0.30': 0.024214784528066694, '0.30-fc': -0.04820275387792248, 'fc-0.50': -0.040927709250155576}]
+Traceback (most recent call last):
+  File "C:\strehl-scratch\impl\wt\qh-compute\experiments\quality-hunt-2026-12-18\qh-compute\scripts\halves_local.py", line 175, in <module>
+    json.dump(res, open(out_p, 'w'), indent=1)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\__init__.py", line 179, in dump
+    for chunk in iterable:
+                 ^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 432, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "C:\Users\chris\AppData\Local\Programs\Python\Python312\Lib\json\encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable
+
+real	12m48.299s
+user	0m0.016s
+sys	0m0.140s

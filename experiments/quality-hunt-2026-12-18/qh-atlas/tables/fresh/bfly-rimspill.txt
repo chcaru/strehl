@@ -1,0 +1,1 @@
+bfly-c19-hdr.avif | all blue/green spill 1.44 red/green 1.22 (n 5153395) | left blue/green spill 1.19 red/green 1.19 (n 1550305) | right blue/green spill 1.73 red/green 1.12 (n 1657244) | top blue/green spill 1.35 red/green 1.22 (n 2572363) | bottom blue/green spill 1.20 red/green 1.18 (n 1249437)

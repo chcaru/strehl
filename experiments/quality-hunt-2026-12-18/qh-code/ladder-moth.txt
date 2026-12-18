@@ -1,0 +1,10 @@
+154 rung shifts; photosites given a shorter rung's value: 6183952
+fractional part |x| median 0.084 p95 0.185; |y| median 0.215 p95 0.420
+extra interpolation transfer at 0.125 / 0.25 / 0.375 / 0.5 cycles per px:
+  fractional shift 0.000: 1.000 / 1.000 / 1.000 / 1.000
+  fractional shift 0.215: 0.996 / 0.951 / 0.839 / 0.763
+  fractional shift 0.420: 0.992 / 0.890 / 0.580 / 0.237
+  fractional shift 0.500: 0.992 / 0.884 / 0.546 / 0.000
+glint core, Gaussian sigma 0.6 px, peak after the gather alone and after rung + gather (gather fraction 0.3, each pixel phase of the core averaged):
+  rung fraction 0.215: once 0.814, twice 0.837 (+2.9 %)
+  rung fraction 0.420: once 0.814, twice 0.766 (-5.9 %)

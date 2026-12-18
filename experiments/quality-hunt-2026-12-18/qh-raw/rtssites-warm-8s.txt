@@ -1,0 +1,6 @@
+sd >= 4 DN: 607992 sites (1.0097 %)
+sd >= 6 DN: 170765 sites (0.2836 %)
+sd >= 8 DN: 48269 sites (0.0802 %)
+sd >= 12 DN: 3009 sites (0.0050 %)
+sd >= 20 DN: 30 sites (0.0000 %)
+saved 170765

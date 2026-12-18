@@ -1,0 +1,1 @@
+bfly-c19-hdr.avif                             far-ground 0.09 of image; all-zero 0.0000; mean 0.0196 nits; p99 0.0364 nits; mean code R 26.7 G 31.0 B 31.4

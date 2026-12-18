@@ -1,0 +1,157 @@
+run	start	kind	outcome	ps	raws	planes	plan_pos	range	step	F	iso	body_shutter	exposures	hl	raw_format	cmp	lens
+stack-1794466222200-2273	2026-11-11 22:50	None	uncertain	1	0	0	2	36802..36803	1	560	{}	2		-	sony-lossless-compressed-raw-l	5	None
+stack-1794546666339-2273	2026-11-12 21:11	None	complete	1	2	0	2	36802..36803	1	560	{}	2		-	sony-lossless-compressed-raw-l	5	None
+stack-1794549760762-7547	2026-11-12 22:02	None	complete	1	3	0	3	36802..36804	1	560	{}	2		-	sony-lossless-compressed-raw-l	5	None
+stack-1794611465892-9543	2026-11-13 15:11	None	uncertain	1	2	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794611692641-9758	2026-11-13 15:14	None	complete	1	4	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794611747115-9758	2026-11-13 15:15	None	complete	1	12	0	3	37180..37182	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794611876360-9758	2026-11-13 15:17	None	stopped	1	4	0	3	37180..37182	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794612335049-9932	2026-11-13 15:25	None	complete	1	4	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794614074886-9932	2026-11-13 15:54	None	complete	1	4	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794617090499-9932	2026-11-13 16:44	None	complete	1	4	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794618614613-9932	2026-11-13 17:10	None	complete	1	4	0	1	37180..37180	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794622810272-10510	2026-11-13 18:20	None	complete	1	1	0	1	37308..37308	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794622816581-10510	2026-11-13 18:20	None	complete	1	4	0	1	37308..37308	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794623743175-10639	2026-11-13 18:35	None	complete	1	1	0	1	37308..37308	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794623749395-10639	2026-11-13 18:35	None	complete	1	4	0	1	37308..37308	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794645991941-10639	2026-11-14 00:46	None	complete	1	32	0	32	36802..36833	1	560	{}	0.6		-	sony-lossless-compressed-raw-l	5	None
+stack-1794646224061-11226	2026-11-14 00:50	plan	complete	1	16	0	16	36802..36817	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646279022-11226	2026-11-14 00:51	plan	complete	1	16	0	16	36817..36832	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646334587-11226	2026-11-14 00:52	plan	complete	1	16	0	16	36832..36847	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646390130-11226	2026-11-14 00:53	plan	complete	1	16	0	16	36847..36862	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646445728-11226	2026-11-14 00:54	plan	complete	1	16	0	16	36862..36877	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646504038-11226	2026-11-14 00:55	plan	complete	1	16	0	16	36877..36892	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646559590-11226	2026-11-14 00:55	plan	complete	1	16	0	16	36892..36907	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646615055-11226	2026-11-14 00:56	plan	complete	1	16	0	16	36907..36922	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646669791-11226	2026-11-14 00:57	plan	complete	1	16	0	16	36922..36937	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646725108-11226	2026-11-14 00:58	plan	complete	1	16	0	16	36937..36952	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646781346-11226	2026-11-14 00:59	plan	complete	1	16	0	16	36952..36967	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646838907-11226	2026-11-14 01:00	plan	complete	1	16	0	16	36967..36982	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646897331-11226	2026-11-14 01:01	plan	complete	1	16	0	16	36982..36997	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794646957742-11226	2026-11-14 01:02	plan	complete	1	16	0	16	36997..37012	1	560	{}	0.125		-	sony-uncompressed	5	None
+stack-1794647005639-11226	2026-11-14 01:03	plan	complete	1	16	0	16	37012..37027	1	560	{}	2.5		-	sony-uncompressed	5	None
+stack-1794647092116-11226	2026-11-14 01:04	plan	complete	4	16	0	4	37027..37030	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794683497219-11226	2026-11-14 11:11	positions	complete	1	1	0	1	28001..28001	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794683631859-11226	2026-11-14 11:13	positions	complete	4	32	0	8	28001..28001	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794683752817-11226	2026-11-14 11:15	positions	complete	4	32	0	8	28001..28001	1	560	{}	1.6		-	sony-uncompressed	5	None
+stack-1794684170599-11226	2026-11-14 11:22	positions	complete	1	1	0	1	29501..29501	1	560	{}	2.5		-	sony-uncompressed	5	None
+stack-1794684207243-11226	2026-11-14 11:23	positions	complete	1	16	0	16	29501..29501	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794684263347-11226	2026-11-14 11:24	positions	complete	1	32	0	32	29501..29501	1	560	{}	2.5		-	sony-uncompressed	5	None
+stack-1794684439651-11226	2026-11-14 11:27	positions	complete	1	16	0	16	29501..29501	1	560	{}	6		-	sony-uncompressed	5	None
+stack-1794686724346-11226	2026-11-14 12:05	positions	complete	4	24	0	6	28001..28001	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794687317465-11226	2026-11-14 12:15	positions	complete	4	24	0	6	28001..28001	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794687527310-11226	2026-11-14 12:18	positions	complete	4	16	0	4	28001..28001	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794688969510-11226	2026-11-14 12:42	positions	complete	1	21	0	21	61635..61835	1	560	{}	2		-	sony-uncompressed	5	None
+stack-1794689213508-11226	2026-11-14 12:46	plan	complete	1	107	0	107	61050..61898	8	560	{}	2		-	sony-uncompressed	5	None
+stack-1794689780304-11226	2026-11-14 12:56	plan	complete	4	428	0	107	61050..61898	8	560	{}	2		-	sony-uncompressed	5	None
+stack-1794784320932-11226	2026-11-15 15:12	positions	complete	1	1	0	1	51563..51563	8	560	{}	0.1		-	sony-uncompressed	5	None
+stack-1794784427766-11226	2026-11-15 15:13	positions	complete	1	1	0	1	51563..51563	8	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794785495615-11226	2026-11-15 15:31	plan	complete	1	196	0	196	50300..51860	8	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1794786793543-11226	2026-11-15 15:53	plan	complete	4	784	0	196	50300..51860	8	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795066704327-19315	2026-11-18 21:38	positions	complete	4	8	0	2	51048..51049	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795069686364-20317	2026-11-18 22:28	plan	complete	4	8	0	2	39101..39102	9	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795082306428-20449	2026-11-19 01:58	plan	complete	4	24	0	6	39100..39140	8	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795114440478-21246	2026-11-19 10:54	plan	complete	4	28	0	6	39100..39140	8	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795291999414-6430	2026-11-21 12:13	test	complete	4	4	0	1	41040..41040	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795300357869-6430	2026-11-21 14:32	test	complete	4	4	0	1	31834..31834	7	560	{}	0.2		-	sony-uncompressed	5	None
+stack-1795300522964-6430	2026-11-21 14:35	plan	complete	4	1040	0	211	31006..32471	7	560	{}	0.1		-	sony-uncompressed	5	None
+stack-1795371027593-6430	2026-11-22 10:10	test	complete	4	4	0	1	16252..16252	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795371396674-6430	2026-11-22 10:16	plan	complete	4	828	0	162	15718..16522	5	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795409616958-8651	2026-11-22 20:53	test	complete	4	4	0	1	31452..31452	1	560	{}	0.6		-	sony-uncompressed	5	None
+stack-1795433406862-8651	2026-11-23 03:30	plan	complete	4	748	0	136	30564..31910	10	560	{}	2		-	sony-uncompressed	5	None
+stack-1795459150189-8651	2026-11-23 10:39	test	complete	4	4	0	1	25411..25411	10	560	{}	0.2		-	sony-uncompressed	5	None
+stack-1795460665629-8651	2026-11-23 11:04	plan	complete	4	820	0	199	24482..25866	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795466878560-8651	2026-11-23 12:47	test	complete	4	4	0	1	24972..24972	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795466949363-8651	2026-11-23 12:49	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467019483-8651	2026-11-23 12:50	test	complete	4	4	0	1	25462..25462	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467101186-8651	2026-11-23 12:51	test	complete	4	4	0	1	24972..24972	7	560	{}	1.3		-	sony-uncompressed	5	None
+stack-1795467115184-8651	2026-11-23 12:51	test	complete	4	4	0	1	25182..25182	7	560	{}	1.3		-	sony-uncompressed	5	None
+stack-1795467129181-8651	2026-11-23 12:52	test	complete	4	4	0	1	25462..25462	7	560	{}	1.3		-	sony-uncompressed	5	None
+stack-1795467143585-8651	2026-11-23 12:52	test	complete	4	4	0	1	24972..24972	7	560	{}	0.06667		-	sony-uncompressed	5	None
+stack-1795467152931-8651	2026-11-23 12:52	test	complete	4	4	0	1	25182..25182	7	560	{}	0.06667		-	sony-uncompressed	5	None
+stack-1795467162403-8651	2026-11-23 12:52	test	complete	4	4	0	1	25462..25462	7	560	{}	0.06667		-	sony-uncompressed	5	None
+stack-1795467172097-8651	2026-11-23 12:52	test	complete	4	4	0	1	24972..24972	7	560	{}	0.01667		-	sony-uncompressed	5	None
+stack-1795467181410-8651	2026-11-23 12:53	test	complete	4	4	0	1	25182..25182	7	560	{}	0.01667		-	sony-uncompressed	5	None
+stack-1795467190744-8651	2026-11-23 12:53	test	complete	4	4	0	1	25462..25462	7	560	{}	0.01667		-	sony-uncompressed	5	None
+stack-1795467200392-8651	2026-11-23 12:53	test	complete	4	4	0	1	24972..24972	7	560	{}	0.004		-	sony-uncompressed	5	None
+stack-1795467209523-8651	2026-11-23 12:53	test	complete	4	4	0	1	25182..25182	7	560	{}	0.004		-	sony-uncompressed	5	None
+stack-1795467218666-8651	2026-11-23 12:53	test	complete	4	4	0	1	25462..25462	7	560	{}	0.004		-	sony-uncompressed	5	None
+stack-1795467228019-8651	2026-11-23 12:53	test	complete	4	4	0	1	24972..24972	7	560	{}	0.001		-	sony-uncompressed	5	None
+stack-1795467237157-8651	2026-11-23 12:53	test	complete	4	4	0	1	25182..25182	7	560	{}	0.001		-	sony-uncompressed	5	None
+stack-1795467246250-8651	2026-11-23 12:54	test	complete	4	4	0	1	25462..25462	7	560	{}	0.001		-	sony-uncompressed	5	None
+stack-1795467255357-8651	2026-11-23 12:54	test	complete	4	4	0	1	24972..24972	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467265207-8651	2026-11-23 12:54	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467275207-8651	2026-11-23 12:54	test	complete	4	4	0	1	25462..25462	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467285149-8651	2026-11-23 12:54	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467295858-8651	2026-11-23 12:54	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467305886-8651	2026-11-23 12:55	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467315889-8651	2026-11-23 12:55	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467325932-8651	2026-11-23 12:55	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467335962-8651	2026-11-23 12:55	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467346041-8651	2026-11-23 12:55	test	complete	4	4	0	1	25158..25158	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467356012-8651	2026-11-23 12:55	test	complete	4	4	0	1	25160..25160	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467366066-8651	2026-11-23 12:56	test	complete	4	4	0	1	25162..25162	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467376134-8651	2026-11-23 12:56	test	complete	4	4	0	1	25164..25164	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467386150-8651	2026-11-23 12:56	test	complete	4	4	0	1	25166..25166	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467396211-8651	2026-11-23 12:56	test	complete	4	4	0	1	25168..25168	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467406223-8651	2026-11-23 12:56	test	complete	4	4	0	1	25170..25170	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467416053-8651	2026-11-23 12:56	test	complete	4	4	0	1	25172..25172	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467426082-8651	2026-11-23 12:57	test	complete	4	4	0	1	25174..25174	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467436090-8651	2026-11-23 12:57	test	complete	4	4	0	1	25176..25176	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467446083-8651	2026-11-23 12:57	test	complete	4	4	0	1	25178..25178	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467456091-8651	2026-11-23 12:57	test	complete	4	4	0	1	25180..25180	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467465890-8651	2026-11-23 12:57	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467475886-8651	2026-11-23 12:57	test	complete	4	4	0	1	25184..25184	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467485888-8651	2026-11-23 12:58	test	complete	4	4	0	1	25186..25186	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467495685-8651	2026-11-23 12:58	test	complete	4	4	0	1	25188..25188	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467505728-8651	2026-11-23 12:58	test	complete	4	4	0	1	25190..25190	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467515750-8651	2026-11-23 12:58	test	complete	4	4	0	1	25192..25192	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467525526-8651	2026-11-23 12:58	test	complete	4	4	0	1	25194..25194	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467535799-8651	2026-11-23 12:58	test	complete	4	4	0	1	25196..25196	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467545783-8651	2026-11-23 12:59	test	complete	4	4	0	1	25198..25198	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467555774-8651	2026-11-23 12:59	test	complete	4	4	0	1	25200..25200	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467565787-8651	2026-11-23 12:59	test	complete	4	4	0	1	25202..25202	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467575847-8651	2026-11-23 12:59	test	complete	4	4	0	1	25204..25204	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467585928-8651	2026-11-23 12:59	test	complete	4	4	0	1	25206..25206	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467595929-8651	2026-11-23 12:59	test	complete	4	4	0	1	25182..25182	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795467606459-8651	2026-11-23 13:00	test	complete	4	4	0	1	25182..25182	7	560	{}	0.01667		-	sony-uncompressed	5	None
+stack-1795467615919-8651	2026-11-23 13:00	test	complete	1	1	0	1	25182..25182	7	560	{}	0.01667		-	sony-uncompressed	5	None
+stack-1795476012059-8651	2026-11-23 15:20	test	complete	4	4	0	1	62210..62210	7	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795476520452-8651	2026-11-23 15:28	plan	complete	4	760	0	153	62800..60830	13	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795478739914-8651	2026-11-23 16:05	test	complete	4	4	0	1	61914..61914	13	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795478818731-8651	2026-11-23 16:06	test	complete	4	4	0	1	61914..61914	13	560	{}	1		-	sony-uncompressed	5	None
+stack-1795478933629-8651	2026-11-23 16:08	plan	stopped	4	380	0	46	61624..62202	13	560	{}	1		-	sony-uncompressed	5	None
+stack-1795481648910-8651	2026-11-23 16:54	positions	complete	1	30	0	30	61845..61845	13	560	{}	0.125		-	sony-uncompressed	5	None
+stack-1795545993462-11344	2026-11-24 10:46	test	complete	4	4	0	1	62150..62150	13	560	{}	0.25		-	sony-uncompressed	5	None
+stack-1795546206433-11344	2026-11-24 10:50	test	complete	4	4	0	1	62400..62400	13	560	{}	0.5		hl	sony-uncompressed	5	None
+stack-1795582878247-12502	2026-11-24 21:01	test	complete	4	4	0	1	61936..61936	1	560	{}	0.5		-	sony-uncompressed	5	None
+stack-1795583186775-12502	2026-11-24 21:06	plan	uncertain	4	60	0	14	61850..61936	7	560	{100: 8}	0.5	0.03333x4;0.5x4	hl	sony-uncompressed	5	None
+stack-1795638138175-14989	2026-11-25 12:22	plan	complete	4	108	0	6	43432..43470	9	560	{100: 6}	1.3	0.4x3;1.3x3	hl	sony-uncompressed	5	None
+stack-1795640925619-14989	2026-11-25 13:08	plan	complete	4	52	0	5	43435..43471	9	560	{100: 6}	1.3	0.4x3;1.3x3	hl	sony-uncompressed	5	None
+stack-1795641999314-14989	2026-11-25 13:26	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642010633-14989	2026-11-25 13:26	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642021537-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642032250-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642042983-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642053811-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642064505-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642075118-14989	2026-11-25 13:27	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642085613-14989	2026-11-25 13:28	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642096289-14989	2026-11-25 13:28	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642106916-14989	2026-11-25 13:28	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795642117786-14989	2026-11-25 13:28	test	complete	4	4	0	1	43453..43453	9	560	{}	0.01		hl	sony-uncompressed	5	None
+stack-1795649995211-14989	2026-11-25 15:39	plan	complete	4	76	0	11	43341..43424	9	560	{100: 12}	2	0.6x6;2x6	hl	sony-uncompressed	5	None
+stack-1795713134478-14989	2026-11-26 09:12	test	complete	4	4	0	1	32564..32564	9	560	{}	1		hl	sony-uncompressed	5	None
+stack-1795713444768-14989	2026-11-26 09:17	plan	complete	4	952	0	151	32062..33262	8	560	{100: 152}	1.3	0.025x76;1.3x76	hl	sony-uncompressed	5	None
+stack-1795860804269-14989	2026-11-28 02:13	plan	complete	4	1548	0	216	56870..59880	14	560	{100: 216}	1	0.01667x108;1x108	hl	sony-uncompressed	5	None
+stack-1795947971615-23060	2026-11-29 02:26	plan	complete	4	1296	0	216	56870..59880	14	560	{100: 216}	2.5	0.01667x108;2.5x108	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796268703331-23913	2026-12-02 19:31	plan	complete	4	1124	0	182	19475..20742	7	560	{100: 182}	2.5	0.03333x91;2.5x91	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796516720085-650	2026-12-05 16:25	plan	complete	4	812	0	135	22621..23422	6	560	{100: 136}	0.4	0.06667x68;0.4x68	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796555766941-2293	2026-12-06 03:16	plan	complete	4	1084	0	135	22621..23422	6	560	{100: 204}	0.4	0.008x68;0.06667x68;0.4x68	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796590004308-2293	2026-12-06 12:46	plan	complete	4	828	0	99	22275..23055	8	560	{100: 150}	0.5	0.005x50;0.05x50;0.5x50	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796648455445-2293	2026-12-07 05:00	plan	complete	4	796	0	99	22265..23045	8	800	{100: 150}	1	0.01x50;0.1x50;1x50	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796815577662-6379	2026-12-09 03:26	plan	complete	4	252	0	31	62505..62895	13	800	{100: 48}	0.5	0.005x16;0.05x16;0.5x16	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796817766087-6379	2026-12-09 04:02	plan	complete	4	192	0	16	62630..62855	15	800	{3200: 48}	0.4	0.00625x16;0.1x16;0.4x16	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796854665711-8919	2026-12-09 14:17	plan	complete	4	192	0	16	62630..62855	15	800	{800: 48}	1.6	0.025x16;0.4x16;1.6x16	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796895967525-8919	2026-12-10 01:46	survey	complete	1	12	0	12	23055..23055	8	800	{100: 12}	3.2	0.8x6;3.2x6	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
+stack-1796903300319-8919	2026-12-10 03:48	plan	complete	4	312	0	52	55760..56780	20	800	{100: 52}	2	0.2x26;2x26	hl	sony-uncompressed	5	FE 100mm F2.8 Macro GM OSS + 2X Teleconverter
