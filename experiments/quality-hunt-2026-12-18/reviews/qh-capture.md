@@ -259,3 +259,89 @@ step renders peak at 35 GB private, more than was free).
 `C:\strehl-scratch\impl\qh-review-capture\`: `blocks\` (block means of every RAW read, about 40 MB),
 `tf-powers.npz`, the analysis outputs, a copy of the archive tool (`bin\`), `agent09\`. Restored RAWs: none
 left. The lane's renders under `C:\strehl-scratch\impl\qh-capture\r\` are the lane's and were not deleted.
+
+## Third look (06:25 to 06:50): the pinned step test and the drift
+
+The lane's third pass (head 6010b3569, merged here; its section 10.9) rendered step 34 as the even and the
+odd planes with `STREHL_FRAME_PARITY`, the full stack's warp map copied into each arm, restoration on and
+off. No new render here; this review's own measure on the kept renders
+([pinned.py](qh-capture/pinned.py), [out/pinned-on.txt](qh-capture/out/pinned-on.txt),
+[out/pinned-off.txt](qh-capture/out/pinned-off.txt)): the arms are pixel-aligned, so per 16 px cell the
+finest band (DoG 0.5 / 1 px) and the next (1 / 2 px), 12,334 detailed cells, 2,570 smooth dark cells.
+
+### 1. Is the pinned test valid, and what would the owner get? Valid for the optics; the owner's case differs
+
+- **The switch.** VERIFIED by reading `merge_cmd.rs`: `frame_parity_keeps` returns before the frame is
+  decoded in both preparation paths (`prepare_frame_into`, the CPU fold; `gpu_start`, the device), and the
+  read-ahead plans skip the same frames. A skipped plane's highlight groups are never loaded, so the
+  highlight fusion sees only kept planes; the noise model is injected per frame and needs no frame count;
+  the alignment solves all 64 (pinned, which is the point); the restoration fits its cutoff on the arm's own
+  folded master. The logs read `folded: 32 / 64`. So the fold and everything after it see only the kept
+  planes. VALID.
+- **Restoration off (the step's optics).** Step 34 even keeps **0.999** of the finest band (power 1.005),
+  odd **0.987** (power 0.989); on an arm plane and midway within 0.005. CONFIRMED: the optics lose about
+  1 % or less at step 34, as the measured through-focus width predicted.
+- **Restoration on (what a render gives today).** Finest band: kept 0.918 / 0.921, **power 0.948 / 0.961**;
+  next band **power 0.922 / 0.924**; no dependence on depth phase. So the restored step-34 picture carries
+  5 to 8 % less detail power than the restored step-17 picture, although the unrestored masters are equal.
+- **Why, and is it a real loss?** Not the optics and not fewer frames in the green fit. The per-channel
+  green fits agree: full 0.428, even 0.440, odd 0.428 (logs, "fitted"). The 0.460 the full render used is
+  the joint aperture fit across R, G and B, lifted by its blue fit of **0.764** ("B: ... fitted 0.764,
+  cube-root -"), which the arms do not reproduce (their joint fits 0.424 and 0.416). None of the three
+  passes the store's screen (2.5 to 4.9 effective tiles, fewer than 8). The restoration cutoff at the
+  close-up is under-determined and moves by 10 % between renders of the same capture; that difference,
+  not the step, makes the 5 to 8 %. ARGUED from the logs (which fit is "right" is not shown).
+- **Seen at 2x** ([out/pinned-club-2x-1596-1546-192.png](qh-capture/out/pinned-club-2x-1596-1546-192.png),
+  origin (1596, 1546), 192 px at 2x nearest, step 17 | even | odd): the even arm's cyan scales are a little
+  softer than step 17; the odd arm is close to it. At native (the lane's pinned pairs at the club and on the
+  body) I see no difference. A restoration effect of this size is under what the owner would notice.
+- **The owner's own step-34 capture would not be pinned.** It would be aligned on its own 32 planes, as the
+  self-aligned `n11-every2b` was, and that render was visibly softer at the antenna club (second look,
+  owner pairs 1 and 2). The pinned test proves the optics, not the capture the owner would make. The
+  recommendation needs the subset-alignment softening explained or fixed (the lane passed it to qh-shadow),
+  or a real step-34 capture checked at a detached part like the club.
+
+### 2. The noise cost: real, not visible here; I would make the recommendation, with conditions
+
+- Smooth dark cells: finest-band power **1.868 / 1.899** times step 17's (restoration on), 1.869 / 1.900
+  (off); the next band only **1.370 / 1.377**. CONFIRMED (half the planes; the next band gains back some of
+  it in the fold's averaging).
+- Seen: the darkest smooth window the search found is defocused body (out of the slab), where all three are
+  smooth ([out/pinned-web-view-2736-336-1434to384.png](qh-capture/out/pinned-web-view-2736-336-1434to384.png),
+  a Web-scale view: 1,434 px to 384 px by bicubic, about the Web preset's 2,546 px long edge, without its
+  sharpening). The dark in-focus cuticle at native
+  ([owner-pairs/pinned-dark-3700-380-384.png](qh-capture/owner-pairs/pinned-dark-3700-380-384.png), origin
+  (3700, 380)) shows no visible grain difference. At the Web size noise is averaged over about 14 source
+  pixels a displayed one and cannot show. ([noisecrop.py](qh-capture/noisecrop.py).)
+- Would I make it: **yes for coverage**, because a whole close-up instead of a fifth of it outweighs a
+  noise increase that does not show at native in this slab; **on two conditions**: the subset-alignment
+  softening is shown not to occur in a real step-34 capture (or fixed), and the restoration uses a cutoff
+  pinned from the gear and focus rather than one fitted per render. Step 51 remains untested.
+
+### 3. The drift: sign and size agree; the seam claim needs its test
+
+- Independent fit ([drift.py](qh-capture/drift.py), [out/drift-mid.txt](qh-capture/out/drift-mid.txt),
+  [out/drift-fine.txt](qh-capture/out/drift-fine.txt)): this review's through-focus curves (green lattices'
+  cross power, product stack) against the lane's per-group B2 of the 26 held groups. Convention: v < 0 means
+  the plane in focus at 60,680 moves toward lower lens positions, so tiles peaking below 60,680 gain. Tiles
+  below gain +0.42 to +0.52 % a minute, tiles above lose -0.45 % a minute; v = **-0.16 +- 0.09** (mid band)
+  and **-0.11 +- 0.08** units a minute (fine band). Same sign and order as the lane's -0.092 +- 0.010, but
+  only 3 to 4 tiles survive both this review's stricter through-focus fit and the clear-in-every-group test,
+  so it does not confirm the lane's precision (placebo ratio 1.3 to 1.5). Sign CONFIRMED, size consistent.
+- The second look's -0.18 % a minute of summed B2 is this drift, not blur: the lane's common term is small
+  and positive, and B1 did not move. The second look's reading ("a slow focus change") stands.
+- The seam: about 3 units over a 35-minute pause is a fifth of a step and harmless for depth coverage even
+  at several times the rate. But the rate was measured in one held hour at one position; across a pause the
+  heating runs and the camera, lens and stand change temperature, and the lamp may be re-lit (+20 % level
+  across tonight's holds). "No seam a fold would see" is ARGUED and **needs the lane's own seam test
+  (section 10.2) before it is believed**: one slab in two chunks against one hold, placement across the
+  seam, the per-plane level step, native crops across it.
+
+### Third-look verdicts
+
+| Item | Verdict |
+| --- | --- |
+| Pinned step test | **Valid** for the optics: step 34 keeps 0.99 to 1.00 of the finest band unrestored. Restored, 0.95 / 0.92 of detail power, traced to an unstable restoration cutoff (the full render's blue fit 0.764), not the step. The owner's real step-34 capture would be self-aligned, and that render softened the club |
+| Noise | **Confirmed** x1.87 to 1.90 (finest), x1.37 (next band); not visible at native in the dark cuticle or at Web size |
+| Recommendation of step 34 | **Lowered to conditional**: yes for coverage, after the subset alignment is cleared and with a pinned restoration cutoff |
+| Drift | **Confirmed in sign and order** (-0.09 lane, -0.11 to -0.16 here, few tiles); the no-seam claim needs the seam test |
