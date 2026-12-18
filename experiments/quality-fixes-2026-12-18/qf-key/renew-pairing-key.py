@@ -35,14 +35,20 @@ Backups, each beside its original, in the owner's own private folders:
 They hold the OLD key. Once the owner is content, delete them (the old key is refused by then).
 
 Exit codes: 0 pass, 2 refused (nothing changed), 3 failed and put back, 4 failed and NOT put
-back (the last lines say which side holds which key; run `status`).
+back (the last lines say which side holds which key; run `status`). A rollback that puts both
+sides back on the old key ends with 3. If this script dies during the Pi run, `status` says
+"neither" (the new key was only in its memory and on the Pi); `rollback --stamp STAMP` (the
+stamp of the PC backup) then puts back the Pi's backup when the Pi's settings differ from it in
+the key alone.
 """
 import argparse
 import base64
 import hmac
 import json
+import ntpath
 import os
 import pathlib
+import re
 import secrets
 import shutil
 import subprocess
@@ -93,7 +99,10 @@ def same(a, b):
 IDLE_SRC = r'''
 def busy_reasons(s):
     why = []
-    if s.get('busy') or s.get('phase') in ('capturing', 'paused', 'scanning'):
+    # Review qf-review-key: every phase Phase::active() names (model.rs), not only the deploy's
+    # three; a recovery can run with no command pending and may switch the camera's plug.
+    if s.get('busy') or s.get('phase') in ('capturing', 'paused', 'scanning', 'connecting',
+                                           'moving', 'disconnecting', 'recovering'):
         why.append('the host is busy (%s)' % s.get('phase'))
     if s.get('connected'):
         why.append('the camera is connected')
@@ -129,6 +138,7 @@ CONFIG = SPEC.get('config') or '/etc/strehl-capture/headless.json'  # `config`: 
 LOCK = SPEC.get('lock') or '/run/strehl-key-renewal.lock'  # `lock`: test seam only
 SERVICE = 'strehl-capture.service'
 KEYS = [k for k in (SPEC.get('old'), SPEC.get('new')) if k]
+HELD = []  # review qf-review-key: the deploy lock, kept on each new settings file as placed
 
 
 class Refused(Exception):
@@ -216,6 +226,13 @@ def write_like(path, data, like):
         os.close(fd)
     os.chown(tmp, st.st_uid, st.st_gid)
     os.chmod(tmp, 0o600 if path != CONFIG else st.st_mode & 0o7777)
+    if path == CONFIG:
+        # Review qf-review-key: a deploy locks the settings file as it finds it. The lock taken
+        # at the start is on the file this replaces, so the new file is locked before it is
+        # placed, and stays locked until this run ends.
+        f = open(tmp, 'rb')
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        HELD.append(f)
     os.replace(tmp, path)
     d = os.open(os.path.dirname(path), os.O_RDONLY)
     try:
@@ -288,11 +305,14 @@ def op_renew():
         raise Refused('the backup does not read back equal')
     written = restarted = False
     try:
-        write_like(CONFIG, data, CONFIG)
+        # Review qf-review-key: each flag is set before its step. A write that fails after its
+        # rename, or a restart that times out or exits non-zero after stopping the host, has
+        # still changed something; putting back is harmless when the step did nothing.
         written = True
+        write_like(CONFIG, data, CONFIG)
         idle(cfg, old)  # once more, just before the restart (as pi-install does)
-        restart()
         restarted = True
+        restart()
         if ready(cfg, new) is None:
             raise RuntimeError('the host did not answer the new key after its restart')
         code, _ = state(cfg, old)
@@ -320,7 +340,7 @@ def op_renew():
 
 
 def op_restore():
-    old, new = SPEC['old'], SPEC['new']
+    old, new = SPEC['old'], SPEC.get('new')
     bak = backup_path()
     braw, bcfg = read_cfg(bak)
     if not same(bcfg.get('pairing_key', ''), old):
@@ -329,10 +349,16 @@ def op_restore():
     key = cfg.get('pairing_key', '')
     if same(key, old):
         return {'host_key': 'old', 'already': True}
-    if not same(key, new):
-        raise Refused('the Pi holds neither key; not touched')
-    idle(cfg, new)
-    if not swap(cfg, braw, new, old):
+    if key:
+        KEYS.append(key)
+    # Review qf-review-key: a renewal whose PC side was killed leaves the new key only here.
+    # The backup of this stamp is put back when the settings differ from it in the key alone.
+    rest = lambda c: {k: v for k, v in c.items() if k != 'pairing_key'}
+    if not (new and same(key, new)) and rest(cfg) != rest(bcfg):
+        raise Refused('the Pi holds neither key and its settings differ from the backup beyond '
+                      'the key; not touched')
+    idle(cfg, key)
+    if not swap(cfg, braw, key, old):
         return {'ok': False, 'failed': 'the host did not come back on the old key',
                 'host_key': 'old (file)'}
     return {'host_key': 'old', 'restored': True}
@@ -402,8 +428,9 @@ def pi(args, op, **spec):
     for line in r.stdout.decode('utf-8', 'replace').splitlines():
         if line.startswith('RESULT '):
             return json.loads(line[len('RESULT '):])
-    tail = r.stderr.decode('utf-8', 'replace').strip()[-300:]
-    return {'ok': False, 'failed': 'no result from the Pi (ssh exit %d): %s' % (r.returncode, scrub(tail)),
+    # Review qf-review-key: scrubbed before it is cut, so that a key at the cut is not left in part.
+    tail = scrub(r.stderr.decode('utf-8', 'replace').strip())[-300:]
+    return {'ok': False, 'failed': 'no result from the Pi (ssh exit %d): %s' % (r.returncode, tail),
             'unknown': True}
 
 
@@ -417,7 +444,8 @@ def strehl_processes():
     """(kind, pid) for each Strehl.exe. Command lines are read, never printed."""
     if TEST and 'processes' in TEST:
         return [(classify(c), i) for i, c in enumerate(TEST['processes'])]
-    ps = ("Get-CimInstance Win32_Process -Filter \"Name='Strehl.exe'\" | "
+    # Review qf-review-key: a development build (strehl-ui.exe) on the default settings too.
+    ps = ("Get-CimInstance Win32_Process -Filter \"Name='Strehl.exe' OR Name='strehl-ui.exe'\" | "
           "Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress")
     encoded = base64.b64encode(ps.encode('utf-16-le')).decode()
     r = subprocess.run(['powershell', '-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
@@ -438,8 +466,15 @@ def classify(cmd):
         return 'hold-watchdog'
     if '--engine-worker' in low or '--mcp' in low:
         return 'helper'
-    if '--capture-settings' in low and str(default_settings()).lower() not in low:
-        return 'test-desktop'  # a desktop on its own scratch settings; it holds no owner key
+    # Review qf-review-key: the value is compared as a path, not as text. A relative value, or the
+    # default file written another way (forward slashes, `..`, a junction), is the owner's.
+    m = re.search(r'--capture-settings\s+(?:"([^"]*)"|(\S+))', cmd, re.IGNORECASE)
+    if m:
+        value = m.group(1) if m.group(1) is not None else m.group(2)
+        if ntpath.splitdrive(value)[0] and ntpath.isabs(value) and (
+                ntpath.normcase(os.path.realpath(value))
+                != ntpath.normcase(os.path.realpath(str(default_settings())))):
+            return 'test-desktop'  # a desktop on its own scratch settings; it holds no owner key
     return 'desktop'
 
 
@@ -486,7 +521,21 @@ def write_atomic(path, data):
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    # Review qf-review-key: Windows refuses a replace while another program (a scanner, the
+    # indexer) has the file open without delete sharing; that passes, so try for a few seconds.
+    # The temporary file holds a key: it goes if the replace never succeeds.
+    for attempt in range(20):
+        try:
+            os.replace(tmp, path)
+            break
+        except PermissionError:
+            if attempt == 19:
+                try:
+                    os.unlink(tmp)
+                except OSError:
+                    pass
+                raise
+            time.sleep(0.25)
     if path.read_bytes() != data:
         raise RuntimeError('%s does not read back as written' % path.name)
 
@@ -519,16 +568,35 @@ def verify(controller, works, refused):
     """The PC reaches the host with `works`, and `refused` is refused. The plugs are read and
     reported; a plug on is an alert for the root, not a reason to change the keys again."""
     code_ok, s = http_state(controller, works)
-    code_no, _ = http_state(controller, refused)
+    code_no = http_state(controller, refused)[0] if refused else 401
     ok = code_ok == 200 and isinstance(s, dict) and code_no == 401
     say('PC: the key in force opens the host: %s' % ('pass' if code_ok == 200 else 'fail'))
-    say('PC: the other key is refused: %s' % ('pass' if code_no == 401 else 'fail'))
+    if refused:
+        say('PC: the other key is refused: %s' % ('pass' if code_no == 401 else 'fail'))
     if isinstance(s, dict):
-        plugs = [n for n in ('camera', 'light') if ((s.get('power') or {}).get(n) or {}).get('on') is True]
-        say('PC: camera and lamp plugs off after: %s' % ('pass' if not plugs else 'FAIL (%s)' % ', '.join(plugs)))
-        if plugs:
-            say('ALERT: a plug reads on. This script switched nothing on; the root cuts it and reads '
-                'it back (rig-handover.md, section 2, step 6).')
+        # Review qf-review-key: off only on a reading that says off. Just after a restart the
+        # host has no outlet reading yet (power.rs `status`: "Waiting for outlet status"), so
+        # wait for one before saying anything.
+        for i in range(15):
+            power = s.get('power') if isinstance(s, dict) else {}
+            if power is None:
+                say('PC: camera and lamp plugs: not configured on this host')
+                break
+            on = {n: ((power or {}).get(n) or {}).get('on') for n in ('camera', 'light')}
+            if all(isinstance(v, bool) for v in on.values()) or i == 14:
+                break
+            time.sleep(2)
+            s = http_state(controller, works)[1]
+        if power is not None:
+            lit = [n for n, v in on.items() if v is True]
+            unread = [n for n, v in on.items() if not isinstance(v, bool)]
+            say('PC: camera and lamp plugs off after: %s' % (
+                'FAIL (%s on)' % ', '.join(lit) if lit else
+                'UNKNOWN (no reading: %s)' % ', '.join(unread) if unread else 'pass'))
+            if lit or unread:
+                say('ALERT: a plug reads on or cannot be read. This script switched nothing on; '
+                    'the root reads both plugs and cuts one that is on (rig-handover.md, section 2, '
+                    'step 6).')
     return ok
 
 
@@ -596,9 +664,16 @@ def cmd_renew(args):
         say('PC: a check failed: putting both sides back')
         return put_back(args, settings, pc_bak, old, new, stamp)
 
+    note = ''
     if args.provision:
-        provision(args.provision, old, new, stamp)
-    say('RESULT pass: new key on both sides; backups end in %s' % SUFFIX.format(stamp))
+        # Review qf-review-key: the rig is renewed by now; a failure here is not a reason to
+        # report exit 4 (and to roll back a good renewal).
+        try:
+            provision(args.provision, old, new, stamp)
+        except Exception as e:
+            say('provision: failed: %s: %s' % (type(e).__name__, e))
+            note = '; the provisioning copies were NOT all renewed (see above)'
+    say('RESULT pass: new key on both sides%s; backups end in %s' % (note, SUFFIX.format(stamp)))
     say('Next: restart the desktop (it read the old key at its start); pair the phone again '
         "from the desktop's Phone control QR code.")
     return 0
@@ -642,13 +717,16 @@ def put_back(args, settings, pc_bak, old, new, stamp):
     r = pi(args, 'restore', old=old, new=new, stamp=stamp)
     say('Pi: %s' % json.dumps(r))
     if r.get('ok') and r.get('host_key') == 'old':
-        write_atomic(settings, pc_bak.read_bytes())
-        say('PC: settings put back from %s' % pc_bak.name)
+        # Review qf-review-key: written only when it differs. When the PC's own write was what
+        # failed, the file still holds the old key, and a second write can fail the same way.
+        if not same(json.loads(settings.read_bytes()).get('pairing_key', ''), old):
+            write_atomic(settings, pc_bak.read_bytes())
+            say('PC: settings put back from %s' % pc_bak.name)
         ok = verify(args_controller(settings), old, new)
         say('RESULT fail, put back: %s' % ('both sides on the old key' if ok else 'CHECK BY HAND'))
         return 3 if ok else 4
     # The Pi could not be put back: the PC follows the key the Pi holds.
-    data_new = swap_key(pc_bak.read_bytes(), old, new, 'pairing_key')
+    data_new = swap_key(pc_bak.read_bytes(), old, new, 'pairing_key') if new else None
     return follow_pi(args, settings, data_new, old, new, stamp)
 
 
@@ -675,6 +753,10 @@ def cmd_rollback(args):
     pc_bak = settings.with_name(settings.name + SUFFIX.format(args.stamp))
     raw, cfg, new, controller = load_settings(settings)
     braw, bcfg, old, _ = load_settings(pc_bak)
+    if same(new, old):
+        # Review qf-review-key: the PC never took the new key (the script was killed during the
+        # Pi run). The Pi puts back its backup if its settings differ from it in the key alone.
+        new = None
     return put_back(args, settings, pc_bak, old, new, args.stamp)
 
 
@@ -724,6 +806,11 @@ def main():
         return 2
     except Exception as e:
         say('RESULT fail: %s: %s (run status)' % (type(e).__name__, e))
+        return 4
+    except KeyboardInterrupt:
+        # Review qf-review-key: a Ctrl-C mid-run gets the same clear line, not a traceback.
+        say('RESULT fail: interrupted; the Pi run, if started, goes on to its end. Run status, '
+            'then rollback --stamp with the stamp of the PC backup printed above.')
         return 4
 
 
