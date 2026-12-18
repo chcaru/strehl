@@ -6,7 +6,7 @@ Procedure: `experiments/frontier-impl-2026-12-10/rig-handover.md`. Worktree
 `C:\strehl-scratch\impl\wt\rig-night11` (`impl/rig-night11`, from main a9f1e46c7). Scratch
 `C:\strehl-scratch\impl\rig-night11\`; captures `C:\strehl-scratch\impl\rig\caps\night11\<block>\`; small
 results in [rig-night11/](rig-night11/). Scripts in `experiments/frontier-impl-2026-12-10/rig-night/` on this
-branch (new: `d11deadman.py`, `d11sets.py`).
+branch (new: `d11deadman.py`, `d11sets.py`, `d11chain.py`, `d11watch.py`).
 
 ## Programme (written 01:35; times move with the night)
 
@@ -130,6 +130,94 @@ asks for a hold within 15 s of another instance's last call.
   (a cosmetic fault, recorded only).
 - **Released by hand** (`hold release-now`) at 03:38:26; the program's `release` at 03:38:29 (Heat 21, furnace on).
   **Heating off for this hold: 02:30:20 to 03:38:29, 68 min**; with A2's 2 min 8 s, 70 min so far tonight.
-- Moved off D: to `caps\night11\product\stack-1797591159745-115392`.
+- Moved off D: to `caps\night11\product\stack-1797591159745-115392` (03:46; 516 files, 19 712 981 605 bytes after
+  the move).
 
-<!-- BODY -->
+## Part 5: block D, the darks after B (03:39 to 03:48), the heating on
+
+`d11sets.py D 60544 off ...`: managed power off, the lamp switched off and its plug cut, **the plug read 0 W before
+and after every run**; ISO and shutter read back after every run, all as asked. Camera on since 01:36 (warm). Four-shot
+survey runs at 60,544 (`caps\night11\D\`), MEASURED:
+
+| ISO | Shutter | Groups | Frames | Time |
+| --- | --- | --- | --- | --- |
+| 100 | 8 s (base) | 8 | 32 | 03:39:08 to 03:43:58 |
+| 100 | 2.5 s | 4 | 16 | 03:44:02 to 03:45:04 |
+| 100 | 1.3 s (the ladder's rung) | 4 | 16 | 03:45:08 to 03:45:49 |
+| 100 | 1/8 s | 4 | 16 | 03:45:53 to 03:46:19 |
+| 320 | 2.5 s | 4 | 16 | 03:46:22 to 03:47:25 |
+| 100 | 1 s (qh-raw R2) | 4 | 16 | 03:47:29 to 03:48:06 |
+| 100 | 1/100 s (qh-raw R2) | 4 | 16 | 03:48:10 to 03:48:34 |
+
+Managed power back on 03:48:36; the lamp's plug on, 170.9 W. Together with the early set (part 2) the darks give
+qh-raw R2's early and late pairs and qh-capture R3's 2.5 s, 4 s and 5 s.
+
+## Part 6: the second hold, blocks C, C2, E, F (from 03:58)
+
+- **The repeat plane: 60,680** (a plane of B; the sweep's densest detail at 60,674.5). Live view at 1 s
+  ([liveview-60680.png](rig-night11/liveview-60680.png)): the body's scales in focus at the lower left, the antenna
+  and its club defocused in front; no clear hair or seta stands in front of a deeper surface (qh-compute R1, in
+  part).
+- **The stand:** `hold_stand` at 03:58:42.8 from the test desktop; "hold request 52 … to desktop 78362483"; `held`
+  from 03:58:43, cap **05:28:43**; the program's `hold` (Heat 15) at **03:58:48**. Survey runs left it standing
+  (rows `held`, `standing` true throughout).
+- **C** from 04:13:58, 15 min 10 s after the heating went off: 16 groups at 8 s (04:13:58 to 04:23:36), then qh-raw
+  R1's 8 groups at 1 s (04:23:41 to 04:24:52); ISO 100 read back; indoor 20.5 C. Each survey run begins with the
+  host's approach and first-plane settle, so its first groups also serve qh-capture R2 (ring-down).
+- **C2** (04:25:26 to 04:30:34): 6 single-group runs at 8 s, each after a move to 60,697 and back to 60,680 (+17,
+  one product step), through `d11sets.py --move-away 17`; no new code in the capture loop.
+- **E** (04:30:41 to 04:43:37), interleaved over 4 rounds (A B C D E A B C D E …): ISO 100 2.5 s, ISO 320 2.5 s,
+  ISO 400 2 s, ISO 800 1 s (8 groups each, 2 a round) and ISO 100 2 s (4 groups, 1 a round, qh-capture R4's "same
+  time as B"). **ISO and shutter read back after every run, all as set**; ISO 100 set again at the end.
+- **F** (04:43:44 to 04:48:07), flicker: ISO 100, 4 groups each at 1/8, 1/25, 1/30, 1/50, 1/60, 1/100, 1/125 and
+  1/250 s (the camera has 1/125, not 1/120).
+- **E-R4** (04:48:57 to 04:56:34), qh-capture R4 in full: A B C interleaved over 4 rounds, one group a run: ISO 100
+  8 s, ISO 400 2 s, ISO 100 2 s.
+- Indoor 20 to 21 C throughout (the watchdog's limit 19.0 never reached); no alert.
+- **Released by hand** 04:57:07; the program's `release` 04:57:10 (Heat 21, the furnace started at once). **Heating
+  off for this hold: 03:58:48 to 04:57:10, 58 min.**
+- **G, qh-capture R5** (04:57:38 to 05:03:02), after the release: 6 single-group runs at 60,680, 8 s, ISO 100, the
+  thermostat read before and after each: **furnace running (state 1) at every read**, Heat 21, indoor 21 C.
+
+**Heating off tonight: 2 min 8 s (A2) + 68 min 9 s (hold 1) + 58 min 22 s (hold 2) = 128.7 min**, of the 170
+allowed; 20 min 19 s of heat between the two long holds (03:38:29 to 03:58:48).
+
+## Part 7: the requests file (`C:\strehl-scratch\impl\qh\rig-requests.md`, read 01:43, 02:20, 03:49)
+
+| Request | Done | Where |
+| --- | --- | --- |
+| qh-raw R1 (repeats at the base shutter and at 1 s) | **run**: 16 groups at 8 s and 8 at 1 s, held | `C\` |
+| qh-raw R2 (darks at 8 s, 1 s, 1/100 s, early and late) | **run**, both pairs; lens not capped (no hands) | `D-early\`, `D\` |
+| qh-compute R1 (aim the repeat plane at in-focus texture with a hair in front) | **in part**: 60,680 has in-focus scales; no hair found in front | `C\` and the live view |
+| qh-capture R1 (pixel-shift interval) | not shot: **withdrawn** by its lane (01:47) | |
+| qh-capture R2 (ring-down after a Start's approach) | **no extra frames**: every survey run starts with an approach; B's first plane is in B | `C\`, `E\`, `F\`, `product\` |
+| qh-capture R3 (darks at 2.5, 4, 5 s) | **run**, 2 groups each (8 frames), early; 2.5 s also late | `D-early\`, `D\` |
+| qh-capture R4 (ISO set interleaved) | **run** in full (E-R4) besides E's own interleave | `E-R4\`, `E\` |
+| qh-capture R5 (repeats with the furnace running) | **run**, 6 groups | `G-R5-furnace\` |
+
+## Part 8: restore (05:03 to 05:06), read back
+
+All MEASURED from the devices.
+- Holds: none held (`released`, `by_hand`), alerts []; `%LOCALAPPDATA%\Strehl\holds` 0 files; **the Pi's
+  `holds.json` byte-equal** (`filecmp` True, `886447b0…`).
+- **The owner's plan** (`day2.settings`, 05:03): Start 23850, End 25206, step 8, 500/128/120, the ladder (equal),
+  subject 22642, error correction 2, **managed power on** (as found; the dark sets had switched it off and back).
+  After the disconnect `start_set`/`end_set` read false, as found.
+- **Camera as found:** ISO 100, 1 s (655370), f/8, four-shot, set and read back; **lens 59523** read back.
+- Test desktop closed (`shutdown` accepted at the first call); its process gone. Lamp and camera off through the host;
+  **camera plug off 0 W, lamp plug off 0 W** (05:03:42).
+- **Thermostat Heat 21** (05:03:43; the furnace on its own call, indoor 21 C).
+- **The owner's five files equal** to the backups; the full listing (1 249 files) equal except
+  `hold-programs\heating-hold.log` and the receiver's `receiver.runs.json` and `receiver.stored-sizes.json` (as on
+  day 10). **`%LOCALAPPDATA%\Strehl\logs` does not exist.**
+- **D: equal to as found** (156 entries, 56 GB free); every run of tonight moved to
+  `C:\strehl-scratch\impl\rig\caps\night11\` (51 GB).
+- Processes: the watchdog ended by its STOP file; the dead-man (pid 48292) and the two loggers (65436, 105308),
+  all started by this lane, stopped by id. Strehl processes left: the owner's receiver (pid 109400) only.
+
+## Kept here
+
+[captures.json](rig-night11/captures.json) and [captures-README.md](rig-night11/captures-README.md) (copies of the
+two files at `caps\night11\`), the transitions log [d3log.txt](rig-night11/d3log.txt), the test desktop's request log
+[desktop-requests.log](rig-night11/desktop-requests.log), the thermostat log
+[thermostat.jsonl](rig-night11/thermostat.jsonl), the plan view at A3, the live views and the level checks.
