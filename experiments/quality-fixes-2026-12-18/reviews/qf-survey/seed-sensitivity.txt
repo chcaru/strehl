@@ -1,0 +1,30 @@
+QFR_CURVE curve=520 seed=None
+QFR_CURVE curve=540 seed=None
+QFR_CURVE curve=570 seed=None
+QFR_CURVE curve=600 seed=Some(55.6596458194025)
+QFR_CURVE curve=650 seed=Some(70.77361354062701)
+QFR_CURVE curve=700 seed=Some(84.09925820435784)
+QFR_CURVE curve=800 seed=Some(107.97622382996782)
+QFR_CURVE curve=882 seed=Some(125.99931172708305)
+QFR_CURVE curve=1000 seed=Some(150.55130736567472)
+QFR_CURVE curve=1200 seed=Some(190.0486513594479)
+QFR_CURVE curve=1500 seed=Some(246.74655046554895)
+QFR_SEED f=0.5 w0=63.0 cluster=55x8.4 span=454 span_true=3.60 per_true_width=15.00 grid=63.0 grid_per_true=2.00 raws=254 host_s=645 deadline=1028 found=true dense=59 gap=8 left_out=None
+QFR_SEED f=0.7 w0=88.2 cluster=55x11.8 span=635 span_true=5.04 per_true_width=10.71 grid=88.2 grid_per_true=1.43 raws=200 host_s=513 deadline=829 found=true dense=59 gap=12 left_out=None
+QFR_SEED f=0.77 w0=97.0 cluster=55x12.9 span=699 span_true=5.54 per_true_width=9.74 grid=97.0 grid_per_true=1.30 raws=188 host_s=483 deadline=785 found=true dense=59 gap=13 left_out=None
+QFR_SEED f=1 w0=126.0 cluster=55x16.8 span=907 span_true=7.20 per_true_width=7.50 grid=126.0 grid_per_true=1.00 raws=159 host_s=413 deadline=679 found=true dense=59 gap=17 left_out=None
+QFR_SEED f=1.3 w0=163.8 cluster=55x21.8 span=1179 span_true=9.36 per_true_width=5.77 grid=163.8 grid_per_true=0.77 raws=138 host_s=361 deadline=602 found=true dense=58 gap=22 left_out=None
+QFR_SEED f=1.5 w0=189.0 cluster=55x25.2 span=1361 span_true=10.80 per_true_width=5.00 grid=189.0 grid_per_true=0.67 raws=128 host_s=336 deadline=564 found=true dense=59 gap=25 left_out=None
+QFR_SEED f=1.875 w0=236.2 cluster=55x31.5 span=1701 span_true=13.50 per_true_width=4.00 grid=236.2 grid_per_true=0.53 raws=116 host_s=307 deadline=520 found=true dense=59 gap=31 left_out=None
+QFR_SEED f=2 w0=252.0 cluster=55x33.6 span=1814 span_true=14.40 per_true_width=3.75 grid=252.0 grid_per_true=0.50 raws=113 host_s=300 deadline=509 found=true dense=59 gap=33 left_out=None
+QFR_SEED f=2.5 w0=315.0 cluster=55x42.0 span=2268 span_true=18.00 per_true_width=3.00 grid=315.0 grid_per_true=0.40 raws=104 host_s=277 deadline=476 found=true dense=58 gap=42 left_out=None
+QFR_SEED f=3 w0=378.0 cluster=55x50.4 span=2722 span_true=21.60 per_true_width=2.50 grid=378.0 grid_per_true=0.33 raws=96 host_s=258 deadline=447 found=true dense=59 gap=50 left_out=None
+QFR_MEMORY f=0.36 w0=45.4 cluster=25x9.1 span=218 span_true=1.73 grid=56.7 grid_per_true=2.22 raws=244 host_s=608 found=true dense=27 gap=9 left_out=Some("the survey's grid spaced 57 units, 1.25 sharp depths, to finish inside its limit: at 45 units its 297 RAWs would take 739 s, past 90 % of its 720 s limit")
+QFR_MEMORY f=0.5 w0=63.0 cluster=25x12.6 span=302 span_true=2.40 grid=63.0 grid_per_true=2.00 raws=224 host_s=560 found=true dense=28 gap=13 left_out=None
+QFR_MEMORY f=0.6 w0=75.6 cluster=25x15.1 span=363 span_true=2.88 grid=75.6 grid_per_true=1.67 raws=192 host_s=482 found=true dense=28 gap=15 left_out=None
+QFR_MEMORY f=0.7 w0=88.2 cluster=25x17.6 span=423 span_true=3.36 grid=88.2 grid_per_true=1.43 raws=170 host_s=427 found=true dense=28 gap=18 left_out=None
+QFR_MEMORY f=0.8 w0=100.8 cluster=25x20.2 span=484 span_true=3.84 grid=100.8 grid_per_true=1.25 raws=153 host_s=386 found=true dense=28 gap=20 left_out=None
+QFR_MEMORY f=1 w0=126.0 cluster=25x25.2 span=605 span_true=4.80 grid=126.0 grid_per_true=1.00 raws=129 host_s=327 found=true dense=27 gap=25 left_out=None
+QFR_1X curve=570 source=default w0=45.0 cluster=25x9.0 grid=45.0 raws=81 host_s=210 (default 45: raws=81 host_s=210)
+QFR_1X curve=600 source=sweep w0=55.7 cluster=55x7.4 grid=55.7 raws=102 host_s=273 (default 45: raws=81 host_s=210)
+QFR_1X curve=650 source=sweep w0=70.8 cluster=55x9.4 grid=70.8 raws=95 host_s=255 (default 45: raws=81 host_s=210)

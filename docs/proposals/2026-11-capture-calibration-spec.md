@@ -190,7 +190,8 @@ lens position (section 8), else 45:
   taken and the lens has not moved for the larger of 60 s and five of its intervals, and
   the host is then asked to stop it. The survey's reader finds a cluster that grid
   positions fall inside, and reads the width from every long position when the cluster
-  spans under four of the widths it reads.
+  spans under four of the widths it reads, or gives no width at all (added by the lane's
+  review).
 
 ### 4.3 Stopping and failing
 

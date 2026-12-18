@@ -469,6 +469,51 @@ fn a_clean_cluster_is_found_as_before() {
     );
 }
 
+/// Review of lane qf-survey: the step as `step_from` reports it, with only
+/// the width and its flag set.
+fn read(width: Option<f64>, width_low: bool) -> StepJson {
+    StepJson {
+        width,
+        width_low,
+        ..step_from(&[], &[], &[], "test".into())
+    }
+}
+
+/// Review of lane qf-survey: the reader reads every long position when the
+/// found cluster reads low (the lane's fall-back) and when it gives no width
+/// at all (the review's addition: on rig night 11's RAWs a cluster of 20 of
+/// its 9-unit positions gave none, where every long position read 126 and
+/// the reader before the lane read the same); never without a cluster, never
+/// when the cluster is all the long positions there are, and never when the
+/// cluster's reading stands.
+#[test]
+fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    assert!(plan.dense_is_cluster && plan.longs.len() > plan.dense.len());
+    assert_eq!(
+        every_long_instead(&plan, &read(Some(88.6), true)),
+        Some("every long position (the dense cluster spans under four sharp depths)")
+    );
+    assert_eq!(
+        every_long_instead(&plan, &read(None, false)),
+        Some("every long position (the dense cluster gave no width)")
+    );
+    assert_eq!(every_long_instead(&plan, &read(Some(126.0), false)), None);
+    // Without a cluster the dense set already is every long position.
+    let mut none = plan.clone();
+    none.dense_is_cluster = false;
+    none.dense = none.longs.clone();
+    assert_eq!(every_long_instead(&none, &read(None, false)), None);
+    assert_eq!(every_long_instead(&none, &read(Some(88.6), true)), None);
+    // A cluster that is every long position: nothing else to read.
+    let mut all = plan.clone();
+    all.dense = all.longs.clone();
+    assert_eq!(every_long_instead(&all, &read(None, false)), None);
+}
+
 #[test]
 fn spread_keeps_the_ends() {
     let shots: Vec<Shot> = (0..30)

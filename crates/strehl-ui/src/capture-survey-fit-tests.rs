@@ -679,6 +679,25 @@ fn start_survey_seeds_fits_and_reports() {
     }
 }
 
+/// Review of lane qf-survey (its mutation R2): the running line and the
+/// stall timer count only the survey's own RAWs. While the host reports
+/// another run (not ours), its count is not the survey's, though the host's
+/// work still holds the stall timer off; once the run is ours, its count is.
+#[test]
+fn another_runs_raws_are_not_the_surveys() {
+    let t0 = Instant::now();
+    let mut w = super::super::tools::SurveyWatch::new(129, Some(327.0), t0);
+    let s = snapshot(capturing(50), true);
+    let later = |s: u64| t0 + std::time::Duration::from_secs(s);
+    assert_eq!(w.observe(&s, false, later(1)), None);
+    assert_eq!(w.done, 0);
+    // The host busy with another run is not a stall, even past the limit.
+    assert_eq!(w.observe(&s, false, later(90)), None);
+    assert_eq!(w.done, 0);
+    assert_eq!(w.observe(&s, true, later(91)), None);
+    assert_eq!(w.done, 50);
+}
+
 /// A live view simulated from a run's long RAWs (the grounding's
 /// `sim-live.py`, ported): each RAW's 2 x 2 quads averaged, reduced to the
 /// camera's 1024 x 680 preview by box means, toned as a preview (0.4 of the

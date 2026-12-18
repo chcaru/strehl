@@ -2027,6 +2027,27 @@ pub fn step_from(
     }
 }
 
+/// Lane qf-survey and its review (`qf-review-survey`): whether the width is
+/// read from every long position instead of the dense cluster's own reading,
+/// and the words for that source. Only for a cluster with long positions
+/// outside it: when its reading spans under
+/// [`crate::focus_step_cmd::MIN_SPAN_WIDTHS`] (`width_low`), or when it gives
+/// no width at all (a cluster too short to hold a tile's peak at half height
+/// on both sides). On rig night 11's survey RAWs a cluster of 20 or fewer of
+/// its 9-unit positions gave no width, where every long position read 126.
+pub fn every_long_instead(plan: &Plan, step: &StepJson) -> Option<&'static str> {
+    if !plan.dense_is_cluster || plan.longs.len() <= plan.dense.len() {
+        return None;
+    }
+    if step.width.is_none() {
+        Some("every long position (the dense cluster gave no width)")
+    } else if step.width_low {
+        Some("every long position (the dense cluster spans under four sharp depths)")
+    } else {
+        None
+    }
+}
+
 // ------------------------------------------------------------------ output
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -2369,12 +2390,11 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
     // Lane qf-survey: a cluster that spans under the minimum of the width it
     // reads (planned for a width far under the subject's) reads it low; the
     // width is then read from every long position, as when no cluster was
-    // found (rig day 10's 158 positions 45 apart read 126).
-    if plan.dense_is_cluster && step.width_low && plan.longs.len() > plan.dense.len() {
-        step = step_over(
-            &plan.longs,
-            "every long position (the dense cluster spans under four sharp depths)",
-        )?;
+    // found (rig day 10's 158 positions 45 apart read 126). Its review: also
+    // when the cluster gives no width at all (too short to hold a tile's
+    // peak), as the reader did before the cluster was found.
+    if let Some(kind) = every_long_instead(&plan, &step) {
+        step = step_over(&plan.longs, kind)?;
     }
     // C2: the dense cluster's coherent width (its own decodes).
     if args.coherent_width {
