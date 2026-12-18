@@ -1,0 +1,340 @@
+{
+ "case": "p1500-in",
+ "planes": 1500,
+ "cap": "in",
+ "max_minutes": 16,
+ "order": [
+  "on",
+  "cw-off",
+  "B",
+  "B",
+  "cw-off",
+  "on",
+  "on",
+  "cw-off",
+  "B"
+ ],
+ "runs": {
+  "00-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.524,
+     "p95": 1.359,
+     "p99": 1.727
+    },
+    "cost": {
+     "p50": 0.947,
+     "p95": 2.039,
+     "p99": 2.791
+    },
+    "interval": {
+     "p50": 16.654,
+     "p95": 17.061,
+     "p99": 17.372
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 250.6,
+    "peak_private_mb": 648.7
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,353 wow=0 cpu_load=4 time=23:38",
+    "after": "idle_s=3,377 wow=0 cpu_load=4 time=23:38"
+   }
+  },
+  "01-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.513,
+     "p95": 1.287,
+     "p99": 1.582
+    },
+    "cost": {
+     "p50": 0.959,
+     "p95": 2.057,
+     "p99": 3.35
+    },
+    "interval": {
+     "p50": 16.655,
+     "p95": 17.051,
+     "p99": 17.232
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 264.2,
+    "peak_private_mb": 659.2
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,381 wow=0 cpu_load=2 time=23:38",
+    "after": "idle_s=3,405 wow=0 cpu_load=1 time=23:39"
+   }
+  },
+  "02-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.505,
+     "p95": 1.296,
+     "p99": 1.603
+    },
+    "cost": {
+     "p50": 0.928,
+     "p95": 2.057,
+     "p99": 2.615
+    },
+    "interval": {
+     "p50": 16.658,
+     "p95": 17.066,
+     "p99": 17.329
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 256.3,
+    "peak_private_mb": 649.8
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,409 wow=0 cpu_load=1 time=23:39",
+    "after": "idle_s=3,433 wow=0 cpu_load=3 time=23:39"
+   }
+  },
+  "03-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.506,
+     "p95": 1.336,
+     "p99": 1.665
+    },
+    "cost": {
+     "p50": 0.945,
+     "p95": 2.052,
+     "p99": 3.138
+    },
+    "interval": {
+     "p50": 16.66,
+     "p95": 17.054,
+     "p99": 17.447
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 257.8,
+    "peak_private_mb": 650.5
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,437 wow=0 cpu_load=1 time=23:39",
+    "after": "idle_s=3,461 wow=0 cpu_load=1 time=23:40"
+   }
+  },
+  "04-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.519,
+     "p95": 1.358,
+     "p99": 1.635
+    },
+    "cost": {
+     "p50": 0.964,
+     "p95": 2.082,
+     "p99": 3.264
+    },
+    "interval": {
+     "p50": 16.658,
+     "p95": 17.044,
+     "p99": 17.256
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 255.4,
+    "peak_private_mb": 650.1
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,465 wow=0 cpu_load=2 time=23:40",
+    "after": "idle_s=3,489 wow=0 cpu_load=0 time=23:40"
+   }
+  },
+  "05-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.522,
+     "p95": 1.35,
+     "p99": 1.588
+    },
+    "cost": {
+     "p50": 0.949,
+     "p95": 2.052,
+     "p99": 2.906
+    },
+    "interval": {
+     "p50": 16.656,
+     "p95": 17.06,
+     "p99": 17.346
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 257.6,
+    "peak_private_mb": 649.9
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,493 wow=0 cpu_load=2 time=23:40",
+    "after": "idle_s=3,518 wow=0 cpu_load=2 time=23:41"
+   }
+  },
+  "06-on": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.514,
+     "p95": 1.283,
+     "p99": 1.713
+    },
+    "cost": {
+     "p50": 0.953,
+     "p95": 2.043,
+     "p99": 3.022
+    },
+    "interval": {
+     "p50": 16.655,
+     "p95": 17.091,
+     "p99": 17.413
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 261.2,
+    "peak_private_mb": 653.7
+   },
+   "arm": "on",
+   "host_load": {
+    "before": "idle_s=3,522 wow=0 cpu_load=3 time=23:41",
+    "after": "idle_s=3,546 wow=0 cpu_load=1 time=23:41"
+   }
+  },
+  "07-cw-off": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.51,
+     "p95": 1.312,
+     "p99": 1.623
+    },
+    "cost": {
+     "p50": 0.938,
+     "p95": 2.034,
+     "p99": 2.675
+    },
+    "interval": {
+     "p50": 16.656,
+     "p95": 17.042,
+     "p99": 17.372
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 264.6,
+    "peak_private_mb": 656.3
+   },
+   "arm": "cw-off",
+   "host_load": {
+    "before": "idle_s=3,550 wow=0 cpu_load=2 time=23:41",
+    "after": "idle_s=3,574 wow=0 cpu_load=2 time=23:41"
+   }
+  },
+  "08-B": {
+   "exit": 0,
+   "summary": {
+    "frames": 1229,
+    "missing_target": 2500,
+    "update": {
+     "p50": 0.497,
+     "p95": 1.332,
+     "p99": 1.603
+    },
+    "cost": {
+     "p50": 0.931,
+     "p95": 2.012,
+     "p99": 3.203
+    },
+    "interval": {
+     "p50": 16.653,
+     "p95": 17.057,
+     "p99": 17.493
+    }
+   },
+   "memory": {
+    "pids": 1,
+    "peak_wset_mb": 256.6,
+    "peak_private_mb": 651.8
+   },
+   "arm": "B",
+   "host_load": {
+    "before": "idle_s=3,578 wow=0 cpu_load=3 time=23:42",
+    "after": "idle_s=3,602 wow=0 cpu_load=1 time=23:42"
+   }
+  }
+ },
+ "complete": true,
+ "host": {
+  "planned": 1500,
+  "shutter": 65541,
+  "shutter_options": [
+   "1/10",
+   "1/5",
+   "6/10"
+  ],
+  "highlight": {
+   "every": 2,
+   "first_plane": 1,
+   "last_plane": 4294967295,
+   "shorter": 65546,
+   "shots": 4,
+   "shutter": 65541
+  }
+ },
+ "plan_view": {
+  "launch_exit": 0,
+  "words": {
+   "caps": [
+    "Heating will be released at about 23:54, about plane 9 of 1500: its 16 minutes count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit (max_minutes, now 16, in the holds file on the camera host)"
+   ],
+   "entries": 1,
+   "strip": ""
+  }
+ },
+ "idle_probe": {
+  "before": "idle_s=3,347 wow=0 cpu_load=1 time=23:38",
+  "after": "idle_s=3,606 wow=0 cpu_load=1 time=23:42",
+  "owner_back": false
+ }
+}

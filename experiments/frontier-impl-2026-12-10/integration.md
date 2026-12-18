@@ -3557,13 +3557,15 @@ memory is peak working set / peak private in MB (MEASURED).
   - Capture: all seven pairs pass.
   - Develop: the repeat passes every B-N pair, and B fails its own A/A pair.
   - The ladder (frame cost and interval) and the start are unchanged; the owed runs confirm the ladder.
-- **One open item: develop's peak private memory is higher on candidate 19, with the switches on or off.**
+- **Develop's peak private memory, found noise in the last cells (below):** at first it read higher on candidate 19,
+  with the switches on or off.
   - N exceeds B by +28, +31 and +49 MB in three sessions; peak working set is equal (1,800 to 1,808 MB).
   - N with all three switches off (2,412.6 MB) equals N on (2,416.3 MB), so it does not come from the switched
     code.
   - B's three runs range 2,363.5 to 2,391.0 MB; N's four range 2,391.8 to 2,421.7. The ranges touch but do not
     overlap.
-  - Not found. It needs one look before landing if private commit counts against rule 51.
+  - Resolved in "Part 2, the last two cells": with n = 9 per arm the ranges overlap; the difference is the height
+    of a one-second loading spike, and the steady state is equal.
 - **Switched off costs nothing:** the start cell is equal off and on; sweep and ladder with N off equal B.
 - **Switched on:**
   - The sweep's CPU per position is inside the noise (the part 2 run's +19 % with n = 2 did not repeat).
@@ -3631,10 +3633,94 @@ What the owed runs show:
 
 - Part 2's cells are complete: the nine main cells, `capround2` (6 of 6 after the owed run), and the owed
   attribution runs.
-- Still open, as findings rather than runs owed:
-  - The source of develop's higher peak private memory (+28 to +49 MB, also with the switches off).
-  - A frame-time cell with holds defined and a long plan (the plan view's per-frame cap estimate).
-  - The log thread's share of the queue's fixed 4.5 MB (needs code to separate).
+- Still open: the log thread's share of the queue's fixed 4.5 MB (needs code to separate). The develop memory
+  question and the plan view with a hold defined are answered in "Part 2, the last two cells".
+
+### Part 2, the last two cells (2026-12-17, 23:23 to 23:46, under the root's quiet.flag)
+
+**1. The plan view with a hold defined** (`holdview19.py`; MEASURED).
+- Setup:
+  - Host: the real `strehl-capture-headless --demo` with one host hold, Heating (the hold fixture; settle 900 s).
+  - Plan: 350 or 1,500 planes, with a highlight ladder (4 RAWs every second plane at 1/5 s and a shorter rung at
+    1/10 s; the demo camera lists three shutters).
+  - Cap: "in" is max_minutes 16, so the cap falls inside the plan and a line is formatted. A headless desktop
+    read it first, for example "Heating will be released at about 23:54, about plane 9 of 1500: its 16 minutes
+    count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit ...".
+    "Out" is max_minutes 1440: no line.
+- Renders: per case, nine traced offscreen renders of Capture at 1680 by 1050, 20 s of redraws, 1,229 frames
+  each.
+- Arms, interleaved on, cw-off, B, B, cw-off, on, on, cw-off, B:
+  - on: candidate 19.
+  - cw-off: candidate 19 with `STREHL_CAP_WORDS=off`.
+  - B: candidate 18.
+- The hold rows sit below the visible part of the plan column, but the column is one `ScrollArea::show`, which
+  lays out its whole content every frame. So `plan_rows` and `View::plan_cap_words` (`capture-holds.rs` lines 1530
+  and 1630) ran on every one of these frames (VERIFIED from code).
+- Each case's idle probe read idle_s 2,827 to 3,867 with wow 0; host load was 0 to 4 %.
+- `plan_cap_words` was not timed on its own: no trace point reaches it without new code in the crate, and a bench
+  in the test tree would need a rebuild of the crate.
+
+Medians, range in brackets, n = 3 per arm (ms; memory MB):
+
+| Case | Arm | Update p50 / p95 / p99 | Frame cost p50 / p95 / p99 | Interval p99 | Peak WS / private |
+| --- | --- | --- | --- | --- | --- |
+| 350, cap in | on | 0.480 (0.468..0.480) / 1.273 / 1.677 | 0.907 / 2.012 (1.94..2.02) / 3.004 | 17.41 | 260.3 / 654.5 |
+| | cw-off | 0.483 (0.482..0.485) / 1.288 / 1.653 | 0.918 / 2.048 (2.00..2.06) / 2.819 | 17.30 | 255.8 / 650.5 |
+| | B | 0.477 (0.472..0.482) / 1.285 / 1.637 | 0.899 / 1.979 (1.96..2.01) / 2.866 | 17.41 | 255.1 / 648.9 |
+| 350, cap out | on | 0.482 (0.471..0.488) / 1.274 / 1.572 | 0.909 / 2.023 / 3.010 | 17.31 | 256.9 / 651.4 |
+| | cw-off | 0.475 (0.474..0.475) / 1.308 / 1.649 | 0.897 / 2.025 / 2.750 | 17.33 | 264.6 / 657.2 |
+| | B | 0.460 (0.456..0.485) / 1.226 / 1.632 | 0.891 / 1.981 / 3.122 | 17.36 | 258.2 / 654.2 |
+| 1,500, cap in | on | 0.522 (0.514..0.524) / 1.350 / 1.713 | 0.949 / 2.043 / 2.906 | 17.37 | 257.6 / 649.9 |
+| | cw-off | 0.513 (0.510..0.519) / 1.312 / 1.623 | 0.959 / 2.057 / 3.264 | 17.26 | 264.2 / 656.3 |
+| | B | 0.505 (0.497..0.506) / 1.332 / 1.603 | 0.931 / 2.052 / 3.138 | 17.45 | 256.6 / 650.5 |
+| 1,500, cap out | on | 0.511 (0.507..0.523) / 1.312 / 1.683 | 0.932 / 2.022 / 2.708 | 17.32 | 263.9 / 655.4 |
+| | cw-off | 0.505 (0.504..0.516) / 1.342 / 1.611 | 0.933 / 2.049 / 2.795 | 17.39 | 260.4 / 655.0 |
+| | B | 0.505 (0.494..0.517) / 1.334 / 1.684 | 0.938 / 2.084 / 2.941 | 17.29 | 263.6 / 651.5 |
+
+**Verdict: on against `STREHL_CAP_WORDS=off` is inside the noise at both sizes, cap in or out.**
+- The ranges of every percentile overlap between on and cw-off. The interval p99 stays at 17.26 to 17.45 ms on
+  every arm, and memory is within ±8 MB with no order.
+- The largest difference is the 1,500-plane case with the cap in. Update p50 is 0.522 ms on against 0.513 cw-off
+  (ranges overlap) and 0.505 B (ranges do not). That puts an upper bound of about 10 to 17 µs a frame on the cap
+  line's estimate at 1,500 planes: about 0.1 % of a 16.7 ms frame. The p95 and p99 do not move with it.
+- Nothing to cache before landing on this evidence (ARGUED from the figures). Caching per snapshot remains a
+  cheap option if a larger plan or many holds ever show it.
+
+**2. Develop's peak private memory, noise or real** (`devmem19.py`; MEASURED).
+- Develop harness runs (the harlequin), interleaved B N B2 N B B2 N B N B2 B N B N B N N.
+- B2 is a second copy of `c18\package2` in scratch, as an A/A control (same SHA-256, `876946e8...`); it is
+  deleted afterwards.
+- Private bytes were sampled every 0.1 s through every run. The cell's idle probe read idle_s 2,469 to 2,756 with
+  wow 0; host load was 0 to 6 %.
+
+| Arm | Runs | Peak private, MB, each run | Median (range) | Peak working set median (range) |
+| --- | --- | --- | --- | --- |
+| B (candidate 18) | 6 here, 3 earlier | 2367.4, 2420.1, 2412.4, 2358.8, 2392.2, 2392.4; earlier 2391.0, 2363.5, 2367.7 | 2391.0 (2358.8..2420.1), n = 9 | 1802.2 (1798.2..1808.4) |
+| N off (candidate 19, three switches off) | 8 here, 1 earlier | 2408.7, 2399.4, 2399.3, 2417.2, 2421.5, 2423.7, 2416.5, 2392.0; earlier 2412.6 | 2412.6 (2392.0..2423.7), n = 9 | 1805.1 (1798.6..1819.3) |
+| B2 (A/A copy of B) | 3 | 2380.3, 2388.7, 2390.0 | 2388.7 (2380.3..2390.0) | 1761.6 (1743.4..1844.8) |
+
+**Verdict: noise in a load-time peak; the steady state is equal.**
+- The ranges overlap. B's 2,420.1 is above seven of N off's nine runs; N off's lowest, 2,392.0, is below four of
+  B's.
+- Do B and B2 differ by as much as B and N off? No: the A/A medians differ by 2 MB (B2's three runs fall inside
+  B's range), while B and N off differ by 22 MB. But B's own spread between runs is 61 MB.
+- Where they part: every run's peak is a transient about 0.9 to 1.0 s after the process starts (the run loading).
+  Medians at the 1 s sample: B 2,375, N off 2,390, B2 2,342 MB. After it, private bytes are the same on all three
+  arms: 1,416 MB at 3 to 5 s, 1,378 MB from 7 s.
+- So the difference is the height of a one-second loading spike sampled at its top, and it varies between runs of
+  the same build as much as between builds. Neither lane changed develop code, and the switched code is not
+  involved (off equals on).
+- Not counted as a regression (ARGUED).
+
+### Still not measured after part 2
+
+- `plan_cap_words` on its own (no timer without new crate code). The bound above comes from whole frames.
+- A plan with several holds. The owner's rig defines one hold.
+- Paint during a live burst.
+- The native window.
+- A cold disk for the cap read.
+- The log thread's share of the queue's 4.5 MB.
+- The rig.
 
 ### Not measured in part 2
 
