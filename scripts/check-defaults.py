@@ -4365,6 +4365,21 @@ REGISTRY: dict[str, Declared] = {
             "an unscreened 0.55 and it was taken silently (designed rise x2.07 against x1.61). Kept off."
         ),
     ),
+    "STREHL_RESTORE_STEADY_CUTOFF": Declared(
+        kind="quality",
+        default="off (a long stack restores on its own joint fit whether or not it passes the screen, as before)",
+        verified="code",
+        backend="pyramid",
+        evidence=(
+            "merge_cmd/restore-steady.rs decide() and optical-restore.rs steady_cutoffs(): `on`, a joint fit that "
+            "measures and passes the screen is used and stored as before; otherwise a screened stored fit of the "
+            "gear within 1 000 focus units, else green's own fit when it stands on its own (not at its ceiling, a "
+            "zero inside the fit window, no signal past it), else not restored; never another focus band's or an "
+            "unscreened fit; a short stack never takes the long path's stand-in. Adds a 'steady cutoff' log line "
+            "and tokens to event=optical-restore. Off byte-identical (lane qf-cutoff)."
+        ),
+        note="Lane qf-cutoff (quality fixes of 2026-12-18, Q16): one capture restores alike in every render; off.",
+    ),
     "STREHL_RESTORE_BLEND": Declared(
         kind="quality",
         default="measured (the blend transfer measured on the usable tiles)",

@@ -1,0 +1,4 @@
+lines: base 2465, lane 2465; compared 2429 / 2429; differing distinct lines 2
+  base x0 lane x1: gpu memory      : 27629 MB free (28475 MB left of this process's budget; 27629 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+  base x1 lane x0: gpu memory      : 27631 MB free (28477 MB left of this process's budget; 27631 MB free on the 32187 MB card over every process); the fold needs about 5121 MB (+1024 MB margin)
+restoration lines: base 5, lane 5, equal True

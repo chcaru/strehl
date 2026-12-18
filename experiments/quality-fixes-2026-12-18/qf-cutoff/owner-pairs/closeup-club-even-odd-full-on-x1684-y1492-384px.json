@@ -1,0 +1,30 @@
+{
+ "size": 384,
+ "transform": "(v - 0.00025) / (1.1539 - 0.00025), clipped, sRGB curve, native scale",
+ "panels": [
+  {
+   "label": "even",
+   "master": "render/c-on-even\\master.tiff",
+   "origin_xy": [
+    1684,
+    1492
+   ]
+  },
+  {
+   "label": "odd",
+   "master": "render/c-on-odd\\master.tiff",
+   "origin_xy": [
+    1684,
+    1492
+   ]
+  },
+  {
+   "label": "full",
+   "master": "render/c-on-full\\master.tiff",
+   "origin_xy": [
+    1684,
+    1492
+   ]
+  }
+ ]
+}
