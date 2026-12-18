@@ -18,3 +18,10 @@ e2-gscarab-published-vs-restacked-6976-3136-128-T1z3.png
 e7-harlequin-leg-edge-published-vs-restacked-600-4560-96-T1z4.png
   Harlequin, the right edge of a femur against the ground; origin (600,4560), 96 px, T1. Left published (11-22),
   right fresh. Both carry the thin dark blue line beside the edge (qh-atlas-07); it is not fixed by a re-stack.
+e6-ggs-magenta-published-vs-today-4770-4730-160-T3z2.png
+  Green-gold scarab, the specular stripe; origin (4770,4730), 160 px, T3. Left published (12-05), right fresh:
+  the violet patch inside the white highlight is in both (qh-atlas-06); the zipper beside it is gone in the fresh.
+e6-ggs-magenta-today-vs-laddercapture-4770-4730-160-T3z2.png
+  The same place. Left fresh render of the published capture; right fresh render of the owner's ladder capture of
+  the same subject (one shorter highlight rung), same recipe: the large patch is gone, small ones remain
+  (qh-atlas-06).

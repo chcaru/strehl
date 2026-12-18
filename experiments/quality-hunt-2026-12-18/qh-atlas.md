@@ -90,6 +90,21 @@ full size.
   0.5 cycles/px 24x higher on the same box). That is detail, not a defect; it fooled the tile indicator
   `perdiag` upward on the harlequin and the green-gold scarab.
 
+### Second pass, later renders
+
+| Tag | Capture and arm | Exit | Wall s | Peak working set GB | Peak private GB | Least available GB | Master SHA-256 (prefix) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| bfly3 | butterfly, `STREHL_PYRAMID_WORKERS=2` | stalled, stopped by the watchdog | 404.5 | 13.36 | 30.58 | 18.7 | none |
+| bfly4-gated | butterfly, `STREHL_PIXEL_SHIFT_ASSEMBLY=gated` | stalled, stopped | 384.0 | 13.42 | 30.54 | 19.5 | none |
+| bfly5-desktop | butterfly, the desktop's resources (32 workers, engine-default decode and read-ahead) | stopped under 5 GB available after 59 s; not repeated | 59.2 | 27.52 | 45.42 | 3.7 | none |
+| ggs-ladder | green-gold scarab, the owner's ladder capture `stack-1796555766941-2293` | 0 | 101.4 | 13.28 | 30.48 | 14.5 | 19c3ea3d9743 |
+| ggs-knee-040 | green-gold scarab, `STREHL_HIGHLIGHT_KNEE=0.40` (first attempt stopped at 1.7 GB available while another lane compiled; retried) | 0 | 40.3 | 12.62 | 27.41 | 21.1 | 73a07d13fced |
+| n11 | night11 product `stack-1797591159745-115392` | stalled, stopped | 364.5 | 13.94 | 31.74 | 13.0 | none |
+| n11-hlf-off | night11 product, `STREHL_HIGHLIGHT_FUSION=off` | stalled, stopped | 342.0 | 9.78 | 25.10 | 24.5 | none |
+
+From about 03:14 every render queued with a ticket under `locks\queue` (coordinator's rule) and took the lock
+only when no older ticket waited, or after an older ticket had left a free lock untaken for 5 minutes.
+
 ## What was looked at
 
 Five of the owner's subjects, chosen to span what the owner shoots:
@@ -446,7 +461,8 @@ renders of the second pass are listed in "Second pass: fresh renders".
   stack), treat that site's colour as unknown and pull it to the neighbourhood's unpinned chroma, instead of
   leaving the pinned channel low. A switch `STREHL_HIGHLIGHT_PINNED_CHROMA`, default off until shown; the place
   is the highlight fusion's replacement step (`crates/strehl-cli/src/highlight-fusion.rs`). The knee moved to
-  0.40 is the cheap arm tried first (see "Second pass, later renders").
+  0.40 was the cheap arm tried first: `STREHL_HIGHLIGHT_KNEE=0.40` on the same capture and cache gives 37
+  patches (1486 px; largest 128 px at the same place) against 49 (1907 px): a fifth less, not a fix.
 - Expected gain: the 49 patches (1907 px) of the green-gold scarab at native scale; at the Web size the faint
   pink smudge (`crops/f5-ggs-magenta-web-fresh-emulated-vs-pubweb-1270-1262-64-T3z5.png`).
 - Cost and risks: (b) could grey real violet glints (the butterfly has real magenta scales: 3649 "patches" on
@@ -491,11 +507,13 @@ renders of the second pass are listed in "Second pass: fresh renders".
   with pixel shift). New: a falsifiable measure and that it holds on three of four subjects today.
 - Confidence: medium for the measurement; low for the cause (argued, not shown).
 
-### qh-atlas-08: today's build cannot stack the butterfly: it stops after the last frame (second pass)
-- Where: engine (the end of the fold), on one capture.
-- What is lost today: the butterfly (`stack-1796648455445-2293`, the owner's most recent photograph) cannot be
-  stacked again with candidate 19 under tonight's settings: every attempt folds all 99 planes and then stops
-  working, with no output and no error, until stopped.
+### qh-atlas-08: today's build stops after the last frame on two captures, one of them tonight's (second pass)
+- Where: engine (the end of the fold), on the captures planned with reactive highlight groups.
+- What is lost today: the butterfly (`stack-1796648455445-2293`, the owner's most recent photograph) and the
+  rig's close-up product stack of tonight (`night11\product\stack-1797591159745-115392`, 64 planes,
+  four-shot groups with highlight rungs) cannot be stacked with candidate 19 under tonight's settings: every
+  attempt folds all planes and then stops working, with no output and no error, until stopped. So the
+  close-up asked for in the coordinator's step 3 has no fresh render here.
 - Evidence: MEASURED, four renders, same capture, fresh cache each:
 
   | Render | Settings beyond the desktop's | Last log line (time) | Then |
@@ -504,6 +522,9 @@ renders of the second pass are listed in "Second pass: fresh renders".
   | bfly2 | the same | the same point (02:55:40) | 300 s silent; stopped by the watchdog |
   | bfly3 | `STREHL_PYRAMID_WORKERS=2` | the same point | 300 s silent; stopped |
   | bfly4-gated | `STREHL_PIXEL_SHIFT_ASSEMBLY=gated` (N11 off) | the same point | 300 s silent; stopped |
+
+  | n11 (night11 product) | lean | frame 64 of 64 folded, a heartbeat (03:49:20) | 300 s silent; stopped |
+  | n11-hlf-off | lean, `STREHL_HIGHLIGHT_FUSION=off` | frame 64 of 64 folded (04:00:35) | 300 s silent; stopped |
 
   A healthy render at that instant prints the fold trace within seconds of its last frame (the green-gold
   scarab's next line is `fold trace : 57.02 s of fold`). Log tails: `tables/fresh/bfly-stalled-log-tail.txt`,
@@ -515,7 +536,17 @@ renders of the second pass are listed in "Second pass: fresh renders".
   What sets this capture apart in its log: 41 four-shot groups demoted to member 1 ("witness tiles disagree
   locally ... motion, a focus slip or a wrong member"; 3 on the harlequin, 0 on the others) and highlight fusion
   of demoted groups' member 1 ("5 of them a demoted base group's member 1"), a path the finished stacks never
-  took. An arm with `STREHL_HIGHLIGHT_FUSION=off` is queued (see later renders).
+  took. The one field in the capture manifests that separates the two stalled captures from the seven that
+  finished (green-gold scarab and its ladder capture, green scarab, weevil, harlequin, dragonfly) is the plan's
+  `highlight.react: true`; both stalled captures have it, none of the finished ones does (CORRELATION only).
+  Highlight fusion is not the cause: the night11 stack with `STREHL_HIGHLIGHT_FUSION=off` stops at the same
+  point (n11-hlf-off, 04:00:35, stopped at 04:05:35). Where it stops, from the code
+  (`crates/strehl-cli/src/merge_cmd.rs`, the fold's `std::thread::scope` at about line 11469 and its end at
+  11680-11687): after the last frame is folded and before `fold_trace::report`, the fold drains the device
+  (`gpu.wait_idle`), finishes the chunk, stops the decode-ahead (`ahead.stop()`), ends the highlight pass,
+  clears the preload and then joins the decoder and prefetcher threads. One of these waits forever; which one is
+  not shown (no stack could be taken: no debugger on this PC). An arm with more decode threads and read-ahead
+  is in "Second pass, later renders".
 - Proposed fix: a watchdog in the engine itself: the fold's end waits on named work (decoders, companion loaders)
   with a timeout that reports what is outstanding; then the defect. The owner's desktop, which runs with 32
   workers and no watchdog, should be checked on this capture by the root (UNVERIFIED whether it hangs there).
@@ -558,6 +589,15 @@ published butterfly `rank-pub-bfly.txt`), with the crops that decided:
   tiles. The indicator is weak (it is not normalised for local level), so this negative is weak.
 - **Glow at the wing edge of the butterfly** (the highest glow tiles): at +4 stops the ground is black to the
   fringe scales (`q-bfly-glow`).
+- **Second pass, on the fresh renders** (`tables/fresh/*-rank.txt`): the same negatives hold. Ringing: the
+  only hit (weevil tile 1536,4352, 0.64 of pixels) is one lone speck on the keyed ground at (1619,4485)
+  (`crops/f6-weevil-lone-speck-fresh-1536-4352-256-T2.png`): a dust-tool job, not ringing. Banding: the weevil's
+  highest tiles (up to 0.35) are code-0 plateaus where the ground key meets the subject, a constant black, not
+  contours (the indicator should exclude code 0; noted, not changed). Soft islands: dark pits between hairs
+  (harlequin 5920,1376) and dark stripes (green-gold scarab), not soft patches. The harlequin's femur that looked
+  soft sits at focus index 66-85 of 162 in the fresh depth map, inside the stack, with full contrast: no depth
+  gap; it looks the same in the old and fresh renders. A diagonal peak in dark noise on the weevil (19x the box
+  median) is not visible in an x8 high-pass view.
 
 ## Ideas not tested
 
