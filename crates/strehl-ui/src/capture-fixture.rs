@@ -171,6 +171,9 @@ pub(crate) fn pass_facts(surveyed: bool) -> super::measure::Facts {
         stillness_wanted: false,
         survey_left_out: None,
         exposure_rule: None,
+        sweep_curve: None,
+        survey_plan: None,
+        survey_progress: None,
     }
 }
 

@@ -509,21 +509,59 @@ pub fn classify(shots: &[Shot]) -> Result<Plan> {
 /// The longest run of shots (in focus order) no further apart than twice
 /// the closest two: the dense cluster, without long-only positions elsewhere
 /// in the range.
+///
+/// Lane qf-survey (the quality hunt's Q7): a grid position that falls
+/// inside the cluster, a few units from a cluster position, made the closest
+/// two the grid's and the cluster's, so every cluster gap broke the run and
+/// no cluster was found (rig night 11: gaps of 4 and 5 among the cluster's
+/// 9; day 10 the same). When the run at the closest gap has fewer than
+/// [`MIN_DENSE`] shots (no cluster, before), each larger gap `g` is tried in
+/// turn: the first whose longest run (gaps at most `2 g`) has [`MIN_DENSE`]
+/// or more shots, at a median gap of at most `1.5 g`, is the cluster, any
+/// grid position inside it included. A run found at the closest gap is used
+/// as before.
 fn dense_run(singles: &[Shot]) -> &[Shot] {
     let Some(min_gap) = singles.windows(2).map(|w| w[1].focus - w[0].focus).min() else {
         return singles;
     };
-    let (mut best, mut start) = ((0, singles.len().min(1)), 0);
-    for i in 1..=singles.len() {
-        let breaks = i == singles.len() || singles[i].focus - singles[i - 1].focus > 2 * min_gap;
-        if breaks {
-            if i - start > best.1 - best.0 {
-                best = (start, i);
+    let run_within = |limit: u64| {
+        let (mut best, mut start) = ((0, singles.len().min(1)), 0);
+        for i in 1..=singles.len() {
+            let breaks = i == singles.len() || singles[i].focus - singles[i - 1].focus > limit;
+            if breaks {
+                if i - start > best.1 - best.0 {
+                    best = (start, i);
+                }
+                start = i;
             }
-            start = i;
+        }
+        best
+    };
+    let first = run_within(2 * min_gap);
+    if first.1 - first.0 >= MIN_DENSE {
+        return &singles[first.0..first.1];
+    }
+    let mut gaps: Vec<u64> = singles
+        .windows(2)
+        .map(|w| w[1].focus - w[0].focus)
+        .collect();
+    gaps.sort_unstable();
+    gaps.dedup();
+    for g in gaps.into_iter().filter(|&g| g > min_gap) {
+        let (a, b) = run_within(2 * g);
+        if b - a < MIN_DENSE {
+            continue;
+        }
+        let mut inner: Vec<u64> = singles[a..b]
+            .windows(2)
+            .map(|w| w[1].focus - w[0].focus)
+            .collect();
+        inner.sort_unstable();
+        if 2 * inner[(inner.len() - 1) / 2] <= 3 * g {
+            return &singles[a..b];
         }
     }
-    &singles[best.0..best.1]
+    &singles[first.0..first.1]
 }
 
 /// Up to `count` shots spread evenly over their focus range (first and last
@@ -2260,69 +2298,85 @@ pub fn run(args: &SurveyArgs) -> Result<()> {
     });
 
     // 2. Step from the dense cluster, over the subject's tiles.
-    let dense_pos: Vec<f64> = plan.dense.iter().map(|s| s.focus as f64).collect();
-    let energies: Vec<(usize, Vec<f64>)> = pool.install(|| {
-        plan.dense
-            .par_iter()
-            .map(|s| -> Result<(usize, Vec<f64>)> {
-                let f = decode(&s.path)?;
-                Ok(tile_energy(&view(&f)))
-            })
-            .collect::<Result<_>>()
-    })?;
-    let step = if let Some((tw, first)) = energies.first() {
-        let tiles = first.len();
-        ensure!(
-            energies.iter().all(|e| e.1.len() == tiles),
-            "exposures of different sizes in one survey"
-        );
-        let mid = dense_pos[dense_pos.len() / 2] as u64;
-        let use_tile: Vec<bool> = match &outline {
-            Some(o) => {
-                let m = o.mask_at(mid as f64, size);
-                (0..tiles)
-                    .map(|t| {
-                        let (tx, ty) = (t % tw, t / tw);
-                        let mut n = 0;
-                        for cy in ty * 8..(ty + 1) * 8 {
-                            for cx in tx * 8..(tx + 1) * 8 {
-                                if cy < m.rows && cx < m.cols && m.cells[cy * m.cols + cx] {
-                                    n += 1;
+    let step_over = |dense: &[Shot], kind: &str| -> Result<StepJson> {
+        let dense_pos: Vec<f64> = dense.iter().map(|s| s.focus as f64).collect();
+        let energies: Vec<(usize, Vec<f64>)> = pool.install(|| {
+            dense
+                .par_iter()
+                .map(|s| -> Result<(usize, Vec<f64>)> {
+                    let f = decode(&s.path)?;
+                    Ok(tile_energy(&view(&f)))
+                })
+                .collect::<Result<_>>()
+        })?;
+        let step = if let Some((tw, first)) = energies.first() {
+            let tiles = first.len();
+            ensure!(
+                energies.iter().all(|e| e.1.len() == tiles),
+                "exposures of different sizes in one survey"
+            );
+            let mid = dense_pos[dense_pos.len() / 2] as u64;
+            let use_tile: Vec<bool> = match &outline {
+                Some(o) => {
+                    let m = o.mask_at(mid as f64, size);
+                    (0..tiles)
+                        .map(|t| {
+                            let (tx, ty) = (t % tw, t / tw);
+                            let mut n = 0;
+                            for cy in ty * 8..(ty + 1) * 8 {
+                                for cx in tx * 8..(tx + 1) * 8 {
+                                    if cy < m.rows && cx < m.cols && m.cells[cy * m.cols + cx] {
+                                        n += 1;
+                                    }
                                 }
                             }
-                        }
-                        n >= 32
-                    })
-                    .collect()
-            }
-            None => vec![true; tiles],
+                            n >= 32
+                        })
+                        .collect()
+                }
+                None => vec![true; tiles],
+            };
+            let ev: Vec<Vec<f64>> = energies.into_iter().map(|e| e.1).collect();
+            let source = format!(
+                "{}: {} positions spaced {:.0} units; {} (computed here, not by focus-step --subject)",
+                kind,
+                dense_pos.len(),
+                {
+                    let mut g: Vec<f64> = dense_pos.windows(2).map(|w| w[1] - w[0]).collect();
+                    g.sort_by(f64::total_cmp);
+                    g.get(g.len() / 2).copied().unwrap_or(0.0)
+                },
+                if outline.is_some() {
+                    "64 px tiles with at least half their area in the subject"
+                } else {
+                    "all 64 px tiles"
+                }
+            );
+            step_from(&dense_pos, &ev, &use_tile, source)
+        } else {
+            step_from(&[], &[], &[], "no long positions".into())
         };
-        let ev: Vec<Vec<f64>> = energies.into_iter().map(|e| e.1).collect();
-        let source = format!(
-            "{}: {} positions spaced {:.0} units; {} (computed here, not by focus-step --subject)",
-            if plan.dense_is_cluster {
-                "dense cluster"
-            } else {
-                "every long position (no dense cluster)"
-            },
-            dense_pos.len(),
-            {
-                let mut g: Vec<f64> = dense_pos.windows(2).map(|w| w[1] - w[0]).collect();
-                g.sort_by(f64::total_cmp);
-                g.get(g.len() / 2).copied().unwrap_or(0.0)
-            },
-            if outline.is_some() {
-                "64 px tiles with at least half their area in the subject"
-            } else {
-                "all 64 px tiles"
-            }
-        );
-        step_from(&dense_pos, &ev, &use_tile, source)
-    } else {
-        step_from(&[], &[], &[], "no long positions".into())
+        Ok(step)
     };
+    let mut step = step_over(
+        &plan.dense,
+        if plan.dense_is_cluster {
+            "dense cluster"
+        } else {
+            "every long position (no dense cluster)"
+        },
+    )?;
+    // Lane qf-survey: a cluster that spans under the minimum of the width it
+    // reads (planned for a width far under the subject's) reads it low; the
+    // width is then read from every long position, as when no cluster was
+    // found (rig day 10's 158 positions 45 apart read 126).
+    if plan.dense_is_cluster && step.width_low && plan.longs.len() > plan.dense.len() {
+        step = step_over(
+            &plan.longs,
+            "every long position (the dense cluster spans under four sharp depths)",
+        )?;
+    }
     // C2: the dense cluster's coherent width (its own decodes).
-    let mut step = step;
     if args.coherent_width {
         let planes: Vec<crate::coherent_width::Plane> = plan
             .dense

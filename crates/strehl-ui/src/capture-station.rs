@@ -734,6 +734,7 @@ impl CaptureWorkspace {
                 open,
                 "calibrated"
                     | "calibrating"
+                    | "calibrating-progress"
                     | "readout"
                     | "step-offer"
                     | "step-offer-used"
@@ -741,7 +742,7 @@ impl CaptureWorkspace {
             ) || lens.is_some())
         {
             self.station.plan.calibration_details = open == "readout";
-            let done = open != "calibrating";
+            let done = !open.starts_with("calibrating");
             self.pass = super::measure::Pass {
                 stage: if done {
                     super::measure::Stage::Done
@@ -756,6 +757,11 @@ impl CaptureWorkspace {
                 finished: done.then(|| fixture::earlier(3)),
                 ..Default::default()
             };
+            // Lane qf-survey (`plan+calibrating-progress`): the survey's
+            // running line part-way, as the host reports its RAWs.
+            if open == "calibrating-progress" {
+                self.pass.facts.survey_progress = Some((24, 62, Some(105.0)));
+            }
             // C1's readout (its switch on): the survey's full exposure and
             // ISO for the fixture's body, then the rule.
             if self.plan_settings.by_capture_time()
@@ -1292,6 +1298,8 @@ impl CaptureWorkspace {
                 "doing": pass.doing,
                 "readout": pass.rows.iter().map(|r| r.to_vec()).collect::<Vec<_>>(),
                 "calibration_cost": pass.calibration_cost,
+                // Lane qf-survey: the survey's price beside Calibrate.
+                "survey_price": pass.survey_price,
                 "probe_line": pass.probe_line,
                 "stale": pass.stale,
                 "proof": pass.proof,
@@ -2662,6 +2670,10 @@ mod closeup_pass_tests;
 #[cfg(test)]
 #[path = "capture-closeup-review-tests.rs"]
 mod closeup_review_tests;
+
+#[cfg(test)]
+#[path = "capture-survey-fit-tests.rs"]
+mod survey_fit_tests;
 
 #[cfg(test)]
 #[path = "capture-retake-station-tests.rs"]
