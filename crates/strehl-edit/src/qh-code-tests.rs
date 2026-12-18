@@ -793,3 +793,31 @@ fn qh_code_ground_key_collar() {
         );
     }
 }
+
+/// Cover pair (third pass): the SDR sRGB rendition of a whole master at the
+/// Web preset's size (long edge 2546, Mitchell, no sharpening, default
+/// recipe), written to `QH_OUT` as `web-sdr-WxH.f32`. `QH_FULL_MASTER`.
+#[test]
+#[ignore = "qh-code: reads a whole master, run by hand"]
+fn qh_code_web_rendition_of_a_master() {
+    let (Ok(path), Ok(dir)) = (std::env::var("QH_FULL_MASTER"), std::env::var("QH_OUT")) else {
+        eprintln!("QH_FULL_MASTER or QH_OUT not set; skipped");
+        return;
+    };
+    let image = load_tiff(std::path::Path::new(&path)).expect("master");
+    let settings = ExportSettings {
+        format: ExportFormat::Avif,
+        color_space: OutputColorSpace::Srgb,
+        hdr: true,
+        resize: Some(Resize {
+            long_edge: 2546,
+            filter: ResizeFilter::Mitchell,
+        }),
+        ..Default::default()
+    };
+    let (size, sdr, _) = crate::export::gain_map_renditions(&image, &DevelopmentRecipe::default(), &settings)
+        .expect("web");
+    let bytes: Vec<u8> = sdr.iter().flat_map(|x| x.to_le_bytes()).collect();
+    std::fs::write(format!("{dir}/web-sdr-{}x{}.f32", size[0], size[1]), bytes).expect("write");
+    eprintln!("{path}: {}x{} -> {}x{}", image.width, image.height, size[0], size[1]);
+}

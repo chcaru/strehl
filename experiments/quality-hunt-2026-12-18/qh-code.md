@@ -916,3 +916,91 @@ Ranked across both passes:
 - New tests (ignored): in `qh-code-tests.rs` `qh_code_dump_full_size_renditions`,
   `qh_code_sdr_sharpening_near_white`, `qh_code_ground_key_collar` (`QH_FULL_MASTER`, `QH_REGION`,
   optional `QH_OUT`); in `glint-layer.rs` `qh_code_glint_weights_do_not_saturate_on_bright_glints`.
+
+### Third pass: the coverage scale (`--cover=scale`, the default) against `--cover=crop`
+
+**Verdict: a negative with a small residual. The default does not resample the finished picture a
+second time; the coverage scale rides in the one gather resample every frame already pays. Against
+the crop arm it costs 2-5 % of amplitude at 0.3-0.4 cycles per scene pixel at native scale, mostly
+through the restoration's own choice of target, and nothing at the Web size. Keep `scale`; no fix
+proposed.**
+
+- **Mechanism, VERIFIED to the line.** `cover_or_explain` (`align_cmd.rs:3032-3112`) bisects the
+  largest `k <= 1` for which every placed frame covers the reference grid with a 3 px margin
+  (`COVER_MARGIN_PX`, `:3128`), then `fit_to_cover` composes `S_k` (a scale about the plane centre)
+  into every frame's placement (`:5361-5390`). That placement is the one transform of the per-site
+  Catmull-Rom pull (`align_cmd.rs:4458`, `:4860`; on the device the same f64 pulls), together with the
+  lateral colour and its refinement: one resample per frame, in linear light, before the fold, the
+  restoration, the chroma step and the ground key. The code says so (`:3033-3042`: "folded into one
+  matrix and paid in one resample"). `--cover=crop` (`STREHL_COVER=crop`) composes nothing and windows
+  the output to `k W x k H` (`:3057-3075`); `skip` is a measurement control. The desktop passes
+  `--cover=crop` only when the "Shared coverage crop" box is ticked (`strehl-ui/src/jobs.rs:1056-1058`,
+  `controls.rs:144`; default off, `jobs.rs:470`). The factor on the owner's stacks, from the library's
+  render logs: 0.9907 (green scarab), 0.9932 (sunset moth), 0.9862 (dragonfly), 0.9905 (8236); the
+  close-up of night 11: 0.9872.
+- **What the ground says.** SYNTHESIS facts 1274, 1289, 1402, 1419, 1459, 1834 and
+  `docs/research/cover-default.md` (CLOSED: keep `scale`): on single-shot A7C II stacks dropping the
+  scale recovered nothing (M112, -0.0030 dex, 8 of 9 stacks), because any non-integer sampling phase
+  pays nearly the full interpolation price and the warp is non-integer anyway; `crop` passed an exact
+  identity test but failed the shipping gate on a boundary-local level excess of up to 2.61 % that
+  needs a 256 px inset. New here: the first measurement on A7CR four-shot stacks, where assembly is
+  integer and the restoration measures the result.
+- **Render pairs, MEASURED** (reference build c19 in place, the desktop's environment,
+  `qh-code/render.py`; the coordinator's floors; one arm `STREHL_COVER=crop`, nothing else different;
+  the close-up with `STREHL_READ_AHEAD_MB=2048` in both arms):
+
+  | pair | wall s (scale / crop) | peak working set GB | output | restoration target |
+  | --- | --- | --- | --- | --- |
+  | green scarab `D:\StrehlCaptures\stack-1796516720085-650` | 83.8 / 74.0 | (13-14) | 9504 x 6336 / 9412 x 6276 | 0.55 / 0.53 px |
+  | close-up `night11\product\stack-1797591159745-115392` | 71.5 / 64.2 | 15.9 / 16.2 | 9504 x 6336 / 9380 x 6252 | 0.70 / 0.70 px |
+
+  `cover.py` (luminance radial power spectra, Hann window, compared in scene units: the crop arm's
+  pixels; each arm normalised by its own 0.05-0.15 band; three 1024 px squares on the subject chosen by
+  texture, the flattest subject window, and a placebo that resamples the crop arm by `1/k` with
+  Catmull-Rom onto the scale arm's grid). Scale over crop / placebo over crop:
+
+  | pair, square (crop-arm origin) | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 cycles per scene px |
+  | --- | --- | --- | --- |
+  | scarab (4096, 2176) | 1.010 / 0.967 | 0.966 / 0.858 | 0.821 / 0.673 |
+  | scarab (3968, 3456) | 0.990 / 0.964 | 0.973 / 0.852 | 0.961 / 0.653 |
+  | scarab (3968, 896) | 1.015 / 0.962 | 0.982 / 0.842 | 0.909 / 0.643 |
+  | scarab, flattest subject window (noise) | 1.072 / 0.956 | 1.099 / 0.766 | 1.102 / 0.491 |
+  | close-up (2816, 4864) | 1.042 / 0.965 | 0.973 / 0.848 | 0.855 / 0.662 |
+  | close-up (1664, 4096) | 0.995 / 0.969 | 0.938 / 0.861 | 0.703 / 0.685 |
+  | close-up (3968, 5120) | 1.069 / 0.965 | 0.907 / 0.837 | 0.674 / 0.642 |
+  | close-up, flattest window (noise) | 1.140 / 0.964 | 0.986 / 0.858 | 0.978 / 0.700 |
+
+  At the Web size (each master developed to 2546 px, Mitchell, sRGB, default recipe; both arms come out
+  2546 wide over the same field of view; bands in the crop arm's Web pixels) scale over crop is 0.990 /
+  1.001 / 1.026 and 1.004 / 1.004 / 0.997 (close-up), 1.040 / 1.065 / 1.093 and 1.043 / 1.064 / 1.099
+  (scarab) at 0.15-0.25 / 0.25-0.35 / 0.35-0.45: no loss. Outputs
+  [cover-scarab.txt](qh-code/cover-scarab.txt),
+  [cover-close.txt](qh-code/cover-close.txt).
+- **Reading.** The placebo, a real second resample, costs 0.84-0.86 of the power at 0.25-0.35 and
+  0.64-0.69 at 0.35-0.45 everywhere and halves the noise's top band; the default costs far less on the
+  scarab (0.97-0.98 and 0.82-0.96) and nothing on its noise (1.10), so it does not behave like a
+  separate resample. On the scarab the remaining top-band difference matches the restoration's
+  choice: the scale arm measured a softer system (green blend transfer 1.04 against 1.12) and the SAFE
+  budget took a target of 0.55 against 0.53 px, which alone predicts 0.975 / 0.945 / 0.90 of the power
+  at 0.2 / 0.3 / 0.4 (DERIVED). On the close-up, with equal targets, the difference sits above
+  0.35 cycles per scene px, where its fitted diffraction cutoff is 0.45-0.47: there is almost no optical
+  signal left to lose, and the noise windows read 0.98-1.14. Matched native crops (300 px of the crop
+  arm, 303-304 px of the scale arm, the same display transform):
+  [scarab crop](qh-code/cover-scarab-crop-x4458-y2538-s300.png),
+  [scarab scale](qh-code/cover-scarab-scale-x4502-y2562-s303.png),
+  [close-up crop](qh-code/cover-close-crop-x3178-y5226-s300.png),
+  [close-up scale](qh-code/cover-close-scale-x3220-y5296-s304.png): I could see no difference.
+- **Options and costs, if the residual were wanted back.** (1) `crop` as the default: 1-1.4 % fewer
+  pixels a side (9412 or 9380 against 9504 wide; the Web preset's 2546 px and the site's derivatives are
+  all smaller, so nothing downstream breaks), but the recorded border blocker (level excess within
+  256 px of the edge, cover-default.md) has not been re-measured on four-shot stacks and would have to
+  be first. (2) Folding the scale into the fusion's resample: already the case. (3) A sharper kernel for
+  this step: there is no separate step to give one. Proposed: none; keep `scale`. "Off" is today.
+- **Item 4, other whole-picture resamples between the fold and the master: none found.** After the
+  collapse the write only interleaves the planes and filters them (restoration, chroma step, glint
+  blend, matrix); lens geometry is not modelled beyond the similarity; rotation and the lateral colour
+  ride in the same placement; the lateral-colour refinement is measured on a preview pass and installed
+  into the placements, not applied to the picture. The export's straightened crop (qh-code-07) and
+  resize are the only later resamples.
+- **Confidence:** high that there is no second resample (code and placebo); medium on the size of the
+  residual (two subjects, three squares each; the restoration's own response is part of it).
