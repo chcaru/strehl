@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "build_id": "desktop-ba170de2daa14c26",
+  "source_sha256": "ba170de2daa14c2664d0bca7645b0dd87af87d9bcd9c320e8d5001596e1e0a28",
+  "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: x86_64-pc-windows-msvc\nrelease: 1.98.0\nLLVM version: 22.1.8",
+  "files": [
+    {
+      "path": "Strehl.exe",
+      "bytes": 68443136,
+      "sha256": "795f8f95bcfbf4173b4b3539c5784f2968c534d2ac9423b4b51a21587d8699f8"
+    },
+    {
+      "path": "strehl-cli.exe",
+      "bytes": 34438656,
+      "sha256": "461a76b2f3021772ba3d63d3218c3c4f30d8589ec7f595b5e94375af9d3996cc"
+    },
+    {
+      "path": "strehl-source.zip",
+      "bytes": 8566137,
+      "sha256": "12988492394e428301c67292a5e9705ad5bdd34332af74bd72f43dbabcaccc36"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2551,
+      "sha256": "4128e21500a615c20c5e437722172d1c261ae64413b5b55dc4255bfc2bc2bf70"
+    },
+    {
+      "path": "REBUILD.md",
+      "bytes": 6919,
+      "sha256": "814170ee9646ccecb3d9a222e2cc670ba3752b19bef623c5fdfb183757a88906"
+    },
+    {
+      "path": "RAW-DECODER-NOTICE.md",
+      "bytes": 1482,
+      "sha256": "53fb34a0f3659ab1c14ecf993c78d746b210ccadcac37588ee2749960ab78fc5"
+    },
+    {
+      "path": "LICENSE-MIT",
+      "bytes": 1092,
+      "sha256": "1254bdfae7d28b46245a3bae01385611dda4bba18d9e65c244d767fee23b846d"
+    },
+    {
+      "path": "LICENSE-APACHE",
+      "bytes": 11560,
+      "sha256": "47b2b7375318c574ef44d0def1e28d296e8bac5940d24d2694f5d99e7053b780"
+    },
+    {
+      "path": "LICENSE-LGPL-2.1",
+      "bytes": 26920,
+      "sha256": "b14c366c41cc9f62dc20ec1a0885f278cf9681076d98027012a910fca5e89639"
+    }
+  ]
+}

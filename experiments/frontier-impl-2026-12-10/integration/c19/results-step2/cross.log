@@ -1,0 +1,18 @@
+== cell a on (Thu, Dec 17, 2026  8:53:33 PM)
+{"cell": "a", "switch": "on", "launch_s": 1.03, "calibrate": [0, 1, 0.45, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 36, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": null, "released_after_stop_s": null, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 11934}, "error": null}
+exit 0
+== cell c on (Thu, Dec 17, 2026  8:55:41 PM)
+{"cell": "c", "switch": "on", "launch_s": 1.12, "calibrate": [0, 1, 0.41, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 7, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": 2.27, "reopened_after_close_s": 1.44, "released_after_stop_s": null, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 4489}, "error": null}
+exit 0
+== cell d on (Thu, Dec 17, 2026  8:56:40 PM)
+{"cell": "d", "switch": "on", "launch_s": 0.97, "calibrate": [0, 1, 0.38, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": null, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": null, "released_after_stop_s": 0.67, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 850}, "error": null}
+exit 0
+== cell d on2 (Thu, Dec 17, 2026  8:56:51 PM)
+{"cell": "d", "switch": "on", "launch_s": 1.01, "calibrate": [0, 1, 0.37, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": null, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": null, "released_after_stop_s": 0.82, "request_logs": {"local\\strehl\\logs\\capture-requests.log": 850}, "error": null}
+exit 0
+== cell a off (Thu, Dec 17, 2026  8:57:02 PM)
+{"cell": "a", "switch": "off", "launch_s": 0.96, "calibrate": [0, 1, 0.36, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 14, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": null, "released_after_stop_s": null, "request_logs": {}, "error": null}
+exit 0
+== cell c off (Thu, Dec 17, 2026  8:59:11 PM)
+{"cell": "c", "switch": "off", "launch_s": 1.35, "calibrate": [0, 1, 0.4, "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"], "moves": 14, "capped_after_s": null, "left_capturing_after_stop_s": null, "phase_after_stop": null, "held_after_calibrate_s": null, "reopened_after_close_s": 1.8, "released_after_stop_s": null, "request_logs": {}, "error": null}
+exit 0

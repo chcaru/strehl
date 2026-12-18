@@ -1,0 +1,6 @@
+idle: idle_s=38,853 wow=0 cpu_load=34 time=21:04 -> CARGO_BUILD_JOBS=8 (2026-12-17T21:04:59); head 4773eec8e2b945918c01d3fc0ec076ea2acb54e3
+   Compiling strehl-cli v0.1.0-alpha.6 (C:\strehl-scratch\impl\integration\c19\package\source\crates\strehl-cli)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\integration\c19\package\source\crates\strehl-ui)
+    Finished `release` profile [optimized] target(s) in 8m 11s
+Built desktop package at C:\strehl-scratch\impl\integration\c19\package
+package exit 0 (2026-12-17T21:13:20)

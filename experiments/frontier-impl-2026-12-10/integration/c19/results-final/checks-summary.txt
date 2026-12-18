@@ -1,0 +1,13 @@
+== clippy-ui-multi (exit 0)
+== clippy-ui (exit 0)
+== fmt-ui (exit 0)
+== progress (exit )
+== test-ui-multi (exit 0)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\integration\crates\strehl-ui)
+test result: ok. 2025 passed; 0 failed; 64 ignored; 0 measured; 0 filtered out; finished in 27.95s
+== test-ui-off (exit 0)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\integration\crates\strehl-ui)
+test result: ok. 2019 passed; 0 failed; 64 ignored; 0 measured; 0 filtered out; finished in 19.78s
+== test-ui-on (exit 0)
+   Compiling strehl-ui v0.1.0-alpha.6 (C:\strehl-scratch\impl\wt\integration\crates\strehl-ui)
+test result: ok. 2019 passed; 0 failed; 64 ignored; 0 measured; 0 filtered out; finished in 29.91s

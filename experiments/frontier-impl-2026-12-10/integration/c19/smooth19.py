@@ -187,7 +187,7 @@ class Demo:
         for sub in ('settings', 'local', 'reg', 'desk'):
             os.makedirs(os.path.join(base, sub))
         G.check('candidate 19 part 2 scratch', base)
-        self.base, self.exe, self.pid, self.receiver_proc = base, exe, None, None
+        self.base, self.exe, self.pid, self.receiver_proc, self.memory = base, exe, None, None, None
         holds = [hold] if hold else []
         self.h = e2e.Host(BINS, os.path.join(base, 'host'), holds, 'helper')
         self.h.start()
@@ -250,8 +250,10 @@ class Demo:
         rev = (snap.get('data') or {}).get('revision') if isinstance(snap, dict) else None
         return self.ctl('call', '--request', '-', stdin=json.dumps({'expected_revision': rev, 'command': command}))
 
-    def command(self, op):
-        hs = self.h.state()
+    def command(self, op, own=False):
+        hs = (self.capture().get('state') or {}) if own else self.h.state()
+        if not hs.get('camera_revision'):
+            hs = self.h.state()
         req = {'id': 'p2-%d' % int(time.time() * 1e6), 'camera_revision': hs['camera_revision'],
                'plan_revision': hs['plan_revision'], 'sequence_id': hs['sequence_id'], 'command': op}
         code, out = self.call({'operation': 'capture_command', 'request': req})
@@ -275,6 +277,13 @@ class Demo:
     def close(self):
         self.proxy.delay = 0
         if self.pid is not None:
+            try:
+                # Rule 53: the desktop process's own lifetime peaks, read just before it is shut down.
+                m = psutil.Process(self.pid).memory_info()
+                self.memory = dict(peak_wset_mb=round(m.peak_wset / 2**20, 1),
+                                   peak_private_mb=round(m.peak_pagefile / 2**20, 1))
+            except (psutil.NoSuchProcess, AttributeError):
+                pass
             try:
                 self.call({'operation': 'stop_calibration'})
             except Exception:  # noqa: BLE001
@@ -311,8 +320,11 @@ def burst(dm, res):
     dm.proxy.delay = 1.0
     t0, c0 = time.time(), dm.cpu()
     answers = []
+    base = dm.h.state()['position']
     for i in range(20):
-        answers.append(dm.command({'op': 'focus', 'target': dm.h.state()['position'] + 4}))
+        # As a jog key: the next target from where the last key left it, at the desktop's own view of the host
+        # (its snapshot's revisions), never the host's own state read by this driver.
+        answers.append(dm.command({'op': 'focus', 'target': base + 4 * (i + 1)}, own=True))
     end = time.time() + 30
     while time.time() < end and (dm.capture().get('pending') or dm.capture().get('queued_requests')):
         time.sleep(0.1)
@@ -333,6 +345,7 @@ def run_jog(arm, d, queue_off=False):
     finally:
         dm.close()
     res['request_logs'] = dm.logs()
+    res['desktop_memory'] = dm.memory
     return res
 
 
@@ -374,6 +387,7 @@ def run_stopq(arm, d):
     finally:
         dm.close()
     res['request_logs'] = dm.logs()
+    res['desktop_memory'] = dm.memory
     return res
 
 
@@ -415,6 +429,7 @@ def run_calstart(arm, d):
     finally:
         dm.close()
     res['request_logs'] = dm.logs()
+    res['desktop_memory'] = dm.memory
     return res
 
 
@@ -476,6 +491,7 @@ def run_capround(arm, d):
                                       if v.get('folder') and os.path.exists(os.path.join(v['folder'], 'events.jsonl'))})
     finally:
         dm.close()
+    res['desktop_memory'] = dm.memory
     return res
 
 

@@ -1,0 +1,84 @@
+{
+ "cell": "stopq",
+ "order": [
+  "B",
+  "N"
+ ],
+ "runs": {
+  "00-B": {
+   "arm": "B",
+   "launch_s": 0.85,
+   "start": 0,
+   "moves": [
+    0,
+    1
+   ],
+   "stop_to_left_capturing_s": 2.02,
+   "stop_presses": 3,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797570363.855,
+     "focus",
+     409
+    ],
+    [
+     1797570364.497,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.078,
+   "request_logs": {},
+   "memory": {
+    "pids": 20,
+    "peak_wset_mb": 43.9,
+    "peak_private_mb": 61.6
+   },
+   "host_load": {
+    "before": "idle_s=38,906 wow=0 cpu_load=3 time=21:05",
+    "after": "idle_s=38,921 wow=0 cpu_load=19 time=21:06"
+   }
+  },
+  "01-N": {
+   "arm": "N",
+   "launch_s": 0.9,
+   "start": 0,
+   "moves": [
+    0,
+    0
+   ],
+   "stop_to_left_capturing_s": 1.31,
+   "stop_presses": 1,
+   "phase_after": "stopped",
+   "moves_after_stop": 1,
+   "posts": [
+    [
+     1797570382.52,
+     "focus",
+     409
+    ],
+    [
+     1797570382.552,
+     "stop",
+     200
+    ]
+   ],
+   "cpu_s": 0.016,
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 606
+   },
+   "memory": {
+    "pids": 16,
+    "peak_wset_mb": 50.5,
+    "peak_private_mb": 63.8
+   },
+   "host_load": {
+    "before": "idle_s=38,925 wow=0 cpu_load=21 time=21:06",
+    "after": "idle_s=38,939 wow=0 cpu_load=1 time=21:06"
+   }
+  }
+ },
+ "complete": true
+}

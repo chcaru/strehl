@@ -1,0 +1,76 @@
+{
+ "cell": "logthread",
+ "order": [
+  "on",
+  "off"
+ ],
+ "runs": {
+  "00-on": {
+   "arm": "N",
+   "queue": "on",
+   "launch_s": 0.88,
+   "calls_ok": 20,
+   "host_moves": 9,
+   "host_moves_ok": 4,
+   "wall_s": 10.03,
+   "cpu_s": 0.375,
+   "state_reads": {
+    "reads": 13,
+    "longest_s": [
+     1.237,
+     1.053,
+     1.05
+    ]
+   },
+   "refused": [],
+   "command_error": "State changed on another controller; review the current values and try again",
+   "request_logs": {
+    "local\\strehl\\logs\\capture-requests.log": 2823
+   },
+   "memory": {
+    "pids": 56,
+    "peak_wset_mb": 48.8,
+    "peak_private_mb": 69.1
+   },
+   "host_load": {
+    "before": "idle_s=39,020 wow=0 cpu_load=4 time=21:07",
+    "after": "idle_s=39,037 wow=0 cpu_load=2 time=21:08"
+   }
+  },
+  "01-off": {
+   "arm": "N",
+   "queue": "off",
+   "launch_s": 0.88,
+   "calls_ok": 7,
+   "host_moves": 7,
+   "host_moves_ok": 4,
+   "wall_s": 9.13,
+   "cpu_s": 0.375,
+   "state_reads": {
+    "reads": 10,
+    "longest_s": [
+     1.237,
+     1.218,
+     1.211
+    ]
+   },
+   "refused": [
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}",
+    "{'data': {}, 'error': 'Wait for the previous control request'}"
+   ],
+   "command_error": null,
+   "request_logs": {},
+   "memory": {
+    "pids": 53,
+    "peak_wset_mb": 43.5,
+    "peak_private_mb": 64.5
+   },
+   "host_load": {
+    "before": "idle_s=39,041 wow=0 cpu_load=2 time=21:08",
+    "after": "idle_s=39,058 wow=0 cpu_load=2 time=21:08"
+   }
+  }
+ },
+ "complete": true
+}

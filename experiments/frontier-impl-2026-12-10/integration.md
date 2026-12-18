@@ -3317,8 +3317,9 @@ Notes for the reader, none from the merge:
   about 20:07, about plane 34 of 1500 ..."), also after the release. The same code as the lane; the plan's
   estimate (plane 34) is far from the demo host's pace (267 to 275) because the demo host shoots much faster than
   its plan says.
-- The waiting move in cell (b) left about 1 s after the answer before it (also in no-drop's own runs). ARGUED,
-  not measured: the client thread's receiver round, here a receiver port that refuses connections.
+- The waiting move in cell (b) left about 1 s after the answer before it. Lane no-drop measured why (no-drop.md
+  §11 D, under review): the receiver round's 1 s connect limit when the receiver's port refuses connections, as
+  on main (the third look VERIFIED main does the same); 29 ms with a receiver running. See step 2 below.
 - The calibration pass in the demo host ends "The test pair: The survey's folder was not reported" (no receiver).
 
 ### Rule 56 and the owner's files (VERIFIED)
@@ -3370,3 +3371,126 @@ candidate 19's package. Order B B N N B N, then N B B N where the cell has pairs
 The package (step 2). The smoothness timings. The native window (headless and offscreen only). The flight view's
 Stop with requests waiting on a live desktop (unit test only). The phone page. The rig. No-drop's second review
 was still running: its fixes, if any, are not in this head.
+
+### Step 2 (2026-12-17, 20:30 to 21:40): no-drop's last two commits, the package, part 2 made ready
+
+**Merges** (plain `git merge --no-ff -F`):
+- **7f53eb8c8**: `impl/no-drop` 945f2580b. It merges `impl/review-no-drop` eee375b44 (the second review's pass) and
+  then adds the fix: a release is never dropped at a pass's end. Clean.
+- **4b4f5c9cb**: `impl/no-drop` a3feea6c3. It merges `impl/review-no-drop` 7aef74085 (the third look) and then adds
+  the words that end a refused hold request, plus one test. Clean.
+- **No hand-resolved hunk** in either merge: `git show --cc` shows no hunk. The fix's changes to
+  `capture-client.rs` are in `impl Connection` (`send_in_order`, `drop_owned`), which cap-words does not touch.
+  The third look read the step 1 hunk and the order in the merged `run()` as right (VERIFIED by the reviewer).
+- Since d5138c1c6 the code changed in `capture-client.rs`, `capture-outbox.rs`, `capture-pass-requests.rs` and
+  their tests. No Pi payload: `git diff a70961461 HEAD -- crates/strehl-capture crates/strehl-raw-codec Cargo.lock
+  Cargo.toml` is empty.
+
+**Checks on the final head 4b4f5c9cb** (MEASURED, `checks19.sh`, 8 jobs, owner away):
+
+| Check | Exit | Result |
+| --- | --- | --- |
+| strehl-ui, switches on | 0 | **2019 passed**, 64 ignored |
+| the same, all three `off` | 0 | **2019 passed**, 64 ignored |
+| the same, `--features multi-stack` | 0 | **2025 passed**, 64 ignored |
+| clippy (default and multi-stack), fmt | 0, 0, 0 | clean |
+| `check-defaults.py` | 1 | 14 undeclared, as on main; 366 found |
+
+Step 1's 2015, plus the fix's 3 new tests (2018 at 945f2580b, measured), plus a3feea6c3's 1. Since candidate 18:
++56 `#[test]`, one of them ignored (DERIVED from the diffs).
+
+**Pages.**
+- They now say that when a calibration ends or is stopped, a Stop, Pause or hold release still waiting is always
+  sent. Anything else still waiting is not, and the workspace's line says so.
+- They quote the final words that end a calibration stopped by a refused hold request: "Put the hold right, or set
+  on_fail to continue (now stop, in the holds file on the camera host), then calibrate again" for a hold from the
+  holds file, and the tick "If it fails, shoot and mark the stack" for a hold made on a desktop.
+- `desktop-control.md` says that with the queue on, `capture_command` can answer "applied" for a request that is
+  later not sent (the third look's T2). A driver must read the state or the log. This record's drivers judge by
+  the proxy and the host's state.
+- No page repeated the withdrawn proof-plane claim. "the settings file on the machine that runs it" appears nowhere.
+
+**The wait between queued requests** (replaces step 1's UNVERIFIED line).
+- Lane no-drop measured the wait (no-drop.md §11 D, under review): about 1.02 s, and only when the receiver's port
+  refuses connections (the receiver round's 1 s connect limit, as on main); 29 ms with a receiver running; none
+  with no receiver configured.
+- The third look confirmed that main does the same rounds after each request (VERIFIED from `run()`).
+- Step 2's own cells: with a scratch receiver running, cell (a)'s first move went 15 ms after the hold request's
+  answer (log lines 20:54:23.138 to 23.153).
+- Open note from the third look (DERIVED, not timed): the first receiver round after a cap may read the new bytes
+  of up to 7 journals, each capped at 64 MiB. That is tens of ms at the owner's sizes, and possibly seconds on a
+  cold spinning disk with very large journals. Part 2's `capround` cell times that round on registry8's journals
+  (up to 1.7 MB; the largest journal in `D:\StrehlCaptures` is 2.6 MB).
+  - In the dry run the round after the cap was not longer than the rounds before it: 1.26 to 1.28 s against
+    1.26 to 1.28 s on both builds. Those rounds include the 1 s connect limit, because no receiver runs in that
+    cell (its registry is a fixed file). A few tens of ms would not show there.
+
+**Cells on the package's code** (MEASURED; `live19b.sh`; scratch receiver running, `C19_RECEIVER=run`):
+
+| Cell | Result |
+| --- | --- |
+| (a) cap words while requests wait | Pass. The hold request went first, the first move was queued behind it and then sent; 14 moves (36 on the dry run: the demo sweep varies). While the move waited the cap line read "Heating will be released at 21:16, about plane 7 of 1500: it has been held 0 of its 1 minute, and held afresh it would reach its limit too; ..."; at the cap "Heating released by its 1-minute cap at 21:16". |
+| (c) clean close with a kept hold, reopen, calibrate | Pass. The close gave the hold back, then "leaving: desktop ... lists no holds now"; the second desktop opened 1.27 s after the close; the host sent hold request 4 to it, and the row read held 2.21 s after `calibrate` (2.27 s on the dry run). No 41 s wait. |
+| **(d)** a release pressed during a pass and still waiting when the pass ends | **Pass, 2 of 2 on the package and 2 of 2 on the dry run.** With a lens move in flight (held 1.5 s by the proxy), Release standing and a Mark start both waited (`queued_requests` listed them); then `stop_calibration`. The release reached the host (the proxy saw the move, then `hold_release_standing`) and the row read released, `by_hand`, 0.61 to 0.82 s after the stop. The mark was not sent ("not sent mark ...: the calibration ended") and never reached the host. |
+| (a) and (c) with the three switches off | As main: the host's own cap line ("will be released after plane 6 of 1500 ...") and "Heating released" at the cap; no log file; in (c) the hold request went to the closed desktop and the row read `unknown`, `desktop_lost`. |
+
+- In (d) the workspace's line ("Not sent, as the calibration ended: ...") was not read: it is not in the snapshot.
+  The log line "not sent mark ...: the calibration ended" was read. The line itself is the lane's unit test.
+- With a receiver running, the off runs no longer lose the first move as step 1's did: main's lost move needs a
+  request made while one is pending, and that needs the 1 s round.
+- The demo subject's sweep takes different paths run to run (sweep, then test; or sweep, then search), so move
+  counts differ between runs.
+
+**Off = candidate 18** (MEASURED on the package):
+- Fixtures: **12 of 12 identical**, every pixel (as on the dry run).
+- Request traces (night 9, the stand-in): package2, the package off twice and on once: **all equal line for line**, 68 requests each, "In focus 56,240 - 60,633, 65 positions".
+- Strip with night 9's tile: the same words on all four ("120 planes · 960 RAWs · 37 min · 29.8 GB") and the same DISK figures (56 and 81.10 GB rows).
+- a3feea6c3 changes only the words of a refused hold request (the stand-in defines no hold) and a test accessor,
+  so those results cover it. They were rerun on the final package anyway.
+
+### The package (MEASURED)
+
+- `C:\strehl-scratch\impl\integration\c19\package\`, from `package19.ps1` at 4773eec8e (the final head's code
+  plus the pages), `--release --locked`, exit 0.
+- Build **`desktop-ba170de2daa14c26`**.
+  - `Strehl.exe` `795f8f95bcfbf4173b4b3539c5784f2968c534d2ac9423b4b51a21587d8699f8`.
+  - `strehl-cli.exe` `461a76b2f3021772ba3d63d3218c3c4f30d8589ec7f595b5e94375af9d3996cc`.
+- Receipt: 9 files, 0 mismatches. `strehl-cli --version` prints the build. The source snapshot equals the head's
+  `crates` (`git diff --no-index`, exit 0). PC only, not installed.
+- A dry run of the packaging script at 3774f0866 (no-drop 945f2580b) gave `desktop-517e73aca486e2d5`. It was used
+  for the step 2 cells above, is kept as `c19\package-prev`, and is not the package that counts.
+
+### Part 2, ready (not run)
+
+- One command, under the root's quiet.flag and go: `bash
+  experiments/frontier-impl-2026-12-10/integration/c19/run-part2.sh`. It refuses to start without the flag.
+- `smooth19.py` runs candidate 18's cells (capture, develop, ladder, sweep, start) through `c18/smooth18.py`, with
+  candidate 19's builds, flag and switches. It then runs the new cells:
+  - `jog`: twenty lens moves as keys, with moves held 1 s.
+  - `stopq`: Stop while requests wait.
+  - `calstart`: a calibration at launch.
+  - `logthread`: the queue on and off.
+  - `capround`: the first round after a cap.
+- Every cell has a scratch receiver, except `capround`, which needs a fixed registry. Each cell writes its own
+  `summary.json`, with `complete` false if it stops early, the stop's reason, and the desktop's own peak memory
+  with every run.
+- Expected length: about 90 minutes of quiet PC. Candidate 18's cells took about 45, `start` about 5; each new cell
+  is six runs of 1 to 2 minutes.
+- Dry run (`C19_DRY=1`, two runs a cell, the dry-run package as N, nothing kept as a figure): every new cell ran
+  and wrote its summary.
+- **One observation from the dry run, for the root and the lane** (MEASURED, one run each, moves held 1 s by the
+  proxy):
+  - In a burst of jog moves made at the desktop's own revisions, N sent all 20 to the host, which accepted 3. It
+    refused the rest with "State changed on another controller" because the lens's own move changes the host's
+    revisions before the waiting move goes.
+  - B refused 10 of 20 at the desktop ("Wait for the previous control request"); the host accepted 4 of the 10 it
+    sent.
+  - Nothing is lost silently on either build. But with the queue the owner's burst ends on words that name
+    another controller when there is none.
+  - Not checked against the real camera host's answer time.
+
+### Not checked (step 2)
+
+The smoothness timings. The native window. The flight view's Stop with requests waiting on a live desktop, and
+the workspace line in (d), as unit tests only. A host that refuses a stand. The phone page. The rig. Whether the
+jog observation above occurs on the rig.
