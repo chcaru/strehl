@@ -1,0 +1,18 @@
+{
+ "depth": "C:/strehl-scratch/impl/qh-depth/work/ggs-sd15.npz",
+ "slope_plane": 0.552,
+ "slope_web": 0.29574747474747476,
+ "k0": 90.98622131347656,
+ "web": [
+  2546,
+  1697
+ ],
+ "left_hole_share": 0.08784690510169742,
+ "right_hole_share": 0.0877973745082237,
+ "l2_hole_share": 0.05130582549214662,
+ "r2_hole_share": 0.05129726179140584,
+ "disparity_web_px_p2_p98": [
+  -20.46196937561035,
+  7.072895050048828
+ ]
+}

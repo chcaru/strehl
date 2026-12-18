@@ -1,0 +1,9 @@
+DIBR at the Web size (2546 px), green-gold scarab, left view, slope 0.552 plane px per frame for u = +-0.7
+(inline run of dibrpair.warp; the stream map NOT moved to the master grid for this count, which moves
+edges by up to about 1 % of the distance from the centre but not the roughness that makes the cracks):
+depth source      | holes, whole frame | holes inside the subject | robust sd of the Web-size depth Laplacian
+stream, per px    | 8.78 %             | 7.27 %                   | 0.479 frames
+stream, median 5  | 8.70 %             | 6.88 %                   | 0.333 frames
+engine page       | 1.09 %             | 2.03 %                   | 0.014 frames
+Holes are filled from the deeper neighbour along the row; inside the subject they are cracks where
+neighbouring pixels' depths differ by more than about 7 frames per Web px of travel, i.e. depth noise.

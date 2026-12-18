@@ -141,3 +141,32 @@ def depth_map(tag_dir):
 
 def focus_positions(capture):
     return json.load(open(os.path.join(capture, "manifest.json")))["focus_positions"]
+
+
+def page_to_stream_affine(tag_dir, con):
+    """Affine map from the render's master/page geometry (plane px) to the aligned reference frame's
+    (where volume.py and streamdepth.py work), by an ECC fit of the page's log contrast to the
+    stream map's. MEASURED on four renders: a scale of 0.987 to 0.992 about the centre (the master is
+    about 1 % larger than the alignment reference frame)."""
+    import cv2
+    H, W = con.shape
+    d, c, _ = depth_map(tag_dir)
+    pc = cv2.resize(np.log1p(c).astype(np.float32), (W, H), interpolation=cv2.INTER_NEAREST)
+    fc = cv2.GaussianBlur(np.log1p(np.minimum(con, 50)).astype(np.float32), (0, 0), 6)
+    fs = 8
+    A = cv2.resize(cv2.GaussianBlur(pc, (0, 0), 4), (W // fs, H // fs), interpolation=cv2.INTER_AREA)
+    B = cv2.resize(fc, (W // fs, H // fs), interpolation=cv2.INTER_AREA)
+    w = np.eye(2, 3, dtype=np.float32)
+    cc, w = cv2.findTransformECC(A, B, w, cv2.MOTION_AFFINE,
+                                 (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 300, 1e-7), None, 5)
+    w[:, 2] *= fs
+    return w, cc
+
+
+def to_master(a, w, nearest=True):
+    """A plane-px map on the reference frame's grid, resampled onto the master's grid."""
+    import cv2
+    H, W = a.shape
+    return cv2.warpAffine(a.astype(np.float32), w, (W, H),
+                          flags=(cv2.INTER_NEAREST if nearest else cv2.INTER_LINEAR) | cv2.WARP_INVERSE_MAP,
+                          borderValue=0)

@@ -71,6 +71,9 @@ def main():
     Lh = float(sys.argv[8]) if len(sys.argv) > 8 else 0.0
     os.makedirs(od, exist_ok=True)
     con = np.load(spath)["con"]
+    import dcommon as dc
+    aff, _ = dc.page_to_stream_affine(os.path.join(dc.ATLAS, os.environ.get("RTAG", tag.split("-")[0])), con)
+    con = dc.to_master(con, aff)          # onto the master's grid (see mattearms.py)
     h2, w2 = con.shape
     H, W = 2 * h2, 2 * w2
     un = lin(tifffile.imread(upath)[:H, :W])
