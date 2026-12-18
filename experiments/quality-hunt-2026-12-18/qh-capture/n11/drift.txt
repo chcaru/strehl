@@ -1,0 +1,6 @@
+tiles with a through-focus fit in the product stack: 370; used (peak within 3 sigma of 60,680, slope in C): 36
+through-focus sigma of B2 power, median 57.9 lens units (FWHM of power 96)
+C: groups 16 over 8.8 min; median tile slope -0.023 % a minute
+fit slope = a + v x: a (common to all tiles) -0.045 +- 0.068 % a minute; v (focus drift) +0.005 +- 0.025 lens units a minute
+placebo (x shuffled, 500 draws): v mean +0.000, sd 0.024; the measured v is 0.2 sd from it
+tiles in front of 60,680 (z0 < 60,680): median slope +0.013 % a minute, n 20; behind: -0.035 %, n 16

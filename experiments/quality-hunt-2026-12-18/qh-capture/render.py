@@ -2,7 +2,7 @@
 (crates/strehl-ui/src/jobs.rs render_command_with + configure_render_environment, every RenderSettings field at
 its default), under the coordinator's conditions for the night of 2026-12-18.
 
-  python -I render2.py <tag> <capture> [KEY=VALUE ...] [ARG=<engine arg> ...] [CACHE_FROM=<tag>]
+  python -I render2.py <tag> <capture> [KEY=VALUE ...] [ARG=<engine arg> ...] [CACHE_FROM=<tag>] [KEEP_CACHE=1]
 
 Environment: every STREHL_* / RAYON_* of the caller removed; the desktop's environment for a four-shot capture;
 lean limits STREHL_DECODE_THREADS=3, STREHL_READ_AHEAD_MB=512, STREHL_PYRAMID_WORKERS=1; STREHL_FOLD_TRACE=1;
@@ -36,10 +36,13 @@ IDLE = r'C:\strehl-scratch\impl\root\idle.ps1'
 tag, capture = sys.argv[1], sys.argv[2]
 envs, extra = [], []
 cache_from = None
+keep_cache = False
 for kv in sys.argv[3:]:
     k, v = kv.split('=', 1)
     if k == 'ARG':
         extra.append(v)
+    elif k == 'KEEP_CACHE':
+        keep_cache = v == '1'
     elif k == 'CACHE_FROM':
         cache_from = v
     else:
@@ -229,5 +232,5 @@ summary = '%s %s exit %s wall_s %.1f peak_wset_gb %.2f peak_private_gb %.2f min_
 print(summary, flush=True)
 with open(ROOT / 'renders.txt', 'a', encoding='utf-8') as f:
     f.write(summary + ' capture ' + capture + '\n')
-shutil.rmtree(out / 'cache', ignore_errors=True) if envs or cache_from else None
+shutil.rmtree(out / 'cache', ignore_errors=True) if (envs or cache_from) and not keep_cache else None
 sys.exit(0 if rc == 0 else 1)
