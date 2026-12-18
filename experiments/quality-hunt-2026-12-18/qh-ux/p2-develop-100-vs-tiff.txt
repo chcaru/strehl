@@ -1,0 +1,2 @@
+corr 1.0000  patch at result px (4564, 2508)
+abs diff per channel: mean 0.039  p99 1  max 5  share exact 0.963  share within 1 0.999

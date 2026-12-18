@@ -1,0 +1,15 @@
+mark	title	fact (headless, c19, run ggs, after select_run)
+fine	Every plane read and placed	135 of 135 · none refused
+fine	Four-shot planes	135 of 135 planes assembled from four shots
+fact	Alignment	ON (sidecar), reference frame 67, 135 placed / 0 refused, 0.0 s · held-out error not measured
+fact	In-focus alignment	In-focus census 0.14 px (ordinary map 0.17 px) · in-focus map chosen
+look	Optical restoration	Restored with a stored lens cutoff (0.768 cycles/px from stack-1795371396674-6430, focus 16120; this stack 23023): this stack could not measure its own · 118 of 200 tiles measured (82 near clipping) · glints carried around the filter
+fine	Highlight groups	Used on 135 of 135 planes
+fact	Stand stillness	base members 0.057 / 0.051 px rms across / down over 135 groups; highlight members 0.086 / 0.075 px rms across / down over 68 groups
+fact	Colour outside sRGB	13.18 % of samples brought into sRGB by the knee (limit 1.36)
+fine	Colour fringe refinement	Measured on this stack and applied
+fine	Field of view	Field of view scaled to 0.9907 so every frame covers every pixel (0.9 % of the width dropped)
+fact	Empty planes at the ends	No run of near-empty planes at either end
+fact	Range covers the subject	No recorded detail to place
+fact	Soft spots	Not measured for this render
+fact	Light steady	Not measured (four-shot gains only)
