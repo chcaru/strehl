@@ -1,0 +1,34 @@
+Lane qf-gate, rule 57 pairs (quality fixes 2026-12-18). Night 11's set C (8 s, ISO 100, f/8, the weevil at
+60,680): groups 9 and 10, each rendered alone as a one-plane stack (copies of its four RAWs, arm.py planes=9 or 10
+mode=copy), at the desktop's four-shot defaults, GPU fold, with STREHL_GROUP_CHECK_GAIN unset (off) and on
+(STREHL_GROUP_CHECK_VERIFY=1). Off: "refused: offsets unmeasurable", folded as one shot (member 1). On: assembled
+from four shots. Native crops, 384 x 384 px, no resampling; origin and size in the file name (x, y of the top-left
+corner in the master). One transform for both panels of a pair: (v - black) / (white - black), clipped, sRGB curve,
+with black and white the off master's luminance at its 0.1st and 99.9th percentiles (group 9: 0.000164, 0.820;
+group 10: 0.000136, 0.816). Windows chosen by the largest fine-band difference between the arms (3x3 Laplacian of
+luminance), so they show where the two differ most, not a typical place. Masters: off-g9 25dc361b..., on-g9
+111c768a..., off-g10 a8a2d38e..., on-g10 2692ee84....
+
+g9-off-x2304-y4608-384px.png: group 9 today, one shot. Scales below the plane of focus, lower left. Grain and colour
+speckle in the dark gaps and on the scales; glints with hard, partly false-coloured edges.
+g9-on-x2304-y4608-384px.png: group 9 with the gain term, four shots. The same place: gaps and scales cleaner, glints
+without the coloured fringes. Fine-band energy on / off 0.39.
+g9-off-x3456-y5760-384px.png: group 9 today, one shot, the in-focus scales lower in the frame. As above.
+g9-on-x3456-y5760-384px.png: group 9 with the gain term. Fine-band energy on / off 0.44.
+g9-off-x3072-y4608-384px.png: group 9 today, one shot, beside the first window (not inspected by eye).
+g9-on-x3072-y4608-384px.png: group 9 with the gain term. Fine-band energy on / off 0.31.
+g10-off-x2304-y4608-384px.png: group 10 today, one shot, the same place as group 9's first window and the same look.
+g10-on-x2304-y4608-384px.png: group 10 with the gain term, four shots. Fine-band energy on / off 0.37.
+g10-off-x3456-y5760-384px.png: group 10 today, one shot, in-focus scales. Grain and colour speckle on the scales and
+in the gaps; the bright glint at the centre with a white-blue cast and hard steps.
+g10-on-x3456-y5760-384px.png: group 10 with the gain term. Smoother scales and gaps, the glint without the steps.
+Fine-band energy on / off 0.44.
+g10-off-x3072-y4608-384px.png: group 10 today, one shot, beside the first window (not inspected by eye).
+g10-on-x3072-y4608-384px.png: group 10 with the gain term. Fine-band energy on / off 0.33.
+
+What these show and do not: the fine-band energy here is mostly noise and demosaic error, which the one shot carries
+more of (a four-shot plane has every colour at every site); the pairs show the one-shot plane's grain and false
+colour going. Whether the four-shot plane also carries more real fine detail is not judged by eye at this size: the
+hunt measured it against the neighbouring four-shot groups (group 9 keeps 0.81 / 0.73 / 0.68 and group 10 0.87 /
+0.82 / 0.86 of it at 0.15-0.25 / 0.25-0.30 / 0.30-0.35 cycles/px; qh-shadow review, verdict 6). In a stack the
+other planes dilute either effect where they overlap in focus.

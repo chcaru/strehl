@@ -1,0 +1,5 @@
+groups 99; verdict changed 0
+off {'pass': 63, 'do not cover': 3, 'disagree locally': 33}
+on  {'pass': 63, 'do not cover': 3, 'disagree locally': 33}
+moves {}
+structure on - off, groups passing in both: n 189 min -0.0000 median 0.0000 max 0.0004; under 0.9 off 0 on 0

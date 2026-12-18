@@ -1,0 +1,22 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
+     Running tests\group-check.rs (target\debug\deps\group_check-df1587f95e8ec0ec.exe)
+
+running 5 tests
+case 0: control 1 changed 5 of 62 numbers
+case 0: control 2 changed 10 of 62 numbers
+case 0: control 3 changed 1 of 62 numbers
+test the_group_check_self_test_passes ... ok
+case 1: control 1 changed 6 of 74 numbers
+case 1: control 2 changed 9 of 74 numbers
+case 1: control 3 changed 1 of 74 numbers
+test the_device_witness_at_given_offsets_is_the_cpus ... ok
+case 3: control 1 changed 8 of 620 numbers
+case 3: control 2 changed 10 of 620 numbers
+test the_device_group_check_is_the_cpu_group_check ... ok
+case 3: control 3 changed 1 of 620 numbers
+test an_order_change_on_the_device_is_caught ... ok
+test the_device_gain_term_group_check_is_the_cpus ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 4.02s
+
+gpu group-check tests exit 0

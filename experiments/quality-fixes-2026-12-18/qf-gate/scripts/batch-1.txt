@@ -1,0 +1,13 @@
+# Lane qf-gate renders. <tag> <exe> <capture> [KEY=VALUE ...]
+# Off against the base (candidate 19's strehl-cli.exe, whose source equals f145d884d), GPU and CPU fold, on set C 8 s.
+base-c8-gpu C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392
+off-c8-gpu C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392
+base-c8-cpu C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392 STREHL_GPU_FOLD=off
+off-c8-cpu C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392 STREHL_GPU_FOLD=off
+# The switch on, every device measurement verified on the CPU.
+on-c8-gpu C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\rig\caps\night11\C\stack-1797596038605-115392 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
+# Rule 57 pairs: groups 9 and 10 alone (one-plane copies), off and on.
+off-g9 C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\qf-gate\arms\g9
+on-g9 C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\qf-gate\arms\g9 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
+off-g10 C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\qf-gate\arms\g10
+on-g10 C:\strehl-scratch\impl\qf-gate\bin\strehl-qfgate.exe C:\strehl-scratch\impl\qf-gate\arms\g10 STREHL_GROUP_CHECK_GAIN=on STREHL_GROUP_CHECK_VERIFY=1
