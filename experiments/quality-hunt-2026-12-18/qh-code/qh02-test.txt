@@ -1,0 +1,17 @@
+running 1 test
+test merge_cmd::colour_carry::tests::qh_code_chroma_smoothing_keeps_colour_beside_a_glint_and_a_silhouette ... glint case: pixel, input R/G B/G, smoothed R/G B/G
+  x 17: 0.200 0.160 -> 0.202 0.162
+  x 18: 0.200 0.160 -> 0.230 0.191
+  x 19: 0.200 0.160 -> 0.352 0.319
+  x 20: 1.000 1.000 -> 0.971 0.969
+silhouette case: pixel, input RGB, smoothed RGB
+  x 17: [0.0500 0.2500 0.0400] -> [0.0509 0.2500 0.0409]
+  x 18: [0.0500 0.2500 0.0400] -> [0.0617 0.2500 0.0523]
+  x 19: [0.0500 0.2500 0.0400] -> [0.1101 0.2500 0.1031]
+  x 20: [0.0000 0.0000 0.0000] -> [-0.0601 0.0000 -0.0631]
+  x 21: [0.0000 0.0000 0.0000] -> [-0.0117 0.0000 -0.0123]
+  x 22: [0.0000 0.0000 0.0000] -> [-0.0009 0.0000 -0.0009]
+thread 'merge_cmd::colour_carry::tests::qh_code_chroma_smoothing_keeps_colour_beside_a_glint_and_a_silhouette' (66252) panicked at crates\strehl-cli\src\merge_cmd\colour-carry.rs:457:9:
+noise-free colour moved by up to 0.789 in ln(R/G); the ground got -0.0631
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 714 filtered out; finished in 0.00s
+exit 101

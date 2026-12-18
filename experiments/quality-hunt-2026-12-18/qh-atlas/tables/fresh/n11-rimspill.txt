@@ -1,0 +1,1 @@
+n11-c19-hdr.avif | all blue/green spill 0.77 red/green 1.06 (n 560241) | left blue/green spill 0.77 red/green 1.04 (n 214759) | right blue/green spill 0.99 red/green 1.01 (n 77002) | top blue/green spill 0.93 red/green 0.97 (n 119683) | bottom blue/green spill 0.79 red/green 1.08 (n 337529)

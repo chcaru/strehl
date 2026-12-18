@@ -1,0 +1,2 @@
+left to right: reference, main, branch, hdr
+origin (1784, 708), size 200 px, zoom 2x by pixel repetition, transform view203

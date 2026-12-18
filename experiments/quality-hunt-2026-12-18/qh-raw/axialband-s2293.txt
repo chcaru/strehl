@@ -1,0 +1,8 @@
+  1/99
+  26/99
+  51/99
+  76/99
+stack-1796648455445-2293: 99 planes, step 8 units
+  fine   R: n 3342 offset +0.77 planes (+6 u) kept 0.986 (p10 0.951) | G2: n 3345 offset +0.00 planes (+0 u) kept 1.000 (p10 0.997) | B: n 3340 offset +0.77 planes (+6 u) kept 0.981 (p10 0.922)
+  mid    R: n 3392 offset +0.74 planes (+6 u) kept 0.994 (p10 0.975) | G2: n 3421 offset -0.00 planes (-0 u) kept 1.000 (p10 0.998) | B: n 3359 offset +0.93 planes (+7 u) kept 0.986 (p10 0.949)
+  coarse R: n 3294 offset +0.71 planes (+6 u) kept 0.995 (p10 0.960) | G2: n 3364 offset +0.00 planes (+0 u) kept 1.000 (p10 0.999) | B: n 3302 offset +1.20 planes (+10 u) kept 0.984 (p10 0.888)

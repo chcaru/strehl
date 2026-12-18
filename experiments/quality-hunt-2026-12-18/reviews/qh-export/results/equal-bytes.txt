@@ -1,0 +1,26 @@
+Equal-bytes comparison at the large size (3200 px): the linear-light arm's score interpolated (in log bytes)
+at the byte count of each PQ-space arm (the site's command at crf 25/20/16/12). DERIVED from hdr_review.py.
+ws s2_M1_vsL3 site 364388 pq 59.11 lin@same bytes None
+ws s2_M1_vsL3 pq-crf20 548886 pq 66.17 lin@same bytes 64.4
+ws s2_M1_vsL3 pq-crf16 803441 pq 70.87 lin@same bytes 70.6
+ws s2_M1_vsL3 pq-crf12 1337299 pq 75.21 lin@same bytes 77.2
+ws s2_M2_vsL3 site 364388 pq 54.57 lin@same bytes None
+ws s2_M2_vsL3 pq-crf20 548886 pq 60.31 lin@same bytes 66.8
+ws s2_M2_vsL3 pq-crf16 803441 pq 64.62 lin@same bytes 74.2
+ws s2_M2_vsL3 pq-crf12 1337299 pq 68.75 lin@same bytes 81.9
+ws ssimPQ_vsL3 site 364388 pq 0.8599 lin@same bytes None
+ws ssimPQ_vsL3 pq-crf20 548886 pq 0.8777 lin@same bytes 0.914
+ws ssimPQ_vsL3 pq-crf16 803441 pq 0.8969 lin@same bytes 0.938
+ws ssimPQ_vsL3 pq-crf12 1337299 pq 0.9187 lin@same bytes 0.965
+al s2_M1_vsL3 site 391950 pq 71.33 lin@same bytes None
+al s2_M1_vsL3 pq-crf20 513555 pq 75.92 lin@same bytes 75.7
+al s2_M1_vsL3 pq-crf16 636584 pq 78.81 lin@same bytes 79.7
+al s2_M1_vsL3 pq-crf12 830009 pq 81.33 lin@same bytes 83.9
+al s2_M2_vsL3 site 391950 pq 71.89 lin@same bytes None
+al s2_M2_vsL3 pq-crf20 513555 pq 73.79 lin@same bytes 82.1
+al s2_M2_vsL3 pq-crf16 636584 pq 75.85 lin@same bytes 84.5
+al s2_M2_vsL3 pq-crf12 830009 pq 76.71 lin@same bytes 86.6
+al ssimPQ_vsL3 site 391950 pq 0.9681 lin@same bytes None
+al ssimPQ_vsL3 pq-crf20 513555 pq 0.9739 lin@same bytes 0.982
+al ssimPQ_vsL3 pq-crf16 636584 pq 0.9754 lin@same bytes 0.985
+al ssimPQ_vsL3 pq-crf12 830009 pq 0.9767 lin@same bytes 0.988

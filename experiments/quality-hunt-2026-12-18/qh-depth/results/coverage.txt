@@ -1,0 +1,8 @@
+ggs: frames 135; subject cells 23.8 % of the frame; uncovered 4.8 % of them; of the uncovered, peaking at an end of the stack 12.0 %
+gs: frames 182; subject cells 28.8 % of the frame; uncovered 9.1 % of them; of the uncovered, peaking at an end of the stack 5.9 %
+hq: frames 162; subject cells 53.9 % of the frame; uncovered 5.3 % of them; of the uncovered, peaking at an end of the stack 2.3 %
+gw: frames 199; subject cells 31.4 % of the frame; uncovered 1.4 % of them
+dfly: frames 151; subject cells 50.0 % of the frame; uncovered 6.6 % of them
+bfly7-decode8: frames 99; subject cells 87.9 % of the frame; uncovered 1.8 % of them
+n11-decode8: frames 64; subject cells 56.6 % of the frame; uncovered 70.0 % of them
+n11-decode8: frames 64; subject cells 56.6 % of the frame; uncovered 70.0 % of them; of the uncovered, peaking at an end of the stack 26.2 %

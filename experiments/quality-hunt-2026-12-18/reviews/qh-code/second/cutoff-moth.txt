@@ -1,0 +1,17 @@
+white 1.8438357; whole picture at stride 4: samples identical in 10.43 %
+window (6140, 1856) 400: visible 157201 px: dE p50 0.05 p95 0.27 p99 0.40 over 1 0.01 % over 2 0.00 %
+   bright side 5765 px: dE p50 0.19 p95 0.45 p99 0.63 over 1 0.16 % over 2 0.00 %; mean OKLab b x100 rule +8.281 blue-at-green +8.103
+   dark side 11114 px: dE p50 0.11 p95 0.39 p99 0.57 over 1 0.13 % over 2 0.00 %; mean OKLab b x100 rule +8.506 blue-at-green +8.430
+   blue power, blue-at-green / rule: 0.01-0.05: 1.010 0.05-0.15: 1.011 0.15-0.25: 1.007 0.25-0.35: 1.006 0.35-0.50: 1.001
+window (4950, 2250) 400: visible 157493 px: dE p50 0.05 p95 0.23 p99 0.35 over 1 0.00 % over 2 0.00 %
+   bright side 4080 px: dE p50 0.19 p95 0.41 p99 0.54 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule +5.916 blue-at-green +5.740
+   dark side 7394 px: dE p50 0.12 p95 0.35 p99 0.50 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule +6.951 blue-at-green +6.882
+   blue power, blue-at-green / rule: 0.01-0.05: 1.008 0.05-0.15: 1.011 0.15-0.25: 1.004 0.25-0.35: 1.003 0.35-0.50: 1.001
+window (4550, 4550) 400: visible 151955 px: dE p50 0.08 p95 0.27 p99 0.38 over 1 0.00 % over 2 0.00 %
+   bright side 8564 px: dE p50 0.15 p95 0.30 p99 0.40 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule +0.224 blue-at-green +0.096
+   dark side 8395 px: dE p50 0.14 p95 0.41 p99 0.51 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule -0.681 blue-at-green -0.578
+   blue power, blue-at-green / rule: 0.01-0.05: 1.031 0.05-0.15: 1.058 0.15-0.25: 1.086 0.25-0.35: 1.040 0.35-0.50: 1.008
+window (2000, 1700) 400: visible 140383 px: dE p50 0.03 p95 0.14 p99 0.23 over 1 0.00 % over 2 0.00 %
+   bright side 2764 px: dE p50 0.12 p95 0.31 p99 0.38 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule +5.600 blue-at-green +5.484
+   dark side 3131 px: dE p50 0.05 p95 0.24 p99 0.35 over 1 0.00 % over 2 0.00 %; mean OKLab b x100 rule +4.856 blue-at-green +4.831
+   blue power, blue-at-green / rule: 0.01-0.05: 1.015 0.05-0.15: 1.061 0.15-0.25: 1.080 0.25-0.35: 1.037 0.35-0.50: 1.007

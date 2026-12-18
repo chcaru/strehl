@@ -1,0 +1,32 @@
+{
+ "size": 192,
+ "zoom": 2,
+ "lift": 1.0,
+ "transform": "(v-0.00025)/(1.1539-0.00025) x lift, sRGB",
+ "panels": [
+  {
+   "label": "today",
+   "master": "C:\\strehl-scratch\\impl\\qh-compute\\render\\cu-def\\master.tiff",
+   "origin_xy": [
+    660,
+    4060
+   ],
+   "fitted_shift_yx": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "unrestored",
+   "master": "C:\\strehl-scratch\\impl\\qh-compute\\render\\cu-off\\master.tiff",
+   "origin_xy": [
+    660,
+    4060
+   ],
+   "fitted_shift_yx": [
+    -0.0,
+    -0.0
+   ]
+  }
+ ]
+}

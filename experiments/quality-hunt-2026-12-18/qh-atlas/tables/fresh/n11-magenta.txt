@@ -1,0 +1,1 @@
+r/n11-decode8/master.tiff level 1.0 bright px 69420 magenta px 4401 share 0.0634 patches >= 9 px 116 largest [(133, 3442, 4886), (122, 3208, 4687), (105, 1162, 4192), (83, 2283, 1573), (81, 2656, 5377), (56, 2453, 1676)]

@@ -1,0 +1,163 @@
+2026-11-11 22:50	stack-1794466222200-2273	None	0	None	no-ec-event	None	0	0	0	False
+2026-11-12 21:11	stack-1794546666339-2273	None	2	None	no-ec-event	None	0	0	0	False
+2026-11-12 22:02	stack-1794549760762-7547	None	3	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:11	stack-1794611465892-9543	None	0	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:14	stack-1794611692641-9758	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:15	stack-1794611747115-9758	None	3	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:17	stack-1794611876360-9758	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:25	stack-1794612335049-9932	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 15:54	stack-1794614074886-9932	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 16:44	stack-1794617090499-9932	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 17:10	stack-1794618614613-9932	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 18:20	stack-1794622810272-10510	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 18:20	stack-1794622816581-10510	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 18:35	stack-1794623743175-10639	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-13 18:35	stack-1794623749395-10639	None	1	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:46	stack-1794645991941-10639	None	32	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:50	stack-1794646224061-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:51	stack-1794646279022-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:52	stack-1794646334587-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:53	stack-1794646390130-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:54	stack-1794646445728-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:55	stack-1794646504038-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:55	stack-1794646559590-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:56	stack-1794646615055-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:57	stack-1794646669791-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:58	stack-1794646725108-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 00:59	stack-1794646781346-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 01:00	stack-1794646838907-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 01:01	stack-1794646897331-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 01:02	stack-1794646957742-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 01:03	stack-1794647005639-11226	plan	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 01:04	stack-1794647092116-11226	plan	4	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:11	stack-1794683497219-11226	positions	1	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:13	stack-1794683631859-11226	positions	8	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:15	stack-1794683752817-11226	positions	8	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:22	stack-1794684170599-11226	positions	1	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:23	stack-1794684207243-11226	positions	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:24	stack-1794684263347-11226	positions	32	None	no-ec-event	None	0	0	0	False
+2026-11-14 11:27	stack-1794684439651-11226	positions	16	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:05	stack-1794686724346-11226	positions	6	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:15	stack-1794687317465-11226	positions	6	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:18	stack-1794687527310-11226	positions	4	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:42	stack-1794688969510-11226	positions	21	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:46	stack-1794689213508-11226	plan	107	None	no-ec-event	None	0	0	0	False
+2026-11-14 12:56	stack-1794689780304-11226	plan	107	None	no-ec-event	None	0	0	0	False
+2026-11-15 15:12	stack-1794784320932-11226	positions	1	None	no-ec-event	None	0	0	0	False
+2026-11-15 15:13	stack-1794784427766-11226	positions	1	None	no-ec-event	None	0	0	0	False
+2026-11-15 15:31	stack-1794785495615-11226	plan	196	None	no-ec-event	None	0	0	0	False
+2026-11-15 15:53	stack-1794786793543-11226	plan	196	None	no-ec-event	None	0	0	0	False
+2026-11-18 21:38	stack-1795066704327-19315	positions	2	None	no-ec-event	None	0	0	0	False
+2026-11-18 22:28	stack-1795069686364-20317	plan	2	None	no-ec-event	None	0	0	0	False
+2026-11-19 01:58	stack-1795082306428-20449	plan	6	None	no-ec-event	None	0	0	0	False
+2026-11-19 10:54	stack-1795114440478-21246	plan	7	None	no-ec-event	None	1	0	0	False
+2026-11-21 12:13	stack-1795291999414-6430	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-21 14:32	stack-1795300357869-6430	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-21 14:35	stack-1795300522964-6430	plan	260	None	no-ec-event	None	49	0	0	False
+2026-11-22 10:10	stack-1795371027593-6430	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-22 10:16	stack-1795371396674-6430	plan	207	None	no-ec-event	None	45	0	0	False
+2026-11-22 20:53	stack-1795409616958-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 03:30	stack-1795433406862-8651	plan	187	True	pc-checked-or-short	None	51	0	0	False
+2026-11-23 10:39	stack-1795459150189-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 11:04	stack-1795460665629-8651	plan	205	True	pc-checked-or-short	None	6	0	0	False
+2026-11-23 12:47	stack-1795466878560-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:49	stack-1795466949363-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:50	stack-1795467019483-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:51	stack-1795467101186-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:51	stack-1795467115184-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:52	stack-1795467129181-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:52	stack-1795467143585-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:52	stack-1795467152931-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:52	stack-1795467162403-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:52	stack-1795467172097-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467181410-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467190744-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467200392-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467209523-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467218666-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467228019-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:53	stack-1795467237157-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467246250-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467255357-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467265207-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467275207-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467285149-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:54	stack-1795467295858-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467305886-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467315889-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467325932-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467335962-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467346041-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:55	stack-1795467356012-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467366066-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467376134-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467386150-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467396211-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467406223-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:56	stack-1795467416053-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467426082-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467436090-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467446083-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467456091-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467465890-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:57	stack-1795467475886-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467485888-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467495685-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467505728-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467515750-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467525526-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:58	stack-1795467535799-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467545783-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467555774-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467565787-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467575847-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467585928-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 12:59	stack-1795467595929-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 13:00	stack-1795467606459-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 13:00	stack-1795467615919-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 15:20	stack-1795476012059-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 15:28	stack-1795476520452-8651	plan	190	True	pc-checked-or-short	None	37	0	0	False
+2026-11-23 16:05	stack-1795478739914-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 16:06	stack-1795478818731-8651	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-23 16:08	stack-1795478933629-8651	plan	95	True	pc-checked-or-short	None	72	0	0	False
+2026-11-23 16:54	stack-1795481648910-8651	positions	30	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 23)	0	0	0	False
+2026-11-24 10:46	stack-1795545993462-11344	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-24 10:50	stack-1795546206433-11344	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-24 21:01	stack-1795582878247-12502	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-24 21:06	stack-1795583186775-12502	plan	15	True	pc-checked-or-short	None	4	0	0	False
+2026-11-25 12:22	stack-1795638138175-14989	plan	27	True	pc-checked-or-short	None	18	0	0	False
+2026-11-25 13:08	stack-1795640925619-14989	plan	13	True	pc-checked-or-short	None	5	0	0	False
+2026-11-25 13:26	stack-1795641999314-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:26	stack-1795642010633-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642021537-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642032250-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642042983-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642053811-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642064505-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:27	stack-1795642075118-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:28	stack-1795642085613-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:28	stack-1795642096289-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:28	stack-1795642106916-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 13:28	stack-1795642117786-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-25 15:39	stack-1795649995211-14989	plan	19	True	pc-checked-or-short	None	2	0	0	False
+2026-11-26 09:12	stack-1795713134478-14989	test	1	None	no-ec-event	None	0	0	0	False
+2026-11-26 09:17	stack-1795713444768-14989	plan	238	True	pc-checked-or-short	None	11	0	0	False
+2026-11-28 02:13	stack-1795860804269-14989	plan	387	True	pc-checked-or-short	None	63	0	0	False
+2026-11-29 02:26	stack-1795947971615-23060	plan	324	False	ec-disabled	None	0	0	0	False
+2026-12-02 19:31	stack-1796268703331-23913	plan	281	True	pc-checked-or-short	None	8	0	0	False
+2026-12-05 16:25	stack-1796516720085-650	plan	203	True	pc-checked-or-short	None	0	0	0	False
+2026-12-06 03:16	stack-1796555766941-2293	plan	271	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 35)	0	0	0	False
+2026-12-06 12:46	stack-1796590004308-2293	plan	207	True	pc-checked-or-short	None	8	0	0	True
+2026-12-07 05:00	stack-1796648455445-2293	plan	199	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 43)	0	0	2	True
+2026-12-09 03:26	stack-1796815577662-6379	plan	63	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 36)	0	0	2	True
+2026-12-09 04:02	stack-1796817766087-6379	plan	48	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 39)	0	0	2	True
+2026-12-09 14:17	stack-1796854665711-8919	plan	48	True	PC-NOT-CHECKING	('no check from the PC within 15 s', 0, 765)	0	0	2	True
+
+('plan', 'PC-NOT-CHECKING') 5
+('plan', 'ec-disabled') 1
+('plan', 'no-ec-event') 25
+('plan', 'pc-checked-or-short') 13
+('positions', 'PC-NOT-CHECKING') 1
+('positions', 'no-ec-event') 14
+('test', 'no-ec-event') 79
+(None, 'no-ec-event') 16

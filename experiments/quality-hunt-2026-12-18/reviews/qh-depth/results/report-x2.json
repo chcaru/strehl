@@ -1,0 +1,38 @@
+{
+ "scale": 2.0,
+ "ggs_wells_filled_cells": 2464,
+ "ggs": {
+  "disparity_px_p2_p98": [
+   -35.34069039710921,
+   12.88475228813403
+  ],
+  "range_pct_of_width": 1.8941650701195303,
+  "holes_pct": [
+   2.065726634636883,
+   2.0663052630653143
+  ],
+  "holes_inside_subject_pct": 3.3352468427095294,
+  "far_ground_nonzero": [
+   0,
+   0
+  ],
+  "far_ground_px": 2781886
+ },
+ "n11": {
+  "disparity_px_p2_p98": [
+   -19.984735334332473,
+   19.255319531023943
+  ],
+  "range_pct_of_width": 2.9637503674740495,
+  "holes_pct": [
+   2.2503445569135003,
+   2.4460688566186874
+  ],
+  "holes_inside_subject_pct": 1.9909914181404391,
+  "far_ground_nonzero": [
+   0,
+   0
+  ],
+  "far_ground_px": 13318
+ }
+}

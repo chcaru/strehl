@@ -1,0 +1,25 @@
+{
+  "width": 9504,
+  "height": 6336,
+  "format": "avif",
+  "color_space": "rec2020",
+  "hdr": true,
+  "bit_depth": 10,
+  "bytes": 73117673,
+  "hdr_metadata": {
+    "width": 9504,
+    "height": 6336,
+    "bit_depth": 10,
+    "color_primaries": "Rec.2020",
+    "transfer": "SMPTE ST 2084 (PQ)",
+    "reference_white_nits": 203.0,
+    "peak_nits": 1000.0,
+    "max_content_light_nits": 1000,
+    "average_light_nits": 10,
+    "clipped_samples": 1422503,
+    "bytes": 73117673
+  },
+  "metadata": [
+    "exif"
+  ]
+}

@@ -1,0 +1,125 @@
+{
+ "region": [
+  1500,
+  1700,
+  384
+ ],
+ "tone": [
+  0.00025,
+  1.1539
+ ],
+ "classes": {
+  "dark (unrestored G under its 25th pct)": {
+   "share": 0.2499932183159722,
+   "today_over_unrestored_mean_RGB": [
+    0.9099116508793254,
+    0.8895083284948653,
+    0.9677853996341255
+   ],
+   "corrected_over_today_mean_RGB": [
+    0.8879548883560189,
+    0.7955751967191701,
+    0.9500362075694405
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    0.8079604983703922,
+    0.7076707634256426,
+    0.9194311708094799
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    -3.3858418661366,
+    -6.534475798509103,
+    -1.41889384689056
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -21.674194631536242,
+    -1.5230727677443858
+   ],
+   "codes_today_minus_unrestored_mean_G": -2.8729014329878995
+  },
+  "mid": {
+   "share": 0.5,
+   "today_over_unrestored_mean_RGB": [
+    1.000149837271274,
+    0.9966086081212883,
+    0.9986456214597441
+   ],
+   "corrected_over_today_mean_RGB": [
+    0.9860434444214593,
+    0.9803616456750813,
+    0.994783536434305
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    0.9861911904805291,
+    0.9770368551517383,
+    0.9934362229603584
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    -1.0162549372606786,
+    -1.5220425523826264,
+    -0.3745845882385759
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -5.8040798217938265,
+    0.39198486437705116
+   ],
+   "codes_today_minus_unrestored_mean_G": -0.7119843086373476
+  },
+  "bright (over 75th pct, not glint)": {
+   "share": 0.24947102864583334,
+   "today_over_unrestored_mean_RGB": [
+    1.0440804267721275,
+    1.045887413084457,
+    1.013144484991518
+   ],
+   "corrected_over_today_mean_RGB": [
+    0.9945935289517517,
+    0.9980592362312499,
+    1.0020177644565524
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    1.0384356361727414,
+    1.043857592686951,
+    1.0151887719226862
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    -0.49642201396430713,
+    -0.15881167874050944,
+    0.1875368841076186
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -2.000977453981997,
+    1.0332748839091013
+   ],
+   "codes_today_minus_unrestored_mean_G": 3.024140532885146
+  },
+  "glint (over 4 x local body)": {
+   "share": 0.0005357530381944445,
+   "today_over_unrestored_mean_RGB": [
+    1.1654768297017628,
+    1.412893118719683,
+    0.7029388042363269
+   ],
+   "corrected_over_today_mean_RGB": [
+    1.0023222418146354,
+    0.9967942829276387,
+    1.1069679689592284
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    1.1681833487296849,
+    1.4083637831275815,
+    0.7781307404281155
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    -0.039492737109316375,
+    -0.024090485396138134,
+    10.695917166182857
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -0.41869263618488073,
+    0.0
+   ],
+   "codes_today_minus_unrestored_mean_G": 0.025281679903111906
+  }
+ }
+}

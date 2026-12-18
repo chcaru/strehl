@@ -1,0 +1,2 @@
+dfly-c19-hdr.avif whole                  1-2 px 0.566 nits nz 1.00 | 3-4 px 0.143 nits nz 0.88 | 5-8 px 0.057 nits nz 0.51 | 9-16 px 0.024 nits nz 0.29 | 17-32 px 0.011 nits nz 0.17 | 33-64 px 0.004 nits nz 0.10 | 65-128 px 0.000 nits nz 0.00
+dfly-web.png whole                       1-2 px 0.260 nits nz 0.78 | 3-4 px 0.043 nits nz 0.42 | 5-8 px 0.021 nits nz 0.29 | 9-16 px 0.009 nits nz 0.19 | 17-32 px 0.001 nits nz 0.02 | 33-64 px 0.000 nits nz 0.00 | 65-128 px 0.000 nits nz 0.00

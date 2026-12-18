@@ -1,0 +1,16 @@
+cover-scarab: scale arm 9504x6336, crop arm 9412x6276, k' = 0.99032 (x) 0.99053 (y)
+  detail square crop-arm (4096, 2176) 1024 px: scene band     0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 cycles per scene px
+    scale / crop            1.000 |     1.010 |     0.966 |     0.821
+    placebo / crop          1.000 |     0.967 |     0.858 |     0.673
+  detail square crop-arm (3968, 3456) 1024 px: scene band     0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 cycles per scene px
+    scale / crop            1.000 |     0.990 |     0.973 |     0.961
+    placebo / crop          1.000 |     0.964 |     0.852 |     0.653
+  detail square crop-arm (3968, 896) 1024 px: scene band     0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 cycles per scene px
+    scale / crop            1.000 |     1.015 |     0.982 |     0.909
+    placebo / crop          1.000 |     0.962 |     0.842 |     0.643
+  flattest subject window crop-arm (4640, 4736) 128 px (noise): scene band     0.05-0.15 | 0.15-0.25 | 0.25-0.35 | 0.35-0.45 cycles per scene px
+    scale / crop            1.000 |     1.072 |     1.099 |     1.102
+    placebo / crop          1.000 |     0.956 |     0.766 |     0.491
+  native crops: crop arm (4458, 2538) 300 px; scale arm (4502, 2562) 303 px
+  web size, square at crop-arm (4608, 2688): scale / crop by band of the crop arm web px 1.000 | 1.040 | 1.065 | 1.093  (web widths 2546 and 2546)
+  web size, square at crop-arm (4480, 3968): scale / crop by band of the crop arm web px 1.000 | 1.043 | 1.064 | 1.099  (web widths 2546 and 2546)

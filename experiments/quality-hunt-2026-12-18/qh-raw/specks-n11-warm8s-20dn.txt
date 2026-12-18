@@ -1,0 +1,7 @@
+ground share 0.398
+channel R: noise 1.90e-05, specks 120959, median excess 10.1 sigma
+channel G: noise 1.98e-05, specks 129842, median excess 10.6 sigma
+channel B: noise 2.15e-05, specks 101375, median excess 10.3 sigma
+hot sites >= 20.0 DN: 1800, on the ground 768
+R = 4.0: specks within R of a hot site 0.14 % (placebo 0.12 +- 0.02); hot sites with a speck within R 14.2 % (placebo 12.7 +- 1.8)
+matched specks whose channel equals the site's colour: 41.0 % (chance about 33 %)

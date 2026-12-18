@@ -1,0 +1,14 @@
+green-gold scarab, depth-page pair, Web size (2546 x 1697)
+  centre picture: far ground 2781886 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 443387 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0
+  left eye (PNG): far ground 2781886 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 443387 px: > 0 on 5.72 %, > 4 on 2.376 %, p99.9 56, max 231
+  right eye (PNG): far ground 2781886 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 443387 px: > 0 on 5.52 %, > 4 on 2.268 %, p99.9 50, max 236
+  left eye (the JPEG sent): far ground 2781886 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 443387 px: > 0 on 11.19 %, > 4 on 2.810 %, p99.9 54, max 223
+  right eye (the JPEG sent): far ground 2781886 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 443387 px: > 0 on 11.11 %, > 4 on 2.756 %, p99.9 48, max 220
+  left eye: holes 1.09 % of the frame; holes filled with a value > 4: 19372 px (41.3 % of the holes); widest filled run along a row 1 px
+  right eye: holes 1.09 % of the frame; holes filled with a value > 4: 19332 px (41.2 % of the holes); widest filled run along a row 1 px
+close-up, region (0, 608) 2560 plane px at the Web scale (1372 px)
+  centre picture: far ground 24438 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 69701 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0
+  lf left: far ground 24438 px: > 0 on 83.91 %, > 4 on 9.502 %, p99.9 118, max 124; near ground 69701 px: > 0 on 96.24 %, > 4 on 42.041 %, p99.9 255, max 255
+  lf right: far ground 24438 px: > 0 on 84.70 %, > 4 on 9.727 %, p99.9 148, max 155; near ground 69701 px: > 0 on 97.05 %, > 4 on 42.446 %, p99.9 255, max 255
+  dibr left: far ground 24438 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 69701 px: > 0 on 5.37 %, > 4 on 1.300 %, p99.9 170, max 216
+  dibr right: far ground 24438 px: > 0 on 0.00 %, > 4 on 0.000 %, p99.9 0, max 0; near ground 69701 px: > 0 on 4.43 %, > 4 on 2.265 %, p99.9 223, max 247

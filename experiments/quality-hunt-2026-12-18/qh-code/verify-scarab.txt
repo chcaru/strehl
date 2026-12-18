@@ -1,0 +1,10 @@
+strehl-raw-archive verify D:\StrehlCaptures\stack-1796516720085-650 (branch build of strehl-raw-codec, c08fb3400)
+archives verified: 812 of 812; other lines:
+
+real	1m50.157s
+user	0m0.000s
+sys	0m0.000s
+exit 0
+first and last:
+Verified 124416000 bytes SHA-256 03a603e5dc7b9ff912d83e7d7278cc7ef07c19114fbb06ea3b99ff3ba2aa8da7: D:\StrehlCaptures\stack-1796516720085-650\frame-000001.ARW.straw
+Verified 124088320 bytes SHA-256 1fc6a219140ab8c992f55e4afd3ebcadd440d44d3909de474c9feaa8966204c3: D:\StrehlCaptures\stack-1796516720085-650\frame-000812.ARW.straw

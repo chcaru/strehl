@@ -1,0 +1,16 @@
+A. slope on an exact-model stack (Lambertian, no occlusion, disc blur, rho 0.51, K 64, k0 32, depth 0..31)
+   u +-0.7, one kernel zc 11.4: slope 0.697 px a frame against 2 u rho = 0.714 (ratio 0.977), blocks 484
+   u +-0.7, five-kernel blend by depth: slope 0.708 px a frame against 2 u rho = 0.714 (ratio 0.992), blocks 484
+   u +-0.35, one kernel zc 11.4: slope 0.352 px a frame against 2 u rho = 0.357 (ratio 0.987), blocks 484
+   u +-0.35, five-kernel blend by depth: slope 0.354 px a frame against 2 u rho = 0.357 (ratio 0.992), blocks 484
+B. occlusion: opaque textured bar (depth 44) over textured ground (depth 14), ray-rendered stack (K 48, rho 0.5, 870 pupil samples); side views at 0.7 of the pupil
+   left view, aperture view, one kernel: uncovered strip 2560 px (10 px wide); NCC with the true ground +0.736, gain +0.44, rms error / ground sd 0.57
+   left view, aperture view, blend by depth: uncovered strip 2560 px (10 px wide); NCC with the true ground +0.725, gain +0.51, rms error / ground sd 0.57
+   left view, depth-map warp of the centre view: uncovered strip 2560 px (10 px wide); NCC with the true ground +0.193, gain +0.19, rms error / ground sd 1.02
+   right view, aperture view, one kernel: uncovered strip 2816 px (11 px wide); NCC with the true ground +0.798, gain +0.49, rms error / ground sd 0.61
+   right view, aperture view, blend by depth: uncovered strip 2816 px (11 px wide); NCC with the true ground +0.789, gain +0.55, rms error / ground sd 0.60
+   right view, depth-map warp of the centre view: uncovered strip 2816 px (11 px wide); NCC with the true ground +0.182, gain +0.18, rms error / ground sd 1.23
+C. a glint seen through the left 35 % of the pupil only (ground and dots at depth 20, in focus at k0); dot amplitude above the ground, truth / aperture view
+   left (u -0.7): truth 1.948, aperture view 0.790
+   right (u +0.7): truth 0.000, aperture view 0.206
+   centre: truth 0.000, aperture view 0.319

@@ -1,0 +1,2 @@
+r/ggs/master.tiff level 1.0 bright px 84824 magenta px 1907 share 0.0225 patches >= 9 px 49 largest [(142, 4849, 4809), (115, 4907, 4575), (48, 4873, 4626), (24, 4239, 2703), (23, 5129, 2797), (18, 4221, 2666)]
+ris/Pictures/Strehl/strehl-1796517716087-30520-0/master.tiff level 1.0 bright px 81572 magenta px 1740 share 0.0213 patches >= 9 px 47 largest [(142, 4849, 4809), (114, 4907, 4575), (52, 4873, 4627), (23, 4239, 2703), (21, 5128, 2797), (18, 4220, 2666)]

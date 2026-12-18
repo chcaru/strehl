@@ -1,0 +1,7 @@
+n11-lf-plane: left C:/strehl-scratch/impl/qh-depth/work/pair/n11-lf-left.png, right C:/strehl-scratch/impl/qh-depth/work/pair/n11-lf-right.png, size 2560 x 2560, block 48
+control (planted x_left - x_right = -3.25, dy = -1.5): read dx median -3.168, dy median -1.507 over 16464 blocks
+blocks 14265 (NCC >= 0.7, textured); median NCC 0.901
+vertical disparity dy = y_left - y_right: median +0.006 px, robust sd 0.231, p95 |dy| 5.591, max |dy| 7.50
+   dy trend: +0.011 px per 1000 px in x, -0.149 per 1000 px in y (a rotation or scale between the eyes would show here)
+horizontal disparity dx = x_left - x_right: range p2..p98 -27.82 .. +25.00 px; against depth: slope +0.7202 px a frame, Spearman +0.891; |residual| > 2 px on 43.2 % of blocks, robust sd of residual 2.178
+   sign: near content (higher index) has larger x in the LEFT image: crossed for near, the left image is the left eye's

@@ -1,0 +1,7 @@
+moth: 1492x1492, visible (over 1/256 of reference white) 0.803
+1. PQ 10 bit: pixels at risk of a tread 0.00 % of visible; one code there is nan % of luminance (median), light nan nits (median)
+   SDR 8 bit sRGB, for scale: at risk 0.00 % of visible
+2. dE ITP against the unrounded light, visible pixels: YCbCr median 0.541 p99 0.981 max 1.505; identity median 0.343 p99 0.780 max 0.944 (1.0 is about one just-noticeable difference)
+3. pixels with a channel at the export peak (1000 nits): 0.0000 % of the crop
+4. turned / straight luminance power by band (cycles/px): 0.05-0.15: 1.007  0.15-0.25: 0.989  0.25-0.35: 0.933  0.35-0.45: 0.902  0.45-0.50: 0.842
+   DERIVED: Catmull-Rom power transfer averaged over fractional offsets in both axes, by band centre: 0.10: 0.993  0.20: 0.898  0.30: 0.635  0.40: 0.346  0.47: 0.243

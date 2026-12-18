@@ -1,0 +1,2 @@
+left to right: Web today: Mitchell + sharpening in PQ (the file), Web preview: same, sharpening in sRGB (Export view), Mitchell, no sharpening, Lanczos 3 clamped, no sharpening
+origin (1450, 150), size 150 px, zoom 3x by pixel repetition, transform view203

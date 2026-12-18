@@ -1,0 +1,2 @@
+ggs-c19-hdr.avif holes 1 pixels 1 largest [(1, 4348, 4374)]
+ggs-web.png holes 2 pixels 6 largest [(4, 1279, 598), (2, 1293, 868)]

@@ -1,0 +1,11 @@
+ground: clean mean 8.02e-06 p99 2.59e-05 b-g 0.00e+00 | lifted 0.004 blue +0.002: mean 4.01e-03 b-g 2.00e-03
+glow: clean -6.50e-08 | planted 0.003 exp(-d/6): 1.08e-03
+fringe: clean R 0.000 B 0.000 px | R shifted 1.0 px, B 0.5 px: R 0.951 B 0.500
+periodic (x/y, diag, 0.25): clean [3.3 3.2 2.6] | +1 code checker [3.30000e+00 8.64914e+04 2.60000e+00] | +1 code column zipper [6.9965e+04 3.2000e+00 2.6000e+00]
+ringing (p0.5, frac<-3sig): clean [-0.00049  0.00073] | planted -0.01 lobe [-0.00628  0.33691]
+noise sigma/mean: flat 1 % noise 0.0092 | texture, no noise 0.0199 | texture + 2 % noise 0.0206
+soft island: block energy at the planted block / median: clean 0.95 | planted 0.10
+banding: noiseless quantised ramp 0.723 | ramp + 0.8 code noise 0.000 | constant field 0.000
+clip: none (0.0, nan) | one channel pinned in 400 px (0.006103515625, 1.0)
+specks: clean 0 | five planted 2 px specks 5
+double: random blobs 0.068 | blobs doubled at 6 px 0.468

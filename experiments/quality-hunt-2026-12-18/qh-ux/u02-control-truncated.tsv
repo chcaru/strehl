@@ -1,0 +1,2 @@
+control	planes_used	first/peak	last/peak	reaches_run_end	profile
+truncated 1..45 step 4	12	0.00	0.44	True	0 3 14 29 44 57 70 88 100 97 64 44

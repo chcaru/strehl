@@ -1,0 +1,301 @@
+{
+ "size": [
+  3200,
+  2134
+ ],
+ "orig": [
+  7032,
+  4688
+ ],
+ "subject_frac": 0.1959,
+ "black_frac": 0.7509,
+ "arms": {
+  "site": {
+   "bytes": 391950,
+   "s2_M1_vsL3": 71.33,
+   "butter_M1_vsL3": {
+    "score": 4.689726829528809,
+    "pnorm_3": 1.4224732607439032,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-site-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 71.89,
+   "s2_M1_vsM": 73.49,
+   "s2_M2_vsM": 74.98,
+   "ssimPQ_vsL3": 0.9681,
+   "subject_light": 0.9834,
+   "top1_light": 0.9915,
+   "black_code0_frac": 0.0072,
+   "black_code_max": 298,
+   "disp1728_linear": 82.43,
+   "disp1728_codespace": 66.38,
+   "disp1170_linear": 86.57,
+   "disp1170_codespace": 63.04
+  },
+  "pq-raw": {
+   "bytes": null,
+   "s2_M1_vsL3": 84.73,
+   "butter_M1_vsL3": {
+    "score": 4.332716464996338,
+    "pnorm_3": 0.8067673633284921,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-pq-raw-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 80.24,
+   "s2_M1_vsM": 86.39,
+   "s2_M2_vsM": 83.72,
+   "ssimPQ_vsL3": 0.9898,
+   "subject_light": 0.994,
+   "top1_light": 1.0039,
+   "black_code0_frac": 0.1154,
+   "black_code_max": 281,
+   "disp1728_linear": 91.56,
+   "disp1728_codespace": 69.24,
+   "disp1170_linear": 93.34,
+   "disp1170_codespace": 64.44
+  },
+  "pq-crf20": {
+   "bytes": 513555,
+   "s2_M1_vsL3": 75.92,
+   "s2_M2_vsL3": 73.79,
+   "ssimPQ_vsL3": 0.9739,
+   "subject_light": 0.9879,
+   "top1_light": 0.9955,
+   "black_code0_frac": 0.0356,
+   "black_code_max": 283
+  },
+  "pq-crf16": {
+   "bytes": 636584,
+   "s2_M1_vsL3": 78.81,
+   "butter_M1_vsL3": {
+    "score": 4.292018890380859,
+    "pnorm_3": 1.0255537498639178,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-pq-crf16-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 75.85,
+   "s2_M1_vsM": 80.44,
+   "s2_M2_vsM": 78.89,
+   "ssimPQ_vsL3": 0.9754,
+   "subject_light": 0.9903,
+   "top1_light": 0.998,
+   "black_code0_frac": 0.0504,
+   "black_code_max": 288,
+   "disp1728_linear": 87.22,
+   "disp1728_codespace": 68.09,
+   "disp1170_linear": 90.14,
+   "disp1170_codespace": 63.84
+  },
+  "pq-crf12": {
+   "bytes": 830009,
+   "s2_M1_vsL3": 81.33,
+   "s2_M2_vsL3": 76.71,
+   "ssimPQ_vsL3": 0.9767,
+   "subject_light": 0.9945,
+   "top1_light": 1.0069,
+   "black_code0_frac": 0.0655,
+   "black_code_max": 296
+  },
+  "lin-raw": {
+   "bytes": null,
+   "s2_M1_vsL3": 100.0,
+   "s2_M2_vsL3": 100.0,
+   "ssimPQ_vsL3": 1.0,
+   "subject_light": 1.0,
+   "top1_light": 1.0,
+   "black_code0_frac": 0.1015,
+   "black_code_max": 47
+  },
+  "lin-crf25-c8": {
+   "bytes": 460438,
+   "s2_M1_vsL3": 73.55,
+   "butter_M1_vsL3": {
+    "score": 4.547846794128418,
+    "pnorm_3": 1.352981127594665,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-lin-crf25-c8-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 80.77,
+   "s2_M1_vsM": 74.79,
+   "s2_M2_vsM": 78.49,
+   "ssimPQ_vsL3": 0.98,
+   "subject_light": 0.9894,
+   "top1_light": 0.9786,
+   "black_code0_frac": 0.0032,
+   "black_code_max": 146,
+   "disp1728_linear": 83.94,
+   "disp1728_codespace": 65.72,
+   "disp1170_linear": 88.04,
+   "disp1170_codespace": 61.08
+  },
+  "lin-crf20-c8": {
+   "bytes": 594134,
+   "s2_M1_vsL3": 78.55,
+   "s2_M2_vsL3": 83.87,
+   "ssimPQ_vsL3": 0.9843,
+   "subject_light": 0.9938,
+   "top1_light": 0.9863,
+   "black_code0_frac": 0.0166,
+   "black_code_max": 145
+  },
+  "lin-crf16-c8": {
+   "bytes": 732232,
+   "s2_M1_vsL3": 81.96,
+   "butter_M1_vsL3": {
+    "score": 3.6087424755096436,
+    "pnorm_3": 0.8795195356988135,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-lin-crf16-c8-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 85.78,
+   "s2_M1_vsM": 82.21,
+   "s2_M2_vsM": 80.96,
+   "ssimPQ_vsL3": 0.9868,
+   "subject_light": 0.9962,
+   "top1_light": 0.9909,
+   "black_code0_frac": 0.0291,
+   "black_code_max": 124,
+   "disp1728_linear": 88.82,
+   "disp1728_codespace": 67.04,
+   "disp1170_linear": 91.56,
+   "disp1170_codespace": 61.84
+  },
+  "lin-crf12-c8": {
+   "bytes": 954881,
+   "s2_M1_vsL3": 86.02,
+   "s2_M2_vsL3": 87.6,
+   "ssimPQ_vsL3": 0.9887,
+   "subject_light": 0.9998,
+   "top1_light": 1.0001,
+   "black_code0_frac": 0.0352,
+   "black_code_max": 103
+  },
+  "lin-crf16-c4": {
+   "bytes": 734634,
+   "s2_M1_vsL3": 82.52,
+   "s2_M2_vsL3": 86.02,
+   "ssimPQ_vsL3": 0.9869,
+   "subject_light": 0.9959,
+   "top1_light": 0.9873,
+   "black_code0_frac": 0.0335,
+   "black_code_max": 103
+  },
+  "lin-crf12-c4": {
+   "bytes": 951776,
+   "s2_M1_vsL3": 86.43,
+   "butter_M1_vsL3": {
+    "score": 2.097140073776245,
+    "pnorm_3": 0.6524854260714202,
+    "quality_rating": "poor",
+    "quality_description": "Clearly visible difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-lin-crf12-c4-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 87.79,
+   "s2_M1_vsM": 85.43,
+   "s2_M2_vsM": 81.72,
+   "ssimPQ_vsL3": 0.9889,
+   "subject_light": 0.9987,
+   "top1_light": 0.9972,
+   "black_code0_frac": 0.039,
+   "black_code_max": 83,
+   "disp1728_linear": 91.47,
+   "disp1728_codespace": 67.4,
+   "disp1170_linear": 93.55,
+   "disp1170_codespace": 61.99
+  },
+  "zlin-crf25": {
+   "bytes": 460282,
+   "s2_M1_vsL3": 73.42,
+   "s2_M2_vsL3": 80.69,
+   "ssimPQ_vsL3": 0.9799,
+   "subject_light": 0.9892,
+   "top1_light": 0.9762,
+   "black_code0_frac": 0.0038,
+   "black_code_max": 152
+  },
+  "zlin-crf16": {
+   "bytes": 732370,
+   "s2_M1_vsL3": 82.09,
+   "butter_M1_vsL3": {
+    "score": 3.191037893295288,
+    "pnorm_3": 0.8824838141620178,
+    "quality_rating": "bad",
+    "quality_description": "Large, obvious difference",
+    "reference": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-refL3-M1.png",
+    "distorted": "C:\\strehl-scratch\\impl\\qh-review-export\\al\\rev\\al-zlin-crf16-M1.png",
+    "width": 3200,
+    "height": 2134,
+    "params": {
+     "intensity_target": 80.0,
+     "hf_asymmetry": 1.0,
+     "xmul": 1.0
+    }
+   },
+   "s2_M2_vsL3": 85.81,
+   "s2_M1_vsM": 82.23,
+   "s2_M2_vsM": 80.99,
+   "ssimPQ_vsL3": 0.9867,
+   "subject_light": 0.9958,
+   "top1_light": 0.9902,
+   "black_code0_frac": 0.0284,
+   "black_code_max": 130,
+   "disp1728_linear": 88.93,
+   "disp1728_codespace": 67.07,
+   "disp1170_linear": 91.54,
+   "disp1170_codespace": 61.8
+  }
+ }
+}

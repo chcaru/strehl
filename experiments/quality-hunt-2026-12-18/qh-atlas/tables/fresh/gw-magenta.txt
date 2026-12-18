@@ -1,0 +1,2 @@
+r/gw/master.tiff level 1.0 bright px 281 magenta px 0 share 0.0000 patches >= 9 px 0 largest []
+hris/Pictures/Strehl/strehl-1796502948836-8236-1/master.tiff level 1.0 bright px 297 magenta px 0 share 0.0000 patches >= 9 px 0 largest []

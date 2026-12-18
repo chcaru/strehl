@@ -1,0 +1,47 @@
+cut rows: 112; real loss 36, no loss 53, slight 23
+measure	threshold	caught (of real loss)	false alarms (of no loss)	fired on slight
+ratio, 13 spread (lane)	0.05	29 of 36	3 of 53	10 of 23
+ratio, 13 spread (lane)	0.1	25 of 36	2 of 53	6 of 23
+ratio, 13 spread (lane)	0.15	25 of 36	1 of 53	5 of 23
+ratio, dense end	0.1	25 of 36	2 of 53	7 of 23
+share peaking at the end plane, dense	0.002	35 of 36	1 of 53	17 of 23
+share peaking at the end plane, dense	0.005	32 of 36	0 of 53	11 of 23
+share peaking at the end plane, dense	0.01	28 of 36	0 of 53	6 of 23
+
+misses of the lane's ratio at 0.10 (real loss, ratio under 0.10):
+   stack-1795300522964-6430 near 31 loss>3 0.005 ratio 0.000 peak-at-end 0.0000
+   stack-1795371396674-6430 near 41 loss>3 0.005 ratio 0.021 peak-at-end 0.0033
+   stack-1796268703331-23913 far 171 loss>3 0.016 ratio 0.056 peak-at-end 0.0194
+   stack-1796268703331-23913 far 166 loss>3 0.023 ratio 0.065 peak-at-end 0.0162
+   stack-1796268703331-23913 far 161 loss>3 0.035 ratio 0.051 peak-at-end 0.0144
+   stack-1796268703331-23913 near 16 loss>3 0.006 ratio 0.010 peak-at-end 0.0052
+   stack-1796268703331-23913 near 21 loss>3 0.008 ratio 0.009 peak-at-end 0.0023
+   stack-1796268703331-23913 near 31 loss>3 0.009 ratio 0.012 peak-at-end 0.0034
+   stack-1796268703331-23913 near 41 loss>3 0.013 ratio 0.032 peak-at-end 0.0061
+   stack-1796516720085-650 near 21 loss>3 0.009 ratio 0.044 peak-at-end 0.0071
+   stack-1796516720085-650 near 31 loss>3 0.016 ratio 0.081 peak-at-end 0.0072
+false alarms of the lane's ratio at 0.10 (no loss, ratio 0.10 or more):
+   stack-1795300522964-6430 far 181 ratio 0.639 peak-at-end 0.0048
+   stack-1795433406862-8651 near 21 ratio 0.110 peak-at-end 0.0003
+misses of peak-at-end at 0.005:
+   stack-1795300522964-6430 near 31 loss>3 0.005 ratio 0.000 peak-at-end 0.0000
+   stack-1795371396674-6430 near 41 loss>3 0.005 ratio 0.021 peak-at-end 0.0033
+   stack-1796268703331-23913 near 21 loss>3 0.008 ratio 0.009 peak-at-end 0.0023
+   stack-1796268703331-23913 near 31 loss>3 0.009 ratio 0.012 peak-at-end 0.0034
+full runs (no truth past the run's own ends):
+   stack-1796648455445-2293 far 99 ratio 0.004 peak-at-end 0.0000
+   stack-1796648455445-2293 near 1 ratio 0.001 peak-at-end 0.0000
+   stack-1795300522964-6430 far 211 ratio 0.000 peak-at-end 0.0000
+   stack-1795300522964-6430 near 1 ratio 0.000 peak-at-end 0.0000
+   stack-1795371396674-6430 far 161 ratio 0.000 peak-at-end 0.0000
+   stack-1795371396674-6430 near 1 ratio 0.000 peak-at-end 0.0000
+   stack-1795433406862-8651 far 135 ratio 0.000 peak-at-end 0.0000
+   stack-1795433406862-8651 near 1 ratio 0.000 peak-at-end 0.0000
+   stack-1795460665629-8651 far 199 ratio 0.000 peak-at-end 0.0000
+   stack-1795460665629-8651 near 1 ratio 0.000 peak-at-end 0.0000
+   stack-1795713444768-14989 far 151 ratio 0.000 peak-at-end 0.0000
+   stack-1795713444768-14989 near 1 ratio 0.000 peak-at-end 0.0000
+   stack-1796268703331-23913 far 181 ratio 0.037 peak-at-end 0.0054
+   stack-1796268703331-23913 near 1 ratio 0.014 peak-at-end 0.0030
+   stack-1796516720085-650 far 135 ratio 0.005 peak-at-end 0.0006
+   stack-1796516720085-650 near 1 ratio 0.015 peak-at-end 0.0011

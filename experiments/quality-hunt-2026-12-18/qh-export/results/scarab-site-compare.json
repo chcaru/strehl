@@ -1,0 +1,280 @@
+{
+ "main-large": {
+  "size": [
+   3200,
+   2134
+  ],
+  "bytes": 744029,
+  "shift_px": [
+   -0.015301745764212933,
+   0.001582642596050467
+  ],
+  "whole": {
+   "ssimulacra2": 43.5,
+   "butteraugli": 25.728,
+   "pnorm3": 7.244
+  },
+  "tone": {
+   "0.0005-0.005": {
+    "ratio": 2.594,
+    "share": 0.0619
+   },
+   "0.005-0.02": {
+    "ratio": 1.517,
+    "share": 0.05
+   },
+   "0.02-0.08": {
+    "ratio": 1.053,
+    "share": 0.0613
+   },
+   "0.08-0.3": {
+    "ratio": 0.86,
+    "share": 0.0612
+   },
+   "0.3-1.01": {
+    "ratio": 0.719,
+    "share": 0.0099
+   }
+  },
+  "pre_whole": {
+   "ssimulacra2": 43.96,
+   "butteraugli": 25.903,
+   "pnorm3": 7.316
+  },
+  "encode_only": {
+   "ssimulacra2": 90.4,
+   "butteraugli": 1.489,
+   "pnorm3": 0.467
+  },
+  "elytra-texture": {
+   "ssimulacra2": 3.86,
+   "butteraugli": 22.462,
+   "pnorm3": 9.691,
+   "origin": [
+    1496,
+    1123,
+    400
+   ]
+  },
+  "leg-hairs": {
+   "ssimulacra2": 34.71,
+   "butteraugli": 11.484,
+   "pnorm3": 3.983,
+   "origin": [
+    600,
+    738,
+    400
+   ]
+  },
+  "stripe-glint": {
+   "ssimulacra2": 9.58,
+   "butteraugli": 25.712,
+   "pnorm3": 11.66,
+   "origin": [
+    1432,
+    802,
+    400
+   ]
+  },
+  "edge-falloff": {
+   "ssimulacra2": 32.58,
+   "butteraugli": 6.176,
+   "pnorm3": 2.615,
+   "origin": [
+    904,
+    1421,
+    400
+   ]
+  }
+ },
+ "main-medium": {
+  "size": [
+   1600,
+   1067
+  ],
+  "bytes": 164536,
+  "shift_px": [
+   -0.013394424607850487,
+   9.9458516532858e-05
+  ],
+  "whole": {
+   "ssimulacra2": 45.03,
+   "butteraugli": 20.753,
+   "pnorm3": 6.073
+  },
+  "tone": {
+   "0.0005-0.005": {
+    "ratio": 2.57,
+    "share": 0.0605
+   },
+   "0.005-0.02": {
+    "ratio": 1.473,
+    "share": 0.0485
+   },
+   "0.02-0.08": {
+    "ratio": 1.02,
+    "share": 0.0621
+   },
+   "0.08-0.3": {
+    "ratio": 0.841,
+    "share": 0.0649
+   },
+   "0.3-1.01": {
+    "ratio": 0.723,
+    "share": 0.0091
+   }
+  },
+  "pre_whole": {
+   "ssimulacra2": 45.63,
+   "butteraugli": 20.785,
+   "pnorm3": 6.118
+  },
+  "encode_only": {
+   "ssimulacra2": 88.47,
+   "butteraugli": 1.602,
+   "pnorm3": 0.581
+  }
+ },
+ "main-thumb": {
+  "size": [
+   640,
+   427
+  ],
+  "bytes": 20611,
+  "shift_px": [
+   -0.006441647615612722,
+   -7.816102610980351e-05
+  ],
+  "whole": {
+   "ssimulacra2": 42.61,
+   "butteraugli": 13.694,
+   "pnorm3": 4.779
+  },
+  "tone": {
+   "0.0005-0.005": {
+    "ratio": 2.479,
+    "share": 0.0553
+   },
+   "0.005-0.02": {
+    "ratio": 1.355,
+    "share": 0.0469
+   },
+   "0.02-0.08": {
+    "ratio": 0.954,
+    "share": 0.0679
+   },
+   "0.08-0.3": {
+    "ratio": 0.815,
+    "share": 0.0693
+   },
+   "0.3-1.01": {
+    "ratio": 0.728,
+    "share": 0.0082
+   }
+  },
+  "pre_whole": {
+   "ssimulacra2": 44.07,
+   "butteraugli": 13.779,
+   "pnorm3": 4.825
+  },
+  "encode_only": {
+   "ssimulacra2": 86.28,
+   "butteraugli": 2.104,
+   "pnorm3": 0.716
+  }
+ },
+ "hdr-large": {
+  "size": [
+   3200,
+   2134
+  ],
+  "bytes": 185325,
+  "shift_px": [
+   -0.03393033476609197,
+   0.0008930092155434764
+  ],
+  "whole_view203": {
+   "ssimulacra2": 64.41,
+   "butteraugli": 7.648,
+   "pnorm3": 1.948
+  },
+  "pq_code_err_p99_10bit": 35.55,
+  "over203_mean_ratio": 0.998,
+  "elytra-texture": {
+   "ssimulacra2": 48.12,
+   "butteraugli": 6.609,
+   "pnorm3": 2.748,
+   "origin": [
+    1496,
+    1123,
+    400
+   ]
+  },
+  "leg-hairs": {
+   "ssimulacra2": 70.11,
+   "butteraugli": 4.868,
+   "pnorm3": 1.628,
+   "origin": [
+    600,
+    738,
+    400
+   ]
+  },
+  "stripe-glint": {
+   "ssimulacra2": 47.99,
+   "butteraugli": 7.648,
+   "pnorm3": 2.962,
+   "origin": [
+    1432,
+    802,
+    400
+   ]
+  },
+  "edge-falloff": {
+   "ssimulacra2": 73.12,
+   "butteraugli": 4.187,
+   "pnorm3": 1.636,
+   "origin": [
+    904,
+    1421,
+    400
+   ]
+  }
+ },
+ "hdr-medium": {
+  "size": [
+   1600,
+   1066
+  ],
+  "bytes": 54879,
+  "shift_px": [
+   -0.030737735409834443,
+   -0.0028604711335539056
+  ],
+  "whole_view203": {
+   "ssimulacra2": 57.86,
+   "butteraugli": 11.525,
+   "pnorm3": 3.039
+  },
+  "pq_code_err_p99_10bit": 47.85,
+  "over203_mean_ratio": 0.998
+ },
+ "hdr-thumb": {
+  "size": [
+   640,
+   426
+  ],
+  "bytes": 11996,
+  "shift_px": [
+   -0.015034351071074056,
+   0.0024915670545839
+  ],
+  "whole_view203": {
+   "ssimulacra2": 37.24,
+   "butteraugli": 15.628,
+   "pnorm3": 5.025
+  },
+  "pq_code_err_p99_10bit": 77.63,
+  "over203_mean_ratio": 1.002
+ }
+}

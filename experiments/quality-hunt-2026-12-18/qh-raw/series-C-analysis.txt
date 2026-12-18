@@ -1,0 +1,45 @@
+NOTE (second pass): the "shift against the member's first frame" lines below are WITHDRAWN: whole-frame phase correlation of same-member frames locks on the sensor's fixed pattern. Use the engine windows positions (pixelshift-C-*.txt) and the qh-compute review for placement.
+
+=== 8 s, 64 frames over 553 s; control shift (planted +1 lattice px in y) reads [(-0.0, 1.0), (0.0, 1.0), (0.0, 1.0), (0.0, 1.0)]
+level over member median: rms 3.18 %, range -12.22 .. +2.69 %
+whole-frame mean tracks the lit mean: corr 1.000
+spatial residual (6x6 regions, after the frame's own gain): rms over regions and frames 0.179 %, largest 1.07 %; regions' gain correlation with the frame gain: 1.000
+colour: R/G rms 0.300 %, B/G rms 0.365 %; slope of R/G on level -0.094, of B/G +0.112
+group  t_s    level by member 1..4 (% over member median)        spread%
+   1      0    -1.23  +0.16  +1.52  +1.56     2.78
+   2     35    +0.29  +1.47  +1.52  +0.53     1.23
+   3     70    -1.57  -1.89  -2.35  -2.85     1.28
+   4    105    -4.09  -6.68  -7.14  -1.40     5.74
+   5    141    -0.43  -4.39  -1.74  -2.64     3.96
+   6    176    -2.26  -2.11  +1.30  +1.64     3.91
+   7    211    +1.46  +1.17  +2.29  +0.27     2.03
+   8    246    +0.85  +1.62  -0.30  +1.52     1.92
+   9    281    +0.39  -3.42  -7.84  -7.12     8.23
+  10    317    -0.29 -10.31 -12.22  -5.31     11.94
+  11    352    -4.48  -0.05  +0.30  -0.27     4.77
+  12    387    +0.95  +2.58  +1.93  +1.68     1.63
+  13    422    +1.96  +1.65  +1.12  +1.32     0.84
+  14    457    +2.34  -3.15  -2.82  -3.46     5.81
+  15    492    -1.31  +2.69  +1.05  +0.39     4.00
+  16    527    +1.98  +0.05  -3.65  -2.15     5.63
+members 2..4 against member 1 within a group: rms [3.66 4.57 3.47] %
+frame-to-frame step rms 2.65 %, lag-1 autocorrelation 0.66
+shift against the member's first frame, lattice px: dx rms 0.038, dy rms 0.026; drift end-start dx -0.114 dy +0.054; frame-to-frame (same member, consecutive groups) rms 0.025
+
+=== 1 s, 32 frames over 54 s; control shift (planted +1 lattice px in y) reads [(0.0, 1.0), (0.0, 1.0), (-0.0, 1.0), (-0.0, 1.0)]
+level over member median: rms 1.51 %, range -5.15 .. +1.40 %
+whole-frame mean tracks the lit mean: corr 1.000
+spatial residual (6x6 regions, after the frame's own gain): rms over regions and frames 0.100 %, largest 0.94 %; regions' gain correlation with the frame gain: 0.999
+colour: R/G rms 0.185 %, B/G rms 0.149 %; slope of R/G on level -0.115, of B/G +0.091
+group  t_s    level by member 1..4 (% over member median)        spread%
+   1      0    +0.28  +0.33  +0.97  +0.55     0.69
+   2      7    +0.10  -0.33  -0.06  +0.00     0.43
+   3     14    -5.15  -3.75  -4.17  -2.33     2.82
+   4     21    -1.52  -0.85  -1.08  -1.51     0.67
+   5     28    -1.68  -1.19  -1.32  +0.01     1.69
+   6     36    -0.10  +0.68  +0.06  -0.01     0.78
+   7     43    +0.23  +1.40  +0.80  +0.42     1.17
+   8     50    +0.45  +1.11  +0.30  -0.00     1.11
+members 2..4 against member 1 within a group: rms [0.81 0.52 1.18] %
+frame-to-frame step rms 1.14 %, lag-1 autocorrelation 0.72
+shift against the member's first frame, lattice px: dx rms 0.038, dy rms 0.046; drift end-start dx +0.043 dy -0.035; frame-to-frame (same member, consecutive groups) rms 0.077

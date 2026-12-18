@@ -1,0 +1,10 @@
+ramp + noise                                  blocks 256 | x median 0.0003 p99 0.0015 share>1% 0.000 | y median 0.0003 p99 0.0014 share>1% 0.000 | diag median 0.0004 p99 0.0014 share>1% 0.000
++1 % column alternation                       blocks 256 | x median 0.0100 p99 0.0114 share>1% 0.500 | y median 0.0003 p99 0.0014 share>1% 0.000 | diag median 0.0004 p99 0.0014 share>1% 0.000
++1 % checker                                  blocks 256 | x median 0.0003 p99 0.0015 share>1% 0.000 | y median 0.0003 p99 0.0014 share>1% 0.000 | diag median 0.0099 p99 0.0111 share>1% 0.453
+green-gold-scarab-result-HDR.avif             blocks 6545 | x median 0.0034 p99 0.0321 share>1% 0.135 | y median 0.0023 p99 0.0209 share>1% 0.058 | diag median 0.0009 p99 0.0082 share>1% 0.005
+green-scarab-result-HDR-2.avif                blocks 1820 | x median 0.0063 p99 0.0326 share>1% 0.317 | y median 0.0064 p99 0.0343 share>1% 0.330 | diag median 0.0019 p99 0.0122 share>1% 0.027
+glitter-weevil-result-HDR (3).avif            blocks 8621 | x median 0.0014 p99 0.0102 share>1% 0.011 | y median 0.0014 p99 0.0104 share>1% 0.011 | diag median 0.0019 p99 0.0112 share>1% 0.018
+harlequin-beetle-result-HDR.avif              blocks 10926 | x median 0.0004 p99 0.0040 share>1% 0.001 | y median 0.0005 p99 0.0049 share>1% 0.001 | diag median 0.0002 p99 0.0015 share>1% 0.000
+lycorma-delicatula-result-HDR.avif            blocks 13932 | x median 0.0002 p99 0.0015 share>1% 0.000 | y median 0.0002 p99 0.0015 share>1% 0.000 | diag median 0.0001 p99 0.0006 share>1% 0.000
+dragonfly-result-HDR.avif                     blocks 1096 | x median 0.0038 p99 0.0560 share>1% 0.214 | y median 0.0038 p99 0.0696 share>1% 0.222 | diag median 0.0008 p99 0.0077 share>1% 0.004
+butterfly-result-HDR-2.avif                   blocks 15563 | x median 0.0019 p99 0.0138 share>1% 0.033 | y median 0.0022 p99 0.0151 share>1% 0.044 | diag median 0.0006 p99 0.0051 share>1% 0.001

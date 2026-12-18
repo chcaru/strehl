@@ -1,0 +1,15 @@
+moth: 2546x1697, visible 67.1 %
+  SDR        moved > 0.5 %:  48.8 %  rms d ln Y 0.1435  p99 |d ln Y| 0.6931
+  HDR today  moved > 0.5 %:  38.7 %  rms d ln Y 0.1158  p99 |d ln Y| 0.4747
+  HDR proto  moved > 0.5 %:  48.7 %  rms d ln Y 0.1534  p99 |d ln Y| 0.6931
+  SDR        gradient energy gain: flat decile 1.1720  busy decile 1.5028
+  HDR today  gradient energy gain: flat decile 1.0602  busy decile 1.3813
+  HDR proto  gradient energy gain: flat decile 1.1713  busy decile 1.4625
+  dE ITP plain vs today : p50 0.00  p95 16.30  p99 26.82  share over 1: 34.8 %  over 3: 26.6 %
+  dE ITP plain vs proto : p50 0.07  p95 19.05  p99 29.90  share over 1: 44.2 %  over 3: 34.5 %
+  dE ITP today vs proto : p50 0.08  p95 8.25  p99 13.73  share over 1: 36.3 %  over 3: 19.6 %
+  owner file 2546x1697
+  owner vs hdr-plain: median ln ratio +0.0011  rms 0.1111  high-pass rms diff 0.1125
+  owner vs hdr-sharp: median ln ratio +0.0001  rms 0.0097  high-pass rms diff 0.0134
+  owner vs hdr-proto: median ln ratio +0.0050  rms 0.0696  high-pass rms diff 0.0523
+crops written to crops\c1

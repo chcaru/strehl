@@ -1,0 +1,4 @@
+step-5824-2496-384.png: origin (y 5824, x 2496) of the full render, 384 x 384 px each, native scale, left to right: full (step 17); step 34 (shift +6,-4); step 51 (shift +7,-3); transform: result.tiff (sRGB 16-bit) top byte
+step-5312-1728-384.png: origin (y 5312, x 1728) of the full render, 384 x 384 px each, native scale, left to right: full (step 17); step 34 (shift +5,-5); step 51 (shift +5,-4); transform: result.tiff (sRGB 16-bit) top byte
+step-5056-4288-384.png: origin (y 5056, x 4288) of the full render, 384 x 384 px each, native scale, left to right: full (step 17); step 34 (shift +4,+0); step 51 (shift +4,+1); transform: result.tiff (sRGB 16-bit) top byte
+step-1984-1472-384.png: origin (y 1984, x 1472) of the full render, 384 x 384 px each, native scale, left to right: full (step 17); step 34 (shift -3,-7); step 51 (shift -2,-6); transform: result.tiff (sRGB 16-bit) top byte

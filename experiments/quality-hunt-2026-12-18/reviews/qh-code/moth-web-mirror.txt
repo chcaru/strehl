@@ -1,0 +1,10 @@
+control: mirror (PQ, 0.016) against the product: median relative difference 0.00e+00, p99.9 3.25e-02
+control: mirror (sRGB of white) against the Rust prototype: median 0.00e+00, p99.9 8.07e-07
+SDR (sRGB, 0.016)            moved > 0.5 %:  48.8 %  rms 0.1435  flat-decile energy x1.172  ring darkened > 20 %:  7.8 %  at clamp 1.2 %
+HDR today (PQ, 0.016)        moved > 0.5 %:  38.7 %  rms 0.1158  flat-decile energy x1.060  ring darkened > 20 %:  5.3 %  at clamp 0.6 %
+HDR proto (sRGB of white)    moved > 0.5 %:  48.7 %  rms 0.1534  flat-decile energy x1.171  ring darkened > 20 %: 14.5 %  at clamp 3.4 %
+HDR PQ, threshold 0.01       moved > 0.5 %:  54.0 %  rms 0.1352  flat-decile energy x1.179  ring darkened > 20 %:  6.4 %  at clamp 0.7 %
+HDR PQ, threshold 0.008      moved > 0.5 %:  60.7 %  rms 0.1425  flat-decile energy x1.247  ring darkened > 20 %:  6.9 %  at clamp 0.8 %
+HDR PQ, threshold 0.007      moved > 0.5 %:  64.4 %  rms 0.1463  flat-decile energy x1.288  ring darkened > 20 %:  7.1 %  at clamp 0.8 %
+HDR PQ, threshold 0.006      moved > 0.5 %:  68.4 %  rms 0.1503  flat-decile energy x1.333  ring darkened > 20 %:  7.3 %  at clamp 0.8 %
+HDR PQ, threshold 0.005      moved > 0.5 %:  72.6 %  rms 0.1544  flat-decile energy x1.382  ring darkened > 20 %:  7.5 %  at clamp 0.8 %

@@ -1,0 +1,1 @@
+n11-c19-hdr.avif                              far-ground 0.43 of image; all-zero 0.0000; mean 0.1166 nits; p99 0.4899 nits; mean code R 56.0 G 65.8 B 68.5

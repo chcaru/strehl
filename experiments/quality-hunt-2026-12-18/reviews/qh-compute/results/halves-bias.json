@@ -1,0 +1,178 @@
+{
+ "lift bright": {
+  "per_seed": [
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0052107858555936,
+     "true_signal_power_ratio": 1.005212211624951
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.9846565264669467,
+     "true_signal_power_ratio": 0.9846066357080233
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0052142817693406,
+     "true_signal_power_ratio": 1.0052149554657566
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.9847454999118295,
+     "true_signal_power_ratio": 0.9846826804066442
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0052084864229756,
+     "true_signal_power_ratio": 1.0052080911774528
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.98466741471786,
+     "true_signal_power_ratio": 0.9844571514474786
+    }
+   }
+  ],
+  "mean": {
+   "0.15-0.30": {
+    "estimated": 1.0052,
+    "true": 1.0052
+   },
+   "0.30-0.43": {
+    "estimated": 0.9847,
+    "true": 0.9846
+   }
+  }
+ },
+ "lift faint": {
+  "per_seed": [
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.9866409761884898,
+     "true_signal_power_ratio": 0.9866270764279074
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.6833108383245966,
+     "true_signal_power_ratio": 0.6707788019991607
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.98677589426246,
+     "true_signal_power_ratio": 0.9865651058793646
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.6816264299980116,
+     "true_signal_power_ratio": 0.6679432239214046
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.9874625941503573,
+     "true_signal_power_ratio": 0.987388736187416
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.6928962640649962,
+     "true_signal_power_ratio": 0.6769339710365169
+    }
+   }
+  ],
+  "mean": {
+   "0.15-0.30": {
+    "estimated": 0.987,
+    "true": 0.9869
+   },
+   "0.30-0.43": {
+    "estimated": 0.6859,
+    "true": 0.6719
+   }
+  }
+ },
+ "shrink bright": {
+  "per_seed": [
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0049572127487032,
+     "true_signal_power_ratio": 1.004958292995585
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.980119211252871,
+     "true_signal_power_ratio": 0.9800602882488795
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0049640934918107,
+     "true_signal_power_ratio": 1.0049649055058163
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.9802639688992812,
+     "true_signal_power_ratio": 0.9801998451602462
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 1.0049490675025092,
+     "true_signal_power_ratio": 1.0049486166560209
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.9800300959440854,
+     "true_signal_power_ratio": 0.9798105970588512
+    }
+   }
+  ],
+  "mean": {
+   "0.15-0.30": {
+    "estimated": 1.005,
+    "true": 1.005
+   },
+   "0.30-0.43": {
+    "estimated": 0.9801,
+    "true": 0.98
+   }
+  }
+ },
+ "shrink faint": {
+  "per_seed": [
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.9635917224563203,
+     "true_signal_power_ratio": 0.9635384853367288
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.521094830301802,
+     "true_signal_power_ratio": 0.5081192144080705
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.9638694668103989,
+     "true_signal_power_ratio": 0.9634671875419647
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.52012927865892,
+     "true_signal_power_ratio": 0.5048633693981868
+    }
+   },
+   {
+    "0.15-0.30": {
+     "estimated_signal_power_ratio": 0.9653967771419598,
+     "true_signal_power_ratio": 0.9652624164179336
+    },
+    "0.30-0.43": {
+     "estimated_signal_power_ratio": 0.5346385719676544,
+     "true_signal_power_ratio": 0.5170668714419377
+    }
+   }
+  ],
+  "mean": {
+   "0.15-0.30": {
+    "estimated": 0.9643,
+    "true": 0.9641
+   },
+   "0.30-0.43": {
+    "estimated": 0.5253,
+    "true": 0.51
+   }
+  }
+ }
+}

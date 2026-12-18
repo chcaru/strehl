@@ -1,0 +1,4 @@
+true rho 0.4, applied rho 0.51: slope 0.679; 2 u rho_true = 0.560, 2 u rho_applied = 0.714
+true rho 0.4, applied rho 0.4: slope 0.542; 2 u rho_true = 0.560, 2 u rho_applied = 0.560
+true rho 0.62, applied rho 0.51: slope 0.704; 2 u rho_true = 0.868, 2 u rho_applied = 0.714
+true rho 0.62, applied rho 0.62: slope 0.852; 2 u rho_true = 0.868, 2 u rho_applied = 0.868

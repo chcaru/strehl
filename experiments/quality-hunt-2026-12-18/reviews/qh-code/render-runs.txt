@@ -1,0 +1,2 @@
+moth-default {'exit': 0, 'wall_s': 97.2, 'lowest_available_gb': 17.4, 'peak_memory': {'peak_wset_gb': 17.11, 'peak_pagefile_gb': 33.06}, 'start_available_gb': 33.0, 'extra': []}
+moth-carryraw {'exit': 0, 'wall_s': 99.4, 'lowest_available_gb': 16.2, 'peak_memory': {'peak_wset_gb': 17.37, 'peak_pagefile_gb': 33.68}, 'start_available_gb': 32.7, 'extra': ['STREHL_CARRY_RGB=raw']}
