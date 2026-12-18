@@ -1,0 +1,185 @@
+{
+ "name": "y-c17-3-move-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-closeup-cal\\pkg-c17\\Strehl.exe",
+ "offset": "3+move",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\slowreg",
+ "host_load_before": "idle_s=20,404 wow=0 cpu_load=6 time=15:57",
+ "launch": "\nlaunch y-c17-3-move-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\y-c17-3-move-1\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\y-c17-3-move-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.51,
+ "move": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+ ],
+ "calibrate_at_s": 3.42,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.46,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 1.23,
+ "moves": 30,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   3.37,
+   "sweep",
+   null,
+   null,
+   56927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.75,
+   "sweep",
+   null,
+   null,
+   57302,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.14,
+   "sweep",
+   null,
+   null,
+   57677,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.55,
+   "sweep",
+   null,
+   null,
+   58239,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   16.89,
+   "sweep",
+   null,
+   null,
+   58614,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   20.21,
+   "sweep",
+   null,
+   null,
+   58989,
+   "moving",
+   "Moving to 59177\u2026"
+  ],
+  [
+   23.59,
+   "sweep",
+   null,
+   null,
+   59364,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   27.0,
+   "sweep",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   30.36,
+   "sweep",
+   null,
+   null,
+   60302,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   33.69,
+   "sweep",
+   null,
+   null,
+   60677,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   37.07,
+   "sweep",
+   null,
+   null,
+   61052,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   40.43,
+   "sweep",
+   null,
+   null,
+   61614,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   43.74,
+   "sweep",
+   null,
+   null,
+   61989,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797551854294 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 30
+ }
+}

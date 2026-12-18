@@ -1,0 +1,82 @@
+{
+ "name": "c17-nohold-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-closeup-cal\\pkg-c17\\Strehl.exe",
+ "offset": "early",
+ "registry": "C:\\strehl-scratch\\impl\\review-closeup-cal\\emptyreg",
+ "host_load_before": "idle_s=18,092 wow=0 cpu_load=2 time=15:18",
+ "launch": "\",\"ses\nlaunch c17-nohold-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\c17-nohold-1\\local cache C:\\strehl-scratch\\impl\\review-closeup-cal\\runs\\c17-nohold-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 30.38,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 30.75,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  }
+ ],
+ "first_move_s": 1.32,
+ "moves": 10,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627,
+   "moving",
+   "Moving to 57499\u2026"
+  ],
+  [
+   3.45,
+   "sweep",
+   null,
+   null,
+   57627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.89,
+   "sweep",
+   null,
+   null,
+   58189,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.29,
+   "sweep",
+   null,
+   null,
+   58564,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.74,
+   "sweep",
+   null,
+   null,
+   58939,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [],
+ "verdict": {
+  "held": false,
+  "failed": [],
+  "no_row": true,
+  "pass_error": null,
+  "moves": 10
+ }
+}

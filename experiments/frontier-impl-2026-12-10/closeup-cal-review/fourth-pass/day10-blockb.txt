@@ -1,0 +1,109 @@
+== stack-1797539142451-115392 RAWs 64 paired True stored 1.942 GB
+   shutter 25/10: 32 RAWs, mean 36.82 MB (36.53 to 37.68)
+   shutter 1/8: 16 RAWs, mean 25.98 MB (25.78 to 26.47)
+   shutter 1/80: 16 RAWs, mean 21.75 MB (21.64 to 21.88)
+   12:25:49 hold_applied {"held_at_unix_ms": 1797539142628, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command"}
+   12:40:49 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797540049673}
+   12:43:16 hold_kept {"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "kept_until_unix_ms": 1797541096538, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797540049673}
+   12:43:16 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797540049673}]}
+   12:43:16 finished {"completed": 8, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 8
+== stack-1797540981576-115392 RAWs 64 paired True stored 1.992 GB
+   shutter 25/10: 32 RAWs, mean 37.93 MB (37.82 to 38.04)
+   shutter 1/8: 16 RAWs, mean 26.57 MB (26.52 to 26.63)
+   shutter 1/80: 16 RAWs, mean 22.05 MB (21.96 to 22.18)
+   12:56:24 hold_applied {"adopted": true, "held_at_unix_ms": 1797539142628, "kept_from_stack": true, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command", "settle_left_s": 0}
+   12:56:24 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797540984080}
+   12:58:50 hold_kept {"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "kept_until_unix_ms": 1797542030189, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797540984080}
+   12:58:50 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797540984080}]}
+   12:58:50 finished {"completed": 8, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 8
+== stack-1797541913614-115392 RAWs 64 paired True stored 1.992 GB
+   shutter 25/10: 32 RAWs, mean 37.94 MB (37.87 to 38.03)
+   shutter 1/8: 16 RAWs, mean 26.57 MB (26.52 to 26.62)
+   shutter 1/80: 16 RAWs, mean 22.05 MB (21.98 to 22.16)
+   13:11:56 hold_applied {"adopted": true, "held_at_unix_ms": 1797539142628, "kept_from_stack": true, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command", "settle_left_s": 0}
+   13:11:56 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797541916128}
+   13:14:22 hold_kept {"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "kept_until_unix_ms": 1797542962192, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797541916128}
+   13:14:22 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797541916128}]}
+   13:14:22 finished {"completed": 8, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 8
+== stack-1797542845536-115392 RAWs 64 paired True stored 1.994 GB
+   shutter 25/10: 32 RAWs, mean 37.99 MB (37.93 to 38.05)
+   shutter 1/8: 16 RAWs, mean 26.58 MB (26.54 to 26.63)
+   shutter 1/80: 16 RAWs, mean 22.05 MB (21.98 to 22.15)
+   13:27:28 hold_applied {"adopted": true, "held_at_unix_ms": 1797539142628, "kept_from_stack": true, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command", "settle_left_s": 0}
+   13:27:28 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797542848094}
+   13:29:53 hold_kept {"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "kept_until_unix_ms": 1797543893845, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797542848094}
+   13:29:53 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797539142628, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797542848094}]}
+   13:29:53 finished {"completed": 8, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 8
+== stack-1797543597643-115392 RAWs 560 paired True stored 17.445 GB
+   shutter 25/10: 280 RAWs, mean 38.01 MB (37.85 to 38.21)
+   shutter 1/8: 140 RAWs, mean 26.54 MB (26.44 to 26.65)
+   shutter 1/80: 140 RAWs, mean 22.06 MB (21.94 to 22.19)
+   13:40:00 hold_applied {"adopted": true, "held_at_unix_ms": 1797539142628, "kept_from_stack": true, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command", "settle_left_s": 0}
+   13:40:00 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797543600169}
+   13:55:58 hold_marked {"from_plane": 54, "name": "Heating", "reason": "cap"}
+   14:00:41 hold_released {"ended": "cap", "held_at_unix_ms": 1797539142628, "name": "Heating", "outcome": "held", "released_at_unix_ms": 1797544556091, "route": "command", "settled_at_unix_ms": 1797543600169}
+   14:00:41 holds {"held": false, "holds": [{"ended": "cap", "held_at_unix_ms": 1797539142628, "name": "Heating", "outcome": "held", "released_at_unix_ms": 1797544556091, "route": "command", "settled_at_unix_ms": 1797543600169}]}
+   14:00:41 finished {"completed": 70, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 70
+== stack-1797544874471-115392 RAWs 64 paired True stored 1.994 GB
+   shutter 25/10: 32 RAWs, mean 37.98 MB (37.93 to 38.07)
+   shutter 1/8: 16 RAWs, mean 26.58 MB (26.53 to 26.65)
+   shutter 1/80: 16 RAWs, mean 22.07 MB (21.97 to 22.25)
+   14:01:22 hold_applied {"held_at_unix_ms": 1797544874634, "name": "Heating", "on": "desktop", "on_fail": "stop", "outcome": "held", "route": "command"}
+   14:16:22 holds_settled {"holds": ["Heating"], "settled_at_unix_ms": 1797545782412}
+   14:18:48 hold_kept {"ended": null, "held_at_unix_ms": 1797544874634, "kept": true, "kept_until_unix_ms": 1797546828237, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797545782412}
+   14:18:48 holds {"held": true, "holds": [{"ended": null, "held_at_unix_ms": 1797544874634, "kept": true, "name": "Heating", "outcome": "held", "released_at_unix_ms": null, "route": "command", "settled_at_unix_ms": 1797545782412}]}
+   14:18:48 finished {"completed": 8, "message": "RAWs saved on PC with matching SHA-256 and durable write acknowledgements", "outcome": "complete"}
+   focus_complete events 8
+== thermostat around 13:55
+   {"unix_ms": 1797544210008, "local": "13:50:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 19.5}
+   {"unix_ms": 1797544240414, "local": "13:50:40", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 19.5}
+   {"unix_ms": 1797544270013, "local": "13:51:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544300125, "local": "13:51:40", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544330075, "local": "13:52:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544360051, "local": "13:52:40", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544390089, "local": "13:53:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544420360, "local": "13:53:40", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544450025, "local": "13:54:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544480250, "local": "13:54:40", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544506005, "local": "13:55:06", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544510069, "local": "13:55:10", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544512826, "local": "13:55:12", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544519531, "local": "13:55:19", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544526447, "local": "13:55:26", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544533191, "local": "13:55:33", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544540917, "local": "13:55:40", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544541314, "local": "13:55:41", "note": "every 30 s", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544547602, "local": "13:55:47", "note": "capwatch", "exit": 0, "state": 0, "mode": 1, "target_c": 15, "indoor_c": 20}
+   {"unix_ms": 1797544555661, "local": "13:55:55", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544562358, "local": "13:56:02", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544569006, "local": "13:56:09", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544570212, "local": "13:56:10", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544575759, "local": "13:56:15", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544582456, "local": "13:56:22", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544589176, "local": "13:56:29", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544595958, "local": "13:56:35", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544600287, "local": "13:56:40", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544602733, "local": "13:56:42", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544609569, "local": "13:56:49", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544616746, "local": "13:56:56", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544623383, "local": "13:57:03", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544630070, "local": "13:57:10", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544631287, "local": "13:57:11", "note": "capwatch", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544660164, "local": "13:57:40", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 20}
+   {"unix_ms": 1797544690231, "local": "13:58:10", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 19.5}
+   {"unix_ms": 1797544720108, "local": "13:58:40", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 19.5}
+   {"unix_ms": 1797544750399, "local": "13:59:10", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 19.5}
+   {"unix_ms": 1797544780111, "local": "13:59:40", "note": "every 30 s", "exit": 0, "state": 1, "mode": 1, "target_c": 21, "indoor_c": 19.5}
+== d3log 13:54 to 13:57, and hold lines
+   12:25:45 HOLDPROG {"unix_ms": 1797539144176, "local": "2026-12-17 12:25:44", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
+   12:25:48 HOLDPROG {"unix_ms": 1797539148187, "local": "2026-12-17 12:25:48", "op": "hold", "found": [1, 21], "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 15, "equipment_state": 0, "indoor_c": 21}, "ok": true}
+   12:25:51 HOLDPROG {"unix_ms": 1797539149656, "local": "2026-12-17 12:25:49", "op": "check", "exit": 0, "mode": 1, "target_c": 15}
+   13:55:51 HOST phase=capturing conn=True cam=True light=True msg=Plane 54 of 70 ? focus 58901 active=[["Heating", "releasing", "held", false, false, false, null]] alerts=[] off=null
+   13:55:54 HOLDPROG {"unix_ms": 1797544552913, "local": "2026-12-17 13:55:52", "op": "release", "set_exit": 0, "read_back": {"selected_mode": 1, "target_c": 21, "equipment_state": 1, "indoor_c": 20}, "ok": true}
+   13:55:57 HOST phase=capturing conn=True cam=True light=True msg=Plane 54 of 70 ? focus 58901 active=[["Heating", "released", "held", false, false, false, null]] alerts=[] off=null
+   13:55:57 HOLDPROG {"unix_ms": 1797544556097, "local": "2026-12-17 13:55:56", "op": "check", "exit": 0, "mode": 1, "target_c": 21}
