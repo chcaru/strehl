@@ -246,3 +246,65 @@ before the commit (none). The scratch folder's caches and the binary copy are de
   the proof's line (pass 2 was read again after the proof, `cal-pass2.json`).
 - The aperture comparison's restatement changes the readout's width; read the survey's f/8 reading from the lens
   memory or the summary.
+
+## Part 2: the aperture series (13:14 to 13:35)
+
+The root's message after part 1: a capture only, no analysis. Which aperture is sharper at the close-up was never
+measured; the passes' aperture comparison flipped. Driver: [rig-day12/d12ap.py](rig-day12/d12ap.py) (`series`,
+`manifest`); the as-found, dead-man, camera-up and restore steps are part 1's `d12.py`. No test desktop ran: every
+run went to the host directly as a survey-kind `capture_positions` run, so no plan was written and no hold was
+asked. Small results in [rig-day12/results/part2/](rig-day12/results/part2/).
+
+### What was shot (MEASURED)
+
+| Time | Step |
+| --- | --- |
+| 13:14:49 | As found again (equal to part 1's as-left: plan, holds none, plugs 0 W, Heat 21 idle 21 C, owner files, 1,218 listed files, D: 156 entries and 59.6 GB free, Pi `holds.json` `886447b0…`, MainPID 115392) |
+| 13:15:05 | Dead-man pid 111244 (deadline 15:00); logger pid 92912 |
+| 13:15:09 to 13:15:21 | Camera powered through the host, connected 13:15:18 (ISO 100, 1 s, f/8, four-shot, lens returned to 59,523); lamp lit |
+| 13:15:22 to 13:18:42 | Warm-up: the series waited until the camera had been on 210 s with the lamp lit |
+| 13:18:42 to 13:33:59 | Ten runs, each moved off D: as it ended (`files` and `bytes` equal before and after each move) |
+| 13:34:07 to 13:34:20 | Restore and read-back |
+| 13:34:31, 13:34:40 | Logger stopped; dead-man stopped by pid after the last plug read (it never fired) |
+
+- **Positions:** 33, 15 units apart, 59,902 to 60,382, centred on pass 1's busiest 60,142; ascending in every run,
+  the host's approach to 59,774 first (from below). Every `focus_complete` read back the position asked (330 of
+  330).
+- **Exposure:** single-shot (`shots_per_plane` 1 read back), ISO 100; apertures and shutters set exactly as asked
+  and read back from the host and from the camera's own `FNumber` on every frame: f/5.6 at 0.5 s, f/6.3 at 0.6 s,
+  f/7.1 at 0.8 s, f/8 at 1 s, f/11 at 2 s. No nearest value was needed.
+- **Order:** round 1 f/5.6, 6.3, 7.1, 8, 11 (13:18:49 to 13:26:20); round 2 f/11, 8, 7.1, 6.3, 5.6 (to
+  13:33:58). 75 to 92 s a run of 33 RAWs from f/5.6 to f/8, 124 s at f/11.
+- **33 RAWs in every run, 330 in all; nothing missing.** Lamp 193.9 to 201.5 W at the frames (the host's reading
+  in each `capture_buffered`).
+- **The furnace** (thermostat read every 30 s, never written; Heat 21 throughout) ran on its own call from about
+  13:26:5x to 13:29:0x, during **round 2's f/11 run (29 of 33 frames) and the start of its f/8 run (16 of 33)**;
+  the manifest marks each frame with the nearest read (at most 15 s away). Round 1 was shot with the furnace idle.
+  The hand-over's unreviewed settle facts (frames smear while it runs and for about 8 to 9 minutes after) would
+  touch every run of round 2; the mirrored order lets round 1 stand alone.
+
+### The manifest
+
+`C:\strehl-scratch\impl\rig\caps\day12\aperture\manifest.json` (a copy in
+[results/part2/manifest.json](rig-day12/results/part2/manifest.json)): the positions, the ten runs (round,
+aperture and shutter as set and read back, folder, times, move check), and one row per RAW: file, round, aperture
+as set and as the camera read it, shutter code and seconds, the camera's shutter value, ISO as set and as the
+camera read it, position commanded and read back, capture time, the lamp's watts, and the nearest thermostat read
+(mode, target, state, indoor, seconds off).
+
+| Round | f/5.6 0.5 s | f/6.3 0.6 s | f/7.1 0.8 s | f/8 1 s | f/11 2 s |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 33 | 33 | 33 | 33 | 33 |
+| 2 | 33 | 33 | 33 | 33 (16 with the furnace running) | 33 (29 with the furnace running) |
+
+Folders `aperture\r<round>-f<aperture>-stack-<id>`: 371 files (330 RAWs, the runs' own records and the
+manifest), **11,325,963,450 bytes**.
+
+### As left (13:34:20, MEASURED from the devices)
+
+Plan equal (`plan_diff` empty: Start 23,850, End 25,206, marks unset, step 8, ladder, subject, error correction,
+managed power, ROI); camera ISO 100, 1 s, f/8, four-shot and lens 59,523 read back before power-off; host
+disconnected, "Camera shut down · supply off", MainPID 115392; holds none, alerts none; camera plug off 0 W, lamp
+plug off 0 W (13:34:14, read again 13:34:39); thermostat Heat 21, idle, 21 C (read); the owner's five files equal;
+the owner's listing 1,218 files, no line differs; `D:\StrehlCaptures` listing equal, 59.6 GB free; Pi `holds.json`
+equal; no scratch file holds the key; no process of this lane left.
