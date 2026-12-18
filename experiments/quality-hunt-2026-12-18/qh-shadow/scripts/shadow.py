@@ -197,3 +197,24 @@ def fshift(img, dy, dx):
     fx = np.fft.fftfreq(w)[None, :]
     out = np.real(np.fft.ifft2(np.fft.fft2(p) * np.exp(-2j * np.pi * (fy * dy + fx * dx))))
     return out[pad:-pad, pad:-pad]
+
+
+# ---------------------------------------------------------------- the engine's resampler, emulated
+def cr_weights(t):
+    """Catmull-Rom (a = -0.5) taps at distances (1 + t, t, 1 - t, 2 - t)."""
+    a = -0.5
+    x = np.array([1 + t, t, 1 - t, 2 - t])
+    w = np.where(x <= 1, (a + 2) * x ** 3 - (a + 3) * x ** 2 + 1, a * x ** 3 - 5 * a * x ** 2 + 8 * a * x - 4 * a)
+    return w / w.sum()
+
+
+def cr_shift(img, dy, dx):
+    """Content moved by (dy, dx): integer roll plus separable Catmull-Rom at the fractional phase (finest.py's)."""
+    iy, ix = int(np.floor(dy)), int(np.floor(dx))
+    fy, fx = dy - iy, dx - ix
+    out = np.roll(np.roll(img, iy, 0), ix, 1)
+    if fy:
+        out = sum(w * np.roll(out, k, 0) for w, k in zip(cr_weights(1 - fy), (2, 1, 0, -1)))
+    if fx:
+        out = sum(w * np.roll(out, k, 1) for w, k in zip(cr_weights(1 - fx), (2, 1, 0, -1)))
+    return out

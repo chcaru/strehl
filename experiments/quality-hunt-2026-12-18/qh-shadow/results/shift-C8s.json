@@ -1,0 +1,162 @@
+[
+ {
+  "plane": 1,
+  "name": "frame-000001.ARW",
+  "t_s": 0.0,
+  "dy": -0.0,
+  "dx": -0.0,
+  "scale_ppm": -0.0,
+  "resid_lattice": 0.0,
+  "blocks": 88
+ },
+ {
+  "plane": 2,
+  "name": "frame-000005.ARW",
+  "t_s": 35.2,
+  "dy": -0.293,
+  "dx": 0.231,
+  "scale_ppm": -32.4,
+  "resid_lattice": 0.05,
+  "blocks": 87
+ },
+ {
+  "plane": 3,
+  "name": "frame-000009.ARW",
+  "t_s": 70.3,
+  "dy": -0.673,
+  "dx": 0.345,
+  "scale_ppm": -61.2,
+  "resid_lattice": 0.091,
+  "blocks": 86
+ },
+ {
+  "plane": 4,
+  "name": "frame-000013.ARW",
+  "t_s": 105.5,
+  "dy": -1.034,
+  "dx": 0.558,
+  "scale_ppm": -61.3,
+  "resid_lattice": 0.092,
+  "blocks": 82
+ },
+ {
+  "plane": 5,
+  "name": "frame-000017.ARW",
+  "t_s": 140.6,
+  "dy": -1.469,
+  "dx": 0.604,
+  "scale_ppm": -79.8,
+  "resid_lattice": 0.132,
+  "blocks": 86
+ },
+ {
+  "plane": 6,
+  "name": "frame-000021.ARW",
+  "t_s": 175.8,
+  "dy": -1.086,
+  "dx": 1.053,
+  "scale_ppm": -85.6,
+  "resid_lattice": 0.124,
+  "blocks": 79
+ },
+ {
+  "plane": 7,
+  "name": "frame-000025.ARW",
+  "t_s": 211.0,
+  "dy": -1.312,
+  "dx": 1.133,
+  "scale_ppm": -92.1,
+  "resid_lattice": 0.168,
+  "blocks": 87
+ },
+ {
+  "plane": 8,
+  "name": "frame-000029.ARW",
+  "t_s": 246.2,
+  "dy": -1.277,
+  "dx": 1.438,
+  "scale_ppm": -95.5,
+  "resid_lattice": 0.124,
+  "blocks": 75
+ },
+ {
+  "plane": 9,
+  "name": "frame-000033.ARW",
+  "t_s": 281.3,
+  "dy": -1.509,
+  "dx": 1.534,
+  "scale_ppm": -83.2,
+  "resid_lattice": 0.125,
+  "blocks": 74
+ },
+ {
+  "plane": 10,
+  "name": "frame-000037.ARW",
+  "t_s": 316.5,
+  "dy": -1.124,
+  "dx": 1.71,
+  "scale_ppm": -98.0,
+  "resid_lattice": 0.145,
+  "blocks": 78
+ },
+ {
+  "plane": 11,
+  "name": "frame-000041.ARW",
+  "t_s": 351.6,
+  "dy": -1.467,
+  "dx": 1.631,
+  "scale_ppm": -87.1,
+  "resid_lattice": 0.138,
+  "blocks": 77
+ },
+ {
+  "plane": 12,
+  "name": "frame-000045.ARW",
+  "t_s": 386.8,
+  "dy": -1.346,
+  "dx": 1.732,
+  "scale_ppm": -72.8,
+  "resid_lattice": 0.118,
+  "blocks": 74
+ },
+ {
+  "plane": 13,
+  "name": "frame-000049.ARW",
+  "t_s": 421.9,
+  "dy": -1.42,
+  "dx": 2.015,
+  "scale_ppm": -85.4,
+  "resid_lattice": 0.17,
+  "blocks": 80
+ },
+ {
+  "plane": 14,
+  "name": "frame-000053.ARW",
+  "t_s": 457.0,
+  "dy": -1.36,
+  "dx": 2.042,
+  "scale_ppm": -76.2,
+  "resid_lattice": 0.166,
+  "blocks": 78
+ },
+ {
+  "plane": 15,
+  "name": "frame-000057.ARW",
+  "t_s": 492.2,
+  "dy": -1.008,
+  "dx": 2.248,
+  "scale_ppm": -106.1,
+  "resid_lattice": 0.182,
+  "blocks": 74
+ },
+ {
+  "plane": 16,
+  "name": "frame-000061.ARW",
+  "t_s": 527.5,
+  "dy": -1.216,
+  "dx": 2.186,
+  "scale_ppm": -94.8,
+  "resid_lattice": 0.2,
+  "blocks": 81
+ }
+]
