@@ -604,6 +604,78 @@ pub(crate) fn peaks(frames: &[FrameTiles], w0: f64, offset: f64) -> Option<Peaks
     })
 }
 
+/// Lane qf-survey: the median width at half height of the kept tiles'
+/// curves across the sweep (focus units), and how many tiles gave one. The
+/// curve is the one [`peaks`] reads (smoothed the same way); its half
+/// height lies halfway from its 15th percentile to its peak, and a tile
+/// counts only when its curve falls below that on both sides inside the
+/// sweep. `None` under [`MIN_TILES`] widths.
+pub(crate) fn curve_width(frames: &[FrameTiles], peaks: &Peaks) -> Option<(f64, usize)> {
+    let first = frames.first()?;
+    let (cols, rows) = (first.cols, first.rows);
+    if frames.len() < 5
+        || (cols, rows) != (peaks.cols, peaks.rows)
+        || frames.iter().any(|f| (f.cols, f.rows) != (cols, rows))
+    {
+        return None;
+    }
+    let mut order: Vec<usize> = (0..frames.len()).collect();
+    order.sort_by(|&a, &b| frames[a].position.total_cmp(&frames[b].position));
+    let pos: Vec<f64> = order.iter().map(|&i| frames[i].position).collect();
+    let p = pos.len();
+    let spacing = median_f64(pos.windows(2).map(|w| w[1] - w[0]).collect())?.max(1.0);
+    let sigma = (SMOOTH_UNITS / spacing).max(0.7);
+    let r = (4.0 * sigma).ceil() as i64;
+    let k: Vec<f64> = (-r..=r)
+        .map(|i| (-(i * i) as f64 / (2.0 * sigma * sigma)).exp())
+        .collect();
+    let ksum: f64 = k.iter().sum();
+    let mut widths: Vec<f64> = Vec::new();
+    for t in 0..cols * rows {
+        if peaks.focus.get(t).copied().flatten().is_none() {
+            continue;
+        }
+        let raw: Vec<f64> = order.iter().map(|&i| f64::from(frames[i].m[t])).collect();
+        let c: Vec<f64> = (0..p as i64)
+            .map(|i| {
+                let mut a = 0.0;
+                for (j, kv) in k.iter().enumerate() {
+                    let q = (i + j as i64 - r).clamp(0, p as i64 - 1) as usize;
+                    a += kv * raw[q];
+                }
+                a / ksum
+            })
+            .collect();
+        let (at, peak) = c
+            .iter()
+            .enumerate()
+            .fold((0, f64::MIN), |b, (i, &v)| if v > b.1 { (i, v) } else { b });
+        let mut sorted: Vec<f32> = c.iter().map(|&v| v as f32).collect();
+        let floor = f64::from(quantile(&mut sorted, 0.15));
+        let half = floor + 0.5 * (peak - floor);
+        let (mut lo, mut hi) = (at, at);
+        while lo > 0 && c[lo] > half {
+            lo -= 1;
+        }
+        while hi + 1 < p && c[hi] > half {
+            hi += 1;
+        }
+        if c[lo] > half || c[hi] > half || lo == at || hi == at {
+            continue;
+        }
+        let cross = |a: usize, b: usize| {
+            let (ya, yb) = (c[a] - half, c[b] - half);
+            pos[a] + (pos[b] - pos[a]) * ya / (ya - yb)
+        };
+        widths.push(cross(hi - 1, hi) - cross(lo, lo + 1));
+    }
+    if widths.len() < MIN_TILES {
+        return None;
+    }
+    let n = widths.len();
+    Some((median_f64(widths)?, n))
+}
+
 /// The sweep's window (spec 4.1): `POSITIONS` positions over
 /// `HALF_WINDOW` either side of `seed`, inside `reach`.
 pub(crate) fn window(seed: u16, reach: (u16, u16)) -> Vec<u16> {

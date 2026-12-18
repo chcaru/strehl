@@ -1,0 +1,2 @@
+X1 the watch of an unnamed survey never ends (its wait ignored): [survey_fit_tests] exit 0; failed []; ['test result: ok. 15 passed; 0 failed; 1 ignored; 0 measured; 2083 filtered out; finished in 0.01s']; restored True
+X2 the fall-back threshold at five widths, not six: [lib:survey_cmd] exit 0; failed []; ['test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 693 filtered out; finished in 0.15s']; restored True

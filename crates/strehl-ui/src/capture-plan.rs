@@ -85,6 +85,9 @@ pub(crate) struct PassView {
     /// Lane closeup-cal: the lens ends the pass's kept range reached
     /// (`Facts::lens_cut`).
     pub lens_cut: (Option<super::sweep::LensEnd>, Option<super::sweep::LensEnd>),
+    /// Lane qf-survey: the survey's size and time at the plan's range, said
+    /// beside Calibrate before a pass ([`super::measure::survey_price`]).
+    pub survey_price: Option<String>,
 }
 
 /// The test shot as the plan shows it.
@@ -1251,6 +1254,10 @@ fn calibrate_step(
                     "Measures the range, the sharp depth and the light: about 8 to 10 minutes on a deep subject, single RAWs not kept as a stack.",
                     palette,
                 );
+                // Lane qf-survey: the survey priced before it starts.
+                if let Some(price) = &p.survey_price {
+                    note(ui, price, palette);
+                }
                 // C1 rework 5: what the exposure rule adds, before it is spent.
                 if let Some(cost) = &p.calibration_cost {
                     note(ui, cost, palette);

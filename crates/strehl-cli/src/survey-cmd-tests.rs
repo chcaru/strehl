@@ -383,6 +383,196 @@ fn classify_survey() {
     assert_eq!(p.dense.len(), 4);
 }
 
+/// Lane qf-survey: the shots of a survey as its journal recorded them
+/// (focus and shutter per ordinal, `grid_facts.py`).
+fn recorded(text: &str) -> Vec<Shot> {
+    let v: serde_json::Value = serde_json::from_str(text).unwrap();
+    let p = v["positions"].as_array().unwrap();
+    let c = v["codes"].as_array().unwrap();
+    p.iter()
+        .zip(c)
+        .enumerate()
+        .map(|(k, (p, c))| shot(p.as_u64().unwrap(), c.as_u64().unwrap(), k))
+        .collect()
+}
+
+/// Lane qf-survey: rig night 11's survey (and day 10's) put grid positions
+/// inside the cluster, 4 and 5 units from cluster positions. Before, the
+/// closest gap was the grid's and no cluster was found: the step read every
+/// long position (day 10's readout: "every long position (no dense
+/// cluster): 158 positions spaced 45 units"). Now the cluster is found, the
+/// grid's positions inside it with it.
+#[test]
+fn a_grid_position_inside_the_cluster_does_not_hide_it() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    assert_eq!(plan.long_code, 851_978);
+    assert!(plan.dense_is_cluster, "{} dense", plan.dense.len());
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    // The 25 cluster positions, 60,882 to 61,098 at 9 units, are all in it.
+    for k in 0..25 {
+        assert!(dense.contains(&(60_882 + 9 * k)), "{dense:?}");
+    }
+    // Nothing far from the cluster: every dense shot lies within it, give
+    // or take one grid spacing at the ends.
+    assert!(
+        dense.iter().all(|f| (60_837..=61_143).contains(f)),
+        "{dense:?}"
+    );
+    assert!(dense.len() <= 31, "{dense:?}");
+    let day10 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/d10-grid.json"
+    ));
+    let plan = classify(&day10).unwrap();
+    assert!(plan.dense_is_cluster);
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    for k in 0..25 {
+        assert!(dense.contains(&(59_999 + 9 * k)), "{dense:?}");
+    }
+    assert!(
+        dense.iter().all(|f| (59_954..=60_260).contains(f)),
+        "{dense:?}"
+    );
+}
+
+/// Control for the change above: a cluster with no grid position inside
+/// is found as before, and a run at the closest gap is kept even when a
+/// larger gap would find a longer one.
+#[test]
+fn a_clean_cluster_is_found_as_before() {
+    let mut all = Vec::new();
+    for k in 0..10u64 {
+        all.push(shot(30_000 + 90 * k, LONG, all.len()));
+        all.push(shot(30_000 + 90 * k + 45, LONG, all.len()));
+        all.push(shot(30_000 + 90 * k + 45, SHORT, all.len()));
+    }
+    // The cluster at 9 units from 30,180: the grid's long-only positions
+    // inside it (30,270 and 30,360) fall on cluster positions.
+    for k in 0..25u64 {
+        all.push(shot(30_180 + 9 * k, LONG, all.len()));
+    }
+    let plan = classify(&all).unwrap();
+    assert!(plan.dense_is_cluster);
+    // The cluster alone: the grid's long-only 30,090 and 30,450 lie 90 and
+    // 54 units off, which a larger gap would take in. The grid's pairs at
+    // 30,225 and 30,315 are pairs (a short frame there too), not the
+    // cluster's, as before.
+    let dense: Vec<u64> = plan.dense.iter().map(|s| s.focus).collect();
+    assert_eq!(
+        dense,
+        (0..25)
+            .map(|k| 30_180 + 9 * k)
+            .filter(|f| ![30_225, 30_315].contains(f))
+            .collect::<Vec<u64>>()
+    );
+}
+
+/// Review of lane qf-survey: the step as `step_from` reports it, with only
+/// the width and its flag set.
+/// (The follow-up: the span in its own widths as well.)
+fn read(width: Option<f64>, width_low: bool) -> StepJson {
+    read_span(
+        width,
+        width_low,
+        width.map(|_| if width_low { 2.5 } else { 8.0 }),
+    )
+}
+
+fn read_span(width: Option<f64>, width_low: bool, span_widths: Option<f64>) -> StepJson {
+    StepJson {
+        width,
+        width_low,
+        span_widths,
+        ..step_from(&[], &[], &[], "test".into())
+    }
+}
+
+/// Review of lane qf-survey: the reader reads every long position when the
+/// found cluster reads low (the lane's fall-back) and when it gives no width
+/// at all (the review's addition: on rig night 11's RAWs a cluster of 20 of
+/// its 9-unit positions gave none, where every long position read 126 and
+/// the reader before the lane read the same); never without a cluster, never
+/// when the cluster is all the long positions there are, and never when the
+/// cluster's reading stands.
+#[test]
+fn every_long_position_replaces_a_cluster_that_reads_low_or_nothing() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    assert!(plan.dense_is_cluster && plan.longs.len() > plan.dense.len());
+    assert_eq!(
+        every_long_instead(&plan, &read(Some(88.6), true)),
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    // The follow-up (the architect's decision 2): under six of its widths,
+    // though not under four, it falls back too; at six it stands.
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(117.5), false, Some(4.98))),
+        Some("every long position (the dense cluster spans under six sharp depths)")
+    );
+    assert_eq!(
+        every_long_instead(&plan, &read_span(Some(123.5), false, Some(6.0))),
+        None
+    );
+    // Check of the follow-up: the threshold is six, not five (a cluster of
+    // 5 to 6 of its widths reads 4 to 7 % low on night 11's survey).
+    for span in [5.0, 5.5, 5.99] {
+        assert_eq!(
+            every_long_instead(&plan, &read_span(Some(120.0), false, Some(span))),
+            Some("every long position (the dense cluster spans under six sharp depths)"),
+            "{span}"
+        );
+    }
+    assert_eq!(
+        every_long_instead(&plan, &read(None, false)),
+        Some("every long position (the dense cluster gave no width)")
+    );
+    assert_eq!(every_long_instead(&plan, &read(Some(126.0), false)), None);
+    // Without a cluster the dense set already is every long position.
+    let mut none = plan.clone();
+    none.dense_is_cluster = false;
+    none.dense = none.longs.clone();
+    assert_eq!(every_long_instead(&none, &read(None, false)), None);
+    assert_eq!(every_long_instead(&none, &read(Some(88.6), true)), None);
+    // A cluster that is every long position: nothing else to read.
+    let mut all = plan.clone();
+    all.dense = all.longs.clone();
+    assert_eq!(every_long_instead(&all, &read(None, false)), None);
+}
+
+/// Review of lane qf-survey (the architect's decision 3): a width from the
+/// fall-back says so, with the cluster's own reading and the grid's long
+/// frames a width (night 11: the grid outside its cluster is 45 apart, 2.8
+/// frames a width at 125.8).
+#[test]
+fn the_fall_back_says_where_its_width_came_from() {
+    let night11 = recorded(include_str!(
+        "../../../experiments/quality-fixes-2026-12-18/qf-survey/n11-grid.json"
+    ));
+    let plan = classify(&night11).unwrap();
+    let cluster = read_span(Some(88.6), true, Some(2.48));
+    let mut every = read_span(Some(125.8), false, Some(65.1));
+    let kind = every_long_instead(&plan, &cluster).unwrap();
+    every.fallback = Some(fallback_json(&plan, kind, &cluster, &every));
+    let v = serde_json::to_value(&every).unwrap();
+    let f = &v["fallback"];
+    assert_eq!(f["reason"], kind);
+    assert_eq!(f["cluster"]["width"], 88.6);
+    assert_eq!(f["grid_spacing"], 45.0);
+    let fpw = f["grid_frames_per_width"].as_f64().unwrap();
+    assert!((fpw - 125.8 / 45.0).abs() < 1e-9, "{fpw}");
+    assert_eq!(
+        f["grid_positions"].as_u64().unwrap() as usize,
+        plan.longs.len() - plan.dense.len()
+    );
+    // Absent when the cluster's reading stands (the JSON as before).
+    let v = serde_json::to_value(read(Some(126.0), false)).unwrap();
+    assert!(v.get("fallback").is_none());
+}
+
 #[test]
 fn spread_keeps_the_ends() {
     let shots: Vec<Shot> = (0..30)

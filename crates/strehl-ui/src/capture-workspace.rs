@@ -106,6 +106,9 @@ pub(crate) mod tools;
 /// How long a stopped survey's host Stop waits for the host to report the
 /// survey running (it is requested before it starts; H18).
 const STOP_SEQUENCE_WAIT: Duration = Duration::from_secs(60);
+/// Lane qf-survey: how often the idle Calibrate step's survey price is
+/// worked out again (it reads the lens memory's file).
+const SURVEY_PRICE_EVERY: Duration = Duration::from_secs(5);
 
 /// A camera action that waits for a second click.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -237,6 +240,21 @@ pub(crate) struct CaptureWorkspace {
     /// the remaining 34 of 47 survey frames (98 s).
     /// Lane g1: only while the run being written is the survey's.
     stop_sequence: Option<(u64, Instant, own_run::Asked)>,
+    /// Review of lane qf-survey (the architect's decision 4): a survey given
+    /// up on before the host named its run. It is watched until the Stop's
+    /// wait runs out; once the host names it, its Stop is asked for as
+    /// [`Self::stop_sequence`] asks (the guessed number can be another run's).
+    /// Lane qf-survey, check of the follow-up: the third value asks for its
+    /// RAWs to be deleted once named and finished (the owner's Stop).
+    stop_unnamed: Option<(own_run::OwnRun, Instant, bool)>,
+    /// Lane qf-survey: the pass's survey while the host takes it (its line
+    /// and its stall timer).
+    survey_watch: Option<tools::SurveyWatch>,
+    /// Lane qf-survey: the survey's price at the plan's range
+    /// ([`measure::survey_price`]), and when it was worked out (every
+    /// [`SURVEY_PRICE_EVERY`] while no pass runs).
+    survey_price: Option<String>,
+    survey_price_at: Option<Instant>,
     /// The kept-survey cleanup of an earlier desktop has run.
     kept_checked: bool,
     /// The light as last seen (on or off), to tell a switch from a start.
@@ -451,6 +469,10 @@ impl CaptureWorkspace {
             discard_sequence: None,
             capturing_stack: None,
             stop_sequence: None,
+            stop_unnamed: None,
+            survey_watch: None,
+            survey_price: None,
+            survey_price_at: None,
             connect_position: None,
             lens_moved: false,
             depth_cache: None,
@@ -753,6 +775,8 @@ impl CaptureWorkspace {
         );
         v.proving = self.proof.running();
         v.held = self.held;
+        // Lane qf-survey: the survey's price, beside Calibrate.
+        v.survey_price = self.survey_price.clone();
         // C2 under ruling 2: with its switch off the plan does not use the
         // coherent width, so the readout does not show it (a survey run
         // with the switch on may still carry it).
@@ -1079,6 +1103,35 @@ impl CaptureWorkspace {
                 own_run::remove(&run, Some(&asked));
             }
         }
+        // Review of lane qf-survey (decision 4): a survey given up on before
+        // the host named its run, watched until the Stop's wait runs out; once
+        // named, its Stop is asked for below. Review of the check: after the
+        // owner's Stop (`discard`) the watch lasts while the host still lists
+        // the request unstarted, past that wait, and a survey named late is
+        // given a fresh wait for its Stop: the owner's Stop never lapses into
+        // a survey that then runs to its end. The watch ends when the host
+        // names the run, refuses it or no longer lists it.
+        if let Some((mut run, until, discard)) = self.stop_unnamed.take() {
+            let lost = matches!(run.observe(&s), own_run::Sight::Lost(_));
+            let now = Instant::now();
+            match run.named() {
+                Some(q) => {
+                    let until = if discard {
+                        until.max(now + STOP_SEQUENCE_WAIT)
+                    } else {
+                        until
+                    };
+                    self.stop_sequence = Some((q, until, run.asked.clone()));
+                    if discard {
+                        self.discard_sequence = Some((q, run.asked.clone()));
+                    }
+                }
+                None if !lost && (discard || now <= until) => {
+                    self.stop_unnamed = Some((run, until, discard));
+                }
+                None => {}
+            }
+        }
         // H18: a stopped survey stops on the host too.
         // Done when the host has moved past it or ended it, the wait is
         // over, or the Stop was sent.
@@ -1269,6 +1322,7 @@ impl CaptureWorkspace {
             self.flush_focus(&s);
         }
         self.poll_pass(&s, now);
+        self.refresh_survey_price(&s, now);
         self.poll_proof(&s, now);
         // Not while guide frames run: they send the stack's Start from their
         // own poll once their sweep is done (review of the integration).
@@ -1406,13 +1460,23 @@ impl CaptureWorkspace {
                         spacing,
                         survey,
                         arm,
-                        // Twice the RAWs of a step survey and its long ones.
-                        deadline: Self::survey_deadline(&s, now)
-                            + if survey {
-                                tools::SURVEY_TIMEOUT
-                            } else {
-                                Duration::ZERO
-                            },
+                        // Lane qf-survey: the pass's survey is given its
+                        // plan's own time (`SurveyPlanned::deadline_s`, the
+                        // light's warm-up in it); every other run as before.
+                        deadline: match self.pass.facts.survey_plan.as_ref().filter(|_| {
+                            survey && matches!(self.pass.stage, measure::Stage::Survey { .. })
+                        }) {
+                            Some(p) => now + Duration::from_secs_f64(p.deadline_s),
+                            // Twice the RAWs of a step survey and its long ones.
+                            None => {
+                                Self::survey_deadline(&s, now)
+                                    + if survey {
+                                        tools::SURVEY_TIMEOUT
+                                    } else {
+                                        Duration::ZERO
+                                    }
+                            }
+                        },
                     },
                     Err(e) => C::Failed(format!("{e:#}")),
                 }
@@ -1652,15 +1716,144 @@ impl CaptureWorkspace {
         let survey = self
             .calibration
             .survey_run()
-            .map(|r| (r.sequence(), r.asked.clone()));
+            .map(|r| (r.sequence(), r.asked.clone(), r.clone()));
+        // Lane qf-survey: the pass's survey, watched (its line, its stall
+        // timer and its own deadline's words).
+        self.watch_survey(&s, now);
         self.calibration.expire(now);
-        if let Some((sequence, asked)) = survey
+        if let Some((sequence, asked, run)) = survey
             && self.calibration.survey_sequence().is_none()
             && matches!(self.calibration, C::Failed(_))
         {
             self.unfollowed_sequence = sequence;
-            self.unfollowed_asked = Some(asked);
+            self.unfollowed_asked = Some(asked.clone());
             self.unfollowed_run = None;
+            // Lane qf-survey: a run given up on (its deadline, the stall
+            // timer) is stopped on the host as the owner's Stop stops it
+            // (H18: once the host reports it capturing, for a minute), so
+            // the camera does not go on taking RAWs nobody reads. Its RAWs
+            // are kept unread, as before.
+            // Review (decision 4): not yet named by a host that names its
+            // runs: the host may start the survey later; it is watched for
+            // its name within the same wait. Check of the follow-up: its
+            // guessed number is not used then (another run can take that
+            // number: a later calibration's run with the same positions
+            // would be judged this one's and stopped). An older host is
+            // stopped by the guess, as before.
+            if s.host.capabilities.run_request && run.by_request() && run.named().is_none() {
+                self.stop_unnamed = Some((run, now + STOP_SEQUENCE_WAIT, false));
+            } else if let Some(q) = sequence {
+                self.stop_sequence = Some((q, now + STOP_SEQUENCE_WAIT, asked));
+            }
+        }
+    }
+
+    /// Lane qf-survey (d): the survey's price beside the idle Calibrate
+    /// step, worked out every [`SURVEY_PRICE_EVERY`] from the plan's range
+    /// (the marks, else the plan the host holds), the lens memory's sharp
+    /// depth at its middle and the test pair's shutters. None while a pass
+    /// runs or without a range.
+    fn refresh_survey_price(&mut self, s: &Snapshot, now: Instant) {
+        // Only from a fresh state of a connected host (a first state read
+        // before the host answered priced nothing for five seconds).
+        if self.pass.running()
+            || !(s.fresh() && s.host.connected)
+            || self
+                .survey_price_at
+                .is_some_and(|t| now.duration_since(t) < SURVEY_PRICE_EVERY)
+        {
+            return;
+        }
+        self.survey_price_at = Some(now);
+        let range = s
+            .host
+            .plan
+            .as_ref()
+            .map(|p| (p.start, p.end))
+            .filter(|(a, b)| a != b);
+        let exposure = s.host.exposure.as_ref();
+        let pair = exposure.and_then(|e| {
+            measure::test_shutters_within(&e.shutter_options, e.shutter?, self.long_max_s(s))
+        });
+        self.survey_price = match (range, pair) {
+            (Some((a, b)), Some(pair)) => {
+                let mid = 0.5 * (f64::from(a) + f64::from(b));
+                let (remembered, _) = measure::LensMemory::load(&self.lens_memory_path()).seed(mid);
+                let approach = s.host.plan.as_ref().map_or(sweep::APPROACH, |p| p.approach);
+                measure::survey_price(
+                    (f64::from(a), f64::from(b)),
+                    remembered,
+                    pair,
+                    measure::survey_reach(s.host.lens_travel.range(), approach, sweep::extend_on()),
+                    exposure.map_or(&[][..], |e| &e.shutter_options),
+                    s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
+                    self.plan_settings.by_capture_time(),
+                )
+            }
+            _ => None,
+        };
+    }
+
+    /// Lane qf-survey (the quality hunt's Q7): the pass's survey while the
+    /// host takes it. Its line reads the RAWs taken and the time left; the
+    /// stall timer ([`tools::SurveyWatch`]) and the plan's own deadline end
+    /// it with plain words. Nothing outside a pass's survey is touched.
+    fn watch_survey(&mut self, s: &Snapshot, now: Instant) {
+        use tools::Calibration as C;
+        let in_survey = matches!(self.pass.stage, measure::Stage::Survey { .. });
+        let C::Capturing { run, deadline, .. } = &self.calibration else {
+            self.survey_watch = None;
+            return;
+        };
+        let Some((raws, seconds, deadline_s)) = self
+            .pass
+            .facts
+            .survey_plan
+            .as_ref()
+            .filter(|_| in_survey)
+            .map(|p| (p.raws as u64, p.seconds, p.deadline_s))
+        else {
+            self.survey_watch = None;
+            return;
+        };
+        let ours = run.sequence().is_some()
+            && run.sequence() == s.host.sequence_id
+            && s.host.phase.active();
+        let deadline = *deadline;
+        let watch = self
+            .survey_watch
+            .get_or_insert_with(|| tools::SurveyWatch::new(raws, seconds, now));
+        let stalled = watch.observe(s, ours, now);
+        let (done, total, left) = (watch.done, watch.total, watch.left_s());
+        self.pass.facts.survey_progress = Some((done, total, left));
+        let why = stalled.or_else(|| {
+            (now >= deadline).then(|| {
+                format!(
+                    "not finished in time: {done} of {total} RAWs taken in {}, against {} planned",
+                    measure::about(deadline_s),
+                    measure::about(seconds.unwrap_or(deadline_s))
+                )
+            })
+        });
+        if let Some(why) = why {
+            self.survey_watch = None;
+            let words = if s.fresh() {
+                format!(
+                    "The survey: {why}. The camera host is asked to stop it; its RAWs are not read"
+                )
+            } else {
+                format!(
+                    "The survey: {why}. The camera host is asked to stop it if it answers within a minute; its RAWs are not read"
+                )
+            };
+            // The pass ends here too: it reads nothing while the host's
+            // state is stale, so a host that stopped answering would leave
+            // its line on the last count (found on scratch, the stand-in
+            // silent). Four-shot is still set again by the calibration's
+            // restore once the host answers.
+            self.pass.stop(&words);
+            self.pass_ended();
+            self.calibration = C::Failed(words);
         }
     }
     /// Starts a step calibration: single RAWs across the middle of the marked
@@ -1717,6 +1910,10 @@ impl CaptureWorkspace {
     /// finish on the host and is not followed. A pass stops too: what it
     /// measured stays.
     pub fn stop_calibration(&mut self) {
+        let names = self
+            .connection
+            .as_ref()
+            .is_some_and(|c| c.snapshot().host.capabilities.run_request);
         if let Some(run) = self.calibration.survey_run()
             && let Some(sequence) = run.sequence()
         {
@@ -1724,10 +1921,20 @@ impl CaptureWorkspace {
             self.unfollowed_sequence = Some(sequence);
             self.unfollowed_asked = Some(asked.clone());
             self.unfollowed_run = None;
-            // The host stops the survey after the group it is taking; its
-            // RAWs are deleted then.
-            self.discard_sequence = Some((sequence, asked.clone()));
-            self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT, asked));
+            // Check of lane qf-survey's follow-up: a survey a host that names
+            // its runs has not named yet has only a guessed number, which
+            // another run can take (the owner's next calibration's run with
+            // the same positions would then be stopped and its RAWs
+            // deleted). It is watched for its name instead, then stopped and
+            // its RAWs deleted as below.
+            if names && run.by_request() && run.named().is_none() {
+                self.stop_unnamed = Some((run.clone(), Instant::now() + STOP_SEQUENCE_WAIT, true));
+            } else {
+                // The host stops the survey after the group it is taking; its
+                // RAWs are deleted then.
+                self.discard_sequence = Some((sequence, asked.clone()));
+                self.stop_sequence = Some((sequence, Instant::now() + STOP_SEQUENCE_WAIT, asked));
+            }
         }
         self.calibration.stop("Calibration stopped");
         // Stopped while comparing apertures: the camera back at the one the
@@ -1844,6 +2051,7 @@ impl CaptureWorkspace {
             measure::LensMemory::load(&self.lens_memory_path()).seed(f64::from(seed));
         self.pass = measure::Pass {
             w0: w0.unwrap_or(measure::DEFAULT_DEPTH),
+            w0_remembered: w0.is_some(),
             offset,
             stage: if search {
                 measure::start_search(reach, now)
@@ -2132,6 +2340,9 @@ impl CaptureWorkspace {
                         // Lane closeup-cal: the window grows where the
                         // subject runs off an end, and stops at the lens's.
                         Some(p) if self.pass.extend => {
+                            // Lane qf-survey: the curve width seeds the
+                            // survey where the lens memory has no width.
+                            self.pass.facts.sweep_curve = sweep::curve_width(&frames, &p);
                             self.pass.facts.sweep_seconds =
                                 Some(now.duration_since(since).as_secs_f64());
                             self.pass.facts.sweep_positions = frames.len();
@@ -2172,6 +2383,7 @@ impl CaptureWorkspace {
                             }
                         }
                         Some(p) => {
+                            self.pass.facts.sweep_curve = sweep::curve_width(&frames, &p);
                             let off = p.off_end();
                             let (a, b) = p.window;
                             self.pass.facts.sweep_seconds =
@@ -2462,7 +2674,11 @@ impl CaptureWorkspace {
         let arms = measure::arms(
             reference,
             &self.pass.compare,
-            (f64::from(busiest), self.pass.w0),
+            // Lane qf-survey: the sharp depth the survey was planned for.
+            (
+                f64::from(busiest),
+                self.pass.survey_w0.unwrap_or(self.pass.w0),
+            ),
             long,
             &options,
             s.host.lens_travel.range(),
@@ -2624,7 +2840,10 @@ impl CaptureWorkspace {
                             );
                             return measure::Stage::Compare(c);
                         };
-                        let window = measure::cluster_window(f64::from(b), self.pass.w0);
+                        let window = measure::cluster_window(
+                            f64::from(b),
+                            self.pass.survey_w0.unwrap_or(self.pass.w0),
+                        );
                         let args = measure::check_args(c.reference, &run, window, &c.runs);
                         match tools::EngineJob::start(&engine, args) {
                             Ok(job) => {
@@ -3649,33 +3868,49 @@ impl CaptureWorkspace {
         // (each run is approached from below; off: the reach as before).
         let approach = s.host.plan.as_ref().map_or(sweep::APPROACH, |p| p.approach);
         let reach = measure::survey_reach(s.host.lens_travel.range(), approach, self.pass.extend);
-        let w0 = self.pass.w0;
-        // C1 second rework, point 1, behind the rule's switch: the survey's
-        // shutters planned to fit its limit (off: the grid as before).
-        let (positions, codes, shutters) = if self.plan_settings.by_capture_time() {
-            let options = s
-                .host
-                .exposure
-                .as_ref()
-                .map(|e| e.shutter_options.clone())
-                .unwrap_or_default();
-            let plan = measure::plan_survey(
-                (lo, hi),
-                f64::from(busiest),
-                w0,
-                shutters,
-                reach,
-                &options,
-                s.host.plan.as_ref().map_or(500, |p| p.settle_ms),
-                tools::SURVEY_TIMEOUT.as_secs_f64(),
-            );
-            self.pass.facts.survey_left_out = plan.left_out;
-            (plan.positions, plan.codes, plan.shutters)
-        } else {
-            let (positions, codes) =
-                measure::survey_grid((lo, hi), f64::from(busiest), w0, shutters, reach);
-            (positions, codes, shutters)
-        };
+        // Lane qf-survey (Q7): the sharp depth the survey is planned for:
+        // the lens memory's, else the sweep's curve width, else 45 as before;
+        // the cluster spaced for it (wider where the sweep's is the seed).
+        let (w0, cluster, source) = measure::survey_seed(
+            self.pass.w0_remembered.then_some(self.pass.w0),
+            self.pass.facts.sweep_curve.map(|(w, _)| w),
+        );
+        self.pass.survey_w0 = Some(w0);
+        // C1 second rework, point 1, and lane qf-survey (c): the survey
+        // fitted to its real limit whatever the exposure rule's switch; with
+        // the rule on its long shutter is held shorter first, as before.
+        let options = s
+            .host
+            .exposure
+            .as_ref()
+            .map(|e| e.shutter_options.clone())
+            .unwrap_or_default();
+        let settle_ms = s.host.plan.as_ref().map_or(500, |p| p.settle_ms);
+        let (plan, spacing) = measure::fit_survey(
+            (lo, hi),
+            f64::from(busiest),
+            (w0, cluster),
+            shutters,
+            reach,
+            &options,
+            settle_ms,
+            (
+                measure::SURVEY_LIMIT_S,
+                self.plan_settings.by_capture_time(),
+            ),
+        );
+        self.pass.facts.survey_left_out = plan.left_out;
+        let (positions, codes, shutters) = (plan.positions, plan.codes, plan.shutters);
+        self.pass.facts.survey_plan = Some(measure::SurveyPlanned {
+            w0,
+            source,
+            spacing,
+            cluster,
+            raws: codes.len(),
+            seconds: plan.seconds,
+            deadline_s: measure::survey_deadline_s(plan.seconds, Self::warmup(s).as_secs_f64()),
+        });
+        self.pass.facts.survey_progress = None;
         self.pass.facts.shutters = Some(shutters);
         let n = positions.len();
         // The test pair's end cleared the restore (it set four-shot itself

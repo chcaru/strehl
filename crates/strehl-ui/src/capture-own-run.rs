@@ -216,6 +216,18 @@ impl OwnRun {
         Some(self.named.unwrap_or(self.predicted))
     }
 
+    /// The sequence the host named for it, if it has (a host that names its
+    /// runs); `None` before that, and always with an older host.
+    pub fn named(&self) -> Option<u64> {
+        self.named
+    }
+
+    /// Whether the host is asked by request id (a host that names its runs
+    /// can still name this one later).
+    pub fn by_request(&self) -> bool {
+        !self.request.is_empty()
+    }
+
     /// Reads the host's state; a folder found and judged the caller's is
     /// kept ([`Self::folder`]).
     pub fn observe(&mut self, s: &Snapshot) -> Sight {

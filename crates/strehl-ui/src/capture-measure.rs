@@ -389,6 +389,43 @@ pub(crate) struct Facts {
     /// which may be short of the real one). The range and the survey stop
     /// there.
     pub lens_cut: (Option<sweep::LensEnd>, Option<sweep::LensEnd>),
+    /// Lane qf-survey: the sweep's curve width (median over its kept
+    /// tiles, focus units) and how many tiles gave one
+    /// ([`sweep::curve_width`]).
+    pub sweep_curve: Option<(f64, usize)>,
+    /// Lane qf-survey: the survey as planned before its Start
+    /// ([`fit_survey`]): its seed, grid, cluster, RAWs, the host's time for
+    /// them and the deadline that follows.
+    pub survey_plan: Option<SurveyPlanned>,
+    /// Lane qf-survey: the survey's RAWs taken of those planned, and the
+    /// seconds left by the pace so far (the running line).
+    pub survey_progress: Option<(u64, u64, Option<f64>)>,
+}
+
+/// Lane qf-survey: the survey's plan as the pass reports it (snapshot
+/// `capture.tools.calibration.pass.survey_plan`).
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct SurveyPlanned {
+    /// The sharp depth the grid and the cluster were planned for, and where
+    /// it came from: "lens memory", "sweep" or "default".
+    pub w0: f64,
+    pub source: &'static str,
+    /// The grid's spacing (w0, or wider to fit the limit) and the cluster.
+    pub spacing: f64,
+    pub cluster: Cluster,
+    pub raws: usize,
+    /// The host's own time for the RAWs ([`single_run_seconds`]).
+    pub seconds: Option<f64>,
+    /// The deadline the survey's capture is given, from its Start.
+    pub deadline_s: f64,
+}
+
+impl SurveyPlanned {
+    pub fn public(&self) -> Value {
+        json!({"w0": self.w0, "source": self.source, "spacing": self.spacing,
+            "cluster": {"count": self.cluster.count, "spacing": self.cluster.spacing},
+            "raws": self.raws, "seconds": self.seconds, "deadline_s": self.deadline_s})
+    }
 }
 
 /// Lane closeup-cal (review F3): the focus a survey may use. A survey runs
@@ -1384,6 +1421,12 @@ pub(crate) struct Pass {
     /// (remembered at this lens position, else the defaults), and the offset
     /// it measured.
     pub w0: f64,
+    /// Lane qf-survey: `w0` is the lens memory's (else the default, and the
+    /// survey seeds from the sweep).
+    pub w0_remembered: bool,
+    /// Lane qf-survey: the sharp depth the survey was planned for; the
+    /// aperture comparison's arms and window follow it.
+    pub survey_w0: Option<f64>,
     pub offset: Option<f64>,
     pub offset_measured: Option<f64>,
     /// What the finished pass set and what it left as the owner had it.
@@ -1428,6 +1471,8 @@ impl Default for Pass {
             stopped_in: None,
             outline_key: None,
             w0: DEFAULT_DEPTH,
+            w0_remembered: false,
+            survey_w0: None,
             offset: None,
             offset_measured: None,
             applied: None,
@@ -1536,12 +1581,27 @@ impl Pass {
                 None => "Switching the light on".into(),
             },
             Stage::Test { .. } => "Test pair at the busiest position: two single RAWs".into(),
-            Stage::Survey { positions, .. } => match &self.facts.survey_left_out {
-                Some(why) => {
-                    format!("Survey: {positions} single RAWs, then read on this PC; {why}")
+            // Lane qf-survey: the RAWs taken and the time left once the host
+            // takes them; before, the planned size and time.
+            Stage::Survey { positions, .. } => {
+                let head = match (self.facts.survey_progress, &self.facts.survey_plan) {
+                    (Some((done, total, left)), _) => survey_progress_line(done, total, left),
+                    (
+                        None,
+                        Some(SurveyPlanned {
+                            seconds: Some(t), ..
+                        }),
+                    ) => format!(
+                        "Survey: {positions} single RAWs, {}, then read on this PC",
+                        about(*t)
+                    ),
+                    _ => format!("Survey: {positions} single RAWs, then read on this PC"),
+                };
+                match &self.facts.survey_left_out {
+                    Some(why) => format!("{head}; {why}"),
+                    None => head,
                 }
-                None => format!("Survey: {positions} single RAWs, then read on this PC"),
-            },
+            }
             Stage::Return { .. } => "Putting the lens and the camera back".into(),
             Stage::Done => "Calibrated".into(),
             Stage::Failed(why) => why.clone(),
@@ -1557,6 +1617,17 @@ impl Pass {
         let (low, high) = self.facts.lens_cut;
         if low.is_some() || high.is_some() {
             v["lens_cut"] = json!({"low": low, "high": high});
+        }
+        // Lane qf-survey: only once measured or planned (a snapshot without
+        // them reads as before).
+        if let Some((w, n)) = self.facts.sweep_curve {
+            v["sweep_curve_width"] = json!({"width": w, "tiles": n});
+        }
+        if let Some(p) = &self.facts.survey_plan {
+            v["survey_plan"] = p.public();
+        }
+        if let Some((d, t, l)) = self.facts.survey_progress {
+            v["survey_progress"] = json!({"done": d, "total": t, "left_s": l});
         }
         v
     }
@@ -2001,6 +2072,8 @@ pub(crate) const RUN_BUDGET: f64 = 0.9;
 /// offered ones, each with its short frame five stops under, until the
 /// grid fits; what was left out is said. With nothing to leave out (the
 /// shutters asked for fit), the grid is [`survey_grid`]'s.
+/// (Lane qf-survey: the pass uses [`fit_survey`]; this stays for its tests.)
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn plan_survey(
     range: (f64, f64),
@@ -2012,9 +2085,35 @@ pub(crate) fn plan_survey(
     settle_ms: u32,
     limit_s: f64,
 ) -> SurveyPlan {
+    plan_survey_with(
+        range,
+        busiest,
+        (w0, Cluster::before(w0)),
+        shutters,
+        reach,
+        options,
+        settle_ms,
+        limit_s,
+    )
+}
+
+/// [`plan_survey`] on a grid `grid.0` apart with the cluster `grid.1`
+/// (lane qf-survey; with `(w0, Cluster::before(w0))` exactly
+/// [`plan_survey`]).
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn plan_survey_with(
+    range: (f64, f64),
+    busiest: f64,
+    grid: (f64, Cluster),
+    shutters: (u64, u64),
+    reach: (u16, u16),
+    options: &[u64],
+    settle_ms: u32,
+    limit_s: f64,
+) -> SurveyPlan {
     let budget = RUN_BUDGET * limit_s;
     let plan_at = |pair: (u64, u64)| {
-        let (positions, codes) = survey_grid(range, busiest, w0, pair, reach);
+        let (positions, codes) = survey_grid_with(range, busiest, grid.0, grid.1, pair, reach);
         let seconds = single_run_seconds(&codes, settle_ms);
         SurveyPlan {
             positions,
@@ -2074,7 +2173,9 @@ pub(crate) fn longest_fitting_s(frames: usize, settle_ms: u32, limit_s: f64) -> 
 /// apart, long at every position, short at every second and at the ends;
 /// the dense cluster of [`CLUSTER`] positions `w0 / 5` apart (at least 4)
 /// centred on `busiest`, long. In increasing focus, a position's long before
-/// its short; inside `reach`.
+/// its short; inside `reach`. (Lane qf-survey: the pass uses
+/// [`survey_grid_with`]; this stays for its tests.)
+#[cfg(test)]
 pub(crate) fn survey_grid(
     range: (f64, f64),
     busiest: f64,
@@ -2082,6 +2183,21 @@ pub(crate) fn survey_grid(
     shutters: (u64, u64),
     reach: (u16, u16),
 ) -> (Vec<u16>, Vec<u64>) {
+    survey_grid_with(range, busiest, w0, Cluster::before(w0), shutters, reach)
+}
+
+/// [`survey_grid`] with the grid's margins and spacing `spacing` and the
+/// cluster `cluster` (lane qf-survey; `survey_grid` is this with `w0` and
+/// [`Cluster::before`]).
+pub(crate) fn survey_grid_with(
+    range: (f64, f64),
+    busiest: f64,
+    spacing: f64,
+    cluster: Cluster,
+    shutters: (u64, u64),
+    reach: (u16, u16),
+) -> (Vec<u16>, Vec<u64>) {
+    let w0 = spacing;
     let (near, far) = (f64::from(reach.0), f64::from(reach.1.max(reach.0)));
     let clamp = |p: f64| p.round().clamp(near, far).clamp(0.0, 65535.0) as u16;
     let (lo, hi) = (range.0 - 3.0 * w0, range.1 + 2.0 * w0);
@@ -2094,14 +2210,272 @@ pub(crate) fn survey_grid(
             taken.push((p, 1, shutters.1));
         }
     }
-    let spacing = (CLUSTER_SPACING_DEPTHS * w0).max(4.0);
-    let start = busiest - spacing * (CLUSTER as f64 - 1.0) / 2.0;
-    for i in 0..CLUSTER {
+    let spacing = cluster.spacing;
+    let start = busiest - spacing * (cluster.count as f64 - 1.0) / 2.0;
+    for i in 0..cluster.count {
         taken.push((clamp(start + spacing * i as f64), 0, shutters.0));
     }
     taken.sort_by_key(|t| (t.0, t.1));
     taken.dedup();
     taken.into_iter().map(|(p, _, s)| (p, s)).unzip()
+}
+
+/// Lane qf-survey (the quality hunt's Q7): a survey's frames are planned to
+/// fit this, twice [`super::tools::SURVEY_TIMEOUT`]: the limit a
+/// two-shutter survey's capture had before this lane (night 11's 300
+/// frames took 816 s against it). They fill at most [`RUN_BUDGET`] of it
+/// by the host's timing.
+pub(crate) const SURVEY_LIMIT_S: f64 = 720.0;
+/// The survey's deadline: the host's own time for its planned RAWs this
+/// many times over, plus the light's warm-up and [`SURVEY_TAIL_S`].
+pub(crate) const SURVEY_SLACK: f64 = 1.5;
+/// For the host's run to end after its last RAW (that RAW's transfer to
+/// this PC and the run's close).
+pub(crate) const SURVEY_TAIL_S: f64 = 60.0;
+/// The stall timer: the survey gives up when no new RAW has been taken and
+/// the lens has not moved for the larger of this and
+/// [`STALL_INTERVALS`] of its median interval between RAWs.
+pub(crate) const STALL_MIN_S: f64 = 60.0;
+pub(crate) const STALL_INTERVALS: f64 = 5.0;
+/// The sweep's curve width `W` against the RAW sharp depth `w`:
+/// `W^2 = SWEEP_FLOOR^2 + (SWEEP_SCALE w)^2`, through the two points known:
+/// the dragonfly's real sweep, 570 units at 190 apart for a sharp depth of
+/// 45 (grounding R2.4, MEASURED on the rig), and the close-up's, 882 units
+/// at 187.5 apart for 126 (night 11's survey RAWs reduced to a live view,
+/// `the_sweep_curve_width_simulated_from_raws`; the same simulation gives
+/// the dragonfly's dense sweep 431 against the rig's 400).
+pub(crate) const SWEEP_FLOOR: f64 = 508.6;
+pub(crate) const SWEEP_SCALE: f64 = 5.719;
+/// A seed from the sweep is held under this.
+pub(crate) const SWEEP_SEED_MAX: f64 = 400.0;
+/// A seed from the sweep is good to this factor either way (ARGUED from two
+/// points): the cluster is spaced for the lowest width and spans the
+/// highest.
+pub(crate) const SEED_BAND: f64 = 1.5;
+/// Review of lane qf-survey after the architect's decision 2: a dense
+/// cluster planned for a known width (the lens memory's, or the default)
+/// holds this many long frames, [`CLUSTER_KNOWN_PER_WIDTH`] a width apart:
+/// it spans 10 widths. Simulated on rig night 11's survey RAWs (each planned
+/// cluster emulated by the nearest long frames): within 2.5 % of every long
+/// position's 125.8 at three placements, within 4.2 % with the remembered
+/// width 0.7 to 1.5 times the truth; repeated passes settle at 123.2
+/// (-2.1 %). The spec's 25 frames `w0 / 5` apart (4.8 widths) read 1 to 7 %
+/// low and settled near 113.
+pub(crate) const CLUSTER_KNOWN: usize = 41;
+pub(crate) const CLUSTER_KNOWN_PER_WIDTH: f64 = 4.0;
+/// The same for a width seeded from the sweep: this many long frames,
+/// [`CLUSTER_SEEDED_PER_WIDTH`] a width at the band's top (`SEED_BAND w0`),
+/// so it spans 12 `w0`. Night 11: -4.2 to +4.7 % for a seed 0.6 to 2 times
+/// the truth, -2.2 % at the truth, -5.5 % at 0.5; under 0.45 it falls back.
+pub(crate) const CLUSTER_SEEDED: usize = 55;
+pub(crate) const CLUSTER_SEEDED_PER_WIDTH: f64 = 3.0;
+/// The grid's spacing, in `w0`, tried in turn when the survey does not fit
+/// its limit.
+pub(crate) const THIN: [f64; 7] = [1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 6.0];
+
+/// The survey's dense cluster: how many long frames, how far apart.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Cluster {
+    pub count: usize,
+    pub spacing: f64,
+}
+
+impl Cluster {
+    /// Spec 4.2 before the review: [`CLUSTER`] positions `w0 / 5` apart (at
+    /// least 4), as rig night 11's and day 10's surveys were planned. Kept
+    /// for the controls that replay them.
+    #[cfg(test)]
+    pub fn before(w0: f64) -> Self {
+        Self {
+            count: CLUSTER,
+            spacing: cluster_spacing(w0),
+        }
+    }
+    /// A width known (the lens memory's) or the default:
+    /// [`CLUSTER_KNOWN`] positions `w0 / 4` apart (at least 4), 10 widths.
+    pub fn spec(w0: f64) -> Self {
+        Self {
+            count: CLUSTER_KNOWN,
+            spacing: (w0 / CLUSTER_KNOWN_PER_WIDTH).max(4.0),
+        }
+    }
+    /// For a width known only within `band` either way of `w0` (the
+    /// sweep's seed): [`CLUSTER_SEEDED`] positions spaced for
+    /// [`CLUSTER_SEEDED_PER_WIDTH`] a width at the band's top
+    /// (`w0 / 4.5` at a band of 1.5), spanning `12 w0`. At a band of 1, the
+    /// spec's.
+    pub fn banded(w0: f64, band: f64) -> Self {
+        if band <= 1.0 {
+            return Self::spec(w0);
+        }
+        Self {
+            count: CLUSTER_SEEDED,
+            spacing: (w0 / (CLUSTER_SEEDED_PER_WIDTH * band)).max(4.0),
+        }
+    }
+}
+
+/// The sharp depth the sweep's curve width implies
+/// ([`SWEEP_FLOOR`], [`SWEEP_SCALE`]); `None` at or under
+/// [`DEFAULT_DEPTH`] (the default stands, as before this lane).
+pub(crate) fn sweep_seed(curve: f64) -> Option<f64> {
+    let w = (curve * curve - SWEEP_FLOOR * SWEEP_FLOOR).max(0.0).sqrt() / SWEEP_SCALE;
+    (w.is_finite() && w > DEFAULT_DEPTH).then_some(w.min(SWEEP_SEED_MAX))
+}
+
+/// The survey's sharp depth, its cluster and where the depth came from:
+/// the lens memory's (the spec's cluster); else the sweep's
+/// ([`sweep_seed`], the cluster banded by [`SEED_BAND`]); else
+/// [`DEFAULT_DEPTH`] as before.
+pub(crate) fn survey_seed(
+    remembered: Option<f64>,
+    curve: Option<f64>,
+) -> (f64, Cluster, &'static str) {
+    match (remembered, curve.and_then(sweep_seed)) {
+        (Some(w), _) => (w, Cluster::spec(w), "lens memory"),
+        (None, Some(w)) => (w, Cluster::banded(w, SEED_BAND), "sweep"),
+        (None, None) => (DEFAULT_DEPTH, Cluster::spec(DEFAULT_DEPTH), "default"),
+    }
+}
+
+/// Lane qf-survey (c): the survey fitted to `limit_s` whatever the exposure
+/// rule's switch. With `shorten` (the rule on) the long shutter is held
+/// shorter first, as [`plan_survey`] does. Then, while it still does not
+/// fit, the grid is spaced wider ([`THIN`]), the cluster kept; what was
+/// changed is said. The second value is the grid's spacing.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn fit_survey(
+    range: (f64, f64),
+    busiest: f64,
+    (w0, cluster): (f64, Cluster),
+    shutters: (u64, u64),
+    reach: (u16, u16),
+    options: &[u64],
+    settle_ms: u32,
+    (limit_s, shorten): (f64, bool),
+) -> (SurveyPlan, f64) {
+    let budget = RUN_BUDGET * limit_s;
+    let at = |spacing: f64, pair: (u64, u64)| {
+        let (positions, codes) = survey_grid_with(range, busiest, spacing, cluster, pair, reach);
+        let seconds = single_run_seconds(&codes, settle_ms);
+        SurveyPlan {
+            positions,
+            codes,
+            shutters: pair,
+            seconds,
+            left_out: None,
+        }
+    };
+    let fits = |p: &SurveyPlan| p.seconds.is_none_or(|t| t <= budget);
+    let plan = if shorten {
+        plan_survey_with(
+            range,
+            busiest,
+            (w0, cluster),
+            shutters,
+            reach,
+            options,
+            settle_ms,
+            limit_s,
+        )
+    } else {
+        at(w0, shutters)
+    };
+    if fits(&plan) {
+        return (plan, w0);
+    }
+    let (n, t) = (plan.codes.len(), plan.seconds.unwrap_or(0.0));
+    let mut last = (plan.clone(), w0);
+    for k in THIN {
+        let mut p = at(k * w0, plan.shutters);
+        p.left_out = plan.left_out.clone();
+        let done = fits(&p);
+        last = (p, k * w0);
+        if done {
+            break;
+        }
+    }
+    let (mut p, spacing) = last;
+    let thinned = format!(
+        "the survey's grid spaced {spacing:.0} units, {:.2} sharp depths, to finish inside its limit: at {w0:.0} units its {n} RAWs would take {t:.0} s, past {:.0} % of its {limit_s:.0} s limit",
+        spacing / w0,
+        100.0 * RUN_BUDGET
+    );
+    p.left_out = Some(match p.left_out.take() {
+        Some(held) => format!("{held}; {thinned}"),
+        None => thinned,
+    });
+    (p, spacing)
+}
+
+/// The survey capture's deadline after its Start, in seconds: the host's
+/// time for its RAWs times [`SURVEY_SLACK`], plus the light's warm-up and
+/// [`SURVEY_TAIL_S`]. Without the host's time, the limit before this lane
+/// (twice [`super::tools::SURVEY_TIMEOUT`]).
+pub(crate) fn survey_deadline_s(seconds: Option<f64>, warmup_s: f64) -> f64 {
+    warmup_s + seconds.map_or(SURVEY_LIMIT_S, |t| SURVEY_SLACK * t + SURVEY_TAIL_S)
+}
+
+/// Lane qf-survey (d): the survey's price before a pass starts, said beside
+/// Calibrate: the plan's range with its middle for the busiest position, the
+/// lens memory's sharp depth there (else 45, and the sweep may set a wider
+/// one, so fewer RAWs), the test pair's shutters, fitted as the pass fits it.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn survey_price(
+    range: (f64, f64),
+    remembered: Option<f64>,
+    shutters: (u64, u64),
+    reach: (u16, u16),
+    options: &[u64],
+    settle_ms: u32,
+    shorten: bool,
+) -> Option<String> {
+    let (lo, hi) = (range.0.min(range.1), range.0.max(range.1));
+    if hi <= lo {
+        return None;
+    }
+    let (w0, cluster, _) = survey_seed(remembered, None);
+    let (plan, _) = fit_survey(
+        (lo, hi),
+        0.5 * (lo + hi),
+        (w0, cluster),
+        shutters,
+        reach,
+        options,
+        settle_ms,
+        (SURVEY_LIMIT_S, shorten),
+    );
+    let t = plan.seconds?;
+    Some(match remembered {
+        Some(w) => format!(
+            "Survey at the plan's range: about {} single RAWs, {} (sharp depth {w:.0} units, remembered here).",
+            plan.codes.len(),
+            about(t)
+        ),
+        None => format!(
+            "Survey at the plan's range: up to {} single RAWs, {} (no sharp depth remembered here: the sweep may set a wider one, and fewer RAWs).",
+            plan.codes.len(),
+            about(t)
+        ),
+    })
+}
+
+/// "about 7 min" (a minute or more), else "about 40 s".
+pub(crate) fn about(seconds: f64) -> String {
+    if seconds >= 90.0 {
+        format!("about {:.0} min", seconds / 60.0)
+    } else {
+        format!("about {:.0} s", seconds.max(1.0))
+    }
+}
+
+/// The running survey's line: "Survey: 142 of 300 RAWs, about 7 min left".
+pub(crate) fn survey_progress_line(done: u64, total: u64, left_s: Option<f64>) -> String {
+    match left_s {
+        _ if done >= total => format!("Survey: {total} RAWs taken, read on this PC"),
+        Some(s) => format!("Survey: {done} of {total} RAWs, {} left", about(s)),
+        None => format!("Survey: {done} of {total} RAWs"),
+    }
 }
 
 #[cfg(test)]

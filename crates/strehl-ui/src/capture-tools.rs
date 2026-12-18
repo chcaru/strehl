@@ -504,6 +504,108 @@ impl Calibration {
     }
 }
 
+/// Lane qf-survey (the quality hunt's Q7): a calibration pass's survey while
+/// the host takes it: the RAWs taken for its line, the time left by its pace,
+/// and the stall timer. The survey gives up when no new RAW has been taken
+/// and the lens has not moved for the larger of
+/// [`super::measure::STALL_MIN_S`] and [`super::measure::STALL_INTERVALS`]
+/// of its median interval between RAWs, so no wait is bounded only by its
+/// frames times a gap. A host that says what it does before its first
+/// exposure (`starting`: the light's warm-up, the approach) is not stalled;
+/// a state that is not fresh (the host not answering) never counts as
+/// progress.
+#[derive(Clone, Debug)]
+pub(crate) struct SurveyWatch {
+    /// RAWs planned, and the host's time for them.
+    pub total: u64,
+    pub seconds: Option<f64>,
+    /// The last progress seen.
+    pub since: Instant,
+    /// The RAWs the host reports taken, and the lens position, last seen.
+    pub done: u64,
+    position: Option<u16>,
+    /// When each new count of RAWs was first seen.
+    stamps: Vec<Instant>,
+}
+
+impl SurveyWatch {
+    pub fn new(total: u64, seconds: Option<f64>, now: Instant) -> Self {
+        Self {
+            total,
+            seconds,
+            since: now,
+            done: 0,
+            position: None,
+            stamps: Vec::new(),
+        }
+    }
+
+    /// The stall timer's limit now, seconds.
+    pub fn stall_limit(&self) -> f64 {
+        let mut gaps: Vec<f64> = self
+            .stamps
+            .windows(2)
+            .map(|w| w[1].duration_since(w[0]).as_secs_f64())
+            .collect();
+        gaps.sort_by(f64::total_cmp);
+        let median = gaps.get(gaps.len() / 2).copied().unwrap_or(0.0);
+        super::measure::STALL_MIN_S.max(super::measure::STALL_INTERVALS * median)
+    }
+
+    /// Seconds left by the pace so far (two RAWs or more seen), else by the
+    /// host's time for what is left.
+    pub fn left_s(&self) -> Option<f64> {
+        let left = self.total.saturating_sub(self.done) as f64;
+        match (self.stamps.first(), self.stamps.last()) {
+            (Some(a), Some(b)) if self.stamps.len() >= 3 => {
+                let pace = b.duration_since(*a).as_secs_f64() / (self.stamps.len() - 1) as f64;
+                Some(left * pace)
+            }
+            _ => self.seconds.map(|t| t * left / (self.total.max(1) as f64)),
+        }
+    }
+
+    /// Reads a state: `ours` when the host is taking this survey (its count
+    /// of RAWs is the survey's). `Some(words)` once the stall timer has run
+    /// out.
+    pub fn observe(&mut self, s: &Snapshot, ours: bool, now: Instant) -> Option<String> {
+        if s.fresh() {
+            let host = &s.host;
+            let done = if ours {
+                host.completed.min(self.total)
+            } else {
+                self.done
+            };
+            let moved = host.position.is_some() && host.position != self.position;
+            let announced = host.starting.is_some() || (!ours && (s.pending || host.busy));
+            if done > self.done {
+                self.stamps.push(now);
+            }
+            if done != self.done || moved || announced {
+                self.since = now;
+            }
+            self.done = done;
+            self.position = host.position.or(self.position);
+        }
+        let quiet = now.duration_since(self.since).as_secs_f64();
+        let limit = self.stall_limit();
+        if quiet <= limit {
+            return None;
+        }
+        Some(if s.fresh() {
+            format!(
+                "no new RAW for {quiet:.0} s ({} of {} taken)",
+                self.done, self.total
+            )
+        } else {
+            format!(
+                "the camera host stopped answering ({} of {} RAWs taken, nothing heard for {quiet:.0} s)",
+                self.done, self.total
+            )
+        })
+    }
+}
+
 /// The time a camera connection may take on the host before the desktop
 /// stops waiting: a camera switched on by its outlet has 30 s to appear over
 /// USB (`worker.rs`, `wake_camera`), then the session opens.
