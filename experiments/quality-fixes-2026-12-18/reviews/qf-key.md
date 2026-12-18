@@ -27,7 +27,8 @@ with `secrets.token_hex(24)` and never printed.
 
 Files in `reviews/qf-key-standin/`. Copy them to `C:\strehl-scratch\impl\qf-review-key\standin\` (the
 paths are fixed there), make an empty `knobs\` folder beside them, then run from that folder's parent
-with `MSYS_NO_PATHCONV=1` in Git Bash.
+with `MSYS_NO_PATHCONV=1` in Git Bash. `bin/systemctl` and `host.py` run in WSL: keep their line
+endings LF (a checkout with `core.autocrlf` turns them to CRLF and breaks the shebang).
 
 - **PC side:** a scratch `LOCALAPPDATA` (`...\qf-review-key\pc`) with a `Strehl\capture.json` that
   `harness.py` writes with a made-up key, controller `http://127.0.0.1:18787`.
