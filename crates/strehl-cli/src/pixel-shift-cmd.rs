@@ -2304,19 +2304,21 @@ fn local_reason(local: f64) -> String {
 
 /// The largest change of light between a group's members that the gain
 /// term ([`GROUP_CHECK_GAIN_ENV`]) lets the gate accept: each member's gain
-/// against member 1 within `1 / GAIN_BOUND ..= GAIN_BOUND` (0.833 to 1.2).
+/// against member 1 within `1 / GAIN_BOUND ..= GAIN_BOUND` (0.870 to 1.15).
 /// Reviewer qf-review-gate (quality fixes 2026-12-18): the assembly divides
 /// each member by its one measured gain, which removes a change of light
 /// exactly (MEASURED, a planted 0.8 to 1.1 leaves the weave of a clean
 /// group) but not its colour (night 11's lamp dips turn red up and blue
 /// down by about a tenth of the dip) nor its clipped photosites (a member
 /// at gain `g` leaves `1/g` at every clipped site of its parity: about 3 %
-/// at 0.9, 6 % at 0.8). The real dips measured reach 12 % (night 11's set
-/// C) and flicker at short exposures 11 % (set F, 1/250 s); beyond this
-/// bound nothing has been checked in a picture, and a change that large is
-/// a fault of the light (a misfire, a failing lamp), refused under its own
-/// reason so that a retake follows. Off (the default) never reads it.
-pub const GAIN_BOUND: f64 = 1.2;
+/// at 0.9, 6 % at 0.8). The real changes measured reach 13 % (the green
+/// scarab ladder; 12 % on night 11's set C, 11 % of flicker at 1/250 s on
+/// set F); the bound sits just past them (the architect's decision,
+/// 2026-12-18): nothing beyond has been checked in a picture, a change that
+/// large is a fault of the light (a misfire, a failing lamp), and it is
+/// refused under its own reason so that a retake follows. Off (the default)
+/// never reads it.
+pub const GAIN_BOUND: f64 = 1.15;
 
 /// The member gain farthest from 1 (in ratio, either way) when it lies
 /// outside [`GAIN_BOUND`]; `None` within it.
@@ -4903,11 +4905,14 @@ pub(crate) mod tests {
         assert_eq!(demotion_in(&good, r, true), None);
         for (g, refused) in [
             (0.88, false),
-            (0.84, false),
-            (1.19, false),
-            (0.83, true),
+            (0.871, false),
+            (1.14, false),
+            // The largest real changes measured: the ladder's 1.133, set C's 0.879.
+            (1.133, false),
+            (0.879, false),
+            (0.869, true),
             (0.5, true),
-            (1.21, true),
+            (1.16, true),
             (0.0, true),
         ] {
             let mut m = good.clone();
