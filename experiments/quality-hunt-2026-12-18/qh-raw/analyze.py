@@ -173,6 +173,25 @@ def main():
                                          ratio_nominal=float(sh / shutter))
                          for sh, v in band.items()}
 
+    # ---- rungs: were they needed? pinned samples (16383) in the base frame of the planes that have rungs
+    NS = 3168 * 4752
+    pin = lambda r: sum(r[f"{c}_clip16383_all"] for c in CH) * NS
+    rung = {}
+    for pl, d in byplane.items():
+        if ("base", shutter) not in d:
+            continue
+        b = rows[d[("base", shutter)]]
+        hl = sorted(((sh, i) for (tier, sh), i in d.items() if tier == "highlight"), reverse=True)
+        for sh, i in hl:
+            x = rung.setdefault(f"{sh:g}", dict(groups=0, base_pinned64=0, rung_pinned64=0))
+            x["groups"] += 1
+            x["base_pinned64"] += int(pin(b) >= 64)
+            x["rung_pinned64"] += int(pin(rows[i]) >= 64)
+    for k, x in rung.items():
+        x["capture_s"] = round(x["groups"] * (4 * float(k) + 3.1), 1)
+    S["rungs"] = rung
+    S["base_planes_pinned64"] = int(sum(pin(rows[i]) >= 64 for i in base))
+
     # ---- lead 7: ground level (dark ground) by tier over time
     gr = {}
     for i, r in enumerate(rows):

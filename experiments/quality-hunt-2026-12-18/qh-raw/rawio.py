@@ -106,7 +106,7 @@ def frame_index(run):
         cam = {f.get("member_index"): f for f in r.get("camera_reply", {}).get("files", [])}
         for f in r.get("files", []):
             c = cam.get(f.get("member_index"), {})
-            out[f["name"]] = dict(plane=f.get("plane"), tier=f.get("tier", d.get("tier")),
+            out[f["name"]] = dict(plane=f.get("plane"), tier=f.get("tier", d.get("tier")) or "base",
                                   member=f.get("member_index"), group=f.get("group_id"),
                                   shutter_s=((sh >> 16) / (sh & 0xFFFF)) if sh else None,
                                   iso=ex.get("iso"), focus=c.get("focus", d.get("target")),

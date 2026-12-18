@@ -79,6 +79,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     tmp = os.path.join(rawio.TMP, os.path.basename(a.run.rstrip("/\\")))
     fi = rawio.frame_index(a.run)
+    _m = json.load(open(os.path.join(a.run, "manifest.json")))
+    _sv = _m.get("initial_status", {}).get("properties", {}).get("ShutterSpeed", {}).get("value")
+    for _d in fi.values():  # older runs record no exposure per group: the body's shutter at the start
+        if _d["shutter_s"] is None and _sv:
+            _d["shutter_s"] = (_sv >> 16) / (_sv & 0xFFFF)
     # last complete group per (plane, tier, shutter): the engine uses each plane's last group
     groups = {}
     for name, d in fi.items():
