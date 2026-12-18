@@ -1,0 +1,97 @@
+{
+ "region": [
+  2600,
+  7350,
+  384
+ ],
+ "tone": [
+  0.0001,
+  0.39387
+ ],
+ "classes": {
+  "dark (unrestored G under its 25th pct)": {
+   "share": 0.25,
+   "today_over_unrestored_mean_RGB": [
+    0.9542161816675669,
+    0.9166761994829906,
+    0.9264256639428441
+   ],
+   "corrected_over_today_mean_RGB": [
+    1.0046432442449706,
+    0.9283306200389492,
+    1.0007301555179264
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    0.9586468404615528,
+    0.8509785846409922,
+    0.9271020987533207
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    0.2134109958389274,
+    -3.626170764973983,
+    0.037306520619212094
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -6.889119633658978,
+    -1.259802361143053
+   ],
+   "codes_today_minus_unrestored_mean_G": -4.279919856695078
+  },
+  "mid": {
+   "share": 0.5,
+   "today_over_unrestored_mean_RGB": [
+    0.8721563224703677,
+    0.9793713628506252,
+    0.9341188616933458
+   ],
+   "corrected_over_today_mean_RGB": [
+    1.01555685559625,
+    0.9737491441222297,
+    1.0042602953104718
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    0.8857243324363957,
+    0.9536620263536179,
+    0.9380984838992412
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    0.39743152864008785,
+    -1.8344059873465461,
+    0.2513940420495203
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -4.443242264577752,
+    0.2859990325896191
+   ],
+   "codes_today_minus_unrestored_mean_G": -1.7529421193046377
+  },
+  "bright (over 75th pct, not glint)": {
+   "share": 0.24991861979166666,
+   "today_over_unrestored_mean_RGB": [
+    1.147599140606619,
+    1.1177985465836902,
+    1.096197275973979
+   ],
+   "corrected_over_today_mean_RGB": [
+    1.0113516304665355,
+    0.9835434090374138,
+    1.0039431641474734
+   ],
+   "corrected_over_unrestored_mean_RGB": [
+    1.1606262619744991,
+    1.0994033931239888,
+    1.1005197617711577
+   ],
+   "codes_corrected_minus_today_mean_RGB": [
+    0.5706759897846689,
+    -1.4048299311439816,
+    0.2741310211761811
+   ],
+   "codes_corrected_minus_today_p1_p99_G": [
+    -3.051130173959921,
+    0.5105220909465508
+   ],
+   "codes_today_minus_unrestored_mean_G": 8.17015589288055
+  }
+ }
+}
