@@ -467,7 +467,7 @@ re-measured here.
   `pp49-off`, `pf-hm`, `pq3-def`, the three renders byte-identical to others (`cu-root-qhs` and `cu-f3-off` to cu-def,
   `cu-hf-off` to `pf-off`), every `result.tiff`, both cargo target trees. Each is rebuilt by its command above
   (SHA-256 in `results/renders.txt`). Batch scripts 1 to 6 in `scripts/` hold every render's arguments.
-- The F3 branch's worktree (`C:\strehl-scratch\impl\wt\qh-shadow-f3`, detached at cace97928) is this lane's, for the
-  build; remove it with `git worktree remove` when no review needs it.
+- The F3 branch's worktree (`C:\strehl-scratch\impl\wt\qh-shadow-f3`, detached at cace97928, used only to build
+  `bins\strehl-f3.exe`) was removed at the end; the scratch copies of the owner's three preset files were deleted.
 - Evidence in git: `qh-shadow/scripts/`, `qh-shadow/results/` (summaries), `qh-shadow/crops/`,
   `qh-shadow/owner-pairs/`.
