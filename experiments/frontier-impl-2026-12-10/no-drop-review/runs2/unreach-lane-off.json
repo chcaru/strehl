@@ -1,0 +1,160 @@
+{
+ "name": "unreach-lane-off",
+ "scenario": "unreach",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "a_connected": true,
+ "before_close": {
+  "row": [
+   {
+    "s": 0.02,
+    "state": "held",
+    "failure": null,
+    "ended": null,
+    "alerts": 0,
+    "requests_to": [],
+    "fixture": "held",
+    "phase": "complete"
+   }
+  ],
+  "fixture": "held",
+  "alerts": []
+ },
+ "close": [
+  0,
+  8.82,
+  false
+ ],
+ "a_log": [
+  "19:52:53.176 capture request this desktop runs its holds as desktop 59f2e467",
+  "19:52:54.525 capture request hold request 1 from the host: hold Heating (to desktop 59f2e467)",
+  "19:52:54.764 capture request hold answer posted: hold_result {\"desktop\":\"59f2e4675353a8fb38e82a7dae524ed12ef3a3f8bd5460ab\",\"outcome\":\"held\",\"request\":1}",
+  "19:53:16.141 capture request hold request 2 from the host: alive Heating (to desktop 59f2e467)",
+  "19:53:16.143 capture request hold answer posted: hold_result {\"desktop\":\"59f2e4675353a8fb38e82a7dae524ed12ef3a3f8bd5460ab\",\"detail\":\"check\",\"outcome\":\"held\",\"request\":2}",
+  "19:53:22.687 capture request hold answer not posted: hold_release_now {\"name\":\"Heating\"}: error sending request for url (http://127.0.0.1:60650/api/command): operation timed out",
+  "19:53:22.941 capture request hold answer not posted: hold_desktop {\"desktop\":\"59f2e4675353a8fb38e82a7dae524ed12ef3a3f8bd5460ab\",\"names\":[\"Heating\"]}: error sending request for url (http://127.0.0.1:60650/api/command): operation timed out",
+  "hold close: Heating: not confirmed (a release failed or the host was not told)"
+ ],
+ "after_close": [
+  {
+   "s": 0.0,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 5.2,
+   "state": "unknown",
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 10.08,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "alerts_after_close": [
+  "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it."
+ ],
+ "b_connected": true,
+ "next_stack": [
+  {
+   "s": 0.0,
+   "state": "unknown",
+   "failure": null,
+   "ended": "desktop_lost",
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  },
+  {
+   "s": 0.42,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "5bf98506"
+   ],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 0.86,
+   "state": "held",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.58,
+   "state": "releasing",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "5bf98506"
+   ],
+   "fixture": "held",
+   "phase": "capturing"
+  },
+  {
+   "s": 21.78,
+   "state": "releasing",
+   "failure": null,
+   "ended": null,
+   "alerts": 1,
+   "requests_to": [
+    "5bf98506"
+   ],
+   "fixture": "released",
+   "phase": "capturing"
+  },
+  {
+   "s": 22.0,
+   "state": null,
+   "failure": null,
+   "ended": null,
+   "alerts": 0,
+   "requests_to": [],
+   "fixture": "released",
+   "phase": "complete"
+  }
+ ],
+ "next_hold_applied": [
+  {
+   "held_at_unix_ms": 1797566029176,
+   "name": "Heating",
+   "on": "desktop",
+   "on_fail": "stop",
+   "outcome": "held",
+   "route": "command"
+  }
+ ],
+ "next_marks": [
+  {
+   "from_plane": 1,
+   "name": "Heating",
+   "reason": "over_unsettled"
+  }
+ ],
+ "alerts_at_next": []
+}

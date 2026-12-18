@@ -76,6 +76,7 @@ for k in list(env):
 env['STREHL_RIG_SCR'] = str(base)
 if switch == 'qoff':
     env['STREHL_REQUEST_QUEUE'] = 'off'
+    env['STREHL_HOLD_LEAVING'] = 'off'
 host = subprocess.Popen([sys.executable, '-I', str(HERE / ('fakehost_ap.py' if os.environ.get('REVIEW_AP') else '../closeup-cal-review/fakehost.py')), scenario, str(hport), hkey, str(rport),
                          rkey, str(base / 'host-requests.jsonl')], stdout=subprocess.PIPE, text=True,
                         stdin=subprocess.DEVNULL)
