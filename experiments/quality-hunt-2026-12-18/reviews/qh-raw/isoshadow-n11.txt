@@ -1,0 +1,16 @@
+master subject share (blocks wholly subject) 0.596
+plane 4 read
+plane 10 read
+plane 16 read
+plane 22 read
+plane 28 read
+plane 34 read
+plane 40 read
+plane 46 read
+plane 52 read
+plane 58 read
+plane 64 read
+R (subject blocks 140236): p1 43 e- (0.202 stop); p5 72 e- (0.129 stop); p10 191 e- (0.052 stop); p50 1991 e- (0.005 stop)
+G (subject blocks 140236): p1 118 e- (0.082 stop); p5 182 e- (0.055 stop); p10 415 e- (0.025 stop); p50 5421 e- (0.002 stop)
+B (subject blocks 140236): p1 46 e- (0.191 stop); p5 67 e- (0.138 stop); p10 151 e- (0.065 stop); p50 2185 e- (0.005 stop)
+ground blocks: green median 42.4 e-

@@ -1,0 +1,15 @@
+C:/strehl-scratch/impl/qh-atlas/r/ggs-ladder plane index 113 window (4224, 3456) 400 px: share 0.44, L* inside median 17.5, fine texture sd 3.15 L*
+  step -1 %: median dL* inside -0.11, against texture sd 0.04
+  step -2 %: median dL* inside -0.22, against texture sd 0.07
+  step -5 %: median dL* inside -0.56, against texture sd 0.18
+  step -11 %: median dL* inside -1.26, against texture sd 0.40
+C:/strehl-scratch/impl/qh-atlas/r/ggs-ladder plane index 113 window (4608, 4032) 400 px: share 0.27, L* inside median 29.5, fine texture sd 4.55 L*
+  step -1 %: median dL* inside -0.15, against texture sd 0.03
+  step -2 %: median dL* inside -0.30, against texture sd 0.07
+  step -5 %: median dL* inside -0.76, against texture sd 0.17
+  step -11 %: median dL* inside -1.70, against texture sd 0.37
+C:/strehl-scratch/impl/qh-atlas/r/n11-decode8 plane index 35 window (3648, 5760) 400 px: share 0.24, L* inside median 20.7, fine texture sd 4.86 L*
+  step -1 %: median dL* inside -0.12, against texture sd 0.02
+  step -2 %: median dL* inside -0.24, against texture sd 0.05
+  step -5 %: median dL* inside -0.60, against texture sd 0.12
+  step -11 %: median dL* inside -1.35, against texture sd 0.28

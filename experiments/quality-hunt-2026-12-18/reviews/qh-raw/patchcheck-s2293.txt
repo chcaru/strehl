@@ -1,0 +1,14 @@
+D:/StrehlCaptures/stack-1796555766941-2293: window 128 px centred (4873, 4833), active coordinates; pinned = raw >= 16381
+  plane 104 base      0.4000 s: pinned R  996 G1 1479 G2 1488 B  779; max raw R 16383 G 16383 B 16383; quads: green alone pinned 553, all three 751, R or B without G 0
+  plane 106 base      0.4000 s: pinned R 1021 G1 1517 G2 1535 B  809; max raw R 16383 G 16383 B 16383; quads: green alone pinned 560, all three 772, R or B without G 0
+  plane 108 base      0.4000 s: pinned R 1041 G1 1573 G2 1567 B  814; max raw R 16383 G 16383 B 16383; quads: green alone pinned 583, all three 779, R or B without G 0
+D:/StrehlCaptures/stack-1796555766941-2293: window 128 px centred (4873, 4833), active coordinates; pinned = raw >= 16381
+  plane 103 highlight 0.0080 s: pinned R    0 G1    0 G2    0 B    0; max raw R 4344 G 10045 B 3424; quads: green alone pinned 0, all three 0, R or B without G 0
+  plane 103 highlight 0.0667 s: pinned R  109 G1  471 G2  455 B   17; max raw R 16383 G 16383 B 16383; quads: green alone pinned 419, all three 16, R or B without G 0
+  plane 103 base      0.4000 s: pinned R 1025 G1 1517 G2 1505 B  799; max raw R 16383 G 16383 B 16383; quads: green alone pinned 554, all three 774, R or B without G 0
+  plane 105 highlight 0.0080 s: pinned R    0 G1    0 G2    0 B    0; max raw R 4647 G 10369 B 3359; quads: green alone pinned 0, all three 0, R or B without G 0
+  plane 105 highlight 0.0667 s: pinned R  130 G1  469 G2  454 B   28; max raw R 16383 G 16383 B 16383; quads: green alone pinned 405, all three 27, R or B without G 0
+  plane 105 base      0.4000 s: pinned R 1021 G1 1522 G2 1535 B  807; max raw R 16383 G 16383 B 16383; quads: green alone pinned 565, all three 775, R or B without G 0
+  plane 107 highlight 0.0080 s: pinned R    0 G1    0 G2    0 B    0; max raw R 4470 G 9646 B 3291; quads: green alone pinned 0, all three 0, R or B without G 0
+  plane 107 highlight 0.0667 s: pinned R  144 G1  477 G2  458 B   36; max raw R 16383 G 16383 B 16383; quads: green alone pinned 412, all three 33, R or B without G 0
+  plane 107 base      0.4000 s: pinned R 1023 G1 1545 G2 1550 B  808; max raw R 16383 G 16383 B 16383; quads: green alone pinned 583, all three 770, R or B without G 0

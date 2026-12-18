@@ -1,0 +1,4 @@
+hot list 30492 sites, ex from 10.0 DN; specks 11743 (R 2300, G 6232, B 3211)
+hot >= 50 DN on the ground: 11 sites; specks on their trails 259 = 2.21 % (placebo 0.05 +- 0.10 %); matched specks in the site's own colour 67.2 %; hot sites with >= 1 speck 72.7 %, median specks per such site 30
+hot >= 20 DN on the ground: 781 sites; specks on their trails 1628 = 13.86 % (placebo 1.13 +- 0.43 %); matched specks in the site's own colour 71.9 %; hot sites with >= 1 speck 30.0 %, median specks per such site 4
+hot >= 10 DN on the ground: 12216 sites; specks on their trails 4518 = 38.47 % (placebo 12.97 +- 1.05 %); matched specks in the site's own colour 61.6 %; hot sites with >= 1 speck 8.8 %, median specks per such site 2

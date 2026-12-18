@@ -1,0 +1,4 @@
+R: tiles 438, offset from G1 median +2.14 planes (IQR +1.35 .. +2.85)
+B: tiles 441, offset from G1 median +0.86 planes (IQR +0.27 .. +1.39)
+G2 (null): tiles 442, offset from G1 median +0.02 planes (IQR -0.00 .. +0.06)
+R fine energy kept at green's peak plane: median 0.886, p10 0.718 (energy, not amplitude: amplitude is its square root, median 0.941)

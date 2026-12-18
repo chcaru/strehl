@@ -1,0 +1,11 @@
+D:/StrehlCaptures/stack-1796516720085-650: window 128 px centred (4873, 4833), active coordinates; pinned = raw >= 16381
+  plane 104 base      0.4000 s: pinned R  991 G1 1573 G2 1545 B  754; max raw R 16383 G 16383 B 16383; quads: green alone pinned 638, all three 717, R or B without G 0
+  plane 106 base      0.4000 s: pinned R  990 G1 1592 G2 1568 B  746; max raw R 16383 G 16383 B 16383; quads: green alone pinned 663, all three 708, R or B without G 0
+  plane 108 base      0.4000 s: pinned R  994 G1 1616 G2 1602 B  746; max raw R 16383 G 16383 B 16383; quads: green alone pinned 681, all three 705, R or B without G 0
+D:/StrehlCaptures/stack-1796516720085-650: window 128 px centred (4873, 4833), active coordinates; pinned = raw >= 16381
+  plane 103 highlight 0.0667 s: pinned R  110 G1  419 G2  418 B   16; max raw R 16383 G 16383 B 16383; quads: green alone pinned 370, all three 15, R or B without G 0
+  plane 103 base      0.4000 s: pinned R 1003 G1 1567 G2 1555 B  770; max raw R 16383 G 16383 B 16383; quads: green alone pinned 625, all three 737, R or B without G 0
+  plane 105 highlight 0.0667 s: pinned R  117 G1  417 G2  404 B   22; max raw R 16383 G 16383 B 16383; quads: green alone pinned 361, all three 17, R or B without G 0
+  plane 105 base      0.4000 s: pinned R  985 G1 1581 G2 1560 B  757; max raw R 16383 G 16383 B 16383; quads: green alone pinned 648, all three 714, R or B without G 0
+  plane 107 highlight 0.0667 s: pinned R  122 G1  408 G2  402 B   23; max raw R 16383 G 16383 B 16383; quads: green alone pinned 353, all three 18, R or B without G 0
+  plane 107 base      0.4000 s: pinned R  995 G1 1611 G2 1580 B  742; max raw R 16383 G 16383 B 16383; quads: green alone pinned 663, all three 698, R or B without G 0
