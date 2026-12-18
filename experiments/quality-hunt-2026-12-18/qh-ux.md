@@ -129,7 +129,10 @@ on the desktop and the phone page. Research only: nothing was changed in product
     reads 0.44 (`qh-ux/u02-control-truncated.tsv`): the ratio fires on a cut and stays quiet on a
     covered end. The render's own depth map of the full run (`result.partial.depth.tif`, page 0 the
     focus index, page 1 the peak contrast; `ends.py`) puts the sharpest plane of every measured cell
-    between 2.5 and 94.8 of 0 to 98: no cell peaks at an end, which agrees with 0.00.
+    between 2.5 and 94.8 of 0 to 98: no cell peaks at an end, which agrees with 0.00. A sweep of the
+    cut (12 planes spread over 1 to 37, 45, 53, 61, 69, 77; `qh-ux/u02-cut-sweep.tsv`) reads 0.96,
+    0.44, 0.32, 0.22, 0.23, 0.15: every cut short of plane 95, where the depth map says the subject's
+    far side still peaks, reads 0.15 or more; the full run reads 0.00. One subject only.
   - The engine's boolean is not the check to show: `reaches_*` is true on 12 of the 17 runs with a
     subject, including runs whose profile ends at 0.01 to 0.03, and on the full scarab run whose depth
     map says covered. It reads "in focus at the end", not "sharpest at the end". Direction it can be
@@ -150,14 +153,15 @@ on the desktop and the phone page. Research only: nothing was changed in product
 - Cost and risks: `strehl subject` decodes 13 planes (about 7 s, under 6 GB); the depth-map path is
   free. Risk: a deliberate partial view (a dorsal pass of a deep subject) gets a Look; the row is a
   fact with a number, not a blocker.
-- Control: the truncation above; a placebo would be the same run cut at a plane past its peak by
-  less than the sharp width (should stay under 0.10). Not run.
+- Control: the truncation and the cut sweep above (made to fail six times, quiet once). Still owed:
+  a run whose far tail is ground or pedestal only, to show the mask does not hold the ratio up.
 - Known ground: S1 U22 ("Range: hold the first and last plane"), the calibration's in-focus line
   (`capture-plan.rs:2422-2531`, warns when the marks leave part of the measured range out, plan time
   only). New: the after-capture and in-flight check, the measured corpus, and that the existing flag
   over-calls.
-- Confidence: medium. The ratio is shown to separate one cut from one covered run; the threshold
-  needs the corpus with the owner's verdict on which runs were meant to be partial.
+- Confidence: medium. On one subject the ratio separates seven cuts from the covered run, and the
+  corpus values of 0.14 to 0.18 sit in the range those true cuts gave; the threshold needs more
+  subjects and the owner's word on which runs were meant to be partial.
 
 ### qh-ux-03: pre-flight checks readiness, not quality; the calibration's warnings stop short of it
 
@@ -353,6 +357,6 @@ No default above is contradicted by a record; error correction is the one with n
 
 - `qh-ux/u01-*.png`, `u02-*.png`, `u03-*.png`: crops of the c19 offscreen fixtures, origins in the
   entries, no resampling (`crop.py` in the scratch folder).
-- `qh-ux/u02-subject-reaches.tsv`, `u02-subject-end-profile.tsv`, `u02-control-truncated.tsv`: the
-  `strehl subject` readings.
+- `qh-ux/u02-subject-reaches.tsv`, `u02-subject-end-profile.tsv`, `u02-control-truncated.tsv`,
+  `u02-cut-sweep.tsv`: the `strehl subject` readings.
 - `qh-ux/ends.py` (depth-map end reading), `qh-ux/manifests.py` (plans and exposures from manifests).

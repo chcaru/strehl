@@ -1,0 +1,8 @@
+run	planes_used	last_plane	last/peak	reaches_run_end
+stack-1796648455445-2293	12 spread over 1..37	37	0.96	True
+stack-1796648455445-2293	12 spread over 1..45	45	0.44	True
+stack-1796648455445-2293	12 spread over 1..53	53	0.32	True
+stack-1796648455445-2293	12 spread over 1..61	61	0.22	True
+stack-1796648455445-2293	12 spread over 1..69	69	0.23	True
+stack-1796648455445-2293	12 spread over 1..77	77	0.15	True
+stack-1796648455445-2293	13 spread over 1..99 (full run)	99	0.00	True
