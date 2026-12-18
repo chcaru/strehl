@@ -150,7 +150,7 @@ fn the_plan_view_says_where_a_fresh_holds_cap_falls() {
     let lines = plan_cap_lines(&view, &s, super::super::now_unix_ms());
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert!(
-        lines[0].contains(" of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise max_minutes (now 90) in its holds file on the camera host"),
+        lines[0].contains(" of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)"),
         "{}",
         lines[0]
     );
@@ -440,7 +440,7 @@ fn a_kept_hold_capped_afresh_too_is_offered_only_what_helps() {
     let now = super::super::now_unix_ms();
     let line = &plan_cap_lines(&view, &s, now)[0];
     assert!(
-        line.contains(", about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit too; split the stack, or raise max_minutes (now 90) in its holds file on the camera host"),
+        line.contains(", about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)"),
         "{line}"
     );
     // A hold made in the desktop: its "At most, min".

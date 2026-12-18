@@ -171,7 +171,7 @@ above describe the first build; the words below replace those of section 1.
 | Finding | Change (`capture-hold-cap.rs` unless named) |
 | --- | --- |
 | R1: a kept hold told "release it now" when a fresh hold would be capped too | `plan_cap_lines` also times the hold as a fresh one (the entry's full settle, its limit as set now). Release-now is offered only when that fresh hold lasts the plan; otherwise "split the stack, or raise" its limit |
-| R2: "raise its cap" names nothing | the limit is named where it is set: a hold made in the desktop (`defined: ui`), `raise its "At most, min" (now 100) in the rig settings` (the form's own label); a hold defined in the camera host's holds file, `raise max_minutes (now 90) in its holds file on the camera host` (the desktop cannot change a file hold) |
+| R2: "raise its cap" names nothing | the limit is named where it is set: a hold made in the desktop (`defined: ui`), `raise its "At most, min" (now 100) in the rig settings` (the form's own label); a hold defined in the camera host's holds file, `raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)`, plainer first and the exact name second (the root's words, 2026-12-17; the desktop cannot change a file hold) |
 | R3: the plane stated as a fact | "about plane N of M". A kept or standing hold's time is its fixed cap, "at 13:55"; a fresh hold's, "at about 17:54" |
 | R4: the journal parsed whole every 2 s | `capture-client.rs` `read_cap_marks`: each journal read from where the last read ended, whole lines only (a partial last line waits); one that shrank is read from its start; only lines naming `hold_marked` are parsed (`cap_marks_of`); and `cap_marks_complete` stops all reading once every capped row has its mark |
 | R5: "its 1 minute count" | "its 1 minute counts", "its 90 minutes count" |
@@ -185,10 +185,11 @@ on right):
   its settle, or split the stack".
 - Kept hold, a fresh hold capped too (day 10's B5 over 300 planes): "Heating will be released at 13:55,
   about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit
-  too; split the stack, or raise max_minutes (now 90) in its holds file on the camera host".
+  too; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera
+  host)".
 - Fresh hold: "Heating will be released at about 18:49, about plane 247 of 300: its 90 minutes count
-  from when it goes on, its 900 s settle included; split the stack, or raise max_minutes (now 90) in its
-  holds file on the camera host".
+  from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit
+  (max_minutes, now 90, in the holds file on the camera host)".
 - At the cap: "Heating released by its 90-minute cap at 17:18: planes from 54 on were shot with the
   heating free".
 
@@ -206,8 +207,9 @@ Better cheaply? Before Start there is no measured pace for this plan: the camera
 link of the stack about to start are what the model prices, and a past stack's pace transfers only when
 all of these match. Once in flight the flight view already measures this stack's own pace ("6.2 s a
 plane"), and a line "Heating will be released at 13:55, about plane 54 at this stack's pace" during the
-capture would cost a few lines; it is a new line in the flight view, not asked, so it is not built here
-(a question for the root). The plan view keeps "about", and the record says why. The review's R6
+capture would cost a few lines. **An idea, not built:** the root's decision (2026-12-17) is that step 7
+promised the line before Start and the words at the cap, and the owner asked that support work on the
+hold stay within what was promised. The plan view keeps "about", and the record says why. The review's R6
 (retakes and a slower link are outside the estimate, so a stack timed inside the cap can still cross
 it) stands as a note.
 
@@ -228,7 +230,7 @@ it) stands as a note.
   the row was first read, and the plane ("planes from 270 on were shot with the heating free", the
   journal's 270) 2.1 s after. The line before Start: "Heating will be released at about 17:12, about
   plane 34 of 1500: its 1 minute counts from when it goes on; split the stack, or raise max_minutes (now
-  1) in its holds file on the camera host".
+  1) in its holds file on the camera host" (the wording before the root's last change).
 - Debug builds; a quiet machine (no other build or test running). Indicative only, not a performance
   claim.
 
@@ -256,3 +258,11 @@ every capped row's mark).
 (`cap_marks_of`, `cap_marks_complete` (new), `read_cap_marks`, and the receiver block's cap-marks lines,
 now six), `scripts/check-defaults.py` (the evidence text), `experiments/frontier-impl-2026-12-10/
 cap-words/` (`live-cap.py`, its result, the timing). Nothing in `Connection::send` or its callers.
+
+### 7.6 The root's last wording change (2026-12-17)
+
+A file hold's limit is said plainer first, the exact name second: "split the stack, or raise this
+hold's limit (max_minutes, now 90, in the holds file on the camera host)". The desktop-made hold's words
+are unchanged. Rerun: `cargo test --locked -p strehl-ui -- holds::cap`, 17 passed, 1 ignored, exit 0
+("Compiling strehl-ui"); the four fixtures rendered again (`plan+cap-fresh` shows the new words). The
+in-flight pace line of 7.2 stays an idea, not built.
