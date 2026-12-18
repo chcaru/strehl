@@ -483,6 +483,7 @@ fn increment_power(k: &core::Kernel) -> f32 {
 /// `filtered` after; `scale` the channel's DN-to-output factor, `noise` its
 /// injected model `(gain DN/e, read floor DN)`, `power` the kernel's
 /// [`increment_power`].
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 fn gate_weights(
     x: &[f32],
@@ -772,6 +773,7 @@ pub(super) fn grow_tiles(t: &[bool], tw: usize, th: usize, n: usize) -> Vec<bool
 ///
 /// `gate`: [`NOISE_GATE_ENV`]'s weights made on the picture, and the
 /// picture's row of `img`'s first; the filter's increment is scaled by them.
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 fn carry_where(
     img: &mut [f32],

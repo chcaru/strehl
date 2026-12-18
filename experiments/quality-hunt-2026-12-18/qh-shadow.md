@@ -12,11 +12,11 @@ set.
 | Test | Verdict in one line | Label | Seen with my own eyes |
 | --- | --- | --- | --- |
 | 1 Deep body noise, a denoiser told the variance | Grain in the darkest body tones is 0.2 to 0.4 of an 8-bit code rms in today's finished picture, under a code even for one group; a denoiser told the variance beats the same denoiser blind (the blind one takes 6 to 40 % of the real fine detail out of dark areas), but neither changes what the eye sees, at native scale or at the Web size | MEASURED (repeat-set truth), VERIFIED by eye | yes: three dark regions, today against the told denoiser, no difference visible; the x16 difference is flat grain |
-| 2 More groups per plane against a finer step | At one plane the fold averages repeat groups like a plain mean (noise power 1/k for k = 1 to 6); across planes it averages about 3 to 4 groups' worth at today's step 17 and about 1.5 at step 34, so a finer step buys about what repeats buy at the same capture time and also samples depth: today's policy stands, and qh-capture's model (light per depth is the currency) holds within about 30 % | MEASURED (1/k, swap experiment), DERIVED (the policy) | not a picture question: the noise is invisible either way (test 1) |
+| 2 More groups per plane against a finer step | At one plane the fold averages repeat groups like a plain mean (noise power 1/k for k = 1 to 6) and keeps their fine detail; across planes it averages about 3 to 4 groups' worth at today's step 17 and about 1.5 at step 34, so a finer step buys about what repeats buy at the same capture time and also samples depth: today's policy stands, and qh-capture's model (light per depth is the currency) holds within about 30 %. The review's "six groups keep 0.35 to 0.43 of two groups' finest signal" does not hold in the body's texture, at one plane or between the stack's neighbouring planes (0.99 to 1.01; the whole stack 0.91 to 0.97 of its best single group); the measure reads a loss when glints stay in the tiles and when the sets are minutes apart | MEASURED (1/k, swap experiment, arms with every group alone), DERIVED (the policy), ARGUED (how much of the review's figure glints and time explain) | yes: the stack and its best single group cannot be told apart; today's glints, against the fusion-off picture, are the better ones |
 | 3 The veil beside hairs | No hair stands in front of a deeper surface in this framing; at the one strong depth step (the eye, 25 to 40 planes nearer, over the bright pronotum) the finished master carries no veil past the edge's own 4 to 8 px transition on either side, although the single plane where the pronotum is sharp carries both the spill and the occlusion dip; no prototype (the bar was not met) | MEASURED (107 rows, two single planes) | yes: four panels, no glow beyond the edge |
 | 4 Red's own focus | Red is sharpest 2.3 to 2.6 planes (39 to 45 units) behind green, but that is 0.22 of green's band width against M1's 0.43 by the same estimator: the reopen line is not met; F3 on gives red +2 % in 0.06-0.15 cycles/px at the median, 88 of 233 subject tiles lose more than 2 %, the colour fringe at edges does not fall | MEASURED (two estimators, a calibration stack, an engine pair) | yes: on and off cannot be told apart |
 | 5 The restoration in linear light | A linear-domain arm (built behind `STREHL_RESTORE_DOMAIN=linear`) removes qh-compute-02's level shift (rich tiles green 1.029 to 1.005) at equal detail (-1 to -2 % amplitude), but rings beside glints 13 times as often (8.4 % of the samples 3-8 px from a glint fall under half their unrestored level, against 0.66 % today): a negative as built; the square root earns its place | MEASURED (engine arm, same build), VERIFIED by eye (rings in the difference) | yes: the rings are plain in the x8 difference; at native scale only on close inspection |
-| 6 The repeat, settle and dark sets | The stand drifts about 0.4 px a group (0.7 px a minute) during the repeat series and the four members of a group move 0.1 to 0.9 photosite inside its 35 s; registration removes the drift between groups (census 0.02 px), but the groups that moved most inside themselves are softer (an average of the series' first six groups keeps 0.80 of the last six's 0.35-0.45 cycles/px signal) and 4 of 16 groups are refused and rebuilt, 2 folded as one shot | MEASURED | no picture defect shown at native scale |
+| 6 The repeat, settle and dark sets | The scene moves 1.2 to 1.5 px and 2.2 px over the 8.8-minute series, not rigidly, and the four members of a group move 0.1 to 0.9 photosite inside its 35 s; registration removes the drift between groups, but the groups that moved most inside themselves read softer (the first six against the last six, 0.80 at 0.35-0.45 cycles/px, glints in); 3 of 16 groups slipped a photosite and were rebuilt, 2 fell back to one shot because one member's windows disagreed, which throws away the two or three members that were measured | MEASURED | no picture defect shown at native scale |
 
 Counts: 0 entries in the brief's form that I would ask to build; 6 negatives (N1 to N6); one observation with a
 proposed test (O1, test 6); 9 ideas not tested. The one-line reading: at this lens's aperture the close-up's dark
@@ -42,9 +42,11 @@ capture-side: motion inside a four-shot group at 2.8x.
 - Renders: `qh-shadow/scripts/render.py` (qh-compute's driver with tonight's limits: start at 27 GB available
   with `gpu.lock`, idle 300 s or more, `wow=0`; stop under 5 GB or on the owner's return; read-ahead 2048 MB for
   the close-up), the desktop's four-shot environment at every default, a private cache and `LOCALAPPDATA` per
-  render, GPU fold. All 25 renders exit 0, none stopped; the ledger with each master's SHA-256, available memory at
-  the start and lowest, peak private bytes and wall time is [results/renders.txt](qh-shadow/results/renders.txt)
-  (lowest available 10.5 GB during the full close-up renders, with other lanes at work).
+  render, GPU fold. 46 render runs: 44 exit 0; `p6b-l3-mean` refused by the engine (Lanczos-3 with the pixel-shift
+  assembly); `pf-hm` stopped by the watchdog at 4.7 GB available (other processes) and rerun clean. The ledger with
+  each master's SHA-256, available memory at the start and lowest, peak private bytes and wall time is
+  [results/renders.txt](qh-shadow/results/renders.txt) (lowest available 10.5 GB in a completed full close-up render,
+  with other lanes at work).
 - "Mean fold" renders use `--pyramid-exponent 1e-6 --pyramid-sharpen 1`: every weight is 1, so the fold is the
   registered mean of the groups (the log reads "per-band exp: 0 0 0 0 0 0 0").
 - Developed views use `strehl-cli develop <master> --out <tiff>` with no recipe (the owner has none for this
@@ -132,8 +134,9 @@ matched detail.
   6-group default-fold pair reads the same single-group power as the 6-group mean pair in 0.15-0.50 cycles/px
   (1.00 to 1.04) and up to 1.2 times in the lowest band (`noise-pk.json`, `d6` against `p6`). So IQ 1 /
   DI A49's worry (fixed-focus bursts do not average) does not hold at this plane. The same default-fold master
-  keeps 0.97 / 0.94 / 0.87 of the mean's signal in 0.15-0.25 / 0.25-0.35 / 0.35-0.45 cycles/px (`sharp_mean.py`,
-  `results/sharp-mean.json`, one 6-group set): a small fine-band softening the selection adds, at equal noise.
+  reads 0.97 / 0.94 / 0.87 of the mean's signal in 0.15-0.25 / 0.25-0.35 / 0.35-0.45 cycles/px with glints left in
+  (`sharp_mean.py`, `results/sharp-mean.json`) and 1.00 to 1.01 with them clipped (below): the glints, not the
+  texture.
 - Across planes, the swap experiment (`swap_arm.py`, `swap.py`, `results/swap-summary.json`): the product's base
   groups (pf, 64 planes, step 17) and its odd half (ho, 32 planes, step 34) rendered twice, once with the group at
   60 680 swapped for repeat-set group 2. Everything else equal, the masters differ by `w x (g1 - g2)`, `w` the fold's
@@ -148,6 +151,68 @@ matched detail.
   optical cutoff (0.43-0.50, noise only) on 77 flatter tiles at 60 680, reads 1.9 groups' worth at step 17 and 1.4
   to 1.5 at step 34 (`neff.py`, `results/neff2-summary.json`); real differences between a 40-minute-later repeat
   and the stack can only lower it, so it is a lower bound.
+
+**The review's repeat-set finding, reproduced my way and located.** The review of qh-compute found that six
+groups of the repeat set through today's engine keep only 0.35 to 0.43 of two groups' green signal at 0.30-0.40
+cycles/px, cause not shown, and asked whether the same loss sits between neighbouring planes of a real stack. Arms
+(all restoration off, base groups only, every group rendered alone as well; `finest.py`, `sharp2.py`,
+`plane3.py`, `stack_vs_best.py`; `results/sharp2*.json`, `plane3*.json`, `stack-vs-best*.json`):
+
+- *The estimator.* Signal transfer of an arm X relative to one group alone: `cross(X, a) / cross(b, a)`, `a` and
+  `b` single groups independent of X (the cross with an independent group holds signal only), every panel
+  registered onto the anchor by an affine field and Fourier-shifted (no resampling loss), 64 or 128 px tiles textured
+  in the anchor. Controls: a 0.5 px Gaussian on one group reads 0.87 / 0.73 / 0.60 at 0.15-0.25 / 0.25-0.35 /
+  0.35-0.45 (falls where it must); the Catmull-Rom emulation at phase 0.5 reads what its transfer predicts
+  analytically (0.97 / 0.88 / 0.79 / 0.66 against 0.95 / 0.87 / 0.77 / 0.63 by band).
+- *The measure is fooled by glints, in the direction of a loss.* On the close-up's in-focus scales nearly every
+  textured tile holds a glint near the pin; a pinned glint's plateau changes shape between a single group, a fold of
+  several and the highlight fusion, and its harmonics dominate the fine-band cross. With glints included, the stack
+  read 0.63 / 0.55 of its best group at 0.30-0.35 / 0.35-0.40 and the default product path (highlight groups fused)
+  0.19 / 0.03. With every panel clipped at 0.5 linear (glints made alike in all arms, the body's texture below
+  untouched) the same arms read 0.92 / 0.94 and 0.56 / 0.48, and the default path's remaining shortfall is the
+  highlight fusion itself (its render with `STREHL_HIGHLIGHT_FUSION=off` is byte-identical to the base-only stack,
+  `92fcd056...`): it replaces the pinned glints and their guard band with the short groups' real values. Inspected at
+  native scale and three times enlarged (`crops/t2hf-glint-zoom3-x1700-y4140-160px.png`, today | fusion off, both
+  finished, then both unrestored), today's glints are coloured and shaped where the fusion-off picture has white
+  plateaus, and the scales around them are the same. So that reading is the fusion doing its job, not a loss, and
+  every figure below is read with glints clipped. VERIFIED by eye.
+- *Six late groups at one plane* (groups 11-16: no fall-back, two rebuilt after a slip; reference group 2, each arm
+  over the six singles' median; `results/sharp2-clip05.json`, unclipped `sharp2.json`):
+
+  | Arm, glints clipped at 0.5 | 0.06-0.15 | 0.15-0.25 | 0.25-0.30 | 0.30-0.35 | 0.35-0.40 |
+  | --- | --- | --- | --- | --- | --- |
+  | The engine's mean of the six (mean fold) | 1.00 | 1.01 | 1.00 | 1.00 | 0.99 |
+  | The engine's default fold of the six | 1.00 | 1.01 | 1.01 | 1.01 | 1.01 |
+  | This lane's mean, affine placement, Fourier shift | 1.00 | 1.01 | 1.00 | 1.01 | 1.01 |
+  | This lane's mean, re-registered per 128 px tile | 1.00 | 0.99 | 0.98 | 0.97 | 0.96 |
+  | The default fold, glints left in (for comparison) | 1.00 | 1.00 | 0.97 | 0.91 | 0.83 |
+
+  Every late arm, singles included, reads 0.87 and 0.82 of group 3 at 0.30-0.35 and 0.35-0.40: group 3 was shot 35 s
+  after the reference group, the late ones 5 to 9 minutes after it, and the scene changes over minutes (the review's
+  own figure: 0.72 of the 0.30-0.43 signal for pairs 4.8 minutes apart). Averaging the late groups costs nothing
+  against the groups themselves.
+- *Three neighbouring planes of the stack* (60 663, 60 680, 60 697, glints clipped; `plane3-clip05.json`), against
+  plane 41 alone: planes 40 and 42 alone 1.01-1.07 and 0.89-0.94 (as sharp at that depth, within the reference's
+  scatter); this lane's exact local mean of the three 0.98-0.99; the engine's three-plane mean fold 0.99-1.00; its
+  default fold 1.07-1.11 (it picks the sharper plane per coefficient). The Catmull-Rom emulation on top of the
+  single renders (0.93 / 0.90 / 0.83) overstates the engine's cost: a lone group's members 2 to 4 are already
+  resampled at 0.2 to 0.6 photosite, so a stack's warp moves the phases rather than adding a pass.
+- *The whole stack against its best single group* (pf-off against pp41-off, glints clipped, 64 tiles):
+  0.97 / 0.91 / 0.92 / 0.94 at 0.15-0.25 / 0.25-0.30 / 0.30-0.35 / 0.35-0.40; hard-max selection 0.97 / 0.90 /
+  0.91 / 0.88; the odd and even halves 0.92-0.94 / 0.85-0.87 / 0.84-0.88 / 0.80-0.89. At native scale the stack and
+  its best group cannot be told apart (`crops/t2-best-vs-stack-x3600-y5250-384.png`, stack | best group | today).
+
+So, in the body's texture, averaging through today's engine keeps the groups' fine detail: six repeat groups at one
+plane lose nothing against the groups themselves (mean fold or default fold), three near-repeat planes of the stack
+lose nothing, and the whole stack keeps 91 to 97 % of its best single group's fine signal at 0.15-0.40 cycles/px.
+Placement and resampling are not costing detail (the engine's plain mean keeps a single group's detail; a local
+re-registration per tile keeps a little less, from its own jitter); the two fall-back groups were outside these arms.
+The loss the review read is reproduced only where its conditions hold: with glints left in (the default fold of six
+reads 0.91 / 0.83 at 0.30-0.35 / 0.35-0.40, because glint plateaus change shape under any fold) and between sets
+minutes apart, the first six of which moved most inside themselves (test 6: 0.80 of the last six at 0.35-0.45).
+MEASURED on one plane and one stack; that these two account for the review's whole 0.35 to 0.43 is ARGUED (its
+arms were not re-read here). A gate or metric that judges fine-band signal on this subject must leave the glints and
+their guard band out.
 
 **Policy (DERIVED).** For the same capture time, one group at step 17 holds 2.7 to 4.2 groups' worth of averaging;
 two groups at step 34 would hold 2 x 1.5 to 1.6 = 3.0 to 3.2. Within the measurement's spread the two are equal in
@@ -282,12 +347,21 @@ better route. Idea 9 (a window-local design near glints) was not reached (see th
 - Motion inside a group (`strehl-cli stillness series` on `C`, `results/still-C8s.json`): members' displacement from
   their nominal places, rms over the group, 0.06 to 0.45 px across and 0.05 to 0.31 down; the worst tile 0.19 to 0.92
   photosite; 3 of 16 groups past half a photosite (groups 1, 12 and 16). The engine's assembly over the 16 groups
-  (the mean render's log): 4 refused ("a shot slipped by a whole photosite") and rebuilt from measured positions, 2
+  (the mean render's log): 3 refused ("a shot slipped by a whole photosite": groups 1, 12, 16) and rebuilt from measured positions, 2
   ("offsets unmeasurable") folded as member 1 alone, residuals 0.22 / 0.24 photosite rms. On the product stack: 12 of
   64 groups rebuilt, residuals 0.22 / 0.23 photosite rms (qh-compute's cu-def log).
+- Why groups 9 and 10 fell back to one shot (their own renders' logs, `g9-off`, `g10-off`): the gate measures each
+  member's offset from ten windows across the frame; in group 9 member 3's windows (in group 10 members 2 and 3's)
+  registered in fewer than five windows and disagreed by more than 0.05 photosite, so the frame was "NOT placed";
+  the witness then read "too little scene structure", and N11's rebuild found "no member could be placed", so the
+  group was folded as member 1 alone, although members 2 and 4 (group 9) and 4 (group 10) were measured to 0.003 to
+  0.009 photosite. One member that moved unevenly costs the other three. What a one-shot plane costs where it is the
+  sharpest plane: see the finest-band table below (groups 9 and 10 against the four-shot groups).
 - Motion between groups (`shift_series.py`, member 1 of each group against the first, G lattice, affine fit, in
-  sensor px; `results/shift-C8s.json`): see the table in the results file; over the first seven groups (3.5 min)
-  the picture moved 1.3 px down and 1.1 px across, about 0.4 px a group, with a scale drift of -92 ppm.
+  sensor px; `results/shift-C8s.json`): over the 8.8 minutes the picture moved 1.2 to 1.5 px in one axis (most of
+  it in the first 2.5 minutes) and 2.2 px in the other (steadily, about 0.25 px a minute), with a scale change of -95
+  ppm (0.45 px at the frame's edge); the residual of each group's affine fit over the blocks grows from 0.05 to 0.20
+  lattice px (0.1 to 0.4 sensor px) over the series: the drift is not rigid, as the review found.
 - Does the fusion remove it or blur over it (`sharp_mean.py`): registration removes the drift between groups (the
   census reads 0.02 px median, `t14-mean` log). A 6-group mean of the series' last groups keeps a single group's
   detail in every band (1.00 to 1.02 of group 3's, 0.02 to 0.45 cycles/px). A 6-group mean of the first groups keeps
@@ -295,7 +369,8 @@ better route. Idea 9 (a window-local design near glints) was not reached (see th
   that mixes them, 0.97 / 0.92 / 0.79 of one group's in the top three bands. The control: one group blurred by a
   0.5 px Gaussian reads 0.87 / 0.73 / 0.60 in the same bands. The early groups moved most inside themselves
   (stillness: drift 0.16 to 0.31 px against 0.06 to 0.15 later); the softness follows the motion inside a group, not
-  the registration between groups. MEASURED, one series.
+  the registration between groups. MEASURED, one series, with glints in the tiles (not re-read with them clipped;
+  test 2 shows glints lower such readings, so the early groups' figure is an upper bound on their softness).
 - The dark sets: a 0.43-0.50 cycles/px noise-only band and dark-frame levels are qh-raw's territory and were not
   re-read here; the ISO set E was not read (qh-capture's R4).
 
@@ -321,8 +396,11 @@ re-measured here.
 - **N4** red's focus at 2.8x: 0.22 of green's band width, half M1's; F3 on gives red +2 % median and loses on 38 % of
   tiles (test 4).
 - **N5** the restoration in linear light: level fixed, glint rings 13 times as frequent (test 5).
-- **N6** the default fold on repeat groups averages like a mean (noise 1/k); it keeps 3 to 13 % less signal than the
-  plain mean in 0.15-0.45 cycles/px on one 6-group set: too small to matter where the optics end at 0.44 (test 2).
+- **N6** the review's "averaging more frames loses the finest signal": in the body's texture it does not, at one plane
+  (six repeat groups, mean or default fold: 0.99 to 1.01 of the groups' own detail) or across the stack's neighbouring
+  planes (three planes 0.99 to 1.00; the whole stack 0.91 to 0.97 of its best group); the reading falls only with
+  glints in the tiles or with sets minutes apart (test 2). The default fold averages repeat groups like a mean for
+  noise too (1/k).
 
 ## Ideas not tested (each with the test that would settle it)
 
@@ -340,13 +418,24 @@ re-measured here.
 6. **Denoising at the HDR export.** The owner's HDR preset puts dark tones on a brighter display; the told-denoiser
    pair developed at the HDR preset and viewed on the owner's screen would test whether a fifth of a code becomes
    visible there. ARGUED unlikely (the noise scales with the picture).
-7. **The default fold's fine-band softening on repeats (N6).** Whether the same 3 to 13 % appears between
-   neighbouring planes of a stack (it would be the selection's cost). Test: the swap experiment's tiles read for
-   signal rather than noise.
+7. **A better gather kernel for the four-shot assembly.** Members 2 to 4 of every group sit 0.2 to 0.6 photosite off
+   the grid and are resampled by Catmull-Rom, whose transfer at 0.30-0.40 cycles/px is about 0.63 to 0.77 at phase
+   0.5 in both axes (DERIVED, `shadow.cr_weights`; the emulation matches it) and near 1 on the grid; Lanczos-3 is
+   refused with the pixel-shift assembly ("implemented on the default banded Catmull-Rom gather only", this lane's
+   `p6b-l3-mean` render). Test: a Lanczos or windowed-sinc gather for the assembly behind a switch, a single group
+   against today on in-focus tiles with glints clipped. Known ground: M118 (Lanczos-3 +0.09 to 0.11 dex end to end,
+   2.9 to 3.9 times the merge's wall time).
 8. **The swap experiment with a pinned warp map.** The control's background (0.24 to 0.34 in `w`) is the joint
    alignment moving; loading one sidecar for both renders (`STREHL_WARPMAP`, a sidecar solved with the swapped
    frame's placement fixed) would remove it and sharpen test 2's figures.
 9. **The ISO set E and the settle set C2.** Not read here (qh-capture's R4 and R2 cover them).
+10. **A fall-back that keeps the members it could place (test 6).** Groups 9 and 10 fell to member 1 alone because
+    one member's windows disagreed; rebuilding from the placed members (N11 already rebuilds from two shots) would
+    keep three of four. Test: the two groups rendered with such a rule, their fine-band signal and noise against
+    today's.
+11. **The review's arms re-read with glints clipped.** Its six-against-two figure (0.35 to 0.43) re-read on its own
+    masters with every panel clipped at 0.5 and its halves' time apart matched would show how much of it the glints
+    and the minutes account for (ARGUED above to be most of it).
 
 ## References
 
@@ -362,13 +451,15 @@ re-measured here.
 
 ## Kept on disk, and the commits
 
-- Kept in `C:\strehl-scratch\impl\qh-shadow\` for a review: the masters of `cu-lin-qhs`, `cu-f3-on`, `pf-off`,
-  `pfs-off`, `ho-off`, `hos-off`, `he-off`, `pp41-off`, `pp49-off`, `pp16-off`, `t12x-mean`, `p1a-mean`, `p1b-mean`,
-  `p2a-mean`, `p6a-mean`, `p6b-mean`, `p6b-def` (`render\<tag>\master.tiff`, about 12 GB, each with its log), the
-  arms (hard links, no space of their own), the two builds (`bins\`), the developed TIFFs and the work JSON. Deleted
-  once their numbers were recorded: `c16-mean`, `t14-mean`, `p2b-mean`, `p4a-mean`, `p4b-mean`, `p6a-def`, the two
-  renders byte-identical to cu-def, every `result.tiff`, the F3 build tree. Each is rebuilt by its command above
-  (SHA-256 in `results/renders.txt`).
+- Kept in `C:\strehl-scratch\impl\qh-shadow\` for a review (19 GB, under the lane's 25): the masters of
+  `cu-lin-qhs`, `cu-f3-on`, `cu-hf-def`, `pf-off`, `pp40-off`, `pp41-off`, `pp42-off`, `pq3-mean`, `t12x-mean`,
+  `p1a-mean`, `p1b-mean`, `p6a-mean`, `p6b-mean`, `p6b-def` and the single groups `g1`, `g4` to `g6`, `g9` to `g16`
+  (`render\<tag>\master.tiff`, each with its log), the arms (hard links, no space of their own), the two builds
+  (`bins\`), the developed TIFFs and the work JSON. Deleted once their numbers were recorded: `c16-mean`, `t14-mean`,
+  `p2a-mean`, `p2b-mean`, `p4a-mean`, `p4b-mean`, `p6a-def`, `ho-off`, `he-off`, `hos-off`, `pfs-off`, `pp16-off`,
+  `pp49-off`, `pf-hm`, `pq3-def`, the three renders byte-identical to others (`cu-root-qhs` and `cu-f3-off` to cu-def,
+  `cu-hf-off` to `pf-off`), every `result.tiff`, both cargo target trees. Each is rebuilt by its command above
+  (SHA-256 in `results/renders.txt`). Batch scripts 1 to 6 in `scripts/` hold every render's arguments.
 - The F3 branch's worktree (`C:\strehl-scratch\impl\wt\qh-shadow-f3`, detached at cace97928) is this lane's, for the
   build; remove it with `git worktree remove` when no review needs it.
 - Evidence in git: `qh-shadow/scripts/`, `qh-shadow/results/` (summaries), `qh-shadow/crops/`,

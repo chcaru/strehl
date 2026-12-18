@@ -32,6 +32,9 @@ arms = {'pf-off (stack, step 17)': os.path.join(R, 'pf-off', 'master.tiff'),
 for tag, label in (('pf-l3', 'pf-l3 (stack, Lanczos-3 resampler)'), ('pf-hm', 'pf-hm (stack, hard-max selection)')):
     if os.path.exists(os.path.join(R, tag, 'master.tiff')):
         arms[label] = os.path.join(R, tag, 'master.tiff')
+for kv in filter(None, os.environ.get('QHS_EXTRA', '').split(';')):  # more arms: label=path;label=path
+    k, v = kv.split('=', 1)
+    arms[k] = v
 M = {k: mp(p) for k, p in arms.items()}
 
 
@@ -49,9 +52,14 @@ gy, gx = S.phase_corr(S.lum(S.crop(best, 5300, 3600, 512)), S.lum(S.crop(refm, 5
 print('global offset of the reference', gy, gx, flush=True)
 
 
+CLIPV = float(os.environ.get('QHS_CLIPV', '0'))  # >0: every panel clipped here (glints made alike in every arm)
+
+
 def loc(m, y, x, a, oy=0.0, ox=0.0):
     iy, ix = int(round(oy)), int(round(ox))
     c = S.crop(m, y - iy - P, x - ix - P, T + 2 * P)
+    if CLIPV:
+        c = np.minimum(c, CLIPV)
     dy, dx = S.phase_corr(a, S.lum(c[P:P + T, P:P + T]), up=20)
     return S.fshift(c[..., 1], dy, dx)[P:P + T, P:P + T], c[..., 1], (dy, dx)
 
@@ -72,6 +80,8 @@ for y in range(256, 6336 - 256 - T, T):
         n += 1
         bg = S.crop(best, y, x, T)[..., 1]
         rawb = S.crop(best, y - P, x - P, T + 2 * P)[..., 1]
+        if CLIPV:
+            bg, rawb = np.minimum(bg, CLIPV), np.minimum(rawb, CLIPV)
         half = S.fshift(cr_shift(rawb, 0.5, 0.5), -0.5, -0.5)[P:P + T, P:P + T]
         for lo, hi in B:
             acc.setdefault(('pp41 (best single group)', lo), []).append(S.band_cross(bg, r, lo, hi))

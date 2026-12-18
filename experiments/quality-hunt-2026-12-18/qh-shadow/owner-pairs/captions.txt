@@ -16,6 +16,12 @@ t1-pronotum-dark-today-vs-denoiser-told-x3488-y5248-400px.png
   A shadowed part of the pronotum, in focus at the depth the repeat set was shot at. Same three panels, same
   result.
 
+t2-stack-vs-best-group-vs-today-x3600-y5250-384px.png
+  Scales in focus at the depth of one plane. Left: the stack of all 64 planes without the restoration. Middle: the
+  single best group at that depth, alone. Right: today's finished picture. The first two cannot be told apart: the
+  stack keeps 91 to 97 % of its best group's fine detail, so averaging the planes around a depth costs nothing you
+  can see. Today's restoration then sharpens it (right).
+
 t3-eye-edge-today-unrestored-plane49-plane16-x560-y3904-400px.png
   Where the dark eye stands in front of the bright pronotum and its brown fringe (the strongest depth step in the
   picture). Panels: today | today without the restoration | the single plane where the eye is sharp | the single
