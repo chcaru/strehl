@@ -166,3 +166,60 @@ reviewed. DRAFT: being filled in.
   the export size. This entry downgrades the leak's importance: cleaned, nothing visible changes.
 - Confidence: high that it is safe and invisible (controls, crops, one stack); low that it is worth a
   switch of its own.
+
+### qh-compute-02: the restoration's square-root domain brightens and greens textured areas
+
+- Where: engine (restoration, write).
+- What is lost today: flux. Where the restoration acts (textured, in-focus areas) it raises green's level by
+  about 2 % (up to 4.5 %) and lowers red's by up to 2.5 %, so restored texture is a little brighter and
+  greener than the light the stack recorded, and than the gated areas beside it. Small on screen: 0.5 of an
+  8-bit code on average at the Web size, up to 3 codes.
+- Evidence:
+  - MEASURED (`qh-compute/scripts/level_bias.py`, prod-def over prod-off, 256 px tiles of lead1's classes;
+    `qh-compute/results/level-bias.json`): tile mean restored over unrestored, R / G / B. Smooth (400),
+    faint (64): 1.000 / 1.000 / 1.000. Middle (19): 1.000 / 1.000 / 1.000. **Rich (87): median 0.996 /
+    1.022 / 0.999; 10th to 90th percentile R 0.975 to 1.000, G 1.003 to 1.045.** The colour ratio G/R moves
+    +2.6 % at the median.
+  - Cause, green (DERIVED from the code, MEASURED by emulation): the filter runs on `sqrt(x + o)` and squares
+    back (`merge_cmd/optical-restore.rs` `channel`, `(y.max(0.0) + s).powi(2) - off`). A kernel with unit
+    gain at zero frequency keeps the mean of the square root, not of the square: what it adds to the local
+    variance of the root comes back as level. Today's delivered green response applied that way to the
+    unrestored tiles reads 1.0225 (engine 1.0218), tracking the engine tile by tile (correlation 0.956 over
+    87 tiles); applied linearly (the placebo) it reads 1.0001 (correlation -0.20). Red and blue do not follow
+    the emulation (it predicts +5 % and +3 %; the engine gives -0.4 % and -0.1 %): something after or around
+    their filter (the carry's rebuild of red and blue from green, or the gate) differs, NOT SHOWN.
+  - The prototype (same script): `out' = out - G_4 * (out - L)`, `L` the unrestored master under the same
+    delivered response applied linearly, `G_4` a Gaussian of 4 px, per channel. On the rich tiles the level
+    returns to 1.000 / 1.0001 / 1.000, and green's amplitude against today's is 1.0001 / 0.9995 / 0.99994 /
+    1.0000 / 1.0000 in 0.02-0.06 / 0.06-0.10 / 0.10-0.15 / 0.15-0.30 / 0.30-0.43 cycles/px: no detail is given
+    up.
+  - Pairs, one fixed display transform (the render's own tone points, sRGB; `qh-compute/scripts/lin_crops.py`):
+    `qh-compute/crops/level-off-today-fixed-x7350-y2600-384px.png` (origin (7350, 2600), 384 px; panels
+    unrestored | today | corrected | (corrected - today) x16): today and corrected are equally sharp; the
+    difference is a smooth loss of green over the textured head, strongest on bright cell clusters, nothing
+    on the defocused pronotum. Second place: `...-x6600-y1700-384px.png`. Web size (box reduction by 3.733 in
+    linear light, the same transform; `qh-compute/crops/level-web2546-head-x5600-y1000-3900x3400master.png`,
+    master region (5600, 1000) 3900 x 3400): corrected minus today -0.54 codes in green on average, 5th
+    percentile -2.9 codes; red +0.10, blue +0.01.
+- Proposed fix: in the restoration's write (`channel`, `crates/strehl-cli/src/merge_cmd/optical-restore.rs`),
+  after the square-root filter and the gate, subtract the Gaussian-smoothed (4 px) difference between the
+  restored channel and the same kernel applied to the linear channel (on the device: one more convolution
+  with the kernel already uploaded, and two separable blurs). Switch `STREHL_RESTORE_LEVEL=as-is|keep`,
+  default `as-is` (today's bytes); `keep` is the fix. The gate's weight should multiply the correction too, so
+  that gated samples keep their unrestored value exactly (the prototype applied the correction everywhere; on
+  smooth and faint tiles the level moved by less than 0.01 %).
+- Expected gain: level and colour of textured areas as recorded (green -2.2 % median, up to -4.5 %, back to
+  the stack's); on screen 0.5 code mean, up to 3 codes, at the Web size and at native scale alike (it is a
+  low-frequency change, so it survives reduction, unlike noise).
+- Cost and risks: one convolution and two blurs per channel at the write (a few per cent of the
+  restoration's 4 to 6 s, UNVERIFIED); the owner may prefer the brighter texture (it reads as glitter), so it
+  is a choice to show, not a bug fix to ship silently. Rule 51 timings owed.
+- Control: the linear placebo (no shift) and the emulation's tile-by-tile agreement (0.956) were run; the
+  correction's detail cost was measured (none). What would falsify the cause: a build with the square root
+  removed (linear filter, same kernel) still shifting green's level.
+- Known ground: none found. The square-root domain is described in fixes-2026-12-09 (the gate's variance in
+  it), the specular plan (GR1, the glint split in it) and the frontier restoration item (a white-noise test of
+  the leak in it); none reads the level. qh-ground lists no row for it.
+- Confidence: medium. MEASURED on one stack (87 tiles) with its cause shown for green; red and blue's
+  behaviour unexplained; the on-screen size is small. Raised by: the same reading on a second stack (the
+  night 11 close-up) and an engine arm with the square root replaced by a linear filter.

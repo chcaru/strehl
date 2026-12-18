@@ -83,6 +83,7 @@ for c in classes:
     if len(sel) > 120:
         sel = [sel[i] for i in np.linspace(0, len(sel) - 1, 120).astype(int)]
     ring_gain = []
+    ring_gain_c = {0: [], 2: []}
     rows = {ch: {'share_past_fc': [], 'share_past_1.07fc': [], 'gain': {k: [] for k in
                                                                            ('0.06-0.15', '0.15-0.30', '0.30-fc', 'fc-0.50')}}
             for ch in range(3)}
@@ -91,8 +92,8 @@ for c in classes:
         for ch in range(3):
             Pr = p2(rest[y:y + T, x:x + T, ch].astype(np.float64))
             Po = p2(off[y:y + T, x:x + T, ch].astype(np.float64))
-            if ch == 1:
-                ring_gain.append(np.sqrt(qhc.ring_mean(Pr, f, RINGS) / np.maximum(qhc.ring_mean(Po, f, RINGS), 1e-30)))
+            rg = np.sqrt(qhc.ring_mean(Pr, f, RINGS) / np.maximum(qhc.ring_mean(Po, f, RINGS), 1e-30))
+            (ring_gain if ch == 1 else ring_gain_c[ch]).append(rg)
             fc = FC[ch]
             tot = bandpow(Pr, 0.06, 0.71)
             rows[ch]['share_past_fc'].append(bandpow(Pr, fc, 0.71) / tot)
@@ -109,6 +110,8 @@ for c in classes:
                                  'median': np.nanmedian(ring_gain, axis=0).tolist(),
                                  'q25': np.nanpercentile(ring_gain, 25, axis=0).tolist(),
                                  'q75': np.nanpercentile(ring_gain, 75, axis=0).tolist()}
+    res[c]['red_ring_gain'] = np.nanmedian(ring_gain_c[0], axis=0).tolist()
+    res[c]['blue_ring_gain'] = np.nanmedian(ring_gain_c[2], axis=0).tolist()
     res[c]['snr_range'] = [float(min(t['snr'] for t in sel)), float(max(t['snr'] for t in sel))]
     res[c]['mean_g_median'] = float(np.median([t['mean_g'] for t in sel]))
 
