@@ -32,6 +32,10 @@ def read_region(path, x, y, w, h):
         import imagecodecs
         a = imagecodecs.avif_decode(pathlib.Path(p).read_bytes())[y:y + h, x:x + w]
         return 'rel2020', pq_to_rel(a)
+    if p.lower().endswith('.png'):  # web.py output: 10-bit PQ codes in a 16-bit PNG
+        import imagecodecs
+        a = imagecodecs.png_decode(pathlib.Path(p).read_bytes())[y:y + h, x:x + w]
+        return 'rel2020', pq_to_rel(a)
     import tifffile
     mm = tifffile.memmap(p)
     a = np.asarray(mm[y:y + h, x:x + w])

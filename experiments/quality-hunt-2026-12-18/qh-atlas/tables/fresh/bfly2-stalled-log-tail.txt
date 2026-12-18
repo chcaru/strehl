@@ -1,0 +1,16 @@
+pixel shift     : frame 94 demoted to member 1: witness tiles disagree locally by 0.83 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 92 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.02, -1.01) field 0.12 w 0.99, m3 (+0.97, -1.02) field 0.13 w 0.99, m4 (+1.00, -0.01) field 0.00 w 0.99; green variance 0.502 of a sample (1.00 x an assembled plane), red 0.999, blue 0.999; 0.0587 % of sites clipped
+pixel shift     : frame 94 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.01, -1.09) field 0.00 w 0.99, m3 (+1.00, -1.09) field 0.10 w 0.99, m4 (+0.95, -0.18) field 0.13 w 0.99; green variance 0.504 of a sample (1.01 x an assembled plane), red 0.994, blue 0.994; 0.0494 % of sites clipped
+pixel shift     : frame 96 demoted to member 1: witness tiles disagree locally by 0.76 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 96 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (-0.05, -1.03) field 0.10 w 1.00, m3 (+0.91, -1.13) field 0.14 w 1.00, m4 (+0.92, -0.12) field 0.16 w 0.99; green variance 0.505 of a sample (1.01 x an assembled plane), red 0.995, blue 0.995; 0.0375 % of sites clipped
+pixel shift     : frame 95 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 879 DN: m2 (+0.191, -0.512) +- (0.005, 0.014) sigma (0.0022, 0.0060), m3 (+1.174, -0.625) +- (0.003, 0.011) sigma (0.0008, 0.0043), m4 (+1.122, +0.304) +- (0.006, 0.010) sigma (0.0016, 0.0038) (witness: witness tiles disagree locally by 0.79 px at p99 (limit 0.51): motion, a focus slip or a wrong member)
+pixel shift     : frame 95 demoted to member 1: witness tiles disagree locally by 0.81 px at p99 (limit 0.51): motion, a focus slip or a wrong member
+pixel shift     : frame 97 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 919 DN: m2 (-0.024, -1.043) +- (0.002, 0.009) sigma (0.0008, 0.0029), m3 (+0.961, -1.009) +- (0.001, 0.003) sigma (0.0008, 0.0018), m4 (+1.037, +0.150) +- (0.004, 0.007) sigma (0.0009, 0.0019) (witness: )
+pixel shift     : frame 95 assembled from measured positions (STREHL_PIXEL_SHIFT_ASSEMBLY, refused by the gate): m2 (+0.19, -0.51) field 0.35 w 0.99, m3 (+1.17, -0.62) field 0.31 w 0.99, m4 (+1.12, +0.30) field 0.42 w 0.99; green variance 0.503 of a sample (1.01 x an assembled plane), red 0.885, blue 0.885; 0.0520 % of sites clipped
+pixel shift     : frame 98 offsets from its own windows (STREHL_PIXEL_SHIFT_OFFSETS=windows-first): placed from 10 windows at 938 DN: m2 (+0.016, -0.785) +- (0.003, 0.016) sigma (0.0013, 0.0032), m3 (+0.922, -0.596) +- (0.004, 0.016) sigma (0.0011, 0.0048), m4 (+0.935, +0.273) +- (0.004, 0.016) sigma (0.0010, 0.0041) (witness: )
+
+exit 1 wall_s 485.3 peak_wset_gb 14.25 peak_private_gb 31.05 min_avail_gb 13.7 stalled: no log output for 300 s
+STREHL_UI_PROGRESS event=band-work index=98 level=7 completed=99 total=99
+STREHL_UI_PROGRESS event=merge-step index=98 name=fold state=finished level=7 total=99
+STREHL_UI_PROGRESS event=frame-finished index=98 processed=99 accepted=99 total=99
+STREHL_UI_PROGRESS event=heartbeat cpu_s=19.8

@@ -1,0 +1,2 @@
+gs-c19-hdr.avif whole                    1-2 px 0.753 nits nz 1.00 | 3-4 px 0.503 nits nz 1.00 | 5-8 px 0.387 nits nz 1.00 | 9-16 px 0.270 nits nz 0.98 | 17-32 px 0.107 nits nz 0.54 | 33-64 px 0.013 nits nz 0.08 | 65-128 px 0.001 nits nz 0.00
+gs-web.png whole                         1-2 px 0.603 nits nz 1.00 | 3-4 px 0.344 nits nz 1.00 | 5-8 px 0.200 nits nz 0.81 | 9-16 px 0.051 nits nz 0.28 | 17-32 px 0.004 nits nz 0.03 | 33-64 px 0.000 nits nz 0.00 | 65-128 px 0.000 nits nz 0.00

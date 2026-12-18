@@ -41,6 +41,8 @@ def rel_to_pq(rel):
 
 def load_avif(path):
     import imagecodecs
+    if str(path).lower().endswith('.png'):  # web.py output: PQ codes in a 16-bit PNG
+        return imagecodecs.png_decode(pathlib.Path(path).read_bytes())
     return imagecodecs.avif_decode(pathlib.Path(path).read_bytes())
 
 

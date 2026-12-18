@@ -1,0 +1,2 @@
+gs-c19-hdr.avif holes 0 pixels 0 largest []
+gs-web.png holes 37 pixels 54 largest [(5, 1929, 863), (4, 1930, 845), (3, 1744, 1019), (3, 1673, 745), (3, 1461, 977)]

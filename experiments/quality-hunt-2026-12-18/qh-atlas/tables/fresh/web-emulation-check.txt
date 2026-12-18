@@ -1,0 +1,1 @@
+python -I web.py --check butterfly-result-HDR-2.avif stack-1796648455445-2293-result-Web.avif (owner's files of 12-07, same run): emulated (1697, 2546, 3) owner web (1697, 2546, 3); code difference: mean 1.035, rms 12.543, p99 |d| 17.0, share |d|>4 0.0170

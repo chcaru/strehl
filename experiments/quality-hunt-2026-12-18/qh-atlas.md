@@ -1,9 +1,94 @@
 # qh-atlas: an atlas of visible defects in the owner's own pictures
 
 Lane `qh-atlas` of the quality hunt of 2026-12-18 (brief: `README.md` in this folder). Territory: the finished
-picture. Status: complete for this night (five entries, eight negatives, five untested ideas). Author-run;
-nothing here has had independent review. Known ground was checked against `qh-ground.md` at its commit
-5e434d258 and the documents it maps.
+picture. Author-run; nothing here has had independent review. Known ground was checked against
+`qh-ground.md` at its commit 5e434d258 and the documents it maps.
+
+Two passes. The **first pass** (01:20-02:10) could not render and worked on the owner's published files and on
+today's develop of the owner's old masters. The **second pass** (from 02:15, under the coordinator's changed
+memory conditions) rendered the owner's stacks from their RAWs with today's build and settled or corrected the
+first pass's claims; its findings come first, in "Second pass: fresh renders", and each entry below says in
+place what the fresh renders changed.
+
+## Second pass: fresh renders
+
+### What was rendered and how
+
+Each capture was stacked from its RAWs by `C:\strehl-scratch\impl\integration\c19\package\strehl-cli.exe`
+(candidate 19) through `qh-atlas/scripts/render2.py`: the desktop's command line and environment for a
+four-shot capture with every render setting at its default (`crates/strehl-ui/src/jobs.rs`
+`render_command_with`, `configure_render_environment`: `stack <capture> --merge pyramid --srgb --out
+result.tiff --linear-master master.tiff`, `STREHL_GPU_FOLD=auto`, `STREHL_TEMPORAL_ENERGY=off`,
+`STREHL_ALIGN_TILES=infocus`, `STREHL_HIGHLIGHT_SHIFT=fallback`, `STREHL_TONE_GROUND=key`,
+`STREHL_GROUND_REGION=robust`, `STREHL_PIXEL_SHIFT=remosaic`, `STREHL_PIXEL_SHIFT_ASSEMBLY=refused`,
+`STREHL_RESTORE_GLINTS=carry`, `STREHL_DEPTH_MAP=on`, `STREHL_TIFF_COMPRESS=deflate`), every other `STREHL_*`
+and `RAYON_*` removed, a private `STREHL_CACHE_DIR` per render (arms copy the base render's cache), the
+night's lean limits `STREHL_DECODE_THREADS=3`, `STREHL_READ_AHEAD_MB=512`, `STREHL_PYRAMID_WORKERS=1`, and
+`STREHL_FOLD_TRACE=1`. Gate: the GPU lock held, `idle_s` at least 300, `wow=0`, at least 27 GB available;
+watchdog: stop under 5 GB, stop if the owner returns, stop after 300 s without a log line. One render at a
+time; the lock released between renders. Each master was then developed with the owner's recipe for that
+photograph at the owner's **HDR** preset (`develop --recipe <edits> --hdr --color-space rec2020 --quality 100
+--speed 2`). The **Web** preset (2546 px, Mitchell, output sharpening 0.5 / 0.8 px / 0.016) has no command-line
+path; `qh-atlas/scripts/web.py` emulates it from the HDR file (resize in linear light with the Mitchell
+filter of `resample.rs`, then the sharpening of `sharpen.rs` on PQ-coded luminance). Control: the emulation
+of the owner's own `butterfly-result-HDR-2.avif` against the owner's own Web file of the same run differs by
+under 4 codes on 98.3 % of samples, mean +1.0 code (`tables/fresh/web-emulation-check.txt`). Every capture
+folder's listing was unchanged after its render. `stack` has no region (crop) option; `--region-only-master`
+rebuilds only a recipe's source-range repairs, so it cannot stand in for a default render; every render was
+full size.
+
+| Tag | Capture | Exit | Wall s | Peak working set GB | Peak private GB | Least available GB | Master SHA-256 (prefix) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ggs | green-gold scarab `stack-1796516720085-650` | 0 | 103.6 | 13.19 | 29.29 | 15.3 | 73b5aae7d1cd |
+| gs | green scarab `stack-1796268703331-23913` | 0 | 134.9 | 13.13 | 29.76 | 15.5 | 964ea7c60ca8 |
+| gw | glitter weevil `stack-1795460665629-8651` | 0 | 119.6 | 13.47 | 23.19 | 16.7 | cbdaf573fe24 |
+| hq | harlequin `stack-1795371396674-6430` | 0 | 112.7 | 11.01 | 23.71 | 21.9 | 399b2d5b639d |
+| dfly | dragonfly `stack-1795713444768-14989` | 0 | 386.2 | 13.13 | 29.68 | 13.5 | b66ff2d7ce7e |
+| bfly | butterfly `stack-1796648455445-2293` | stalled, stopped by me | 787.2 | 13.95 | 31.63 | 13.0 | none |
+| bfly2 | butterfly, the same again | stalled, stopped by the watchdog | 485.3 | 14.25 | 31.05 | 13.7 | none |
+| ggs-knee-off | green-gold scarab, `STREHL_HIGHLIGHT_KNEE=off` | 0 | 54.0 | 12.36 | 27.35 | 17.8 | 6a44b836fc6c |
+| ggs-hlf-off | green-gold scarab, `STREHL_HIGHLIGHT_FUSION=off` | 0 | 38.4 | 9.25 | 21.94 | 23.0 | c5f21934b600 |
+
+(Rows for the later renders are in "Second pass, later renders" below.) Full lines with the result hashes:
+`tables/fresh/renders.txt`. Wall times are as the host clock read them; host load was other lanes' work.
+
+### What the fresh renders settled
+
+- **qh-atlas-01, black pits: zero today.** Fresh HDR exports: green-gold scarab 1 one-pixel component, green
+  scarab 0, weevil 0, harlequin 0, dragonfly 0 (`tables/fresh/*-holes.txt`). Re-export or re-stack removes them.
+- **qh-atlas-02, period-2 zipper and grid: gone after a re-stack, on all four affected subjects.** On fixed 96 px
+  boxes, old master against fresh master, the green power at 0.5 cycles/px falls 30x (green-gold scarab), 11x
+  and 2.4x (green scarab, x and y), 4600x and 730x (weevil), 730x and 160x (dragonfly); R-G falls further
+  (`tables/fresh/zipper-boxes.txt`). The tile indicators on today's develop agree: green scarab median `per05`
+  26.4 -> 3.1 and `percdiag` 270 -> 0.6; weevil `per05` 19.5 -> 0.2 and `perc05` 140 -> 0.9; the green-gold
+  scarab's worst tile 531 -> 5.6 (`tables/fresh/tile-indicators-old-vs-fresh.txt`). Seen in crops:
+  `crops/f2-ggs-zipper-oldmaster-vs-fresh-4900-4500-200-T3z2.png`, `f2-gscarab-grid-oldmaster-vs-fresh-6976-
+  3136-128-T1z3.png`, `f2-weevil-oldmaster-vs-fresh-6464-2368-128-T1z3.png`, `f2-dfly-grid-pub-vs-fresh-6400-
+  1570-160-T1z2.png`, with their high-pass views. **Correction to the first pass:** its table of the share of
+  blocks over 1 % on the exported AVIFs does not measure the zipper: the fresh green-gold scarab's export reads
+  0.127 against the published 0.135 although its master has no zipper; that estimator is fooled by real fine
+  structure and glints after the develop. The box powers and tile peaks above replace it.
+  A **residual** remains at glints: on the fresh green scarab one glint box still holds green power at
+  0.5 cycles/px 68x (x) and 156x (y) its median (`f2-gscarab-glint-residual-grid-*`); at T3 and x4 it is a
+  faint grid on the glint, not visible at x1. MEASURED, low visibility; not an entry.
+- **qh-atlas-04, the collar at the ground key: still made today, native size only.** Fresh green scarab, the
+  owner's keyed recipe: 17-32 px from the subject 0.107 nits, 54 % of pixels non-zero (first pass 0.112 and 58 %);
+  weevil 0.014 nits and 10 %. At the Web size (emulated) the green scarab's collar is 0.051 nits at 9-16 px
+  (28 % non-zero) and 0.004 nits at 17-32 px: a 1-2 px band, not visible even at +4 stops
+  (`crops/f4-gscarab-collar-fresh-webemulated-1640-262-64-T2z6.png`). Seen in the fresh render at native size:
+  `owner-pairs/e4-*`.
+- **E5 (first pass's untested idea), magenta patches inside white speculars: still made today; now entry
+  qh-atlas-06.** Fresh green-gold scarab master: 49 magenta patches of 9 px or more (old master 47), the same
+  places, the largest 142 px at (4849,4809) (`tables/fresh/ggs-magenta.txt`).
+- **qh-atlas-03, unkeyed ground: not settled by rendering.** The command line develops the recipe as saved and
+  never seeds a key; the fresh harlequin and green-gold scarab exports read 0.0295 and 0.0080 nits, as before.
+  Whether today's desktop seeds a key when these photographs are opened stays ARGUED.
+- **New: the butterfly cannot be stacked with these settings.** Two renders stalled at the same point (entry
+  qh-atlas-08).
+- **New, a gain worth one line:** the harlequin (stacked 11-22) re-stacked today resolves its fine hairs more
+  crisply (`crops/f8-harlequin-hairs-oldmaster-vs-fresh-7480-3120-128-T1z3.png`; diagonal power near
+  0.5 cycles/px 24x higher on the same box). That is detail, not a defect; it fooled the tile indicator
+  `perdiag` upward on the harlequin and the green-gold scarab.
 
 ## What was looked at
 
@@ -308,6 +393,38 @@ and run `period2.py`, `holes.py` and `magenta.py` on the results.
   picture should not mark it.
 - Known ground: none found in qh-ground's map for a stale-export marker. New.
 - Confidence: high that the files are stale; medium that a marker is what the owner wants (owner's decision).
+
+### qh-atlas-07: a magenta or blue halo in the glow just outside the silhouette (second pass)
+- Where: engine (the fold selects on green; red and blue follow green's choice while focusing elsewhere).
+- What is lost today: the dim light within a few pixels outside an edge carries more red and blue than green,
+  so dark-side edges wear a thin magenta or blue line; on the harlequin's leg against the unkeyed ground a dark
+  blue line about 8 px wide runs along the edge.
+- Evidence: MEASURED on the fresh renders. `rimspill.py` (per channel, mean light at 4-8 px outside the subject
+  over the mean at 1-3 px inside, relative to green; control: a neutral halo reads 1.00, a planted halo with
+  twice the blue reads 2.00; `tables/fresh/rimspill.txt`): blue / red spill against green 1.23 / 1.23
+  (harlequin), 1.23 / 1.54 (green-gold scarab), 1.30 / 1.46 (green scarab, key removed so the ground is not
+  cut), 1.07 / 0.92 (dragonfly). By thirds of the frame the harlequin reads 1.21-1.33 everywhere (not a radial
+  pattern), the green scarab's blue 0.65 on the left and 1.86 on the right (partly radial). Profile across the
+  harlequin's leg edge at (630-650, 4590-4600), fresh master: red falls from 0.105 to 0.003 in 4 px, blue
+  takes 10 px (0.108 -> 0.004); the owner's 11-22 master has the same tail. Crops:
+  `crops/f7-harlequin-blue-rim-fresh-610-4560-64-T1z5.png` (the blue line at T1),
+  `f7-harlequin-leg-oldmaster-vs-fresh-480-4520-192-T1z2.png`. Seen with my own eyes on the harlequin; on the
+  scarabs only as numbers.
+- Cause: ARGUED from known ground: axial colour (red focuses 3-3.5 planes after green, blue 2-2.5 on the scarab,
+  `qh-ground.md` section 2.9) with a fold that weighs every plane by green's focus. The partly radial blue on
+  the green scarab may add a lateral-colour residual. No switch tests it today: `STREHL_AXIAL_CA` is refused
+  with pixel shift and F3 (colour at its own focus in the fold) is stopped on a branch.
+- Proposed fix: none new. The evidence here reopens the known "residual coloured rim" item (DI A19, proposed,
+  never built) with a measure that can be made to fail (`rimspill.py`) and four subjects' numbers.
+- Expected gain: up to a third of the halo's red and blue (spill 1.2-1.5 to 1.0) at native scale; at the Web
+  size the band is 1-2 px.
+- Cost and risks: whatever F3 or the coloured-rim item costs; the known risk is detail loss (F3: three lines
+  fail).
+- Control: the neutral and planted halo above; the dragonfly, a nearly neutral subject at its edges, reads 1.07
+  / 0.92.
+- Known ground: DI A19 and 4S item 10 (residual coloured rim, open), F3 (stopped), `STREHL_AXIAL_CA` (refused
+  with pixel shift). New: a falsifiable measure and that it holds on three of four subjects today.
+- Confidence: medium for the measurement; low for the cause (argued, not shown).
 
 ## Negatives
 
