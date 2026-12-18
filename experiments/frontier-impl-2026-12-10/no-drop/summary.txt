@@ -39,6 +39,24 @@ fixoff-early-off-2           asked   0.9s  held 0.97   first move None    moves 
 fixoff-early-off-3           asked  0.95s  held 1.02   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
 fixoff-start-off-1           asked  3.27s  held 0.99   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
 fixoff-start-off-2           asked  3.42s  held 1.01   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+gap-none-early-1             asked   1.0s  held 0.48   first move 0.48    moves  32  hold failed: None                                  pass: sweep  log lines 78
+gap-none-early-2             asked  0.92s  held 0.5    first move 0.5     moves  33  hold failed: None                                  pass: sweep  log lines 78
+gap-none-early-3             asked  0.89s  held 0.49   first move 0.49    moves  33  hold failed: None                                  pass: sweep  log lines 78
+gap-none-plan2-1             asked  1.33s  held 0.02   first move 0.52    moves  32  hold failed: None                                  pass: sweep  log lines 80
+gap-none-plan2-2             asked  1.32s  held 0.0    first move 0.45    moves  33  hold failed: None                                  pass: sweep  log lines 80
+gap-none-plan2-3             asked  1.36s  held 0.0    first move 0.48    moves  33  hold failed: None                                  pass: sweep  log lines 80
+gap-refuse-early-1           asked  0.89s  held 1.0    first move 1.77    moves  13  hold failed: None                                  pass: sweep  log lines 34
+gap-refuse-early-2           asked  0.95s  held 1.01   first move 1.8     moves  13  hold failed: None                                  pass: sweep  log lines 36
+gap-refuse-early-3           asked  0.92s  held 1.01   first move 1.81    moves  13  hold failed: None                                  pass: sweep  log lines 34
+gap-refuse-plan2-1           asked  1.38s  held 0.88   first move 1.41    moves  13  hold failed: None                                  pass: sweep  log lines 36
+gap-refuse-plan2-2           asked  1.31s  held 0.44   first move 1.48    moves  12  hold failed: None                                  pass: sweep  log lines 36
+gap-refuse-plan2-3           asked  1.26s  held 0.44   first move 1.52    moves  13  hold failed: None                                  pass: sweep  log lines 36
+gap-run-early-1              asked  0.87s  held 0.49   first move 0.49    moves  33  hold failed: None                                  pass: sweep  log lines 78
+gap-run-early-2              asked  0.87s  held 0.47   first move 0.47    moves  34  hold failed: None                                  pass: sweep  log lines 78
+gap-run-early-3              asked  0.93s  held 0.48   first move 0.48    moves  34  hold failed: None                                  pass: sweep  log lines 78
+gap-run-plan2-1              asked  1.34s  held 0.0    first move 0.75    moves  32  hold failed: None                                  pass: sweep  log lines 80
+gap-run-plan2-2              asked   1.4s  held 0.02   first move 0.48    moves  33  hold failed: None                                  pass: sweep  log lines 80
+gap-run-plan2-3              asked  1.34s  held 0.04   first move 0.48    moves  33  hold failed: None                                  pass: sweep  log lines 80
 leave-handover-leaveoff-1    asked  0.71s  held None   first move 2.0     moves  28  hold failed: the desktop did not answer in time    pass: sweep  log lines 60
 leave-handover-leaveoff-2    asked  0.69s  held None   first move 2.03    moves  29  hold failed: the desktop did not answer in time    pass: sweep  log lines 64
 leave-handover-on-1          asked  0.88s  held 1.06   first move 1.86    moves  28  hold failed: None                                  pass: sweep  log lines 64
@@ -116,6 +134,12 @@ r2-stopq-on-2                asked  1.28s  held 0.44   first move None    moves 
 r2-stopq-on-3                asked  1.32s  held 0.48   first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
 r2-stopq-on-4                asked  1.26s  held 0.46   first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
 r2-stopq-on-5                asked  1.39s  held 0.45   first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
+r3-early-on-1                asked   1.1s  held 1.02   first move 1.82    moves  29  hold failed: None                                  pass: sweep  log lines 66
+r3-early-on-2                asked  0.93s  held 1.01   first move 1.78    moves  29  hold failed: None                                  pass: sweep  log lines 66
+r3-early-on-3                asked  0.89s  held 0.98   first move 1.76    moves  28  hold failed: None                                  pass: sweep  log lines 66
+r3-stopq-on-1                asked  1.32s  held 0.48   first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
+r3-stopq-on-2                asked  1.34s  held 0.5    first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
+r3-stopq-on-3                asked  1.29s  held 0.47   first move None    moves   0  hold failed: None                                  pass: Calibration stopped  log lines 10
 try-plan2-on-1               asked  0.64s  held None   first move None    moves   0  hold failed: None                                  pass: idle  log lines 2
 try-stopq-on-1               asked  4.39s  held 0.45   first move None    moves   0  hold failed: None                                  pass: idle  log lines 6
 try2-plan2-on-1              asked  1.24s  held 0.74   first move 1.54    moves  30  hold failed: None                                  pass: sweep  log lines 72
@@ -129,6 +153,12 @@ fix10-start-on           runs 10  first move lost  0  held 10  hold failed  0
 fixoff-10-off            runs  3  first move lost  3  held  3  hold failed  0
 fixoff-early-off         runs  3  first move lost  3  held  3  hold failed  0
 fixoff-start-off         runs  2  first move lost  0  held  2  hold failed  0
+gap-none-early           runs  3  first move lost  0  held  3  hold failed  0
+gap-none-plan2           runs  3  first move lost  0  held  3  hold failed  0
+gap-refuse-early         runs  3  first move lost  0  held  3  hold failed  0
+gap-refuse-plan2         runs  3  first move lost  0  held  3  hold failed  0
+gap-run-early            runs  3  first move lost  0  held  3  hold failed  0
+gap-run-plan2            runs  3  first move lost  0  held  3  hold failed  0
 leave-handover-leaveoff  runs  2  first move lost  0  held  0  hold failed  2
 leave-handover-on        runs  1  first move lost  0  held  1  hold failed  0
 leave-killed-on          runs  2  first move lost  0  held  0  hold failed  2
@@ -145,6 +175,8 @@ r2-plan2-on              runs  5  first move lost  0  held  5  hold failed  0
 r2-start-on              runs 10  first move lost  0  held 10  hold failed  0
 r2-stopq-off             runs  2  first move lost  0  held  2  hold failed  0
 r2-stopq-on              runs  5  first move lost  0  held  5  hold failed  0
+r3-early-on              runs  3  first move lost  0  held  3  hold failed  0
+r3-stopq-on              runs  3  first move lost  0  held  3  hold failed  0
 try-plan2-on             runs  1  first move lost  0  held  0  hold failed  0
 try-stopq-on             runs  1  first move lost  0  held  1  hold failed  0
 try2-plan2-on            runs  1  first move lost  0  held  1  hold failed  0

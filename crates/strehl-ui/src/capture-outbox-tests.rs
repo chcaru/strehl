@@ -310,3 +310,20 @@ fn a_waiting_request_takes_only_this_desktops_own_change() {
     wait(&mut s);
     assert_eq!(sent(s), (4, 3));
 }
+
+/// Second review, finding A: a pass's end never takes out a Stop, a Pause or
+/// a release, even one that carries the pass's number.
+#[test]
+fn a_pass_end_never_takes_out_a_release_or_a_stop() {
+    let now = Instant::now();
+    let mut o = Outbox::default();
+    o.push(item("pass-move", Kind::Ordinary, Some(7), now))
+        .unwrap();
+    o.push(item("release", Kind::First, Some(7), now)).unwrap();
+    let dropped = o.drop_owner(7, "the calibration ended");
+    assert_eq!(
+        dropped.iter().map(|d| d.words.as_str()).collect::<Vec<_>>(),
+        ["pass-move"]
+    );
+    assert_eq!(order(&o), ["release"]);
+}

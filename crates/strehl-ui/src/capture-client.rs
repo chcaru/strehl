@@ -907,6 +907,9 @@ impl Connection {
     /// the thread. A request made while another is pending is not refused.
     fn send_in_order(&self, work: Work, owner: Option<u64>) -> Result<()> {
         let (id, words, kind) = describe(&work);
+        // Second review, finding A: a Stop, a Pause or a release is never a
+        // pass's, so a pass's end never takes it out of the line.
+        let owner = owner.filter(|_| kind == outbox::Kind::Ordinary);
         let key = match &work {
             Work::Command(r) => serde_json::to_string(&r.command).unwrap_or_default(),
             _ => words.clone(),
@@ -993,12 +996,14 @@ impl Connection {
     }
     /// Lane no-drop: the pass `owner` ended; its requests still waiting are
     /// not sent (each logged, each caller answered).
-    pub fn drop_owned(&self, owner: u64, why: &str) {
+    pub fn drop_owned(&self, owner: u64, why: &str) -> Vec<outbox::NotSent> {
         let mut s = self.shared.lock().unwrap();
-        for d in s.outbox.drop_owner(owner, why) {
+        let dropped = s.outbox.drop_owner(owner, why);
+        for d in &dropped {
             outbox::log(&format!("not sent {}: {}", d.words, d.why));
         }
         s.pending = s.outbox.sending || !s.outbox.is_empty();
+        dropped
     }
     pub fn configure(&self, config: Config) -> Result<()> {
         self.send(Work::Configure(config))

@@ -166,7 +166,8 @@ fn a_hold_request_the_host_refused_stops_the_pass_with_the_reason() {
             };
             assert!(
                 words.starts_with(&format!("Heating: the hold request was not taken: {why}"))
-                    && words.contains("if it fails: do not start"),
+                    && words.contains("if it fails: do not start")
+                    && words.ends_with("then calibrate again"),
                 "{words}"
             );
             assert_eq!(ws.pass.stopped_in, Some("sweep"));
@@ -379,4 +380,63 @@ fn a_shutter_put_back_while_a_request_waits_is_sent() {
             Some("Wait for the previous control request")
         );
     }
+}
+
+/// Second review, finding A: a release the owner asks for while a pass runs,
+/// still waiting when the calibration is stopped, is sent: a release is
+/// never the pass's. An ordinary request of the owner's taken out of the
+/// line then is said on the workspace's line, not only in the log.
+#[test]
+fn a_release_waiting_when_the_calibration_stops_is_sent() {
+    let mut state = ready("stop");
+    state["holds"]["active"] = json!([{"name":"Heating","route":"command","state":"held",
+        "standing":true}]);
+    let (_dir, mut ws, inbox) = workspace(state.clone());
+    sweeping(&mut ws);
+    let _ = commands(&inbox);
+    let s = connection(&ws).snapshot();
+    // The owner, during the pass: Release standing, and a mark.
+    ws.command(&s, Command::Mark { start: true });
+    ws.command(&s, Command::HoldReleaseStanding {});
+    ws.stop_calibration();
+    if outbox::on() {
+        assert_eq!(
+            ws.error.as_deref(),
+            Some("Not sent, as the calibration ended: mark {\"start\":true}")
+        );
+    }
+    host(&ws, state.clone());
+    ws.poll_tools();
+    host(&ws, state);
+    let sent = commands(&inbox);
+    if outbox::on() {
+        assert!(
+            sent.iter()
+                .any(|c| matches!(c, Command::HoldReleaseStanding {})),
+            "the release went: {sent:?}"
+        );
+        assert!(
+            !sent.iter().any(|c| matches!(c, Command::Mark { .. })),
+            "nothing that moves after the Stop: {sent:?}"
+        );
+    }
+}
+
+/// Second review, note D: the words name the next step, and the setting as
+/// the hold's settings name it.
+#[test]
+fn a_refused_hold_request_says_what_to_do() {
+    let mut state = ready("stop");
+    let file = holds::View::read(&snapshot(state.clone())).unwrap();
+    assert_eq!(
+        stand_next_step(Some(&file)),
+        "Put the hold right, or let it shoot and mark in the settings file on the machine that runs it, then calibrate again"
+    );
+    state["holds"]["entries"][0]["defined"] = json!("ui");
+    let here = holds::View::read(&snapshot(state)).unwrap();
+    assert_eq!(
+        stand_next_step(Some(&here)),
+        "Put the hold right, or tick \u{201c}If it fails, shoot and mark the stack\u{201d} in its settings, then calibrate again"
+    );
+    assert!(!stand_next_step(None).contains('\u{2014}'), "no em dash");
 }

@@ -1,0 +1,328 @@
+{
+ "name": "r3-early-on-1",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop3\\fix\\Strehl.exe",
+ "scenario": "early",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop3\\reg\\empty",
+ "receiver": "refuse",
+ "host_load_before": "idle_s=36,062 wow=0 cpu_load=4 time=20:18",
+ "launch": "-on-1.json\",\"session\":\"\nlaunch r3-early-on-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop3\\runs\\r3-early-on-1\\local cache C:\\strehl-scratch\\impl\\no-drop3\\runs\\r3-early-on-1\\local\\strehl\\warpmaps",
+ "published_s": 0.47,
+ "desktop_called_s": 0.7,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "asked_at_s": 1.1,
+ "rows": [
+  {
+   "s": 0.02,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.75,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>3f73e305"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 1.02,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.02,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   1.82,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   4.36,
+   "moving",
+   "Moving to 57814\u2026"
+  ],
+  [
+   4.61,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.73,
+   "moving",
+   "Moving to 58564\u2026"
+  ],
+  [
+   10.99,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   23.11,
+   "moving",
+   "Moving to 60064\u2026"
+  ],
+  [
+   23.37,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   27.74,
+   "moving",
+   "Moving to 60627\u2026"
+  ],
+  [
+   27.99,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   29.32,
+   "moving",
+   "Moving to 60814\u2026"
+  ],
+  [
+   29.58,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   31.06,
+   "moving",
+   "Moving to 61002\u2026"
+  ],
+  [
+   31.33,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   37.33,
+   "moving",
+   "Moving to 61752\u2026"
+  ],
+  [
+   37.6,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   42.85,
+   "moving",
+   "Moving to 62502\u2026"
+  ],
+  [
+   43.1,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   44.31,
+   "moving",
+   "Moving to 62689\u2026"
+  ],
+  [
+   44.59,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "first_move_s": 1.82,
+ "moves": 29,
+ "stages": [
+  [
+   0.02,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   3.39,
+   "sweep",
+   null,
+   null,
+   57499
+  ],
+  [
+   6.69,
+   "sweep",
+   null,
+   null,
+   57814
+  ],
+  [
+   10.02,
+   "sweep",
+   null,
+   null,
+   58189
+  ],
+  [
+   13.35,
+   "sweep",
+   null,
+   null,
+   58564
+  ],
+  [
+   16.68,
+   "sweep",
+   null,
+   null,
+   59127
+  ],
+  [
+   20.02,
+   "sweep",
+   null,
+   null,
+   59502
+  ],
+  [
+   23.37,
+   "sweep",
+   null,
+   null,
+   59877
+  ],
+  [
+   26.75,
+   "sweep",
+   null,
+   null,
+   60252
+  ],
+  [
+   30.11,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   33.44,
+   "sweep",
+   null,
+   null,
+   61002
+  ],
+  [
+   36.88,
+   "sweep",
+   null,
+   null,
+   61564
+  ],
+  [
+   40.24,
+   "sweep",
+   null,
+   null,
+   61939
+  ],
+  [
+   43.63,
+   "sweep",
+   null,
+   null,
+   62314
+  ]
+ ],
+ "fixture_log": [
+  "1797567510826 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 1.02,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "command_error": null,
+  "moves": 29,
+  "capturing_at": null
+ },
+ "desktop_log": [
+  "20:18:29.637 capture request this desktop runs its holds as desktop 3f73e305",
+  "20:18:29.983 capture request sent hold_stand {\"names\":[]} (35773db5)",
+  "20:18:30.013 capture request queued focus {\"target\":57499} (bad46f51) behind 1 waiting and one sent",
+  "20:18:30.652 capture request accepted hold_stand {\"names\":[]} (35773db5)",
+  "20:18:30.653 capture request hold request 1 from the host: hold Heating (to desktop 3f73e305)",
+  "20:18:30.931 capture request hold answer posted: hold_result {\"desktop\":\"3f73e30543d25629c01b78446ea2693b55fcc7eaac8ec375\",\"outcome\":\"held\",\"request\":1}",
+  "20:18:31.671 capture request accepted focus {\"target\":57499} (bad46f51)",
+  "20:18:32.696 capture request sent focus {\"target\":57627} (11142567)",
+  "20:18:32.697 capture request accepted focus {\"target\":57627} (11142567)",
+  "20:18:34.374 capture request sent focus {\"target\":57814} (1d80108e)",
+  "20:18:34.376 capture request accepted focus {\"target\":57814} (1d80108e)",
+  "20:18:36.023 capture request sent focus {\"target\":58002} (c9760ef5)",
+  "20:18:36.025 capture request accepted focus {\"target\":58002} (c9760ef5)",
+  "20:18:37.489 capture request sent focus {\"target\":58189} (e638af64)",
+  "20:18:37.490 capture request accepted focus {\"target\":58189} (e638af64)",
+  "20:18:39.137 capture request sent focus {\"target\":58377} (96cc83c2)",
+  "20:18:39.139 capture request accepted focus {\"target\":58377} (96cc83c2)",
+  "20:18:40.786 capture request sent focus {\"target\":58564} (b077a71f)",
+  "20:18:40.787 capture request accepted focus {\"target\":58564} (b077a71f)",
+  "20:18:42.465 capture request sent focus {\"target\":58752} (4707f9ae)",
+  "20:18:42.466 capture request accepted focus {\"target\":58752} (4707f9ae)",
+  "20:18:43.932 capture request sent focus {\"target\":58939} (bca2a877)",
+  "20:18:43.934 capture request accepted focus {\"target\":58939} (bca2a877)",
+  "20:18:45.582 capture request sent focus {\"target\":59127} (e69e6a6e)",
+  "20:18:45.584 capture request accepted focus {\"target\":59127} (e69e6a6e)",
+  "20:18:47.262 capture request sent focus {\"target\":59314} (05281fc7)",
+  "20:18:47.263 capture request accepted focus {\"target\":59314} (05281fc7)",
+  "20:18:48.514 capture request sent focus {\"target\":59502} (4f6f0493)",
+  "20:18:48.515 capture request accepted focus {\"target\":59502} (4f6f0493)",
+  "20:18:50.193 capture request sent focus {\"target\":59689} (ac90d44d)",
+  "20:18:50.194 capture request accepted focus {\"target\":59689} (ac90d44d)",
+  "20:18:51.444 capture request sent focus {\"target\":59877} (8e3a8b16)",
+  "20:18:51.447 capture request accepted focus {\"target\":59877} (8e3a8b16)",
+  "20:18:53.120 capture request sent focus {\"target\":60064} (f6765196)",
+  "20:18:53.122 capture request accepted focus {\"target\":60064} (f6765196)",
+  "20:18:54.797 capture request sent focus {\"target\":60252} (2e4bda5b)",
+  "20:18:54.799 capture request accepted focus {\"target\":60252} (2e4bda5b)",
+  "20:18:56.043 capture request sent focus {\"target\":60439} (acc18e23)",
+  "20:18:56.045 capture request accepted focus {\"target\":60439} (acc18e23)",
+  "20:18:57.720 capture request sent focus {\"target\":60627} (9fc88127)",
+  "20:18:57.722 capture request accepted focus {\"target\":60627} (9fc88127)",
+  "20:18:59.365 capture request sent focus {\"target\":60814} (7b9a287b)",
+  "20:18:59.367 capture request accepted focus {\"target\":60814} (7b9a287b)",
+  "20:19:01.042 capture request sent focus {\"target\":61002} (f6918988)",
+  "20:19:01.043 capture request accepted focus {\"target\":61002} (f6918988)",
+  "20:19:02.721 capture request sent focus {\"target\":61189} (3665e950)",
+  "20:19:02.723 capture request accepted focus {\"target\":61189} (3665e950)",
+  "20:19:04.184 capture request sent focus {\"target\":61377} (de21b0e2)",
+  "20:19:04.185 capture request accepted focus {\"target\":61377} (de21b0e2)",
+  "20:19:05.648 capture request sent focus {\"target\":61564} (a769a5ac)",
+  "20:19:05.649 capture request accepted focus {\"target\":61564} (a769a5ac)",
+  "20:19:07.295 capture request sent focus {\"target\":61752} (64b271b5)",
+  "20:19:07.297 capture request accepted focus {\"target\":61752} (64b271b5)",
+  "20:19:08.545 capture request sent focus {\"target\":61939} (040a1de8)",
+  "20:19:08.547 capture request accepted focus {\"target\":61939} (040a1de8)",
+  "20:19:10.192 capture request sent focus {\"target\":62127} (9a3b95a7)",
+  "20:19:10.193 capture request accepted focus {\"target\":62127} (9a3b95a7)",
+  "20:19:11.627 capture request sent focus {\"target\":62314} (d121309e)",
+  "20:19:11.628 capture request accepted focus {\"target\":62314} (d121309e)",
+  "20:19:12.876 capture request sent focus {\"target\":62502} (3ae0d465)",
+  "20:19:12.878 capture request accepted focus {\"target\":62502} (3ae0d465)",
+  "20:19:14.339 capture request sent focus {\"target\":62689} (23ed9934)",
+  "20:19:14.341 capture request accepted focus {\"target\":62689} (23ed9934)",
+  "20:19:15.997 capture request hold request 2 from the host: release Heating (to desktop 3f73e305)",
+  "20:19:15.998 capture request hold answer posted: hold_result {\"desktop\":\"3f73e30543d25629c01b78446ea2693b55fcc7eaac8ec375\",\"outcome\":\"released\",\"request\":2}",
+  "20:19:16.233 capture request leaving: desktop 3f73e305 lists no holds now"
+ ]
+}

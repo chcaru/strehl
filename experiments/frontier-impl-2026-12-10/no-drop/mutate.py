@@ -24,11 +24,11 @@ MUTATIONS = [
      "                    .unwrap_or(self.waiting.len());",
      "                    .map(|_| self.waiting.len())\n                    .unwrap_or(self.waiting.len());"),
     ("N4 a stopped pass's waiting move still fires", 'capture-pass-requests.rs',
-     '            c.drop_owned(self.pass_requests.epoch, "the calibration ended");',
-     "            let _ = c;"),
+     '            .drop_owned(self.pass_requests.epoch, "the calibration ended")',
+     '            .drop_owned(u64::MAX, "the calibration ended")'),
     ("N4 drop_owner takes every request, not only the pass's", 'capture-outbox.rs',
-     "            if w.owner == Some(owner) {",
-     "            if true {"),
+     "            if w.owner == Some(owner) && w.kind == Kind::Ordinary {",
+     "            if w.kind == Kind::Ordinary {"),
     ("N1/F1 a change seen since this desktop's reply is taken as its own", 'capture-client.rs',
      "if w.behind && made == base && now == Some(caused) =>",
      "if w.behind && made == base =>"),
@@ -91,6 +91,16 @@ MUTATIONS = [
     ("F4 the log file is never turned over", 'capture-outbox.rs',
      "        if std::fs::metadata(path).is_ok_and(|m| m.len() > max) {",
      "        if false {"),
+    # Second review: finding A and note D.
+    ("A a pass's end takes out a release waiting", 'capture-outbox.rs',
+     "            if w.owner == Some(owner) && w.kind == Kind::Ordinary {",
+     "            if w.owner == Some(owner) {"),
+    ("A an owner's request taken out is not said on the workspace's line", 'capture-pass-requests.rs',
+     "        if !others.is_empty() {",
+     "        if false {"),
+    ("D the refused stand's words do not say what to do", 'capture-pass-requests.rs',
+     "                        stand_next_step(view.as_ref())",
+     "                        String::new()"),
 ]
 FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests hold_link::tests hold_close flight::tests::stop_and_pause'
 results = []

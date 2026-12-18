@@ -57,9 +57,22 @@ with open(base / 'settings' / 'holds.json', 'w') as f:
 host_holds = [dict(name='Heating', route='command', on='desktop', on_fail='stop', settle_s=90, timeout_s=13)]
 h = e2e.Host(bins, str(base / 'host'), host_holds, 'helper')
 h.start()
-receiver = pathlib.Path(regdir) / 'receiver.json'
-receiver.write_text(json.dumps({"bind": f"127.0.0.1:{e2e.free_port()}", "lan": "10.0.0.0/24", "key": "x" * 32,
-                                "folder": str(pathlib.Path(regdir) / 'runs'), "compress_raw": True}))
+# DRIVE_RECEIVER: `refuse` (the default: a receiver configured on a port nothing listens on), `run` (a scratch
+# receiver of this run's own, started from the test build with this run's scratch LOCALAPPDATA and stopped at the
+# end), or `none` (no receiver configuration file at all).
+receiver_mode = os.environ.get('DRIVE_RECEIVER', 'refuse')
+receiver_proc = None
+if receiver_mode == 'refuse':
+    receiver = pathlib.Path(regdir) / 'receiver.json'
+    receiver.write_text(json.dumps({"bind": f"127.0.0.1:{e2e.free_port()}", "lan": "10.0.0.0/24", "key": "x" * 32,
+                                    "folder": str(pathlib.Path(regdir) / 'runs'), "compress_raw": True}))
+elif receiver_mode == 'run':
+    (base / 'receiver' / 'runs').mkdir(parents=True)
+    receiver = base / 'receiver' / 'receiver.json'
+    receiver.write_text(json.dumps({"bind": f"127.0.0.1:{e2e.free_port()}", "lan": "10.0.0.0/24", "key": "x" * 64,
+                                    "folder": str(base / 'receiver' / 'runs'), "compress_raw": True}))
+else:
+    receiver = base / 'no-receiver' / 'receiver.json'
 with open(base / 'settings' / 'capture.json', 'w') as f:
     json.dump({'controller': h.url(), 'pairing_key': h.key, 'lan': '10.0.0.0/24',
                'receiver_config': str(receiver)}, f)
@@ -69,6 +82,14 @@ if switch == 'off':
     env['STREHL_REQUEST_QUEUE'] = 'off'
 if switch == 'leaveoff':
     env['STREHL_HOLD_LEAVING'] = 'off'
+if receiver_mode == 'run':
+    renv = dict(env)
+    renv['LOCALAPPDATA'] = str(base / 'local')
+    G.check('receiver folder', base / 'receiver')
+    receiver_proc = subprocess.Popen([exe, '--capture-receiver', '--config', str(receiver), '--capture-settings',
+                                      str(base / 'settings' / 'capture.json')], env=renv,
+                                     stdout=open(base / 'receiver' / 'receiver.log', 'ab'), stderr=subprocess.STDOUT,
+                                     stdin=subprocess.DEVNULL)
 session = base / 'desk' / (name + '.json')
 CTL = [sys.executable, '-I', str(REPO / 'scripts' / 'strehl-control.py'), '--exe', exe, '--session-file',
        str(session), '--timeout', '60']
@@ -113,7 +134,7 @@ def move(hs, delta):
     return call({'operation': 'capture_command', 'request': req})
 
 
-r = dict(name=name, exe=exe, scenario=scenario, switch=switch, registry=regdir)
+r = dict(name=name, exe=exe, scenario=scenario, switch=switch, registry=regdir, receiver=receiver_mode)
 load = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
                        r'C:\strehl-scratch\impl\root\idle.ps1'], capture_output=True, text=True).stdout.strip()
 r['host_load_before'] = load
@@ -253,6 +274,9 @@ finally:
     for p in e2e.helper_parents(str(base / 'settings' / 'holds')):
         subprocess.run(['taskkill', '/PID', str(p['pid']), '/F'], capture_output=True)
     h.kill()
+    if receiver_proc is not None:
+        receiver_proc.kill()
+        receiver_proc.wait()
 log = pathlib.Path(str(session) + '.log')
 r['desktop_log'] = [line for line in (log.read_text(errors='replace').splitlines() if log.exists() else [])
                     if 'capture request' in line or 'hold request' in line][:80]
