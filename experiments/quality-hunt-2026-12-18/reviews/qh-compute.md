@@ -25,6 +25,7 @@ this review's paths and tonight's limits (`qh-compute/scripts/render.py`), `STRE
 | N2 reduced resolution | 18 to 23 % of pixels at most | **confirmed** (arithmetic; band end agrees) | green ends 0.42 to 0.43 at the close-up |
 | N3 noise gate | withholds only classes with no signal above 0.15, except middle (2 %) | **lowered** | faint tiles (8 %) hold S/N 0.88 per half-stack at 0.15-0.30, about 1.8 for the full stack |
 | N4 past-band meter | tracks the level, not the scale | **not checked** | |
+| Repeat-set check (new) | | averaging 6 groups against 2 through the engine | noise power 0.34 to 0.48 (ideal 0.33); green 0.30-0.40 signal 0.35 to 0.43 of the 2-group pair's |
 | Leads 2, 3, 6 by known ground | closed | **fair reading** | qh-ground rows 165, 166, 175, 269 say the same |
 
 ## qh-compute-02: the square-root domain adds light to textured areas
@@ -209,12 +210,23 @@ What the 16 groups at one plane allow that a stack does not, and what came out (
   3.4 px over the 9.6 min run depending on the region, so the drift is not a pure translation. Same-position pairs
   4.8 min apart keep 0.72 of the 0.30-0.43 signal (relative to 0.10-0.20) of pairs 36 s apart (unclipped tiles;
   pixel-tied pattern can inflate both readings alike).
-- **Averaging through today's engine: not settled.** Four renders (restoration off; `results/renders.txt`) of
-  groups 1-2, 9-10, 1-8 and 9-16. The logs show groups 9 and 10 "folded as one shot: offsets unmeasurable" and three
-  groups rebuilt after member slips, so the arms mix four-shot and single-shot planes; the noise ratios read
-  (8 groups over 2: 0.30 to 0.50 in-band, 0.60 to 0.90 in the corners) are confounded and are not reported as a
-  finding. Four cleaner arms (groups 3-4, 13-14, 1-6, 11-16) were queued behind other lanes' renders; see the
-  last section for their state.
+- **Averaging several groups at one plane through today's engine buys noise, not fine detail** (MEASURED, cause
+  UNVERIFIED). A first set of arms (groups 1-2, 9-10, 1-8, 9-16) mixed four-shot and single-shot planes (groups 9
+  and 10 "folded as one shot: offsets unmeasurable") and is discarded (`results/masters-xspec-repeat*.json`). The
+  clean set, every plane assembled from four shots (logs checked): groups 3-4 against 13-14, and 1-6 against
+  11-16, restoration off, each pair from disjoint RAWs (`scripts/masters_xspec.py`,
+  `results/masters-xspec-clean-top0.5.json`, `-top0.08.json`). Six groups over two, the frame's more detailed half
+  of tiles (sharpest 8 % in brackets):
+  - noise power 0.34 to 0.48 (0.28 to 0.57) in-band, 0.45 to 0.49 (0.52 to 0.69) in the corners; three times the
+    frames would give 0.33;
+  - signal kept 1.00 to 1.01 at 0.05-0.15, but green's 0.30-0.40 signal falls to 0.35 (0.43) of the two-group
+    pair's, red 0.59 (0.99), blue 0.78 (0.93);
+  - so green's band end does not move out: S/N under 0.02 at 0.385 (0.415) for two groups, 0.375 (0.395) for six.
+  Six groups span 3.6 min, over which the scene drifts 1 to 2 px and not as a pure translation (above); a smear
+  of slightly misplaced planes or the fold's choice among planes of the same focus would both read this way.
+  Shooting more groups per plane at the close-up, through today's alignment and fold, lowers noise by about two
+  for three times the frames and gives up green fine detail; a within-plane average registered group by group,
+  over seconds rather than minutes, is untested.
 - **Capture fact on the way** (MEASURED in the engine's logs): of the 16 groups at 8 s at the close-up, 2 could not
   be assembled and fell back to one shot (offsets unmeasurable, groups 9 and 10 in both arms that held them) and 3
   had a member slip a whole photosite and were rebuilt from measured positions.
@@ -238,7 +250,9 @@ Web size myself; the lane's reduction figure for entry 02 may hold some of the p
 4. Texture differs between frames by up to 1.3 to 1.6 times the photon model, growing with detail and time apart
    (above): relevant to every gate that decides "signal or noise" from the model alone, and to the noise the
    lane's entry 03 and N3 reason about.
-5. A RAW-only passband was abandoned for a registration mismatch; it is feasible (above) once pinned glints and
+5. Averaging more groups per plane through today's engine gives up green fine detail at the close-up (above);
+   any proposal to shoot several groups per plane must register them group by group.
+6. A RAW-only passband was abandoned for a registration mismatch; it is feasible (above) once pinned glints and
    mosaic replicas are excluded, and it agrees with the dump.
 
 ## Leads closed by known ground
@@ -253,14 +267,15 @@ veil at 2.85x; red's offset in B2 widths at the close-up) are the right ones for
 N4; blue's own band end by measurement; anything above 0.5 at mid focus; the Web-size view of entry 02 with a
 gated correction; the engine's own transfer relative to a single RAW (two attempts, `results/engine-transfer-*.json`,
 were confounded: the master's green is a matrixed working-space channel and the low-detail unclipped tiles gave
-unstable fits; not used); averaging through the engine (above).
+unstable fits; not used); the cause of the green fine-band loss when groups are averaged through the engine.
 
 ## Kept, deleted, and the rules
 
 - In git: scripts, results (JSON, two small tile tables as `.npz`), crops and owner pairs (PNG, 384 px per
   panel, origins in the names).
 - Scratch `C:\strehl-scratch\impl\qh-review-compute\` (renders, arms as copies, RAW crop volumes, the archive tool
-  build): deleted when done, see the hand-back.
+  build, the eight repeat-set renders): deleted after their numbers were recorded (render hashes in
+  `qh-compute/results/renders.txt`); nothing large is kept.
 - No key-holding file was opened, copied, printed or hashed; nothing under `%LOCALAPPDATA%\strehl` or
   `%LOCALAPPDATA%\StrehlCaptureReceiver` was read (the archive tool was built from this repository rather than run
   from the receiver's folder). The lane's kept folders and the other lanes' folders were only read; captures were
