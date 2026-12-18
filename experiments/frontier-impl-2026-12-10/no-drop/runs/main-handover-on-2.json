@@ -1,0 +1,171 @@
+{
+ "name": "main-handover-on-2",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop\\main\\Strehl.exe",
+ "scenario": "handover",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop\\reg\\empty",
+ "host_load_before": "idle_s=22,489 wow=0 cpu_load=2 time=16:32",
+ "first_launch": "t.js\nlaunch main-handover-on-2-first exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop\\runs\\main-handover-on-2\\local cache C:\\strehl-scratch\\impl\\no-drop\\runs\\main-handover-on-2\\local\\strehl\\warpmaps",
+ "first_shutdown": [
+  0,
+  "{\"data\":{\"result\":{\"saved\":true,\"state\":\"shutdown_accepted\",\"warning\":null},\"revision\":2}}"
+ ],
+ "launch": "2.json\",\"s\nlaunch main-handover-on-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop\\runs\\main-handover-on-2\\local cache C:\\strehl-scratch\\impl\\no-drop\\runs\\main-handover-on-2\\local\\strehl\\warpmaps",
+ "published_s": 0.28,
+ "desktop_called_s": 0.28,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "asked_at_s": 0.69,
+ "asked_after_first_closed_s": 2.69,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.97,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>06f7bf29"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 41.99,
+   "row": "unknown",
+   "failure": "the desktop did not answer in time",
+   "requests": [],
+   "fixture": ""
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   3.32,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   6.7,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   10.07,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   13.46,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   16.85,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   20.21,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   23.57,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   26.94,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   30.29,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   33.66,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   37.05,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   40.44,
+   "failed",
+   "The lens did not reach its position",
+   null,
+   60627
+  ],
+  [
+   43.81,
+   "failed",
+   "The lens did not reach its position",
+   null,
+   60627
+  ]
+ ],
+ "fixture_log": [],
+ "verdict": {
+  "held": false,
+  "held_at": null,
+  "failed": [
+   "the desktop did not answer in time"
+  ],
+  "no_row": false,
+  "pass_error": "The lens did not reach its position",
+  "command_error": null,
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": []
+}

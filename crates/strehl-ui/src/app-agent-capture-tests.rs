@@ -594,7 +594,21 @@ fn the_holds_buttons_work_through_the_interface_and_never_define_a_command() {
         ) {
             Err(e) => assert!(e.contains("request") || e.contains("unknown"), "{e}"),
             Ok(_) => {
-                let refused = sim::deliver(&session, &inbox, &mut Vec::new());
+                // Lane no-drop: with the request queue on, a request made
+                // while the one before is pending waits and goes after it
+                // (the round below answers that one); off, it is refused
+                // above.
+                let refused = if crate::capture_client::outbox::on() {
+                    sim::pump(
+                        &session,
+                        root.path(),
+                        &mut app.capture,
+                        &inbox,
+                        &mut Vec::new(),
+                    )
+                } else {
+                    sim::deliver(&session, &inbox, &mut Vec::new())
+                };
                 assert_eq!(refused.len(), 1, "the host refuses {command}: {refused:?}");
             }
         }

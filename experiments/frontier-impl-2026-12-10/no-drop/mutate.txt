@@ -1,0 +1,14 @@
+M1 N1 a request made while one is pending is refused again (main's send) | compiled (Compiling strehl-ui) | EXIT=101 | caught: stop_goes_ahead_of_waiting_moves_and_takes_them_with_it, a_request_made_behind_another_goes_with_the_revisions_of_its_time
+M2 N4 a Stop leaves the waiting moves to go after it | compiled (Compiling strehl-ui) | EXIT=101 | caught: stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it, stop_goes_ahead_of_waiting_moves_and_takes_them_with_it
+M3 N4 Stop and releases wait behind ordinary requests | compiled (Compiling strehl-ui) | EXIT=101 | caught: stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it
+M4 N4 a stopped pass's waiting move still fires | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_stopped_pass_leaves_nothing_waiting_to_fire_later
+M5 N4 drop_owner takes every request, not only the pass's | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_pass_that_ended_takes_its_requests_back
+M6 N1 a request made behind another keeps its stale revisions | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_request_made_behind_another_goes_with_the_revisions_of_its_time
+M7 N1 a request that waited too long is still sent | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_request_that_waited_too_long_is_not_sent_and_its_caller_is_told
+M8 N1 the line has no bound | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_full_line_refuses_with_words
+M9 the same request is queued twice in a row | compiled (Compiling strehl-ui) | EXIT=101 | caught: the_same_request_twice_in_a_row_waits_once
+M10 N2 a refused hold request does not stop the pass | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason
+M11 N2 the pass does not follow its hold request | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason
+M12 N3 a refused move leaves the pass waiting | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_move_the_host_refused_ends_the_pass_at_once_not_after_40_s
+M13 N6 a hold request of the host is logged at every poll | compiled (Compiling strehl-ui) | EXIT=101 | caught: each_hold_request_of_the_host_is_logged_once
+M14 N1 a refused request's answer is not kept for its caller | compiled (Compiling strehl-ui) | EXIT=101 | caught: a_request_that_waited_too_long_is_not_sent_and_its_caller_is_told, a_pass_that_ended_takes_its_requests_back, stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it, answers_are_kept_by_id_the_newest_first, a_hold_request_the_host_refused_stops_the_pass_with_the_reason, a_move_the_host_refused_ends_the_pass_at_once_not_after_40_s

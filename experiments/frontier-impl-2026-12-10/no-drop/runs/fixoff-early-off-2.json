@@ -1,0 +1,165 @@
+{
+ "name": "fixoff-early-off-2",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop\\fix\\Strehl.exe",
+ "scenario": "early",
+ "switch": "off",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop\\reg\\empty",
+ "host_load_before": "idle_s=24,692 wow=0 cpu_load=2 time=17:08",
+ "launch": ".json\",\"se\nlaunch fixoff-early-off-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop\\runs\\fixoff-early-off-2\\local cache C:\\strehl-scratch\\impl\\no-drop\\runs\\fixoff-early-off-2\\local\\strehl\\warpmaps",
+ "published_s": 0.28,
+ "desktop_called_s": 0.52,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "asked_at_s": 0.9,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.71,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>803dced1"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.97,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   3.4,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   6.7,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   10.01,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   13.39,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   16.7,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   20.01,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   23.38,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   26.76,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   30.12,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   33.5,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   36.91,
+   "sweep",
+   null,
+   null,
+   60627
+  ],
+  [
+   40.35,
+   "failed",
+   "The lens did not reach its position",
+   null,
+   60627
+  ],
+  [
+   43.75,
+   "failed",
+   "The lens did not reach its position",
+   null,
+   60627
+  ]
+ ],
+ "fixture_log": [
+  "1797556140957 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 0.97,
+  "failed": [],
+  "no_row": false,
+  "pass_error": "The lens did not reach its position",
+  "command_error": null,
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": []
+}

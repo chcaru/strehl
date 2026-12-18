@@ -1,0 +1,62 @@
+fix-early-on-1               asked  1.06s  held 0.99   first move 1.77    moves  30  hold failed: None                                  pass: sweep  log lines 67
+fix-handover-on-1            asked  0.67s  held None   first move 1.9     moves  28  hold failed: the desktop did not answer in time    pass: sweep  log lines 62
+fix-handover-on-2            asked  0.69s  held None   first move 1.92    moves  29  hold failed: the desktop did not answer in time    pass: sweep  log lines 64
+fix10-10-on-1                asked 10.41s  held 1.03   first move 1.81    moves  29  hold failed: None                                  pass: sweep  log lines 67
+fix10-10-on-10               asked 10.38s  held 0.99   first move 1.81    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-2                asked 10.38s  held 1.02   first move 1.83    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-3                asked 10.39s  held 1.0    first move 1.81    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-4                asked 10.38s  held 1.0    first move 1.81    moves  28  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-5                asked 10.53s  held 0.53   first move 1.04    moves  28  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-6                asked 10.38s  held 0.99   first move 1.78    moves  28  hold failed: None                                  pass: sweep  log lines 63
+fix10-10-on-7                asked 10.38s  held 1.03   first move 1.82    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-10-on-8                asked 10.42s  held 1.03   first move 1.85    moves  29  hold failed: None                                  pass: sweep  log lines 67
+fix10-10-on-9                asked 10.39s  held 1.0    first move 1.81    moves  29  hold failed: None                                  pass: sweep  log lines 67
+fix10-early-on-1             asked  0.94s  held 1.01   first move 1.81    moves  29  hold failed: None                                  pass: sweep  log lines 67
+fix10-early-on-10            asked  1.44s  held 0.86   first move 1.64    moves  28  hold failed: None                                  pass: sweep  log lines 65
+fix10-early-on-2             asked  0.92s  held 0.99   first move 1.76    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-early-on-3             asked  0.94s  held 1.01   first move 1.8     moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-early-on-4             asked  0.93s  held 1.0    first move 1.77    moves  30  hold failed: None                                  pass: sweep  log lines 67
+fix10-early-on-5             asked  0.93s  held 0.97   first move 1.74    moves  28  hold failed: None                                  pass: sweep  log lines 63
+fix10-early-on-6             asked  0.94s  held 0.97   first move 1.77    moves  28  hold failed: None                                  pass: sweep  log lines 65
+fix10-early-on-7             asked  1.51s  held 2.09   first move 1.59    moves  29  hold failed: None                                  pass: sweep  log lines 65
+fix10-early-on-8             asked  0.96s  held 0.97   first move 1.76    moves  28  hold failed: None                                  pass: sweep  log lines 63
+fix10-early-on-9             asked  1.02s  held 0.96   first move 1.72    moves  27  hold failed: None                                  pass: sweep  log lines 63
+fix10-start-on-1             asked  3.28s  held 1.0    first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-10            asked  3.33s  held 0.96   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-2             asked  3.35s  held 0.97   first move None    moves   0  hold failed: None                                  pass: idle  log lines 7
+fix10-start-on-3             asked   3.3s  held 1.0    first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-4             asked  3.31s  held 1.06   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-5             asked   3.3s  held 0.99   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-6             asked  3.33s  held 1.01   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-7             asked  3.43s  held 0.77   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-8             asked   3.3s  held 0.99   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fix10-start-on-9             asked  3.44s  held 1.01   first move None    moves   0  hold failed: None                                  pass: idle  log lines 9
+fixoff-10-off-1              asked 10.39s  held 1.0    first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-10-off-2              asked 10.39s  held 1.0    first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-10-off-3              asked 10.37s  held 1.02   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-early-off-1           asked  0.95s  held 0.95   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-early-off-2           asked   0.9s  held 0.97   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-early-off-3           asked  0.95s  held 1.02   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+fixoff-start-off-1           asked  3.27s  held 0.99   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+fixoff-start-off-2           asked  3.42s  held 1.01   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+main-10-on-1                 asked 10.41s  held 0.96   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+main-10-on-2                 asked 10.35s  held 1.03   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+main-early-on-1              asked  1.24s  held 0.96   first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+main-early-on-2              asked  0.88s  held 1.0    first move None    moves   0  hold failed: None                                  pass: The lens did not reach its position  log lines 0
+main-handover-on-1           asked  0.75s  held None   first move None    moves   0  hold failed: the desktop did not answer in time    pass: The lens did not reach its position  log lines 0
+main-handover-on-2           asked  0.69s  held None   first move None    moves   0  hold failed: the desktop did not answer in time    pass: The lens did not reach its position  log lines 0
+main-start-on-1              asked   4.2s  held 0.94   first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+main-start-on-2              asked  3.35s  held 1.0    first move None    moves   0  hold failed: None                                  pass: idle  log lines 0
+
+fix-early-on             runs  1  first move lost  0  held  1  hold failed  0
+fix-handover-on          runs  2  first move lost  0  held  0  hold failed  2
+fix10-10-on              runs 10  first move lost  0  held 10  hold failed  0
+fix10-early-on           runs 10  first move lost  0  held 10  hold failed  0
+fix10-start-on           runs 10  first move lost  0  held 10  hold failed  0
+fixoff-10-off            runs  3  first move lost  3  held  3  hold failed  0
+fixoff-early-off         runs  3  first move lost  3  held  3  hold failed  0
+fixoff-start-off         runs  2  first move lost  0  held  2  hold failed  0
+main-10-on               runs  2  first move lost  2  held  2  hold failed  0
+main-early-on            runs  2  first move lost  2  held  2  hold failed  0
+main-handover-on         runs  2  first move lost  2  held  0  hold failed  2
+main-start-on            runs  2  first move lost  0  held  2  hold failed  0

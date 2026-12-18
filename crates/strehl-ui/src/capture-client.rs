@@ -26,6 +26,8 @@ use strehl_capture::{
 #[path = "capture-host.rs"]
 pub(crate) mod host;
 use host::HostState;
+#[path = "capture-outbox.rs"]
+pub(crate) mod outbox;
 
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -573,6 +575,10 @@ pub(crate) struct Snapshot {
     /// file, their names, its error and what its start-up sweep released
     /// (`strehl_capture::hold::desktop::Agent::status`). Never a program.
     pub holds_desktop: Value,
+    /// Lane no-drop (`STREHL_REQUEST_QUEUE`): the requests waiting for the
+    /// one before them, and each answered request's outcome by id. Empty
+    /// with the switch off.
+    pub(crate) outbox: outbox::Outbox<Work>,
 }
 impl Snapshot {
     /// C6 step 4: why the host refused the run a flow asked for, when it
@@ -613,7 +619,16 @@ impl Snapshot {
                     .collect(),
             );
         }
+        // Lane no-drop: the requests waiting, in the order they will go,
+        // only while some wait (with the switch off, none ever do).
+        if !self.outbox.is_empty() {
+            v["queued_requests"] = json!(self.outbox.listed());
+        }
         v
+    }
+    /// Lane no-drop: the answer to request `id` (see [`outbox::Outbox::outcome`]).
+    pub fn outcome(&self, id: &str) -> Option<Option<&str>> {
+        self.outbox.outcome(id)
     }
     fn public_before(&self) -> Value {
         json!({"online":self.fresh(),"state":self.state,"pending":self.pending,
@@ -717,7 +732,10 @@ impl Cadence {
 /// cannot list them; the newest few are enough.
 const TEST_RUNS_KEPT: usize = 32;
 
-enum Work {
+/// Lane no-drop: `Clone` so a request can wait in [`outbox::Outbox`]; never
+/// `Debug` (a configuration carries the pairing key).
+#[derive(Clone)]
+pub(crate) enum Work {
     Command(CommandRequest),
     Configure(Config),
     StartReceiver,
@@ -740,6 +758,10 @@ pub(crate) struct Connection {
     /// Lane hold-close: the desktop's holds agent, once the client thread
     /// has started it, so a close can give its holds back.
     holds: Arc<OnceLock<Arc<HoldAgent>>>,
+    /// Lane no-drop: a test's connection, with no client thread; its first
+    /// request goes straight to the inbox and [`Connection::replace`] hands
+    /// it the next one waiting.
+    detached: bool,
 }
 type HoldAgent = strehl_capture::hold::desktop::Agent;
 pub(crate) use strehl_capture::hold::desktop::CloseState as HoldCloseState;
@@ -805,6 +827,7 @@ impl Connection {
             cadence,
             fixture: false,
             holds,
+            detached: false,
         })
     }
     pub fn cadence(&self) -> Cadence {
@@ -844,6 +867,9 @@ impl Connection {
         self.shared.lock().unwrap().pending
     }
     fn send(&self, work: Work) -> Result<()> {
+        if outbox::on() {
+            return self.send_in_order(work, None);
+        }
         let mut s = self.shared.lock().unwrap();
         ensure!(!s.pending, "Wait for the previous control request");
         self.sender
@@ -854,8 +880,100 @@ impl Connection {
         s.notice = None;
         Ok(())
     }
+    /// Lane no-drop: every request waits in [`Snapshot::outbox`] and the
+    /// client thread takes it from there in order; the channel only wakes
+    /// the thread. A request made while another is pending is not refused.
+    fn send_in_order(&self, work: Work, owner: Option<u64>) -> Result<()> {
+        let (id, words, kind) = describe(&work);
+        let key = match &work {
+            Work::Command(r) => serde_json::to_string(&r.command).unwrap_or_default(),
+            _ => words.clone(),
+        };
+        let mut s = self.shared.lock().unwrap();
+        let behind = s.pending;
+        let tag = id
+            .as_deref()
+            .map_or(String::new(), |i| format!(" ({})", outbox::short(i)));
+        // A test's connection has no client thread: the first request goes
+        // to its inbox as the client thread would take it.
+        if self.detached && !behind {
+            self.sender
+                .try_send(work)
+                .context("Capture connection is unavailable")?;
+            s.outbox.sending = true;
+            s.pending = true;
+            s.command_error = None;
+            s.notice = None;
+            outbox::log(&format!("sent {words}{tag}"));
+            return Ok(());
+        }
+        let waiting = s.outbox.len();
+        let pushed = s.outbox.push(outbox::Waiting {
+            work,
+            kind,
+            key,
+            id: id.clone(),
+            owner,
+            since: Instant::now(),
+            words: words.clone(),
+            behind,
+        });
+        let (kept, taken) = match pushed {
+            Ok(v) => v,
+            Err(why) => {
+                outbox::log(&format!("refused {words}{tag}: {why}"));
+                anyhow::bail!("{why}");
+            }
+        };
+        for t in &taken {
+            outbox::log(&format!("not sent {}: {}", t.words, t.why));
+        }
+        if !kept {
+            outbox::log(&format!("kept once {words}{tag}: the same request waits"));
+            return Ok(());
+        }
+        if !self.detached
+            && let Err(mpsc::TrySendError::Disconnected(_)) = self.sender.try_send(Work::Cadence)
+        {
+            s.outbox.take_last();
+            outbox::log(&format!(
+                "refused {words}{tag}: the capture connection is closed"
+            ));
+            anyhow::bail!("Capture connection is unavailable");
+        }
+        s.pending = true;
+        s.command_error = None;
+        s.notice = None;
+        if behind {
+            outbox::log(&format!(
+                "queued {words}{tag} behind {waiting} waiting and one sent"
+            ));
+        } else {
+            outbox::log(&format!("sent {words}{tag}"));
+        }
+        Ok(())
+    }
     pub fn command(&self, request: CommandRequest) -> Result<()> {
         self.send(Work::Command(request))
+    }
+    /// Lane no-drop: [`Self::command`] for a calibration pass, `owner` its
+    /// number: what still waits when the pass ends is not sent
+    /// ([`Self::drop_owned`]). With the switch off, [`Self::command`].
+    pub fn command_owned(&self, request: CommandRequest, owner: u64) -> Result<()> {
+        if outbox::on() {
+            self.send_in_order(Work::Command(request), Some(owner))
+        } else {
+            self.command(request)
+        }
+    }
+    /// Lane no-drop: the pass `owner` ended; its requests still waiting are
+    /// not sent (each logged, each caller answered).
+    pub fn drop_owned(&self, owner: u64, why: &str) {
+        let mut s = self.shared.lock().unwrap();
+        for d in s.outbox.drop_owner(owner, why) {
+            outbox::log(&format!("not sent {}: {}", d.words, d.why));
+        }
+        s.pending = s.outbox.sending || !s.outbox.is_empty();
     }
     pub fn configure(&self, config: Config) -> Result<()> {
         self.send(Work::Configure(config))
@@ -875,6 +993,97 @@ impl Connection {
             compress_raw,
         })
     }
+}
+
+/// Lane no-drop: a request's id, its words for the log and its place in line.
+fn describe(work: &Work) -> (Option<String>, String, outbox::Kind) {
+    match work {
+        Work::Command(r) => (
+            Some(r.id.clone()),
+            outbox::words(&r.command),
+            outbox::kind_of(&r.command),
+        ),
+        Work::Configure(_) => (
+            None,
+            "configure the connection".into(),
+            outbox::Kind::Ordinary,
+        ),
+        Work::StartReceiver => (None, "start the receiver".into(), outbox::Kind::Ordinary),
+        Work::Storage { .. } => (
+            None,
+            "storage for new stacks".into(),
+            outbox::Kind::Ordinary,
+        ),
+        Work::Handoff(_) => (
+            None,
+            "hand a capture to Projects".into(),
+            outbox::Kind::Ordinary,
+        ),
+        Work::Cadence => (None, "cadence".into(), outbox::Kind::Ordinary),
+    }
+}
+
+/// Lane no-drop: the client thread's next request from the line, if one
+/// waits; what waited too long is answered as not sent. A request made
+/// behind another goes with the revisions of the state as it is now (the
+/// answer to the one before it has just updated them).
+fn take_waiting(output: &Mutex<Snapshot>) -> Option<Work> {
+    let mut s = output.lock().unwrap();
+    let (next, late) = s.outbox.next(Instant::now());
+    for l in &late {
+        outbox::log(&format!("not sent {}: {}", l.words, l.why));
+        s.command_error = Some(format!("Not sent ({}): {}", l.words, l.why));
+    }
+    let Some(w) = next else {
+        if !late.is_empty() {
+            s.pending = s.outbox.sending;
+        }
+        return None;
+    };
+    s.outbox.sending = true;
+    s.pending = true;
+    let mut work = w.work;
+    if w.behind
+        && let Work::Command(r) = &mut work
+    {
+        if let Some(c) = s.host.camera_revision {
+            r.camera_revision = c;
+        }
+        if let Some(p) = s.host.plan_revision {
+            r.plan_revision = p;
+        }
+    }
+    Some(work)
+}
+
+/// Lane no-drop: the desktop's answers to the host's hold requests, each
+/// logged with its outcome.
+fn logged_poster(
+    inner: strehl_capture::hold::desktop::Poster,
+) -> strehl_capture::hold::desktop::Poster {
+    let named = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    Arc::new(move |seen, command: Command| {
+        // The answers; the heartbeat (`hold_desktop`, every few seconds)
+        // once, with this desktop's id, then only when it fails.
+        let answer = matches!(command, Command::HoldResult { .. });
+        let me = match &command {
+            Command::HoldDesktop {
+                desktop: Some(id), ..
+            } => Some(outbox::short(id).to_owned()),
+            _ => None,
+        };
+        let words = outbox::words(&command);
+        let result = inner(seen, command);
+        match (&result, me) {
+            (Ok(()), _) if answer => outbox::log(&format!("hold answer posted: {words}")),
+            (Ok(()), Some(id)) if !named.swap(true, Ordering::Relaxed) => {
+                outbox::log(&format!("this desktop runs its holds as desktop {id}"));
+            }
+            (Ok(()), _) => {}
+            (Err(e), _) => outbox::log(&format!("hold answer not posted: {words}: {e:#}")),
+        }
+        result
+    })
 }
 
 /// What a [`Connection::detached`] was asked to send.
@@ -906,6 +1115,7 @@ impl Connection {
             cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
             fixture: true,
             holds: Arc::new(OnceLock::new()),
+            detached: false,
         }
     }
 }
@@ -923,13 +1133,42 @@ impl Connection {
                 cadence: Arc::new(AtomicU8::new(Cadence::Live.code())),
                 fixture: false,
                 holds: Arc::new(OnceLock::new()),
+                detached: true,
             },
             TestInbox(receiver),
         )
     }
+    /// Lane no-drop: the host's answer to request `id`, as the client thread
+    /// would keep it (`None`: accepted).
+    pub fn answer(&self, id: &str, error: Option<&str>) {
+        self.shared
+            .lock()
+            .unwrap()
+            .outbox
+            .answer(Some(id), error.map(str::to_owned));
+    }
     /// Replaces the snapshot, as the client thread would after a poll.
+    /// Lane no-drop, switch on: the requests still waiting stay waiting, and
+    /// when the new snapshot has nothing pending (the one sent has its
+    /// answer) the next one goes to the inbox, as the client thread would
+    /// take it.
     pub fn replace(&self, snapshot: Snapshot) {
-        *self.shared.lock().unwrap() = snapshot;
+        let mut s = self.shared.lock().unwrap();
+        if !outbox::on() {
+            *s = snapshot;
+            return;
+        }
+        let mut line = std::mem::take(&mut s.outbox);
+        *s = snapshot;
+        line.sending = s.pending;
+        s.outbox = line;
+        if !s.pending {
+            drop(s);
+            let next = take_waiting(&self.shared);
+            if let Some(work) = next {
+                let _ = self.sender.try_send(work);
+            }
+        }
     }
 }
 
@@ -1076,9 +1315,18 @@ fn run(
     let mut last_preview = None;
     // C8: the holds this desktop runs when the host asks; its start-up
     // sweep releases what a previous run of this desktop left held.
+    // Lane no-drop: with the request queue on, requests come from the
+    // snapshot's line in order, and the log gets each request and each hold
+    // answer. Off: the channel alone, no log lines, as before.
+    let queue_on = outbox::on();
+    let poster = strehl_capture::hold::desktop::http_poster();
     let holds = Arc::new(HoldAgent::start(
         holds_agent_config(&path),
-        strehl_capture::hold::desktop::http_poster(),
+        if queue_on {
+            logged_poster(poster)
+        } else {
+            poster
+        },
     ));
     // Lane hold-close: a close gives back through it.
     let _ = agent.set(holds.clone());
@@ -1094,11 +1342,20 @@ fn run(
     }
     loop {
         let pace = Cadence::from_code(cadence.load(Ordering::Relaxed));
-        match requests.recv_timeout(pace.interval()) {
+        let got = match queue_on.then(|| take_waiting(output)).flatten() {
+            Some(work) => Ok(work),
+            None => match requests.recv_timeout(pace.interval()) {
+                // A wake for a request just put in line: take it now.
+                Ok(Work::Cadence) if queue_on => Ok(take_waiting(output).unwrap_or(Work::Cadence)),
+                other => other,
+            },
+        };
+        match got {
             Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
             Err(mpsc::RecvTimeoutError::Timeout) => {}
             Ok(Work::Cadence) => {}
             Ok(work) => {
+                let described = queue_on.then(|| describe(&work));
                 let result = (|| -> Result<&str> {
                     match work {
                         Work::Command(request) => {
@@ -1175,6 +1432,21 @@ fn run(
                 })();
                 let mut s = output.lock().unwrap();
                 s.pending = false;
+                if let Some((id, words, _)) = described {
+                    // Lane no-drop: its caller's answer, the log's line, and
+                    // pending while more wait.
+                    let tag = id
+                        .as_deref()
+                        .map_or(String::new(), |i| format!(" ({})", outbox::short(i)));
+                    let error = result.as_ref().err().map(|e| format!("{e:#}"));
+                    match &error {
+                        None => outbox::log(&format!("accepted {words}{tag}")),
+                        Some(e) => outbox::log(&format!("refused {words}{tag}: {e}")),
+                    }
+                    s.outbox.answer(id.as_deref(), error);
+                    s.outbox.sending = false;
+                    s.pending = !s.outbox.is_empty();
+                }
                 match result {
                     Ok(notice) => s.set_notice(notice),
                     Err(e) => s.command_error = Some(format!("{e:#}")),
@@ -1200,6 +1472,12 @@ fn run(
                     let generation = state["preview"]["generation"].as_u64();
                     let available = state["preview"]["available"] == true;
                     holds.observe(&state, &config.controller, &config.pairing_key);
+                    if queue_on {
+                        let asked = output.lock().unwrap().outbox.new_hold_requests(&state);
+                        for line in asked {
+                            outbox::log(&line);
+                        }
+                    }
                     let holds_status = (holds_due <= Instant::now()).then(|| {
                         holds_due = Instant::now() + Duration::from_secs(2);
                         holds.status()

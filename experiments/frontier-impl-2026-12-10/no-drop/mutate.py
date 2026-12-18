@@ -1,0 +1,93 @@
+"""Lane no-drop: the mutation check. Each wrong fix below is applied to the source (each snippet must occur once),
+the lane's tests are run, and the file is put back byte for byte. A mutation is caught when the tests fail.
+
+    python -I mutate.py WORKTREE CARGO_PS1 LOGDIR
+
+Run with the switch on (the default); the tests' off branches are main's behaviour and are run by the off suite.
+"""
+import pathlib
+import subprocess
+import sys
+
+tree, cargo, logdir = map(pathlib.Path, sys.argv[1:4])
+SRC = tree / 'crates' / 'strehl-ui' / 'src'
+MUTATIONS = [
+    ("N1 a request made while one is pending is refused again (main's send)", 'capture-client.rs',
+     "        if outbox::on() {\n            return self.send_in_order(work, None);",
+     "        if false {\n            return self.send_in_order(work, None);"),
+    ("N4 a Stop leaves the waiting moves to go after it", 'capture-outbox.rs',
+     "        if item.kind == Kind::Stop {",
+     "        if false {"),
+    ("N4 Stop and releases wait behind ordinary requests", 'capture-outbox.rs',
+     "                    .unwrap_or(self.waiting.len());",
+     "                    .map(|_| self.waiting.len())\n                    .unwrap_or(self.waiting.len());"),
+    ("N4 a stopped pass's waiting move still fires", 'capture-pass-requests.rs',
+     '            c.drop_owned(self.pass_requests.epoch, "the calibration ended");',
+     "            let _ = c;"),
+    ("N4 drop_owner takes every request, not only the pass's", 'capture-outbox.rs',
+     "            if w.owner == Some(owner) {",
+     "            if true {"),
+    ("N1 a request made behind another keeps its stale revisions", 'capture-client.rs',
+     "    if w.behind\n",
+     "    if false && w.behind\n"),
+    ("N1 a request that waited too long is still sent", 'capture-outbox.rs',
+     "            if now.duration_since(w.since) > MAX_AGE {",
+     "            if false {"),
+    ("N1 the line has no bound", 'capture-outbox.rs',
+     "        if self.waiting.len() >= MAX_WAITING {",
+     "        if false {"),
+    ("the same request is queued twice in a row", 'capture-outbox.rs',
+     "            .is_some_and(|w| w.key == item.key && w.owner == item.owner)",
+     "            .is_some_and(|_| false)"),
+    ("N2 a refused hold request does not stop the pass", 'capture-pass-requests.rs',
+     "                if stop {",
+     "                if false {"),
+    ("N2 the pass does not follow its hold request", 'capture-pass-requests.rs',
+     "        self.pass_requests.stand = Some(id);",
+     "        let _ = id;"),
+    ("N3 a refused move leaves the pass waiting", 'capture-pass-requests.rs',
+     '                return Some(format!("The camera host did not take {words}: {why}"));',
+     "                let _ = why;"),
+    ("N6 a hold request of the host is logged at every poll", 'capture-outbox.rs',
+     "            if self.seen_hold_requests.contains(&id) {",
+     "            if false {"),
+    ("N1 a refused request's answer is not kept for its caller", 'capture-outbox.rs',
+     "        self.outcomes.push_back((id.to_owned(), error));",
+     "        let _ = (id, error);"),
+]
+FILTER = 'test --locked -p strehl-ui -- outbox::tests pass_requests::tests'
+results = []
+for i, (name, file, old, new) in enumerate(MUTATIONS, 1):
+    path = SRC / file
+    raw = path.read_bytes()
+    text = raw.decode('utf-8')
+    crlf = '\r\n' in text
+    norm = text.replace('\r\n', '\n')
+    n = norm.count(old)
+    if n != 1:
+        results.append('M%d %s | snippet found %d times | NOT RUN' % (i, name, n))
+        continue
+    mutated = norm.replace(old, new)
+    if crlf:
+        mutated = mutated.replace('\n', '\r\n')
+    path.write_bytes(mutated.encode('utf-8'))
+    log = logdir / ('mutate-%d.log' % i)
+    try:
+        p = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(cargo), '-Log',
+                            str(log), '-Cmd', FILTER], capture_output=True, text=True)
+        code = p.returncode
+    finally:
+        path.write_bytes(raw)
+    raw_log = log.read_bytes() if log.exists() else b''
+    # Windows PowerShell writes the log as UTF-16 with a byte-order mark.
+    body = (raw_log.decode('utf-16') if raw_log[:2] in (b'\xff\xfe', b'\xfe\xff')
+            else raw_log.decode('utf-8', 'replace'))
+    compiled = 'Compiling strehl-ui' in body
+    failed = sorted({l.split('::')[-1].split(' ...')[0] for l in body.splitlines() if l.endswith('FAILED')
+                     and l.startswith('test ')})
+    caught = code != 0
+    results.append('M%d %s | %s | exit %d | %s' % (i, name, 'compiled' if compiled else 'NOT COMPILED', code,
+                                                    ('caught: ' + ', '.join(failed)) if failed else
+                                                    ('caught (build)' if caught else 'NOT CAUGHT')))
+    print(results[-1], flush=True)
+print('\n'.join(results))

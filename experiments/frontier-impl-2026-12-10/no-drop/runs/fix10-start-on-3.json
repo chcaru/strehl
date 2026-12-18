@@ -1,0 +1,155 @@
+{
+ "name": "fix10-start-on-3",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop\\fix\\Strehl.exe",
+ "scenario": "start",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop\\reg\\empty",
+ "host_load_before": "idle_s=24,224 wow=0 cpu_load=13 time=17:01",
+ "launch": "n-3.json\",\"sessi\nlaunch fix10-start-on-3 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop\\runs\\fix10-start-on-3\\local cache C:\\strehl-scratch\\impl\\no-drop\\runs\\fix10-start-on-3\\local\\strehl\\warpmaps",
+ "published_s": 0.29,
+ "desktop_called_s": 0.54,
+ "start": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "move": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "asked_at_s": 3.3,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>fab8493c"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 1.0,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "capturing",
+   "Approaching the start from the capture direction\u2026"
+  ],
+  [
+   1.0,
+   "capturing",
+   "Holding Heating \u00b7 settling 90 s before the first exposure"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "idle",
+   null,
+   null,
+   60666
+  ],
+  [
+   3.37,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   6.71,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   10.09,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   13.42,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   16.81,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   20.16,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   23.55,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   26.9,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ]
+ ],
+ "fixture_log": [
+  "1797555675087 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 1.0,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "command_error": "State changed on another controller; review the current values and try again",
+  "moves": 0,
+  "capturing_at": 0.0
+ },
+ "desktop_log": [
+  "17:01:11.478 capture request this desktop runs its holds as desktop fab8493c",
+  "17:01:13.845 capture request sent start (eb92477b)",
+  "17:01:13.846 capture request accepted start (eb92477b)",
+  "17:01:14.211 capture request sent focus {\"target\":60636} (drive-17)",
+  "17:01:14.864 capture request refused focus {\"target\":60636} (drive-17): State changed on another controller; review the current values and try again",
+  "17:01:14.865 capture request hold request 1 from the host: hold Heating (to desktop fab8493c)",
+  "17:01:15.188 capture request hold answer posted: hold_result {\"desktop\":\"fab8493c9c99991350ff9d9883e3ec46e2469a5696a7e330\",\"outcome\":\"held\",\"request\":1}",
+  "17:01:44.533 capture request hold request 2 from the host: release Heating (to desktop fab8493c)",
+  "17:01:44.687 capture request hold answer posted: hold_result {\"desktop\":\"fab8493c9c99991350ff9d9883e3ec46e2469a5696a7e330\",\"detail\":\"checked\",\"outcome\":\"released\",\"re..."
+ ]
+}
