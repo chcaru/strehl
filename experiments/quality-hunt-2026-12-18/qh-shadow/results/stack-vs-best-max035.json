@@ -1,0 +1,91 @@
+{
+ "tiles": 3,
+ "bands": [
+  "0.05-0.15",
+  "0.15-0.25",
+  "0.25-0.30",
+  "0.30-0.35",
+  "0.35-0.40",
+  "0.40-0.45"
+ ],
+ "reference_offset": [
+  -0.5,
+  0.0
+ ],
+ "control: pp41 through Catmull-Rom at phase 0.5": [
+  0.998,
+  0.967,
+  0.879,
+  0.791,
+  0.666,
+  0.539
+ ],
+ "cu-off (default settings, restoration off)": [
+  1.033,
+  0.985,
+  0.892,
+  0.84,
+  0.771,
+  0.864
+ ],
+ "cu-off (default settings, restoration off) | local refinement after the coarse field, px, median / p90": [
+  0.632,
+  0.792
+ ],
+ "he-off (even planes, step 34, not 60 680)": [
+  1.029,
+  0.98,
+  0.887,
+  0.838,
+  0.724,
+  0.502
+ ],
+ "he-off (even planes, step 34, not 60 680) | local refinement after the coarse field, px, median / p90": [
+  0.447,
+  0.623
+ ],
+ "ho-off (odd planes, step 34, holds 60 680)": [
+  1.022,
+  0.974,
+  0.915,
+  0.856,
+  0.753,
+  0.968
+ ],
+ "ho-off (odd planes, step 34, holds 60 680) | local refinement after the coarse field, px, median / p90": [
+  0.3,
+  0.672
+ ],
+ "pf-hm (stack, hard-max selection)": [
+  1.058,
+  1.033,
+  0.932,
+  0.879,
+  0.792,
+  0.239
+ ],
+ "pf-hm (stack, hard-max selection) | local refinement after the coarse field, px, median / p90": [
+  0.632,
+  0.815
+ ],
+ "pf-off (stack, step 17)": [
+  1.029,
+  0.983,
+  0.893,
+  0.837,
+  0.772,
+  0.831
+ ],
+ "pf-off (stack, step 17) | local refinement after the coarse field, px, median / p90": [
+  0.632,
+  0.848
+ ],
+ "pp41 (best single group)": [
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ]
+}

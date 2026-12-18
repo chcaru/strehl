@@ -1,0 +1,109 @@
+{
+ "level_threshold": 0.02037060914687845,
+ "contrast_threshold": 11.879738807678223,
+ "n_eff": 1.9,
+ "windows": [
+  {
+   "x": 336,
+   "y": 3792,
+   "size": 256,
+   "dark_cells": 140,
+   "focus_index_median": 34.0,
+   "mean_level_RGB": [
+    0.01441,
+    0.02383,
+    0.02795
+   ],
+   "green_p10_p50": [
+    0.00612,
+    0.01178
+   ],
+   "rms_change_linear_RGB": [
+    0.000159,
+    0.000152,
+    0.000181
+   ],
+   "past_cutoff_amp_today_over_unrestored": 1.495,
+   "rms_change_codes_A": [
+    0.265,
+    0.178,
+    0.19
+   ],
+   "max_change_codes_A": 2.45,
+   "rms_change_codes_B": [
+    0.52,
+    0.317,
+    0.34
+   ],
+   "max_change_codes_B": 7.36
+  },
+  {
+   "x": 4640,
+   "y": 5568,
+   "size": 256,
+   "dark_cells": 130,
+   "focus_index_median": 11.4,
+   "mean_level_RGB": [
+    0.00616,
+    0.00994,
+    0.00944
+   ],
+   "green_p10_p50": [
+    0.00449,
+    0.0054
+   ],
+   "rms_change_linear_RGB": [
+    0.000124,
+    0.000126,
+    0.000144
+   ],
+   "past_cutoff_amp_today_over_unrestored": 1.854,
+   "rms_change_codes_A": [
+    0.298,
+    0.246,
+    0.291
+   ],
+   "max_change_codes_A": 2.28,
+   "rms_change_codes_B": [
+    0.674,
+    0.438,
+    0.538
+   ],
+   "max_change_codes_B": 8.6
+  },
+  {
+   "x": 864,
+   "y": 1776,
+   "size": 256,
+   "dark_cells": 100,
+   "focus_index_median": 12.7,
+   "mean_level_RGB": [
+    0.03362,
+    0.02745,
+    0.01912
+   ],
+   "green_p10_p50": [
+    0.00368,
+    0.00957
+   ],
+   "rms_change_linear_RGB": [
+    0.000153,
+    0.000165,
+    0.000218
+   ],
+   "past_cutoff_amp_today_over_unrestored": 2.57,
+   "rms_change_codes_A": [
+    0.208,
+    0.212,
+    0.293
+   ],
+   "max_change_codes_A": 4.04,
+   "rms_change_codes_B": [
+    0.407,
+    0.386,
+    0.555
+   ],
+   "max_change_codes_B": 11.63
+  }
+ ]
+}

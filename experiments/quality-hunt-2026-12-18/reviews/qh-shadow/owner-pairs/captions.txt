@@ -1,0 +1,20 @@
+Review of lane qh-shadow, owner-ready crops. The night 11 close-up (the weevil at 2.8x). Coordinates are master
+pixels (x, y) of the top-left corner of the first panel; each panel is native scale (one master pixel to one screen
+pixel) unless it says Web. One display for every panel: the picture's tone points, (v - 0.00025) / (1.1539 -
+0.00025), sRGB curve. Look at them at 100 %.
+
+This is a defect view, not a today-against-fix pair: no fix was built in this round.
+
+t3-eye-edge-veil-today-unrestored-plane47-plane30-plane12-x640-y4040-224px.png
+  Where the dark eye stands in front of the bright pronotum and its brown fringe. Panels: today | today without the
+  restoration | the single plane where the eye is sharp (47) | a plane between (30) | the plane where the pronotum is
+  sharp (12). In today's picture a light grey band, 20 to 30 px wide, lies on the eye's side of the edge, most
+  plainly in the lower half; in the eye's own sharp plane the eye stays dark up to its edge. Measured, the band lifts
+  the eye by about 40 % of its own level 30 to 50 px from the edge and doubles it 15 to 25 px from the edge; the
+  depth map gives that band planes between the eye's and the pronotum's, where the out-of-focus pronotum spills
+  over the eye. The single planes are separate renders moved onto today's grid by whole pixels; their far side is
+  approximate.
+
+t3-eye-edge-veil-web-today-vs-plane47-x560-y3960-448master.png
+  The same place at the Web size (448 master px reduced as the Web preset reduces it, then shown 3x enlarged so it
+  can be seen): today | plane 47. The band survives faintly as a soft light edge on the eye.

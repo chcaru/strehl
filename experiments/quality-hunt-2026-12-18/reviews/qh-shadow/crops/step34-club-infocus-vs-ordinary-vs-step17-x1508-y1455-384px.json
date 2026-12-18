@@ -1,0 +1,44 @@
+{
+ "size": 384,
+ "zoom": 1,
+ "lift": 1.0,
+ "transform": "(v-0.00025)/(1.1539-0.00025) x lift, sRGB",
+ "panels": [
+  {
+   "label": "step 34 self-aligned, in-focus map (today)",
+   "master": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\e2-infocus\\master.tiff",
+   "origin_xy": [
+    1508,
+    1455
+   ],
+   "fitted_shift_yx": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "label": "step 34 self-aligned, ordinary map forced",
+   "master": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\e2-ladder\\master.tiff",
+   "origin_xy": [
+    1501,
+    1451
+   ],
+   "fitted_shift_yx": [
+    4.0,
+    6.6
+   ]
+  },
+  {
+   "label": "step 17 full stack (today)",
+   "master": "C:\\strehl-scratch\\impl\\qh-capture\\r\\n11-p17\\master.tiff",
+   "origin_xy": [
+    1500,
+    1450
+   ],
+   "fitted_shift_yx": [
+    4.7,
+    7.8
+   ]
+  }
+ ]
+}

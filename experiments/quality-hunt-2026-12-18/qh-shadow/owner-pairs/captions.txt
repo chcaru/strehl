@@ -1,0 +1,47 @@
+Lane qh-shadow, owner-ready pairs. The night 11 close-up (the weevil at 2.8x). Coordinates are master pixels
+(x, y) of the crop's top-left corner; every crop is native scale (one master pixel to one screen pixel) unless
+it says Web. Look at them at 100 %.
+
+t1-dark-body-today-vs-denoiser-told-x816-y1808-400px.png
+  The darkest body tones beside the antenna's socket, 400 px. Left: today's picture. Middle: the same picture with
+  a denoiser that is told how much noise each pixel carries, at its strongest setting. Right: the difference, 16
+  times, about mid grey. The two cannot be told apart; the difference is fine even grain with no shapes in it.
+  Grain in the darkest tones is under half of one display step today, so there is nothing to take out.
+
+t1-dark-body-web-today-vs-denoiser-told-x816-y1808-400master.png
+  The same place at the Web size (the 400 px square reduced as the Web preset reduces it, shown 3x enlarged so it
+  can be seen). Nothing differs.
+
+t1-pronotum-dark-today-vs-denoiser-told-x3488-y5248-400px.png
+  A shadowed part of the pronotum, in focus at the depth the repeat set was shot at. Same three panels, same
+  result.
+
+t2-stack-vs-best-group-vs-today-x3600-y5250-384px.png
+  Scales in focus at the depth of one plane. Left: the stack of all 64 planes without the restoration. Middle: the
+  single best group at that depth, alone. Right: today's finished picture. The first two cannot be told apart: the
+  stack keeps 91 to 97 % of its best group's fine detail, so averaging the planes around a depth costs nothing you
+  can see. Today's restoration then sharpens it (right).
+
+t3-eye-edge-today-unrestored-plane49-plane16-x560-y3904-400px.png
+  Where the dark eye stands in front of the bright pronotum and its brown fringe (the strongest depth step in the
+  picture). Panels: today | today without the restoration | the single plane where the eye is sharp | the single
+  plane where the pronotum is sharp. One fixed display, 3 stops brighter than the picture so the dark side shows.
+  In the last panel the out-of-focus eye spills over the pronotum and the pronotum's light reaches about 12 px over
+  the eye. Today's picture carries neither: no glow or veil past the edge itself.
+
+t4-colour-focus-off-vs-on-x1450-y4000-384px.png
+  Scales where red gains most when each colour is taken from its own sharpest planes. Left: today. Middle: red
+  taken from its own focus. Right: the difference, 8 times. They cannot be told apart; the difference is red
+  moving at scale rims and glints. On the whole picture red gains 2 % at the median and loses on 38 % of the
+  textured tiles, and the colour fringes at edges do not fall.
+
+t5-restoration-root-vs-linear-vs-unrestored-x1450-y4000-384px.png
+  The restoration as today (left), the same filter applied in linear light (second), no restoration (third), and
+  the first two's difference 16 times (right). Linear light keeps the scales' brightness as captured (today's
+  restoration lifts it 2 to 3 %), but the difference shows rings round every glint.
+
+t5-glint-root-vs-linear-vs-unrestored-x1694-y4119-192px.png
+  A closer look at one bright yellow glint, 192 px: today | linear light | unrestored | difference 8 times. The
+  rings are plain in the difference; in the picture the glint sits in a slightly darker surround on close
+  inspection. Over the whole picture 8 % of the pixels just outside glints fall to under half their level in
+  linear light, against under 1 % today. Today's way is the better one.
