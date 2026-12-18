@@ -1,0 +1,22 @@
+rgb_cam (white-balanced camera -> linear sRGB):
+[[ 1.522 -0.34  -0.183]
+ [-0.169  1.633 -0.464]
+ [-0.013 -0.418  1.431]]
+
+(a) lamp, as-shot WB: R/G 0.560  B/G 0.389
+  output sd (R, G, B) relative to grey: [0.0416 0.028  0.0465]  luminance sd: 0.0182
+  share of luminance variance from camera R, G, B: [0.088 0.689 0.223]
+  share of output-blue variance from camera R, G, B: [0.    0.016 0.984]
+  sd of (B - Y), (R - Y): 0.0589 0.0408
+
+(b) lamp, butterfly medians: R/G 0.670  B/G 0.270
+  output sd (R, G, B) relative to grey: [0.0383 0.0296 0.0557]  luminance sd: 0.019
+  share of luminance variance from camera R, G, B: [0.068 0.636 0.296]
+  share of output-blue variance from camera R, G, B: [0.    0.011 0.989]
+  sd of (B - Y), (R - Y): 0.0692 0.0382
+
+(c) daylight: R/G 0.376  B/G 0.668
+  output sd (R, G, B) relative to grey: [0.0503 0.0264 0.0357]  luminance sd: 0.0178
+  share of luminance variance from camera R, G, B: [0.139 0.725 0.137]
+  share of output-blue variance from camera R, G, B: [0.    0.028 0.972]
+  sd of (B - Y), (R - Y): 0.0473 0.0477
