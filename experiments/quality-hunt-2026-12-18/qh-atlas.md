@@ -83,8 +83,9 @@ full size.
 - **qh-atlas-03, unkeyed ground: not settled by rendering.** The command line develops the recipe as saved and
   never seeds a key; the fresh harlequin and green-gold scarab exports read 0.0295 and 0.0080 nits, as before.
   Whether today's desktop seeds a key when these photographs are opened stays ARGUED.
-- **New: the butterfly cannot be stacked with these settings.** Two renders stalled at the same point (entry
-  qh-atlas-08).
+- **New: with tonight's lean read-ahead (512 MB) the fold never ends on the two captures planned with reactive
+  highlight groups** (the butterfly, tonight's night11 close-up); with 2048 MB the night11 stack finishes
+  (entry qh-atlas-08).
 - **New, a gain worth one line:** the harlequin (stacked 11-22) re-stacked today resolves its fine hairs more
   crisply (`crops/f8-harlequin-hairs-oldmaster-vs-fresh-7480-3120-128-T1z3.png`; diagonal power near
   0.5 cycles/px 24x higher on the same box). That is detail, not a defect; it fooled the tile indicator
@@ -104,6 +105,27 @@ full size.
 
 From about 03:14 every render queued with a ticket under `locks\queue` (coordinator's rule) and took the lock
 only when no older ticket waited, or after an older ticket had left a free lock untaken for 5 minutes.
+
+### The rig's close-up of tonight (night11 product)
+
+`C:\strehl-scratch\impl\rig\caps\night11\product\stack-1797591159745-115392` (64 four-shot planes from focus
+60000 to 61071 in steps of 17, with highlight rungs, 512 archives, `raws_downloaded: true`). With tonight's lean
+settings it stops after the fold (qh-atlas-08); rendered with `STREHL_DECODE_THREADS=8 STREHL_READ_AHEAD_MB=2048`
+(n11-decode8; the same master with 3 decode threads) and developed with the default recipe (the owner has none
+for it) at the HDR preset. What it shows:
+- The in-focus scales of the leg and pronotum are clean at native scale (`crops/f9-night11-scales-fresh-1800-4600-
+  192-T1z2.png`); black pits 0 (`tables/fresh/n11-holes.txt`).
+- Most of the frame lies outside the planned focus range (the right half: the far legs are soft by plan, not by
+  render; `crops/f9-night11-overview-orientation-only-T1.png`, orientation only).
+- The ground is not keyed (default recipe): 0.117 nits, with the defocused legs' light over it (`n11-ground.txt`).
+- `magenta.py` counts 116 patches, but the crop shows real blue-violet scales
+  (`crops/f9-night11-blue-scale-not-magenta-3362-4806-160-T3z2.png`): the measure is fooled by saturated blue
+  and is only meaningful inside white highlights (as on the green-gold scarab).
+- A faint diagonal grid in smooth defocused areas: green power at 0.5 cycles/px 210x the box median at
+  (7460,5410), visible only in a x12 high-pass view (`crops/f9-night11-defocus-grid-highpass-7460-5410-96-x12z3.png`);
+  not at T1. MEASURED, not visible.
+- Colour spill outside the silhouette: blue 0.77, red 1.06 against green (`n11-rimspill.txt`): no coloured halo
+  on this subject.
 
 ## What was looked at
 
@@ -180,7 +202,7 @@ emulation (`web.py`) for the fresh renders. "Fresh" means seen in a render of to
 | 2 | Coloured halo outside the silhouette (07) | a thin magenta or blue line on dark-side edges | red/blue spill 1.2-1.5x green on 3 of 4 subjects | the harlequin's leg edge at T1, enlarged | 1-2 px band | yes |
 | 3 | Grey collar where the ground key stops (04) | each claw, seta, tubercle in a dim grey bubble | every keyed edge: 54 % of pixels non-zero at 17-32 px (green scarab), 10 % (weevil) | not at T1; clear at +4 stops; 0.1-0.4 nits on HDR | not visible (1-2 px) | yes |
 | 4 | Residual grid on glints (02, residual) | faint pixel grid on a few glints | one box of the green scarab 68-156x the median | only enlarged at T3 | no | yes |
-| - | The butterfly cannot be stacked (08) | no picture | 4 of 4 attempts | - | - | yes |
+| - | The fold never ends with a 512 MB read-ahead on reactive-highlight captures (08) | no picture | 6 of 6 attempts on 2 captures | - | - | yes |
 
 ### In the owner's published files, gone after a re-export or re-stack
 
@@ -512,8 +534,8 @@ renders of the second pass are listed in "Second pass: fresh renders".
 - What is lost today: the butterfly (`stack-1796648455445-2293`, the owner's most recent photograph) and the
   rig's close-up product stack of tonight (`night11\product\stack-1797591159745-115392`, 64 planes,
   four-shot groups with highlight rungs) cannot be stacked with candidate 19 under tonight's settings: every
-  attempt folds all planes and then stops working, with no output and no error, until stopped. So the
-  close-up asked for in the coordinator's step 3 has no fresh render here.
+  attempt with tonight's lean settings folds all planes and then stops working, with no output and no error,
+  until stopped. With a larger read-ahead budget the night11 stack renders (below).
 - Evidence: MEASURED, four renders, same capture, fresh cache each:
 
   | Render | Settings beyond the desktop's | Last log line (time) | Then |
@@ -525,6 +547,8 @@ renders of the second pass are listed in "Second pass: fresh renders".
 
   | n11 (night11 product) | lean | frame 64 of 64 folded, a heartbeat (03:49:20) | 300 s silent; stopped |
   | n11-hlf-off | lean, `STREHL_HIGHLIGHT_FUSION=off` | frame 64 of 64 folded (04:00:35) | 300 s silent; stopped |
+  | n11-decode8 | `STREHL_DECODE_THREADS=8`, `STREHL_READ_AHEAD_MB=2048` | finished, 56.6 s | master 9c4616c75715 |
+  | n11-ra2048 | `STREHL_READ_AHEAD_MB=2048` (3 decode threads) | finished, 64.5 s | the same master |
 
   A healthy render at that instant prints the fold trace within seconds of its last frame (the green-gold
   scarab's next line is `fold trace : 57.02 s of fold`). Log tails: `tables/fresh/bfly-stalled-log-tail.txt`,
@@ -545,16 +569,27 @@ renders of the second pass are listed in "Second pass: fresh renders".
   11680-11687): after the last frame is folded and before `fold_trace::report`, the fold drains the device
   (`gpu.wait_idle`), finishes the chunk, stops the decode-ahead (`ahead.stop()`), ends the highlight pass,
   clears the preload and then joins the decoder and prefetcher threads. One of these waits forever; which one is
-  not shown (no stack could be taken: no debugger on this PC). An arm with more decode threads and read-ahead
-  is in "Second pass, later renders".
-- Proposed fix: a watchdog in the engine itself: the fold's end waits on named work (decoders, companion loaders)
-  with a timeout that reports what is outstanding; then the defect. The owner's desktop, which runs with 32
+  not shown (no stack could be taken: no debugger on this PC).
+  **The trigger is the read-ahead budget** (VERIFIED on the night11 stack): with `STREHL_READ_AHEAD_MB=2048` it
+  finishes, both with 8 decode threads (n11-decode8, 56.6 s) and with the night's 3 (n11-ra2048, 64.5 s), and
+  the two masters are identical (SHA-256 9c4616c75715...); with 512 it stops (n11, n11-hlf-off). 512 MB was the
+  coordinator's lean setting for tonight; the brief's own was 1024 (not tried); the desktop sets none and
+  takes the engine's default, so the owner's desktop is probably not affected (ARGUED, not run). It is still a
+  hang the engine should not have: a small budget should cost speed, not deadlock. The two captures that stop
+  are the two planned with reactive highlight groups (`highlight.react: true`); the harlequin, whose files are
+  larger than the night11 stack's (44.5 against 38.5 MB on average), finishes at 512 MB, so file size alone does
+  not explain it.
+- Proposed fix: find the wait at the fold's end that a full read-ahead budget can starve (decode-ahead stop,
+  prefetchers, preload clear; `merge_cmd.rs` about 11460-11687) and make a full budget block a reader without
+  blocking the fold's end; a test that folds a reactive four-shot capture with a budget smaller than one group's
+  files. Also an engine watchdog: the end of the fold reports what it still waits on after 60 s. The owner's desktop, which runs with 32
   workers and no watchdog, should be checked on this capture by the root (UNVERIFIED whether it hangs there).
 - Expected gain: the owner's newest photograph can be stacked again; a hang becomes a message.
 - Cost and risks: none in picture terms.
 - Control: the four other subjects and the dragonfly under the same settings and build finished.
 - Known ground: none found in `qh-ground.md`.
-- Confidence: high that it stops (four times, three settings); low on the cause.
+- Confidence: high that it stops (six times, two captures) and on the trigger (read-ahead 512 against 2048,
+  same capture, same master when it finishes); low on the exact wait.
 
 ## Negatives
 
