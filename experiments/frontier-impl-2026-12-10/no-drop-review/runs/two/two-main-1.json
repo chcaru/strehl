@@ -1,0 +1,189 @@
+{
+ "name": "two-main-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-main\\Strehl.exe",
+ "offset": "3",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\emptyreg",
+ "host_load_before": "idle_s=25,789 wow=0 cpu_load=12 time=17:27",
+ "first_desktop": {
+  "launch": "ew-no-drop\\druns\\two-main-1\\local-a cache C:\\strehl-scratch\\impl\\review-no-drop\\druns\\two-main-1\\local-a\\strehl\\warpmaps",
+  "shutdown": 0,
+  "closed_at": 1797557239.32
+ },
+ "launch": ".json\",\"session\":\"\nlaunch two-main-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\druns\\two-main-1\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\druns\\two-main-1\\local\\strehl\\warpmaps",
+ "published_s": 0.37,
+ "desktop_called_s": 0.37,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 3.41,
+ "rows": [
+  {
+   "s": 0.02,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 41.13,
+   "row": "unknown",
+   "failure": "the desktop did not answer in time",
+   "requests": [],
+   "fixture": ""
+  }
+ ],
+ "first_move_s": 1.07,
+ "moves": 33,
+ "stages": [
+  [
+   0.02,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.44,
+   "sweep",
+   null,
+   null,
+   57499,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.86,
+   "sweep",
+   null,
+   null,
+   58002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.27,
+   "sweep",
+   null,
+   null,
+   58377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.67,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   17.07,
+   "sweep",
+   null,
+   null,
+   59314,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   20.37,
+   "sweep",
+   null,
+   null,
+   59689,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   23.71,
+   "sweep",
+   null,
+   null,
+   60064,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   27.1,
+   "sweep",
+   null,
+   null,
+   60439,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   30.45,
+   "sweep",
+   null,
+   null,
+   60814,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   33.82,
+   "sweep",
+   null,
+   null,
+   61377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   37.21,
+   "sweep",
+   null,
+   null,
+   61752,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   40.6,
+   "sweep",
+   null,
+   null,
+   62127,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   44.02,
+   "sweep",
+   null,
+   null,
+   62689,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   47.37,
+   "sweep",
+   null,
+   null,
+   63064,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [],
+ "verdict": {
+  "held": false,
+  "failed": [
+   "the desktop did not answer in time"
+  ],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 33
+ },
+ "desktop_log": []
+}

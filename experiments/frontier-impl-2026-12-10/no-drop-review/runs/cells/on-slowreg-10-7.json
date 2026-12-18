@@ -1,0 +1,140 @@
+{
+ "name": "on-slowreg-10-7",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "10",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\slowreg",
+ "host_load_before": "idle_s=27,103 wow=0 cpu_load=10 time=17:49",
+ "launch": "n\",\"s\nlaunch on-slowreg-10-7 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-slowreg-10-7\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-slowreg-10-7\\local\\strehl\\warpmaps",
+ "published_s": 0.34,
+ "desktop_called_s": 0.6,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 10.47,
+ "rows": [
+  {
+   "s": 0.03,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.75,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 1.01,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": "held"
+  },
+  {
+   "s": 1.28,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 2.04,
+ "moves": 9,
+ "stages": [
+  [
+   0.03,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.34,
+   "sweep",
+   null,
+   null,
+   57499,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.71,
+   "sweep",
+   null,
+   null,
+   58002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.02,
+   "sweep",
+   null,
+   null,
+   58377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.42,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797558560953 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "17:49:10.086 capture request this desktop runs its holds as desktop 1a8996d1",
+  "17:49:19.981 capture request sent hold_stand {\"names\":[]} (407cfa72)",
+  "17:49:20.012 capture request queued focus {\"target\":57499} (35d11c8f) behind 1 waiting and one sent",
+  "17:49:20.716 capture request accepted hold_stand {\"names\":[]} (407cfa72)",
+  "17:49:20.717 capture request hold request 1 from the host: hold Heating (to desktop 1a8996d1)",
+  "17:49:21.081 capture request hold answer posted: hold_result {\"desktop\":\"1a8996d14d71d8ea4f75d0178bbe429ebdb8abbda1a4c3c1\",\"outcome\":\"held\",\"request\":1}",
+  "17:49:21.887 capture request accepted focus {\"target\":57499} (35d11c8f)",
+  "17:49:23.058 capture request sent focus {\"target\":57627} (1a088230)",
+  "17:49:23.191 capture request accepted focus {\"target\":57627} (1a088230)",
+  "17:49:24.331 capture request sent focus {\"target\":57814} (cc7a9894)",
+  "17:49:24.335 capture request accepted focus {\"target\":57814} (cc7a9894)",
+  "17:49:25.483 capture request sent focus {\"target\":58002} (bc780785)",
+  "17:49:25.486 capture request accepted focus {\"target\":58002} (bc780785)",
+  "17:49:26.855 capture request sent focus {\"target\":58189} (2178ee33)",
+  "17:49:26.857 capture request accepted focus {\"target\":58189} (2178ee33)",
+  "17:49:28.354 capture request sent focus {\"target\":58377} (82e2d150)",
+  "17:49:28.357 capture request accepted focus {\"target\":58377} (82e2d150)",
+  "17:49:29.850 capture request sent focus {\"target\":58564} (3d98fbe9)",
+  "17:49:29.853 capture request accepted focus {\"target\":58564} (3d98fbe9)",
+  "17:49:31.349 capture request sent focus {\"target\":58752} (b0b25101)",
+  "17:49:31.351 capture request accepted focus {\"target\":58752} (b0b25101)",
+  "17:49:32.846 capture request sent focus {\"target\":58939} (6db708cf)",
+  "17:49:32.849 capture request accepted focus {\"target\":58939} (6db708cf)",
+  "17:49:34.374 capture request sent focus {\"target\":59127} (8003ce66)",
+  "17:49:34.376 capture request accepted focus {\"target\":59127} (8003ce66)",
+  "17:49:35.594 capture request hold request 2 from the host: release Heating (to desktop 1a8996d1)",
+  "17:49:35.596 capture request hold answer posted: hold_result {\"desktop\":\"1a8996d14d71d8ea4f75d0178bbe429ebdb8abbda1a4c3c1\",\"outcome\":\"released\",\"request\":2}",
+  "17:49:35.749 capture request sent focus {\"target\":59314} (94011167)",
+  "17:49:35.752 capture request accepted focus {\"target\":59314} (94011167)"
+ ]
+}
