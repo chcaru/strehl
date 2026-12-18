@@ -13,6 +13,7 @@ the same synthetic input.
 its green is in log terms (a cross-bilateral on ln G, range sigma `RANGE`), so a glint does not lend
 its colour to the body beside it and a body does not lend its colour to the ground.
 """
+import re
 import sys
 
 import numpy as np
@@ -100,6 +101,95 @@ def synthetic():
         print(f'flat noise, {name}: sd R {o[..., 0].std():.5f} B {o[..., 2].std():.5f}')
 
 
+SRGB_TO_XYZ = np.array([[0.4124564, 0.3575761, 0.1804375],
+                        [0.2126729, 0.7151522, 0.0721750],
+                        [0.0193339, 0.1191920, 0.9503041]])
+
+
+def cam_from_srgb(log_path):
+    """strehl-core color.rs camera_to_srgb, steps 1-2: row-normalised xyz_to_cam . sRGB_to_XYZ, from the
+    'XYZ->cam rows' line of the render log (4 decimals)."""
+    line = next(l for l in open(log_path, encoding='utf-8', errors='replace') if 'XYZ->cam rows' in l)
+    v = np.array([float(x) for x in re.findall(r'-?\d+\.\d+', line.split('rows:')[1])]).reshape(3, 3)
+    m = v @ SRGB_TO_XYZ
+    return m / m.sum(axis=1, keepdims=True)
+
+
+def read_crop(path, x, y, s):
+    import tifffile
+    return np.ascontiguousarray(tifffile.memmap(path, mode='r')[y:y + s, x:x + s]).astype(np.float32)
+
+
+def disk_dilate(mask, r):
+    out = mask.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r:
+                out |= np.roll(np.roll(mask, dy, 0), dx, 1)
+    return out
+
+
+def lin_to_oklab(c):
+    m1 = np.array([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566],
+                   [0.0883024619, 0.2817188376, 0.6299787005]])
+    m2 = np.array([[0.2104542553, 0.7936177850, -0.0040720468], [1.9779984951, -2.4285922050, 0.4505937099],
+                   [0.0259040371, 0.7827717662, -0.8086757660]])
+    return np.cbrt(c @ m1.T) @ m2.T
+
+
+def pair(default_master, raw_master, log_path, x, y, s, prefix):
+    import imagecodecs
+    c = cam_from_srgb(log_path)
+    ci = np.linalg.inv(c)
+    d = read_crop(default_master, x, y, s)
+    r = read_crop(raw_master, x, y, s)
+    cam_r = r @ c.T
+    mirror = smooth_chroma(cam_r) @ ci.T
+    gd = guided(cam_r) @ ci.T
+    y709 = np.array([0.2126, 0.7152, 0.0722])
+    lum = r @ y709
+    # Control: the mirror of the product's smoothing on the raw arm against the default arm.
+    err = np.abs(mirror - d) / np.maximum(np.abs(d), 1e-3)
+    print(f'mirror vs default arm: median rel. diff {np.median(err):.2e}, share under 1e-3 {np.mean(err < 1e-3):.4f}')
+    # Rings: glints (raw-arm luminance over 4x the crop's 90th percentile of the visible picture), and the
+    # silhouette (the visible picture's edge against the ground).
+    vis = lum > 0.02 * np.percentile(lum, 99)
+    glint = lum > 4 * np.percentile(lum[vis], 90)
+    ring = disk_dilate(glint, 2) & ~glint & vis
+    far = ~disk_dilate(glint, 8) & vis & ~disk_dilate(~vis, 8)
+    edge_in = vis & disk_dilate(~vis, 2) & ~glint
+    res = {}
+    for name, m in (('ring 1-2 px around glints', ring), ('inner rim 1-2 px of the silhouette', edge_in),
+                    ('control: 8 px from glints and the ground', far)):
+        if m.sum() == 0:
+            continue
+        row = []
+        for arm, a in (('default', d), ('guided', gd)):
+            la, lr = lin_to_oklab(np.maximum(a[m], 0)), lin_to_oklab(np.maximum(r[m], 0))
+            diff = la - lr
+            ch_a = np.hypot(la[:, 1], la[:, 2]).mean()
+            ch_r = np.hypot(lr[:, 1], lr[:, 2]).mean()
+            row.append((arm, 100 * diff.mean(0), 100 * diff.std(0) / np.sqrt(m.sum()), ch_a / ch_r))
+        res[name] = (int(m.sum()), row)
+        print(f'{name}: {m.sum()} px')
+        for arm, mu, se, chroma in row:
+            print(f'   {arm:8s} - carry raw, mean OKLab x100 dL {mu[0]:+.3f} da {mu[1]:+.3f} db {mu[2]:+.3f} '
+                  f'(se {se[0]:.3f} {se[1]:.3f} {se[2]:.3f}); mean chroma ratio {chroma:.3f}')
+        neg = (d[m] < 0).any(axis=1).mean()
+        print(f'   share with a negative channel: default {neg:.3f}, carry raw {(r[m] < 0).any(axis=1).mean():.3f}, '
+              f'guided {(gd[m] < 0).any(axis=1).mean():.3f}')
+    # Crops, one display transform: x/white of the crop's 99.9th percentile luminance, clipped, sRGB-coded.
+    white = np.percentile(lum, 99.9)
+    enc = lambda v: np.where(v <= 0.0031308, 12.92 * v, 1.055 * np.maximum(v, 0) ** (1 / 2.4) - 0.055)
+    for arm, a in (('default', d), ('carryraw', r), ('guided', gd)):
+        img = (enc(np.clip(a / white, 0, 1)) * 255 + 0.5).astype(np.uint8)
+        imagecodecs.imwrite(f'{prefix}-{arm}.png', img)
+    return res
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'synthetic':
         synthetic()
+    elif sys.argv[1] == 'pair':
+        pair(sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7]),
+             sys.argv[8])

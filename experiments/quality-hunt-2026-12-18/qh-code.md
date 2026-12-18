@@ -202,3 +202,155 @@ end-to-end byte comparisons recorded in ARCHITECTURE.md section 9. Noted, not a 
 - Confidence: high that the HDR export sharpens less than the SDR export at the same setting (a direct
   property of the code, shown on a synthetic and a real crop). Medium on how much it matters to the
   eye: a pair viewed on the owner's HDR display at the export size would raise it.
+
+### qh-code-04: a ladder rung's samples are resampled twice
+
+- Where: engine (highlight ladder, `STREHL_HIGHLIGHT_LADDER`, default on).
+- What is lost today: the brightest glint cores, the photosites that take the shortest rung's value,
+  pass through two Catmull-Rom interpolations instead of one, so they are slightly softer and lower
+  than the rest of the picture. Small, and confined to glint cores.
+- Evidence:
+  - VERIFIED by reading: `merge_ladder` takes a shorter rung's value at the longest rung's photosite by
+    `Assembled::interpolate` (Catmull-Rom, `highlight-fusion.rs:1456-1489`, `:1973`, weights `cr`
+    `:1997`) at the measured rung shift, stores it as u16 in the longest rung's members (`:1105-1110`),
+    and the gather then pulls the companion through its own placement with Catmull-Rom again
+    (`highlight-fusion.rs:4030`; ARCHITECTURE.md 7, "one resampling pass, ever").
+  - MEASURED from a render's own record, `ladder.py` on the sunset moth's
+    `highlight-report.jsonl` (library render `strehl-1796662060204-26336-0`, read only): 154 rung
+    shifts, 6 183 952 photosites given a shorter rung's value over 99 planes; fractional part of the
+    shift |x| median 0.084, p95 0.185; |y| median 0.215, p95 0.420.
+  - DERIVED with the product's weights: the extra interpolation's transfer at 0.125 / 0.25 / 0.375 /
+    0.5 cycles/px is 0.996 / 0.951 / 0.839 / 0.763 at the median vertical fraction and 0.992 / 0.890 /
+    0.580 / 0.237 at the p95. A glint core (Gaussian, sigma 0.6 px) peaks +2.9 % (median) to -5.9 %
+    (p95) against one interpolation. Output: [qh-code/ladder-moth.txt](qh-code/ladder-moth.txt).
+- Cause: VERIFIED to the line.
+- Proposed fix: do not store interpolated rung values. Carry each shorter rung's replaced sites to the
+  gather as the companion's sparse list already travels (site, weight, value) with the rung's placement
+  composed into the companion's (companion placement plus the rung shift and row term), so the gather
+  pulls them once. Switch `STREHL_HIGHLIGHT_LADDER_PULL=composed`, default `stored` (today's bytes).
+- Expected gain: up to 0.42 of extra blur at 0.375 cycles/px removed on the p95 glint core; nothing
+  elsewhere. Not shown at native scale.
+- Cost and risks: a second sparse list through the gather on the CPU and the device; rule 51 exposure on
+  ladder stacks only. The stored u16 path also divides by `scale` (2.47 on the moth); that rounding
+  goes too.
+- Control: an integer rung shift must give identical bytes in both arms (fraction 0: transfer 1.000).
+  Not run as a render.
+- Known ground: the ladder (S1 N13, N15, N16; LAD) and its per-rung variance (FX2 review) are recorded;
+  the double resample is not. New.
+- Confidence: high that it happens; low that it is visible: glint cores sit at or above display white
+  in SDR. A pair of HDR renders of a ladder stack at native scale (`composed` against `stored`) would
+  settle it.
+
+### qh-code-05: the HDR rendition's display curve skips negative channels
+
+- Where: develop, HDR exports (both owner presets) and the HDR gain-map rendition.
+- What is lost today: colours outside the sRGB gamut (saturated greens, blues and reds, 8 % of the moth
+  crop's visible pixels) come out more saturated and shifted in the HDR export than the same picture's
+  SDR rendition, because the per-channel display S-curve darkens the small positive channels and
+  leaves the negative one at full strength.
+- Evidence:
+  - VERIFIED to the line: `developed_sample` (`strehl-edit/src/image.rs:444-461`) returns a negative
+    channel untouched (`if linear < 0.0 { return linear; }`) and passes every other channel through the
+    baseline's S-curve on sRGB-coded values; at the masters' contrast 0.55 a small positive channel is
+    scaled by 0.47-0.52 and a negative one by 1.00 (slope 0.45 against 1.0 either side of zero).
+    The SDR rendition brings the colour into the gamut first (knee, grey blend), so it never meets a
+    negative channel.
+  - VERIFIED, failing input, `qh_code_hdr_curve_treats_a_negative_channel_like_a_positive_one`
+    (`qh-code-tests.rs`): green `[-0.02, 0.15, 0.03]` (linear sRGB) renders `[-0.0200, 0.1350, 0.0168]`
+    today, `[-0.0104, 0.1350, 0.0168]` if the curve acts on the channel's magnitude (odd extension):
+    dE OKLab x100 0.97.
+  - MEASURED on two master crops (default recipe; pixels between 1/256 and 0.6 of white, where SDR and
+    HDR are meant to be one rendition, `image.rs:441-443`): dE OKLab x100 between the HDR rendition
+    (divided by reference white) and the SDR Rec.2020 rendition, median / p95:
+
+    | crop | pixels with a negative sRGB channel | control, no negative channel | negative, today | negative, odd extension | today against odd |
+    | --- | --- | --- | --- | --- | --- |
+    | sunset moth (2400, 1000), 1492 px | 141 224 of 1 763 433 (8.0 %) | 0.27 / 0.95 | 0.76 / 3.95 | 0.72 / 1.85 | 0.48 / 2.48 |
+    | green scarab (4320, 2560), 1492 px | 15 972 of 2 055 612 (0.8 %) | 0.14 / 0.69 | 1.10 / 17.70 | 0.49 / 3.58 | 0.67 / 8.79 |
+
+    Crops: moth master `strehl-1796662060204-26336-0`, scarab master `strehl-1796517716087-30520-0`
+    (owner's library, read only); outputs [edit-tests-moth-x2400-y1000-s1492.txt](qh-code/edit-tests-moth-x2400-y1000-s1492.txt),
+    [edit-tests-scarab-x4320-y2560-s1492.txt](qh-code/edit-tests-scarab-x4320-y2560-s1492.txt).
+- Cause: VERIFIED to the line. What the HDR export then does with the colour (Rec.2020 conversion,
+  `hdr_gamut`) does not undo it: a colour outside sRGB is inside Rec.2020 and passes unchanged.
+- Proposed fix: in `developed_sample`, curve the magnitude and keep the sign
+  (`-styled(-linear)` for a negative channel), or better, apply the S-curve to a hue-preserving norm
+  (the placement's `max(luma, 0.0722 * max)`) and scale the three channels by one ratio. Switch
+  `STREHL_HDR_CURVE_NEGATIVE=odd`, default `pass` (today's bytes). The SDR path is untouched.
+- Expected gain: HDR exports of saturated subjects agree with their SDR rendition: on the moth crop the
+  p95 disagreement on the affected pixels halves (3.95 to 1.85), on the scarab crop 17.70 to 3.58.
+  Not shown at native scale on a display.
+- Cost and risks: none in time. The HDR look of saturated colour changes (less saturated where it was
+  pushed): the owner should see a pair before it becomes a default.
+- Control: pixels without a negative channel, where today and the odd extension are the same function,
+  give the floor (0.27 / 0.95 and 0.14 / 0.69). What would falsify the claim that today is the outlier:
+  the odd extension landing farther from the SDR rendition than today; it lands closer on both crops.
+- Known ground: finish.md D1 (black holes from non-positive luminance) and D2 (one roll-off for SDR and
+  HDR, proposed) touch the same function; neither names the negative-channel bypass. New.
+- Confidence: medium. The mechanism and the disagreement are measured; which rendition the owner prefers
+  for saturated colour is a matter of look. A pair of HDR exports of the moth on the owner's display
+  would settle it.
+
+### qh-code-03: the zoomed-out desktop view develops before it shrinks; the export shrinks after
+
+- Where: desktop (view) against export (any resized export, the Web preset among them).
+- What is lost today: at the Web size the desktop shows glint fields and bright scales brighter and
+  more numerous than the export writes: the owner judges sparkle on a view the export does not give.
+- Evidence:
+  - VERIFIED to the line: the view averages the scene-linear master over each display pixel and then
+    develops the mean (`display-region.rs:163-194`); the export develops every source pixel, then
+    sRGB-decodes and resizes (Mitchell) in display-linear light (`export-pipeline.rs:340-353`). The
+    tone curve and shoulder are not linear, so the two orders differ wherever a display pixel covers
+    unequal light.
+  - MEASURED, `qh_code_preview_matches_the_export_at_the_same_size` (`qh-code-tests.rs`; default recipe;
+    view at stride 4 against the export resized to the same 373 x 373; sRGB SDR, no sharpening):
+
+    | crop | mean display luminance, view / export | pixels over display 0.8, view / export | rms difference |
+    | --- | --- | --- | --- |
+    | sunset moth (2400, 1000), 1492 px | 0.0634 / 0.0607 (1.044) | 0.12 % / 0.02 % | 5.87 codes |
+    | green scarab (4320, 2560), 1492 px | 0.1064 / 0.1060 (1.004) | 0.66 % / 0.44 % | 3.93 codes |
+
+    Crops, whole 373 x 373 outputs, each its own 8-bit sRGB codes:
+    [moth view](qh-code/moth-x2400-y1000-s1492-view-stride4.png),
+    [moth export](qh-code/moth-x2400-y1000-s1492-export-373.png),
+    [scarab view](qh-code/scarab-x4320-y2560-s1492-view-stride4.png),
+    [scarab export](qh-code/scarab-x4320-y2560-s1492-export-373.png).
+- Cause: VERIFIED to the line (order of operations). The rms difference also holds the two filters'
+  different sharpness (box against Mitchell); the mean and the bright-pixel count do not depend on it.
+- Proposed fix: one order for both. Either the view develops at full size and then reduces (in
+  display-linear light, as the export), at a cost in interaction time (rule 51: measure smoothness), or
+  the export takes the view's order, which is finish.md D5's proposal (stopped: in HDR it made glints
+  dimmer, 476 against 558 nits). The cheapest honest step: develop the view's tiles from a source
+  reduced by the export's own filter only when the view is at the export's size (an "export size"
+  zoom stop), so the owner can see what the Web file will hold. Switch `STREHL_VIEW_ORDER=export` on
+  the desktop, default `mean` (today).
+- Expected gain: what the owner sees zoomed out is what the Web file holds; on the moth crop the view
+  overstates mean light by 4.4 % and bright pixels six-fold.
+- Cost and risks: a full-size develop per tile change for the view (the export's own cost); smoothness
+  must be measured before and after (AGENTS.md, desktop changes).
+- Control: a flat region gives the same value in both orders (a constant is preserved by both filters
+  and by the tone curve applied to it); not run separately; the scarab crop, with smoother texture,
+  shows the smaller difference, as the mechanism predicts.
+- Known ground: finish.md D5 (resize order, stopped), audit row 12 (mipmaps for the zoomed-out view,
+  proposed). That the view already runs D5's order and the export does not is not recorded. New.
+- Confidence: medium. The difference is measured on two crops; that it misleads the owner's choices is
+  ARGUED.
+
+### qh-code-02: the colour-difference smoothing lends colour across glints and silhouettes
+
+- Where: engine (four-shot stacks; colour carry, `STREHL_CHROMA_FILTER=smooth`, default).
+- What is lost today: beside every glint the body's colour is washed toward the glint's white for one
+  to two pixels (and the glint tinted by the body), and every silhouette against the black ground gets
+  a pale inner rim and negative red and blue on the ground beside it.
+- Evidence:
+  - VERIFIED, failing input on the product function: `qh_code_chroma_smoothing_keeps_colour_beside_a_glint_and_a_silhouette`
+    (`crates/strehl-cli/src/merge_cmd/colour-carry.rs`, tests; `cargo test --locked -p strehl-cli
+    --release --lib qh_code -- --ignored --nocapture`): a green body (camera RGB 0.05 / 0.25 / 0.04)
+    with a 2 x 2 white glint (4.0): R/G beside the glint 0.200 -> 0.352 (1 px), 0.230 (2 px); the glint
+    1.000 -> 0.971. Body against a black ground: the rim R/G 0.200 -> 0.440 (1 px), 0.247 (2 px); the
+    ground beside it R -0.060, B -0.063 (1 px), -0.012 (2 px). Fails (ln R/G moved by up to 0.789).
+    Output: [qh-code/qh02-test.txt](qh-code/qh02-test.txt).
+  - The Python mirror (`chroma.py`, the same kernel) gives the same numbers to the printed digits, and a
+    guided prototype (the same Gaussian, neighbours weighted by likeness of ln G, range 0.25) leaves both
+    cases exactly as they were while quieting flat red and blue noise as much as the product (sd 0.0100
+    -> 0.0045 both): [qh-code/chroma-synthetic.txt](qh-code/chroma-synthetic.txt).

@@ -386,6 +386,80 @@ mod tests {
         }
     }
 
+    /// Quality hunt 2026-12-18, lane qh-code, entry qh-code-02: the smallest
+    /// failing input for the 1 px colour-difference smoothing. A green body
+    /// (camera RGB after white balance, normalised) with a white glint two
+    /// pixels wide, and the same body against a black ground. The smoothing
+    /// is meant to quiet red and blue noise; on noise-free input it should
+    /// leave each pixel's colour where it is. It moves the body's colour
+    /// beside the glint toward white and the glint toward green, and puts
+    /// negative red and blue on the black ground beside the silhouette.
+    /// Fails today. Run with `-- --ignored --nocapture`.
+    #[test]
+    #[ignore = "qh-code: a failing input, run by hand"]
+    fn qh_code_chroma_smoothing_keeps_colour_beside_a_glint_and_a_silhouette() {
+        let (w, h) = (41usize, 41usize);
+        let body = [0.05f32, 0.25, 0.04];
+        let glint = [4.0f32, 4.0, 4.0];
+        let at = |v: &[f32], x: usize, y: usize| -> [f32; 3] {
+            let i = (y * w + x) * 3;
+            [v[i], v[i + 1], v[i + 2]]
+        };
+        // Case 1: a 2 x 2 glint at (20..22, 20..22) on the body.
+        let mut img = vec![0f32; w * h * 3];
+        for y in 0..h {
+            for x in 0..w {
+                let p = if (20..22).contains(&x) && (20..22).contains(&y) {
+                    glint
+                } else {
+                    body
+                };
+                img[(y * w + x) * 3..(y * w + x) * 3 + 3].copy_from_slice(&p);
+            }
+        }
+        let mut out = img.clone();
+        smooth_chroma(&mut out, w, h);
+        let mut worst = 0.0f32;
+        eprintln!("glint case: pixel, input R/G B/G, smoothed R/G B/G");
+        for x in [17usize, 18, 19, 20] {
+            let (a, b) = (at(&img, x, 20), at(&out, x, 20));
+            eprintln!(
+                "  x {x}: {:.3} {:.3} -> {:.3} {:.3}",
+                a[0] / a[1],
+                a[2] / a[1],
+                b[0] / b[1],
+                b[2] / b[1]
+            );
+            worst = worst.max(((b[0] / b[1]) / (a[0] / a[1])).ln().abs());
+        }
+        // Case 2: the body on x < 20, a black ground from x = 20.
+        let mut img = vec![0f32; w * h * 3];
+        for y in 0..h {
+            for x in 0..20 {
+                img[(y * w + x) * 3..(y * w + x) * 3 + 3].copy_from_slice(&body);
+            }
+        }
+        let mut out = img.clone();
+        smooth_chroma(&mut out, w, h);
+        eprintln!("silhouette case: pixel, input RGB, smoothed RGB");
+        let mut negative = 0.0f32;
+        for x in [17usize, 18, 19, 20, 21, 22] {
+            let (a, b) = (at(&img, x, 20), at(&out, x, 20));
+            eprintln!(
+                "  x {x}: [{:.4} {:.4} {:.4}] -> [{:.4} {:.4} {:.4}]",
+                a[0], a[1], a[2], b[0], b[1], b[2]
+            );
+            negative = negative.min(b[0]).min(b[2]);
+            if a[1] > 0.0 {
+                worst = worst.max(((b[0] / b[1]) / (a[0] / a[1])).ln().abs());
+            }
+        }
+        assert!(
+            worst < 0.05 && negative >= 0.0,
+            "noise-free colour moved by up to {worst:.3} in ln(R/G); the ground got {negative:.4}"
+        );
+    }
+
     #[test]
     fn every_site_has_each_channel_exactly_once() {
         for (dx, dy) in BAND_PLANE_OFFSETS {
