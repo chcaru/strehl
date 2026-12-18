@@ -1,0 +1,6 @@
+671:noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+820:noise gate      : 2.00 x the modelled band-noise power. Below it, NO frame may win and the
+2678:noise gate      : ON (STREHL_RESTORE_NOISE_GATE) -- the increment kept where it exceeds 0.33 x what one frame's noise (the injected model) would add, local Gaussian 2 px
+2679:                  R: mean weight 0.059; under 0.1 on 92.0 %, over 0.9 on 3.0 % of the samples
+2680:                  G: mean weight 0.065; under 0.1 on 92.2 %, over 0.9 on 5.0 % of the samples
+2681:                  B: mean weight 0.060; under 0.1 on 92.6 %, over 0.9 on 4.4 % of the samples

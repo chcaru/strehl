@@ -29,6 +29,7 @@ import qhc  # noqa: E402
 T = 256
 PAD = 24
 odd_p, even_p, l1_p, lift_p, out_p = sys.argv[1:6]
+NG = float(sys.argv[6]) if len(sys.argv) > 6 else 1.0  # the meter's calibration: in-band noise over past-band level
 L1 = json.load(open(l1_p))
 FCG = L1['fc'][1]
 lift_d = json.load(open(lift_p))
@@ -72,7 +73,7 @@ def tile_pair(y, x):
     if yb - PAD < 0 or xb - PAD < 0 or yb + T + PAD > B_full.shape[0] or xb + T + PAD > B_full.shape[1]:
         return None
     b = B_full[yb - PAD:yb + T + PAD, xb - PAD:xb + T + PAD].astype(np.float64)
-    dy, dx = qhc.phase_corr(a, b, up=20)
+    dy, dx = qhc.phase_corr(a, b, up=10)
     b = qhc.fourier_shift(b, dy, dx)  # phase_corr's (dy, dx) moves b onto a
     b = b * (a.mean() / max(b.mean(), 1e-12))
     return a, b, (dy, dx)
@@ -106,11 +107,12 @@ for cls, ps in pairs.items():
 shape = np.nanmean(shape_acc, axis=0)
 past = (cen >= 1.10 * FCG) & (cen < 0.7)
 shape = shape / np.nanmean(shape[past])
-shape_fn = qhc.interp_gain(cen, np.nan_to_num(shape, nan=1.0))
+shape_meas = qhc.interp_gain(cen, np.nan_to_num(shape, nan=1.0))  # reported only: it carries focus differences
+shape_fn = lambda f: np.ones_like(f)  # noqa: E731  the design's shape is flat, as in local_master.py
 sb = qhc.stopband(0.97 * FCG, 1.07 * FCG)
 
 ARMS = ['identity', 'today', 'stopband', 'today+stopband', 'local-lift', 'local-shrink']
-res = {'global_offset': [GY, GX], 'noise_shape': {'centres': cen.tolist(), 'shape': shape.tolist()}, 'classes': {}}
+res = {'noise_gain': NG, 'global_offset': [int(GY), int(GX)], 'noise_shape': {'centres': cen.tolist(), 'shape': shape.tolist()}, 'classes': {}}
 meter = []
 placebo = []
 for cls, ps in pairs.items():
@@ -124,7 +126,7 @@ for cls, ps in pairs.items():
                                    qhc.radial_filter(b, lambda f: lift(f) * sb(f)))}
         for mode in ('lift', 'shrink'):
             oa, g, lev = qhc.local_restore(a, lift, shape_fn, 1.07 * FCG, design_on=M, mode=mode,
-                                           stop_lo=1.10 * FCG, stop_hi=0.5)
+                                           stop_lo=1.10 * FCG, stop_hi=0.5, noise_gain=NG)
             ob, _, _ = qhc.local_restore(b, lift, shape_fn, 1.07 * FCG, gains=g)
             outs['local-' + mode] = (oa, ob)
             if mode == 'lift' and i < 6:
@@ -144,9 +146,9 @@ for cls, ps in pairs.items():
             acc[arm]['N'].append(N)
         # the meter: M's power past 1.10 fc, carried by the shape, against the truth over 0.06-0.5
         Pm = qhc.radial_power(M[PAD:-PAD, PAD:-PAD], rings)
-        est = np.nanmean(Pm[past]) * np.nanmean(shape[(cen >= 0.06) & (cen < 0.5)])
+        est = np.nanmean(Pm[past])  # flat: the past-band level stands for the in-band level
         _, Nt = spectra(a, b)
-        tru = np.nanmean(Nt[(cen >= 0.06) & (cen < 0.5)])
+        tru = np.nanmean(Nt[(cen >= 0.30) & (cen < FCG)])  # the band where the lift is spent
         meter.append({'cls': cls, 'est': float(est), 'truth': float(tru), 'mean': float(M.mean())})
     out = {}
     for arm in ARMS:
@@ -154,7 +156,11 @@ for cls, ps in pairs.items():
         N = np.nanmedian(acc[arm]['N'], axis=0)
         out[arm] = {k: {'S': bandv(S, *v), 'N': bandv(N, *v)} for k, v in BANDS.items()}
     res['classes'][cls] = {'n': len(ps), 'arms': out}
-    print('==', cls, len(ps))
+    print('==', cls, len(ps), 'identity S/N (power) by band:', ' '.join('%s %.2f' % (k, v['S'] / max(v['N'], 1e-30))
+                                                             for k, v in out['identity'].items()))
+    mr = [m['est'] / m['truth'] for m in meter if m['cls'] == cls]
+    print('   meter est/truth in this class: median %.3f IQR %.3f-%.3f' % (np.median(mr), np.percentile(mr, 25),
+                                                                       np.percentile(mr, 75)))
     for arm in ARMS:
         t = out['today']
         print('  %-15s' % arm, ' | '.join('%s S %.3f N %.3f' % (k, np.sqrt(max(v['S'], 0) / max(t[k]['S'], 1e-30))

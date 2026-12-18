@@ -1,6 +1,6 @@
 """Lane qh-compute: native-scale crops of several scene-linear masters under ONE fixed display transform.
 
-    python -I lin_crops.py <out dir> <tag> <name=master.tiff> ... -- <y,x[,size]> ... [--lift K] [--diff i,j,K]
+    python -I lin_crops.py <out dir> <tag> <name=master.tiff> ... -- <y,x[,size]> ... [--lift K] [--diff i,j,K] [--tone black,white]
 
 Transform (identical for every panel): (v - 0.0001) / (0.39387 - 0.0001), the render's own tone points for
 this stack (its log: "tone: black 0.00010, white 0.39387 (linear)"), clipped, sRGB encoded; BT.709 linear
@@ -27,6 +27,8 @@ lift = 1.0
 diff = None
 if '--lift' in args:
     i = args.index('--lift'); lift = float(args[i + 1]); del args[i:i + 2]
+if '--tone' in args:
+    i = args.index('--tone'); BLACK, WHITE = [float(t) for t in args[i + 1].split(',')]; del args[i:i + 2]
 if '--diff' in args:
     i = args.index('--diff'); diff = [float(t) for t in args[i + 1].split(',')]; del args[i:i + 2]
 out, tag = args[0], args[1]

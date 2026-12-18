@@ -7,8 +7,9 @@
    in the square-root domain, (K * sqrt(x + o))^2 - o with o = 25 DN in master units, against the same
    response applied linearly (the placebo). The emulation's level ratio must track the engine's across tiles.
 3. The prototype correction, on the restored master: out' = out - G_s * (out - L), L the unrestored master
-   with the same delivered response applied linearly (per channel, the rich class's ring medians), G_s a
-   Gaussian of s = 4 px. It removes what the square root added at low frequency and keeps the restored
+   with the same delivered response applied linearly (per channel, the rich class's ring medians) to the
+   layer capped at 4 x the local body, the excess added back unfiltered (the engine's glint carry,
+   emulated), G_s a Gaussian of s = 4 px taken over samples away from glints only (smooth_bias). It removes what the square root added at low frequency and keeps the restored
    detail. Readings on rich tiles: level ratio against the unrestored, and the amplitude by band against
    today's (the price in detail, which must stay within 1 % above 0.10 cycles/px).
 With a last argument the corrected master is written (a copy of the restored master's file, tags kept).
@@ -34,9 +35,41 @@ cen = [0.0] + rich['green_ring_gain']['centres']
 lifts = [qhc.interp_gain(cen, [1.0] + [v if v == v else 1.0 for v in
                                        (rich[k] if k else rich['green_ring_gain']['median'])])
          for k in ('red_ring_gain', None, 'blue_ring_gain')]
-OFF = 25.0 / 14848.0  # 25 DN over the green white-to-black span; a stand-in for the engine's norm.scale
+OFF = 25.0 / 14848.0
+CAP = 4.0  # BODY_CAP: the engine filters min(x, 4 x body) and carries the excess (STREHL_RESTORE_GLINTS=carry)
+
+
+def body_map(x, block=32):
+    """The engine's local body level, emulated: the median of 32 px blocks, the largest of each block's 3 x 3
+    neighbourhood, interpolated (optical-restore.rs body_blocks / body_at)."""
+    from scipy.ndimage import maximum_filter, zoom
+    h, w = x.shape
+    bh, bw = max(1, h // block), max(1, w // block)
+    g = np.array([[np.median(x[i * block:(i + 1) * block, j * block:(j + 1) * block]) for j in range(bw)]
+                  for i in range(bh)])
+    g = maximum_filter(g, size=3, mode='nearest')
+    up = zoom(g, (h / bh, w / bw), order=1)
+    return np.maximum(up[:h, :w], 0)
+
+
+def smooth_bias(d, x, s=4.0):
+    """The level change d (restored - linear reference) smoothed at s px from samples away from glints only
+    (normalised convolution: glint samples, x over 4 x the body, grown 4 px, carry no weight), so that a
+    glint, where the square-root and linear treatments differ most, does not paint its surround."""
+    from scipy.ndimage import binary_dilation
+    m = binary_dilation(x > CAP * body_map(x), iterations=4)
+    w = (~m).astype(float)
+    return gaussian_filter(d * w, s, mode='reflect') / np.maximum(gaussian_filter(w, s, mode='reflect'), 1e-3)
+
+
+def linear_ref(x, lift, pad):
+    """Today's response applied linearly, with the engine's glint split: the capped layer filtered, the
+    excess over 4 x the body added back unfiltered."""
+    cap = CAP * body_map(x)
+    capped = np.minimum(x, cap)
+    return qhc.radial_filter(capped, lift, pad=pad) + (x - capped)  # 25 DN over the green white-to-black span; a stand-in for the engine's norm.scale
 S = 4.0
-P = 48
+P = 96
 res = {'classes': {}, 'emulation': {}, 'correction': {}}
 for cls in ('smooth', 'faint', 'middle', 'rich'):
     r = []
@@ -62,8 +95,8 @@ for y, x in L1['class_tiles']['rich']:
         base = B[P:-P, P:-P, c].mean()
         rt = np.sqrt(np.maximum(B[:, :, c], 0) + OFF)
         o_sq = np.maximum(qhc.radial_filter(rt, lifts[c], pad=P), 0) ** 2 - OFF
-        Lc = qhc.radial_filter(B[:, :, c], lifts[c], pad=P)
-        corr = A[:, :, c] - gaussian_filter(A[:, :, c] - Lc, S, mode='reflect')
+        Lc = linear_ref(B[:, :, c], lifts[c], P)
+        corr = A[:, :, c] - smooth_bias(A[:, :, c] - Lc, B[:, :, c], S)
         e.append(A[P:-P, P:-P, c].mean() / base)
         s_.append(o_sq[P:-P, P:-P].mean() / base)
         l_.append(Lc[P:-P, P:-P].mean() / base)
@@ -91,7 +124,7 @@ json.dump(res, open(out_p, 'w'), indent=1)
 if wr:
     shutil.copyfile(rest_p, wr)
     m = tifffile.memmap(wr, mode='r+')
-    Bk = 1024
+    Bk = 1536
     for c in range(3):
         for y in range(0, H, Bk):
             for x in range(0, W, Bk):
@@ -99,8 +132,8 @@ if wr:
                 x0, x1 = max(0, x - P), min(W, x + Bk + P)
                 A = np.asarray(a[y0:y1, x0:x1, c], float)
                 B = np.asarray(b[y0:y1, x0:x1, c], float)
-                Lc = qhc.radial_filter(B, lifts[c], pad=P)
-                corr = A - gaussian_filter(A - Lc, S, mode='reflect')
+                Lc = linear_ref(B, lifts[c], P)
+                corr = A - smooth_bias(A - Lc, B, S)
                 hb, wb = min(Bk, H - y), min(Bk, W - x)
                 m[y:y + hb, x:x + wb, c] = corr[y - y0:y - y0 + hb, x - x0:x - x0 + wb].astype(np.float32)
     m.flush()

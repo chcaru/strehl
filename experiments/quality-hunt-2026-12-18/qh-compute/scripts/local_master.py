@@ -1,7 +1,7 @@
 """Lane qh-compute, lead 4 prototype on a whole master's regions: the local per-frequency restoration
 (qhc.local_restore) applied to the UNRESTORED master, regions pasted into a copy for one develop.
 
-    python -I local_master.py <unrestored master> <out.tiff> <lead1.json> <mode> <y,x,size> ...
+    python -I local_master.py <unrestored master> <out.tiff> <lead1.json> <mode> [ng=<meter calibration>] <y,x,size> ...
 
 - lift per channel: today's delivered response on the rich tiles (lead1.json, rich class, per-ring median of
   restored over unrestored), so that where a window's S/N is high the prototype gives what today gives;
@@ -24,7 +24,11 @@ sys.path.insert(0, __file__.rsplit('\\', 1)[0] if '\\' in __file__ else '.')
 import qhc  # noqa: E402
 
 src, dst, l1p, mode = sys.argv[1:5]
-regions = [[int(v) for v in s.split(',')] for s in sys.argv[5:]]
+NG = 1.0
+rest = sys.argv[5:]
+if rest and rest[0].startswith('ng='):
+    NG = float(rest[0][3:]); rest = rest[1:]
+regions = [[int(v) for v in s.split(',')] for s in rest]
 L1 = json.load(open(l1p))
 FC = [0.40, 0.43, 0.55]
 rich = L1['rich']
@@ -50,7 +54,7 @@ for y, x, s in regions:
     blk = np.array(m[y0:y1, x0:x1, :3], dtype=np.float64)
     g = blk[:, :, 1]
     _, gains, lev = qhc.local_restore(g, lifts[1], shape_fn, 1.07 * FC[1], mode=mode, stop_lo=1.10 * FC[1],
-                                      stop_hi=0.5)
+                                      stop_hi=0.5, noise_gain=NG)
     out = np.empty_like(blk)
     for ch in range(3):
         # the green design's W, re-expressed against this channel's own lift and band end:

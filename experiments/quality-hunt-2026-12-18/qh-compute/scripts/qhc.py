@@ -166,7 +166,7 @@ def _padded(img, n):
 
 
 def design_local(img, lift_of_f, noise_shape_of_f, fc_stop, n=32, mode='lift', kappa=1.0,
-                 stop_lo=None, stop_hi=0.5, smooth=1, level_map=None):
+                 stop_lo=None, stop_hi=0.5, smooth=1, level_map=None, noise_gain=1.0):
     """The prototype's design. img: one channel, linear. In each n x n window (hop n/2, sqrt-Hann WOLA):
     - the window's noise power per coefficient is measured where the optics pass nothing
       (stop_lo <= |f| <= stop_hi) and carried to every frequency by the global noise shape
@@ -199,7 +199,7 @@ def design_local(img, lift_of_f, noise_shape_of_f, fc_stop, n=32, mode='lift', k
     for i, y in enumerate(ys):
         for j, xx in enumerate(xs):
             P[i, j] = np.abs(np.fft.fft2(x[y:y + n, xx:xx + n] * win)) ** 2 / wsum
-    lev = P[:, :, stop_mask].mean(axis=2) / shape_stop
+    lev = noise_gain * P[:, :, stop_mask].mean(axis=2) / shape_stop
     if level_map is not None:
         lev = level_map
     elif smooth:

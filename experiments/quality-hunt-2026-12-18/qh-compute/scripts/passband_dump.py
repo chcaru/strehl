@@ -26,8 +26,9 @@ for ch, name in zip(d['channels'], 'RGB'):
             if c[i] >= 0.30 and all(snr[i + k] < th for k in range(3)):
                 return float(c[i])
         return None
-    lines.append('%s: engine cutoff fitted %.3f, cube-root %.3f | reference S/N falls under 0.1 at %s, under 0.02 '
-                 'at %s | null 0.60-0.70: mean %.3f sd %.3f' % (name, ch['fitted_cutoff'], ch['cube_root_cutoff'],
+    cr = ch.get('cube_root_cutoff')
+    lines.append('%s: engine cutoff fitted %.3f, cube-root %s | reference S/N falls under 0.1 at %s, under 0.02 '
+                 'at %s | null 0.60-0.70: mean %.3f sd %.3f' % (name, ch['fitted_cutoff'], 'none' if cr is None else '%.3f' % cr,
                                                                end(0.1), end(0.02), null.mean(), null.std()))
     lines.append('   ref S/N by ring: ' + ' '.join('%.3f:%.3f' % (f, s) for f, s in zip(c, snr) if 0.25 <= f <= 0.60))
 open(sys.argv[2], 'w').write('\n'.join(lines) + '\n')
