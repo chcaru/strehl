@@ -1,0 +1,7 @@
+n11-lf-web: left n11v-lf-left.png, right n11v-lf-right.png, size 1372 x 1372, block 32
+control (planted x_left - x_right = -3.25, dy = -1.5): read dx median -3.160, dy median -1.496 over 4735 blocks
+blocks 4363 (NCC >= 0.7, textured); median NCC 0.910
+vertical disparity dy = y_left - y_right: median +0.001 px, robust sd 0.172, p95 |dy| 4.067, max |dy| 7.49
+   dy trend: +0.022 px per 1000 px in x, -0.225 per 1000 px in y (a rotation or scale between the eyes would show here)
+horizontal disparity dx = x_left - x_right: range p2..p98 -14.87 .. +13.31 px; against depth: slope +0.3871 px a frame, Spearman +0.896; |residual| > 2 px on 27.4 % of blocks, robust sd of residual 1.345
+   sign: near content (higher index) has larger x in the LEFT image: crossed for near, the left image is the left eye's

@@ -1,0 +1,7 @@
+ggs-page-web: left C:/strehl-scratch/impl/qh-depth/work/dibr/ggs-page-left.png, right C:/strehl-scratch/impl/qh-depth/work/dibr/ggs-page-right.png, size 2546 x 1697, block 32
+control (planted x_left - x_right = -3.25, dy = -1.5): read dx median -3.151, dy median -1.498 over 4637 blocks
+blocks 4447 (NCC >= 0.7, textured); median NCC 0.964
+vertical disparity dy = y_left - y_right: median -0.001 px, robust sd 0.042, p95 |dy| 0.393, max |dy| 7.47
+   dy trend: +0.038 px per 1000 px in x, -0.029 per 1000 px in y (a rotation or scale between the eyes would show here)
+horizontal disparity dx = x_left - x_right: range p2..p98 -19.95 .. +6.02 px; against depth: slope +0.2934 px a frame, Spearman +0.975; |residual| > 2 px on 9.4 % of blocks, robust sd of residual 0.798
+   sign: near content (higher index) has larger x in the LEFT image: crossed for near, the left image is the left eye's
