@@ -343,8 +343,8 @@ pub(crate) fn plan_cap_lines(view: &View, s: &Snapshot, now_ms: u64) -> Vec<Stri
 }
 
 /// The words for a hold its cap released: "Heating released by its
-/// 90-minute cap at 13:55: planes from 54 on were shot without Heating
-/// held", the plane when the run's journal has marked it. The minutes are
+/// 90-minute cap at 13:55: planes from 54 on were shot after the
+/// release", the plane when the run's journal has marked it. The minutes are
 /// the hold's own (from its hold-on to its cap), else `max_minutes`.
 pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Option<u64>) -> String {
     let max = a
@@ -361,11 +361,10 @@ pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Opti
         line += &format!(" at {}", super::clock_at(at));
     }
     // Said as what happened (planes from there were taken and marked, none
-    // lost): the review's own words.
+    // lost), with no name in the second half, so it reads the same for any
+    // hold (the root's words).
     if let Some(p) = from_plane {
-        // Second look, S2: the name as the owner wrote it, as every other
-        // hold line gives it ("Heating held until 13:55", "Heating released").
-        line += &format!(": planes from {p} on were shot without {} held", a.name);
+        line += &format!(": planes from {p} on were shot after the release");
     }
     line
 }

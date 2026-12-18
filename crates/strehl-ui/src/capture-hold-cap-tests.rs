@@ -213,7 +213,7 @@ fn at_the_cap_the_words_say_why_and_from_which_plane() {
     assert_eq!(
         line,
         format!(
-            "Heating released by its 90-minute cap at {at}: planes from 54 on were shot without Heating held"
+            "Heating released by its 90-minute cap at {at}: planes from 54 on were shot after the release"
         )
     );
     // No mark (yet, or a cap between stacks): the cap and its time only.
@@ -287,7 +287,7 @@ fn the_runs_journal_gives_day_10s_mark_from_plane_54() {
     assert_eq!(
         capped_line(a, None, cap_plane(&s, a)),
         format!(
-            "Heating released by its 90-minute cap at {}: planes from 54 on were shot without Heating held",
+            "Heating released by its 90-minute cap at {}: planes from 54 on were shot after the release",
             super::super::clock_at(1_797_544_542_628)
         )
     );

@@ -279,8 +279,9 @@ adc63c821 with three notes, merged here first (11b69cffe) with its tests.
   by two that state S1: not the release-now remedy alone, and ending with the release after the longer
   limit.
 - **S2.** Every other hold line gives the name as written ("Heating held until 13:55", "Heating
-  released", "Heating: releasing"; none lower-cases it). The words at the cap follow that rule: "planes
-  from 54 on were shot without Heating held".
+  released", "Heating: releasing"; none lower-cases it). The words at the cap first followed that rule
+  ("planes from 54 on were shot without Heating held"); the root then chose words with no name in the
+  second half, which read the same for any hold: "planes from 54 on were shot after the release".
 - **S3.** `read_cap_marks` keeps, with each journal's offset, up to 256 bytes at its start and as many
   just before the offset (`journal_fingerprint`, two small reads a cycle). A journal whose bytes there
   changed (replaced by other content) is read again from its start; one replaced by a longer copy of
@@ -294,7 +295,7 @@ The final words (VERIFIED by the tests and renders; times and planes as in day 1
 | Kept hold, release offered | "Heating will be released at 13:55, about plane 52 of 70: it has been held 74 of its 90 minutes; release it now and Start holds it afresh after its settle, or split the stack" | the same |
 | Kept hold, a fresh one capped too | "Heating will be released at 13:55, about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit too; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host), then release it now so Start holds it afresh" | "... and held afresh it would reach its limit too; split the stack, or raise its "At most, min" (now 100) in the rig settings, then release it now so Start holds it afresh" |
 | Fresh hold | "Heating will be released at about 18:56, about plane 247 of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise this hold's limit (max_minutes, now 90, in the holds file on the camera host)" | "...; split the stack, or raise its "At most, min" (now 100) in the rig settings" |
-| At the cap | "Heating released by its 90-minute cap at 13:55: planes from 54 on were shot without Heating held" | the same |
+| At the cap | "Heating released by its 90-minute cap at 13:55: planes from 54 on were shot after the release" | the same |
 
 Checks at this code (Windows, debug, `CARGO_BUILD_JOBS=4`, line-tables debug info, NASM on `PATH`):
 
