@@ -1,0 +1,2 @@
+lines: base 2004, lane 2004; compared 1665 / 1665; differing distinct lines 0
+restoration lines: base 3, lane 3, equal True
