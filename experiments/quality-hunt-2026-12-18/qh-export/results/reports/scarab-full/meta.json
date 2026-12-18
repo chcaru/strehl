@@ -1,0 +1,15 @@
+{
+  "hdr": "nits, Rec2020 primaries",
+  "height": 6336,
+  "peak_nits": 1000.0,
+  "reference_white_nits": 203.0,
+  "sdr": "sRGB-coded display values, sRGB primaries",
+  "settings": {
+    "color_space": "rec2020",
+    "format": "avif",
+    "hdr": true,
+    "quality": 100,
+    "speed": 6
+  },
+  "width": 9504
+}

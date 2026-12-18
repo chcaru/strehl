@@ -1,0 +1,9 @@
+phone 390 css x3 = 1170 catrom {'whole': {'ssimulacra2': 67.19, 'butteraugli': 9.107, 'pnorm3': 4.178}, 'hairs-body': 72.45, 'light_ratio_nonblack': 0.8820507319976254}
+phone 390 css x3 = 1170 box {'whole': {'ssimulacra2': 54.49, 'butteraugli': 8.667, 'pnorm3': 4.091}, 'hairs-body': 63.93, 'light_ratio_nonblack': 0.8855169865191682}
+phone 390 css x3 = 1170 control: linear Mitchell from the 3200 file {'ssimulacra2': 93.83, 'butteraugli': 0.517, 'pnorm3': 0.293}
+laptop fit 2592 catrom {'whole': {'ssimulacra2': 85.98, 'butteraugli': 3.661, 'pnorm3': 1.53}, 'hairs-body': 88.51, 'light_ratio_nonblack': 0.9746673112423836}
+laptop fit 2592 box {'whole': {'ssimulacra2': 53.43, 'butteraugli': 8.365, 'pnorm3': 2.695}, 'hairs-body': 62.25, 'light_ratio_nonblack': 0.9826943736972253}
+laptop fit 2592 control: linear Mitchell from the 3200 file {'ssimulacra2': 89.16, 'butteraugli': 1.934, 'pnorm3': 0.488}
+desktop 1920 css x1 tile 90vw = 1728 catrom {'whole': {'ssimulacra2': 79.07, 'butteraugli': 5.665, 'pnorm3': 2.587}, 'hairs-body': 83.67, 'light_ratio_nonblack': 0.9375194510053732}
+desktop 1920 css x1 tile 90vw = 1728 box {'whole': {'ssimulacra2': 57.96, 'butteraugli': 7.475, 'pnorm3': 2.953}, 'hairs-body': 70.45, 'light_ratio_nonblack': 0.9407186586954417}
+desktop 1920 css x1 tile 90vw = 1728 control: linear Mitchell from the 3200 file {'ssimulacra2': 92.38, 'butteraugli': 0.746, 'pnorm3': 0.321}

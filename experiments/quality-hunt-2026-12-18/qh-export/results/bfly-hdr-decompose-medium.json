@@ -1,0 +1,83 @@
+{
+ "site": {
+  "bytes": 286507,
+  "whole": {
+   "ssimulacra2": 36.52,
+   "butteraugli": 12.172,
+   "pnorm3": 5.152
+  },
+  "top1pct_light_ratio": 1.069
+ },
+ "pq-resize-only": {
+  "bytes": null,
+  "whole": {
+   "ssimulacra2": 52.17,
+   "butteraugli": 11.344,
+   "pnorm3": 4.731
+  },
+  "top1pct_light_ratio": 1.063
+ },
+ "lin-crf25-cpu8": {
+  "bytes": 265807,
+  "whole": {
+   "ssimulacra2": 60.43,
+   "butteraugli": 3.375,
+   "pnorm3": 1.381
+  },
+  "top1pct_light_ratio": 1.041
+ },
+ "lin-crf18-cpu8": {
+  "bytes": 385521,
+  "whole": {
+   "ssimulacra2": 71.97,
+   "butteraugli": 2.584,
+   "pnorm3": 1.007
+  },
+  "top1pct_light_ratio": 1.043
+ },
+ "lin-crf12-cpu8": {
+  "bytes": 575678,
+  "whole": {
+   "ssimulacra2": 81.47,
+   "butteraugli": 1.827,
+   "pnorm3": 0.707
+  },
+  "top1pct_light_ratio": 1.039
+ },
+ "lin-crf25-cpu4": {
+  "bytes": 266739,
+  "whole": {
+   "ssimulacra2": 61.61,
+   "butteraugli": 3.709,
+   "pnorm3": 1.376
+  },
+  "top1pct_light_ratio": 1.06
+ },
+ "lin-crf18-cpu4": {
+  "bytes": 387382,
+  "whole": {
+   "ssimulacra2": 72.84,
+   "butteraugli": 2.401,
+   "pnorm3": 0.984
+  },
+  "top1pct_light_ratio": 1.046
+ },
+ "lin-crf12-cpu4": {
+  "bytes": 577449,
+  "whole": {
+   "ssimulacra2": 82.05,
+   "butteraugli": 1.992,
+   "pnorm3": 0.689
+  },
+  "top1pct_light_ratio": 1.04
+ },
+ "lin-crf6-cpu4": {
+  "bytes": 1075233,
+  "whole": {
+   "ssimulacra2": 90.68,
+   "butteraugli": 1.087,
+   "pnorm3": 0.45
+  },
+  "top1pct_light_ratio": 1.026
+ }
+}

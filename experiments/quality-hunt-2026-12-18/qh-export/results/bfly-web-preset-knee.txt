@@ -1,0 +1,6 @@
+web q100 s0 (owner) {'bytes': 7370497, 'whole': {'ssimulacra2': 96.02, 'butteraugli': 0.239, 'pnorm3': 0.074}, 'scales-green': 97.24, 'hairs-body': 97.41, 'falloff-dark': 98.27, 'view1000': 96.98}
+q100 s6 {'bytes': 7498468, 'whole': {'ssimulacra2': 95.86, 'butteraugli': 0.254, 'pnorm3': 0.082}, 'scales-green': 97.02, 'hairs-body': 97.15, 'falloff-dark': 98.17, 'view1000': 96.87}
+q95 s6 {'bytes': 4161989, 'whole': {'ssimulacra2': 93.88, 'butteraugli': 0.458, 'pnorm3': 0.143}, 'scales-green': 94.62, 'hairs-body': 95.01, 'falloff-dark': 97.02, 'view1000': 95.37}
+q90 s6 {'bytes': 2589300, 'whole': {'ssimulacra2': 90.01, 'butteraugli': 0.863, 'pnorm3': 0.31}, 'scales-green': 90.85, 'hairs-body': 91.16, 'falloff-dark': 95.37, 'view1000': 92.57}
+q80 s6 {'bytes': 1490909, 'whole': {'ssimulacra2': 82.17, 'butteraugli': 2.002, 'pnorm3': 0.649}, 'scales-green': 82.96, 'hairs-body': 82.01, 'falloff-dark': 90.95, 'view1000': 86.82}
+q70 s6 {'bytes': 1054221, 'whole': {'ssimulacra2': 74.64, 'butteraugli': 3.855, 'pnorm3': 0.97}, 'scales-green': 76.13, 'hairs-body': 73.81, 'falloff-dark': 86.2, 'view1000': 81.12}

@@ -1,0 +1,263 @@
+{
+ "site": {
+  "bytes": 185325,
+  "whole": {
+   "ssimulacra2": 64.41,
+   "butteraugli": 7.648,
+   "pnorm3": 1.948
+  },
+  "scales-green": {
+   "ssimulacra2": 53.55,
+   "butteraugli": 5.764,
+   "pnorm3": 2.255
+  },
+  "hairs-body": {
+   "ssimulacra2": 99.05,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 68.63,
+   "butteraugli": 4.617,
+   "pnorm3": 1.661
+  },
+  "falloff-dark": {
+   "ssimulacra2": 82.56,
+   "butteraugli": 4.105,
+   "pnorm3": 1.07
+  },
+  "top1pct_light_ratio": 0.98
+ },
+ "pq-resize-only": {
+  "bytes": null,
+  "whole": {
+   "ssimulacra2": 77.99,
+   "butteraugli": 7.05,
+   "pnorm3": 1.558
+  },
+  "scales-green": {
+   "ssimulacra2": 75.02,
+   "butteraugli": 4.87,
+   "pnorm3": 1.688
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 78.84,
+   "butteraugli": 4.529,
+   "pnorm3": 1.335
+  },
+  "falloff-dark": {
+   "ssimulacra2": 88.29,
+   "butteraugli": 3.05,
+   "pnorm3": 0.823
+  },
+  "top1pct_light_ratio": 1.009
+ },
+ "lin-crf25-cpu8": {
+  "bytes": 160508,
+  "whole": {
+   "ssimulacra2": 67.81,
+   "butteraugli": 4.8,
+   "pnorm3": 1.475
+  },
+  "scales-green": {
+   "ssimulacra2": 58.61,
+   "butteraugli": 4.003,
+   "pnorm3": 1.807
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 74.59,
+   "butteraugli": 2.863,
+   "pnorm3": 1.066
+  },
+  "falloff-dark": {
+   "ssimulacra2": 89.39,
+   "butteraugli": 2.658,
+   "pnorm3": 0.62
+  },
+  "top1pct_light_ratio": 1.002
+ },
+ "lin-crf18-cpu8": {
+  "bytes": 250209,
+  "whole": {
+   "ssimulacra2": 76.86,
+   "butteraugli": 3.741,
+   "pnorm3": 1.107
+  },
+  "scales-green": {
+   "ssimulacra2": 70.52,
+   "butteraugli": 3.175,
+   "pnorm3": 1.349
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 82.44,
+   "butteraugli": 2.062,
+   "pnorm3": 0.755
+  },
+  "falloff-dark": {
+   "ssimulacra2": 93.18,
+   "butteraugli": 1.724,
+   "pnorm3": 0.411
+  },
+  "top1pct_light_ratio": 1.012
+ },
+ "lin-crf12-cpu8": {
+  "bytes": 398955,
+  "whole": {
+   "ssimulacra2": 84.31,
+   "butteraugli": 2.672,
+   "pnorm3": 0.812
+  },
+  "scales-green": {
+   "ssimulacra2": 80.64,
+   "butteraugli": 2.45,
+   "pnorm3": 0.994
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 87.22,
+   "butteraugli": 1.469,
+   "pnorm3": 0.526
+  },
+  "falloff-dark": {
+   "ssimulacra2": 94.55,
+   "butteraugli": 0.878,
+   "pnorm3": 0.252
+  },
+  "top1pct_light_ratio": 1.02
+ },
+ "lin-crf25-cpu4": {
+  "bytes": 160277,
+  "whole": {
+   "ssimulacra2": 68.33,
+   "butteraugli": 4.804,
+   "pnorm3": 1.468
+  },
+  "scales-green": {
+   "ssimulacra2": 59.15,
+   "butteraugli": 3.989,
+   "pnorm3": 1.793
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 76.69,
+   "butteraugli": 2.825,
+   "pnorm3": 1.033
+  },
+  "falloff-dark": {
+   "ssimulacra2": 90.47,
+   "butteraugli": 2.038,
+   "pnorm3": 0.568
+  },
+  "top1pct_light_ratio": 1.008
+ },
+ "lin-crf18-cpu4": {
+  "bytes": 251007,
+  "whole": {
+   "ssimulacra2": 77.32,
+   "butteraugli": 3.966,
+   "pnorm3": 1.098
+  },
+  "scales-green": {
+   "ssimulacra2": 71.45,
+   "butteraugli": 3.293,
+   "pnorm3": 1.353
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 82.0,
+   "butteraugli": 2.053,
+   "pnorm3": 0.727
+  },
+  "falloff-dark": {
+   "ssimulacra2": 91.86,
+   "butteraugli": 1.625,
+   "pnorm3": 0.397
+  },
+  "top1pct_light_ratio": 1.017
+ },
+ "lin-crf12-cpu4": {
+  "bytes": 400568,
+  "whole": {
+   "ssimulacra2": 84.68,
+   "butteraugli": 2.768,
+   "pnorm3": 0.802
+  },
+  "scales-green": {
+   "ssimulacra2": 80.77,
+   "butteraugli": 2.185,
+   "pnorm3": 0.969
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 87.55,
+   "butteraugli": 1.544,
+   "pnorm3": 0.527
+  },
+  "falloff-dark": {
+   "ssimulacra2": 93.48,
+   "butteraugli": 1.143,
+   "pnorm3": 0.286
+  },
+  "top1pct_light_ratio": 1.023
+ },
+ "lin-crf6-cpu4": {
+  "bytes": 808305,
+  "whole": {
+   "ssimulacra2": 91.76,
+   "butteraugli": 1.563,
+   "pnorm3": 0.534
+  },
+  "scales-green": {
+   "ssimulacra2": 90.42,
+   "butteraugli": 1.273,
+   "pnorm3": 0.632
+  },
+  "hairs-body": {
+   "ssimulacra2": 100.0,
+   "butteraugli": 0.0,
+   "pnorm3": 0.0
+  },
+  "scales-orange": {
+   "ssimulacra2": 93.1,
+   "butteraugli": 0.833,
+   "pnorm3": 0.311
+  },
+  "falloff-dark": {
+   "ssimulacra2": 95.87,
+   "butteraugli": 0.624,
+   "pnorm3": 0.168
+  },
+  "top1pct_light_ratio": 1.025
+ }
+}

@@ -1,0 +1,24 @@
+{
+  "hdr": "nits, Rec2020 primaries",
+  "height": 1697,
+  "peak_nits": 1000.0,
+  "reference_white_nits": 203.0,
+  "sdr": "sRGB-coded display values, sRGB primaries",
+  "settings": {
+    "color_space": "rec2020",
+    "format": "avif",
+    "hdr": true,
+    "quality": 100,
+    "resize": {
+      "filter": "mitchell",
+      "long_edge": 2546
+    },
+    "sharpen": {
+      "amount": 0.5,
+      "radius_px": 0.800000011920929,
+      "threshold": 0.01600000075995922
+    },
+    "speed": 0
+  },
+  "width": 2546
+}

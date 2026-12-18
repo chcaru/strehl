@@ -95,6 +95,9 @@ def tone_stats(ref, dist):
 
 def main():
     full, site, out = (Path(a) for a in sys.argv[1:4])
+    if len(sys.argv) > 4:
+        CROPS.clear()
+        CROPS.update({k: tuple(v) for k, v in json.loads(Path(sys.argv[4]).read_text()).items()})
     out.mkdir(parents=True, exist_ok=True)
     table = {}
     sdr_lin = srgb_decode(np.asarray(read_f32(full / "sdr.f32", W, H))).astype(np.float32)
