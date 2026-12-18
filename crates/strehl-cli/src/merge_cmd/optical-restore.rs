@@ -495,6 +495,23 @@ fn gate_weights(
     power: f32,
     gate: NoiseGate,
 ) -> Vec<f32> {
+    gate_weights_in(Domain::Root, x, base, filtered, w, h, scale, noise, power, gate)
+}
+
+/// [`gate_weights`] in either [`Domain`].
+#[allow(clippy::too_many_arguments)]
+fn gate_weights_in(
+    dom: Domain,
+    x: &[f32],
+    base: &[f32],
+    filtered: &[f32],
+    w: usize,
+    h: usize,
+    scale: f32,
+    noise: (f32, f32),
+    power: f32,
+    gate: NoiseGate,
+) -> Vec<f32> {
     let d2: Vec<f32> = base
         .par_iter()
         .zip(filtered.par_iter())
@@ -509,7 +526,11 @@ fn gate_weights(
         .par_iter()
         .map(|v| {
             let s = v.max(0.0) / scale;
-            scale * (gain * s + floor * floor) / (4.0 * (s + ROOT_OFFSET_DN))
+            match dom {
+                Domain::Root => scale * (gain * s + floor * floor) / (4.0 * (s + ROOT_OFFSET_DN)),
+                // Linear output units: `var(v) = scale^2 (g s + f^2)`.
+                Domain::Linear => scale * scale * (gain * s + floor * floor),
+            }
         })
         .collect();
     let en = axial_colour::blur(&vr, w, h, gate.sigma);
@@ -540,6 +561,65 @@ fn body_cap() -> Result<f32> {
                 "{GLINTS_CAP_ENV} must be 1 to 64"
             );
             Ok(k)
+        }
+    }
+}
+
+/// Experiment `STREHL_RESTORE_DOMAIN` (lane qh-shadow, quality hunt
+/// 2026-12-18; research only, not a product setting): the domain the
+/// picture's filter runs in. `root` (unset, empty, the default) is today's:
+/// the kernel on `sqrt(v + offset)`, the glint cap a root, the gate's
+/// variance carried into the root. `linear` applies the same kernel to the
+/// linear samples, caps glints at `BODY_CAP` times the body level in linear
+/// light, and gives the gate one frame's variance in linear output units
+/// (`scale^2 (g s + f^2)`). The kernel, its strength and every measurement
+/// stay today's: only the domain of the application changes.
+pub(super) const DOMAIN_ENV: &str = "STREHL_RESTORE_DOMAIN";
+
+/// [`DOMAIN_ENV`]'s two domains.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Domain {
+    Root,
+    Linear,
+}
+
+impl Domain {
+    fn from_env() -> Result<Self> {
+        match std::env::var(DOMAIN_ENV) {
+            Err(std::env::VarError::NotPresent) => Ok(Domain::Root),
+            Err(e) => Err(e).context(DOMAIN_ENV),
+            Ok(v) => match v.trim() {
+                "" | "root" => Ok(Domain::Root),
+                "linear" => Ok(Domain::Linear),
+                other => anyhow::bail!("{DOMAIN_ENV}={other:?} is not root or linear"),
+            },
+        }
+    }
+
+    /// A linear sample into the filter's domain.
+    #[inline]
+    fn fwd(self, v: f32, off: f32) -> f32 {
+        match self {
+            Domain::Root => (v.max(0.0) + off).sqrt(),
+            Domain::Linear => v,
+        }
+    }
+
+    /// The filtered part `y` and the carried excess `s` back to linear.
+    #[inline]
+    fn back(self, y: f32, s: f32, off: f32) -> f32 {
+        match self {
+            Domain::Root => (y.max(0.0) + s).powi(2) - off,
+            Domain::Linear => y + s,
+        }
+    }
+
+    /// The glint cap in the filter's domain for a body level (linear).
+    #[inline]
+    fn cap(self, times: f32, body: f32, off: f32) -> f32 {
+        match self {
+            Domain::Root => (times * body + off).sqrt(),
+            Domain::Linear => times * body,
         }
     }
 }
@@ -703,6 +783,22 @@ fn carry_where(
     wanted: &[bool],
     gate: Option<(&[f32], usize)>,
 ) -> Result<usize> {
+    carry_where_in(Domain::Root, img, w, c, off, times, kernel, wanted, gate)
+}
+
+/// [`carry_where`] in either [`Domain`].
+#[allow(clippy::too_many_arguments)]
+fn carry_where_in(
+    dom: Domain,
+    img: &mut [f32],
+    w: usize,
+    c: usize,
+    off: f32,
+    times: f32,
+    kernel: &core::Kernel,
+    wanted: &[bool],
+    gate: Option<(&[f32], usize)>,
+) -> Result<usize> {
     const T: usize = EXTRA_TILE;
     let trace = super::fold_trace::requested()?;
     let mut last = Instant::now();
@@ -736,9 +832,9 @@ fn carry_where(
                 let ty = y / T;
                 for tx in (0..tw).filter(|tx| near[ty * tw + tx]) {
                     for xx in tx * T..((tx + 1) * T).min(w) {
-                        let r = (src[3 * (y * w + xx) + c].max(0.0) + off).sqrt();
+                        let r = dom.fwd(src[3 * (y * w + xx) + c], off);
                         let body = body_at(&g, bw, bh, xx, y).max(off);
-                        let cap = (times * body + off).sqrt();
+                        let cap = dom.cap(times, body, off);
                         dl[xx] = r.min(cap);
                         sl[xx] = (r - cap).max(0.0);
                     }
@@ -766,7 +862,7 @@ fn carry_where(
             for tx in (0..tw).filter(|tx| wanted[ty * tw + tx]) {
                 for xx in tx * T..((tx + 1) * T).min(w) {
                     let (v, s) = (y[yy * w + xx], excess[yy * w + xx]);
-                    row[3 * xx + c] = (v.max(0.0) + s).powi(2) - off;
+                    row[3 * xx + c] = dom.back(v, s, off);
                     n += usize::from(s > 0.0);
                 }
             }
@@ -794,7 +890,21 @@ pub(super) fn body_at(g: &[f32], bw: usize, bh: usize, x: usize, y: usize) -> f3
 
 /// GR1's split of one channel's square-root samples: `(filtered part,
 /// carried excess)`, the first `min(root, cap)`.
+#[cfg(test)]
 fn split_glints(
+    x: &[f32],
+    root: &[f32],
+    w: usize,
+    h: usize,
+    off: f32,
+    times: f32,
+) -> (Vec<f32>, Vec<f32>) {
+    split_glints_in(Domain::Root, x, root, w, h, off, times)
+}
+
+/// [`split_glints`] in either [`Domain`] (`root` holds the samples in it).
+fn split_glints_in(
+    dom: Domain,
     x: &[f32],
     root: &[f32],
     w: usize,
@@ -811,7 +921,7 @@ fn split_glints(
         .for_each(|(y, (dl, sl))| {
             for xx in 0..w {
                 let body = body_at(&g, bw, bh, xx, y).max(off);
-                let cap = (times * body + off).sqrt();
+                let cap = dom.cap(times, body, off);
                 let r = root[y * w + xx];
                 dl[xx] = r.min(cap);
                 sl[xx] = (r - cap).max(0.0);
@@ -2837,6 +2947,10 @@ pub(super) fn restore(
     phase("highlight guard");
     let carry = glints_carried()?;
     let times = body_cap()?;
+    let dom = Domain::from_env()?;
+    if dom != Domain::Root {
+        eprintln!("optical restore : {DOMAIN_ENV}=linear: the kernel applied in linear light (experiment)");
+    }
     let mut carried = [0usize; 3];
     // `STREHL_RESTORE_NOISE_GATE`: the noise budget per sample, from the
     // injected model; each channel's weights are made on the picture and
@@ -2879,7 +2993,8 @@ pub(super) fn restore(
         let ih = img.len() / (3 * mw);
         let off = ROOT_OFFSET_DN * norm.scale(c);
         if let (true, Some(wanted)) = (carry, wanted) {
-            let n = carry_where(
+            let n = carry_where_in(
+                dom,
                 img,
                 mw,
                 c,
@@ -2892,11 +3007,12 @@ pub(super) fn restore(
             return Ok((n, None));
         }
         let x: Vec<f32> = img.par_chunks_exact(3).map(|p| p[c]).collect();
-        let root: Vec<f32> = x.par_iter().map(|v| (v.max(0.0) + off).sqrt()).collect();
+        let root: Vec<f32> = x.par_iter().map(|v| dom.fwd(*v, off)).collect();
         // The gate's weights for these samples: given, or made here.
         let weights = |base: &[f32], y: &[f32]| -> Option<Vec<f32>> {
             match (gate, gate_noise, given) {
-                (Some(g), Some(noise), None) => Some(gate_weights(
+                (Some(g), Some(noise), None) => Some(gate_weights_in(
+                    dom,
                     &x,
                     base,
                     y,
@@ -2912,7 +3028,7 @@ pub(super) fn restore(
         };
         if carry {
             // GR1: filter the capped layer, add the excess back; no guard.
-            let (capped, excess) = split_glints(&x, &root, mw, ih, off, times);
+            let (capped, excess) = split_glints_in(dom, &x, &root, mw, ih, off, times);
             drop(root);
             let n = excess.par_iter().filter(|s| **s > 0.0).count();
             let mut y = convolve(&capped, mw, ih, &kernels[c])?;
@@ -2921,7 +3037,7 @@ pub(super) fn restore(
             img.par_chunks_exact_mut(3)
                 .zip(y.par_iter().zip(excess.par_iter()))
                 .for_each(|(p, (y, s))| {
-                    p[c] = (y.max(0.0) + s).powi(2) - off;
+                    p[c] = dom.back(*y, *s, off);
                 });
             return Ok((n, made));
         }
@@ -2932,7 +3048,7 @@ pub(super) fn restore(
             .zip(y.par_iter().zip(x.par_iter()))
             .enumerate()
             .for_each(|(i, (p, (y, x)))| {
-                let restored = y.max(0.0).powi(2) - off;
+                let restored = dom.back(*y, 0.0, off);
                 let k = keep[((i / mw + y0) / 2) * gw + (i % mw) / 2];
                 p[c] = x + k * (restored - x);
             });
