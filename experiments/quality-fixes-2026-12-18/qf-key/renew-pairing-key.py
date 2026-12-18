@@ -53,6 +53,12 @@ import urllib.parse
 import urllib.request
 
 P = pathlib.Path
+# Test seam (review qf-review-key): a stand-in for the Pi and for the process list. JSON with
+# `transport` (argv run instead of ssh, the Pi part on its standard input), optional `drop` (argv
+# used instead for the operations listed in `drop_ops`), `pi` (merged into the Pi part's SPEC:
+# `config`, `lock`, `restart_timeout`) and `processes` (command lines instead of the real
+# Strehl.exe list). Never set it on a real run; the script says so when it is set.
+TEST = json.loads(os.environ.get('STREHL_KEY_RENEWAL_TEST') or 'null')
 SECRETS = []  # every key this process has seen; `say` blanks them
 HIDE = []  # the Pi's address as given and as the settings name it; `say` blanks them too
 SUFFIX = '.key-renewal-{}.bak'
@@ -119,7 +125,8 @@ busy_reasons = _shared['busy_reasons']
 PI_SRC = r'''
 import fcntl, hmac, json, os, signal, subprocess, time, urllib.error, urllib.request
 SPEC = json.loads(SPEC_JSON)
-CONFIG = '/etc/strehl-capture/headless.json'
+CONFIG = SPEC.get('config') or '/etc/strehl-capture/headless.json'  # `config`: test seam only
+LOCK = SPEC.get('lock') or '/run/strehl-key-renewal.lock'  # `lock`: test seam only
 SERVICE = 'strehl-capture.service'
 KEYS = [k for k in (SPEC.get('old'), SPEC.get('new')) if k]
 
@@ -192,7 +199,8 @@ def ready(cfg, key, tries=160):
 
 
 def restart():
-    subprocess.run(['systemctl', 'restart', SERVICE], check=True, capture_output=True, timeout=330)
+    subprocess.run(['systemctl', 'restart', SERVICE], check=True, capture_output=True,
+                   timeout=SPEC.get('restart_timeout') or 330)
 
 
 def write_like(path, data, like):
@@ -331,7 +339,7 @@ def op_restore():
 
 
 def take(path, wait_s, why):
-    f = open(path, 'a+b' if path.startswith('/run/') else 'rb')
+    f = open(path, 'a+b' if path == LOCK else 'rb')
     end = time.monotonic() + wait_s
     while True:
         try:
@@ -349,7 +357,7 @@ def main():
     try:
         # This script's own runs, one at a time, on a file that is never replaced: a status
         # asked while a renewal still runs (its SSH dropped) waits for its end.
-        locks.append(take('/run/strehl-key-renewal.lock', 400, 'another key renewal run is still going'))
+        locks.append(take(LOCK, 400, 'another key renewal run is still going'))
         if SPEC['op'] in ('renew', 'restore'):
             # Deploys and rollbacks lock the settings file (pi-install.py). The lock is on the
             # file as opened; the renewal replaces it, so the root starts no deploy meanwhile.
@@ -374,6 +382,8 @@ main()
 def pi(args, op, **spec):
     """Runs one operation on the Pi; its RESULT, or a failure without one."""
     spec.update(op=op)
+    if TEST:
+        spec.update(TEST.get('pi') or {})
     source = 'SPEC_JSON = %r\n' % json.dumps(spec) + IDLE_SRC + PI_SRC
     ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=8']
     if args.identity:
@@ -383,6 +393,8 @@ def pi(args, op, **spec):
     if args.host_key_alias:
         ssh += ['-o', 'HostKeyAlias=' + args.host_key_alias]
     ssh += ['%s@%s' % (args.user, args.host), 'sudo python3 -']
+    if TEST:
+        ssh = TEST['drop'] if op in (TEST.get('drop_ops') or ()) else TEST['transport']
     try:
         r = subprocess.run(ssh, input=source.encode('utf-8'), capture_output=True, timeout=600)
     except subprocess.TimeoutExpired:
@@ -403,6 +415,8 @@ def default_settings():
 
 def strehl_processes():
     """(kind, pid) for each Strehl.exe. Command lines are read, never printed."""
+    if TEST and 'processes' in TEST:
+        return [(classify(c), i) for i, c in enumerate(TEST['processes'])]
     ps = ("Get-CimInstance Win32_Process -Filter \"Name='Strehl.exe'\" | "
           "Select-Object ProcessId,CommandLine | ConvertTo-Json -Compress")
     encoded = base64.b64encode(ps.encode('utf-16-le')).decode()
@@ -698,6 +712,8 @@ def main():
     if not args.host:
         p.error('give --host')
     HIDE.append(args.host)
+    if TEST:
+        say('TEST SEAM ACTIVE: talking to a stand-in, not to a Pi')
     if args.command == 'rollback' and not args.stamp:
         p.error('rollback needs --stamp')
     try:
