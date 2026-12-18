@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Stand-in for systemctl (review qf-review-key): is-active and restart of the stand-in host.
+
+Knobs: `restart-fail` (count: stops the host, does not start it, exits 1), `restart-slow`
+(seconds, one use: the restart job runs detached like systemd's and goes on after this client
+is killed; it stops the host, waits, then starts it on the settings file as it is then).
+"""
+import os
+import signal
+import subprocess
+import sys
+import time
+
+BASE = '/tmp/qf-review-key'
+KNOBS = '/mnt/c/strehl-scratch/impl/qf-review-key/standin/knobs'
+HOST = '/mnt/c/strehl-scratch/impl/qf-review-key/standin/host.py'
+PID = BASE + '/run/host.pid'
+CFG = BASE + '/etc/headless.json'
+LOG = BASE + '/run/systemctl.log'
+
+
+def log(text):
+    with open(LOG, 'a') as f:
+        f.write('%.1f %s\n' % (time.time(), text))
+
+
+def pid():
+    try:
+        return int(open(PID).read())
+    except (OSError, ValueError):
+        return None
+
+
+def alive():
+    p = pid()
+    if not p:
+        return False
+    try:
+        os.kill(p, 0)
+    except OSError:
+        return False
+    try:
+        return 'host.py' in open('/proc/%d/cmdline' % p).read()
+    except OSError:
+        return False
+
+
+def stop():
+    p = pid()
+    if alive():
+        os.kill(p, signal.SIGTERM)
+        for _ in range(50):
+            if not alive():
+                break
+            time.sleep(0.1)
+    if os.path.exists(PID):
+        os.unlink(PID)
+
+
+def start():
+    out = open(BASE + '/run/host.log', 'a')
+    subprocess.Popen(['python3', HOST, CFG], stdout=out, stderr=out, stdin=subprocess.DEVNULL,
+                     start_new_session=True)
+    for _ in range(50):
+        if alive():
+            return
+        time.sleep(0.1)
+
+
+def count(name):
+    path = os.path.join(KNOBS, name)
+    try:
+        n = int(open(path).read().strip() or '1')
+    except OSError:
+        return False
+    if n <= 1:
+        os.unlink(path)
+    else:
+        open(path, 'w').write(str(n - 1))
+    return True
+
+
+cmd = sys.argv[1]
+if cmd == 'is-active':
+    a = alive()
+    print('active' if a else 'inactive')
+    sys.exit(0 if a else 3)
+if cmd == 'restart':
+    log('restart')
+    if count('restart-fail'):
+        stop()
+        log('restart failed (planted)')
+        sys.exit(1)
+    slow_path = os.path.join(KNOBS, 'restart-slow')
+    if os.path.exists(slow_path):
+        slow = open(slow_path).read().strip()
+        os.unlink(slow_path)
+        done = BASE + '/run/job.done'
+        if os.path.exists(done):
+            os.unlink(done)
+        subprocess.Popen([sys.executable, __file__, 'job', slow], start_new_session=True,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
+        while not os.path.exists(done):
+            time.sleep(0.2)
+        sys.exit(0)
+    stop()
+    start()
+    sys.exit(0)
+if cmd == 'job':
+    stop()
+    time.sleep(float(sys.argv[2]))
+    start()
+    log('slow job started the host')
+    open(BASE + '/run/job.done', 'w').close()
+    sys.exit(0)
+sys.exit(2)
