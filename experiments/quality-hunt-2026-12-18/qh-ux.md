@@ -21,9 +21,11 @@ on the desktop and the phone page. Research only: nothing was changed in product
   scratch; about 7 s each); the owner's saved render logs and one render depth map under
   `%USERPROFILE%\Pictures\Strehl`, read in place and summarised (nothing copied); the monitor's EDID
   and Windows colour flags from the registry (read only).
-- Not done: no render. Available memory stayed at 25.9 to 30.8 GB with other lanes' work running
-  (the brief asks 33 GB), so Develop, Export, the Library and the Stack station were judged from code,
-  not from screenshots of a real picture (section 7).
+- Not done: no render. A waiter (`qh-ux/render.py`: 11-plane owner capture, headless c19 desktop,
+  all scratch) watched from 01:50 to 02:36; available memory stayed between 19.1 and 32.9 GB with other
+  lanes' work running (the brief asks 33 GB), and it gave up without launching anything or taking the
+  GPU lock. Develop, Export, the Library and the Stack station were judged from code, not from
+  screenshots of a real picture (section 7).
 
 ## 2. The flow: what is measured, what is shown, what is silent
 
@@ -189,8 +191,9 @@ on the desktop and the phone page. Research only: nothing was changed in product
   a stale calibration. Its sentence is the first such line; its fix scrolls to it. No new setting.
 - Expected gain: ARGUED. The 19 plan captures of 30 planes or more in `D:\StrehlCaptures` were all
   at ISO 100 (`qh-ux/u03-plans.tsv`, `manifests.py`; two 16-plane plan captures of 2026-12-09 ran
-  at ISO 3200 and 800) and the calibration fills the survey's full exposure (SYNTHESIS row 2001), so the exposure half rarely acts for this owner; the step and ends halves act
-  whenever the plan is edited after a calibration.
+  at ISO 3200 and 800) and the calibration fills the survey's full exposure (SYNTHESIS row 2001),
+  so the exposure half rarely acts for this owner; the step and ends halves act whenever the plan is
+  edited after a calibration.
 - Cost and risks: none at capture; a chip that is often amber teaches the owner to ignore it, so only
   Warn lines feed it.
 - Control: fixture `plan+calibrated` must light it (step 7 against 6), fixture `plan` with step at
@@ -252,7 +255,7 @@ on the desktop and the phone page. Research only: nothing was changed in product
   colour-management state.
 - Confidence: low to medium: the gamut is measured, the live mode is not.
 
-### qh-ux-06: Develop's clipping view and histogram are coarse and display-referred; the ground floods them
+### qh-ux-06: Develop's clip view and histogram are coarse and display-referred; the ground floods them
 
 - Where: desktop (Develop)
 - What is lost today: crushed shadows on the subject and clipped glints cannot be told apart from the
@@ -359,4 +362,6 @@ No default above is contradicted by a record; error correction is the one with n
   entries, no resampling (`crop.py` in the scratch folder).
 - `qh-ux/u02-subject-reaches.tsv`, `u02-subject-end-profile.tsv`, `u02-control-truncated.tsv`,
   `u02-cut-sweep.tsv`: the `strehl subject` readings.
-- `qh-ux/ends.py` (depth-map end reading), `qh-ux/manifests.py` (plans and exposures from manifests).
+- `qh-ux/ends.py` (depth-map end reading), `qh-ux/manifests.py` (plans and exposures from manifests),
+  `qh-ux/shots.py` (an offscreen fixture screenshot, all scratch), `qh-ux/crop.py`, `qh-ux/render.py`
+  (the render waiter, never started its render).
