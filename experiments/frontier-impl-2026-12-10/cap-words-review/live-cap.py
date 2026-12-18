@@ -168,7 +168,8 @@ def main():
             line = next((x for x in held if 'Heating' in x), None)
             if seen_cap and seen_words is None and line and 'cap' in line:
                 seen_words = (now_ms(), line)
-            if seen_cap and line and 'from plane' in line:
+            # First look's words "from plane N"; the lane's second "planes from N on".
+            if seen_cap and line and ('from plane' in line or 'planes from' in line):
                 seen_plane = (now_ms(), line)
             time.sleep(0.25)
         ev = events(run)
