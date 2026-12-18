@@ -262,7 +262,27 @@ Use it to exercise this without a camera.
 `camera_revision`, `plan_revision`, `sequence_id`, and a `command` such as
 `{"op":"mark","start":true}`. The outer command still needs the application's
 `expected_revision`. Use the revisions from a fresh snapshot; never fill them
-in after the decision or automatically retry a mutation. `import_capture` with
+in after the decision or automatically retry a mutation.
+
+With `STREHL_REQUEST_QUEUE` on (the default; `off` is the client as before), a
+request made while another is pending is not refused: it waits, in order, and
+`capture.queued_requests` lists the waiting ones' words. Stop, Pause and the
+hold releases go ahead of the requests waiting (a Stop takes them with it) and
+are offered while any wait. A request that waited goes with its own revisions,
+unless the only change since was this desktop's own request before it, so
+another controller's change is still refused ("State changed on another
+controller"). What a calibration made that still waits when it ends or is
+stopped is not sent. The desktop keeps a line for each request (sent, queued,
+accepted, refused or not sent), each hold request the host makes of it and each
+hold answer it posts, in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`
+(turned over to `capture-requests.1.log` past 1 MB; a test desktop with a
+scratch LOCALAPPDATA writes into that), and on its standard error, which a
+headless launch keeps beside the session file. **A calibration pass whose hold
+request the host refuses no longer goes on unheld when that hold says "if it
+fails: do not start"** (main went on); one whose holds all say "shoot and mark"
+goes on and says so. With `STREHL_HOLD_LEAVING` on (the default), a clean close
+ends with one hold heartbeat that lists no holds, so the host sends the next
+hold request to the desktop opened after it. `import_capture` with
 an `index` from `capture.completed` rechecks and opens a completed receiver run.
 `start_capture_receiver` starts/attaches the background receiver;
 `set_capture_compression` changes its new-stack default via `compressed: true`

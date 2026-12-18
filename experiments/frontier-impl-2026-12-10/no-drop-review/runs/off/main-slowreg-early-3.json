@@ -1,0 +1,101 @@
+{
+ "name": "main-slowreg-early-3",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-main\\Strehl.exe",
+ "offset": "early",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\slowreg",
+ "host_load_before": "idle_s=26,292 wow=0 cpu_load=3 time=17:35",
+ "launch": "wreg-early-3 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\offruns\\main-slowreg-early-3\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\offruns\\main-slowreg-early-3\\local\\strehl\\warpmaps",
+ "published_s": 0.35,
+ "desktop_called_s": 0.59,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 1.01,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.71,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.97,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.4,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   6.77,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   10.1,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   13.44,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "fixture_log": [
+  "1797557741124 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 0
+ },
+ "desktop_log": []
+}

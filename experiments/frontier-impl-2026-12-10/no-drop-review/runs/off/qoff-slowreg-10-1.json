@@ -1,0 +1,110 @@
+{
+ "name": "qoff-slowreg-10-1",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "10",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\slowreg",
+ "host_load_before": "idle_s=26,027 wow=0 cpu_load=100 time=17:31",
+ "launch": " qoff-slowreg-10-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\offruns\\qoff-slowreg-10-1\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\offruns\\qoff-slowreg-10-1\\local\\strehl\\warpmaps",
+ "published_s": 0.56,
+ "desktop_called_s": 0.81,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 10.79,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.81,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 2.83,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": "held"
+  },
+  {
+   "s": 3.08,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.58,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   7.07,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   10.42,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   13.86,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "fixture_log": [
+  "1797557487126 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 0
+ },
+ "desktop_log": []
+}

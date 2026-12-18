@@ -1,0 +1,124 @@
+{
+ "name": "on-emptyreg-3-5",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "3",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\emptyreg",
+ "host_load_before": "idle_s=26,693 wow=0 cpu_load=0 time=17:42",
+ "launch": "on\",\"\nlaunch on-emptyreg-3-5 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-3-5\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-3-5\\local\\strehl\\warpmaps",
+ "published_s": 0.33,
+ "desktop_called_s": 0.56,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 3.41,
+ "rows": [
+  {
+   "s": 0.01,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.45,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 1.23,
+ "moves": 9,
+ "stages": [
+  [
+   0.01,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.31,
+   "sweep",
+   null,
+   null,
+   57627,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.7,
+   "sweep",
+   null,
+   null,
+   58002,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.13,
+   "sweep",
+   null,
+   null,
+   58377,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.42,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797558143002 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "17:42:19.956 capture request this desktop runs its holds as desktop d9b84342",
+  "17:42:22.798 capture request sent hold_stand {\"names\":[]} (40dbe32f)",
+  "17:42:22.800 capture request accepted hold_stand {\"names\":[]} (40dbe32f)",
+  "17:42:22.802 capture request hold request 1 from the host: hold Heating (to desktop d9b84342)",
+  "17:42:22.829 capture request sent focus {\"target\":57499} (2923e7f0)",
+  "17:42:23.095 capture request hold answer posted: hold_result {\"desktop\":\"d9b843423763072b34759cd92728a89b1148a224abb088cb\",\"outcome\":\"held\",\"request\":1}",
+  "17:42:23.976 capture request accepted focus {\"target\":57499} (2923e7f0)",
+  "17:42:25.163 capture request sent focus {\"target\":57627} (911aae72)",
+  "17:42:25.285 capture request accepted focus {\"target\":57627} (911aae72)",
+  "17:42:26.469 capture request sent focus {\"target\":57814} (ececb630)",
+  "17:42:26.472 capture request accepted focus {\"target\":57814} (ececb630)",
+  "17:42:27.964 capture request sent focus {\"target\":58002} (0d620150)",
+  "17:42:27.967 capture request accepted focus {\"target\":58002} (0d620150)",
+  "17:42:29.459 capture request sent focus {\"target\":58189} (8d28e82e)",
+  "17:42:29.461 capture request accepted focus {\"target\":58189} (8d28e82e)",
+  "17:42:30.954 capture request sent focus {\"target\":58377} (e30b10e5)",
+  "17:42:30.956 capture request accepted focus {\"target\":58377} (e30b10e5)",
+  "17:42:32.323 capture request sent focus {\"target\":58564} (72e24a97)",
+  "17:42:32.326 capture request accepted focus {\"target\":58564} (72e24a97)",
+  "17:42:33.816 capture request sent focus {\"target\":58752} (7aeec3fd)",
+  "17:42:33.819 capture request accepted focus {\"target\":58752} (7aeec3fd)",
+  "17:42:35.342 capture request sent focus {\"target\":58939} (e58ae7e0)",
+  "17:42:35.344 capture request accepted focus {\"target\":58939} (e58ae7e0)",
+  "17:42:36.839 capture request sent focus {\"target\":59127} (3128b2ce)",
+  "17:42:36.841 capture request accepted focus {\"target\":59127} (3128b2ce)",
+  "17:42:38.060 capture request hold request 2 from the host: release Heating (to desktop d9b84342)",
+  "17:42:38.062 capture request hold answer posted: hold_result {\"desktop\":\"d9b843423763072b34759cd92728a89b1148a224abb088cb\",\"outcome\":\"released\",\"request\":2}",
+  "17:42:38.214 capture request sent focus {\"target\":59314} (0770c489)",
+  "17:42:38.216 capture request accepted focus {\"target\":59314} (0770c489)"
+ ]
+}

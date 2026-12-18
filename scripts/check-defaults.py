@@ -590,6 +590,45 @@ REGISTRY: dict[str, Declared] = {
         ),
         note="Lane closeup-cal (2026-12-17): on by default as a bug fix (night 9's estimate 38.6 GB against 29.8 stored); round 3 after rig day 10 (an ISO 800 stack priced ISO 100 plans; the worst case stood in).",
     ),
+    "STREHL_REQUEST_QUEUE": Declared(
+        kind="control",
+        default="on (a control request made while another is pending waits in line and is sent after it; `off` is one request at a time and the second refused, as before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-outbox.rs off()/on(): only `off` (trimmed, any case) turns it off; read at each "
+            "send, at the client thread's start and by the pass. On, capture-client.rs Connection::send_in_order "
+            "puts every request in Snapshot.outbox (at most MAX_WAITING = 16; Stop, Pause and releases ahead of "
+            "ordinary requests, a Stop taking the waiting ordinary ones; the same request twice in a row kept "
+            "once), the client thread takes them in order (take_waiting; a request that waited keeps its own "
+            "revisions unless the only change since was this desktop's own request; one older than MAX_AGE = 30 s "
+            "is not sent), each answer is kept by id (Snapshot::outcome) and the log gets a timed line for each "
+            "request and each hold request and answer. capture-pass-requests.rs: the pass follows its hold "
+            "request and its moves (refused or not sent: the pass ends at once with the reason; a hold request "
+            "the host refused: the pass stops unless every enabled hold says continue) and its waiting requests "
+            "are dropped when it ends. Off, the code paths before are unchanged and no log lines are written. "
+            "Desktop only; no saved state."
+        ),
+        note="Lane no-drop (2026-12-17): on by default as a bug fix (the review's fourth pass: the calibration's first lens move was lost behind its hold request on every build).",
+    ),
+    "STREHL_HOLD_LEAVING": Declared(
+        kind="control",
+        default="on (a clean close ends with one hold heartbeat that lists no holds, so the host sends the next hold request to the desktop opened after it; `off` posts nothing more at a close, as before)",
+        verified="code",
+        backend="any",
+        evidence=(
+            "strehl-ui capture-hold-link.rs leaving_off()/leaving_on(): only `off` (trimmed, any case) turns it off; "
+            "read once when the capture client starts. On, HoldLink wraps the holds agent's poster, keeps this "
+            "desktop's hold id and last state from its own `hold_desktop` heartbeats, and begin_leaving() posts "
+            "`hold_desktop {names: [], desktop: <id>}` on a thread of its own; the agent's later heartbeats are not "
+            "posted (REVOKE_AFTER = 10 s, then they are again). app-editing.rs leave_pending(): only at the close's "
+            "last check, after the hold-close give-back has confirmed or given up; the close waits for it at most "
+            "LEAVE_WAIT = 3 s; a second close closes at once. The host (hold.rs desktop_for) then picks only a "
+            "desktop that lists the hold. Off, nothing is posted at a close. A killed or crashed desktop sends "
+            "nothing. Desktop only; no saved state."
+        ),
+        note="Lane no-drop (2026-12-17, second commit): on by default as a bug fix (rig day 10's A3a: a desktop closed and opened again within 15 s had its pass's hold request sent to the closed one, failing after 41 s).",
+    ),
     "STREHL_CAPTURE_CHECKS": Declared(
         kind="control",
         default="unset (no library copy; the desktop names its capture-checks.json to a render when the smear switch is not off)",

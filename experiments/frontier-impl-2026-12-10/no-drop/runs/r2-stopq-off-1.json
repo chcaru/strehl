@@ -1,0 +1,162 @@
+{
+ "name": "r2-stopq-off-1",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop2\\fix3\\Strehl.exe",
+ "scenario": "stopq",
+ "switch": "off",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop2\\reg\\empty",
+ "host_load_before": "idle_s=32,154 wow=0 cpu_load=1 time=19:13",
+ "launch": "f-1.json\",\"session\":\nlaunch r2-stopq-off-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-stopq-off-1\\local cache C:\\strehl-scratch\\impl\\no-drop2\\runs\\r2-stopq-off-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.53,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "fired": {
+  "stop_calibration": [
+   0,
+   "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+  ]
+ },
+ "asked_at_s": 1.3,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.51,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   3.34,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   6.72,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   10.13,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   13.55,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   16.97,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   20.27,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   23.68,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   27.04,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   30.44,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   33.77,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   37.11,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   40.45,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ],
+  [
+   43.83,
+   "failed",
+   "Calibration stopped",
+   null,
+   60627
+  ]
+ ],
+ "fixture_log": [
+  "1797563602187 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 0.51,
+  "failed": [],
+  "no_row": false,
+  "pass_error": "Calibration stopped",
+  "command_error": null,
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": []
+}

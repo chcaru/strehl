@@ -1,0 +1,129 @@
+{
+ "name": "on-emptyreg-10-10",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "10",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\emptyreg",
+ "host_load_before": "idle_s=27,934 wow=0 cpu_load=1 time=18:03",
+ "launch": "launch on-emptyreg-10-10 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-10-10\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-10-10\\local\\strehl\\warpmaps",
+ "published_s": 0.34,
+ "desktop_called_s": 0.59,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 10.44,
+ "rows": [
+  {
+   "s": 0.01,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 1.0,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 1.28,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 2.08,
+ "moves": 9,
+ "stages": [
+  [
+   0.01,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.37,
+   "sweep",
+   null,
+   null,
+   57499,
+   "moving",
+   "Moving to 57627\u2026"
+  ],
+  [
+   6.73,
+   "sweep",
+   null,
+   null,
+   57814,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.21,
+   "sweep",
+   null,
+   null,
+   58377,
+   "moving",
+   "Moving to 58564\u2026"
+  ],
+  [
+   13.57,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797559392602 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "18:03:01.675 capture request this desktop runs its holds as desktop b8f882da",
+  "18:03:11.474 capture request sent hold_stand {\"names\":[]} (b9e10c19)",
+  "18:03:11.505 capture request queued focus {\"target\":57499} (c7d44283) behind 1 waiting and one sent",
+  "18:03:12.362 capture request accepted hold_stand {\"names\":[]} (b9e10c19)",
+  "18:03:12.363 capture request hold request 1 from the host: hold Heating (to desktop b8f882da)",
+  "18:03:12.695 capture request hold answer posted: hold_result {\"desktop\":\"b8f882da4b9ae4f69938180d8bfee5a83b5c6017aa60e403\",\"outcome\":\"held\",\"request\":1}",
+  "18:03:13.533 capture request accepted focus {\"target\":57499} (c7d44283)",
+  "18:03:14.716 capture request sent focus {\"target\":57627} (61aea119)",
+  "18:03:14.831 capture request accepted focus {\"target\":57627} (61aea119)",
+  "18:03:15.995 capture request sent focus {\"target\":57814} (ea1f07a1)",
+  "18:03:15.997 capture request accepted focus {\"target\":57814} (ea1f07a1)",
+  "18:03:17.370 capture request sent focus {\"target\":58002} (93b712fc)",
+  "18:03:17.372 capture request accepted focus {\"target\":58002} (93b712fc)",
+  "18:03:18.870 capture request sent focus {\"target\":58189} (e72d0603)",
+  "18:03:18.872 capture request accepted focus {\"target\":58189} (e72d0603)",
+  "18:03:20.341 capture request sent focus {\"target\":58377} (323dfeea)",
+  "18:03:20.343 capture request accepted focus {\"target\":58377} (323dfeea)",
+  "18:03:21.710 capture request sent focus {\"target\":58564} (aabb0a04)",
+  "18:03:21.712 capture request accepted focus {\"target\":58564} (aabb0a04)",
+  "18:03:23.207 capture request sent focus {\"target\":58752} (bf9f5e3a)",
+  "18:03:23.209 capture request accepted focus {\"target\":58752} (bf9f5e3a)",
+  "18:03:24.679 capture request sent focus {\"target\":58939} (cbaeb9ef)",
+  "18:03:24.682 capture request accepted focus {\"target\":58939} (cbaeb9ef)",
+  "18:03:26.181 capture request sent focus {\"target\":59127} (a10e4b4b)",
+  "18:03:26.184 capture request accepted focus {\"target\":59127} (a10e4b4b)",
+  "18:03:26.185 capture request hold request 2 from the host: release Heating (to desktop b8f882da)",
+  "18:03:26.187 capture request hold answer posted: hold_result {\"desktop\":\"b8f882da4b9ae4f69938180d8bfee5a83b5c6017aa60e403\",\"outcome\":\"released\",\"request\":2}"
+ ]
+}

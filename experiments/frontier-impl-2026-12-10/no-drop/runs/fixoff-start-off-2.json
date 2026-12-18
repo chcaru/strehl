@@ -1,0 +1,152 @@
+{
+ "name": "fixoff-start-off-2",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop\\fix\\Strehl.exe",
+ "scenario": "start",
+ "switch": "off",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop\\reg\\empty",
+ "host_load_before": "idle_s=25,014 wow=0 cpu_load=0 time=17:14",
+ "launch": ".json\",\"se\nlaunch fixoff-start-off-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop\\runs\\fixoff-start-off-2\\local cache C:\\strehl-scratch\\impl\\no-drop\\runs\\fixoff-start-off-2\\local\\strehl\\warpmaps",
+ "published_s": 0.32,
+ "desktop_called_s": 0.57,
+ "start": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "move": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 3
+   }
+  }
+ ],
+ "asked_at_s": 3.42,
+ "rows": [
+  {
+   "s": 0.02,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold>3eb9fb1a"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.74,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  },
+  {
+   "s": 1.01,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "phases": [
+  [
+   0.02,
+   "capturing",
+   "Approaching the start from the capture direction\u2026"
+  ],
+  [
+   1.01,
+   "capturing",
+   "Holding Heating \u00b7 settling 90 s before the first exposure"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.02,
+   "idle",
+   null,
+   null,
+   60666
+  ],
+  [
+   3.35,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   6.63,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   9.93,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   13.34,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   16.71,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   20.06,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   23.44,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ],
+  [
+   26.75,
+   "idle",
+   null,
+   "State changed on another controller; review the current values and try again",
+   60666
+  ]
+ ],
+ "fixture_log": [
+  "1797556464781 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "held_at": 1.01,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "command_error": "State changed on another controller; review the current values and try again",
+  "moves": 0,
+  "capturing_at": 0.02
+ },
+ "desktop_log": []
+}

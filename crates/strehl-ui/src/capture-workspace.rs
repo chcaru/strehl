@@ -59,6 +59,9 @@ pub(crate) mod live;
 pub(crate) mod measure;
 #[path = "capture-own-run.rs"]
 pub(crate) mod own_run;
+#[path = "capture-pass-requests.rs"]
+pub(crate) mod pass_requests;
+use pass_requests::PassRequests;
 #[path = "capture-plan.rs"]
 pub(crate) mod plan;
 #[path = "capture-plan-settings.rs"]
@@ -204,6 +207,9 @@ pub(crate) struct CaptureWorkspace {
     /// owner's choice). The next pass restores four-shot whatever the camera
     /// says; the owner choosing a shot mode settles it.
     four_owed: bool,
+    /// Lane no-drop (`STREHL_REQUEST_QUEUE`): the running pass's number and
+    /// the requests it waits on (its hold request, its last lens move).
+    pass_requests: PassRequests,
     /// Plan S1: an outline to give the host once it can take one (the
     /// subject's last outline, for a new stack of it).
     pending_subject: Option<strehl_capture::model::Subject>,
@@ -433,6 +439,7 @@ impl CaptureWorkspace {
             stillness: Default::default(),
             restore_four_after_calibration: false,
             four_owed: false,
+            pass_requests: PassRequests::default(),
             pending_subject: None,
             pending_highlight: None,
             survey_frames: Default::default(),
@@ -1082,7 +1089,8 @@ impl CaptureWorkspace {
                 || (s.fresh()
                     && s.host.sequence_id == Some(seq)
                     && s.host.phase.capturing()
-                    && !s.pending
+                    // Lane no-drop: a Stop goes ahead of requests waiting.
+                    && s.takes_first()
                     // Lane g1: never another run that took the number.
                     && s.in_progress.as_ref().is_some_and(|r| {
                         asked.judge(&r.folder) == own_run::Judgement::Mine
@@ -1729,6 +1737,7 @@ impl CaptureWorkspace {
                 .push_back(plan::PlanIntent::UseAperture(c.reference));
         }
         self.pass.stop("Calibration stopped");
+        self.pass_ended();
     }
     /// The calibration pass (spec 4), from the column's Calibrate button or
     /// the control interface's `calibrate`.
@@ -1826,7 +1835,9 @@ impl CaptureWorkspace {
         self.drop_survey_run();
         // C8 step 8, lane c8b: the holds go on for the calibration and stay
         // through its review; its stillness probe waits for their settle.
-        self.stand_for_calibration(&s);
+        // Lane no-drop: on, the hold request is followed, and one that cannot
+        // be made keeps the pass from starting; off, as before.
+        self.stand_for_pass(&s)?;
         let now = Instant::now();
         // Spec 8: what earlier calibrations measured at this lens position.
         let (w0, offset) =
@@ -1945,6 +1956,14 @@ impl CaptureWorkspace {
         if !s.host.connected && !s.host.busy {
             self.pass
                 .stop("The camera switched off during the calibration");
+            self.pass_ended();
+            return;
+        }
+        // Lane no-drop: a request of the pass's own that was refused or never
+        // sent ends it now, with the reason (off: never).
+        if let Some(why) = self.pass_answers(s) {
+            self.pass.stop(&why);
+            self.pass_ended();
             return;
         }
         let reach = s.host.lens_travel.range();
@@ -1989,8 +2008,10 @@ impl CaptureWorkspace {
             P::Compare(c) => self.poll_compare(s, now, c),
             P::Search { mut sweep } => match sweep.poll(s, now) {
                 sweep::Step::Move(target) => {
-                    self.command(s, Command::Focus { target });
-                    P::Search { sweep }
+                    match self.pass_command(s, Command::Focus { target }) {
+                        Ok(()) => P::Search { sweep },
+                        Err(e) => Self::pass_not_sent(e),
+                    }
                 }
                 sweep::Step::Wait => P::Search { sweep },
                 sweep::Step::Failed(why) => P::Failed(why),
@@ -2031,8 +2052,10 @@ impl CaptureWorkspace {
             },
             P::Sweep { mut sweep, moved } => match sweep.poll(s, now) {
                 sweep::Step::Move(target) => {
-                    self.command(s, Command::Focus { target });
-                    P::Sweep { sweep, moved }
+                    match self.pass_command(s, Command::Focus { target }) {
+                        Ok(()) => P::Sweep { sweep, moved },
+                        Err(e) => Self::pass_not_sent(e),
+                    }
                 }
                 sweep::Step::Wait => P::Sweep { sweep, moved },
                 sweep::Step::Failed(why) => P::Failed(why),
@@ -2187,14 +2210,16 @@ impl CaptureWorkspace {
                 let power = s.host.power.as_ref().filter(|p| p.available);
                 let on = power.and_then(|p| p.light.on);
                 if power.is_some() && on == Some(false) && !sent {
-                    self.command(
+                    match self.pass_command(
                         s,
                         Command::Power {
                             device: strehl_capture::power::Outlet::Light,
                             on: true,
                         },
-                    );
-                    P::Light { sent: true }
+                    ) {
+                        Ok(()) => P::Light { sent: true },
+                        Err(e) => Self::pass_not_sent(e),
+                    }
                 } else {
                     // Without studio outlets the light's state is not known.
                     let settled = power.is_none()
@@ -2310,13 +2335,19 @@ impl CaptureWorkspace {
                 let current = s.host.exposure.as_ref().and_then(|e| e.iso.zip(e.shutter));
                 let want = self.pass.exposure_before;
                 if !exposure_sent && idle {
-                    if let Some((iso, shutter)) = want.filter(|w| current != Some(*w)) {
-                        self.command(s, Command::Exposure { iso, shutter });
-                    }
-                    P::Return {
-                        target,
-                        exposure_sent: true,
-                        moved: None,
+                    let sent = match want.filter(|w| current != Some(*w)) {
+                        Some((iso, shutter)) => {
+                            self.pass_command(s, Command::Exposure { iso, shutter })
+                        }
+                        None => Ok(()),
+                    };
+                    match sent {
+                        Ok(()) => P::Return {
+                            target,
+                            exposure_sent: true,
+                            moved: None,
+                        },
+                        Err(e) => Self::pass_not_sent(e),
                     }
                 } else if exposure_sent
                     && idle
@@ -2324,11 +2355,13 @@ impl CaptureWorkspace {
                     && s.host.position != Some(target)
                     && moved.is_none_or(|t| now.duration_since(t) > Duration::from_secs(5))
                 {
-                    self.command(s, Command::Focus { target });
-                    P::Return {
-                        target,
-                        exposure_sent,
-                        moved: Some(now),
+                    match self.pass_command(s, Command::Focus { target }) {
+                        Ok(()) => P::Return {
+                            target,
+                            exposure_sent,
+                            moved: Some(now),
+                        },
+                        Err(e) => Self::pass_not_sent(e),
                     }
                 } else if exposure_sent && idle && s.host.position == Some(target) {
                     self.pass.finished = Some(std::time::SystemTime::now());
@@ -2387,6 +2420,9 @@ impl CaptureWorkspace {
         };
         if matches!(self.pass.stage, P::Failed(_)) && self.pass.stopped_in.is_none() {
             self.pass.stopped_in = Some("unknown");
+        }
+        if !self.pass.running() {
+            self.pass_ended();
         }
     }
     /// The compare stage after the survey (the owner's decision 2 of
@@ -3934,6 +3970,10 @@ impl CaptureWorkspace {
     pub fn begin_close_holds(&self) -> Option<(Vec<String>, Duration)> {
         self.connection.as_ref()?.begin_close_holds()
     }
+    /// Lane no-drop: see [`Connection::begin_leaving`].
+    pub fn begin_leaving(&self) -> Option<std::sync::Arc<std::sync::atomic::AtomicBool>> {
+        self.connection.as_ref()?.begin_leaving()
+    }
     /// Lane hold-close: see [`Connection::close_holds_state`].
     pub fn close_holds_state(&self) -> crate::capture_client::HoldCloseState {
         self.connection.as_ref().map_or(
@@ -3988,10 +4028,19 @@ impl CaptureWorkspace {
         Ok(id)
     }
     pub fn submit(&mut self, request: CommandRequest) -> anyhow::Result<()> {
-        self.connection
+        let owner = pass_requests::owner(self);
+        let connection = self
+            .connection
             .as_ref()
-            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?
-            .command(request)
+            .ok_or_else(|| anyhow::anyhow!("Open Capture first"))?;
+        // Lane no-drop (review finding 5): while a calibration runs, every
+        // request it (or anything else) makes carries the pass's number, so
+        // what still waits when it is stopped or ends is not sent after it.
+        // Off, or no calibration running: as before.
+        match owner {
+            Some(owner) => connection.command_owned(request, owner),
+            None => connection.command(request),
+        }
     }
     pub fn import_completed(&mut self, index: usize) -> anyhow::Result<()> {
         let c = self

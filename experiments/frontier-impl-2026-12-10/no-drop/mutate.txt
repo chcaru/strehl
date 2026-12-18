@@ -1,0 +1,24 @@
+M1 N1 a request made while one is pending is refused again (main's send) | compiled | exit 101 | caught: a_request_made_behind_another_goes_with_the_revisions_of_its_time, a_shutter_put_back_while_a_request_waits_is_sent, a_waiting_request_does_not_take_another_controllers_plan_change, stop_goes_ahead_of_waiting_moves_and_takes_them_with_it
+M2 N4 a Stop leaves the waiting moves to go after it | compiled | exit 101 | caught: stop_goes_ahead_of_waiting_moves_and_takes_them_with_it, stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it
+M3 N4 Stop and releases wait behind ordinary requests | compiled | exit 101 | caught: stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it
+M4 N4 a stopped pass's waiting move still fires | compiled | exit 101 | caught: a_stopped_pass_leaves_nothing_waiting_to_fire_later, a_tool_request_waiting_when_the_calibration_stops_is_not_sent
+M5 N4 drop_owner takes every request, not only the pass's | compiled | exit 101 | caught: a_pass_that_ended_takes_its_requests_back
+M6 N1/F1 a change seen since this desktop's reply is taken as its own | compiled | exit 101 | caught: a_waiting_request_takes_only_this_desktops_own_change
+M7 N1 a request that waited too long is still sent | compiled | exit 101 | caught: a_request_that_waited_too_long_is_not_sent_and_its_caller_is_told
+M8 N1 the line has no bound | compiled | exit 101 | caught: a_full_line_refuses_with_words
+M9 the same request is queued twice in a row | compiled | exit 101 | caught: the_same_request_twice_in_a_row_waits_once
+M10 N2 a refused hold request does not stop the pass | compiled | exit 101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason
+M11 N2 the pass does not follow its hold request | compiled | exit 101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason
+M12 N3 a refused move leaves the pass waiting | compiled | exit 101 | caught: a_move_the_host_refused_ends_the_pass_at_once_not_after_40_s
+M13 N6 a hold request of the host is logged at every poll | compiled | exit 101 | caught: each_hold_request_of_the_host_is_logged_once
+M14 N1 a refused request's answer is not kept for its caller | compiled | exit 101 | caught: a_hold_request_the_host_refused_stops_the_pass_with_the_reason, a_move_the_host_refused_ends_the_pass_at_once_not_after_40_s, a_pass_that_ended_takes_its_requests_back, a_request_that_waited_too_long_is_not_sent_and_its_caller_is_told, answers_are_kept_by_id_the_newest_first, stop_pause_and_releases_go_first_and_stop_takes_the_ordinary_with_it
+M15 L3 the leaving heartbeat is posted with the switch off | compiled | exit 101 | caught: off_posts_nothing_at_a_close
+M16 L1 the agent's heartbeats go on after the leaving one | compiled | exit 101 | caught: a_close_posts_one_heartbeat_with_no_holds_then_the_agents_are_held_back
+M17 L1 the leaving heartbeat lists the holds | compiled | exit 101 | caught: a_close_posts_one_heartbeat_with_no_holds_then_the_agents_are_held_back, a_heartbeat_under_way_lands_before_the_leaving_one
+M18 L1 a heartbeat does not hold the order while it is posted | compiled | exit 101 | caught: a_desktop_still_running_after_leaving_lists_its_holds_again, a_heartbeat_under_way_lands_before_the_leaving_one
+M19 L2 a second close waits for the leaving heartbeat | compiled | exit 101 | caught: the_leaving_step_follows_the_give_back_and_a_second_close_skips_it
+M20 a cancelled close never lists its holds again | compiled | exit 101 | caught: a_desktop_still_running_after_leaving_lists_its_holds_again
+M21 F1 a poll's change is taken as this desktop's own (another controller's plan change overwritten) | compiled | exit 101 | caught: a_waiting_request_does_not_take_another_controllers_plan_change
+M22 F2 Stop, Pause and releases greyed while requests wait | compiled | exit 101 | caught: a_release_is_offered_while_requests_wait, stop_and_pause_work_while_a_request_waits
+M23 F5 a calibration's tool requests are not the pass's | compiled | exit 101 | caught: a_tool_request_waiting_when_the_calibration_stops_is_not_sent
+M24 F4 the log file is never turned over | compiled | exit 101 | caught: the_log_file_keeps_the_last_lines_and_turns_over

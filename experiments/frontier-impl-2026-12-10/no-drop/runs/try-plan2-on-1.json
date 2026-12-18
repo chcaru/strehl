@@ -1,0 +1,155 @@
+{
+ "name": "try-plan2-on-1",
+ "exe": "C:\\strehl-scratch\\impl\\no-drop2\\fix3\\Strehl.exe",
+ "scenario": "plan2",
+ "switch": "on",
+ "registry": "C:\\strehl-scratch\\impl\\no-drop2\\reg\\empty",
+ "host_load_before": "idle_s=29,383 wow=0 cpu_load=2 time=18:27",
+ "launch": "n-1.json\",\"session\":\nlaunch try-plan2-on-1 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\no-drop2\\runs\\try-plan2-on-1\\local cache C:\\strehl-scratch\\impl\\no-drop2\\runs\\try-plan2-on-1\\local\\strehl\\warpmaps",
+ "published_s": 0.27,
+ "desktop_called_s": 0.51,
+ "fired": {
+  "first": [
+   1,
+   "{'data': {}, 'error': 'Mutations require expected_revision from a fresh snapshot'}"
+  ],
+  "second": [
+   1,
+   "{'data': {}, 'error': 'Mutations require expected_revision from a fresh snapshot'}"
+  ]
+ },
+ "asked_at_s": 0.64,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  }
+ ],
+ "phases": [
+  [
+   0.0,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ]
+ ],
+ "first_move_s": null,
+ "moves": 0,
+ "stages": [
+  [
+   0.0,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   3.38,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   6.71,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   10.03,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   13.44,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   16.79,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   20.14,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   23.47,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   26.82,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   30.12,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   33.43,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   36.77,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   40.05,
+   "idle",
+   null,
+   null,
+   60627
+  ],
+  [
+   43.42,
+   "idle",
+   null,
+   null,
+   60627
+  ]
+ ],
+ "fixture_log": [],
+ "verdict": {
+  "held": false,
+  "held_at": null,
+  "failed": [],
+  "no_row": true,
+  "pass_error": null,
+  "command_error": null,
+  "moves": 0,
+  "capturing_at": null
+ },
+ "desktop_log": [
+  "18:27:10.384 capture request this desktop runs its holds as desktop be3a4680",
+  "18:27:56.354 capture request leaving: desktop be3a4680 lists no holds now"
+ ]
+}

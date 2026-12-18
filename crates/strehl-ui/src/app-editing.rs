@@ -263,6 +263,13 @@ pub(super) struct HoldClose {
     names: Vec<String>,
     until: Instant,
     done: bool,
+    /// Lane no-drop (`STREHL_HOLD_LEAVING`): the leaving heartbeat, once the
+    /// give-back is over: the flag set when it is posted, and how long the
+    /// close waits for it at most.
+    leaving: Option<(std::sync::Arc<std::sync::atomic::AtomicBool>, Instant)>,
+    /// The leaving step is over (posted, failed, timed out, or nothing to
+    /// post).
+    left: bool,
 }
 impl HoldClose {
     /// From what the agent's `begin_close` gave back (`None`: nothing to wait
@@ -273,11 +280,15 @@ impl HoldClose {
                 names,
                 until: now + wait,
                 done: false,
+                leaving: None,
+                left: false,
             },
             None => Self {
                 names: Vec::new(),
                 until: now,
                 done: true,
+                leaving: None,
+                left: false,
             },
         }
     }
@@ -311,11 +322,13 @@ impl HoldClose {
     /// The owner closed again: close now, as before (the watchdog helper
     /// releases what is still held). The log line, if it was still waiting.
     pub(super) fn closed_again(&mut self) -> Option<String> {
+        // Lane no-drop: closing again does not wait for the leaving step.
+        self.left = true;
         (!std::mem::replace(&mut self.done, true))
             .then(|| "hold close: closed again before it was confirmed".to_owned())
     }
     pub(super) fn waiting(&self) -> bool {
-        !self.done
+        !self.done || (self.leaving.is_some() && !self.left)
     }
 }
 
@@ -341,6 +354,49 @@ impl StrehlApp {
         waiting
     }
 
+    /// Lane no-drop (`STREHL_HOLD_LEAVING`): after the give-back, the close's
+    /// last step tells the host this desktop runs no holds now, so the next
+    /// desktop gets its hold requests at once. Whether the close must still
+    /// wait for it: at most [`crate::capture_client::hold_link::LEAVE_WAIT`],
+    /// then it closes whatever became of the post. `start`: begin it here
+    /// (only at the close's last check, once nothing else holds it up).
+    pub(super) fn leave_pending(&mut self, start: bool) -> bool {
+        use std::sync::atomic::Ordering;
+        let Some(close) = self.hold_close.as_mut() else {
+            return false;
+        };
+        if close.left || !close.done {
+            return false;
+        }
+        let now = Instant::now();
+        match &close.leaving {
+            None if !start => false,
+            None => match self.capture.begin_leaving() {
+                None => {
+                    close.left = true;
+                    false
+                }
+                Some(flag) => {
+                    close.leaving =
+                        Some((flag, now + crate::capture_client::hold_link::LEAVE_WAIT));
+                    true
+                }
+            },
+            Some((flag, until)) => {
+                if flag.load(Ordering::Acquire) {
+                    close.left = true;
+                    false
+                } else if now >= *until {
+                    close.left = true;
+                    eprintln!("hold close: leaving heartbeat not confirmed in time");
+                    false
+                } else {
+                    true
+                }
+            }
+        }
+    }
+
     pub(super) fn handle_close(&mut self, ctx: &egui::Context) {
         let requested = ctx.input(|input| input.viewport().close_requested());
         let holds_waiting = self.hold_close.as_ref().is_some_and(HoldClose::waiting);
@@ -361,7 +417,7 @@ impl StrehlApp {
                     eprintln!("{line}");
                 }
             } else {
-                if self.hold_close_pending() {
+                if self.hold_close_pending() || self.leave_pending(false) {
                     ctx.request_repaint_after(Duration::from_millis(100));
                 } else {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -438,6 +494,12 @@ impl StrehlApp {
             } else {
                 format!("Giving back {names} before closing; close again to close now")
             };
+            ctx.request_repaint_after(Duration::from_millis(100));
+        } else if self.leave_pending(true) {
+            // Lane no-drop: then, last, the leaving heartbeat (at most
+            // `LEAVE_WAIT`; closing again closes now).
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.status = "Telling the camera host this desktop is closing".into();
             ctx.request_repaint_after(Duration::from_millis(100));
         } else if waited || waited_for_presets || waited_for_history {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
