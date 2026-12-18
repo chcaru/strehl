@@ -1,0 +1,1 @@
+ws elytra: left to right ref-l3, site, pq-crf16, lin-crf16-c8; origin (1100, 900) size 300 px in the 3200 px site size; transform view203 (Rec.2020 nits to BT.709, 203 nits = white, clipped, sRGB, 8-bit), 1x, no resampling of the tile
