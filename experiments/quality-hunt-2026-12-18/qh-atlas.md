@@ -153,19 +153,30 @@ desktop's environment for a four-shot capture, read from `crates/strehl-ui/src/j
 
 ## Catalogue (ranked by visibility at the owner's export sizes)
 
-"Native" is the HDR preset (full size); "Web" is the Web preset (2546 px long edge), judged on the owner's own
-Web files. Tiles affected are counted where an instrument counts them.
+"Native" is the HDR preset (full size, the owner's own transform for viewing is not known; T1/T2/T3 as in Method);
+"Web" is the Web preset (2546 px long edge): the owner's own Web files for the published pictures, the
+emulation (`web.py`) for the fresh renders. "Fresh" means seen in a render of today's build from the RAWs.
 
-| Rank | Class (entry) | Looks like | How often | Native (HDR preset) | Web (2546 px) | Live today? |
+### Made by today's build (fresh renders)
+
+| Rank | Class (entry) | Looks like | How often | Native | Web | Seen fresh |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Black pits in blue and violet glints (01) | pure black cores in the brightest blue scales and glints | 15-2300 per published picture (butterfly 157, green scarab 2300, weevil 757); 0 on subjects without saturated blue | plainly visible at T1 | larger pits survive as dark navy dots (about 3 px) | no: fixed (D1); re-export |
-| 2 | Period-2 zipper and pixel grid (02) | alternating columns or a fine grid in bright bands beside highlights and in glows | 13-33 % of 32 px subject blocks over 1 % on the green-gold scarab, green scarab and dragonfly (glints included); 3-4 % on the butterfly stacked after site lift | visible at T1 on the dragonfly's glow, at T3 (as HDR shows bright parts) on the green-gold scarab; the weevil's only in a high-pass view | not visible | no for the green-gold scarab (site lift, measured on that box by its spec); argued for the others; re-stack |
-| 3 | Grey collar where the ground key stops (04) | each claw, seta and tubercle in a dim grey bubble with a hard outer edge | every keyed silhouette: 58 % of pixels at 17-32 px from the subject are non-zero on the green scarab, 12 % on the weevil | invisible at T1; clear at +4 stops; 0.1-0.4 nits on an HDR screen | same light, smaller (not checked at Web) | yes (today's develop) |
-| 4 | Ground not black (03) | faint navy veil over the whole ground | 4 of 8 published HDR files (harlequin, lycorma, green-gold scarab, butterfly) | not visible at T1; faint at +4 stops; 0.009-0.055 nits | same | no if the photograph is opened in today's Develop (argued); re-export |
-| 5 | Magenta patches inside white speculars (untested lead E5) | pink blotches in the green-gold scarab's specular stripe | 47 patches of 9 px or more in that master; 5 small in the green scarab | visible at T3 | not checked | unknown: master predates the glint layer and the HDR blend |
+| 1 | Magenta patches at specular rims (06) | pink or violet blotches in white highlights | green-gold scarab 49 patches of 9 px or more (largest 142 px); green scarab 2 small; others none | visible at T3 (as HDR shows highlights) | a faint pink smudge at T3 | yes |
+| 2 | Coloured halo outside the silhouette (07) | a thin magenta or blue line on dark-side edges | red/blue spill 1.2-1.5x green on 3 of 4 subjects | the harlequin's leg edge at T1, enlarged | 1-2 px band | yes |
+| 3 | Grey collar where the ground key stops (04) | each claw, seta, tubercle in a dim grey bubble | every keyed edge: 54 % of pixels non-zero at 17-32 px (green scarab), 10 % (weevil) | not at T1; clear at +4 stops; 0.1-0.4 nits on HDR | not visible (1-2 px) | yes |
+| 4 | Residual grid on glints (02, residual) | faint pixel grid on a few glints | one box of the green scarab 68-156x the median | only enlarged at T3 | no | yes |
+| - | The butterfly cannot be stacked (08) | no picture | 4 of 4 attempts | - | - | yes |
 
-Not a defect at the owner's sizes: ringing, lateral colour, clipped plateaus, banding, specks, doubled edges and
-soft islands (see Negatives).
+### In the owner's published files, gone after a re-export or re-stack
+
+| Rank | Class (entry) | Looks like | How often | Native | Web | Fixed by |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Black pits in blue glints (01) | pure black cores in blue scales | 15-2300 per published file | plainly at T1 | larger pits as dark dots | re-export (fresh: 0-1) |
+| 2 | Period-2 zipper and grid (02) | alternating columns, pixel grid | green-gold scarab, green scarab, weevil, dragonfly | at T1 (dragonfly), T3 (green-gold scarab) | not visible | re-stack (fresh: gone) |
+| 3 | Ground not black (03) | faint navy veil | 4 of 8 HDR files | not at T1; faint at +4 stops | the same | opening in Develop and exporting (argued) |
+
+Not a defect at the owner's sizes: ringing, lateral colour shifts, clipped plateaus, banding, specks, doubled
+edges and soft islands (see Negatives).
 
 ## Renders in the first pass
 
@@ -423,12 +434,30 @@ renders of the second pass are listed in "Second pass: fresh renders".
   is left is where the companion itself pinned a channel: the plateau at 6.72 is the companion's ceiling.
   The rest is ARGUED: the knee works on the camera's container per frame and does not see a channel pinned in the
   companion after fusion.
-- Proposed fix: see "Second pass, later renders" for the ladder capture of the same subject and the knee moved
-  to 0.40; the choice between a capture fix (a shorter rung) and an engine fix (treat a channel pinned in the
-  companion as unknown colour and desaturate there) depends on them.
+- Capture arm: the owner's ladder capture of the same subject on the same plan and framing with one more,
+  shorter highlight rung (`stack-1796555766941-2293`, never stacked into the library), rendered today and
+  developed with the published recipe: 52 patches of 9 px or more (1674 px), the largest 47 px; the 142 px
+  violet patch at (4849,4809) is gone, small ones remain along the stripe
+  (`crops/f5-ggs-magenta-fresh-vs-laddercapture-4770-4730-160-T3z2.png`). A shorter rung shrinks the
+  patches; it does not remove the class.
+- Proposed fix: two parts. (a) Library: stack and publish the ladder capture of this subject instead of the
+  12-05 capture (no code; the largest patches go). (b) Engine: where a channel is pinned in the companion that
+  replaced a site (the fusion already counts "sites with a pinned sample in their footprint": 50.3 M on this
+  stack), treat that site's colour as unknown and pull it to the neighbourhood's unpinned chroma, instead of
+  leaving the pinned channel low. A switch `STREHL_HIGHLIGHT_PINNED_CHROMA`, default off until shown; the place
+  is the highlight fusion's replacement step (`crates/strehl-cli/src/highlight-fusion.rs`). The knee moved to
+  0.40 is the cheap arm tried first (see "Second pass, later renders").
+- Expected gain: the 49 patches (1907 px) of the green-gold scarab at native scale; at the Web size the faint
+  pink smudge (`crops/f5-ggs-magenta-web-fresh-emulated-vs-pubweb-1270-1262-64-T3z5.png`).
+- Cost and risks: (b) could grey real violet glints (the butterfly has real magenta scales: 3649 "patches" on
+  it are real colour); its control must be the butterfly and the dragonfly's blue eye.
+- Control: the fusion-off and knee-off arms bracket the effect; the weevil and harlequin read 0.
+- Confidence: high that the defect is made today (fresh render, crops, two arms); medium on the cause (the
+  companion's pin is shown by the plateau, the rim mechanism is argued); low on fix (b) until built.
 - Known ground: SP GH1-GH3 (highlight fusion, ceiling), `STREHL_HIGHLIGHT_KNEE` (BUILD-HIGHLIGHT), the exposure
   ladder (N13, captured on this subject on 12-06: "clipping gone"). New: the residue measured on the picture the
-  owner published, its cause split by two arms.
+  owner published and on today's render of it, its cause split by two arms, and that the ladder capture shrinks
+  but does not remove it.
 
 ### qh-atlas-07: a magenta or blue halo in the glow just outside the silhouette (second pass)
 - Where: engine (the fold selects on green; red and blue follow green's choice while focusing elsewhere).
@@ -461,6 +490,40 @@ renders of the second pass are listed in "Second pass: fresh renders".
 - Known ground: DI A19 and 4S item 10 (residual coloured rim, open), F3 (stopped), `STREHL_AXIAL_CA` (refused
   with pixel shift). New: a falsifiable measure and that it holds on three of four subjects today.
 - Confidence: medium for the measurement; low for the cause (argued, not shown).
+
+### qh-atlas-08: today's build cannot stack the butterfly: it stops after the last frame (second pass)
+- Where: engine (the end of the fold), on one capture.
+- What is lost today: the butterfly (`stack-1796648455445-2293`, the owner's most recent photograph) cannot be
+  stacked again with candidate 19 under tonight's settings: every attempt folds all 99 planes and then stops
+  working, with no output and no error, until stopped.
+- Evidence: MEASURED, four renders, same capture, fresh cache each:
+
+  | Render | Settings beyond the desktop's | Last log line (time) | Then |
+  | --- | --- | --- | --- |
+  | bfly | lean (workers 1, decode 3, read-ahead 512) | frame 99 of 99 folded, a heartbeat (02:26:58) | 11 min idle: CPU time flat over 5 s, all 50 threads waiting, GPU 6 %; stopped by me |
+  | bfly2 | the same | the same point (02:55:40) | 300 s silent; stopped by the watchdog |
+  | bfly3 | `STREHL_PYRAMID_WORKERS=2` | the same point | 300 s silent; stopped |
+  | bfly4-gated | `STREHL_PIXEL_SHIFT_ASSEMBLY=gated` (N11 off) | the same point | 300 s silent; stopped |
+
+  A healthy render at that instant prints the fold trace within seconds of its last frame (the green-gold
+  scarab's next line is `fold trace : 57.02 s of fold`). Log tails: `tables/fresh/bfly-stalled-log-tail.txt`,
+  `bfly2-stalled-log-tail.txt`. The five other stacks finished with the same settings in 104-386 s. A render
+  with the desktop's own resource settings (32 workers, the engine's default decode threads and read-ahead,
+  bfly5-desktop) reached 45.4 GB private and 3.7 GB available in its first 59 s and was stopped by the memory
+  watchdog before its fold; it was not repeated (it would starve the machine).
+- Cause: not found. Not the pyramid worker count (1 and 2 both stop), not N11's rebuild of refused groups.
+  What sets this capture apart in its log: 41 four-shot groups demoted to member 1 ("witness tiles disagree
+  locally ... motion, a focus slip or a wrong member"; 3 on the harlequin, 0 on the others) and highlight fusion
+  of demoted groups' member 1 ("5 of them a demoted base group's member 1"), a path the finished stacks never
+  took. An arm with `STREHL_HIGHLIGHT_FUSION=off` is queued (see later renders).
+- Proposed fix: a watchdog in the engine itself: the fold's end waits on named work (decoders, companion loaders)
+  with a timeout that reports what is outstanding; then the defect. The owner's desktop, which runs with 32
+  workers and no watchdog, should be checked on this capture by the root (UNVERIFIED whether it hangs there).
+- Expected gain: the owner's newest photograph can be stacked again; a hang becomes a message.
+- Cost and risks: none in picture terms.
+- Control: the four other subjects and the dragonfly under the same settings and build finished.
+- Known ground: none found in `qh-ground.md`.
+- Confidence: high that it stops (four times, three settings); low on the cause.
 
 ## Negatives
 
