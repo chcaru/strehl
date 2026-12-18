@@ -6212,7 +6212,12 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .chain(extra.into_iter().flatten())
         {
             if keep {
-                strehl_raw::preload::fetch(p);
+                // Only a file its decode takes from the shelf: any other
+                // (a camera RAW) would hold its room, unread, for the rest
+                // of the pass (Q12 review).
+                if strehl_raw::takes_preloaded(p) {
+                    strehl_raw::preload::fetch(p);
+                }
                 continue;
             }
             let Ok(mut file) = std::fs::File::open(p) else {
@@ -11738,6 +11743,7 @@ fn run_pyramid_prepared_with_sensor(
             .filter(|&i| frame_parity_keeps(i).unwrap_or(true))
             .take(MAIN_READ_AHEAD_PLANES)
             .flat_map(|i| original_source.files_of(i))
+            .filter(|p| strehl_raw::takes_preloaded(p))
             .collect();
         // The main pass's shelf, opened now; when that pass ends this thread
         // reads nothing more (Q12: it used to fill the shelf after the end).
