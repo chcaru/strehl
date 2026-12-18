@@ -410,6 +410,83 @@ impl<S: PyramidFrameSource> PyramidFrameSource for DecodeAhead<'_, S> {
     }
 }
 
+/// The fold's decoder and prefetch threads still running, for a watchdog at
+/// the fold's end (Q12): its scope joins them, and a thread that never
+/// returns used to leave the render waiting with nothing said. Counting only:
+/// a thread's guard is taken when it starts and dropped when it returns.
+pub(super) struct Running {
+    /// Decoders, prefetchers.
+    threads: Mutex<[usize; 2]>,
+    changed: Condvar,
+}
+
+/// Which kind of fold thread a [`Running`] guard counts.
+#[derive(Clone, Copy)]
+pub(super) enum FoldThread {
+    Decoder = 0,
+    Prefetcher = 1,
+}
+
+/// Held by a running fold thread; dropped when it returns (or unwinds).
+pub(super) struct RunningGuard<'r>(&'r Running, FoldThread);
+
+impl Drop for RunningGuard<'_> {
+    fn drop(&mut self) {
+        let mut threads = self.0.threads.lock().unwrap_or_else(|e| e.into_inner());
+        threads[self.1 as usize] -= 1;
+        drop(threads);
+        self.0.changed.notify_all();
+    }
+}
+
+impl Running {
+    pub(super) fn new() -> Running {
+        Running {
+            threads: Mutex::new([0, 0]),
+            changed: Condvar::new(),
+        }
+    }
+
+    /// Count a thread as running; call it before the thread is spawned, so
+    /// the count cannot miss one that has not started yet.
+    pub(super) fn start(&self, kind: FoldThread) -> RunningGuard<'_> {
+        self.threads.lock().unwrap_or_else(|e| e.into_inner())[kind as usize] += 1;
+        RunningGuard(self, kind)
+    }
+
+    /// Wait until every counted thread has returned, calling `say` with a
+    /// line naming what is still running (and `extra`'s words) each time
+    /// `every` passes first. Only says: what the threads do is unchanged.
+    pub(super) fn watch(
+        &self,
+        every: std::time::Duration,
+        extra: impl Fn() -> String,
+        say: impl Fn(String),
+    ) {
+        let start = std::time::Instant::now();
+        let mut threads = self.threads.lock().unwrap_or_else(|e| e.into_inner());
+        while *threads != [0, 0] {
+            let (next, timeout) = self
+                .changed
+                .wait_timeout(threads, every)
+                .unwrap_or_else(|e| e.into_inner());
+            threads = next;
+            if timeout.timed_out() && *threads != [0, 0] {
+                let [decoders, prefetchers] = *threads;
+                // Not under this lock: `extra` may take others.
+                drop(threads);
+                say(format!(
+                    "fold end        : still waiting after {:.0} s for {decoders} decoder and \
+                     {prefetchers} prefetch threads to return; {}",
+                    start.elapsed().as_secs_f64(),
+                    extra()
+                ));
+                threads = self.threads.lock().unwrap_or_else(|e| e.into_inner());
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -570,6 +647,49 @@ mod tests {
                 }
             }
             ahead.stop();
+        });
+    }
+
+    #[test]
+    fn the_fold_end_watchdog_names_the_threads_still_running_and_then_returns() {
+        let running = Running::new();
+        let said = Mutex::new(Vec::new());
+        let release = std::sync::atomic::AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            let decoder = running.start(FoldThread::Decoder);
+            scope.spawn(move || drop(decoder)).join().unwrap();
+            let prefetcher = running.start(FoldThread::Prefetcher);
+            let release = &release;
+            scope.spawn(move || {
+                while !release.load(SeqCst) {
+                    std::thread::yield_now();
+                }
+                drop(prefetcher);
+            });
+            let said = &said;
+            let running = &running;
+            scope.spawn(move || {
+                running.watch(
+                    std::time::Duration::from_millis(5),
+                    || "shelf".into(),
+                    |line| {
+                        said.lock().unwrap().push(line);
+                        release.store(true, SeqCst);
+                    },
+                )
+            });
+        });
+        let said = said.into_inner().unwrap();
+        assert!(!said.is_empty(), "nothing was said while a thread ran");
+        assert!(
+            said[0].contains("0 decoder and 1 prefetch threads") && said[0].ends_with("; shelf"),
+            "{}",
+            said[0]
+        );
+        // With nothing running it returns at once and says nothing.
+        let quiet = Running::new();
+        quiet.watch(std::time::Duration::from_secs(3600), String::new, |_| {
+            panic!("said something with nothing running")
         });
     }
 }

@@ -6212,7 +6212,12 @@ impl PyramidFrameSource for RawPyramidSource<'_> {
             .chain(extra.into_iter().flatten())
         {
             if keep {
-                strehl_raw::preload::fetch(p);
+                // Only a file its decode takes from the shelf: any other
+                // (a camera RAW) would hold its room, unread, for the rest
+                // of the pass (Q12 review).
+                if strehl_raw::takes_preloaded(p) {
+                    strehl_raw::preload::fetch(p);
+                }
                 continue;
             }
             let Ok(mut file) = std::fs::File::open(p) else {
@@ -11464,13 +11469,19 @@ fn run_pyramid_prepared_with_sensor(
         );
     }
     let source = &ahead;
+    // The read-ahead shelf's pass: this fold's, or the one the preview's
+    // hand-off opened for it (Q12). Its end, below, closes it.
+    strehl_raw::preload::open();
+    let running = decode_ahead::Running::new();
     fold_trace::begin()?;
     let t_trace = Instant::now();
     std::thread::scope(|scope| -> Result<()> {
         let pin = worker.gpu_prep;
         for i in 0..decoders {
             let ahead = &ahead;
+            let guard = running.start(decode_ahead::FoldThread::Decoder);
             scope.spawn(move || {
+                let _running = guard;
                 // Measured where decoding bounds the fold: GPU preparation.
                 if pin {
                     decode_ahead::pin_decoder(i, decoders);
@@ -11479,7 +11490,11 @@ fn run_pyramid_prepared_with_sensor(
             });
         }
         for _ in 0..original_source.prefetchers() {
-            scope.spawn(|| ahead.run_prefetcher(decode_ahead::PREFETCH_AHEAD));
+            let guard = running.start(decode_ahead::FoldThread::Prefetcher);
+            scope.spawn(|| {
+                let _running = guard;
+                ahead.run_prefetcher(decode_ahead::PREFETCH_AHEAD)
+            });
         }
         let fold_result = fold_pool.install(|| -> Result<()> {
             #[cfg(feature = "temporal-energy")]
@@ -11680,8 +11695,20 @@ fn run_pyramid_prepared_with_sensor(
         ahead.stop();
         crate::highlight_fusion::end_pass();
         // Files read for decodes that will not come (a failed fold); wakes
-        // any reader waiting for room.
+        // any reader waiting for room, and closes the shelf: a reader still
+        // running reads nothing more (Q12).
         strehl_raw::preload::clear();
+        // The scope now joins the decoders and prefetchers. Should that take
+        // a minute, say what it waits on (a line only: Q12's hang used to
+        // wait here forever with nothing said).
+        let running = &running;
+        scope.spawn(move || {
+            running.watch(
+                std::time::Duration::from_secs(60),
+                || strehl_raw::preload::status().to_string(),
+                |line| eprintln!("{line}"),
+            )
+        });
         fold_result
     })?;
     fold_trace::report(t_trace.elapsed().as_secs_f64());
@@ -11716,12 +11743,16 @@ fn run_pyramid_prepared_with_sensor(
             .filter(|&i| frame_parity_keeps(i).unwrap_or(true))
             .take(MAIN_READ_AHEAD_PLANES)
             .flat_map(|i| original_source.files_of(i))
+            .filter(|p| strehl_raw::takes_preloaded(p))
             .collect();
+        // The main pass's shelf, opened now; when that pass ends this thread
+        // reads nothing more (Q12: it used to fill the shelf after the end).
+        let pass = strehl_raw::preload::open();
         let _ = std::thread::Builder::new()
             .name("strehl-read-ahead".into())
             .spawn(move || {
                 for p in ahead {
-                    strehl_raw::preload::fetch(&p);
+                    strehl_raw::preload::fetch_for(pass, &p);
                 }
             });
     }
