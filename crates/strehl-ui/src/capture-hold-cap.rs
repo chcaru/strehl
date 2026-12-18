@@ -9,7 +9,7 @@
 //!   host's own line used a shorter per-plane time and gave none for day
 //!   10's fifth stack, which ran 5.3 min past the cap.
 //! - **At the cap**, "Heating released" says the cap released it, and from
-//!   which plane the stack is shot with the heating free (the run's journal,
+//!   which plane the stack is not held (the run's journal,
 //!   `hold_marked` with reason `cap`).
 //!
 //! Words only: when the cap acts, the hold's states and what the host is
@@ -252,8 +252,7 @@ pub(crate) fn plan_cap_lines(view: &View, s: &Snapshot, now_ms: u64) -> Vec<Stri
 }
 
 /// The words for a hold its cap released: "Heating released by its
-/// 90-minute cap at 13:55: from plane 54 the stack is shot with the heating
-/// free", the plane when the run's journal has marked it.
+/// 90-minute cap at 13:55: the stack is not held from plane 54", the plane when the run's journal has marked it.
 pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Option<u64>) -> String {
     let max = max_minutes.or_else(|| {
         a.until_unix_ms
@@ -268,11 +267,9 @@ pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Opti
     if let Some(at) = a.until_unix_ms {
         line += &format!(" at {}", super::clock_at(at));
     }
+    // The stack report's own words for the mark.
     if let Some(p) = from_plane {
-        line += &format!(
-            ": from plane {p} the stack is shot with {} free",
-            a.name.to_lowercase()
-        );
+        line += &format!(": the stack is not held from plane {p}");
     }
     line
 }

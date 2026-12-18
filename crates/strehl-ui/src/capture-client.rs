@@ -606,7 +606,7 @@ pub(crate) fn cap_marks_of(journal: &[u8]) -> Vec<CapMark> {
 /// each journal read again only when its length changed.
 /// Which runs to read for cap marks: none unless the host shows a hold its
 /// cap released (and the words are on).
-fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
+pub(crate) fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
     let capped = s.state["holds"]["active"]
         .as_array()
         .into_iter()
@@ -622,7 +622,7 @@ fn cap_mark_folders(s: &Snapshot) -> Vec<PathBuf> {
         .chain(s.stopped.iter().take(3).map(|c| c.folder.clone()))
         .collect()
 }
-fn read_cap_marks(
+pub(crate) fn read_cap_marks(
     folders: Vec<PathBuf>,
     cache: &mut HashMap<PathBuf, (u64, Vec<CapMark>)>,
 ) -> Vec<CapMark> {

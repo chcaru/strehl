@@ -600,8 +600,7 @@ fn now_unix_ms() -> u64 {
 
 /// Lane cap-words: [`held_line`], with a hold its cap released said so,
 /// and from which plane the stack is shot without it ("Heating released by
-/// its 90-minute cap at 13:55: from plane 54 the stack is shot with heating
-/// free"). `STREHL_CAP_WORDS=off`: [`held_line`].
+/// its 90-minute cap at 13:55: the stack is not held from plane 54"). `STREHL_CAP_WORDS=off`: [`held_line`].
 pub(crate) fn held_words(s: &Snapshot, a: &Active) -> String {
     if a.state == "released" && a.ended.as_deref() == Some("cap") && cap::cap_words_on() {
         return cap::capped_line(a, None, cap::cap_plane(s, a));

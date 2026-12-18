@@ -213,7 +213,7 @@ fn at_the_cap_the_words_say_why_and_from_which_plane() {
     assert_eq!(
         line,
         format!(
-            "Heating released by its 90-minute cap at {at}: from plane 54 the stack is shot with heating free"
+            "Heating released by its 90-minute cap at {at}: the stack is not held from plane 54"
         )
     );
     // No mark (yet, or a cap between stacks): the cap and its time only.
@@ -244,6 +244,68 @@ not json
             unix_ms: 1_797_544_558_000
         }]
     );
+}
+
+/// Day 10's B5 journal line as the receiver stored it
+/// (`caps\day10\stack-1797543597643-115392\events.jsonl`, sequence 495),
+/// read from a run folder as the client reads it, and the plane found for
+/// B5's row (its cap 1797544542628, held since 1797539142628).
+#[test]
+fn the_runs_journal_gives_day_10s_mark_from_plane_54() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = dir.path().join("stack-1797543597643-115392");
+    std::fs::create_dir(&run).unwrap();
+    let mut journal = String::from(
+        r#"{"data":{"from_plane":54,"name":"Heating","reason":"cap"},"event":"hold_marked","sequence":495,"unix_ms":1797544558217}
+"#,
+    );
+    std::fs::write(run.join("events.jsonl"), &journal).unwrap();
+    let mut s = fixture::snapshot(Fixture::Flight);
+    fixture::add_capped(&mut s);
+    s.cap_marks.clear();
+    let mut state = s.state.clone();
+    state["holds"]["active"][0]["until_unix_ms"] = serde_json::json!(1_797_544_542_628u64);
+    state["holds"]["active"][0]["held_at_unix_ms"] = serde_json::json!(1_797_539_142_628u64);
+    s.set_state(state);
+    s.in_progress = Some(crate::capture_client::InProgress {
+        folder: run.clone(),
+        idle: std::time::Duration::ZERO,
+        test: false,
+    });
+    let folders = crate::capture_client::cap_mark_folders(&s);
+    // `STREHL_CAP_WORDS=off`: no journal is read, as on main.
+    if !cap_words_on() {
+        assert!(folders.is_empty());
+        return;
+    }
+    assert_eq!(folders, vec![run.clone()]);
+    let mut cache = std::collections::HashMap::new();
+    s.cap_marks = crate::capture_client::read_cap_marks(folders.clone(), &mut cache);
+    let view = View::read(&s).unwrap();
+    let a = &view.active[0];
+    assert_eq!(cap_plane(&s, a), Some(54));
+    assert_eq!(
+        capped_line(a, None, cap_plane(&s, a)),
+        format!(
+            "Heating released by its 90-minute cap at {}: the stack is not held from plane 54",
+            super::super::clock_at(1_797_544_542_628)
+        )
+    );
+    // The journal grows (the release at the stack's end): read again.
+    journal.push_str(
+        r#"{"data":{"ended":"cap","name":"Heating"},"event":"hold_released","sequence":641,"unix_ms":1797544841749}
+"#,
+    );
+    std::fs::write(run.join("events.jsonl"), &journal).unwrap();
+    assert_eq!(
+        crate::capture_client::read_cap_marks(folders, &mut cache).len(),
+        1
+    );
+    // No row ended by a cap: nothing is read.
+    let mut state = s.state.clone();
+    state["holds"]["active"][0]["ended"] = serde_json::json!("capture_end");
+    s.set_state(state);
+    assert!(crate::capture_client::cap_mark_folders(&s).is_empty());
 }
 
 #[test]
