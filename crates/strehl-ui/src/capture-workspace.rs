@@ -1105,17 +1105,28 @@ impl CaptureWorkspace {
         }
         // Review of lane qf-survey (decision 4): a survey given up on before
         // the host named its run, watched until the Stop's wait runs out; once
-        // named, its Stop is asked for below.
+        // named, its Stop is asked for below. Review of the check: after the
+        // owner's Stop (`discard`) the watch lasts while the host still lists
+        // the request unstarted, past that wait, and a survey named late is
+        // given a fresh wait for its Stop: the owner's Stop never lapses into
+        // a survey that then runs to its end. The watch ends when the host
+        // names the run, refuses it or no longer lists it.
         if let Some((mut run, until, discard)) = self.stop_unnamed.take() {
             let lost = matches!(run.observe(&s), own_run::Sight::Lost(_));
+            let now = Instant::now();
             match run.named() {
                 Some(q) => {
+                    let until = if discard {
+                        until.max(now + STOP_SEQUENCE_WAIT)
+                    } else {
+                        until
+                    };
                     self.stop_sequence = Some((q, until, run.asked.clone()));
                     if discard {
                         self.discard_sequence = Some((q, run.asked.clone()));
                     }
                 }
-                None if !lost && Instant::now() <= until => {
+                None if !lost && (discard || now <= until) => {
                     self.stop_unnamed = Some((run, until, discard));
                 }
                 None => {}
