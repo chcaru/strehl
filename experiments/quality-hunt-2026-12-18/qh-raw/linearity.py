@@ -18,7 +18,7 @@ import rawio
 run, plane = sys.argv[1], int(sys.argv[2])
 fi = rawio.frame_index(run)
 fr = {(d["tier"], d["shutter_s"]): n for n, d in fi.items() if d["plane"] == plane and d["member"] == 1}
-tmp = os.path.join(rawio.TMP, "lin")
+tmp = os.path.join(rawio.TMP, "lin-" + os.path.basename(run.rstrip("/\\")))
 data = {}
 for key, n in sorted(fr.items(), key=lambda kv: -kv[0][1]):
     p = rawio.restore(os.path.join(run, n + ".straw"), tmp)

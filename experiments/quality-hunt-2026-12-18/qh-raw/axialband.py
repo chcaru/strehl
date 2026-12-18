@@ -54,7 +54,7 @@ def tsum(x):
 
 
 E = []
-tmp = os.path.join(rawio.TMP, "axial")
+tmp = os.path.join(rawio.TMP, "axial-" + os.path.basename(a.run.rstrip("/\\")))
 for i, pl in enumerate(planes):
     p = rawio.restore(os.path.join(a.run, last[pl] + ".straw"), tmp)
     arr, info = rawio.read_tiff(p)

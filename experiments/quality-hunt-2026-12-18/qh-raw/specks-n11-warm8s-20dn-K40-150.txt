@@ -1,0 +1,12 @@
+channel R: noise 1.90e-05, specks 2300, median excess 60.3 sigma
+channel G: noise 1.98e-05, specks 6232, median excess 55.5 sigma
+channel B: noise 2.15e-05, specks 3211, median excess 170.8 sigma
+hot sites >= 20.0 DN: 1800, on the ground 768
+R = 4.0: specks within R of a hot site 0.26 % (placebo 0.10 +- 0.08); hot sites with a speck within R 0.4 % (placebo 0.6 +- 0.4)
+matched specks whose channel equals the site's colour: 43.3 % (chance about 33 %)
+channel R: noise 1.90e-05, specks 501, median excess 278.1 sigma
+channel G: noise 1.98e-05, specks 664, median excess 357.2 sigma
+channel B: noise 2.15e-05, specks 1640, median excess 1387.7 sigma
+hot sites >= 20.0 DN: 1800, on the ground 768
+R = 4.0: specks within R of a hot site 0.50 % (placebo 0.04 +- 0.08); hot sites with a speck within R 0.1 % (placebo 0.0 +- 0.1)
+matched specks whose channel equals the site's colour: 42.9 % (chance about 33 %)

@@ -21,6 +21,18 @@ measured ceiling of 4 to 13 % of red's mid-band amplitude (18 % of its fine band
 closest focus). Blue sits 1 to 3 stops under green under the halogen, but a bluer light would change
 luminance noise by 2 % (DERIVED), so that is recorded as a negative.
 
+**Second pass (rig night 11).** The unsteady light is the lamp's whole-frame output (3.2 % rms at 8 s
+over nine minutes at one plane, dips to -12 %, a slight colour shift with it); the engine's member gains
+are that light and the four-shot assembly divides them out; the plane-to-plane part is left, but no seam
+was seen where it was worst, so entry 01 is now a capture-guidance line. The light's dips coincide with
+the repeat set's two one-shot fall-backs (a measurement failure, with a code-level cause and a fix), not
+with the members' off-grid placement, which grows with group time (motion). New entry 03: the violet
+patches in white highlights are green still clipped in the shortest rung (RAW values read); a two-stop
+reaction would not have caught that spot, an overflow-sized one would. Negatives: tonight's darks (no
+level drift with heat; the ground's colour specks are not the hot sites, so no dark map), the second
+conversion gain (a tenth of a stop only under 50 e-), ripple bands (none at the rungs used, measured by
+a statistic that now passes a planted band), blue linear to the container maximum.
+
 ## Inputs, reader and method
 
 - **Captures** (read-only, `D:\StrehlCaptures` and `C:\strehl-scratch\frontier\caps`): the inventory of
@@ -88,7 +100,7 @@ amplitude at green's peak plane over its own peak, median and 10th percentile.
 
 ## Entries
 
-### qh-raw-01: an owner stack shot through an unsettled lamp, planes up to 7 % dark, nothing corrects it
+### qh-raw-01: unsteady lamp light: divided out inside a group, not between planes, not seen in a picture
 
 - Where: capture (lamp check) and engine (plane level)
 - What is lost today: in the green scarab's highlight-ladder stack of 2026-12-06 03:16
@@ -146,6 +158,54 @@ amplitude at green's peak plane over its own peak, median and 10th percentile.
   build, GPU fold) and differencing the masters at planes 19 and 95's in-focus tiles; and by checking
   the owner's render of this stack for a step at those tiles (lane qh-atlas).
 
+- **Amended in the second pass (rig night 11, 05:15 onward), which changes this entry's weight.** What
+  the light does, and what the engine does with it, are now measured; the entry becomes a guidance line
+  for the capture plus P1 as it stands, because nothing was seen in a finished picture.
+  - *It is the lamp's whole-frame output.* `C` (16 four-shot groups at 8 s at one plane, under the hold,
+    04:14 to 04:23; `python series.py`, `python series_an.py`,
+    [qh-raw/series-C-analysis.txt](qh-raw/series-C-analysis.txt)): each frame's level over its member's
+    median reads 3.18 % rms, from -12.2 % to +2.7 %, frame-to-frame steps 2.65 % rms (lag-1 correlation
+    0.66); the four members of one group spread up to 11.9 % (group 10). It is one gain for the whole
+    frame: after it, the 6 x 6 regions differ by 0.18 % rms (largest 1.07 %), every region's gain
+    follows the frame's (correlation 1.000), the whole-frame mean and the lit mean agree (1.000). The
+    colour moves a little with it, the same way as on 2026-12-10: R/G -0.09 and B/G +0.11 per unit of
+    level (brighter is bluer). The 1 s groups that followed read 1.51 % rms (to -5.2 %). A moving
+    reflection or shadow is excluded (no spatial pattern), and so is an artefact of the gain estimate
+    (below). MEASURED. (This lane's whole-frame phase correlation of same-member frames read almost no
+    drift; that estimator locks on the sensor's fixed pattern, which sits still, so it is withdrawn. The
+    review of qh-compute measured the scene's drift over the run at 2.3 to 3.4 px.)
+  - *The engine's member gains are this light.* On the night-11 close-up (`product`, 64 groups), the
+    gains the engine journalled (`result.four-shot-groups.json` of lane qh-atlas's render `n11-decode8`)
+    against the whole-frame flux ratios read from the RAWs here: correlation 0.9996, rms difference
+    0.058 %. 12 of 64 groups spread more than 2 %, worst 10.06 %; members 2 / 3 / 4 sit 0.85 / 1.85 /
+    2.35 % rms from member 1 (the later the shot, the farther, as the reviewer found); spatial residual
+    within groups 0.20 % rms; colour slopes R/G -0.091, B/G +0.103. MEASURED.
+  - *What the engine does with them.* VERIFIED by reading: `pixel_shift::Fit::gain` is member flux over
+    member 1's on block luma (`strehl-core/src/pixel-shift.rs` 596); the four-shot gather divides every
+    member's samples by its gain before assembly (`align_cmd.rs` `measured_rows`, 4541-4565, `inv[j]`),
+    one scalar for all colours; the device path does the same (`strehl-gpu` `RawGroup::inv`, "each
+    member's (1 / exposure gain)", lib.rs 1038). So the change of light inside a group is corrected in
+    full for luminance. What it leaves is the colour shift, about a tenth of the level change (1 % of
+    R/G for a 10 % dip), which differs between the members that deliver red, green and blue at a site: a
+    period-2 colour pattern of at most 1 %. Colour carry then rebuilds red and blue as green plus their
+    difference smoothed by a Gaussian of 1 px, which passes 0.7 % of a period-2 pattern (exp(-2 pi^2
+    sigma^2 f^2) at f = 0.5): about 0.007 % is left (DERIVED). Nothing corrects the level from plane to
+    plane (P1 stopped): on the close-up member 1's level over its 9-plane median reads 1.52 % rms, worst
+    -6.92 % (plane 26), with 27, 31, 32, 33 at +4.3, -5.0, +4.5, -4.0 %: one block of planes 25 to 33,
+    like the harlequin's block at 70 to 82.
+  - *What reaches the picture: not seen.* Where planes 26 and 27 (inputs 11 % apart) and 31 and 32 meet
+    on the close-up's master, no seam is visible at native scale
+    ([qh-raw/owner-pairs/q09-plane-level-n11-4112-5216-400-T1.png](qh-raw/owner-pairs/q09-plane-level-n11-4112-5216-400-T1.png),
+    origin (4112, 5216), 400 px, transform in `captions.txt`). A measurement of the step along depth
+    boundaries (`leveltransfer.py`, [qh-raw/leveltransfer-n11.txt](qh-raw/leveltransfer-n11.txt)) had no
+    power: calm boundaries already spread 38 % (IQR) because a defocused neighbour is a poor model of
+    the in-focus tone, and the plane-level regression read -0.10 against a placebo of -0.14 +- 0.26. The
+    photometric lane's planted transfer (a third to a thirtieth) remains the only number; on textured
+    cuticle a 0.2 to 2 % step is under what the eye finds. MEASURED (not seen) / DERIVED (size).
+  - *So:* the fix that is worth its cost is the capture-side guidance (the calibration's lamp check, and
+    a line from the follower when the light is unsteady, as above); P1 stays stopped until a render pair
+    on smooth tone shows a step. Confidence that the light varies: high. Confidence that it shows: low.
+
 ### qh-raw-02: axial colour is a close-focus effect, and the four-shot path cannot correct it
 
 - Where: engine (four-shot colour carry)
@@ -173,6 +233,7 @@ amplitude at green's peak plane over its own peak, median and 10th percentile.
   | coin, capture 3 (record, engine's own module) | 61050-61898 | 5.6 | 8 | +42 (+5.3 to +5.5) | 0.897 (one band) | +12 to +17 | -0.009 |
   | weevil at closest focus (`1795476520452`, focus run downward) | 62800-60830 | 5.6 | 13 | +30 to +33 (2.3 to 2.6) | 0.868 (dark subject, p10 not defined) | +8 to +10 | +0.03 |
   | PLA and razor, rig test (`1796815577662`) | 62505-62895 | 8 | 13 | +52 to +53 (+4.0) | 0.866 (0.841), 258 tiles | +13 to +14 | 0.00 |
+  | night-11 close-up, under the hold (`1797591159745`, second pass) | 60000-61071 | 8 | 17 | +37 to +39 (+2.2) | 0.949 (0.871) | +12 to +17 | +0.03 |
 
   Two estimators on the same band energies (`python peakcheck.py`,
   [qh-raw/peakcheck.txt](qh-raw/peakcheck.txt)): this lane's (3-plane box, parabola through the maximum)
@@ -224,6 +285,65 @@ amplitude at green's peak plane over its own peak, median and 10th percentile.
   units); low for the gain in the picture (not rendered). Raise it with a rendered pair on the close-up
   (today's default against the prototype), the R-G fringe measure of a7cr-full-potential on edges.
 
+
+### qh-raw-03: violet inside white highlights is green still clipped in the shortest rung
+
+- Where: capture (the highlight ladder's reactive rung) and engine (the hand-over)
+- What is lost today: where a specular is bright enough to clip green even in the shortest rung, the
+  fused site takes the rung's pinned green beside unpinned red and blue, so green is too low there and
+  the highlight renders pink to violet instead of white or green-white. Lane qh-atlas's entry 06 shows
+  it at native scale on the green-gold scarab of 2026-12-05 (its pairs `owner-pairs/r6-*`); this entry
+  gives the RAW values and the rule.
+- Evidence: MEASURED. `python patchraw.py RUN 4873 4833 128 OUT.tsv` (member 1 of every group, a 128 x
+  128 window centred on the patch the atlas review gives at master (4849, 4809), box 49; the master has
+  the active area's geometry), [qh-raw/patch-raw-summary.txt](qh-raw/patch-raw-summary.txt). The spot is
+  sharpest at planes 104 to 108 in both captures. Per colour lattice (4096 sites each) near focus:
+  - 2026-12-05 (`stack-1796516720085-650`, 0.4 s base, one rung at 1/15 s): the base pins 990 to 1060
+    red, 1545 to 1720 green and 740 to 780 blue sites; the 1/15 s rung still pins **400 to 430 green**
+    sites against 98 to 127 red and 11 to 29 blue.
+  - 2026-12-06 (`stack-1796555766941-2293`, the same subject with a 1/125 s rung as well): the 1/15 s
+    rung pins the same (439 to 481 green, 109 to 144 red, 12 to 39 blue); the 1/125 s rung pins none
+    (green at most 8,900 to 11,500 raw, red 4,300 to 5,400, blue 3,200 to 3,700).
+  - So at its brightest the spot's green reaches about 6 times the 1/15 s rung's full scale (11,500 -
+    512 raw at 1/125 s, times 8.3: 2.5 stops past it), red about 2.6 times and blue about 1.7 times.
+    Where all three clip the site is a white plateau; where green alone does, it is violet. A rung two
+    stops shorter than 1/15 s would leave green at about 1.4 times full scale and red and blue under it:
+    green alone clipped, the violet case. The engine's own report on the atlas renders says the same:
+    `companion_near_pin` up to 32,903 sites on 152 of 155 fused frames of 2026-12-05, at most 1 on the
+    2026-12-06 ladder, 0 on the night-11 close-up (`highlight-report.jsonl`, lane qh-atlas).
+  - The hand-over (VERIFIED by reading `highlight-fusion.rs`, module notes): a site switches when any
+    colour of the base nears the pin, "all colours of a site switch together", and takes the companion's
+    own sample times the ratio, pinned or not; the render's summary counts sites near the companion's
+    pin but nothing acts on them.
+- Cause: green over the shortest rung's full scale while red and blue are not (MEASURED at the spot);
+  violet follows from the hand-over taking the pinned green (VERIFIED by reading; the atlas review's
+  "fusion repairs most of it and leaves the rims where its companion is itself pinned" agrees).
+- Proposed fix:
+  - Capture (the rule that would have caught it): today the host reacts once a plane, when the shortest
+    group still pins 64 sites in any colour (`worker.rs` `REACT_MIN_SITES`, `react_shutter`: the shutter
+    about two stops shorter). On this spot two stops (1/60 s) would still pin green alone (above). Make
+    the reactive rung's length follow the overflow: from the shortest rung's unpinned colours at its
+    pinned quads (here red and blue) and the subject's colour ratio where nothing pins, estimate the
+    clipped colour's true level and take the offered shutter that puts it under 0.8 of full scale; or
+    react again on the next plane until the shortest group pins fewer than 64 sites. Off by default
+    (`highlight.react_rule = overflow`), measured on a glinting subject.
+  - Engine: where the companion's own colour is pinned at a switched site, do not take it; rebuild that
+    colour from the unpinned colours of the same site and the hue of the nearest site where no colour
+    pins (or at least name the share of such sites in the Checks row: "highlights still clipped in the
+    shortest rung at N sites; colour there is not true"). Behind `STREHL_HIGHLIGHT_PINNED_HUE`, off.
+- Expected gain: the violet patch gone where one further rung brings green under the pin (shown by the
+  owner's own 2026-12-06 ladder, which has no patch there: lane qh-atlas's review measured green above
+  red and blue across it). The engine-only arm is UNVERIFIED.
+- Cost and risks: a reactive rung costs one short group (4 x T + 3.1 s, about 3.2 s at 1/60 s) on the
+  planes that pin; the engine arm invents a hue where nothing measured it (bounded to sites the
+  companion pins).
+- Control: the same spot in the 1/125 s rung pins nothing and the master made with it has no patch; red
+  and blue at the spot are under the pin in the 1/15 s rung, so the patch is not a ratio error.
+- Known ground: qh-atlas-06 and its review (cause narrowed to clipping, RAW values not read); survey
+  N16's reaction (built, once a plane, two stops). New: the per-colour RAW values, the 2.5-stop
+  overflow, and that a two-stop reaction would not have been enough here.
+- Confidence: high for the mechanism at this spot; medium that the overflow rule is the right capture
+  fix (one subject).
 
 ## Negatives (looked at, found clean)
 
@@ -330,6 +450,163 @@ amplitude at green's peak plane over its own peak, median and 10th percentile.
   every rung plane's base was pinned. Skipping unneeded rungs would save 0 to 3 % of capture time. Not
   worth a rule (the GRND round refused "highlight groups only where the glints are" on similar grounds).
 
+## Second pass: rig night 11 (05:15 onward)
+
+Inputs: `C:\strehl-scratch\impl\rig\caps\night11\` (read-only), the rig lane's record, lane qh-atlas's
+fresh renders (read-only) and the review of qh-compute's repeat-set check, built on rather than
+repeated. Every script below restores one RAW at a time into scratch and deletes it.
+
+### The repeat set `C`: noise, placement, slips and fall-backs
+
+- **Noise against the model, across groups (like quantities). MEASURED.** Same member of consecutive
+  groups, `python noisemodel.py` ([qh-raw/noisemodel-night11-C.txt](qh-raw/noisemodel-night11-C.txt);
+  planted pairs read 0.994 to 1.004). 8 s, 32 pairs: green 1.01 to 1.03 of the model from 100 DN up,
+  1.09 to 1.18 under 50 DN (the 8 s readout's extra read noise, below); red 1.00 to 1.02; blue 0.94 to
+  0.96. 1 s, 16 pairs: green 0.99 from 200 DN up, 0.88 to 0.93 under 100 DN, blue 0.79 to 0.91. The
+  review's single-RAW figures (0.90 to 0.99 on flat tiles) agree. Across 16 groups and 9 minutes nothing
+  beyond the model on flat tone; the review's excess on textured tiles is scene change between
+  exposures, not sensor noise.
+- **Why the members miss the grid: time, not the sensor's shift. MEASURED.** Member positions by the
+  engine's own windows estimator (`strehl-cli pixel-shift --all-groups --json`, scratch `LOCALAPPDATA`
+  and `STREHL_WARPMAP`, capture folder unchanged; logs `ps-*.log` in scratch, summary
+  [qh-raw/lightmotion-C-8s.txt](qh-raw/lightmotion-C-8s.txt),
+  [qh-raw/lightmotion-C-1s.txt](qh-raw/lightmotion-C-1s.txt)). Off-grid distance of members 2 to 4 from
+  the nominal (0, -1), (1, -1), (1, 0) photosites: at 8 s (a group takes 35 s) median 0.27 photosite,
+  0.04 to 0.93; at 1 s (7 s a group) median 0.13, and 0.01 to 0.22 in six of eight groups. The sensor
+  can land within 0.1 photosite: the 1 s groups 1, 4 and 5 show it. What the 8 s groups add is the
+  scene's movement over the longer group; at 1 s two groups (3 and 7) jumped 0.5 to 1.2 photosite,
+  single events. So the off-grid placement is mostly motion during the group (the review's drift of 2.3
+  to 3.4 px over 9.6 min is 0.14 to 0.20 px in 35 s, plus events), and the shorter the group the closer
+  the members sit. ARGUED from MEASURED (two exposures, one night).
+- **The whole-photosite "slips" are members that landed near half-way. MEASURED.** Groups 1, 12 and 16
+  at 8 s: a member 0.58 to 0.93 photosite off its place, rounded to the wrong whole photosite (for
+  example group 1's member 4 at (0.35, -0.14) against (1, 0)). Their light changed little (1.4 to 5.5
+  %). They go with placement, not light.
+- **The two one-shot fall-backs go with the light. MEASURED; cause ARGUED.** Groups 9 and 10 ("offsets
+  unmeasurable", windows "fewer than five registered, and they disagree") are the two groups with the
+  largest change of light inside them (members down 3.8 to 8.2 % and 5.0 to 12.0 % against member 1);
+  their members sat only 0.12 to 0.29 photosite off the grid. That the two fall-backs are the top two of
+  16 by light change has a chance of 1 in 120. Over all groups the rank correlation of light change with
+  placement is +0.10 (placebo +0.00 +- 0.26), so light does not move members; it spoils their
+  measurement. Read in the code: the group check's Lucas-Kanade fit (`strehl-core/src/pixel-shift.rs`,
+  `normal`: `e = kk - c`) solves the shift with no gain term, so a member 10 % darker leaves a residual
+  of about a tenth of the scene in every block, which the fit's attenuation estimate (`lx = 1 -
+  grad_noise / gradient energy`) reads as noise and drives towards zero ("too little scene structure").
+  The windows estimator fits gain beside the position, but its windows then disagree (the iterated
+  estimator was planted at constant gain, by its notes). A plane folded as one shot, or rebuilt, carries
+  1.04 to 3.3 times an assembled plane's noise there (P4's record). Fix (proposed, untested): divide
+  member 2 to 4's block luma by the measured gain before the shift fit (the gain is already in the same
+  sums, `a[5] / a[6]`), and plant a 10 % gain step in the windows estimator's sweep. Confidence medium:
+  two events, one night.
+- **The light's time series.** In entry 01 (amended): 3.2 % rms at 8 s, dips to -12 %, whole-frame, a
+  slight colour shift with it.
+
+### Darks early and warm (`D-early` 01:53, `D` 03:39 after the close-up stack)
+
+`python darks2.py` ([qh-raw/darks2-night11.tsv](qh-raw/darks2-night11.tsv)), `python rtssites.py`.
+MEASURED.
+
+| Set | 8 s dark level R / G / B, DN | median per-site sd, DN | rms sd | sites >= 20 DN | >= 50 | >= 200 |
+| --- | --- | --- | --- | --- | --- | --- |
+| early (camera on 16 min) | 0.36 / 0.37 / 0.36 | 1.37 | 1.59 | 43 | 22 | 1 |
+| warm (after the 45-minute close-up) | 0.34 / 0.33 / 0.37 | 1.47 | 1.66 | 1,800 | 34 | 1 |
+
+- The dark level does not move with the camera's heat (0.20 to 0.44 DN at every time, early and warm).
+- Every early hot site (>= 20 DN at 8 s) is hot when warm; warmth adds a population just over 20 DN
+  (1,757 new sites, median excess 21.2, 90th percentile 24.2 DN; spread evenly over the sensor; 28 of
+  1,800 also over 10 DN at 1 s). Per-site noise at 8 s rises 7 % (bulk) with heat.
+- ISO 320 at 2.5 s, warm: rms sd 3.96 DN (bulk 3.14), 4,575 sites over 20 DN.
+- **The single-pixel colour specks on the close-up's unkeyed ground are not these sites.** `python
+  specks.py` on lane qh-atlas's fresh master `n11-decode8`
+  ([qh-raw/specks-n11-warm8s-20dn-K40-150.txt](qh-raw/specks-n11-warm8s-20dn-K40-150.txt),
+  [qh-raw/specks-n11-noisy.txt](qh-raw/specks-n11-noisy.txt)): specks found on the ground (40 % of the
+  frame) as pixels 40 times the ground's robust noise over their 5 x 5 median (11,743 in all three
+  colours; 2,805 at 150 times). Of the 768 warm hot sites (>= 20 DN) on the ground, 0.4 % have a speck
+  within 4 px (placebo, the list shifted 40 to 90 px: 0.6 +- 0.4 %), 6.5 % within 12 px (placebo 4.6 +-
+  1.1 %). The swinging sites of the same darks (per-site sd >= 8 DN: 19,822 on the ground; >= 12 DN:
+  1,244) do no better (0.4 / 0.5 % within 3 px against 0.3 / 0.4 % placebo). The orientation crop
+  (corner (9248, 0), 256 px, ground scaled up, hot sites circled) shows clusters and diagonal trails
+  that miss the circles. So a dark map by shutter time would remove at most about 1 % of the specks:
+  **not an opportunity** (negative). They match P2's description (single-frame hits and the fold
+  electing noise on empty ground, drawn into trails as placement moves; ARGUED, not traced here), which
+  the ground key hides. The engine has no hot-site handling on by default (`STREHL_DEFECT` off; VERIFIED
+  by reading `merge_cmd.rs` 10140-10152).
+
+### ISO: the second conversion gain and what it would buy (`E`)
+
+`python ptc.py` on same-member pairs of the interleaved set
+([qh-raw/ptc-night11-E.txt](qh-raw/ptc-night11-E.txt)), read noise from tonight's darks. MEASURED.
+
+| ISO | gain DN/e- | read noise, e- (dark rms / bulk; or flat intercept) | full scale, e- | headroom against ISO 100 |
+| --- | --- | --- | --- | --- |
+| 100 | 0.410 | 3.27 / 2.78 (darks, 1 to 2.5 s) | 38,700 | 0 |
+| 320 | 1.296 | 3.05 / 2.42 (darks, 2.5 s) | 12,200 | -1.66 stops |
+| 400 | 1.641 | 1.22 (flat intercept) | 9,670 | -2.0 stops |
+| 800 | 3.286 | 1.36 (flat intercept) | 4,830 | -3.0 stops |
+
+- The gain is proportional to ISO throughout (1.296 / 0.410 = 3.16; 1.641 / 1.296 = 1.27); the read
+  noise in electrons falls between ISO 320 and 400, from about 3 to about 1.3 e-. The step is there, as
+  known.
+- **What it would buy on the close-up: nothing visible.** The night-11 close-up at 8 s holds its
+  subject's median green at 5,500 e- and the 10th percentile of its subject tiles at 3,300 e- (green),
+  1,330 e- (red and blue) (`stackscan.py`, `out\n11-product`). At equal exposure time, ISO 400 against
+  ISO 100 lowers the noise of a 1,330 e- tone by 0.3 % (sqrt(1,330 + 3.3^2) / sqrt(1,330 + 1.3^2)),
+  0.005 stop; of a 100 e- tone by 4 %, 0.06 stop; it gains a tenth of a stop only under about 50 e-,
+  which on this subject is the ground. It costs 2 stops at the top, which the ladder would have to
+  carry. ISO 320 against 100 at 2.5 s: under 1.5 % in noise at 50 e-, and 1.66 stops lost. **Negative**
+  (DERIVED from MEASURED); C1's reading ("read noise matters only for tones under about 50 electrons")
+  stands.
+
+### Ripple banding in short exposures (`F`), with a statistic that passes its controls
+
+`python banding2.py` ([qh-raw/banding2-night11-F.tsv](qh-raw/banding2-night11-F.tsv)). Scene removed by
+the mean of the 1/8 s frames of the same member; per green-lattice row over a fixed lit mask, a cubic
+over rows removed, then the best sinusoid between 10 and 14.5 cycles per frame height (null: 20 to 30).
+Controls, run first: a flat 1/8 s frame against the others reads 0.085 % (null 0.051); the same frame
+with a planted 0.500 % band at 12.1 cycles reads **0.507 % at 12.22**. MEASURED, peak amplitude in % of
+the level, 16 frames each:
+
+| Shutter | Ripple periods (120 Hz) | Band, median (p10 to p90) | Frequency | Null |
+| --- | --- | --- | --- | --- |
+| 1/8 | 15 | 0.02 % (0.02 to 0.04): none | - | 0.02 % |
+| 1/25 | 4.8 | 0.27 % (0.23 to 0.32) | 12.1 | 0.08 % |
+| 1/30 | 4.0 | 0.32 % (0.29 to 0.36) | 12.1 | 0.10 % |
+| 1/50 | 2.4 | 0.66 % (0.57 to 0.70) | 12.1 | 0.15 % |
+| 1/60 | 2.0 | 0.35 % (0.29 to 0.46) | 12.1 | 0.18 % |
+| 1/100 | 1.2 | 0.83 % (0.62 to 0.92) | 12.0 | 0.27 % |
+| 1/125 | 0.96 | 0.63 % (0.46 to 0.74) | 10.1 | 0.32 % |
+| 1/250 | 0.48 | 3.3 % (2.9 to 3.5) | 12.0 | 0.60 % |
+
+- The line sits at 12.0 to 12.1 cycles per frame height (the readout in about 101 ms, as the photometric
+  lane found). Nominal whole periods (1/30, 1/60) still band, as expected if the camera's times are 1/32
+  and 1/64 s.
+- **For the ladder:** tonight's rungs, 1.3 s and the reactive 1/8 s, carry no band (1/8 s: 0.02 %, at
+  the null). A reaction two stops shorter than 1/8 s (1/30 s) would carry about 0.3 %, 1/60 s about 0.35
+  %, 1/125 s about 0.6 %, 1/250 s 3 %. The hand-over takes a rung only at sites where the base clips
+  (inside glints, at 0.75 to 0.9 of the pin), and its gate allows 3 %: a band under 1 % inside a glint
+  core is not visible (ARGUED; not looked for in a picture). Under 1/125 s a rung's bands would matter.
+  C5's rung rule (`rung_rule`, off) covers it; nothing new beyond the measured table.
+
+### Blue near the top codes
+
+`python linearity.py` ([qh-raw/linearity-s2555-p107.txt](qh-raw/linearity-s2555-p107.txt),
+[qh-raw/linearity-s23060-p109.txt](qh-raw/linearity-s23060-p109.txt)). MEASURED. On the 2026-11-29
+close-up (2.5 s base against its 1/60 s rung, plane 109) blue reads 0.998 (12,000 to 14,000), 1.000
+(14,000 to 14,848), 0.997 (14,848 to 15,400) and 0.994 (15,400 to 15,871 DN above black) of its
+mid-level ratio, with 61 to 101 blocks per bin; green 0.995 to 1.000 over the same bins. On the green
+scarab ladder (0.4 s against 1/15 s, plane 107) blue reads 1.002 and 0.997 up to 14,000. **Blue is
+linear within 0.6 % to the container maximum.** Negative.
+
+### Red's focus behind green's on tonight's close-up
+
+`python axialband.py` and `peakcheck.py` on all 64 planes of `product`
+([qh-raw/axialband-n11-product.txt](qh-raw/axialband-n11-product.txt)); a table and a 3 x 3 field map
+for lane qh-shadow are at `C:\strehl-scratch\impl\qh\qh-raw-axial-product.md`. Red +2.2 planes (+37 to
++39 units) behind green in all three bands by both estimators (filtered), blue +0.8 (+13 to +17); red
+keeps 0.949 of its mid band at green's plane (p10 0.871). Added to entry 02's table. The lane's
+estimator without its significance filter reads lower here (few textured tiles in range); the filtered
+reading agrees with the port of the engine's.
+
 ## Ideas not tested
 
 - **The strip outside the camera's crop.** The CFA strip is 9600 x 6376; the engine uses the camera's
@@ -390,8 +667,17 @@ In [qh-raw/](qh-raw/), all MIT/Apache-safe Python (numpy, scipy, rawpy; no GPL s
   and lit ladder).
 - `colournoise.py`, `colournoise.txt` (the blue negative). `thumb.py` (orientation thumbnails, not kept
   in git).
+- Second pass: `series.py`, `series_an.py`, `series-C-analysis.txt`, `lightmotion.py`,
+  `lightmotion-C-*.txt`, `pixelshift-C-*.txt`, `noisemodel-night11-C.txt` (set C); `leveltransfer.py`,
+  `leveltransfer-n11.txt`, `owner-pairs/` with `captions.txt` (entry 01); `patchraw.py`,
+  `patch-s0650.tsv`, `patch-s2555.tsv`, `patch-raw-summary.txt` (entry 03); `darks2.py`,
+  `darks2-night11.tsv`, `rtssites.py`, `rtssites-warm-8s.txt`, `specks.py`, `specks-*.txt` (darks and
+  specks); `ptc.py`, `ptc-night11-E.txt` (ISO); `banding2.py`, `banding2-night11-F.tsv` (ripple);
+  `linearity-s2555-p107.txt`, `linearity-s23060-p109.txt` (blue); `axialband-n11-product.txt`; the table
+  for qh-shadow is `C:\strehl-scratch\impl\qh\qh-raw-axial-product.md`.
 
 Kept outside git, in `C:\strehl-scratch\impl\qh-raw\`: `out\<stack>\` (per-frame CSV, per-tile energy
 and level arrays, masks and `summary.json` for every scanned stack, about 230 MB), `axial\*.npz` (band
-energies, about 90 MB), the scan logs. No restored RAW is left on disk. The codec tool built for the
+energies, about 90 MB), the scan logs, and the second pass's `p2\` (series CSVs, dark hot-site and
+noisy-site lists, pixel-shift JSON). No restored RAW is left on disk. The codec tool built for the
 reader (`target\`, 113 MB) is deleted at the end of the lane.
