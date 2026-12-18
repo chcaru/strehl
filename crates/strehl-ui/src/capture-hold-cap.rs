@@ -155,7 +155,9 @@ fn minutes(n: u64) -> String {
 }
 
 /// The words before Start for `name`'s cap falling at `fall` in a plan of
-/// `planned` planes.
+/// `planned` planes, with the remedy its kind of hold usually has (the
+/// tests'; the plan view uses [`before_start_words`]).
+#[cfg(test)]
 pub(crate) fn before_start_line(
     name: &str,
     fall: CapFall,
@@ -164,27 +166,91 @@ pub(crate) fn before_start_line(
     held_min: Option<u64>,
     max_minutes: u64,
 ) -> String {
-    let at = super::clock_at(fall.cap_ms);
+    let remedy = match hold {
+        CapHold::Standing { .. } => Remedy::ReleaseNow,
+        CapHold::Fresh { .. } => Remedy::Longer(Limit::File, max_minutes),
+    };
+    before_start_words(name, fall, planned, hold, held_min, max_minutes, remedy)
+}
+
+/// Where a hold's time limit is set (review R2): a hold made in the
+/// desktop, in its "At most, min" field; a hold defined in the camera host's
+/// holds file, by its `max_minutes` there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Limit {
+    Form,
+    File,
+}
+/// What helps a plan that runs past a hold's cap (review R1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Remedy {
+    /// A kept or standing hold, when a fresh one would last the plan:
+    /// release it now and Start holds it afresh, or split the stack.
+    ReleaseNow,
+    /// Held afresh it would reach its limit too: split the stack, or set a
+    /// longer limit (where, by [`Limit`]; the limit set now).
+    Longer(Limit, u64),
+}
+
+/// The words for raising a hold's limit, where it is set.
+fn longer(limit: Limit, max_minutes: u64) -> String {
+    match limit {
+        Limit::Form => {
+            format!("raise its \"At most, min\" (now {max_minutes}) in the rig settings")
+        }
+        Limit::File => {
+            format!("raise max_minutes (now {max_minutes}) in its holds file on the camera host")
+        }
+    }
+}
+
+/// [`before_start_line`] with what helps (`remedy`). The plane is an
+/// estimate ("about plane N", review R3); a kept or standing hold's time is
+/// its fixed cap, a fresh one's an estimate ("at about").
+pub(crate) fn before_start_words(
+    name: &str,
+    fall: CapFall,
+    planned: usize,
+    hold: CapHold,
+    held_min: Option<u64>,
+    max_minutes: u64,
+    remedy: Remedy,
+) -> String {
+    let clock = super::clock_at(fall.cap_ms);
     let when = if fall.plane == 0 {
         format!("before the first of {planned} planes")
     } else {
-        format!("during plane {} of {planned}", fall.plane)
+        format!("about plane {} of {planned}", fall.plane)
     };
-    match hold {
+    let head = match hold {
         CapHold::Standing { .. } => format!(
-            "{name} will be released at about {at}, {when}: it has been held {} of its {}; release it now and Start holds it afresh after its settle, or split the stack",
+            "{name} will be released at {clock}, {when}: it has been held {} of its {}",
             held_min.unwrap_or(0),
             minutes(max_minutes)
         ),
-        CapHold::Fresh { settle_s, .. } if settle_s > 0 => format!(
-            "{name} will be released at about {at}, {when}: its {} count from when it goes on, its {} s settle included; raise its cap or split the stack",
-            minutes(max_minutes),
-            settle_s
+        CapHold::Fresh { settle_s, .. } => {
+            let count = if max_minutes == 1 { "counts" } else { "count" };
+            let mut head = format!(
+                "{name} will be released at about {clock}, {when}: its {} {count} from when it goes on",
+                minutes(max_minutes)
+            );
+            if settle_s > 0 {
+                head += &format!(", its {settle_s} s settle included");
+            }
+            head
+        }
+    };
+    match (hold, remedy) {
+        (_, Remedy::ReleaseNow) => format!(
+            "{head}; release it now and Start holds it afresh after its settle, or split the stack"
         ),
-        CapHold::Fresh { .. } => format!(
-            "{name} will be released at about {at}, {when}: its {} count from when it goes on; raise its cap or split the stack",
-            minutes(max_minutes)
+        (CapHold::Standing { .. }, Remedy::Longer(limit, now)) => format!(
+            "{head}, and held afresh it would reach its limit too; split the stack, or {}",
+            longer(limit, now)
         ),
+        (CapHold::Fresh { .. }, Remedy::Longer(limit, now)) => {
+            format!("{head}; split the stack, or {}", longer(limit, now))
+        }
     }
 }
 
@@ -237,28 +303,49 @@ pub(crate) fn plan_cap_lines(view: &View, s: &Snapshot, now_ms: u64) -> Vec<Stri
         if max_minutes == 0 && standing.is_none() {
             continue;
         }
-        if let Some(fall) = cap_fall(now_ms, &times, hold) {
-            lines.push(before_start_line(
-                &e.name,
-                fall,
-                planned,
-                hold,
-                held_min,
-                max_minutes,
-            ));
-        }
+        let Some(fall) = cap_fall(now_ms, &times, hold) else {
+            continue;
+        };
+        // Review R1: release-now helps a standing hold only when a fresh one
+        // (its full settle, its limit as set now) would last the plan.
+        let limit = if e.defined == "ui" {
+            Limit::Form
+        } else {
+            Limit::File
+        };
+        let fresh = CapHold::Fresh {
+            settle_s: e.settle_s,
+            max_minutes: e.max_minutes,
+        };
+        let remedy = match hold {
+            CapHold::Standing { .. } if cap_fall(now_ms, &times, fresh).is_none() => {
+                Remedy::ReleaseNow
+            }
+            _ => Remedy::Longer(limit, e.max_minutes),
+        };
+        lines.push(before_start_words(
+            &e.name,
+            fall,
+            planned,
+            hold,
+            held_min,
+            max_minutes,
+            remedy,
+        ));
     }
     lines
 }
 
 /// The words for a hold its cap released: "Heating released by its
-/// 90-minute cap at 13:55: the stack is not held from plane 54", the plane when the run's journal has marked it.
+/// 90-minute cap at 13:55: planes from 54 on were shot with the heating
+/// free", the plane when the run's journal has marked it. The minutes are
+/// the hold's own (from its hold-on to its cap), else `max_minutes`.
 pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Option<u64>) -> String {
-    let max = max_minutes.or_else(|| {
-        a.until_unix_ms
-            .zip(a.held_at_unix_ms)
-            .map(|(u, h)| u.saturating_sub(h).div_ceil(60_000))
-    });
+    let max = a
+        .until_unix_ms
+        .zip(a.held_at_unix_ms)
+        .map(|(u, h)| u.saturating_sub(h).div_ceil(60_000))
+        .or(max_minutes);
     let mut line = format!("{} released by its ", a.name);
     match max {
         Some(m) => line += &format!("{m}-minute cap"),
@@ -267,9 +354,13 @@ pub(crate) fn capped_line(a: &Active, max_minutes: Option<u64>, from_plane: Opti
     if let Some(at) = a.until_unix_ms {
         line += &format!(" at {}", super::clock_at(at));
     }
-    // The stack report's own words for the mark.
+    // Said as what happened (planes from there were taken and marked, none
+    // lost): the review's own words.
     if let Some(p) = from_plane {
-        line += &format!(": the stack is not held from plane {p}");
+        line += &format!(
+            ": planes from {p} on were shot with the {} free",
+            a.name.to_lowercase()
+        );
     }
     line
 }

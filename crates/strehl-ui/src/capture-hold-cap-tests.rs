@@ -131,8 +131,8 @@ fn the_plan_view_says_where_a_kept_holds_cap_falls() {
     assert_eq!(lines.len(), 1, "{lines:?}");
     let line = &lines[0];
     assert!(
-        line.starts_with("Heating will be released at about ")
-            && line.contains(", during plane 52 of 70: it has been held 74 of its 90 minutes; release it now and Start holds it afresh after its settle, or split the stack"),
+        line.starts_with("Heating will be released at ")
+            && line.contains(", about plane 52 of 70: it has been held 74 of its 90 minutes; release it now and Start holds it afresh after its settle, or split the stack"),
         "{line}"
     );
     // Inside the cap: no line.
@@ -150,7 +150,7 @@ fn the_plan_view_says_where_a_fresh_holds_cap_falls() {
     let lines = plan_cap_lines(&view, &s, super::super::now_unix_ms());
     assert_eq!(lines.len(), 1, "{lines:?}");
     assert!(
-        lines[0].contains(" of 300: its 90 minutes count from when it goes on, its 900 s settle included; raise its cap or split the stack"),
+        lines[0].contains(" of 300: its 90 minutes count from when it goes on, its 900 s settle included; split the stack, or raise max_minutes (now 90) in its holds file on the camera host"),
         "{}",
         lines[0]
     );
@@ -213,7 +213,7 @@ fn at_the_cap_the_words_say_why_and_from_which_plane() {
     assert_eq!(
         line,
         format!(
-            "Heating released by its 90-minute cap at {at}: the stack is not held from plane 54"
+            "Heating released by its 90-minute cap at {at}: planes from 54 on were shot with the heating free"
         )
     );
     // No mark (yet, or a cap between stacks): the cap and its time only.
@@ -287,7 +287,7 @@ fn the_runs_journal_gives_day_10s_mark_from_plane_54() {
     assert_eq!(
         capped_line(a, None, cap_plane(&s, a)),
         format!(
-            "Heating released by its 90-minute cap at {}: the stack is not held from plane 54",
+            "Heating released by its 90-minute cap at {}: planes from 54 on were shot with the heating free",
             super::super::clock_at(1_797_544_542_628)
         )
     );
@@ -316,4 +316,226 @@ fn only_off_gives_the_words_as_before() {
     for v in [None, Some(""), Some("on"), Some("0"), Some("offf")] {
         assert!(!cap_words_off(v), "{v:?}");
     }
+}
+
+// ----- review of lane cap-words (cap-words-review.md) -----
+
+/// Review R1: a kept hold whose plan is longer than a fresh hold's own cap
+/// would allow. "Release it now and Start holds it afresh" does not help: the
+/// fresh hold (900 s settle, 90 minutes) is released by its cap too. The line
+/// should not offer release-now as the remedy in that case.
+#[test]
+fn review_a_kept_hold_is_not_told_release_now_when_a_fresh_hold_would_be_capped_too() {
+    let mut s = b5(false);
+    let mut state = s.state.clone();
+    state["plan"]["end"] = serde_json::json!(58000 + 299 * 17);
+    state["planned"] = serde_json::json!(300);
+    s.set_state(state);
+    let view = View::read(&s).unwrap();
+    let lines = plan_cap_lines(&view, &s, super::super::now_unix_ms());
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    // The same plan with a fresh hold is capped as well.
+    let mut f = fixture::snapshot(Fixture::Plan);
+    fixture::add_cap_fresh(&mut f);
+    let fview = View::read(&f).unwrap();
+    assert_eq!(
+        plan_cap_lines(&fview, &f, super::super::now_unix_ms()).len(),
+        1
+    );
+    assert!(
+        !lines[0].contains("release it now and Start holds it afresh"),
+        "a fresh hold would be released by its cap too: {}",
+        lines[0]
+    );
+}
+
+/// Review R5: a one-minute cap reads "its 1 minute count from".
+#[test]
+fn review_a_one_minute_cap_reads_in_good_english() {
+    let fall = CapFall {
+        cap_ms: NOW + 60_000,
+        plane: 3,
+    };
+    let line = before_start_line(
+        "Heating",
+        fall,
+        10,
+        CapHold::Fresh {
+            settle_s: 0,
+            max_minutes: 1,
+        },
+        None,
+        1,
+    );
+    assert!(!line.contains("1 minute count "), "{line}");
+}
+
+/// Review D (indicative only): how long `read_cap_marks` holds the capture
+/// client's thread. `REVIEW_JOURNALS` names a folder of run folders, each
+/// with an `events.jsonl`; the first is grown by one line per round, as a
+/// capture in flight grows its journal between the client's reads.
+#[test]
+#[ignore = "review timing; needs REVIEW_JOURNALS"]
+fn review_time_read_cap_marks() {
+    use std::io::Write;
+    let root = std::path::PathBuf::from(std::env::var("REVIEW_JOURNALS").unwrap());
+    let mut folders: Vec<std::path::PathBuf> = std::fs::read_dir(&root)
+        .unwrap()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.join("events.jsonl").is_file())
+        .collect();
+    folders.sort();
+    let total: u64 = folders
+        .iter()
+        .map(|f| std::fs::metadata(f.join("events.jsonl")).unwrap().len())
+        .sum();
+    let mut cache = std::collections::HashMap::new();
+    let t = std::time::Instant::now();
+    let marks = crate::capture_client::read_cap_marks(folders.clone(), &mut cache);
+    println!(
+        "review: first read of {} journals, {} bytes: {:.1} ms, {} marks",
+        folders.len(),
+        total,
+        t.elapsed().as_secs_f64() * 1000.0,
+        marks.len()
+    );
+    let grow = folders[0].join("events.jsonl");
+    let mut worst = 0.0f64;
+    for i in 0..10 {
+        let mut f = std::fs::OpenOptions::new()
+            .append(true)
+            .open(&grow)
+            .unwrap();
+        writeln!(
+            f,
+            "{{\"event\":\"review_grow\",\"sequence\":{i},\"unix_ms\":0}}"
+        )
+        .unwrap();
+        drop(f);
+        let t = std::time::Instant::now();
+        let _ = crate::capture_client::read_cap_marks(folders.clone(), &mut cache);
+        worst = worst.max(t.elapsed().as_secs_f64() * 1000.0);
+    }
+    println!(
+        "review: re-read after growth, {} bytes: worst of 10 {:.1} ms",
+        std::fs::metadata(&grow).unwrap().len(),
+        worst
+    );
+}
+
+// ----- after the review -----
+
+/// R1: day 10's kept hold over 300 planes is told what helps (a fresh hold
+/// would be released by its cap too): split the stack or raise its limit,
+/// named where it is set; a hold made in the desktop names its form field.
+#[test]
+fn a_kept_hold_capped_afresh_too_is_offered_only_what_helps() {
+    let mut s = b5(false);
+    let mut state = s.state.clone();
+    state["plan"]["end"] = serde_json::json!(58000 + 299 * 17);
+    state["planned"] = serde_json::json!(300);
+    s.set_state(state);
+    let view = View::read(&s).unwrap();
+    let now = super::super::now_unix_ms();
+    let line = &plan_cap_lines(&view, &s, now)[0];
+    assert!(
+        line.contains(", about plane 52 of 300: it has been held 74 of its 90 minutes, and held afresh it would reach its limit too; split the stack, or raise max_minutes (now 90) in its holds file on the camera host"),
+        "{line}"
+    );
+    // A hold made in the desktop: its "At most, min".
+    let mut state = s.state.clone();
+    state["holds"]["entries"][0]["defined"] = serde_json::json!("ui");
+    state["holds"]["entries"][0]["max_minutes"] = serde_json::json!(100);
+    s.set_state(state);
+    let view = View::read(&s).unwrap();
+    let line = &plan_cap_lines(&view, &s, now)[0];
+    assert!(
+        line.ends_with(
+            "; split the stack, or raise its \"At most, min\" (now 100) in the rig settings"
+        ),
+        "{line}"
+    );
+    // A limit set longer than the plan needs: release-now helps again.
+    let mut state = s.state.clone();
+    state["holds"]["entries"][0]["max_minutes"] = serde_json::json!(240);
+    s.set_state(state);
+    let view = View::read(&s).unwrap();
+    let line = &plan_cap_lines(&view, &s, now)[0];
+    assert!(
+        line.ends_with(
+            "; release it now and Start holds it afresh after its settle, or split the stack"
+        ),
+        "{line}"
+    );
+}
+
+/// R5: one minute counts; more count.
+#[test]
+fn a_one_minute_cap_counts_and_ninety_count() {
+    let fall = CapFall {
+        cap_ms: NOW + 60_000,
+        plane: 3,
+    };
+    let fresh = |m| CapHold::Fresh {
+        settle_s: 0,
+        max_minutes: m,
+    };
+    let one = before_start_line("Heating", fall, 10, fresh(1), None, 1);
+    assert!(
+        one.contains("its 1 minute counts from when it goes on"),
+        "{one}"
+    );
+    let many = before_start_line("Heating", fall, 10, fresh(90), None, 90);
+    assert!(
+        many.contains("its 90 minutes count from when it goes on"),
+        "{many}"
+    );
+    assert!(many.contains(", about plane 3 of 10:"), "{many}");
+}
+
+/// R4: a journal is read from where the last read ended, whole lines only;
+/// one that shrank is read again; reading stops once every capped hold's
+/// mark is found.
+#[test]
+fn the_journal_is_read_by_its_new_whole_lines_and_no_more_once_marked() {
+    let dir = tempfile::tempdir().unwrap();
+    let run = dir.path().join("run");
+    std::fs::create_dir(&run).unwrap();
+    let path = run.join("events.jsonl");
+    let mark = r#"{"data":{"from_plane":54,"name":"Heating","reason":"cap"},"event":"hold_marked","sequence":495,"unix_ms":1797544558217}"#;
+    let filler = r#"{"data":{"plane":53},"event":"capture_buffered","sequence":494,"unix_ms":1797544550000}"#;
+    // A line still being written is not read.
+    std::fs::write(&path, format!("{filler}\n{}", &mark[..40])).unwrap();
+    let mut cache = std::collections::HashMap::new();
+    let folders = vec![run.clone()];
+    assert!(crate::capture_client::read_cap_marks(folders.clone(), &mut cache).is_empty());
+    assert_eq!(cache[&run].0, filler.len() as u64 + 1);
+    // Finished: found, from the offset on.
+    std::fs::write(&path, format!("{filler}\n{mark}\n")).unwrap();
+    let marks = crate::capture_client::read_cap_marks(folders.clone(), &mut cache);
+    assert_eq!(marks.len(), 1);
+    assert_eq!(cache[&run].0, std::fs::metadata(&path).unwrap().len());
+    // Nothing new: the same marks, no reading.
+    assert_eq!(
+        crate::capture_client::read_cap_marks(folders.clone(), &mut cache),
+        marks
+    );
+    // Replaced by a shorter file: read again from its start.
+    std::fs::write(&path, format!("{filler}\n")).unwrap();
+    assert!(crate::capture_client::read_cap_marks(folders, &mut cache).is_empty());
+    // Complete once each capped row has its mark.
+    let mut s = fixture::snapshot(Fixture::Flight);
+    fixture::add_capped(&mut s);
+    assert!(crate::capture_client::cap_marks_complete(&s));
+    let mut none = s.clone();
+    none.cap_marks.clear();
+    assert!(!crate::capture_client::cap_marks_complete(&none));
+    let mut state = s.state.clone();
+    state["holds"]["active"][0]["ended"] = serde_json::json!("capture_end");
+    s.set_state(state);
+    assert!(
+        !crate::capture_client::cap_marks_complete(&s),
+        "no capped row"
+    );
 }
