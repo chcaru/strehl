@@ -22,3 +22,9 @@
 2026-12-18 12:05:09 on-cu206 waiting: idle_s 9298 wow 0 available 32.6 GB
 2026-12-18 12:05:50 on-cu206 exit 0 master 0804179ba1317e23850b3a649894154a33fb35180ca3362b136792a88826e9c1 input-unchanged True lowest-available-gb 28.3
 2026-12-18 12:05:50 lock and ticket released
+2026-12-18 12:19:41 lock taken for 2 renders
+2026-12-18 12:19:42 ladder-off waiting: idle_s 10171 wow 0 available 31.3 GB
+2026-12-18 12:30:10 ladder-off waiting: idle_s 10799 wow 0 available 26.9 GB
+2026-12-18 12:35:50 ladder-off exit 0 master 19c3ea3d9743d640554f3c2531c5cb2a13428d9d738fce71e9f37af5f7690031 input-unchanged True lowest-available-gb 19.9
+2026-12-18 12:37:16 ladder-on exit 0 master 6816d8d2b1a51015b9eeb83276962063adc306a6545692db6de5b915cd7e7a9e input-unchanged True lowest-available-gb 19.8
+2026-12-18 12:37:16 lock and ticket released

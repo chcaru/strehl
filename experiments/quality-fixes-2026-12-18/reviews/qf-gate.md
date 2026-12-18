@@ -7,7 +7,7 @@ Status: done. Reviewer `qf-review-gate`, worktree `C:\strehl-scratch\impl\wt\qf-
 
 ## Recommendation
 
-**Default on, with the bound this review adds (members within 0.833 to 1.2 of member 1's light, else refused as
+**Default on, with the bound this review adds (members within 0.870 to 1.15 of member 1's light, else refused as
 "the light changed between exposures", retake).** The gain term does what the record says, with one exception below: no
 move that today refuses is accepted at an unchanged light (714 planted cells per arm on three textures), the
 assembly divides a member's light out exactly, and the one thing it cannot divide out (the light's colour shifts
@@ -18,8 +18,8 @@ record does not hold: on dim, flat groups (set F, 1/30 s) the gain term moves st
 group at the limit can now be refused (1 of 32; another passes instead). The bound refuses nothing seen in any
 real capture (largest real change 13 %); it only stops a fault of the light far outside what was checked.
 
-What the root must still do: rule 51 timings (both folds, on against off); decide the bound's value (1.2 is a
-judgement past the largest measured, not a measured optimum); count highlight rungs' verdicts in both arms on one
+What the root must still do: rule 51 timings (both folds, on against off); decide the bound's value (decided:
+1.15, see the follow-up); count highlight rungs' verdicts in both arms on one
 ladder render before flipping (this review counted base groups); and know that the switch must reach the process
 that decides retakes (`follow`, the desktop) for the bound's retake to happen there.
 
@@ -29,7 +29,7 @@ that decides retakes (`follow`, the desktop) for the bound's retake to happen th
 | --- | --- | --- |
 | 1 | The estimator | **Corrected** (in wording): not the joint least-squares fit; a two-step fit (gain by the ratio of sums, then least squares for the shift). It equals the joint fit's shift to first order, and the free gain cannot absorb a move. |
 | 2 | Movement still refused | **Confirmed**, with the lane's leniency note **confirmed** at its size: no move flips at gain 1.00; every arm difference is a refusal "unmeasurable" at gain 0.90 or 1.10 becoming the verdict the same move gets at gain 1.00; a dim member moves the local test's flip by at most about 0.05 photosite. |
-| 3 | The assembly and unequal light | **Answered**: the assembly divides each member by its measured gain (exact for a change of brightness); the colour of a real lamp dip is left and woven at 0.3 to 0.5 % in red and blue before the fold; the fold's colour carry removes it from the finished picture (MEASURED). Bound added, at 1.2. |
+| 3 | The assembly and unequal light | **Answered**: the assembly divides each member by its measured gain (exact for a change of brightness); the colour of a real lamp dip is left and woven at 0.3 to 0.5 % in red and blue before the fold; the fold's colour carry removes it from the finished picture (MEASURED). Bound added, at 1.2, then 1.15 on the architect's word. |
 | 4 | The device mirror | **Confirmed**: 336 more measurements (120 new real groups and 48 scaled ones, both forms), every number equal to the CPU. |
 | 5 | Records and caches | **Confirmed**, both directions, end to end through renders with one shared cache, including the base build. |
 | 6 | Off is byte-identical | **Confirmed** on group 9 alone, GPU and CPU fold, this reviewer's build; the 16-plane CPU-fold proof **not run**: the base's render was stopped by the watchdog at 9.5 GB available, as for the lane. |
@@ -160,9 +160,10 @@ measured (13 % on the green scarab ladder, 12 % on set C, 11 % of flicker at 1/2
 `results/flicker/gains.txt`): the brightness divides out, the colour's weave does not reach the picture, and the
 alternative is a one-shot plane with 13 to 32 % less fine detail. It also says that the pinned sites' pattern
 grows as `1 - g` and that nothing past 13 % has been looked at in a picture. So the bound is set past every real
-change and refuses only a fault: **`GAIN_BOUND = 1.2`**, each member's gain within `1/1.2 ..= 1.2` (0.833 to 1.2).
+change and refuses only a fault: **`GAIN_BOUND = 1.2`** as first built (0.833 to 1.2); **1.15** (0.870 to 1.15) after
+the architect's decision (follow-up below).
 Beyond it, with the switch on, the group is refused "members differ in light: a member's exposure reads g of member
-1's (limit 0.833 to 1.200): the light changed between exposures", retake true; the measured assembly rebuilds it
+1's (limit 0.870 to 1.150): the light changed between exposures", retake true; the measured assembly rebuilds it
 as any refused group (with its members' gains). The applying of the gain in the assembly is already done; no
 change there.
 
@@ -280,7 +281,7 @@ The number of Gauss-Newton steps may change (the lane's note); the root's timing
 
 ## What I changed (branch `impl/qf-review-gate`)
 
-- `crates/strehl-cli/src/pixel-shift-cmd.rs`: `GAIN_BOUND` (1.2) and `light_change`; `demotion` calls
+- `crates/strehl-cli/src/pixel-shift-cmd.rs`: `GAIN_BOUND` (1.2, now 1.15) and `light_change`; `demotion` calls
   `demotion_in(m, residual, group_check_gain())`, which with the gain term refuses a group whose member's light lies
   outside the bound, retake true, after the structure checks; off unchanged. Test
   `a_change_of_light_beyond_the_bound_is_refused_with_the_gain_term_only` (0.88, 0.84, 1.19 pass; 0.83, 0.5, 1.21,
@@ -324,3 +325,65 @@ loops in the test code were rewritten after that for clippy only.
 
 In git: this record, `reviews/qf-gate/results/`, `scripts/`, `crops/`. On disk: the binaries in
 `C:\strehl-scratch\impl\qf-review-gate\bin\`; renders, caches and arms deleted after their numbers were recorded.
+
+## Follow-up after the architect's decisions
+
+Decisions (root, 2026-12-18): the gain term goes on by default in the next candidate, after the root's timings and
+the rung count below; the bound at 1.15; set F's dim groups at the limit recorded as a known limit (no noise-balanced
+residual this round); no gain term for the highlight companion this round.
+
+**1. The bound at 1.15** (commit `b5ef103d1`). `GAIN_BOUND = 1.15`: each member within `1/1.15 ..= 1.15` (0.870 to
+1.15) of member 1's light, else "members differ in light: ... (limit 0.870 to 1.150): the light changed between
+exposures", retake true; off never reads it. The test now passes 0.88, 0.871, 1.14 and the two largest real gains
+(1.133, 0.879) and refuses 0.869, 0.5, 1.16, 0. Checks: release build and harness `cargo build --locked --release
+-p strehl-cli`, `cargo test --locked --release -p strehl-cli --lib --no-run` (exit 0, 0; "Compiling strehl-cli");
+`tests-3.exe pixel_shift_cmd::tests::` exit 0, 33 passed (`results/unit-3.txt`); clippy on strehl-cli exit 101 with
+37 findings, none in a touched file ("Compiling strehl-cli" seen); `rustfmt --edition 2024 --check` on the three
+touched files exit 0. No real group in the tables is refused by it (MEASURED over the 20 `--json` reports of section
+7 and set F: largest |ln g| 0.125, the ladder's plane 6 at 1.133, against ln 1.15 = 0.140; set C's 0.879 is inside;
+the ladder render below refused nothing for light). Binary `strehl 0.1.0-alpha.6 (1ca4c3c6a133-dirty)`, SHA-256
+`2d48b6d8...`.
+
+**2. The green scarab ladder, both arms** (`D:\StrehlCaptures\stack-1796555766941-2293`, 135 planes, 0.4 s base,
+1/15 s and 1/125 s rungs; the desktop's four-shot defaults, GPU fold, ticket, lock, 33 GB and the owner away,
+read-ahead 2048; `scripts/batch-3.txt`; both exit 0, input unchanged). Off master `19c3ea3d...`, the same identity as
+the hunt's base render of this capture (`qh-atlas.md`, ggs-ladder, `19c3ea3d9743`), so off is the base here too (GPU
+fold, 135 planes). On master `6816d8d2...`.
+
+| Arm | Base groups (135) | Highlight companions | Highlight shifts |
+| --- | --- | --- | --- |
+| Off | 132 four-shot, 2 rebuilt, 1 one shot (plane 6); 3 refused | 8 planes with a refused companion group rebuilt from measured positions (4 groups: the first rung of planes 5, 19, 33, 57, frames 37, 149, 261, 453); 0 demoted to member 1 | 5 used by standard error, 9 at zero shift |
+| On | 133 four-shot, 2 rebuilt, 0 one shot; 2 refused | 0 rebuilt: the 4 groups pass and are assembled; 0 demoted | 7 used by standard error, 9 at zero shift |
+
+The per-plane highlight records (`results/ladder-compare.txt`) differ only on those 8 planes in kind (companion
+rebuilt -> assembled; ratios move by 0.0005 to 0.009, shifts by up to 0.05 photosite) and elsewhere by a few
+replaced sites. Each changed group, judged from its frames by the gate's own measurements in both arms
+(`qr_gain_weave`, `results/ladder-rungs-*.txt`; the base gate's `judge`, which also reads the local test that the
+render's highlight gate skips on a thin witness):
+
+- Plane 6 base (gains 1.11, 1.13, 1.10): one shot -> four shots, as section 7. **Right.**
+- Plane 5 rung, frames 37-40 (gains 1.01, 1.03, 1.03): off unmeasurable (structure 0.96, 0.71, 0.76) -> pass at
+  the usual offsets, structure 0.98 to 0.995. **Right.**
+- Plane 19 rung, frames 149-152 (gains 1.02 to 1.05): off misread member 4 as a slip ((1, -1)) -> pass at the usual
+  offsets, structure 0.94 to 0.98. **Right.**
+- Plane 33 rung, frames 261-264 (gains 1.00, 1.05, 1.04): off misread two offsets ((1, -2), (1, -1)) and so read
+  1.16 px of local motion -> pass at the usual offsets, structure 0.94 to 0.998, passing the local test. **Right.**
+- Plane 57 rung, frames 453-456 (gains 1.00, 0.996, 0.993: no change of light): off reads member 3 at (1, -2) and
+  member 4 at (1, 0), a slip, rebuilt from measured positions; on reads member 4 at (1, -1) instead (structure 0.99
+  in both arms, so its true place lies near half a photosite between), which covers the parities; the base gate
+  then reads 1.39 px of local disagreement and would refuse it, but the render's highlight gate skips the local test
+  on a thin witness and assembles it. **Doubtful**: the rebuild was the safer handling. This one is not a change of
+  light: the gain term moved a half-photosite read by a whole photosite. It only matters where this companion
+  replaces pinned sites (planes 57 and 58), and nothing showed there (below).
+
+**Where the masters differ** (`ladder-diff.py`, `results/ladder-diff.txt`, `results/ladder-topblocks.txt`): 98.7 %
+of pixels differ (the windows' block start moves every placed group's position slightly), 64 px blocks by
+`|dL| / L` median 0.09 %, 99th percentile 0.34 %, largest 2.1 % (a row of small glints on a dark edge, x 5440,
+y 1152). In the 12 most different blocks the fine-band energy (luminance Laplacian) reads 0.98 to 1.01 of off's,
+except a near-black block at 0.87 (noise; L 0.0024). Doubled crops of the four largest (glints on the dark edge, the
+bright green ridge at x 6848, y 2432, two dark areas) look the same in both arms; the difference panels at 16 times
+show grain, not structure. **No place where on is worse was found**; no crops kept.
+
+**Ready for integration:** yes, with the bound at 1.15, after the root's timings. Known limits to carry: set F's dim
+groups at the structure limit, and plane 57's kind of rung (a half-photosite member assembled on a thin witness
+where the rebuild would have taken it) as a candidate for the next round.
