@@ -1,0 +1,42 @@
+{
+ "x": 600,
+ "y": 4000,
+ "size": 192,
+ "zoom": 2,
+ "engine": "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\s0106-def\\master.tiff",
+ "groups": [
+  "C:\\strehl-scratch\\impl\\qh-shadow\\render\\g1-off\\master.tiff",
+  "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\g2-off\\master.tiff",
+  "C:\\strehl-scratch\\impl\\qh-review-shadow\\render\\g3-off\\master.tiff",
+  "C:\\strehl-scratch\\impl\\qh-shadow\\render\\g4-off\\master.tiff",
+  "C:\\strehl-scratch\\impl\\qh-shadow\\render\\g5-off\\master.tiff",
+  "C:\\strehl-scratch\\impl\\qh-shadow\\render\\g6-off\\master.tiff"
+ ],
+ "shifts_yx": [
+  [
+   1.9,
+   -2.75
+  ],
+  [
+   1.45,
+   -2.35
+  ],
+  [
+   0.9,
+   -2.15
+  ],
+  [
+   0.4,
+   -2.0
+  ],
+  [
+   -0.15,
+   -1.9
+  ],
+  [
+   0.45,
+   -1.25
+  ]
+ ],
+ "fine_power_0p25_0p40_engine_over_local": 1.01
+}
