@@ -1,0 +1,137 @@
+{
+ "name": "on-emptyreg-3-move-8",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "3+move",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\emptyreg",
+ "host_load_before": "idle_s=27,492 wow=0 cpu_load=1 time=17:55",
+ "launch": "-emptyreg-3-move-8 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-3-move-8\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-emptyreg-3-move-8\\local\\strehl\\warpmaps",
+ "published_s": 0.3,
+ "desktop_called_s": 0.53,
+ "move": [
+  0,
+  {
+   "data": {
+    "result": {
+     "state": "applied"
+    },
+    "revision": 2
+   }
+  }
+ ],
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 3}}"
+ ],
+ "calibrate_at_s": 3.4,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.48,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 1.29,
+ "moves": 9,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   59927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   3.45,
+   "sweep",
+   null,
+   null,
+   56927,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.86,
+   "sweep",
+   null,
+   null,
+   57302,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   10.25,
+   "sweep",
+   null,
+   null,
+   57677,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.67,
+   "sweep",
+   null,
+   null,
+   58052,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797558941846 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "17:55:38.853 capture request this desktop runs its holds as desktop 4ac7cbd1",
+  "17:55:39.179 capture request sent focus {\"target\":59927} (review-1)",
+  "17:55:39.980 capture request accepted focus {\"target\":59927} (review-1)",
+  "17:55:41.662 capture request sent hold_stand {\"names\":[]} (dc5b805a)",
+  "17:55:41.664 capture request accepted hold_stand {\"names\":[]} (dc5b805a)",
+  "17:55:41.665 capture request hold request 1 from the host: hold Heating (to desktop 4ac7cbd1)",
+  "17:55:41.692 capture request sent focus {\"target\":56799} (2e061ba9)",
+  "17:55:41.998 capture request hold answer posted: hold_result {\"desktop\":\"4ac7cbd1bf8da0b27c44364e640a914f32592d9ffa122572\",\"outcome\":\"held\",\"request\":1}",
+  "17:55:42.813 capture request accepted focus {\"target\":56799} (2e061ba9)",
+  "17:55:43.969 capture request sent focus {\"target\":56927} (17ec9d82)",
+  "17:55:44.088 capture request accepted focus {\"target\":56927} (17ec9d82)",
+  "17:55:45.377 capture request sent focus {\"target\":57114} (d2d9c55d)",
+  "17:55:45.379 capture request accepted focus {\"target\":57114} (d2d9c55d)",
+  "17:55:46.842 capture request sent focus {\"target\":57302} (b76857c6)",
+  "17:55:46.844 capture request accepted focus {\"target\":57302} (b76857c6)",
+  "17:55:48.212 capture request sent focus {\"target\":57489} (5d799ad7)",
+  "17:55:48.214 capture request accepted focus {\"target\":57489} (5d799ad7)",
+  "17:55:49.712 capture request sent focus {\"target\":57677} (0842b0a3)",
+  "17:55:49.715 capture request accepted focus {\"target\":57677} (0842b0a3)",
+  "17:55:51.206 capture request sent focus {\"target\":57864} (3f17a0d4)",
+  "17:55:51.209 capture request accepted focus {\"target\":57864} (3f17a0d4)",
+  "17:55:52.705 capture request sent focus {\"target\":58052} (ba5ce49e)",
+  "17:55:52.708 capture request accepted focus {\"target\":58052} (ba5ce49e)",
+  "17:55:54.206 capture request sent focus {\"target\":58239} (b79d52c9)",
+  "17:55:54.209 capture request accepted focus {\"target\":58239} (b79d52c9)",
+  "17:55:55.709 capture request sent focus {\"target\":58427} (6975402e)",
+  "17:55:55.711 capture request accepted focus {\"target\":58427} (6975402e)",
+  "17:55:57.066 capture request hold request 2 from the host: release Heating (to desktop 4ac7cbd1)",
+  "17:55:57.068 capture request hold answer posted: hold_result {\"desktop\":\"4ac7cbd1bf8da0b27c44364e640a914f32592d9ffa122572\",\"outcome\":\"released\",\"request\":2}",
+  "17:55:57.212 capture request sent focus {\"target\":58614} (95479251)",
+  "17:55:57.215 capture request accepted focus {\"target\":58614} (95479251)"
+ ]
+}

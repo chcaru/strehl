@@ -1,0 +1,129 @@
+{
+ "name": "on-slowreg-10-2",
+ "exe": "C:\\strehl-scratch\\impl\\review-no-drop\\pkg-lane\\Strehl.exe",
+ "offset": "10",
+ "registry": "C:\\strehl-scratch\\impl\\review-no-drop\\slowreg",
+ "host_load_before": "idle_s=25,902 wow=0 cpu_load=4 time=17:29",
+ "launch": "n\",\"s\nlaunch on-slowreg-10-2 exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-slowreg-10-2\\local cache C:\\strehl-scratch\\impl\\review-no-drop\\runs\\on-slowreg-10-2\\local\\strehl\\warpmaps",
+ "published_s": 0.35,
+ "desktop_called_s": 0.6,
+ "calibrate": [
+  0,
+  1,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "calibrate_at_s": 10.41,
+ "rows": [
+  {
+   "s": 0.0,
+   "row": null,
+   "failure": null,
+   "requests": [],
+   "fixture": ""
+  },
+  {
+   "s": 0.71,
+   "row": null,
+   "failure": null,
+   "requests": [
+    "hold"
+   ],
+   "fixture": ""
+  },
+  {
+   "s": 0.99,
+   "row": "held",
+   "failure": null,
+   "requests": [],
+   "fixture": "held"
+  }
+ ],
+ "first_move_s": 2.03,
+ "moves": 9,
+ "stages": [
+  [
+   0.0,
+   "sweep",
+   null,
+   null,
+   60627,
+   "ready",
+   "Connected \u00b7 RAW captures stay on the SD card"
+  ],
+  [
+   3.34,
+   "sweep",
+   null,
+   null,
+   57499,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   6.64,
+   "sweep",
+   null,
+   null,
+   57814,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   9.97,
+   "sweep",
+   null,
+   null,
+   58189,
+   "ready",
+   "Focus settled"
+  ],
+  [
+   13.41,
+   "sweep",
+   null,
+   null,
+   58752,
+   "ready",
+   "Focus settled"
+  ]
+ ],
+ "fixture_log": [
+  "1797557359888 hold was=running"
+ ],
+ "verdict": {
+  "held": true,
+  "failed": [],
+  "no_row": false,
+  "pass_error": null,
+  "moves": 9
+ },
+ "desktop_log": [
+  "17:29:09.165 capture request this desktop runs its holds as desktop b90fb747",
+  "17:29:18.990 capture request sent hold_stand {\"names\":[]} (ab4efd12)",
+  "17:29:19.021 capture request queued focus {\"target\":57499} (ff60b763) behind 1 waiting and one sent",
+  "17:29:19.623 capture request accepted hold_stand {\"names\":[]} (ab4efd12)",
+  "17:29:19.624 capture request hold request 1 from the host: hold Heating (to desktop b90fb747)",
+  "17:29:20.005 capture request hold answer posted: hold_result {\"desktop\":\"b90fb747c0618ba0247f5683a9b79b9c931ba9461982ddff\",\"outcome\":\"held\",\"request\":1}",
+  "17:29:20.802 capture request accepted focus {\"target\":57499} (ff60b763)",
+  "17:29:21.984 capture request sent focus {\"target\":57627} (2ad107b3)",
+  "17:29:22.111 capture request accepted focus {\"target\":57627} (2ad107b3)",
+  "17:29:23.388 capture request sent focus {\"target\":57814} (9450cc51)",
+  "17:29:23.533 capture request accepted focus {\"target\":57814} (9450cc51)",
+  "17:29:24.818 capture request sent focus {\"target\":58002} (204c0efc)",
+  "17:29:24.821 capture request accepted focus {\"target\":58002} (204c0efc)",
+  "17:29:26.343 capture request sent focus {\"target\":58189} (4c27ea03)",
+  "17:29:26.346 capture request accepted focus {\"target\":58189} (4c27ea03)",
+  "17:29:27.876 capture request sent focus {\"target\":58377} (a5b6a54c)",
+  "17:29:27.878 capture request accepted focus {\"target\":58377} (a5b6a54c)",
+  "17:29:29.372 capture request sent focus {\"target\":58564} (4e979927)",
+  "17:29:29.375 capture request accepted focus {\"target\":58564} (4e979927)",
+  "17:29:30.832 capture request sent focus {\"target\":58752} (c02295ec)",
+  "17:29:30.834 capture request accepted focus {\"target\":58752} (c02295ec)",
+  "17:29:32.325 capture request sent focus {\"target\":58939} (94964c14)",
+  "17:29:32.328 capture request accepted focus {\"target\":58939} (94964c14)",
+  "17:29:33.827 capture request sent focus {\"target\":59127} (ac8c95ae)",
+  "17:29:33.829 capture request accepted focus {\"target\":59127} (ac8c95ae)",
+  "17:29:33.830 capture request hold request 2 from the host: release Heating (to desktop b90fb747)",
+  "17:29:33.832 capture request hold answer posted: hold_result {\"desktop\":\"b90fb747c0618ba0247f5683a9b79b9c931ba9461982ddff\",\"outcome\":\"released\",\"request\":2}"
+ ]
+}
