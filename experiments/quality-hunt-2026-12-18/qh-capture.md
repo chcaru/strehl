@@ -420,9 +420,9 @@ and entry 02), R5 (the furnace at 2.83x, entry 01), the flicker groups (entry 05
 host's retake policy; sixteen-shot capture (the engine has no assembly); the light's angle and diffusion
 (survey 1 R10).
 
-**Kept on disk:** `C:\strehl-scratch\impl\qh-capture\` (restored RAWs under `raw\`, about 2.4 GB, to delete
-when the round's review needs no re-run; quick-look PNGs). Nothing written to `D:\StrehlCaptures`; the
-census restored each RAW to a scratch folder and deleted it.
+**Kept on disk:** `C:\strehl-scratch\impl\qh-capture\` (1.7 MB: quick-look PNGs and message files). The
+restored RAWs (about 2.4 GB) were deleted at hand-back; the scripts restore them again from the library.
+Nothing was written to `D:\StrehlCaptures`; the census restored each RAW to a scratch folder and deleted it.
 
 **Sources (web, 2026-12-18).** Schott KL 1500 LCD datasheet (galvoptics.co.uk) and manual
 (manualzilla.com/doc/6139578); KL 2500 LED sheets (media.schott.com; medicaltools.se kl2500led); KL 1600
