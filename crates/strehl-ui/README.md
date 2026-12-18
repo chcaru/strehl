@@ -266,6 +266,37 @@ the host: the record stays for the watchdog helper, as before. A stack running a
 the close keeps its own hold until the process has gone, as before. With the host
 out of reach, a close waits up to 3 s for a fresh reading of it first.
 
+**Closing and opening Strehl again quickly** (on by default;
+`STREHL_HOLD_LEAVING=off` for the close before): a clean close ends by telling the
+camera host that this desktop runs no holds now, so a desktop opened within 15 s
+gets the next hold request. Before, that request went to the closed desktop and
+the hold failed about 41 s later. A desktop that is killed, crashes, sleeps or
+loses power cannot say so. That case still fails as before, until a later change
+to the camera host.
+
+**Requests wait in line** (on by default;
+`STREHL_REQUEST_QUEUE=off` for one request at a time, as before): a lens move, a
+mark or any other control request made while the last one is still on its way
+waits and is sent after it, in order, instead of being dropped. Stop, Pause and
+Release now go ahead of what waits and are offered all the time. A request that
+waited is still refused if another controller (the phone page, say) changed the
+plan meanwhile. What a calibration left waiting is not sent once it ends or is
+stopped. One change in behaviour: a calibration whose hold request the camera
+host refuses now stops when that hold says "if it fails: do not start", as a
+stack would; with "shoot and mark" it goes on and says so. Each request and hold
+answer is logged in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`, turned
+over to `capture-requests.1.log` at 1 MB (about 2 MB at most). With the switch off
+there is no such file.
+
+**A hold's time limit** (on by default;
+`STREHL_CAP_WORDS=off` for the host's own line): when a plan would run past a
+hold's cap, the plan says when and at about which plane, how long the hold has
+been on, and what to do, for example "Heating will be released at 13:55, about
+plane 52 of 70: it has been held 74 of its 90 minutes; release it now and Start
+holds it afresh after its settle, or split the stack". At the cap the hold's line
+reads "Heating released by its 90-minute cap at 13:55: planes from 54 on were
+shot after the release".
+
 **Disk space** (Capture screen): below the plan, the expected size of the stack
 on disk. It counts every RAW the plan takes, highlight groups included (the
 strip's RAW count says so too), each priced from one run: the newest finished

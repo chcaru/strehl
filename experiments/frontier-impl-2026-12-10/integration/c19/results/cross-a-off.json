@@ -1,0 +1,193 @@
+{
+ "cell": "a",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\build\\Strehl.exe",
+ "host_load_before": "idle_s=35,460 wow=0 cpu_load=10 time=20:08",
+ "row_after_stack": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797566967049
+ },
+ "row_before_launch": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797566967049
+ },
+ "launch": "sk\\\\a.json\",\"session\":\"\\\\\\\\?\\\\C:\\\nlaunch a exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offa\\a\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offa\\a\\local\\strehl\\warpmaps",
+ "launch_s": 1.05,
+ "calibrate": [
+  0,
+  1,
+  0.43,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "seen": [
+  {
+   "s": 0.9,
+   "moves": 0,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797566967049
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 6 of 1500: it has been held 0 of its 1 minute: release it now and Start holds it afresh after its settle, or split the stack"
+    ],
+    "held": [
+     "Heating held for the next stack until 20:09 (1 min left): a Start before then begins without its settle; after that it is released"
+    ],
+    "standing": [
+     "Heating held for the next stack until 20:09 (1 min left): a Start before then begins without its settle; after that it is released"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 2.4,
+   "moves": 0,
+   "row": {
+    "state": "held",
+    "ended": null,
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797566967049
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 0 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating held until 20:09"
+    ],
+    "standing": [
+     "Heating held until 20:09 (1 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 13.9,
+   "moves": 0,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797566967049
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 0 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating held until 20:09"
+    ],
+    "standing": [
+     "Heating held until 20:09 (0 min left); the next capture keeps it, and leaving Capture releases it"
+    ],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 15.3,
+   "moves": 0,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797566967049
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 7 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating released"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 40.9,
+   "moves": 0,
+   "row": {
+    "state": "released",
+    "ended": "cap",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797566967049
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 7 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating released"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The lens did not reach its position",
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  }
+ ],
+ "moves": 0,
+ "log_a": [],
+ "request_logs": {},
+ "local_files": [
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

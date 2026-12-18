@@ -1,0 +1,254 @@
+{
+ "cell": "c",
+ "switch": "off",
+ "exe": "C:\\strehl-scratch\\impl\\integration\\c19\\build\\Strehl.exe",
+ "host_load_before": "idle_s=35,587 wow=0 cpu_load=5 time=20:10",
+ "first_launch": "-first.json\",\"session\":\"\\\\\\\nlaunch c-first exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offc\\c\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offc\\c\\local\\strehl\\warpmaps",
+ "first_launch_s": 0.96,
+ "first_start": [
+  0,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "first_after_start": {
+  "look": {
+   "stage": "idle",
+   "error": null,
+   "command_error": null,
+   "queued": null,
+   "pending": true
+  },
+  "words": {
+   "caps": [],
+   "held": [],
+   "standing": [],
+   "alerts": []
+  },
+  "phase": "capturing",
+  "message": "Approaching the start from the capture direction\u2026"
+ },
+ "row_after_stack": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797567098802
+ },
+ "words_before_close": {
+  "caps": [
+   "Heating will be released after plane 12 of 1500: it has been held 0 of its 1 minute: release it now and Start holds it afresh after its settle, or split the stack"
+  ],
+  "held": [
+   "Heating held for the next stack until 20:11 (1 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
+  ],
+  "standing": [
+   "Heating held for the next stack until 20:11 (1 min left): a Start before then begins without its settle; after that it is released. A shut-down waits (up to its time limit) until it is given back; a sleep starts giving it back and, if Windows does not leave it the time, finishes when the PC wakes; a power cut leaves Heating held until the PC starts again and Strehl or its receiver runs: press Release now and wait until it reads released before you switch off"
+  ],
+  "alerts": []
+ },
+ "row_before_close": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797567098802
+ },
+ "first_shutdown": 0,
+ "shutdown_s": 0.33,
+ "row_after_close": {
+  "state": "held",
+  "ended": null,
+  "standing": true,
+  "failure": null,
+  "until_unix_ms": 1797567098802
+ },
+ "launch": "sk\\\\c.json\",\"session\":\"\\\\\\\\?\\\\C:\\\nlaunch c exit 0 LOCALAPPDATA C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offc\\c\\local cache C:\\strehl-scratch\\impl\\integration\\c19\\cross\\offc\\c\\local\\strehl\\warpmaps",
+ "launch_s": 0.95,
+ "reopened_after_close_s": 1.28,
+ "calibrate": [
+  0,
+  1,
+  0.39,
+  "{'data': {'result': {'state': 'applied'}, 'revision': 2}}"
+ ],
+ "seen": [
+  {
+   "s": 0.8,
+   "moves": 0,
+   "row": {
+    "state": "released",
+    "ended": "by_hand",
+    "standing": true,
+    "failure": null,
+    "until_unix_ms": 1797567098802
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating released"
+    ],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "564811bd"
+    }
+   ]
+  },
+  {
+   "s": 2.2,
+   "moves": 0,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "sweep",
+    "error": null,
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "564811bd"
+    }
+   ]
+  },
+  {
+   "s": 40.4,
+   "moves": 0,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The lens did not reach its position",
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": [
+    {
+     "action": "hold",
+     "desktop": "564811bd"
+    }
+   ]
+  },
+  {
+   "s": 41.9,
+   "moves": 0,
+   "row": {
+    "state": null,
+    "ended": null,
+    "standing": null,
+    "failure": null,
+    "until_unix_ms": null
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [],
+    "standing": [],
+    "alerts": []
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The lens did not reach its position",
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  },
+  {
+   "s": 43.3,
+   "moves": 0,
+   "row": {
+    "state": "unknown",
+    "ended": "desktop_lost",
+    "standing": true,
+    "failure": "the desktop did not answer in time",
+    "until_unix_ms": 1797567139046
+   },
+   "words": {
+    "caps": [
+     "Heating will be released after plane 16 of 1500: raise its cap or split the stack"
+    ],
+    "held": [
+     "Heating: its desktop was lost, state unknown"
+    ],
+    "standing": [],
+    "alerts": [
+     {
+      "message": "Heating: the desktop that applied it was lost, so its state is unknown. That desktop puts it back on its own (its watchdog, or 30 s after losing this host); check it by hand. This clears when that desktop reports it released, or when you dismiss it.",
+      "name": "Heating"
+     }
+    ]
+   },
+   "look": {
+    "stage": "failed",
+    "error": "The lens did not reach its position",
+    "command_error": null,
+    "queued": null,
+    "pending": false
+   },
+   "phase": "ready",
+   "requests": []
+  }
+ ],
+ "moves": 0,
+ "held_after_calibrate_s": null,
+ "fixture_log": [
+  "1797567040058 hold was=running",
+  "1797567077503 release arg=[TOKEN-SECRET-456 was=running] env=[TOKEN-SECRET-456 was=running]"
+ ],
+ "log_c-first": [
+  "hold close: Heating: given back; the host has it"
+ ],
+ "log_c": [],
+ "request_logs": {},
+ "local_files": [
+  "strehl\\warpmaps\\optical-cutoffs.json",
+  "strehl\\warpmaps\\optical-restore-choices.json"
+ ]
+}

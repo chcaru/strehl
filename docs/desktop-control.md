@@ -275,14 +275,20 @@ controller"). What a calibration made that still waits when it ends or is
 stopped is not sent. The desktop keeps a line for each request (sent, queued,
 accepted, refused or not sent), each hold request the host makes of it and each
 hold answer it posts, in `%LOCALAPPDATA%\Strehl\logs\capture-requests.log`
-(turned over to `capture-requests.1.log` past 1 MB; a test desktop with a
-scratch LOCALAPPDATA writes into that), and on its standard error, which a
+(turned over to `capture-requests.1.log` past 1 MB, so at most about 2 MB is
+kept; a test desktop with a scratch LOCALAPPDATA writes into that; with the
+switch `off` there is no such file), and on its standard error, which a
 headless launch keeps beside the session file. **A calibration pass whose hold
 request the host refuses no longer goes on unheld when that hold says "if it
 fails: do not start"** (main went on); one whose holds all say "shoot and mark"
-goes on and says so. With `STREHL_HOLD_LEAVING` on (the default), a clean close
-ends with one hold heartbeat that lists no holds, so the host sends the next
-hold request to the desktop opened after it. `import_capture` with
+goes on and says so. With `STREHL_REQUEST_QUEUE=off` the pass goes on as before.
+With `STREHL_HOLD_LEAVING` on (the default; `off` is the close as before), a
+clean close ends with one hold heartbeat that lists no holds, so the host sends
+the next hold request to the desktop opened after it. A desktop that is killed,
+crashes, sleeps or loses power sends no such heartbeat. For up to 15 s after its
+last call the host can still send a hold request to it, and that hold fails
+when the request times out (41 s on rig day 10). That case needs a later change
+to the camera host. `import_capture` with
 an `index` from `capture.completed` rechecks and opens a completed receiver run.
 `start_capture_receiver` starts/attaches the background receiver;
 `set_capture_compression` changes its new-stack default via `compressed: true`
@@ -492,6 +498,17 @@ not fit and the `remedies` row then shown); `calibration` (`stage`, `doing`, the
 `desktop_error`, `can_define`, `can_stand`, `measure_refused`). The words are the
 station's, in English, and may change with the interface; key on the codes (`check`,
 `fix`, `mark`) where one exists.
+
+With `STREHL_CAP_WORDS` on (the default; `off` shows the host's own cap line and
+"Heating released", as before), `caps` holds the desktop's own line for each hold
+whose cap falls inside the plan. It is timed by the plan view's own estimate and
+says when and at about which plane, for example "Heating will be released at
+13:55, about plane 52 of 70: it has been held 74 of its 90 minutes; release it now
+and Start holds it afresh after its settle, or split the stack". A plan that ends
+inside the cap has no line. At the cap the hold's line in `held` reads "Heating
+released by its 90-minute cap at 13:55: planes from 54 on were shot after the
+release". The plane comes from the stack's journal on this PC; until that line
+has arrived the words end at the time.
 
 Helper commands of the same form: `hold ACTION --name NAME` (with `--enabled on|off`,
 `--ticked on|off`, `--settle-s N`, or for `define` `--hold FORM.json` and
